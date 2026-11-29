@@ -4,6 +4,7 @@ import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {WalkInDiscardConfirmation} from '../ui/WalkInDiscardConfirmation';
 import {GiftTaxPaymentResult} from './GiftTaxPaymentResult';
+import {GiftTaxRoleExemptionControls,giftTaxDeclaredRoleLabel,type GiftTaxDeclaredRole} from './GiftTaxRoleExemptionControls';
 import {simulateGiftTaxPayment, type GiftTaxPaymentInput, type GiftTaxPaymentOutcome} from '../../services/giftTaxPaymentGateway';
 import {persistGiftTaxSimulation,readPendingGiftTax} from '../../services/giftTaxSimulationPersistence';
 import {PaymentMethodSelector,type PaymentChannel,type PaymentMethodGroup,type PaymentMethod} from '../ui/PaymentMethodSelector';
@@ -74,6 +75,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const [committedDoneeChoice, setCommittedDoneeChoice] = useState('');
   const [committedDoneeOther, setCommittedDoneeOther] = useState('');
   const [confirmedRelationshipKey, setConfirmedRelationshipKey] = useState<string|null>(null);
+  const [declaredRole,setDeclaredRole]=useState<GiftTaxDeclaredRole>('donor');
+  const [claimRequested,setClaimRequested]=useState(false);
   const [editing, setEditing] = useState<Record<Party, boolean>>({donor: false, donee: false});
   const [lastRemoved, setLastRemoved] = useState<{
     party: Party; person: Person; doneeChoice: string; doneeOther: string;
@@ -120,7 +123,16 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const parsedAmount = parseGiftValue(giftAmount);
   const relationshipEligibility = giftRelationshipEligibility(committedDoneeClass.tag, committedDoneeClass.relationship, committedDoneeOther);
   const confirmationKey = giftRelationshipConfirmationKey(added.donor?.tin, added.donee?.tin, committedDoneeClass.tag, committedDoneeClass.relationship, committedDoneeOther);
-  const relationshipExempt = sampleRelationshipExemptionApplies(confirmationKey, confirmedRelationshipKey);
+  const relationshipExempt = claimRequested && sampleRelationshipExemptionApplies(confirmationKey, confirmedRelationshipKey);
+  const declaredRoleLabel=giftTaxDeclaredRoleLabel(declaredRole,language);
+  const claimStatusLabel=!claimRequested?t('Not claimed','দাবি করা হয়নি'):relationshipExempt?t('Confirmed for sample only','শুধু নমুনার জন্য নিশ্চিত'):t('Requested — not applied','দাবি করা হয়েছে — প্রযোজ্য হয়নি');
+  const changeClaim=(requested:boolean)=>{setClaimRequested(requested);if(!requested)setConfirmedRelationshipKey(null);};
+  const changeDeclaredRole=(role:GiftTaxDeclaredRole)=>{if(role!==declaredRole){setDeclaredRole(role);setConfirmedRelationshipKey(null);}};
+  const toggleRelationshipConfirmation=()=>{
+    if(!confirmationKey)return;
+    if(relationshipExempt){setConfirmedRelationshipKey(null);return;}
+    setClaimRequested(true);setConfirmedRelationshipKey(confirmationKey);
+  };
   const estimatedTax = parsedAmount === null ? null : relationshipExempt ? 0 : estimateGiftTax(parsedAmount);
   const eligibilityLabel = relationshipExempt ? t('0% — qualifying relationship (sample only)', '০% — যোগ্য সম্পর্ক (শুধু নমুনা)')
     : relationshipEligibility === 'full_sibling_required' ? t('Confirm full brother or sister', 'আপন ভাই বা বোন নিশ্চিত করুন')
@@ -161,7 +173,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const removeParty = (party: Party) => {
     const current = added[party];
     if (!current) return;
-    setConfirmedRelationshipKey(null);
+    setConfirmedRelationshipKey(null);setClaimRequested(false);
     setLastRemoved({party, person: current,
       doneeChoice: committedDoneeChoice, doneeOther: committedDoneeOther});
     setAdded(values => ({...values, [party]: null}));
@@ -216,7 +228,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       setLookupError(current => ({...current, [party]: t('Donor and donee must be different people.', 'দাতা ও গ্রহীতা পৃথক ব্যক্তি হতে হবে।')}));
       return;
     }
-    setConfirmedRelationshipKey(null);
+    setConfirmedRelationshipKey(null);setClaimRequested(false);
     setAdded(current => ({...current, [party]: match}));
     setEditing(states => ({...states, [party]: false}));
     // Preserve recovery of the other party unless the new selection makes it invalid.
@@ -311,6 +323,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       giftAmountMinor: giftMinor, estimatedTaxMinor: taxMinor,
       // Keep the existing SQL/API string contract; the approved form no longer collects gift description.
       description: '', giftDate: dateOfGift, remarks, idempotencyKey: key,
+      declaredRole, relationshipClaim:relationshipExempt?'confirmed_sample':claimRequested?'requested':'not_claimed',
       payer: {name:payerName.trim(),phone:receiptPhone,email:receiptEmail.trim(),
         noticeReference:noticeReference.trim(),tin:payerTin},
     };
@@ -510,7 +523,11 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       </button> : null}
     </div>}>
     {step === 1 && workspace('gift-tax-entry-form',
-      <>{partyLookup('donor')}{partyLookup('donee')}</>,
+      <>{partyLookup('donor')}{partyLookup('donee')}
+        {bothAdded&&<GiftTaxRoleExemptionControls language={language} role={declaredRole} onRoleChange={changeDeclaredRole}
+          claimRequested={claimRequested} onClaimChange={changeClaim} eligibility={relationshipEligibility}
+          confirmed={relationshipExempt} canConfirm={confirmationKey!==null} onConfirm={toggleRelationshipConfirmation}/>}
+      </>,
       <SelectedIdentityRail prefix="unified-taxpayer-workspace"
         className="gift-tax-aside payment-form-summary" testId="gift-tax-identity-rail"
         label={t('Donor & Donee in this Payment', 'এই পেমেন্টের দাতা ও গ্রহীতা')}
@@ -556,7 +573,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         <div className="gift-tax-lookup-notice" data-testid="gift-relationship-eligibility">
           <p role="status">{eligibilityLabel}</p>
           <p>{t('Gift Tax Act, 1990, section 4(1)(h): parents, children, spouse and full siblings qualify if the relationship is true. Tags alone are not identity evidence.', 'দানকর আইন, ১৯৯০, ধারা ৪(১)(জ): পিতা-মাতা, পুত্র-কন্যা, স্বামী-স্ত্রী ও আপন ভাইবোনের সম্পর্ক সত্য হলে অব্যাহতি প্রযোজ্য। শুধু ট্যাগ পরিচয়ের প্রমাণ নয়।')} <a href={GIFT_RELATIONSHIP_LAW_URL} target="_blank" rel="noopener noreferrer">{t('Read law', 'আইন দেখুন')}</a></p>
-          {confirmationKey && <button type="button" className={secondaryClass} data-testid="gift-relationship-confirm" onClick={() => setConfirmedRelationshipKey(relationshipExempt ? null : confirmationKey)}>{relationshipExempt ? t('Cancel sample confirmation', 'নমুনা নিশ্চিতকরণ বাতিল করুন') : relationshipEligibility === 'full_sibling_required' ? t('Confirm full sibling for sample', 'নমুনার জন্য আপন ভাইবোন নিশ্চিত করুন') : t('Confirm relationship for sample', 'নমুনার জন্য সম্পর্ক নিশ্চিত করুন')}</button>}
+          {confirmationKey && <button type="button" className={secondaryClass} data-testid="gift-relationship-confirm" onClick={toggleRelationshipConfirmation}>{relationshipExempt ? t('Cancel sample confirmation', 'নমুনা নিশ্চিতকরণ বাতিল করুন') : relationshipEligibility === 'full_sibling_required' ? t('Confirm full sibling for sample', 'নমুনার জন্য আপন ভাইবোন নিশ্চিত করুন') : t('Confirm relationship for sample', 'নমুনার জন্য সম্পর্ক নিশ্চিত করুন')}</button>}
         </div>
       </>,
       <aside className="unified-taxpayer-workspace__rail gift-tax-aside payment-form-summary"
@@ -573,6 +590,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           {line(t('Donee TIN', 'গ্রহীতার টিআইএন'), maskTinForDisplay(added.donee?.tin))}
           {added.donee && line(t('Tag / Relationship', 'ট্যাগ / সম্পর্ক'), doneeClassLabel)}
           {line(t('Relationship exemption', 'সম্পর্কভিত্তিক অব্যাহতি'), <span data-testid="gift-exemption-summary">{eligibilityLabel}</span>)}
+          {line(t('Declared role','ঘোষিত ভূমিকা'),<span data-testid="gift-role-summary">{declaredRoleLabel}</span>)}
+          {line(t('Exemption claim','অব্যাহতির দাবি'),<span data-testid="gift-claim-summary">{claimStatusLabel}</span>)}
         </dl>
       </aside>
     )}
@@ -657,6 +676,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               {line(t('Tax liability belongs to','কর দায় যাঁর'),added.donor?.name??'—')}
               {line(t('Tag / Relationship','ট্যাগ / সম্পর্ক'),doneeClassLabel)}
               {line(t('Relationship exemption','সম্পর্কভিত্তিক অব্যাহতি'),<span data-testid="gift-exemption-preview">{eligibilityLabel}</span>)}
+              {line(t('Declared role','ঘোষিত ভূমিকা'),<span data-testid="gift-role-preview">{declaredRoleLabel}</span>)}
+              {line(t('Exemption claim','অব্যাহতির দাবি'),<span data-testid="gift-claim-preview">{claimStatusLabel}</span>)}
             </dl>
             <div className="unified-v5-review-total">
               <div className="unified-v5-review-total__row">
