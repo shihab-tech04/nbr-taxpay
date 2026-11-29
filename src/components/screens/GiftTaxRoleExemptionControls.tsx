@@ -30,9 +30,9 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
       <legend className="gift-tax-field-label">{t('Who are you acting as?','আপনি কোন ভূমিকায় আছেন?')} *</legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2" data-testid="gift-tax-declared-role">
         {(['donor','facilitator'] as const).map(value=><label key={value}
-          className={'flex min-w-0 items-start gap-2 rounded-lg border p-3 cursor-pointer '+(role===value?'border-blue-600 bg-blue-50':'border-slate-200')}>
-          <input className="mt-1 shrink-0 accent-blue-700" type="radio" name="gift-tax-declared-role" value={value}
-            checked={role===value} onChange={()=>onRoleChange(value)} aria-describedby={'gift-role-'+value+'-hint'}/>
+          className={'flex min-w-0 items-start gap-2 rounded-lg border p-3 cursor-pointer '+(role===value?'border-[var(--citizen-primary,#2c5ead)] bg-[var(--citizen-primary-light,#eaf2ff)]':'border-[var(--citizen-border,#dce5f0)] bg-[var(--citizen-surface,#fff)]')}>
+          <input className="mt-1 shrink-0 accent-[var(--citizen-primary,#2c5ead)]" type="radio" name="gift-tax-declared-role" value={value}
+            checked={role===value} onChange={()=>onRoleChange(value)} aria-label={giftTaxDeclaredRoleLabel(value,language)} aria-describedby={'gift-role-'+value+'-hint'}/>
           <span className="min-w-0"><strong className="block text-sm">{giftTaxDeclaredRoleLabel(value,language)}</strong>
             <span className="block text-sm" id={'gift-role-'+value+'-hint'}>{value==='donor'?t('I am giving this gift.','আমি এই দান করছি।'):t('I am assisting the donor.','আমি দাতাকে সহায়তা করছি।')}</span>
           </span>
@@ -43,12 +43,12 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
     <fieldset className="min-w-0 border-0 p-0 m-0 mt-3">
       <legend className="gift-tax-field-label">{t('Tax exemption','কর অব্যাহতি')}</legend>
       <label className="flex items-start gap-2 mt-2 text-sm cursor-pointer">
-        <input type="checkbox" className="mt-0.5 shrink-0 accent-blue-700" data-testid="gift-tax-claim-exemption"
+        <input type="checkbox" className="mt-0.5 shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
           checked={claimRequested} onChange={e=>onClaimChange(e.target.checked)}
-          aria-controls="gift-tax-exemption-conditions" aria-expanded={claimRequested}/>
+          aria-controls="gift-tax-exemption-conditions"/>
         <span>{t('Claim Exemption','অব্যাহতি দাবি করুন')}</span>
       </label>
-      <div id="gift-tax-exemption-conditions" hidden={!claimRequested} className="mt-2 rounded-lg border border-slate-200 p-3 text-sm">
+      <div id="gift-tax-exemption-conditions" hidden={!claimRequested} className="mt-2 rounded-lg border border-[var(--citizen-border,#dce5f0)] bg-[var(--citizen-primary-light,#eaf2ff)] p-3 text-sm">
         {claimRequested&&<>
           <h3 className="font-semibold">{t('Exemption conditions','অব্যাহতির শর্তাবলি')}</h3>
           <ul className="list-disc ps-5 mt-2 space-y-1">
