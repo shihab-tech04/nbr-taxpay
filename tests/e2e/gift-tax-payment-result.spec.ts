@@ -166,6 +166,10 @@ for(const sample of [
       .toContainText(bn?'পেমেন্ট রেকর্ড সংরক্ষিত':'Payment record saved');
     if(signedIn){
       expect(calls).toHaveLength(1);
+      // Declaring Facilitator does not override the server-bound SELF sample owner.
+      expect(calls[0].details.payerMode).toBe('SELF');
+      expect(calls[0].details.giftDetails).not.toHaveProperty('declaredRole');
+      expect(calls[0].details.giftDetails).not.toHaveProperty('relationshipClaim');
       expect(calls[0]).toMatchObject({service:'GIFT_TAX',amountMinor:27200000,details:{challanRemarks:'Test gift remarks',giftDetails:{donor:{tin:'111111111111'},donee:{tin:'222222222222',relationship:'father'},giftAmountMinor:250000000,estimatedTaxMinor:27200000}}});
       expect(calls[0].details.receiptSnapshot.paymentCategory).toBe('GIFT_TAX');
       await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(calls[0].details.receiptReference);
