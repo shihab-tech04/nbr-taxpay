@@ -121,11 +121,39 @@ try{
         await donor.getByRole('button',{name:'Cancel editing'}).click();
         await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
       }
+      // R03: verify the approved role choice and conditional exemption declaration.
+      const controls=gift.getByTestId('gift-tax-role-exemption');
+      const donorRole=controls.getByRole('radio',{name:bn?'দাতা':'Donor',exact:true});
+      const facilitatorRole=controls.getByRole('radio',{name:bn?'সহায়তাকারী':'Facilitator',exact:true});
+      const claim=controls.getByTestId('gift-tax-claim-exemption');
+      const conditions=controls.locator('#gift-tax-exemption-conditions');
+      const entryConfirm=controls.getByTestId('gift-relationship-confirm-entry');
+      await expect(donorRole).toBeChecked();
+      await expect(facilitatorRole).not.toBeChecked();
+      await expect(conditions).toBeHidden();
+      await facilitatorRole.check();
+      await expect(donorRole).not.toBeChecked();
+      await claim.check();
+      await expect(conditions).toBeVisible();
+      await expect(conditions).toContainText(bn?'অব্যাহতির শর্তাবলি':'Exemption conditions');
+      await entryConfirm.click();
+      await expect(controls.getByTestId('gift-tax-claim-status')).toContainText(bn?'০%':'0%');
+      await donorRole.check();
+      await expect(facilitatorRole).not.toBeChecked();
+      await expect(controls.getByTestId('gift-tax-claim-status')).toContainText(bn?'নিশ্চিতকরণ প্রয়োজন':'Confirmation is required');
+      await entryConfirm.click();
+      await claim.uncheck();
+      await expect(conditions).toBeHidden();
+      await facilitatorRole.check();
+      await claim.check();
+      if(await body.evaluate(el=>el.scrollWidth-el.clientWidth)>2)throw new Error('R03 expanded conditions horizontal overflow');
+      await gift.screenshot({path:'test-results/live-gift-tax-claim-'+sample.name+'.png',animations:'disabled'});
       // R01: prove independent removal recovery against the actual deployed bundle.
       const nextDetails=gift.getByRole('button',{name:bn?'দান ও করের তথ্যে এগিয়ে যান':
         'Continue to Gift & Tax Information'});
       await gift.getByRole('button',{name:bn?'সরান: দাতা':'Remove Donor',exact:true}).click();
       await expect(nextDetails).toBeDisabled();
+      await expect(controls).toHaveCount(0);
       await donee.getByRole('button',{name:bn?'সম্পাদনা করুন: গ্রহীতা':'Edit Donee'}).click();
       await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/}).click();
       await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
@@ -144,7 +172,16 @@ try{
       await expect(gift.getByTestId('gift-added-donee')).toContainText(bn?'ইউজার 2':'User 2');
       await expect(gift.getByTestId('gift-added-donee')).toContainText(bn?'বাবা':'Father');
       await expect(nextDetails).toBeEnabled();
+      await expect(facilitatorRole).toBeChecked();
+      await expect(claim).not.toBeChecked();
+      await claim.check();
+      await entryConfirm.click();
       await nextDetails.click();
+      await expect(gift.getByTestId('gift-role-summary')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
+      await expect(gift.getByTestId('gift-claim-summary')).toHaveText(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only');
+      await expect(gift.getByTestId('gift-exemption-summary')).toContainText(bn?'০%':'0%');
+      await gift.getByTestId('gift-relationship-confirm').click();
+      await expect(gift.getByTestId('gift-claim-summary')).toContainText(bn?'প্রযোজ্য হয়নি':'not applied');
       const details=gift.getByTestId('gift-tax-details-form');
       await expect(details).toBeVisible();
       await details.locator('#gift-tax-amount').fill('2500000');
@@ -160,6 +197,8 @@ try{
         'Continue to Final Preview'}).click();
       const review=gift.getByTestId('gift-tax-review');
       await expect(review).toBeVisible();
+      await expect(review.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
+      await expect(review.getByTestId('gift-claim-preview')).toContainText(bn?'প্রযোজ্য হয়নি':'not applied');
       await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow','3');
       await expect(review.getByTestId('unified-v3-gift-payment-details')).toBeVisible();
       await expect(review.getByRole('heading',{name:bn?'পরিশোধকারী ও রসিদের তথ্য':'Payer and receipt details'})).toBeVisible();
@@ -219,6 +258,8 @@ try{
       await confirm.click();
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
       await expect(gift.getByTestId('gift-exemption-preview')).toContainText(bn?'০%':'0%');
+      await expect(gift.getByTestId('gift-claim-preview')).toHaveText(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only');
+      await expect(gift.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
       watchWrites=true;
       await gift.getByRole('button',{name:bn?'করবিহীন পর্যালোচনা শেষ করুন':'Finish no-tax review'}).click();
       await expect(gift.getByTestId('gift-tax-payment-result')).toBeVisible();
@@ -244,11 +285,18 @@ try{
       await donee.locator('#gift-donee-relationship').click();
       await page.getByRole('option',{name:bn?'বন্ধু':'Friends',exact:true}).click();
       await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
+      await expect(claim).not.toBeChecked();
+      await claim.check();
+      await expect(conditions).toBeVisible();
+      await expect(entryConfirm).toHaveCount(0);
+      await expect(controls.getByTestId('gift-tax-claim-status')).toContainText(bn?'প্রতিষ্ঠা করে না':'does not establish');
       await nextDetails.click();
+      await expect(gift.getByTestId('gift-claim-summary')).toContainText(bn?'প্রযোজ্য হয়নি':'not applied');
       await expect(exemption).toContainText(bn?'অব্যাহতি প্রতিষ্ঠিত নয়':'exemption not established');
       await expect(confirm).toHaveCount(0);
       await expect(estimate).toContainText(bn?'২,৭২,০০০':'2,72,000');
       if(await body.evaluate(element=>element.scrollWidth-element.clientWidth)>2)throw new Error('R02 details horizontal overflow');
+      console.log('PASS: deployed R03 exclusive role selection, conditional claim, revoked confirmation, recovery, preview and ineligible relationship '+sample.name);
       console.log('PASS: deployed R02 relationship qualification, confirmed zero estimate, cancellation, sibling clarification, changed relationship and no financial writes '+sample.name);
       console.log('PASS: deployed Gift Tax '+sample.name+
         ' entry, roles, selector bounds, recovery, validation, preview, simulated method and marked receipt');
