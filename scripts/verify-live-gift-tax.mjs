@@ -121,8 +121,30 @@ try{
         await donor.getByRole('button',{name:'Cancel editing'}).click();
         await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
       }
-      await gift.getByRole('button',{name:bn?'দান ও করের তথ্যে এগিয়ে যান':
-        'Continue to Gift & Tax Information'}).click();
+      // R01: prove independent removal recovery against the actual deployed bundle.
+      const nextDetails=gift.getByRole('button',{name:bn?'দান ও করের তথ্যে এগিয়ে যান':
+        'Continue to Gift & Tax Information'});
+      await gift.getByRole('button',{name:bn?'সরান: দাতা':'Remove Donor',exact:true}).click();
+      await expect(nextDetails).toBeDisabled();
+      await donee.getByRole('button',{name:bn?'সম্পাদনা করুন: গ্রহীতা':'Edit Donee'}).click();
+      await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/}).click();
+      await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
+      await expect(gift.getByTestId('gift-tax-undo')).toBeVisible();
+      await expect(nextDetails).toBeDisabled();
+      await gift.getByTestId('gift-tax-undo').click();
+      await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('2');
+      await expect(gift.getByTestId('gift-added-donor')).toContainText(bn?'ইউজার 1':'User 1');
+      await gift.getByRole('button',{name:bn?'সরান: গ্রহীতা':'Remove Donee',exact:true}).click();
+      await expect(nextDetails).toBeDisabled();
+      await donor.getByRole('button',{name:bn?'সম্পাদনা করুন: দাতা':'Edit Donor'}).click();
+      await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/}).click();
+      await donor.getByRole('button',{name:bn?'দাতা যোগ করুন':'Add Donor'}).click();
+      await expect(gift.getByTestId('gift-tax-undo')).toBeVisible();
+      await gift.getByTestId('gift-tax-undo').click();
+      await expect(gift.getByTestId('gift-added-donee')).toContainText(bn?'ইউজার 2':'User 2');
+      await expect(gift.getByTestId('gift-added-donee')).toContainText(bn?'বাবা':'Father');
+      await expect(nextDetails).toBeEnabled();
+      await nextDetails.click();
       const details=gift.getByTestId('gift-tax-details-form');
       await expect(details).toBeVisible();
       await details.locator('#gift-tax-amount').fill('2500000');

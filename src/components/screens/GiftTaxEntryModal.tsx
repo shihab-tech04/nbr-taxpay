@@ -117,7 +117,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const number = (value: number) => new Intl.NumberFormat(bn ? 'bn-BD' : 'en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(value);
   const parsedAmount = parseGiftValue(giftAmount);
   const estimatedTax = parsedAmount === null ? null : estimateGiftTax(parsedAmount);
-  const bothAdded = Boolean(added.donor && added.donee && added.donor.tin !== added.donee.tin && !editing.donor && !editing.donee);
+  const bothAdded = Boolean(added.donor && added.donee && added.donor.tin !== added.donee.tin && !editing.donor && !editing.donee && committedDoneeValid);
 
   const updateTin = (party: Party, value: string) => {
     setTinInput(current => ({...current, [party]: value}));
@@ -167,6 +167,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const undoRemoval = () => {
     if (!lastRemoved) return;
     const {party, person, doneeChoice: choice, doneeOther: other} = lastRemoved;
+    const opposite = party === 'donor' ? 'donee' : 'donor';
+    // Undo must never overwrite a newly added party or restore duplicate identities.
+    if (added[party] || added[opposite]?.tin === person.tin) {setLastRemoved(null); return;}
     setAdded(values => ({...values, [party]: person}));
     setTinInput(values => ({...values, [party]: person.tin}));
     setEditing(values => ({...values, [party]: false}));
@@ -205,7 +208,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     }
     setAdded(current => ({...current, [party]: match}));
     setEditing(states => ({...states, [party]: false}));
-    setLastRemoved(null);
+    // Preserve recovery of the other party unless the new selection makes it invalid.
+    setLastRemoved(current => current && current.party !== party && current.person.tin !== match.tin ? current : null);
     if (party === 'donee') {
       setCommittedDoneeChoice(doneeChoice);
       setCommittedDoneeOther(doneeOther);
