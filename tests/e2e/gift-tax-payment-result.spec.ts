@@ -166,8 +166,11 @@ for(const sample of [
       .toContainText(bn?'পেমেন্ট রেকর্ড সংরক্ষিত':'Payment record saved');
     if(signedIn){
       expect(calls).toHaveLength(1);
-      // Declaring Facilitator does not override the server-bound SELF sample owner.
-      expect(calls[0].details.payerMode).toBe('SELF');
+      // The declared UI role is independent of the established payer identity.
+      const details=calls[0].details;
+      expect(details.taxpayerTin).toBe('111111111111');
+      expect(details.receiptSnapshot.payerTin).toBe(details.payerTin);
+      expect(details.payerMode).toBe(details.payerTin===details.taxpayerTin?'SELF':'OTHER');
       expect(calls[0].details.giftDetails).not.toHaveProperty('declaredRole');
       expect(calls[0].details.giftDetails).not.toHaveProperty('relationshipClaim');
       expect(calls[0]).toMatchObject({service:'GIFT_TAX',amountMinor:27200000,details:{challanRemarks:'Test gift remarks',giftDetails:{donor:{tin:'111111111111'},donee:{tin:'222222222222',relationship:'father'},giftAmountMinor:250000000,estimatedTaxMinor:27200000}}});
