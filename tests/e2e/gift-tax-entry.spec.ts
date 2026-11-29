@@ -116,7 +116,27 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'})).toBeEnabled();
     await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
     await expect(donee.getByRole('alert')).toBeVisible();
-    await expect(gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'})).toBeDisabled();
+    const nextDetails = gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'});
+    await expect(nextDetails).toBeDisabled();
+    // A removed TIN may be selected for the opposite role, but must not be restored as a duplicate.
+    await gift.getByRole('button', {name: bn ? 'সরান: দাতা' : 'Remove Donor', exact: true}).click();
+    await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
+    await expect(gift.getByTestId('gift-tax-undo')).toHaveCount(0);
+    await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('1');
+    await expect(nextDetails).toBeDisabled();
+    const search = donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/});
+    await donor.locator('#gift-donor-tin').fill('123');
+    await expect(search).toBeDisabled();
+    await donor.locator('#gift-donor-tin').fill('123456789012');
+    await search.click();
+    await expect(donor.getByRole('alert')).toBeVisible();
+    await expect(donor.getByTestId('gift-donor-result')).toHaveCount(0);
+    await expect(nextDetails).toBeDisabled();
+    await donor.locator('#gift-donor-tin').fill('222222222222');
+    await search.click();
+    await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
+    await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('2');
+    await expect(nextDetails).toBeEnabled();
   });
 }
 
