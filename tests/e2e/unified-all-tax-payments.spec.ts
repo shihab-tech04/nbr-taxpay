@@ -67,6 +67,7 @@ test('v5 Return checkbox composes with other taxpayer/head and written final tot
   await returnGroup.locator('summary').click();
   const checkbox = returnGroup.getByTestId('unified-v5-return-checkbox');
   await expect(checkbox).toBeVisible();
+  await expect(returnGroup.locator('[data-head-row="125"] > label')).not.toContainText(/Section 17[34]|Can be combined with other tax heads|ধারা ১৭[৩৪]|অন্যান্য কর খাতের সঙ্গে পরিশোধ করা যায়/);
   await checkbox.check();
   // Return is inside the SAME catalogue and uses exactly the same line editor,
   // not a separate custom card above the Tax head section.
