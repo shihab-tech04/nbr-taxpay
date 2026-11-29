@@ -102,6 +102,22 @@ try {
         path: 'test-results/live-tax-head-open-' + sample.name + '.png',
         animations: 'disabled',
       });
+      const advanceRow = advance.locator('[data-head-row="121"]');
+      const info = advanceRow.getByTestId('payment-head-law-info');
+      const tooltip = page.getByTestId('payment-head-law-tooltip');
+      await info.scrollIntoViewIfNeeded();
+      if (mobile) await info.tap(); else await info.hover();
+      await expect(tooltip).toBeVisible();
+      await expect(tooltip).toHaveAttribute('data-law-crosswalk','unverified');
+      await expect(tooltip).toContainText(bn ? '১৫৪–১৫৫' : '154–155');
+      const tipBox = await tooltip.boundingBox();
+      if (!tipBox || tipBox.x < 0 || tipBox.y < 0 || tipBox.x + tipBox.width > sample.width + 1 || tipBox.y + tipBox.height > sample.height + 1) throw new Error('Legal tooltip clipped: ' + JSON.stringify(tipBox));
+      await expect(advanceRow.getByRole('checkbox')).not.toBeChecked();
+      await page.screenshot({path:'test-results/live-tax-head-law-'+sample.name+'.png',animations:'disabled'});
+      await page.keyboard.press('Escape');
+      await expect(tooltip).toHaveCount(0);
+      await expect(editor).toBeVisible();
+      console.log('PASS: deployed R08 law tooltip '+sample.name+' — verified related provision, unverified crosswalk, no selection or clipping');
       await advanceSummary.click();
 
       const returnGroup = catalogue.locator('[data-head-group="Tax with Return"]');

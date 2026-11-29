@@ -42,7 +42,7 @@ test('approved fixed banner keeps three service destinations without inventing G
   await expect(gift).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'Pay Tax'})).toHaveCount(0);
 });
-test('walk-in head catalogue reuses compact accordion and keeps Return in the shared editor',async({page})=>{
+test('walk-in head catalogue reuses compact accordion and keeps Return in the shared editor',async({page,isMobile})=>{
   await page.goto('/?action=landing&lang=en');
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
@@ -64,6 +64,12 @@ test('walk-in head catalogue reuses compact accordion and keeps Return in the sh
   const info=group.getByTestId('payment-head-law-info');
   const tip=page.getByTestId('payment-head-law-tooltip');
   await info.scrollIntoViewIfNeeded();
+  if(!isMobile){
+    await info.hover();
+    await expect(tip).toBeVisible();
+    await page.mouse.move(0,0);
+    await expect(tip).toHaveCount(0);
+  }
   await info.focus();
   await expect(tip).toBeVisible();
   await expect(tip).toContainText('Section 173–174');
@@ -80,7 +86,7 @@ test('walk-in head catalogue reuses compact accordion and keeps Return in the sh
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCount(0);
   await expect(dialog).toBeVisible();
-  await info.click();
+  if(isMobile) await info.tap(); else await info.click();
   await expect(tip).toBeVisible();
   await expect(dialog.getByTestId('unified-v5-return-checkbox')).not.toBeChecked();
   await page.keyboard.press('Escape');
