@@ -95,7 +95,7 @@ test('CMS outage never resurrects unpublished bundled artwork and payment action
   await expect(page.locator('.public-hero-carousel__image-layer')).toHaveCount(5);
   await expect(fallback.locator('[data-banner-service="intro"] img'))
     .toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
-  await expect(fallback.getByRole('button', { name: 'Pay Tax' })).toBeVisible();
+  await expect(fallback.getByRole('button', { name: 'Pay Income Tax' })).toBeVisible();
   await expect(fallback.getByRole('button', { name: 'Other Tax' })).toBeVisible();
 
   cmsAvailable = true;
