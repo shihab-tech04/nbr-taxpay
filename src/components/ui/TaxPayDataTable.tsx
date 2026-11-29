@@ -1,5 +1,5 @@
 import '../../styles/taxpay-unified-table.css';
-import {createContext,useContext,type ComponentPropsWithoutRef,type ComponentType,type ReactNode} from 'react';
+import {type ComponentPropsWithoutRef,type ReactNode} from 'react';
 import {compactRecordItems} from './compactRecordItems';
 import {ChevronLeft,ChevronRight,Filter,Search,X} from 'lucide-react';
 
@@ -8,25 +8,6 @@ import {ChevronLeft,ChevronRight,Filter,Search,X} from 'lucide-react';
  * its existing data source, filters, sorting, actions, permissions and columns.
  * Never wrap receipt/certificate print tables in these components.
  */
-type CoverageMarker={'data-mui-coverage'?:string};
-type RecordButtonProps=ComponentPropsWithoutRef<'button'>&CoverageMarker;
-type RecordSearchProps=ComponentPropsWithoutRef<'input'>&CoverageMarker;
-export type TaxPayRecordControlSlots={
-  Action:ComponentType<RecordButtonProps>;
-  Search:ComponentType<RecordSearchProps>;
-};
-export const TaxPayRecordControlContext=createContext<TaxPayRecordControlSlots|null>(null);
-function RecordAction(props:RecordButtonProps){
-  const slots=useContext(TaxPayRecordControlContext);
-  const {'data-mui-coverage':coverage,...native}=props;
-  return slots?<slots.Action {...native} data-mui-coverage={coverage}/>:<button {...native}/>;
-}
-function RecordSearch(props:RecordSearchProps){
-  const slots=useContext(TaxPayRecordControlContext);
-  const {'data-mui-coverage':coverage,...native}=props;
-  return slots?<slots.Search {...native} data-mui-coverage={coverage}/>:<input {...native}/>;
-}
-
 type DivProps=ComponentPropsWithoutRef<'div'>;
 const merge=(base:string,rest:string|undefined)=>rest?`${base} ${rest}`:base;
 
@@ -54,10 +35,10 @@ export function TaxPayTableControls({className,...rest}:DivProps) {
 export function TaxPayTableFilterToggle({expanded,onToggle,label}:{
   expanded:boolean;onToggle:()=>void;label:string;
 }) {
-  return <RecordAction data-mui-coverage="MUI-RECORD-FILTER-TOGGLE" type="button" className="taxpay-office-filter-toggle" onClick={onToggle}
+  return <button type="button" className="taxpay-office-filter-toggle" onClick={onToggle}
     aria-expanded={expanded} aria-label={label}>
     <Filter size={16} aria-hidden="true"/>{label}
-  </RecordAction>;
+  </button>;
 }
 export type TaxPayActiveFilter = {key:string;label:string;onRemove:()=>void};
 export function TaxPayActiveFilterChips({filters,clearLabel,onClear}:{
@@ -66,12 +47,12 @@ export function TaxPayActiveFilterChips({filters,clearLabel,onClear}:{
   if(!filters.length)return null;
   return <div className="taxpay-office-active-filters" aria-label="Active table filters">
     <div className="taxpay-office-active-filters__chips">{filters.map(filter=>
-      <RecordAction data-mui-coverage="MUI-RECORD-CHIP-REMOVE" type="button" key={filter.key} className="taxpay-office-active-filters__chip"
+      <button type="button" key={filter.key} className="taxpay-office-active-filters__chip"
         aria-label={'Remove filter: '+filter.label} onClick={filter.onRemove}>
         <span>{filter.label}</span><X size={13} aria-hidden="true"/>
-      </RecordAction>
+      </button>
     )}</div>
-    <RecordAction data-mui-coverage="MUI-RECORD-CHIP-CLEAR" type="button" className="taxpay-office-active-filters__clear" onClick={onClear}>{clearLabel}</RecordAction>
+    <button type="button" className="taxpay-office-active-filters__clear" onClick={onClear}>{clearLabel}</button>
   </div>;
 }
 
@@ -104,7 +85,7 @@ export function TaxPayOfficeRegisterToolbar({
         <span className="taxpay-office-register__search-label">{searchLabel??'Search'}</span>
         <span className="taxpay-record-toolbar__search" title={searchPlaceholder??searchLabel??'Search'}>
           <Search size={16} aria-hidden="true"/>
-          <RecordSearch data-mui-coverage="MUI-RECORD-OFFICE-SEARCH" type="search" value={searchValue??''} onChange={event=>onSearchChange(event.target.value)}
+          <input type="search" value={searchValue??''} onChange={event=>onSearchChange(event.target.value)}
             aria-label={searchLabel??'Search'} title={searchPlaceholder??searchLabel??'Search'}
             placeholder={searchPlaceholder??'Search…'}/>
         </span>
@@ -156,7 +137,7 @@ export function TaxPayRecordToolbar({title,count,total,countLabel,search,searchL
     <div className="taxpay-record-toolbar__controls">
       <label className="taxpay-record-toolbar__search">
         <Search size={17} aria-hidden="true"/>
-        <RecordSearch data-mui-coverage="MUI-RECORD-GRID-SEARCH" type="search" aria-label={searchLabel} placeholder={searchPlaceholder} value={search}
+        <input type="search" aria-label={searchLabel} placeholder={searchPlaceholder} value={search}
           onChange={event=>onSearchChange(event.target.value)}/>
       </label>
       {filters}
@@ -190,19 +171,19 @@ export function TaxPayTablePagination({page,perPage,total,onPageChange,labels}:T
       {text.showing} {from}–{to} {text.of} {total} {text.records}
     </span>
     <div className="taxpay-table-pagination__controls">
-      <RecordAction data-mui-coverage="MUI-RECORD-PAGE-PREVIOUS" type="button" disabled={current===1} onClick={()=>onPageChange(current-1)}
+      <button type="button" disabled={current===1} onClick={()=>onPageChange(current-1)}
         aria-label={text.previous} className="taxpay-table-pagination__button">
         <ChevronLeft size={16} aria-hidden="true"/>{text.previous}
-      </RecordAction>
+      </button>
       {Array.from({length:last-first+1},(_,index)=>first+index).map(value=>
-        <RecordAction data-mui-coverage="MUI-RECORD-PAGE-NUMBER" key={value} type="button" onClick={()=>onPageChange(value)}
+        <button key={value} type="button" onClick={()=>onPageChange(value)}
           aria-label={text.page+' '+value} aria-current={value===current?'page':undefined}
-          className="taxpay-table-pagination__page">{value}</RecordAction>
+          className="taxpay-table-pagination__page">{value}</button>
       )}
-      <RecordAction data-mui-coverage="MUI-RECORD-PAGE-NEXT" type="button" disabled={current===pages} onClick={()=>onPageChange(current+1)}
+      <button type="button" disabled={current===pages} onClick={()=>onPageChange(current+1)}
         aria-label={text.next} className="taxpay-table-pagination__button">
         {text.next}<ChevronRight size={16} aria-hidden="true"/>
-      </RecordAction>
+      </button>
     </div>
   </nav>;
 }
@@ -259,11 +240,11 @@ export function TaxPayCompactCellList<Item>({items,getKey,renderItem,moreLabel,o
     {projection.visible.map(item=><div className="taxpay-compact-cell-list__item" key={getKey(item)}>
       {renderItem(item)}
     </div>)}
-    {hidden>0&&<RecordAction data-mui-coverage="MUI-RECORD-COMPACT-MORE" type="button" className="taxpay-compact-cell-list__more"
+    {hidden>0&&<button type="button" className="taxpay-compact-cell-list__more"
       aria-label={moreLabel(hidden,items.length)}
       onClick={event=>{event.stopPropagation();onShowAll();}}>
       {moreLabel(hidden,items.length)}
-    </RecordAction>}
+    </button>}
   </div>;
 }
 
@@ -275,19 +256,7 @@ export type TaxPayDataColumn<Row> = {
   cellClassName?: string;
   headerClassName?: string;
 };
-/** Optional desktop implementation slots. Native markup remains the default for all
- * legacy and frozen consumers; eligible routes explicitly supply MUI components.
- * Column projection, mobile cards, row actions and domain data have one renderer. */
-export type TaxPayDesktopTableSlots = {
-  Table: ComponentType<ComponentPropsWithoutRef<'table'>>;
-  Head: ComponentType<ComponentPropsWithoutRef<'thead'>>;
-  Body: ComponentType<ComponentPropsWithoutRef<'tbody'>>;
-  Row: ComponentType<ComponentPropsWithoutRef<'tr'>>;
-  HeaderCell: ComponentType<ComponentPropsWithoutRef<'th'>>;
-  Cell: ComponentType<ComponentPropsWithoutRef<'td'>>;
-};
-export type UnifiedDataProps<Row> = {
-  desktopSlots?:TaxPayDesktopTableSlots;
+type UnifiedDataProps<Row> = {
   rows: readonly Row[];
   columns: readonly TaxPayDataColumn<Row>[];
   getRowKey: (row:Row) => string;
@@ -309,19 +278,13 @@ export type UnifiedDataProps<Row> = {
 };
 export function TaxPayDataGrid<Row>({
   rows,columns,getRowKey,variant,ariaLabel,className,testId,mobileTestId,
-  getRowClassName,isSelected,renderMobileCard,onViewRow,toolbar,emptyLabel,loading=false,error,onRetry,pagination,desktopSlots
+  getRowClassName,isSelected,renderMobileCard,onViewRow,toolbar,emptyLabel,loading=false,error,onRetry,pagination
 }:UnifiedDataProps<Row>){
   if(variant==='ledger'||variant==='tabular') {
-    const Table=desktopSlots?.Table??TaxPayUnifiedTable;
-    const Head=desktopSlots?.Head??'thead';
-    const Body=desktopSlots?.Body??'tbody';
-    const Row=desktopSlots?.Row??'tr';
-    const HeaderCell=desktopSlots?.HeaderCell??'th';
-    const Cell=desktopSlots?.Cell??'td';
-    const desktopTable = <Table aria-label={ariaLabel} data-testid={testId}
+    const desktopTable = <TaxPayUnifiedTable aria-label={ariaLabel} data-testid={testId}
       className={merge(variant==='ledger'?'taxpay-unified-table hidden min-w-[840px] w-full text-left text-xs md:table':'taxpay-unified-table hidden min-w-full w-full text-left text-sm md:table',className)}>
-      <Head><Row>{columns.map(column=><HeaderCell scope="col" key={column.key} data-column-key={column.key} className={merge('p-3',column.headerClassName)}>{column.headerContent??column.header}</HeaderCell>)}</Row></Head>
-      <Body>{rows.map(row=><Row key={getRowKey(row)} className={getRowClassName?.(row)??'hover:bg-taxpay-light'}
+      <thead><tr>{columns.map(column=><th scope="col" key={column.key} data-column-key={column.key} className={merge('p-3',column.headerClassName)}>{column.headerContent??column.header}</th>)}</tr></thead>
+      <tbody>{rows.map(row=><tr key={getRowKey(row)} className={getRowClassName?.(row)??'hover:bg-taxpay-light'}
         data-selected={isSelected?.(row)?'true':'false'}
         data-clickable-row={onViewRow?'true':undefined} tabIndex={onViewRow?0:undefined}
         onClick={onViewRow?(event)=>{
@@ -333,13 +296,13 @@ export function TaxPayDataGrid<Row>({
             event.preventDefault();onViewRow(row);
           }
         }:undefined}>
-        {columns.map(column=><Cell key={column.key} data-column-key={column.key} className={merge('p-3',column.cellClassName)}>{column.renderCell(row)}</Cell>)}
-      </Row>)}</Body>
-    </Table>;
+        {columns.map(column=><td key={column.key} data-column-key={column.key} className={merge('p-3',column.cellClassName)}>{column.renderCell(row)}</td>)}
+      </tr>)}</tbody>
+    </TaxPayUnifiedTable>;
     return <>
       {toolbar&&<TaxPayRecordToolbar {...toolbar}/>}
       {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: Loading…</TaxPayTableState>:
-       error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<RecordAction data-mui-coverage="MUI-RECORD-RETRY-TABLE" type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>Retry</RecordAction>}</TaxPayTableState>:
+       error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>Retry</button>}</TaxPayTableState>:
        rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:<>
       {variant==='tabular'?<TaxPayTableViewport className="hidden md:block" role="region" aria-label={ariaLabel} tabIndex={0}>{desktopTable}</TaxPayTableViewport>:desktopTable}
     <ul className="taxpay-mobile-table-cards grid gap-2 p-3 md:hidden" data-testid={mobileTestId} aria-label={ariaLabel}>
@@ -371,7 +334,7 @@ export function TaxPayDataGrid<Row>({
   return <>
     {toolbar&&<TaxPayRecordToolbar {...toolbar}/>}
     {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: Loading…</TaxPayTableState>:
-     error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<RecordAction data-mui-coverage="MUI-RECORD-RETRY-LIST" type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>Retry</RecordAction>}</TaxPayTableState>:
+     error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>Retry</button>}</TaxPayTableState>:
      rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:
     <TaxPayRecordList variant={variant} aria-label={ariaLabel} className={className}
       headers={columns.map(column=>column.header)} data-testid={testId}>
