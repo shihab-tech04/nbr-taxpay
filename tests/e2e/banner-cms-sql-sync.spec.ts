@@ -466,3 +466,39 @@ test('Slider 2 pauses during the existing Other Tax modal', async ({page})=>{
   await page.clock.fastForward(17000);
   await expect(frame).toHaveAttribute('data-active-slide',index!);
 });
+
+test('R07 legacy intro CMS and empty publication keep the approved bilingual income tax CTA and chooser', async ({page})=>{
+  await page.clock.install();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  let rows=banners.map(row=>row.id==='intro'?{...row,action_en:'Pay Tax',action_bn:'কর পরিশোধ'}:row);
+  await page.route('**/rest/v1/taxpay_site_banners**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rows)}));
+  for(const action of ['landing','home-2']){
+    rows=banners.map(row=>row.id==='intro'?{...row,action_en:'Pay Tax',action_bn:'কর পরিশোধ'}:row);
+    await page.goto('/?action='+action+'&lang=en');
+    const frame=page.getByRole('region',{name:'Tax payment service banners'});
+    const primary=frame.getByRole('button',{name:'Pay Income Tax',exact:true});
+    await expect(primary).toBeVisible();
+    await expect(primary).toContainText('Pay Income Tax');
+    await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
+    await primary.click();
+    const chooser=page.getByRole('dialog',{name:'Pay Tax'});
+    await expect(chooser).toBeVisible();
+    await chooser.getByRole('button',{name:'Close payment services'}).click();
+    await setWorkspaceLanguage(page,'bn');
+    const bnFrame=page.getByRole('region',{name:'কর পরিশোধের সেবা ব্যানার'});
+    const bnPay=bnFrame.getByRole('button',{name:'আয়কর পরিশোধ করুন',exact:true});
+    await expect(bnPay).toBeVisible();
+    await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
+    await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toBeVisible();
+    await page.evaluate(async()=>{await document.fonts.ready;});
+    expect(await bnPay.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    rows=[];
+    await advanceBrandingRefresh(page);
+    await expect(bnPay).toBeVisible();
+    await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
+    await setWorkspaceLanguage(page,'en');
+    await expect(primary).toBeVisible();
+    await expect(primary).toContainText('Pay Income Tax');
+  }
+});
