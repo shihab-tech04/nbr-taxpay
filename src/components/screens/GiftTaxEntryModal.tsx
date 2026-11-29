@@ -18,6 +18,7 @@ import {maskTinForDisplay} from '../../services/tinDisplay';
 import {isOptionalReceiptEmailValid} from '../../services/receiptEmail';
 import {amountInTakaWords} from '../../services/amountInWords';
 import {estimateGiftTax, parseGiftValue} from '../../services/giftTaxEstimate';
+import {giftRelationshipEligibility, giftRelationshipConfirmationKey, sampleRelationshipExemptionApplies, GIFT_RELATIONSHIP_LAW_URL} from '../../services/giftTaxRelationshipEligibility';
 import {validGiftDate} from '../../services/giftTaxDate';
 import '../../styles/taxpay-unified-v3.css';
 // Gift Tax can open directly from signed-in navigation, without the public chooser.
@@ -72,6 +73,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   // Candidate identity/relationship is distinct from the selected, committed payment details.
   const [committedDoneeChoice, setCommittedDoneeChoice] = useState('');
   const [committedDoneeOther, setCommittedDoneeOther] = useState('');
+  const [confirmedRelationshipKey, setConfirmedRelationshipKey] = useState<string|null>(null);
   const [editing, setEditing] = useState<Record<Party, boolean>>({donor: false, donee: false});
   const [lastRemoved, setLastRemoved] = useState<{
     party: Party; person: Person; doneeChoice: string; doneeOther: string;
@@ -116,7 +118,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     committedDoneeClass.relationship || null, language, committedDoneeOther);
   const number = (value: number) => new Intl.NumberFormat(bn ? 'bn-BD' : 'en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(value);
   const parsedAmount = parseGiftValue(giftAmount);
-  const estimatedTax = parsedAmount === null ? null : estimateGiftTax(parsedAmount);
+  const relationshipEligibility = giftRelationshipEligibility(committedDoneeClass.tag, committedDoneeClass.relationship, committedDoneeOther);
+  const confirmationKey = giftRelationshipConfirmationKey(added.donor?.tin, added.donee?.tin, committedDoneeClass.tag, committedDoneeClass.relationship, committedDoneeOther);
+  const relationshipExempt = sampleRelationshipExemptionApplies(confirmationKey, confirmedRelationshipKey);
+  const estimatedTax = parsedAmount === null ? null : relationshipExempt ? 0 : estimateGiftTax(parsedAmount);
+  const eligibilityLabel = relationshipExempt ? t('0% — qualifying relationship (sample only)', '০% — যোগ্য সম্পর্ক (শুধু নমুনা)')
+    : relationshipEligibility === 'full_sibling_required' ? t('Confirm full brother or sister', 'আপন ভাই বা বোন নিশ্চিত করুন')
+    : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — confirmation required', 'যোগ্য সম্পর্ক — নিশ্চিতকরণ প্রয়োজন')
+    : t('Relationship exemption not established', 'সম্পর্কভিত্তিক অব্যাহতি প্রতিষ্ঠিত নয়');
   const bothAdded = Boolean(added.donor && added.donee && added.donor.tin !== added.donee.tin && !editing.donor && !editing.donee && committedDoneeValid);
 
   const updateTin = (party: Party, value: string) => {
@@ -152,6 +161,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const removeParty = (party: Party) => {
     const current = added[party];
     if (!current) return;
+    setConfirmedRelationshipKey(null);
     setLastRemoved({party, person: current,
       doneeChoice: committedDoneeChoice, doneeOther: committedDoneeOther});
     setAdded(values => ({...values, [party]: null}));
@@ -206,6 +216,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       setLookupError(current => ({...current, [party]: t('Donor and donee must be different people.', 'দাতা ও গ্রহীতা পৃথক ব্যক্তি হতে হবে।')}));
       return;
     }
+    setConfirmedRelationshipKey(null);
     setAdded(current => ({...current, [party]: match}));
     setEditing(states => ({...states, [party]: false}));
     // Preserve recovery of the other party unless the new selection makes it invalid.
@@ -539,7 +550,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               onChange={event => setRemarks(event.target.value)} placeholder={t('Optional challan remarks', 'ঐচ্ছিক চালান মন্তব্য')} /></div>
         </div>
         {formError && !invalidGiftField && <p role="alert" className="unified-taxpayer-workspace__error">{formError}</p>}
-        <p className="gift-tax-lookup-notice">{t('Estimate assumes the annual ৳20,000 allowance is available. Other exemptions and earlier gifts are not checked.', 'এই হিসাবে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরা হয়েছে। অন্যান্য অব্যাহতি ও আগের দান যাচাই করা হয়নি।')}</p>
+        <p className="gift-tax-lookup-notice">{relationshipExempt
+          ? t('This zero-tax sample assumes the confirmed relationship is true. No official exemption, payment or credit is established.', 'এই শূন্য করের নমুনায় নিশ্চিত করা সম্পর্ক সত্য ধরে নেওয়া হয়েছে। কোনো সরকারি অব্যাহতি, পেমেন্ট বা ক্রেডিট প্রতিষ্ঠিত হয়নি।')
+          : t('Estimate assumes the annual ৳20,000 allowance is available. Other exemptions and earlier gifts are not checked.', 'এই হিসাবে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরা হয়েছে। অন্যান্য অব্যাহতি ও আগের দান যাচাই করা হয়নি।')}</p>
+        <div className="gift-tax-lookup-notice" data-testid="gift-relationship-eligibility">
+          <p role="status">{eligibilityLabel}</p>
+          <p>{t('Gift Tax Act, 1990, section 4(1)(h): parents, children, spouse and full siblings qualify if the relationship is true. Tags alone are not identity evidence.', 'দানকর আইন, ১৯৯০, ধারা ৪(১)(জ): পিতা-মাতা, পুত্র-কন্যা, স্বামী-স্ত্রী ও আপন ভাইবোনের সম্পর্ক সত্য হলে অব্যাহতি প্রযোজ্য। শুধু ট্যাগ পরিচয়ের প্রমাণ নয়।')} <a href={GIFT_RELATIONSHIP_LAW_URL} target="_blank" rel="noopener noreferrer">{t('Read law', 'আইন দেখুন')}</a></p>
+          {confirmationKey && <button type="button" className={secondaryClass} data-testid="gift-relationship-confirm" onClick={() => setConfirmedRelationshipKey(relationshipExempt ? null : confirmationKey)}>{relationshipExempt ? t('Cancel sample confirmation', 'নমুনা নিশ্চিতকরণ বাতিল করুন') : relationshipEligibility === 'full_sibling_required' ? t('Confirm full sibling for sample', 'নমুনার জন্য আপন ভাইবোন নিশ্চিত করুন') : t('Confirm relationship for sample', 'নমুনার জন্য সম্পর্ক নিশ্চিত করুন')}</button>}
+        </div>
       </>,
       <aside className="unified-taxpayer-workspace__rail gift-tax-aside payment-form-summary"
         data-testid="gift-tax-payment-summary">
@@ -554,6 +572,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           {line(t('Donee', 'গ্রহীতা'), added.donee?.name ?? '—')}
           {line(t('Donee TIN', 'গ্রহীতার টিআইএন'), maskTinForDisplay(added.donee?.tin))}
           {added.donee && line(t('Tag / Relationship', 'ট্যাগ / সম্পর্ক'), doneeClassLabel)}
+          {line(t('Relationship exemption', 'সম্পর্কভিত্তিক অব্যাহতি'), <span data-testid="gift-exemption-summary">{eligibilityLabel}</span>)}
         </dl>
       </aside>
     )}
@@ -637,6 +656,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               {line(t('On Behalf Of — challan column 3','যার পক্ষে — চালানের ৩য় কলাম'),added.donor?.name??'—')}
               {line(t('Tax liability belongs to','কর দায় যাঁর'),added.donor?.name??'—')}
               {line(t('Tag / Relationship','ট্যাগ / সম্পর্ক'),doneeClassLabel)}
+              {line(t('Relationship exemption','সম্পর্কভিত্তিক অব্যাহতি'),<span data-testid="gift-exemption-preview">{eligibilityLabel}</span>)}
             </dl>
             <div className="unified-v5-review-total">
               <div className="unified-v5-review-total__row">
