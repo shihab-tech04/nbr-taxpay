@@ -33,6 +33,14 @@ test('Gift Tax SQL payload, owner binding, receipt identity and amount reconcile
  assert.throws(()=>giftTaxStoryInput({...input,estimatedTaxMinor:1},'BKASH',sessionId,'user1'));
 });
 
+test('R03 declared role and claim remain in local recovery but never alter authorized SQL payer mode, receipt or amount',()=>{
+ const declared:GiftTaxPaymentInput={...input,declaredRole:'facilitator',relationshipClaim:'requested'};
+ assert.deepEqual(giftTaxStoryInput(declared,'BKASH',sessionId,'user1'),giftTaxStoryInput(input,'BKASH',sessionId,'user1'));
+ const pending={profileId:'user1',sessionId,input:declared,method:'BKASH'};
+ assert.deepEqual(parsePendingGiftTax(JSON.stringify(pending),{profileId:'user1',paymentSessionId:sessionId}),pending);
+ assert.equal(giftTaxStoryInput(declared,'BKASH',sessionId,'user1').details.payerMode,'SELF');
+});
+
 test('Gift Tax recovery preserves the same input, method and key only for the matching fictional account and session',()=>{
  const preview={profileId:'user1' as const,paymentSessionId:sessionId};
  const pending={profileId:'user1',sessionId,input,method:'BKASH'};
