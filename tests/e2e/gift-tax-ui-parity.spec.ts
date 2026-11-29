@@ -96,8 +96,12 @@ for (const sample of [
     const details = gift.getByTestId('gift-tax-details-form');
     await expect(details).toBeVisible();
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '2');
-    await expect(details.locator('.gift-tax-field-control')).toHaveCount(4);
-    await expect(details.locator('.gift-tax-field-label')).toHaveCount(4);
+    // Approved R04 form: amount, gift date and optional Challan remarks only.
+    await expect(details.locator('.gift-tax-field-control')).toHaveCount(3);
+    await expect(details.locator('.gift-tax-field-label')).toHaveCount(3);
+    expect(await details.locator('.gift-tax-field-control').evaluateAll(fields => fields.map(field => field.id))).toEqual(['gift-tax-amount', 'gift-tax-date', 'gift-tax-remarks']);
+    await expect(details.locator('#gift-tax-description')).toHaveCount(0);
+    await expect(details.locator('label[for="gift-tax-remarks"]')).toHaveText(bn ? 'চালান মন্তব্য (ঐচ্ছিক)' : 'Challan remarks (optional)');
     await expect(details.locator('#gift-tax-amount')).toHaveCSS('font-size', '16px');
     await expect(gift.getByTestId('gift-tax-payment-summary')).toHaveClass(/payment-form-summary/);
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveAttribute('aria-live', 'polite');
