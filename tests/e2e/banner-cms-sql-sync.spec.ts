@@ -484,7 +484,8 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     const chooser=page.getByRole('dialog',{name:'Pay Tax'});
     await expect(chooser).toBeVisible();
     await chooser.getByRole('button',{name:'Close payment services'}).click();
-    await setWorkspaceLanguage(page,'bn');
+    if(action==='home-2')await page.getByRole('button',{name:'Switch to Bangla',exact:true}).click();
+    else await setWorkspaceLanguage(page,'bn');
     const bnFrame=page.getByRole('region',{name:'কর পরিশোধের সেবা ব্যানার'});
     const bnPay=bnFrame.getByRole('button',{name:'আয়কর পরিশোধ করুন',exact:true});
     await expect(bnPay).toBeVisible();
@@ -497,7 +498,8 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     await advanceBrandingRefresh(page);
     await expect(bnPay).toBeVisible();
     await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
-    await setWorkspaceLanguage(page,'en');
+    if(action==='home-2')await page.getByRole('button',{name:'Switch to English',exact:true}).click();
+    else await setWorkspaceLanguage(page,'en');
     await expect(primary).toBeVisible();
     await expect(primary).toContainText('Pay Income Tax');
   }
