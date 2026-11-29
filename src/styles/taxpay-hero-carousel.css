@@ -501,6 +501,11 @@
 /* Preserve a readable Bengali primary label on 320px phones without
  * changing the button's full accessible name. */
 @media (max-width: 360px) {
+  /* R07 full bilingual CTA: wrap within the existing button at narrow widths. */
+  .public-hero-carousel__slide[data-fixed-left="true"] .public-guest-actions .citizen-public-primary {
+    white-space: normal;
+    text-align: center;
+  }
   .public-hero-carousel__slide[data-fixed-left="true"] .public-hero-carousel__pay-full { display: none; }
   .public-hero-carousel__slide[data-fixed-left="true"] .public-hero-carousel__pay-compact { display: inline; }
 }

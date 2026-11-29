@@ -26,8 +26,8 @@ const defaultSlides = [
     descriptionBn: 'যে কর পরিশোধ করতে চান, সেই সেবাটি বেছে নিন। ধাপে ধাপে এগিয়ে পেমেন্টের তথ্য সংরক্ষণ করুন।',
     mobileDescriptionEn: 'Choose, pay and keep your record.',
     mobileDescriptionBn: 'কর দিন, পেমেন্টের তথ্য রাখুন।',
-    actionEn: 'Pay Tax',
-    actionBn: 'কর পরিশোধ',
+    actionEn: 'Pay Income Tax',
+    actionBn: 'আয়কর পরিশোধ করুন',
     image: heroPaymentIllustration,
   },
   {
@@ -169,9 +169,14 @@ function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth
   </picture>;
 }
 
-/** Keep the already-approved small-screen shortcuts only for the original action labels. */
-function compactAction(actual: string, original: string, compact: string): string {
-  return actual === original ? compact : actual;
+/** Normalize only the retired default introductory CTA, not custom CMS copy.
+ * Applies to live CMS, cached publication, and unavailable-banner paths. */
+function incomeTaxHeroAction(action: string | undefined, bn: boolean): string {
+  const value = action?.trim();
+  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax')) {
+    return bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax';
+  }
+  return action!;
 }
 
 function publicBannerImage(path: string | null, fallback: string): string {
@@ -397,7 +402,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
     const fixed = slides.find(slide => !slide.serviceCode) ?? fallbackSlides[0];
     const heading = bn ? fixed.headingBn : fixed.headingEn;
     const mobileHeading = bn ? fixed.mobileHeadingBn : fixed.mobileHeadingEn;
-    const action = bn ? fixed.actionBn : fixed.actionEn;
+    const action = incomeTaxHeroAction(bn ? fixed.actionBn : fixed.actionEn, bn);
     const controls = slides.length > 1 && (
       <div className="home2-slider2__controls" role="group"
         aria-label={bn ? 'ব্যানার পরিবর্তন করুন' : 'Banner navigation'}>
@@ -449,7 +454,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
             </> : (bn ? 'ব্যানারের তথ্য পাওয়া যাচ্ছে না। কর পরিশোধ সেবা চালু আছে।' : 'Banner information is temporarily unavailable. Payment services are still accessible.')}</p>
             <div className="home2-slider2__actions">
               <button type="button" data-testid="home2-pay" className="home2-slider2__pay home2-press"
-                onClick={() => onPayTax()}><WalletCards size={18} aria-hidden="true"/>{slides.length ? action : (bn ? 'কর পরিশোধ' : 'Pay Tax')}</button>
+                onClick={() => onPayTax()}><WalletCards size={18} aria-hidden="true"/>{slides.length ? action : incomeTaxHeroAction(undefined, bn)}</button>
               <button type="button" data-testid="home2-other" className="home2-slider2__other home2-press"
                 onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
             </div>
@@ -484,7 +489,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
             : (bn ? 'ব্যানারের তথ্য পাওয়া যাচ্ছে না। কর পরিশোধ সেবা চালু আছে।' : 'Banner information is temporarily unavailable. Payment services are still accessible.')}</p>
           <div className="citizen-public-hero__actions public-guest-actions">
             <button type="button" className="citizen-public-primary public-guest-action"
-              onClick={() => onPayTax()}>{bn ? 'কর পরিশোধ' : 'Pay Tax'}</button>
+              onClick={() => onPayTax()}>{incomeTaxHeroAction(undefined, bn)}</button>
             <button type="button" className="public-guest-action"
               onClick={onOtherTax}>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
           </div>
@@ -525,7 +530,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         role="region"
         aria-roledescription="carousel"
         aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
-        aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন। কর পরিশোধ ও অন্যান্য করের বোতাম অপরিবর্তিত থাকবে।' : 'Swipe or use the arrow keys to change banner images and colors. Pay Tax and Other Tax remain available on every slide.'}
+        aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন। কর পরিশোধ ও অন্যান্য করের বোতাম অপরিবর্তিত থাকবে।' : 'Swipe or use the arrow keys to change banner images and colors. Pay Income Tax and Other Tax remain available on every slide.'}
         className="public-hero-carousel"
         data-active-slide={activeIndex}
         data-dragging={isSwiping}
@@ -545,7 +550,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
             const intro = !slide.serviceCode;
             const heading = bn ? fixedBanner.headingBn : fixedBanner.headingEn;
             const mobileHeading = bn ? fixedBanner.mobileHeadingBn : fixedBanner.mobileHeadingEn;
-            const action = bn ? fixedBanner.actionBn : fixedBanner.actionEn;
+            const action = incomeTaxHeroAction(bn ? fixedBanner.actionBn : fixedBanner.actionEn, bn);
             // NULL palette preserves the existing approved service tokens.
             const validHex = (value: string | null | undefined) =>
               typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
@@ -599,8 +604,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
                       <>
                           <span className="public-hero-carousel__pay-full">{action}</span>
                           <span className="public-hero-carousel__pay-compact" aria-hidden="true">
-                            {bn ? compactAction(action, fallbackSlides[0].actionBn, 'কর দিন')
-                              : compactAction(action, fallbackSlides[0].actionEn, 'Pay Tax')}
+                            {action}
                           </span>
                       </>
                     </button>
