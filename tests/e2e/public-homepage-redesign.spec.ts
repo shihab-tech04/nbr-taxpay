@@ -16,7 +16,7 @@ test('public homepage temporarily hides payment steps and FAQ, preserving entry 
   await expect(page.locator('.public-info-guides')).toHaveCount(0);
   await expect(page.locator('.public-more-link')).toHaveCount(0);
 
-  await page.locator('.citizen-public-hero__actions').getByRole('button', { name: 'Pay Tax', exact: true }).click();
+  await page.locator('.citizen-public-hero__actions').getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(0);
@@ -123,7 +123,7 @@ test('mobile banner preserves all five conceptual illustrations and fixed paymen
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
   const active = carousel.locator('.public-hero-carousel__slide').nth(1);
-  await expect(active.getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
+  await expect(active.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
   await expect(active.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
