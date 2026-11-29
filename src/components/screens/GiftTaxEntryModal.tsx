@@ -54,7 +54,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const [added, setAdded] = useState<PartyMap>(emptyParties);
   const [lookupError, setLookupError] = useState<Record<Party, string>>({donor: '', donee: ''});
   const [giftAmount, setGiftAmount] = useState('');
-  const [description, setDescription] = useState('');
   const [dateOfGift, setDateOfGift] = useState('');
   const [remarks, setRemarks] = useState('');
   // Same walk-in payer/receipt fields as the approved Taxpayer Final Preview.
@@ -295,7 +294,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         relationship: committedDoneeClass.relationship || null,
         otherLabel: committedDoneeClass.tag === 'others' ? committedDoneeOther.trim() : null},
       giftAmountMinor: giftMinor, estimatedTaxMinor: taxMinor,
-      description, giftDate: dateOfGift, remarks, idempotencyKey: key,
+      // Keep the existing SQL/API string contract; the approved form no longer collects gift description.
+      description: '', giftDate: dateOfGift, remarks, idempotencyKey: key,
       payer: {name:payerName.trim(),phone:receiptPhone,email:receiptEmail.trim(),
         noticeReference:noticeReference.trim(),tin:payerTin},
     };
@@ -530,10 +530,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               onChange={event => {setDateOfGift(event.target.value);setFormError('');setInvalidGiftField(null);}} />
             {invalidGiftField === 'date' && <p id="gift-tax-date-error" role="alert"
               className="unified-taxpayer-workspace__error">{formError}</p>}</div>
-          <div className="gift-tax-details-grid__full"><label htmlFor="gift-tax-description" className="gift-tax-field-label">{t('Gift description', 'দানের বিবরণ')}</label>
-            <input id="gift-tax-description" className={inputClass} maxLength={500} value={description}
-              onChange={event => setDescription(event.target.value)} placeholder={t('Enter gift details', 'দানের বিবরণ লিখুন')} /></div>
-          <div className="gift-tax-details-grid__full"><label htmlFor="gift-tax-remarks" className="gift-tax-field-label">{t('Remarks', 'মন্তব্য')}</label>
+          <div className="gift-tax-details-grid__full"><label htmlFor="gift-tax-remarks" className="gift-tax-field-label">{t('Challan remarks (optional)', 'চালান মন্তব্য (ঐচ্ছিক)')}</label>
             <textarea id="gift-tax-remarks" className={inputClass} rows={2} value={remarks}
               onChange={event => setRemarks(event.target.value)} placeholder={t('Optional challan remarks', 'ঐচ্ছিক চালান মন্তব্য')} /></div>
         </div>
@@ -632,7 +629,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               </table>
             </div>
             <dl className="gift-tax-approved-extra">
-              {line(t('Gift description','দানের বিবরণ'),description||'—')}
               {line(t('Through — challan column 2','মাধ্যম — চালানের ২য় কলাম'),added.donee?.name??'—')}
               {line(t('On Behalf Of — challan column 3','যার পক্ষে — চালানের ৩য় কলাম'),added.donor?.name??'—')}
               {line(t('Tax liability belongs to','কর দায় যাঁর'),added.donor?.name??'—')}
