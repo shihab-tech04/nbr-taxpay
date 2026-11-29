@@ -323,6 +323,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       giftAmountMinor: giftMinor, estimatedTaxMinor: taxMinor,
       // Keep the existing SQL/API string contract; the approved form no longer collects gift description.
       description: '', giftDate: dateOfGift, remarks, idempotencyKey: key,
+      declaredRole, relationshipClaim:relationshipExempt?'confirmed_sample':claimRequested?'requested':'not_claimed',
       payer: {name:payerName.trim(),phone:receiptPhone,email:receiptEmail.trim(),
         noticeReference:noticeReference.trim(),tin:payerTin},
     };
