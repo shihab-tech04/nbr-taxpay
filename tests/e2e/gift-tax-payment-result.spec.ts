@@ -122,8 +122,12 @@ for(const sample of [
     await expect(claim).not.toBeChecked();
     await expect(conditions).toBeHidden();
     await claim.check();
+    await entryConfirm.click();
     await next.click();
     await expect(gift.getByTestId('gift-role-summary')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
+    await expect(gift.getByTestId('gift-exemption-summary')).toContainText(bn?'০%':'0%');
+    await expect(gift.getByTestId('gift-claim-summary')).toHaveText(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only');
+    await gift.getByTestId('gift-relationship-confirm').click();
     await expect(gift.getByTestId('gift-claim-summary')).toContainText(bn?'প্রযোজ্য হয়নি':'not applied');
     await gift.locator('#gift-tax-amount').fill('2500000');
     await gift.locator('#gift-tax-date').fill('2025-01-15');
