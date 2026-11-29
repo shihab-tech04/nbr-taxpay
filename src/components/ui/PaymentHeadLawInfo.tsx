@@ -14,6 +14,7 @@ export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, cla
   const trigger = useRef<HTMLButtonElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  const touchClose = useRef(false);
   const [open, setOpen] = useState(false);
   const bn = language === 'bn';
   const reference = getPaymentHeadLawReference(headId, sourceCode, language);
@@ -92,13 +93,19 @@ export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, cla
       aria-expanded={open} aria-describedby={open ? id : undefined}
       onPointerEnter={event => { if (event.pointerType === 'mouse') show(); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') scheduleClose(); }}
+      onPointerDown={event => { touchClose.current = event.pointerType === 'touch' && open; }}
       onFocus={show} onBlur={close}
-      onClick={event => { event.stopPropagation(); show(); }}>
+      onClick={event => {
+        event.stopPropagation();
+        if (touchClose.current) close(); else show();
+        touchClose.current = false;
+      }}>
       <Info size={16} aria-hidden="true" />
     </button>
     {open && createPortal(
       <span ref={tooltip} id={id} role="tooltip" data-testid="payment-head-law-tooltip"
         data-law-status={reference ? 'reference-verified' : 'unverified'}
+        data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl}
         className="block rounded-lg border border-slate-200 bg-white p-3 text-left text-xs font-normal leading-relaxed text-slate-700 shadow-lg"
         style={{position:'fixed',zIndex:3000,visibility:'hidden',maxHeight:'calc(100dvh - 24px)',overflowY:'auto'}}
         onPointerEnter={clearClose} onPointerLeave={scheduleClose}>
@@ -108,7 +115,7 @@ export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, cla
           <strong className="mt-2 block">{bn ? 'আয়কর আইন, ২০২৩ — ধারা ' : 'Income Tax Act, 2023 — Section '}{reference.section}</strong>
           <strong className="block">{reference.title}</strong>
           <span className="mt-1 block">{reference.description}</span>
-          <span className="mt-2 block">{bn ? 'উৎস: বাংলাদেশ কোড (৩০ নভেম্বর ২০২৬)। করদাতার ক্ষেত্রে প্রযোজ্যতা পৃথকভাবে যাচাই করুন।' : 'Source: Laws of Bangladesh (30 November 2026). Confirm applicability to the taxpayer separately.'}</span>
+          <span className="mt-2 block">{bn ? 'উৎস: বাংলাদেশ কোড (৩০ নভেম্বর ২০২৬)। এটি সংশ্লিষ্ট আইনের তথ্য, অনুমোদিত এনবিআর খাত-ম্যাপিং নয়। করদাতার ক্ষেত্রে প্রযোজ্যতা পৃথকভাবে যাচাই করুন।' : 'Source: Laws of Bangladesh (30 November 2026). Related statutory provision, not an approved NBR head mapping. Confirm taxpayer applicability separately.'}</span>
         </> : <span className="mt-2 block">{bn ? 'বর্তমান আইনের সঙ্গে এই খাতের সম্পর্ক যাচাই করা হয়নি। মূল কোডকে বর্তমান আইনের ধারা হিসেবে ব্যবহার করবেন না।' : 'The current statutory mapping for this head has not been verified. Do not treat the source code as a current statutory section.'}</span>}
       </span>, document.body)}
   </>;
