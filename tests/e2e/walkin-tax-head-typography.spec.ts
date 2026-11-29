@@ -56,6 +56,7 @@ test('approved Payment Head group typography and selection survive desktop/mobil
 
   await page.setViewportSize({ width: 320, height: 900 });
   await returnGroup.locator('summary').click();
+  await expect(returnGroup.locator('[data-head-row="125"] > label')).not.toContainText(/Section 17[34]|Can be combined with other tax heads|ধারা ১৭[৩৪]|অন্যান্য কর খাতের সঙ্গে পরিশোধ করা যায়/);
   await returnGroup.getByTestId('unified-v5-return-checkbox').check();
   await expect(returnGroup.locator('.other-tax-category-trigger__selected')).toContainText('1 selected');
   const allocation = returnGroup.getByTestId('other-tax-line');
