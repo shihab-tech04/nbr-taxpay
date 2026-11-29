@@ -63,7 +63,7 @@ for (const locale of ['en', 'bn'] as const) {
     await nextDetails.click();
     await expect(gift.getByTestId('gift-tax-details-form')).toBeVisible();
     await gift.locator('#gift-tax-amount').fill('2500000');
-    await gift.locator('#gift-tax-description').fill('Gift of property');
+    await expect(gift.locator('#gift-tax-description')).toHaveCount(0);
     await gift.locator('#gift-tax-date').fill('2025-01-15');
     await gift.locator('#gift-tax-remarks').fill('Gift tax review');
     await expect(gift.getByTestId('gift-tax-estimate')).toContainText(bn ? '২,৭২,০০০' : '2,72,000');

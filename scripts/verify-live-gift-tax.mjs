@@ -126,7 +126,7 @@ try{
       const details=gift.getByTestId('gift-tax-details-form');
       await expect(details).toBeVisible();
       await details.locator('#gift-tax-amount').fill('2500000');
-      await details.locator('#gift-tax-description').fill('Synthetic family gift');
+      await expect(details.locator('#gift-tax-description')).toHaveCount(0);
       await details.locator('#gift-tax-remarks').fill('Gift Tax production UX acceptance only');
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':
         'Continue to Final Preview'}).click();
