@@ -42,7 +42,7 @@ test('approved fixed banner keeps three service destinations without inventing G
   await expect(gift).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'Pay Tax'})).toHaveCount(0);
 });
-test('walk-in head catalogue reuses compact accordion and keeps Return in the shared editor',async({page})=>{
+test('walk-in head catalogue reuses compact accordion and keeps Return in the shared editor',async({page,isMobile})=>{
   await page.goto('/?action=landing&lang=en');
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
@@ -61,6 +61,36 @@ test('walk-in head catalogue reuses compact accordion and keeps Return in the sh
   const group=catalogue.getByTestId('unified-v5-return-group');
   await group.locator('summary').click();
   await expect(group).toHaveAttribute('open','');
+  const info=group.getByTestId('payment-head-law-info');
+  const tip=page.getByTestId('payment-head-law-tooltip');
+  await info.scrollIntoViewIfNeeded();
+  if(!isMobile){
+    await info.hover();
+    await expect(tip).toBeVisible();
+    await page.mouse.move(0,0);
+    await expect(tip).toHaveCount(0);
+  }
+  await info.focus();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText('Section 173–174');
+  await expect(tip).toHaveAttribute('data-law-status','reference-verified');
+  await expect(dialog.getByTestId('unified-v5-return-checkbox')).not.toBeChecked();
+  const box=await tip.boundingBox();
+  const viewport=page.viewportSize();
+  if(box && viewport){
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x+box.width).toBeLessThanOrEqual(viewport.width+1);
+    expect(box.y+box.height).toBeLessThanOrEqual(viewport.height+1);
+  }
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  if(isMobile) await info.tap(); else await info.click();
+  await expect(tip).toBeVisible();
+  await expect(dialog.getByTestId('unified-v5-return-checkbox')).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
   await dialog.getByTestId('unified-v5-return-checkbox').check();
   await expect(group.getByTestId('unified-v5-return-amount')).toBeVisible();
   await expect(group.locator('.other-tax-category-trigger__selected')).toContainText('1 selected');

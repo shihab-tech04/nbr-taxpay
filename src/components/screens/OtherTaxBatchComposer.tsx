@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ListChecks, Plus, Search, Trash2 } from 'lucide-react';
 import { SuggestedAmountInfo } from '../ui/SuggestedAmountInfo';
+import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { paymentAmountSuggestionFor } from '../../services/paymentAmountSuggestions';
 import type { DemoUserId } from '../../data/demoUsers';
 import { V11_SOURCE_HEADS } from '../../data/v11SourceHeads';
@@ -475,8 +476,8 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                       const availableYears = OTHER_TAX_YEARS.filter(year => !headLines.some(line => line.assessmentYear === year));
                       return <li key={head.id} data-head-row={head.id} data-invalid={invalid ? 'true' : undefined}
                         data-highlighted={focused ? 'true' : undefined}
-                        className={invalid ? 'other-tax-row--invalid' : focused ? 'other-tax-row--focused' : 'bg-white'}>
-                        <label className={`flex gap-3 items-start px-3 py-3 ${blocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                        className={'relative ' + (invalid ? 'other-tax-row--invalid' : focused ? 'other-tax-row--focused' : 'bg-white')}>
+                        <label className={`flex gap-3 items-start px-3 py-3 pr-12 ${blocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
                           <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#2c5ead]"
                             checked={headLines.length > 0} disabled={blocked}
                             data-testid={head.id === RETURN_HEAD_ID && allowMixedReturn ? 'unified-v5-return-checkbox' : undefined}
@@ -494,6 +495,8 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                             </span>}
                           </span>
                         </label>
+                        <PaymentHeadLawInfo headId={head.id} sourceCode={head.codeEn} headName={bn ? head.bn || head.en : head.en}
+                          language={language} className="absolute right-2 top-2" />
                         {headLines.map(line => {
                           const amountId = 'other-tax-amount-' + line.id;
                           const lineInvalid = Boolean(error && isIncomplete(line));

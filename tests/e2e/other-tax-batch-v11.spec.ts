@@ -1069,6 +1069,20 @@ test('F-039 Bengali saved-and-one-time recipient selection preserves the saved l
   await expect(oneTime.getByTestId('confirmed-one-time-taxpayer')).toContainText('444*********');
   await expect(picker.getByTestId('beneficiary-list-accordion')).not.toContainText('444444444444');
   await expect(selected).toBeChecked();
+  await dialog.getByRole('button',{name:'খাত ও পরিমাণে এগিয়ে যান'}).click();
+  const batch=dialog.getByTestId('other-tax-batch');
+  const group=batch.locator('details[data-head-group="Advance Tax"]');
+  await group.locator('summary').click();
+  const row=group.locator('[data-head-row="121"]');
+  const info=row.getByTestId('payment-head-law-info');
+  await info.click();
+  const tip=page.getByTestId('payment-head-law-tooltip');
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText('ধারা ১৫৪–১৫৫');
+  await expect(row.getByRole('checkbox')).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(dialog).toBeVisible();
   expect(writes).toEqual([]);
 });
 

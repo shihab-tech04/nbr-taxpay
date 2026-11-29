@@ -1,0 +1,122 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Info } from 'lucide-react';
+import type { Language } from '../../types/tax';
+import { getPaymentHeadLawReference } from '../../data/paymentHeadLawReferences';
+
+type Props = { headId: number; sourceCode: string; headName: string; language: Language; className?: string };
+
+/** Shared, read-only legal reference. Keep the info control outside selection labels.
+ * Portal positioning avoids clipping by the modal's independently scrolling rails.
+ */
+export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, className = '' }: Props) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const tooltip = useRef<HTMLSpanElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const touchClose = useRef(false);
+  const [open, setOpen] = useState(false);
+  const bn = language === 'bn';
+  const reference = getPaymentHeadLawReference(headId, sourceCode, language);
+  const clearClose = () => {
+    if (timer.current !== undefined) window.clearTimeout(timer.current);
+    timer.current = undefined;
+  };
+  const show = () => { clearClose(); setOpen(true); };
+  const close = () => { clearClose(); setOpen(false); };
+  const scheduleClose = () => {
+    clearClose();
+    timer.current = window.setTimeout(() => {
+      if (document.activeElement !== trigger.current) setOpen(false);
+    }, 160);
+  };
+
+  useEffect(() => () => {
+    if (timer.current !== undefined) window.clearTimeout(timer.current);
+  }, []);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const anchor = trigger.current;
+      const panel = tooltip.current;
+      if (!anchor || !panel) return;
+      const a = anchor.getBoundingClientRect();
+      if (a.bottom <= 0 || a.top >= window.innerHeight || a.right <= 0 || a.left >= window.innerWidth) {
+        setOpen(false);
+        return;
+      }
+      const gap = 8;
+      const margin = 12;
+      const width = Math.min(320, window.innerWidth - margin * 2);
+      panel.style.width = width + 'px';
+      const height = panel.getBoundingClientRect().height;
+      const left = Math.max(margin, Math.min(a.left, window.innerWidth - width - margin));
+      const preferredTop = a.bottom + gap + height <= window.innerHeight - margin ? a.bottom + gap : a.top - gap - height;
+      panel.style.left = left + 'px';
+      panel.style.top = Math.max(margin, Math.min(preferredTop, window.innerHeight - height - margin)) + 'px';
+      panel.style.visibility = 'visible';
+    };
+    const outside = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !trigger.current?.contains(target) && !tooltip.current?.contains(target)) setOpen(false);
+    };
+    // Closing a tooltip must not close the containing payment modal.
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setOpen(false);
+      }
+    };
+    const scroll = (event: Event) => {
+      if (event.target instanceof Node && tooltip.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    place();
+    window.addEventListener('resize', place);
+    document.addEventListener('scroll', scroll, true);
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', keydown, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      document.removeEventListener('scroll', scroll, true);
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', keydown, true);
+    };
+  }, [open]);
+
+  return <>
+    <button ref={trigger} type="button"
+      className={'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-taxpay-primary hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' + className}
+      data-testid="payment-head-law-info" data-law-head-id={headId}
+      aria-label={(bn ? 'আইনি তথ্য: ' : 'Law information: ') + sourceCode + ' — ' + headName}
+      aria-expanded={open} aria-describedby={open ? id : undefined}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') show(); }}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') scheduleClose(); }}
+      onPointerDown={event => { touchClose.current = event.pointerType === 'touch' && open; }}
+      onFocus={show} onBlur={close}
+      onClick={event => {
+        event.stopPropagation();
+        if (touchClose.current) close(); else show();
+        touchClose.current = false;
+      }}>
+      <Info size={16} aria-hidden="true" />
+    </button>
+    {open && createPortal(
+      <span ref={tooltip} id={id} role="tooltip" data-testid="payment-head-law-tooltip"
+        data-law-status={reference ? 'reference-verified' : 'unverified'}
+        data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl}
+        className="block rounded-lg border border-slate-200 bg-white p-3 text-left text-xs font-normal leading-relaxed text-slate-700 shadow-lg"
+        style={{position:'fixed',zIndex:3000,visibility:'hidden',maxHeight:'calc(100dvh - 24px)',overflowY:'auto'}}
+        onPointerEnter={clearClose} onPointerLeave={scheduleClose}>
+        <strong className="block text-sm text-taxpay-dark">{bn ? 'আইনি তথ্য' : 'Law information'}</strong>
+        <span className="mt-1 block">{bn ? 'মূল খাতের কোড: ' : 'Source head code: '}{sourceCode} — {headName}</span>
+        {reference ? <>
+          <strong className="mt-2 block">{bn ? 'আয়কর আইন, ২০২৩ — ধারা ' : 'Income Tax Act, 2023 — Section '}{reference.section}</strong>
+          <strong className="block">{reference.title}</strong>
+          <span className="mt-1 block">{reference.description}</span>
+          <span className="mt-2 block">{bn ? 'উৎস: বাংলাদেশ কোড (৩০ নভেম্বর ২০২৬)। এটি সংশ্লিষ্ট আইনের তথ্য, অনুমোদিত এনবিআর খাত-ম্যাপিং নয়। করদাতার ক্ষেত্রে প্রযোজ্যতা পৃথকভাবে যাচাই করুন।' : 'Source: Laws of Bangladesh (30 November 2026). Related statutory provision, not an approved NBR head mapping. Confirm taxpayer applicability separately.'}</span>
+        </> : <span className="mt-2 block">{bn ? 'বর্তমান আইনের সঙ্গে এই খাতের সম্পর্ক যাচাই করা হয়নি। মূল কোডকে বর্তমান আইনের ধারা হিসেবে ব্যবহার করবেন না।' : 'The current statutory mapping for this head has not been verified. Do not treat the source code as a current statutory section.'}</span>}
+      </span>, document.body)}
+  </>;
+}
