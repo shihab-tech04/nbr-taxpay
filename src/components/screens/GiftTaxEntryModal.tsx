@@ -18,7 +18,8 @@ import {lookupSampleTaxpayer} from '../../services/sampleTaxpayerLookup';
 import {maskTinForDisplay} from '../../services/tinDisplay';
 import {isOptionalReceiptEmailValid} from '../../services/receiptEmail';
 import {amountInTakaWords} from '../../services/amountInWords';
-import {estimateGiftTax, parseGiftValue} from '../../services/giftTaxEstimate';
+import {giftTaxBreakdown, parseGiftValue} from '../../services/giftTaxEstimate';
+import {GiftTaxSlabBreakdown} from './GiftTaxSlabBreakdown';
 import {giftRelationshipEligibility, giftRelationshipConfirmationKey, sampleRelationshipExemptionApplies, GIFT_RELATIONSHIP_LAW_URL} from '../../services/giftTaxRelationshipEligibility';
 import {validGiftDate} from '../../services/giftTaxDate';
 import '../../styles/taxpay-unified-v3.css';
@@ -133,7 +134,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(relationshipExempt){setConfirmedRelationshipKey(null);return;}
     setClaimRequested(true);setConfirmedRelationshipKey(confirmationKey);
   };
-  const estimatedTax = parsedAmount === null ? null : relationshipExempt ? 0 : estimateGiftTax(parsedAmount);
+  // Current simulation has no verified annual donor history. Use the existing explicit zero-prior-gift assumption.
+  const breakdown=parsedAmount===null?null:giftTaxBreakdown(parsedAmount,relationshipExempt);
+  const estimatedTax=breakdown===null?null:breakdown.taxMinor/100;
   const eligibilityLabel = relationshipExempt ? t('0% — qualifying relationship (sample only)', '০% — যোগ্য সম্পর্ক (শুধু নমুনা)')
     : relationshipEligibility === 'full_sibling_required' ? t('Confirm full brother or sister', 'আপন ভাই বা বোন নিশ্চিত করুন')
     : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — confirmation required', 'যোগ্য সম্পর্ক — নিশ্চিতকরণ প্রয়োজন')
@@ -593,6 +596,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           {line(t('Declared role','ঘোষিত ভূমিকা'),<span data-testid="gift-role-summary">{declaredRoleLabel}</span>)}
           {line(t('Exemption claim','অব্যাহতির দাবি'),<span data-testid="gift-claim-summary">{claimStatusLabel}</span>)}
         </dl>
+        <GiftTaxSlabBreakdown breakdown={breakdown} language={language} formatAmount={number}/>
       </aside>
     )}
 
