@@ -21,7 +21,7 @@ import {amountInTakaWords} from '../../services/amountInWords';
 import {giftTaxBreakdown, parseGiftValue} from '../../services/giftTaxEstimate';
 import {GiftTaxSlabBreakdown} from './GiftTaxSlabBreakdown';
 import {giftRelationshipEligibility, giftRelationshipConfirmationKey, sampleRelationshipExemptionApplies, GIFT_RELATIONSHIP_LAW_URL} from '../../services/giftTaxRelationshipEligibility';
-import {validGiftDate} from '../../services/giftTaxDate';
+import {giftTaxAssessmentYear,validGiftDate} from '../../services/giftTaxDate';
 import '../../styles/taxpay-unified-v3.css';
 // Gift Tax can open directly from signed-in navigation, without the public chooser.
 // Load the service-owned grid/control styles on every entry path.
@@ -137,6 +137,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   // Current simulation has no verified annual donor history. Use the existing explicit zero-prior-gift assumption.
   const breakdown=parsedAmount===null?null:giftTaxBreakdown(parsedAmount,relationshipExempt);
   const estimatedTax=breakdown===null?null:breakdown.taxMinor/100;
+  const assessmentYear=giftTaxAssessmentYear(dateOfGift);
+  const appliedRates=breakdown?.slabs.filter(slab=>slab.taxableMinor>0).map(slab=>new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(slab.rate)+'%')??[];
+  const previewRateLabel=breakdown===null?'—':breakdown.relationshipExempt?(bn?'০%':'0%'):appliedRates.length?appliedRates.join(' / '):t('Not applicable — no taxable amount','প্রযোজ্য নয় — করযোগ্য পরিমাণ নেই');
   const eligibilityLabel = relationshipExempt ? t('0% — qualifying relationship (sample only)', '০% — যোগ্য সম্পর্ক (শুধু নমুনা)')
     : relationshipEligibility === 'full_sibling_required' ? t('Confirm full brother or sister', 'আপন ভাই বা বোন নিশ্চিত করুন')
     : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — confirmation required', 'যোগ্য সম্পর্ক — নিশ্চিতকরণ প্রয়োজন')
@@ -658,19 +661,19 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                   <th>{t('Amount','পরিমাণ')}</th>
                 </tr></thead>
                 <tbody>
-                  <tr className="unified-v3-review__owner"><td colSpan={3}>
+                  <tr className="unified-v3-review__owner" data-testid="gift-preview-donor"><td colSpan={3}>
                     <strong>{added.donor?.name} · {t('Donor (tax-liable)','দাতা (করদায়ী)')}</strong>
                     <span>{maskTinForDisplay(added.donor?.tin)}</span>
                   </td></tr>
                   <tr><td>{t('Gift Tax — estimated only','দানকর — শুধু আনুমানিক')}</td>
                     <td>{dateOfGift}</td>
                     <td>{'৳ '+number(estimatedTax??0)}</td></tr>
-                  <tr className="unified-v3-review__owner"><td colSpan={3}>
+                  <tr className="unified-v3-review__owner" data-testid="gift-preview-donee"><td colSpan={3}>
                     <strong>{added.donee?.name} · {t('Donee','গ্রহীতা')}</strong>
                     <span>{maskTinForDisplay(added.donee?.tin)} · {doneeClassLabel}</span>
                   </td></tr>
-                  <tr><td>{t('Gift amount','দানের পরিমাণ')}</td><td>{dateOfGift}</td>
-                    <td>{'৳ '+number(parsedAmount??0)}</td></tr>
+                  <tr><td>{t('Gift amount','দানের পরিমাণ')}</td><td data-testid="gift-preview-date">{dateOfGift}</td>
+                    <td data-testid="gift-preview-gift-amount">{'৳ '+number(parsedAmount??0)}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -682,11 +685,19 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               {line(t('Relationship exemption','সম্পর্কভিত্তিক অব্যাহতি'),<span data-testid="gift-exemption-preview">{eligibilityLabel}</span>)}
               {line(t('Declared role','ঘোষিত ভূমিকা'),<span data-testid="gift-role-preview">{declaredRoleLabel}</span>)}
               {line(t('Exemption claim','অব্যাহতির দাবি'),<span data-testid="gift-claim-preview">{claimStatusLabel}</span>)}
+              {line(t('Donor tax zone','দাতার কর অঞ্চল'),<span data-testid="gift-preview-zone">{t('Not verified','যাচাই হয়নি')}</span>)}
+              {line(t('Donor tax circle','দাতার কর সার্কেল'),<span data-testid="gift-preview-circle">{t('Not verified','যাচাই হয়নি')}</span>)}
+              {line(t('Assessment Year (sample)','করবর্ষ (নমুনা)'),<span data-testid="gift-preview-assessment-year">{assessmentYear??'—'}</span>)}
+              {line(t('Applicable Gift Tax rates','প্রযোজ্য দানকরের হার'),<span data-testid="gift-preview-rates">{previewRateLabel}</span>)}
+              {line(t('Exempted amount','অব্যাহতিপ্রাপ্ত পরিমাণ'),<span data-testid="gift-preview-exempt">{breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100)}</span>)}
+              {line(t('Taxable amount','করযোগ্য পরিমাণ'),<span data-testid="gift-preview-taxable">{breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100)}</span>)}
             </dl>
+            <p className="gift-tax-lookup-notice" data-testid="gift-preview-metadata-notice">{t('The sample lookup cannot verify the donor’s tax zone or circle. The assessment year is projected from the gift date; the calculation is not an official assessment.','নমুনা অনুসন্ধানে দাতার কর অঞ্চল বা সার্কেল যাচাই করা যায় না। দানের তারিখ থেকে করবর্ষ নির্ধারণ করা হয়েছে; এই হিসাব সরকারি কর নির্ধারণ নয়।')}</p>
+            <GiftTaxSlabBreakdown breakdown={breakdown} language={language} formatAmount={number}/>
             <div className="unified-v5-review-total">
               <div className="unified-v5-review-total__row">
                 <strong>{t('Estimated Gift Tax total','আনুমানিক দানকরের মোট')}</strong>
-                <output>{'৳ '+number(estimatedTax??0)}</output>
+                <output data-testid="gift-preview-payable">{'৳ '+number(estimatedTax??0)}</output>
               </div>
               <p>{amountInTakaWords(estimatedTax,language)??'—'}</p>
             </div>

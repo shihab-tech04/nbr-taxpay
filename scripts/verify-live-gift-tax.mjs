@@ -229,6 +229,24 @@ try{
       await expect(review.getByTestId('gift-claim-preview')).toContainText(bn?'প্রযোজ্য হয়নি':'not applied');
       await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow','3');
       await expect(review.getByTestId('unified-v3-gift-payment-details')).toBeVisible();
+      await expect(review.getByTestId('gift-preview-donor')).toContainText(bn?'ইউজার 1':'User 1');
+      await expect(review.getByTestId('gift-preview-donor')).toContainText('111*********');
+      await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'ইউজার 2':'User 2');
+      await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
+      await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
+      await expect(review.getByTestId('gift-preview-zone')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
+      await expect(review.getByTestId('gift-preview-circle')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
+      await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
+      await expect(review.getByTestId('gift-preview-date')).toHaveText('2025-01-15');
+      await expect(review.getByTestId('gift-preview-gift-amount')).toHaveText(money(2500000));
+      await expect(review.getByTestId('gift-preview-rates')).toHaveText(bn?'৫% / ১০% / ১৫%':'5% / 10% / 15%');
+      await expect(review.getByTestId('gift-preview-exempt')).toHaveText(money(20000));
+      await expect(review.getByTestId('gift-preview-taxable')).toHaveText(money(2480000));
+      await expect(review.getByTestId('gift-preview-payable')).toHaveText(money(272000));
+      const previewSlabs=review.getByTestId('gift-tax-slab-breakdown');
+      await previewSlabs.locator('summary').click();
+      await expect(previewSlabs.getByTestId('gift-slab-total')).toHaveText(money(272000));
+      await previewSlabs.locator('summary').click();
       await expect(review.getByRole('heading',{name:bn?'পরিশোধকারী ও রসিদের তথ্য':'Payer and receipt details'})).toBeVisible();
       await expect(review.locator('#gift-tax-final-remarks')).toHaveValue('Gift Tax production UX acceptance only');
       await expect(review.locator('.gift-tax-approved-table')).not.toContainText('111111111111');
@@ -237,6 +255,42 @@ try{
       await review.locator('#gift-review-phone').fill('01712345678');
       await review.locator('#gift-review-email').fill('sample@example.com');
       await review.locator('#gift-review-reference').fill('GIFT-UX-ACCEPTANCE');
+      await gift.getByRole('button',{name:bn?'দানের তথ্য সম্পাদনা':'Edit gift information'}).click();
+      await gift.locator('#gift-tax-date').fill('2025-07-01');
+      await gift.locator('#gift-tax-amount').fill('4520000');
+      await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
+      await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2026-27');
+      await expect(review.getByTestId('gift-preview-rates')).toHaveText(bn?'৫% / ১০% / ১৫% / ২০%':'5% / 10% / 15% / 20%');
+      await expect(review.getByTestId('gift-preview-payable')).toHaveText(money(625000));
+      await gift.getByRole('button',{name:bn?'দানের তথ্য সম্পাদনা':'Edit gift information'}).click();
+      await gift.locator('#gift-tax-date').fill('2025-01-15');
+      await gift.locator('#gift-tax-amount').fill('2500000');
+      await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
+      await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
+      await expect(review.getByTestId('gift-preview-payable')).toHaveText(money(272000));
+      await expect(review.locator('#gift-review-payer-name')).toHaveValue('Sample Payer');
+      await expect(review.locator('#gift-review-phone')).toHaveValue('01712345678');
+      await expect(review.locator('#gift-review-email')).toHaveValue('sample@example.com');
+      await expect(review.locator('#gift-review-reference')).toHaveValue('GIFT-UX-ACCEPTANCE');
+      await expect(review.locator('#gift-tax-final-remarks')).toHaveValue('Gift Tax production UX acceptance only');
+      // The approved mobile preview now uses three cells, not the retired th/td table.
+      // Protect actual text geometry, including the full-width label and the date/amount row.
+      if(mobile){
+        const table=review.locator('.gift-tax-approved-table');
+        const rows=table.locator('tbody tr:not(.unified-v3-review__owner)');
+        await expect(rows).toHaveCount(2);
+        for(const row of await rows.all()){
+          const cells=row.locator('td');
+          await expect(cells).toHaveCount(3);
+          const [label,date,amount]=await Promise.all([0,1,2].map(i=>cells.nth(i).boundingBox()));
+          if(!label||!date||!amount||label.width<160||date.width<70||amount.width<55||
+             label.y+label.height>date.y+2||label.y+label.height>amount.y+2||
+             date.x+date.width>amount.x+2||
+             Math.abs(date.y-amount.y)>2){
+            throw new Error('Gift Tax mobile preview unreadable or overlapping cells: '+JSON.stringify({label,date,amount}));
+          }
+        }
+      }
       const previewOverflow=await body.evaluate(element=>element.scrollWidth-element.clientWidth);
       if(previewOverflow>2)throw new Error('Final review horizontal overflow: '+previewOverflow);
       await gift.screenshot({path:'test-results/live-gift-tax-preview-'+sample.name+'.png',
@@ -260,6 +314,7 @@ try{
       const receipt=gift.getByTestId('gift-tax-simulation-receipt');
       await expect(receipt).toBeVisible();
       await expect(receipt).toContainText('SIM-GIFT-');
+      await expect(receipt).toContainText('2025-26');
       await expect(receipt).toContainText('Gift Tax production UX acceptance only');
       await expect(receipt).toContainText(bn?'শুধু সিমুলেশন':'SIMULATION ONLY');
       await gift.screenshot({path:'test-results/live-gift-tax-receipt-'+sample.name+'.png',
@@ -296,6 +351,10 @@ try{
       await expect(gift.getByTestId('gift-exemption-preview')).toContainText(bn?'০%':'0%');
       await expect(gift.getByTestId('gift-claim-preview')).toHaveText(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only');
       await expect(gift.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
+      await expect(review.getByTestId('gift-preview-rates')).toHaveText(bn?'০%':'0%');
+      await expect(review.getByTestId('gift-preview-exempt')).toHaveText(money(2500000));
+      await expect(review.getByTestId('gift-preview-taxable')).toHaveText(money(0));
+      await expect(review.getByTestId('gift-preview-payable')).toHaveText(money(0));
       watchWrites=true;
       await gift.getByRole('button',{name:bn?'করবিহীন পর্যালোচনা শেষ করুন':'Finish no-tax review'}).click();
       await expect(gift.getByTestId('gift-tax-payment-result')).toBeVisible();
@@ -332,6 +391,7 @@ try{
       await expect(confirm).toHaveCount(0);
       await expect(estimate).toContainText(bn?'২,৭২,০০০':'2,72,000');
       if(await body.evaluate(element=>element.scrollWidth-element.clientWidth)>2)throw new Error('R02 details horizontal overflow');
+      console.log('PASS: deployed R05 final preview, masked identities, explicit unverified jurisdiction, assessment-year boundary, reconciled rates/totals and payer/remarks retention '+sample.name);
       console.log('PASS: deployed R04 three fields, accessible collapse/expand, progressive slab amounts, allowance boundaries, exemption recalculation and no financial writes '+sample.name);
       console.log('PASS: deployed R03 exclusive role selection, conditional claim, revoked confirmation, recovery, preview and ineligible relationship '+sample.name);
       console.log('PASS: deployed R02 relationship qualification, confirmed zero estimate, cancellation, sibling clarification, changed relationship and no financial writes '+sample.name);
