@@ -8,7 +8,7 @@ const route=(action,lang='en')=>{const u=new URL(base);u.searchParams.set('actio
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
- const languageToggle=page.locator('button.citizen-language.citizen-desktop-control');
+ const languageToggle=page.locator('button.citizen-language:visible').first();
  let initialLanguage=null;
  let runError=null;
  const visibleLanguage=async()=>{
@@ -55,6 +55,15 @@ try{
   const workspace=page.getByTestId('user1-synthetic-workspace');
   await page.goto(route('ledger','en'),{waitUntil:'domcontentloaded',timeout:45000});
   await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
+  const languageControlCount=await page.locator('button.citizen-language').count();
+  const navigationState=await page.evaluate(()=>({
+   action:new URL(location.href).searchParams.get('action'),
+   headerCount:document.querySelectorAll('.citizen-header').length,
+   languageControlCount:document.querySelectorAll('button.citizen-language').length,
+   workspaceCount:document.querySelectorAll('[data-testid="user1-synthetic-workspace"]').length,
+   ledgerCount:document.querySelectorAll('[data-testid="event-tax-ledger"]').length
+  }));
+  assert.ok(languageControlCount>0,`R11 language preference control is absent after ledger load: ${JSON.stringify(navigationState)}`);
   await expect(languageToggle).toBeVisible({timeout:20000});
   initialLanguage=await visibleLanguage();
   for(const lang of ['en','bn']){
