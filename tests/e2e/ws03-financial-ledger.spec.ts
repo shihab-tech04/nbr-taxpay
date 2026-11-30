@@ -83,3 +83,33 @@ test('WS03 verified law tooltip hover, keyboard and touch does not resize row',a
     expect(await mobile.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   } finally {await context.close();}
 });
+
+test('WS03 financial categories include only confirmed postings and preserve non-financial history',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/tests/fixtures/ws03-ledger.html?case=posting-types');
+  const panel=page.getByTestId('event-tax-ledger');
+  const table=panel.getByTestId('financial-ledger-table');
+  await expect(table.locator('tbody tr')).toHaveCount(7);
+  await expect(table).not.toContainText('Pending fixture');
+  await expect(table).not.toContainText('Failed fixture');
+  for(const [label,code] of [['Liabilities','LIABILITY_CREATED'],['Payments','PAYMENT_POSTED'],['Refunds','REFUND_POSTED'],['Adjustments','ADJUSTMENT_POSTED'],['Corrections','CORRECTION_POSTED'],['Penalties','PENALTY_POSTED'],['Reversals','REVERSAL_POSTED']]){
+    await panel.getByRole('button',{name:label,exact:true}).click();
+    await expect(table).toContainText(code);
+    await expect(panel.getByRole('button',{name:'Previous',exact:true})).toBeDisabled();
+    await expect(panel.getByRole('button',{name:'Next',exact:true})).toBeDisabled();
+  }
+  await panel.getByRole('button',{name:'All',exact:true}).click();
+  await panel.getByRole('button',{name:'Filter',exact:true}).click();
+  await panel.getByLabel('From date',{exact:true}).fill('2026-11-24');
+  await panel.getByLabel('To date',{exact:true}).fill('2026-11-25');
+  await expect(table.locator('tbody tr')).toHaveCount(2);
+  await expect(panel.getByRole('button',{name:'Page 1',exact:true})).toHaveAttribute('aria-current','page');
+  await panel.getByLabel('Tax head',{exact:true}).selectOption('REVERSAL_POSTED');
+  await expect(table.locator('tbody tr')).toHaveCount(0);
+  await expect(panel.getByText('Showing 0–0 of 0 records',{exact:true})).toBeVisible();
+  await expect(panel.getByRole('button',{name:'Next',exact:true})).toBeDisabled();
+  await panel.getByRole('button',{name:'Clear all',exact:true}).click();
+  await panel.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  await expect(panel.getByTestId('event-ledger-table')).toContainText('Pending fixture');
+  await expect(panel.getByTestId('event-ledger-table')).toContainText('Failed fixture');
+});

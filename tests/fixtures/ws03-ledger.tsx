@@ -10,4 +10,13 @@ const events:TaxAccountEvent[]=[
  {...base,id:'recorded',code:'EXTERNAL_PAYMENT_RECORDED',title:'Recorded-only evidence',effectMinor:null,balanceAfterMinor:null,creditEvidenceStatus:'RECORDED_ONLY',status:'PENDING'},
  {...base,id:'unknown',occurredAt:'2026-11-01T12:00:00Z',taxType:undefined,component:'Unclassified source head',dhara:'Section 64',balanceAfterMinor:null}
 ];
+// Separate explicitly synthetic case: confirmed posting classifications and exclusions.
+if(new URLSearchParams(location.search).get('case')==='posting-types'){
+  events.splice(0,events.length,...[
+    ['LIABILITY_CREATED',10000],['PAYMENT_POSTED',-2000],['REFUND_POSTED',200],
+    ['ADJUSTMENT_POSTED',-100],['CORRECTION_POSTED',100],['PENALTY_POSTED',300],['REVERSAL_POSTED',2000]
+  ].map(([code,effect],i)=>({...base,id:'class-'+i,code:String(code),title:String(code),component:String(code),creditEvidenceStatus:undefined,status:'CONFIRMED',effectMinor:Number(effect),balanceAfterMinor:null,occurredAt:new Date(Date.UTC(2026,10,25-i,12)).toISOString()})),
+  {...base,id:'pending',code:'PAYMENT_PENDING',component:'Pending fixture',status:'PENDING',effectMinor:null,balanceAfterMinor:null,creditEvidenceStatus:undefined},
+  {...base,id:'failed',code:'PAYMENT_FAILED',component:'Failed fixture',status:'FAILED',effectMinor:null,balanceAfterMinor:null,creditEvidenceStatus:undefined});
+}
 createRoot(document.getElementById('root')!).render(<div className="taxpay-taxpayer-reference taxpay-citizen-shell"><div className="taxpayer-workspace min-w-0 max-w-full p-4"><EventBasedTaxLedger events={events} language={language} financialPresentation financialBalanceVerified/></div></div>);
