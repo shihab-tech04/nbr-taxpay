@@ -58,11 +58,11 @@ export async function withCertificatePages<T>(paper:HTMLElement, consume:(pages:
       current.body.append(copy);
       if(current.clone.getBoundingClientRect().height>HEIGHT){
         copy.remove();
-        if(!current.body.rows.length)throw Error('Certificate allocation is too tall for A4');
+        if(!current.body.rows.length)throw Error('Certificate metadata and allocation exceed A4 height: '+Math.ceil(current.clone.getBoundingClientRect().height)+'px before row');
         current.clone.querySelector('table tfoot')?.remove();
         current=await page(false);
         current.body.append(copy);
-        if(current.clone.getBoundingClientRect().height>HEIGHT)throw Error('Certificate allocation is too tall for A4');
+        if(current.clone.getBoundingClientRect().height>HEIGHT)throw Error('Certificate allocation exceeds A4 height: '+Math.ceil(current.clone.getBoundingClientRect().height)+'px');
       }
     }
     const fmt=new Intl.NumberFormat(host.lang==='bn'?'bn-BD':'en-GB',{useGrouping:false});

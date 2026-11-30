@@ -78,22 +78,66 @@
   .payment-certificate-document__verification {grid-template-columns:96px minmax(0,1fr);gap:.6rem;}
   .payment-certificate-document__qr {width:96px;height:96px;}
 }
-/* The detached capture has one stable A4 content geometry on every device. */
-.universal-certificate-capture {--citizen-text:#172033;--citizen-surface:#fff;--citizen-border:#d4dce2;--citizen-muted:#475569;--citizen-primary-dark:#14532d;--citizen-primary-light:#edf6f0;--citizen-bg:#f1f5f4;color:#172033;background:#fff;}
-.universal-certificate-capture .receipt-view__paper {background:#fff!important;color:#172033!important;padding:0!important;box-shadow:none!important;border:0!important;}
-.universal-certificate-capture .payment-certificate-document {font-size:14px;line-height:1.45;}
-.universal-certificate-capture .payment-certificate-document__brand-row {grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)!important;}
+/* Isolate the printable certificate from screen grids and responsive typography.
+   Compact A4 details use their own fixed geometry, not the surrounding modal. */
+.universal-certificate-capture {
+  --citizen-text:#172033;--citizen-surface:#fff;--citizen-border:#d4dce2;
+  --citizen-muted:#475569;--citizen-primary-dark:#14532d;--citizen-primary-light:#edf6f0;--citizen-bg:#f1f5f4;
+  color:#172033;background:#fff;
+}
+.universal-certificate-capture .receipt-view__paper {
+  background:#fff!important;color:#172033!important;padding:0!important;box-shadow:none!important;border:0!important;
+}
+.universal-certificate-capture .payment-certificate-document {
+  display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.4;
+}
+.universal-certificate-capture .payment-certificate-document > * {margin:0!important;}
+.universal-certificate-capture .payment-certificate-document__header {padding:0 0 8px;}
+.universal-certificate-capture .payment-certificate-document__brand-row {
+  grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)!important;
+  align-items:center;gap:8px;
+}
+.universal-certificate-capture .payment-certificate-document__nbr {width:100%;height:auto;max-height:44px;object-fit:contain;}
 .universal-certificate-capture .payment-certificate-document__heading {grid-column:2!important;grid-row:1!important;}
-.universal-certificate-capture .payment-certificate-document__logo {grid-column:3!important;grid-row:1!important;}
+.universal-certificate-capture .payment-certificate-document__heading h3 {font-size:20px;line-height:1.25;margin:0 0 2px;}
+.universal-certificate-capture .payment-certificate-document__heading p {font-size:12px;line-height:1.35;margin:1px 0;}
+.universal-certificate-capture .payment-certificate-document__logo {grid-column:3!important;grid-row:1!important;width:100%;height:auto;max-height:44px;}
+.universal-certificate-capture .payment-certificate-document__simulation {margin:8px 0 0;padding:4px;font-size:12px;line-height:1.35;}
+.universal-certificate-capture .payment-certificate-document__total {display:flex;justify-content:flex-end;align-items:baseline;gap:8px;margin:6px 0 0;}
+.universal-certificate-capture .payment-certificate-document__total strong {font-size:18px;line-height:1.35;}
 .universal-certificate-capture .payment-certificate-document__allocation-table {display:block!important;overflow:visible!important;}
 .universal-certificate-capture .payment-certificate-document__mobile-lines,.universal-certificate-capture .no-print {display:none!important;}
-.universal-certificate-capture .payment-certificate-document .receipt-view__reference-strip {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.7rem;}
+.universal-certificate-capture .payment-certificate-document .receipt-view__reference-strip {
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:6px 0;
+}
 .universal-certificate-capture .payment-certificate-document .receipt-view__reference-strip>div:first-child {grid-column:auto;}
-.universal-certificate-capture .payment-certificate-document .receipt-view__parties {grid-template-columns:minmax(0,1fr);gap:.5rem;padding:.5rem 0;}
-.universal-certificate-capture .payment-certificate-document .receipt-view__detail {padding:.15rem 0;}
-.universal-certificate-capture .payment-certificate-document .receipt-view__breakdown {padding:.5rem 0;}
-.universal-certificate-capture .payment-certificate-document .payment-certificate-document__table :is(th,td) {padding:.35rem .4rem;font-size:12px;}
-.universal-certificate-capture .payment-certificate-document__verification {grid-template-columns:112px minmax(0,1fr);}
-.universal-certificate-capture .payment-certificate-document__qr {width:112px;height:112px;}
-.universal-certificate-capture .payment-certificate-document__footer {font-size:11px;}
-.universal-certificate-capture .payment-certificate-document__page-number {font-size:11px;text-align:right;margin-top:.5rem;}
+.universal-certificate-capture .payment-certificate-document .receipt-view__reference-strip :is(span,strong) {font-size:12px;line-height:1.35;}
+.universal-certificate-capture .payment-certificate-document .receipt-view__reference-strip>div>span:first-child {margin:0 0 2px;}
+.universal-certificate-capture .payment-certificate-document .receipt-view__parties {
+  grid-template-columns:minmax(0,1fr);gap:8px;padding:6px 0;
+}
+.universal-certificate-capture .payment-certificate-document .receipt-view__parties:has(>div:nth-child(2)) {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.universal-certificate-capture .payment-certificate-document .receipt-view__parties>div {display:flex;flex-direction:column;gap:3px;}
+.universal-certificate-capture .payment-certificate-document .receipt-view__parties>div>* {margin:0!important;}
+.universal-certificate-capture .payment-certificate-document .receipt-view__detail {
+  display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);align-items:start;gap:5px;
+  padding:1px 0;font-size:12px;line-height:1.4;
+}
+/* The interactive details have col-span-2 on values. In the print grid a
+   value must occupy the second column, not create an extra full-width row. */
+.universal-certificate-capture .payment-certificate-document .receipt-view__detail>strong {
+  grid-column:2;grid-row:1;min-width:0;font-size:12px;line-height:1.4;overflow-wrap:anywhere;
+}
+.universal-certificate-capture .payment-certificate-document .receipt-view__section-title {
+  padding:0 0 3px;margin:0 0 5px;font-size:13px;line-height:1.4;
+}
+.universal-certificate-capture .payment-certificate-document .receipt-view__breakdown {padding:5px 0;}
+.universal-certificate-capture .payment-certificate-document .payment-certificate-document__table :is(th,td) {padding:5px 6px;font-size:12px;line-height:1.35;}
+.universal-certificate-capture .payment-certificate-document .payment-certificate-document__table td .font-mono-plex {font-size:11px;line-height:1.35;}
+.universal-certificate-capture .payment-certificate-document__verification {grid-template-columns:88px minmax(0,1fr);gap:8px;}
+.universal-certificate-capture .payment-certificate-document__qr {width:88px;height:88px;}
+.universal-certificate-capture .payment-certificate-document__footer {gap:5px;padding:6px 0 0!important;font-size:11px;line-height:1.4;}
+.universal-certificate-capture .payment-certificate-document__footer p {margin:0;}
+.universal-certificate-capture .payment-certificate-document__page-number {font-size:11px;text-align:right;line-height:1.35;}
