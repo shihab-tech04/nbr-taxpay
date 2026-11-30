@@ -4,7 +4,7 @@ import { openTravelTaxFromBanner } from './public-travel-tax-entry';
 import { fillTravelDetails, fillForeignPassenger, futureTravelDate } from './travel-tax-test-helper';
 
 test('Pay Tax and Travel Tax keep the same modal width across passenger and travel stages', async ({page}, info) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   // Start an ordinary Tax with Return payment and measure its shared modal
   // after selecting the payer, service and walk-in access.
   await openLegacyTaxServiceChoice(page);
@@ -26,7 +26,7 @@ test('Pay Tax and Travel Tax keep the same modal width across passenger and trav
   const paymentWidth = paymentBox!.width;
   // Measure each service from a clean public entry; avoid coupling width
   // parity to an unrelated close-control accessible-name contract.
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const travel = page.getByRole('dialog',{name:'Travel tax'});
   const checkWidth = async (stage: string) => {
@@ -64,7 +64,7 @@ test('Pay Tax and Travel Tax keep the same modal width across passenger and trav
 });
 
 test('Travel Tax: Step 1 validates passengers; preview collects receipt contact', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name: 'Travel tax'});
   await expect(modal.locator('.taxpay-modal__title')).toHaveText('Passenger Information');
@@ -114,7 +114,7 @@ test('Travel Tax: Step 1 validates passengers; preview collects receipt contact'
 });
 
 test('Travel Tax: Add passenger is attached to the checked passenger card, not receipt contact', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name: 'Travel tax'});
   const passenger = modal.locator('[data-passenger-id="first"]');
@@ -169,7 +169,7 @@ test('Travel Tax: Add passenger is attached to the checked passenger card, not r
 });
 
 test('Travel Tax: passport Check button activates on entry and results overlay without moving the field',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   const passport=modal.locator('#travel-passport-first');
@@ -221,7 +221,7 @@ test('Travel Tax: passport Check button activates on entry and results overlay w
 });
 
 test('Travel Tax: search result requires confirmation before adding another passenger', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name:'Travel tax'});
   const passport = modal.locator('#travel-passport-first');
@@ -255,7 +255,7 @@ test('Travel Tax: search result requires confirmation before adding another pass
 });
 
 test('Travel Tax: medical review stays with passenger; receipt mobile moves to preview',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   const medical=modal.locator('.travel-passenger-workspace__medical');
@@ -305,7 +305,7 @@ test('Travel Tax: medical review stays with passenger; receipt mobile moves to p
 });
 
 test('Travel Tax: ten fictional passports are scrollable, selectable and verifiable', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').focus();
@@ -339,7 +339,7 @@ test('Travel Tax: ten fictional passports are scrollable, selectable and verifia
 });
 
 test('Travel Tax: foreign passenger enters every mandatory identity field', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.getByRole('tab',{name:'Foreign passenger'}).click();
@@ -353,7 +353,7 @@ test('Travel Tax: foreign passenger enters every mandatory identity field', asyn
 });
 
 test('Travel Tax: Land is default, mode cards do not display rates or mixed languages', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await fillTravelDetails(modal);
@@ -377,7 +377,7 @@ test('Travel Tax: Land is default, mode cards do not display rates or mixed lang
 });
 
 test('Travel Tax: foreign child receives illustrative half rate',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await fillForeignPassenger(modal,{birthDate:'2017-08-10'});
@@ -391,7 +391,7 @@ test('Travel Tax: foreign child receives illustrative half rate',async({page})=>
 });
 
 test('Travel Tax: additional passengers are added in Step 1, share one receipt and one total',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -436,7 +436,7 @@ test('Travel Tax: additional passengers are added in Step 1, share one receipt a
 });
 
 test('Travel Tax: every passenger must be confirmed and Back preserves confirmations and amounts',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -485,7 +485,7 @@ test('Travel Tax: every passenger must be confirmed and Back preserves confirmat
 });
 
 test('Travel Tax: duplicate passports cannot be confirmed or included in final total',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -533,7 +533,7 @@ test('Travel Tax: duplicate passports cannot be confirmed or included in final t
 });
 
 test('Travel Tax: incomplete foreign passenger shows a field error and recovers without losing the first passenger',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -568,7 +568,7 @@ test('Travel Tax: incomplete foreign passenger shows a field error and recovers 
 });
 
 test('Travel Tax: an invalid sample cannot fabricate a government passport lookup',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   const passport = modal.locator('#travel-passport-first');
@@ -583,7 +583,7 @@ test('Travel Tax: an invalid sample cannot fabricate a government passport looku
 });
 
 test('Travel Tax: medical referral is not an online tax exemption',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -605,7 +605,7 @@ test('Travel Tax: medical referral is not an online tax exemption',async({page})
 
 test('Travel Tax: mobile payment calculation stays contained in Step 2 and Step 3',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile-specific payment layout');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await fillTravelDetails(modal);
@@ -620,7 +620,7 @@ test('Travel Tax: mobile payment calculation stays contained in Step 2 and Step 
 
 
 test('Travel Tax: Step 1 scroll stays inside the modal with accessible fixed actions', async ({page}, info) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name: 'Travel tax'});
   const body = modal.locator('.taxpay-modal__body');
@@ -676,7 +676,7 @@ test('Travel Tax: Step 1 scroll stays inside the modal with accessible fixed act
 });
 
 test('Travel Tax: full-width travel date and contained calculation panel', async ({page}, info) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name: 'Travel tax'});
   await fillTravelDetails(modal);
@@ -714,7 +714,7 @@ test('Travel Tax: full-width travel date and contained calculation panel', async
 
 
 test('Travel Tax: modal resizing, conditional passenger cards and passport suggestions use gentle motion', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name: 'Travel tax'});
   await expect(modal).toBeVisible();
@@ -741,7 +741,7 @@ test('Travel Tax: modal resizing, conditional passenger cards and passport sugge
 });
 
 test('Travel Tax: mode changes animate without changing controls; reduced motion disables effects', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name: 'Travel tax'});
   await fillTravelDetails(modal);
@@ -763,7 +763,7 @@ test('Travel Tax: mode changes animate without changing controls; reduced motion
 
 
 test('Travel Tax: receipt Back returns to recorded review with all passengers and never closes modal', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -811,7 +811,7 @@ test('Travel Tax: receipt Back returns to recorded review with all passengers an
 });
 
 test('Travel Tax: medical assessment option survives passport check and passenger confirmation', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   const option=modal.getByLabel('Request manual medical assessment at departure port');
@@ -879,7 +879,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-375']]
 }
 
 test('Travel Tax: Bangla journey validates, edits and shows the shared receipt without clipping', async ({ page }) => {
-  await page.goto('/?lang=bn');
+  await page.goto('/?action=landing&lang=bn');
   await openTravelTaxFromBanner(page);
   const modal = page.locator('.taxpay-modal:visible').first();
   const flow = modal.locator('.travel-flow');
@@ -953,7 +953,7 @@ test('F-150 US-147: Dhaka-midnight foreign DOB is accepted and a future DOB is r
   test.skip(info.project.name!=='desktop-1280','Representative date-validation boundary');
   // 20:00Z on Nov 14 is Nov 15 in Dhaka, but still Nov 14 in UTC.
   await page.clock.install({time:new Date('2026-11-14T20:00:00.000Z')});
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.getByRole('tab',{name:'Foreign passenger'}).click();
@@ -982,7 +982,7 @@ test('F-150 US-147: Dhaka-midnight foreign DOB is accepted and a future DOB is r
 test('F-150 US-147: changing travel date reclassifies the same passenger and updates review amount',async({page},info)=>{
   test.skip(!['desktop-1280','mobile-375'].includes(info.project.name),'Travel date EN desktop/mobile representative');
   await page.clock.install({time:new Date('2026-11-14T20:00:00.000Z')});
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await fillForeignPassenger(modal,{name:'AGE CHANGE VISITOR',birthDate:'2020-11-16',passport:'FOREIGN2020'});
@@ -1006,7 +1006,7 @@ test('F-150 US-147: changing travel date reclassifies the same passenger and upd
 
 test('F-153 / US-150 T01 T03: editing a confirmed passenger reprices review and cancellation restores the original',async({page},info)=>{
   test.skip(!['desktop-1280','mobile-375'].includes(info.project.name),'EN desktop/mobile representative');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -1058,7 +1058,7 @@ test('F-153 / US-150 T01 T03: editing a confirmed passenger reprices review and 
 
 test('F-153 / US-150: remove from passenger rail, cancel an unfinished entry, and reprice without undo',async({page},info)=>{
   test.skip(!['desktop-1280','mobile-375'].includes(info.project.name),'EN desktop/mobile representative');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -1152,7 +1152,7 @@ for (const [language,project] of [['en','desktop-1280'],['bn','mobile-375']] as 
 
 // Contract: outside-click dismissal must not swallow real Travel Tax step clicks.
 test('Travel Tax passport suggestions recover on keyboard Escape and outside pointer or Tab', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', { name: 'Travel tax' });
   const passport = modal.locator('#travel-passport-first');
@@ -1189,7 +1189,7 @@ test('Travel Tax passport suggestions recover on keyboard Escape and outside poi
 });
 
 test('Travel Tax: draft route selections survive Land/Water switch without stale cross-mode use', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
   await fillTravelDetails(modal);
