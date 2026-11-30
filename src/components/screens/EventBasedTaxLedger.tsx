@@ -2,6 +2,7 @@ import {TaxPayDataGrid,TaxPayTableViewport,TaxPayTablePanel,TaxPayTableControls,
 import React, {useMemo, useState} from 'react';
 import {ArrowRight, Clock3, FileText} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
 import type {Language} from '../../types/tax';
 import {EXTERNAL_LEDGER_SOURCES} from '../../services/externalLedgerRecords';
 
@@ -87,6 +88,7 @@ const Field=({title,value}:{title:string;value:React.ReactNode})=><div className
   <dd className="mt-1 break-words text-sm font-medium text-taxpay-text">{value||'—'}</dd>
 </div>;
 const FactGrid=({children}:{children:React.ReactNode})=><dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>;
+const LedgerSection=({section,language}:{section:string;language:Language})=><span className="inline-flex max-w-full items-start gap-1"><span className="min-w-0 break-words">{section}</span><PaymentHeadLawInfo ledgerSection={section} language={language}/></span>;
 
 export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecycleRecord;language:Language}){
   const t=(en:string,bn:string)=>pair(en,bn,language);
@@ -269,8 +271,8 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
             {key:'date',header:t('Date / time','তারিখ / সময়'),cellClassName:'whitespace-nowrap',renderCell:e=>dateTime(e.occurredAt,language)},
             {key:'event',header:t('Event','ঘটনা'),renderCell:e=><button type="button" onClick={()=>setSelected(e)} className="text-left font-semibold text-taxpay-dark underline-offset-2 hover:underline focus-visible:underline">
               {e.title}<span className="mt-1 block break-all text-[11px] font-normal text-taxpay-muted">{e.code.replaceAll('_',' ')}</span><span className="mt-1 block break-all text-[11px] font-normal text-taxpay-muted">{e.reference||'—'}</span></button>},
-            {key:'year',header:t('Year · component','বর্ষ · খাত'),renderCell:e=><>{e.assessmentYear}<span className="block text-taxpay-muted">{e.component}</span></>},
-            ...(showExternalSources?[{key:'dhara',header:t('Dhara / section','ধারা'),renderCell:(e:TaxAccountEvent)=>e.dhara||t('Not supplied','উৎসে নেই')}]:[]),
+            {key:'year',header:t('Year · component','বর্ষ · খাত'),renderCell:e=><>{e.assessmentYear}<span className="block text-taxpay-muted">{e.component}</span>{!showExternalSources&&e.dhara&&<LedgerSection section={e.dhara} language={language}/>}</>},
+            ...(showExternalSources?[{key:'dhara',header:t('Dhara / section','ধারা'),renderCell:(e:TaxAccountEvent)=>e.dhara?<LedgerSection section={e.dhara} language={language}/>:t('Not supplied','উৎসে নেই')}]:[]),
             {key:'particulars',header:t('Description / tax head','বিবরণ / কর খাত'),renderCell:e=><>{e.title}<span className="block text-taxpay-muted">{e.component}</span></>},
             ...(showExternalSources?[{key:'recorded',header:t('Recorded amount','নথিভুক্ত পরিমাণ'),headerClassName:'text-right',cellClassName:'whitespace-nowrap text-right tabular-nums',renderCell:(e:TaxAccountEvent)=>e.creditEvidenceStatus==='OFFICIAL_POSTING'?'—':e.amountMinor===null?'—':money(e.amountMinor,language)}]:[]),
             {key:'debit',header:t('Debit (liability)','ডেবিট (দায়)'),headerClassName:'text-right',cellClassName:'whitespace-nowrap text-right tabular-nums',renderCell:e=>e.effectMinor!==null&&e.effectMinor>0?money(e.effectMinor,language):'—'},
@@ -280,7 +282,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
             {key:'actor',header:t('Actor · source','কার্যকারী · উৎস'),renderCell:e=><>{e.actor}<span className="block text-taxpay-muted">{e.source}</span></>},
             {key:'taxEvent',header:t('Tax event','কর ঘটনা'),cellClassName:'break-all font-mono',renderCell:e=>e.taxEventId||e.id}
           ]}
-          renderMobileCard={e=><button type="button" onClick={()=>setSelected(e)} className="flex min-h-11 w-full flex-col gap-2 rounded-lg p-0 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
+          renderMobileCard={e=><><button type="button" onClick={()=>setSelected(e)} className="flex min-h-11 w-full flex-col gap-2 rounded-lg p-0 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
             <span className="flex w-full items-center justify-between gap-2"><strong className="text-base">{e.title}</strong><ArrowRight aria-hidden="true" size={16}/></span>
             <span className="text-sm text-taxpay-muted">{dateTime(e.occurredAt,language)} · {e.assessmentYear} · {e.component}</span>
             <span className="break-all text-sm">{e.reference||e.taxEventId||e.id}</span>
@@ -294,9 +296,9 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
               <span className="min-w-0"><span className="block text-sm text-taxpay-muted">{t('Recorded status','নথিভুক্ত অবস্থা')}</span>
                 <strong className="block break-words text-sm">{e.status||t('Not recorded','নথিভুক্ত নয়')}</strong></span>
             </span>
-            <span className="w-full break-words text-sm text-taxpay-muted">{t('Source','উৎস')}: {e.source}{showExternalSources?' · '+t('Dhara','ধারা')+': '+(e.dhara||t('Not supplied','উৎসে নেই')):''}</span>
+            <span className="w-full break-words text-sm text-taxpay-muted">{t('Source','উৎস')}: {e.source}{showExternalSources&&!e.dhara?' · '+t('Dhara','ধারা')+': '+t('Not supplied','উৎসে নেই'):''}</span>
             {e.creditEvidenceStatus&&<span className="w-full text-sm text-taxpay-muted">{e.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official credit posting recorded','স্বতন্ত্র সরকারি ক্রেডিট পোস্টিং নথিভুক্ত'):t('Recorded payment only — no confirmed credit','শুধু পেমেন্ট নথিভুক্ত — ক্রেডিট নিশ্চিত নয়')}</span>}
-          </button>}/>}
+          </button>{e.dhara&&<div className="mt-2 flex items-start gap-1 border-t border-taxpay-border pt-2 text-sm text-taxpay-muted"><span>{t('Dhara','ধারা')}:</span><LedgerSection section={e.dhara} language={language}/></div>}</>}/>}
 
     </TaxPayTableViewport>
     </TaxPayTablePanel>
@@ -314,7 +316,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
           <Field title={t('Effect on balance','ব্যালেন্সের প্রভাব')} value={selected.effectMinor===null?t('None confirmed','নিশ্চিত নয়'):money(selected.effectMinor,language)}/>
           <Field title={t('Actor','কার্যকারী')} value={selected.actor}/>
           <Field title={t('Source system','উৎস সিস্টেম')} value={selected.source}/>
-          {selected.sourceCode&&<Field title={t('Dhara / section','ধারা')} value={selected.dhara||t('Not supplied','উৎসে নেই')}/>}
+          {(selected.sourceCode||selected.dhara)&&<Field title={t('Dhara / section','ধারা')} value={selected.dhara?<LedgerSection section={selected.dhara} language={language}/>:t('Not supplied','উৎসে নেই')}/>}
           {selected.creditEvidenceStatus&&<Field title={t('Tax credit evidence','কর ক্রেডিটের প্রমাণ')} value={selected.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official posting','স্বতন্ত্র সরকারি পোস্টিং'):t('Not verified by this record','এই রেকর্ডে যাচাই হয়নি')}/>}
           <Field title={t('Year · component','বর্ষ · খাত')} value={selected.assessmentYear+' · '+selected.component}/>
           <Field title={t('Amount','পরিমাণ')} value={selected.amountMinor===null?'—':money(selected.amountMinor,language)}/>

@@ -3,13 +3,21 @@ import { createPortal } from 'react-dom';
 import { Info } from 'lucide-react';
 import type { Language } from '../../types/tax';
 import { getPaymentHeadLawReference } from '../../data/paymentHeadLawReferences';
+import { getRecordedLedgerLawReference } from '../../data/ledgerLawReferences';
 
-type Props = { headId: number; sourceCode: string; headName: string; language: Language; className?: string };
+type Props = {language:Language;className?:string} & (
+  {headId:number;sourceCode:string;headName:string;ledgerSection?:never} |
+  {ledgerSection:string;headId?:never;sourceCode?:never;headName?:never}
+);
 
 /** Shared, read-only legal reference. Keep the info control outside selection labels.
  * Portal positioning avoids clipping by the modal's independently scrolling rails.
  */
-export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, className = '' }: Props) {
+export function PaymentHeadLawInfo(props: Props) {
+  const {language,className=''}=props;
+  const isLedger=typeof props.ledgerSection==='string';
+  const headId=props.headId;
+  const label=isLedger?props.ledgerSection:props.sourceCode+' — '+props.headName;
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);
@@ -17,7 +25,7 @@ export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, cla
   const touchClose = useRef(false);
   const [open, setOpen] = useState(false);
   const bn = language === 'bn';
-  const reference = getPaymentHeadLawReference(headId, sourceCode, language);
+  const reference = isLedger?getRecordedLedgerLawReference(props.ledgerSection!,language):getPaymentHeadLawReference(props.headId!,props.sourceCode!,language);
   const clearClose = () => {
     if (timer.current !== undefined) window.clearTimeout(timer.current);
     timer.current = undefined;
@@ -88,8 +96,8 @@ export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, cla
   return <>
     <button ref={trigger} type="button"
       className={'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-taxpay-primary hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' + className}
-      data-testid="payment-head-law-info" data-law-head-id={headId}
-      aria-label={(bn ? 'আইনি তথ্য: ' : 'Law information: ') + sourceCode + ' — ' + headName}
+      data-testid={isLedger?'ledger-law-info':'payment-head-law-info'} data-law-head-id={headId}
+      aria-label={(bn ? 'আইনি তথ্য: ' : 'Law information: ') + label}
       aria-expanded={open} aria-describedby={open ? id : undefined}
       onPointerEnter={event => { if (event.pointerType === 'mouse') show(); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') scheduleClose(); }}
@@ -103,20 +111,20 @@ export function PaymentHeadLawInfo({ headId, sourceCode, headName, language, cla
       <Info size={16} aria-hidden="true" />
     </button>
     {open && createPortal(
-      <span ref={tooltip} id={id} role="tooltip" data-testid="payment-head-law-tooltip"
+      <span ref={tooltip} id={id} role="tooltip" data-testid={isLedger?"ledger-law-tooltip":"payment-head-law-tooltip"}
         data-law-status={reference ? 'reference-verified' : 'unverified'}
         data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl}
         className="block rounded-lg border border-slate-200 bg-white p-3 text-left text-xs font-normal leading-relaxed text-slate-700 shadow-lg"
         style={{position:'fixed',zIndex:3000,visibility:'hidden',maxHeight:'calc(100dvh - 24px)',overflowY:'auto'}}
         onPointerEnter={clearClose} onPointerLeave={scheduleClose}>
         <strong className="block text-sm text-taxpay-dark">{bn ? 'আইনি তথ্য' : 'Law information'}</strong>
-        <span className="mt-1 block">{bn ? 'মূল খাতের কোড: ' : 'Source head code: '}{sourceCode} — {headName}</span>
+        <span className="mt-1 block">{isLedger?(bn?'উৎসে নথিভুক্ত ধারা: ':'Recorded section: '):(bn ? 'মূল খাতের কোড: ' : 'Source head code: ')}{label}</span>
         {reference ? <>
           <strong className="mt-2 block">{bn ? 'আয়কর আইন, ২০২৩ — ধারা ' : 'Income Tax Act, 2023 — Section '}{reference.section}</strong>
           <strong className="block">{reference.title}</strong>
           <span className="mt-1 block">{reference.description}</span>
-          <span className="mt-2 block">{bn ? 'উৎস: বাংলাদেশ কোড (৩০ নভেম্বর ২০২৬)। এটি সংশ্লিষ্ট আইনের তথ্য, অনুমোদিত এনবিআর খাত-ম্যাপিং নয়। করদাতার ক্ষেত্রে প্রযোজ্যতা পৃথকভাবে যাচাই করুন।' : 'Source: Laws of Bangladesh (30 November 2026). Related statutory provision, not an approved NBR head mapping. Confirm taxpayer applicability separately.'}</span>
-        </> : <span className="mt-2 block">{bn ? 'বর্তমান আইনের সঙ্গে এই খাতের সম্পর্ক যাচাই করা হয়নি। মূল কোডকে বর্তমান আইনের ধারা হিসেবে ব্যবহার করবেন না।' : 'The current statutory mapping for this head has not been verified. Do not treat the source code as a current statutory section.'}</span>}
+          <span className="mt-2 block">{isLedger?(bn?'উৎস: বাংলাদেশ কোড। নথিভুক্ত ধারার আইনি তথ্য; পেমেন্টের প্রযোজ্যতা বা কর ক্রেডিটের প্রমাণ নয়।':'Source: Laws of Bangladesh. Statutory information for the recorded reference; not proof of payment applicability or tax credit.'):(bn ? 'উৎস: বাংলাদেশ কোড (৩০ নভেম্বর ২০২৬)। এটি সংশ্লিষ্ট আইনের তথ্য, অনুমোদিত এনবিআর খাত-ম্যাপিং নয়। করদাতার ক্ষেত্রে প্রযোজ্যতা পৃথকভাবে যাচাই করুন।' : 'Source: Laws of Bangladesh (30 November 2026). Related statutory provision, not an approved NBR head mapping. Confirm taxpayer applicability separately.')}</span>
+        </> : <span className="mt-2 block">{isLedger?(bn?'উৎসে নথিভুক্ত ধারার প্রযোজ্য আইন বা সুনির্দিষ্ট বিধান যাচাই করা হয়নি। এটি কর ক্রেডিটের প্রমাণ নয়।':'The governing law or exact provision of this source-reported section has not been verified. It does not establish tax credit.'):(bn ? 'বর্তমান আইনের সঙ্গে এই খাতের সম্পর্ক যাচাই করা হয়নি। মূল কোডকে বর্তমান আইনের ধারা হিসেবে ব্যবহার করবেন না।' : 'The current statutory mapping for this head has not been verified. Do not treat the source code as a current statutory section.')}</span>}
       </span>, document.body)}
   </>;
 }
