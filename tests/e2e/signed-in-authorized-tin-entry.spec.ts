@@ -210,7 +210,7 @@ test('unavailable guest capability blocks payment with actionable recovery guida
 });
 
 test('guest input remains editable and limited to twelve digits',async({page})=>{
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   await enterTaxPayService(dialog,'OTHER_TAX_PAYMENT','OTHER');

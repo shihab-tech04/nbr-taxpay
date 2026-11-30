@@ -13,7 +13,7 @@ test('desktop Pay Tax is an overlay that keeps navigation positions stable and c
  await trigger.click();
  const menu=rail.getByRole('menu',{name:'Payment options'});
  await expect(menu).toBeVisible();
- await expect(menu.getByRole('menuitem')).toHaveText(['Pay Tax','Travel Tax','Gift Tax']);
+ await expect(menu.getByRole('menuitem')).toHaveText(['Pay Income Tax','Travel Tax','Gift Tax']);
  await expect(menu).toHaveCSS('position','absolute');
  const after=await overview.boundingBox();
  expect(before).not.toBeNull();
@@ -24,7 +24,7 @@ test('desktop Pay Tax is an overlay that keeps navigation positions stable and c
  await expect(trigger).toBeFocused();
  await expect(rail.getByRole('button',{name:'Correction Requests'})).toHaveCount(0);
  await trigger.click();
- await menu.getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+ await menu.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
  await expect(page.getByRole('dialog',{name:'Pay Tax'})).toBeVisible();
  await expect(page.getByRole('dialog',{name:'Pay Tax'}).locator('[data-payer-relationship]')).toHaveCount(2);
 });
@@ -55,8 +55,8 @@ test('mobile split Pay popup keeps approved dock visible and exposes all three j
  await page.getByRole('button',{name:'Pay — select payment type'}).click();
  const menu=page.getByRole('menu',{name:'Payment options'});
  await expect(menu).toBeVisible();
- await expect(menu.getByRole('menuitem',{name:'Pay Tax',exact:true})).toBeVisible();
- await expect(menu.getByRole('menuitem')).toHaveText(['Pay Tax','Travel Tax','Gift Tax']);
+ await expect(menu.getByRole('menuitem',{name:'Pay Income Tax',exact:true})).toBeVisible();
+ await expect(menu.getByRole('menuitem')).toHaveText(['Pay Income Tax','Travel Tax','Gift Tax']);
  await expect(dock).toBeVisible();
  const rect=await menu.boundingBox();
  expect(rect).not.toBeNull();

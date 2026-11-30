@@ -35,7 +35,7 @@ for (const locale of ['en', 'bn'] as const) {
 }
 
 test('signed-out taxpayer still sees Sign-in and Walk-in payment options', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await payment.locator('[data-payer-relationship="OTHER"]').click();

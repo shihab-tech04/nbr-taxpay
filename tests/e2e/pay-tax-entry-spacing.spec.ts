@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 // The entry modal must retain its progressive choices and shared footer.
 for (const language of ['en', 'bn'] as const) {
   test(`Pay Tax progressive groups have readable spacing and token dividers (${language})`, async ({ page }) => {
-    await page.goto(language === 'bn' ? '/?lang=bn' : '/');
+    await page.goto(language === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing');
     await openLegacyTaxServiceChoice(page);
     const dialog = page.locator('.taxpay-modal[data-public-service="payment-choice"]');
     await expect(dialog).toBeVisible();

@@ -4,7 +4,7 @@ import { openTravelTaxFromBanner } from './public-travel-tax-entry';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('Travel Tax settled record shares modal and has only Download/Print without overlapping buttons', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const dialog=page.getByRole('dialog',{name:'Travel tax'});
   await fillTravelDetails(dialog);
@@ -61,7 +61,7 @@ test('Travel Tax settled record shares modal and has only Download/Print without
 
 test('Travel Tax progressive modal preserves passenger data and travel details through Back',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const dialog=page.getByRole('dialog',{name:'Travel tax'});
   await expect(dialog).toHaveAttribute('data-payment-stage','true');
@@ -97,7 +97,7 @@ test('Travel Tax progressive modal preserves passenger data and travel details t
 
 test('Travel Tax desktop and mobile calculation retain one total and Taka amount in words',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const dialog=page.getByRole('dialog',{name:'Travel tax'});
   const calculation=dialog.locator('.travel-flow__summary');
@@ -136,7 +136,7 @@ test('Tax with Return and Travel Tax stages keep identical dialog width at match
     {width: 375, height: 812},
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openLegacyTaxServiceChoice(page);
     const payment = page.getByRole('dialog', {name: 'Pay Tax'});
     await enterTaxPayService(payment, 'TAX_WITH_RETURN');
@@ -145,7 +145,7 @@ test('Tax with Return and Travel Tax stages keep identical dialog width at match
     expect(paymentBounds).not.toBeNull();
     // Reset the route instead of assuming the staged payment's close button
     // retains the same accessible label as the entry modal.
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openTravelTaxFromBanner(page);
     const travel = page.getByRole('dialog', {name: 'Travel tax'});
     await expect(travel.locator('.taxpay-modal__title')).toHaveText('Passenger Information');

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials stay signed out', async ({page}) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await expect(page.locator('#public-home-title')).toBeVisible();
   if (page.viewportSize()!.width<=900) {
     await page.getByRole('button',{name:'Open menu'}).click();
