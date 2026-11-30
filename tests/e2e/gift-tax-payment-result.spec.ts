@@ -198,6 +198,12 @@ for(const sample of [
     await expect(sampleDocument).toContainText(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
     await expect(sampleDocument).toContainText('SIM-GIFT-');
     await expect(sampleDocument).toContainText(previewMoney(272000));
+    const [positiveDownload]=await Promise.all([page.waitForEvent('download'),sampleDocument.getByRole('button',{name:bn?'নমুনা ডাউনলোড':'Download sample'}).click()]);
+    expect(positiveDownload.suggestedFilename()).toContain('GIFT_TAX_SAMPLE_ONLY');
+    const positivePaper=await readFile((await positiveDownload.path())!,'utf8');
+    expect(positivePaper).toContain(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
+    expect(positivePaper).toContain('SIM-GIFT-');
+    expect(positivePaper).toContain(previewMoney(272000));
     await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
     await gift.getByRole('button',{name:bn?'নমুনা চালানের বিবরণ':'Sample Challan Details'}).click();
     await expect(gift.getByTestId('gift-tax-simulation-receipt')).toBeVisible();
@@ -382,5 +388,33 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
   expect(downloaded).toContain('NOT AN OFFICIAL CERTIFICATE');
   expect(downloaded).toContain('no payment initiated');
   expect(downloaded).not.toContain('Bank simulation reference sample only');
+  // Intercept the browser print dialog in the isolated document frame; verify
+  // exactly the same marked paper is passed to print without surrounding UI.
+  await page.evaluate(()=>{
+    const root=window as Window & {giftSamplePrintText?:string};
+    const nativeAppend=document.body.appendChild.bind(document.body);
+    document.body.appendChild=function<T extends Node>(node:T):T{
+      if(node instanceof HTMLIFrameElement&&node.id==='gift-tax-sample-print-frame'){
+        const handler=node.onload;
+        node.onload=function(ev){
+          if(node.contentWindow){
+            const frameWindow=node.contentWindow;
+            frameWindow.print=()=>{
+              root.giftSamplePrintText=frameWindow.document.body.innerText;
+              frameWindow.dispatchEvent(new Event('afterprint'));
+            };
+          }
+          handler?.call(node,ev);
+        };
+      }
+      return nativeAppend(node);
+    };
+  });
+  await sampleDocument.getByRole('button',{name:'Print sample'}).click();
+  await expect.poll(()=>page.evaluate(()=>(window as Window & {giftSamplePrintText?:string}).giftSamplePrintText??'')).toContain('NOT AN OFFICIAL CERTIFICATE');
+  const printed=await page.evaluate(()=>(window as Window & {giftSamplePrintText?:string}).giftSamplePrintText??'');
+  expect(printed).toContain('no payment initiated');
+  expect(printed).not.toContain('Bank simulation reference sample only');
+  await expect(page.locator('#gift-tax-sample-print-frame')).toHaveCount(0);
   expect(writes).toEqual([]);
 });

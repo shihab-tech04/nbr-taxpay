@@ -21,13 +21,12 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   const t=(en:string,bd:string)=>bn?bd:en;
   const [error,setError]=useState(false);
   const paperRef=useRef<HTMLDivElement>(null);
-  const downloadSample=()=>{
-    try{
+  const sampleHtml=()=>{
       const paper=paperRef.current;
       if(!paper)throw Error('Sample document not ready');
       // Use this exact sample paper only, never a different document in the
       // background of the modal. The exported file has no external resources.
-      const html='<!doctype html><html lang="'+language+'"><head><meta charset="utf-8">'+
+      return '<!doctype html><html lang="'+language+'"><head><meta charset="utf-8">'+
         '<meta name="viewport" content="width=device-width, initial-scale=1">'+
         '<title>SIMULATION ONLY — Sample Gift Tax review</title>'+
         '<style>@page{size:A4;margin:12mm}body{font:16px/1.6 sans-serif;color:#172033;max-width:760px;margin:24px auto;padding:16px}'+
@@ -35,11 +34,37 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
         'dd{margin:0;text-align:right;overflow-wrap:anywhere}.gift-tax-sample-receipt__warning{font-weight:bold;border:2px solid currentColor;padding:10px}'+
         '@media(max-width:480px){dl>div{display:block}dd{text-align:left}}</style></head><body>'+
         paper.outerHTML+'</body></html>';
-      const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  };
+  const downloadSample=()=>{
+    try{
+      const url=URL.createObjectURL(new Blob([sampleHtml()],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
       link.href=url;link.download='Sohojkor-GIFT_TAX_SAMPLE_ONLY.html';
       document.body.appendChild(link);link.click();link.remove();
       window.setTimeout(()=>URL.revokeObjectURL(url),3000);
+      setError(false);
+    }catch{setError(true);}
+  };
+  const printSample=()=>{
+    try{
+      const html=sampleHtml();
+      // Print only the marked sample paper, not the surrounding account or modal.
+      document.getElementById('gift-tax-sample-print-frame')?.remove();
+      const frame=document.createElement('iframe');
+      frame.id='gift-tax-sample-print-frame';
+      frame.title=t('Sample document print','নমুনা নথি প্রিন্ট');
+      frame.style.cssText='position:absolute;width:0;height:0;border:0;left:0;top:0';
+      frame.onload=()=>{
+        try{
+          const target=frame.contentWindow;
+          if(!target)throw Error('Print document unavailable');
+          target.addEventListener('afterprint',()=>frame.remove(),{once:true});
+          target.focus();
+          target.print();
+        }catch{frame.remove();setError(true);}
+      };
+      frame.srcdoc=html;
+      document.body.appendChild(frame);
       setError(false);
     }catch{setError(true);}
   };
@@ -62,10 +87,10 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   return <div className="receipt-view receipt-view--page" data-testid="gift-tax-sample-certificate">
     <div className="receipt-view__actions no-print">
       <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={downloadSample}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</button>
-      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>window.print()}>
+      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={printSample}>
         <Printer size={18} aria-hidden="true"/>{t('Print sample','নমুনা প্রিন্ট')}</button>
     </div>
-    {error&&<p role="alert">{t('Unable to download the sample. Try again.','নমুনা ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।')}</p>}
+    {error&&<p role="alert">{t('Unable to download or print the sample. Try again.','নমুনা ডাউনলোড বা প্রিন্ট করা যায়নি। আবার চেষ্টা করুন।')}</p>}
     <div ref={paperRef} className="receipt-view__paper print-card" lang={language}>
       <p className="gift-tax-sample-receipt__warning" role="note">{warning}</p>
       <header className="receipt-view__summary">
@@ -76,7 +101,7 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
         </div>
       </header>
       <section className="gift-tax-sample-receipt">
-        <dl>{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd className="break-all">{value}</dd></div>)}</dl>
+        <dl className="gift-tax-sample-receipt__fields">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd className="break-all">{value}</dd></div>)}</dl>
         <p className="gift-tax-sample-receipt__warning">{warning}</p>
       </section>
     </div>
