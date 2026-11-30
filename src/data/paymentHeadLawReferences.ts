@@ -104,7 +104,11 @@ const relatedGroups = [
   {"heads":[[134,"124(2)"],[136,"124(4)"]],"section":"266","titleEn":"Failure to file returns, certificates or information","titleBn":"রিটার্ন, সনদ বা তথ্য দাখিলে ব্যর্থতা","descriptionEn":"The provision sets penalties for specified filing or information failures; the authority must determine the applicable case.","descriptionBn":"নির্দিষ্ট রিটার্ন, সনদ বা তথ্য দাখিলে ব্যর্থতার জরিমানা নির্ধারণ করে; প্রযোজ্য ক্ষেত্র কর্তৃপক্ষ নির্ধারণ করবে।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-part-print-555.html"},
   {"heads":[[153,"19G"]],"section":"21","titleEn":"Undisclosed offshore assets penalty","titleBn":"অপ্রদর্শিত বিদেশস্থ সম্পত্তির জরিমানা","descriptionEn":"The provision concerns penalties on undisclosed offshore assets subject to statutory conditions and an opportunity to be heard.","descriptionBn":"আইনের শর্ত ও শুনানির সুযোগ সাপেক্ষে অপ্রদর্শিত বিদেশস্থ সম্পত্তির জরিমানার বিধান।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-part-print-539.html"},
   {"heads":[[148,"SRO214"]],"section":"139","titleEn":"Inland ships","titleBn":"অভ্যন্তরীণ জাহাজ","descriptionEn":"This related provision concerns inland ship tax collection; it does not confirm the historical SRO remains effective.","descriptionBn":"এই সংশ্লিষ্ট বিধান অভ্যন্তরীণ জাহাজের কর সংগ্রহ বিষয়ে; পুরোনো এসআরও কার্যকর আছে এমন প্রমাণ নয়।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-chapter-print-2351.html"},
-  {"heads":[[149,"SRO215"]],"section":"138","titleEn":"Commercial motor vehicles","titleBn":"বাণিজ্যিক মোটরযান","descriptionEn":"This related provision concerns commercial motor vehicle tax collection; it does not confirm the historical SRO remains effective.","descriptionBn":"এই সংশ্লিষ্ট বিধান বাণিজ্যিক মোটরযানের কর সংগ্রহ বিষয়ে; পুরোনো এসআরও কার্যকর আছে এমন প্রমাণ নয়।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-chapter-print-2351.html"}
+  {"heads":[[149,"SRO215"]],"section":"138","titleEn":"Commercial motor vehicles","titleBn":"বাণিজ্যিক মোটরযান","descriptionEn":"This related provision concerns commercial motor vehicle tax collection; it does not confirm the historical SRO remains effective.","descriptionBn":"এই সংশ্লিষ্ট বিধান বাণিজ্যিক মোটরযানের কর সংগ্রহ বিষয়ে; পুরোনো এসআরও কার্যকর আছে এমন প্রমাণ নয়।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-chapter-print-2351.html"},
+  {"heads":[[124,"73A"]],"section":"174","titleEn":"Late return tax computation","titleBn":"বিলম্ব রিটার্নের কর পরিগণনা","descriptionEn":"Current law provides a computation for late returns, distinct from the legacy delay-interest formula.","descriptionBn":"বর্তমান আইনে বিলম্ব রিটার্নের কর পরিগণনার বিধান রয়েছে, যা পুরোনো বিলম্ব সুদের সূত্র থেকে পৃথক।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-print-1725.html"},
+  {"heads":[[128,"107G"]],"section":"277","titleEn":"Transfer pricing records","titleBn":"ট্রান্সফার প্রাইসিং রেকর্ড","descriptionEn":"The provision addresses penalties for failure to maintain or furnish records required under section 237.","descriptionBn":"ধারা ২৩৭ অনুসারে রেকর্ড সংরক্ষণ বা সরবরাহে ব্যর্থতার জরিমানার বিধান।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-part-print-555.html"},
+  {"heads":[[129,"107H"]],"section":"276","titleEn":"Transfer pricing notice compliance","titleBn":"ট্রান্সফার প্রাইসিং নোটিশ পরিপালন","descriptionEn":"The provision addresses penalties for failure to comply with notices or requisitions under section 235.","descriptionBn":"ধারা ২৩৫-এর নোটিশ বা অধিযাচন পরিপালনে ব্যর্থতার জরিমানার বিধান।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-part-print-555.html"},
+  {"heads":[[130,"107HH"]],"section":"278","titleEn":"International transaction statement compliance","titleBn":"আন্তর্জাতিক লেনদেনের বিবরণী পরিপালন","descriptionEn":"The provision concerns penalties for failure to comply with section 238, not a confirmed legacy-head mapping.","descriptionBn":"ধারা ২৩৮ পরিপালনে ব্যর্থতার জরিমানার বিধান; পুরোনো খাতের নিশ্চিত ম্যাপিং নয়।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-part-print-555.html"}
 ] as const;
 const relatedReferences = new Map<number, LawReference>();
 for (const {heads, ...provision} of relatedGroups) {
@@ -152,22 +156,25 @@ export function getExplicitActSectionReference(section:string,language:Language)
  * Not a verified statutory mapping. Missing translations remain explicitly marked.
  * This metadata must never enable a restricted head or establish a tax rate or credit.
  */
+const historicalHeadNotices = [
+  {"id":58,"code":"52V","section":"98","titleEn":"Repealed provision — mobile phone operator payments","titleBn":"বিলুপ্ত ধারা — মোবাইল ফোন অপারেটরের পরিশোধ","descriptionEn":"Income Tax Act 2023 section 98 was repealed from 1 July 2026 by Finance Act 2026 section 66. Do not treat the legacy head as a current obligation.","descriptionBn":"আয়কর আইন, ২০২৩-এর ধারা ৯৮ অর্থ আইন, ২০২৬-এর ৬৬ ধারায় ১ জুলাই ২০২৬ থেকে বিলুপ্ত। পুরোনো খাতকে বর্তমান করদায় হিসেবে ব্যবহার করবেন না।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-1429/act-part-print-542.html"},
+  {"id":138,"code":"124AA","section":"124AA","titleEn":"Historical TIN-verification penalty — omitted","titleBn":"পুরোনো টিআইএন যাচাইয়ের জরিমানা — বিলুপ্ত","descriptionEn":"The Income-tax Ordinance 1984 section 124AA was omitted from 1 July 2022 by Finance Act 2022 section 45. Do not use this code as a current penalty.","descriptionBn":"আয়কর অধ্যাদেশ, ১৯৮৪-এর ধারা ১২৪এএ অর্থ আইন, ২০২২-এর ৪৫ ধারায় ১ জুলাই ২০২২ থেকে বিলুপ্ত। বর্তমান জরিমানা হিসেবে কোডটি ব্যবহার করবেন না।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-672/act-chapter-print-943.html"},
+  {"id":152,"code":"19F","section":"19F","titleEn":"Historical offshore asset disclosure provision","titleBn":"বিদেশস্থ সম্পত্তি প্রদর্শনের পুরোনো বিধান","descriptionEn":"Income-tax Ordinance 1984 section 19F addressed disclosure for assessment year 2022–23. This is not evidence of a currently available disclosure scheme.","descriptionBn":"আয়কর অধ্যাদেশ, ১৯৮৪-এর ধারা ১৯এফ ২০২২–২৩ করবর্ষে প্রদর্শন বিষয়ে ছিল। বর্তমানে এমন সুবিধা চালু আছে বলে প্রমাণ নয়।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-672/section-51266.html?lang=bn"},
+  {"id":132,"code":"123(2)","section":"123(2)","titleEn":"Historical house-property records provision","titleBn":"গৃহসম্পত্তির হিসাব সংরক্ষণের পুরোনো বিধান","descriptionEn":"The source code refers to a provision of the repealed Income-tax Ordinance 1984 on prescribed accounts. The catalogue wording alone does not establish a current bank-deposit penalty.","descriptionBn":"মূল কোড রহিত আয়কর অধ্যাদেশ, ১৯৮৪-এর নির্ধারিত হিসাব সংরক্ষণসংক্রান্ত বিধানের উল্লেখ। খাতের নাম একা বর্তমান ব্যাংকে জমা না দেওয়ার জরিমানা প্রমাণ করে না।","sourceUrl":"https://bdlaws.minlaw.gov.bd/act-672/act-chapter-print-943.html"}
+] as const;
+
 export function getSimulationHeadInformation(headId:number, sourceCode:string, language:Language) {
   const head = V11_SOURCE_HEADS.find(item => item.id === headId && item.codeEn === sourceCode);
   if (!head) return null;
   const bn = language === 'bn';
   const reference = getPaymentHeadLawReference(headId, sourceCode, language);
+  const historical = historicalHeadNotices.find(item => item.id===headId && item.code===sourceCode);
   return Object.freeze({
     sourceReference: bn ? banglaDigits(head.codeEn) : head.codeEn,
     title: bn ? (head.bn || head.en + ' (বাংলা নাম উৎসে অনুপস্থিত)') : head.en,
     description: bn ? (head.journey === 'WITHHOLDING' ? 'এই খাতটি সিমুলেশনে উৎসে করের রেকর্ড তৈরির জন্য ব্যবহৃত হয়।' : 'এই খাতটি সিমুলেশনে সংশ্লিষ্ট করদায়ের রেকর্ড তৈরির জন্য ব্যবহৃত হয়।') : (head.journey === 'WITHHOLDING' ? 'This head is used to record withholding tax in the simulation.' : 'This head is used to record the corresponding tax liability in the simulation.'),
     reviewRequired: isV11HeadReviewBlocked(head),
-    historicalNotice: head.id===58 && head.codeEn==='52V' ? Object.freeze({
-      section:bn?'৯৮':'98',
-      title:bn?'বিলুপ্ত ধারা — মোবাইল ফোন অপারেটরের পরিশোধ':'Repealed provision — mobile phone operator payments',
-      description:bn?'আয়কর আইন, ২০২৩-এর ধারা ৯৮ অর্থ আইন, ২০২৬-এর ৬৬ ধারায় ১ জুলাই ২০২৬ থেকে বিলুপ্ত। পুরোনো খাতকে বর্তমান করদায় হিসেবে ব্যবহার করবেন না।':'Income Tax Act 2023 section 98 was repealed from 1 July 2026 by section 66 of the Finance Act 2026. Do not treat this legacy head as a current obligation.',
-      sourceUrl:'https://bdlaws.minlaw.gov.bd/act-1429/act-part-print-542.html',
-    }) : null,
+    historicalNotice: historical ? Object.freeze({section:bn?banglaDigits(historical.section):historical.section,title:bn?historical.titleBn:historical.titleEn,description:bn?historical.descriptionBn:historical.descriptionEn,sourceUrl:historical.sourceUrl}) : null,
     reference,
     legalStatus: 'UNVERIFIED' as const,
   });

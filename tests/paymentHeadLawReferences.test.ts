@@ -39,7 +39,7 @@ test('all 170 heads retain their original authority status; related references n
     assert.match(en.sourceUrl,/^https:\/\/bdlaws\.minlaw\.gov\.bd\//);
     assert.ok(en.section && en.title && en.description && bn?.section && bn.title && bn.description);
   }
-  assert.equal(covered,160);
+  assert.equal(covered,164);
 });
 
 
@@ -74,4 +74,20 @@ test('R08 reviewed additions and historical repeal are explicitly separated from
   assert.equal(getSimulationHeadInformation(58,'wrong',language),null);
  }
  assert.equal(getSimulationHeadInformation(56,'52T','en')?.historicalNotice,null);
+});
+
+
+test('R08 all 170 catalogue entries have an explicit related, historical or owner-review disposition',()=>{
+ let related=0,historical=0,review=0;
+ for(const head of V11_SOURCE_HEADS){
+  const en=getSimulationHeadInformation(head.id,head.codeEn,'en')!;
+  const bn=getSimulationHeadInformation(head.id,head.codeEn,'bn')!;
+  assert.equal(Boolean(en.reference),Boolean(bn.reference));
+  assert.equal(Boolean(en.historicalNotice),Boolean(bn.historicalNotice));
+  if(en.reference){related++;assert.ok(en.reference.description && bn.reference?.description);}
+  else if(en.historicalNotice){historical++;assert.ok(en.historicalNotice.description && bn.historicalNotice?.description);assert.match(en.historicalNotice.sourceUrl,/^https:\/\/bdlaws\.minlaw\.gov\.bd\//);}
+  else {review++;assert.ok(en.reviewRequired);}
+  assert.equal(en.legalStatus,'UNVERIFIED');
+ }
+ assert.deepEqual({related,historical,review},{related:164,historical:4,review:2});
 });
