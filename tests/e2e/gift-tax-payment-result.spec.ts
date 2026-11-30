@@ -328,7 +328,7 @@ for(const sample of [
     await expect(sampleDocument).not.toContainText('SIM-GIFT-');
   await expect(sampleDocument.getByTestId('universal-certificate-header')).toBeVisible();
   await expect(sampleDocument.getByTestId('gift-tax-sample-breakdown')).toBeVisible();
-  await expect(sampleDocument.getByTestId('universal-certificate-footer')).toContainText('No official verification QR is issued');
+  await expect(sampleDocument.getByTestId('universal-certificate-footer')).toContainText(bn?'এই নমুনার জন্য কোনো সরকারি যাচাইকরণ কিউআর কোড ইস্যু করা হয় না।':'No official verification QR is issued');
   await expect(sampleDocument.getByTestId('certificate-verification')).toHaveCount(0);
     await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
     await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
