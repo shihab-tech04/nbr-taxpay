@@ -1,4 +1,9 @@
 import {chromium,expect} from '@playwright/test';
+
+// PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
+const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
+  ? /^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Login to your sohojkor account';
+const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
 const base=new URL(process.env.TAXPAY_LIVE_URL);
 if(base.protocol!=='https:'||base.hostname!=='shihab-tech04.github.io'||!base.pathname.startsWith('/nbr-taxpay/'))throw Error('Unexpected Pages origin');
 const url=action=>{const u=new URL(base);u.searchParams.set('action',action);u.searchParams.set('lang','en');return u.toString();};
@@ -9,13 +14,13 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   try{
    await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
-   const sign=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+   const sign=page.getByRole('dialog',{name: hostedLoginTitle});
    await sign.getByRole('textbox',{name:'User ID'}).fill(id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const unread=page.waitForResponse(r=>{try{return r.ok()&&r.url().includes('/taxpay-guest-beneficiaries')&&r.request().postDataJSON()?.action==='received-notices-unread';}catch{return false;}},{timeout:45000});
    // Attach rejection handling immediately: a failed login must not leave a rejected listener unhandled.
    unread.catch(()=>{});
-   await sign.getByRole('button',{name:'Login',exact:true}).click();
+   await sign.getByRole('button',{name: hostedLoginAction, exact: true}).click();
    const otp=sign.getByTestId('demo-otp-input');
    await expect.poll(async()=>await otp.isVisible().catch(()=>false)||/action=taxpayer_home/.test(page.url()),{timeout:15000}).toBe(true);
    if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await sign.getByRole('button',{name:'Verify code'}).click();}

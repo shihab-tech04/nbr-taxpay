@@ -1,6 +1,11 @@
 import {chromium,expect} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
 
+// PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
+const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
+  ? /^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Login to your sohojkor account';
+const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
+
 // Read-only production table acceptance through the existing User ID journey.
 // Never bypass private-route gates or use a privileged backend credential.
 const site=process.env.TAXPAY_LIVE_URL;
@@ -28,10 +33,10 @@ try{
   await page.route('https://eyqhoavnitkrajvyqvxn.supabase.co/storage/v1/object/public/**', route => route.abort('blockedbyclient'));
   await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
   await expect(page.locator('#taxpayer-login-user-id')).toBeVisible({timeout:30000});
-  const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+  const dialog=page.getByRole('dialog',{name: hostedLoginTitle});
   await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
   await dialog.getByLabel('Password',{exact:true}).fill('user1');
-  await dialog.getByRole('button',{name:'Login',exact:true}).click();
+  await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).click();
   // Exercise the same user-visible OTP checkpoint as the verified live auth
   // smoke. Do not bypass OTP or assert a private table before login completes.
   const demoOtp=dialog.getByTestId('demo-otp-input');
@@ -126,11 +131,11 @@ try{
   const user2=await browser.newPage({viewport:{width:1280,height:900}});
   await isolateTableOverlay(user2);
   await user2.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
-  const signIn2=user2.getByRole('dialog',{name:'Login to your sohojkor account'});
+  const signIn2=user2.getByRole('dialog',{name: hostedLoginTitle});
   await expect(signIn2.getByRole('textbox',{name:'User ID'})).toBeVisible({timeout:30000});
   await signIn2.getByRole('textbox',{name:'User ID'}).fill('user2');
   await signIn2.getByLabel('Password',{exact:true}).fill('user2');
-  await signIn2.getByRole('button',{name:'Login',exact:true}).click();
+  await signIn2.getByRole('button',{name: hostedLoginAction, exact: true}).click();
   const otp2=signIn2.getByTestId('demo-otp-input');
   await expect.poll(async () =>
     await otp2.isVisible().catch(()=>false)||/action=taxpayer_home/.test(user2.url()),

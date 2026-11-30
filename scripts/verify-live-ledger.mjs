@@ -2,6 +2,11 @@ import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 
+// PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
+const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
+  ? /^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Login to your sohojkor account';
+const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
+
 const base = new URL(process.env.TAXPAY_LIVE_URL || '');
 assert.equal(base.origin, 'https://shihab-tech04.github.io');
 assert.equal(base.pathname, '/nbr-taxpay/');
@@ -173,11 +178,11 @@ try {
 
   try {
     await page.goto(route('taxpayer_login'), { waitUntil: 'domcontentloaded', timeout: 45000 });
-    const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+    const dialog = page.getByRole('dialog', { name: hostedLoginTitle });
     await expect(dialog).toBeVisible({ timeout: 30000 });
     await dialog.getByRole('textbox', { name: 'User ID' }).fill('user1');
     await dialog.getByLabel('Password', { exact: true }).fill('user1');
-    await dialog.getByRole('button', { name: 'Login', exact: true }).click();
+    await dialog.getByRole('button', { name: hostedLoginAction, exact: true }).click();
 
     const otp = dialog.getByTestId('demo-otp-input');
     await expect.poll(
