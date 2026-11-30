@@ -39,7 +39,7 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
             <span className="block text-sm" id={'gift-role-'+value+'-hint'}>{value==='donor'?t('I am giving this gift.','আমি এই দান করছি।'):t('I am assisting the donor.','আমি দাতাকে সহায়তা করছি।')}</span>
           </span>
         </label>)}
-      </div>}
+      </div>
     </fieldset>}
     {mode==='both'&&<p className="gift-tax-lookup-notice">{t('Your declared role does not verify payer identity or change account authorization.','আপনার ঘোষিত ভূমিকা পরিশোধকারীর পরিচয় যাচাই করে না বা অ্যাকাউন্টের অনুমতি পরিবর্তন করে না।')}</p>}
     {mode!=='role'&&<fieldset className="min-w-0 border-0 p-0 m-0">
@@ -70,7 +70,7 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
           </button>}
           <p className="gift-tax-lookup-notice mt-2">{t('Sample only — not an official exemption determination.','শুধু নমুনা — সরকারি অব্যাহতির সিদ্ধান্ত নয়।')} <a href={GIFT_RELATIONSHIP_LAW_URL} target="_blank" rel="noopener noreferrer">{t('Read law','আইন দেখুন')}</a></p>
         </>}
-      </div>
+      </div>}
     </fieldset>}
   </section>;
 }
