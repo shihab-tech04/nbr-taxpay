@@ -30,7 +30,7 @@ test('a User ID popup session never creates a Supabase authenticated user',async
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user2');
   await page.getByLabel('Password',{exact:true}).fill('user2');
-  await page.getByRole('button',{name:'Sign In'}).click();
+  await page.getByRole('button',{name:'Login'}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   await expect(page.getByText('User ID: user2')).toBeVisible();
@@ -43,7 +43,7 @@ test('invalid ID and password cannot open a taxpayer profile',async({page},info)
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('administrator');
   await page.getByLabel('Password',{exact:true}).fill('administrator');
-  await page.getByRole('button',{name:'Sign In'}).click();
+  await page.getByRole('button',{name:'Login'}).click();
   await expect(page.getByRole('alert')).toContainText('Incorrect User ID or password');
   await expect(page).toHaveURL(/action=taxpayer_login/);
   await page.goto('/?action=account_profile');

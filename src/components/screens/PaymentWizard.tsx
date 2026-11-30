@@ -12,6 +12,7 @@ import { useTaxState } from '../../services/taxState';
 import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
 import { formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { PaymentCategory, ChallanReceipt, PaymentLineItem } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
@@ -106,6 +107,7 @@ export const PaymentWizard: React.FC = () => {
   const [surchargeAmount, setSurchargeAmount] = useState<number>(0);
   const [interestAmount, setInterestAmount] = useState<number>(0);
   const [note, setNote] = useState('');
+  const remarksValid = isPaymentRemarksValid(note);
 
   // Gateway
   const [paymentMethod, setPaymentMethod] = useState<'BKASH' | 'NAGAD' | 'ROCKET' | 'SONALI_E_SHEBA' | 'A_CHALLAN_CARD' | 'BEFTN_RTGS'>('BKASH');
@@ -150,7 +152,15 @@ export const PaymentWizard: React.FC = () => {
     setStep(2);
   };
 
+  const rejectInvalidRemarks = () => {
+    if (remarksValid) return false;
+    setErrorMessage(paymentRemarksLimitMessage(language));
+    document.getElementById('wizard-payment-reference')?.focus();
+    return true;
+  };
+
   const handleStep2Next = () => {
+    if (rejectInvalidRemarks()) return;
     if (totalAmount <= 0) {
       setErrorMessage(t.positive);
       return;
@@ -160,6 +170,7 @@ export const PaymentWizard: React.FC = () => {
   };
 
   const handleExecutePayment = () => {
+    if (rejectInvalidRemarks()) { setStep(2); return; }
     setIsProcessing(true);
     setErrorMessage('');
 
@@ -502,9 +513,12 @@ export const PaymentWizard: React.FC = () => {
                   type="text"
                   placeholder={t.referencePlaceholder}
                   value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  aria-invalid={!remarksValid}
+                  aria-describedby="wizard-payment-remarks-limit"
+                  onChange={(e) => { setNote(e.target.value); setErrorMessage(''); }}
                   className="w-full px-3 py-1.5 text-sm rounded border border-slate-300"
                 />
+                <p id="wizard-payment-remarks-limit" className={remarksValid?'mt-1 text-xs text-slate-600':'mt-1 text-xs text-rose-700'}>{paymentRemarksLimitMessage(language)}</p>
               </div>
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">

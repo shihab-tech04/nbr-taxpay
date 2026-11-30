@@ -83,7 +83,20 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(payer).toBeVisible();
     await expect(payer.locator('#gift-review-payer-name')).toHaveValue(bn?'ইউজার 1':'User 1');
     await payer.locator('#gift-review-phone').fill('01712345678');
-    await payer.locator('#gift-tax-final-remarks').fill('Gift tax review');
+    const remarksField=payer.locator('#gift-tax-final-remarks');
+    const unit=bn?'ক':'a';
+    await expect(payer.locator('#gift-remarks-limit')).toContainText(bn?'৪৫০':'450');
+    for(const length of [449,450,451]){
+      const value=unit.repeat(length);
+      await remarksField.fill(value);
+      await expect(remarksField).toHaveValue(value);
+      await expect(remarksField).toHaveAttribute('aria-invalid',length===451?'true':'false');
+    }
+    await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
+    await expect(payer).toBeVisible();
+    await expect(remarksField).toBeFocused();
+    await expect(remarksField).toHaveValue(unit.repeat(451));
+    await remarksField.fill('Gift tax review');
     await expect(payer.locator('#gift-review-reference')).toHaveCount(0);
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();

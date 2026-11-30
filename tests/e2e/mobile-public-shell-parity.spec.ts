@@ -65,7 +65,7 @@ test('guest mobile uses the approved signed-in navigation geometry without expos
   await menu.click();
   const sheet=page.getByRole('dialog',{name:'Services & menu'});
   await expect(sheet.getByRole('navigation',{name:'Services navigation'})).toBeVisible();
-  await expect(sheet.getByRole('button',{name:'Sign in'})).toBeVisible();
+  await expect(sheet.getByRole('button',{name:'Login'})).toBeVisible();
   await expect(sheet.getByRole('button',{name:'বাংলা'})).toBeVisible();
   await expect(sheet.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
   await sheet.getByRole('button',{name:'বাংলা'}).click();
@@ -351,10 +351,10 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
 test('signed-in mobile continues to use its existing private shell after login', async ({page})=>{
   await page.setViewportSize({width:375,height:812});
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.getByRole('textbox',{name:'User ID'}).fill('user1');
   await login.getByLabel('Password',{exact:true}).fill('user1');
-  await login.getByRole('button',{name:'Sign In'}).click();
+  await login.getByRole('button',{name:'Login'}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.locator('.citizen-header')).toBeVisible();
   await expect(page.locator('.taxpay-public-mobile-navigation')).toHaveCount(0);

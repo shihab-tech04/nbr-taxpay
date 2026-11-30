@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, File
 import { Slider2 } from '../Slider2'
 import { HeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
-import { HistoryRecordInfo, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
+import { HistoryRecordInfo, Home2HelpMenu, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, sliderPaused }: ViewProps) {
   const f = c.features
@@ -46,15 +46,14 @@ return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb
  <Tile delay={420} className="col-span-2"><button onClick={open('security')} className={"home2-press relative flex w-full items-center gap-3 overflow-hidden bg-[#cad8ef] p-4 text-left " + surface}><LineArt name="shield" accent="#a5bce1" className="size-12 shrink-0 text-[#162d53]" /><div className="min-w-0 flex-1"><h3 className="text-[14.5px] leading-tight font-bold">{f.secure.title}</h3><p className="mt-0.5 text-[12px] leading-snug text-[#3e4b62]">{f.secure.body}</p></div><ChevronRight className="size-4 shrink-0 text-[#5d697e]" /></button></Tile><Tile delay={460} className="col-span-2"><div className={"relative overflow-hidden bg-[#cce4eb] p-5 " + surface}>
  <LineArt name="guide" accent="#acd0dc" className="absolute top-4 right-4 size-14 text-[#162d53]" />
  <div className="relative pr-16"><h3 className="text-[16px] leading-tight font-bold tracking-[-0.015em]">{c.help.title}</h3><p className="mt-1 text-[12.5px] leading-snug text-[#3e4b62]">{c.help.body}</p></div>
- <div className="relative mt-4 grid grid-cols-2 gap-2">
-   <button data-testid="home2-guide-action" onClick={open('guide')} className="home2-press flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-white text-[13px] font-semibold ring-1 ring-black/5 hover:bg-white/80">{c.help.guide} <ArrowRight className="size-4 shrink-0" /></button>
-   <button data-testid="home2-chat-action" onClick={open('help')} className="home2-press flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-white/50 text-[13px] font-semibold ring-1 ring-black/5 hover:bg-white/80"><MessageCircle className="size-4 shrink-0" /> {c.help.chat}</button>
+ <div className="relative mt-4">
+   <button type="button" data-testid="home2-other" onClick={open('other')} className="home2-press flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-semibold ring-1 ring-black/5 hover:bg-white/80">{c.otherTax}<ArrowRight className="size-4 shrink-0" /></button>
  </div>
 </div></Tile></div>
 <Tile delay={500} className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">{links.map((l,i)=><button key={l.label} onClick={open(l.action)} className={"flex w-full items-center gap-3 px-4 py-3.5 text-left transition active:bg-[#f4f6fa] "+(i?"border-t border-[#dfe5ee]":"")}><l.icon className="size-[18px] text-[#5d697e]" /><span className="flex-1 text-[13.5px] font-semibold">{l.label}</span>{l.external?<ArrowUpRight className="size-4 text-[#5d697e]/70" />:<ChevronRight className="size-4 text-[#5d697e]/70" />}</button>)}</Tile>
 <footer role="contentinfo" className="flex flex-col items-center gap-2 pt-4 pb-1 text-center"><Logo /><p className="text-[11.5px] text-[#5d697e]">{c.footer.tagline} · {c.footer.copyright}</p>
 </footer></div></section>
-<nav aria-label={c.nav.home} className="home2-v2-type fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[#dfe5ee] bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"><div className="flex h-[58px] items-center justify-around"><NavItem icon={House} label={c.nav.home} active onClick={open('home')} /><NavItem icon={Wallet} label={c.payTax} onClick={open('pay')} /><NavItem icon={CircleHelp} label={c.nav.guideShort} onClick={open('guide')} /><NavItem icon={ShieldAlert} label={c.nav.report} onClick={open('report')} /><NavItem icon={MessageCircle} label={c.nav.help} onClick={open('help')} /></div></nav></div>}
+<nav aria-label={c.nav.home} className="home2-v2-type fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[#dfe5ee] bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"><div className="flex h-[58px] items-center justify-around"><NavItem icon={House} label={c.nav.home} active onClick={open('home')} /><NavItem icon={Wallet} label={c.payTax} onClick={open('pay')} /><NavItem icon={CircleHelp} label={c.nav.guideShort} onClick={open('guide')} /><NavItem icon={ShieldAlert} label={c.nav.report} onClick={open('report')} /><Home2HelpMenu c={c} onAction={onAction} triggerClass="flex min-w-14 flex-col items-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold text-[#5d697e]"><span className="grid h-7 w-11 place-items-center rounded-full"><MessageCircle className="size-[19px]" strokeWidth={1.8} aria-hidden /></span>{c.nav.help}</Home2HelpMenu></div></nav></div>}
 type TileProps = { art: LineArtName; title: string; body: string; onClick: () => void; tone: string; accent: string; delay: number }
 function MiniTile({art,title,body,onClick,tone,accent,delay}:TileProps){
  return <Tile delay={delay}><button onClick={onClick} className={"home2-press relative flex h-full w-full flex-col overflow-hidden p-4 text-left "+surface+" "+tone}>

@@ -92,9 +92,9 @@ test('Travel Tax keeps taxpayer v5 review and checkout components without a sque
   await expect(modal.getByTestId('travel-preview-receipt-contact')).toBeVisible();
   await expect(preview.getByTestId('travel-payment-details')).toBeVisible();
   const context = preview.locator('.travel-flow__review--unified');
-  await expect(context.locator('div').filter({has: context.getByText('Tax Zone',{exact:true})})).toContainText('Not available');
-  await expect(context.locator('div').filter({has: context.getByText('Tax Circle',{exact:true})})).toContainText('Not available');
-  await expect(context.locator('div').filter({has: context.getByText('Assessment Year',{exact:true})})).toContainText('2026-27');
+  await expect(context.locator('div').filter({hasText:'Tax Zone'})).toContainText('Not available');
+  await expect(context.locator('div').filter({hasText:'Tax Circle'})).toContainText('Not available');
+  await expect(context.locator('div').filter({hasText:'Assessment Year'})).toContainText('2026-27');
   await expect(modal.getByRole('heading', {name:'Payer and receipt details'})).toBeVisible();
   await modal.screenshot({path: test.info().outputPath('travel-final-preview.png'),animations:'disabled'});
   const metrics = await preview.evaluate(element => {

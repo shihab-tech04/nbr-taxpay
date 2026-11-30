@@ -112,6 +112,19 @@ test('legacy wizard submits only a synthetic receipt', async ({ page }) => {
   await expect(progress.locator('li')).toHaveCount(4);
   await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Continue to amounts' }).click();
+  const remarks=page.locator('#wizard-payment-reference');
+  for(const length of [449,450,451]){
+    const value='ক'.repeat(length);
+    await remarks.fill(value);
+    await expect(remarks).toHaveValue(value);
+    await expect(remarks).toHaveAttribute('aria-invalid',String(length>450));
+  }
+  await page.getByRole('button', {name:'Continue to review'}).click();
+  await expect(remarks).toBeFocused();
+  await expect(remarks).toHaveValue('ক'.repeat(451));
+  await expect(page.locator('#wizard-payment-remarks-limit')).toContainText('450');
+  expect(submissions).toHaveLength(0);
+  await remarks.fill('ক'.repeat(450));
   await page.getByRole('button', { name: 'Continue to review' }).click();
   await page.getByRole('button', { name: /Continue payment/ }).click();
   await expect(page.locator('.receipt-view')).toBeVisible();

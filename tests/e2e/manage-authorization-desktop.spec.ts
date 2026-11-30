@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function signIn(page: Page, userId: 'user1' | 'user2') {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill(userId);
   await login.getByRole('textbox', { name: 'Password' }).fill(userId);
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   // The preview backend is mocked in this browser test. Supply the corresponding
   // fictional session in storage; the separate local Edge/SQL acceptance test
   // proves that forged/mismatched capabilities are rejected in the real API.
