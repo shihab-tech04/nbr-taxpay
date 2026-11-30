@@ -339,7 +339,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     </>}
     <TaxPayOfficeRegisterFooter shown={filtered.length} total={rows.length}
       labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
-    {selected&&<TaxPayModal title={tr('Payment receipt','পেমেন্ট রসিদ')} service="status"
+    {selected&&<TaxPayModal title={tr('Payment Certificate','পেমেন্ট সনদ')} service="status"
       className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
       <ReceiptView receipt={selected.receipt} embedded transactionActions
         payAgainTestId="account-pay-again-receipt"

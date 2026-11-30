@@ -28,7 +28,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka',
   }).format(new Date(model.paymentDate));
   const labels = bn ? {
-    title: 'পেমেন্ট সনদ',
+    title: model.localPreview?'নমুনা পেমেন্ট সনদ':'পেমেন্ট সনদ',
     certificateRef: 'সনদ রেফারেন্স',
     paymentRef: 'পেমেন্ট রেফারেন্স',
     paymentDate: 'পেমেন্টের তারিখ',
@@ -37,9 +37,9 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     payer: 'পরিশোধকারী',
     payerTin: 'পরিশোধকারীর ই-টিআইএন',
     allocations: 'প্রাপক ও পেমেন্ট বরাদ্দ',
-    recipient: 'করদাতা / যাত্রী',
+    recipient: model.travel ? 'যাত্রী' : 'করদাতা / ই-টিআইএন',
     taxHead: 'খাত / বিবরণ',
-    year: 'করবর্ষ / যাত্রার তারিখ',
+    year: model.travel ? 'যাত্রার তারিখ' : 'করবর্ষ',
     amount: 'বরাদ্দের পরিমাণ',
     total: 'মোট অর্থ',
     travel: 'ভ্রমণের তথ্য',
@@ -58,7 +58,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     note: 'এই সহজকর পেমেন্ট সনদটি সংরক্ষিত পেমেন্টের তথ্য নথিভুক্ত করে। এটি সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।',
     copy: 'সনদ রেফারেন্স কপি করুন',
   } : {
-    title: 'Payment Certificate',
+    title: model.localPreview?'Sample Payment Certificate':'Payment Certificate',
     certificateRef: 'Certificate reference',
     paymentRef: 'Payment reference',
     paymentDate: 'Payment date',
@@ -67,9 +67,9 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     payer: 'Paid by',
     payerTin: 'Payer e-TIN',
     allocations: 'Recipients and payment allocations',
-    recipient: 'Taxpayer / passenger',
+    recipient: model.travel ? 'Passenger' : 'Taxpayer / e-TIN',
     taxHead: 'Tax head / description',
-    year: 'Assessment year / travel date',
+    year: model.travel ? 'Travel date' : 'Assessment year',
     amount: 'Allocated amount',
     total: 'Total amount',
     travel: 'Travel details',
@@ -90,6 +90,11 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
   };
   const jurisdiction = !model.travel && model.lines.every(line => line.recipientTin === receipt.taxpayerTin)
     ? [receipt.taxCircle,receipt.taxZone].filter(value=>value?.trim() && value.trim()!=='—').join(', ') : '';
+  const paymentMethods = {
+    BKASH:'bKash',NAGAD:'Nagad',ROCKET:'Rocket',SONALI_E_SHEBA:'Sonali e-Sheba',
+    A_CHALLAN_CARD:'A-Challan card',BEFTN_RTGS:'BEFTN / RTGS',INTERNET_BANKING:'Internet Banking',
+    VISA:'Visa',MASTERCARD:'Mastercard',BANK_BRANCH:'Bank branch',SIMULATED:bn?'নমুনা পেমেন্ট':'Simulated payment',
+  };
   const numberLabel = (value: number) => value === undefined ? '—'
     : value.toLocaleString(bn ? 'bn-BD' : 'en-BD');
 
@@ -99,7 +104,6 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
       <header className="payment-certificate-document__header" data-testid="universal-certificate-header">
         <CertificateBrandHeader language={language} title={labels.title} subtitle={bn ? model.serviceBn : model.serviceEn}
           year={model.assessmentYears.length ? labels.assessmentYear + ': ' + model.assessmentYears.join(', ') : undefined}/>
-        {receipt.isSimulatedDemo && <p className="payment-certificate-document__simulation" data-testid="certificate-simulation-disclaimer">{bn ? "শুধু সিমুলেশন — প্রকৃত কর পরিশোধের প্রমাণ নয়" : "SIMULATION ONLY — not proof of actual tax payment"}</p>}
         <div className="receipt-view__amount payment-certificate-document__total">
           <span>{labels.total}</span>
           <strong data-testid="payment-certificate-total">{formatCurrency(model.totalMinor / 100, language)}</strong>
@@ -127,7 +131,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
         </div>
       </section>
 
-      <section className="receipt-view__parties" aria-label={labels.payer}>
+      <section className="receipt-view__parties payment-certificate-document__metadata" aria-label={labels.payer}>
         <div className="space-y-2">
           <h3 className="receipt-view__section-title">{labels.payer}</h3>
           <div className="receipt-view__detail">
@@ -142,6 +146,18 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
             <span className="text-slate-700">{labels.service}:</span>
             <strong className="col-span-2 text-slate-900">{bn ? model.serviceBn : model.serviceEn}</strong>
           </div>
+          {receipt.paymentMethod && <div className="receipt-view__detail">
+            <span className="text-slate-700">{bn?'পেমেন্ট পদ্ধতি':'Payment method'}:</span>
+            <strong className="col-span-2 text-slate-900">{paymentMethods[receipt.paymentMethod] || '—'}</strong>
+          </div>}
+          {model.localPreview && !model.travel && receipt.tokenNumber && <div className="receipt-view__detail">
+            <span className="text-slate-700">{bn?'নমুনা অনুসন্ধান রেফারেন্স':'Sample lookup reference'}:</span>
+            <strong className="col-span-2 font-mono-plex break-all">{receipt.tokenNumber}</strong>
+          </div>}
+          {receipt.receiptEmail && <div className="receipt-view__detail">
+            <span className="text-slate-700">{bn?'পেমেন্টের ইমেইল':'Payment email'}:</span>
+            <strong className="col-span-2 text-slate-900 break-all">{receipt.receiptEmail}</strong>
+          </div>}
           {jurisdiction && <div className="receipt-view__detail">
             <span className="text-slate-700">{bn?'কর অধিক্ষেত্র':'Taxpayer jurisdiction'}:</span>
             <strong className="col-span-2 text-slate-900">{jurisdiction}</strong>
@@ -200,7 +216,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
                   </td>
                   <td>
                     <span>{bn ? line.descriptionBn : line.descriptionEn}</span>
-                    {line.economicCode && <span className="block font-mono-plex text-xs">{line.economicCode}</span>}
+                    {line.economicCode && <span className="block font-mono-plex text-xs">{bn?'অর্থনৈতিক কোড: ':'Economic code: '}{line.economicCode}</span>}
                   </td>
                   <td>{line.assessmentYear ?? model.travel?.travelDate ?? '—'}</td>
                   <td className="text-right font-mono-plex font-semibold">{formatCurrency(line.amountMinor / 100, language)}</td>
@@ -253,9 +269,16 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
         </div>
       </section>
 
+      {receipt.paymentRemarks && <section className="receipt-view__breakdown" data-testid="receipt-payment-remarks">
+        <h3 className="receipt-view__section-title">{bn?'পেমেন্টের মন্তব্য':'Payment remarks'}</h3>
+        <p className="whitespace-pre-wrap break-words">{receipt.paymentRemarks}</p>
+      </section>}
       <CertificateDocumentFooter>
+        {receipt.isSimulatedDemo && <p data-testid="certificate-record-type">{bn?'রেকর্ডের ধরন: নমুনা পেমেন্ট।':'Record type: Simulated payment.'}</p>}
         <p>{labels.note}</p>
-        <CertificateVerification transactionId={model.paymentTransactionId} language={language}/>
+        {receipt.isSimulatedDemo && <p>{bn?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued'}</p>}
+        {receipt.isWithholding && <p>{bn?'এই রেকর্ডে কর কর্তনকারীর ব্যক্তিগত কর ক্রেডিট প্রতিষ্ঠিত হয় না।':'Withholding-agent tax credit is not established by this record.'}</p>}
+        {model.localPreview?<p data-testid="certificate-local-preview">{bn?'স্থানীয় নমুনা; সার্ভারে যাচাইযোগ্য নয়।':'Local sample; no server verification is available.'}</p>:<CertificateVerification transactionId={model.paymentTransactionId} language={language}/>}
         <p className="font-mono-plex break-all">{model.certificateReference}</p>
       </CertificateDocumentFooter>
     </article>

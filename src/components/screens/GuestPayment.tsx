@@ -471,7 +471,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const batchRecoveryChecked = useRef(false);
   const [batchRecoveryError, setBatchRecoveryError] = useState(false);
   const [showReceiptDetails, setShowReceiptDetails] = useState(false);
-  const [receiptDocument, setReceiptDocument] = useState<'receipt' | 'certificate'>('receipt');
   const [selectedWalkInReceipt, setSelectedWalkInReceipt] = useState<ChallanReceipt | null>(null);
   const [skipPostPaymentLogin, setSkipPostPaymentLogin] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -706,8 +705,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   }, [embedded, onStageChange, step]);
   useEffect(() => {
     if (embedded && step === 4) onResultViewChange?.(
-      !showReceiptDetails ? 'result' : receiptDocument);
-  }, [embedded, onResultViewChange, step, showReceiptDetails, receiptDocument]);
+      !showReceiptDetails ? 'result' : 'certificate');
+  }, [embedded, onResultViewChange, step, showReceiptDetails]);
 
   // The action is in a persistent footer; direct attention to the invalid input,
   // even when the user has scrolled well past it.
@@ -1647,8 +1646,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     const back = () => {
       if (step === 4) {
         if (!showReceiptDetails) return;
-        if (receiptDocument === 'certificate') setReceiptDocument('receipt');
-        else setShowReceiptDetails(false);
+        setShowReceiptDetails(false);
         return;
       }
       if (isProcessing) return;
@@ -1660,7 +1658,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     registerHeaderBack(back);
     return () => registerHeaderBack(null);
   }, [unifiedFlow, registerHeaderBack, step, unifiedCheckout, isProcessing,
-      showReceiptDetails, receiptDocument, onBackToService, onCheckoutChange, clearValidationError]);
+      showReceiptDetails, onBackToService, onCheckoutChange, clearValidationError]);
 
   const retryPayment = () => {
     if (paymentPhase === 'failed' && batchAttemptRef.current?.phase === 'READY') {
@@ -1759,9 +1757,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (showReceiptDetails && createdReceipt) return (
       <div lang={language} className={`payment-receipt-details ${embedded ? 'payment-flow-embedded payment-flow-embedded--receipt' : ''}`}>
         <ReceiptView receipt={selectedWalkInReceipt ?? createdReceipt} embedded={embedded}
-          onBack={() => { setReceiptDocument('receipt'); setShowReceiptDetails(false); }}
-          compactWalkInLayout={embedded} activeDocument={receiptDocument}
-          onDocumentChange={setReceiptDocument}
+          onBack={() => setShowReceiptDetails(false)}
+          compactWalkInLayout={embedded}
           postReceiptInvitation={!unifiedFlow && embedded && completed && !officeMirrorPending && !signedInAccount && !skipPostPaymentLogin
             ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক সাইন ইন' : 'Optional sign in'}>
                 <div className="walkin-postpayment-login__copy">
@@ -1834,9 +1831,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   <p className="text-sm">{itemReceipt ? (language === 'bn' ? 'রেকর্ড সংরক্ষিত' : 'Record saved') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}</p>
                   {itemReceipt && <button type="button" className="payment-lifecycle__secondary mt-2 inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary"
                     aria-label={language === 'bn' ? `${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameBn || head?.nameEn}, ${item.receipt.assessmentYear}-এর রসিদ দেখুন`
-                      : `View receipt for ${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameEn}, ${item.receipt.assessmentYear}`}
+                      : `View payment certificate for ${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameEn}, ${item.receipt.assessmentYear}`}
                     onClick={() => { setCreatedReceipt(itemReceipt); setShowReceiptDetails(true); }}>
-                    {language === 'bn' ? 'রসিদ দেখুন' : 'View receipt'}
+                    {language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate'}
                   </button>}
                 </li>;
               })}
@@ -1866,7 +1863,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               const pending=pendingStoryRef.current;
               if(pending){setIsProcessing(true);void confirmSimulatedPayment(pending.receipt);}
             }}>{language === 'bn' ? 'অফিস সমন্বয় আবার চেষ্টা' : 'Retry Office synchronization'}</button>}
-            {completed && !embedded && (batchAttempt ? <button type="button" className="payment-lifecycle__primary" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment}</button> : <button type="button" className="payment-lifecycle__primary" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'রসিদের বিবরণ দেখুন' : 'View receipt details'} <ArrowRight size={17} /></button>)}
+            {completed && !embedded && (batchAttempt ? <button type="button" className="payment-lifecycle__primary" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment}</button> : <button type="button" className="payment-lifecycle__primary" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate'} <ArrowRight size={17} /></button>)}
           </div>
           {unifiedFlow && embedded && completed && !signedInAccount && createdReceipt && (
             <WalkInChallanAction language={language} onOpen={() => { setSelectedWalkInReceipt(createdReceipt); setShowReceiptDetails(true); }}>
@@ -1885,7 +1882,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         {embedded && modalFooterTarget && createPortal(
           <PaymentJourneyFooter className="payment-flow-embedded__footer-actions"
             next={<>
-              {completed && !(unifiedFlow && !signedInAccount) && (batchAttempt ? <button type="button" className="tax-service-choice__continue" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment} <ArrowRight size={17} /></button> : <button type="button" className="tax-service-choice__continue" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'রসিদের বিবরণ' : 'Receipt details'} <ArrowRight size={17} /></button>)}
+              {completed && !(unifiedFlow && !signedInAccount) && (batchAttempt ? <button type="button" className="tax-service-choice__continue" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment} <ArrowRight size={17} /></button> : <button type="button" className="tax-service-choice__continue" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment Certificate'} <ArrowRight size={17} /></button>)}
               {bankPending && <button type="button" className="tax-service-choice__continue" onClick={simulateBankSettlement}>{language === 'bn' ? 'ব্যাংক পরিশোধের ধাপে যান' : 'Continue bank payment'} <ArrowRight size={17} /></button>}
               {declined && <button type="button" className="tax-service-choice__continue" onClick={retryPayment} disabled={isProcessing}>{batchAttempt ? (language === 'bn' ? 'অপেক্ষমাণ রেকর্ডে আবার চেষ্টা' : 'Retry pending records') : syncPending ? (language === 'bn' ? 'পেমেন্ট নিশ্চিতকরণ আবার চেষ্টা' : 'Retry payment confirmation') : paymentValidationBlocked ? (batchAttemptRef.current ? (language === 'bn' ? 'তালিকা সংশোধন করে আবার চেষ্টা করুন' : 'Retry after updating the saved list') : (language === 'bn' ? 'পেমেন্টের তথ্য দেখুন' : 'Review payment details')) : (language === 'bn' ? 'অন্য পদ্ধতিতে চেষ্টা' : 'Try another method')} <ArrowRight size={17} /></button>}
             </>} />, modalFooterTarget

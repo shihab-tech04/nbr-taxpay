@@ -254,8 +254,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
       title={view === 'login' || view === 'entry'
         ? tr(`Sign In To Your ${taxpayerBrandName(language)} Account`, `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন`)
         : view === 'payment' && stage === 4
-        ? resultView === 'certificate' ? tr('Payment record certificate', 'পেমেন্ট রেকর্ড সনদ')
-          : resultView === 'receipt' ? tr('Challan details', 'চালানের বিবরণ')
+        ? resultView !== 'result' ? tr('Payment Certificate', 'পেমেন্ট সনদ')
           : tr('Payment result', 'পেমেন্টের ফলাফল')
         : view === 'payment' && unifiedEntry && checkoutOpen ? tr('Payment channel', 'পেমেন্ট চ্যানেল')
         : view === 'payment' && travelJourney && stage === 4 ? tr('Payment result','পেমেন্টের ফলাফল')
@@ -320,8 +319,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
         if (back && !back.disabled) back.click();
         else if (stage === 1) (directTravelEntry ? requestClose() : returnToService());
       } : undefined}
-      backLabel={resultView === 'certificate' && stage === 4 ? tr('Back to receipt', 'রসিদে ফিরুন')
-        : resultView === 'receipt' && stage === 4 ? tr('Back to confirmation', 'পেমেন্টের ফলাফলে ফিরুন')
+      backLabel={resultView !== 'result' && stage === 4 ? tr('Back to confirmation', 'পেমেন্টের ফলাফলে ফিরুন')
         : tr('Back', 'ফিরুন')}
       hideFooter={view === 'payer' && draftEntryBlocking}
       service={view === 'login' || view === 'entry' ? 'login' : view === 'payment' && effectiveSelected === 'TRAVEL_TAX' ? 'travel' : 'payment-choice'}

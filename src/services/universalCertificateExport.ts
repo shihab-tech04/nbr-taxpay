@@ -1,5 +1,5 @@
 import type { ChallanReceipt } from '../types/tax';
-import { canViewPaymentCertificate } from './paymentCertificateModel';
+import { buildPaymentCertificateModel, canViewPaymentCertificate } from './paymentCertificateModel';
 
 // 186 x 273 mm printable area within a portrait A4 page, 12 mm margins.
 const WIDTH=703;
@@ -90,14 +90,16 @@ async function renderPages(receipt:ChallanReceipt,paper:HTMLElement){
 
 export async function downloadUniversalCertificate(receipt:ChallanReceipt,paper:HTMLElement){
   const [{jsPDF},canvases]=await Promise.all([import('jspdf'),renderPages(receipt,paper)]);
-  const id=receipt.paymentTransactionId!;
+  const model=buildPaymentCertificateModel(receipt);
+  if(!model)throw Error('Payment certificate is unavailable');
+  const id=model.paymentTransactionId;
   const pdf=new jsPDF({format:'a4',unit:'mm',compress:true});
   for(const [index,canvas] of canvases.entries()){
     if(index)pdf.addPage();
     pdf.addImage(canvas,'PNG',12,12,186,186*canvas.height/canvas.width);
   }
   pdf.setProperties({title:'Sohojkor Payment Certificate '+id});
-  pdf.save('Payment-certificate-'+id+'.pdf');
+  pdf.save((model.localPreview?'Sample-payment-certificate-':'Payment-certificate-')+id+'.pdf');
 }
 
 /** Print exactly the same pages as Download, never the surrounding app. */

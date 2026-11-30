@@ -426,13 +426,13 @@ test('Travel Tax: additional passengers are added in Step 1, share one receipt a
   await modal.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  const combined=modal.getByTestId('travel-family-challan');
+  const combined=modal.getByTestId('payment-certificate-document');
   await expect(combined).toBeVisible({timeout:12000});
   await expect(combined.locator('tbody tr')).toHaveCount(2);
-  await expect(combined).toContainText('This saved record is not proof of government A-Challan issuance or Treasury settlement.');
+  await expect(combined).toContainText('not a government tax-credit certificate or proof of bank or Treasury settlement.');
   await expect(modal.locator('.receipt-view__actions')).not.toContainText('New payment');
   await expect(modal.getByRole('button',{name:'Download'})).toBeVisible();
-  await expect(modal.getByRole('button',{name:'Print receipt'})).toBeVisible();
+  await expect(modal.getByRole('button',{name:'Print certificate'})).toBeVisible();
 });
 
 test('Travel Tax: every passenger must be confirmed and Back preserves confirmations and amounts',async({page})=>{
@@ -789,7 +789,7 @@ test('Travel Tax: receipt Back returns to recorded review with all passengers an
   await modal.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  const combined=modal.getByTestId('travel-family-challan');
+  const combined=modal.getByTestId('payment-certificate-document');
   await expect(combined.locator('tbody tr')).toHaveCount(2);
   await expect(combined).toContainText('SAMPLE PASSENGER TWO');
   await expect(combined.locator('tfoot')).toContainText('2,000');
@@ -802,12 +802,12 @@ test('Travel Tax: receipt Back returns to recorded review with all passengers an
   await expect(modal.getByRole('button',{name:'Confirm sample payment'})).toHaveCount(0);
   await expect(modal.getByRole('button',{name:'Edit travel details'})).toHaveCount(0);
   await expect(modal.getByRole('button',{name:'Edit passengers'})).toHaveCount(0);
-  await modal.getByRole('button',{name:'View combined challan'}).click();
-  await expect(modal.getByTestId('travel-family-challan').locator('tbody tr')).toHaveCount(2);
+  await modal.getByRole('button',{name:'View payment certificate'}).click();
+  await expect(modal.getByTestId('payment-certificate-document').locator('tbody tr')).toHaveCount(2);
   await modal.getByRole('button',{name:'Back to confirmation',exact:true}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible();
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByTestId('travel-family-challan').locator('tbody tr')).toHaveCount(2);
+  await expect(modal.getByTestId('payment-certificate-document').locator('tbody tr')).toHaveCount(2);
 });
 
 test('Travel Tax: medical assessment option survives passport check and passenger confirmation', async ({page}) => {
@@ -935,14 +935,14 @@ test('Travel Tax: Bangla journey validates, edits and shows the shared receipt w
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
 
-  const receipt = modal.getByTestId('travel-family-challan');
+  const receipt = modal.getByTestId('payment-certificate-document');
   await expect(receipt).toBeVisible();
-  await expect(receipt).toContainText('সর্বমোট ভ্রমণ কর');
-  await expect(receipt).toContainText('যাত্রীভিত্তিক ভ্রমণ কর');
+  await expect(receipt).toContainText('মোট অর্থ');
+  await expect(receipt).toContainText('প্রাপক ও পেমেন্ট বরাদ্দ');
   await expect(receipt).toContainText('SAMPLE BANGLADESHI PASSENGER');
   await expect(receipt.locator('tbody tr')).toHaveCount(1);
   await expect(modal.getByRole('button', { name: 'ডাউনলোড', exact: true })).toBeVisible();
-  await expect(modal.getByRole('button', { name: 'রসিদ প্রিন্ট', exact: true })).toBeVisible();
+  await expect(modal.getByRole('button', { name: 'সনদ প্রিন্ট', exact: true })).toBeVisible();
   await assertContained();
 });
 

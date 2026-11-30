@@ -245,7 +245,7 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
         {searchResult && searchResult !== 'NOT_FOUND' && (
           <div className="receipt-lookup__found">
             <p className="sr-only" role="status">
-              {t('Receipt details loaded.', 'রসিদের তথ্য দেখানো হয়েছে।')}
+              {t('Payment details loaded.', 'পেমেন্টের তথ্য দেখানো হয়েছে।')}
             </p>
             <ReceiptView receipt={searchResult} embedded={embedded} certificate={certificateResult}
               transactionActions={Boolean(verifiedOwnerReceipt)}

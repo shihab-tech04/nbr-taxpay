@@ -427,7 +427,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
     const back = () => {
       if (createdReceipt) {
         if (!bankSlipPending && !receiptReviewOpen && resultDocument !== 'result') {
-          setResultDocument(resultDocument === 'certificate' ? 'receipt' : 'result'); return;
+          setResultDocument('result'); return;
         }
         stepTo(receiptReviewOpen ? 3 : 2);
         return;
@@ -1051,8 +1051,8 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
       {tr('Confirm sample bank settlement', 'নমুনা ব্যাংক নিষ্পত্তি নিশ্চিত করুন')}
     </button>
   ) : createdReceipt && receiptReviewOpen ? (
-    <button type="button" className="travel-flow__primary" onClick={() => { setResultDocument('receipt'); stepTo(3); }}>
-      {tr('View combined challan', 'সম্মিলিত চালান দেখুন')}<ArrowRight size={17} aria-hidden="true"/>
+    <button type="button" className="travel-flow__primary" onClick={() => { setResultDocument('certificate'); stepTo(3); }}>
+      {tr('View payment certificate', 'পেমেন্ট সনদ দেখুন')}<ArrowRight size={17} aria-hidden="true"/>
     </button>
   ) : createdReceipt ? null : step === 2 && !checkoutOpen ? (
     <button type="button" className="travel-flow__primary" disabled={!allCalculated}
@@ -1120,19 +1120,18 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
           <p>{tr('Payment record saved; settlement is not verified.','পেমেন্ট রেকর্ড সংরক্ষিত হয়েছে; নিষ্পত্তি যাচাই হয়নি।')}</p>
         </div>
         {officeStatusNotice}
-        {!authenticatedUser && !previewAccount && <WalkInChallanAction language={language} onOpen={() => setResultDocument('receipt')}/>}
+        {!authenticatedUser && !previewAccount && <WalkInChallanAction language={language} onOpen={() => setResultDocument('certificate')}/>}
         {!authenticatedUser && !previewAccount && !skipPostPaymentLogin && <WalkInResultBenefits language={language}
           onSignIn={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}
           onSkip={() => setSkipPostPaymentLogin(true)}/>}
       </PaymentConfirmationLayout>
       {(authenticatedUser || previewAccount) && modalFooterTarget && createPortal(
-        <PaymentJourneyFooter className="payment-flow-embedded__footer-actions" next={<button type="button" className="tax-service-choice__continue" onClick={() => setResultDocument('receipt')}>{tr('Receipt details','রসিদের বিবরণ')} <ArrowRight size={17}/></button>}/>, modalFooterTarget)}
+        <PaymentJourneyFooter className="payment-flow-embedded__footer-actions" next={<button type="button" className="tax-service-choice__continue" onClick={() => setResultDocument('certificate')}>{tr('Payment certificate','পেমেন্ট সনদ')} <ArrowRight size={17}/></button>}/>, modalFooterTarget)}
     </div>;
     return <div className="payment-receipt-details payment-flow-embedded payment-flow-embedded--receipt" lang={language}>
       <button data-testid="travel-receipt-back" type="button" className="sr-only"
         onClick={() => setResultDocument('result')}>{tr('Return to payment result', 'পেমেন্টের ফলাফলে ফিরুন')}</button>
       <ReceiptView receipt={createdReceipt} embedded compactWalkInLayout transactionActions={ownedReceiptActions}
-        activeDocument={resultDocument} onDocumentChange={setResultDocument}
         onPayAgain={receiptReuse?()=>startPaymentReuse(receiptReuse!):undefined}
         onApplyForCorrection={applyReceiptCorrection}/>
     </div>;

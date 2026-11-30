@@ -30,7 +30,7 @@ async function stubRecordedPayment(page: Page) {
   });
 }
 
-test('Walk-in Challan uses the one shared header and an accessible receipt/certificate document switcher', async ({page}) => {
+test('Walk-in Challan uses the one shared header and a single certificate without a document switcher', async ({page}) => {
   await stubRecordedPayment(page);
   await page.goto('/?action=landing&lang=en');
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
@@ -56,21 +56,17 @@ test('Walk-in Challan uses the one shared header and an accessible receipt/certi
   await dialog.getByRole('checkbox', {name: /I have checked the taxpayers/}).check();
   await dialog.getByRole('button', {name: 'Confirm payment'}).click();
   await expect(dialog.getByTestId('walkin-challan-action')).toBeVisible({timeout: 20000});
-  await dialog.getByTestId('walkin-challan-action').getByRole('button', {name: 'Challan Details'}).click();
-  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Challan details');
+  await dialog.getByTestId('walkin-challan-action').getByRole('button', {name: 'Payment Certificate'}).click();
+  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment Certificate');
   await expect(dialog.getByRole('button', {name: 'Back to confirmation'})).toBeVisible();
   await expect(dialog.getByTestId('walkin-receipt-toolbar')).toHaveCount(0);
   await expect(dialog.locator('.receipt-view__paper')).toBeVisible();
   await expect(dialog.locator('.receipt-view__actions')).toHaveCount(1);
-  const certificate = dialog.getByRole('tab', {name: 'Payment record certificate'});
-  if (await certificate.count()) {
-    await certificate.click();
-    await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment record certificate');
-    await expect(dialog.getByText('Saved payment record certificate only')).toBeVisible();
-    await expect(dialog.getByRole('button', {name: 'Back to receipt'})).toBeVisible();
-    await dialog.getByRole('button', {name: 'Back to receipt'}).click();
-    await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Challan details');
-  }
+  await expect(dialog.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(dialog.getByRole('tablist',{name:'Payment documents'})).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:/View receipt|Print receipt|Back to receipt/})).toHaveCount(0);
+  await expect(dialog.getByTestId('universal-certificate-header')).toBeVisible();
+  await expect(dialog.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
   await dialog.getByRole('button', {name: 'Back to confirmation'}).click();
   await expect(dialog.getByTestId('walkin-challan-action')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);

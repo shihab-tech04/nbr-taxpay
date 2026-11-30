@@ -443,7 +443,7 @@ test('Other Tax allocations produce one shared simulation receipt and a reversib
   expect(details.allocations).toHaveLength(1);
   expect(details.allocations[0]).toMatchObject({taxpayerTin:'111111111111',amountMinor:250000});
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name: 'Payment certificate' }).click();
   await expect(dialog.locator('.receipt-view__paper')).toContainText('111111111111');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('৳ 2,500');
   await dialog.getByRole('button', { name: 'Back to confirmation' }).click();
@@ -707,13 +707,13 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
   });
   const details = submitted[0].details as {allocations: Array<{headId: number}>};
   expect(new Set(details.allocations.map(allocation => allocation.headId)).size).toBe(2);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name: 'Payment certificate' }).click();
   const document = dialog.locator('.receipt-view__paper');
   await expect(document).toContainText('111111111111');
   await expect(document).toContainText('৳ 50');
-  await dialog.getByRole('tab', { name: 'Payment record certificate' }).click();
+  await expect(dialog.getByRole('tablist',{name:'Payment documents'})).toHaveCount(0);
   const certificate = dialog.getByTestId('payment-certificate-document');
-  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment record certificate');
+  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment Certificate');
   await expect(document.getByTestId('payment-certificate-reference'))
     .toContainText('SK-PC-00000000-0000-4000-8000-000000000102');
   await expect(certificate).toContainText('111111111111');
@@ -724,8 +724,8 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
   await expect(dialog.getByTestId('payment-certificate-total')).toContainText('৳ 50');
   await expect(certificate).not.toContainText('SIMULATED_SUCCESS');
   expect(submitted).toHaveLength(1);
-  await dialog.getByRole('tab', { name: 'Challan details' }).click();
-  await expect(document.getByTestId('payment-certificate-reference')).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'View receipt'})).toHaveCount(0);
+  await expect(document.getByTestId('payment-certificate-reference')).toHaveCount(1);
 });
 
 test('signed-in SELF Other Tax preserves the locked account identity and canonical head catalogue', async ({ page }) => {
@@ -1031,7 +1031,7 @@ test('F-039 signed-in Other Tax combines a saved beneficiary with a confirmed on
   expect(exactPostBodies).toHaveLength(1);
   await recordWs1BrowserOrigin('signed-in',exactPostBodies[0],test.info().project.name);
 
-  await dialog.getByRole('button',{name:'Receipt details'}).click();
+  await dialog.getByRole('button',{name:'Payment certificate'}).click();
   const receipt=dialog.locator('.receipt-view__paper');
   await expect(receipt).toContainText('222222222222');
   await expect(receipt).toContainText('444444444444');

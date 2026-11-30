@@ -14,7 +14,6 @@ import { formatCurrency } from '../../services/numberFormat';
 import { useTaxState } from '../../services/taxState';
 import {beneficiaryFinalTagLabel,type BeneficiaryRelation} from '../../services/beneficiaryTags';
 import { MASTER_PAYMENT_HEADS, CATEGORY_LABELS } from '../../data/paymentHeads';
-import { downloadDisplayedCertificate } from '../../services/receiptDocumentExport';
 import { downloadUniversalCertificate, printUniversalCertificate } from '../../services/universalCertificateExport';
 import { groupReceiptAllocations } from '../../services/receiptAllocationGroups';
 import '../../styles/receipt-allocation-table.css';
@@ -45,8 +44,6 @@ interface ReceiptViewProps {
   compactWalkInLayout?: boolean;
   /** Authenticated Activity detail chrome only. Printed receipt and payment contracts are unchanged. */
   accountRecordView?: boolean;
-  activeDocument?: 'receipt' | 'certificate';
-  onDocumentChange?: (next: 'receipt' | 'certificate') => void;
   /** Optional post-payment invitation. Excluded from printed or downloaded receipt. */
   postReceiptInvitation?: React.ReactNode;
 }
@@ -55,36 +52,31 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   giftSimulationDetails:giftSimulationDetailsProp, simulationServiceName,
   transactionActions = false, onPayAgain, onApplyForCorrection, payAgainUnavailableReason,
   payAgainTestId = 'receipt-pay-again', suppressFooterActions = false,
-  compactWalkInLayout = false, accountRecordView = false, activeDocument, onDocumentChange, postReceiptInvitation }) => {
+  compactWalkInLayout = false, accountRecordView = false, postReceiptInvitation }) => {
   const { language, navigate } = useTaxState();
   const gift=receipt.giftDetails;
   const giftSimulationDetails=giftSimulationDetailsProp??(gift&&receipt.paymentCategory==='GIFT_TAX'?{
     doneeName:gift.donee.name,doneeTin:gift.donee.tin,relationship:beneficiaryFinalTagLabel(gift.donee.tag,gift.donee.relationship as BeneficiaryRelation|null,language,gift.donee.otherLabel)??'—',
     giftAmount:gift.giftAmountMinor/100,giftDate:gift.giftDate,description:gift.description,remarks:gift.remarks,
   }:undefined);
-  const [showCertificate, setShowCertificate] = useState(false);
+  // One document for a reconciled payment. Incomplete historical records
+  // remain inspectable, but may never be exported as a payment certificate.
   const canViewCertificate = canViewPaymentCertificate(receipt);
-  const isCertificate = certificate || (canViewCertificate && (activeDocument ? activeDocument === 'certificate' : showCertificate));
-  const changeDocument = (next: 'receipt' | 'certificate') => {
-    setDownloadError(false);
-    if (onDocumentChange) onDocumentChange(next);
-    else setShowCertificate(next === 'certificate');
-  };
-  const showReceiptTransactionActions = transactionActions && !isCertificate;
+  const isCertificate = canViewCertificate;
+  const showReceiptTransactionActions = transactionActions;
   const paperRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
   async function downloadCertificate() {
     if (!paperRef.current) return;
-    if (isCertificate && !canViewCertificate) {
+    if (!canViewCertificate) {
       setDownloadError(true);
       return;
     }
     setDownloading(true);
     setDownloadError(false);
     try {
-      if(isCertificate)await downloadUniversalCertificate(receipt,paperRef.current);
-      else await downloadDisplayedCertificate(receipt,paperRef.current,false);
+      await downloadUniversalCertificate(receipt,paperRef.current);
     } catch {
       setDownloadError(true);
     } finally {
@@ -92,7 +84,6 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     }
   }
   async function printDocument(){
-    if(!isCertificate){window.print();return;}
     if(downloading||!paperRef.current||!canViewCertificate){setDownloadError(true);return;}
     setDownloading(true);setDownloadError(false);
     try{await printUniversalCertificate(receipt,paperRef.current);}catch{setDownloadError(true);}finally{setDownloading(false);}
@@ -108,8 +99,8 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   const bn = language === 'bn';
   useEffect(() => { if (!embedded) window.scrollTo(0, 0); }, [embedded]);
   const labels = bn ? {
-    back: 'রেকর্ডে ফিরুন', print: 'রসিদ প্রিন্ট', export: 'ডাউনলোড', payAgain: 'আবার পরিশোধ', applyCorrection: 'সংশোধনের আবেদন',
-    title: 'সহজকর — রসিদের বিবরণ',
+    back: 'রেকর্ডে ফিরুন', print: 'সনদ প্রিন্ট', export: 'ডাউনলোড', payAgain: 'আবার পরিশোধ', applyCorrection: 'সংশোধনের আবেদন',
+    title: 'সহজকর — পেমেন্টের বিবরণ',
     challan: 'পেমেন্ট রেফারেন্স', token: 'টোকেন নম্বর', timestamp: 'তারিখ ও সময়', copy: 'রেফারেন্স কপি করুন',
     payerDetails: 'করদাতা ও পরিশোধকারীর তথ্য', payer: 'পরিশোধকারীর নাম', tin: 'ই-টিআইএন', year: 'করবর্ষ', service: 'পেমেন্টের ধরন',
     zone: 'কর অঞ্চল', circle: 'কর সার্কেল', treasurySection: 'নিষ্পত্তির তথ্য',
@@ -122,8 +113,8 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     tax: 'কর (টাকা)', penalty: 'জরিমানা', surcharge: 'সারচার্জ', interest: 'সুদ', total: 'মোট (টাকা)', grandTotal: 'মোট অর্থ:',
     noAgentEntitlement: 'এজেন্টের স্বয়ংক্রিয় ক্রেডিট নয়; কর কর্তনগ্রহীতার অধিকার আলাদাভাবে যাচাই করতে হবে।'
   } : {
-    back: 'Back to records', print: 'Print receipt', export: 'Download', payAgain: 'Pay Again', applyCorrection: 'Apply for Correction',
-    title: 'Sohojkor — Receipt details',
+    back: 'Back to records', print: 'Print certificate', export: 'Download', payAgain: 'Pay Again', applyCorrection: 'Apply for Correction',
+    title: 'Sohojkor — Payment details',
     challan: 'Payment reference', token: 'Token number', timestamp: 'Date and time', copy: 'Copy reference',
     payerDetails: 'Payer and taxpayer details', payer: 'Payer name', tin: 'e-TIN', year: 'Assessment year', service: 'Payment service',
     zone: 'Taxes zone', circle: 'Taxes circle', treasurySection: 'Settlement details',
@@ -219,10 +210,16 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
         onClick={onNewPayment}>{bn ? 'নতুন পেমেন্ট' : 'New payment'}</button>}
       <div className="receipt-view__action-group">
-        <button type="button" className="receipt-view__action receipt-view__action--secondary"
-          disabled={downloading} onClick={downloadCertificate}>
-          <Download size={18} aria-hidden="true" /><span>{labels.export}</span>
-        </button>
+        {canViewCertificate && <>
+          <button type="button" className="receipt-view__action receipt-view__action--secondary"
+            disabled={downloading} onClick={downloadCertificate}>
+            <Download size={18} aria-hidden="true" /><span>{labels.export}</span>
+          </button>
+          <button type="button" className="receipt-view__action receipt-view__action--secondary"
+            disabled={downloading} onClick={printDocument}>
+            <Printer size={18} aria-hidden="true"/><span>{labels.print}</span>
+          </button>
+        </>}
         {showReceiptTransactionActions ? <>
           <button type="button" data-testid={payAgainTestId} data-receipt-action="pay-again"
             className="receipt-view__action receipt-view__action--secondary"
@@ -234,84 +231,47 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
           <button type="button" data-testid="receipt-apply-correction"
             className="receipt-view__action receipt-view__action--primary"
             disabled={!onApplyForCorrection}
-            title={!onApplyForCorrection?(bn?'এই রেকর্ডের মালিকানা যাচাই করা যায়নি':'This receipt is not linked to a verified account'):undefined}
+            title={!onApplyForCorrection?(bn?'এই রেকর্ডের মালিকানা যাচাই করা যায়নি':'This payment is not linked to a verified account'):undefined}
             onClick={onApplyForCorrection}>
             <FilePenLine size={18} aria-hidden="true"/><span>{labels.applyCorrection}</span>
           </button>
-        </> : <button type="button" className="receipt-view__action receipt-view__action--primary"
-          disabled={downloading} onClick={printDocument}>
-          <Printer size={18} aria-hidden="true" /><span>{isCertificate ? (bn ? 'সনদ প্রিন্ট' : 'Print certificate') : labels.print}</span>
-        </button>}
+        </> : null}
       </div>
     </div>
   );
 
-  // The modal header owns Back. This small document switcher is content navigation,
-  // not another back/close toolbar, and is excluded from document exports.
-  const walkinDocuments = compactWalkInLayout && canViewCertificate && !certificate ? (
-    <div className="receipt-view__documents no-print" role="tablist"
-      aria-label={bn ? 'পেমেন্টের নথি' : 'Payment documents'}>
-      <button type="button" role="tab" aria-selected={!isCertificate}
-        className={isCertificate ? 'receipt-view__document-tab' : 'receipt-view__document-tab receipt-view__document-tab--active'}
-        onClick={() => changeDocument('receipt')}>{bn ? 'চালানের বিবরণ' : 'Challan details'}</button>
-      <button type="button" role="tab" aria-selected={isCertificate}
-        className={isCertificate ? 'receipt-view__document-tab receipt-view__document-tab--active' : 'receipt-view__document-tab'}
-        onClick={() => changeDocument('certificate')}>{bn ? 'পেমেন্ট রেকর্ড সনদ' : 'Payment record certificate'}</button>
-    </div>
-  ) : null;
-
   if (!embedded) return (
-    <TaxPayModal title={certificate ? (bn ? 'সহজকর পেমেন্ট সনদ' : 'Sohojkor Payment Certificate') : labels.title} service="status" className="receipt-modal" footer={<></>}
+    <TaxPayModal title={canViewCertificate || certificate ? (bn ? 'সহজকর পেমেন্ট সনদ' : 'Sohojkor Payment Certificate') : labels.title} service="status" className="receipt-modal" footer={<></>}
       closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
       onClose={onBack ?? (() => navigate('history'))}>
       <ReceiptView receipt={receipt} embedded certificate={certificate} onBack={onBack} onNewPayment={onNewPayment}
         giftSimulationDetails={giftSimulationDetails} simulationServiceName={simulationServiceName}
         transactionActions={transactionActions} onPayAgain={onPayAgain}
         onApplyForCorrection={onApplyForCorrection} payAgainUnavailableReason={payAgainUnavailableReason}
-        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView}/>
+        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation}/>
     </TaxPayModal>
   );
 
   return (
     <div className={`receipt-view receipt-view--embedded${compactWalkInLayout ? ' receipt-view--walkin' : ''}${accountRecordView ? ' receipt-view--account-history' : ''}${bn ? ' font-bengali' : ''}`} lang={language}>
-      {!suppressFooterActions && (!isCertificate || canViewCertificate) && (footerTarget ? createPortal(receiptActions, footerTarget) : receiptActions)}
+      {!suppressFooterActions && (canViewCertificate || transactionActions || !!onBack || !!onNewPayment) && (footerTarget ? createPortal(receiptActions, footerTarget) : receiptActions)}
 
-      {compactWalkInLayout ? walkinDocuments : <>
-      {/* Keep required flow navigation outside the recorded receipt's three-action footer. */}
-      {showReceiptTransactionActions && onBack && <div className="no-print flex flex-wrap items-center gap-2">
-        <button type="button"
-          className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
-          onClick={onBack}>{bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation'}</button>
-      </div>}
-      {showReceiptTransactionActions && !onBack && <div className="no-print flex flex-wrap items-center gap-2">
-        <button type="button" className="receipt-view__action receipt-view__action--secondary"
-          onClick={() => window.print()}>
-          <Printer size={18} aria-hidden="true" /><span>{labels.print}</span>
-        </button>
-      </div>}
-      {canViewCertificate && !certificate && <button type="button"
-        className="receipt-view__action receipt-view__action--secondary no-print"
-        onClick={() => changeDocument(isCertificate ? 'receipt' : 'certificate')}>
-        {showCertificate ? (bn ? 'রসিদ দেখুন' : 'View receipt')
-          : (bn ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate')}
-      </button>}
-      </>}
-      {compactWalkInLayout && isCertificate && <p className="receipt-view__record-only-note no-print" role="note">
-        {bn ? 'এই সনদটি সংরক্ষিত পেমেন্টের রেকর্ড, ব্যাংক বা ট্রেজারি নিষ্পত্তির প্রমাণ নয়।'
-          : 'Saved payment record certificate only — not proof of bank or Treasury settlement.'}
-      </p>}
+      {showReceiptTransactionActions && onBack && !compactWalkInLayout && <button type="button"
+        className="receipt-view__action receipt-view__action--secondary receipt-view__restart no-print"
+        onClick={onBack}>{bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation'}</button>}
       {downloadError && <p role="alert" className="no-print">
         {bn ? 'সনদ ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।' : 'Unable to download the certificate. Try again.'}
       </p>}
       <div ref={paperRef} className="receipt-view__paper print-card" lang={language}>
         {isCertificate ? <PaymentCertificateDocument receipt={receipt} language={language}/> : <>
+        <p role="status" className="no-print text-sm text-slate-700">{bn?'এই রেকর্ডের জন্য পেমেন্ট সনদ পাওয়া যাচ্ছে না।':'A payment certificate is not available for this record.'}</p>
         {batchLabel&&<div className="receipt-view__batch-meta" data-testid="receipt-batch-identity">
           <strong>{batchLabel}</strong><span className="break-all">{receipt.batchId}</span>
         </div>}
         <header className="receipt-view__summary">
           <div className="receipt-view__summary-copy">
             <p className="receipt-view__eyebrow">{isCertificate ? (bn ? 'সহজকর' : 'Sohojkor') : travelPreview ? (bn ? 'সংরক্ষিত পেমেন্ট রেকর্ড' : 'Saved payment record') : (bn ? 'পেমেন্ট রেকর্ড' : 'Payment record')}</p>
-            <h3>{isCertificate ? (bn ? 'পেমেন্ট সনদ' : 'Payment Certificate') : travelPreview ? (bn ? 'সম্মিলিত ভ্রমণ করের বিবরণ' : 'Combined Travel Tax details') : (bn ? 'রসিদের বিবরণ' : 'Receipt details')}</h3>
+            <h3>{isCertificate ? (bn ? 'পেমেন্ট সনদ' : 'Payment Certificate') : travelPreview ? (bn ? 'সম্মিলিত ভ্রমণ করের বিবরণ' : 'Combined Travel Tax details') : (bn ? 'পেমেন্টের বিবরণ' : 'Payment details')}</h3>
             <p className="receipt-view__summary-subtitle">
               {serviceSummary}
             </p>
@@ -455,7 +415,6 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
             )}
           </div>
         </div>
-        {!isCertificate && postReceiptInvitation}
 
         {receipt.travelDetails && <section className="receipt-view__breakdown" data-testid="travel-family-challan">
           <h3 className="receipt-view__section-title">{bn ? 'যাত্রীভিত্তিক ভ্রমণ কর' : 'Passenger-wise Travel Tax'}</h3>
@@ -582,6 +541,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
           </section>
         )}
       </div>
+      {postReceiptInvitation}
     </div>
   );
 };
