@@ -8,13 +8,20 @@ const route=(action,lang='en')=>{const u=new URL(base);u.searchParams.set('actio
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
- const languageToggle=page.locator('button.citizen-language:visible').first();
+ // At 1440px and wider the approved taxpayer shell moves its header controls
+ // into the desktop rail. Keep language acceptance on the actual visible UI
+ // across every layout instead of assuming the old header remains mounted.
+ const languageToggle=page.locator([
+  'button.citizen-language:visible',
+  'button.citizen-dialog-language:visible',
+  '.taxpayer-reference-rail-bottom button:nth-child(2):visible'
+ ].join(',')).first();
  let initialLanguage=null;
  let runError=null;
  const visibleLanguage=async()=>{
-  const label=(await languageToggle.innerText()).trim();
-  if(label==='EN')return 'bn';
-  if(label==='বাংলা')return 'en';
+  const label=(await languageToggle.innerText()).replace(/\s+/g,' ').trim();
+  if(label==='EN'||label==='English'||label.endsWith('English'))return 'bn';
+  if(label.includes('বাংলা'))return 'en';
   throw new Error(`Unexpected published language control label: ${label}`);
  };
  const setLanguage=async lang=>{
@@ -62,12 +69,15 @@ try{
   const languageControlCount=await page.locator('button.citizen-language').count();
   const navigationState=await page.evaluate(()=>({
    action:new URL(location.href).searchParams.get('action'),
+   viewportWidth:window.innerWidth,
    headerCount:document.querySelectorAll('.citizen-header').length,
    headerClass:document.querySelector('.citizen-header')?.className??null,
    headerDisplay:document.querySelector('.citizen-header')?getComputedStyle(document.querySelector('.citizen-header')).display:null,
    headerVisibility:document.querySelector('.citizen-header')?getComputedStyle(document.querySelector('.citizen-header')).visibility:null,
    headerRects:document.querySelector('.citizen-header')?.getClientRects().length??0,
    languageControlCount:document.querySelectorAll('button.citizen-language').length,
+   desktopRailDisplay:document.querySelector('.taxpayer-reference-rail')?getComputedStyle(document.querySelector('.taxpayer-reference-rail')).display:null,
+   desktopRailLanguageButtonCount:document.querySelectorAll('.taxpayer-reference-rail-bottom button:nth-child(2)').length,
    languageControls:[...document.querySelectorAll('button.citizen-language')].map(el=>{
     const chain=[];for(let node=el;node&&node!==document.documentElement;node=node.parentElement){
      const style=getComputedStyle(node);chain.push({tag:node.tagName,className:typeof node.className==='string'?node.className:'',display:style.display,visibility:style.visibility,rects:node.getClientRects().length});
