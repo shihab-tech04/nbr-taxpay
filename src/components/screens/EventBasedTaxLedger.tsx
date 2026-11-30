@@ -68,6 +68,25 @@ const filters = [
   ['all','All'], ['liabilities','Liabilities'], ['credits','Credits'],
   ['payments','Payment lifecycle'], ['corrections','Corrections'], ['refunds','Refunds']
 ] as const;
+const financialFilters = [
+  ['all','All','সব'], ['liabilities','Liabilities','দায়'], ['credits','Credits','ক্রেডিট'],
+  ['confirmedPayments','Payments','পরিশোধ'], ['refunds','Refunds','ফেরত'],
+  ['adjustments','Adjustments','সমন্বয়'], ['corrections','Corrections','সংশোধন'],
+  ['penalties','Penalties','জরিমানা'], ['reversals','Reversals','প্রত্যাবর্তন'],
+  ['payments','Payment lifecycle','পেমেন্টের ধাপ']
+] as const;
+type LedgerFilter=typeof financialFilters[number][0];
+function matchesFinancialFilter(event:TaxAccountEvent,filter:LedgerFilter){
+  const code=event.code.toUpperCase();
+  if(filter==='all'||filter==='payments')return true;
+  if(filter==='confirmedPayments')return /(?:^|_)(PAYMENT|PAID|SETTLEMENT)(?:_|$)/.test(code)&&event.effectMinor!==null&&event.effectMinor<0&&!/REFUND|REVERS|ADJUST|CORRECTION/.test(code);
+  if(filter==='refunds')return /REFUND/.test(code);
+  if(filter==='adjustments')return /ADJUST/.test(code);
+  if(filter==='corrections')return /CORRECTION/.test(code);
+  if(filter==='penalties')return /PENALTY/.test(code);
+  if(filter==='reversals')return /REVERS/.test(code);
+  return ledgerEventClass(code)===filter;
+}
 export function ledgerEventClass(code:string): typeof filters[number][0] {
   if(/LIABILITY|DEMAND|INTEREST|PENALTY/i.test(code))return 'liabilities';
   if(/REFUND/i.test(code))return 'refunds';
@@ -196,7 +215,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
 }){
   const t=(en:string,bn:string)=>pair(en,bn,language);
   const [selectedYear,setSelectedYear]=useState('all');
-  const [type,setType]=useState<typeof filters[number][0]>('all');
+  const [type,setType]=useState<LedgerFilter>('all');
   const [ledgerFiltersExpanded,setLedgerFiltersExpanded]=useState(false);
   const [ledgerSearch,setLedgerSearch]=useState('');
   const [sourceFilter,setSourceFilter]=useState('all');
@@ -205,7 +224,8 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const [fromDate,setFromDate]=useState('');
   const [toDate,setToDate]=useState('');
   const [ledgerPage,setLedgerPage]=useState(1);
-  const ledgerPerPage=10; // existing User1 history configuration
+  const [ledgerPerPage,setLedgerPerPage]=useState(10); // preserve existing default
+  const pageSizes=[10,20,50];
   const taxTypes=[...new Set(events.map(e=>e.taxType).filter((v):v is string=>Boolean(v)))].sort();
   const taxHeads=[...new Set(events.map(e=>e.component).filter(Boolean))].sort();
   const [selected,setSelected]=useState<TaxAccountEvent|null>(null);
@@ -219,7 +239,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     ? type==='payments'?events.filter(e=>!financialIds.has(e.id)):financialRows
     : events,[financialPresentation,type,events,financialRows,financialIds]);
   const visible=useMemo(()=>displayedEvents.filter(e=>(currentYear==='all'||e.assessmentYear===currentYear)
-    &&(type==='all'||(financialPresentation&&type==='payments')||ledgerEventClass(e.code)===type)
+    &&(financialPresentation?matchesFinancialFilter(e,type):type==='all'||ledgerEventClass(e.code)===type)
     &&(sourceFilter==='all'||(sourceFilter==='SOHOJKOR'?!e.sourceCode:e.sourceCode===sourceFilter))
     &&(!financialPresentation||((taxTypeFilter==='all'||e.taxType===taxTypeFilter)
       &&(headFilter==='all'||e.component===headFilter)
@@ -228,7 +248,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     &&(!ledgerSearch.trim()||(e.title+' '+e.reference+' '+e.taxEventId+' '+e.id+' '+e.component+' '+e.source+' '+(e.dhara||'')+' '+(e.challanNo||''))
       .toLocaleLowerCase().includes(ledgerSearch.trim().toLocaleLowerCase())))
     .sort((a,b)=>(Date.parse(b.occurredAt)-Date.parse(a.occurredAt))||b.id.localeCompare(a.id)),[displayedEvents,currentYear,type,ledgerSearch,sourceFilter,financialPresentation,taxTypeFilter,headFilter,fromDate,toDate]);
-  useEffect(()=>setLedgerPage(1),[currentYear,type,ledgerSearch,sourceFilter,taxTypeFilter,headFilter,fromDate,toDate]);
+  useEffect(()=>setLedgerPage(1),[currentYear,type,ledgerSearch,sourceFilter,taxTypeFilter,headFilter,fromDate,toDate,ledgerPerPage]);
   const currentLedgerPage=Math.min(ledgerPage,Math.max(1,Math.ceil(visible.length/ledgerPerPage)));
   const pageRows=visible.slice((currentLedgerPage-1)*ledgerPerPage,currentLedgerPage*ledgerPerPage);
   const canShowBalance=financialBalanceVerified||showRecordedScenarioBalance;
@@ -236,6 +256,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     ? events.filter(e=>e.assessmentYear===currentYear&&e.balanceAfterMinor!==null)
       .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)||b.id.localeCompare(a.id))[0]?.balanceAfterMinor??null
     : null;
+  const availableFilters=financialPresentation?financialFilters.map(([key,en,bn])=>({key,label:t(en,bn)})):filters.map(([key,en])=>({key,label:language==='bn'?({all:'সব',liabilities:'দায়',credits:'ক্রেডিট',payments:'পেমেন্টের ধাপ',corrections:'সংশোধন',refunds:'ফেরত'} as Record<string,string>)[key]:en}));
   return <section className="space-y-4" data-testid="event-tax-ledger">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-sm text-taxpay-muted">{t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
@@ -256,9 +277,9 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       onToggleFilters={()=>setLedgerFiltersExpanded(open=>!open)}/>
     <TaxPayTableControls className="taxpay-table-toolbar taxpay-table-filters">
       <nav className="taxpay-table-tabs flex max-w-full gap-2 overflow-x-auto" aria-label={t('Event categories','ঘটনার শ্রেণি')}>
-        {filters.map(([key,label])=><button type="button" key={key} aria-pressed={type===key} onClick={()=>setType(key)}
+        {availableFilters.map(({key,label})=><button type="button" key={key} aria-pressed={type===key} onClick={()=>setType(key)}
           className={'min-h-10 shrink-0 rounded-full border px-3 text-xs font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
-          {language==='bn'?({all:'সব',liabilities:'দায়',credits:'ক্রেডিট',payments:'পেমেন্টের ধাপ',corrections:'সংশোধন',refunds:'ফেরত'} as Record<string,string>)[key]:label}
+          {label}
         </button>)}
       </nav>
     </TaxPayTableControls>
@@ -301,7 +322,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       onClear={()=>{setType('all');setSourceFilter('all');setLedgerSearch('');setTaxTypeFilter('all');setHeadFilter('all');setFromDate('');setToDate('');onYearChange?onYearChange('all'):setSelectedYear('all');}}
       filters={[
         ...(ledgerSearch.trim()?[{key:'search',label:t('Search: ','অনুসন্ধান: ')+ledgerSearch.trim(),onRemove:()=>setLedgerSearch('')}]:[]),
-        ...(type!=='all'?[{key:'type',label:language==='bn'?({liabilities:'দায়',credits:'ক্রেডিট',payments:'পেমেন্টের ধাপ',corrections:'সংশোধন',refunds:'ফেরত'} as Record<string,string>)[type]:filters.find(([key])=>key===type)?.[1]??type,onRemove:()=>setType('all')}]:[]),
+        ...(type!=='all'?[{key:'type',label:availableFilters.find(item=>item.key===type)?.label??type,onRemove:()=>setType('all')}]:[]),
         ...(currentYear!=='all'?[{key:'year',label:currentYear,onRemove:()=>onYearChange?onYearChange('all'):setSelectedYear('all')}]:[]),
         ...(financialPresentation&&taxTypeFilter!=='all'?[{key:'tax-type',label:taxTypeFilter,onRemove:()=>setTaxTypeFilter('all')}]:[]),
         ...(financialPresentation&&headFilter!=='all'?[{key:'tax-head',label:headFilter,onRemove:()=>setHeadFilter('all')}]:[]),
@@ -318,7 +339,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       {visible.length===0&&<p role="status" className="taxpay-table-state p-6 text-sm text-taxpay-muted">{t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</p>}
         {financialPresentation&&type!=='payments'?
           <TaxPayDataGrid variant="ledger" rows={pageRows} getRowKey={e=>e.id}
-            className="min-w-0! w-full table-fixed [&_th]:break-words [&_td]:break-words"
+            className="min-w-0! w-full table-fixed [&_th]:[overflow-wrap:anywhere] [&_td]:[overflow-wrap:anywhere] [&_th]:px-2 [&_td]:px-2"
             testId="financial-ledger-table" ariaLabel={t('Financial tax ledger','আর্থিক কর লেজার')}
             columns={[
               {key:'date',header:t('Date / time','তারিখ / সময়'),renderCell:e=><LedgerDateTime value={e.occurredAt} language={language}/>},
@@ -375,7 +396,11 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>}
       <TaxPayTablePagination page={currentLedgerPage} perPage={ledgerPerPage} total={visible.length} onPageChange={setLedgerPage}
         labels={{previous:t('Previous','আগের'),next:t('Next','পরের'),showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড'),page:t('Page','পৃষ্ঠা')}}/>
-      <p className="px-3 pb-3 text-right text-sm text-taxpay-muted">{t('Rows per page','প্রতি পৃষ্ঠায় সারি')}: {ledgerPerPage}</p>
+      <label className="flex items-center justify-end gap-2 px-3 pb-3 text-sm text-taxpay-muted">{t('Rows per page','প্রতি পৃষ্ঠায় সারি')}
+        <select className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-taxpay-text" value={ledgerPerPage} onChange={e=>{setLedgerPerPage(Number(e.target.value));setLedgerPage(1);}}>
+          {pageSizes.map(size=><option key={size} value={size}>{size}</option>)}
+        </select>
+      </label>
     </>:<TaxPayOfficeRegisterFooter shown={visible.length} total={displayedEvents.length}
       labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>}
     </div>
