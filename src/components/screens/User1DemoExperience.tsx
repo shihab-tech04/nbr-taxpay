@@ -935,9 +935,9 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   const scenarioSession=authorizedPreviewScenario&&!showIllustrativeRecords&&!sqlLoading&&!sqlLoadError?activePreviewSession()?.paymentSessionId:null;
   const simulationLedgerOpen=Boolean(scenarioSession&&simulationLedgerSession===scenarioSession);
   const simulationEvents:TaxAccountEvent[]=simulationLedgerOpen?scenarioLedgerEvents.map(e=>({
-    ...e,simulationOnly:true,taxType:e.effectMinor!==null?tr('Income Tax','আয়কর'):undefined,
+    ...e,simulationOnly:true as const,taxType:e.effectMinor!==null?tr('Income Tax','আয়কর'):undefined,
     status:e.effectMinor!==null?'SCENARIO_POSTED':e.status,
-    source:tr('Fictional User1 scenario journal','কাল্পনিক User1 সিমুলেশন জার্নাল'),paymentId:undefined,
+    source:tr('Fictional User1 scenario journal','কাল্পনিক User1 সিমুলেশন জার্নাল')+' · '+e.source,paymentId:undefined,
     balanceAfterMinor:e.effectMinor!==null?e.balanceAfterMinor:null
   })):[];
   const ledger=<>

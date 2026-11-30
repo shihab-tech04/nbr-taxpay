@@ -282,6 +282,7 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   await expect(ledger).toBeVisible();
   const financial=ledger.getByTestId('financial-ledger-table');
   await expect(financial.locator('tbody tr')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Simulation only',exact:true})).toHaveCount(0);
   await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
   const lifecycle=ledger.getByTestId('event-ledger-table');
   await expect(lifecycle).toHaveCount(1);
@@ -299,8 +300,8 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   await expect(page.getByTestId('tax-event-details')).not.toContainText('৳ 65.50');
   await expect(ledger).not.toContainText('৳ 164.50');
   await expect(ledger).not.toContainText('৳ 64.50');
-  await expect(lifecycle.locator('[data-column-key="credit"]')).toHaveText('—');
-  await expect(lifecycle.locator('[data-column-key="balance"]')).toHaveText('—');
+  await expect(lifecycle.locator('tbody [data-column-key="credit"]')).toHaveText('—');
+  await expect(lifecycle.locator('tbody [data-column-key="balance"]')).toHaveText('—');
 });
 
 test('completed summary and amounts count only successful payer records in the selected year',async({page})=>{

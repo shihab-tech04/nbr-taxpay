@@ -190,6 +190,7 @@ test('returning from Top 5 clears the hidden relationship filter and restores th
 
 test('authorized User1 with empty SQL reads never displays hardcoded payments or totals',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Scoped SQL-only account acceptance');
+  test.setTimeout(60_000);
   await page.addInitScript(()=>{
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     sessionStorage.setItem('korbritto.demo-profile-session.v1',JSON.stringify({
@@ -229,6 +230,15 @@ test('authorized User1 with empty SQL reads never displays hardcoded payments or
   await expect(ledger.getByTestId('simulation-ledger-notice')).toContainText('Not official NBR liabilities');
   const financial=ledger.getByTestId('financial-ledger-table');
   await expect(financial.getByRole('columnheader')).toHaveCount(7);
+  await expect(financial.locator('tbody tr')).toHaveCount(10);
+  await expect(financial.locator('tbody tr').first().locator('[data-column-key="financialBalance"]')).toHaveText('৳ 25,000');
+  await ledger.getByRole('button',{name:'Next',exact:true}).click();
+  await expect(financial.locator('tbody tr')).toHaveCount(7);
+  await ledger.getByLabel('Rows per page').selectOption('20');
+  await expect(financial.locator('tbody tr')).toHaveCount(17);
+  await expect(financial.locator('tbody tr').first().locator('[data-column-key="financialBalance"]')).toHaveText('৳ 25,000');
+  await expect(ledger.getByRole('button',{name:'Previous',exact:true})).toBeDisabled();
+  await ledger.getByLabel('Rows per page').selectOption('10');
   await ledger.getByRole('button',{name:'Filter',exact:true}).click();
   const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
   for(const [year,opening,remaining,count] of [
@@ -246,6 +256,10 @@ test('authorized User1 with empty SQL reads never displays hardcoded payments or
     await expect(financial).not.toContainText('Pending bank reconciliation');
   }
   await years.selectOption('2025-2026');
+  await ledger.getByRole('button',{name:'Payments',exact:true}).click();
+  await expect(financial.locator('tbody tr')).toHaveCount(2);
+  await expect(financial.locator('tbody tr').first().locator('[data-column-key="financialBalance"]')).toHaveText('৳ 25,000');
+  await ledger.getByRole('button',{name:'All',exact:true}).click();
   await financial.getByRole('button',{name:'Income tax',exact:true}).first().click();
   const details=page.getByTestId('tax-event-details');
   await expect(details).toContainText('Simulation only — no official financial effect.');
