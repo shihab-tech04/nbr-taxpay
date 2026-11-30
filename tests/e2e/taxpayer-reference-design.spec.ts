@@ -237,10 +237,11 @@ test('taxpayer ledger table and mobile labels follow the EN/BN selector',async({
   await openSampleTaxpayer(page);
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   await rail.getByRole('button',{name:'Tax ledger'}).click();
-  await expect(page.getByRole('columnheader',{name:'Description / tax head'})).toBeVisible();
+  const financialTable=page.getByTestId('financial-ledger-table');
+  await expect(financialTable).toBeVisible();
+  await expect(financialTable.getByRole('columnheader')).toHaveText(['Date / time','Assessment year','Tax type','Tax head / section','Debit (৳)','Credit (৳)','Running balance (৳)']);
   await rail.getByRole('button',{name:'বাংলা'}).click();
-  await expect(page.getByRole('columnheader',{name:'বিবরণ / কর খাত'})).toBeVisible();
-  await expect(page.getByRole('columnheader',{name:'ডেবিট (দায়)'})).toBeVisible();
+  await expect(financialTable.getByRole('columnheader')).toHaveText(['তারিখ / সময়','করবর্ষ','করের ধরন','কর খাত / ধারা','ডেবিট (৳)','ক্রেডিট (৳)','চলতি ব্যালেন্স (৳)']);
 });
 
 test('Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls', async ({page}) => {

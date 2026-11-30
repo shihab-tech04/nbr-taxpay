@@ -27,12 +27,15 @@ test('WS03 seven columns, financial-only records, pagination, filters, details a
 
 test('WS03 EN/BN financial ledger does not horizontally overflow desktop',async({page})=>{
   for(const lang of ['en','bn']){
-    await page.setViewportSize({width:1440,height:900});
     await page.goto('/tests/fixtures/ws03-ledger.html?lang='+lang);
-    const table=page.getByTestId('financial-ledger-table');
-    await expect(table).toBeVisible();
-    const overflow=await table.evaluate(el=>el.parentElement!.scrollWidth-el.parentElement!.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(2);
+    for(const width of [768,1024,1280,1440,1920]){
+      await page.setViewportSize({width,height:900});
+      const table=page.getByTestId('financial-ledger-table');
+      await expect(table).toBeVisible();
+      await expect(table.getByRole('columnheader')).toHaveCount(7);
+      const overflow=await table.evaluate(el=>el.parentElement!.scrollWidth-el.parentElement!.clientWidth);
+      expect(overflow,`${lang} ledger at ${width}px`).toBeLessThanOrEqual(2);
+    }
   }
 });
 

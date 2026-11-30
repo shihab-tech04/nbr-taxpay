@@ -311,15 +311,15 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         {[[t('Tax type','করের ধরন'),taxTypeFilter,setTaxTypeFilter,taxTypes],[t('Tax head','কর খাত'),headFilter,setHeadFilter,taxHeads]].map(([label,value,setValue,options])=>{
           const change=setValue as (value:string)=>void;
           return <label key={label as string} className="flex items-center gap-2 text-xs text-taxpay-muted">{label as string}
-            <select value={value as string} onChange={e=>change(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            <select aria-label={label as string} value={value as string} onChange={e=>change(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
               <option value="all">{t('All','সব')}</option>
               {(options as string[]).map(option=><option key={option} value={option}>{option}</option>)}
             </select></label>;
         })}
         <label className="flex items-center gap-2 text-xs text-taxpay-muted">{t('From date','শুরুর তারিখ')}
-          <input type="date" value={fromDate} max={toDate||undefined} onChange={e=>setFromDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
+          <input type="date" aria-label={t('From date','শুরুর তারিখ')} value={fromDate} max={toDate||undefined} onChange={e=>setFromDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
         <label className="flex items-center gap-2 text-xs text-taxpay-muted">{t('To date','শেষ তারিখ')}
-          <input type="date" value={toDate} min={fromDate||undefined} onChange={e=>setToDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
+          <input type="date" aria-label={t('To date','শেষ তারিখ')} value={toDate} min={fromDate||undefined} onChange={e=>setToDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
       </>}
     </TaxPayOfficeRegisterFilters>
     <TaxPayActiveFilterChips clearLabel={t('Clear all','সব ফিল্টার মুছুন')}
