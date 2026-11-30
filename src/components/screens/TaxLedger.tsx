@@ -10,6 +10,8 @@ import {
 import {EventBasedTaxLedger,PaymentLifecycleDetails,type TaxAccountEvent,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {escapeLedgerCsvCell,loadExternalLedgerEvents} from '../../services/externalLedgerRecords';
+import {taxTypeFromRecordedCategory} from '../../services/ledgerRecordedTaxType';
+import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 
 function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'en'|'bn'):TaxAccountEvent[]{
   return rows.flatMap(tx=>{
@@ -28,7 +30,8 @@ function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'e
       code:event.action,
       title:event.action.replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase()),
       assessmentYear:line.assessmentYear,
-      component:simulationCategoryLabels[line.category as keyof typeof simulationCategoryLabels]?.[language]||line.category,
+      component:recordedActivityCategoryLabel(line.category,language),
+      taxType:taxTypeFromRecordedCategory(line.category,language),
       amountMinor:line.amountMinor,
       // Recording a payment event never establishes a tax liability or credit.
       effectMinor:null,
