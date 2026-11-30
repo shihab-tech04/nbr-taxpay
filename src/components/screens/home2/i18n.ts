@@ -57,7 +57,7 @@ const en = {
       records: [
         { title: 'Date & amount', body: 'Every payment you have made' },
         { title: 'Tax year & type', body: 'Grouped for easy reference' },
-        { title: 'Official receipt', body: 'Valid proof of payment' },
+        { title: 'Payment certificate', body: 'View available payment certificates' },
       ],
     },
     certs: { title: 'Tax Certificates', body: 'Find and download available tax certificates.', short: 'Find & download' },
@@ -141,7 +141,7 @@ const bn: Copy = {
       records: [
         { title: 'তারিখ ও পরিমাণ', body: 'আপনার করা প্রতিটি পেমেন্ট' },
         { title: 'করবর্ষ ও করের ধরন', body: 'সহজে খুঁজে পাওয়ার জন্য সাজানো' },
-        { title: 'সরকারি রসিদ', body: 'পেমেন্টের বৈধ প্রমাণ' },
+        { title: 'পেমেন্ট সনদ', body: 'উপলব্ধ পেমেন্ট সনদ দেখুন' },
       ],
     },
     certs: { title: 'কর সনদ', body: 'উপলব্ধ কর সনদ খুঁজুন ও ডাউনলোড করুন।', short: 'খুঁজুন ও ডাউনলোড' },
