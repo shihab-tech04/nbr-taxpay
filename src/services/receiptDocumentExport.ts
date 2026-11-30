@@ -54,8 +54,17 @@ async function downloadPaperPdf(paper: HTMLElement, title: string, filename: str
   const scale = 2;
   const canvas = await renderPaper(paper, {
     backgroundColor: '#fff', logging: false, scale,
+    // A sample certificate is one compact A4 paper, not a screenshot of
+    // the mobile column stack. Clone at a consistent document viewport.
+    ...(sampleOnly ? {windowWidth:1024} : {}),
     ignoreElements: element => element.matches('button, .no-print'),
     onclone: (_document, clonedPaper) => {
+      if (sampleOnly) {
+        Object.assign(clonedPaper.style,{
+          width:'760px',minWidth:'760px',maxWidth:'760px',
+          boxSizing:'border-box',margin:'0',height:'auto',maxHeight:'none',overflow:'visible',
+        });
+      }
       // The on-screen allocation viewport may scroll at narrow widths.
       // Fit all four columns into the exported paper, rather than capture
       // only its visible left portion. Do not alter the actual screen DOM.
@@ -79,6 +88,19 @@ async function downloadPaperPdf(paper: HTMLElement, title: string, filename: str
   const pdf = new jsPDF({ format: 'a4', unit: 'mm', compress: true });
   const margin = 12;
   const width = pdf.internal.pageSize.getWidth() - 2 * margin;
+  if (sampleOnly) {
+    // Fit this bounded sample review on one A4 page. Do not paginate a
+    // viewport-dependent raster through a text row or create empty pages.
+    const maxHeight=pdf.internal.pageSize.getHeight()-2*margin;
+    const fit=Math.min(width/canvas.width,maxHeight/canvas.height);
+    const imageWidth=canvas.width*fit, imageHeight=canvas.height*fit;
+    pdf.addImage(canvas,'PNG',(pdf.internal.pageSize.getWidth()-imageWidth)/2,margin,imageWidth,imageHeight);
+    pdf.setFontSize(8);
+    pdf.text('SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE',margin,pdf.internal.pageSize.getHeight()-5);
+    pdf.setProperties({title});
+    pdf.save(filename);
+    return;
+  }
   const pixelsPerMm = canvas.width / width;
   const pageHeight = Math.floor((pdf.internal.pageSize.getHeight() - 2 * margin) * pixelsPerMm);
   const top = paper.getBoundingClientRect().top;
@@ -100,10 +122,6 @@ async function downloadPaperPdf(paper: HTMLElement, title: string, filename: str
     context.drawImage(canvas, 0, start, canvas.width, height, 0, 0, canvas.width, height);
     if (start > 0) pdf.addPage();
     pdf.addImage(page, 'PNG', margin, margin, width, height / pixelsPerMm);
-    if (sampleOnly) {
-      pdf.setFontSize(8);
-      pdf.text('SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE', margin, pdf.internal.pageSize.getHeight() - 5);
-    }
     start = end;
   }
   pdf.setProperties({ title });

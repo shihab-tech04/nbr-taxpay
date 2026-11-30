@@ -266,6 +266,7 @@ for(const sample of [
     expect(positivePaper.toString('latin1')).toContain('/Title (SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE)');
     expect(positivePaper.toString('latin1')).toMatch(/\/MediaBox \[0 0 595\.\d+ 841\.\d+\]/);
     expect(positivePaper.toString('latin1')).toContain('/Subtype /Image');
+    expect(positivePaper.toString('latin1')).toMatch(/\/Count 1\b/);
     expect(positivePaper.length).toBeGreaterThan(10000);
     await positiveDownload.saveAs(test.info().outputPath('gift-tax-positive-sample.pdf'));
     await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
@@ -456,6 +457,7 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
   expect(downloaded.toString('latin1')).toContain('/Title (SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE)');
   expect(downloaded.toString('latin1')).toMatch(/\/MediaBox \[0 0 595\.\d+ 841\.\d+\]/);
   expect(downloaded.toString('latin1')).toContain('/Subtype /Image');
+  expect(downloaded.toString('latin1')).toMatch(/\/Count 1\b/);
   expect(downloaded.length).toBeGreaterThan(10000);
   await download.saveAs(test.info().outputPath('gift-tax-zero-sample.pdf'));
   // Intercept the browser print dialog in the isolated document frame; verify
