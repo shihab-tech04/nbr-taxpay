@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { ArrowRight, FileText, ReceiptText, Search, Wallet, X } from 'lucide-react'
 import type { Copy } from './i18n'
 import { SiteLogo } from '../../layout/SiteLogo'
@@ -29,6 +29,36 @@ export function useMediaQuery(query: string) {
 /** Reuse the same published Sohojkor artwork as the header. */
 export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return <SiteLogo data-testid="home2-footer-sohojkor-logo" alt="সহজকর — আমার করেই গড়ব স্বদেশ" className={size === 'lg' ? 'block h-12 w-[144px] shrink-0 object-contain' : 'block h-10 w-[120px] shrink-0 object-contain'} />
+}
+
+/** Shared Home 2 help disclosure. Keep the current guide and chat actions. */
+export function Home2HelpMenu({c, onAction, triggerClass, children, desktop = false}: Pick<ViewProps,'c'|'onAction'> & {triggerClass:string; children:ReactNode; desktop?:boolean}) {
+  const [open,setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const id = useId()
+  useEffect(() => {
+    if (!open) return
+    const dismiss = (e:PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }
+    const escape = (e:KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); setOpen(false); trigger.current?.focus() }
+    }
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('keydown',escape)
+    return () => { document.removeEventListener('pointerdown',dismiss); document.removeEventListener('keydown',escape) }
+  },[open])
+  const choose = (action:'guide'|'help') => {
+    setOpen(false)
+    trigger.current?.focus()
+    onAction(action)
+  }
+  return <div ref={root} className={desktop?'home2-v2-type fixed right-6 bottom-6 z-30':'relative'}>
+    <button ref={trigger} type="button" data-testid="home2-help-trigger" aria-expanded={open} aria-controls={open?id:undefined} className={triggerClass} onClick={()=>setOpen(v=>!v)}>{children}</button>
+    {open && <div id={id} className="absolute right-0 bottom-full mb-2 w-44 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-[#dfe5ee]">
+      <button type="button" data-testid="home2-guide-action" className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('guide')}>{c.help.guide}</button>
+      <button type="button" data-testid="home2-chat-action" className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('help')}>{c.help.chat}</button>
+    </div>}
+  </div>
 }
 
 /** Grid/bento cell with a staggered entrance. */
