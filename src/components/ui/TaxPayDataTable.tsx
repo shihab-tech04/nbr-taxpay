@@ -155,13 +155,18 @@ export type TaxPayTablePaginationProps = {
   perPage: number;
   total: number;
   onPageChange: (page:number)=>void;
+  /** Opt-in for registers whose approved footer remains visible on empty/single pages. */
+  alwaysShow?: boolean;
+  pageSizes?: readonly number[];
+  onPerPageChange?: (perPage:number)=>void;
+  rowsPerPageLabel?: string;
   labels?: {previous:string;next:string;showing:string;of:string;records:string;page:string};
 };
-export function TaxPayTablePagination({page,perPage,total,onPageChange,labels}:TaxPayTablePaginationProps) {
-  if(!Number.isFinite(perPage)||perPage<=0||!Number.isFinite(total)||total<=perPage)return null;
-  const pages=Math.ceil(total/perPage);
+export function TaxPayTablePagination({page,perPage,total,onPageChange,labels,alwaysShow=false,pageSizes,onPerPageChange,rowsPerPageLabel='Rows per page'}:TaxPayTablePaginationProps) {
+  if(!Number.isFinite(perPage)||perPage<=0||!Number.isFinite(total)||total<0||(!alwaysShow&&total<=perPage))return null;
+  const pages=Math.max(1,Math.ceil(total/perPage));
   const current=Math.max(1,Math.min(pages,Math.trunc(page)||1));
-  const from=(current-1)*perPage+1;
+  const from=total===0?0:(current-1)*perPage+1;
   const to=Math.min(current*perPage,total);
   const text={previous:'Previous',next:'Next',showing:'Showing',of:'of',records:'records',page:'Page',...labels};
   const first=Math.max(1,Math.min(current-2,pages-4));
@@ -170,7 +175,12 @@ export function TaxPayTablePagination({page,perPage,total,onPageChange,labels}:T
     <span className="taxpay-table-pagination__info" role="status" aria-live="polite">
       {text.showing} {from}–{to} {text.of} {total} {text.records}
     </span>
-    <div className="taxpay-table-pagination__controls">
+    <div className="taxpay-table-pagination__controls flex-wrap">
+      {pageSizes?.length&&onPerPageChange?<label className="inline-flex items-center gap-2 text-sm text-taxpay-muted">{rowsPerPageLabel}
+        <select value={perPage} onChange={event=>{const size=Number(event.target.value);if(pageSizes.includes(size))onPerPageChange(size);}} className="min-h-10 rounded-lg border border-taxpay-border bg-white px-2 text-taxpay-text">
+          {pageSizes.map(size=><option key={size} value={size}>{size}</option>)}
+        </select>
+      </label>:null}
       <button type="button" disabled={current===1} onClick={()=>onPageChange(current-1)}
         aria-label={text.previous} className="taxpay-table-pagination__button">
         <ChevronLeft size={16} aria-hidden="true"/>{text.previous}
