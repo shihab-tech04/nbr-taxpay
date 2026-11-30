@@ -1,4 +1,7 @@
-import React, {useLayoutEffect, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {loadAuthenticatedRegistrationProfile} from '../../services/authenticatedRegistrationProfile';
+import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
+import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import {deriveGiftTaxJourney} from '../../services/giftTaxJourney';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -53,9 +56,35 @@ const secondaryClass = 'gift-tax-action gift-tax-action--secondary';
 export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose: () => void; onBack?: () => void; signedIn?: boolean}) {
   const {language, navigate, previewAccount} = useTaxState();
   const {user,loading:identityLoading}=useAccountIdentity();
-  const ownPreview=signedIn&&!identityLoading&&!user&&previewAccount&&activePreviewSession()?.profileId===previewAccount.id?previewAccount:null;
-  const ownTin=ownPreview?sampleTinForUserNumber(Number(ownPreview.id.slice(4))):null;
-  const ownName=ownPreview?(language==='bn'?ownPreview.nameBn:ownPreview.nameEn):'';
+  const previewSession=signedIn&&!identityLoading&&!user?activePreviewSession():null;
+  const ownPreview=previewAccount&&previewSession?.profileId===previewAccount.id?previewAccount:null;
+  const ownerKey=signedIn&&!identityLoading?(user?.id??(ownPreview&&previewSession?'preview:'+previewSession.profileId+':'+previewSession.paymentSessionId:null)):null;
+  const [registration,setRegistration]=useState<{owner:string;status:'loading'|'ready'|'unavailable';profile:TaxpayerTinProfile|null}|null>(null);
+  const lastOwner=useRef<string|null>(null);
+  useEffect(()=>{
+    if(identityLoading||!signedIn)return;
+    if(lastOwner.current&&lastOwner.current!==ownerKey){onClose();return;}
+    if(ownerKey)lastOwner.current=ownerKey;
+  },[ownerKey,identityLoading,signedIn,onClose]);
+  useEffect(()=>{
+    if(!ownerKey){setRegistration(null);return;}
+    let active=true;
+    setRegistration({owner:ownerKey,status:'loading',profile:null});
+    const read=user?loadAuthenticatedRegistrationProfile(user.id):ownPreview?loadTaxpayerRegistrationProfile(ownPreview.id).then(row=>row?.profile??null):Promise.resolve(null);
+    void read.then(profile=>{if(active)setRegistration({owner:ownerKey,status:profile?'ready':'unavailable',profile});})
+      .catch(()=>{if(active)setRegistration({owner:ownerKey,status:'unavailable',profile:null});});
+    return()=>{active=false;};
+  },[ownerKey]);
+  const profile=registration?.owner===ownerKey?registration.profile:null;
+  const sampleAlias=ownPreview?sampleTinForUserNumber(Number(ownPreview.id.slice(4))):null;
+  // Only reuse contact/jurisdiction fields from the authorized matching owner record.
+  // The preview alias remains the exact existing synthetic payment identity.
+  const ownProfile=profile&&(!ownPreview||profile.tin===sampleAlias)?profile:null;
+  const ownTin=ownPreview?sampleAlias:ownProfile?.tin??null;
+  const ownName=ownProfile?.taxpayerName??(ownPreview?(language==='bn'?ownPreview.nameBn:ownPreview.nameEn):'');
+  const ownPhone=ownProfile?.mobileNumber??'';
+  const ownEmail=ownProfile?.emailAddress??'';
+  const profileLoading=signedIn&&(identityLoading||Boolean(ownerKey&&(!registration||registration.owner!==ownerKey||registration.status==='loading')&&!ownPreview));
   const bn = language === 'bn';
   const t = (en: string, bd: string) => bn ? bd : en;
   const [recovered] = useState(()=>signedIn?readPendingGiftTax():null);
@@ -166,13 +195,20 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — claim required for sample estimate', 'যোগ্য সম্পর্ক — নমুনা হিসাবের জন্য দাবি প্রয়োজন')
     : t('Relationship exemption not established', 'সম্পর্কভিত্তিক অব্যাহতি প্রতিষ্ঠিত নয়');
   const payerFieldsValid=payerName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
-  const journey=deriveGiftTaxJourney(breakdown?.taxMinor??null,payerFieldsValid);
+  const suggestedPayerName=signedIn?ownName:declaredRole==='donor'?added.donor?.name??'':'';
+  const suggestedPayerTin=signedIn?ownTin??'':declaredRole==='donor'?added.donor?.tin??'':'';
+  const suggestedPayerPhone=signedIn&&/^01[3-9]\d{8}$/.test(ownPhone)?ownPhone:'';
+  const suggestedPayerEmail=signedIn&&isOptionalReceiptEmailValid(ownEmail)?ownEmail:'';
+  const candidateName=payerName||suggestedPayerName,candidatePhone=receiptPhone||suggestedPayerPhone;
+  const candidateEmail=receiptEmail||suggestedPayerEmail,candidateTin=payerTin||suggestedPayerTin;
+  const candidatePayerValid=candidateName.trim().length>=2&&/^01[3-9]\d{8}$/.test(candidatePhone)&&isOptionalReceiptEmailValid(candidateEmail)&&(!candidateTin||/^\d{12,13}$/.test(candidateTin));
+  const journey=deriveGiftTaxJourney(breakdown?.taxMinor??null,step===2?candidatePayerValid:payerFieldsValid);
   const ownDonor=Boolean(signedIn&&declaredRole==='donor'&&ownTin&&ownName);
   useLayoutEffect(()=>{
-    if(!ownTin||!ownName||declaredRole!=='donor'||recovered)return;
+    if(!ownTin||!ownName||declaredRole!=='donor'||recovered||profileLoading)return;
     setAdded(current=>current.donor?.tin===ownTin&&current.donor.name===ownName?current:{...current,donor:{tin:ownTin,name:ownName},donee:current.donee?.tin===ownTin?null:current.donee});
     setTinInput(current=>({...current,donor:ownTin}));setEditing(current=>({...current,donor:false}));
-  },[ownTin,ownName,declaredRole,recovered]);
+  },[ownTin,ownName,declaredRole,recovered,profileLoading]);
   const bothAdded = Boolean(added.donor && added.donee && added.donor.tin !== added.donee.tin && !editing.donor && !editing.donee && committedDoneeValid);
 
   const updateTin = (party: Party, value: string) => {
@@ -306,13 +342,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     setCheckoutOpen(false);
     setPaymentChannel(null);setPaymentMethod(null);setPaymentMethodGroup(null);setPaymentAcknowledged(false);
     if(journey?.showPaymentRemarks){
-      const suggestedName=signedIn?ownName:declaredRole==='donor'?added.donor?.name??'':'';
-      const suggestedTin=signedIn?ownTin??'':declaredRole==='donor'?added.donor?.tin??'':'';
-      const nextName=payerName||suggestedName;
-      const nextTin=payerTin||suggestedTin;
-      setPayerName(nextName);setPayerTin(nextTin);
-      const ready=nextName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!nextTin||/^\d{12,13}$/.test(nextTin));
-      const next=deriveGiftTaxJourney(breakdown?.taxMinor??null,ready);
+      setPayerName(candidateName);setPayerTin(candidateTin);
+      setReceiptPhone(candidatePhone);setReceiptEmail(candidateEmail);
+      const next=deriveGiftTaxJourney(breakdown?.taxMinor??null,candidatePayerValid);
       setPayerStageUsed(next?.nextAfterGift==='payer');setRemarksReturnToPreview(false);
       setStep(next?.nextAfterGift==='payer'?5:3);
     }else{setPayerStageUsed(false);setStep(3);}
@@ -349,11 +381,12 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const proceedToApprovedChannel=()=>{
     if(estimatedTax===0){setFormError(t('Gift Tax certificate issuance is not configured. No certificate or payment has been created.','দানকর সনদ ইস্যুর ব্যবস্থা চালু নেই। কোনো সনদ বা পেমেন্ট তৈরি হয়নি।'));return;}
     if(!payerFieldsValid){setStep(5);setPayerStageUsed(true);return;}
-    setCheckoutOpen(true);
+    if(user||identityLoading){setFormError(t('Official Gift Tax payment is not configured. No payment was initiated.','সরকারি দানকর পরিশোধের ব্যবস্থা চালু নেই। কোনো পেমেন্ট শুরু হয়নি।'));return;}
+    setFormError('');setCheckoutOpen(true);
   };
   /** Use the existing payment-method journey, but never submit fictional Gift Tax through an unauthorized service head. */
   const attemptSimulatedPayment = async () => {
-    if (paymentBusy || !added.donor || !added.donee || !committedDoneeValid ||
+    if (user||identityLoading||paymentBusy || !added.donor || !added.donee || !committedDoneeValid ||
         !bothAdded || parsedAmount === null || estimatedTax === null ||
         !validGiftDate(dateOfGift, localToday())) {
       setFormError(t('Review all required Gift Tax fields before payment.', 'পরিশোধের আগে দানকরের আবশ্যিক তথ্য যাচাই করুন।'));
@@ -579,8 +612,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     </div>}>
     {step === 1 && workspace('gift-tax-entry-form',
       <>{roleControls('role')}
-        {signedIn&&declaredRole==='donor'&&!ownDonor&&<p className="gift-tax-lookup-notice" role="status">{t('Your linked donor profile is unavailable. Use the existing TIN search to review a sample record.','সংযুক্ত দাতা প্রোফাইল পাওয়া যায়নি। নমুনা তথ্য দেখতে বিদ্যমান টিআইএন অনুসন্ধান ব্যবহার করুন।')}</p>}
-        {partyLookup('donor')}{added.donor&&!editing.donor&&partyLookup('donee')}
+        {signedIn&&declaredRole==='donor'&&profileLoading&&<p role="status" className="gift-tax-lookup-notice">{t('Loading your donor profile…','দাতার প্রোফাইল লোড হচ্ছে…')}</p>}
+        {signedIn&&declaredRole==='donor'&&!profileLoading&&!ownDonor&&<p className="gift-tax-lookup-notice" role="status">{t('Your linked donor profile is unavailable. Use the existing TIN search to review a sample record.','সংযুক্ত দাতা প্রোফাইল পাওয়া যায়নি। নমুনা তথ্য দেখতে বিদ্যমান টিআইএন অনুসন্ধান ব্যবহার করুন।')}</p>}
+        {!(signedIn&&declaredRole==='donor'&&profileLoading)&&partyLookup('donor')}{added.donor&&!editing.donor&&partyLookup('donee')}
       </>,
       <SelectedIdentityRail prefix="unified-taxpayer-workspace"
         className="gift-tax-aside payment-form-summary" testId="gift-tax-identity-rail"
@@ -798,14 +832,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               {line(t('Relationship exemption','সম্পর্কভিত্তিক অব্যাহতি'),<span data-testid="gift-exemption-preview">{eligibilityLabel}</span>)}
               {line(t('Declared role','ঘোষিত ভূমিকা'),<span data-testid="gift-role-preview">{declaredRoleLabel}</span>)}
               {line(t('Exemption claim','অব্যাহতির দাবি'),<span data-testid="gift-claim-preview">{claimStatusLabel}</span>)}
-              {line(t('Donor tax zone','দাতার কর অঞ্চল'),<span data-testid="gift-preview-zone">{t('Not verified','যাচাই হয়নি')}</span>)}
-              {line(t('Donor tax circle','দাতার কর সার্কেল'),<span data-testid="gift-preview-circle">{t('Not verified','যাচাই হয়নি')}</span>)}
+              {line(t('Donor tax zone','দাতার কর অঞ্চল'),<span data-testid="gift-preview-zone">{added.donor?.tin===ownProfile?.tin&&ownProfile?.taxesZone?ownProfile.taxesZone:t('Not verified','যাচাই হয়নি')}</span>)}
+              {line(t('Donor tax circle','দাতার কর সার্কেল'),<span data-testid="gift-preview-circle">{added.donor?.tin===ownProfile?.tin&&ownProfile?.taxesCircle?ownProfile.taxesCircle:t('Not verified','যাচাই হয়নি')}</span>)}
               {line(t('Assessment Year (sample)','করবর্ষ (নমুনা)'),<span data-testid="gift-preview-assessment-year">{assessmentYear??'—'}</span>)}
               {line(t('Applicable Gift Tax rates','প্রযোজ্য দানকরের হার'),<span data-testid="gift-preview-rates">{previewRateLabel}</span>)}
               {line(t('Exempted amount','অব্যাহতিপ্রাপ্ত পরিমাণ'),<span data-testid="gift-preview-exempt">{breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100)}</span>)}
               {line(t('Taxable amount','করযোগ্য পরিমাণ'),<span data-testid="gift-preview-taxable">{breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100)}</span>)}
             </dl>
-            <p className="gift-tax-lookup-notice" data-testid="gift-preview-metadata-notice">{t('The sample lookup cannot verify the donor’s tax zone or circle. The assessment year is projected from the gift date; the calculation is not an official assessment.','নমুনা অনুসন্ধানে দাতার কর অঞ্চল বা সার্কেল যাচাই করা যায় না। দানের তারিখ থেকে করবর্ষ নির্ধারণ করা হয়েছে; এই হিসাব সরকারি কর নির্ধারণ নয়।')}</p>
+            <p className="gift-tax-lookup-notice" data-testid="gift-preview-metadata-notice">{t('Jurisdiction is shown only when available from the matching authorized profile. The assessment year is projected from the gift date; this is not an official assessment.','সংশ্লিষ্ট অনুমোদিত প্রোফাইলে পাওয়া গেলে কর অঞ্চল ও সার্কেল দেখানো হয়। দানের তারিখ থেকে করবর্ষ নির্ধারণ করা হয়েছে; এই হিসাব সরকারি কর নির্ধারণ নয়।')}</p>
             <div className="unified-v5-review-total">
               <div className="unified-v5-review-total__row">
                 <strong>{t('Estimated Gift Tax total','আনুমানিক দানকরের মোট')}</strong>
