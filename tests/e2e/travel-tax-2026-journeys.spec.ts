@@ -840,7 +840,7 @@ test('Travel Tax: medical assessment option survives passport check and passenge
 for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-375']] as const) {
   test('TT-01/02: Travel Tax zero-preview group completes without payment or challan ('+language+')', async ({page}, info) => {
     test.skip(info.project.name !== project, 'Represent desktop English and mobile Bengali');
-    await page.goto(language === 'bn' ? '/?lang=bn' : '/');
+    await page.goto(language === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing');
     await openTravelTaxFromBanner(page);
     const modal = page.locator('.taxpay-modal:visible').first();
     const nextPassenger = language === 'bn' ? 'যাত্রী যোগ করুন' : 'Add passenger';
@@ -1099,7 +1099,7 @@ test('F-153 / US-150: remove from passenger rail, cancel an unfinished entry, an
 for (const [language,project] of [['en','desktop-1280'],['bn','mobile-375']] as const) {
   test('F-159 US-156 complete review and changed-details confirmation recovery ('+language+')',async({page},info)=>{
     test.skip(info.project.name!==project,'Representative EN desktop / BN mobile.');
-    await page.goto(language==='bn'?'/?lang=bn':'/');
+    await page.goto(language==='bn'?'/?action=landing&lang=bn':'/?action=landing');
     await openTravelTaxFromBanner(page);
     const modal=page.locator('.taxpay-modal:visible').first();
     const nextReview=language==='bn'?'পেমেন্ট পর্যালোচনায় যান':'Continue to review';
