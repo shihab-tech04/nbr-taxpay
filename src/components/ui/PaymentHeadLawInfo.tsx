@@ -10,6 +10,9 @@ type Props = {language:Language;className?:string} & (
   {ledgerSection:string;headId?:never;sourceCode?:never;headName?:never}
 );
 
+// Only one law information surface may own focus/escape at a time.
+let activeLawInfo:{id:string;close:()=>void}|null=null;
+
 /** Shared, read-only legal reference. Keep the info control outside selection labels.
  * Portal positioning avoids clipping by the modal's independently scrolling rails.
  */
@@ -30,18 +33,19 @@ export function PaymentHeadLawInfo(props: Props) {
     if (timer.current !== undefined) window.clearTimeout(timer.current);
     timer.current = undefined;
   };
-  const show = () => { clearClose(); setOpen(true); };
-  const close = () => { clearClose(); setOpen(false); };
+  const close = () => { clearClose(); if(activeLawInfo?.id===id)activeLawInfo=null; setOpen(false); };
+  const show = () => { clearClose(); if(activeLawInfo?.id!==id)activeLawInfo?.close(); activeLawInfo={id,close}; setOpen(true); };
   const scheduleClose = () => {
     clearClose();
     timer.current = window.setTimeout(() => {
-      if (document.activeElement !== trigger.current) setOpen(false);
+      if (document.activeElement !== trigger.current) close();
     }, 160);
   };
 
   useEffect(() => () => {
     if (timer.current !== undefined) window.clearTimeout(timer.current);
-  }, []);
+    if(activeLawInfo?.id===id)activeLawInfo=null;
+  }, [id]);
   useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
@@ -50,7 +54,7 @@ export function PaymentHeadLawInfo(props: Props) {
       if (!anchor || !panel) return;
       const a = anchor.getBoundingClientRect();
       if (a.bottom <= 0 || a.top >= window.innerHeight || a.right <= 0 || a.left >= window.innerWidth) {
-        setOpen(false);
+        close();
         return;
       }
       const gap = 8;
@@ -66,19 +70,20 @@ export function PaymentHeadLawInfo(props: Props) {
     };
     const outside = (event: PointerEvent) => {
       const target = event.target;
-      if (target instanceof Node && !trigger.current?.contains(target) && !tooltip.current?.contains(target)) setOpen(false);
+      if (target instanceof Node && !trigger.current?.contains(target) && !tooltip.current?.contains(target)) close();
     };
     // Closing a tooltip must not close the containing payment modal.
     const keydown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopImmediatePropagation();
-        setOpen(false);
+        close();
       }
     };
     const scroll = (event: Event) => {
       if (event.target instanceof Node && tooltip.current?.contains(event.target)) return;
-      setOpen(false);
+      if(isLedger&&document.activeElement===trigger.current){place();return;}
+      close();
     };
     place();
     window.addEventListener('resize', place);

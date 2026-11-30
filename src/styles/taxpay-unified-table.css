@@ -1975,6 +1975,7 @@ table.taxpay-unified-table {
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="credit"] {
     position: sticky;
+    left: calc(100cqw - var(--ledger-amount-width) - var(--ledger-amount-width));
     right: var(--ledger-amount-width);
     z-index: 2;
     width: var(--ledger-amount-width);
@@ -1985,6 +1986,7 @@ table.taxpay-unified-table {
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="balance"] {
     position: sticky;
+    left: calc(100cqw - var(--ledger-amount-width));
     right: 0;
     z-index: 2;
     width: var(--ledger-amount-width);

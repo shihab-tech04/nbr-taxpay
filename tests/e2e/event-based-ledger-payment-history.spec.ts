@@ -302,8 +302,9 @@ for(const language of ['en','bn'] as const){
     expect(result.overflow).toBeLessThanOrEqual(2);
     for(const k of ['event','credit','balance'] as const){
      expect(result[k].position).toBe('sticky');
-     expect(result[k].left).toBeGreaterThanOrEqual(result.view.left-2);
-     expect(result[k].right).toBeLessThanOrEqual(result.view.right+2);
+     const context=language+' '+width+'px scroll '+factor+' '+k+': '+JSON.stringify(result);
+     expect(result[k].left,context).toBeGreaterThanOrEqual(result.view.left-2);
+     expect(result[k].right,context).toBeLessThanOrEqual(result.view.right+2);
     }
     expect(result.event.right).toBeLessThanOrEqual(result.credit.left+2);
     expect(result.credit.right).toBeLessThanOrEqual(result.balance.left+2);
