@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Info } from 'lucide-react';
 import type { Language } from '../../types/tax';
-import { getPaymentHeadLawReference } from '../../data/paymentHeadLawReferences';
+import { getSimulationHeadInformation, getPaymentHeadLawReference } from '../../data/paymentHeadLawReferences';
 import { getRecordedLedgerLawReference } from '../../data/ledgerLawReferences';
 
 type Props = {language:Language;className?:string} & (
@@ -31,6 +31,7 @@ export function PaymentHeadLawInfo(props: Props) {
   const touchClose = useRef(false);
   const [open, setOpen] = useState(false);
   const bn = language === 'bn';
+  const simulation = isLedger ? null : getSimulationHeadInformation(props.headId!,props.sourceCode!,language);
   const reference = isLedger?getRecordedLedgerLawReference(props.ledgerSection!,language):getPaymentHeadLawReference(props.headId!,props.sourceCode!,language);
   const clearClose = () => {
     if (timer.current !== undefined) window.clearTimeout(timer.current);
@@ -134,6 +135,12 @@ export function PaymentHeadLawInfo(props: Props) {
         onPointerEnter={clearClose} onPointerLeave={scheduleClose}>
         <strong className="block text-sm text-taxpay-dark">{bn ? 'আইনি তথ্য' : 'Law information'}</strong>
         <span className="mt-1 block">{isLedger?(bn?'উৎসে নথিভুক্ত ধারা: ':'Recorded section: '):(bn ? 'মূল খাতের কোড: ' : 'Source head code: ')}{label}</span>
+        {simulation && <>
+          <strong className="mt-2 block">{bn?'সিমুলেশন খাতের তথ্য':'Simulation head information'}</strong>
+          <strong className="block">{simulation.title}</strong>
+          <span className="mt-1 block">{simulation.description}</span>
+          {simulation.reviewRequired && <span className="mt-1 block">{bn?'মালিকের পর্যালোচনা প্রয়োজন; খাতের বিদ্যমান নিষেধাজ্ঞা বহাল।':'Owner review required; existing head restriction remains in effect.'}</span>}
+        </>}
         {reference ? <>
           <strong className="mt-2 block">{bn ? 'আয়কর আইন, ২০২৩ — ধারা ' : 'Income Tax Act, 2023 — Section '}{reference.section}</strong>
           <strong className="block">{reference.title}</strong>

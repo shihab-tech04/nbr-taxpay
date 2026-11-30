@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getPaymentHeadLawReference } from '../src/data/paymentHeadLawReferences.ts';
+import { getSimulationHeadInformation, getPaymentHeadLawReference } from '../src/data/paymentHeadLawReferences.ts';
 import { V11_SOURCE_HEADS, getVerifiedHeadReferences } from '../src/data/v11SourceHeads.ts';
 
 test('reviewed references use current sections and preserve the original catalogue', () => {
@@ -40,4 +40,19 @@ test('all 170 heads retain their original authority status; related references n
     assert.ok(en.section && en.title && en.description && bn?.section && bn.title && bn.description);
   }
   assert.equal(covered,142);
+});
+
+
+test('all 170 simulated heads have bilingual source-bound information without legal or financial certification',()=>{
+  for(const head of V11_SOURCE_HEADS){
+    for(const language of ['en','bn'] as const){
+      const info=getSimulationHeadInformation(head.id,head.codeEn,language);
+      assert.ok(info?.title && info.description && info.sourceReference);
+      assert.equal(info.legalStatus,'UNVERIFIED');
+      assert.equal(info.reviewRequired,head.map==='OWNER_REVIEW'||head.id===5||head.id===150);
+      assert.equal(Boolean(info.reference),Boolean(getPaymentHeadLawReference(head.id,head.codeEn,language)));
+      assert.equal(getSimulationHeadInformation(head.id,head.codeEn+'-invalid',language),null);
+    }
+  }
+  assert.equal(getSimulationHeadInformation(999,'64','en'),null);
 });
