@@ -1,4 +1,5 @@
 import React from 'react';
+import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
 import type {GiftRelationshipEligibility} from '../../services/giftTaxRelationshipEligibility';
 import {GIFT_RELATIONSHIP_LAW_URL} from '../../services/giftTaxRelationshipEligibility';
 
@@ -21,7 +22,7 @@ interface Props {
 }
 
 /** Declaration only: role never determines payer identity, authorization or tax credit.
- * A claim reveals conditions; the existing R02 confirmation controls the sample estimate.
+ * The info control reveals conditions; the existing R02 confirmation controls the sample estimate.
  */
 export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRequested,onClaimChange,eligibility,confirmed,canConfirm,onConfirm}:Props){
   const t=(en:string,bn:string)=>language==='bn'?bn:en;
@@ -42,20 +43,26 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
     <p className="gift-tax-lookup-notice">{t('Your declared role does not verify payer identity or change account authorization.','আপনার ঘোষিত ভূমিকা পরিশোধকারীর পরিচয় যাচাই করে না বা অ্যাকাউন্টের অনুমতি পরিবর্তন করে না।')}</p>
     <fieldset className="min-w-0 border-0 p-0 m-0 mt-3">
       <legend className="gift-tax-field-label">{t('Tax exemption','কর অব্যাহতি')}</legend>
-      <label className="flex items-start gap-2 mt-2 text-sm cursor-pointer">
-        <input type="checkbox" className="mt-0.5 shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
-          checked={claimRequested} onChange={e=>onClaimChange(e.target.checked)}
-          aria-controls="gift-tax-exemption-conditions"/>
-        <span>{t('Claim Exemption','অব্যাহতি দাবি করুন')}</span>
-      </label>
-      <div id="gift-tax-exemption-conditions" hidden={!claimRequested} className="mt-2 rounded-lg border border-[var(--citizen-border,#dce5f0)] bg-[var(--citizen-primary-light,#eaf2ff)] p-3 text-sm">
+      <div className="flex items-center gap-1 mt-2">
+        <label className="flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" className="shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
+            checked={claimRequested} onChange={e=>onClaimChange(e.target.checked)}
+            aria-controls="gift-tax-exemption-conditions"/>
+          <span>{t('Claim Exemption','অব্যাহতি দাবি করুন')}</span>
+        </label>
+        <PaymentHeadLawInfo language={language} information={{
+          label:t('Claim Exemption','অব্যাহতি দাবি করুন'),
+          title:t('Exemption conditions','অব্যাহতির শর্তাবলি'),
+          content:<>          <span className="block mt-2 space-y-2">
+            <span className="block">• {t('The donor and donee must have the qualifying relationship in section 4(1)(h): parent, child, spouse, or full brother or sister.','ধারা ৪(১)(জ) অনুযায়ী দাতা ও গ্রহীতার সম্পর্ক পিতা-মাতা, সন্তান, স্বামী-স্ত্রী অথবা আপন ভাই বা বোন হতে হবে।')}</span>
+            <span className="block">• {t('Confirm that the selected relationship is true; a tag or TIN lookup is not proof.','নির্বাচিত সম্পর্ক সত্য বলে নিশ্চিত করুন; ট্যাগ বা টিআইএন অনুসন্ধান প্রমাণ নয়।')}</span>
+            <span className="block">• {t('The separate annual ৳20,000 allowance in section 4(2) depends on prior gifts. Other exemptions and official eligibility are not verified here.','ধারা ৪(২)-এর পৃথক বার্ষিক ২০,০০০ টাকার অব্যাহতি পূর্বের দানের ওপর নির্ভরশীল। অন্যান্য অব্যাহতি ও সরকারি যোগ্যতা এখানে যাচাই করা হয় না।')}</span>
+          </span>
+            <span className="block mt-2">{t('Sample only — not an official exemption determination.','শুধু নমুনা — সরকারি অব্যাহতির সিদ্ধান্ত নয়।')}</span></>
+        }}/>
+      </div>
+      <div id="gift-tax-exemption-conditions" hidden={!claimRequested} className="text-sm">
         {claimRequested&&<>
-          <h3 className="font-semibold">{t('Exemption conditions','অব্যাহতির শর্তাবলি')}</h3>
-          <ul className="list-disc ps-5 mt-2 space-y-1">
-            <li>{t('The donor and donee must have the qualifying relationship in section 4(1)(h): parent, child, spouse, or full brother or sister.','ধারা ৪(১)(জ) অনুযায়ী দাতা ও গ্রহীতার সম্পর্ক পিতা-মাতা, সন্তান, স্বামী-স্ত্রী অথবা আপন ভাই বা বোন হতে হবে।')}</li>
-            <li>{t('Confirm that the selected relationship is true; a tag or TIN lookup is not proof.','নির্বাচিত সম্পর্ক সত্য বলে নিশ্চিত করুন; ট্যাগ বা টিআইএন অনুসন্ধান প্রমাণ নয়।')}</li>
-            <li>{t('The separate annual ৳20,000 allowance in section 4(2) depends on prior gifts. Other exemptions and official eligibility are not verified here.','ধারা ৪(২)-এর পৃথক বার্ষিক ২০,০০০ টাকার অব্যাহতি পূর্বের দানের ওপর নির্ভরশীল। অন্যান্য অব্যাহতি ও সরকারি যোগ্যতা এখানে যাচাই করা হয় না।')}</li>
-          </ul>
           <p className="mt-2" role="status" data-testid="gift-tax-claim-status">{confirmed?t('Qualifying relationship confirmed — sample estimate 0%.','যোগ্য সম্পর্ক নিশ্চিত — নমুনা আনুমানিক কর ০%।'):eligibility==='full_sibling_required'?t('Confirm that the donee is a full brother or sister.','গ্রহীতা আপন ভাই বা বোন বলে নিশ্চিত করুন।'):canConfirm?t('Confirmation is required before the sample exemption is applied.','নমুনা অব্যাহতি প্রযোজ্য করার আগে নিশ্চিতকরণ প্রয়োজন।'):t('The selected relationship does not establish this exemption. The standard estimate remains applicable.','নির্বাচিত সম্পর্ক এই অব্যাহতি প্রতিষ্ঠা করে না। সাধারণ আনুমানিক হিসাব প্রযোজ্য থাকবে।')}</p>
           {canConfirm&&<button type="button" className="gift-tax-action gift-tax-action--secondary mt-2" data-testid="gift-relationship-confirm-entry" onClick={onConfirm}>
             {confirmed?t('Cancel sample confirmation','নমুনা নিশ্চিতকরণ বাতিল করুন'):eligibility==='full_sibling_required'?t('Confirm full sibling for sample','নমুনার জন্য আপন ভাইবোন নিশ্চিত করুন'):t('Confirm relationship for sample','নমুনার জন্য সম্পর্ক নিশ্চিত করুন')}
