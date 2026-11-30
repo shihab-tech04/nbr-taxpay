@@ -328,7 +328,7 @@ try{
       await page.getByRole('option',{name:bn?'ভাইবোন':'Siblings',exact:true}).click();
       await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
       await nextDetails.click();
-      await expect(exemption).toContainText(bn?'আপন ভাই বা বোন':'full brother or sister');
+      await expect(exemption).toContainText(bn?'আপন ভাই বা বোন':'Full brother or sister declaration required');
       await expect(estimate).toContainText(bn?'২,৭২,০০০':'2,72,000');
       await confirm.check();
       await expect(exemption).toContainText(bn?'০%':'0%');
