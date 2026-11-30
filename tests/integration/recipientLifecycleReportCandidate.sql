@@ -113,11 +113,16 @@ BEGIN
   THEN RAISE EXCEPTION 'ORIGINAL_INITIATED_REPORT_CLAIM_FAILED'; END IF;
   IF NOT public.taxpay_demo_correction_ack((original_report->>'id')::uuid,(original_claim#>>'{0,claimToken}')::uuid,true)
   THEN RAISE EXCEPTION 'ORIGINAL_INITIATED_REPORT_ACK_FAILED'; END IF;
-  IF (public.taxpay_demo_correction_office_decision(jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','original','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',(original_report->>'id')::uuid,'messageId',gen_random_uuid(),'officerUid','80000000-0000-4000-8000-000000000011','officerRole','MAKER','action','MAKER_ACKNOWLEDGE','expectedReviewState','PENDING_OFFICER','reason','Received the simulated report'))->>'reviewState') IS DISTINCT FROM 'MAKER_ACKNOWLEDGED'
-  THEN RAISE EXCEPTION 'ORIGINAL_REPORT_DECISION_FAILED'; END IF;
+  DECLARE refused boolean:=false;
+  BEGIN
+    BEGIN PERFORM public.taxpay_demo_correction_office_decision(jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','original','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',(original_report->>'id')::uuid,'messageId',gen_random_uuid(),'officerUid','80000000-0000-4000-8000-000000000011','officerRole','MAKER','action','MAKER_ACKNOWLEDGE','expectedReviewState','PENDING_OFFICER','reason','Received the simulated report')); EXCEPTION WHEN raise_exception THEN
+      IF SQLERRM='REPORT_REQUIRES_SUPER_ADMIN' THEN refused:=true; ELSE RAISE; END IF;
+    END;
+    IF NOT refused THEN RAISE EXCEPTION 'LEGACY_REPORT_ACTION_ACCEPTED'; END IF;
+  END;
   DECLARE cmd jsonb; result jsonb; refused boolean:=false;
   BEGIN
-    cmd:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','original','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',(original_report->>'id')::uuid,'messageId',gen_random_uuid(),'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE','expectedReviewState','MAKER_ACKNOWLEDGED','reason','Approved original simulation report');
+    cmd:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','original','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',(original_report->>'id')::uuid,'messageId',gen_random_uuid(),'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE','expectedReviewState','PENDING_OFFICER','reason','Approved original simulation report');
     BEGIN
       PERFORM public.taxpay_demo_original_report_decide(jsonb_set(cmd,'{officerUid}',to_jsonb(gen_random_uuid())));
     EXCEPTION WHEN raise_exception THEN refused:=true; END;
@@ -290,12 +295,12 @@ BEGIN
     -- Exercise the same authorized decision RPC used by the existing signed Office dispatcher.
     DECLARE command jsonb; decision jsonb; message uuid:=gen_random_uuid();
     BEGIN
-      command:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','v2','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',report_id,'messageId',message,'officerUid','80000000-0000-4000-8000-000000000011','officerRole','MAKER','action','MAKER_ACKNOWLEDGE','expectedReviewState','PENDING_OFFICER','reason','Received the simulated report');
-      decision:=public.taxpay_demo_correction_office_decision(command);
-      IF decision->>'reviewState' IS DISTINCT FROM 'MAKER_ACKNOWLEDGED' OR public.taxpay_demo_correction_office_decision(command) IS DISTINCT FROM decision
+      command:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','v2','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',report_id,'messageId',message,'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE','expectedReviewState','PENDING_OFFICER','reason','Received the simulated report');
+      decision:=public.taxpay_demo_original_report_decide(command);
+      IF decision->>'reviewState' IS DISTINCT FROM 'APPROVED' OR public.taxpay_demo_original_report_decide(command) IS DISTINCT FROM decision
       THEN RAISE EXCEPTION 'REPORT_DECISION_REPLAY_FAILED'; END IF;
-      IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_list(recipient2_hash,100,0)) q WHERE q->>'id'=report_id::text AND q->>'reviewState'='MAKER_ACKNOWLEDGED')
-        OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_notices(recipient2_hash,100,0)->'items') n WHERE n->>'requestId'=report_id::text AND n->>'code'='REPORT_MAKER_ACKNOWLEDGED')
+      IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_list(recipient2_hash,100,0)) q WHERE q->>'id'=report_id::text AND q->>'reviewState'='APPROVED')
+        OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_notices(recipient2_hash,100,0)->'items') n WHERE n->>'requestId'=report_id::text AND n->>'code'='REPORT_APPROVED')
       THEN RAISE EXCEPTION 'REPORT_DECISION_READBACK_FAILED'; END IF;
       IF EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_notices(recipient3_hash,100,0)->'items') n WHERE n->>'requestId'=report_id::text)
       THEN RAISE EXCEPTION 'REPORT_DECISION_OWNER_LEAK'; END IF;
