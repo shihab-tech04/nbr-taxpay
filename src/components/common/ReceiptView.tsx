@@ -415,7 +415,6 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
             )}
           </div>
         </div>
-        {!isCertificate && postReceiptInvitation}
 
         {receipt.travelDetails && <section className="receipt-view__breakdown" data-testid="travel-family-challan">
           <h3 className="receipt-view__section-title">{bn ? 'যাত্রীভিত্তিক ভ্রমণ কর' : 'Passenger-wise Travel Tax'}</h3>
@@ -542,6 +541,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
           </section>
         )}
       </div>
+      {postReceiptInvitation}
     </div>
   );
 };

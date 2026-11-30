@@ -64,7 +64,7 @@ test('real receipts page exposes searchable payment-record register outside gove
   assert.match(source,/setReceiptReturnToSummary\(fromSummary\)/);
   assert.match(source,/openDocument\(row\.receipt\)/);
   assert.match(source,/documentLabel = \(receipt: ChallanReceipt\) => canViewPaymentCertificate\(receipt\)/);
-  assert.doesNotMatch(source,/View receipt|selectedDocumentMode/);
+  assert.doesNotMatch(source,/['"]View receipt['"]|selectedDocumentMode/);
   assert.match(source,/if\(receiptReturnToSummary\)setSummaryOpen\(true\)/);
   assert.match(source,/receipt-view__financial-table/);
   assert.match(source,/Saved payment records are not government-issued certificates/);

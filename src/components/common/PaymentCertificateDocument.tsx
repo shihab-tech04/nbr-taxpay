@@ -90,6 +90,11 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
   };
   const jurisdiction = !model.travel && model.lines.every(line => line.recipientTin === receipt.taxpayerTin)
     ? [receipt.taxCircle,receipt.taxZone].filter(value=>value?.trim() && value.trim()!=='—').join(', ') : '';
+  const paymentMethods = {
+    BKASH:'bKash',NAGAD:'Nagad',ROCKET:'Rocket',SONALI_E_SHEBA:'Sonali e-Sheba',
+    A_CHALLAN_CARD:'A-Challan card',BEFTN_RTGS:'BEFTN / RTGS',INTERNET_BANKING:'Internet Banking',
+    VISA:'Visa',MASTERCARD:'Mastercard',BANK_BRANCH:'Bank branch',SIMULATED:bn?'নমুনা পেমেন্ট':'Simulated payment',
+  };
   const numberLabel = (value: number) => value === undefined ? '—'
     : value.toLocaleString(bn ? 'bn-BD' : 'en-BD');
 
@@ -141,6 +146,14 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
             <span className="text-slate-700">{labels.service}:</span>
             <strong className="col-span-2 text-slate-900">{bn ? model.serviceBn : model.serviceEn}</strong>
           </div>
+          {receipt.paymentMethod && <div className="receipt-view__detail">
+            <span className="text-slate-700">{bn?'পেমেন্ট পদ্ধতি':'Payment method'}:</span>
+            <strong className="col-span-2 text-slate-900">{paymentMethods[receipt.paymentMethod] || '—'}</strong>
+          </div>}
+          {receipt.receiptEmail && <div className="receipt-view__detail">
+            <span className="text-slate-700">{bn?'পেমেন্টের ইমেইল':'Payment email'}:</span>
+            <strong className="col-span-2 text-slate-900 break-all">{receipt.receiptEmail}</strong>
+          </div>}
           {jurisdiction && <div className="receipt-view__detail">
             <span className="text-slate-700">{bn?'কর অধিক্ষেত্র':'Taxpayer jurisdiction'}:</span>
             <strong className="col-span-2 text-slate-900">{jurisdiction}</strong>
@@ -259,6 +272,8 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
       <CertificateDocumentFooter>
         {receipt.isSimulatedDemo && <p data-testid="certificate-record-type">{bn?'রেকর্ডের ধরন: নমুনা পেমেন্ট।':'Record type: Simulated payment.'}</p>}
         <p>{labels.note}</p>
+        {receipt.isSimulatedDemo && <p>{bn?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued'}</p>}
+        {receipt.isWithholding && <p>{bn?'এই রেকর্ডে কর কর্তনকারীর ব্যক্তিগত কর ক্রেডিট প্রতিষ্ঠিত হয় না।':'Withholding-agent tax credit is not established by this record.'}</p>}
         <CertificateVerification transactionId={model.paymentTransactionId} language={language}/>
         <p className="font-mono-plex break-all">{model.certificateReference}</p>
       </CertificateDocumentFooter>
