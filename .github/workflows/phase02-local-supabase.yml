@@ -232,6 +232,7 @@ jobs:
             psql -X -At -v ON_ERROR_STOP=1 -c "select proowner,proacl::text from pg_proc where oid='$name'::regprocedure" >> "$RUNNER_TEMP/v7-source-before-acl.txt"
           done
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261125205131_recipient_immediate_dual_source.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130050000_active_taxpayer_report_super_admin.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientLifecycleReportCandidate.sql
           psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/v7-source-restore.sql"
           psql -X -v ON_ERROR_STOP=1 -c "drop function public.taxpay_demo_original_report_claim(integer,uuid)"
@@ -243,6 +244,7 @@ jobs:
           cmp "$RUNNER_TEMP/v7-source-restore.sql" "$RUNNER_TEMP/v7-source-after.sql"
           cmp "$RUNNER_TEMP/v7-source-before-acl.txt" "$RUNNER_TEMP/v7-source-after-acl.txt"
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261125205131_recipient_immediate_dual_source.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130050000_active_taxpayer_report_super_admin.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientLifecycleReportCandidate.sql
           echo "PASS exact v7 source definition/ACL rollback and reapply"
           node tests/integration/guestPaymentFormDraftEdge.mjs
@@ -608,8 +610,8 @@ jobs:
           # R10 is paired against the immutable original-report-only Office candidate.
           # Keep the previous V7 intake provenance checks above.
           R10_OFFICE_DIR="$RUNNER_TEMP/r10-office-candidate"
-          R10_OFFICE_SHA="31dd9054a6d30a4f58cffad6368dfdc302192d86"
-          git clone --depth 1 --branch fix/r10-original-report-super-admin-office https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$R10_OFFICE_DIR"
+          R10_OFFICE_SHA="e2ebbceb4a5f56e96743937243fa053cc6ce23fa"
+          git clone --depth 1 --branch fix/r10-active-taxpayer-report-routing https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$R10_OFFICE_DIR"
           git -C "$R10_OFFICE_DIR" fetch --depth 1 origin "$R10_OFFICE_SHA"
           git -C "$R10_OFFICE_DIR" checkout --detach "$R10_OFFICE_SHA"
           test "$(git -C "$R10_OFFICE_DIR" rev-parse HEAD)" = "$R10_OFFICE_SHA"
@@ -633,6 +635,12 @@ jobs:
             $fixture$;
           SQL
             psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$R10_OFFICE_DIR/$R10_SQL"
+          fi
+          R10_ACTIVE_SQL=supabase/migrations/20261130050001_office_active_taxpayer_report_super_admin.sql
+          if [ -f "$OFFICE_DIR/$R10_ACTIVE_SQL" ]; then
+            cmp "$OFFICE_DIR/$R10_ACTIVE_SQL" "$R10_OFFICE_DIR/$R10_ACTIVE_SQL"
+          else
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$R10_OFFICE_DIR/$R10_ACTIVE_SQL"
           fi
           export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
           node tests/integration/pairedRecipientReportEdgeSql.mjs
