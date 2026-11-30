@@ -1,4 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 
 const GIFT_ID='10000000-0000-4000-8000-000000000901';
 async function mockGiftSql(page:Page){
@@ -192,6 +193,12 @@ for(const sample of [
     }
     await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
     await expect(gift.getByRole('link',{name:/Download challan|চালান ডাউনলোড/})).toHaveCount(0);
+    await gift.getByRole('button',{name:bn?'নমুনা সনদ দেখুন':'View sample certificate'}).click();
+    const sampleDocument=gift.getByTestId('gift-tax-sample-certificate');
+    await expect(sampleDocument).toContainText(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
+    await expect(sampleDocument).toContainText('SIM-GIFT-');
+    await expect(sampleDocument).toContainText(previewMoney(272000));
+    await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
     await gift.getByRole('button',{name:bn?'নমুনা চালানের বিবরণ':'Sample Challan Details'}).click();
     await expect(gift.getByTestId('gift-tax-simulation-receipt')).toBeVisible();
     await expect(gift.locator('.gift-tax-workspace .gift-tax-aside')).toBeHidden();
@@ -238,11 +245,17 @@ for(const sample of [
     await expect(review.getByTestId('gift-preview-taxable')).toHaveText(previewMoney(0));
     await expect(review.getByTestId('gift-preview-payable')).toHaveText(previewMoney(0));
     await expect(review.getByRole('heading',{name:bn?'পরিশোধকারী ও রসিদের তথ্য':'Payer & Receipt Information'})).toHaveCount(0);
-    await gift.getByRole('button',{name:bn?'সনদ তৈরি করুন':'Generate Certificate'}).click();
-    await expect(review.getByRole('alert')).toContainText(bn?'সনদ ইস্যুর ব্যবস্থা চালু নেই':'certificate issuance is not configured');
-    await expect(gift.getByTestId('gift-tax-payment-result')).toHaveCount(0);
+    await gift.getByRole('button',{name:bn?'নমুনা সনদ তৈরি করুন':'Generate Sample Certificate'}).click();
+    await expect(sampleDocument).toBeVisible();
+    await expect(sampleDocument).toContainText(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
+    await expect(sampleDocument).toContainText(previewMoney(0));
+    await expect(sampleDocument).not.toContainText('SIM-GIFT-');
     await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
+    await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
+    await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(bn?'কোনো দানকর পরিশোধযোগ্য নয়':'No Gift Tax payable');
+    await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
     if(signedIn) expect(calls).toHaveLength(1);
+    await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় ফিরুন':'Back to Final Preview'}).click();
     await gift.getByRole('button',{name:bn?'দাতা / গ্রহীতা':'Donor / Donee',exact:true}).click();
     await donee.getByRole('button',{name:bn?'পরিবর্তন করুন':'Change'}).click();
     await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/}).click();
@@ -357,10 +370,17 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
   await gift.getByRole('button',{name:'Edit gift information'}).click();
   await gift.locator('#gift-tax-amount').fill('1');
   await gift.getByRole('button',{name:'Continue to Final Preview'}).click();
-  await gift.getByRole('button',{name:'Generate Certificate'}).click();
-  await expect(gift.getByTestId('gift-tax-review').getByRole('alert')).toContainText('certificate issuance is not configured');
-  await expect(gift.getByTestId('gift-tax-payment-result')).toHaveCount(0);
+  await gift.getByRole('button',{name:'Generate Sample Certificate'}).click();
+  const sampleDocument=gift.getByTestId('gift-tax-sample-certificate');
+  await expect(sampleDocument).toContainText('NOT AN OFFICIAL CERTIFICATE');
+  await expect(sampleDocument).not.toContainText('Bank simulation reference sample only');
+  await expect(sampleDocument).not.toContainText('SIM-GIFT-');
   await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
-  await expect(gift.getByTestId('gift-tax-review')).not.toContainText('Bank simulation reference sample only');
+  const [download]=await Promise.all([page.waitForEvent('download'),sampleDocument.getByRole('button',{name:'Download sample'}).click()]);
+  expect(download.suggestedFilename()).toContain('GIFT_TAX_SAMPLE_ONLY');
+  const downloaded=await readFile((await download.path())!,'utf8');
+  expect(downloaded).toContain('NOT AN OFFICIAL CERTIFICATE');
+  expect(downloaded).toContain('no payment initiated');
+  expect(downloaded).not.toContain('Bank simulation reference sample only');
   expect(writes).toEqual([]);
 });
