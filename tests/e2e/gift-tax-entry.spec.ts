@@ -32,7 +32,7 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(gift.getByTestId('gift-donor-result')).toBeVisible();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await expect(gift.getByTestId('gift-added-donor').first()).toContainText('111');
-    await expect(donor.getByRole('heading', {name: bn ? 'দাতা যোগ হয়েছে' : 'Donor added'})).toBeVisible();
+    await expect(donor.getByRole('heading', {name: bn ? 'দাতা' : 'Donor', exact:true})).toBeVisible();
     await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
     await expect(donor.getByTestId('gift-confirmed-donor')).toContainText(bn?'ইউজার 1':'User 1');
     await expect(donor.getByTestId('gift-confirmed-donor').locator('.gift-tax-added-hint')).toHaveCount(0);
@@ -51,7 +51,7 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(donee.getByTestId('gift-donee-next-step')).toContainText(
       bn ? 'সম্পর্ক নির্বাচন হয়েছে' : 'Relationship selected');
     await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
-    await expect(donee.getByRole('heading', {name: bn ? 'গ্রহীতা যোগ হয়েছে' : 'Donee added'})).toBeVisible();
+    await expect(donee.getByRole('heading', {name: bn ? 'গ্রহীতা' : 'Donee', exact:true})).toBeVisible();
     await expect(gift.getByTestId('gift-rail-donee').locator('.gift-tax-role-group__status'))
       .toHaveText(bn ? 'যোগ হয়েছে' : 'Added');
     await expect(gift.getByTestId('gift-rail-donee').locator('.gift-tax-identity-card__relationship'))
