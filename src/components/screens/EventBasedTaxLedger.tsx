@@ -18,6 +18,8 @@ export type TaxAccountEvent = {
   component:string;
   /** Optional authoritative tax type; absent source data must remain unavailable. */
   taxType?:string;
+  /** Explicitly fictional scenario journal; never an official posting. */
+  simulationOnly?:true;
   amountMinor:number|null;
   effectMinor:number|null;
   balanceAfterMinor:number|null;
@@ -207,11 +209,12 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
   </div>;
 }
 
-export function EventBasedTaxLedger({events,language,year,onYearChange,financialBalanceVerified=false,showRecordedScenarioBalance=false,onOpenPayment,showExternalSources=false,financialPresentation=false}:{
+export function EventBasedTaxLedger({events,language,year,onYearChange,financialBalanceVerified=false,showRecordedScenarioBalance=false,onOpenPayment,showExternalSources=false,financialPresentation=false,simulationPresentation=false}:{
   events:readonly TaxAccountEvent[];language:Language;year?:string;
   onYearChange?:(year:string)=>void;financialBalanceVerified?:boolean;showRecordedScenarioBalance?:boolean;onOpenPayment?:(paymentId:string)=>void;
   showExternalSources?:boolean;
   financialPresentation?:boolean;
+  simulationPresentation?:boolean;
 }){
   const t=(en:string,bn:string)=>pair(en,bn,language);
   const [selectedYear,setSelectedYear]=useState('all');
@@ -235,9 +238,9 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   // Recorded-only evidence and attempts stay accessible through the lifecycle tab.
   const financialRows=useMemo(()=>events.filter(e=>
     e.effectMinor!==null&&Number.isSafeInteger(e.effectMinor)&&e.creditEvidenceStatus!=='RECORDED_ONLY'
-    &&(e.creditEvidenceStatus==='OFFICIAL_POSTING'||(financialBalanceVerified&&/^(CONFIRMED|POSTED)$/i.test(e.status??'')))
+    &&(simulationPresentation?e.simulationOnly===true&&!e.creditEvidenceStatus&&e.status==='SCENARIO_POSTED':!e.simulationOnly&&(e.creditEvidenceStatus==='OFFICIAL_POSTING'||(financialBalanceVerified&&/^(CONFIRMED|POSTED)$/i.test(e.status??''))))
     &&!/^(PENDING|FAILED|CANCELLED|CANCELED|SIMULATED|SIMULATED_SUCCESS)$/i.test(e.status??'')
-  ),[events,financialBalanceVerified]);
+  ),[events,financialBalanceVerified,simulationPresentation]);
   const financialIds=useMemo(()=>new Set(financialRows.map(e=>e.id)),[financialRows]);
   const displayedEvents=useMemo(()=>financialPresentation
     ? type==='payments'?events.filter(e=>!financialIds.has(e.id)):financialRows
@@ -255,18 +258,19 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   useEffect(()=>setLedgerPage(1),[currentYear,type,ledgerSearch,sourceFilter,taxTypeFilter,headFilter,fromDate,toDate,ledgerPerPage]);
   const currentLedgerPage=Math.min(ledgerPage,Math.max(1,Math.ceil(visible.length/ledgerPerPage)));
   const pageRows=visible.slice((currentLedgerPage-1)*ledgerPerPage,currentLedgerPage*ledgerPerPage);
-  const canShowBalance=financialBalanceVerified||showRecordedScenarioBalance;
-  const balance=canShowBalance&&!financialPresentation&&currentYear!=='all'
-    ? events.filter(e=>e.assessmentYear===currentYear&&e.balanceAfterMinor!==null)
+  const canShowBalance=financialBalanceVerified||showRecordedScenarioBalance||simulationPresentation;
+  const balance=canShowBalance&&(!financialPresentation||simulationPresentation)&&currentYear!=='all'
+    ? events.filter(e=>e.assessmentYear===currentYear&&e.balanceAfterMinor!==null&&(!simulationPresentation||financialIds.has(e.id)))
       .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)||b.id.localeCompare(a.id))[0]?.balanceAfterMinor??null
     : null;
   const availableFilters=financialPresentation?financialFilters.map(([key,en,bn])=>({key,label:t(en,bn)})):filters.map(([key,en])=>({key,label:language==='bn'?({all:'সব',liabilities:'দায়',credits:'ক্রেডিট',payments:'পেমেন্টের ধাপ',corrections:'সংশোধন',refunds:'ফেরত'} as Record<string,string>)[key]:en}));
   return <section className="space-y-4" data-testid="event-tax-ledger">
+    {simulationPresentation&&<p role="note" data-testid="simulation-ledger-notice" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — fictional User1 scenario postings and balances. Not official NBR liabilities, credits, challans or account transactions.','শুধু সিমুলেশন — কাল্পনিক User1-এর পোস্টিং ও ব্যালেন্স। সরকারি এনবিআর দায়, ক্রেডিট, চালান বা অ্যাকাউন্ট লেনদেন নয়।')}</p>}
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><p className="text-sm text-taxpay-muted">{t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
+      <div><p className="text-sm text-taxpay-muted">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
         <p className="mt-1 text-xs text-taxpay-muted">{t('A payment record alone does not confirm a tax credit.','শুধু পেমেন্ট রেকর্ড থাকলেই কর ক্রেডিট নিশ্চিত হয় না।')}</p></div>
       <div className="rounded-xl border border-taxpay-border bg-white p-3 text-right">
-        <p className="text-xs text-taxpay-muted">{showRecordedScenarioBalance?t('Calculated balance for selected year','নির্বাচিত করবর্ষের হিসাবকৃত ব্যালেন্স'):t('Balance after eligible entries','যোগ্য এন্ট্রির পর ব্যালেন্স')}</p>
+        <p className="text-xs text-taxpay-muted">{simulationPresentation?t('Simulated balance for selected year','নির্বাচিত করবর্ষের সিমুলেশন ব্যালেন্স'):showRecordedScenarioBalance?t('Calculated balance for selected year','নির্বাচিত করবর্ষের হিসাবকৃত ব্যালেন্স'):t('Balance after eligible entries','যোগ্য এন্ট্রির পর ব্যালেন্স')}</p>
         <p className="mt-1 text-xl font-semibold tabular-nums">{balance===null?t('Not verified','যাচাই হয়নি'):money(balance,language)}</p>
         <p className="text-xs text-taxpay-muted">{visible.length} {t('events','ঘটনা')}</p>
       </div>
@@ -405,6 +409,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     </div>
     {selected&&<TaxPayModal title={selected.title} onClose={()=>setSelected(null)} hideFooter className="taxpayer-transaction-detail">
       <section className="space-y-4 p-1" data-testid="tax-event-details">
+        {selected.simulationOnly&&simulationPresentation&&<p role="note" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — no official financial effect.','শুধু সিমুলেশন — কোনো সরকারি আর্থিক প্রভাব নেই।')}</p>}
         <div className="flex items-center gap-2 text-xs text-taxpay-muted"><Clock3 size={16}/>{dateTime(selected.occurredAt,language)}</div>
         <p className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm">{t('Ledger events retain their recorded source; corrections must be added as linked events.','লেজারের মূল ঘটনাটি অপরিবর্তিত থাকে; সংশোধন নতুন সংযুক্ত ঘটনা হিসেবে যোগ হয়।')}</p>
         <FactGrid>
@@ -421,7 +426,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
           <Field title={t('Payment transaction','পেমেন্ট লেনদেন')} value={selected.paymentId||unavailable(language)}/>
           <Field title={t('Challan','চালান')} value={selected.challanNo||unavailable(language)}/>
           <Field title={t('Reference','রেফারেন্স')} value={selected.reference||'—'}/>
-          <Field title={t('Status','অবস্থা')} value={selected.status||'—'}/>
+          <Field title={t('Status','অবস্থা')} value={simulationPresentation&&selected.status==='SCENARIO_POSTED'?t('Simulated posting','সিমুলেশন পোস্টিং'):selected.status||'—'}/>
         </FactGrid>
         {selected.reason&&<p className="whitespace-pre-wrap break-words text-sm text-taxpay-muted">{selected.reason}</p>}
         {selected.linkedReferences?.length?<div className="text-sm"><h3 className="mb-1 font-semibold">{t('Related references','সংযুক্ত রেফারেন্স')}</h3>
