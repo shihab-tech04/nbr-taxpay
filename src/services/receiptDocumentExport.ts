@@ -56,7 +56,7 @@ async function downloadPaperPdf(paper: HTMLElement, title: string, filename: str
     backgroundColor: '#fff', logging: false, scale,
     // A sample certificate is one compact A4 paper, not a screenshot of
     // the mobile column stack. Clone at a consistent document viewport.
-    ...(sampleOnly ? {windowWidth:1024} : {}),
+    ...(sampleOnly ? {windowWidth:1024,useCORS:true} : {}),
     ignoreElements: element => element.matches('button, .no-print'),
     onclone: (_document, clonedPaper) => {
       if (sampleOnly) {

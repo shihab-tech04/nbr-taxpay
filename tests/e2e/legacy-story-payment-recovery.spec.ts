@@ -472,15 +472,36 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(newCertificate).toContainText('SAMPLE BANGLADESHI PASSENGER');
   await expect(newCertificate).toContainText('••••3456');
   await expect(newCertificate).not.toContainText('SK-PC-'+travelPayment);
+  // The universal certificate prints its isolated A4 pages, not the account.
   await page.evaluate(() => {
-    const browser = window as Window & { __sohojkorPrintCalls?: number };
+    const browser = window as Window & { __sohojkorPrintCalls?: number; __sohojkorPrintedPages?: {width:number;height:number;loaded:boolean}[] };
     browser.__sohojkorPrintCalls = 0;
+    browser.__sohojkorPrintedPages = [];
     browser.print = () => { browser.__sohojkorPrintCalls = (browser.__sohojkorPrintCalls ?? 0) + 1; };
+    const observer = new MutationObserver(records=>{
+      for(const record of records)for(const node of record.addedNodes){
+        if(!(node instanceof HTMLIFrameElement)||node.title!=='Payment certificate print')continue;
+        node.addEventListener('load',()=>{
+          const target=node.contentWindow;
+          if(!target)return;
+          target.print=()=>{
+            browser.__sohojkorPrintedPages=Array.from(node.contentDocument?.images??[]).map(img=>({
+              width:img.naturalWidth,height:img.naturalHeight,loaded:img.complete&&img.naturalWidth>0
+            }));
+            target.dispatchEvent(new Event('afterprint'));
+          };
+        },{once:true});
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body,{childList:true});
   });
   await travelDialog.getByRole('button',{name:'Print certificate'}).click();
-  await expect.poll(() => page.evaluate(
-    () => (window as Window & { __sohojkorPrintCalls?: number }).__sohojkorPrintCalls,
-  )).toBe(1);
+  await expect.poll(()=>page.evaluate(()=>(window as Window & {__sohojkorPrintedPages?:unknown[]}).__sohojkorPrintedPages?.length??0)).toBeGreaterThan(0);
+  const printed=await page.evaluate(()=>(window as Window & {__sohojkorPrintedPages?:{width:number;height:number;loaded:boolean}[]}).__sohojkorPrintedPages!);
+  for(const p of printed){expect(p.loaded).toBe(true);expect(p.width).toBeGreaterThan(0);expect(p.height/p.width).toBeLessThanOrEqual(273/186);}
+  expect(await page.evaluate(()=>(window as Window & {__sohojkorPrintCalls?:number}).__sohojkorPrintCalls)).toBe(0);
+  await expect(page.locator('iframe[title="Payment certificate print"]')).toHaveCount(0);
   const [certificatePdf] = await Promise.all([
     page.waitForEvent('download'),
     travelDialog.getByRole('button',{name:'Download'}).click(),

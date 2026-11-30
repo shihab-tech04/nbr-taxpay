@@ -869,7 +869,22 @@ test('WS03 TL-28 ledger delayed data, API error, network failure, retry and refr
   await expect(error).toBeVisible();
   await expect(page.getByRole('button',{name:'Export ledger data'})).toBeDisabled();
   await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
+  // The previous error can still be rendered immediately after clicking Retry.
+  // Hold the new requests until the loading state is actually committed.
+  let releaseNetwork!:()=>void;
+  const networkHold=new Promise<void>(resolve=>{releaseNetwork=resolve});
+  let networkFailures=0;
+  await page.route(supabaseUrl+'/rest/v1/rpc/sim_my_payment_history',async route=>{
+    if(mode!=='network-error')return route.fallback();
+    await networkHold;
+    networkFailures++;
+    return route.abort('failed');
+  });
   mode='network-error';await error.getByRole('button',{name:'Retry',exact:true}).click();
+  await expect(page.getByText('Loading recorded events…',{exact:true})).toBeVisible();
+  await expect(error).toHaveCount(0);
+  releaseNetwork();
+  await expect.poll(()=>networkFailures).toBeGreaterThanOrEqual(2);
   await expect(error).toBeVisible();
   await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
   mode='ready';await error.getByRole('button',{name:'Retry',exact:true}).click();
