@@ -115,7 +115,7 @@ test('both signed-in taxpayer profiles use the available width capped at 1300px'
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill(account);
     await page.getByLabel('Password',{exact:true}).fill(account);
-    await page.getByRole('button',{name:'Sign In',exact:true}).click();
+    await page.getByRole('button',{name:'Login',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
     for (const viewport of [1280,1399,1400,1401,1440,1600,1920,2560]) {
       await page.setViewportSize({width:viewport,height:900});
@@ -145,7 +145,7 @@ test('Phase 8 keeps English and Bengali signed-in navigation without overflow', 
   await page.goto('/?action=taxpayer_login');
   await page.locator('#taxpayer-login-user-id').fill('user1');
   await page.locator('#taxpayer-login-password').fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();
   for (const language of ['en', 'bn']) {
     for (const width of [375, 1280, 1400, 1920]) {
