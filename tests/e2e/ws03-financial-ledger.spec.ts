@@ -116,3 +116,70 @@ test('WS03 financial categories include only confirmed postings and preserve non
   await expect(panel.getByTestId('event-ledger-table')).toContainText('Pending fixture');
   await expect(panel.getByTestId('event-ledger-table')).toContainText('Failed fixture');
 });
+
+test('WS03 TL-09 long bilingual heads and large amounts fit populated desktop and mobile',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-1280','One full EN/BN device matrix, not duplicate projects');
+  test.setTimeout(90_000);
+  for(const lang of ['en','bn']){
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto('/tests/fixtures/ws03-ledger.html?case=layout-order&lang='+lang);
+    const table=page.getByTestId('financial-ledger-table'),panel=page.getByTestId('event-tax-ledger');
+    await expect(table.locator('tbody tr')).toHaveCount(10);
+    await page.evaluate(()=>document.fonts.ready);
+    for(const width of [768,1024,1280,1440,1920,320,375,390]){
+      await page.setViewportSize({width,height:900});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),lang+' '+width+' page').toBeLessThanOrEqual(2);
+      if(width>=768){
+        await expect(table).toBeVisible();
+        expect(await table.evaluate(el=>el.parentElement!.scrollWidth-el.parentElement!.clientWidth),lang+' '+width+' table').toBeLessThanOrEqual(2);
+        const clipped=await table.locator('tbody td').evaluateAll(cells=>cells.filter(c=>c.scrollWidth>c.clientWidth+2).map(c=>c.textContent));
+        expect(clipped,lang+' '+width+' clipped cells').toEqual([]);
+        const amounts=await table.locator('tbody [data-column-key="financialDebit"], tbody [data-column-key="financialCredit"], tbody [data-column-key="financialBalance"]').evaluateAll(cells=>cells.map(c=>getComputedStyle(c).textAlign));
+        expect(amounts.every(a=>a==='right'),lang+' '+width+' amounts').toBeTruthy();
+      }else{
+        await expect(table).toBeHidden();
+        await expect(panel.locator('.taxpay-mobile-table-card').first()).toBeVisible();
+        const clipped=await panel.locator('.taxpay-mobile-table-card').evaluateAll(cards=>cards.filter(c=>c.scrollWidth>c.clientWidth+2).map(c=>c.textContent));
+        expect(clipped,lang+' '+width+' clipped cards').toEqual([]);
+      }
+      await page.screenshot({path:info.outputPath('ws03-long-'+lang+'-'+width+'.png')});
+    }
+  }
+});
+
+test('WS03 TL-12 chronological sorting, equal times, filtering, pagination and refresh',async({page})=>{
+  const expected=[1,0,2,...Array.from({length:12},(_,i)=>i+3)];
+  for(const lang of ['en','bn']){
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/tests/fixtures/ws03-ledger.html?case=layout-order&lang='+lang);
+    const panel=page.getByTestId('event-tax-ledger'),table=panel.getByTestId('financial-ledger-table');
+    await expect(table.locator('tbody tr')).toHaveCount(10);
+    const words=lang==='bn'?{next:'পরের',size:'প্রতি পৃষ্ঠায় সারি',filter:'ফিল্টার',year:'করবর্ষ অনুযায়ী লেজার',payment:'পরিশোধ',clear:'সব ফিল্টার মুছুন',lifecycle:'পেমেন্টের ধাপ'}:{next:'Next',size:'Rows per page',filter:'Filter',year:'Filter ledger by year',payment:'Payments',clear:'Clear all',lifecycle:'Payment lifecycle'};
+    const ids=async()=> (await table.locator('tbody [data-column-key="head"] button').allTextContents()).map(v=>Number(v.match(/ (\d+)$/)?.[1]));
+    expect(await ids()).toEqual(expected.slice(0,10));
+    const balances=await table.locator('tbody [data-column-key="financialBalance"]').allTextContents();
+    await panel.getByRole('button',{name:words.next,exact:true}).click();
+    await expect(table.locator('tbody tr')).toHaveCount(5);
+    expect(await ids()).toEqual(expected.slice(10));
+    await panel.getByLabel(words.size).selectOption('20');
+    await expect(table.locator('tbody tr')).toHaveCount(15);
+    expect(await ids()).toEqual(expected);
+    expect((await table.locator('tbody [data-column-key="financialBalance"]').allTextContents()).slice(0,10)).toEqual(balances);
+    await panel.getByRole('button',{name:words.filter,exact:true}).click();
+    await panel.getByRole('combobox',{name:words.year}).selectOption('2025-2026');
+    await expect(table.locator('tbody tr')).toHaveCount(12);
+    expect(await ids()).toEqual(expected.slice(0,12));
+    await panel.getByRole('button',{name:words.payment,exact:true}).click();
+    await expect(table.locator('tbody tr')).toHaveCount(6);
+    expect(await ids()).toEqual([0,2,4,6,8,10]);
+    await panel.getByRole('button',{name:words.clear,exact:true}).click();
+    await panel.getByRole('button',{name:words.lifecycle,exact:true}).click();
+    const life=panel.getByTestId('event-ledger-table');
+    await expect(life.locator('tbody tr')).toHaveCount(3);
+    const titles=await life.locator('tbody [data-column-key="event"] button').allTextContents();
+    expect(titles.map(v=>Number(v.match(/Recorded-only (\d)/)?.[1]))).toEqual([1,0,2]);
+    await page.reload();
+    await expect(table.locator('tbody tr')).toHaveCount(10);
+    expect(await ids()).toEqual(expected.slice(0,10));
+  }
+});
