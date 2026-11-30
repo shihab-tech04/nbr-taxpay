@@ -139,7 +139,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
         </ol>
       </section>)}
     </div>}
-    {selected&&<TaxPayModal title={tr('Payment receipt','পেমেন্ট রসিদ')} service="status"
+    {selected&&<TaxPayModal title={tr('Payment Certificate','পেমেন্ট সনদ')} service="status"
       className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
       <ReceiptView receipt={selected.receipt} embedded transactionActions
         onPayAgain={selectedReuse?()=>{setSelected(null);startPaymentReuse(selectedReuse);}:undefined}

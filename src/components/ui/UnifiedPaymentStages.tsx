@@ -39,7 +39,7 @@ export function PaymentConfirmationLayout({ children }: { children: Content }) {
 export function WalkInChallanAction({ language, onOpen, children }: { language: Language; onOpen: () => void; children?: Content }) {
   return <div className="walkin-result-challan no-print" data-testid="walkin-challan-action">
     <button type="button" className="payment-lifecycle__primary" onClick={onOpen}>
-      <FileText size={17} aria-hidden="true"/>{language === 'bn' ? 'চালানের বিবরণ' : 'Challan Details'}<ArrowRight size={17} aria-hidden="true"/>
+      <FileText size={17} aria-hidden="true"/>{language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment Certificate'}<ArrowRight size={17} aria-hidden="true"/>
     </button>
     {children}
   </div>;

@@ -260,7 +260,7 @@ export const PaymentWizard: React.FC = () => {
           </button>
         </div>
         <TaxPayModal
-          title={bn ? 'পেমেন্ট রসিদের বিবরণ' : 'Payment receipt details'}
+          title={bn ? 'পেমেন্ট সনদ' : 'Payment Certificate'}
           service="status"
           className="receipt-modal"
           footer={<></>}

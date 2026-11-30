@@ -37,9 +37,9 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     payer: 'পরিশোধকারী',
     payerTin: 'পরিশোধকারীর ই-টিআইএন',
     allocations: 'প্রাপক ও পেমেন্ট বরাদ্দ',
-    recipient: 'করদাতা / যাত্রী',
+    recipient: model.travel ? 'যাত্রী' : 'করদাতা / ই-টিআইএন',
     taxHead: 'খাত / বিবরণ',
-    year: 'করবর্ষ / যাত্রার তারিখ',
+    year: model.travel ? 'যাত্রার তারিখ' : 'করবর্ষ',
     amount: 'বরাদ্দের পরিমাণ',
     total: 'মোট অর্থ',
     travel: 'ভ্রমণের তথ্য',
@@ -67,9 +67,9 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     payer: 'Paid by',
     payerTin: 'Payer e-TIN',
     allocations: 'Recipients and payment allocations',
-    recipient: 'Taxpayer / passenger',
+    recipient: model.travel ? 'Passenger' : 'Taxpayer / e-TIN',
     taxHead: 'Tax head / description',
-    year: 'Assessment year / travel date',
+    year: model.travel ? 'Travel date' : 'Assessment year',
     amount: 'Allocated amount',
     total: 'Total amount',
     travel: 'Travel details',
@@ -99,7 +99,6 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
       <header className="payment-certificate-document__header" data-testid="universal-certificate-header">
         <CertificateBrandHeader language={language} title={labels.title} subtitle={bn ? model.serviceBn : model.serviceEn}
           year={model.assessmentYears.length ? labels.assessmentYear + ': ' + model.assessmentYears.join(', ') : undefined}/>
-        {receipt.isSimulatedDemo && <p className="payment-certificate-document__simulation" data-testid="certificate-simulation-disclaimer">{bn ? "শুধু সিমুলেশন — প্রকৃত কর পরিশোধের প্রমাণ নয়" : "SIMULATION ONLY — not proof of actual tax payment"}</p>}
         <div className="receipt-view__amount payment-certificate-document__total">
           <span>{labels.total}</span>
           <strong data-testid="payment-certificate-total">{formatCurrency(model.totalMinor / 100, language)}</strong>
@@ -127,7 +126,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
         </div>
       </section>
 
-      <section className="receipt-view__parties" aria-label={labels.payer}>
+      <section className="receipt-view__parties payment-certificate-document__metadata" aria-label={labels.payer}>
         <div className="space-y-2">
           <h3 className="receipt-view__section-title">{labels.payer}</h3>
           <div className="receipt-view__detail">
@@ -200,7 +199,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
                   </td>
                   <td>
                     <span>{bn ? line.descriptionBn : line.descriptionEn}</span>
-                    {line.economicCode && <span className="block font-mono-plex text-xs">{line.economicCode}</span>}
+                    {line.economicCode && <span className="block font-mono-plex text-xs">{bn?'অর্থনৈতিক কোড: ':'Economic code: '}{line.economicCode}</span>}
                   </td>
                   <td>{line.assessmentYear ?? model.travel?.travelDate ?? '—'}</td>
                   <td className="text-right font-mono-plex font-semibold">{formatCurrency(line.amountMinor / 100, language)}</td>
@@ -253,7 +252,12 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
         </div>
       </section>
 
+      {receipt.paymentRemarks && <section className="receipt-view__breakdown" data-testid="receipt-payment-remarks">
+        <h3 className="receipt-view__section-title">{bn?'পেমেন্টের মন্তব্য':'Payment remarks'}</h3>
+        <p className="whitespace-pre-wrap break-words">{receipt.paymentRemarks}</p>
+      </section>}
       <CertificateDocumentFooter>
+        {receipt.isSimulatedDemo && <p data-testid="certificate-record-type">{bn?'রেকর্ডের ধরন: নমুনা পেমেন্ট।':'Record type: Simulated payment.'}</p>}
         <p>{labels.note}</p>
         <CertificateVerification transactionId={model.paymentTransactionId} language={language}/>
         <p className="font-mono-plex break-all">{model.certificateReference}</p>

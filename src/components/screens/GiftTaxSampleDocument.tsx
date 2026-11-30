@@ -84,6 +84,8 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
     [t('Relationship','সম্পর্ক'),relationship],
     [t('Gift date','দানের তারিখ'),input.giftDate],
     [t('Assessment year','করবর্ষ'),giftTaxAssessmentYear(input.giftDate)??'—'],
+    [t('Description','বিবরণ'),input.description||'—'],
+    [t('Remarks','মন্তব্য'),input.remarks||'—'],
 
     [t('Review status','পর্যালোচনার অবস্থা'),kind==='zero-review'
       ?t('Zero payable in sample — no payment initiated','নমুনায় শূন্য পরিশোধযোগ্য — কোনো পেমেন্ট শুরু হয়নি')
@@ -103,7 +105,6 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
           <CertificateBrandHeader language={language} title={t('Sample Gift Tax certificate','নমুনা দানকর সনদ')}
             subtitle={t('Illustrative review only — not issued','শুধু নমুনা পর্যালোচনা — ইস্যু করা হয়নি')}
             year={t('Assessment year','করবর্ষ')+': '+(giftTaxAssessmentYear(input.giftDate)??'—')}/>
-          <p className="gift-tax-sample-receipt__warning payment-certificate-document__simulation" role="note" data-testid="certificate-simulation-disclaimer">{warning}</p>
         </header>
         <section className="gift-tax-sample-receipt">
           <dl className="gift-tax-sample-receipt__fields">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd className="break-all">{value}</dd></div>)}</dl>
@@ -117,7 +118,7 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
           </table>
         </section>
         <CertificateDocumentFooter>
-          <p className="gift-tax-sample-receipt__warning">{warning}</p>
+          <p data-testid="gift-tax-sample-disclosure">{warning}</p>
           <p>{t('No official verification QR is issued for this sample.','এই নমুনার জন্য কোনো সরকারি যাচাইকরণ কিউআর কোড ইস্যু করা হয় না।')}</p>
           <p className="payment-certificate-document__page-number">{t('Page 1 / 1','পৃষ্ঠা ১ / ১')}</p>
         </CertificateDocumentFooter>
