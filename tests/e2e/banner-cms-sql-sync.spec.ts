@@ -389,7 +389,8 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(layers.first().locator('source')).toHaveAttribute('srcset',/slider2-mobile.png/);
   // Desktop fills the frame; dedicated mobile artwork keeps its approved contain fit.
   await expect(layers.first().locator('img')).toHaveCSS('object-fit',desktop?'cover':'contain');
-  const pay=frame.getByTestId('home2-pay'),other=frame.getByTestId('home2-other');
+  const pay=frame.getByTestId('home2-pay'),other=page.getByTestId('home2-other');
+  await expect(frame.getByTestId('home2-other')).toHaveCount(0);
   await expect(pay).toHaveText('Start tax payment');
   await expect(other).toHaveText('Other Tax');
   const before=await pay.boundingBox();
@@ -398,7 +399,8 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(frame).toHaveCSS('background-color','rgb(231, 244, 237)');
   await expect(frame.getByRole('heading')).toHaveCSS('color','rgb(24, 79, 55)');
   await expect(frame.locator('p')).toHaveCSS('color','rgb(41, 94, 71)');
-  await expect(other).toHaveCSS('border-color','rgb(40, 101, 75)');
+  await expect(other).toBeVisible();
+  await expect(frame.getByTestId('home2-other')).toHaveCount(0);
   await expect(frame.getByRole('heading',{name:heading})).toBeVisible();
   await expect(pay).toHaveText('Start tax payment');
   await expect(other).toHaveText('Other Tax');
@@ -447,7 +449,8 @@ test('Slider 2 uses shared image fallback, autoplay and reduced-motion controls'
   await frame.focus();await page.keyboard.press('ArrowLeft');
   await expect(frame).toHaveAttribute('data-active-slide','0');
   await expect(frame.getByTestId('home2-pay')).toBeVisible();
-  await expect(frame.getByTestId('home2-other')).toBeVisible();
+  await expect(frame.getByTestId('home2-other')).toHaveCount(0);
+  await expect(page.getByTestId('home2-other')).toBeVisible();
 });
 
 // The existing payment dialog's open state must also suspend Slider 2.
@@ -459,7 +462,7 @@ test('Slider 2 pauses during the existing Other Tax modal', async ({page})=>{
   const frame=page.getByTestId('slider2').getByRole('region');
   await expect(frame.getByTestId('home2-pay')).toHaveText('Start tax payment');
   await expect(frame).toHaveAttribute('data-paused','false');
-  await frame.getByTestId('home2-other').click();
+  await page.getByTestId('home2-other').click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(frame).toHaveAttribute('data-paused','true');
   const index=await frame.getAttribute('data-active-slide');
@@ -504,3 +507,16 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     await expect(primary).toContainText('Pay Income Tax');
   }
 });
+
+ test('Home 2 retires legacy hero titles in both languages without changing original CMS behavior', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const rows=banners.map(row=>row.id==='intro'?{...row,heading_en:'Tax payments, without the confusion',mobile_heading_en:'Pay tax with confidence',heading_bn:'কর পরিশোধে আর বিভ্রান্তি নয়।',mobile_heading_bn:'কর পরিশোধ সহজ করুন'}:row);
+  await page.route('**/rest/v1/taxpay_site_banners**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rows)}));
+  for(const lang of ['en','bn']){
+    await page.goto('/?action=home-2&lang='+lang);
+    const frame=page.getByTestId('slider2').getByRole('region');
+    await expect(frame.getByRole('heading',{name:lang==='en'?'Pay and Manage Your Taxes Digitally':'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন',exact:true})).toBeVisible();
+    await expect(frame.getByTestId('home2-other')).toHaveCount(0);
+    await expect(page.getByTestId('home2-other')).toBeVisible();
+  }
+ });
