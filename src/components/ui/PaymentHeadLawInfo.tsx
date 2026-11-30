@@ -145,6 +145,7 @@ export function PaymentHeadLawInfo(props: Props) {
           <span className="mt-1 block">{simulation.description}</span>
           {simulation.reviewRequired && <span className="mt-1 block">{bn?'মালিকের পর্যালোচনা প্রয়োজন; খাতের বিদ্যমান নিষেধাজ্ঞা বহাল।':'Owner review required; existing head restriction remains in effect.'}</span>}
         </>}
+        {simulation?.historicalNotice && <><strong className="mt-2 block">{simulation.historicalNotice.title}</strong><span className="mt-1 block">{simulation.historicalNotice.description}</span><span className="mt-1 block">{bn?'উৎস: বাংলাদেশ কোড':'Source: Laws of Bangladesh'}</span></>}
         {reference ? <>
           <strong className="mt-2 block">{bn ? 'আয়কর আইন, ২০২৩ — ধারা ' : 'Income Tax Act, 2023 — Section '}{reference.section}</strong>
           <strong className="block">{reference.title}</strong>
