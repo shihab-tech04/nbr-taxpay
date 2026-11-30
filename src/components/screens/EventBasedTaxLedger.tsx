@@ -81,6 +81,13 @@ const dateTime=(value:string,language:Language)=>{
     ? new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short'}).format(d)
     : '—';
 };
+const LedgerDateTime=({value,language}:{value:string;language:Language})=>{
+  const date=new Date(value);
+  if(!Number.isFinite(date.getTime()))return <>—</>;
+  const locale=language==='bn'?'bn-BD':'en-GB';
+  return <><span className="block">{new Intl.DateTimeFormat(locale,{dateStyle:'medium'}).format(date)}</span>
+    <span className="block text-taxpay-muted">{new Intl.DateTimeFormat(locale,{timeStyle:'short'}).format(date)}</span></>;
+};
 const pair=(en:string,bn:string,language:Language)=>language==='bn'?bn:en;
 const unavailable=(language:Language)=>pair('Not available','পাওয়া যায়নি',language);
 const Field=({title,value}:{title:string;value:React.ReactNode})=><div className="min-w-0">
@@ -201,7 +208,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const canShowBalance=financialBalanceVerified||showRecordedScenarioBalance;
   const balance=canShowBalance&&currentYear!=='all'
     ? events.filter(e=>e.assessmentYear===currentYear&&e.balanceAfterMinor!==null)
-      .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt))[0]?.balanceAfterMinor??null
+      .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)||b.id.localeCompare(a.id))[0]?.balanceAfterMinor??null
     : null;
   return <section className="space-y-4" data-testid="event-tax-ledger">
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -268,7 +275,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         {(events.length===0||visible.length>0)&&<TaxPayDataGrid variant="ledger" rows={visible} getRowKey={e=>e.id}
           testId="event-ledger-table" ariaLabel={t('Tax event ledger','কর ঘটনার লেজার')}
           columns={[
-            {key:'date',header:t('Date / time','তারিখ / সময়'),cellClassName:'whitespace-nowrap',renderCell:e=>dateTime(e.occurredAt,language)},
+            {key:'date',header:t('Date / time','তারিখ / সময়'),cellClassName:'whitespace-nowrap',renderCell:e=><LedgerDateTime value={e.occurredAt} language={language}/>},
             {key:'event',header:t('Event','ঘটনা'),renderCell:e=><button type="button" onClick={()=>setSelected(e)} className="text-left font-semibold text-taxpay-dark underline-offset-2 hover:underline focus-visible:underline">
               {e.title}<span className="mt-1 block break-all text-[11px] font-normal text-taxpay-muted">{e.code.replaceAll('_',' ')}</span><span className="mt-1 block break-all text-[11px] font-normal text-taxpay-muted">{e.reference||'—'}</span></button>},
             {key:'year',header:t('Year · component','বর্ষ · খাত'),renderCell:e=><>{e.assessmentYear}<span className="block text-taxpay-muted">{e.component}</span>{!showExternalSources&&e.dhara&&<LedgerSection section={e.dhara} language={language}/>}</>},
