@@ -39,7 +39,7 @@ test('all 170 heads retain their original authority status; related references n
     assert.match(en.sourceUrl,/^https:\/\/bdlaws\.minlaw\.gov\.bd\//);
     assert.ok(en.section && en.title && en.description && bn?.section && bn.title && bn.description);
   }
-  assert.equal(covered,142);
+  assert.equal(covered,164);
 });
 
 
@@ -55,4 +55,39 @@ test('all 170 simulated heads have bilingual source-bound information without le
     }
   }
   assert.equal(getSimulationHeadInformation(999,'64','en'),null);
+});
+
+
+test('R08 reviewed additions and historical repeal are explicitly separated from current applicability',()=>{
+ for(const [id,code,section] of [[1,"16A","18"],[2,"16F","23"],[3,"16G","22"],[4,"19AAAA","24"],[6,"19BBBBB","24"],[7,"19DD","24"],[51,"52M","124"],[56,"52T","99"],[61,"53AA","132"],[80,"53HH","128"],[82,"53J","109"],[168,"53J(1)","109"],[86,"53P","115"],[134,"124(2)","266"],[136,"124(4)","266"],[153,"19G","21"],[148,"SRO214","139"],[149,"SRO215","138"]] as const){
+  const en=getPaymentHeadLawReference(id,code,'en');
+  const bn=getPaymentHeadLawReference(id,code,'bn');
+  assert.equal(en?.section,section);
+  assert.ok(bn?.description && en?.description);
+  assert.equal(en?.crosswalkStatus,'UNVERIFIED');
+ }
+ for(const language of ['en','bn'] as const){
+  const info=getSimulationHeadInformation(58,'52V',language);
+  assert.ok(info?.historicalNotice?.description);
+  assert.equal(info?.reference,null);
+  assert.equal(info?.legalStatus,'UNVERIFIED');
+  assert.equal(getSimulationHeadInformation(58,'wrong',language),null);
+ }
+ assert.equal(getSimulationHeadInformation(56,'52T','en')?.historicalNotice,null);
+});
+
+
+test('R08 all 170 catalogue entries have an explicit related, historical or owner-review disposition',()=>{
+ let related=0,historical=0,review=0;
+ for(const head of V11_SOURCE_HEADS){
+  const en=getSimulationHeadInformation(head.id,head.codeEn,'en')!;
+  const bn=getSimulationHeadInformation(head.id,head.codeEn,'bn')!;
+  assert.equal(Boolean(en.reference),Boolean(bn.reference));
+  assert.equal(Boolean(en.historicalNotice),Boolean(bn.historicalNotice));
+  if(en.reference){related++;assert.ok(en.reference.description && bn.reference?.description);}
+  else if(en.historicalNotice){historical++;assert.ok(en.historicalNotice.description && bn.historicalNotice?.description);assert.match(en.historicalNotice.sourceUrl,/^https:\/\/bdlaws\.minlaw\.gov\.bd\//);}
+  else {review++;assert.ok(en.reviewRequired);}
+  assert.equal(en.legalStatus,'UNVERIFIED');
+ }
+ assert.deepEqual({related,historical,review},{related:164,historical:4,review:2});
 });
