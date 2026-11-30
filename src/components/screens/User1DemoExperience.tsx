@@ -30,6 +30,7 @@ import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageS
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
 import {initialActivityYear, compareActivityNewestFirst, selectActivitySource, allowLocalActivityExamples} from '../../services/activityYearScope';
 import {EventBasedTaxLedger, PaymentLifecycleDetails, type TaxAccountEvent} from './EventBasedTaxLedger';
+import {taxTypeFromExplicitServiceLabel} from '../../services/ledgerRecordedTaxType';
 
 /**
  * Public synthetic storybook dataset for fictional "user1" only.
@@ -914,11 +915,12 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     const receipts=row.sql?.receipts??[];
     const lines=receipts.flatMap(receipt=>(receipt.allocationItems??[]).map((line,index)=>({
       id:receipt.paymentTransactionId+':'+index,year:normalizeAY(line.assessmentYear),amountMinor:line.amountMinor,
-      component:bn?line.paymentServiceBn:line.paymentServiceEn
+      component:bn?line.paymentServiceBn:line.paymentServiceEn,
+      taxType:taxTypeFromExplicitServiceLabel(line.paymentServiceEn,language)
     })));
     // A legacy multi-year payment without exact allocations is one unallocated record, never repeated by year.
-    const entries=lines.length&&lines.reduce((sum,line)=>sum+line.amountMinor,0)===Math.round(row.amount*100)?lines:[{id:row.id,year:row.years?.length===1?row.year:'—',amountMinor:Math.round(row.amount*100),component:row.title}];
-    return entries.map(line=>({id:line.id,occurredAt:row.occurredAt??row.date,code:'PAYMENT_RECORD_PRESENT',title:row.title,assessmentYear:line.year,component:line.component,
+    const entries=lines.length&&lines.reduce((sum,line)=>sum+line.amountMinor,0)===Math.round(row.amount*100)?lines:[{id:row.id,year:row.years?.length===1?row.year:'—',amountMinor:Math.round(row.amount*100),component:row.title,taxType:undefined}];
+    return entries.map(line=>({id:line.id,occurredAt:row.occurredAt??row.date,code:'PAYMENT_RECORD_PRESENT',title:row.title,assessmentYear:line.year,component:line.component,taxType:line.taxType,
       amountMinor:line.amountMinor,effectMinor:null,balanceAfterMinor:null,actor:tr('Not recorded','নথিভুক্ত নয়'),source:tr('Recorded payment','নথিভুক্ত পেমেন্ট'),paymentId:row.ref,reference:row.ref,status:tr('Recorded','রেকর্ড হয়েছে'),reason:row.detail}));
   });
   const visibleLedgerTotals=ledgerYear==='all'
