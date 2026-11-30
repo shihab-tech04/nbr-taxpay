@@ -1,10 +1,10 @@
 import React from 'react';
 import { Copy } from 'lucide-react';
-import { SiteLogo } from '../layout/SiteLogo';
-import nbrArtwork from '../../assets/nbr-original-ws01.png';
+import { CertificateBrandHeader } from './CertificateBrandHeader';
+import { CertificateVerification } from './CertificateVerification';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
-import { buildPaymentCertificateModel } from '../../services/paymentCertificateModel';
+import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../../services/paymentCertificateModel';
 import '../../styles/payment-certificate-document.css';
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language }) => {
   const model = buildPaymentCertificateModel(receipt);
   const bn = language === 'bn';
-  if (!model) return (
+  if (!model || !canViewPaymentCertificate(receipt)) return (
     <div className="payment-certificate-document" data-testid="payment-certificate-unavailable" role="alert">
       {bn
         ? 'সংরক্ষিত পেমেন্টের পরিচয়, বরাদ্দ বা মোট অর্থ মেলেনি। এই পেমেন্ট সনদ দেখানো যাচ্ছে না।'
@@ -87,6 +87,8 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     note: 'This Sohojkor Payment Certificate records the linked payment. It is not a government tax-credit certificate or proof of bank or Treasury settlement.',
     copy: 'Copy certificate reference',
   };
+  const jurisdiction = !model.travel && model.lines.every(line => line.recipientTin === receipt.taxpayerTin)
+    ? [receipt.taxCircle,receipt.taxZone].filter(value=>value?.trim() && value.trim()!=='—').join(', ') : '';
   const numberLabel = (value: number) => value === undefined ? '—'
     : value.toLocaleString(bn ? 'bn-BD' : 'en-BD');
 
@@ -94,15 +96,8 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     <article className="payment-certificate-document space-y-4" data-testid="payment-certificate-document"
       aria-label={labels.title}>
       <header className="payment-certificate-document__header" data-testid="universal-certificate-header">
-        <div className="payment-certificate-document__brand-row">
-          <img className="payment-certificate-document__nbr" src={nbrArtwork} alt={bn ? "জাতীয় রাজস্ব বোর্ড, বাংলাদেশ" : "National Board of Revenue, Bangladesh"} width={793} height={157}/>
-          <div className="payment-certificate-document__heading">
-            <h3>{labels.title}</h3>
-            <p>{bn ? model.serviceBn : model.serviceEn}</p>
-            {model.assessmentYears.length > 0 && <p>{labels.assessmentYear}: {model.assessmentYears.join(", ")}</p>}
-          </div>
-          <SiteLogo className="payment-certificate-document__logo" alt={bn ? "সহজকর" : "Sohojkor"} crossOrigin="anonymous"/>
-        </div>
+        <CertificateBrandHeader language={language} title={labels.title} subtitle={bn ? model.serviceBn : model.serviceEn}
+          year={model.assessmentYears.length ? labels.assessmentYear + ': ' + model.assessmentYears.join(', ') : undefined}/>
         {receipt.isSimulatedDemo && <p className="payment-certificate-document__simulation" data-testid="certificate-simulation-disclaimer">{bn ? "শুধু সিমুলেশন — প্রকৃত কর পরিশোধের প্রমাণ নয়" : "SIMULATION ONLY — not proof of actual tax payment"}</p>}
         <div className="receipt-view__amount payment-certificate-document__total">
           <span>{labels.total}</span>
@@ -146,6 +141,10 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
             <span className="text-slate-700">{labels.service}:</span>
             <strong className="col-span-2 text-slate-900">{bn ? model.serviceBn : model.serviceEn}</strong>
           </div>
+          {jurisdiction && <div className="receipt-view__detail">
+            <span className="text-slate-700">{bn?'কর অধিক্ষেত্র':'Taxpayer jurisdiction'}:</span>
+            <strong className="col-span-2 text-slate-900">{jurisdiction}</strong>
+          </div>}
           {model.assessmentYears.length > 0 && <div className="receipt-view__detail">
             <span className="text-slate-700">{labels.assessmentYear}:</span>
             <strong className="col-span-2 text-slate-900">{model.assessmentYears.join(', ')}</strong>
@@ -255,7 +254,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
 
       <footer className="payment-certificate-document__footer border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-700" data-testid="universal-certificate-footer">
         <p>{labels.note}</p>
-        <p>{bn ? "সংযুক্ত পেমেন্ট রেকর্ড যাচাইয়ের জন্য অনুমোদিত সহজকর অ্যাকাউন্টে সনদ রেফারেন্স ব্যবহার করুন।" : "Use the certificate reference in the authorized Sohojkor account to review the linked payment record."}</p>
+        <CertificateVerification transactionId={model.paymentTransactionId} language={language}/>
         <p className="font-mono-plex break-all">{model.certificateReference}</p>
       </footer>
     </article>
