@@ -64,3 +64,8 @@ export function getVerifiedHeadReferences(head: V11Head): Readonly<{
     verifiedAcsEconomicCode: null
   });
 }
+
+/** M-07 display-only prefix for the original catalogue reference. This does not
+ * establish current statutory applicability, change an ID, or modify the stored code. */
+export const formatSourceHeadSection = (code: string | undefined): string =>
+  code ? 'Sec. ' + code : '—';
