@@ -55,14 +55,27 @@ try{
   const workspace=page.getByTestId('user1-synthetic-workspace');
   await page.goto(route('ledger','en'),{waitUntil:'domcontentloaded',timeout:45000});
   await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
+  // Start acceptance at the top of the ledger page so guest-only compact-header
+  // state from the login redirect cannot hide the account language control.
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.waitForTimeout(200);
   const languageControlCount=await page.locator('button.citizen-language').count();
   const navigationState=await page.evaluate(()=>({
    action:new URL(location.href).searchParams.get('action'),
    headerCount:document.querySelectorAll('.citizen-header').length,
+   headerClass:document.querySelector('.citizen-header')?.className??null,
+   headerVisibility:document.querySelector('.citizen-header')?getComputedStyle(document.querySelector('.citizen-header')).visibility:null,
    languageControlCount:document.querySelectorAll('button.citizen-language').length,
+   languageControls:[...document.querySelectorAll('button.citizen-language')].map(el=>({
+    className:el.className,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,
+    hasClientRect:el.getClientRects().length>0
+   })),
    workspaceCount:document.querySelectorAll('[data-testid="user1-synthetic-workspace"]').length,
-   ledgerCount:document.querySelectorAll('[data-testid="event-tax-ledger"]').length
+   ledgerCount:document.querySelectorAll('[data-testid="event-tax-ledger"]').length,
+   overlayCount:document.querySelectorAll('.citizen-overlay').length,
+   scrollY:window.scrollY
   }));
+  console.log(`R11_NAV_DIAGNOSTICS ${JSON.stringify(navigationState)}`);
   assert.ok(languageControlCount>0,`R11 language preference control is absent after ledger load: ${JSON.stringify(navigationState)}`);
   await expect(languageToggle).toBeVisible({timeout:20000});
   initialLanguage=await visibleLanguage();
