@@ -599,7 +599,7 @@ test('Home 2 Payment History reference card preserves its single action and fits
   for(const lang of ['en','bn']){
     await page.goto('/?action=home-2&lang='+lang);
     const root=page.getByTestId('home2-root');
-    const card=root.getByRole('button').filter({has:root.getByRole('heading',{name:lang==='en'?'Payment History':'পেমেন্টের ইতিহাস',exact:true})});
+    const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment History':'পেমেন্টের ইতিহাস',exact:true})});
     await expect(card).toBeVisible();
     const panel=card.getByTestId('home2-history-record-info');
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
