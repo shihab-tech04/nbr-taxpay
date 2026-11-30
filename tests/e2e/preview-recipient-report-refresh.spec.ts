@@ -3,7 +3,7 @@ import {expect,test} from '@playwright/test';
 const capability='A'.repeat(43),paymentSessionId='00000000-0000-4000-8000-000000004444';
 const paymentId='00000000-0000-4000-8000-000000005511',eventId=paymentId+':allocation:1';
 const reportId='00000000-0000-4000-8000-000000005512',allocationId='recipient-alloc-01';
-const createdAt='2026-11-25T10:30:00Z',reason='I did not recognize this simulated payment.';
+const createdAt='2026-11-25T10:30:00Z',reason='I do not recognize this payment.';
 for(const language of ['en','bn'] as const){
  test('disposable report refresh failure retains confirmed status and recovers ('+language+')',async({page})=>{
   test.skip(process.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED!=='true','Requires existing fictional recipient feed flag.');
@@ -77,7 +77,15 @@ for(const language of ['en','bn'] as const){
   await expect(page).toHaveURL(/action=corrections/);
   const submit=dialog.getByRole('button',{name:tr('Submit Report','রিপোর্ট জমা দিন'),exact:true});
   await expect(submit).toBeDisabled();
-  await dialog.getByRole('textbox').fill(reason);
+  await expect(dialog.getByRole('heading',{name:tr('Report Unknown or Unauthorized Payment','অপরিচিত বা অননুমোদিত পেমেন্ট রিপোর্ট করুন'),exact:true})).toBeVisible();
+  await expect(dialog.locator('dt')).toHaveText(bn?['পেমেন্ট রেফারেন্স নম্বর','পেমেন্টের তারিখ ও সময়','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','যার মাধ্যমে পরিশোধ করা হয়েছে']:['Payment reference number','Payment date and time','Tax type','Assessment Year','Payment amount','Facilitated by']);
+  await expect(dialog.getByRole('button',{name:tr('Cancel','বাতিল করুন'),exact:true})).toBeVisible();
+  const select=dialog.getByRole('combobox',{name:tr('Reason for reporting','রিপোর্টের কারণ')});
+  await expect(select).toBeVisible();
+  await expect(select).toHaveValue('');
+  await select.selectOption('I do not recognize this payment.');
+  await expect(dialog.getByRole('textbox')).toHaveValue('');
+  await expect(submit).toBeEnabled();
   await submit.click();
   await expect(dialog.getByRole('alert')).toBeVisible();
   await submit.click();
