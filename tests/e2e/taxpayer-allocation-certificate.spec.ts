@@ -199,11 +199,26 @@ async function installCertificateAccountFixture(
     }
   }, { authHost: new URL(accountCertificateBackend).hostname.split('.')[0], actor: userId, token: accessToken });
   await page.addInitScript(() => {
-    const target = window as unknown as { __taxpayFixturePrintCalls: number };
-    target.__taxpayFixturePrintCalls = 0;
+    type PrintFixture = { __taxpayFixturePrintCalls: number; __taxpayCertificatePrintPages: Array<{width:number;height:number;loaded:boolean}> };
+    const target = window as unknown as PrintFixture;
+    const root = window.top as unknown as PrintFixture;
+    if (window === window.top) {
+      target.__taxpayFixturePrintCalls = 0;
+      target.__taxpayCertificatePrintPages = [];
+    }
     Object.defineProperty(window, 'print', {
       configurable: true,
-      value: () => { target.__taxpayFixturePrintCalls += 1; }
+      value: () => {
+        if (window === window.top) {
+          target.__taxpayFixturePrintCalls += 1;
+          return;
+        }
+        // A certificate prints its isolated A4 image pages, never the application.
+        root.__taxpayCertificatePrintPages = Array.from(document.images).map(img=>({
+          width:img.naturalWidth,height:img.naturalHeight,loaded:img.complete&&img.naturalWidth>0
+        }));
+        window.dispatchEvent(new Event('afterprint'));
+      }
     });
   });
   await page.route(accountCertificateBackend + '/**', async route => {
@@ -383,8 +398,20 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     await page.getByRole('button', {
       name: language === 'bn' ? 'সনদ প্রিন্ট' : 'Print certificate', exact: true
     }).click();
+    await expect.poll(()=>page.evaluate(()=>(window as unknown as {
+      __taxpayCertificatePrintPages:Array<{width:number;height:number;loaded:boolean}>
+    }).__taxpayCertificatePrintPages.length)).toBeGreaterThan(0);
+    const printed=await page.evaluate(()=>(window as unknown as {
+      __taxpayCertificatePrintPages:Array<{width:number;height:number;loaded:boolean}>
+    }).__taxpayCertificatePrintPages);
+    for(const printedPage of printed){
+      expect(printedPage.loaded).toBe(true);
+      expect(printedPage.width).toBeGreaterThan(0);
+      expect(printedPage.height/printedPage.width).toBeLessThanOrEqual(273/186);
+    }
     expect(await page.evaluate(() => (window as unknown as { __taxpayFixturePrintCalls: number }).__taxpayFixturePrintCalls))
-      .toBe(language === 'bn' ? 1 : 2);
+      .toBe(language === 'bn' ? 0 : 1);
+    await expect(page.locator('iframe[title="Payment certificate print"]')).toHaveCount(0);
     expect(fixture.ledgerRequests.length).toBeGreaterThan(0);
   });
 }

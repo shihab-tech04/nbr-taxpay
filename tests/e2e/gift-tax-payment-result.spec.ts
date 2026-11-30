@@ -258,6 +258,11 @@ for(const sample of [
     const sampleDocument=gift.getByTestId('gift-tax-sample-certificate');
     await expect(sampleDocument).toContainText(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
     await expect(sampleDocument).toContainText('SIM-GIFT-');
+    await expect(sampleDocument.getByTestId('universal-certificate-header')).toBeVisible();
+    await expect(sampleDocument.getByTestId('universal-certificate-footer')).toBeVisible();
+    await expect(sampleDocument.getByTestId('gift-tax-sample-breakdown')).toBeVisible();
+    await expect(sampleDocument.getByTestId('certificate-verification')).toHaveCount(0);
+    await expect(sampleDocument.getByTestId('universal-certificate-header').locator('img')).toHaveCount(2);
     await expect(sampleDocument).toContainText(previewMoney(272000));
     const [positiveDownload]=await Promise.all([page.waitForEvent('download'),sampleDocument.getByRole('button',{name:bn?'নমুনা ডাউনলোড':'Download sample'}).click()]);
     expect(positiveDownload.suggestedFilename()).toBe('Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf');
@@ -321,6 +326,10 @@ for(const sample of [
     await expect(sampleDocument).toContainText(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
     await expect(sampleDocument).toContainText(previewMoney(0));
     await expect(sampleDocument).not.toContainText('SIM-GIFT-');
+  await expect(sampleDocument.getByTestId('universal-certificate-header')).toBeVisible();
+  await expect(sampleDocument.getByTestId('gift-tax-sample-breakdown')).toBeVisible();
+  await expect(sampleDocument.getByTestId('universal-certificate-footer')).toContainText(bn?'এই নমুনার জন্য কোনো সরকারি যাচাইকরণ কিউআর কোড ইস্যু করা হয় না।':'No official verification QR is issued');
+  await expect(sampleDocument.getByTestId('certificate-verification')).toHaveCount(0);
     await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
     await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
     await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(bn?'কোনো দানকর পরিশোধযোগ্য নয়':'No Gift Tax payable');
