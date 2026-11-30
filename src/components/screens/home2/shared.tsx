@@ -1,5 +1,5 @@
 import { useCallback, useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, Search, X } from 'lucide-react'
+import { ArrowRight, FileText, ReceiptText, Search, Wallet, X } from 'lucide-react'
 import type { Copy } from './i18n'
 
 export type Home2Action = 'home' | 'original' | 'pay' | 'other' | 'login' | 'guide' | 'report' | 'help' | 'history' | 'certificates' | 'corrections' | 'again' | 'drafts' | 'status' | 'receipts' | 'security' | 'nbr'
@@ -134,4 +134,24 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
       </div>
     </form>
   )
+}
+
+/** Informational rows inside the existing Payment History card; the parent owns navigation. */
+export function HistoryRecordInfo({ history, compact = false }: { history: Copy['features']['history']; compact?: boolean }) {
+  const icons = [Wallet, FileText, ReceiptText]
+  return <div data-testid="home2-history-record-info" className={`relative mt-auto min-w-0 ${compact ? 'pt-3' : 'pt-5'}`}>
+    <div className="mb-2 flex items-center gap-2 text-[#625747]">
+      <span className="text-[10px] leading-snug font-semibold tracking-[0.08em] uppercase">{history.includes}</span>
+      <span className="min-w-0 flex-1 border-t border-[#cfc6b9]" aria-hidden />
+    </div>
+    <div className="divide-y divide-[#e3ddd4] overflow-hidden rounded-xl bg-white/75">
+      {history.records.map((record, index) => {
+        const Icon = icons[index]
+        return <div key={index} data-testid="home2-history-record-row" className={`flex min-w-0 items-center ${compact ? 'gap-1.5 px-2 py-2' : 'gap-2.5 px-3 py-2.5'}`}>
+          <span className={`grid shrink-0 place-items-center rounded-md bg-[#e3ddd4] text-[#776348] ${compact ? 'size-5' : 'size-7'}`} aria-hidden><Icon className={compact ? 'size-3.5' : 'size-4'} /></span>
+          <span className="min-w-0 flex-1 break-words"><span className={`block leading-snug font-semibold text-[#0f1d34] ${compact ? 'text-[11.5px]' : 'text-[12.5px]'}`}>{record.title}</span><span className={`mt-0.5 block leading-snug text-[#3e4b62] ${compact ? 'text-[10.5px]' : 'text-[11.5px]'}`}>{record.body}</span></span>
+        </div>
+      })}
+    </div>
+  </div>
 }
