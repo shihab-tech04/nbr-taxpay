@@ -847,3 +847,48 @@ test('malformed successful SQL history is an explicit retry error, not an invent
   await expect(activity.getByText('No transactions yet.')).toHaveCount(0);
   await expect(page.getByTestId('history-route-recovery')).toHaveCount(0);
 });
+
+test('WS03 TL-28 ledger delayed data, API error, network failure, retry and refresh remain fail closed',async({page})=>{
+  // Existing disposable private-account transport only. Never contact hosted services.
+  test.setTimeout(90_000);
+  await mockPrivateAccount(page,'user2');
+  let mode:'delay'|'api-error'|'network-error'|'ready'='delay';
+  let release!:()=>void;
+  const hold=new Promise<void>(resolve=>{release=resolve});
+  await page.route(supabaseUrl+'/rest/v1/rpc/sim_my_payment_history',async route=>{
+    if(mode==='delay')await hold;
+    if(mode==='api-error')return route.fulfill({status:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({message:'Controlled test-only history failure'})});
+    if(mode==='network-error')return route.abort('failed');
+    return route.fallback();
+  });
+  await page.goto('/?action=ledger',{waitUntil:'domcontentloaded'});
+  await expect(page.getByText('Loading recorded events…',{exact:true})).toBeVisible();
+  await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
+  mode='api-error';release();
+  const error=page.getByRole('alert').filter({hasText:'Unable to verify this account’s event history.'});
+  await expect(error).toBeVisible();
+  await expect(page.getByRole('button',{name:'Export ledger data'})).toBeDisabled();
+  await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
+  mode='network-error';await error.getByRole('button',{name:'Retry',exact:true}).click();
+  await expect(error).toBeVisible();
+  await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
+  mode='ready';await error.getByRole('button',{name:'Retry',exact:true}).click();
+  const ledger=page.getByTestId('event-tax-ledger');
+  await expect(ledger).toBeVisible();
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  const life=ledger.getByTestId('event-ledger-table');
+  await expect(life.locator('tbody tr')).toHaveCount(2);
+  await expect(life.locator('tbody [data-column-key="credit"]')).toHaveText(['—','—']);
+  await expect(life.locator('tbody [data-column-key="balance"]')).toHaveText(['—','—']);
+  await expect(life).not.toContainText('৳ 64.50');
+  await expect(life).not.toContainText('৳ 164.50');
+  await page.goto('/?action=history');
+  await expect(page.getByTestId('signed-in-payment-activity')).toBeVisible();
+  await page.goto('/?action=ledger');
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  await expect(life.locator('tbody tr')).toHaveCount(2);
+});
