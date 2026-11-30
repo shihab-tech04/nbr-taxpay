@@ -60,7 +60,7 @@ for (const language of ['en', 'bn'] as const) {
       });
     });
 
-    await page.goto('/');
+    await page.goto('/?action=landing');
     if (language === 'bn') await setWorkspaceLanguage(page, language);
     await openTravelTaxFromBanner(page);
     const modal = page.getByRole('dialog', { name: /Travel tax|ভ্রমণ কর/ });
