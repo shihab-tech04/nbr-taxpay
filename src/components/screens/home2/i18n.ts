@@ -38,12 +38,12 @@ const en = {
     clear: 'Clear search',
   },
   help: {
-    title: 'New to paying online?',
-    body: 'Our step-by-step guide walks you through your first payment.',
+    title: 'Other tax payments',
+    body: 'Pay travel tax, gift tax and other applicable taxes.',
     guide: 'Read the guide',
     chat: 'Chat with us',
   },
-  section: { eyebrow: 'Services', title: 'Everything in one place', body: 'Pay, organise and track your taxes.', cta: 'Log in for your dashboard' },
+  section: { eyebrow: 'Services', title: 'Everything in one place', body: 'Pay, organise and track your taxes.', cta: 'Login to your dashboard' },
   features: {
     all: {
       title: 'All Tax Payments',
@@ -122,8 +122,8 @@ const bn: Copy = {
     clear: 'মুছে ফেলুন',
   },
   help: {
-    title: 'অনলাইনে কর দেওয়া নতুন?',
-    body: 'ধাপে ধাপে নির্দেশিকা আপনার প্রথম পেমেন্টে সাহায্য করবে।',
+    title: 'অন্যান্য কর পরিশোধ',
+    body: 'ভ্রমণ কর, দানকর ও অন্যান্য প্রযোজ্য কর পরিশোধ করুন।',
     guide: 'নির্দেশিকা পড়ুন',
     chat: 'চ্যাট করুন',
   },
