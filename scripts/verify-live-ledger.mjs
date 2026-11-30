@@ -31,7 +31,7 @@ const localized = {
     simulationNotice: 'Not official NBR liabilities',
     recordedActivity: 'Recorded ledger activity',
     noOfficialPostings: 'No confirmed financial postings',
-    noPaymentCredit: 'Recorded payment only — no confirmed credit',
+    noPaymentCredit: 'A payment record alone does not confirm a tax credit.',
     mobileRecordedAmount: 'Recorded amount',
     mobileBalanceEffect: 'Effect on balance',
     headers: [
@@ -61,7 +61,7 @@ const localized = {
     simulationNotice: 'সরকারি এনবিআর দায়',
     recordedActivity: 'নথিভুক্ত লেজার কার্যক্রম',
     noOfficialPostings: 'নির্বাচিত ফিল্টারে নিশ্চিত আর্থিক পোস্টিং নেই',
-    noPaymentCredit: 'শুধু পেমেন্ট নথিভুক্ত — ক্রেডিট নিশ্চিত নয়',
+    noPaymentCredit: 'শুধু পেমেন্ট রেকর্ড থাকলেই কর ক্রেডিট নিশ্চিত হয় না।',
     mobileRecordedAmount: 'নথিভুক্ত পরিমাণ',
     mobileBalanceEffect: 'ব্যালেন্সের প্রভাব',
     headers: [
@@ -229,12 +229,11 @@ try {
       await ledger.getByRole('button', { name: words.lifecycle, exact: true }).click();
       const lifecycleTable = ledger.getByTestId('event-ledger-table');
       await expect(lifecycleTable).toBeVisible();
+      await expect(ledger.getByText(words.noPaymentCredit, { exact: true })).toBeVisible();
       await expect.poll(async () => lifecycleTable.locator('tbody tr').count(), { timeout: 30000 }).toBeGreaterThan(0);
       await expect(lifecycleTable.locator('tbody [data-column-key="credit"]').first()).toHaveText('—');
+      await expect(lifecycleTable.locator('tbody [data-column-key="effect"]').first()).toHaveText('—');
       await expect(lifecycleTable.locator('tbody [data-column-key="balance"]').first()).toHaveText('—');
-      if (language === 'en') {
-        await expect(lifecycleTable).toContainText(words.noPaymentCredit);
-      }
 
       for (const width of [768, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
