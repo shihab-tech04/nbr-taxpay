@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 
 for (const locale of ['en', 'bn'] as const) {
-  test('Other Tax routes to Gift Tax two-screen donor/donee journey in ' + locale, async ({page}) => {
+  test('Other Tax routes to Gift Tax role-first conditional payer journey in ' + locale, async ({page}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
     const bn = locale === 'bn';
@@ -22,6 +22,9 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(gift.locator('#gift-tax-amount')).toHaveCount(0);
     const nextDetails = gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'});
     await expect(nextDetails).toBeDisabled();
+    await expect(gift.getByTestId('gift-tax-declared-role').getByRole('radio')).toHaveCount(2);
+    await expect(gift.getByTestId('gift-tax-claim-exemption')).toHaveCount(0);
+    await expect(gift.getByTestId('gift-donee-section')).toHaveCount(0);
 
     const donor = gift.getByTestId('gift-donor-section');
     await donor.locator('#gift-donor-tin').fill('111111111111');
@@ -30,7 +33,9 @@ for (const locale of ['en', 'bn'] as const) {
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await expect(gift.getByTestId('gift-added-donor').first()).toContainText('111');
     await expect(donor.getByRole('heading', {name: bn ? 'দাতা যোগ হয়েছে' : 'Donor added'})).toBeVisible();
-    await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
+    await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
+    await expect(donor.getByTestId('gift-confirmed-donor')).toContainText(bn?'ইউজার 1':'User 1');
+    await expect(donor.getByTestId('gift-confirmed-donor').locator('.gift-tax-added-hint')).toHaveCount(0);
     await expect(gift.getByTestId('gift-rail-donor').locator('.gift-tax-role-group__status'))
       .toHaveText(bn ? 'যোগ হয়েছে' : 'Added');
 
@@ -65,15 +70,28 @@ for (const locale of ['en', 'bn'] as const) {
     await gift.locator('#gift-tax-amount').fill('2500000');
     await expect(gift.locator('#gift-tax-description')).toHaveCount(0);
     await gift.locator('#gift-tax-date').fill('2025-01-15');
-    await gift.locator('#gift-tax-remarks').fill('Gift tax review');
+    await expect(gift.locator('#gift-tax-remarks')).toHaveCount(0);
+    await expect(gift.getByTestId('gift-details-assessment-year')).toHaveText('2025-26');
     await expect(gift.getByTestId('gift-tax-estimate')).toContainText(bn ? '২,৭২,০০০' : '2,72,000');
 
     await gift.getByRole('button', {name: bn ? 'আগের দানকর স্ক্রিনে ফিরুন' : 'Back to previous Gift Tax screen'}).click();
     await expect(gift.getByTestId('gift-tax-entry-form')).toBeVisible();
     await gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'}).click();
     await expect(gift.locator('#gift-tax-amount')).toHaveValue('2500000');
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    const payer=gift.getByTestId('gift-tax-payer-stage');
+    await expect(payer).toBeVisible();
+    await expect(payer.locator('#gift-review-payer-name')).toHaveValue(bn?'ইউজার 1':'User 1');
+    await payer.locator('#gift-review-phone').fill('01712345678');
+    await payer.locator('#gift-tax-final-remarks').fill('Gift tax review');
+    await expect(payer.locator('#gift-review-reference')).toHaveCount(0);
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    await expect(gift.getByTestId('gift-tax-payer-stage')).toBeVisible();
+    await gift.locator('#gift-review-phone').fill('01712345678');
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
+    await expect(gift.getByTestId('gift-tax-review').locator('input,textarea')).toHaveCount(0);
+    await expect(gift.getByTestId('gift-tax-review')).toContainText('Gift tax review');
     await expect(gift.getByTestId('gift-tax-review')).toContainText(bn ? 'বাবা' : 'Father');
     await expect(gift.getByRole('button', {name: bn ? 'দানের তথ্য সম্পাদনা' : 'Edit gift information'})).toBeVisible();
     await expect(gift.getByTestId('gift-tax-review')).toContainText(bn ? 'মাধ্যম' : 'Through');
@@ -118,11 +136,11 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(donee.getByRole('alert')).toBeVisible();
     const nextDetails = gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'});
     await expect(nextDetails).toBeDisabled();
-    // A removed TIN may be selected for the opposite role, but must not be restored as a duplicate.
+    // Donor removal must hide donee entry; never permit an orphan donee.
     await gift.getByRole('button', {name: bn ? 'সরান: দাতা' : 'Remove Donor', exact: true}).click();
-    await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
-    await expect(gift.getByTestId('gift-tax-undo')).toHaveCount(0);
-    await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('1');
+    await expect(donee).toHaveCount(0);
+    await expect(gift.getByTestId('gift-tax-undo')).toBeVisible();
+    await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('0');
     await expect(nextDetails).toBeDisabled();
     const search = donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/});
     await donor.locator('#gift-donor-tin').fill('123');
@@ -135,6 +153,12 @@ for (const locale of ['en', 'bn'] as const) {
     await donor.locator('#gift-donor-tin').fill('222222222222');
     await search.click();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
+    await expect(gift.getByTestId('gift-tax-undo')).toHaveCount(0);
+    await donee.locator('#gift-donee-tin').fill('111111111111');
+    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/}).click();
+    await donee.locator('#gift-donee-relationship').click();
+    await page.getByRole('option', {name: bn ? 'বাবা' : 'Father'}).click();
+    await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
     await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('2');
     await expect(nextDetails).toBeEnabled();
   });
@@ -147,6 +171,10 @@ test('Gift Tax Others needs a description and close uses the shared walk-in conf
   await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button', {name:'Walk-in Payment'}).click();
   await page.getByTestId('other-tax-chooser').getByRole('button', {name:'Gift Tax'}).click();
   const gift = page.getByRole('dialog', {name:'Gift Tax'});
+  const donor=gift.getByTestId('gift-donor-section');
+  await donor.locator('#gift-donor-tin').fill('111111111111');
+  await donor.getByRole('button',{name:/Search Donor/}).click();
+  await donor.getByRole('button',{name:'Add Donor'}).click();
   const donee = gift.getByTestId('gift-donee-section');
   await donee.locator('#gift-donee-tin').fill('222222222222');
   await donee.getByRole('button', {name:/Search Donee/}).click();
@@ -186,7 +214,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('1');
     await expect(rail.getByTestId('gift-added-donor')).toContainText(bn ? 'ইউজার 1' : 'User 1');
 
-    await donor.getByRole('button', {name: bn ? 'সম্পাদনা করুন: দাতা' : 'Edit Donor'}).click();
+    await donor.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
     await expect(rail.getByTestId('gift-added-donor')).toHaveCount(1);
     await expect(donor.locator('#gift-donor-tin')).toHaveValue('111111111111');
     await donor.locator('#gift-donor-tin').fill('333333333333');
@@ -195,7 +223,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
     await expect(rail.getByTestId('gift-added-donor')).toContainText(bn ? 'ইউজার 1' : 'User 1');
 
-    await donor.getByRole('button', {name: bn ? 'সম্পাদনা করুন: দাতা' : 'Edit Donor'}).click();
+    await donor.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
     await donor.locator('#gift-donor-tin').fill('333333333333');
     await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/}).click();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
@@ -246,7 +274,7 @@ for (const language of ['en', 'bn'] as const) {
     await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
     await gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'}).click();
     await gift.locator('#gift-tax-amount').fill('2500000');
-    await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
     const date = gift.locator('#gift-tax-date');
     await expect(date).toBeFocused();
     await expect(date).toHaveAttribute('aria-invalid', 'true');
