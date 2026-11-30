@@ -33,8 +33,8 @@ try{
    await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
    // Signed-in language preference may take precedence over a direct URL parameter.
    // Exercise the approved visible language control; never overwrite local storage.
-   if(lang==='bn' && await page.locator('.citizen-language.citizen-desktop-control').filter({hasText:'বাংলা'}).isVisible()){
-    await page.locator('.citizen-language.citizen-desktop-control').filter({hasText:'বাংলা'}).click();
+   if(lang==='bn' && await page.getByRole('button',{name:'Language বাংলা',exact:true}).isVisible()){
+    await page.getByRole('button',{name:'Language বাংলা',exact:true}).click();
    }
    const panel=page.getByTestId('event-tax-ledger'),table=panel.getByTestId('event-ledger-table'),scroller=table.locator('..');
    await expect(panel).toBeVisible({timeout:30000});
