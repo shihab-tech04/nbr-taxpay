@@ -29,7 +29,6 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [sqlPayments, setSqlPayments] = useState<BeneficiaryPaymentEntry[]>([]);
   const [selectedReceipt, setSelectedReceipt] = useState<ChallanReceipt | null>(null);
-  const [selectedDocumentMode, setSelectedDocumentMode] = useState<'receipt' | 'certificate'>('receipt');
   const [sqlError, setSqlError] = useState(false);
   const [sqlLoading,setSqlLoading]=useState(true);
   const [recordSearch,setRecordSearch]=useState('');
@@ -51,12 +50,13 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   },[selectedReceipt,ownerUid,sqlPayments]);
   const bn = language === 'bn';
   const label = (en: string, bengali: string) => bn ? bengali : en;
-  const openDocument = (receipt: ChallanReceipt, mode: 'receipt' | 'certificate', fromSummary = false) => {
-    if (mode === 'certificate' && !canViewPaymentCertificate(receipt)) return;
+  const openDocument = (receipt: ChallanReceipt, fromSummary = false) => {
     setReceiptReturnToSummary(fromSummary);
-    setSelectedDocumentMode(mode);
     setSelectedReceipt(receipt);
   };
+  const documentLabel = (receipt: ChallanReceipt) => canViewPaymentCertificate(receipt)
+    ? label('View payment certificate','পেমেন্ট সনদ দেখুন')
+    : label('View payment details','পেমেন্টের বিবরণ দেখুন');
 
   useEffect(() => {
     let active = true;
@@ -204,10 +204,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                renderCell:row=><p className="font-semibold">{formatCurrency(row.amountMinor/100,language)}</p>},
              {key:'receipt',header:label('Documents','নথি'),renderCell:row=><div className="flex flex-wrap gap-2">
                <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                 onClick={()=>openDocument(row.receipt,'receipt')}>{label('View receipt','রসিদ দেখুন')}</button>
-               {canViewPaymentCertificate(row.receipt) && <button type="button"
-                 className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                 onClick={()=>openDocument(row.receipt,'certificate')}>{label('View payment certificate','পেমেন্ট সনদ দেখুন')}</button>}
+                 onClick={()=>openDocument(row.receipt)}>{documentLabel(row.receipt)}</button>
              </div>}
            ]}
            renderMobileCard={row=><>
@@ -220,10 +217,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
              <p className="taxpay-mobile-table-card__meta break-all">{label('Reference','রেফারেন্স')}: {row.paymentId}</p>
              <div className="taxpay-mobile-table-card__actions">
                <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                 onClick={()=>openDocument(row.receipt,'receipt')}>{label('View receipt','রসিদ দেখুন')}</button>
-               {canViewPaymentCertificate(row.receipt) && <button type="button"
-                 className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                 onClick={()=>openDocument(row.receipt,'certificate')}>{label('View payment certificate','পেমেন্ট সনদ দেখুন')}</button>}
+                 onClick={()=>openDocument(row.receipt)}>{documentLabel(row.receipt)}</button>
              </div>
            </>}/>}
         <TaxPayOfficeRegisterFooter shown={matchingPayments.length} total={scopedPayments.length}
@@ -315,10 +309,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                           <p className="mt-2 text-sm font-bold">{formatCurrency(row.amountMinor / 100, language)}</p>
                           <div className="mt-2 flex flex-wrap gap-2">
                             <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                              onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,'receipt',true);}}>{label('View receipt','রসিদ দেখুন')}</button>
-                            {canViewPaymentCertificate(row.receipt) && <button type="button"
-                              className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                              onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,'certificate',true);}}>{label('View payment certificate','পেমেন্ট সনদ দেখুন')}</button>}
+                              onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,true);}}>{documentLabel(row.receipt)}</button>
                           </div>
                         </article>
                       ))}
@@ -332,7 +323,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                             <th scope="col">{label('Payment head','পেমেন্ট খাত')}</th>
                             <th scope="col">{label('Assessment year','করবর্ষ')}</th>
                             <th scope="col" className="text-right">{label('Amount (৳)', 'পরিমাণ (৳)')}</th>
-                            <th scope="col">{label('Receipt','রসিদ')}</th>
+                            <th scope="col">{label('Document','নথি')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -345,9 +336,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                               <td className="text-right font-mono-plex">{formatCurrency(row.amountMinor / 100, language)}</td>
                               <td><div className="flex flex-wrap gap-2">
                                 <button type="button" className="min-h-11 font-semibold text-taxpay-primary"
-                                  onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,'receipt',true);}}>{label('View receipt','রসিদ দেখুন')}</button>
-                                {canViewPaymentCertificate(row.receipt) && <button type="button" className="min-h-11 font-semibold text-taxpay-primary"
-                                  onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,'certificate',true);}}>{label('View payment certificate','পেমেন্ট সনদ দেখুন')}</button>}
+                                  onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,true);}}>{documentLabel(row.receipt)}</button>
                               </div></td>
                             </tr>
                           ))}
@@ -361,12 +350,12 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
           </div>
         </TaxPayModal>
       )}
-      {selectedReceipt&&<TaxPayModal title={selectedDocumentMode === 'certificate'
+      {selectedReceipt&&<TaxPayModal title={canViewPaymentCertificate(selectedReceipt)
           ? label('Sohojkor Payment Certificate','সহজকর পেমেন্ট সনদ')
-          : label('Payment receipt','পেমেন্ট রসিদ')} service="status"
+          : label('Payment details','পেমেন্টের বিবরণ')} service="status"
         className="receipt-modal" footer={<></>}
         onClose={()=>{setSelectedReceipt(null);if(receiptReturnToSummary)setSummaryOpen(true);}}>
-        <ReceiptView receipt={selectedReceipt} embedded certificate={selectedDocumentMode === 'certificate'}
+        <ReceiptView receipt={selectedReceipt} embedded
           transactionActions={Boolean(ownerUid)}
           onPayAgain={selectedReuse?()=>{setSelectedReceipt(null);startPaymentReuse(selectedReuse);}:undefined}
           onApplyForCorrection={ownerUid?()=>{const reference=selectedReceipt.challanNo;setSelectedReceipt(null);

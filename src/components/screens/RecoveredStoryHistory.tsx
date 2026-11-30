@@ -130,7 +130,7 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
           onPayAgain={reusable.has(selected.id)?()=>payAgain(selected):undefined}
           onApplyForCorrection={()=>applyForCorrection(selected)}/>
       </section>
-      :<TaxPayModal title={tr('Payment receipt','পেমেন্ট রসিদ')}
+      :<TaxPayModal title={tr('Payment Certificate','পেমেন্ট সনদ')}
         service="status" className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
         <ReceiptView receipt={makeConfirmedReceipt(selected)} embedded transactionActions
           payAgainTestId="recovered-pay-again-receipt"

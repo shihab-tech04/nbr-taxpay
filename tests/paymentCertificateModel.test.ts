@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ChallanReceipt } from '../src/types/tax';
+import { INITIAL_RECEIPTS } from '../src/data/mockData';
 import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../src/services/paymentCertificateModel';
 
 const parentId = '3f3a5de8-1f5b-45a4-8a76-87c53e72c001';
@@ -258,4 +259,17 @@ test('saved payment certificate action is offered only for a completed, reconcil
   assert.equal(canViewPaymentCertificate({ ...baseReceipt, treasuryStatus: 'GATEWAY_PENDING' }), false);
   assert.equal(canViewPaymentCertificate({ ...baseReceipt, paymentTransactionId: 'SIM-TOKEN-123' }), false);
   assert.equal(canViewPaymentCertificate({ ...baseReceipt, totalAmount: 49 }), false);
+});
+
+ test('public example certificates preserve fictional amounts without granting server verification or accepting copied sample identities', () => {
+  const sample=INITIAL_RECEIPTS[0];
+  const model=buildPaymentCertificateModel(sample);
+  assert.ok(model);
+  assert.equal(model.localPreview,true);
+  assert.equal(model.certificateReference,'SAMPLE-PC-'+sample.id);
+  assert.equal(model.paymentReference,sample.challanNo);
+  assert.equal(model.totalMinor,Math.round(sample.totalAmount*100));
+  assert.equal(canViewPaymentCertificate(sample),true);
+  assert.equal(canViewPaymentCertificate({...sample}),false);
+  assert.equal(buildPaymentCertificateModel({...sample}),null);
 });

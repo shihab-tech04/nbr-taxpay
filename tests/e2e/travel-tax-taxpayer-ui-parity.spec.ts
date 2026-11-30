@@ -163,15 +163,15 @@ test('Travel Tax sample result uses the shared compact walk-in receipt and accou
   expect(Math.abs(widths.body-widths.card-widths.inset)).toBeLessThanOrEqual(2);
   await expect(modal.locator('.taxpay-modal__footer')).toBeHidden();
   await expect(result.locator('.walkin-result-benefits__actions button')).toHaveCount(2);
-  await expect(modal.getByTestId('travel-family-challan')).toHaveCount(0);
+  await expect(modal.getByTestId('payment-certificate-document')).toHaveCount(0);
   await modal.screenshot({path:info.outputPath('travel-payment-result.png'),animations:'disabled'});
   await result.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByTestId('travel-family-challan')).toBeVisible({ timeout: 12000 });
+  await expect(modal.getByTestId('payment-certificate-document')).toBeVisible({ timeout: 12000 });
   await expect(modal.locator('.payment-flow-embedded--receipt')).toBeVisible();
   await expect(modal.locator('.receipt-view--walkin')).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Download' })).toBeVisible();
-  await expect(modal.getByRole('button', { name: 'Print receipt' })).toBeVisible();
+  await expect(modal.getByRole('button', { name:'Print certificate' })).toBeVisible();
   await modal.screenshot({path:info.outputPath('travel-challan-details.png'),animations:'disabled'});
-  await expect(modal.getByTestId('travel-family-challan')).toContainText(
-    'not proof of government A-Challan issuance or Treasury settlement');
+  await expect(modal.getByTestId('payment-certificate-document')).toContainText(
+    'not a government tax-credit certificate or proof of bank or Treasury settlement');
 });

@@ -30,7 +30,9 @@ test('transaction-linked certificate uses the real TaxPay ReceiptView document',
  await expect(page.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+id);
  await expect(page.locator('.receipt-view__paper').getByRole('heading', {name:'Payment Certificate'})).toBeVisible();
  await expect(page.getByTestId('universal-certificate-header')).toBeVisible();
- await expect(page.getByTestId('certificate-simulation-disclaimer')).toContainText('SIMULATION ONLY');
+ await expect(page.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
+ await expect(page.getByTestId('certificate-record-type')).toContainText('Simulated payment');
+ await expect(page.getByRole('button',{name:/View receipt|Print receipt|View payment certificate/})).toHaveCount(0);
  await expect(page.getByTestId('universal-certificate-footer')).toContainText('not a government tax-credit certificate');
  await expect(page.getByTestId('universal-certificate-footer')).toContainText('SK-PC-'+id);
  const link=page.getByTestId('certificate-verification-link');
@@ -82,7 +84,7 @@ test('long certificate export repeats the formal header and never cuts a row or 
    rows:p.querySelectorAll('tbody tr').length,
    header:!!p.querySelector('thead'),
    total:!!p.querySelector('tfoot'),
-   simulation:!!p.querySelector('[data-testid="certificate-simulation-disclaimer"]'),
+   simulation:!!p.querySelector('[data-testid="certificate-record-type"]'),
    reference:p.querySelector('[data-testid="payment-certificate-reference"]')?.textContent,
    number:p.querySelector('.payment-certificate-document__page-number')?.textContent,
    height:p.getBoundingClientRect().height,

@@ -128,8 +128,8 @@ test('Step 2 guest form groups inputs and recalculates the right-hand summary', 
   await dialog.getByRole('checkbox', { name: /I confirm each taxpayer TIN/ }).check();
   await dialog.getByRole('button', { name: /Pay ৳ 12,000/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(dialog.getByRole('heading', { name: 'Challan details' })).toBeVisible();
+  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
   expect(page.url()).toBe(originalUrl);
 });
 test('single-head return service remains intact and Other Tax selected amounts remain readable', async ({ page }, info) => {
@@ -232,7 +232,7 @@ test('multiple Other Tax heads retain their amounts inside ONE combined payment 
   expect(submitted, 'the payment must be submitted only once').toEqual([150000]);
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Back',exact:true})).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
   await expect(dialog.locator('.receipt-view__amount strong')).toHaveText('৳ 1,500');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('1,200');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('300');
@@ -241,25 +241,25 @@ test('multiple Other Tax heads retain their amounts inside ONE combined payment 
   const receiptPaper = dialog.locator('.receipt-view__paper');
   const partyDetails = receiptPaper.locator('.receipt-view__parties');
   const detailRow = partyDetails.locator('.receipt-view__detail').first();
-  await expect(detailRow).toHaveCSS('padding-top', '8px');
+  await expect(detailRow).toHaveCSS('padding-top', '4px');
   const partyBounds = await partyDetails.boundingBox();
   const referenceBounds = await receiptPaper.locator('.receipt-view__reference-strip').boundingBox();
   expect(partyBounds).not.toBeNull();
   expect(referenceBounds).not.toBeNull();
   expect(partyBounds!.y).toBeGreaterThanOrEqual(referenceBounds!.y + referenceBounds!.height - 1);
   expect(await dialog.locator('.taxpay-modal__body').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  const allocationTable = dialog.getByTestId('receipt-allocation-table');
-  await expect(allocationTable).toBeVisible();
-  await expect(dialog.getByTestId('receipt-allocation-mobile')).toHaveCount(0);
+  const allocationTable = dialog.getByTestId('payment-certificate-allocation-table');
   await expect(allocationTable.locator('thead th')).toHaveCount(4);
   await expect(allocationTable.locator('tbody tr')).toHaveCount(2);
-  await expect(allocationTable.getByTestId('receipt-taxpayer-cell')).toHaveCount(1);
-  await expect(allocationTable.getByTestId('receipt-taxpayer-cell')).toHaveAttribute('rowspan','2');
-  await expect(allocationTable.getByTestId('receipt-taxpayer-cell')).toContainText('Taxpayer subtotal');
+  await expect(allocationTable.locator('tbody tr').nth(0)).toContainText('1,200');
+  await expect(allocationTable.locator('tbody tr').nth(1)).toContainText('300');
   await expect(allocationTable.locator('tfoot')).toContainText('1,500');
-  for (const amount of await allocationTable.locator('.receipt-view__allocation-amount').all())
+  for (const amount of await allocationTable.locator('tbody tr td:last-child').all())
     await expect(amount).toHaveCSS('text-align','right');
-  await expect(allocationTable).toHaveCSS('overflow-x','auto');
+  const narrow=page.viewportSize()!.width<=650;
+  await expect(dialog.getByTestId('payment-certificate-mobile-lines')).toHaveCount(1);
+  if(narrow)await expect(dialog.getByTestId('payment-certificate-line-card')).toHaveCount(2);
+  else await expect(allocationTable).toBeVisible();
   expect(await dialog.locator('.taxpay-modal__body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
 });
 test('mobile return payment uses one fixed head and focuses inline validation errors', async ({ page }, info) => {

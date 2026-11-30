@@ -98,7 +98,7 @@ test('guest submission and receipt use only synthetic references', async ({ page
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
   await expect(dialog.getByText('Payment reference', { exact: true }).first()).toBeVisible();
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name: 'Payment certificate' }).click();
   await expect(dialog.locator('.receipt-view')).toContainText('No Treasury scroll issued');
   await expect(dialog.locator('.receipt-view')).not.toContainText('BB-SCRL');
 });
@@ -135,7 +135,7 @@ test('travel online records simulation only, with no Treasury scroll', async ({ 
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
   await expect(page.locator('.receipt-view')).toContainText('No Treasury scroll issued');
-  await expect(page.locator('.receipt-view')).toContainText('Saved payment record');
+  await expect(page.locator('.receipt-view')).toContainText('Record type: Simulated payment');
   await expect(page.locator('.receipt-view')).not.toContainText('BB-SCRL');
 });
 
@@ -187,11 +187,11 @@ for (const language of ['en', 'bn'] as const) test(`legacy ${language} receipt s
   await page.locator('.receipt-lookup__submit').click();
   const receipt = page.locator('.receipt-view');
   await expect(receipt).toContainText(reference);
-  await expect(receipt).toContainText(language === 'bn' ? 'ট্রেজারি স্ক্রল রেফারেন্স' : 'Treasury scroll reference');
   await expect(receipt).toContainText(language === 'bn' ? 'ট্রেজারি স্ক্রল ইস্যু হয়নি' : 'No Treasury scroll issued');
   await expect(receipt).not.toContainText('BB-SCRL-2026-99999');
-  await expect(receipt.getByRole('button', { name: language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate' })).toBeVisible();
-  await expect(receipt.getByTestId('payment-certificate-reference')).toHaveCount(0);
+  await expect(receipt.getByRole('button', { name: language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate' })).toHaveCount(0);
+  await expect(receipt.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(receipt.getByTestId('payment-certificate-reference')).toContainText('SK-PC-' + paymentId);
   await page.goto('/?action=verify&lang=' + language);
   await page.locator('#receipt-lookup-reference').fill('SK-PC-' + paymentId);
   await page.locator('#receipt-lookup-mobile').fill('01712345678');
