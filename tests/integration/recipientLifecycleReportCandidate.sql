@@ -115,6 +115,24 @@ BEGIN
   THEN RAISE EXCEPTION 'ORIGINAL_INITIATED_REPORT_ACK_FAILED'; END IF;
   IF (public.taxpay_demo_correction_office_decision(jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','original','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',(original_report->>'id')::uuid,'messageId',gen_random_uuid(),'officerUid','80000000-0000-4000-8000-000000000011','officerRole','MAKER','action','MAKER_ACKNOWLEDGE','expectedReviewState','PENDING_OFFICER','reason','Received the simulated report'))->>'reviewState') IS DISTINCT FROM 'MAKER_ACKNOWLEDGED'
   THEN RAISE EXCEPTION 'ORIGINAL_REPORT_DECISION_FAILED'; END IF;
+  DECLARE cmd jsonb; result jsonb; refused boolean:=false;
+  BEGIN
+    cmd:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','original','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',(original_report->>'id')::uuid,'messageId',gen_random_uuid(),'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE','expectedReviewState','MAKER_ACKNOWLEDGED','reason','Approved original simulation report');
+    BEGIN
+      PERFORM public.taxpay_demo_original_report_decide(jsonb_set(cmd,'{officerUid}',to_jsonb(gen_random_uuid())));
+    EXCEPTION WHEN raise_exception THEN refused:=true; END;
+    IF NOT refused THEN RAISE EXCEPTION 'UNAUTHORIZED_REPORT_ACTOR_ACCEPTED'; END IF;
+    result:=public.taxpay_demo_original_report_decide(cmd);
+    IF result->>'reviewState' IS DISTINCT FROM 'APPROVED' OR public.taxpay_demo_original_report_decide(cmd) IS DISTINCT FROM result
+    THEN RAISE EXCEPTION 'DIRECT_REPORT_APPROVAL_OR_REPLAY_FAILED'; END IF;
+    IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_list(recipient3_hash,100,0)) q WHERE q->>'id'=original_report->>'id' AND q->>'reviewState'='APPROVED')
+      OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_notices(recipient3_hash,100,0)->'items') n WHERE n->>'requestId'=original_report->>'id' AND n->>'code'='REPORT_APPROVED')
+    THEN RAISE EXCEPTION 'DIRECT_REPORT_OWNER_READBACK_FAILED'; END IF;
+    IF EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_correction_list(recipient2_hash,100,0)) q WHERE q->>'id'=original_report->>'id')
+    THEN RAISE EXCEPTION 'DIRECT_REPORT_CROSS_OWNER_LEAK'; END IF;
+    IF has_function_privilege('authenticated','public.taxpay_demo_original_report_decide(jsonb)','EXECUTE') OR has_function_privilege('anon','public.taxpay_demo_original_report_decide(jsonb)','EXECUTE')
+    THEN RAISE EXCEPTION 'DIRECT_REPORT_RPC_PRIVILEGE'; END IF;
+  END;
   IF (SELECT count(*) FROM demo_payment.story_payments)<>before_payment_count THEN RAISE EXCEPTION 'REPORT_CREATED_PAYMENT'; END IF;
   payment:=public.taxpay_demo_story1_submit(payer_hash,payload);
   IF payment->>'id'<>payment_id::text OR payment->>'status'<>'SIMULATED_SUCCESS'
