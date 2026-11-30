@@ -1,4 +1,5 @@
 import type { Language } from '../types/tax';
+import { V11_SOURCE_HEADS, isV11HeadReviewBlocked } from './v11SourceHeads';
 
 /** Informational references only. Never use these to determine eligibility, rates,
  * accounting codes, assessment-year applicability, or authorization.
@@ -106,5 +107,24 @@ export function getPaymentHeadLawReference(headId:number, sourceCode:string, lan
     description: bn ? reference.descriptionBn : reference.descriptionEn,
     sourceUrl: reference.sourceUrl,
     crosswalkStatus: 'UNVERIFIED' as const,
+  });
+}
+
+/** Source-bound simulation information for every controlled catalogue entry.
+ * Not a verified statutory mapping. Missing translations remain explicitly marked.
+ * This metadata must never enable a restricted head or establish a tax rate or credit.
+ */
+export function getSimulationHeadInformation(headId:number, sourceCode:string, language:Language) {
+  const head = V11_SOURCE_HEADS.find(item => item.id === headId && item.codeEn === sourceCode);
+  if (!head) return null;
+  const bn = language === 'bn';
+  const reference = getPaymentHeadLawReference(headId, sourceCode, language);
+  return Object.freeze({
+    sourceReference: bn ? banglaDigits(head.codeEn) : head.codeEn,
+    title: bn ? (head.bn || head.en + ' (বাংলা নাম উৎসে অনুপস্থিত)') : head.en,
+    description: bn ? (head.journey === 'WITHHOLDING' ? 'এই খাতটি সিমুলেশনে উৎসে করের রেকর্ড তৈরির জন্য ব্যবহৃত হয়।' : 'এই খাতটি সিমুলেশনে সংশ্লিষ্ট করদায়ের রেকর্ড তৈরির জন্য ব্যবহৃত হয়।') : (head.journey === 'WITHHOLDING' ? 'This head is used to record withholding tax in the simulation.' : 'This head is used to record the corresponding tax liability in the simulation.'),
+    reviewRequired: isV11HeadReviewBlocked(head),
+    reference,
+    legalStatus: 'UNVERIFIED' as const,
   });
 }
