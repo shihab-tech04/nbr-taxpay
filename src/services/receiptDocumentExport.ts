@@ -32,6 +32,20 @@ function downloadDisplayedPaper(filename: string, documentTitle: string) {
 export async function downloadDisplayedCertificate(receipt: ChallanReceipt, paper: HTMLElement, certificate = true) {
   const title = String(receipt.paymentTransactionId || receipt.challanNo)
     .replace(/[^a-zA-Z0-9-]/g, '').slice(0, 80);
+  await downloadPaperPdf(paper,
+    (certificate ? 'Sohojkor Payment Certificate ' : 'Sohojkor Payment Receipt ') + title,
+    (certificate ? 'Payment-certificate-' : 'Payment-receipt-') + title + '.pdf');
+}
+
+/** Sample export is a separate document type, never an eligible payment certificate. */
+export async function downloadDisplayedGiftTaxSample(paper: HTMLElement) {
+  if (!paper.closest('[data-testid="gift-tax-sample-certificate"]') ||
+      !paper.querySelector('.gift-tax-sample-receipt__warning')) throw new Error('Marked sample document is not ready');
+  await downloadPaperPdf(paper, 'SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE',
+    'Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf', true);
+}
+
+async function downloadPaperPdf(paper: HTMLElement, title: string, filename: string, sampleOnly = false) {
   const [{ default: renderPaper }, { jsPDF }] = await Promise.all([
     import('html2canvas-pro'),
     import('jspdf'),
@@ -86,10 +100,14 @@ export async function downloadDisplayedCertificate(receipt: ChallanReceipt, pape
     context.drawImage(canvas, 0, start, canvas.width, height, 0, 0, canvas.width, height);
     if (start > 0) pdf.addPage();
     pdf.addImage(page, 'PNG', margin, margin, width, height / pixelsPerMm);
+    if (sampleOnly) {
+      pdf.setFontSize(8);
+      pdf.text('SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE', margin, pdf.internal.pageSize.getHeight() - 5);
+    }
     start = end;
   }
-  pdf.setProperties({ title: (certificate ? 'Sohojkor Payment Certificate ' : 'Sohojkor Payment Receipt ') + title });
-  pdf.save((certificate ? 'Payment-certificate-' : 'Payment-receipt-') + title + '.pdf');
+  pdf.setProperties({ title });
+  pdf.save(filename);
 }
 
 /** Save a selected certificate *summary*, never fabricate a payment receipt. */

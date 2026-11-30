@@ -3,6 +3,7 @@ import {Download,Printer} from 'lucide-react';
 import type {GiftTaxPaymentInput} from '../../services/giftTaxPaymentGateway';
 import {giftTaxAssessmentYear} from '../../services/giftTaxDate';
 import {maskTinForDisplay} from '../../services/tinDisplay';
+import {downloadDisplayedGiftTaxSample} from '../../services/receiptDocumentExport';
 
 interface Props {
   language:'en'|'bn';
@@ -20,6 +21,7 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   const bn=language==='bn';
   const t=(en:string,bd:string)=>bn?bd:en;
   const [error,setError]=useState(false);
+  const [downloading,setDownloading]=useState(false);
   const paperRef=useRef<HTMLDivElement>(null);
   const sampleHtml=()=>{
       const paper=paperRef.current;
@@ -35,15 +37,14 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
         '@media(max-width:480px){dl>div{display:block}dd{text-align:left}}</style></head><body>'+
         paper.outerHTML+'</body></html>';
   };
-  const downloadSample=()=>{
+  const downloadSample=async()=>{
+    if(downloading)return;
+    setDownloading(true);setError(false);
     try{
-      const url=URL.createObjectURL(new Blob([sampleHtml()],{type:'text/html;charset=utf-8'}));
-      const link=document.createElement('a');
-      link.href=url;link.download='Sohojkor-GIFT_TAX_SAMPLE_ONLY.html';
-      document.body.appendChild(link);link.click();link.remove();
-      window.setTimeout(()=>URL.revokeObjectURL(url),3000);
-      setError(false);
+      if(!paperRef.current)throw Error('Sample document not ready');
+      await downloadDisplayedGiftTaxSample(paperRef.current);
     }catch{setError(true);}
+    finally{setDownloading(false);}
   };
   const printSample=()=>{
     try{
@@ -86,7 +87,7 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   ];
   return <div className="receipt-view receipt-view--page" data-testid="gift-tax-sample-certificate">
     <div className="receipt-view__actions no-print">
-      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={downloadSample}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</button>
+      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={downloadSample} disabled={downloading} aria-busy={downloading}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</button>
       <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={printSample}>
         <Printer size={18} aria-hidden="true"/>{t('Print sample','নমুনা প্রিন্ট')}</button>
     </div>

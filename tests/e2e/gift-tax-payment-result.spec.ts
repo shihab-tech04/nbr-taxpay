@@ -199,11 +199,14 @@ for(const sample of [
     await expect(sampleDocument).toContainText('SIM-GIFT-');
     await expect(sampleDocument).toContainText(previewMoney(272000));
     const [positiveDownload]=await Promise.all([page.waitForEvent('download'),sampleDocument.getByRole('button',{name:bn?'নমুনা ডাউনলোড':'Download sample'}).click()]);
-    expect(positiveDownload.suggestedFilename()).toContain('GIFT_TAX_SAMPLE_ONLY');
-    const positivePaper=await readFile((await positiveDownload.path())!,'utf8');
-    expect(positivePaper).toContain(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
-    expect(positivePaper).toContain('SIM-GIFT-');
-    expect(positivePaper).toContain(previewMoney(272000));
+    expect(positiveDownload.suggestedFilename()).toBe('Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf');
+    const positivePaper=await readFile((await positiveDownload.path())!);
+    expect(positivePaper.subarray(0,5).toString()).toBe('%PDF-');
+    expect(positivePaper.toString('latin1')).toContain('/Title (SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE)');
+    expect(positivePaper.toString('latin1')).toMatch(/\/MediaBox \[0 0 595\.\d+ 841\.\d+\]/);
+    expect(positivePaper.toString('latin1')).toContain('/Subtype /Image');
+    expect(positivePaper.length).toBeGreaterThan(10000);
+    await positiveDownload.saveAs(test.info().outputPath('gift-tax-positive-sample.pdf'));
     await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
     await gift.getByRole('button',{name:bn?'নমুনা চালানের বিবরণ':'Sample Challan Details'}).click();
     await expect(gift.getByTestId('gift-tax-simulation-receipt')).toBeVisible();
@@ -383,11 +386,14 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
   await expect(sampleDocument).not.toContainText('SIM-GIFT-');
   await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
   const [download]=await Promise.all([page.waitForEvent('download'),sampleDocument.getByRole('button',{name:'Download sample'}).click()]);
-  expect(download.suggestedFilename()).toContain('GIFT_TAX_SAMPLE_ONLY');
-  const downloaded=await readFile((await download.path())!,'utf8');
-  expect(downloaded).toContain('NOT AN OFFICIAL CERTIFICATE');
-  expect(downloaded).toContain('no payment initiated');
-  expect(downloaded).not.toContain('Bank simulation reference sample only');
+  expect(download.suggestedFilename()).toBe('Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf');
+  const downloaded=await readFile((await download.path())!);
+  expect(downloaded.subarray(0,5).toString()).toBe('%PDF-');
+  expect(downloaded.toString('latin1')).toContain('/Title (SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE)');
+  expect(downloaded.toString('latin1')).toMatch(/\/MediaBox \[0 0 595\.\d+ 841\.\d+\]/);
+  expect(downloaded.toString('latin1')).toContain('/Subtype /Image');
+  expect(downloaded.length).toBeGreaterThan(10000);
+  await download.saveAs(test.info().outputPath('gift-tax-zero-sample.pdf'));
   // Intercept the browser print dialog in the isolated document frame; verify
   // exactly the same marked paper is passed to print without surrounding UI.
   await page.evaluate(()=>{
