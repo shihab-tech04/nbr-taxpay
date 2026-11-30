@@ -17,7 +17,7 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.locator('.taxpay-modal__footer-close')).toHaveCount(0);
   await modal.getByRole('button', { name: /Use reference:/ }).first().click();
   await expect(modal.locator('.receipt-view--embedded')).toBeVisible();
-  await expect(modal.locator('.receipt-view__summary')).toBeVisible();
+  await expect(modal.getByTestId('universal-certificate-header')).toBeVisible();
   await expect(modal.locator('.receipt-view__amount strong')).not.toBeEmpty();
   await expect(modal.locator('.receipt-view__reference-strip')).toBeVisible();
   await expect(modal.locator('.receipt-view__parties')).toBeVisible();
@@ -26,13 +26,15 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.locator('.taxpay-modal__footer .receipt-view__actions')).toBeVisible();
   await expect(modal.locator('.taxpay-modal__body .receipt-view__actions')).toHaveCount(0);
   await expect(modal.locator('.receipt-lookup__form')).toHaveCount(0);
-  await expect(modal.getByRole('button', { name: 'Print receipt' })).toBeVisible();
+  await expect(modal.getByRole('button', { name:'Print certificate' })).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.locator('.receipt-view__notice')).toHaveCount(0);
-  await expect(modal.locator('.receipt-view__paper')).toContainText('Payment record');
+  await expect(modal.getByTestId('payment-certificate-document')).toContainText('Sample Payment Certificate');
+  await expect(modal.getByTestId('certificate-local-preview')).toBeVisible();
+  await expect(modal.getByTestId('certificate-verification')).toHaveCount(0);
   await expect(modal.locator('.receipt-view__paper')).not.toContainText('Demo receipt only');
   await expect(modal.locator('.receipt-view__paper')).not.toContainText('Simulation record');
-  await expect(modal.locator('.receipt-view__paper')).not.toContainText('Simulated payment');
+  await expect(modal.getByTestId('certificate-record-type')).toContainText('Simulated payment');
   await expect(modal.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
   await expect(modal.locator('.receipt-view__action-group button')).toHaveCount(2);
   await modal.getByRole('button', { name: 'Close modal' }).click();
@@ -46,11 +48,11 @@ test('receipt modal uses a readable desktop table, mobile cards, and isolated pr
   const receipt = modal.locator('.receipt-view--embedded');
   await expect(receipt).toBeVisible();
   if (testInfo.project.name === 'desktop-1280') {
-    await expect(receipt.locator('.receipt-view__table')).toBeVisible();
-    await expect(receipt.locator('.receipt-view__cards')).toBeHidden();
+    await expect(receipt.getByTestId('payment-certificate-allocation-table')).toBeVisible();
+    await expect(receipt.getByTestId('payment-certificate-mobile-lines')).toBeHidden();
   } else {
-    await expect(receipt.locator('.receipt-view__cards')).toBeVisible();
-    await expect(receipt.locator('.receipt-view__table')).toBeHidden();
+    await expect(receipt.getByTestId('payment-certificate-mobile-lines')).toBeVisible();
+    await expect(receipt.getByTestId('payment-certificate-allocation-table')).toBeHidden();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await page.emulateMedia({ media: 'print' });
@@ -73,12 +75,12 @@ test('receipt modal has exactly one action footer and a readable reference on ea
   await page.goto('/?action=verify');
   const modal = page.getByRole('dialog', { name: 'Payment status & receipt' });
   await modal.getByRole('button', { name: /Use reference:/ }).first().click();
-  await expect(modal.locator('.receipt-view__summary')).toBeVisible();
+  await expect(modal.getByTestId('universal-certificate-header')).toBeVisible();
   await expect(modal.locator('.receipt-view__amount strong')).not.toBeEmpty();
   await expect(modal.locator('.receipt-view__reference-strip')).toBeVisible();
   const footer = modal.locator('.taxpay-modal__footer');
   await expect(footer.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
-  await expect(footer.getByRole('button', { name: 'Print receipt' })).toBeVisible();
+  await expect(footer.getByRole('button', { name:'Print certificate' })).toBeVisible();
   await expect(footer.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.locator('.receipt-view__actions')).toHaveCount(1);
   await expect(modal.locator('.receipt-lookup__back')).toHaveCount(0);

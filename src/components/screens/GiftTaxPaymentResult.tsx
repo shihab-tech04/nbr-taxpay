@@ -1,6 +1,5 @@
 import React, {useState} from 'react';
 import {AlertCircle, ArrowRight, Building2, CheckCircle2, Clock3, FileText} from 'lucide-react';
-import {ReceiptView} from '../common/ReceiptView';
 import {resolveGiftTaxReceipt,giftTaxSampleDocumentKind} from '../../services/giftTaxSampleReceipt';
 import {GiftTaxSampleDocument} from './GiftTaxSampleDocument';
 import {maskTinForDisplay} from '../../services/tinDisplay';
@@ -36,7 +35,6 @@ export function GiftTaxPaymentResult({
 }: Props) {
   const bn=language==='bn';
   const t=(en:string,bd:string)=>bn?bd:en;
-  const [showReceipt,setShowReceipt]=useState(false);
   const [showSampleDocument,setShowSampleDocument]=useState(outcome.kind==='SIMULATED_NO_TAX');
   const [skipAccount,setSkipAccount]=useState(false);
   const relation=input.donee.relationship&&BENEFICIARY_RELATIONS.some(value=>value===input.donee.relationship)
@@ -88,22 +86,6 @@ export function GiftTaxPaymentResult({
     language={language} input={input} kind={sampleDocumentKind} relationship={relationship}
     sampleReference={sampleDocumentKind==='payment-review'?receipt?.challanNo:undefined}
     onBack={()=>setShowSampleDocument(false)}/>;
-
-  if(showReceipt&&receipt) return <div className="gift-tax-simulation-receipt" data-testid="gift-tax-simulation-receipt">
-    <p role="note" className="gift-tax-sample-warning">
-      {t('SIMULATION ONLY — not an official challan or tax-credit certificate.',
-        'শুধু সিমুলেশন — এটি সরকারি চালান বা কর ক্রেডিট সনদ নয়।')}
-    </p>
-    <ReceiptView receipt={receipt} embedded compactWalkInLayout
-      simulationServiceName={t('Gift Tax (simulation)','দানকর (সিমুলেশন)')}
-      giftSimulationDetails={{doneeName:input.donee.name,doneeTin:input.donee.tin,
-        relationship,giftAmount:input.giftAmountMinor/100,
-        giftDate:input.giftDate,description:input.description,remarks:input.remarks}}
-      onBack={()=>setShowReceipt(false)}/>
-    <button type="button" className="payment-lifecycle__secondary" onClick={()=>setShowReceipt(false)}>
-      {t('Back to payment result','পেমেন্টের ফলে ফিরুন')}
-    </button>
-  </div>;
 
   const stages=simulatedSuccess?[
     t('Sample payment request started','নমুনা পেমেন্ট অনুরোধ শুরু হয়েছে'),
@@ -188,13 +170,6 @@ export function GiftTaxPaymentResult({
             </button>}
           </div>}
       </section>
-      {receipt&&<div className="walkin-result-challan no-print" data-testid="walkin-challan-action">
-        <button type="button" className="payment-lifecycle__primary" onClick={()=>setShowReceipt(true)}>
-          <FileText size={17} aria-hidden="true"/>
-          {t('Sample Challan Details','নমুনা চালানের বিবরণ')}
-          <ArrowRight size={17} aria-hidden="true"/>
-        </button>
-      </div>}
       {sampleDocumentKind&&<div className="walkin-result-challan no-print" data-testid="gift-tax-sample-certificate-action">
         <button type="button" className="payment-lifecycle__secondary" onClick={()=>setShowSampleDocument(true)}>
           <FileText size={17} aria-hidden="true"/>

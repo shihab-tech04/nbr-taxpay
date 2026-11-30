@@ -78,7 +78,7 @@ test('payer history displays and searches the original receipt and certificate r
    assert.ok(history.includes(expression),expression);
  for(const expression of ['entry.receipt.challanNo','SK-PC-'])
    assert.ok(references.includes(expression),expression);
- for(const expression of ['canViewCertificate','downloadDisplayedCertificate(receipt, paperRef.current, isCertificate)','window.print()'])
+ for(const expression of ['canViewCertificate','downloadUniversalCertificate(receipt,paperRef.current)','printUniversalCertificate(receipt,paperRef.current)'])
    assert.ok(receipt.includes(expression),expression);
 });
 

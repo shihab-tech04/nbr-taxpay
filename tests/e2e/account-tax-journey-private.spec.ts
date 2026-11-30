@@ -338,8 +338,7 @@ for(const language of ['en','bn'] as const){
       const certificateToggle=dialog.getByRole('button',{
         name:/View payment certificate|পেমেন্ট সনদ দেখুন/
       });
-      await expect(certificateToggle).toBeVisible();
-      await certificateToggle.click();
+      await expect(certificateToggle).toHaveCount(0);
       let certificate=dialog.getByTestId('payment-certificate-document');
       await expect(certificate).toBeVisible();
       await expect(certificate.getByTestId('payment-certificate-reference'))
@@ -362,7 +361,7 @@ for(const language of ['en','bn'] as const){
       await expect(recoveredRecord).toHaveCount(1);
       await recoveredRecord.getByRole('button',{name:language==='bn'?/দেখুন/:/View/}).click();
       const recoveredDialog=page.getByRole('dialog');
-      await recoveredDialog.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/}).click();
+      await expect(recoveredDialog.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/})).toHaveCount(0);
       certificate=recoveredDialog.getByTestId('payment-certificate-document');
       await expect(certificate.getByTestId('payment-certificate-reference'))
         .toContainText('SK-PC-'+travelHistoryId);
@@ -403,7 +402,7 @@ for(const language of ['en','bn'] as const){
       await expect(restoredRecord).toHaveCount(1);
       await restoredRecord.getByRole('button',{name:language==='bn'?/দেখুন/:/View/}).click();
       const restoredDialog=page.getByRole('dialog');
-      await restoredDialog.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/}).click();
+      await expect(restoredDialog.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/})).toHaveCount(0);
       const restoredCertificate=restoredDialog.getByTestId('payment-certificate-document');
       await expect(restoredCertificate.getByTestId('payment-certificate-reference'))
         .toContainText('SK-PC-'+travelHistoryId);

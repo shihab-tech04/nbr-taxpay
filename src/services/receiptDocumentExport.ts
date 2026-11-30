@@ -40,7 +40,7 @@ export async function downloadDisplayedCertificate(receipt: ChallanReceipt, pape
 /** Sample export is a separate document type, never an eligible payment certificate. */
 export async function downloadDisplayedGiftTaxSample(paper: HTMLElement) {
   if (!paper.closest('[data-testid="gift-tax-sample-certificate"]') ||
-      !paper.querySelector('.gift-tax-sample-receipt__warning')) throw new Error('Marked sample document is not ready');
+      !paper.querySelector('[data-testid="gift-tax-sample-disclosure"]')) throw new Error('Marked sample document is not ready');
   await downloadPaperPdf(paper, 'SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE',
     'Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf', true);
 }
@@ -56,7 +56,7 @@ async function downloadPaperPdf(paper: HTMLElement, title: string, filename: str
     backgroundColor: '#fff', logging: false, scale,
     // A sample certificate is one compact A4 paper, not a screenshot of
     // the mobile column stack. Clone at a consistent document viewport.
-    ...(sampleOnly ? {windowWidth:1024} : {}),
+    ...(sampleOnly ? {windowWidth:1024,useCORS:true} : {}),
     ignoreElements: element => element.matches('button, .no-print'),
     onclone: (_document, clonedPaper) => {
       if (sampleOnly) {

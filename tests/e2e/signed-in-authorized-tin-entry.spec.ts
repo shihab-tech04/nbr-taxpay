@@ -263,7 +263,7 @@ test('signed-in facilitated payments produce one combined receipt with linked al
       ['2222222222222',1500],['3333333333333',3500]
     ]);
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
-  await dialog.getByRole('button',{name:'Receipt details'}).click();
+  await dialog.getByRole('button',{name:'Payment certificate'}).click();
   const paper=dialog.locator('.receipt-view__paper');
   await expect(paper).toContainText('2222222222222');
   await expect(paper).toContainText('3333333333333');

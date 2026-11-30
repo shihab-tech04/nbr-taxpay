@@ -287,7 +287,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const detail=page.getByRole('dialog',{name:'Other Tax Payment'});
   await expect(detail).toBeVisible();
   const receiptFooter=detail.locator('.taxpay-modal__footer .receipt-view__action-group');
-  await expect(receiptFooter.getByRole('button')).toHaveCount(3);
+  await expect(receiptFooter.getByRole('button')).toHaveCount(4);
   await expect(receiptFooter.getByRole('button',{name:'Download'})).toBeVisible();
   await expect(receiptFooter.getByRole('button',{name:'Apply for Correction'})).toBeEnabled();
   // Contextual correction is a form-only shared modal; the register belongs
@@ -458,11 +458,9 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await travelDialog.getByLabel(/I confirm the travel information/).check();
   await travelDialog.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(travelDialog.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
-  await travelDialog.getByRole('button',{name:'Receipt details',exact:true}).click();
+  await travelDialog.getByRole('button',{name:'Payment certificate',exact:true}).click();
   await expect(travelDialog.locator('.receipt-view__paper')).toBeVisible({timeout:15000});
-  const certificateButton=travelDialog.getByRole('tab',{name:/Payment record certificate|পেমেন্ট রেকর্ড সনদ/});
-  await expect(certificateButton).toBeVisible();
-  await certificateButton.click();
+  await expect(travelDialog.getByRole('tablist')).toHaveCount(0);
   const newCertificate=travelDialog.getByTestId('payment-certificate-document');
   await expect(newCertificate).toBeVisible();
   await expect(newCertificate).toHaveAttribute('aria-label', /Payment Certificate|পেমেন্ট সনদ/);
@@ -472,15 +470,36 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(newCertificate).toContainText('SAMPLE BANGLADESHI PASSENGER');
   await expect(newCertificate).toContainText('••••3456');
   await expect(newCertificate).not.toContainText('SK-PC-'+travelPayment);
+  // The universal certificate prints its isolated A4 pages, not the account.
   await page.evaluate(() => {
-    const browser = window as Window & { __sohojkorPrintCalls?: number };
+    const browser = window as Window & { __sohojkorPrintCalls?: number; __sohojkorPrintedPages?: {width:number;height:number;loaded:boolean}[] };
     browser.__sohojkorPrintCalls = 0;
+    browser.__sohojkorPrintedPages = [];
     browser.print = () => { browser.__sohojkorPrintCalls = (browser.__sohojkorPrintCalls ?? 0) + 1; };
+    const observer = new MutationObserver(records=>{
+      for(const record of records)for(const node of record.addedNodes){
+        if(!(node instanceof HTMLIFrameElement)||node.title!=='Payment certificate print')continue;
+        node.addEventListener('load',()=>{
+          const target=node.contentWindow;
+          if(!target)return;
+          target.print=()=>{
+            browser.__sohojkorPrintedPages=Array.from(node.contentDocument?.images??[]).map(img=>({
+              width:img.naturalWidth,height:img.naturalHeight,loaded:img.complete&&img.naturalWidth>0
+            }));
+            target.dispatchEvent(new Event('afterprint'));
+          };
+        },{once:true});
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body,{childList:true});
   });
   await travelDialog.getByRole('button',{name:'Print certificate'}).click();
-  await expect.poll(() => page.evaluate(
-    () => (window as Window & { __sohojkorPrintCalls?: number }).__sohojkorPrintCalls,
-  )).toBe(1);
+  await expect.poll(()=>page.evaluate(()=>(window as Window & {__sohojkorPrintedPages?:unknown[]}).__sohojkorPrintedPages?.length??0)).toBeGreaterThan(0);
+  const printed=await page.evaluate(()=>(window as Window & {__sohojkorPrintedPages?:{width:number;height:number;loaded:boolean}[]}).__sohojkorPrintedPages!);
+  for(const p of printed){expect(p.loaded).toBe(true);expect(p.width).toBeGreaterThan(0);expect(p.height/p.width).toBeLessThanOrEqual(273/186);}
+  expect(await page.evaluate(()=>(window as Window & {__sohojkorPrintCalls?:number}).__sohojkorPrintCalls)).toBe(0);
+  await expect(page.locator('iframe[title="Payment certificate print"]')).toHaveCount(0);
   const [certificatePdf] = await Promise.all([
     page.waitForEvent('download'),
     travelDialog.getByRole('button',{name:'Download'}).click(),
