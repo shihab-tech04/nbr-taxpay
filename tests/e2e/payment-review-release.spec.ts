@@ -8,18 +8,16 @@ const pageWidth = async (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth);
 
 const expectResponsiveReceipt = async (page: import('@playwright/test').Page, projectName: string, language: 'bn' | 'en' = 'bn', embedded = false) => {
-  // An embedded walk-in receipt is named by its shared modal header;
-  // the independent public lookup keeps its original receipt heading.
-  const receiptTitle = embedded
-    ? language === 'bn' ? 'চালানের বিবরণ' : 'Challan details'
-    : language === 'bn' ? 'সহজকর — রসিদের বিবরণ' : 'Sohojkor — Receipt details';
-  await expect(page.getByRole('heading', { name: receiptTitle, exact: true })).toBeInViewport();
-  if (projectName === 'desktop-1280' && !embedded) {
-    await expect(page.getByTestId('receipt-breakdown-table')).toBeVisible();
-    await expect(page.getByTestId('receipt-breakdown-mobile')).toBeHidden();
-  } else {
-    await expect(page.getByTestId('receipt-breakdown-mobile')).toBeVisible();
-    await expect(page.getByTestId('receipt-breakdown-table')).toBeHidden();
+  const certificate=page.getByTestId('payment-certificate-document');
+  await expect(certificate.getByTestId('universal-certificate-header')).toBeVisible();
+  await expect(certificate.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
+  const narrow=page.viewportSize()!.width<=650;
+  if(narrow){
+    await expect(certificate.getByTestId('payment-certificate-mobile-lines')).toBeVisible();
+    await expect(certificate.getByTestId('payment-certificate-allocation-table')).toBeHidden();
+  }else{
+    await expect(certificate.getByTestId('payment-certificate-allocation-table')).toBeVisible();
+    await expect(certificate.getByTestId('payment-certificate-mobile-lines')).toBeHidden();
   }
 };
 
@@ -232,10 +230,10 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await expect(page.getByRole('heading', { name: 'পেমেন্ট রেকর্ড সংরক্ষিত' })).toBeVisible({ timeout: 12000 });
   expect(paymentPosts).toBe(1);
   expect(paymentReadbacks).toBe(1);
-  await page.getByRole('button', { name: 'রসিদের বিবরণ' }).click();
-  await expect(page.locator('.receipt-view__summary').getByRole('heading', { name: 'রসিদের বিবরণ' })).toBeVisible();
+  await page.getByRole('button', { name: 'পেমেন্ট সনদ' }).click();
+  await expect(page.getByTestId('universal-certificate-header').getByRole('heading', { name: 'পেমেন্ট সনদ' })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name);
-  await expect(page.getByText('ট্রেজারি স্ক্রল রেফারেন্স:')).toBeVisible();
+  await expect(page.getByText('ট্রেজারি স্ক্রল ইস্যু হয়নি')).toBeVisible();
   await expect(page.getByText('সরকারি অর্থ স্থানান্তর হয়নি।')).toHaveCount(0);
 
   // The new receipt opens in an animated modal. Run the contrast audit after
@@ -257,19 +255,19 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   if (info.project.name === 'mobile-320') {
     expect(await pageWidth(page)).toBeLessThanOrEqual(322);
     await page.screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-payment-bn-mobile-320.png' });
-    await page.getByTestId('receipt-breakdown-mobile').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-mobile-320.png' });
+    await page.getByTestId('payment-certificate-mobile-lines').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-mobile-320.png' });
   }
   if (info.project.name === 'desktop-1280') {
     await page.screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-payment-bn-desktop-1280.png' });
-    await page.getByTestId('receipt-breakdown-table').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-desktop-1280.png' });
+    await page.getByTestId('payment-certificate-allocation-table').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-desktop-1280.png' });
   }
 
   // A receipt modal blocks the page-level language control until it is closed.
-  await page.getByRole('dialog', { name: 'সহজকর — রসিদের বিবরণ' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
+  await page.getByRole('dialog', { name: 'সহজকর পেমেন্ট সনদ' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
   await page.getByRole('button', { name: 'EN' }).click();
   await page.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sohojkor — Receipt details' })).toBeVisible();
-  await expect(page.getByText('Treasury scroll reference:')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Sohojkor Payment Certificate' })).toBeVisible();
+  await expect(page.getByText('No Treasury scroll issued')).toBeVisible();
 });
 
 test('taxpayer Pay Tax modal preserves amounts through review and simulated receipt', async ({ page }, info) => {
@@ -387,7 +385,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   expect(paymentPosts).toBe(1);
   expect(paymentReadbacks).toBe(1);
   await services.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(services.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name, 'en', true);
 
   if (info.project.name === 'mobile-320') {
@@ -397,7 +395,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   if (info.project.name === 'desktop-1280') {
     await page.screenshot({ path: 'docs/acceptance-evidence/2026-10-12/taxpayer-wizard-bn-desktop-1280.png' });
   }
-  await expect(services.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
 });
 
 test('Travel Tax follows approved Land/Water, multi-passenger bilingual preview and one receipt', async ({ page }, info) => {
@@ -421,10 +419,10 @@ test('Travel Tax follows approved Land/Water, multi-passenger bilingual preview 
   await page.locator('.payment-review__ack input[type="checkbox"]').check();
   await page.getByRole('button', { name: 'নমুনা পেমেন্ট নিশ্চিত করুন' }).click();
   await expect(page.locator('.receipt-view__paper')).toBeVisible();
-  await expect(page.getByTestId('travel-family-challan')).toBeVisible();
-  await expect(page.getByTestId('travel-family-challan').locator('tbody tr')).toHaveCount(1);
-  await expect(page.getByRole('heading', { name: 'সম্মিলিত ভ্রমণ করের বিবরণ', exact: true })).toBeInViewport();
-  await expect(page.getByTestId('travel-family-challan')).toBeVisible();
-  await expect(page.getByText('এটি সরকারি A-Challan বা ট্রেজারি নিষ্পত্তি নয়।')).toBeVisible();
+  await expect(page.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(page.getByTestId('payment-certificate-document').locator('tbody tr')).toHaveCount(1);
+  await expect(page.getByTestId('universal-certificate-header').getByRole('heading', { name: /^(নমুনা )?পেমেন্ট সনদ$/, exact: true })).toBeInViewport();
+  await expect(page.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(page.getByText('সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।')).toBeVisible();
   if (info.project.name === 'mobile-320') expect(await pageWidth(page)).toBeLessThanOrEqual(322);
 });

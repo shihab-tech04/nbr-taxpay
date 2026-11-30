@@ -62,7 +62,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   // One document for a reconciled payment. Incomplete historical records
   // remain inspectable, but may never be exported as a payment certificate.
   const canViewCertificate = canViewPaymentCertificate(receipt);
-  const isCertificate = canViewCertificate || certificate;
+  const isCertificate = canViewCertificate;
   const showReceiptTransactionActions = transactionActions;
   const paperRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
@@ -248,7 +248,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         giftSimulationDetails={giftSimulationDetails} simulationServiceName={simulationServiceName}
         transactionActions={transactionActions} onPayAgain={onPayAgain}
         onApplyForCorrection={onApplyForCorrection} payAgainUnavailableReason={payAgainUnavailableReason}
-        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView}/>
+        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation}/>
     </TaxPayModal>
   );
 

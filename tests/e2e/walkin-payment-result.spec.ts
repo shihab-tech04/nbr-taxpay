@@ -80,7 +80,8 @@ test('parallel Walk-in result offers a guest challan before optional account ben
   await expect(offer).toContainText('payment history');
   await expect(offer.getByRole('button', {name:'Log In'})).toBeVisible();
   await expect(offer.getByRole('button', {name:'Continue without Login'})).toBeVisible();
-  await expect(dialog.getByRole('button', {name:'Payment Certificate'})).toHaveCount(0);
+  await expect(dialog.getByRole('button', {name:'Payment Certificate',exact:true})).toHaveCount(1);
+  await expect(dialog.getByRole('button', {name:/View receipt|Print receipt/})).toHaveCount(0);
   expect(submission()).not.toBeNull();
 
   await offer.getByRole('button', {name:'Continue without Login'}).click();

@@ -1052,7 +1052,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
     </button>
   ) : createdReceipt && receiptReviewOpen ? (
     <button type="button" className="travel-flow__primary" onClick={() => { setResultDocument('certificate'); stepTo(3); }}>
-      {tr('View combined challan', 'সম্মিলিত চালান দেখুন')}<ArrowRight size={17} aria-hidden="true"/>
+      {tr('View payment certificate', 'পেমেন্ট সনদ দেখুন')}<ArrowRight size={17} aria-hidden="true"/>
     </button>
   ) : createdReceipt ? null : step === 2 && !checkoutOpen ? (
     <button type="button" className="travel-flow__primary" disabled={!allCalculated}

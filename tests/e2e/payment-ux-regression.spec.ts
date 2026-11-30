@@ -118,7 +118,7 @@ test('online method categories reveal only relevant providers and reset the prev
   await expect(dialog.locator('.payment-form-summary')).toHaveCount(0);
   await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
   await dialog.getByRole('button', { name: 'Back to confirmation' }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible();
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();

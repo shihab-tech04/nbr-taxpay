@@ -94,7 +94,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   }
   await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
   await expect(dialog.getByTestId('certificate-record-type')).toBeVisible();
   const receiptPaper = dialog.locator('.receipt-view__paper');
   await expect(receiptPaper).toBeVisible();
@@ -167,7 +167,7 @@ test('bank branch creates an unpaid challan first, then a receipt after simulate
   await dialog.locator('.payment-lifecycle__progress-detail summary').click();
   await expect(dialog.getByTestId('payment-lifecycle').getByText('Treasury settlement not verified')).toBeVisible();
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
 });
 
 test('declined online authorization issues no receipt and allows a new method', async ({ page }) => {
@@ -192,5 +192,5 @@ test('declined online authorization issues no receipt and allows a new method', 
   await dialog.getByRole('button', { name: /Pay ৳ 12,500/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
 });

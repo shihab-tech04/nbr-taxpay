@@ -42,7 +42,7 @@ test('public hero opens receipt lookup and its Travel Tax banner starts the jour
  await travel.getByRole('button',{name:'Confirm sample payment'}).click();
  await expect(travel.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
  await travel.getByTestId('walkin-challan-action').getByRole('button').first().click();
- await expect(travel.getByRole('heading',{name:'Combined Travel Tax details'})).toBeVisible();
+ await expect(travel.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible();
  await expect(travel.getByText('Not valid for travel or proof of payment.',{exact:false})).toHaveCount(0);
  await page.keyboard.press('Escape');
  await expect(travel).toHaveCount(0);
@@ -474,7 +474,7 @@ test('travel tax desktop summary stays anchored during the wizard, then full-wid
   await modal.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByRole('heading',{name:'Combined Travel Tax details'})).toBeVisible({timeout:12000});
+  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible({timeout:12000});
   await expect(modal.locator('.travel-flow__summary')).toHaveCount(0);
   await expect(modal.locator('.taxpay-modal__body .receipt-view--embedded')).toBeVisible();
   await expect(modal.getByRole('button',{name:'Print certificate'})).toBeVisible();
@@ -526,7 +526,7 @@ test('Travel Tax keeps workflow actions separate from receipt Download and Print
   await actions.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByRole('heading',{name:'Combined Travel Tax details'})).toBeVisible({timeout:12000});
+  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible({timeout:12000});
   await expect(footer.locator('.travel-flow__footer-actions')).toHaveCount(0);
   await expect(footer.locator('.receipt-view__actions')).toHaveCount(1);
   await expect(actions.getByRole('button',{name:'Download'})).toBeVisible();
