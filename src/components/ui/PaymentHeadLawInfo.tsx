@@ -95,7 +95,7 @@ export function PaymentHeadLawInfo(props: Props) {
 
   return <>
     <button ref={trigger} type="button"
-      className={'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-taxpay-primary hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' + className}
+      className={'inline-flex shrink-0 items-center justify-center rounded-full text-taxpay-primary hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary '+(isLedger?'h-11 w-11 md:h-8 md:w-8 ':'h-8 w-8 ')+className}
       data-testid={isLedger?'ledger-law-info':'payment-head-law-info'} data-law-head-id={headId}
       aria-label={(bn ? 'আইনি তথ্য: ' : 'Law information: ') + label}
       aria-expanded={open} aria-describedby={open ? id : undefined}
