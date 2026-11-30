@@ -136,7 +136,13 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const relationshipExempt = claimRequested && sampleRelationshipExemptionApplies(confirmationKey, confirmedRelationshipKey);
   const declaredRoleLabel=giftTaxDeclaredRoleLabel(declaredRole,language);
   const claimStatusLabel=!claimRequested?t('Not claimed','দাবি করা হয়নি'):relationshipExempt?t('Confirmed for sample only','শুধু নমুনার জন্য নিশ্চিত'):t('Requested — not applied','দাবি করা হয়েছে — প্রযোজ্য হয়নি');
-  const changeClaim=(requested:boolean)=>{setClaimRequested(requested);if(!requested)setConfirmedRelationshipKey(null);};
+  // The single visible checkbox carries an explicit relationship declaration
+  // only for an eligible exact donor/donee pair. This is still sample-only;
+  // it never supplies official exemption evidence or payment authorization.
+  const changeClaim=(requested:boolean)=>{
+    setClaimRequested(requested);
+    setConfirmedRelationshipKey(requested&&confirmationKey!==null?confirmationKey:null);
+  };
   const changeDeclaredRole=(role:GiftTaxDeclaredRole)=>{if(role===declaredRole)return;
     setDeclaredRole(role);setConfirmedRelationshipKey(null);setClaimRequested(false);
     if(signedIn&&ownTin){
@@ -156,8 +162,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const appliedRates=breakdown?.slabs.filter(slab=>slab.taxableMinor>0).map(slab=>new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(slab.rate)+'%')??[];
   const previewRateLabel=breakdown===null?'—':breakdown.relationshipExempt?(bn?'০%':'0%'):appliedRates.length?appliedRates.join(' / '):t('Not applicable — no taxable amount','প্রযোজ্য নয় — করযোগ্য পরিমাণ নেই');
   const eligibilityLabel = relationshipExempt ? t('0% — qualifying relationship (sample only)', '০% — যোগ্য সম্পর্ক (শুধু নমুনা)')
-    : relationshipEligibility === 'full_sibling_required' ? t('Confirm full brother or sister', 'আপন ভাই বা বোন নিশ্চিত করুন')
-    : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — confirmation required', 'যোগ্য সম্পর্ক — নিশ্চিতকরণ প্রয়োজন')
+    : relationshipEligibility === 'full_sibling_required' ? t('Full brother or sister declaration required', 'আপন ভাই বা বোনের ঘোষণা প্রয়োজন')
+    : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — claim required for sample estimate', 'যোগ্য সম্পর্ক — নমুনা হিসাবের জন্য দাবি প্রয়োজন')
     : t('Relationship exemption not established', 'সম্পর্কভিত্তিক অব্যাহতি প্রতিষ্ঠিত নয়');
   const payerFieldsValid=payerName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
   const journey=deriveGiftTaxJourney(breakdown?.taxMinor??null,payerFieldsValid);
@@ -627,12 +633,12 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         <p className="payment-form-summary__amount-words">{amountInTakaWords(estimatedTax, language) ?? '—'}</p>
         <dl className="gift-tax-summary-lines payment-form-summary__rows">
           {line(t('Total Gift Amount','মোট দানের পরিমাণ'),breakdown===null?'—':'৳ '+number(breakdown.giftMinor/100))}
-          {line(t('Exempted Amount','অব্যাহতিপ্রাপ্ত পরিমাণ'),breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100))}
+          {line(relationshipExempt?t('Claimed exempted amount (sample)','দাবিকৃত অব্যাহতিপ্রাপ্ত পরিমাণ (নমুনা)'):t('Standard exempted amount (estimate)','সাধারণ অব্যাহতিপ্রাপ্ত পরিমাণ (আনুমানিক)'),breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100))}
           {line(t('Taxable Amount','করযোগ্য পরিমাণ'),breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100))}
           {line(t('Applicable Gift Tax Percentage','প্রযোজ্য দানকরের হার'),previewRateLabel)}
           {line(t('Relationship exemption', 'সম্পর্কভিত্তিক অব্যাহতি'), <span data-testid="gift-exemption-summary">{eligibilityLabel}</span>)}
           {line(t('Declared role','ঘোষিত ভূমিকা'),<span data-testid="gift-role-summary">{declaredRoleLabel}</span>)}
-          {line(t('Exemption claim','অব্যাহতির দাবি'),<span data-testid="gift-claim-summary">{claimStatusLabel}</span>)}
+          {line(t('Exemption claim','অব্যাহতির দাবি'),<span role="status" data-testid="gift-claim-summary">{claimStatusLabel}</span>)}
         </dl>
         <GiftTaxSlabBreakdown breakdown={breakdown} language={language} formatAmount={number}/>
       </aside>
