@@ -64,7 +64,7 @@ function paymentReference(receipt: ChallanReceipt, parentId: string): string {
 
 /** A disconnected travel preview is explicitly local, never a server transaction. */
 function localTravelPreview(receipt:ChallanReceipt):boolean {
-  return import.meta.env.VITE_SUPABASE_DISABLED==='true' &&
+  return import.meta.env?.VITE_SUPABASE_DISABLED==='true' &&
     receipt.paymentCategory==='TRAVEL_TAX' && receipt.isSimulatedDemo===true &&
     /^SIM-TOKEN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(receipt.paymentTransactionId??'') &&
     receipt.paymentTransactionId===receipt.tokenNumber &&
