@@ -268,7 +268,8 @@ test('Home 2 and explicit Original Home retain their existing payment entry', as
   await page.getByTestId('home2-pay').click();
   await expect(page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
   await page.goto('/?action=home-2');
-  await page.getByRole('link',{name:'Original Home',exact:true}).click();
+  await expect(page.getByTestId('home2-root').getByRole('contentinfo').locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
+  await page.goto('/?action=landing');
   await expect(page.getByTestId('home2-root')).toHaveCount(0);
   await expect(page.locator('.public-benefits__item')).toHaveCount(6);
 });
@@ -412,7 +413,7 @@ test('Home 3 direct URL and Bengali translation retain the separate Home 2 route
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await page.getByTestId('home3-root').getByRole('link',{name:'Home 2',exact:true}).click();
   await expect(page.getByTestId('home2-root')).toBeVisible();
-  await expect(page.getByRole('link',{name:'Home 3',exact:true})).toBeVisible();
+  await expect(page.getByTestId('home2-root').getByRole('contentinfo').getByRole('link',{name:'Home 3',exact:true})).toHaveCount(0);
 });
 
 test('Home 2 uses one section heading, a quiet dashboard button and white payment search card', async ({page})=>{
@@ -572,6 +573,10 @@ for (const lang of ['en', 'bn']) {
     expect(d.width).toBeLessThanOrEqual(2);
     expect(Math.abs(n.width/n.height - 793/157)).toBeLessThan(0.2);
     await expect(header.getByRole('navigation')).toHaveCount(0);
+    const footer = root.getByRole('contentinfo');
+    await expect(footer).toBeVisible();
+    await expect(footer.locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
+    await expect(footer.getByRole('link',{name:/^(Original Home|মূল পাতা|Home 3)$/})).toHaveCount(0);
     await expect(header.getByRole('button')).toHaveCount(2);
     await expect(root.getByTestId('home2-reference')).toBeVisible();
     await expect(root.getByTestId('home2-guide-action')).toBeVisible();
