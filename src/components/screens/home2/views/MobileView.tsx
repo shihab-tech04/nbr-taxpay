@@ -1,8 +1,8 @@
-import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, Download, FilePen, Globe, House, MessageCircle, ShieldAlert, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, FilePen, Globe, House, MessageCircle, ShieldAlert, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
 import { Slider2 } from '../Slider2'
 import { HeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
-import { Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
+import { HistoryRecordInfo, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, sliderPaused }: ViewProps) {
   const f = c.features
@@ -38,7 +38,7 @@ return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb
  <LineArt name="receipts" accent="#cfc6b9" className="-mt-1 -ml-1 size-14 text-[#162d53]" />
 
  <h3 className="mt-2.5 text-[15px] leading-tight font-bold tracking-[-0.015em]">{f.history.title}</h3><p className="mt-1 text-[11.5px] leading-snug text-[#3e4b62]">{f.history.body}</p>
- <div className="mt-auto space-y-1.5 pt-3">{c.taxYears.slice(0,3).map(y=><div key={y} aria-hidden="true" className="flex items-center justify-between rounded-lg bg-white/75 px-2.5 py-1.5"><span className="text-[11.5px] font-semibold">{y}</span><Download className="size-3.5 shrink-0 text-[#5d697e]" aria-hidden /></div>)}</div></button></Tile>
+ <HistoryRecordInfo history={f.history} compact /></button></Tile>
  <MiniTile delay={260} art="certificate" title={f.certs.title} body={f.certs.short} onClick={open('certificates')} tone="bg-[#cecfeb]" accent="#b0b1dc" />
 <MiniTile delay={300} art="edit" title={f.corrections.title} body={f.corrections.short} onClick={open('corrections')} tone="bg-[#e3d2d4]" accent="#cfb5b9" />
 <MiniTile delay={340} art="repeat" title={f.again.title} body={f.again.short} onClick={open('again')} tone="bg-[#cce4eb]" accent="#acd0dc" />
