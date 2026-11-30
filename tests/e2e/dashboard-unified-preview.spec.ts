@@ -35,7 +35,7 @@ async function mockAccount(page:import('@playwright/test').Page, userId:PreviewU
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill(userId);
   await page.getByLabel('Password',{exact:true}).fill(userId);
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('button',{name:'Login',exact:true}).click();
   const otp=page.getByTestId('demo-otp-input');
   if(await otp.isVisible()){
     await otp.fill('111111');

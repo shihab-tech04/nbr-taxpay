@@ -38,7 +38,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox', { name: 'User ID' }).fill(id);
     await page.getByLabel('Password', { exact: true }).fill(id);
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=guest');
     await expect(page.getByRole('button', { name: 'Save Draft', exact: true })).toBeVisible();
@@ -260,7 +260,7 @@ test('payment form drafts survive another browser and retain multiline challan r
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox', { name: 'User ID' }).fill(owner);
     await page.getByLabel('Password', { exact: true }).fill(owner);
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     return { context, page };
   };
@@ -328,7 +328,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
     await page.getByLabel('Password', { exact: true }).fill('user1');
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
 

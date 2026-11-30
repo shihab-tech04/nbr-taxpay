@@ -63,8 +63,8 @@ test('all ten matching User ID and password pairs open their own account views',
    await page.goto('/?action=taxpayer_login');
    await page.getByRole('textbox',{name:'User ID'}).fill('user'+n);
    await page.getByLabel('Password',{exact:true}).fill('user'+n);
-   await expect(page.getByRole('button',{name:'Sign In',exact:true})).toBeEnabled();
-   await page.getByRole('button',{name:'Sign In',exact:true}).click();
+   await expect(page.getByRole('button',{name:'Login',exact:true})).toBeEnabled();
+   await page.getByRole('button',{name:'Login',exact:true}).click();
    await expect(page).toHaveURL(/action=taxpayer_home/);
    await expect(page).not.toHaveURL(/demoUser=/);
    await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
@@ -95,8 +95,8 @@ test('legacy URL offers account access without fabricated sign-out',async({page}
  await page.getByRole('button',{name:'Open menu'}).click();
  const dialog=page.getByRole('dialog',{name:'Services & menu'});
  await expect(dialog.getByRole('button',{name:'Exit demonstration account'})).toHaveCount(0);
- await dialog.getByRole('button',{name:'Sign in'}).click();
- await expect(page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'})).toBeVisible();
+ await dialog.getByRole('button',{name:'Login'}).click();
+ await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
  await expect(page).not.toHaveURL(/demoUser=/);
  await page.goto('/?action=landing');
  await expect(page.locator('.public-home-header__tools .public-home-login-link--desktop'))
@@ -107,7 +107,7 @@ test('User 1 login keeps the bento Overview and financial sources after refresh'
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page).not.toHaveURL(/demoUser=/);
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();

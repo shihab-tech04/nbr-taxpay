@@ -151,7 +151,7 @@ test('signed-in headings and navigation retain semantic hierarchy on every viewp
   await page.goto('/?action=taxpayer_login');
   await page.locator('#taxpayer-login-user-id').fill('user1');
   await page.locator('#taxpayer-login-password').fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();
 
   const widths = [320,375,480,768,1024,1440,1920];

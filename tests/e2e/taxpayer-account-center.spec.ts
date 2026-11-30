@@ -71,7 +71,7 @@ test('a signed-in account returning to public home sees notification and profile
   await page.goto('/?action=taxpayer_login');
   await page.getByLabel('User ID').fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('dialog').getByRole('button',{name:'Sign In'}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   await page.locator('.taxpayer-reference-brand').click();
   await expect(page).toHaveURL(/action=landing/);
@@ -104,7 +104,7 @@ test('signed-in public mobile uses the existing private-style header, shared she
   await page.goto('/?action=taxpayer_login');
   await page.getByLabel('User ID').fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('dialog').getByRole('button',{name:'Sign In'}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await page.locator('.citizen-brand').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
@@ -152,7 +152,7 @@ test('mobile Services & menu sign-out is readable and actually ends the preview 
   await page.goto('/?action=taxpayer_login');
   await page.getByLabel('User ID').fill('user1');
   await page.getByLabel('Password', { exact: true }).fill('user1');
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign In' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Login' }).click();
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
   await page.getByRole('button', { name: 'Open menu' }).click();
   const sheet = page.getByRole('dialog', { name: 'Services & menu' });

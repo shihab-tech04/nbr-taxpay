@@ -32,7 +32,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill(id);
     await page.getByLabel('Password',{exact:true}).fill(id);
-    await page.getByRole('button',{name:'Sign In',exact:true}).click();
+    await page.getByRole('button',{name:'Login',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
   };
   const openBeneficiaries=async(page:Page)=>{
@@ -361,7 +361,7 @@ test('User1 fixture has ten beneficiary recipients in three owned lists with cro
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill(id);
     await page.getByLabel('Password',{exact:true}).fill(id);
-    await page.getByRole('button',{name:'Sign In',exact:true}).click();
+    await page.getByRole('button',{name:'Login',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     const session=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('korbritto.demo-profile-session.v1')??'null'));
     expect(session?.profileId).toBe(id);
@@ -536,7 +536,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill('user1');
     await page.getByLabel('Password',{exact:true}).fill('user1');
-    await page.getByRole('button',{name:'Sign In',exact:true}).click();
+    await page.getByRole('button',{name:'Login',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=history&scenarioYear=2023-2024');
     await expect(page.getByTestId('user1-synthetic-workspace')).not.toContainText('DEMO-PAY-23-01');

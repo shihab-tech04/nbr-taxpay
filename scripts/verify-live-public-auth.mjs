@@ -1,6 +1,11 @@
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
+// PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
+const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
+  ? /^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Login to your sohojkor account';
+const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
+
 const pageUrl = process.env.TAXPAY_LIVE_URL;
 if (!pageUrl) throw new Error('TAXPAY_LIVE_URL is required');
 const base = new URL(pageUrl);
@@ -34,7 +39,7 @@ try {
     await page.goto(url.toString(), {waitUntil:'domcontentloaded',timeout:45_000});
     await expect(page.locator('#public-home-title')).toBeVisible({timeout:30_000});
     await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
-    const dialog=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+    const dialog=page.getByRole('dialog',{name: hostedLoginTitle});
     await expect(dialog).toBeVisible({timeout:30_000});
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
@@ -49,7 +54,7 @@ try {
       await expect(dialog.getByRole('textbox',{name:'Email address'})).toHaveCount(0);
       await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
       await dialog.getByLabel('Password',{exact:true}).fill('user1');
-      await dialog.getByRole('button',{name:'Sign In',exact:true}).click();
+      await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).click();
       // The approved first-sign-in OTP checkpoint must complete before
       // verifying the private dashboard route; never bypass the login flow.
       const demoOtp = dialog.getByTestId('demo-otp-input');
@@ -68,7 +73,7 @@ try {
         await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30_000});
       } catch(error) {
         const messages=await dialog.getByRole('alert').allTextContents().catch(()=>[]);
-        const buttonDisabled=await dialog.getByRole('button',{name:'Sign In',exact:true}).isDisabled().catch(()=>false);
+        const buttonDisabled=await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).isDisabled().catch(()=>false);
         await page.screenshot({path:'test-results/live-auth-login-failure-'+name+'.png',fullPage:true}).catch(()=>{});
         throw new Error('Live '+name+' sign-in did not complete: '+JSON.stringify({
           url:page.url(),messages,buttonDisabled
@@ -110,7 +115,7 @@ try {
       await expect(page.getByTestId('beneficiaries-page')).toBeVisible();
       await page.reload();
       await expect(page.getByTestId('beneficiaries-page')).toBeVisible();
-      await expect(page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'})).toHaveCount(0);
+      await expect(page.getByRole('dialog',{name: hostedLoginTitle})).toHaveCount(0);
       await page.screenshot({path:'test-results/live-auth-restored-'+name+'.png',fullPage:true});
     }
     await page.close();
