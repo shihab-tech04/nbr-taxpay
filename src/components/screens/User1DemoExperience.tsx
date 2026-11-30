@@ -30,6 +30,7 @@ import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageS
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
 import {initialActivityYear, compareActivityNewestFirst, selectActivitySource, allowLocalActivityExamples} from '../../services/activityYearScope';
 import {EventBasedTaxLedger, PaymentLifecycleDetails, type TaxAccountEvent} from './EventBasedTaxLedger';
+import {taxTypeFromExplicitServiceLabel} from '../../services/ledgerRecordedTaxType';
 
 /**
  * Public synthetic storybook dataset for fictional "user1" only.
@@ -233,6 +234,8 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     url.searchParams.delete('monthFilter');
     window.history.replaceState(window.history.state,'',url);
   };
+  const [simulationLedgerSession,setSimulationLedgerSession]=useState<string|null>(null);
+  const [simulationLedgerYear,setSimulationLedgerYear]=useState('all');
   const [ledgerYear,setLedgerYear]=useState<string>(()=>showIllustrativeRecords||/^20\d{2}-20\d{2}$/.test(new URLSearchParams(window.location.search).get('scenarioYear')??'')?year:'all');
   const [documentSearch,setDocumentSearch]=useState('');
   const [caseFiltersExpanded,setCaseFiltersExpanded]=useState(false);
@@ -878,7 +881,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   </div>;
   // A single event projection powers every supported assessment year; a record is
   // never promoted into an official balance just because its scenario state is POSTED.
-  const ledgerEvents:TaxAccountEvent[]=showIllustrativeRecords?taxYears.flatMap(assessment=>{
+  const scenarioLedgerEvents:TaxAccountEvent[]=taxYears.flatMap(assessment=>{
     let running=assessment.liability*100;
     const opening:TaxAccountEvent={
       id:'OPEN-'+assessment.year,occurredAt:assessment.year.slice(0,4)+'-07-01T00:00:00Z',
@@ -910,15 +913,17 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       } satisfies TaxAccountEvent;
     });
     return [opening,...entries];
-  }):sqlRows.flatMap(row=>{
+  });
+  const ledgerEvents:TaxAccountEvent[]=showIllustrativeRecords?scenarioLedgerEvents:sqlRows.flatMap(row=>{
     const receipts=row.sql?.receipts??[];
     const lines=receipts.flatMap(receipt=>(receipt.allocationItems??[]).map((line,index)=>({
       id:receipt.paymentTransactionId+':'+index,year:normalizeAY(line.assessmentYear),amountMinor:line.amountMinor,
-      component:bn?line.paymentServiceBn:line.paymentServiceEn
+      component:bn?line.paymentServiceBn:line.paymentServiceEn,
+      taxType:taxTypeFromExplicitServiceLabel(line.paymentServiceEn,language)
     })));
     // A legacy multi-year payment without exact allocations is one unallocated record, never repeated by year.
-    const entries=lines.length&&lines.reduce((sum,line)=>sum+line.amountMinor,0)===Math.round(row.amount*100)?lines:[{id:row.id,year:row.years?.length===1?row.year:'—',amountMinor:Math.round(row.amount*100),component:row.title}];
-    return entries.map(line=>({id:line.id,occurredAt:row.occurredAt??row.date,code:'PAYMENT_RECORD_PRESENT',title:row.title,assessmentYear:line.year,component:line.component,
+    const entries=lines.length&&lines.reduce((sum,line)=>sum+line.amountMinor,0)===Math.round(row.amount*100)?lines:[{id:row.id,year:row.years?.length===1?row.year:'—',amountMinor:Math.round(row.amount*100),component:row.title,taxType:undefined}];
+    return entries.map(line=>({id:line.id,occurredAt:row.occurredAt??row.date,code:'PAYMENT_RECORD_PRESENT',title:row.title,assessmentYear:line.year,component:line.component,taxType:line.taxType,
       amountMinor:line.amountMinor,effectMinor:null,balanceAfterMinor:null,actor:tr('Not recorded','নথিভুক্ত নয়'),source:tr('Recorded payment','নথিভুক্ত পেমেন্ট'),paymentId:row.ref,reference:row.ref,status:tr('Recorded','রেকর্ড হয়েছে'),reason:row.detail}));
   });
   const visibleLedgerTotals=ledgerYear==='all'
@@ -927,6 +932,14 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       outstanding:sum.outstanding+item.outstanding
     }),{liability:0,applied:0,outstanding:0})
     : yearSummary(ledgerYear)||totals;
+  const scenarioSession=authorizedPreviewScenario&&!showIllustrativeRecords&&!sqlLoading&&!sqlLoadError?activePreviewSession()?.paymentSessionId:null;
+  const simulationLedgerOpen=Boolean(scenarioSession&&simulationLedgerSession===scenarioSession);
+  const simulationEvents:TaxAccountEvent[]=simulationLedgerOpen?scenarioLedgerEvents.map(e=>({
+    ...e,simulationOnly:true as const,taxType:e.effectMinor!==null?tr('Income Tax','আয়কর'):undefined,
+    status:e.effectMinor!==null?'SCENARIO_POSTED':e.status,
+    source:tr('Fictional User1 scenario journal','কাল্পনিক User1 সিমুলেশন জার্নাল')+' · '+e.source,paymentId:undefined,
+    balanceAfterMinor:e.effectMinor!==null?e.balanceAfterMinor:null
+  })):[];
   const ledger=<>
     {showIllustrativeRecords&&<section className="grid gap-3 sm:grid-cols-3" aria-label={tr('Assessment-year summary','করবর্ষের সারসংক্ষেপ')}>
       {card('Tax liability','করদায়',money(visibleLedgerTotals.liability),'Opening liabilities','প্রাথমিক দায়')}
@@ -935,9 +948,14 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     </section>}
     {sqlLoading&&<p role="status" className="text-sm text-taxpay-muted">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>}
     {sqlLoadError&&<div role="alert" className="text-sm text-taxpay-error">{tr('Recorded payments could not be verified.','সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')} <button type="button" className={action} onClick={retryRecordedPayments}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>}
-    <EventBasedTaxLedger events={ledgerEvents} language={language} year={ledgerYear} showRecordedScenarioBalance={showIllustrativeRecords}
+    {scenarioSession&&<div className="flex flex-wrap gap-2" role="group" aria-label={tr('Ledger data source','লেজারের তথ্যের উৎস')}>
+      <button type="button" className={action} aria-pressed={!simulationLedgerOpen} onClick={()=>setSimulationLedgerSession(null)}>{tr('Recorded account ledger','অ্যাকাউন্টের নথিভুক্ত লেজার')}</button>
+      <button type="button" className={action} aria-pressed={simulationLedgerOpen} onClick={()=>{setSimulationLedgerYear('all');setSimulationLedgerSession(scenarioSession);}}>{tr('Simulation only','শুধু সিমুলেশন')}</button>
+    </div>}
+    {simulationLedgerOpen?<EventBasedTaxLedger key="user1-simulation-ledger" events={simulationEvents} language={language} year={simulationLedgerYear} onYearChange={setSimulationLedgerYear} financialPresentation simulationPresentation/>:
+    <EventBasedTaxLedger key="recorded-ledger" events={ledgerEvents} language={language} year={ledgerYear} showRecordedScenarioBalance={showIllustrativeRecords} financialPresentation={!showIllustrativeRecords}
       onYearChange={nextYear=>nextYear==='all'?setLedgerYear('all'):changeYear(nextYear)}
-      onOpenPayment={reference=>{const record=activityRecords.find(item=>item.ref===reference);if(record)setSelected(record);}}/>
+      onOpenPayment={reference=>{const record=activityRecords.find(item=>item.ref===reference);if(record)setSelected(record);}}/>}
   </>;
 
   // Records, exceptions and beneficiary entries use the same column-driven grid.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {giftTaxSampleDocumentKind,resolveGiftTaxReceipt} from '../src/services/giftTaxSampleReceipt';
 import {
   initiateGiftTaxPayment, validatedGiftTaxSettlement, simulateGiftTaxPayment,
   type GiftTaxPaymentInput, type GiftTaxPaymentOutcome,
@@ -67,4 +68,24 @@ test('Gift Tax simulated success is distinct from settlement and never validates
     assert.match(outcome.reference,/^SIM-GIFT-/);
     assert.equal('donorCreditPostingReference' in outcome,false);
   }
+});
+
+test('Gift Tax sample document is restricted to zero review or matched synthetic receipt',()=>{
+  const positive=simulateGiftTaxPayment(input,'BKASH');
+  const guestReceipt=resolveGiftTaxReceipt(input,positive,false);
+  assert.ok(guestReceipt);
+  assert.equal(giftTaxSampleDocumentKind(input,positive,guestReceipt),'payment-review');
+  assert.equal(giftTaxSampleDocumentKind(input,positive,resolveGiftTaxReceipt(input,positive,true)),null);
+  // Exercise malformed runtime data at the validation boundary, not a valid typed receipt.
+  const missingMarker={...guestReceipt};
+  Reflect.deleteProperty(missingMarker,'isSimulatedDemo');
+  assert.equal(giftTaxSampleDocumentKind(input,positive,missingMarker),null);
+  assert.equal(giftTaxSampleDocumentKind(input,positive,{...guestReceipt,totalAmount:1}),null);
+  assert.equal(giftTaxSampleDocumentKind(input,simulateGiftTaxPayment(input,'BANK_BRANCH'),guestReceipt),null);
+  assert.equal(giftTaxSampleDocumentKind(input,simulateGiftTaxPayment(input,'BKASH',true),guestReceipt),null);
+  assert.equal(giftTaxSampleDocumentKind(input,{kind:'UNAVAILABLE',code:'OFFICIAL_GIFT_TAX_NOT_CONFIGURED'},null),null);
+  const zeroInput={...input,estimatedTaxMinor:0};
+  const zero=simulateGiftTaxPayment(zeroInput,'SIMULATED');
+  assert.equal(giftTaxSampleDocumentKind(zeroInput,zero,null),'zero-review');
+  assert.equal(giftTaxSampleDocumentKind(input,zero,null),null);
 });

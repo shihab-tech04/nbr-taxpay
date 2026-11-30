@@ -1,6 +1,7 @@
 import {supabase} from './supabaseClient';
 import type {Language} from '../types/tax';
 import type {TaxAccountEvent} from '../components/screens/EventBasedTaxLedger';
+import {taxTypeFromExplicitServiceLabel} from './ledgerRecordedTaxType';
 
 /** Authoritative source codes, not claims that an external provider is connected. */
 export const EXTERNAL_LEDGER_SOURCES = {
@@ -96,6 +97,7 @@ export function projectExternalLedgerEvents(
       code:'EXTERNAL_PAYMENT_RECORDED',
       title:language==='bn'?'বহিরাগত পেমেন্ট নথিভুক্ত':'External payment recorded',
       assessmentYear:payment.assessment_year,component:payment.tax_head,
+      taxType:taxTypeFromExplicitServiceLabel(payment.tax_head,language),
       amountMinor:amount,effectMinor:null,balanceAfterMinor:null,
       actor:language==='bn'?'উৎস সিস্টেম':'Source system',source,
       sourceCode:payment.source_system,dhara:payment.dhara??undefined,
@@ -134,6 +136,7 @@ export function projectExternalLedgerEvents(
       code:'EXTERNAL_OFFICIAL_TAX_CREDIT',
       title:language==='bn'?'যাচাইকৃত কর ক্রেডিট':'Official tax credit posted',
       assessmentYear:payment.assessment_year,component:payment.tax_head,
+      taxType:taxTypeFromExplicitServiceLabel(payment.tax_head,language),
       amountMinor:credited,effectMinor:-credited,balanceAfterMinor:null,
       actor:credit.official_credit_source,source,sourceCode:payment.source_system,
       dhara:payment.dhara??undefined,
