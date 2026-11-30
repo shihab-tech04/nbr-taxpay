@@ -1,9 +1,8 @@
-import React,{useState} from 'react';
+import React,{useRef,useState} from 'react';
 import {Download,Printer} from 'lucide-react';
 import type {GiftTaxPaymentInput} from '../../services/giftTaxPaymentGateway';
 import {giftTaxAssessmentYear} from '../../services/giftTaxDate';
 import {maskTinForDisplay} from '../../services/tinDisplay';
-import {downloadDisplayedCertificateSummary} from '../../services/receiptDocumentExport';
 
 interface Props {
   language:'en'|'bn';
@@ -21,6 +20,29 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   const bn=language==='bn';
   const t=(en:string,bd:string)=>bn?bd:en;
   const [error,setError]=useState(false);
+  const paperRef=useRef<HTMLDivElement>(null);
+  const downloadSample=()=>{
+    try{
+      const paper=paperRef.current;
+      if(!paper)throw Error('Sample document not ready');
+      // Use this exact sample paper only, never a different document in the
+      // background of the modal. The exported file has no external resources.
+      const html='<!doctype html><html lang="'+language+'"><head><meta charset="utf-8">'+
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'+
+        '<title>SIMULATION ONLY — Sample Gift Tax review</title>'+
+        '<style>@page{size:A4;margin:12mm}body{font:16px/1.6 sans-serif;color:#172033;max-width:760px;margin:24px auto;padding:16px}'+
+        'h3{font-size:24px;margin:8px 0}dl>div{display:flex;justify-content:space-between;gap:24px;border-bottom:1px solid #ddd;padding:8px 0}'+
+        'dd{margin:0;text-align:right;overflow-wrap:anywhere}.gift-tax-sample-receipt__warning{font-weight:bold;border:2px solid currentColor;padding:10px}'+
+        '@media(max-width:480px){dl>div{display:block}dd{text-align:left}}</style></head><body>'+
+        paper.outerHTML+'</body></html>';
+      const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+      const link=document.createElement('a');
+      link.href=url;link.download='Sohojkor-GIFT_TAX_SAMPLE_ONLY.html';
+      document.body.appendChild(link);link.click();link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),3000);
+      setError(false);
+    }catch{setError(true);}
+  };
   const money=(minor:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(minor/100);
   const warning=t('SIMULATION ONLY — NOT AN OFFICIAL CERTIFICATE. No government issuance, tax payment, legal exemption, Treasury settlement or donor credit is established.',
     'শুধু সিমুলেশন — সরকারি সনদ নয়। সরকারি ইস্যু, কর পরিশোধ, আইনগত অব্যাহতি, ট্রেজারি নিষ্পত্তি বা দাতার কর ক্রেডিট প্রতিষ্ঠিত হয়নি।');
@@ -39,14 +61,12 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   ];
   return <div className="receipt-view receipt-view--page" data-testid="gift-tax-sample-certificate">
     <div className="receipt-view__actions no-print">
-      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>{
-        try{downloadDisplayedCertificateSummary('GIFT_TAX_SAMPLE_ONLY');setError(false);}catch{setError(true);}
-      }}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</button>
+      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={downloadSample}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</button>
       <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>window.print()}>
         <Printer size={18} aria-hidden="true"/>{t('Print sample','নমুনা প্রিন্ট')}</button>
     </div>
     {error&&<p role="alert">{t('Unable to download the sample. Try again.','নমুনা ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।')}</p>}
-    <div className="receipt-view__paper print-card" lang={language}>
+    <div ref={paperRef} className="receipt-view__paper print-card" lang={language}>
       <p className="gift-tax-sample-receipt__warning" role="note">{warning}</p>
       <header className="receipt-view__summary">
         <div className="receipt-view__summary-copy">
