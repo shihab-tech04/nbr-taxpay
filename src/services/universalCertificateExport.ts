@@ -36,7 +36,10 @@ export async function withCertificatePages<T>(paper:HTMLElement, consume:(pages:
       Object.assign(clone.style,{width:WIDTH+'px',maxWidth:WIDTH+'px',minWidth:WIDTH+'px',boxSizing:'border-box',margin:'0',height:'auto',overflow:'visible'});
       clone.querySelectorAll('.no-print,.payment-certificate-document__mobile-lines').forEach(node=>node.remove());
       const content=must<HTMLElement>(clone,selector);
-      if(!first)content.querySelector('.receipt-view__parties')?.remove();
+      if(!first){
+        content.querySelector('.receipt-view__parties')?.remove();
+        content.querySelector('.payment-certificate-document__total')?.remove();
+      }
       const body=must<HTMLTableSectionElement>(content,'table tbody');
       body.replaceChildren();
       const number=document.createElement('p');
@@ -51,7 +54,7 @@ export async function withCertificatePages<T>(paper:HTMLElement, consume:(pages:
     };
     let current=await page(true);
     for(const row of sourceRows){
-      const copy=row.cloneNode(true);
+      const copy=row.cloneNode(true) as HTMLTableRowElement;
       current.body.append(copy);
       if(current.clone.getBoundingClientRect().height>HEIGHT){
         copy.remove();

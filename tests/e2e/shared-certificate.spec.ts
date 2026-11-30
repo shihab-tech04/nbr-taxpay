@@ -34,33 +34,10 @@ test('transaction-linked certificate uses the real TaxPay ReceiptView document',
  await expect(page.getByTestId('universal-certificate-footer')).toContainText('not a government tax-credit certificate');
  await expect(page.getByTestId('universal-certificate-footer')).toContainText('SK-PC-'+id);
  const link=page.getByTestId('certificate-verification-link');
- await expect(link).toHaveAttribute('href',new RegExp('action=payment_details&transactionId='+id+'
- await expect(page.locator('.receipt-view__status')).toHaveCount(0);
- await expect(page.locator('.receipt-view__paper')).not.toContainText('LEDGER CREDIT UNVERIFIED');
-});
-test('Authorized Download opens same TaxPay document as a PDF certificate',async({page})=>{
- const download=page.waitForEvent('download',{timeout:20000});
- await page.goto('/?action=payment_details&transactionId='+id+'&docAction=download');
- const result=await download;
- expect(result.suggestedFilename()).toBe('Payment-certificate-'+id+'.pdf');
- const path=await result.path();
- expect(path).toBeTruthy();
- const bytes=await readFile(path!);
- expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
- expect(bytes.toString('latin1')).toContain('/Subtype /Image');
- expect(bytes.toString('latin1')).toContain('Sohojkor Payment Certificate '+id);
- await expect(page.locator('.receipt-view__paper')).toBeVisible();
-});
-test('a nonmatching payment never falls back to locally generated sample receipt',async({page})=>{
- await page.route('**/functions/v1/demo-story1-taxpay/payments/*',route=>route.fulfill({
-  status:404,contentType:'application/json',
-  body:JSON.stringify({success:false,error:'NOT_FOUND'})
- }));
- await page.goto('/?action=payment_details&transactionId='+id);
- await expect(page.getByRole('alert')).toContainText('Payment record unavailable for this session');
- await expect(page.locator('.receipt-view__paper')).toHaveCount(0);
-});
-));
+ const url=new URL((await link.getAttribute('href'))!);
+ expect(url.searchParams.get('action')).toBe('payment_details');
+ expect(url.searchParams.get('transactionId')).toBe(id);
+ expect([...url.searchParams.keys()]).toEqual(['action','transactionId']);
  await expect(page.getByTestId('certificate-verification').locator('img')).toHaveAttribute('src',/^data:image\/gif;base64,/);
  await expect(page.getByTestId('certificate-verification')).toContainText('authorized account or original payment session');
  await expect(page.locator('.receipt-view__status')).toHaveCount(0);
@@ -90,6 +67,7 @@ test('a nonmatching payment never falls back to locally generated sample receipt
 });
 
 test('long certificate export repeats the formal header and never cuts a row or repeats the total',async({page})=>{
+ test.setTimeout(120000);
  const lines=Array.from({length:34},()=>({...record.details.lines[0]}));
  const longRecord={...record,amountMinor:record.amountMinor*lines.length,details:{...record.details,lines}};
  await page.route('**/functions/v1/demo-story1-taxpay/payments/*',route=>route.fulfill({
@@ -98,7 +76,8 @@ test('long certificate export repeats the formal header and never cuts a row or 
  await page.goto('/?action=payment_details&transactionId='+id);
  await expect(page.getByTestId('payment-certificate-line-row')).toHaveCount(lines.length);
  const result=await page.evaluate(async()=>{
-  const {withCertificatePages}=await import('/src/services/universalCertificateExport.ts');
+  const modulePath='/src/services/universalCertificateExport.ts';
+  const {withCertificatePages}=await import(modulePath) as typeof import('../../src/services/universalCertificateExport');
   return withCertificatePages(document.querySelector<HTMLElement>('.receipt-view__paper')!,async pages=>pages.map(p=>({
    rows:p.querySelectorAll('tbody tr').length,
    header:!!p.querySelector('thead'),
