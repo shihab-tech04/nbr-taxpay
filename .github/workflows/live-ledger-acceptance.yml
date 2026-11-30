@@ -1,0 +1,42 @@
+name: R11 hosted ledger geometry and safety
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'scripts/verify-live-ledger.mjs'
+      - '.github/workflows/live-ledger-acceptance.yml'
+  workflow_run:
+    workflows: ['TaxPay - build and GitHub Pages']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-ledger:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install chromium --only-shell
+      - name: Verify actual hosted owner-scoped ledger read-only
+        env:
+          TAXPAY_LIVE_URL: https://shihab-tech04.github.io/nbr-taxpay/
+        run: node scripts/verify-live-ledger.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-ledger-${{ github.run_id }}
+          path: test-results/live-ledger-*.png
+          retention-days: 3
+          if-no-files-found: warn
