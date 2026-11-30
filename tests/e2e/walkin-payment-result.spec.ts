@@ -99,5 +99,5 @@ test('guest result invitation navigates to existing sign-in, with no automatic p
   const dialog = await reachWalkInResult(page, 'en');
   await expect(dialog.getByTestId('walkin-result-benefits')).toContainText('not automatically linked');
   await dialog.getByTestId('walkin-result-benefits').getByRole('button', {name:'Log In'}).click();
-  await expect(page.getByRole('dialog', {name:/Sign In To Your .* Account/})).toBeVisible();
+  await expect(page.getByRole('dialog', {name:'Login to your sohojkor account'})).toBeVisible();
 });

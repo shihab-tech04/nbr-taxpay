@@ -49,7 +49,7 @@ test('public mobile shared navigation keeps public information, EN/BN, and acces
  await menu.click();
  const sheet=page.getByRole('dialog',{name:'Services & menu'});
  await expect(sheet.getByRole('button',{name:'Help'})).toBeVisible();
- await expect(sheet.getByRole('button',{name:'Sign in'})).toBeVisible();
+ await expect(sheet.getByRole('button',{name:'Login'})).toBeVisible();
  await page.keyboard.press('Escape');
  await expect(sheet).toHaveCount(0);
  await expect(menu).toBeFocused();

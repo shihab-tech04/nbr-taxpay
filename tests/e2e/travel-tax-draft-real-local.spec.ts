@@ -72,7 +72,7 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox', { name: 'User ID' }).fill(id);
     await page.getByLabel('Password', { exact: true }).fill(id);
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
   };
   const openAccount = async (id: LocalAccount): Promise<Page> => {
