@@ -370,7 +370,7 @@ try {
       await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
       await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
       await expect(ledger).not.toContainText('DEMO-PAY-');
-      console.log('PASS ' + language + ' real User1 ledger: seven-column recorded-only view, owner-scoped lifecycle, simulation-only balances, filters, pagination, recovery and responsive layout.');
+      console.log('PASS ' + language + ' hosted User1 preview ledger: seven-column recorded-only view, owner-scoped lifecycle, simulation-only balances, filters, pagination, recovery and responsive layout.');
     }
   } catch (error) {
     runError = error;
