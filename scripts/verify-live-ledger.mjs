@@ -64,12 +64,16 @@ try{
    action:new URL(location.href).searchParams.get('action'),
    headerCount:document.querySelectorAll('.citizen-header').length,
    headerClass:document.querySelector('.citizen-header')?.className??null,
+   headerDisplay:document.querySelector('.citizen-header')?getComputedStyle(document.querySelector('.citizen-header')).display:null,
    headerVisibility:document.querySelector('.citizen-header')?getComputedStyle(document.querySelector('.citizen-header')).visibility:null,
+   headerRects:document.querySelector('.citizen-header')?.getClientRects().length??0,
    languageControlCount:document.querySelectorAll('button.citizen-language').length,
-   languageControls:[...document.querySelectorAll('button.citizen-language')].map(el=>({
-    className:el.className,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,
-    hasClientRect:el.getClientRects().length>0
-   })),
+   languageControls:[...document.querySelectorAll('button.citizen-language')].map(el=>{
+    const chain=[];for(let node=el;node&&node!==document.documentElement;node=node.parentElement){
+     const style=getComputedStyle(node);chain.push({tag:node.tagName,className:typeof node.className==='string'?node.className:'',display:style.display,visibility:style.visibility,rects:node.getClientRects().length});
+    }
+    return {className:el.className,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,hasClientRect:el.getClientRects().length>0,chain};
+   }),
    workspaceCount:document.querySelectorAll('[data-testid="user1-synthetic-workspace"]').length,
    ledgerCount:document.querySelectorAll('[data-testid="event-tax-ledger"]').length,
    overlayCount:document.querySelectorAll('.citizen-overlay').length,
