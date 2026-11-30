@@ -31,6 +31,11 @@ try{
    await page.goto(route('ledger',lang),{waitUntil:'domcontentloaded',timeout:45000});
    const workspace=page.getByTestId('user1-synthetic-workspace');
    await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
+   // Signed-in language preference may take precedence over a direct URL parameter.
+   // Exercise the approved visible language control; never overwrite local storage.
+   if(lang==='bn' && await page.locator('.citizen-language.citizen-desktop-control').filter({hasText:'বাংলা'}).isVisible()){
+    await page.locator('.citizen-language.citizen-desktop-control').filter({hasText:'বাংলা'}).click();
+   }
    const panel=page.getByTestId('event-tax-ledger'),table=panel.getByTestId('event-ledger-table'),scroller=table.locator('..');
    await expect(panel).toBeVisible({timeout:30000});
    await expect(panel.getByText(lang==='bn'?'নথিভুক্ত লেজার কার্যক্রম':'Recorded ledger activity',{exact:true})).toBeVisible();
