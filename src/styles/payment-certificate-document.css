@@ -141,3 +141,14 @@
 .universal-certificate-capture .payment-certificate-document__footer {gap:5px;padding:6px 0 0!important;font-size:11px;line-height:1.4;}
 .universal-certificate-capture .payment-certificate-document__footer p {margin:0;}
 .universal-certificate-capture .payment-certificate-document__page-number {font-size:11px;text-align:right;line-height:1.35;}
+
+/* Gift review reuses the certificate structure without issuing a payment certificate. */
+.gift-tax-universal-sample .gift-tax-sample-receipt__fields {display:grid;gap:0;}
+.gift-tax-universal-sample .gift-tax-sample-receipt__fields>div {display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--citizen-border,#d4dce2);}
+.gift-tax-universal-sample .gift-tax-sample-receipt__fields dd {margin:0;text-align:right;overflow-wrap:anywhere;}
+.gift-tax-universal-sample .payment-certificate-document__table th {text-align:left;}
+.gift-tax-universal-sample .payment-certificate-document__table td:last-child {text-align:right;}
+.gift-tax-universal-sample .payment-certificate-document__page-number {text-align:right;}
+@media screen and (max-width:400px) {.gift-tax-universal-sample .gift-tax-sample-receipt__fields>div {grid-template-columns:minmax(0,1fr);gap:2px;}.gift-tax-universal-sample .gift-tax-sample-receipt__fields dd{text-align:left;}}
+.universal-certificate-capture .gift-tax-universal-sample .gift-tax-sample-receipt__fields>div {grid-template-columns:minmax(0,40%) minmax(0,1fr);padding:4px 0;}
+.universal-certificate-capture .gift-tax-universal-sample .gift-tax-sample-receipt__fields dd{text-align:right;}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Copy } from 'lucide-react';
 import { CertificateBrandHeader } from './CertificateBrandHeader';
 import { CertificateVerification } from './CertificateVerification';
+import { CertificateDocumentFooter } from './CertificateDocumentFooter';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
 import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../../services/paymentCertificateModel';
@@ -252,11 +253,11 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
         </div>
       </section>
 
-      <footer className="payment-certificate-document__footer border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-700" data-testid="universal-certificate-footer">
+      <CertificateDocumentFooter>
         <p>{labels.note}</p>
         <CertificateVerification transactionId={model.paymentTransactionId} language={language}/>
         <p className="font-mono-plex break-all">{model.certificateReference}</p>
-      </footer>
+      </CertificateDocumentFooter>
     </article>
   );
 };
