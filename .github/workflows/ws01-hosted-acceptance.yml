@@ -1,0 +1,49 @@
+name: WS01 exact hosted homepage verification
+on:
+  push:
+    branches: ['qa/ws01-hosted-833013d3']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install chromium --only-shell
+      - name: Require successful publication of exact Main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN=46373979829
+          for attempt in {1..60}; do
+            data="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN")"
+            test "$(jq -r .head_sha <<<"$data")" = 833013d387ef0a93401c025c609f131b90b05019
+            if [ "$(jq -r .status <<<"$data")" = completed ]; then
+              test "$(jq -r .conclusion <<<"$data")" = success
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --paginate | jq -s -e '[.[].jobs[] | select(.name == "Publish verified static build" and .conclusion == "success")] | length == 1'
+              echo "PASS: exact Main release and hosted readback succeeded"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Exact Main release has not completed" >&2
+          exit 1
+      - name: Verify hosted homepage EN/BN desktop and mobile
+        run: node scripts/verify-ws01-hosted.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ws01-hosted-833013d3
+          path: test-results/ws01-hosted/
+          if-no-files-found: warn
