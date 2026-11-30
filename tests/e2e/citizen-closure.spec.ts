@@ -21,8 +21,8 @@ async function switchTaxpayerToBangla(page: Page) {
 
 }
 
-test('root is a public information hub with a header Login and no payment action',async({page})=>{
- await page.goto('/');
+test('Original Home retains its public information hub and header Login',async({page})=>{
+ await page.goto('/?action=landing');
  await expect(page.locator('#public-home-title')).toBeVisible();
  await expect(page.locator('.public-home-header__tools .public-home-login-link--desktop')).toHaveAttribute('href','?action=taxpayer_login');
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
@@ -164,7 +164,7 @@ test('certificate previews stay non-official, match the selected type and locali
 
 
 test('home omits retired payment tutorial while keeping the full guest payment entry',async({page})=>{
- await page.goto('/');
+ await page.goto('/?action=landing');
  await expect(page.locator('#public-how-it-works, #public-faq')).toHaveCount(0);
  await expect(page.locator('.public-payment-path__steps > li')).toHaveCount(0);
  await expect(page.locator('.public-info-topic')).toHaveCount(0);

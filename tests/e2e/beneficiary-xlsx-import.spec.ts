@@ -82,7 +82,7 @@ test('Beneficiaries hides Excel import entry but keeps regular Add beneficiary',
 
 test('downloaded Beneficiaries Excel template opens in the supported import parser',async({page})=>{
   await setupGuestTransport(page);
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const result=await page.evaluate(async()=>{
     const mod=await import(('/src/services/beneficiaryExcel.ts' as string)) as {
       beneficiaryTemplate:()=>Blob;
@@ -121,7 +121,7 @@ test('signed-out Beneficiaries deep link requires taxpayer sign-in in Bengali an
 test('genuine compressed Excel with text TINs parses both rows without losing leading zeros',async({page})=>{
   await setupGuestTransport(page);
   const workbookBase64=readFileSync('tests/fixtures/beneficiary-two-rows.xlsx.base64','utf8').trim();
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const rows=await page.evaluate(async(base64)=>{
     const mod=await import(('/src/services/beneficiaryExcel.ts' as string)) as {
       parseBeneficiaryWorkbook:(file:File)=>Promise<{tin:string;name:string;sourceRow:number}[]>;

@@ -70,7 +70,7 @@ async function travelReview(page: Page) {
 
 test('guest submission and receipt use only synthetic references', async ({ page }) => {
   const submissions = await mockStoryPayments(page);
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   const ownPayer = dialog.locator('[data-payer-relationship="SELF"]');

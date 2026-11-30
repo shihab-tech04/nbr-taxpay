@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('account sign-in preserves tax and payer selections and resumes payment Step 1', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await payment.locator('[data-payer-relationship="SELF"]').click();
@@ -40,7 +40,7 @@ test('account sign-in preserves tax and payer selections and resumes payment Ste
 });
 
 test('guest payment bypasses login and continues to the standard four steps', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(payment, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -54,7 +54,7 @@ test('guest payment bypasses login and continues to the standard four steps', as
 });
 
 test('payment account login preserves payer and access on Back, errors and close', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await payment.locator('[data-payer-relationship="OTHER"]').click();
@@ -91,7 +91,7 @@ test('payment account login preserves payer and access on Back, errors and close
 
 test('progressive tax and access decisions stay on the same modal and require all choices', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   const next = payment.getByRole('button', { name: 'Continue', exact: true });

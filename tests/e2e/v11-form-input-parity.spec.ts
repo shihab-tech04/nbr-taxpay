@@ -3,7 +3,7 @@ import { fillTravelDetails } from './travel-tax-test-helper';
 import { expect, test } from '@playwright/test';
 
 test('payer relationship is required at entry and head choice is still validated in Step 2', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();

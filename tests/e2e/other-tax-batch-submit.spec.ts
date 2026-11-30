@@ -4,7 +4,7 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 import { recordWs1BrowserOrigin } from './ws1-browser-origin-evidence';
 
 async function openOtherTax(page: Page) {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const dialog = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
   return dialog;

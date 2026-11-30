@@ -13,7 +13,7 @@ test('payment amount matches the endpoint limit and preserves the last paisa', a
       status: 'SIMULATED_SUCCESS', mirrored: true, simulationOnly: true,
     }) });
   });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const dialog = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(dialog, 'TAX_WITH_RETURN');
   await dialog.locator('#guest-tin').fill('123456789012');
