@@ -30,6 +30,7 @@ import '../../styles/taxpay-unified-v3.css';
 // Gift Tax can open directly from signed-in navigation, without the public chooser.
 // Load the service-owned grid/control styles on every entry path.
 import '../../styles/other-tax-modal.css';
+import '../../styles/gift-tax-revised-journey.css';
 
 type Party = 'donor' | 'donee';
 type Person = {tin: string; name: string};
@@ -138,8 +139,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const changeClaim=(requested:boolean)=>{setClaimRequested(requested);if(!requested)setConfirmedRelationshipKey(null);};
   const changeDeclaredRole=(role:GiftTaxDeclaredRole)=>{if(role===declaredRole)return;
     setDeclaredRole(role);setConfirmedRelationshipKey(null);setClaimRequested(false);
-    setAdded(emptyParties());setSearched(emptyParties());setEditing({donor:false,donee:false});setTinInput({donor:'',donee:''});setLookupError({donor:'',donee:''});setLastRemoved(null);
-    setCommittedDoneeChoice('');setCommittedDoneeOther('');setDoneeChoice('');setDoneeOther('');
+    if(signedIn&&ownTin){
+      setAdded(current=>({...current,donor:null}));setSearched(current=>({...current,donor:null}));setEditing(current=>({...current,donor:false}));setTinInput(current=>({...current,donor:''}));setLookupError(current=>({...current,donor:''}));setLastRemoved(null);
+    }
     setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);setPayerError(null);setPayerStageUsed(false);
   };
   const toggleRelationshipConfirmation=()=>{
@@ -176,7 +178,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if (party === 'donee') {setDoneeChoice(''); setDoneeOther('');}
   };
   const beginEdit = (party: Party) => {
-    if(party==='donor'&&ownDonor){changeDeclaredRole('facilitator');return;}
+    if(party==='donor'&&ownDonor)return;
     const current = added[party];
     if (!current) return;
     setEditing(states => ({...states, [party]: true}));
@@ -201,7 +203,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const removeParty = (party: Party) => {
     const current = added[party];
     if (!current) return;
-    if(party==='donor'&&ownDonor){changeDeclaredRole('facilitator');return;}
+    if(party==='donor'&&ownDonor)return;
     setConfirmedRelationshipKey(null);setClaimRequested(false);
     setLastRemoved({party, person: current,
       doneeChoice: committedDoneeChoice, doneeOther: committedDoneeOther});
@@ -258,6 +260,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       return;
     }
     setConfirmedRelationshipKey(null);setClaimRequested(false);
+    if(party==='donor'&&added.donor?.tin!==match.tin&&!signedIn&&declaredRole==='donor'){
+      setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);
+    }
     setAdded(current => ({...current, [party]: match}));
     setEditing(states => ({...states, [party]: false}));
     // Preserve recovery of the other party unless the new selection makes it invalid.
@@ -297,8 +302,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(journey?.showPaymentRemarks){
       const suggestedName=signedIn?ownName:declaredRole==='donor'?added.donor?.name??'':'';
       const suggestedTin=signedIn?ownTin??'':declaredRole==='donor'?added.donor?.tin??'':'';
-      const nextName=suggestedName||payerName;
-      const nextTin=suggestedTin||payerTin;
+      const nextName=payerName||suggestedName;
+      const nextTin=payerTin||suggestedTin;
       setPayerName(nextName);setPayerTin(nextTin);
       const ready=nextName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!nextTin||/^\d{12,13}$/.test(nextTin));
       const next=deriveGiftTaxJourney(breakdown?.taxMinor??null,ready);
@@ -336,7 +341,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     setPayerError(null);setFormError('');return true;
   };
   const proceedToApprovedChannel=()=>{
-    if(estimatedTax===0){void attemptSimulatedPayment();return;}
+    if(estimatedTax===0){setFormError(t('Gift Tax certificate issuance is not configured. No certificate or payment has been created.','দানকর সনদ ইস্যুর ব্যবস্থা চালু নেই। কোনো সনদ বা পেমেন্ট তৈরি হয়নি।'));return;}
     if(!payerFieldsValid){setStep(5);setPayerStageUsed(true);return;}
     setCheckoutOpen(true);
   };
@@ -370,7 +375,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       ...(taxMinor>0?{payer:{name:payerName.trim(),phone:receiptPhone,email:receiptEmail.trim(),noticeReference:'',tin:payerTin}}:{}),
     };
     setPaymentInput(nextInput);
-    if(taxMinor>0 && (!paymentChannel || !paymentMethod || !paymentAcknowledged)) {
+    if(taxMinor>0 && (!payerFieldsValid || !paymentChannel || !paymentMethod || !paymentAcknowledged)) {
       setFormError(t('Choose a payment channel and confirm the simulation details.', 'পেমেন্ট মাধ্যম বেছে নিয়ে সিমুলেশনের তথ্য নিশ্চিত করুন।'));
       setCheckoutOpen(true);return;
     }
@@ -405,7 +410,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           <small>{maskTinForDisplay(value.tin)}</small>
           {party === 'donee' && committedDoneeChoice && <span className="gift-tax-identity-card__relationship">{beneficiaryFinalTagLabel(committedDoneeClass.tag || null, committedDoneeClass.relationship || null, language, committedDoneeOther) ?? doneeClassLabel}</span>}
         </div>
-        {removable && <button type="button" className="unified-taxpayer-workspace__remove gift-tax-identity-card__remove"
+        {removable && !(party==='donor'&&ownDonor) && <button type="button" className="unified-taxpayer-workspace__remove gift-tax-identity-card__remove"
           aria-label={t('Remove ', 'সরান: ') + title} title={t('Remove from this payment', 'এই পেমেন্ট থেকে সরান')}
           onClick={() => removeParty(party)}><Trash2 size={17} aria-hidden="true" /></button>}
       </div>
@@ -440,7 +445,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       {confirmed && !editing[party] ? <div className="gift-tax-confirmed-person" data-testid={'gift-confirmed-' + party}>
         <div className="gift-tax-confirmed-person__content">
           <div className="min-w-0"><strong className="block break-words">{confirmed.name}</strong><span className="text-sm">{maskTinForDisplay(confirmed.tin)}</span></div>
-          <button type="button" className={secondaryClass} onClick={() => beginEdit(party)}>{t('Change','পরিবর্তন করুন')}</button>
+          <button type="button" className={secondaryClass} onClick={() => party==='donor'&&ownDonor?changeDeclaredRole('facilitator'):beginEdit(party)}>{party==='donor'&&ownDonor?t('Change role','ভূমিকা পরিবর্তন করুন'):t('Change','পরিবর্তন করুন')}</button>
         </div>
       </div> : <>
         {editing[party] && <div className="gift-tax-editing-notice" role="status">
@@ -520,7 +525,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     </div>;
 
   const selectedCount = Number(Boolean(added.donor)) + Number(Boolean(added.donee));
-  const progressTotal=payerStageUsed||step===5?4:3;
+  const progressTotal=(payerStageUsed||step===5||(step===2&&journey?.nextAfterGift==='payer'))?4:3;
   const progressCurrent=step===5?3:step===3?progressTotal:step;
   const roleControls=(mode:'role'|'exemption')=><GiftTaxRoleExemptionControls mode={mode} language={language} role={declaredRole} onRoleChange={changeDeclaredRole} claimRequested={claimRequested} onClaimChange={changeClaim} eligibility={relationshipEligibility} confirmed={relationshipExempt} canConfirm={confirmationKey!==null} onConfirm={toggleRelationshipConfirmation}/>;
   return <><TaxPayModal title={step === 4 ? t('Payment result','পেমেন্টের ফলাফল')
@@ -560,7 +565,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           void attemptSimulatedPayment();
         }} disabled={paymentBusy || (checkoutOpen && (estimatedTax??0)>0 && (!paymentChannel || !paymentMethod || !paymentAcknowledged))}
         aria-busy={paymentBusy}>
-        {estimatedTax === 0 ? t('Finish no-tax review','করবিহীন পর্যালোচনা শেষ করুন')
+        {estimatedTax === 0 ? t('Generate Certificate','সনদ তৈরি করুন')
           : checkoutOpen ? t('Confirm sample payment','নমুনা পেমেন্ট নিশ্চিত করুন')
           : t('Make Payment','পেমেন্ট করুন')}
         <ArrowRight size={18} aria-hidden="true" />
@@ -591,19 +596,19 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         <div className="gift-tax-details-intro"><h2 className="unified-taxpayer-workspace__heading">{t('Gift & tax information', 'দান ও করের তথ্য')}</h2>
           <p className="unified-taxpayer-workspace__subheading">{t('Enter and review the details of the gift.', 'দানের বিবরণ লিখুন ও যাচাই করুন।')}</p></div>
         <div className="gift-tax-details-grid">
-          <div><label htmlFor="gift-tax-amount" className="gift-tax-field-label">{t('Gift amount (৳)', 'দানের পরিমাণ (৳)')} *</label>
-            <input id="gift-tax-amount" className={inputClass} inputMode="decimal" autoComplete="off" placeholder="2500000"
-              value={giftAmount} required aria-invalid={invalidGiftField === 'amount'}
-              aria-describedby={invalidGiftField === 'amount' ? 'gift-tax-amount-error' : undefined}
-              onChange={event => {setGiftAmount(event.target.value);setFormError('');setInvalidGiftField(null);}} />
-            {invalidGiftField === 'amount' && <p id="gift-tax-amount-error" role="alert"
-              className="unified-taxpayer-workspace__error">{formError}</p>}</div>
           <div><label htmlFor="gift-tax-date" className="gift-tax-field-label">{t('Date of gift', 'দানের তারিখ')} *</label>
             <input id="gift-tax-date" className={inputClass} type="date" max={localToday()}
               value={dateOfGift} required aria-invalid={invalidGiftField === 'date'}
               aria-describedby={invalidGiftField === 'date' ? 'gift-tax-date-error' : undefined}
               onChange={event => {setDateOfGift(event.target.value);setFormError('');setInvalidGiftField(null);}} />
             {invalidGiftField === 'date' && <p id="gift-tax-date-error" role="alert"
+              className="unified-taxpayer-workspace__error">{formError}</p>}</div>
+          <div><label htmlFor="gift-tax-amount" className="gift-tax-field-label">{t('Gift amount (৳)', 'দানের পরিমাণ (৳)')} *</label>
+            <input id="gift-tax-amount" className={inputClass} inputMode="decimal" autoComplete="off" placeholder="2500000"
+              value={giftAmount} required aria-invalid={invalidGiftField === 'amount'}
+              aria-describedby={invalidGiftField === 'amount' ? 'gift-tax-amount-error' : undefined}
+              onChange={event => {setGiftAmount(event.target.value);setFormError('');setInvalidGiftField(null);}} />
+            {invalidGiftField === 'amount' && <p id="gift-tax-amount-error" role="alert"
               className="unified-taxpayer-workspace__error">{formError}</p>}</div>
           <div className="gift-tax-details-grid__full"><span className="gift-tax-field-label">{t('Assessment Year','করবর্ষ')}</span><output className="block text-sm" data-testid="gift-details-assessment-year">{assessmentYear??'—'}</output></div>
         </div>
@@ -813,6 +818,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               {line(t('Payment Remarks / Invoice Reference','পেমেন্টের মন্তব্য / ইনভয়েস রেফারেন্স'),remarks||'—')}
             </dl>
           </section>}
+          {formError&&<p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
           <p role="status" className="gift-tax-preview-notice" data-testid="gift-tax-review-complete">
             {t('Simulation only. No money was charged, and no official challan or donor credit has been created.',
               'শুধু সিমুলেশন। কোনো টাকা কাটা হয়নি এবং সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।')}
