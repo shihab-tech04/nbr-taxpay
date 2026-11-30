@@ -1,0 +1,11 @@
+/* WS02: Gift Tax-only responsive geometry. Leave shared modal and other payments unchanged. */
+@media (min-width: 901px) {
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .payment-flow-embedded__content > .payment-form-layout {
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  }
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-entry-form"] .payment-form-layout__sections {
+    display: flex; flex-direction: column; gap: 0;
+  }
+}
+.taxpay-citizen-shell .gift-tax-confirmed-person__content { min-width: 0; }
+.taxpay-citizen-shell .gift-tax-preview .gift-tax-approved-extra dd { overflow-wrap: anywhere; }
