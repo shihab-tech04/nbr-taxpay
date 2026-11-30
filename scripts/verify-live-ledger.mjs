@@ -173,11 +173,11 @@ try {
 
   try {
     await page.goto(route('taxpayer_login'), { waitUntil: 'domcontentloaded', timeout: 45000 });
-    const dialog = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+    const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
     await expect(dialog).toBeVisible({ timeout: 30000 });
     await dialog.getByRole('textbox', { name: 'User ID' }).fill('user1');
     await dialog.getByLabel('Password', { exact: true }).fill('user1');
-    await dialog.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Login', exact: true }).click();
 
     const otp = dialog.getByTestId('demo-otp-input');
     await expect.poll(

@@ -9,13 +9,13 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   try{
    await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
-   const sign=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+   const sign=page.getByRole('dialog',{name:'Login to your sohojkor account'});
    await sign.getByRole('textbox',{name:'User ID'}).fill(id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const unread=page.waitForResponse(r=>{try{return r.ok()&&r.url().includes('/taxpay-guest-beneficiaries')&&r.request().postDataJSON()?.action==='received-notices-unread';}catch{return false;}},{timeout:45000});
    // Attach rejection handling immediately: a failed login must not leave a rejected listener unhandled.
    unread.catch(()=>{});
-   await sign.getByRole('button',{name:'Sign In',exact:true}).click();
+   await sign.getByRole('button',{name:'Login',exact:true}).click();
    const otp=sign.getByTestId('demo-otp-input');
    await expect.poll(async()=>await otp.isVisible().catch(()=>false)||/action=taxpayer_home/.test(page.url()),{timeout:15000}).toBe(true);
    if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await sign.getByRole('button',{name:'Verify code'}).click();}

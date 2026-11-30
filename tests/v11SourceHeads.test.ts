@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { filterV11Heads, getVerifiedHeadReferences, isV11HeadReviewBlocked, V11_HEAD_GROUPS, V11_HEAD_SOURCE, V11_SOURCE_HEADS } from '../src/data/v11SourceHeads.ts';
+import { formatSourceHeadSection, filterV11Heads, getVerifiedHeadReferences, isV11HeadReviewBlocked, V11_HEAD_GROUPS, V11_HEAD_SOURCE, V11_SOURCE_HEADS } from '../src/data/v11SourceHeads.ts';
 
 const baselineBytes = readFileSync(new URL('../reference/v11_original_170_heads_UNVERIFIED.json', import.meta.url));
 const baseline = JSON.parse(baselineBytes.toString('utf8'));
@@ -53,4 +53,13 @@ test('legacy prototype code is never silently promoted into statutory crosswalk'
     assert.equal(refs.verifiedAct2023Section, null);
     assert.equal(refs.verifiedAcsEconomicCode, null);
   }
+});
+
+
+test('M-07 renders original section references with Sec. without changing source catalogue',()=>{
+  for(const code of ['74','64','68A','68B','63','135','52(1)(a)']) assert.equal(formatSourceHeadSection(code),'Sec. '+code);
+  assert.equal(formatSourceHeadSection(undefined),'—');
+  assert.equal(V11_SOURCE_HEADS.find(head=>head.id===125)?.codeEn,'74');
+  assert.equal(V11_SOURCE_HEADS.find(head=>head.id===125)?.en,'Tax with return');
+  assert.equal(getVerifiedHeadReferences(V11_SOURCE_HEADS[124]).verifiedAct2023Section,null);
 });
