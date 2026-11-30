@@ -1,5 +1,7 @@
 import React from 'react';
 import { Copy } from 'lucide-react';
+import { SiteLogo } from '../layout/SiteLogo';
+import nbrArtwork from '../../assets/nbr-original-ws01.png';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
 import { buildPaymentCertificateModel } from '../../services/paymentCertificateModel';
@@ -91,13 +93,18 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
   return (
     <article className="payment-certificate-document space-y-4" data-testid="payment-certificate-document"
       aria-label={labels.title}>
-      <header className="receipt-view__summary">
-        <div className="receipt-view__summary-copy">
-          <p className="receipt-view__eyebrow">Sohojkor</p>
-          <h3>{labels.title}</h3>
-          <p className="receipt-view__summary-subtitle">{bn ? model.serviceBn : model.serviceEn}</p>
+      <header className="payment-certificate-document__header" data-testid="universal-certificate-header">
+        <div className="payment-certificate-document__brand-row">
+          <img className="payment-certificate-document__nbr" src={nbrArtwork} alt={bn ? "জাতীয় রাজস্ব বোর্ড, বাংলাদেশ" : "National Board of Revenue, Bangladesh"} width={793} height={157}/>
+          <div className="payment-certificate-document__heading">
+            <h3>{labels.title}</h3>
+            <p>{bn ? model.serviceBn : model.serviceEn}</p>
+            {model.assessmentYears.length > 0 && <p>{labels.assessmentYear}: {model.assessmentYears.join(", ")}</p>}
+          </div>
+          <SiteLogo className="payment-certificate-document__logo" alt={bn ? "সহজকর" : "Sohojkor"} crossOrigin="anonymous"/>
         </div>
-        <div className="receipt-view__amount">
+        {receipt.isSimulatedDemo && <p className="payment-certificate-document__simulation" data-testid="certificate-simulation-disclaimer">{bn ? "শুধু সিমুলেশন — প্রকৃত কর পরিশোধের প্রমাণ নয়" : "SIMULATION ONLY — not proof of actual tax payment"}</p>}
+        <div className="receipt-view__amount payment-certificate-document__total">
           <span>{labels.total}</span>
           <strong data-testid="payment-certificate-total">{formatCurrency(model.totalMinor / 100, language)}</strong>
         </div>
@@ -246,8 +253,10 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-700">
-        {labels.note}
+      <footer className="payment-certificate-document__footer border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-700" data-testid="universal-certificate-footer">
+        <p>{labels.note}</p>
+        <p>{bn ? "সংযুক্ত পেমেন্ট রেকর্ড যাচাইয়ের জন্য অনুমোদিত সহজকর অ্যাকাউন্টে সনদ রেফারেন্স ব্যবহার করুন।" : "Use the certificate reference in the authorized Sohojkor account to review the linked payment record."}</p>
+        <p className="font-mono-plex break-all">{model.certificateReference}</p>
       </footer>
     </article>
   );

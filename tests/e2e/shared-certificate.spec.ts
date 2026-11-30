@@ -29,6 +29,10 @@ test('transaction-linked certificate uses the real TaxPay ReceiptView document',
  await expect(page.locator('.receipt-view__paper')).toContainText(id);
  await expect(page.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+id);
  await expect(page.locator('.receipt-view__paper').getByRole('heading', {name:'Payment Certificate'})).toBeVisible();
+ await expect(page.getByTestId('universal-certificate-header')).toBeVisible();
+ await expect(page.getByTestId('certificate-simulation-disclaimer')).toContainText('SIMULATION ONLY');
+ await expect(page.getByTestId('universal-certificate-footer')).toContainText('not a government tax-credit certificate');
+ await expect(page.getByTestId('universal-certificate-footer')).toContainText('SK-PC-'+id);
  await expect(page.locator('.receipt-view__status')).toHaveCount(0);
  await expect(page.locator('.receipt-view__paper')).not.toContainText('LEDGER CREDIT UNVERIFIED');
 });
