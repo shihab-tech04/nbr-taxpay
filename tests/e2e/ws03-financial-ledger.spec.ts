@@ -35,3 +35,51 @@ test('WS03 EN/BN financial ledger does not horizontally overflow desktop',async(
     expect(overflow).toBeLessThanOrEqual(2);
   }
 });
+
+test('WS03 pagination resets and lifecycle retains recorded-only references',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/tests/fixtures/ws03-ledger.html');
+  const ledger=page.getByTestId('event-tax-ledger');
+  const table=ledger.getByTestId('financial-ledger-table');
+  await ledger.getByRole('button',{name:'Next',exact:true}).click();
+  await expect(ledger.getByRole('button',{name:'Page 2',exact:true})).toHaveAttribute('aria-current','page');
+  await ledger.getByLabel('Rows per page').selectOption('20');
+  await expect(table.locator('tbody tr')).toHaveCount(13);
+  await ledger.getByLabel('Rows per page').selectOption('10');
+  await expect(ledger.getByRole('button',{name:'Previous',exact:true})).toBeDisabled();
+  await expect(table.locator('tbody tr')).toHaveCount(10);
+  for(const label of ['Payments','Refunds','Adjustments','Corrections','Penalties','Reversals']){
+    await ledger.getByRole('button',{name:label,exact:true}).click();
+    await expect(table.locator('tbody tr')).toHaveCount(0);
+  }
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  await expect(ledger.getByTestId('event-ledger-table')).toContainText('Recorded-only evidence');
+  await expect(ledger.getByTestId('event-ledger-table')).toContainText('TEST-ONLY');
+});
+
+test('WS03 verified law tooltip hover, keyboard and touch does not resize row',async({page,browser})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/tests/fixtures/ws03-ledger.html');
+  const row=page.getByTestId('financial-ledger-table').locator('tbody tr').first();
+  const button=row.getByTestId('ledger-law-info');
+  const before=await row.boundingBox();
+  await button.hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  expect(await row.boundingBox()).toEqual(before);
+  await page.mouse.move(0,0);
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await button.focus();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  const context=await browser.newContext({viewport:{width:375,height:812},hasTouch:true,isMobile:true});
+  try {
+    const mobile=await context.newPage();
+    await mobile.goto(new URL('/tests/fixtures/ws03-ledger.html',page.url()).href);
+    await expect(mobile.getByTestId('financial-ledger-table')).toBeHidden();
+    const card=mobile.locator('.taxpay-mobile-table-card').first();
+    await card.getByTestId('ledger-law-info').tap();
+    await expect(mobile.getByRole('tooltip')).toBeVisible();
+    expect(await mobile.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  } finally {await context.close();}
+});
