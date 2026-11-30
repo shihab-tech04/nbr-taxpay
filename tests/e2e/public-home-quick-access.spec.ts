@@ -20,7 +20,7 @@ test('All Tax Payments benefit opens the approved parallel chooser', async ({ pa
   await expect(dialog.getByText('User ID')).toBeVisible();
   await expect(dialog.getByText('Password', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Sign In to Pay Tax' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Login' })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
   await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer Information');
   await expect(dialog.getByRole('progressbar', { name: 'Payment progress' })).toHaveAttribute('aria-valuemax', '3');

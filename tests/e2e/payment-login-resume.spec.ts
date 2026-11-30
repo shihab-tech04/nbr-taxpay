@@ -16,12 +16,12 @@ test('account sign-in preserves tax and payer selections and resumes payment Ste
   await expect(page.locator('.taxpayer-login-backdrop')).toHaveCount(0);
   await expect(login.locator('.taxpayer-login-dialog--embedded')).toBeVisible();
   await expect(login.getByRole('textbox', { name: 'User ID' })).toBeFocused();
-  await expect(login.getByRole('button', { name: 'Sign In' })).toBeDisabled();
+  await expect(login.getByRole('button', { name: 'Login' })).toBeDisabled();
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
-  await expect(login.getByRole('button', { name: 'Sign In' })).toBeDisabled();
+  await expect(login.getByRole('button', { name: 'Login' })).toBeDisabled();
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await expect(login.getByRole('button', { name: 'Sign In' })).toBeEnabled();
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await expect(login.getByRole('button', { name: 'Login' })).toBeEnabled();
+  await login.getByRole('button', { name: 'Login' }).click();
 
   await expect(login).toHaveCount(0);
   await expect(payment).toBeVisible();
@@ -66,7 +66,7 @@ test('payment account login preserves payer and access on Back, errors and close
   await expect(login.locator('.taxpayer-login-dialog--embedded')).toBeVisible();
   await login.getByRole('textbox', { name: 'User ID' }).fill('invalid-user');
   await login.getByLabel('Password', { exact: true }).fill('incorrect');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login.getByRole('alert')).toContainText('Incorrect User ID or password');
 
   await login.getByRole('button', { name: 'Back' }).click();
@@ -76,7 +76,7 @@ test('payment account login preserves payer and access on Back, errors and close
   await payment.getByRole('button', { name: 'Continue', exact: true }).click();
   const retry = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
   await expect(retry.getByRole('textbox', { name: 'User ID' })).toHaveValue('');
-  await expect(retry.getByRole('button', { name: 'Sign In' })).toBeDisabled();
+  await expect(retry.getByRole('button', { name: 'Login' })).toBeDisabled();
   // The first Escape dismisses the 55-account suggestions; the second closes
   // the parent Pay Tax modal. Keep the approved selections on Back and retry.
   const userId=retry.getByRole('textbox', { name: 'User ID' });

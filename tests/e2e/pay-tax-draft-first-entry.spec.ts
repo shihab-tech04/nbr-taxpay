@@ -3,10 +3,10 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 
 test('signed-in Pay Tax offers saved drafts before original journey and restores the selected form', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user28');
   await login.getByLabel('Password', { exact: true }).fill('user28');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
 
   await page.goto('/?action=landing');
@@ -144,10 +144,10 @@ test('dashboard Pay Tax draft action typography uses body role in EN and BN at n
   test.skip(info.project.name !== 'desktop-1280', 'One session covers explicit mobile and desktop widths');
   test.setTimeout(120000);
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', {name: 'Sign In To Your Sohojkor Account'});
+  const login = page.getByRole('dialog', {name: 'Login to your sohojkor account'});
   await login.getByRole('textbox', {name: 'User ID'}).fill('user1');
   await login.getByLabel('Password', {exact: true}).fill('user1');
-  await login.getByRole('button', {name: 'Sign In'}).click();
+  await login.getByRole('button', {name: 'Login'}).click();
   await expect(login).toHaveCount(0);
   for (const width of [320, 375, 786, 1280]) {
     for (const lang of ['en', 'bn']) {

@@ -45,8 +45,8 @@ export function TaxpayerLoginFooter({ formId, disabled, language, paymentEntryLa
     :step==='success'
       ?(language==='bn'?'সাইন ইন হচ্ছে…':'Signing in…')
       :paymentEntryLabel
-        ?(language==='bn'?'কর পরিশোধ করতে সাইন ইন করুন':'Sign In to Pay Tax')
-        :(language==='bn'?'সাইন ইন':'Sign In');
+        ?(language==='bn'?'কর পরিশোধ করতে সাইন ইন করুন':'Login')
+        :(language==='bn'?'সাইন ইন':'Login');
   return <div className="tax-service-choice__actions taxpayer-login-actions">
     <button data-testid="taxpayer-login-submit" className="tax-service-choice__continue" type="submit" form={formId} disabled={disabled}>
       {label} <ArrowRight size={18} aria-hidden="true" />
@@ -193,7 +193,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
 
   const returnToCredentials=()=>{setStep('credentials');setOtpCode('');setError(null);};
 
-  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন` : `Sign In To Your ${taxpayerBrandName(language)} Account`;
+  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন` : 'Login to your sohojkor account';
   const content = <section className="taxpayer-login-dialog taxpayer-login-dialog--embedded">
       <form id={embedded ? 'taxpay-embedded-login-form' : 'taxpay-standalone-login-form'}
         data-demo-login-step={step} onSubmit={submit} noValidate>

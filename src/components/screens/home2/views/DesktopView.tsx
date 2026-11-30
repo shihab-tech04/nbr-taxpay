@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, CalendarCheck, FilePen, Globe, MessageCircle,
 import { Slider2 } from '../Slider2'
 import { HeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
-import { HistoryRecordInfo, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
+import { HistoryRecordInfo, Home2HelpMenu, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 const hover = 'transition duration-200 hover:ring-black/10 hover:shadow-[0_12px_28px_-18px_rgba(15,29,52,0.35)]'
 export function DesktopView({ c, onToggleLang, onAction, onSearch, signedIn, sliderPaused }: ViewProps) {
@@ -27,9 +27,8 @@ return <div className="flex min-h-screen flex-col bg-[#f4f6fa]"><header role="ba
 </Tile><Tile delay={140} className="flex flex-1 flex-col"><div className={"relative flex flex-1 flex-col justify-between gap-5 overflow-hidden bg-[#cce4eb] p-6 " + surface}>
  <LineArt name="guide" accent="#acd0dc" className="absolute top-4 right-4 size-16 text-[#162d53]" />
  <div className="relative pr-20"><h3 className="text-[18px] leading-tight font-bold tracking-[-0.015em]">{c.help.title}</h3><p className="mt-1.5 text-[13px] leading-snug text-[#3e4b62]">{c.help.body}</p></div>
- <div className="relative grid grid-cols-2 gap-2">
-   <button data-testid="home2-guide-action" onClick={open('guide')} className="home2-press flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-semibold ring-1 ring-black/5 hover:bg-white/80">{c.help.guide} <ArrowRight className="size-4 shrink-0" /></button>
-   <button data-testid="home2-chat-action" onClick={open('help')} className="home2-press flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-white/50 px-3 text-[13px] font-semibold ring-1 ring-black/5 hover:bg-white/80"><MessageCircle className="size-4 shrink-0" /> {c.help.chat}</button>
+ <div className="relative">
+   <button type="button" data-testid="home2-other" onClick={open('other')} className="home2-press flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-semibold ring-1 ring-black/5 hover:bg-white/80">{c.otherTax}<ArrowRight className="size-4 shrink-0" /></button>
  </div>
 </div></Tile></div></section>
 <section className="home2-v2-type mt-12" aria-labelledby="features-title"><Tile delay={200} className="mb-5 flex items-center justify-between gap-6"><h2 id="features-title" className="min-w-0 text-[28px] leading-tight font-bold tracking-[-0.025em]">{c.section.title}</h2><button type="button" data-testid="home2-dashboard-action" onClick={open('login')} className="home2-press group flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-[14px] font-semibold text-[#244d8f] ring-1 ring-[#dfe5ee] transition hover:bg-[#f7f9fd] hover:text-[#162d53]">{signedIn ? (c.langSwitch === 'English' ? 'ড্যাশবোর্ড দেখুন' : 'Open dashboard') : c.section.cta}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" /></button></Tile>
@@ -56,7 +55,7 @@ return <div className="flex min-h-screen flex-col bg-[#f4f6fa]"><header role="ba
  <WideTile delay={480} art="shield" title={f.secure.title} body={f.secure.body} onClick={open('security')} tone="bg-[#cad8ef]" accent="#a5bce1" /></div></section></section>
 <footer role="contentinfo" className="home2-v2-type border-t border-[#dfe5ee] bg-white"><div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-8 py-5"><div className="flex items-center gap-4"><Logo /><span className="h-8 w-px bg-[#dfe5ee]" aria-hidden /><p className="max-w-[130px] text-[12px] leading-snug text-[#5d697e]">{c.footer.tagline}</p></div><nav aria-label="Footer" className="flex flex-wrap items-center gap-1">{links.map(l=><button key={l.label} onClick={open(l.action)} className="flex items-center gap-1 rounded-md px-3 py-1.5 text-[13px] font-medium text-[#3e4b62] transition hover:bg-[#f4f6fa] hover:text-[#0f1d34]">{l.label}{l.external&&<ArrowUpRight className="size-3.5" />}</button>)}<button onClick={open('report')} className="flex items-center gap-1 rounded-md px-3 py-1.5 text-[13px] font-medium text-[#3e4b62] transition hover:bg-[#f4f6fa] hover:text-[#0f1d34]">{c.nav.report}</button></nav><div className="text-[12px] text-[#5f6880]"><p>{c.footer.copyright}</p></div>
 </div></footer>
-<button onClick={open('help')} className="home2-v2-type home2-press fixed right-6 bottom-6 z-30 flex h-11 items-center gap-2 rounded-full bg-white pr-4.5 pl-3.5 text-[13.5px] font-semibold text-[#1c3d70] shadow-[0_10px_28px_-12px_rgba(15,29,52,0.35)] ring-1 ring-[#dfe5ee] hover:bg-[#f4f7fc]"><MessageCircle className="size-[18px]" /> {c.nav.help}</button></div>}
+<Home2HelpMenu c={c} onAction={onAction} desktop triggerClass="home2-press flex h-11 items-center gap-2 rounded-full bg-white pr-4.5 pl-3.5 text-[13.5px] font-semibold text-[#1c3d70] shadow-[0_10px_28px_-12px_rgba(15,29,52,0.35)] ring-1 ring-[#dfe5ee] hover:bg-[#f4f7fc]"><MessageCircle className="size-[18px]" aria-hidden /> {c.nav.help}</Home2HelpMenu></div>}
 type TileProps = { art: LineArtName; title: string; body: string; onClick: () => void; tone: string; accent: string; delay: number }
 function MiniTile({art,title,body,onClick,tone,accent,delay}:TileProps){
  return <Tile delay={delay} className="col-span-3"><button onClick={onClick} className={"home2-press group relative flex h-full w-full flex-col overflow-hidden p-5 text-left "+surface+" "+tone+" "+hover}>
