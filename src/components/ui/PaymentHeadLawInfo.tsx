@@ -131,8 +131,8 @@ export function PaymentHeadLawInfo(props: Props) {
     </button>
     {open && createPortal(
       <span ref={tooltip} id={id} role="tooltip" data-testid={information?"gift-exemption-tooltip":isLedger?"ledger-law-tooltip":"payment-head-law-tooltip"}
-        data-law-status={reference ? 'reference-verified' : 'unverified'}
-        data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl}
+        data-law-status={reference ? 'reference-verified' : simulation?.historicalNotice ? 'historical-repealed' : 'unverified'}
+        data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl ?? simulation?.historicalNotice?.sourceUrl}
         className={"block rounded-lg border border-slate-200 bg-white p-3 text-left font-normal leading-relaxed text-slate-700 shadow-lg "+(information?"text-sm":"text-xs")}
         style={{position:'fixed',zIndex:3000,visibility:'hidden',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',...(information?{fontFamily:bn?"'Noto Sans Bengali', 'Poppins', sans-serif":"var(--font-text)"}:{})}}
         onPointerEnter={clearClose} onPointerLeave={scheduleClose}>
