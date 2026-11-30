@@ -19,6 +19,7 @@ assert.notEqual(new URL(sourceDb).port,new URL(officeDb).port);
 const hosts={original:'eyqhoavnitkrajvyqvxn.supabase.co',v2:'gmuhitmaynfhipcvbvkh.supabase.co',office:'ihbtabrvmyiwikqqbhrf.supabase.co'};
 const keys={original:'ab'.repeat(32),v2:'cd'.repeat(32)};
 const maker='80000000-0000-4000-8000-000000000011';
+const admin='a05f8fc6-a134-4a43-9b94-54881d858783';
 const t=v=>"'"+String(v).replaceAll("'","''")+"'";
 const j=v=>t(JSON.stringify(v))+'::jsonb';
 const u=v=>t(v)+'::uuid';
@@ -40,6 +41,7 @@ function rpc(origin,name,a={}){
   taxpay_demo_correction_list:'public.taxpay_demo_correction_list('+t(a.p_capability_hash)+','+Number(a.p_limit)+','+Number(a.p_offset)+')',
   taxpay_demo_correction_notices:'public.taxpay_demo_correction_notices('+t(a.p_capability_hash)+','+Number(a.p_limit)+','+Number(a.p_offset)+')',
   taxpay_demo_correction_office_decision:'public.taxpay_demo_correction_office_decision('+j(a.p_command)+')',
+  taxpay_demo_original_report_decide:'public.taxpay_demo_original_report_decide('+j(a.p_command)+')',
  };
  const office={
   payment_v1_internal_bridge_config:source.payment_v1_internal_bridge_config,
@@ -106,7 +108,8 @@ handlers['office|sync']=load(resolve(officeRoot,'supabase/functions/payment-sync
 handlers['office|command']=load(resolve(officeRoot,'supabase/functions/payment-command-bridge/index.ts'),'office');
 const sourcePath='/demo-story1-taxpay/corrections';
 const fingerprint=db=>sql(db,"SELECT jsonb_build_object('count',count(*),'digest',md5(string_agg(to_jsonb(p)::text,'|' ORDER BY id))) FROM demo_payment.story_payments p;");
-for(const origin of ['original','v2']){
+sql(officeDb,"INSERT INTO auth.users(id,email,email_confirmed_at,is_anonymous) VALUES("+u(admin)+",'shihabshajib01@gmail.com',now(),false) ON CONFLICT(id) DO UPDATE SET email_confirmed_at=excluded.email_confirmed_at,is_anonymous=false; SELECT true;");
+for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','MAKER_ACKNOWLEDGE']]){
  const beforeSource=fingerprint(sourceDb),beforeOffice=fingerprint(officeDb);
  const payload=structuredClone(seed),key=randomUUID();
  payload.idempotencyKey=key;payload.sessionId=payer.paymentSessionId;
@@ -130,20 +133,32 @@ for(const origin of ['original','v2']){
  const forged=await call('office','sync','/payment-sync-bridge',{...events[1],eventText:JSON.stringify({...event,sourceProject:origin==='v2'?'original':'v2'})});
  assert.equal(forged.status,401);
  const replay=await call('office','sync','/payment-sync-bridge',events[1]);assert.equal(replay.status,200);assert.equal(replay.data.duplicate,true);
- const queued=sql(officeDb,"BEGIN; SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub',"+t(maker)+",true); SELECT public.payment_v1_correction_officer_action("+u(id)+",'MAKER_ACKNOWLEDGE','Received disposable recipient report',"+u(randomUUID())+"); COMMIT;");
+ const original=origin==='original';
+ const actor=original?admin:maker, rpcName=original?'payment_v1_original_report_action':'payment_v1_correction_officer_action', requestKey=randomUUID();
+ const act=(uid,name,verb,key)=>sql(officeDb,"BEGIN; SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub',"+t(uid)+",true); SELECT public."+name+"("+u(id)+","+t(verb)+",'Received disposable recipient report',"+u(key)+"); COMMIT;");
+ if(original){
+  assert.throws(()=>act(maker,'payment_v1_original_report_action',action,randomUUID()),/Verified Super Admin required/);
+  assert.throws(()=>act(maker,'payment_v1_correction_officer_action','MAKER_ACKNOWLEDGE',randomUUID()),/Original reports require verified Super Admin review/);
+ }
+ const queued=act(actor,rpcName,action,requestKey);
+ const replayed=act(actor,rpcName,action,requestKey);
+ assert.equal(replayed.messageId,queued.messageId);assert.equal(replayed.replayed,true);
+ const expected=action==='APPROVE'?'APPROVED':action==='REJECT'?'REJECTED':'MAKER_ACKNOWLEDGED';
  assert.equal(queued.queued,true);
  const dispatched=await call('office','command','/payment-command-bridge',{mode:'dispatch',token:officeConfig.dispatchToken});
  assert.equal(dispatched.status,200);
  const cmd=decisions.find(x=>JSON.parse(x.body.commandText).requestId===id);
  assert.equal(cmd?.origin,origin);assert.equal(JSON.parse(cmd.body.commandText).sourceProject,origin);
+ assert.equal(JSON.parse(cmd.body.commandText).officerRole,original?'SUPER_ADMIN':'MAKER');assert.equal(JSON.parse(cmd.body.commandText).action,action);
+ const commandReplay=await call(origin,'source',sourcePath+'/office-decision',cmd.body);assert.equal(commandReplay.status,200);assert.equal(commandReplay.data.reviewState,expected);
  const read=await call(origin,'source',sourcePath+'?limit=100&offset=0',undefined,recipient.capability);
  const current=read.data.data.find(x=>x.id===id);
- assert.equal(current.reviewState,'MAKER_ACKNOWLEDGED');assert.equal(current.paymentCompleted,false);
+ assert.equal(current.reviewState,expected);assert.equal(current.paymentCompleted,false);
  const notices=await call(origin,'source',sourcePath+'/notices?limit=100&offset=0',undefined,recipient.capability);
- assert.ok(notices.data.data.items.some(x=>x.requestId===id&&x.code==='REPORT_MAKER_ACKNOWLEDGED'));
+ assert.ok(notices.data.data.items.some(x=>x.requestId===id&&x.code==='REPORT_'+expected));
  const wrongSource=await call(origin==='original'?'v2':'original','source',sourcePath+'/office-decision',cmd.body);
  assert.ok([401,403].includes(wrongSource.status));
- assert.equal(sql(officeDb,'SELECT to_jsonb(review_state) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),'MAKER_ACKNOWLEDGED');
+ assert.equal(sql(officeDb,'SELECT to_jsonb(review_state) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),expected);
  assert.deepEqual(fingerprint(sourceDb),beforeSource);assert.deepEqual(fingerprint(officeDb),beforeOffice);
- console.log('PASS '+origin+' actual signed report/ACK/decision before payment completion, exact allocation/provenance, retry, replay, cross-source denial and unchanged payment ledgers');
+ console.log('PASS '+origin+' '+action+' actual signed report/ACK/decision before payment completion, exact allocation/provenance, retry, replay, cross-source denial and unchanged payment ledgers');
 }
