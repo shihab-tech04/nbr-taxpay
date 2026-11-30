@@ -74,7 +74,7 @@ test('public mobile menu uses the shared signed-in sheet without account-only it
  await page.getByRole('button',{name:'Open menu'}).click();
  const nav=page.getByRole('dialog',{name:'Services & menu'});
  await expect(nav.getByRole('navigation',{name:'Services navigation'}).getByRole('button',{name:'Help'})).toBeVisible();
- await expect(nav.getByRole('button',{name:'Sign in'})).toBeVisible();
+ await expect(nav.getByRole('button',{name:'Login'})).toBeVisible();
  await expect(nav.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
  await nav.getByRole('button',{name:'বাংলা'}).click();
@@ -263,7 +263,7 @@ test('public mobile menu opens guide and report in EN/BN without exposing privat
  await expect(page.locator('.public-home-header')).toBeHidden();
  await page.getByRole('button',{name:'Open menu'}).click();
  const sheet=page.getByRole('dialog',{name:'Services & menu'});
- await expect(sheet.getByRole('button',{name:'Sign in'})).toBeVisible();
+ await expect(sheet.getByRole('button',{name:'Login'})).toBeVisible();
  await sheet.getByRole('button',{name:'Help'}).click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  await page.getByRole('button',{name:'Open menu'}).click();
