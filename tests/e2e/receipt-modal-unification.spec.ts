@@ -26,7 +26,7 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.locator('.taxpay-modal__footer .receipt-view__actions')).toBeVisible();
   await expect(modal.locator('.taxpay-modal__body .receipt-view__actions')).toHaveCount(0);
   await expect(modal.locator('.receipt-lookup__form')).toHaveCount(0);
-  await expect(modal.getByRole('button', { name: 'Print receipt' })).toBeVisible();
+  await expect(modal.getByRole('button', { name:'Print certificate' })).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.locator('.receipt-view__notice')).toHaveCount(0);
   await expect(modal.locator('.receipt-view__paper')).toContainText('Payment record');
@@ -78,7 +78,7 @@ test('receipt modal has exactly one action footer and a readable reference on ea
   await expect(modal.locator('.receipt-view__reference-strip')).toBeVisible();
   const footer = modal.locator('.taxpay-modal__footer');
   await expect(footer.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
-  await expect(footer.getByRole('button', { name: 'Print receipt' })).toBeVisible();
+  await expect(footer.getByRole('button', { name:'Print certificate' })).toBeVisible();
   await expect(footer.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.locator('.receipt-view__actions')).toHaveCount(1);
   await expect(modal.locator('.receipt-lookup__back')).toHaveCount(0);

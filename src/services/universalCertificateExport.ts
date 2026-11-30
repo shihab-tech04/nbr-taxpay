@@ -97,7 +97,7 @@ export async function downloadUniversalCertificate(receipt:ChallanReceipt,paper:
     pdf.addImage(canvas,'PNG',12,12,186,186*canvas.height/canvas.width);
   }
   pdf.setProperties({title:'Sohojkor Payment Certificate '+id});
-  pdf.save('Payment-certificate-'+id+'.pdf');
+  pdf.save((id.startsWith('SIM-TOKEN-')?'Sample-payment-certificate-':'Payment-certificate-')+id+'.pdf');
 }
 
 /** Print exactly the same pages as Download, never the surrounding app. */

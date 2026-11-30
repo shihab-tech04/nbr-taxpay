@@ -287,7 +287,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const detail=page.getByRole('dialog',{name:'Other Tax Payment'});
   await expect(detail).toBeVisible();
   const receiptFooter=detail.locator('.taxpay-modal__footer .receipt-view__action-group');
-  await expect(receiptFooter.getByRole('button')).toHaveCount(3);
+  await expect(receiptFooter.getByRole('button')).toHaveCount(4);
   await expect(receiptFooter.getByRole('button',{name:'Download'})).toBeVisible();
   await expect(receiptFooter.getByRole('button',{name:'Apply for Correction'})).toBeEnabled();
   // Contextual correction is a form-only shared modal; the register belongs

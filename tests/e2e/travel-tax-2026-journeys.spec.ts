@@ -432,7 +432,7 @@ test('Travel Tax: additional passengers are added in Step 1, share one receipt a
   await expect(combined).toContainText('This saved record is not proof of government A-Challan issuance or Treasury settlement.');
   await expect(modal.locator('.receipt-view__actions')).not.toContainText('New payment');
   await expect(modal.getByRole('button',{name:'Download'})).toBeVisible();
-  await expect(modal.getByRole('button',{name:'Print receipt'})).toBeVisible();
+  await expect(modal.getByRole('button',{name:'Print certificate'})).toBeVisible();
 });
 
 test('Travel Tax: every passenger must be confirmed and Back preserves confirmations and amounts',async({page})=>{
@@ -942,7 +942,7 @@ test('Travel Tax: Bangla journey validates, edits and shows the shared receipt w
   await expect(receipt).toContainText('SAMPLE BANGLADESHI PASSENGER');
   await expect(receipt.locator('tbody tr')).toHaveCount(1);
   await expect(modal.getByRole('button', { name: 'ডাউনলোড', exact: true })).toBeVisible();
-  await expect(modal.getByRole('button', { name: 'রসিদ প্রিন্ট', exact: true })).toBeVisible();
+  await expect(modal.getByRole('button', { name: 'সনদ প্রিন্ট', exact: true })).toBeVisible();
   await assertContained();
 });
 

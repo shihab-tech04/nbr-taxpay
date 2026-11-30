@@ -72,7 +72,7 @@ test('parallel Walk-in result offers a guest challan before optional account ben
   const dialog = await reachWalkInResult(page, 'en');
   const challan = dialog.getByTestId('walkin-challan-action');
   const offer = dialog.getByTestId('walkin-result-benefits');
-  await expect(challan.getByRole('button', {name:'Challan Details'})).toBeVisible();
+  await expect(challan.getByRole('button', {name:/^(Sample )?Payment Certificate$/})).toBeVisible();
   await expect(offer.getByRole('heading', {name:'Get More with a Shohojkor Account'})).toBeVisible();
   await expect(offer.locator('li')).toHaveCount(3);
   await expect(offer).toContainText('Payment Certificates');
@@ -80,12 +80,12 @@ test('parallel Walk-in result offers a guest challan before optional account ben
   await expect(offer).toContainText('payment history');
   await expect(offer.getByRole('button', {name:'Log In'})).toBeVisible();
   await expect(offer.getByRole('button', {name:'Continue without Login'})).toBeVisible();
-  await expect(dialog.getByRole('button', {name:'Receipt details'})).toHaveCount(0);
+  await expect(dialog.getByRole('button', {name:'Payment Certificate'})).toHaveCount(0);
   expect(submission()).not.toBeNull();
 
   await offer.getByRole('button', {name:'Continue without Login'}).click();
   await expect(offer).toHaveCount(0);
-  await challan.getByRole('button', {name:'Challan Details'}).click();
+  await challan.getByRole('button', {name:/^(Sample )?Payment Certificate$/}).click();
   await expect(dialog.locator('.receipt-view__paper')).toBeVisible();
   await expect(dialog.locator('.receipt-view__reference-strip')).toBeVisible();
   await expect(dialog.locator('.receipt-view__actions')).toBeVisible();

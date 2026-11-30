@@ -28,7 +28,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka',
   }).format(new Date(model.paymentDate));
   const labels = bn ? {
-    title: 'পেমেন্ট সনদ',
+    title: model.localPreview?'নমুনা পেমেন্ট সনদ':'পেমেন্ট সনদ',
     certificateRef: 'সনদ রেফারেন্স',
     paymentRef: 'পেমেন্ট রেফারেন্স',
     paymentDate: 'পেমেন্টের তারিখ',
@@ -58,7 +58,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
     note: 'এই সহজকর পেমেন্ট সনদটি সংরক্ষিত পেমেন্টের তথ্য নথিভুক্ত করে। এটি সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।',
     copy: 'সনদ রেফারেন্স কপি করুন',
   } : {
-    title: 'Payment Certificate',
+    title: model.localPreview?'Sample Payment Certificate':'Payment Certificate',
     certificateRef: 'Certificate reference',
     paymentRef: 'Payment reference',
     paymentDate: 'Payment date',
@@ -274,7 +274,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
         <p>{labels.note}</p>
         {receipt.isSimulatedDemo && <p>{bn?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued'}</p>}
         {receipt.isWithholding && <p>{bn?'এই রেকর্ডে কর কর্তনকারীর ব্যক্তিগত কর ক্রেডিট প্রতিষ্ঠিত হয় না।':'Withholding-agent tax credit is not established by this record.'}</p>}
-        <CertificateVerification transactionId={model.paymentTransactionId} language={language}/>
+        {model.localPreview?<p data-testid="certificate-local-preview">{bn?'স্থানীয় নমুনা; সার্ভারে যাচাইযোগ্য নয়।':'Local sample; no server verification is available.'}</p>:<CertificateVerification transactionId={model.paymentTransactionId} language={language}/>}
         <p className="font-mono-plex break-all">{model.certificateReference}</p>
       </CertificateDocumentFooter>
     </article>

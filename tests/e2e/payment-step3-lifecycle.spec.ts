@@ -92,10 +92,10 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   for (const stage of ['Payment request started', 'Request details prepared', 'Reference generated', 'Preparing payment record', 'Treasury settlement not verified', 'Ledger entry not confirmed', 'Tax credit not confirmed']) {
     await expect(timeline.getByText(stage, { exact: true })).toBeVisible();
   }
-  await expect(dialog.getByRole('heading', { name: 'Receipt details' })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(dialog.getByRole('heading', { name: 'Challan details' })).toBeVisible();
-  await expect(dialog.getByRole('heading', { name: 'Payment record status' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
+  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
+  await expect(dialog.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('certificate-record-type')).toBeVisible();
   const receiptPaper = dialog.locator('.receipt-view__paper');
   await expect(receiptPaper).toBeVisible();
   // Optional after-payment sign-in never blocks accessing the guest receipt.
@@ -108,10 +108,10 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   // payer/settlement details -> optional login; Back belongs to modal header.
   const hierarchyIsCorrect = await receiptPaper.evaluate(paper => {
     const selectors = [
-      '.receipt-view__summary',
+      '.payment-certificate-document__header',
       '.receipt-view__reference-strip',
       '.receipt-view__parties',
-      '.walkin-postpayment-login',
+      '.payment-certificate-document__footer',
     ];
     const elements = selectors.map(selector => paper.querySelector(selector));
     return elements.every((element, index) => element && (index === 0 ||
@@ -127,7 +127,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   await backToConfirmation.click();
   await expect(receiptPaper).toHaveCount(0);
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Receipt details', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name:'Payment Certificate', exact: true })).toBeVisible();
   await expect(dialog.locator('.payment-form-summary')).toHaveCount(0);
   await expect(dialog.getByText('Not an official challan')).toHaveCount(0);
   await expect(dialog.getByText('Simulation only. No actual money transfer, government challan or tax credit has occurred.')).toHaveCount(0);
@@ -142,7 +142,7 @@ test('after a saved walk-in record, Sign in is optional and opens the existing l
   await dialog.getByRole('checkbox', { name: /I confirm/ }).check();
   await dialog.getByRole('button', { name: /Pay ৳ 12,500/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
   const invitation = dialog.getByTestId('walkin-postpayment-login');
   await expect(invitation).toBeVisible();
   await expect(dialog.locator('.receipt-view__reference-strip')).toBeVisible();
@@ -161,13 +161,13 @@ test('bank branch creates an unpaid challan first, then a receipt after simulate
   await expect(dialog.getByText('Bank settlement and tax credit are not confirmed.')).toBeVisible();
   await dialog.locator('.payment-lifecycle__progress-detail summary').click();
   await expect(dialog.getByTestId('payment-lifecycle').getByText('Reference generated')).toBeVisible();
-  await expect(dialog.getByRole('heading', { name: 'Receipt details' })).toHaveCount(0);
+  await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continue bank payment' }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
   await dialog.locator('.payment-lifecycle__progress-detail summary').click();
   await expect(dialog.getByTestId('payment-lifecycle').getByText('Treasury settlement not verified')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(dialog.getByRole('heading', { name: 'Challan details' })).toBeVisible();
+  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
+  await expect(dialog.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
 });
 
 test('declined online authorization issues no receipt and allows a new method', async ({ page }) => {
@@ -181,7 +181,7 @@ test('declined online authorization issues no receipt and allows a new method', 
   await expect(dialog.getByRole('heading', { name: 'Payment request declined' })).toBeVisible({ timeout: 12000 });
   await dialog.locator('.payment-lifecycle__progress-detail summary').click();
   await expect(dialog.getByTestId('payment-lifecycle').getByText('Request declined')).toBeVisible();
-  await expect(dialog.getByRole('heading', { name: 'Receipt details' })).toHaveCount(0);
+  await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Try another method' }).click();
   await expect(dialog.locator('.taxpay-modal__step-count')).toHaveText('3/4 Steps');
   await expect(dialog.getByRole('button', { name: /Pay ৳ 12,500/ })).toBeDisabled();
@@ -191,6 +191,6 @@ test('declined online authorization issues no receipt and allows a new method', 
   await dialog.getByRole('checkbox', { name: /I confirm/ }).check();
   await dialog.getByRole('button', { name: /Pay ৳ 12,500/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(dialog.getByRole('heading', { name: 'Challan details' })).toBeVisible();
+  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
+  await expect(dialog.getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
 });
