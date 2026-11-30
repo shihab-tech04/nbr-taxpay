@@ -605,7 +605,36 @@ jobs:
           else
             psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$V7_OFFICE_DIR/supabase/migrations/20261125205132_office_recipient_immediate_dual_source.sql"
           fi
-          export WS3_V7_OFFICE_SOURCE="$V7_OFFICE_DIR"
+          # R10 is paired against the immutable original-report-only Office candidate.
+          # Keep the previous V7 intake provenance checks above.
+          R10_OFFICE_DIR="$RUNNER_TEMP/r10-office-candidate"
+          R10_OFFICE_SHA="31dd9054a6d30a4f58cffad6368dfdc302192d86"
+          git clone --depth 1 --branch fix/r10-original-report-super-admin-office https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$R10_OFFICE_DIR"
+          git -C "$R10_OFFICE_DIR" fetch --depth 1 origin "$R10_OFFICE_SHA"
+          git -C "$R10_OFFICE_DIR" checkout --detach "$R10_OFFICE_SHA"
+          test "$(git -C "$R10_OFFICE_DIR" rev-parse HEAD)" = "$R10_OFFICE_SHA"
+          R10_SQL=supabase/migrations/20261130031001_office_original_report_super_admin.sql
+          if [ -f "$OFFICE_DIR/$R10_SQL" ]; then
+            cmp "$OFFICE_DIR/$R10_SQL" "$R10_OFFICE_DIR/$R10_SQL"
+          else
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -c 'alter table auth.users add column if not exists email_confirmed_at timestamptz, add column if not exists deleted_at timestamptz, add column if not exists is_anonymous boolean not null default false, add column if not exists banned_until timestamptz'
+            # The historical paired fixtures predate hosted officer decision checks.
+            # Restore the exact pre-R10 checks on disposable SQL only; never skip a migration constraint.
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" <<'SQL'
+            DO $fixture$
+            BEGIN
+              IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='payment_sync.officer_decisions'::regclass AND conname='officer_decisions_action_code_check') THEN
+                ALTER TABLE payment_sync.officer_decisions ADD CONSTRAINT officer_decisions_action_code_check CHECK(action_code IN ('MAKER_ACKNOWLEDGE','REVIEWER_VERIFY','APPROVER_CLOSE','REJECT'));
+              END IF;
+              IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='payment_sync.officer_decisions'::regclass AND conname='officer_decisions_officer_role_check') THEN
+                ALTER TABLE payment_sync.officer_decisions ADD CONSTRAINT officer_decisions_officer_role_check CHECK(officer_role IN ('MAKER','REVIEWER','APPROVER'));
+              END IF;
+            END;
+            $fixture$;
+          SQL
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$R10_OFFICE_DIR/$R10_SQL"
+          fi
+          export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
           node tests/integration/pairedRecipientReportEdgeSql.mjs
           npm ci --prefix "$OFFICE_DIR" --no-audit --no-fund
           node tests/integration/pairedOfficeUiReadback.mjs

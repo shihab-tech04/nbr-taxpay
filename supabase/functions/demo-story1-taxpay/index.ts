@@ -152,7 +152,8 @@ Deno.serve(async(req)=>{
    const command=JSON.parse(input.commandText);
    if(command?.sourceProject!==source||source==='original'&&command?.commandType!=='CORRECTION_REVIEW')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
    const initiation=command?.commandType==='OFFICE_CORRECTION_INITIATED';
-   const {data,error}=await admin.rpc(initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
+   const direct=source==='original'&&command?.officerRole==='SUPER_ADMIN';
+   const {data,error}=await admin.rpc(direct?'taxpay_demo_original_report_decide':initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
    if(error)return respond({error:'CORRECTION_DECISION_NOT_ACCEPTED'},409);
    if(initiation&&data?.stored===true)try{await deliverCorrections(url,admin,command.requestId);}catch{/* existing durable reconciler retries */}
    return respond(data);
