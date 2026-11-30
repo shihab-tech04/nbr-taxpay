@@ -1,3 +1,22 @@
+diff --git a/scripts/verify-live-ledger.mjs b/scripts/verify-live-ledger.mjs
+index a8a5e93e..b75e2a12 100644
+--- a/scripts/verify-live-ledger.mjs
++++ b/scripts/verify-live-ledger.mjs
+@@ -51,11 +51,11 @@ try{
+   if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await dialog.getByRole('button',{name:'Verify code'}).click();}
+   await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
+   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible({timeout:30000});
+-  await expect(languageToggle).toBeVisible({timeout:20000});
+-  initialLanguage=await visibleLanguage();
+-  await page.goto(route('ledger',initialLanguage),{waitUntil:'domcontentloaded',timeout:45000});
+   const workspace=page.getByTestId('user1-synthetic-workspace');
++  await page.goto(route('ledger','en'),{waitUntil:'domcontentloaded',timeout:45000});
+   await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
++  await expect(languageToggle).toBeVisible({timeout:20000});
++  initialLanguage=await visibleLanguage();
+   for(const lang of ['en','bn']){
+    await page.setViewportSize({width:1280,height:900});
+    // Exercise the approved visible language control and confirm the preference
 import {chromium,expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
