@@ -482,7 +482,13 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     const primary=frame.getByRole('button',{name:'Pay Income Tax',exact:true});
     await expect(primary).toBeVisible();
     await expect(primary).toContainText('Pay Income Tax');
-    await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
+    if(action==='home-2') {
+      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toHaveCount(0);
+      await expect(page.getByTestId('home2-other')).toHaveText('Other Tax');
+      await expect(page.getByTestId('home2-other')).toBeVisible();
+    } else {
+      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
+    }
     await primary.click();
     const chooser=page.getByRole('dialog',{name:'Pay Tax'});
     await expect(chooser).toBeVisible();
@@ -493,7 +499,13 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     const bnPay=bnFrame.getByRole('button',{name:'আয়কর পরিশোধ করুন',exact:true});
     await expect(bnPay).toBeVisible();
     await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
-    await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toBeVisible();
+    if(action==='home-2') {
+      await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toHaveCount(0);
+      await expect(page.getByTestId('home2-other')).toHaveText('অন্যান্য কর');
+      await expect(page.getByTestId('home2-other')).toBeVisible();
+    } else {
+      await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toBeVisible();
+    }
     await page.evaluate(async()=>{await document.fonts.ready;});
     expect(await bnPay.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
