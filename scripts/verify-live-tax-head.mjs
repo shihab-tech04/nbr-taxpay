@@ -120,6 +120,37 @@ try {
       console.log('PASS: deployed R08 law tooltip '+sample.name+' — verified related provision, unverified crosswalk, no selection or clipping');
       await advanceSummary.click();
 
+      // Verify newly sourced, historical and restricted information on the actual published catalogue.
+      await expect(catalogue.getByTestId('payment-head-law-info')).toHaveCount(170);
+      for (const [id, state, needle] of [
+        [56, 'reference-verified', bn ? '৯৯' : 'Section 99'],
+        [58, 'historical-only', bn ? '১ জুলাই ২০২৬' : '1 July 2026'],
+        [138, 'historical-only', bn ? '১ জুলাই ২০২২' : '1 July 2022'],
+        [152, 'historical-only', bn ? '২০২২–২৩' : '2022–23'],
+        [5, 'unverified', bn ? 'মালিকের পর্যালোচনা প্রয়োজন' : 'Owner review required'],
+        [150, 'unverified', bn ? 'মালিকের পর্যালোচনা প্রয়োজন' : 'Owner review required'],
+      ]) {
+        const row = catalogue.locator('[data-head-row="'+id+'"]');
+        const group = row.locator('xpath=ancestor::details[1]');
+        const summary = group.locator('summary');
+        if ((await group.getAttribute('open')) === null) await summary.click();
+        const button = row.getByTestId('payment-head-law-info');
+        await button.scrollIntoViewIfNeeded();
+        if (mobile) await button.tap(); else await button.focus();
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip).toHaveAttribute('data-law-status', state);
+        await expect(tooltip).toHaveAttribute('data-law-crosswalk','unverified');
+        await expect(tooltip).toContainText(needle);
+        if (id===5 || id===150) await expect(row.getByRole('checkbox')).toBeDisabled();
+        await expect(row.getByRole('checkbox')).not.toBeChecked();
+        const bounds = await tooltip.boundingBox();
+        if(!bounds || bounds.x<0 || bounds.y<0 || bounds.x+bounds.width>sample.width+1 || bounds.y+bounds.height>sample.height+1) throw Error('R08 tooltip clipped for '+id);
+        await page.keyboard.press('Escape');
+        await expect(tooltip).toHaveCount(0);
+        await summary.click();
+      }
+      console.log('PASS: deployed R08 all 170 information controls, sampled current, historical and restricted references '+sample.name);
+
       const returnGroup = catalogue.locator('[data-head-group="Tax with Return"]');
       await returnGroup.locator('summary').click();
       await expect(returnGroup.locator('[data-head-row="125"] > label')).not.toContainText(/Section 17[34]|Can be combined with other tax heads|ধারা ১৭[৩৪]|অন্যান্য কর খাতের সঙ্গে পরিশোধ করা যায়/);
