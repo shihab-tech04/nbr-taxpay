@@ -88,7 +88,7 @@ for(const sample of [
     const exemptionTip=page.getByTestId('gift-exemption-tooltip');
     await expect(exemptionTip).toHaveCount(0);
     await exemptionInfo.scrollIntoViewIfNeeded();
-    await exemptionInfo.click();
+    if(sample.width<768)await exemptionInfo.click();else await exemptionInfo.hover();
     await expect(exemptionTip).toBeVisible();
     await expect(exemptionTip).toContainText(bn?'অব্যাহতির শর্তাবলি':'Exemption conditions');
     await expect(exemptionTip).toContainText(bn?'২০,০০০':'20,000');
@@ -98,6 +98,7 @@ for(const sample of [
     await page.keyboard.press('Escape');
     await expect(exemptionTip).toHaveCount(0);
     await expect(gift).toBeVisible();
+    await claim.focus();
     await exemptionInfo.focus();
     await expect(exemptionTip).toBeVisible();
     await page.keyboard.press('Escape');

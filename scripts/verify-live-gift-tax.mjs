@@ -150,6 +150,7 @@ try{
     await page.keyboard.press('Escape');
     await expect(exemptionTip).toHaveCount(0);
     await expect(gift).toBeVisible();
+    await claim.focus();
     await exemptionInfo.focus();
     await expect(exemptionTip).toBeVisible();
     await page.keyboard.press('Escape');
