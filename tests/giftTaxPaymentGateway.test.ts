@@ -76,7 +76,10 @@ test('Gift Tax sample document is restricted to zero review or matched synthetic
   assert.ok(guestReceipt);
   assert.equal(giftTaxSampleDocumentKind(input,positive,guestReceipt),'payment-review');
   assert.equal(giftTaxSampleDocumentKind(input,positive,resolveGiftTaxReceipt(input,positive,true)),null);
-  assert.equal(giftTaxSampleDocumentKind(input,positive,{...guestReceipt,isSimulatedDemo:undefined}),null);
+  // Exercise malformed runtime data at the validation boundary, not a valid typed receipt.
+  const missingMarker={...guestReceipt};
+  Reflect.deleteProperty(missingMarker,'isSimulatedDemo');
+  assert.equal(giftTaxSampleDocumentKind(input,positive,missingMarker),null);
   assert.equal(giftTaxSampleDocumentKind(input,positive,{...guestReceipt,totalAmount:1}),null);
   assert.equal(giftTaxSampleDocumentKind(input,simulateGiftTaxPayment(input,'BANK_BRANCH'),guestReceipt),null);
   assert.equal(giftTaxSampleDocumentKind(input,simulateGiftTaxPayment(input,'BKASH',true),guestReceipt),null);
