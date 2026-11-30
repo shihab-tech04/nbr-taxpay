@@ -150,6 +150,10 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language 
             <span className="text-slate-700">{bn?'পেমেন্ট পদ্ধতি':'Payment method'}:</span>
             <strong className="col-span-2 text-slate-900">{paymentMethods[receipt.paymentMethod] || '—'}</strong>
           </div>}
+          {model.localPreview && !model.travel && receipt.tokenNumber && <div className="receipt-view__detail">
+            <span className="text-slate-700">{bn?'নমুনা অনুসন্ধান রেফারেন্স':'Sample lookup reference'}:</span>
+            <strong className="col-span-2 font-mono-plex break-all">{receipt.tokenNumber}</strong>
+          </div>}
           {receipt.receiptEmail && <div className="receipt-view__detail">
             <span className="text-slate-700">{bn?'পেমেন্টের ইমেইল':'Payment email'}:</span>
             <strong className="col-span-2 text-slate-900 break-all">{receipt.receiptEmail}</strong>
