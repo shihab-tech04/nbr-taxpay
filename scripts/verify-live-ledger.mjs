@@ -1,22 +1,3 @@
-diff --git a/scripts/verify-live-ledger.mjs b/scripts/verify-live-ledger.mjs
-index a8a5e93e..b75e2a12 100644
---- a/scripts/verify-live-ledger.mjs
-+++ b/scripts/verify-live-ledger.mjs
-@@ -51,11 +51,11 @@ try{
-   if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await dialog.getByRole('button',{name:'Verify code'}).click();}
-   await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
-   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible({timeout:30000});
--  await expect(languageToggle).toBeVisible({timeout:20000});
--  initialLanguage=await visibleLanguage();
--  await page.goto(route('ledger',initialLanguage),{waitUntil:'domcontentloaded',timeout:45000});
-   const workspace=page.getByTestId('user1-synthetic-workspace');
-+  await page.goto(route('ledger','en'),{waitUntil:'domcontentloaded',timeout:45000});
-   await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
-+  await expect(languageToggle).toBeVisible({timeout:20000});
-+  initialLanguage=await visibleLanguage();
-   for(const lang of ['en','bn']){
-    await page.setViewportSize({width:1280,height:900});
-    // Exercise the approved visible language control and confirm the preference
 import {chromium,expect} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
@@ -51,11 +32,12 @@ try{
   assert.equal(payload?.success,true,`The saved ${lang} profile preference was not confirmed.`);
   await expect.poll(visibleLanguage,{timeout:10000}).toBe(lang);
  };
- // Isolate only the unrelated unread modal as in the established live table verifier.
- // All account/ledger reads remain actual owner-scoped production responses.
+ // Isolate the unrelated preview notice list so the ledger check cannot render
+ // recipient notices; all account/ledger reads remain real owner-scoped responses.
  await page.route('**/functions/v1/taxpay-guest-beneficiaries',async r=>{
   let input;try{input=r.request().method()==='POST'?r.request().postDataJSON():null;}catch{}
-  if(input?.action==='received-notices-unread')return r.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
+  if(['received-notices-unread','received-notices-list'].includes(input?.action))
+   return r.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
   return r.fallback();
  });
  try{
@@ -70,11 +52,11 @@ try{
   if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await dialog.getByRole('button',{name:'Verify code'}).click();}
   await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible({timeout:30000});
+  const workspace=page.getByTestId('user1-synthetic-workspace');
+  await page.goto(route('ledger','en'),{waitUntil:'domcontentloaded',timeout:45000});
+  await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
   await expect(languageToggle).toBeVisible({timeout:20000});
   initialLanguage=await visibleLanguage();
-  await page.goto(route('ledger',initialLanguage),{waitUntil:'domcontentloaded',timeout:45000});
-  const workspace=page.getByTestId('user1-synthetic-workspace');
-  await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
   for(const lang of ['en','bn']){
    await page.setViewportSize({width:1280,height:900});
    // Exercise the approved visible language control and confirm the preference
