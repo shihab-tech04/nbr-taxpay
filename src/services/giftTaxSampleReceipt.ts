@@ -28,3 +28,24 @@ export function resolveGiftTaxReceipt(input:GiftTaxPaymentInput,
     createdAt:outcome.createdAt,isSimulatedDemo:true,
   };
 }
+
+/** Only the existing sample outcomes may open a non-official demonstration summary.
+ * No official certificate model, financial settlement, government identifier or credit is produced.
+ * A signed-in positive result must already have passed receipt readback in the existing adapter. */
+export function giftTaxSampleDocumentKind(input:GiftTaxPaymentInput,
+  outcome:GiftTaxPaymentOutcome,receipt:ChallanReceipt|null):'zero-review'|'payment-review'|null {
+  if(!/^\d{12}$/.test(input.donor.tin)||!/^\d{12}$/.test(input.donee.tin)||
+    input.donor.tin===input.donee.tin||!giftTaxAssessmentYear(input.giftDate)||
+    !Number.isSafeInteger(input.giftAmountMinor)||input.giftAmountMinor<=0||
+    !Number.isSafeInteger(input.estimatedTaxMinor)||input.estimatedTaxMinor<0)return null;
+  if(outcome.kind==='SIMULATED_NO_TAX'&&input.estimatedTaxMinor===0)return 'zero-review';
+  if(outcome.kind!=='SIMULATED_SUCCESS'||input.estimatedTaxMinor<=0||!receipt||
+    receipt.isSimulatedDemo!==true||receipt.paymentCategory!=='GIFT_TAX'||
+    receipt.challanNo!=='SIM-GIFT-'+input.idempotencyKey||receipt.challanNo!==outcome.reference||
+    receipt.taxpayerTin!==input.donor.tin||receipt.giftDetails?.donee.tin!==input.donee.tin||
+    receipt.giftDetails?.giftAmountMinor!==input.giftAmountMinor||
+    receipt.giftDetails?.giftDate!==input.giftDate||
+    receipt.giftDetails?.estimatedTaxMinor!==input.estimatedTaxMinor||
+    Math.round(receipt.totalAmount*100)!==input.estimatedTaxMinor)return null;
+  return 'payment-review';
+}

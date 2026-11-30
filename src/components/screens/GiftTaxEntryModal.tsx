@@ -392,15 +392,17 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(signedIn&&ownTin&&payerTin!==ownTin){setPayerTin(ownTin);return false;}
     setPayerError(null);setFormError('');return true;
   };
+  const canRunGiftSimulation=!user&&!identityLoading&&(!signedIn||Boolean(ownPreview));
   const proceedToApprovedChannel=()=>{
+    if(estimatedTax===0&&canRunGiftSimulation){setFormError('');void attemptSimulatedPayment();return;}
     if(estimatedTax===0){setFormError(t('Gift Tax certificate issuance is not configured. No certificate or payment has been created.','দানকর সনদ ইস্যুর ব্যবস্থা চালু নেই। কোনো সনদ বা পেমেন্ট তৈরি হয়নি।'));return;}
     if(!payerFieldsValid){setStep(5);setPayerStageUsed(true);return;}
-    if(user||identityLoading){setFormError(t('Official Gift Tax payment is not configured. No payment was initiated.','সরকারি দানকর পরিশোধের ব্যবস্থা চালু নেই। কোনো পেমেন্ট শুরু হয়নি।'));return;}
+    if(!canRunGiftSimulation){setFormError(t('Official Gift Tax payment is not configured. No payment was initiated.','সরকারি দানকর পরিশোধের ব্যবস্থা চালু নেই। কোনো পেমেন্ট শুরু হয়নি।'));return;}
     setFormError('');setCheckoutOpen(true);
   };
   /** Use the existing payment-method journey, but never submit fictional Gift Tax through an unauthorized service head. */
   const attemptSimulatedPayment = async () => {
-    if (user||identityLoading||paymentBusy || !added.donor || !added.donee || !committedDoneeValid ||
+    if (!canRunGiftSimulation||paymentBusy || !added.donor || !added.donee || !committedDoneeValid ||
         !bothAdded || parsedAmount === null || estimatedTax === null ||
         !validGiftDate(dateOfGift, localToday())) {
       setFormError(t('Review all required Gift Tax fields before payment.', 'পরিশোধের আগে দানকরের আবশ্যিক তথ্য যাচাই করুন।'));
@@ -618,7 +620,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           void attemptSimulatedPayment();
         }} disabled={paymentBusy || (checkoutOpen && (estimatedTax??0)>0 && (!paymentChannel || !paymentMethod || !paymentAcknowledged))}
         aria-busy={paymentBusy}>
-        {estimatedTax === 0 ? t('Generate Certificate','সনদ তৈরি করুন')
+        {estimatedTax === 0 ? (canRunGiftSimulation?t('Generate Sample Certificate','নমুনা সনদ তৈরি করুন'):t('Generate Certificate','সনদ তৈরি করুন'))
           : checkoutOpen ? t('Confirm sample payment','নমুনা পেমেন্ট নিশ্চিত করুন')
           : t('Make Payment','পেমেন্ট করুন')}
         <ArrowRight size={18} aria-hidden="true" />
