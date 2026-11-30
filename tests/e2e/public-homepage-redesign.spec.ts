@@ -592,3 +592,28 @@ for (const lang of ['en', 'bn']) {
     await page.screenshot({path: 'test-results/screenshots/ws01-header-'+lang+'-'+(page.viewportSize()?.width??0)+'.png', animations:'disabled'});
   });
 }
+
+// Payment History reference card: informational rows only, no fake per-year downloads.
+test('Home 2 Payment History reference card preserves its single action and fits EN/BN',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const lang of ['en','bn']){
+    await page.goto('/?action=home-2&lang='+lang);
+    const root=page.getByTestId('home2-root');
+    const card=root.getByRole('button').filter({has:root.getByRole('heading',{name:lang==='en'?'Payment History':'পেমেন্টের ইতিহাস',exact:true})});
+    await expect(card).toBeVisible();
+    const panel=card.getByTestId('home2-history-record-info');
+    await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
+    const rows=panel.getByTestId('home2-history-record-row');
+    await expect(rows).toHaveCount(3);
+    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Tax year & type','Grouped for easy reference'],['Official receipt','Valid proof of payment']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['সরকারি রসিদ','পেমেন্টের বৈধ প্রমাণ']];
+    for(let i=0;i<3;i++){
+      await expect(rows.nth(i)).toContainText(expected[i][0]);
+      await expect(rows.nth(i)).toContainText(expected[i][1]);
+      expect(await rows.nth(i).evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    }
+    await expect(panel).not.toContainText(/2025–26|২০২৫–২৬/);
+    await expect(card.locator('button,a,input')).toHaveCount(0);
+    expect(await card.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    await card.screenshot({path:'test-results/screenshots/home2-history-reference-'+info.project.name+'-'+lang+'.png',animations:'disabled'});
+  }
+});
