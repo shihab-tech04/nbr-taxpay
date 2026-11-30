@@ -126,8 +126,9 @@ test('Travel Tax resends the identical payment after a lost response ' +
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
   await expect(modal.locator('.receipt-view__paper')).toBeVisible();
-  const receipt = modal.getByTestId('travel-family-challan');
-  await expect(receipt.locator('tbody tr')).toHaveCount(2);
+  const receipt = modal.getByTestId('payment-certificate-document');
+  await expect(receipt.getByTestId('payment-certificate-line-row')).toHaveCount(2);
+  await expect(receipt.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+paymentId);
   await expect(receipt).toContainText('SAMPLE BANGLADESHI PASSENGER');
   await expect(receipt).toContainText('FRIEND SECOND');
   expect(requests).toHaveLength(3);
@@ -261,8 +262,9 @@ for (const officeStatus of ['PENDING', 'DISABLED'] as const) {
     }
     expect(await storedKeys()).toEqual([]);
     await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-    await expect(modal.getByTestId('travel-family-challan')).toBeVisible();
-    await expect(modal.getByTestId('travel-family-challan').locator('tbody tr')).toHaveCount(1);
-    await expect(modal.getByTestId('travel-family-challan')).toContainText('1,000');
+    await expect(modal.getByTestId('payment-certificate-document')).toBeVisible();
+    await expect(modal.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+paymentId);
+    await expect(modal.getByTestId('payment-certificate-document').getByTestId('payment-certificate-line-row')).toHaveCount(1);
+    await expect(modal.getByTestId('payment-certificate-document')).toContainText('1,000');
   });
 }
