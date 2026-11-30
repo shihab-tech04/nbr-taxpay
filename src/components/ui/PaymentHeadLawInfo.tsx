@@ -11,7 +11,10 @@ type Props = {language:Language;className?:string} & (
 );
 
 // Only one law information surface may own focus/escape at a time.
-let activeLawInfo:{id:string;close:()=>void}|null=null;
+let activeLawInfo:{id:string;close:()=>void;trigger:HTMLButtonElement|null}|null=null;
+// Escape can uncover another hovered control without any user pointer movement.
+let hoverDismissed=false;
+const resumeHover=()=>{hoverDismissed=false;};
 
 /** Shared, read-only legal reference. Keep the info control outside selection labels.
  * Portal positioning avoids clipping by the modal's independently scrolling rails.
@@ -34,7 +37,11 @@ export function PaymentHeadLawInfo(props: Props) {
     timer.current = undefined;
   };
   const close = () => { clearClose(); if(activeLawInfo?.id===id)activeLawInfo=null; setOpen(false); };
-  const show = () => { clearClose(); if(activeLawInfo?.id!==id)activeLawInfo?.close(); activeLawInfo={id,close}; setOpen(true); };
+  const show = () => { clearClose(); if(activeLawInfo?.id!==id)activeLawInfo?.close(); activeLawInfo={id,close,trigger:trigger.current}; setOpen(true); };
+  const showFromHover = () => {
+    if (hoverDismissed || (activeLawInfo?.id!==id && activeLawInfo?.trigger===document.activeElement)) return;
+    show();
+  };
   const scheduleClose = () => {
     clearClose();
     timer.current = window.setTimeout(() => {
@@ -74,9 +81,11 @@ export function PaymentHeadLawInfo(props: Props) {
     };
     // Closing a tooltip must not close the containing payment modal.
     const keydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && activeLawInfo?.id===id) {
         event.preventDefault();
         event.stopImmediatePropagation();
+        hoverDismissed=true;
+        window.addEventListener('pointermove',resumeHover,{capture:true,once:true});
         close();
       }
     };
@@ -89,12 +98,12 @@ export function PaymentHeadLawInfo(props: Props) {
     window.addEventListener('resize', place);
     document.addEventListener('scroll', scroll, true);
     document.addEventListener('pointerdown', outside, true);
-    document.addEventListener('keydown', keydown, true);
+    window.addEventListener('keydown', keydown, true);
     return () => {
       window.removeEventListener('resize', place);
       document.removeEventListener('scroll', scroll, true);
       document.removeEventListener('pointerdown', outside, true);
-      document.removeEventListener('keydown', keydown, true);
+      window.removeEventListener('keydown', keydown, true);
     };
   }, [open]);
 
@@ -104,7 +113,8 @@ export function PaymentHeadLawInfo(props: Props) {
       data-testid={isLedger?'ledger-law-info':'payment-head-law-info'} data-law-head-id={headId}
       aria-label={(bn ? 'আইনি তথ্য: ' : 'Law information: ') + label}
       aria-expanded={open} aria-describedby={open ? id : undefined}
-      onPointerEnter={event => { if (event.pointerType === 'mouse') show(); }}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') showFromHover(); }}
+      onPointerMove={event => { if (event.pointerType === 'mouse' && !open) showFromHover(); }}
       onPointerLeave={event => { if (event.pointerType === 'mouse') scheduleClose(); }}
       onPointerDown={event => { touchClose.current = event.pointerType === 'touch' && open; }}
       onFocus={show} onBlur={close}
