@@ -197,7 +197,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — claim required for sample estimate', 'যোগ্য সম্পর্ক — নমুনা হিসাবের জন্য দাবি প্রয়োজন')
     : t('Relationship exemption not established', 'সম্পর্কভিত্তিক অব্যাহতি প্রতিষ্ঠিত নয়');
   // F-178 immutable parent contract: Unicode character and UTF-8 byte limits.
-  const remarksValid=Array.from(remarks).length<=4000&&new TextEncoder().encode(remarks).length<=16000;
+  const remarksLength=Array.from(remarks).length;
+  const remarksValid=remarksLength<=450;
   const payerFieldsValid=remarksValid&&(!signedIn||!ownTin||payerTin===ownTin)&&payerName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
   const suggestedPayerName=signedIn?ownPayerName:declaredRole==='donor'?added.donor?.name??'':'';
   const suggestedPayerTin=signedIn?ownTin??'':declaredRole==='donor'?added.donor?.tin??'':'';
@@ -388,7 +389,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if (payerTin && !/^\d{12,13}$/.test(payerTin)) {
       setPayerError('tin');document.getElementById('gift-review-payer-tin')?.focus();return false;
     }
-    if(!remarksValid){setFormError(t('Remarks may contain at most 4,000 characters and 16,000 UTF-8 bytes.','মন্তব্য সর্বোচ্চ ৪,০০০ অক্ষর ও ১৬,০০০ UTF-8 বাইট হতে পারে।'));document.getElementById('gift-tax-final-remarks')?.focus();return false;}
+    if(!remarksValid){setFormError(t('Remarks may contain at most 450 characters.','মন্তব্য সর্বোচ্চ ৪৫০ অক্ষর হতে পারে।'));document.getElementById('gift-tax-final-remarks')?.focus();return false;}
     if(signedIn&&ownTin&&payerTin!==ownTin){setPayerTin(ownTin);return false;}
     setPayerError(null);setFormError('');return true;
   };
@@ -791,7 +792,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                 rows={4} value={remarks} aria-invalid={!remarksValid} aria-describedby="gift-remarks-limit"
                 onChange={e=>setRemarks(e.target.value)}
                 placeholder={t('e.g. Gift document or payment reference','যেমন দানের দলিল বা পেমেন্ট রেফারেন্স')}/>
-              <p id="gift-remarks-limit" className="gift-tax-lookup-notice">{t('Maximum 4,000 characters / 16,000 UTF-8 bytes','সর্বোচ্চ ৪,০০০ অক্ষর / ১৬,০০০ UTF-8 বাইট')} · {new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(Array.from(remarks).length)}</p>
+              <p id="gift-remarks-limit" className="gift-tax-lookup-notice">{t('Maximum 450 characters','সর্বোচ্চ ৪৫০ অক্ষর')} · {new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(remarksLength)}</p>
             </div>
           </section>
 
