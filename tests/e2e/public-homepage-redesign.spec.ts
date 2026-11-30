@@ -629,3 +629,28 @@ test('Home 2 Payment History reference card preserves its single action and fits
     await card.screenshot({path:'test-results/screenshots/home2-history-reference-'+info.project.name+'-'+lang+'.png',animations:'disabled'});
   }
 });
+
+// HP-06–08: the relocated card and Help preserve the existing destinations.
+test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const lang of ['en','bn']){
+    await page.goto('/?action=home-2&lang='+lang);
+    const root=page.getByTestId('home2-root');
+    const card=root.getByRole('heading',{name:lang==='en'?'Other tax payments':'অন্যান্য কর পরিশোধ',exact:true}).locator('..').locator('..');
+    await expect(card).toContainText(lang==='en'?'Pay travel tax, gift tax and other applicable taxes.':'ভ্রমণ কর, দানকর ও অন্যান্য প্রযোজ্য কর পরিশোধ করুন।');
+    await expect(card.getByTestId('home2-other')).toHaveText(lang==='en'?'Other Tax':'অন্যান্য কর');
+    await expect(root.getByTestId('home2-desktop-hero').getByTestId('home2-other')).toHaveCount(0);
+    await card.getByTestId('home2-other').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.goto('/?action=home-2&lang='+lang);
+    const trigger=root.getByTestId('home2-help-trigger');
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded','true');
+    await root.getByTestId('home2-chat-action').click();
+    await expect(page.locator('#public-help-panel')).toBeVisible();
+    await page.goto('/?action=home-2&lang='+lang);
+    await trigger.click();
+    await root.getByTestId('home2-guide-action').click();
+    await expect(page).toHaveURL(/action=user_guide/);
+  }
+});
