@@ -280,19 +280,27 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   await page.goto('/?action=ledger');
   const ledger=page.getByTestId('event-tax-ledger');
   await expect(ledger).toBeVisible();
+  const financial=ledger.getByTestId('financial-ledger-table');
+  await expect(financial.locator('tbody tr')).toHaveCount(0);
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  const lifecycle=ledger.getByTestId('event-ledger-table');
+  await expect(lifecycle).toBeVisible();
   await ledger.getByRole('button',{name:'Filter',exact:true}).click();
   const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
   await years.selectOption('2026-27');
-  await expect(ledger.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/}).first().click();
+  await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
+  await lifecycle.getByRole('button',{name:/Payment record present/}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 65.50');
   await page.getByRole('dialog').getByRole('button',{name:'Close modal'}).click();
   await years.selectOption('2025-26');
-  await expect(ledger.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/}).first().click();
+  await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
+  await lifecycle.getByRole('button',{name:/Payment record present/}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 34.50');
   await expect(page.getByTestId('tax-event-details')).not.toContainText('৳ 65.50');
   await expect(ledger).not.toContainText('৳ 164.50');
+  await expect(ledger).not.toContainText('৳ 64.50');
+  await expect(lifecycle.locator('[data-column-key="credit"]')).toHaveText('—');
+  await expect(lifecycle.locator('[data-column-key="balance"]')).toHaveText('—');
 });
 
 test('completed summary and amounts count only successful payer records in the selected year',async({page})=>{
