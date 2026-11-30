@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { setWorkspaceLanguage } from './workspace-language';
 
 test('approved Sohojkor branding stays consistent across public and taxpayer shells', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await expect(page).toHaveTitle(/সহজকর \| Sohojkor/);
   await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'Sohojkor');
   await expect.poll(() => page.locator('.public-home-wordmark').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);

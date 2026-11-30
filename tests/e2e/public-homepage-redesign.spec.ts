@@ -256,7 +256,7 @@ test('six connected benefit cells have soft non-moving hover/focus shadows and c
   ]);
 });
 
-test('Home 2 is opt-in, retains original home, and reuses the payment entry', async ({page})=>{
+test('Home 2 and explicit Original Home retain their existing payment entry', async ({page})=>{
   await page.goto('/?action=landing');
   await expect(page.getByTestId('home2-root')).toHaveCount(0);
   await expect(page.locator('.public-benefits__item')).toHaveCount(6);
@@ -542,3 +542,48 @@ test('Slider 2 protects complete bilingual description lines and removes the All
     }
   }
 });
+
+
+for (const lang of ['en', 'bn']) {
+  test('WS01 default public homepage, CMS header and preserved links: '+lang, async ({page}) => {
+    await page.goto('/?lang='+lang);
+    const root = page.getByTestId('home2-root');
+    await expect(root).toBeVisible();
+    const header = root.getByRole('banner');
+    const brand = header.getByTestId('home2-header-brand');
+    const nbr = brand.getByTestId('home2-nbr-logo');
+    const divider = brand.getByTestId('home2-brand-divider');
+    const sohojkor = brand.getByTestId('home2-sohojkor-logo');
+    await expect(brand.getByRole('img')).toHaveCount(2);
+    await expect(nbr).toBeVisible();
+    await expect(divider).toBeVisible();
+    await expect(sohojkor).toBeVisible();
+    await expect(nbr).toHaveAttribute('src', /nbr-original-ws01/);
+    await expect.poll(() => nbr.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBe(793);
+    await expect.poll(() => nbr.evaluate(el => (el as HTMLImageElement).naturalHeight)).toBe(157);
+    await expect.poll(() => sohojkor.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    const n = (await nbr.boundingBox())!;
+    const d = (await divider.boundingBox())!;
+    const s = (await sohojkor.boundingBox())!;
+    const h = (await header.boundingBox())!;
+    expect(n.x+n.width).toBeLessThan(d.x);
+    expect(d.x+d.width).toBeLessThan(s.x);
+    expect(s.x+s.width).toBeLessThanOrEqual(h.x+h.width);
+    expect(d.width).toBeLessThanOrEqual(2);
+    expect(Math.abs(n.width/n.height - 793/157)).toBeLessThan(0.2);
+    await expect(header.getByRole('navigation')).toHaveCount(0);
+    await expect(header.getByRole('button')).toHaveCount(2);
+    await expect(root.getByTestId('home2-reference')).toBeVisible();
+    await expect(root.getByTestId('home2-guide-action')).toBeVisible();
+    expect(await header.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    await page.goto('/?action=landing&lang='+lang);
+    await expect(page.getByTestId('home2-root')).toHaveCount(0);
+    await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+    await page.goto('/?action=home-3&lang='+lang);
+    await expect(page.getByTestId('home2-root')).toHaveCount(0);
+    await page.goto('/?action=home-2&lang='+lang);
+    await expect(root).toBeVisible();
+    await page.screenshot({path: 'test-results/screenshots/ws01-header-'+lang+'-'+(page.viewportSize()?.width??0)+'.png', animations:'disabled'});
+  });
+}

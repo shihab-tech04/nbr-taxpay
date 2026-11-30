@@ -44,7 +44,7 @@ for(const sample of [
         await rail.getByRole('button',{name:bn?'কর পরিশোধের মেনু':'Pay Tax menu'}).click();
       }else await page.getByRole('button',{name:bn?'কর পরিশোধের ধরন নির্বাচন':'Pay — select payment type'}).click();
       const menu=page.getByRole('menu',{name:bn?(sample.width>=1600?'কর পরিশোধের বিকল্প':'পরিশোধের ধরন'):'Payment options'});
-      await expect(menu.getByRole('menuitem')).toHaveText(bn?['কর পরিশোধ','ভ্রমণ কর','দানকর']:['Pay Tax','Travel Tax','Gift Tax']);
+      await expect(menu.getByRole('menuitem')).toHaveText(bn?['আয়কর পরিশোধ করুন','ভ্রমণ কর','দানকর']:['Pay Income Tax','Travel Tax','Gift Tax']);
       await menu.getByRole('menuitem',{name:bn?'দানকর':'Gift Tax',exact:true}).click();
       await expect(menu).toHaveCount(0);
     }else{

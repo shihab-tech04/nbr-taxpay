@@ -16,7 +16,7 @@ export const OFFICE_MANAGEMENT_ROUTE_ALIASES = [
 const officeManagementAliases = new Set<string>(OFFICE_MANAGEMENT_ROUTE_ALIASES);
 
 export const validRoute = (value: string | null | undefined): string =>
-  value && registered.has(value) && !officeManagementAliases.has(value) ? value : 'landing';
+  value == null ? 'home-2' : value && registered.has(value) && !officeManagementAliases.has(value) ? value : 'landing';
 
 /** Only navigation context and public synthetic fixture selectors belong in the URL. */
 const routeQueryKeys = ['category', 'initialCategory', 'draftCategory', 'categoryFilter', 'monthFilter', 'reviewStatuses', 'returnTo', 'demoReceipt', 'transactionId', 'docAction', 'trackPayment', 'correctionYear'] as const;

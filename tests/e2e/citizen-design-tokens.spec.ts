@@ -3,7 +3,7 @@ import { setWorkspaceLanguage } from './workspace-language';
 import { expect, test } from '@playwright/test';
 
 test('citizen design locks the primary blue and unified public payment entry', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await expect(page.locator('.public-info-topic[data-taxpay-service]')).toHaveCount(0);
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -20,7 +20,7 @@ test('citizen design locks the primary blue and unified public payment entry', a
 });
 
 test('Bangla text uses Noto Sans Bengali in the new payer-first service flow', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await setWorkspaceLanguage(page,'bn');
   await expect(page.locator('#public-how-it-works')).toBeHidden();
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
@@ -34,7 +34,7 @@ test('Bangla text uses Noto Sans Bengali in the new payer-first service flow', a
 
 test('Sobaike-level flat elevation is consistent across the public hero, section cards and mobile layout', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
 
   const checkElevation = async () => page.evaluate(() => {
     const selectors = [

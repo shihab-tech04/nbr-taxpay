@@ -3,7 +3,7 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 async function beginGuestPayment(page: Page, service: string) {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(2);
@@ -196,7 +196,7 @@ test('desktop Other Tax taxpayer details stay scrollable above the fixed footer'
   test.skip(info.project.name !== 'desktop-1280', 'Desktop scrolling regression');
   // Same 1225 x 777 desktop height as the reported clipped taxpayer modal.
   await page.setViewportSize({ width: 1225, height: 777 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -229,7 +229,7 @@ test('desktop Other Tax taxpayer details stay scrollable above the fixed footer'
 test('desktop My Tax Liability calculation rail fills the taxpayer column without trapping scroll', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Desktop calculation-rail regression');
   await page.setViewportSize({ width: 1225, height: 777 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'SELF');

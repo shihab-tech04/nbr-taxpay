@@ -12,6 +12,9 @@ test('the TaxPay route contract matches its public and taxpayer app router', () 
   assert.equal(new Set(ROUTES).size, ROUTES.length);
   assert.equal(validRoute('does_not_exist'), 'landing');
   assert.equal(validRoute(''), 'landing');
+  assert.equal(validRoute(null), 'home-2');
+  assert.equal(validRoute(undefined), 'home-2');
+  assert.equal(validRoute('landing'), 'landing');
   assert.equal(validRoute('history'), 'history');
   assert.equal(validRoute('home-2'), 'home-2');
   assert.equal(validRoute('home-3'), 'home-3');

@@ -6,7 +6,7 @@ import { recordWs1BrowserOrigin } from './ws1-browser-origin-evidence';
 import { assertAccountDraftFooter } from './account-draft-footer-assertion';
 
 const getFlow = async (page: import('@playwright/test').Page) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -76,7 +76,7 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     const viewport=page.viewportSize();
     if (viewport && viewport.width>900 && !(await pay.isVisible())) await page.setViewportSize({width:900,height:viewport.height});
     await pay.click();
-    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
     if(viewport) await page.setViewportSize(viewport);
     const dialog=page.getByRole('dialog',{name:'Pay Tax'});
     await dialog.getByRole('button',{name:'Start new Tax payment'}).click();
@@ -623,7 +623,7 @@ test('long ৳ amounts and taxpayer descriptions stay inside the calculation pan
 
 test('SELF and OTHER guest Other Tax choices use the same grouped heads and omit the legacy income-type UI', async ({ page }) => {
   for (const relationship of ['SELF', 'OTHER'] as const) {
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openLegacyTaxServiceChoice(page);
     const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
     await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', relationship);
@@ -664,7 +664,7 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
       status: 'SIMULATED_SUCCESS', mirrored: true, simulationOnly: true,
     } });
   });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'SELF');

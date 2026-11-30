@@ -237,7 +237,7 @@ test('standalone sign-in Back returns to the public landing page without a secon
 });
 
 test('Bengali Tax with Return choice displays the legal section number', async ({ page }) => {
-  await page.goto('/?lang=bn');
+  await page.goto('/?action=landing&lang=bn');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'কর পরিশোধ' });
   await dialog.locator('[data-payer-relationship="SELF"]').click();
