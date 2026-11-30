@@ -81,7 +81,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   // The preview alias remains the exact existing synthetic payment identity.
   const ownProfile=profile&&(!ownPreview||profile.tin===sampleAlias)?profile:null;
   const ownTin=ownPreview?sampleAlias:ownProfile?.tin??null;
-  const ownName=ownProfile?.taxpayerName??(ownPreview?(language==='bn'?ownPreview.nameBn:ownPreview.nameEn):'');
+  const sampleIdentity=sampleAlias?lookupSampleTaxpayer(sampleAlias):null;
+  const ownName=ownPreview?(sampleIdentity?(language==='bn'?sampleIdentity.nameBn:sampleIdentity.nameEn):''):ownProfile?.taxpayerName??'';
+  const ownPayerName=ownProfile?.taxpayerName??(ownPreview?(language==='bn'?ownPreview.nameBn:ownPreview.nameEn):ownName);
   const ownPhone=ownProfile?.mobileNumber??'';
   const ownEmail=ownProfile?.emailAddress??'';
   const profileLoading=signedIn&&(identityLoading||Boolean(ownerKey&&(!registration||registration.owner!==ownerKey||registration.status==='loading')&&!ownPreview));
@@ -194,14 +196,16 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     : relationshipEligibility === 'full_sibling_required' ? t('Full brother or sister declaration required', 'আপন ভাই বা বোনের ঘোষণা প্রয়োজন')
     : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — claim required for sample estimate', 'যোগ্য সম্পর্ক — নমুনা হিসাবের জন্য দাবি প্রয়োজন')
     : t('Relationship exemption not established', 'সম্পর্কভিত্তিক অব্যাহতি প্রতিষ্ঠিত নয়');
-  const payerFieldsValid=payerName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
-  const suggestedPayerName=signedIn?ownName:declaredRole==='donor'?added.donor?.name??'':'';
+  // F-178 immutable parent contract: Unicode character and UTF-8 byte limits.
+  const remarksValid=Array.from(remarks).length<=4000&&new TextEncoder().encode(remarks).length<=16000;
+  const payerFieldsValid=remarksValid&&(!signedIn||!ownTin||payerTin===ownTin)&&payerName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
+  const suggestedPayerName=signedIn?ownPayerName:declaredRole==='donor'?added.donor?.name??'':'';
   const suggestedPayerTin=signedIn?ownTin??'':declaredRole==='donor'?added.donor?.tin??'':'';
   const suggestedPayerPhone=signedIn&&/^01[3-9]\d{8}$/.test(ownPhone)?ownPhone:'';
   const suggestedPayerEmail=signedIn&&isOptionalReceiptEmailValid(ownEmail)?ownEmail:'';
   const candidateName=payerName||suggestedPayerName,candidatePhone=receiptPhone||suggestedPayerPhone;
-  const candidateEmail=receiptEmail||suggestedPayerEmail,candidateTin=payerTin||suggestedPayerTin;
-  const candidatePayerValid=candidateName.trim().length>=2&&/^01[3-9]\d{8}$/.test(candidatePhone)&&isOptionalReceiptEmailValid(candidateEmail)&&(!candidateTin||/^\d{12,13}$/.test(candidateTin));
+  const candidateEmail=receiptEmail||suggestedPayerEmail,candidateTin=signedIn&&ownTin?ownTin:payerTin||suggestedPayerTin;
+  const candidatePayerValid=remarksValid&&candidateName.trim().length>=2&&/^01[3-9]\d{8}$/.test(candidatePhone)&&isOptionalReceiptEmailValid(candidateEmail)&&(!candidateTin||/^\d{12,13}$/.test(candidateTin));
   const journey=deriveGiftTaxJourney(breakdown?.taxMinor??null,step===2?candidatePayerValid:payerFieldsValid);
   const ownDonor=Boolean(signedIn&&declaredRole==='donor'&&ownTin&&ownName);
   useLayoutEffect(()=>{
@@ -334,6 +338,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       return;
     }
     if (!bothAdded) {setStep(1); return;}
+    if(profileLoading){setFormError(t('Wait for your profile to finish loading.','প্রোফাইল লোড শেষ হলে এগিয়ে যান।'));return;}
     setInvalidGiftField(null);
     setFormError('');
     setPaymentAttemptKey(null);
@@ -376,6 +381,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if (payerTin && !/^\d{12,13}$/.test(payerTin)) {
       setPayerError('tin');document.getElementById('gift-review-payer-tin')?.focus();return false;
     }
+    if(!remarksValid){setFormError(t('Remarks may contain at most 4,000 characters and 16,000 UTF-8 bytes.','মন্তব্য সর্বোচ্চ ৪,০০০ অক্ষর ও ১৬,০০০ UTF-8 বাইট হতে পারে।'));document.getElementById('gift-tax-final-remarks')?.focus();return false;}
+    if(signedIn&&ownTin&&payerTin!==ownTin){setPayerTin(ownTin);return false;}
     setPayerError(null);setFormError('');return true;
   };
   const proceedToApprovedChannel=()=>{
@@ -753,7 +760,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                   onSearch={()=>{const found=lookupSampleTaxpayer(payerTin);
                     setPayerLookup(found?{tin:payerTin,name:bn?found.nameBn:found.nameEn}:null);}}
                   onClear={()=>{setPayerTin('');setPayerLookup(null);setPayerError(null)}}
-                  omitNameField maxTinLength={13}
+                  omitNameField maxTinLength={13} requiredTin={false} readonlyTin={Boolean(signedIn&&ownTin)}
                   canSearch={/^\d{12,13}$/.test(payerTin)}
                   tinLabel={t('Payer TIN (optional)','পরিশোধকারীর টিআইএন (ঐচ্ছিক)')}
                   searchLabel={t('Search payer TIN','পরিশোধকারীর টিআইএন খুঁজুন')}
@@ -772,13 +779,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
             <div className="unified-v5-remarks-body">
               <label htmlFor="gift-tax-final-remarks" className="sr-only">{t('Remarks','মন্তব্য')}</label>
               <textarea id="gift-tax-final-remarks" className="gift-tax-field-control"
-                rows={4} maxLength={4000} value={remarks}
+                rows={4} value={remarks} aria-invalid={!remarksValid} aria-describedby="gift-remarks-limit"
                 onChange={e=>setRemarks(e.target.value)}
                 placeholder={t('e.g. Gift document or payment reference','যেমন দানের দলিল বা পেমেন্ট রেফারেন্স')}/>
-              <p className="gift-tax-lookup-notice">{t('Maximum 4,000 characters','সর্বোচ্চ ৪,০০০ অক্ষর')}</p>
+              <p id="gift-remarks-limit" className="gift-tax-lookup-notice">{t('Maximum 4,000 characters / 16,000 UTF-8 bytes','সর্বোচ্চ ৪,০০০ অক্ষর / ১৬,০০০ UTF-8 বাইট')} · {new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(Array.from(remarks).length)}</p>
             </div>
           </section>
 
+      {formError&&<p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
       </div></section>
     </div>}
     {step === 3 && !checkoutOpen && <div className="payment-flow-embedded--unified gift-tax-approved-flow gift-tax-preview"
@@ -849,7 +857,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
             </div>
           </section>
           {journey?.showPaymentRemarks&&<section className="payment-review__panel payment-review__payer" aria-labelledby="gift-approved-payer-title">
-            <div className="payment-review__section-title"><h2 id="gift-approved-payer-title">{t('Payer & Receipt Information','পরিশোধকারী ও রসিদের তথ্য')}</h2><button type="button" className={secondaryClass} onClick={()=>{setRemarksReturnToPreview(true);setStep(5);}}>{t('Edit','সম্পাদনা করুন')}</button></div>
+            <div className="payment-review__section-title"><h2 id="gift-approved-payer-title">{t('Payer & Receipt Information','পরিশোধকারী ও রসিদের তথ্য')}</h2><button type="button" className={secondaryClass} onClick={()=>{setFormError('');setRemarksReturnToPreview(true);setStep(5);}}>{t('Edit','সম্পাদনা করুন')}</button></div>
             <dl className="gift-tax-approved-extra">
               {line(t('Payer Name','পরিশোধকারীর নাম'),payerName||'—')}
               {line(t('Mobile number for receipt','রসিদের জন্য মোবাইল নম্বর'),receiptPhone||'—')}
