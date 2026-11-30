@@ -488,7 +488,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     return <section className="gift-tax-person-section" data-testid={'gift-' + party + '-section'}>
       <h2 className="unified-taxpayer-workspace__heading">
         {confirmed && !editing[party]
-          ? (party === 'donor' ? t('Donor added', 'দাতা যোগ হয়েছে') : t('Donee added', 'গ্রহীতা যোগ হয়েছে'))
+          ? title
           : editing[party]
             ? (party === 'donor' ? t('Edit donor', 'দাতা সম্পাদনা') : t('Edit donee', 'গ্রহীতা সম্পাদনা'))
             : (party === 'donor' ? t('Add donor', 'দাতা যোগ করুন') : t('Add donee', 'গ্রহীতা যোগ করুন'))}
@@ -670,9 +670,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           <div className="gift-tax-details-grid__full"><span className="gift-tax-field-label">{t('Assessment Year','করবর্ষ')}</span><output className="block text-sm" data-testid="gift-details-assessment-year">{assessmentYear??'—'}</output></div>
         </div>
         {formError && !invalidGiftField && <p role="alert" className="unified-taxpayer-workspace__error">{formError}</p>}
-        <p className="gift-tax-lookup-notice">{relationshipExempt
-          ? t('This zero-tax sample assumes the confirmed relationship is true. No official exemption, payment or credit is established.', 'এই শূন্য করের নমুনায় নিশ্চিত করা সম্পর্ক সত্য ধরে নেওয়া হয়েছে। কোনো সরকারি অব্যাহতি, পেমেন্ট বা ক্রেডিট প্রতিষ্ঠিত হয়নি।')
-          : t('Estimate assumes the annual ৳20,000 allowance is available. Other exemptions and earlier gifts are not checked.', 'এই হিসাবে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরা হয়েছে। অন্যান্য অব্যাহতি ও আগের দান যাচাই করা হয়নি।')}</p>
+        <p className="gift-tax-lookup-notice">{t('Where applicable, the estimate assumes the annual ৳20,000 allowance is available. Prior gifts and official exemption eligibility are not verified.', 'প্রযোজ্য ক্ষেত্রে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরে হিসাব করা হয়। আগের দান ও সরকারি অব্যাহতির যোগ্যতা যাচাই করা হয়নি।')}</p>
         {roleControls('exemption')}
       </>,
       <aside className="unified-taxpayer-workspace__rail gift-tax-aside payment-form-summary"
