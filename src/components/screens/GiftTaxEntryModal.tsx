@@ -309,8 +309,15 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(party==='donor'&&added.donor?.tin!==match.tin&&!signedIn&&declaredRole==='donor'){
       setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);
     }
+    const donorChanged=party==='donor'&&added.donor?.tin!==match.tin&&Boolean(added.donee);
+    if(donorChanged){
+      setCommittedDoneeChoice('');setCommittedDoneeOther('');
+      setDoneeChoice('');setDoneeOther('');
+      setSearched(current=>({...current,donee:added.donee}));
+      setTinInput(current=>({...current,donee:added.donee?.tin??''}));
+    }
     setAdded(current => ({...current, [party]: match}));
-    setEditing(states => ({...states, [party]: false}));
+    setEditing(states => ({...states, [party]: false,...(donorChanged?{donee:true}:{})}));
     // Preserve recovery of the other party unless the new selection makes it invalid.
     setLastRemoved(current => current && current.party !== party && current.person.tin !== match.tin ? current : null);
     if (party === 'donee') {
@@ -571,7 +578,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     </div>;
 
   const selectedCount = Number(Boolean(added.donor)) + Number(Boolean(added.donee));
-  const progressTotal=(payerStageUsed||step===5||(step===2&&journey?.nextAfterGift==='payer'))?4:3;
+  const progressTotal=step===2&&journey?journey.stages.length:(payerStageUsed||(step===5&&!remarksReturnToPreview))?4:3;
   const progressCurrent=step===5?3:step===3?progressTotal:step;
   const roleControls=(mode:'role'|'exemption')=><GiftTaxRoleExemptionControls mode={mode} language={language} role={declaredRole} onRoleChange={changeDeclaredRole} claimRequested={claimRequested} onClaimChange={changeClaim} eligibility={relationshipEligibility} confirmed={relationshipExempt} canConfirm={confirmationKey!==null} onConfirm={toggleRelationshipConfirmation}/>;
   return <><TaxPayModal title={step === 4 ? t('Payment result','পেমেন্টের ফলাফল')
