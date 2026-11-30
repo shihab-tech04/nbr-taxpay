@@ -315,7 +315,7 @@ async function installCertificateAccountFixture(
 }
 
 for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']] as const) {
-  test('F-168 / US-169 signed-in certificate register opens separate receipt and Payment Certificate (' + language + ')', async ({ page }, info) => {
+  test('F-168 / US-169 signed-in certificate register opens the single Payment Certificate (' + language + ')', async ({ page }, info) => {
     test.skip(info.project.name !== project, 'Run the English desktop and Bengali phone representatives.');
     const fixture = await installCertificateAccountFixture(page, accountCertificateOwner);
     await page.goto('/?action=certificates' + (language === 'bn' ? '&lang=bn' : ''));
@@ -335,9 +335,10 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     await expect(register).toContainText('Nusrat Jahan');
     await expect(register).toContainText('2026-27');
     await expect(register).toContainText('৳');
-    await expect(visibleRecords.getByRole('button', { name: receiptAction, exact: true })).toBeVisible();
+    await expect(visibleRecords.getByRole('button', { name: receiptAction, exact: true })).toHaveCount(0);
+    await expect(visibleRecords.getByRole('button', { name: certificateAction, exact: true })).toBeVisible();
 
-    await register.getByRole('button', { name: receiptAction, exact: true }).click();
+    await register.getByRole('button', { name: certificateAction, exact: true }).click();
     const paper = page.locator('.receipt-view__paper');
     await expect(paper).toBeVisible();
     await expect(paper).toContainText('Nusrat Jahan');
@@ -346,7 +347,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
 
     const receiptActions = page.locator('.receipt-view__actions--transaction');
     await expect(receiptActions).toBeVisible();
-    await expect(receiptActions.getByRole('button')).toHaveCount(3);
+    await expect(receiptActions.getByRole('button')).toHaveCount(4);
     await expect(receiptActions.getByRole('button', { name: downloadAction, exact: true })).toBeVisible();
     await expect(receiptActions.getByRole('button', {
       name: language === 'bn' ? 'আবার পরিশোধ' : 'Pay Again', exact: true
@@ -354,23 +355,9 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     await expect(receiptActions.getByRole('button', {
       name: language === 'bn' ? 'সংশোধনের আবেদন' : 'Apply for Correction', exact: true
     })).toBeVisible();
-    const printReceiptName = language === 'bn' ? 'রসিদ প্রিন্ট' : 'Print receipt';
-    await expect(page.getByRole('button', { name: printReceiptName, exact: true })).toBeVisible();
-    await expect(receiptActions.getByRole('button', { name: printReceiptName, exact: true })).toHaveCount(0);
-
-    if (language === 'en') {
-      const receiptDownload = page.waitForEvent('download', { timeout: 20000 });
-      await page.getByRole('button', { name: downloadAction, exact: true }).click();
-      const receiptFile = await receiptDownload;
-      const receiptPath = await receiptFile.path();
-      expect(receiptPath).toBeTruthy();
-      expect((await readFile(receiptPath!)).subarray(0, 5).toString()).toBe('%PDF-');
-      await page.getByRole('button', { name: printReceiptName, exact: true }).click();
-      expect(await page.evaluate(() => (window as unknown as { __taxpayFixturePrintCalls: number }).__taxpayFixturePrintCalls)).toBe(1);
-    }
-
-    await page.getByRole('dialog', { name: language === 'bn' ? 'পেমেন্ট রসিদ' : 'Payment receipt' })
-      .getByRole('button', { name: certificateAction, exact: true }).click();
+    await expect(page.getByRole('button',{name:receiptAction,exact:true})).toHaveCount(0);
+    await expect(page.getByRole('button',{name:language==='bn'?'রসিদ প্রিন্ট':'Print receipt',exact:true})).toHaveCount(0);
+    await expect(receiptActions.getByRole('button',{name:language==='bn'?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeVisible();
     const certificate = page.getByTestId('payment-certificate-document');
     await expect(certificate).toBeVisible();
     await expect(certificate.getByRole('heading', {
@@ -410,7 +397,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
       expect(printedPage.height/printedPage.width).toBeLessThanOrEqual(273/186);
     }
     expect(await page.evaluate(() => (window as unknown as { __taxpayFixturePrintCalls: number }).__taxpayFixturePrintCalls))
-      .toBe(language === 'bn' ? 0 : 1);
+      .toBe(0);
     await expect(page.locator('iframe[title="Payment certificate print"]')).toHaveCount(0);
     expect(fixture.ledgerRequests.length).toBeGreaterThan(0);
   });
@@ -445,7 +432,8 @@ test('F-168 / US-169 restores the account payment register after a temporary doc
   await page.reload();
   const register = page.getByTestId('account-certificate-record-register');
   await expect(register.getByText(accountCertificateId, { exact: true })).toBeVisible();
-  await expect(register.getByRole('button', { name: 'View receipt', exact: true })).toHaveCount(1);
+  await expect(register.getByRole('button', { name: 'View receipt', exact: true })).toHaveCount(0);
+  await expect(register.getByRole('button', { name: 'View payment certificate', exact: true })).toHaveCount(1);
   expect(fixture.ledgerRequests.length).toBeGreaterThan(1);
 });
 

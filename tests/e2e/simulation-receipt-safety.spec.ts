@@ -190,7 +190,8 @@ for (const language of ['en', 'bn'] as const) test(`legacy ${language} receipt s
   await expect(receipt).toContainText(language === 'bn' ? 'ট্রেজারি স্ক্রল রেফারেন্স' : 'Treasury scroll reference');
   await expect(receipt).toContainText(language === 'bn' ? 'ট্রেজারি স্ক্রল ইস্যু হয়নি' : 'No Treasury scroll issued');
   await expect(receipt).not.toContainText('BB-SCRL-2026-99999');
-  await expect(receipt.getByRole('button', { name: language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate' })).toBeVisible();
+  await expect(receipt.getByRole('button', { name: language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate' })).toHaveCount(0);
+  await expect(receipt.getByTestId('payment-certificate-document')).toBeVisible();
   await expect(receipt.getByTestId('payment-certificate-reference')).toHaveCount(0);
   await page.goto('/?action=verify&lang=' + language);
   await page.locator('#receipt-lookup-reference').fill('SK-PC-' + paymentId);
