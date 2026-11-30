@@ -275,6 +275,14 @@ for(const language of ['en','bn'] as const){
   expect(box!.y+box!.height).toBeLessThanOrEqual(viewport.height+1);
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCount(0);
+  const related=surface.locator(isMobile?'li':'tbody tr').filter({hasText:'FIXTURE-RELATED'}).getByTestId('ledger-law-info');
+  await related.scrollIntoViewIfNeeded();
+  await related.focus();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText(language==='bn'?'৮৯':'89');
+  await expect(tip).toHaveAttribute('data-law-crosswalk','unverified');
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
   await expect(missing.getByTestId('ledger-law-info')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }

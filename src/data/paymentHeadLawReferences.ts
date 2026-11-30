@@ -110,6 +110,30 @@ export function getPaymentHeadLawReference(headId:number, sourceCode:string, lan
   });
 }
 
+/** Explicit current Act section lookup for source-reported ledger records only.
+ * Do not infer a section from the payment head, legacy code or category.
+ * Prefer the reviewed specific entry when multiple references describe the same
+ * section. These are informational references, not an approved head crosswalk.
+ */
+const normalizeActSection = (section:string) => section.trim().replace(/[০-৯]/g,d=>String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/[–—-]/g,'-').replace(/\s+/g,'');
+const actSectionReferences = new Map<string,LawReference>();
+for(const reference of [...Object.values(references),...relatedReferences.values()]){
+ const section=normalizeActSection(reference.section);
+ if(!actSectionReferences.has(section))actSectionReferences.set(section,reference);
+}
+export function getExplicitActSectionReference(section:string,language:Language){
+ const reference=actSectionReferences.get(normalizeActSection(section));
+ if(!reference)return null;
+ const bn=language==='bn';
+ return Object.freeze({
+  section:bn?banglaDigits(reference.section):reference.section,
+  title:bn?reference.titleBn:reference.titleEn,
+  description:bn?reference.descriptionBn:reference.descriptionEn,
+  sourceUrl:reference.sourceUrl,
+  crosswalkStatus:'UNVERIFIED' as const,
+ });
+}
+
 /** Source-bound simulation information for every controlled catalogue entry.
  * Not a verified statutory mapping. Missing translations remain explicitly marked.
  * This metadata must never enable a restricted head or establish a tax rate or credit.
