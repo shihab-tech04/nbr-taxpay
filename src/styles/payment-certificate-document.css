@@ -177,3 +177,20 @@
   .payment-certificate-document .payment-certificate-document__metadata .receipt-view__detail{grid-template-columns:minmax(0,42%) minmax(0,1fr);}
 }
 .universal-certificate-capture .payment-certificate-document .payment-certificate-document__metadata:has(>div:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr));}
+
+/* The shared reader can be hosted inside the higher-specificity account
+   history or payment-stage shells. The document grid remains identical. */
+@media screen {
+  .taxpay-citizen-shell .taxpay-modal .payment-certificate-document .payment-certificate-document__metadata {
+    grid-template-columns:minmax(0,1fr);gap:12px;padding-block:12px;
+  }
+  .taxpay-citizen-shell .taxpay-modal .payment-certificate-document .payment-certificate-document__metadata .receipt-view__detail {
+    grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:8px;padding:4px 0;
+  }
+  .taxpay-citizen-shell .taxpay-modal .payment-certificate-document .payment-certificate-document__total strong {font-size:18px;}
+}
+@media screen and (min-width:651px) {
+  .taxpay-citizen-shell .taxpay-modal .payment-certificate-document .payment-certificate-document__metadata:has(>div:nth-child(2)) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}

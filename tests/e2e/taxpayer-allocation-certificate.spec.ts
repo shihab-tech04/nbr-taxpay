@@ -360,6 +360,21 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     await expect(receiptActions.getByRole('button',{name:language==='bn'?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeVisible();
     const certificate = page.getByTestId('payment-certificate-document');
     await expect(certificate).toBeVisible();
+    await expect(certificate.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
+    await expect(certificate.getByTestId('certificate-record-type')).toBeVisible();
+    const metadata=certificate.locator('.payment-certificate-document__metadata');
+    const geometry=await metadata.evaluate(el=>{
+      const group=el.firstElementChild as HTMLElement;
+      const row=group.querySelector('.receipt-view__detail')!;
+      const label=row.querySelector('span')!.getBoundingClientRect();
+      const value=row.querySelector('strong')!.getBoundingClientRect();
+      return {width:el.getBoundingClientRect().width,group:group.getBoundingClientRect().width,
+        labelRight:label.right,valueLeft:value.left,labelTop:label.top,valueTop:value.top};
+    });
+    expect(geometry.group).toBeGreaterThanOrEqual(geometry.width-2);
+    expect(geometry.valueLeft).toBeGreaterThanOrEqual(geometry.labelRight-1);
+    expect(Math.abs(geometry.labelTop-geometry.valueTop)).toBeLessThan(5);
+    expect(await receiptActions.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
     await expect(certificate.getByRole('heading', {
       name: language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment Certificate'
     })).toBeVisible();
