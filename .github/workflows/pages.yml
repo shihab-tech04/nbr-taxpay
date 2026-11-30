@@ -107,6 +107,7 @@ jobs:
       - name: Compile public review-only application with scoped hosted Auth / RLS
         env:
           GITHUB_PAGES: 'true'
+          VITE_RECIPIENT_NOTICE_FEED_ENABLED: 'true'
           VITE_SUPABASE_DISABLED: 'false'
           # Unapproved V2 switches are rejected by the signed cutover gate below.
           VITE_SUPABASE_URL: 'https://gmuhitmaynfhipcvbvkh.supabase.co'
@@ -218,7 +219,7 @@ jobs:
           VITE_SUPABASE_DISABLED: 'true'
           VITE_SUPABASE_URL: ''
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
-        run: npx playwright test tests/e2e/event-based-ledger-payment-history.spec.ts --project=desktop-1280 --project=mobile-320
+        run: npx playwright test tests/e2e/event-based-ledger-payment-history.spec.ts tests/e2e/ws03-financial-ledger.spec.ts --project=desktop-1280 --project=mobile-320
       - name: Verify User1 inline payment suggestion UX
         env:
           VITE_SUPABASE_DISABLED: 'true'
@@ -477,7 +478,22 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
         run: |
           node --check scripts/verify-live-gift-tax.mjs
-          npx playwright test tests/e2e/gift-tax-entry.spec.ts tests/e2e/gift-tax-ui-parity.spec.ts tests/e2e/gift-tax-payment-result.spec.ts --project=desktop-1280 --project=mobile-320 --project=mobile-375
+          npx playwright test tests/e2e/gift-tax-entry.spec.ts tests/e2e/gift-tax-ui-parity.spec.ts tests/e2e/gift-tax-payment-result.spec.ts --grep-invert 'signed in' --project=desktop-1280 --project=mobile-320 --project=mobile-375
+      - name: Preserve disconnected Gift Tax document evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taxpay-gift-tax-disconnected-document-evidence
+          path: |
+            test-results/**/gift-tax-*-sample.pdf
+            playwright-report/
+          if-no-files-found: warn
+      - name: Verify capability-bound signed-in Gift Tax simulation
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_SUPABASE_URL: 'https://gift-tax-test.invalid'
+          VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
+        run: npx playwright test tests/e2e/gift-tax-payment-result.spec.ts --grep 'signed in' --project=desktop-1280 --project=mobile-320 --project=mobile-375
       - name: Upload responsive citizen screenshots and Playwright evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -485,6 +501,7 @@ jobs:
           name: taxpay-citizen-browser-evidence
           path: |
             test-results/screenshots/
+            test-results/**/gift-tax-*-sample.pdf
             playwright-report/
           if-no-files-found: ignore
 
@@ -954,6 +971,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci/main-sql-release-gate.mjs
+      - name: Require hosted fictional recipient feed and report route before publication
+        env:
+          SOHOJKOR_V2_PUBLISHABLE_KEY: 'sb_publishable_svqqJLfKtBQNuUqCqOZSqQ_r3TDoYCk'
+        run: node scripts/ci/verify-hosted-recipient-notice-feed.mjs
       - name: Deploy compiled application
         id: deployment
         uses: actions/deploy-pages@v5.0.1
@@ -1036,6 +1057,10 @@ jobs:
         env:
           TAXPAY_LIVE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-live-table.mjs
+      - name: Verify real published fictional recipient popup and report access
+        env:
+          TAXPAY_LIVE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/ci/verify-live-recipient-feed.mjs
 
       - name: Sample deployed Core Web Vitals without authenticated writes
         env:

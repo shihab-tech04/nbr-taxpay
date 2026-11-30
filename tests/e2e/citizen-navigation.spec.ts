@@ -16,7 +16,7 @@ test('public hero opens payment while standalone receipt search stays accessible
  if(page.viewportSize()!.width<=900) await expect(page.locator('.citizen-pay')).toBeVisible();
  if(page.viewportSize()!.width>900) await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toBeHidden();
  await expect(page.locator('#public-how-it-works')).toBeHidden();
- await page.locator('.citizen-public-hero__actions').getByRole('button',{name:'Pay Tax',exact:true}).click();
+ await page.locator('.citizen-public-hero__actions').getByRole('button',{name:'Pay Income Tax',exact:true}).click();
  const payment=page.getByRole('dialog',{name:'Pay Tax'});
  await expect(payment.getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
  await expect(payment.locator('[data-payer-relationship]')).toHaveCount(0);
@@ -100,7 +100,7 @@ test('public information header and sections fit all requested widths',async({pa
   await expect(page.locator('#public-home-title')).toBeVisible();
   await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
   const heroActions=page.locator('.public-hero-carousel__slide[data-banner-kind="intro"] .public-guest-actions').first();
-  const pay=await heroActions.getByRole('button',{name:'Pay Tax',exact:true}).boundingBox();
+  const pay=await heroActions.getByRole('button',{name:'Pay Income Tax',exact:true}).boundingBox();
   const travel=await heroActions.getByRole('button',{name:'Other Tax',exact:true}).boundingBox();
   const search=page.locator('.public-record-search');
   const searchBox=await search.boundingBox();

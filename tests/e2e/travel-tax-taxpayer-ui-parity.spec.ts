@@ -25,7 +25,7 @@ import { openTravelTaxFromBanner } from './public-travel-tax-entry';
 import { fillTravelDetails } from './travel-tax-test-helper';
 
 async function reachTravelPreview(page: import('@playwright/test').Page, multiple = false) {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', { name: 'Travel tax' });
   await modal.locator('#travel-passport-first').fill('TEST123456');

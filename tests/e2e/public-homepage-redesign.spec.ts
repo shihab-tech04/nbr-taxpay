@@ -16,7 +16,7 @@ test('public homepage temporarily hides payment steps and FAQ, preserving entry 
   await expect(page.locator('.public-info-guides')).toHaveCount(0);
   await expect(page.locator('.public-more-link')).toHaveCount(0);
 
-  await page.locator('.citizen-public-hero__actions').getByRole('button', { name: 'Pay Tax', exact: true }).click();
+  await page.locator('.citizen-public-hero__actions').getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(0);
@@ -123,7 +123,7 @@ test('mobile banner preserves all five conceptual illustrations and fixed paymen
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
   const active = carousel.locator('.public-hero-carousel__slide').nth(1);
-  await expect(active.getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
+  await expect(active.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
   await expect(active.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
@@ -256,7 +256,7 @@ test('six connected benefit cells have soft non-moving hover/focus shadows and c
   ]);
 });
 
-test('Home 2 is opt-in, retains original home, and reuses the payment entry', async ({page})=>{
+test('Home 2 and explicit Original Home retain their existing payment entry', async ({page})=>{
   await page.goto('/?action=landing');
   await expect(page.getByTestId('home2-root')).toHaveCount(0);
   await expect(page.locator('.public-benefits__item')).toHaveCount(6);
@@ -268,7 +268,8 @@ test('Home 2 is opt-in, retains original home, and reuses the payment entry', as
   await page.getByTestId('home2-pay').click();
   await expect(page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
   await page.goto('/?action=home-2');
-  await page.getByRole('link',{name:'Original Home',exact:true}).click();
+  await expect(page.getByTestId('home2-root').getByRole('contentinfo').locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
+  await page.goto('/?action=landing');
   await expect(page.getByTestId('home2-root')).toHaveCount(0);
   await expect(page.locator('.public-benefits__item')).toHaveCount(6);
 });
@@ -412,7 +413,7 @@ test('Home 3 direct URL and Bengali translation retain the separate Home 2 route
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await page.getByTestId('home3-root').getByRole('link',{name:'Home 2',exact:true}).click();
   await expect(page.getByTestId('home2-root')).toBeVisible();
-  await expect(page.getByRole('link',{name:'Home 3',exact:true})).toBeVisible();
+  await expect(page.getByTestId('home2-root').getByRole('contentinfo').getByRole('link',{name:'Home 3',exact:true})).toHaveCount(0);
 });
 
 test('Home 2 uses one section heading, a quiet dashboard button and white payment search card', async ({page})=>{
@@ -540,5 +541,79 @@ test('Slider 2 protects complete bilingual description lines and removes the All
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
       await root.screenshot({path:'test-results/screenshots/home2-readable-'+width+'-'+lang+'.png',animations:'disabled'});
     }
+  }
+});
+
+
+for (const lang of ['en', 'bn']) {
+  test('WS01 default public homepage, CMS header and preserved links: '+lang, async ({page}) => {
+    await page.goto('/?lang='+lang);
+    const root = page.getByTestId('home2-root');
+    await expect(root).toBeVisible();
+    const header = root.getByRole('banner');
+    const brand = header.getByTestId('home2-header-brand');
+    const nbr = brand.getByTestId('home2-nbr-logo');
+    const divider = brand.getByTestId('home2-brand-divider');
+    const sohojkor = brand.getByTestId('home2-sohojkor-logo');
+    await expect(brand.getByRole('img')).toHaveCount(2);
+    await expect(nbr).toBeVisible();
+    await expect(divider).toBeVisible();
+    await expect(sohojkor).toBeVisible();
+    await expect(nbr).toHaveAttribute('src', /nbr-original-ws01/);
+    await expect.poll(() => nbr.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBe(793);
+    await expect.poll(() => nbr.evaluate(el => (el as HTMLImageElement).naturalHeight)).toBe(157);
+    await expect.poll(() => sohojkor.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    const n = (await nbr.boundingBox())!;
+    const d = (await divider.boundingBox())!;
+    const s = (await sohojkor.boundingBox())!;
+    const h = (await header.boundingBox())!;
+    expect(n.x+n.width).toBeLessThan(d.x);
+    expect(d.x+d.width).toBeLessThan(s.x);
+    expect(s.x+s.width).toBeLessThanOrEqual(h.x+h.width);
+    expect(d.width).toBeLessThanOrEqual(2);
+    expect(Math.abs(n.width/n.height - 793/157)).toBeLessThan(0.2);
+    await expect(header.getByRole('navigation')).toHaveCount(0);
+    const footer = root.getByRole('contentinfo');
+    await expect(footer).toBeVisible();
+    await expect(footer.locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
+    await expect(footer.getByRole('link',{name:/^(Original Home|মূল পাতা|Home 3)$/})).toHaveCount(0);
+    await expect(header.getByRole('button')).toHaveCount(2);
+    await expect(root.getByTestId('home2-reference')).toBeVisible();
+    await expect(root.getByTestId('home2-guide-action')).toBeVisible();
+    expect(await header.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    await page.goto('/?action=landing&lang='+lang);
+    await expect(page.getByTestId('home2-root')).toHaveCount(0);
+    await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+    await page.goto('/?action=home-3&lang='+lang);
+    await expect(page.getByTestId('home2-root')).toHaveCount(0);
+    await page.goto('/?action=home-2&lang='+lang);
+    await expect(root).toBeVisible();
+    await page.screenshot({path: 'test-results/screenshots/ws01-header-'+lang+'-'+(page.viewportSize()?.width??0)+'.png', animations:'disabled'});
+  });
+}
+
+// Payment History reference card: informational rows only, no fake per-year downloads.
+test('Home 2 Payment History reference card preserves its single action and fits EN/BN',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const lang of ['en','bn']){
+    await page.goto('/?action=home-2&lang='+lang);
+    const root=page.getByTestId('home2-root');
+    const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment History':'পেমেন্টের ইতিহাস',exact:true})});
+    await expect(card).toBeVisible();
+    const panel=card.getByTestId('home2-history-record-info');
+    await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
+    const rows=panel.getByTestId('home2-history-record-row');
+    await expect(rows).toHaveCount(3);
+    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Tax year & type','Grouped for easy reference'],['Official receipt','Valid proof of payment']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['সরকারি রসিদ','পেমেন্টের বৈধ প্রমাণ']];
+    for(let i=0;i<3;i++){
+      await expect(rows.nth(i)).toContainText(expected[i][0]);
+      await expect(rows.nth(i)).toContainText(expected[i][1]);
+      expect(await rows.nth(i).evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    }
+    await expect(panel).not.toContainText(/2025–26|২০২৫–২৬/);
+    await expect(card.locator('button,a,input')).toHaveCount(0);
+    expect(await card.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    await card.screenshot({path:'test-results/screenshots/home2-history-reference-'+info.project.name+'-'+lang+'.png',animations:'disabled'});
   }
 });

@@ -266,7 +266,7 @@ test('payment form drafts survive another browser and retain multiline challan r
   };
   try {
     const { page: first } = await openAccount();
-    await first.goto('/');
+    await first.goto('/?action=landing');
     const firstDialog = await openLegacyTaxServiceChoice(first);
     await enterTaxPayService(firstDialog, 'OTHER_TAX_PAYMENT', 'SELF');
     await firstDialog.getByRole('button', { name: 'Continue to purpose & amount' }).click();
@@ -280,7 +280,7 @@ test('payment form drafts survive another browser and retain multiline challan r
     await expect(firstDialog.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
 
     const { page: second } = await openAccount();
-    await second.goto('/');
+    await second.goto('/?action=landing');
     const secondDialog = await openLegacyTaxServiceChoice(second);
     const draftEntry = secondDialog.getByTestId('account-draft-entry');
     await expect(draftEntry.getByRole('button', { name: 'Continue from draft' })).toBeVisible();
@@ -393,7 +393,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     // saved draft cards unchanged, including the background mobile Pay action.
     if (page.viewportSize()!.width > 900) {
       await desktopPay.click();
-      await page.locator('.taxpayer-reference-rail').getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+      await page.locator('.taxpayer-reference-rail').getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
       await expect(page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Continue from draft' })).toBeVisible();
       await expect(desktopPay).toBeVisible();
@@ -407,7 +407,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
       const mobilePay = page.locator('.citizen-pay');
       await expect(mobilePay).toBeVisible();
       await mobilePay.click();
-      await page.getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+      await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
       await expect(page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Continue from draft' })).toBeVisible();
       await expect(mobilePay).toBeVisible();

@@ -1,16 +1,17 @@
-import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, Download, FilePen, Globe, House, MessageCircle, ShieldAlert, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, FilePen, Globe, House, MessageCircle, ShieldAlert, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
 import { Slider2 } from '../Slider2'
+import { HeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
-import { Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
+import { HistoryRecordInfo, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, sliderPaused }: ViewProps) {
   const f = c.features
   const open = (action: Home2Action) => () => onAction(action)
 const links=[{action:'status' as const,label:c.links.status,icon:CalendarCheck},{action:'receipts' as const,label:c.links.receipts,icon:FilePen},{action:'security' as const,label:c.links.security,icon:ShieldCheck},{action:'nbr' as const,label:c.links.nbr,icon:ArrowUpRight,external:true}]
-return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb-24 shadow-[0_0_60px_-20px_rgba(15,29,52,0.25)]"><header role="banner" className="home2-v2-type sticky top-0 z-30 flex items-center justify-between border-b border-[#dfe5ee] bg-white/90 px-4 py-2.5 backdrop-blur-xl">
- <Logo />
+return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb-24 shadow-[0_0_60px_-20px_rgba(15,29,52,0.25)]"><header role="banner" className="home2-v2-type sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe5ee] bg-white/90 px-4 py-2.5 backdrop-blur-xl">
+ <HeaderBrand />
 
- <div className="flex items-center gap-1.5">
+ <div className="ml-auto flex shrink-0 items-center gap-1.5">
  <button onClick={onToggleLang} aria-label={c.langSwitchLabel} className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-semibold text-[#0f1d34]"><Globe className="size-[15px] text-[#5d697e]" /> {c.langSwitch}</button>
  <button onClick={open('login')} className="home2-press flex h-9 items-center gap-1 rounded-lg bg-white pr-2.5 pl-3 text-[12.5px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef]">{signedIn ? (c.langSwitch === 'English' ? 'ড্যাশবোর্ড' : 'Dashboard') : c.login}<ArrowRight className="size-[15px]" /></button></div></header><section aria-label={c.section.title} className="space-y-3 px-4 pt-3">        {/* Slider 2: existing CMS, Home 2 presentation */}
           <Tile><Slider2 language={c.langSwitch === 'English' ? 'bn' : 'en'} onAction={onAction} paused={sliderPaused}/></Tile>
@@ -37,7 +38,7 @@ return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb
  <LineArt name="receipts" accent="#cfc6b9" className="-mt-1 -ml-1 size-14 text-[#162d53]" />
 
  <h3 className="mt-2.5 text-[15px] leading-tight font-bold tracking-[-0.015em]">{f.history.title}</h3><p className="mt-1 text-[11.5px] leading-snug text-[#3e4b62]">{f.history.body}</p>
- <div className="mt-auto space-y-1.5 pt-3">{c.taxYears.slice(0,3).map(y=><div key={y} aria-hidden="true" className="flex items-center justify-between rounded-lg bg-white/75 px-2.5 py-1.5"><span className="text-[11.5px] font-semibold">{y}</span><Download className="size-3.5 shrink-0 text-[#5d697e]" aria-hidden /></div>)}</div></button></Tile>
+ <HistoryRecordInfo history={f.history} compact /></button></Tile>
  <MiniTile delay={260} art="certificate" title={f.certs.title} body={f.certs.short} onClick={open('certificates')} tone="bg-[#cecfeb]" accent="#b0b1dc" />
 <MiniTile delay={300} art="edit" title={f.corrections.title} body={f.corrections.short} onClick={open('corrections')} tone="bg-[#e3d2d4]" accent="#cfb5b9" />
 <MiniTile delay={340} art="repeat" title={f.again.title} body={f.again.short} onClick={open('again')} tone="bg-[#cce4eb]" accent="#acd0dc" />
@@ -51,7 +52,7 @@ return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb
  </div>
 </div></Tile></div>
 <Tile delay={500} className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">{links.map((l,i)=><button key={l.label} onClick={open(l.action)} className={"flex w-full items-center gap-3 px-4 py-3.5 text-left transition active:bg-[#f4f6fa] "+(i?"border-t border-[#dfe5ee]":"")}><l.icon className="size-[18px] text-[#5d697e]" /><span className="flex-1 text-[13.5px] font-semibold">{l.label}</span>{l.external?<ArrowUpRight className="size-4 text-[#5d697e]/70" />:<ChevronRight className="size-4 text-[#5d697e]/70" />}</button>)}</Tile>
-<footer role="contentinfo" className="flex flex-col items-center gap-2 pt-4 pb-1 text-center"><Logo /><p className="text-[11.5px] text-[#5d697e]">{c.footer.tagline} · {c.footer.copyright}</p><div className="flex items-center justify-center gap-2 text-[11.5px] text-[#5f6880]"><a href="?action=landing" className="text-[11.5px] text-[#5f6880] underline" onClick={e=>{if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();onAction('original')}}}>{c.langSwitch === 'English' ? 'মূল পাতা' : 'Original Home'}</a><span aria-hidden="true">·</span><a href={c.langSwitch === 'English'?'?action=home-3&lang=bn':'?action=home-3'} className="underline">Home 3</a></div>
+<footer role="contentinfo" className="flex flex-col items-center gap-2 pt-4 pb-1 text-center"><Logo /><p className="text-[11.5px] text-[#5d697e]">{c.footer.tagline} · {c.footer.copyright}</p>
 </footer></div></section>
 <nav aria-label={c.nav.home} className="home2-v2-type fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[#dfe5ee] bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"><div className="flex h-[58px] items-center justify-around"><NavItem icon={House} label={c.nav.home} active onClick={open('home')} /><NavItem icon={Wallet} label={c.payTax} onClick={open('pay')} /><NavItem icon={CircleHelp} label={c.nav.guideShort} onClick={open('guide')} /><NavItem icon={ShieldAlert} label={c.nav.report} onClick={open('report')} /><NavItem icon={MessageCircle} label={c.nav.help} onClick={open('help')} /></div></nav></div>}
 type TileProps = { art: LineArtName; title: string; body: string; onClick: () => void; tone: string; accent: string; delay: number }

@@ -5,6 +5,7 @@ import {getConfirmedReceipt} from './confirmedPaymentCertificate';
 import {activePreviewSession,GIFT_PENDING_SESSION_KEY,type PreviewSession} from './previewAccountSession';
 import {sampleTinForUserNumber} from '../data/sampleTinSuggestions';
 import {estimateGiftTax} from './giftTaxEstimate';
+import {giftTaxAssessmentYear} from './giftTaxDate';
 
 /** Existing immutable Story 1 parent and Office outbox; no real funds or official credit. */
 export function giftTaxStoryInput(input:GiftTaxPaymentInput,method:GiftTaxSimulationMethod,
@@ -19,8 +20,8 @@ export function giftTaxStoryInput(input:GiftTaxPaymentInput,method:GiftTaxSimula
  const ownTin=profileId?sampleTinForUserNumber(Number(profileId.slice(4))):null;
  const payerMode=ownTin===donor.tin?'SELF':'OTHER';
  const reference='SIM-GIFT-'+input.idempotencyKey;
- const startYear=Number(giftDate.slice(0,4))+(Number(giftDate.slice(5,7))>=7?1:0);
- const assessmentYear=startYear+'-'+String(startYear+1).slice(-2);
+ const assessmentYear=giftTaxAssessmentYear(giftDate);
+ if(assessmentYear===null)throw Error('INVALID_GIFT_DATE');
  const line={headId:0,economicCode:'SIM-GIFT',headNameEn:'Gift Tax',taxAmount:minor/100,
   penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:minor/100};
  const receiptSnapshot:ChallanReceipt={

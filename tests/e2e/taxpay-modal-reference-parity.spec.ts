@@ -233,11 +233,11 @@ test('standalone sign-in Back returns to the public landing page without a secon
   await expect(dialog.getByRole('button', { name: 'Back' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Back' }).click();
   await expect(page.locator('.taxpay-modal')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Pay Tax', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Tax payment service banners' }).getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
 });
 
 test('Bengali Tax with Return choice displays the legal section number', async ({ page }) => {
-  await page.goto('/?lang=bn');
+  await page.goto('/?action=landing&lang=bn');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'কর পরিশোধ' });
   await dialog.locator('[data-payer-relationship="SELF"]').click();

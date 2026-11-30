@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 async function openPurposeAndAmount(page: import('@playwright/test').Page) {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const dialog = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
   await dialog.locator('#guest-tin').fill('111111111111');

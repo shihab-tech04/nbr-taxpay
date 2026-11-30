@@ -3,7 +3,7 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 
 test('mobile payment calculation belongs to sticky footer and expands for the full summary', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const dialog = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
 
@@ -51,7 +51,7 @@ test('desktop keeps payment calculation in the original rail, without mobile foo
     }
     await route.continue();
   });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const dialog = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
   await expect(dialog.locator('.taxpay-modal__body .payment-form-summary')).toHaveCount(1);

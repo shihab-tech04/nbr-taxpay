@@ -1929,39 +1929,68 @@ table.taxpay-unified-table {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     isolation: isolate;
+    container-type: inline-size;
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] .taxpay-table-viewport:focus-visible {
     outline: 2px solid var(--taxpay-table-primary, #2c5ead);
     outline-offset: -2px;
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"] {
-    width: 100%;
-    min-width: 1450px;
+    /* Fixed column tracks keep the right offsets exact, even for long amounts
+       and Bengali headings. Narrow workspaces shrink only the pinned tracks. */
+    --ledger-event-width: clamp(156px, 32cqw, 230px);
+    --ledger-amount-width: clamp(104px, 22cqw, 140px);
+    --ledger-other-width: 1190px;
+    --ledger-table-width: calc(var(--ledger-other-width) + var(--ledger-event-width) + var(--ledger-amount-width) + var(--ledger-amount-width));
+    width: var(--ledger-table-width);
+    min-width: var(--ledger-table-width);
+    max-width: var(--ledger-table-width);
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
+  }
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"]:has([data-column-key="dhara"]) {
+    --ledger-other-width: 1490px;
+  }
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="date"] {width:155px;}
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="year"] {width:155px;}
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="particulars"] {width:190px;}
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] :is([data-column-key="debit"],[data-column-key="effect"]) {width:140px;}
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="actor"] {width:165px;}
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="taxEvent"] {width:245px;}
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] :is([data-column-key="dhara"],[data-column-key="recorded"]) {width:150px;}
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"] :is(th,td) {
+    overflow-wrap:anywhere;
+    white-space:normal;
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="event"] {
     position: sticky;
     left: 0;
+    right: calc(var(--ledger-amount-width) + var(--ledger-amount-width));
     z-index: 2;
-    min-width: 230px;
+    width: var(--ledger-event-width);
+    min-width: var(--ledger-event-width);
     background: var(--taxpay-table-surface, #fff);
     box-shadow: 1px 0 0 var(--taxpay-table-border, #e1e6ee);
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="credit"] {
     position: sticky;
-    right: 140px;
+    left: calc(100cqw - var(--ledger-amount-width) - var(--ledger-amount-width));
+    right: var(--ledger-amount-width);
     z-index: 2;
-    min-width: 140px;
+    width: var(--ledger-amount-width);
+    min-width: var(--ledger-amount-width);
     text-align: right;
     background: var(--taxpay-table-surface, #fff);
     box-shadow: -1px 0 0 var(--taxpay-table-border, #e1e6ee);
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="balance"] {
     position: sticky;
+    left: calc(100cqw - var(--ledger-amount-width));
     right: 0;
     z-index: 2;
-    min-width: 140px;
+    width: var(--ledger-amount-width);
+    min-width: var(--ledger-amount-width);
     text-align: right;
     background: var(--taxpay-table-surface, #fff);
     box-shadow: -1px 0 0 var(--taxpay-table-border, #e1e6ee);

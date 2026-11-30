@@ -54,8 +54,38 @@ test('approved Payment Head group typography and selection survive desktop/mobil
     await advanceTax.locator('summary').click();
   }
 
+  await expect(catalogue.getByTestId('payment-head-law-info')).toHaveCount(170);
+  for (const [id,state,needle] of [
+    [56,'reference-verified','Section 99'],
+    [58,'historical-only','1 July 2026'],
+    [138,'historical-only','1 July 2022'],
+    [152,'historical-only','2022–23'],
+    [5,'unverified','Owner review required'],
+    [150,'unverified','Owner review required'],
+  ] as const){
+    const row=catalogue.locator('[data-head-row="'+id+'"]');
+    const group=row.locator('xpath=ancestor::details[1]');
+    if((await group.getAttribute('open'))===null)await group.locator('summary').click();
+    const info=row.getByTestId('payment-head-law-info');
+    await info.scrollIntoViewIfNeeded();
+    // Exercise actual keyboard focus after scrolling to the selected head.
+    await info.focus();
+    await expect(info).toBeFocused();
+    const tip=page.getByTestId('payment-head-law-tooltip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveAttribute('data-law-status',state);
+    await expect(tip).toHaveAttribute('data-law-crosswalk','unverified');
+    await expect(tip).toContainText(needle);
+    await expect(row.getByRole('checkbox')).not.toBeChecked();
+    if(id===5||id===150)await expect(row.getByRole('checkbox')).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(tip).toHaveCount(0);
+    await group.locator('summary').click();
+  }
+
   await page.setViewportSize({ width: 320, height: 900 });
   await returnGroup.locator('summary').click();
+  await expect(returnGroup.locator('[data-head-row="125"] > label')).not.toContainText(/Section 17[34]|Can be combined with other tax heads|ধারা ১৭[৩৪]|অন্যান্য কর খাতের সঙ্গে পরিশোধ করা যায়/);
   await returnGroup.getByTestId('unified-v5-return-checkbox').check();
   await expect(returnGroup.locator('.other-tax-category-trigger__selected')).toContainText('1 selected');
   const allocation = returnGroup.getByTestId('other-tax-line');

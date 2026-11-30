@@ -20,6 +20,15 @@ try {
     const url = new URL(base);
     url.searchParams.set('action', 'landing');
     await page.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 45_000 });
+    const hero = page.getByRole('region',{name:'Tax payment service banners'});
+    const pay = hero.getByRole('button',{name:'Pay Income Tax',exact:true});
+    await expect(pay).toBeVisible();
+    await expect(pay).toContainText('Pay Income Tax');
+    await pay.click();
+    const access = page.getByRole('dialog',{name:'Pay Tax'});
+    await expect(access).toBeVisible();
+    await access.getByRole('button',{name:'Close payment services'}).click();
+    console.log('PASS: deployed R07 English income tax hero and unchanged chooser '+name);
     const search = page.getByRole('searchbox', { name: 'Search payment records by reference' });
     const section = page.getByRole('region', { name: 'Find a payment record' });
     await expect(section).toBeVisible({ timeout: 30_000 });
@@ -82,6 +91,15 @@ try {
       await expect(page.locator('.public-home-header')).toBeVisible();
     }
     if (page.url().includes('TKN-882190')) throw new Error('Reference leaked into live URL');
+    url.searchParams.set('lang','bn');
+    await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:45000});
+    const bnHero=page.getByRole('region',{name:'কর পরিশোধের সেবা ব্যানার'});
+    const bnPay=bnHero.getByRole('button',{name:'আয়কর পরিশোধ করুন',exact:true});
+    await expect(bnPay).toBeVisible();
+    await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
+    await page.evaluate(async()=>{await document.fonts.ready;});
+    if(await bnPay.evaluate(el=>el.scrollWidth-el.clientWidth)>2)throw new Error('R07 Bengali hero CTA overflow');
+    console.log('PASS: deployed R07 Bengali income tax hero '+name);
     await page.close();
   }
   console.log('PASS: deployed TaxPay homepage hides payment steps and FAQ, while public search, receipt, responsive bounds and navigation remain functional');

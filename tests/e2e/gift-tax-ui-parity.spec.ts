@@ -36,7 +36,8 @@ for (const sample of [
     await expect(rail).toHaveCount(1);
     await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('0');
     await expect(gift.getByTestId('gift-tax-identity-rail')).toContainText(bn ? 'কোনো দাতা বা গ্রহীতা যোগ করা হয়নি' : 'No donor or donee added');
-    await expect(gift.locator('.unified-taxpayer-workspace__empty')).toHaveCount(2);
+    await expect(gift.locator('.unified-taxpayer-workspace__empty')).toHaveCount(1);
+    await expect(gift.getByTestId('gift-donee-section')).toHaveCount(0);
     const bounds = await gift.evaluate(element => {
       const rect = element.getBoundingClientRect();
       return {width:rect.width,height:rect.height};
@@ -96,20 +97,89 @@ for (const sample of [
     const details = gift.getByTestId('gift-tax-details-form');
     await expect(details).toBeVisible();
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '2');
-    await expect(details.locator('.gift-tax-field-control')).toHaveCount(4);
-    await expect(details.locator('.gift-tax-field-label')).toHaveCount(4);
+    // Revised gift information has date, amount, derived AY and one claim control.
+    await expect(details.locator('.gift-tax-field-control')).toHaveCount(2);
+    expect(await details.locator('.gift-tax-field-control').evaluateAll(fields => fields.map(field => field.id))).toEqual(['gift-tax-date', 'gift-tax-amount']);
+    await expect(details.getByTestId('gift-details-assessment-year')).toBeVisible();
+    await expect(details.getByTestId('gift-tax-claim-exemption')).toBeVisible();
+    await expect(details.locator('#gift-tax-description,#gift-tax-remarks,#gift-review-payer-name')).toHaveCount(0);
+    if(sample.width>900){
+      const left=await details.locator('.gift-tax-main').boundingBox(),right=await details.getByTestId('gift-tax-payment-summary').boundingBox();
+      expect(left&&right).toBeTruthy();
+      expect(left!.width/(left!.width+right!.width)).toBeCloseTo(0.55,1);
+    }
     await expect(details.locator('#gift-tax-amount')).toHaveCSS('font-size', '16px');
     await expect(gift.getByTestId('gift-tax-payment-summary')).toHaveClass(/payment-form-summary/);
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveAttribute('aria-live', 'polite');
 
+    const slab=gift.getByTestId('gift-tax-slab-breakdown');
+    const toggle=slab.locator('summary');
+    const totals=slab.getByTestId('gift-tax-breakdown-totals');
+    const money=(v:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+    await expect(totals).toBeHidden();
+    await toggle.focus();
+    await toggle.press('Enter');
+    await expect(totals).toBeVisible();
+    await expect(slab.getByTestId('gift-slab-total')).toHaveText('—');
     await details.locator('#gift-tax-amount').fill('2500000');
     await details.locator('#gift-tax-date').fill('2025-01-15');
     await expect(gift.getByTestId('gift-tax-estimate')).toContainText(bn ? '২,৭২,০০০' : '2,72,000');
+    await expect(slab.getByTestId('gift-slab-gift')).toHaveText(money(2500000));
+    await expect(slab.getByTestId('gift-slab-exempt')).toHaveText(money(20000));
+    await expect(slab.getByTestId('gift-slab-taxable')).toHaveText(money(2480000));
+    await expect(slab.getByTestId('gift-slab-total')).toHaveText(money(272000));
+    for(const [rate,base,tax] of [[5,500000,25000],[10,1000000,100000],[15,980000,147000],[20,0,0]]){
+      await expect(slab.getByTestId('gift-slab-base-'+rate)).toHaveText(money(base));
+      await expect(slab.getByTestId('gift-slab-tax-'+rate)).toHaveText(money(tax));
+    }
+    await details.locator('#gift-tax-amount').fill('20000');
+    await expect(slab.getByTestId('gift-slab-taxable')).toHaveText(money(0));
+    await expect(slab.getByTestId('gift-slab-total')).toHaveText(money(0));
+    await details.locator('#gift-tax-amount').fill('4520000');
+    await expect(slab.getByTestId('gift-slab-tax-20')).toHaveText(money(200000));
+    await expect(slab.getByTestId('gift-slab-total')).toHaveText(money(625000));
+    await details.locator('#gift-tax-amount').fill('2500000');
+    const claim=gift.getByTestId('gift-tax-claim-exemption');
+    await claim.check();
+    await expect(slab.getByTestId('gift-tax-slab-exempt-rate')).toBeVisible();
+    await expect(slab.getByTestId('gift-slab-exempt')).toHaveText(money(2500000));
+    await expect(slab.getByTestId('gift-slab-taxable')).toHaveText(money(0));
+    await expect(slab.getByTestId('gift-slab-total')).toHaveText(money(0));
+    await claim.uncheck();
+    await expect(slab.getByTestId('gift-slab-total')).toHaveText(money(272000));
+    expect(await gift.locator('.taxpay-modal__body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    await toggle.click();
+    await expect(totals).toBeHidden();
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    await expect(gift.getByTestId('gift-tax-payer-stage')).toBeVisible();
+    await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '3');
+    await gift.locator('#gift-review-phone').fill('01712345678');
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
-    await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '3');
+    await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '4');
+    await expect(gift.getByTestId('gift-tax-review').locator('input,textarea')).toHaveCount(0);
+    await expect(gift.getByTestId('gift-tax-review').getByTestId('gift-tax-slab-breakdown')).toHaveCount(0);
     await expect(gift.getByTestId('gift-tax-review-complete')).toBeVisible();
     await expect(gift.getByRole('button', {name: /pay now|এখনই পরিশোধ/i})).toHaveCount(0);
+    if (sample.width <= 520) {
+      const rows = gift.locator('.gift-tax-approved-table tbody tr:not(.unified-v3-review__owner)');
+      await expect(rows).toHaveCount(2);
+      for (const row of await rows.all()) {
+        const cells = row.locator('td');
+        await expect(cells).toHaveCount(3);
+        const [label, date, amount] = await Promise.all([0, 1, 2].map(i => cells.nth(i).boundingBox()));
+        expect(label && date && amount, 'Gift Tax preview requires visible label, date and amount').toBeTruthy();
+        if (label && date && amount) {
+          expect(label.width).toBeGreaterThanOrEqual(160);
+          expect(date.width).toBeGreaterThanOrEqual(70);
+          expect(amount.width).toBeGreaterThanOrEqual(55);
+          expect(label.y + label.height).toBeLessThanOrEqual(date.y + 2);
+          expect(label.y + label.height).toBeLessThanOrEqual(amount.y + 2);
+          expect(date.x + date.width).toBeLessThanOrEqual(amount.x + 2);
+          expect(Math.abs(date.y - amount.y)).toBeLessThanOrEqual(2);
+        }
+      }
+    }
     const overflow = await gift.locator('.taxpay-modal__body').evaluate(element => element.scrollWidth - element.clientWidth);
     expect(overflow, 'Gift Tax modal body must not overflow at ' + sample.width + 'px').toBeLessThanOrEqual(2);
   });

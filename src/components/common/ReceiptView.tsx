@@ -15,6 +15,7 @@ import { useTaxState } from '../../services/taxState';
 import {beneficiaryFinalTagLabel,type BeneficiaryRelation} from '../../services/beneficiaryTags';
 import { MASTER_PAYMENT_HEADS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { downloadDisplayedCertificate } from '../../services/receiptDocumentExport';
+import { downloadUniversalCertificate, printUniversalCertificate } from '../../services/universalCertificateExport';
 import { groupReceiptAllocations } from '../../services/receiptAllocationGroups';
 import '../../styles/receipt-allocation-table.css';
 import { TaxPayModal, TaxPayModalFooterTarget } from '../ui/TaxPayModal';
@@ -82,12 +83,19 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     setDownloading(true);
     setDownloadError(false);
     try {
-      await downloadDisplayedCertificate(receipt, paperRef.current, isCertificate);
+      if(isCertificate)await downloadUniversalCertificate(receipt,paperRef.current);
+      else await downloadDisplayedCertificate(receipt,paperRef.current,false);
     } catch {
       setDownloadError(true);
     } finally {
       setDownloading(false);
     }
+  }
+  async function printDocument(){
+    if(!isCertificate){window.print();return;}
+    if(downloading||!paperRef.current||!canViewCertificate){setDownloadError(true);return;}
+    setDownloading(true);setDownloadError(false);
+    try{await printUniversalCertificate(receipt,paperRef.current);}catch{setDownloadError(true);}finally{setDownloading(false);}
   }
   const certificateReference = isCertificate ? 'SK-PC-' + receipt.paymentTransactionId : null;
   const footerTarget = useContext(TaxPayModalFooterTarget);
@@ -231,7 +239,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
             <FilePenLine size={18} aria-hidden="true"/><span>{labels.applyCorrection}</span>
           </button>
         </> : <button type="button" className="receipt-view__action receipt-view__action--primary"
-          onClick={() => window.print()}>
+          disabled={downloading} onClick={printDocument}>
           <Printer size={18} aria-hidden="true" /><span>{isCertificate ? (bn ? 'সনদ প্রিন্ট' : 'Print certificate') : labels.print}</span>
         </button>}
       </div>

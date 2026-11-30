@@ -6,7 +6,7 @@ import { recordWs1BrowserOrigin } from './ws1-browser-origin-evidence';
 import { assertAccountDraftFooter } from './account-draft-footer-assertion';
 
 const getFlow = async (page: import('@playwright/test').Page) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -76,7 +76,7 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     const viewport=page.viewportSize();
     if (viewport && viewport.width>900 && !(await pay.isVisible())) await page.setViewportSize({width:900,height:viewport.height});
     await pay.click();
-    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
     if(viewport) await page.setViewportSize(viewport);
     const dialog=page.getByRole('dialog',{name:'Pay Tax'});
     await dialog.getByRole('button',{name:'Start new Tax payment'}).click();
@@ -623,7 +623,7 @@ test('long ৳ amounts and taxpayer descriptions stay inside the calculation pan
 
 test('SELF and OTHER guest Other Tax choices use the same grouped heads and omit the legacy income-type UI', async ({ page }) => {
   for (const relationship of ['SELF', 'OTHER'] as const) {
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openLegacyTaxServiceChoice(page);
     const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
     await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', relationship);
@@ -664,7 +664,7 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
       status: 'SIMULATED_SUCCESS', mirrored: true, simulationOnly: true,
     } });
   });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'SELF');
@@ -1069,6 +1069,20 @@ test('F-039 Bengali saved-and-one-time recipient selection preserves the saved l
   await expect(oneTime.getByTestId('confirmed-one-time-taxpayer')).toContainText('444*********');
   await expect(picker.getByTestId('beneficiary-list-accordion')).not.toContainText('444444444444');
   await expect(selected).toBeChecked();
+  await dialog.getByRole('button',{name:'খাত ও পরিমাণে এগিয়ে যান'}).click();
+  const batch=dialog.getByTestId('other-tax-batch');
+  const group=batch.locator('details[data-head-group="Advance Tax"]');
+  await group.locator('summary').click();
+  const row=group.locator('[data-head-row="121"]');
+  const info=row.getByTestId('payment-head-law-info');
+  await info.click();
+  const tip=page.getByTestId('payment-head-law-tooltip');
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText('ধারা ১৫৪–১৫৫');
+  await expect(row.getByRole('checkbox')).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(dialog).toBeVisible();
   expect(writes).toEqual([]);
 });
 

@@ -95,7 +95,7 @@ test('CMS outage never resurrects unpublished bundled artwork and payment action
   await expect(page.locator('.public-hero-carousel__image-layer')).toHaveCount(5);
   await expect(fallback.locator('[data-banner-service="intro"] img'))
     .toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
-  await expect(fallback.getByRole('button', { name: 'Pay Tax' })).toBeVisible();
+  await expect(fallback.getByRole('button', { name: 'Pay Income Tax' })).toBeVisible();
   await expect(fallback.getByRole('button', { name: 'Other Tax' })).toBeVisible();
 
   cmsAvailable = true;
@@ -465,4 +465,42 @@ test('Slider 2 pauses during the existing Other Tax modal', async ({page})=>{
   const index=await frame.getAttribute('data-active-slide');
   await page.clock.fastForward(17000);
   await expect(frame).toHaveAttribute('data-active-slide',index!);
+});
+
+test('R07 legacy intro CMS and empty publication keep the approved bilingual income tax CTA and chooser', async ({page})=>{
+  await page.clock.install();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  let rows=banners.map(row=>row.id==='intro'?{...row,action_en:'Pay Tax',action_bn:'কর পরিশোধ'}:row);
+  await page.route('**/rest/v1/taxpay_site_banners**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rows)}));
+  for(const action of ['landing','home-2']){
+    rows=banners.map(row=>row.id==='intro'?{...row,action_en:'Pay Tax',action_bn:'কর পরিশোধ'}:row);
+    await page.goto('/?action='+action+'&lang=en');
+    const frame=page.getByRole('region',{name:'Tax payment service banners'});
+    const primary=frame.getByRole('button',{name:'Pay Income Tax',exact:true});
+    await expect(primary).toBeVisible();
+    await expect(primary).toContainText('Pay Income Tax');
+    await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
+    await primary.click();
+    const chooser=page.getByRole('dialog',{name:'Pay Tax'});
+    await expect(chooser).toBeVisible();
+    await chooser.getByRole('button',{name:'Close payment services'}).click();
+    if(action==='home-2')await page.getByRole('button',{name:'Switch to Bangla',exact:true}).click();
+    else await setWorkspaceLanguage(page,'bn');
+    const bnFrame=page.getByRole('region',{name:'কর পরিশোধের সেবা ব্যানার'});
+    const bnPay=bnFrame.getByRole('button',{name:'আয়কর পরিশোধ করুন',exact:true});
+    await expect(bnPay).toBeVisible();
+    await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
+    await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toBeVisible();
+    await page.evaluate(async()=>{await document.fonts.ready;});
+    expect(await bnPay.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    rows=[];
+    await advanceBrandingRefresh(page);
+    await expect(bnPay).toBeVisible();
+    await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
+    if(action==='home-2')await page.getByRole('button',{name:'Switch to English',exact:true}).click();
+    else await setWorkspaceLanguage(page,'en');
+    await expect(primary).toBeVisible();
+    await expect(primary).toContainText('Pay Income Tax');
+  }
 });

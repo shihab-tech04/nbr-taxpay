@@ -190,6 +190,7 @@ test('returning from Top 5 clears the hidden relationship filter and restores th
 
 test('authorized User1 with empty SQL reads never displays hardcoded payments or totals',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Scoped SQL-only account acceptance');
+  test.setTimeout(60_000);
   await page.addInitScript(()=>{
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     sessionStorage.setItem('korbritto.demo-profile-session.v1',JSON.stringify({
@@ -216,6 +217,65 @@ test('authorized User1 with empty SQL reads never displays hardcoded payments or
   await expect(page.getByRole('combobox',{name:'Assessment year'})).toHaveValue('all');
   await expect(page.getByText('No transactions yet.',{exact:true})).toBeVisible();
   await expect(page.getByTestId('user1-synthetic-workspace')).not.toContainText('DEMO-PAY-');
+  // The existing verified preview-session harness starts in recorded mode.
+  // No example amounts may leak into that mode, including after reload.
+  await page.goto('/?action=ledger');
+  const workspace=page.getByTestId('user1-synthetic-workspace');
+  await expect(workspace).toHaveAttribute('data-payment-source-state','ready');
+  const ledger=workspace.getByTestId('event-tax-ledger');
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
+  const sources=workspace.getByRole('group',{name:'Ledger data source'});
+  await sources.getByRole('button',{name:'Simulation only',exact:true}).click();
+  await expect(ledger.getByTestId('simulation-ledger-notice')).toContainText('Not official NBR liabilities');
+  const financial=ledger.getByTestId('financial-ledger-table');
+  await expect(financial.getByRole('columnheader')).toHaveCount(7);
+  await expect(financial.locator('tbody tr')).toHaveCount(10);
+  await expect(financial.locator('tbody tr').first().locator('[data-column-key="financialBalance"]')).toHaveText('৳ 25,000');
+  await ledger.getByRole('button',{name:'Next',exact:true}).click();
+  await expect(financial.locator('tbody tr')).toHaveCount(7);
+  await ledger.getByLabel('Rows per page').selectOption('20');
+  await expect(financial.locator('tbody tr')).toHaveCount(17);
+  await expect(financial.locator('tbody tr').first().locator('[data-column-key="financialBalance"]')).toHaveText('৳ 25,000');
+  await expect(ledger.getByRole('button',{name:'Previous',exact:true})).toBeDisabled();
+  await ledger.getByLabel('Rows per page').selectOption('10');
+  await ledger.getByRole('button',{name:'Filter',exact:true}).click();
+  const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
+  for(const [year,opening,remaining,count] of [
+    ['2025-2026','৳ 180,000','৳ 25,000',8],
+    ['2024-2025','৳ 125,000','৳ 10,000',5],
+    ['2023-2024','৳ 90,000','৳ 0',4]
+  ] as const){
+    await years.selectOption(year);
+    const rows=financial.locator('tbody tr');
+    await expect(rows).toHaveCount(count);
+    await expect(rows.first().locator('[data-column-key="financialBalance"]')).toHaveText(remaining);
+    await expect(rows.last().locator('[data-column-key="financialDebit"]')).toHaveText(opening);
+    await expect(rows.last().locator('[data-column-key="financialBalance"]')).toHaveText(opening);
+    await expect(financial).not.toContainText('Refund inquiry');
+    await expect(financial).not.toContainText('Pending bank reconciliation');
+  }
+  await years.selectOption('2025-2026');
+  await ledger.getByRole('button',{name:'Payments',exact:true}).click();
+  await expect(financial.locator('tbody tr')).toHaveCount(2);
+  await expect(financial.locator('tbody tr').first().locator('[data-column-key="financialBalance"]')).toHaveText('৳ 25,000');
+  await ledger.getByRole('button',{name:'All',exact:true}).click();
+  await financial.getByRole('button',{name:'Income tax',exact:true}).first().click();
+  const details=page.getByTestId('tax-event-details');
+  await expect(details).toContainText('Simulation only — no official financial effect.');
+  await expect(details.getByRole('button',{name:'Open payment'})).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(details).toHaveCount(0);
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  await expect(ledger.getByTestId('event-ledger-table')).toContainText('Pending bank reconciliation');
+  await expect(ledger.getByTestId('event-ledger-table')).toContainText('Refund inquiry');
+  await sources.getByRole('button',{name:'Recorded account ledger',exact:true}).click();
+  await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await page.reload();
+  await expect(workspace).toHaveAttribute('data-payment-source-state','ready');
+  await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
+  await expect(ledger).not.toContainText('DEMO-PAY-');
 });
 
 test('populated Overview uses full-width balanced KPIs and readable charts across screen widths',async({page},info)=>{

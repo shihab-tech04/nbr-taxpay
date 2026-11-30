@@ -3,7 +3,7 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 async function openGuestOtherTax(page: Page) {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const dialog = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
   await dialog.locator('#guest-tin').fill('222222222222');

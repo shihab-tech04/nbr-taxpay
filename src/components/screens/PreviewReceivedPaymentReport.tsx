@@ -1,0 +1,68 @@
+import React,{useEffect,useState,useRef} from 'react';
+import {TaxPayModal} from '../ui/TaxPayModal';
+import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
+import {listReceivedPaymentNotices,type StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
+import {clearReceivedPaymentCaseIntent,type ReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
+import {submitPreviewReceivedPaymentReport,previewCorrectionStatus,listPreviewCorrections,type PreviewCorrectionRecord} from '../../services/previewCorrections';
+import {REPORT_REASONS,REPORT_DETAILS_MAX,buildReportReason} from '../../services/receivedPaymentReportReason';
+export function PreviewReceivedPaymentReport({profileId,intent,language,onExit}:{profileId:string;intent:ReceivedPaymentCaseIntent;language:'en'|'bn';onExit:()=>void}){
+ const bn=language==='bn';const tr=(en:string,b:string)=>bn?b:en;
+ const [notice,setNotice]=useState<StoredReceivedPaymentNotice|null>(null);
+ const [phase,setPhase]=useState<'loading'|'ready'|'error'>('loading');
+ const [selection,setSelection]=useState('');const [additionalDetails,setAdditionalDetails]=useState('');
+ const [attemptedReason,setAttemptedReason]=useState<string|null>(null);const [busy,setBusy]=useState(false);
+ const [error,setError]=useState(false);const [record,setRecord]=useState<PreviewCorrectionRecord|null>(null);
+ const [statusStale,setStatusStale]=useState(false);
+ const [attempt,setAttempt]=useState(0);const key=useRef(crypto.randomUUID());const submitLock=useRef(false);
+ useEffect(()=>{let active=true;setPhase('loading');setStatusStale(false);void Promise.all([listReceivedPaymentNotices(profileId),listPreviewCorrections()]).then(([rows,reports])=>{
+  const row=rows.find(r=>r.eventId===intent.eventId&&r.allocationId===intent.targetAllocationId);
+  if(!row)throw Error('Recipient record unavailable');
+  if(active){
+    const existing=reports.find(r=>r.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId);
+    setNotice(row);setRecord(existing??null);setPhase('ready');
+  }
+ }).catch(()=>{if(active)setPhase('error');});return()=>{active=false;};},[profileId,intent.eventId,intent.targetAllocationId,attempt]);
+ useEffect(()=>{
+  if(!record||phase!=='ready')return;
+  let active=true;let reading=false;
+  const poll=async()=>{
+   if(reading||submitLock.current)return;
+   reading=true;
+   try{
+    const [payments,rows]=await Promise.all([listReceivedPaymentNotices(profileId),listPreviewCorrections()]);
+    const payment=payments.find(r=>r.eventId===intent.eventId&&r.allocationId===intent.targetAllocationId);
+    const current=rows.find(r=>r.id===record.id&&r.recipientEventId===intent.eventId&&r.paymentId===payment?.paymentId&&r.allocationId===payment?.allocationId);
+    if(active&&!submitLock.current){
+     if(payment&&current){setNotice(payment);setRecord(current);setStatusStale(false);}
+     else setStatusStale(true);
+    }
+   }catch{if(active&&!submitLock.current)setStatusStale(true);}
+   finally{reading=false;}
+  };
+  const refresh=()=>void poll();
+  const timer=window.setInterval(refresh,5000);
+  window.addEventListener('focus',refresh);
+  return()=>{active=false;window.clearInterval(timer);window.removeEventListener('focus',refresh);};
+ },[record?.id,phase,profileId,intent.eventId,intent.targetAllocationId]);
+ const close=()=>{if(!busy){clearReceivedPaymentCaseIntent();onExit();}};
+ const reason=record?.reason??attemptedReason??buildReportReason(selection,additionalDetails);
+ const submit=async()=>{if(!notice||submitLock.current||!reason||reason.trim().length<10||reason.trim().length>1000)return;submitLock.current=true;setAttemptedReason(reason);setBusy(true);setError(false);
+ try{const saved=await submitPreviewReceivedPaymentReport({caseKind:'UNSOLICITED_PAYMENT_REPORT',eventId:notice.eventId,requestKey:key.current,reason});
+ if(saved.paymentId!==notice.paymentId||saved.allocationId!==notice.allocationId)throw Error('Report target mismatch');setRecord(saved);setStatusStale(false);}catch{setError(true);}finally{submitLock.current=false;setBusy(false);}};
+ return <TaxPayModal title={tr('Report Unknown or Unauthorized Payment','অপরিচিত বা অননুমোদিত পেমেন্ট রিপোর্ট করুন')} ariaLabel={tr('Report Payment','পেমেন্ট রিপোর্ট করুন')} onClose={close} footer={<div className="flex w-full gap-3"><button type="button" className="taxpay-modal__footer-close" disabled={busy} onClick={close}>{record?tr('Close','বন্ধ করুন'):tr('Cancel','বাতিল করুন')}</button>{phase==='ready'&&record?.officeSyncState!=='ACKNOWLEDGED'&&<button type="button" className="tax-service-choice__continue" disabled={busy||!reason||reason.trim().length<10||reason.trim().length>1000} onClick={()=>void submit()}>{busy?tr('Submitting…','জমা হচ্ছে…'):record?tr('Retry Office delivery','অফিসে আবার পাঠান'):tr('Submit Report','রিপোর্ট জমা দিন')}</button>}</div>}>
+ {phase==='loading'&&<p role="status">{tr('Loading payment details…','পেমেন্টের তথ্য লোড হচ্ছে…')}</p>}
+ {phase==='error'&&<div role="alert"><p>{tr('Payment details unavailable.','পেমেন্টের তথ্য পাওয়া যায়নি।')}</p><button type="button" onClick={()=>setAttempt(a=>a+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>}
+ {phase==='ready'&&notice&&<div className="space-y-4"><p className="text-sm">{tr('Please provide the details below to report this payment.','এই পেমেন্টটি রিপোর্ট করতে নিচের তথ্য দিন।')}</p>
+ <ReceivedPaymentNoticeDetails notice={notice} language={language} variant="report"/>
+ {record?<label className="block text-sm font-medium">{tr('Submitted reason and details','জমা দেওয়া কারণ ও বিবরণ')}<textarea className="mt-2 w-full rounded-lg border border-taxpay-border p-3" rows={4} value={record.reason} disabled readOnly/></label>:<>
+ <label className="block text-sm font-medium">{tr('Reason for reporting','রিপোর্টের কারণ')} <span aria-hidden="true">*</span>
+ <select required className="mt-2 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3" value={selection} disabled={busy||attemptedReason!==null} onChange={e=>setSelection(e.target.value)}>
+ <option value="">{tr('Select a reason','একটি কারণ নির্বাচন করুন')}</option>
+ {REPORT_REASONS.map(option=><option key={option.value} value={option.value}>{bn?option.bn:option.value}</option>)}
+ </select></label>
+ <label className="block text-sm font-medium">{tr('Additional details (optional)','অতিরিক্ত বিবরণ (ঐচ্ছিক)')}
+ <textarea className="mt-2 w-full rounded-lg border border-taxpay-border p-3" rows={4} maxLength={REPORT_DETAILS_MAX} placeholder={tr('Provide any relevant information','প্রাসঙ্গিক তথ্য দিন')} value={additionalDetails} disabled={busy||attemptedReason!==null} onChange={e=>setAdditionalDetails(e.target.value)}/>
+ <span className="block text-right text-xs text-slate-600">{additionalDetails.length}/{REPORT_DETAILS_MAX}</span></label>
+ </>}{record&&<div role="status"><p>{record.officeSyncState==='ACKNOWLEDGED'?tr('Report reference','রিপোর্ট রেফারেন্স'):tr('Saved report reference — Office acknowledgement pending','সংরক্ষিত রিপোর্ট রেফারেন্স — অফিসের স্বীকৃতি বাকি')}: {record.id}</p><p>{previewCorrectionStatus(record,language)}</p></div>}{record&&statusStale&&<p role="status" className="text-sm">{tr('Unable to refresh status. Showing last confirmed details; retrying automatically.','অবস্থা হালনাগাদ করা যায়নি। সর্বশেষ নিশ্চিত তথ্য দেখানো হচ্ছে; স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে।')}</p>}{error&&<p role="alert">{tr('Report could not be confirmed. Retry without creating another report.','রিপোর্ট নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।')}</p>}</div>}
+ </TaxPayModal>;
+}
