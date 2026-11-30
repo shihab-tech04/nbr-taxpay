@@ -95,7 +95,9 @@ export function PaymentHeadLawInfo(props: Props) {
     };
     const scroll = (event: Event) => {
       if (event.target instanceof Node && tooltip.current?.contains(event.target)) return;
-      if(isLedger&&document.activeElement===trigger.current){place();return;}
+      // Keyboard focus can scroll the modal after opening the portal. Reposition the
+      // focused tooltip rather than immediately dismissing it; an offscreen anchor still closes.
+      if(document.activeElement===trigger.current){place();return;}
       close();
     };
     place();

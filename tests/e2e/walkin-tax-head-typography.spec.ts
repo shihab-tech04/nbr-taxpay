@@ -68,7 +68,9 @@ test('approved Payment Head group typography and selection survive desktop/mobil
     if((await group.getAttribute('open'))===null)await group.locator('summary').click();
     const info=row.getByTestId('payment-head-law-info');
     await info.scrollIntoViewIfNeeded();
+    // Exercise actual keyboard focus after scrolling to the selected head.
     await info.focus();
+    await expect(info).toBeFocused();
     const tip=page.getByTestId('payment-head-law-tooltip');
     await expect(tip).toBeVisible();
     await expect(tip).toHaveAttribute('data-law-status',state);
