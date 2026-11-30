@@ -3,6 +3,7 @@ import React, {useMemo, useState} from 'react';
 import {ArrowRight, Clock3, FileText} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
+import {getRecordedLedgerLawReference} from '../../data/ledgerLawReferences';
 import type {Language} from '../../types/tax';
 import {EXTERNAL_LEDGER_SOURCES} from '../../services/externalLedgerRecords';
 
@@ -15,6 +16,8 @@ export type TaxAccountEvent = {
   title:string;
   assessmentYear:string;
   component:string;
+  /** Optional authoritative tax type; absent source data must remain unavailable. */
+  taxType?:string;
   amountMinor:number|null;
   effectMinor:number|null;
   balanceAfterMinor:number|null;
@@ -185,10 +188,11 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
   </div>;
 }
 
-export function EventBasedTaxLedger({events,language,year,onYearChange,financialBalanceVerified=false,showRecordedScenarioBalance=false,onOpenPayment,showExternalSources=false}:{
+export function EventBasedTaxLedger({events,language,year,onYearChange,financialBalanceVerified=false,showRecordedScenarioBalance=false,onOpenPayment,showExternalSources=false,financialPresentation=false}:{
   events:readonly TaxAccountEvent[];language:Language;year?:string;
   onYearChange?:(year:string)=>void;financialBalanceVerified?:boolean;showRecordedScenarioBalance?:boolean;onOpenPayment?:(paymentId:string)=>void;
   showExternalSources?:boolean;
+  financialPresentation?:boolean;
 }){
   const t=(en:string,bn:string)=>pair(en,bn,language);
   const [selectedYear,setSelectedYear]=useState('all');
@@ -199,12 +203,18 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const [selected,setSelected]=useState<TaxAccountEvent|null>(null);
   const allYears=useMemo(()=>[...new Set(events.map(e=>e.assessmentYear))].filter(Boolean).sort().reverse(),[events]);
   const currentYear=year??selectedYear;
-  const visible=useMemo(()=>events.filter(e=>(currentYear==='all'||e.assessmentYear===currentYear)
-    &&(type==='all'||ledgerEventClass(e.code)===type)
+  // The existing projection grants a monetary effect only for explicit postings.
+  // Recorded-only evidence and attempts stay accessible through the lifecycle tab.
+  const financialRows=useMemo(()=>events.filter(e=>e.effectMinor!==null&&e.creditEvidenceStatus!=='RECORDED_ONLY'),[events]);
+  const displayedEvents=financialPresentation
+    ? type==='payments'?events.filter(e=>!financialRows.includes(e)):financialRows
+    : events;
+  const visible=useMemo(()=>displayedEvents.filter(e=>(currentYear==='all'||e.assessmentYear===currentYear)
+    &&(type==='all'||(financialPresentation&&type==='payments')||ledgerEventClass(e.code)===type)
     &&(sourceFilter==='all'||(sourceFilter==='SOHOJKOR'?!e.sourceCode:e.sourceCode===sourceFilter))
     &&(!ledgerSearch.trim()||(e.title+' '+e.reference+' '+e.taxEventId+' '+e.id+' '+e.component+' '+e.source+' '+(e.dhara||'')+' '+(e.challanNo||''))
       .toLocaleLowerCase().includes(ledgerSearch.trim().toLocaleLowerCase())))
-    .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)||b.id.localeCompare(a.id)),[events,currentYear,type,ledgerSearch,sourceFilter]);
+    .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)||b.id.localeCompare(a.id)),[displayedEvents,currentYear,type,ledgerSearch,sourceFilter]);
   const canShowBalance=financialBalanceVerified||showRecordedScenarioBalance;
   const balance=canShowBalance&&currentYear!=='all'
     ? events.filter(e=>e.assessmentYear===currentYear&&e.balanceAfterMinor!==null)
@@ -266,13 +276,31 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         ...(showExternalSources&&sourceFilter!=='all'?[{key:'source',label:sourceFilter==='SOHOJKOR'?'Sohojkor':EXTERNAL_LEDGER_SOURCES[sourceFilter as keyof typeof EXTERNAL_LEDGER_SOURCES],onRemove:()=>setSourceFilter('all')}]:[])
       ]}/>
     <TaxPayTablePanel className="taxpay-ledger-records">
-    {visible.length>0&&<p className="taxpay-register-scroll-note hidden md:block" role="note">
+    {(!financialPresentation||type==='payments')&&visible.length>0&&<p className="taxpay-register-scroll-note hidden md:block" role="note">
       {t('Scroll the ledger for additional source columns; event, credit and balance stay visible.',
          'উৎসের অতিরিক্ত কলাম দেখতে লেজারটি পাশে স্ক্রল করুন; ঘটনা, ক্রেডিট ও ব্যালেন্স দেখা যাবে।')}
     </p>}
     <TaxPayTableViewport role="region" aria-label={t('Scrollable tax event ledger','স্ক্রলযোগ্য কর ঘটনার লেজার')} tabIndex={0}>
       {visible.length===0&&<p role="status" className="taxpay-table-state p-6 text-sm text-taxpay-muted">{t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</p>}
-        {(events.length===0||visible.length>0)&&<TaxPayDataGrid variant="ledger" rows={visible} getRowKey={e=>e.id}
+        {financialPresentation&&type!=='payments'?
+          <TaxPayDataGrid variant="ledger" rows={visible} getRowKey={e=>e.id}
+            className="min-w-0! w-full table-fixed [&_th]:break-words [&_td]:break-words"
+            testId="financial-ledger-table" ariaLabel={t('Financial tax ledger','আর্থিক কর লেজার')}
+            onViewRow={setSelected}
+            columns={[
+              {key:'date',header:t('Date / time','তারিখ / সময়'),renderCell:e=><LedgerDateTime value={e.occurredAt} language={language}/>},
+              {key:'year',header:t('Assessment year','করবর্ষ'),renderCell:e=>e.assessmentYear||unavailable(language)},
+              {key:'taxType',header:t('Tax type','করের ধরন'),renderCell:e=>e.taxType||unavailable(language)},
+              {key:'head',header:t('Tax head / section','কর খাত / ধারা'),headerClassName:'w-[24%]',renderCell:e=><>
+                <button type="button" onClick={()=>setSelected(e)} className="break-words text-left font-semibold text-taxpay-dark hover:underline focus-visible:underline">{e.component||unavailable(language)}</button>
+                {/REFUND|ADJUST|CORRECTION|PENALTY|REVERS/i.test(e.code)&&<span className="block text-taxpay-muted">{e.title}</span>}
+                {e.dhara&&<span className="block text-taxpay-muted">{getRecordedLedgerLawReference(e.dhara,language)?<LedgerSection section={e.dhara} language={language}/>:e.dhara}</span>}
+              </>},
+              {key:'financialDebit',header:t('Debit (৳)','ডেবিট (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:e=>e.effectMinor!==null&&e.effectMinor>0?money(e.effectMinor,language):'—'},
+              {key:'financialCredit',header:t('Credit (৳)','ক্রেডিট (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:e=>e.effectMinor!==null&&e.effectMinor<0?money(-e.effectMinor,language):'—'},
+              {key:'financialBalance',header:t('Running balance (৳)','চলতি ব্যালেন্স (৳)'),headerClassName:'text-right',cellClassName:'text-right font-semibold tabular-nums',renderCell:e=>canShowBalance&&e.balanceAfterMinor!==null?money(e.balanceAfterMinor,language):unavailable(language)}
+            ]}/>
+          :(events.length===0||visible.length>0)&&<TaxPayDataGrid variant="ledger" rows={visible} getRowKey={e=>e.id}
           testId="event-ledger-table" ariaLabel={t('Tax event ledger','কর ঘটনার লেজার')}
           columns={[
             {key:'date',header:t('Date / time','তারিখ / সময়'),cellClassName:'whitespace-nowrap',renderCell:e=><LedgerDateTime value={e.occurredAt} language={language}/>},
