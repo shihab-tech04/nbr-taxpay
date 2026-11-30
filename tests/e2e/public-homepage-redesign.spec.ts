@@ -575,6 +575,10 @@ for (const lang of ['en', 'bn']) {
     await expect(header.getByRole('navigation')).toHaveCount(0);
     const footer = root.getByRole('contentinfo');
     await expect(footer).toBeVisible();
+    const footerLogo = footer.getByTestId('home2-footer-sohojkor-logo');
+    await expect(footerLogo).toBeVisible();
+    await expect.poll(() => footerLogo.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(async () => (await footerLogo.getAttribute('src')) === (await sohojkor.getAttribute('src'))).toBe(true);
     await expect(footer.locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
     await expect(footer.getByRole('link',{name:/^(Original Home|মূল পাতা|Home 3)$/})).toHaveCount(0);
     await expect(header.getByRole('button')).toHaveCount(2);
@@ -605,7 +609,7 @@ test('Home 2 Payment History reference card preserves its single action and fits
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
     const rows=panel.getByTestId('home2-history-record-row');
     await expect(rows).toHaveCount(3);
-    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Tax year & type','Grouped for easy reference'],['Official receipt','Valid proof of payment']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['সরকারি রসিদ','পেমেন্টের বৈধ প্রমাণ']];
+    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Tax year & type','Grouped for easy reference'],['Payment certificate','View available payment certificates']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
     for(let i=0;i<3;i++){
       await expect(rows.nth(i)).toContainText(expected[i][0]);
       await expect(rows.nth(i)).toContainText(expected[i][1]);
