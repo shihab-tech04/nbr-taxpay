@@ -11,6 +11,7 @@ export function giftTaxDeclaredRoleLabel(role:GiftTaxDeclaredRole,language:'en'|
 
 interface Props {
   language:'en'|'bn';
+  mode?: 'role'|'exemption'|'both';
   role:GiftTaxDeclaredRole;
   onRoleChange:(role:GiftTaxDeclaredRole)=>void;
   claimRequested:boolean;
@@ -24,10 +25,10 @@ interface Props {
 /** Declaration only: role never determines payer identity, authorization or tax credit.
  * The info control reveals conditions; the existing R02 confirmation controls the sample estimate.
  */
-export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRequested,onClaimChange,eligibility,confirmed,canConfirm,onConfirm}:Props){
+export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRequested,onClaimChange,eligibility,confirmed,canConfirm,onConfirm,mode='both'}:Props){
   const t=(en:string,bn:string)=>language==='bn'?bn:en;
   return <section className="gift-tax-person-section" data-testid="gift-tax-role-exemption">
-    <fieldset className="min-w-0 border-0 p-0 m-0">
+    {mode!=='exemption'&&<fieldset className="min-w-0 border-0 p-0 m-0">
       <legend className="gift-tax-field-label">{t('Who are you acting as?','আপনি কোন ভূমিকায় আছেন?')} *</legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2" data-testid="gift-tax-declared-role">
         {(['donor','facilitator'] as const).map(value=><label key={value}
@@ -39,9 +40,9 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
           </span>
         </label>)}
       </div>
-    </fieldset>
-    <p className="gift-tax-lookup-notice">{t('Your declared role does not verify payer identity or change account authorization.','আপনার ঘোষিত ভূমিকা পরিশোধকারীর পরিচয় যাচাই করে না বা অ্যাকাউন্টের অনুমতি পরিবর্তন করে না।')}</p>
-    <fieldset className="min-w-0 border-0 p-0 m-0 mt-3">
+    </fieldset>}
+    {mode==='both'&&<p className="gift-tax-lookup-notice">{t('Your declared role does not verify payer identity or change account authorization.','আপনার ঘোষিত ভূমিকা পরিশোধকারীর পরিচয় যাচাই করে না বা অ্যাকাউন্টের অনুমতি পরিবর্তন করে না।')}</p>}
+    {mode!=='role'&&<fieldset className="min-w-0 border-0 p-0 m-0">
       <legend className="gift-tax-field-label">{t('Tax exemption','কর অব্যাহতি')}</legend>
       <div className="flex items-center gap-1 mt-2">
         <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -70,6 +71,6 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
           <p className="gift-tax-lookup-notice mt-2">{t('Sample only — not an official exemption determination.','শুধু নমুনা — সরকারি অব্যাহতির সিদ্ধান্ত নয়।')} <a href={GIFT_RELATIONSHIP_LAW_URL} target="_blank" rel="noopener noreferrer">{t('Read law','আইন দেখুন')}</a></p>
         </>}
       </div>
-    </fieldset>
+    </fieldset>}
   </section>;
 }
