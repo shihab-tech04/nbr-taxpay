@@ -19,6 +19,6 @@ export function ReceivedPaymentNoticeDetails({notice,language,variant='notice'}:
     <div><dt>{bn?'পেমেন্টের পরিমাণ':'Payment amount'}</dt><dd data-testid="received-notice-amount" className="mt-1 break-words text-xl font-semibold tabular-nums">{details.amount}</dd></div>
     <div><dt>{bn?'পেমেন্ট রেফারেন্স নম্বর':'Payment reference number'}</dt><dd className="break-all">{details.reference}</dd></div>
     <div><dt>{bn?'তারিখ ও সময়':'Date and time'}</dt><dd><time dateTime={notice.createdAt}>{details.dateTime}</time></dd></div>
-    <div><dt>{bn?'পেমেন্টের অবস্থা':'Payment status'}</dt><dd><span data-testid="received-notice-status" className="mt-1 inline-flex max-w-full rounded-full border border-taxpay-border px-3 py-1 text-xs font-medium text-taxpay-text">{details.status}</span></dd></div>
+    <div><dt>{bn?'পেমেন্টের অবস্থা':'Payment status'}</dt><dd><span data-testid="received-notice-status" className="mt-1 inline-flex max-w-full rounded-full border border-taxpay-border px-3 py-1 text-sm font-medium text-taxpay-text">{details.status}</span></dd></div>
   </dl>;
 }
