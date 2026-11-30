@@ -85,9 +85,6 @@ for (const locale of ['en', 'bn'] as const) {
     await payer.locator('#gift-review-phone').fill('01712345678');
     await payer.locator('#gift-tax-final-remarks').fill('Gift tax review');
     await expect(payer.locator('#gift-review-reference')).toHaveCount(0);
-    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
-    await expect(gift.getByTestId('gift-tax-payer-stage')).toBeVisible();
-    await gift.locator('#gift-review-phone').fill('01712345678');
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
     await expect(gift.getByTestId('gift-tax-review').locator('input,textarea')).toHaveCount(0);
@@ -282,6 +279,8 @@ for (const language of ['en', 'bn'] as const) {
     await expect(gift.locator('#gift-tax-date-error')).toBeVisible();
     await date.fill('2025-01-15');
     await expect(date).toHaveAttribute('aria-invalid', 'false');
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    await gift.locator('#gift-review-phone').fill('01712345678');
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
   });
