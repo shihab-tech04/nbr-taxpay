@@ -91,6 +91,10 @@ test('Travel Tax keeps taxpayer v5 review and checkout components without a sque
   await expect(modal.locator('.travel-flow__summary')).toBeHidden();
   await expect(modal.getByTestId('travel-preview-receipt-contact')).toBeVisible();
   await expect(preview.getByTestId('travel-payment-details')).toBeVisible();
+  const context = preview.locator('.travel-flow__review--unified');
+  await expect(context.locator('div').filter({has: context.getByText('Tax Zone',{exact:true})})).toContainText('Not available');
+  await expect(context.locator('div').filter({has: context.getByText('Tax Circle',{exact:true})})).toContainText('Not available');
+  await expect(context.locator('div').filter({has: context.getByText('Assessment Year',{exact:true})})).toContainText('2026-27');
   await expect(modal.getByRole('heading', {name:'Payer and receipt details'})).toBeVisible();
   await modal.screenshot({path: test.info().outputPath('travel-final-preview.png'),animations:'disabled'});
   const metrics = await preview.evaluate(element => {
@@ -174,4 +178,33 @@ test('Travel Tax sample result uses the shared compact walk-in receipt and accou
   await modal.screenshot({path:info.outputPath('travel-challan-details.png'),animations:'disabled'});
   await expect(modal.getByTestId('payment-certificate-document')).toContainText(
     'not a government tax-credit certificate or proof of bank or Treasury settlement');
+});
+
+
+test('M-06 long Travel Tax final preview scrolls inside the modal with fixed header and footer',async ({page},info)=>{
+  test.skip(!['desktop-1280','mobile-320','mobile-375'].includes(info.project.name),'Target desktop and narrow mobile layouts');
+  const modal=await reachTravelPreview(page,true);
+  const viewport=page.viewportSize()!;
+  await page.setViewportSize({width:viewport.width,height:480});
+  await modal.evaluate(async el=>{await Promise.all(el.getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.finished.catch(()=>undefined)));});
+  const body=modal.locator('.taxpay-modal__body');
+  const header=modal.locator('.taxpay-modal__header');
+  const footer=modal.locator('.taxpay-modal__footer');
+  await expect(body).toBeVisible();
+  await expect.poll(()=>body.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(0);
+  expect(await body.evaluate(el=>getComputedStyle(el).overflowY)).toMatch(/^(auto|scroll)$/);
+  await body.evaluate(el=>{el.scrollTop=0;});
+  const h=await header.boundingBox(),f=await footer.boundingBox();
+  expect(h&&f).toBeTruthy();
+  await body.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await expect.poll(()=>body.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  const last=modal.locator('#travel-mobile');
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  expect(await last.evaluate(el=>{const r=el.getBoundingClientRect(),b=el.closest('.taxpay-modal__body')!.getBoundingClientRect();return r.top>=b.top-2&&r.bottom<=b.bottom+2;})).toBe(true);
+  const h2=await header.boundingBox(),f2=await footer.boundingBox();
+  expect(Math.abs(h2!.y-h!.y)).toBeLessThanOrEqual(2);
+  expect(Math.abs(f2!.y-f!.y)).toBeLessThanOrEqual(2);
+  await assertViewportFit(modal);
+  await expect(footer.getByRole('button',{name:'Make Payment',exact:true})).toBeVisible();
 });
