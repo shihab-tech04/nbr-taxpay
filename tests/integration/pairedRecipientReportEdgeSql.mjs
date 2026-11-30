@@ -109,7 +109,7 @@ handlers['office|command']=load(resolve(officeRoot,'supabase/functions/payment-c
 const sourcePath='/demo-story1-taxpay/corrections';
 const fingerprint=db=>sql(db,"SELECT jsonb_build_object('count',count(*),'digest',md5(string_agg(to_jsonb(p)::text,'|' ORDER BY id))) FROM demo_payment.story_payments p;");
 sql(officeDb,"INSERT INTO auth.users(id,email,email_confirmed_at,is_anonymous) VALUES("+u(admin)+",'shihabshajib01@gmail.com',now(),false) ON CONFLICT(id) DO UPDATE SET email_confirmed_at=excluded.email_confirmed_at,is_anonymous=false; SELECT true;");
-for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','MAKER_ACKNOWLEDGE']]){
+for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','APPROVE'],['v2','REJECT']]){
  const beforeSource=fingerprint(sourceDb),beforeOffice=fingerprint(officeDb);
  const payload=structuredClone(seed),key=randomUUID();
  payload.idempotencyKey=key;payload.sessionId=payer.paymentSessionId;
@@ -133,12 +133,11 @@ for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2'
  const forged=await call('office','sync','/payment-sync-bridge',{...events[1],eventText:JSON.stringify({...event,sourceProject:origin==='v2'?'original':'v2'})});
  assert.equal(forged.status,401);
  const replay=await call('office','sync','/payment-sync-bridge',events[1]);assert.equal(replay.status,200);assert.equal(replay.data.duplicate,true);
- const original=origin==='original';
- const actor=original?admin:maker, rpcName=original?'payment_v1_original_report_action':'payment_v1_correction_officer_action', requestKey=randomUUID();
+ const actor=admin, rpcName='payment_v1_original_report_action', requestKey=randomUUID();
  const act=(uid,name,verb,key)=>sql(officeDb,"BEGIN; SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub',"+t(uid)+",true); SELECT public."+name+"("+u(id)+","+t(verb)+",'Received disposable recipient report',"+u(key)+"); COMMIT;");
- if(original){
+ {
   assert.throws(()=>act(maker,'payment_v1_original_report_action',action,randomUUID()),/Verified Super Admin required/);
-  assert.throws(()=>act(maker,'payment_v1_correction_officer_action','MAKER_ACKNOWLEDGE',randomUUID()),/Original reports require verified Super Admin review/);
+  assert.throws(()=>act(maker,'payment_v1_correction_officer_action','MAKER_ACKNOWLEDGE',randomUUID()),/Payment reports require verified Super Admin review/);
  }
  const queued=act(actor,rpcName,action,requestKey);
  const replayed=act(actor,rpcName,action,requestKey);
@@ -149,7 +148,7 @@ for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2'
  assert.equal(dispatched.status,200);
  const cmd=decisions.find(x=>JSON.parse(x.body.commandText).requestId===id);
  assert.equal(cmd?.origin,origin);assert.equal(JSON.parse(cmd.body.commandText).sourceProject,origin);
- assert.equal(JSON.parse(cmd.body.commandText).officerRole,original?'SUPER_ADMIN':'MAKER');assert.equal(JSON.parse(cmd.body.commandText).action,action);
+ assert.equal(JSON.parse(cmd.body.commandText).officerRole,'SUPER_ADMIN');assert.equal(JSON.parse(cmd.body.commandText).action,action);
  const commandReplay=await call(origin,'source',sourcePath+'/office-decision',cmd.body);assert.equal(commandReplay.status,200);assert.equal(commandReplay.data.reviewState,expected);
  const read=await call(origin,'source',sourcePath+'?limit=100&offset=0',undefined,recipient.capability);
  const current=read.data.data.find(x=>x.id===id);

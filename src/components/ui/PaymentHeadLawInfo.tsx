@@ -95,7 +95,9 @@ export function PaymentHeadLawInfo(props: Props) {
     };
     const scroll = (event: Event) => {
       if (event.target instanceof Node && tooltip.current?.contains(event.target)) return;
-      if(isLedger&&document.activeElement===trigger.current){place();return;}
+      // Keyboard focus can scroll the modal after opening the portal. Reposition the
+      // focused tooltip rather than immediately dismissing it; an offscreen anchor still closes.
+      if(document.activeElement===trigger.current){place();return;}
       close();
     };
     place();
@@ -131,8 +133,8 @@ export function PaymentHeadLawInfo(props: Props) {
     </button>
     {open && createPortal(
       <span ref={tooltip} id={id} role="tooltip" data-testid={information?"gift-exemption-tooltip":isLedger?"ledger-law-tooltip":"payment-head-law-tooltip"}
-        data-law-status={reference ? 'reference-verified' : 'unverified'}
-        data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl}
+        data-law-status={reference ? 'reference-verified' : simulation?.historicalNotice ? 'historical-only' : 'unverified'}
+        data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl ?? simulation?.historicalNotice?.sourceUrl}
         className={"block rounded-lg border border-slate-200 bg-white p-3 text-left font-normal leading-relaxed text-slate-700 shadow-lg "+(information?"text-sm":"text-xs")}
         style={{position:'fixed',zIndex:3000,visibility:'hidden',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',...(information?{fontFamily:bn?"'Noto Sans Bengali', 'Poppins', sans-serif":"var(--font-text)"}:{})}}
         onPointerEnter={clearClose} onPointerLeave={scheduleClose}>
@@ -145,6 +147,7 @@ export function PaymentHeadLawInfo(props: Props) {
           <span className="mt-1 block">{simulation.description}</span>
           {simulation.reviewRequired && <span className="mt-1 block">{bn?'মালিকের পর্যালোচনা প্রয়োজন; খাতের বিদ্যমান নিষেধাজ্ঞা বহাল।':'Owner review required; existing head restriction remains in effect.'}</span>}
         </>}
+        {simulation?.historicalNotice && <><strong className="mt-2 block">{simulation.historicalNotice.title}</strong><span className="mt-1 block">{simulation.historicalNotice.description}</span><span className="mt-1 block">{bn?'উৎস: বাংলাদেশ কোড':'Source: Laws of Bangladesh'}</span></>}
         {reference ? <>
           <strong className="mt-2 block">{bn ? 'আয়কর আইন, ২০২৩ — ধারা ' : 'Income Tax Act, 2023 — Section '}{reference.section}</strong>
           <strong className="block">{reference.title}</strong>

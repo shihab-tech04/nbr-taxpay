@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('payment stepper has connected numbered states and shows completed progression', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'TAX_WITH_RETURN');
@@ -20,7 +20,7 @@ test('payment stepper has connected numbered states and shows completed progress
 });
 
 test('guest Other Tax shows one collapsible calculation group per beneficiary and exact subtotal', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');

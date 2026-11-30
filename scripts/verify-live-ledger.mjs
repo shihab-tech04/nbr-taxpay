@@ -7,35 +7,60 @@ await mkdir('test-results',{recursive:true});
 const route=(action,lang='en')=>{const u=new URL(base);u.searchParams.set('action',action);u.searchParams.set('lang',lang);return u.href;};
 const browser=await chromium.launch({headless:true});
 try{
- for(const lang of ['en','bn']){
-  const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
-  // Isolate only the unrelated unread modal as in the established live table verifier.
-  // All account/ledger reads remain actual owner-scoped production responses.
-  await page.route('**/functions/v1/taxpay-guest-beneficiaries',async r=>{
-   let input;try{input=r.request().method()==='POST'?r.request().postDataJSON():null;}catch{}
-   if(input?.action==='received-notices-unread')return r.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
-   return r.fallback();
-  });
-  try{
-   await page.goto(route('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
-   const dialog=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
-   await expect(dialog).toBeVisible({timeout:30000});
-   await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
-   await dialog.getByLabel('Password',{exact:true}).fill('user1');
-   await dialog.getByRole('button',{name:'Sign In',exact:true}).click();
-   const otp=dialog.getByTestId('demo-otp-input');
-   await expect.poll(async()=>await otp.isVisible().catch(()=>false)||/action=taxpayer_home/.test(page.url()),{timeout:20000}).toBe(true);
-   if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await dialog.getByRole('button',{name:'Verify code'}).click();}
-   await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
-   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible({timeout:30000});
-   await page.goto(route('ledger',lang),{waitUntil:'domcontentloaded',timeout:45000});
-   const workspace=page.getByTestId('user1-synthetic-workspace');
-   await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
-   // Signed-in language preference may take precedence over a direct URL parameter.
-   // Exercise the approved visible language control; never overwrite local storage.
-   if(lang==='bn' && await page.getByRole('button',{name:'Language বাংলা',exact:true}).isVisible()){
-    await page.getByRole('button',{name:'Language বাংলা',exact:true}).click();
-   }
+ const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+ const languageToggle=page.locator('button.citizen-language.citizen-desktop-control');
+ let initialLanguage=null;
+ let runError=null;
+ const visibleLanguage=async()=>{
+  const label=(await languageToggle.innerText()).trim();
+  if(label==='EN')return 'bn';
+  if(label==='বাংলা')return 'en';
+  throw new Error(`Unexpected published language control label: ${label}`);
+ };
+ const setLanguage=async lang=>{
+  if(await visibleLanguage()===lang)return;
+  const saved=page.waitForResponse(async response=>{
+   const request=response.request();
+   if(request.method()!=='POST'||!request.url().endsWith('/functions/v1/taxpay-guest-beneficiaries'))return false;
+   try{const body=request.postDataJSON();return body.action==='demo-settings'&&body.key==='language'&&body.value===lang;}catch{return false;}
+  },{timeout:20000});
+  void saved.catch(()=>undefined);
+  await languageToggle.click();
+  const response=await saved;
+  assert.ok(response.ok(),`The saved ${lang} profile preference was not accepted (${response.status()}).`);
+  const payload=await response.json().catch(()=>null);
+  assert.equal(payload?.success,true,`The saved ${lang} profile preference was not confirmed.`);
+  await expect.poll(visibleLanguage,{timeout:10000}).toBe(lang);
+ };
+ // Isolate only the unrelated unread modal as in the established live table verifier.
+ // All account/ledger reads remain actual owner-scoped production responses.
+ await page.route('**/functions/v1/taxpay-guest-beneficiaries',async r=>{
+  let input;try{input=r.request().method()==='POST'?r.request().postDataJSON():null;}catch{}
+  if(input?.action==='received-notices-unread')return r.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
+  return r.fallback();
+ });
+ try{
+  await page.goto(route('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
+  const dialog=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  await expect(dialog).toBeVisible({timeout:30000});
+  await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await dialog.getByLabel('Password',{exact:true}).fill('user1');
+  await dialog.getByRole('button',{name:'Sign In',exact:true}).click();
+  const otp=dialog.getByTestId('demo-otp-input');
+  await expect.poll(async()=>await otp.isVisible().catch(()=>false)||/action=taxpayer_home/.test(page.url()),{timeout:20000}).toBe(true);
+  if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await dialog.getByRole('button',{name:'Verify code'}).click();}
+  await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
+  await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible({timeout:30000});
+  await expect(languageToggle).toBeVisible({timeout:20000});
+  initialLanguage=await visibleLanguage();
+  await page.goto(route('ledger',initialLanguage),{waitUntil:'domcontentloaded',timeout:45000});
+  const workspace=page.getByTestId('user1-synthetic-workspace');
+  await expect(workspace).toHaveAttribute('data-payment-source-state','ready',{timeout:60000});
+  for(const lang of ['en','bn']){
+   await page.setViewportSize({width:1280,height:900});
+   // Exercise the approved visible language control and confirm the preference
+   // through the real profile endpoint; never overwrite browser storage directly.
+   await setLanguage(lang);
    const panel=page.getByTestId('event-tax-ledger'),table=panel.getByTestId('event-ledger-table'),scroller=table.locator('..');
    await expect(panel).toBeVisible({timeout:30000});
    await expect(panel.getByText(lang==='bn'?'নথিভুক্ত লেজার কার্যক্রম':'Recorded ledger activity',{exact:true})).toBeVisible();
@@ -86,6 +111,23 @@ try{
     await page.keyboard.press('Escape');await expect(page.getByTestId('tax-event-details')).toHaveCount(0);
    }
    console.log('PASS '+lang+' real published account ledger: desktop pinned header/body, scroll geometry, mobile cards, details and no unsupported official credit.');
-  }catch(e){await page.screenshot({path:'test-results/live-ledger-'+lang+'-failure.png',fullPage:true}).catch(()=>{});throw e;}finally{await page.close();}
+  }
+ }catch(e){runError=e;await page.screenshot({path:'test-results/live-ledger-failure.png',fullPage:true}).catch(()=>{});}
+ finally{
+  // User1's profile is shared with other production smoke checks. Restore the
+  // exact saved preference before closing the tab, including on assertion failure.
+  try{
+   if(initialLanguage){
+    await page.setViewportSize({width:1280,height:900});
+    await expect(languageToggle).toBeVisible({timeout:10000});
+    await setLanguage(initialLanguage);
+    assert.equal(await visibleLanguage(),initialLanguage,'The original saved User1 language must be restored.');
+   }
+  }catch(restoreError){
+   runError=runError?new AggregateError([runError,restoreError],'Ledger checks failed and the original profile language could not be restored.'):new Error('The original User1 profile language could not be restored.',{cause:restoreError});
+   await page.screenshot({path:'test-results/live-ledger-language-restore-failure.png',fullPage:true}).catch(()=>{});
+  }
+  await page.close();
  }
+ if(runError)throw runError;
 }finally{await browser.close();}

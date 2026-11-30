@@ -635,7 +635,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   const pay=page.getByRole('button',{name:'Pay — select payment type'});
   await pay.click();
   const menu=page.getByRole('menu',{name:'Payment options'});
-  const payTax=menu.getByRole('menuitem',{name:'Pay Tax'});
+  const payTax=menu.getByRole('menuitem',{name:'Pay Income Tax'});
   const travel=menu.getByRole('menuitem',{name:'Travel Tax'});
   const gift=menu.getByRole('menuitem',{name:'Gift Tax'});
   await expect(menu.getByRole('menuitem')).toHaveCount(3);
@@ -660,7 +660,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   const banglaPay=page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন'});
   await banglaPay.click();
   const banglaMenu=page.getByRole('menu',{name:'পরিশোধের ধরন'});
-  await expect(banglaMenu.getByRole('menuitem',{name:'কর পরিশোধ'})).toBeFocused();
+  await expect(banglaMenu.getByRole('menuitem',{name:'আয়কর পরিশোধ করুন'})).toBeFocused();
   await expect(banglaMenu.getByRole('menuitem')).toHaveCount(3);
   await page.keyboard.press('ArrowDown');
   await expect(banglaMenu.getByRole('menuitem',{name:'ভ্রমণ কর'})).toBeFocused();

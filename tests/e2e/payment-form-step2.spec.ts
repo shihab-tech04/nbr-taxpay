@@ -27,7 +27,7 @@ async function mockPayment(page: import('@playwright/test').Page, expectedMinor:
 test('mobile service gate and four payment steps remain compact and usable', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop-1280', 'Mobile regression at 320px and 375px');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   const footer = dialog.locator('.taxpay-modal__footer');
@@ -79,7 +79,7 @@ test('Step 2 guest form groups inputs and recalculates the right-hand summary', 
   test.skip(info.project.name !== 'desktop-1280', 'Two-column geometry on desktop');
   await mockPayment(page, 1200000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const originalUrl = page.url();
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -134,7 +134,7 @@ test('Step 2 guest form groups inputs and recalculates the right-hand summary', 
 });
 test('single-head return service remains intact and Other Tax selected amounts remain readable', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Desktop amount layout');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'TAX_WITH_RETURN', 'OTHER');
@@ -174,7 +174,7 @@ test('single-head return service remains intact and Other Tax selected amounts r
 });
 test('four and five selected Other Tax heads remain readable and avoid horizontal overflow on desktop and mobile', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');
@@ -199,7 +199,7 @@ test('four and five selected Other Tax heads remain readable and avoid horizonta
 test('multiple Other Tax heads retain their amounts inside ONE combined payment and receipt', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Financial allocation and receipt regression');
   const submitted = await mockPayment(page, 150000);
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');
@@ -264,7 +264,7 @@ test('multiple Other Tax heads retain their amounts inside ONE combined payment 
 });
 test('mobile return payment uses one fixed head and focuses inline validation errors', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile-375', 'Focused mobile payment validation');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(payment, 'TAX_WITH_RETURN');
@@ -335,7 +335,7 @@ test('Travel tax calculates age-dependent estimates only after identity and trav
 test('Other Tax allows different years for the same head, bulk actions and anchored calculation links', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Desktop pinned rail acceptance');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');

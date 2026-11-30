@@ -127,7 +127,7 @@ test('authorization input and compact delete confirmation remain within mobile v
 
 test('mobile Travel Tax keeps the total and Continue in separate contained regions',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile payment journey geometry');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   // Use the existing tested public Travel Tax entry without the removed subtype picker.
   await openTravelTaxFromBanner(page);
   const dialog=page.getByRole('dialog',{name:'Travel tax'});
@@ -158,7 +158,7 @@ test('mobile Travel Tax keeps the total and Continue in separate contained regio
 
 test('desktop Travel Tax keeps long journey descriptions readable in the calculation panel',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Desktop long-label layout');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   // Use the existing tested public Travel Tax entry without the removed subtype picker.
   await openTravelTaxFromBanner(page);
   const dialog=page.getByRole('dialog',{name:'Travel tax'});
@@ -193,7 +193,7 @@ test('mobile bento retains separate travel tax and opens its approved payment mo
 
 test('mobile public Help entry clears the footer identity area',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile footer geometry');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(page.locator('.public-footer__identity')).toBeVisible();
   const help=await page.locator('.public-help-launch').boundingBox();

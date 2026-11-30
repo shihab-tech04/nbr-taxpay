@@ -13,6 +13,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: sohojkor-live-user1-language-acceptance
+  cancel-in-progress: false
 jobs:
   live-ledger:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'

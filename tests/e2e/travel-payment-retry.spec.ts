@@ -60,7 +60,7 @@ test('Travel Tax resends the identical payment after a lost response ' +
     }
     await route.fulfill({ status: 405, headers, json: { error: 'METHOD_NOT_ALLOWED' } });
   });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', { name: 'Travel tax' });
   await modal.locator('#travel-passport-first').fill('TEST123456');
@@ -96,7 +96,7 @@ test('Travel Tax resends the identical payment after a lost response ' +
   await submit.click();
   await expect(modal.getByRole('alert')).toContainText('Retry with the same details');
   if (refresh) {
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openTravelTaxFromBanner(page);
     await expect(modal.getByRole('heading', { name: 'Payment confirmation pending' })).toBeVisible();
     await modal.getByRole('button', { name: 'Retry payment confirmation' }).click();
@@ -113,7 +113,7 @@ test('Travel Tax resends the identical payment after a lost response ' +
   await expect(modal.getByRole('alert')).toContainText(readbackRetryMessage);
   await expect(modal.locator('.receipt-view__paper')).toHaveCount(0);
   if (refresh) {
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openTravelTaxFromBanner(page);
     await expect(modal.getByRole('heading', { name: 'Payment confirmation pending' })).toBeVisible();
     await modal.getByRole('button', { name: 'Retry payment confirmation' }).click();
@@ -230,7 +230,7 @@ for (const officeStatus of ['PENDING', 'DISABLED'] as const) {
       }
       await route.fulfill({status:405,headers,json:{error:'METHOD_NOT_ALLOWED'}});
     });
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openTravelTaxFromBanner(page);
     const modal=page.getByRole('dialog',{name:'Travel tax'});
     await modal.locator('#travel-passport-first').fill('TEST123456');

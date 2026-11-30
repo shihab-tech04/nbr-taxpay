@@ -2,7 +2,7 @@ import { openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import {test,expect,type Page} from '@playwright/test';
 
 async function submitTenTaka(page:Page){
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   await dialog.locator('[data-payer-relationship="SELF"]').click();
