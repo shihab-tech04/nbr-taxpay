@@ -1,8 +1,8 @@
-import { ArrowRight, ArrowUpRight, CalendarCheck, Download, FilePen, Globe, MessageCircle, Receipt, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarCheck, FilePen, Globe, MessageCircle, ShieldCheck } from 'lucide-react'
 import { Slider2 } from '../Slider2'
 import { HeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
-import { Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
+import { HistoryRecordInfo, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 const hover = 'transition duration-200 hover:ring-black/10 hover:shadow-[0_12px_28px_-18px_rgba(15,29,52,0.35)]'
 export function DesktopView({ c, onToggleLang, onAction, onSearch, signedIn, sliderPaused }: ViewProps) {
@@ -48,7 +48,7 @@ return <div className="flex min-h-screen flex-col bg-[#f4f6fa]"><header role="ba
  <LineArt name="receipts" accent="#cfc6b9" className="absolute top-5 right-5 size-16 text-[#162d53]" />
  <div className="relative pr-20">
  <h3 className="text-[18px] leading-tight font-bold tracking-[-0.015em]">{f.history.title}</h3><p className="mt-1.5 text-[13px] leading-snug text-[#3e4b62]">{f.history.body}</p></div>
- <div className="relative mt-auto space-y-1.5 pt-5">{c.taxYears.map(y=><div key={y} aria-hidden="true" className="flex items-center gap-2.5 rounded-lg bg-white/75 px-3 py-2.5"><Receipt className="size-4 shrink-0 text-[#5d697e]" aria-hidden /><span className="min-w-0 flex-1 truncate text-[12.5px] text-[#3e4b62]">{f.history.taxYear} <span className="font-semibold text-[#0f1d34]">{y}</span></span><Download className="size-3.5 shrink-0 text-[#5d697e]" aria-hidden /></div>)}</div></button></Tile>
+ <HistoryRecordInfo history={f.history} /></button></Tile>
  <MiniTile delay={320} art="certificate" title={f.certs.title} body={f.certs.body} onClick={open('certificates')} tone="bg-[#cecfeb]" accent="#b0b1dc" />
 <MiniTile delay={360} art="edit" title={f.corrections.title} body={f.corrections.body} onClick={open('corrections')} tone="bg-[#e3d2d4]" accent="#cfb5b9" />
 <WideTile delay={400} art="repeat" title={f.again.title} body={f.again.body} onClick={open('again')} tone="bg-[#e3ddd4]" accent="#cfc6b9" />
