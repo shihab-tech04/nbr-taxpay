@@ -155,7 +155,7 @@ test('WS03 TL-12 chronological sorting, equal times, filtering, pagination and r
     const panel=page.getByTestId('event-tax-ledger'),table=panel.getByTestId('financial-ledger-table');
     await expect(table.locator('tbody tr')).toHaveCount(10);
     const words=lang==='bn'?{next:'পরের',size:'প্রতি পৃষ্ঠায় সারি',filter:'ফিল্টার',year:'করবর্ষ অনুযায়ী লেজার',payment:'পরিশোধ',clear:'সব ফিল্টার মুছুন',lifecycle:'পেমেন্টের ধাপ'}:{next:'Next',size:'Rows per page',filter:'Filter',year:'Filter ledger by year',payment:'Payments',clear:'Clear all',lifecycle:'Payment lifecycle'};
-    const ids=async()=> (await table.locator('tbody [data-column-key="head"] button').allTextContents()).map(v=>Number(v.match(/ (\d+)$/)?.[1]));
+    const ids=async()=>table.locator('tbody [data-column-key="head"]').evaluateAll(cells=>cells.map(cell=>Number(cell.querySelector('button')?.textContent?.match(/ (\d+)$/)?.[1])));
     expect(await ids()).toEqual(expected.slice(0,10));
     const balances=await table.locator('tbody [data-column-key="financialBalance"]').allTextContents();
     await panel.getByRole('button',{name:words.next,exact:true}).click();
