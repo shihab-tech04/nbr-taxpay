@@ -82,7 +82,7 @@ for (const language of ['en', 'bn'] as const) {
       await expect(dialog.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
       await expect(dialog.getByRole('button',{name:bangla?'সংশোধনের অনুরোধ':'Request correction',exact:true})).toHaveCount(0);
       await expect(popup.locator('time')).toHaveAttribute('datetime',fixture.createdAt);
-      await expect(popup.locator('dt')).toHaveCount(7);
+      await expect(popup.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
       await expect(popup).toContainText(confirmed?(bangla?'সম্পন্ন (সিমুলেটেড)':'Completed (simulated)'):(bangla?'নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়':'Recorded — settlement not confirmed'));
       if(confirmed){await expect(popup).toContainText('Recorded payer');await expect(popup).toContainText(bangla?'দানকর':'Gift Tax');}
       if(fixture===receivedFixtures[1]&&!bangla) await dialog.getByRole('button',{name:'Close modal',exact:true}).click();
@@ -101,7 +101,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(summary).toContainText(confirmed?(bangla?'৫৬১':'561'):(bangla?'০':'0'));
     await receivedActivity.getByRole('button',{name:bangla?'বিস্তারিত':'Details',exact:true}).first().click();
     const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});
-    await expect(details.locator('dt')).toHaveCount(7);
+    await expect(details.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
     await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
     await details.getByRole('button',{name:bangla?'বন্ধ করুন':'Close',exact:true}).click();
   });
