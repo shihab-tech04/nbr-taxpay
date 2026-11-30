@@ -214,9 +214,10 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   // The existing projection grants a monetary effect only for explicit postings.
   // Recorded-only evidence and attempts stay accessible through the lifecycle tab.
   const financialRows=useMemo(()=>events.filter(e=>e.effectMinor!==null&&e.creditEvidenceStatus!=='RECORDED_ONLY'&&!/^(PENDING|FAILED|CANCELLED|CANCELED|SIMULATED|SIMULATED_SUCCESS)$/i.test(e.status??'')),[events]);
+  const financialIds=useMemo(()=>new Set(financialRows.map(e=>e.id)),[financialRows]);
   const displayedEvents=useMemo(()=>financialPresentation
-    ? type==='payments'?events.filter(e=>!financialRows.includes(e)):financialRows
-    : events,[financialPresentation,type,events,financialRows]);
+    ? type==='payments'?events.filter(e=>!financialIds.has(e.id)):financialRows
+    : events,[financialPresentation,type,events,financialRows,financialIds]);
   const visible=useMemo(()=>displayedEvents.filter(e=>(currentYear==='all'||e.assessmentYear===currentYear)
     &&(type==='all'||(financialPresentation&&type==='payments')||ledgerEventClass(e.code)===type)
     &&(sourceFilter==='all'||(sourceFilter==='SOHOJKOR'?!e.sourceCode:e.sourceCode===sourceFilter))
@@ -231,7 +232,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const currentLedgerPage=Math.min(ledgerPage,Math.max(1,Math.ceil(visible.length/ledgerPerPage)));
   const pageRows=visible.slice((currentLedgerPage-1)*ledgerPerPage,currentLedgerPage*ledgerPerPage);
   const canShowBalance=financialBalanceVerified||showRecordedScenarioBalance;
-  const balance=canShowBalance&&currentYear!=='all'
+  const balance=canShowBalance&&!financialPresentation&&currentYear!=='all'
     ? events.filter(e=>e.assessmentYear===currentYear&&e.balanceAfterMinor!==null)
       .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)||b.id.localeCompare(a.id))[0]?.balanceAfterMinor??null
     : null;
@@ -319,7 +320,6 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
           <TaxPayDataGrid variant="ledger" rows={pageRows} getRowKey={e=>e.id}
             className="min-w-0! w-full table-fixed [&_th]:break-words [&_td]:break-words"
             testId="financial-ledger-table" ariaLabel={t('Financial tax ledger','আর্থিক কর লেজার')}
-            onViewRow={setSelected}
             columns={[
               {key:'date',header:t('Date / time','তারিখ / সময়'),renderCell:e=><LedgerDateTime value={e.occurredAt} language={language}/>},
               {key:'year',header:t('Assessment year','করবর্ষ'),renderCell:e=>e.assessmentYear||unavailable(language)},
