@@ -233,7 +233,11 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const currentYear=year??selectedYear;
   // The existing projection grants a monetary effect only for explicit postings.
   // Recorded-only evidence and attempts stay accessible through the lifecycle tab.
-  const financialRows=useMemo(()=>events.filter(e=>e.effectMinor!==null&&e.creditEvidenceStatus!=='RECORDED_ONLY'&&!/^(PENDING|FAILED|CANCELLED|CANCELED|SIMULATED|SIMULATED_SUCCESS)$/i.test(e.status??'')),[events]);
+  const financialRows=useMemo(()=>events.filter(e=>
+    e.effectMinor!==null&&Number.isSafeInteger(e.effectMinor)&&e.creditEvidenceStatus!=='RECORDED_ONLY'
+    &&(e.creditEvidenceStatus==='OFFICIAL_POSTING'||(financialBalanceVerified&&/^(CONFIRMED|POSTED)$/i.test(e.status??'')))
+    &&!/^(PENDING|FAILED|CANCELLED|CANCELED|SIMULATED|SIMULATED_SUCCESS)$/i.test(e.status??'')
+  ),[events,financialBalanceVerified]);
   const financialIds=useMemo(()=>new Set(financialRows.map(e=>e.id)),[financialRows]);
   const displayedEvents=useMemo(()=>financialPresentation
     ? type==='payments'?events.filter(e=>!financialIds.has(e.id)):financialRows
@@ -336,10 +340,10 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
          'উৎসের অতিরিক্ত কলাম দেখতে লেজারটি পাশে স্ক্রল করুন; ঘটনা, ক্রেডিট ও ব্যালেন্স দেখা যাবে।')}
     </p>}
     <TaxPayTableViewport role="region" aria-label={t('Scrollable tax event ledger','স্ক্রলযোগ্য কর ঘটনার লেজার')} tabIndex={0}>
-      {visible.length===0&&<p role="status" className="taxpay-table-state p-6 text-sm text-taxpay-muted">{t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</p>}
+      {visible.length===0&&<p role="status" className="taxpay-table-state p-6 text-sm text-taxpay-muted">{financialPresentation&&type!=='payments'?t('No confirmed financial postings match the selected filters. Recorded payment activity remains available in Payment lifecycle.','নির্বাচিত ফিল্টারে নিশ্চিত আর্থিক পোস্টিং নেই। পেমেন্টের ধাপসমূহে নথিভুক্ত কার্যক্রম দেখা যাবে।'):t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</p>}
         {financialPresentation&&type!=='payments'?
           <TaxPayDataGrid variant="ledger" rows={pageRows} getRowKey={e=>e.id}
-            className="min-w-0! w-full table-fixed [&_th]:[overflow-wrap:anywhere] [&_td]:[overflow-wrap:anywhere] [&_th]:px-2 [&_td]:px-2"
+            className="min-w-0! w-full! max-w-full! table-fixed! [&_th]:[overflow-wrap:anywhere] [&_td]:[overflow-wrap:anywhere] [&_th]:px-2 [&_td]:px-2"
             testId="financial-ledger-table" ariaLabel={t('Financial tax ledger','আর্থিক কর লেজার')}
             columns={[
               {key:'date',header:t('Date / time','তারিখ / সময়'),renderCell:e=><LedgerDateTime value={e.occurredAt} language={language}/>},
@@ -392,15 +396,10 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     </TaxPayTableViewport>
     </TaxPayTablePanel>
     {financialPresentation&&type!=='payments'?<>
-      {visible.length<=ledgerPerPage&&<TaxPayOfficeRegisterFooter shown={visible.length} total={visible.length}
-        labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>}
       <TaxPayTablePagination page={currentLedgerPage} perPage={ledgerPerPage} total={visible.length} onPageChange={setLedgerPage}
+        alwaysShow pageSizes={pageSizes} rowsPerPageLabel={t('Rows per page','প্রতি পৃষ্ঠায় সারি')}
+        onPerPageChange={size=>{setLedgerPerPage(size);setLedgerPage(1);}}
         labels={{previous:t('Previous','আগের'),next:t('Next','পরের'),showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড'),page:t('Page','পৃষ্ঠা')}}/>
-      <label className="flex items-center justify-end gap-2 px-3 pb-3 text-sm text-taxpay-muted">{t('Rows per page','প্রতি পৃষ্ঠায় সারি')}
-        <select className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-taxpay-text" value={ledgerPerPage} onChange={e=>{setLedgerPerPage(Number(e.target.value));setLedgerPage(1);}}>
-          {pageSizes.map(size=><option key={size} value={size}>{size}</option>)}
-        </select>
-      </label>
     </>:<TaxPayOfficeRegisterFooter shown={visible.length} total={displayedEvents.length}
       labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>}
     </div>
