@@ -2,23 +2,68 @@ import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 
 const GIFT_ID='10000000-0000-4000-8000-000000000901';
-async function mockGiftSql(page:Page){
+// Isolated HTTP fixture for the approved capability-bound fictional account login.
+// The invalid host is configured only for the connected CI command. Neither
+// sessionStorage nor application authorization is stubbed.
+const GIFT_FIXTURE_ORIGIN='https://gift-tax-test.invalid';
+const GIFT_CAPABILITY='G'.repeat(43);
+const GIFT_SESSION='00000000-0000-4000-8000-000000009001';
+async function mockGiftSql(page:Page,language:'en'|'bn'){
  const calls:Record<string,any>[]=[];
+ let loggedIn=false,readbacks=0,savedLanguage=language;
  const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
+ const settings=()=>({language:savedLanguage,selectedListId:null,paymentSessionId:GIFT_SESSION});
  await page.route('**/*.supabase.co/**',route=>route.abort());
- await page.route('**/functions/v1/demo-story1-taxpay/payments**',async route=>{
-  const req=route.request();
-  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
-  if(req.method()==='POST'){
-   calls.push(req.postDataJSON());
-   return route.fulfill({status:200,headers,json:{success:true,id:GIFT_ID,status:'SIMULATED_SUCCESS',mirrored:true,simulationOnly:true}});
-  }
-  const saved=calls.at(-1);
-  if(req.method()==='GET'&&saved&&new URL(req.url()).pathname.endsWith('/'+GIFT_ID))
-   return route.fulfill({status:200,headers,json:{success:true,simulationOnly:true,data:{id:GIFT_ID,status:'SIMULATED_SUCCESS',createdAt:'2026-11-24T06:00:00Z',data:{...saved,origin:'TAXPAY_UI'}}}});
-  return route.fulfill({status:200,headers,json:{success:true,simulationOnly:true,data:{items:[],total:0}}});
+ await page.route(GIFT_FIXTURE_ORIGIN+'/**',route=>route.abort());
+ await page.route(GIFT_FIXTURE_ORIGIN+'/auth/v1/**',route=>route.fulfill({
+   status:401,headers,json:{message:'No verified Auth session'},
+ }));
+ await page.route(GIFT_FIXTURE_ORIGIN+'/functions/v1/taxpay-guest-beneficiaries',async route=>{
+   const req=route.request();
+   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+   const body=req.postDataJSON();
+   if(body.action==='demo-login'){
+     if(body.userId!=='user1'||body.password!=='user1')return route.fulfill({status:401,headers,json:{success:false,code:'INVALID_DEMO_LOGIN'}});
+     loggedIn=true;
+     return route.fulfill({status:200,headers,json:{success:true,data:{profileId:'user1',capability:GIFT_CAPABILITY,...settings()}}});
+   }
+   if(!loggedIn||req.headers()['x-taxpay-guest-capability']!==GIFT_CAPABILITY)
+     return route.fulfill({status:403,headers,json:{success:false,code:'SESSION_NOT_AUTHORIZED'}});
+   let data:unknown;
+   if(body.action==='demo-settings'){
+     if(body.key==='language'&&(body.value==='en'||body.value==='bn'))savedLanguage=body.value;
+     data=settings();
+   }else if(body.action==='demo-registration'){
+     if(body.profileId!=='user1')return route.fulfill({status:403,headers,json:{success:false,code:'SESSION_NOT_AUTHORIZED'}});
+     data=null; // No saved contact profile: required payer fields must still be entered.
+   }else if(['lists','people','payment-draft-list'].includes(body.action))data=[];
+   else if(body.action==='open')data={active:true};
+   else return route.fulfill({status:404,headers,json:{success:false,code:'NOT_FOUND'}});
+   return route.fulfill({status:200,headers,json:{success:true,data}});
  });
- return calls;
+ await page.route(GIFT_FIXTURE_ORIGIN+'/functions/v1/demo-story1-taxpay/**',async route=>{
+   const req=route.request(),url=new URL(req.url());
+   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+   const reject=()=>route.fulfill({status:403,headers,json:{success:false,error:'SESSION_NOT_AUTHORIZED'}});
+   if(!loggedIn||req.headers()['x-taxpay-guest-capability']!==GIFT_CAPABILITY)return reject();
+   if(req.method()==='POST'&&url.pathname.endsWith('/payments')){
+     const input=req.postDataJSON();
+     if(input.sessionId!==GIFT_SESSION||input.details?.payerId!=='user1'||input.service!=='GIFT_TAX'||
+       input.origin!=='TAXPAY_UI'||input.details?.sampleOnly!==true)return reject();
+     calls.push(input);
+     return route.fulfill({status:200,headers,json:{success:true,id:GIFT_ID,status:'SIMULATED_SUCCESS',mirrored:true,officeSyncStatus:'SYNCED',simulationOnly:true}});
+   }
+   if(req.method()!=='GET')return route.fulfill({status:405,headers});
+   if(url.searchParams.has('sessionId')&&url.searchParams.get('sessionId')!==GIFT_SESSION)return reject();
+   if(url.pathname.endsWith('/payments/'+GIFT_ID)){
+     const saved=calls.at(-1);
+     if(!saved||url.searchParams.get('sessionId')!==GIFT_SESSION)return reject();
+     readbacks++;
+     return route.fulfill({status:200,headers,json:{success:true,simulationOnly:true,data:{id:GIFT_ID,status:'SIMULATED_SUCCESS',createdAt:'2026-11-24T06:00:00Z',data:saved}}});
+   }
+   return route.fulfill({status:200,headers,json:{success:true,simulationOnly:true,data:url.pathname.endsWith('/payments')?{items:[],total:0}:[]}});
+ });
+ return {calls,loggedIn:()=>loggedIn,readbacks:()=>readbacks};
 }
 
 /** Gift Tax uses the shared payment channel, lifecycle and receipt components;
@@ -35,10 +80,23 @@ for(const sample of [
   test('Gift Tax shared simulated payment, sample receipt and edit recovery '+sample.lang+' '+sample.width+('signedIn' in sample?' signed in':' guest'),async({page})=>{
     await page.setViewportSize({width:sample.width,height:sample.height});
     const signedIn='signedIn' in sample && sample.signedIn;
-    const calls=signedIn?await mockGiftSql(page):[];
-    await page.goto((signedIn?'/?action=taxpayer_home&demoUser=user1&lang=':'/?action=landing&lang=')+sample.lang);
+    const fixture=signedIn?await mockGiftSql(page,sample.lang):null;
+    const calls=fixture?.calls??[];
     const bn=sample.lang==='bn';
     if(signedIn){
+      await page.goto('/?action=taxpayer_login&lang='+sample.lang);
+      const login=page.getByRole('dialog');
+      await login.locator('#taxpayer-login-user-id').fill('user1');
+      await login.locator('#taxpayer-login-password').fill('user1');
+      await login.getByTestId('taxpayer-login-submit').click();
+      await expect(page).toHaveURL(/action=taxpayer_home/);
+      expect(fixture?.loggedIn()).toBe(true);
+      // Assert the actual login wrote the exact server-issued session, without
+      // injecting a storage key or substituting a legacy demoUser route.
+      const session=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('korbritto.demo-profile-session.v1')??'null'));
+      expect(session).toMatchObject({profileId:'user1',capability:GIFT_CAPABILITY,paymentSessionId:GIFT_SESSION,language:sample.lang});
+      expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user1');
+      await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang',sample.lang);
       if(sample.width>=1600){
         const rail=page.getByRole('complementary',{name:bn?'করদাতা ডেস্কটপ নেভিগেশন':'Taxpayer desktop navigation'});
         await rail.getByRole('button',{name:bn?'লেনদেন':'Activity',exact:true}).click();
@@ -49,6 +107,7 @@ for(const sample of [
       await menu.getByRole('menuitem',{name:bn?'দানকর':'Gift Tax',exact:true}).click();
       await expect(menu).toHaveCount(0);
     }else{
+    await page.goto('/?action=landing&lang='+sample.lang);
     await page.locator('.public-hero-carousel__slide[data-active="true"]')
       .getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
@@ -178,6 +237,8 @@ for(const sample of [
       .toContainText(bn?'পেমেন্ট রেকর্ড সংরক্ষিত':'Payment record saved');
     if(signedIn){
       expect(calls).toHaveLength(1);
+      expect(fixture?.readbacks()).toBeGreaterThanOrEqual(2);
+      expect(calls[0]).toMatchObject({sessionId:GIFT_SESSION,origin:'TAXPAY_UI',details:{payerId:'user1',sampleOnly:true}});
       // The declared UI role is independent of the established payer identity.
       const details=calls[0].details;
       expect(details.taxpayerTin).toBe('111111111111');
@@ -263,7 +324,10 @@ for(const sample of [
     await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
     await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(bn?'কোনো দানকর পরিশোধযোগ্য নয়':'No Gift Tax payable');
     await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
-    if(signedIn) expect(calls).toHaveLength(1);
+    if(signedIn){
+      expect(calls).toHaveLength(1);
+      expect(fixture?.readbacks()).toBeGreaterThanOrEqual(2);
+    }
     await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় ফিরুন':'Back to Final Preview'}).click();
     await gift.getByRole('button',{name:bn?'দাতা / গ্রহীতা':'Donor / Donee',exact:true}).click();
     await donee.getByRole('button',{name:bn?'পরিবর্তন করুন':'Change'}).click();
