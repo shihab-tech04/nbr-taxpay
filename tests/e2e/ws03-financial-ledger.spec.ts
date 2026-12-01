@@ -75,6 +75,16 @@ test('WS03 verified law tooltip hover, keyboard and touch does not resize row',a
   await openRow(row,page);
   const detail=page.getByTestId('tax-event-details');
   const button=detail.getByTestId('ledger-law-info');
+  // Playwright waits for a stable hit target, but the pre-hover geometry must
+  // also be measured after the shared modal entrance animation has settled.
+  await button.scrollIntoViewIfNeeded();
+  let previous=await detail.boundingBox();
+  await expect.poll(async()=>{
+    const current=await detail.boundingBox();
+    const stable=Boolean(current&&previous&&['x','y','width','height'].every(key=>Math.abs(current[key as keyof typeof current]-previous![key as keyof typeof previous])<0.05));
+    previous=current;
+    return stable;
+  },{intervals:[100,150,250]}).toBe(true);
   const before=await detail.boundingBox();
   await button.hover();
   await expect(page.getByRole('tooltip')).toBeVisible();

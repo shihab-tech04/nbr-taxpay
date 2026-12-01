@@ -301,8 +301,9 @@ for(const language of ['en','bn'] as const){
   for(const [row,value] of [[recorded,'—'],[credit,language==='bn'?'১২,৩৪৫':'12,345']] as const){
     await row.click();
     const detail=page.getByTestId('tax-event-details');
-    const field=detail.locator('dl > div').filter({has:detail.getByText(language==='bn'?'ক্রেডিট (৳)':'Credit (৳)',{exact:true})});
-    await expect(field.locator('dd')).toContainText(value);
+    const field=detail.getByText(language==='bn'?'ক্রেডিট (৳)':'Credit (৳)',{exact:true}).locator('..').locator('dd');
+    await expect(field).toHaveCount(1);
+    await expect(field).toContainText(value);
     await page.keyboard.press('Escape');
   }
  });
