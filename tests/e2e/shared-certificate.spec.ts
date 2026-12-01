@@ -108,3 +108,14 @@ test('long certificate export repeats the formal header and never cuts a row or 
  const bytes=await readFile((await file.path())!);
  expect(bytes.toString('latin1')).toMatch(/\/Count [2-9]/);
 });
+
+ test('the document renderer has no legacy receipt switch and retains verified record identity',async({page})=>{
+ await page.goto('/?action=payment_details&transactionId='+id);
+ const paper=page.locator('.receipt-view__paper');
+ await expect(paper.getByTestId('universal-certificate-header')).toHaveCount(1);
+ await expect(paper.getByTestId('payment-certificate-document')).toBeVisible();
+ await expect(paper.getByTestId('payment-record-readonly')).toHaveCount(0);
+ await expect(paper.locator('.receipt-view__summary')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:/View receipt|Print receipt/})).toHaveCount(0);
+ await expect(page.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+id);
+ });

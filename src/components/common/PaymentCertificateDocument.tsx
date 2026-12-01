@@ -3,6 +3,7 @@ import { Copy } from 'lucide-react';
 import { CertificateBrandHeader } from './CertificateBrandHeader';
 import { CertificateVerification } from './CertificateVerification';
 import { CertificateDocumentFooter } from './CertificateDocumentFooter';
+import { UnreconciledPaymentDetails } from './UnreconciledPaymentDetails';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
 import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../../services/paymentCertificateModel';
@@ -11,17 +12,30 @@ import '../../styles/payment-certificate-document.css';
 interface Props {
   receipt: ChallanReceipt;
   language: Language;
+  giftSimulationDetails?: React.ComponentProps<typeof UnreconciledPaymentDetails>['giftSimulationDetails'];
+  simulationServiceName?: string;
 }
 
-export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language }) => {
+export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language, giftSimulationDetails, simulationServiceName }) => {
   const model = buildPaymentCertificateModel(receipt);
   const bn = language === 'bn';
   if (!model || !canViewPaymentCertificate(receipt)) return (
-    <div className="payment-certificate-document" data-testid="payment-certificate-unavailable" role="alert">
-      {bn
-        ? 'সংরক্ষিত পেমেন্টের পরিচয়, বরাদ্দ বা মোট অর্থ মেলেনি। এই পেমেন্ট সনদ দেখানো যাচ্ছে না।'
-        : 'The saved payment identity, allocations or total could not be reconciled. This payment certificate is unavailable.'}
-    </div>
+    <article className="payment-certificate-document space-y-4" data-testid="payment-record-readonly" aria-label={bn?'পেমেন্টের বিবরণ':'Payment details'}>
+      <header className="payment-certificate-document__header" data-testid="universal-certificate-header">
+        <CertificateBrandHeader language={language} title={bn?'পেমেন্টের বিবরণ':'Payment details'}
+          subtitle={bn?'সনদ পাওয়া যাচ্ছে না':'Certificate unavailable'}/>
+        <div className="receipt-view__amount payment-certificate-document__total">
+          <span>{bn?'রেকর্ডে মোট অর্থ':'Recorded total'}</span>
+          <strong>{Number.isFinite(receipt.totalAmount)?formatCurrency(receipt.totalAmount,language):'—'}</strong>
+        </div>
+      </header>
+      <UnreconciledPaymentDetails receipt={receipt} language={language} giftSimulationDetails={giftSimulationDetails} simulationServiceName={simulationServiceName}/>
+      <CertificateDocumentFooter>
+        <p role="status" data-testid="payment-certificate-unavailable">{bn?'এই রেকর্ডের সনদ পাওয়া যাচ্ছে না। সংরক্ষিত তথ্য শুধু দেখার জন্য।':'A payment certificate is not available for this record. Saved details are shown for reference only.'}</p>
+        {receipt.isSimulatedDemo&&<p data-testid="certificate-record-type">{bn?'রেকর্ডের ধরন: নমুনা পেমেন্ট।':'Record type: Simulated payment.'}</p>}
+        <p>{bn?'সরকারি কর-ক্রেডিট বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।':'Not proof of government tax credit or bank or Treasury settlement.'}</p>
+      </CertificateDocumentFooter>
+    </article>
   );
 
   const paymentDate = new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', {

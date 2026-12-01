@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {Download} from 'lucide-react';
+import {buildReceivedPaymentRegisterCsv} from '../../services/accountBeneficiaryHistoryCsv';
 import {TaxPayDataGrid,TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayActiveFilterChips,TaxPayTablePagination} from '../ui/TaxPayDataTable';
-import {receivedPaymentNoticePresentation} from '../../services/receivedPaymentNoticePresentation';
+import {receivedPaymentNoticePresentation,receivedPaymentHeadLabel,receivedPaymentAccountLabel} from '../../services/receivedPaymentNoticePresentation';
 import {projectRecipientPaymentActivity,formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
@@ -40,6 +42,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const [revision,setRevision]=useState(0);
   const [busy,setBusy]=useState<string|null>(null);
   const [ackError,setAckError]=useState('');
+  const [exportError,setExportError]=useState('');
   const [search,setSearch]=useState('');
   const [detail,setDetail]=useState<{owner:string;eventId:string}|null>(null);
   const [readFilter,setReadFilter]=useState<'all'|'read'|'unread'>('all');
@@ -58,7 +61,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     if(!enabled)return;
     let active=true;
     setState({owner,status:'loading',rows:[]});
-    setAckError('');setBusy(null);busyRef.current=null;
+    setAckError('');setExportError('');setBusy(null);busyRef.current=null;
     setSearch('');setReadFilter('all');setStatusFilter('all');setDateFrom('');setDateTo('');setDetail(null);setFiltersOpen(false);setPage(1);setPerPage(10);
     const load=async()=>{
       if(busyRef.current)return;
@@ -137,7 +140,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const selected=detail?.owner===owner?rows.find(row=>row.eventId===detail.eventId):undefined;
   const heading=context==='notifications'?tr('Received payment notices','প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি'):tr('Payments made on your behalf','আপনার পক্ষ থেকে করা পেমেন্ট');
   const filtered=filterStoredReceivedPaymentNotices(rows,{
-    query:search,readStatus:notifications?readFilter:'all',dateFrom,dateTo,displayLanguage:language
+    query:search,readStatus:notifications?readFilter:'all',dateFrom,dateTo,displayLanguage:language,includePaymentHead:!notifications
   }).filter(row=>notifications||statusFilter==='all'||(row.paymentStatus??'recorded')===statusFilter);
   const invalidDates=Boolean(dateFrom&&dateTo&&dateFrom>dateTo);
   const currentPage=Math.max(1,Math.min(page,Math.ceil(filtered.length/perPage)));
@@ -155,6 +158,17 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     ...(dateFrom?[{key:'from',label:tr('From','শুরু')+': '+dateFrom,onRemove:()=>{setDateFrom('');setPage(1);}}]:[]),
     ...(dateTo?[{key:'to',label:tr('To','শেষ')+': '+dateTo,onRemove:()=>{setDateTo('');setPage(1);}}]:[]),
   ];
+  const exportHistory=()=>{
+    setExportError('');
+    if(context!=='activity'||state.owner!==owner||current.status!=='ready'||!filtered.length)return;
+    try{
+      const csv=buildReceivedPaymentRegisterCsv(filtered,language);
+      const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      const link=document.createElement('a');link.href=url;link.download='Sohojkor_received_payments.csv';
+      document.body.appendChild(link);link.click();link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),0);
+    }catch{setExportError(tr('Export could not be prepared. Try again.','রপ্তানি তৈরি করা যায়নি। আবার চেষ্টা করুন।'));}
+  };
   return <section className="taxpayer-records-panel rounded-xl border border-taxpay-border bg-white p-4 sm:p-6"
     data-testid={context==='notifications'?'received-payment-notice-register':context==='dashboard'?'recipient-dashboard-payments':'recipient-activity-payments'}
     aria-label={heading}>
@@ -166,7 +180,12 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       searchValue={search} onSearchChange={value=>{setSearch(value);setPage(1);}}
       searchLabel={notifications?tr('Find a received notice','প্রাপ্ত বিজ্ঞপ্তি খুঁজুন'):tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}
       searchPlaceholder={notifications?tr('Reference, payer, tax type or year','রেফারেন্স, পেমেন্টকারী, করের ধরন বা করবর্ষ'):tr('Reference, facilitator, tax type or year','রেফারেন্স, সহায়তাকারী, করের ধরন বা করবর্ষ')}
-      filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(value=>!value)} filterLabel={tr('Filter','ফিল্টার')}/>
+      filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(value=>!value)} filterLabel={tr('Filter','ফিল্টার')}
+      actions={context==='activity'?<button type="button" data-testid="received-payment-export" disabled={current.status!=='ready'||!filtered.length} onClick={exportHistory}
+        aria-label={tr('Export filtered received payments as CSV','ফিল্টার করা প্রাপ্ত পেমেন্ট CSV হিসেবে নিন')}
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light disabled:cursor-not-allowed disabled:opacity-50">
+        <Download size={16} aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}</button>:undefined}/>
+    {exportError&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{exportError}</p>}
     {projection&&projection.inconsistentAllocationCount>0&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{tr('Some allocation records conflict. Completed totals exclude them.','কিছু বরাদ্দের রেকর্ডে অমিল রয়েছে। সম্পন্ন মোট পরিমাণে সেগুলো বাদ দেওয়া হয়েছে।')}</p>}
     {projection&&current.status==='ready'&&<div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="recipient-completed-summary">
       <p className="text-sm text-taxpay-muted">{tr('Completed payments received','প্রাপ্ত সম্পন্ন পেমেন্ট')}: <strong className="text-taxpay-text tabular-nums">{projection.completedPaymentCount.toLocaleString(bn?'bn-BD':'en-BD')}</strong></p>
@@ -225,9 +244,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             columns={[
               {key:'reference',header:tr('Reference','রেফারেন্স'),renderCell:row=>
                 <div className="min-w-0 space-y-1"><p className="break-all text-sm font-medium font-mono-plex">{row.receiptReference??row.paymentId}</p>
+                  <p className="break-words text-sm text-taxpay-muted">{!notifications&&<><span className="font-medium">{tr('Taxpayer','করদাতা')}: </span>{receivedPaymentAccountLabel(language)}</>}</p>
                   <p className="break-words text-sm text-taxpay-muted">{context!=='notifications'&&<span className="font-medium">{tr('Facilitator Name','সহায়তাকারীর নাম')}: </span>}{receivedPaymentNoticePresentation(row,language).payer}</p></div>},
               {key:'year',header:tr('Assessment year / tax type','করবর্ষ / করের ধরন'),renderCell:row=>
-                <div className="min-w-0 space-y-1"><p className="text-sm font-medium tabular-nums">{row.assessmentYear}</p><p className="break-words text-sm text-taxpay-muted">{receivedPaymentNoticePresentation(row,language).category}</p></div>},
+                <div className="min-w-0 space-y-1"><p className="text-sm font-medium tabular-nums">{row.assessmentYear}</p><p className="break-words text-sm text-taxpay-muted">{receivedPaymentNoticePresentation(row,language).category}</p>{!notifications&&<p className="break-words text-sm text-taxpay-muted" data-testid="recipient-payment-head">{tr('Payment head','পেমেন্ট খাত')}: {receivedPaymentHeadLabel(row,language)}</p>}</div>},
               {key:'amount',header:tr('Your allocation','আপনার বরাদ্দ'),
                 headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:row=>
                 <p className="font-semibold">{receivedPaymentNoticePresentation(row,language).amount}</p>},

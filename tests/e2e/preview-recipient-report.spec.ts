@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 
 const capability='A'.repeat(43),paymentSessionId='00000000-0000-4000-8000-000000004444';
 const paymentId='00000000-0000-4000-8000-000000005511',eventId=paymentId+':allocation:1';
@@ -36,7 +37,7 @@ for(const language of ['en','bn'] as const){
       for(let n=0;n<11;n++){
         const id='00000000-0000-4000-8000-'+String(6000+n).padStart(12,'0');
         items.push({...notice(),paymentId:id,eventId:id+':allocation:1',allocationId:'fixture-extra-'+n,
-          receiptReference:'FIXTURE-EXTRA-'+n,paymentStatus:n===0?'SIMULATED_INITIATED':'SIMULATED_SUCCESS',isRead:true,acknowledgedAt:createdAt});
+          receiptReference:'FIXTURE-EXTRA-'+n,...(n===0?{headId:'121',serviceCode:'ADVANCE_TAX'}:{}),paymentStatus:n===0?'SIMULATED_INITIATED':'SIMULATED_SUCCESS',isRead:true,acknowledgedAt:createdAt});
       }
     }
     return send({items,total:items.length,offset:input.offset,limit:input.limit,hasMore:false});
@@ -151,6 +152,12 @@ for(const language of ['en','bn'] as const){
   await paymentStatus.selectOption('SIMULATED_INITIATED');
   await expect(paging).toContainText('1–1');
   await expect(paged.getByText('FIXTURE-EXTRA-0',{exact:true}).filter({visible:true}).first()).toBeVisible();
+  await expect(paged.getByTestId('recipient-payment-head').filter({visible:true}).first()).toContainText('Sec. 64');
+  const csvPromise=page.waitForEvent('download');
+  await paged.getByTestId('received-payment-export').click();
+  const csv=await readFile((await (await csvPromise).path())!,'utf8');
+  expect(csv).toContain('FIXTURE-EXTRA-0');expect(csv).toContain('Sec. 64');expect(csv).not.toContain('FIXTURE-5511');
+  expect(csv).not.toContain('fixture-extra-0');
   await paymentStatus.selectOption('all');
   await advanced.getByLabel(tr('From date','শুরুর তারিখ')).fill('2026-11-26');
   await expect(paged).toContainText(tr('No received payments match these filters.','এই ফিল্টারে কোনো প্রাপ্ত পেমেন্ট নেই।'));
