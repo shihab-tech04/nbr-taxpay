@@ -1,3 +1,5 @@
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, FileText, Printer } from 'lucide-react';
 import { TaxpayerActivityTabs, TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
@@ -12,7 +14,7 @@ import { canViewPaymentCertificate } from '../../services/paymentCertificateMode
 import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import type { ChallanReceipt } from '../../types/tax';
-import {TaxPayDataGrid,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
 
 type CertificatePreview = 'ANNUAL_PAYMENT' | 'WITHHOLDING_PROOF' | 'TRAVEL_CLEARANCE';
 
@@ -188,38 +190,18 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
          matchingPayments.length===0?<TaxPayTableState>{scopedPayments.length
            ?label('No payment records match the search.','এই অনুসন্ধানে কোনো পেমেন্ট রেকর্ড নেই।')
            :label('No payment records in this summary.','এই সারসংক্ষেপে কোনো পেমেন্ট রেকর্ড নেই।')}</TaxPayTableState>:
-         <TaxPayDataGrid variant="tabular" rows={matchingPayments} getRowKey={row=>row.key}
+         <TaxPayTransactionGrid language={language} rows={matchingPayments} getRowKey={row=>row.key}
            ariaLabel={label('Recorded payment register','সংরক্ষিত পেমেন্ট তালিকা')}
            testId="account-certificate-payment-table" mobileTestId="account-certificate-payment-cards"
-           columns={[
-             {key:'beneficiary',header:label('Beneficiary / TIN','উপকারভোগী / টিআইএন'),renderCell:row=><div>
-               <p className="font-semibold">{row.beneficiaryName}</p>
-               <p className="break-all font-mono-plex text-sm text-taxpay-muted">{row.taxpayerTin||'—'}</p>
-             </div>},
-             {key:'head',header:label('Tax head / year','কর খাত / করবর্ষ'),renderCell:row=><div>
-               <p>{row.paymentHead}</p><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p>
-             </div>},
-             {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:row=><p className="break-all font-mono-plex text-sm">{row.paymentId}</p>},
-             {key:'amount',header:label('Amount','পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',
-               renderCell:row=><p className="font-semibold">{formatCurrency(row.amountMinor/100,language)}</p>},
-             {key:'receipt',header:label('Documents','নথি'),renderCell:row=><div className="flex flex-wrap gap-2">
-               <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                 onClick={()=>openDocument(row.receipt)}>{documentLabel(row.receipt)}</button>
-             </div>}
-           ]}
-           renderMobileCard={row=><>
-             <div className="taxpay-mobile-table-card__header">
-               <p className="taxpay-mobile-table-card__title">{row.beneficiaryName}</p>
-               <p className="shrink-0 font-semibold tabular-nums">{formatCurrency(row.amountMinor/100,language)}</p>
-             </div>
-             <p className="taxpay-mobile-table-card__meta">{label('TIN','টিআইএন')}: {row.taxpayerTin||'—'}</p>
-             <p className="taxpay-mobile-table-card__meta">{row.paymentHead} · {row.assessmentYear}</p>
-             <p className="taxpay-mobile-table-card__meta break-all">{label('Reference','রেফারেন্স')}: {row.paymentId}</p>
-             <div className="taxpay-mobile-table-card__actions">
-               <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                 onClick={()=>openDocument(row.receipt)}>{documentLabel(row.receipt)}</button>
-             </div>
-           </>}/>}
+           onViewRow={row=>openDocument(row.receipt)}
+           cells={{
+             head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode}/>,
+             date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
+             by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
+             for:row=><TransactionPartyCell language={language} parties={[{name:row.beneficiaryName,tin:row.taxpayerTin}]}/>,
+             status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,
+             amount:row=><p className="font-semibold whitespace-nowrap">{formatCurrency(row.amountMinor/100,language)}</p>
+           }}/>>}
         <TaxPayOfficeRegisterFooter shown={matchingPayments.length} total={scopedPayments.length}
           labels={{showing:label('Showing','দেখানো হচ্ছে'),of:label('of','মোট'),records:label('records','রেকর্ড')}}/>
       </section>
