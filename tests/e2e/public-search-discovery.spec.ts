@@ -91,8 +91,9 @@ test('matching reference opens the receipt modal without exposing the reference 
   await expect(modal.locator('.receipt-view--embedded')).toContainText('AC-2025-06-DEMO-REF-003');
   await expect(modal.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
   await modal.getByRole('button', { name: 'Close modal' }).click();
-  await expect(page).toHaveURL(/action=landing/);
-  await expect(page.getByRole('searchbox', { name: 'Search payment records by reference' })).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page.getByTestId('home2-reference')).toBeVisible();
 });
 
 test('suggestions close on Escape or outside click, and translate cleanly into Bangla', async ({ page }) => {

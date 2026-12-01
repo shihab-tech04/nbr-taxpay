@@ -1,6 +1,23 @@
 import type {ReceivedPaymentNotice} from './demoReceivedPaymentNotices';
 import {recordedActivityCategoryLabel} from './activityRecordedCategory';
 import {formatCurrency} from './numberFormat';
+import {V11_PAYMENT_OPTIONS} from '../data/v11PaymentOptions';
+import {formatSourceHeadSection} from '../data/v11SourceHeads';
+
+/** Only an explicit persisted catalogue ID can resolve a section. A service
+ * code alone cannot establish a head; absent or incompatible IDs stay unknown. */
+export function receivedPaymentHeadLabel(notice:Pick<ReceivedPaymentNotice,'headId'|'serviceCode'>,language:'en'|'bn'){
+  const unavailable=language==='bn'?'পাওয়া যায়নি':'Not available';
+  if(!notice.headId||!/^\d+$/.test(notice.headId))return unavailable;
+  const head=V11_PAYMENT_OPTIONS.find(option=>String(option.id)===notice.headId);
+  if(!head||!(head.category===notice.serviceCode||notice.serviceCode==='OTHER_TAX_PAYMENT'))return unavailable;
+  return formatSourceHeadSection(head.economicCode)+' — '+(language==='bn'?head.nameBn:head.nameEn);
+}
+export function receivedPaymentAccountLabel(language:'en'|'bn'){
+  // The server has scoped the allocation to this account, not disclosed a
+  // legal taxpayer name or TIN. Never infer either from the payer.
+  return language==='bn'?'আপনার অ্যাকাউন্ট':'Your account';
+}
 
 export function receivedPaymentNoticePresentation(notice:Omit<ReceivedPaymentNotice,'isRead'>,language:'en'|'bn',verified=false){
   const bn=language==='bn';

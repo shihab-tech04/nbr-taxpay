@@ -176,8 +176,8 @@ test('F-125 T01/T04: history and beneficiary search preserve order and responsiv
   test.setTimeout(180_000);
   const language=testInfo.project.name==='mobile-375'?'bn':'en';
   const labels=language==='bn'?{
-    historySearch:'লেনদেন খুঁজুন',beneficiarySearch:'এই তালিকায় খুঁজুন',viewDetails:'বিস্তারিত দেখুন',
-  }:{historySearch:'Search transactions',beneficiarySearch:'Search this list',viewDetails:'View details'};
+    historySearch:'লেনদেন খুঁজুন',beneficiarySearch:'এই তালিকায় খুঁজুন',
+  }:{historySearch:'Search transactions',beneficiarySearch:'Search this list'};
   const state:FixtureState={currentUser:ownerA,profileId:'user1',
     historyRows:Array.from({length:HISTORY_COUNT},(_,index)=>makeHistoryRow(HISTORY_COUNT-index,'user1')),
     people:makePeople(BENEFICIARY_COUNT,ownerA.id),
@@ -203,7 +203,9 @@ test('F-125 T01/T04: history and beneficiary search preserve order and responsiv
     historySearchMs.push(await page.evaluate(start=>performance.now()-start,started));
   }
   await search.fill(recordId(1));
-  await rows.first().getByRole('button',{name:labels.viewDetails}).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText(recordId(1));
+  await rows.first().click();
   await expect(page.getByRole('dialog').last()).toContainText(recordId(1));
   await page.reload();
   const refreshedHistory=currentHistoryRows(page);

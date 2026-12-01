@@ -100,7 +100,7 @@ test('Help Center typography and interactions remain usable at each viewport', a
   await expect(guide.getByRole('button', { name: 'Back to home' })).toHaveCount(0);
   const homeLink = page.locator('.public-home-nav a').filter({ hasText: 'Home' });
   await expect(homeLink).toHaveCount(1);
-  await expect(homeLink).toHaveAttribute('href', /\/$/);
+  await expect(homeLink).toHaveAttribute('href', /action=home-2(?:&|$)/);
 
   const fontSizes = await guide.evaluate(element => {
     const selectors = [

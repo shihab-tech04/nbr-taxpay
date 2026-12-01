@@ -38,7 +38,8 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
   await expect(modal.locator('.receipt-view__action-group button')).toHaveCount(2);
   await modal.getByRole('button', { name: 'Close modal' }).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('receipt modal uses a readable desktop table, mobile cards, and isolated printing', async ({ page }, testInfo) => {
@@ -68,7 +69,8 @@ test('Bangla receipt lookup stays inside the same modal and keeps the standard c
   await expect(modal).toBeVisible();
   await expect(modal.getByLabel('চালান, টোকেন বা লেনদেনের রেফারেন্স')).toBeVisible();
   await modal.getByRole('button', { name: 'বন্ধ করুন' }).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('receipt modal has exactly one action footer and a readable reference on each viewport', async ({ page }) => {
@@ -87,5 +89,6 @@ test('receipt modal has exactly one action footer and a readable reference on ea
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await expect(footer.locator('.receipt-view__action-group button')).toHaveCount(2);
   await modal.getByRole('button', { name: 'Close modal' }).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });

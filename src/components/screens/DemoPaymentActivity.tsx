@@ -1,3 +1,4 @@
+import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
 import React,{useCallback,useEffect,useState} from 'react';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import {useTaxState} from '../../services/taxState';
@@ -12,6 +13,7 @@ import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
 import {beneficiaryFinalTagLabel} from '../../services/beneficiaryTags';
 import {beneficiaryNameForDisplay} from '../../services/beneficiaryNames';
+import {maskTransactionName,maskTransactionTin,transactionBeneficiaryFallback} from '../../services/transactionTableSummary';
 import {PAYMENT_TAG_GROUPS,paymentTagGroupLabels,paymentTagGroupForTin,type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {activeAuthorizationFor,getHostedAuthorizations} from '../../services/hostedDemoAuthorizations';
 import {formatCurrency} from '../../services/numberFormat';
@@ -19,7 +21,7 @@ import {PaymentFormSection,PaymentLiveSummary} from '../ui/PaymentFormLayout';
 import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
 import {PaymentLifecycleDetails} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
-import {TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableState,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import {
   simulationUsers,simulationCategories,simulationCategoryLabels,loadSimulationHistory,submitSimulatedPayment,
   parseSimulatedAmount,formatSimulatedAmount,getBoundSimulationUser,getPrivateSimulationHistory,submitPrivateSimulationPayment,getDemoStoryPaymentHistory,
@@ -153,7 +155,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     return()=>{active=false;};
   },[id,authenticatedUser?.id,revision]);
   const allocationTin=(beneficiary:SimulationUser)=>{
-    const match=/^user(\d+)$/.exec(beneficiary);
+    const external=/^SAVED_TIN:([0-9]{12,13})$/.exec(beneficiary);
+    if(external)return external[1];
+    const match=/^user([0-9]+)$/.exec(beneficiary);
     return match?sampleTinForUserNumber(Number(match[1])):null;
   };
   const allocationPerson=(beneficiary:SimulationUser)=>{
@@ -162,9 +166,14 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   };
   const allocationTag=(beneficiary:SimulationUser)=>
     paymentTagGroupForTin(allocationTin(beneficiary)??undefined,savedTags.people);
+  const allocationDisplayName=(beneficiary:SimulationUser)=>{
+    const person=allocationPerson(beneficiary);
+    return person?maskTransactionName(beneficiaryNameForDisplay(person.display_name,beneficiary)):
+      transactionBeneficiaryFallback(beneficiary,language);
+  };
   const allocationLabel=(beneficiary:SimulationUser)=>{
     const person=allocationPerson(beneficiary);
-    const name=person?beneficiaryNameForDisplay(person.display_name,beneficiary):beneficiary;
+    const name=allocationDisplayName(beneficiary);
     const tag=person?beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label):null;
     const canOpen=Boolean(person&&view==='payer'&&id);
     return <span>
@@ -173,7 +182,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         aria-label={txt('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+name}>{name}</button>
        :<span className="font-medium">{name}</span>}
       {tag&&<span className="ml-2 text-xs text-taxpay-muted">· {tag}</span>}
-      {person&&<span className="ml-2 break-all text-xs text-taxpay-muted">{person.tin}</span>}
+      {person&&<span className="ml-2 break-all text-xs text-taxpay-muted">{maskTransactionTin(person.tin)}</span>}
     </span>;
   };
   const payAgain=(record:SimulationTransaction)=>{
@@ -327,7 +336,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     events:tx.events.map(e=>({id:String(e.id),title:e.action.replaceAll('_',' '),
       occurredAt:e.occurredAt,source:'TaxPay SQL',note:e.note})),
     allocations:tx.allocations.map(a=>({id:a.id,
-      title:a.beneficiary+' · '+recordedActivityCategoryLabel(a.category,language),
+      title:allocationDisplayName(a.beneficiary)+' · '+recordedActivityCategoryLabel(a.category,language),
       assessmentYear:a.assessmentYear,amountMinor:a.amountMinor}))
   });
   if(!id)return null;
@@ -456,7 +465,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
             aria-label={txt('Filter transactions by beneficiary','উপকারভোগী অনুযায়ী লেনদেন ফিল্টার')}
             className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
             <option value="all">{txt('All beneficiaries','সব উপকারভোগী')}</option>
-            {availableRecipients.map(beneficiary=><option key={beneficiary} value={beneficiary}>{allocationPerson(beneficiary)?.display_name||beneficiary}</option>)}
+            {availableRecipients.map(beneficiary=><option key={beneficiary} value={beneficiary}>{allocationDisplayName(beneficiary)}</option>)}
           </select>
         </label>
         <label className="taxpayer-transaction-filter"><span>{txt('Beneficiary tag','উপকারভোগীর ট্যাগ')}</span>
@@ -470,10 +479,10 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       <TaxPayActiveFilterChips clearLabel={txt('Clear filters','ফিল্টার মুছুন')}
         onClear={()=>{setRecordQuery('');setRecordYear('all');setRecordTag('all');setRecordBeneficiary('all');}}
         filters={[
-          ...(recordQuery.trim()?[{key:'search',label:txt('Search: ','অনুসন্ধান: ')+recordQuery.trim(),onRemove:()=>setRecordQuery('')}]:[]),
+          ...(recordQuery.trim()?[{key:'search',label:txt('Search: ','অনুসন্ধান: ')+maskTransactionName(recordQuery.trim()),onRemove:()=>setRecordQuery('')}]:[]),
           ...(recordYear!=='all'?[{key:'year',label:recordYear,onRemove:()=>setRecordYear('all')}]:[]),
           ...(recordTag!=='all'?[{key:'tag',label:paymentTagGroupLabels[recordTag][language],onRemove:()=>setRecordTag('all')}]:[]),
-          ...(recordBeneficiary!=='all'?[{key:'beneficiary',label:allocationPerson(recordBeneficiary as SimulationUser)?.display_name||recordBeneficiary,onRemove:()=>setRecordBeneficiary('all')}]:[])
+          ...(recordBeneficiary!=='all'?[{key:'beneficiary',label:allocationDisplayName(recordBeneficiary as SimulationUser),onRemove:()=>setRecordBeneficiary('all')}]:[])
         ]}/>
       {loading?<TaxPayTableState>{txt('Loading transactions…','লেনদেন লোড হচ্ছে…')}</TaxPayTableState>:
        loadError?<div role="alert" className="rounded-xl border border-taxpay-border bg-white p-4">
@@ -482,61 +491,18 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
            {txt('Retry','আবার চেষ্টা করুন')}</button></div>:
        rows.length===0?<TaxPayTableState>{txt('No transactions yet.','এখনো কোনো লেনদেন নেই।')}</TaxPayTableState>:
        visibleRows.length===0?<TaxPayTableState>{txt('No transactions match your filters.','ফিল্টারে কোনো লেনদেন নেই।')}</TaxPayTableState>:
-       <TaxPayDataGrid variant="tabular" rows={visibleRows} getRowKey={tx=>tx.transactionId}
+       <TaxPayTransactionGrid language={language} rows={visibleRows} getRowKey={tx=>tx.transactionId}
          ariaLabel={txt('Transactions','লেনদেন')} testId="signed-in-payment-activity-table"
-         mobileTestId="signed-in-payment-activity-cards" className="taxpay-convay-signed-in-table" onViewRow={tx=>setSelectedPayment(tx)} columns={[
-           {key:'reference',header:txt('Reference','রেফারেন্স'),renderCell:tx=>
-             <p className="break-all font-mono-plex font-semibold">{tx.id}</p>},
-           {key:'date',header:txt('Date','তারিখ'),renderCell:tx=>
-             <time dateTime={tx.createdAt} className="block whitespace-nowrap text-sm">{new Date(tx.createdAt).toLocaleString(bn?'bn-BD':'en-GB')}</time>},
-           {key:'payer',header:txt('Payer','প্রদানকারী'),renderCell:tx=>
-             <p className="break-words font-medium">{tx.payer}</p>},
-           {key:'allocation',header:txt('Allocations','বরাদ্দ'),renderCell:tx=><div className="space-y-1">
-             <p className="font-medium">{tx.allocations.length} {txt('allocations','টি বরাদ্দ')}</p>
-             <details onClick={event=>event.stopPropagation()} className="rounded-lg border border-taxpay-border p-2">
-               <summary className="min-h-11 cursor-pointer text-sm font-medium">{txt('View allocations','বরাদ্দ দেখুন')}</summary>
-               <ul className="divide-y divide-taxpay-border">{tx.allocations.map(a=><li key={a.id} className="py-2 text-sm">
-                 <p>{allocationLabel(a.beneficiary)} · {recordedActivityCategoryLabel(a.category,language)}</p>
-                 <p className="text-taxpay-muted">{a.assessmentYear}</p>
-                 <p className="tabular-nums">{formatSimulatedAmount(a.amountMinor)}</p>
-               </li>)}</ul>
-             </details>
-           </div>},
-           {key:'amount',header:txt('Amount','পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',
-             renderCell:tx=><p className="whitespace-nowrap font-semibold">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0))}</p>},
-           {key:'status',header:txt('Status','অবস্থা'),renderCell:tx=><div className="space-y-1">
-             <p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p>
-             <p className="text-sm text-taxpay-muted">{txt('Office review','অফিস পর্যালোচনা')}: {paymentReviewStatusLabel(tx.reviewStatus,language)}</p>
-           </div>},
-           {key:'actions',header:txt('Actions','কার্যক্রম'),renderCell:tx=><div className="flex flex-wrap gap-2">
-             <button type="button" onClick={()=>setSelectedPayment(tx)}
-               className="min-h-11 rounded-lg border border-taxpay-border bg-taxpay-light px-3 text-sm font-medium text-taxpay-primary">
-               {txt('View details','বিস্তারিত দেখুন')}</button>
-           </div>}
-         ]}
-         renderMobileCard={tx=><div className="space-y-2">
-           <div className="flex items-start justify-between gap-2">
-             <p className="min-w-0 break-all font-mono-plex font-semibold">{tx.id}</p>
-             <p className="shrink-0 font-semibold tabular-nums">{txt('Total','মোট')}: {formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0))}</p>
-           </div>
-           <p className="text-sm text-taxpay-muted">
-             <time dateTime={tx.createdAt}>{new Date(tx.createdAt).toLocaleString(bn?'bn-BD':'en-GB')}</time> · {txt('Payer','প্রদানকারী')}: {tx.payer}
-           </p>
-           <p className="text-sm">{tx.allocations.length} {txt('allocations','টি বরাদ্দ')} · {paymentStatusLabel(tx.state,language,true)}</p>
-           <p className="text-sm text-taxpay-muted">{txt('Office review','অফিস পর্যালোচনা')}: {paymentReviewStatusLabel(tx.reviewStatus,language)}</p>
-           <details className="rounded-lg border border-taxpay-border p-2">
-             <summary className="min-h-11 cursor-pointer text-sm font-medium">{txt('View allocations','বরাদ্দ দেখুন')}</summary>
-             <ul className="divide-y divide-taxpay-border">{tx.allocations.map(a=><li key={a.id} className="py-2 text-sm">
-               <p>{allocationLabel(a.beneficiary)} · {recordedActivityCategoryLabel(a.category,language)}</p>
-               <p className="text-taxpay-muted">{a.assessmentYear}</p>
-               <p className="tabular-nums">{formatSimulatedAmount(a.amountMinor)}</p>
-             </li>)}</ul>
-           </details>
-           <div className="taxpay-mobile-table-card__actions">
-             <button type="button" onClick={()=>setSelectedPayment(tx)}
-               className="min-h-11 flex-1 rounded-lg border border-taxpay-border px-3 text-sm">{txt('View details','বিস্তারিত দেখুন')}</button>
-           </div>
-         </div>}/>}
+         mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
+         cells={{
+           head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]} reference={tx.id}/>,
+           date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{Number.isFinite(Date.parse(tx.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(tx.createdAt)):txt('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>a.assessmentYear))]}/></div>,
+           by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
+           for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>{const person=allocationPerson(beneficiary);return {name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)};})}/>,
+           status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-xs text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,
+           amount:tx=><p className="whitespace-nowrap font-semibold">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0))}</p>
+         }}/>}
+
       <TaxPayOfficeRegisterFooter shown={visibleRows.length} total={rows.length}
         labels={{showing:txt('Showing','দেখানো হচ্ছে'),of:txt('of','মোট'),records:txt('records','রেকর্ড')}}/>
     </section>
@@ -547,7 +513,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         reference:selectedPayment.id,
         transactionId:selectedPayment.transactionId,
         payerName:selectedPayment.payer,
-        taxpayerName:selectedPayment.allocations.length===1?selectedPayment.allocations[0].beneficiary:undefined,
+        taxpayerName:selectedPayment.allocations.length===1?allocationDisplayName(selectedPayment.allocations[0].beneficiary):undefined,
         assessmentYear:[...new Set(selectedPayment.allocations.map(a=>a.assessmentYear))].join(', '),
         paymentType:[...new Set(selectedPayment.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))].join(', '),
         amountMinor:selectedPayment.totalMinor,createdAt:selectedPayment.createdAt,
@@ -555,6 +521,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         taxCreditStatus:txt('Not verified','যাচাই হয়নি'),source:'TaxPay SQL',
         ...lifecycleParts(selectedPayment)
       }}/>
+      <section className="mt-4 rounded-lg border border-taxpay-border p-3" aria-label={txt('Allocation identities','বরাদ্দের পরিচয়')}><ul className="divide-y divide-taxpay-border">{selectedPayment.allocations.map(a=><li key={a.id} className="py-2 text-sm">{allocationLabel(a.beneficiary)} · {recordedActivityCategoryLabel(a.category,language)} · {a.assessmentYear} · {formatSimulatedAmount(a.amountMinor)}</li>)}</ul></section>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         {canPayAgain(selectedPayment,id??'',view)&&<button type="button" data-testid="pay-again-details" onClick={()=>payAgain(selectedPayment)}
           className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm text-taxpay-primary">

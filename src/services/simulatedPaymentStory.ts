@@ -175,7 +175,7 @@ export function bindPreviewStoryPayer(
     }]
   }};
 }
-export async function persistSimulatedPayment(input: StoryPaymentInput): Promise<StoryPaymentAcknowledgement> {
+export async function persistSimulatedPayment(input: StoryPaymentInput,options:{claimAccount?:boolean}={}): Promise<StoryPaymentAcknowledgement> {
   const preview=activePreviewSession();
   const scoped=bindPreviewStoryPayer(input,preview);
   const response = await fetch(API + '/payments', {
@@ -233,7 +233,7 @@ export async function persistSimulatedPayment(input: StoryPaymentInput): Promise
   // History or Certificates performs the same idempotent claim again.
   // Client session presence is only an optimization: the SQL RPC independently
   // verifies auth.uid() and never trusts an arbitrary payer name or TIN.
-  try {
+  if(options.claimAccount!==false)try {
     const {supabase}=await import('./supabaseClient');
     if(supabase) {
       const {data:{session}}=await supabase.auth.getSession();

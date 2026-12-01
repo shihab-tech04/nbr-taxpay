@@ -1,5 +1,7 @@
 import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
-import {TaxPayDataGrid} from '../ui/TaxPayDataTable';
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {receiptParties} from '../../services/transactionReceiptParties';
+import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useMemo, useState } from 'react';
 import '../../styles/taxpay-dashboard-bento.css';
 import { Activity, ArrowRight, CalendarDays, Download, Receipt, Search, ShieldCheck, WalletCards } from 'lucide-react';
@@ -248,30 +250,18 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       <div className="taxpay-table-toolbar"><div><h2 id="transactions-heading" className="text-base font-semibold">{tr('Payment & transaction records','পেমেন্ট ও লেনদেন রেকর্ড')}</h2><p className="mt-1 text-xs text-slate-500">{tr('Select a record to view its status','অবস্থা দেখতে একটি রেকর্ড নির্বাচন করুন')}</p></div>
         <label className="relative flex items-center"><Search className="absolute left-3 text-slate-400" size={17}/><input type="search" className="min-h-11 w-full rounded-lg border border-slate-200 py-2 pl-10 pr-3 text-sm sm:w-64" value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr('Search reference or type','রেফারেন্স বা খাত খুঁজুন')} aria-label={tr('Search transactions','লেনদেন খুঁজুন')}/></label></div>
       {records.length?<div className="mt-4">
-        <TaxPayDataGrid variant="tabular" rows={records.slice(0,10)} getRowKey={r=>r.id}
+        <TaxPayTransactionGrid language={language} rows={records.slice(0,10)} getRowKey={r=>r.id}
           ariaLabel={tr('Payment and transaction records','পেমেন্ট ও লেনদেন রেকর্ড')}
-          mobileTestId="taxpayer-dashboard-mobile-records"
-          columns={[
-            {key:'reference',header:tr('Reference','রেফারেন্স'),renderCell:r=><p className="break-all font-mono-plex font-semibold">{r.challanNo}</p>},
-            {key:'category',header:tr('Category','খাত'),renderCell:r=><ServiceCategoryTag code={r.paymentCategory}>{serviceName(r.paymentCategory)}</ServiceCategoryTag>},
-            {key:'amount',header:tr('Amount','পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:r=><p className="font-semibold">৳ {fmt(r.totalAmount)}</p>},
-            {key:'status',header:tr('Status','অবস্থা'),renderCell:r=><p className="text-taxpay-muted">{r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? tr('Treasury status not verified','ট্রেজারির অবস্থা যাচাই হয়নি') : r.treasuryStatus}</p>},
-            {key:'details',header:tr('Action','বিস্তারিত'),renderCell:r=><button type="button"
-              className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-              onClick={()=>selectReceipt(r.id)}>{tr('Details','বিস্তারিত')}</button>}
-          ]}
-          renderMobileCard={r=><>
-            <div className="taxpay-mobile-table-card__header">
-              <p className="taxpay-mobile-table-card__title">{r.challanNo}</p>
-              <p className="shrink-0 font-semibold tabular-nums">৳ {fmt(r.totalAmount)}</p>
-            </div>
-            <p className="taxpay-mobile-table-card__meta"><ServiceCategoryTag code={r.paymentCategory}>{serviceName(r.paymentCategory)}</ServiceCategoryTag></p>
-            <p className="taxpay-mobile-table-card__meta">{r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? tr('Treasury status not verified','ট্রেজারির অবস্থা যাচাই হয়নি') : r.treasuryStatus}</p>
-            <div className="taxpay-mobile-table-card__actions">
-              <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                onClick={()=>selectReceipt(r.id)}>{tr('Details','বিস্তারিত')}</button>
-            </div>
-          </>}/>
+          testId="taxpayer-dashboard-transaction-table" mobileTestId="taxpayer-dashboard-mobile-records"
+          onViewRow={r=>selectReceipt(r.id)}
+          cells={{
+            head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>language==='bn'?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={serviceName(r.paymentCategory)} reference={r.challanNo}/>,
+            date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):'—'}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
+            by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
+            for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
+            status:r=><p className="text-taxpay-muted">{r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? tr('Treasury status not verified','ট্রেজারির অবস্থা যাচাই হয়নি') : paymentStatusLabel(r.treasuryStatus,language,Boolean(r.isSimulatedDemo))}</p>,
+            amount:r=><p className="font-semibold whitespace-nowrap">৳ {fmt(r.totalAmount)}</p>
+          }}/>
       </div>:
       <div className="mt-4">{empty(tr('No matching transactions','মিল পাওয়া যায়নি'),tr('Try another assessment year or category.','অন্য করবর্ষ বা খাত নির্বাচন করুন।'))}</div>}
       <button type="button" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800" onClick={()=>navigate('history')}>{tr('Open transaction history','লেনদেনের ইতিহাস খুলুন')}<ArrowRight size={16}/></button>

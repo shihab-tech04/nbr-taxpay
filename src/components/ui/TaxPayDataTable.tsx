@@ -299,6 +299,7 @@ export function TaxPayDataGrid<Row>({
         data-clickable-row={onViewRow?'true':undefined} tabIndex={onViewRow?0:undefined}
         onClick={onViewRow?(event)=>{
           if((event.target as HTMLElement).closest('button,a,input,select,textarea,[role="button"]'))return;
+          event.currentTarget.focus({preventScroll:true});
           onViewRow(row);
         }:undefined}
         onKeyDown={onViewRow?(event)=>{
@@ -315,13 +316,14 @@ export function TaxPayDataGrid<Row>({
        error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>Retry</button>}</TaxPayTableState>:
        rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:<>
       {variant==='tabular'?<TaxPayTableViewport className="hidden md:block" role="region" aria-label={ariaLabel} tabIndex={0}>{desktopTable}</TaxPayTableViewport>:desktopTable}
-    <ul className="taxpay-mobile-table-cards grid gap-2 p-3 md:hidden" data-testid={mobileTestId} aria-label={ariaLabel}>
-      {rows.map(row=><li className="taxpay-mobile-table-card" key={getRowKey(row)}
+    <ul className="taxpay-mobile-table-cards grid gap-2 p-3 md:hidden" data-testid={mobileTestId} aria-label={ariaLabel} role={!renderMobileCard&&onViewRow?'group':undefined}>
+      {rows.map(row=><li className={merge('taxpay-mobile-table-card',!renderMobileCard?getRowClassName?.(row):undefined)} key={getRowKey(row)}
         role={!renderMobileCard&&onViewRow?'button':undefined}
         tabIndex={!renderMobileCard&&onViewRow?0:undefined}
         onClick={!renderMobileCard&&onViewRow?(event)=>{
           const interactive=(event.target as HTMLElement).closest('button,a,input,select,textarea,[role="button"]');
           if(interactive&&interactive!==event.currentTarget)return;
+          event.currentTarget.focus({preventScroll:true});
           onViewRow(row);
         }:undefined}
         onKeyDown={!renderMobileCard&&onViewRow?(event)=>{
