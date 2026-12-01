@@ -1,5 +1,5 @@
-import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,type TransactionParty} from '../ui/TaxPayTransactionGrid';
-import {maskTransactionPassport} from '../../services/transactionTableSummary';
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {receiptParties} from '../../services/transactionReceiptParties';
 import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import {TaxPayTableState,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import React, { useState } from 'react';
@@ -85,21 +85,6 @@ function historyLifecycleRecord(receipt:ChallanReceipt,language:Language):Paymen
   };
 }
 
-/** Presentation only: do not infer a recipient from the payer. */
-function receiptParties(receipt:ChallanReceipt,language:Language):TransactionParty[]{
-  if(receipt.travelDetails?.passengers.length)return receipt.travelDetails.passengers.map(p=>({name:p.name,secondary:maskTransactionPassport(p.passportMasked,language)}));
-  if(receipt.giftDetails)return [{name:receipt.giftDetails.donor.name,tin:receipt.giftDetails.donor.tin}];
-  if(receipt.allocationItems?.length){
-    const parties=new Map<string,TransactionParty>();
-    for(const a of receipt.allocationItems){
-      const key=a.taxpayerTin||a.taxpayerName;
-      if(!parties.has(key))parties.set(key,{name:a.taxpayerName,tin:a.taxpayerTin});
-    }
-    return [...parties.values()];
-  }
-  if(receipt.isWithholding)return receipt.deducteeName?[{name:receipt.deducteeName,tin:receipt.deducteeTin}]:[];
-  return receipt.taxpayerName?[{name:receipt.taxpayerName,tin:receipt.taxpayerTin}]:[];
-}
 
 const escapeCsv = (value: unknown) => {
   let raw = String(value ?? '');

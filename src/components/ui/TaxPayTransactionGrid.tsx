@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {TaxPayDataGrid,type TaxPayTablePaginationProps} from './TaxPayDataTable';
+import {TaxPayDataGrid,type TaxPayTablePaginationProps,type TaxPayRecordToolbarProps} from './TaxPayDataTable';
 import {compactRecordItems} from './compactRecordItems';
 import {maskTransactionName,maskTransactionTin,transactionMoreLabel} from '../../services/transactionTableSummary';
 
@@ -25,14 +25,14 @@ export function TransactionPartyCell({parties,language,emptyLabel}:{parties:read
 }
 
 type Cells<Row>={head:(row:Row)=>ReactNode;date:(row:Row)=>ReactNode;by:(row:Row)=>ReactNode;for:(row:Row)=>ReactNode;status:(row:Row)=>ReactNode;amount:(row:Row)=>ReactNode};
-export function TaxPayTransactionGrid<Row>({language,rows,getRowKey,onViewRow,cells,ariaLabel,testId,mobileTestId,pagination,getRowClassName}:{
+export function TaxPayTransactionGrid<Row>({language,rows,getRowKey,onViewRow,cells,ariaLabel,testId,mobileTestId,pagination,getRowClassName,toolbar,emptyLabel}:{
   language:'en'|'bn';rows:readonly Row[];getRowKey:(row:Row)=>string;onViewRow:(row:Row)=>void;
   cells:Cells<Row>;ariaLabel:string;testId?:string;mobileTestId?:string;pagination?:TaxPayTablePaginationProps;
-  getRowClassName?:(row:Row)=>string;
+  getRowClassName?:(row:Row)=>string;toolbar?:TaxPayRecordToolbarProps;emptyLabel?:string;
 }){
   const tr=(en:string,bn:string)=>language==='bn'?bn:en;
   return <TaxPayDataGrid variant="tabular" rows={rows} getRowKey={getRowKey}
-    ariaLabel={ariaLabel} testId={testId} mobileTestId={mobileTestId} pagination={pagination}
+    ariaLabel={ariaLabel} testId={testId} mobileTestId={mobileTestId} pagination={pagination} toolbar={toolbar} emptyLabel={emptyLabel}
     onViewRow={onViewRow} getRowClassName={getRowClassName} className="taxpay-universal-transaction-table"
     columns={[
       {key:'payment',header:tr('Payment head','পেমেন্ট খাত'),renderCell:cells.head,cellClassName:'min-w-[160px]'},
