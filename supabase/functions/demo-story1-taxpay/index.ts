@@ -153,7 +153,13 @@ Deno.serve(async(req)=>{
    if(command?.sourceProject!==source||source==='original'&&command?.commandType!=='CORRECTION_REVIEW')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
    const initiation=command?.commandType==='OFFICE_CORRECTION_INITIATED';
    const direct=command?.commandType==='CORRECTION_REVIEW'&&command?.officerRole==='SUPER_ADMIN';
-   const {data,error}=await admin.rpc(direct?'taxpay_demo_original_report_decide':initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
+   // Existing report envelopes omit caseKind. New ordinary correction commands
+   // carry the signed, source-bound discriminator and may only target active V2.
+   if(command?.caseKind!==undefined&&!['CORRECTION_REVIEW','UNSOLICITED_PAYMENT_REPORT'].includes(command.caseKind))
+     return respond({error:'INVALID_CORRECTION_CASE_KIND'},400);
+   const ordinary=direct&&command.caseKind==='CORRECTION_REVIEW';
+   if(ordinary&&source!=='v2')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
+   const {data,error}=await admin.rpc(direct&&!ordinary?'taxpay_demo_original_report_decide':initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
    if(error)return respond({error:'CORRECTION_DECISION_NOT_ACCEPTED'},409);
    if(initiation&&data?.stored===true)try{await deliverCorrections(url,admin,command.requestId);}catch{/* existing durable reconciler retries */}
    return respond(data);
