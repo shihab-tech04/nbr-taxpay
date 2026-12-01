@@ -373,7 +373,8 @@ for(const language of ['en','bn'] as const){
       const signOut=page.getByRole('button',{name:language==='bn'?/সাইন আউট/:/Sign out/});
       await expect(signOut).toBeVisible();
       await signOut.click();
-      await expect(page).toHaveURL(/(?:[?&]action=landing|\/$)/);
+      await expect(page).toHaveURL(/(?:[?&]action=home-2|\/$)/);
+      await expect(page.getByTestId('home2-root')).toBeVisible();
       await expect.poll(()=>page.evaluate(()=>localStorage.getItem('sb-nbr-taxpay-test-auth-token'))).toBeNull();
 
       // A signed-out owner must not reopen the private payment register or its certificate.
