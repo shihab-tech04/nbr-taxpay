@@ -126,6 +126,16 @@ test('legacy wizard submits only a synthetic receipt', async ({ page }) => {
   expect(submissions).toHaveLength(0);
   await remarks.fill('ক'.repeat(450));
   await page.getByRole('button', { name: 'Continue to review' }).click();
+  const jurisdiction=page.getByTestId('wizard-review-taxpayer');
+  await expect(jurisdiction).toContainText('Tax Zone');
+  await expect(jurisdiction).toContainText('Tax Circle');
+  await expect(page.getByTestId('wizard-review-zone')).not.toBeEmpty();
+  await expect(page.getByTestId('wizard-review-circle')).not.toBeEmpty();
+  const reviewTable=page.getByTestId('wizard-review-payment-table');
+  await expect(reviewTable.getByRole('columnheader',{name:'Assessment year'})).toBeVisible();
+  await expect(reviewTable.locator('tbody')).toContainText('2026-27');
+  await expect(reviewTable.locator('tbody')).toContainText('25,000');
+  await expect(page.getByTestId('wizard-review-remarks')).toHaveText('ক'.repeat(450));
   await page.getByRole('button', { name: /Continue payment/ }).click();
   await expect(page.locator('.receipt-view')).toBeVisible();
   const receiptProgress = page.getByRole('list', { name: 'Payment steps' });
