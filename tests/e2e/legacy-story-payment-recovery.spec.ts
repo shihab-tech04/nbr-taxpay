@@ -279,11 +279,11 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const paid=register.getByRole('row').filter({hasText:payment});
   await expect(paid).toBeVisible({timeout:15000});
   await expect(paid.getByTestId('recorded-pay-again')).toHaveCount(0);
-  await expect(paid.locator('td[data-column-key="actions"] button')).toHaveCount(1);
+  await expect(paid.locator('td[data-column-key="actions"] button')).toHaveCount(0);
   const illustrative=register.getByRole('row').filter({hasText:'DEMO-PAY-PEND-01'});
   await expect(illustrative).toHaveCount(0);
   // Each eligible payment exposes repeat exclusively in its Details modal.
-  await paid.getByRole('button',{name:'Details for Other Tax Payment'}).click();
+  await paid.click();
   const detail=page.getByRole('dialog',{name:'Other Tax Payment'});
   await expect(detail).toBeVisible();
   const receiptFooter=detail.locator('.taxpay-modal__footer .receipt-view__action-group');
@@ -303,7 +303,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(correction.locator('.taxpay-modal__body').getByRole('button',{name:'Submit correction request'})).toHaveCount(0);
   await correction.getByRole('button',{name:'Close correction form'}).click();
   await expect(correction).toHaveCount(0);
-  await paid.getByRole('button',{name:/^Details for /}).click();
+  await paid.click();
   await expect(detail).toBeVisible();
   await expect(detail.getByTestId('recorded-pay-again-detail')).toBeEnabled();
   await detail.getByTestId('recorded-pay-again-detail').click();
@@ -326,9 +326,10 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const draftsTab=page.getByTestId('user1-synthetic-workspace').locator('.taxpay-bento-tasks__tabs').getByRole('button',{name:/^Drafts/});
   await draftsTab.click();
   await expect(draftsTab).toHaveAttribute('aria-pressed','true');
-  const savedDraftCard=page.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="'+draftId+'"]');
+  const savedDraftCard=page.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="'+draftId+'"]:visible');
   await expect(savedDraftCard).toBeVisible();
-  await savedDraftCard.getByRole('button',{name:'Continue'}).click();
+  await savedDraftCard.click();
+  await page.getByRole('dialog',{name:'Saved payment draft'}).getByRole('button',{name:'Continue'}).click();
   const resumed=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(resumed.getByTestId('pay-again-reuse-notice')).toContainText(payment);
   // A compatible dashboard draft now resumes in the approved unified flow.
@@ -385,14 +386,14 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   // snapshot: head IDs in the old catalogue cannot silently become new heads.
   const unverified=reg.getByRole('row').filter({hasText:unsnapshottedMulti});
   for(const denied of [forbidden,unverified]){
-    await expect(denied.locator('td[data-column-key="actions"] button')).toHaveCount(1);
-    await denied.getByRole('button',{name:/^Details for /}).click();
+    await expect(denied.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+    await denied.click();
     const receipt=page.getByRole('dialog');
     await expect(receipt.getByTestId('recorded-pay-again-detail')).toBeDisabled();
     await receipt.locator('.taxpay-modal__close').click();
   }
-  await expect(original.locator('td[data-column-key="actions"] button')).toHaveCount(1);
-  await original.getByRole('button',{name:/^Details for /}).click();
+  await expect(original.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+  await original.click();
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const legacyCopy=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(legacyCopy.getByTestId('pay-again-reuse-notice')).toContainText(older);
@@ -413,8 +414,8 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const travelRegister=page.getByTestId('taxpayer-transaction-table');
   const travelRow=travelRegister.getByRole('row').filter({hasText:travelPayment});
   await expect(travelRow).toBeVisible({timeout:15000});
-  await expect(travelRow.locator('td[data-column-key="actions"] button')).toHaveCount(1);
-  await travelRow.getByRole('button',{name:/^Details for /}).click();
+  await expect(travelRow.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+  await travelRow.click();
   await expect(page.getByRole('dialog').getByTestId('recorded-pay-again-detail')).toBeEnabled();
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const interruptedTravelDialog=page.getByRole('dialog',{name:'Travel tax'});
@@ -433,7 +434,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const reopenedTravelRow=page.getByTestId('taxpayer-transaction-table')
     .getByRole('row').filter({hasText:travelPayment});
   await expect(reopenedTravelRow).toBeVisible({timeout:15000});
-  await reopenedTravelRow.getByRole('button',{name:/^Details for /}).click();
+  await reopenedTravelRow.click();
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const travelDialog=page.getByRole('dialog',{name:'Travel tax'});
   await expect(page.getByTestId('travel-pay-again-notice')).toContainText(travelPayment);

@@ -184,7 +184,7 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
         ) : <>
 
           <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={r=>r.id}
-            ariaLabel={label('Payment records','পেমেন্টের তথ্য')} onViewRow={setLifecycleReceipt}
+            ariaLabel={label('Payment records','পেমেন্টের তথ্য')} onViewRow={r=>selectReceipt(r.id)}
             cells={{
               head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)} reference={r.challanNo}/>,
               date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):label('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
