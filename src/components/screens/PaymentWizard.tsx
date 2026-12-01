@@ -18,6 +18,7 @@ import { PaymentCategory, ChallanReceipt, PaymentLineItem } from '../../types/ta
 import { formatCurrency } from '../../services/numberFormat';
 import { ReceiptView } from '../common/ReceiptView';
 import { TaxPayModal } from '../ui/TaxPayModal';
+import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import { DemoPaymentActivity } from './DemoPaymentActivity';
 import { PaymentFormSection, PaymentLiveSummary } from '../ui/PaymentFormLayout';
 import {useAccountIdentity} from '../../services/accountIdentity';
@@ -560,24 +561,43 @@ export const PaymentWizard: React.FC = () => {
               <h3 className="font-serif-fraunces font-bold text-base text-slate-900 border-b border-slate-200 pb-2">
                 {t.review}
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="wizard-review-taxpayer">
+                <div className="min-w-0">
                   <span className="text-slate-500 block">{t.payer}:</span>
-                  <strong className="text-slate-900">{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</strong>
+                  <strong className="text-slate-900 break-words">{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</strong>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className="text-slate-500 block">{t.tin}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark">{taxpayerProfile.tin}</strong>
+                  <strong className="font-mono-plex text-taxpay-dark break-all">{taxpayerProfile.tin}</strong>
                 </div>
-                <div>
-                  <span className="text-slate-500 block">{t.year}:</span>
-                  <strong className="text-slate-900">{assessmentYear}</strong>
+                <div className="min-w-0">
+                  <span className="text-slate-500 block">{bn ? 'কর অঞ্চল' : 'Tax Zone'}:</span>
+                  <strong className="text-slate-900 break-words" data-testid="wizard-review-zone">{taxpayerProfile.taxZone?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
-                <div>
-                  <span className="text-slate-500 block">{t.headCode}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark">{formatSourceHeadSection(selectedHead?.economicCode)}{category === 'TAX_WITH_RETURN' && ` — ${bn ? selectedHead?.nameBn : selectedHead?.nameEn}`}</strong>
+                <div className="min-w-0">
+                  <span className="text-slate-500 block">{bn ? 'কর সার্কেল' : 'Tax Circle'}:</span>
+                  <strong className="text-slate-900 break-words" data-testid="wizard-review-circle">{taxpayerProfile.taxCircle?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
               </div>
+              <div className="unified-v3-review__table-wrap overflow-x-auto">
+                <TaxPayUnifiedTable className="unified-v3-review__table" data-testid="wizard-review-payment-table" aria-label={t.review}>
+                  <thead><tr><th>{t.headCode}</th><th>{t.year}</th><th>{bn ? 'পরিমাণ' : 'Amount'}</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td className="break-words">{formatSourceHeadSection(selectedHead?.economicCode)} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}</td>
+                      <td>{assessmentYear}</td>
+                      <td className="text-right tabular-nums">{formatCurrency(taxAmount, language)}</td>
+                    </tr>
+                    {([ [t.penalty, penaltyAmount], [t.surcharge, surchargeAmount], [t.interest, interestAmount] ] as const).filter(([,amount])=>amount>0).map(([label,amount])=>(
+                      <tr key={label}><td>{label}</td><td>{assessmentYear}</td><td className="text-right tabular-nums">{formatCurrency(amount,language)}</td></tr>
+                    ))}
+                  </tbody>
+                </TaxPayUnifiedTable>
+              </div>
+              {note !== '' && <div className="min-w-0">
+                <span className="text-slate-500 block">{bn ? 'পেমেন্টের মন্তব্য' : 'Payment Remarks'}:</span>
+                <p className="whitespace-pre-wrap break-words" data-testid="wizard-review-remarks">{note}</p>
+              </div>}
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                 <span className="font-bold text-sm text-slate-800">{t.remittance}:</span>
