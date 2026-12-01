@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {assertRecipientCertificateScope} from '../src/services/receivedPaymentCertificateScope';
+import {groupReceivedPaymentNotificationCards} from '../src/services/receivedPaymentNotificationCards';
+import type {StoredReceivedPaymentNotice} from '../src/services/demoReceivedPaymentNotices';
+import type {ChallanReceipt,ReceiptAllocationItem} from '../src/types/tax';
+
+const paymentId='99999999-9999-4999-8999-999999999999';
+const tin='111111111111';
+const row=(i:number):StoredReceivedPaymentNotice=>({
+ eventId:paymentId+':allocation:'+i,paymentId,allocationId:'a'+i,recipientTin:tin,
+ serviceCode:'ADVANCE_TAX',headId:'1',assessmentYear:'2026-27',amountMinor:10000,
+ receiptReference:'REF-123456',createdAt:'2026-12-01T06:00:00Z',isRead:false,
+ acknowledgedAt:null,payerName:'Facilitator',paymentStatus:'SIMULATED_SUCCESS'
+});
+const card=groupReceivedPaymentNotificationCards([row(1),row(2)])[0];
+const allocation=(i:number):ReceiptAllocationItem=>({
+ allocationId:'a'+i,taxpayerName:'Recipient',taxpayerTin:tin,paymentServiceEn:'Advance Tax',
+ paymentServiceBn:'অগ্রিম কর',assessmentYear:'2026-27',amountMinor:10000,economicCode:'111'
+});
+const receipt:ChallanReceipt={
+ id:paymentId,paymentTransactionId:paymentId,challanNo:'REF-123456',tokenNumber:'—',
+ paymentCategory:'ADVANCE_TAX',assessmentYear:'2026-27',payerName:'Facilitator',payerTin:'',
+ isRepresentativePayment:true,taxZone:'',taxCircle:'',isWithholding:false,items:[],
+ allocationItems:[allocation(1),allocation(2)],totalAmount:200,paymentMethod:'SIMULATED',
+ gatewayTransactionId:paymentId,treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus:'PENDING_RECONCILIATION',
+ createdAt:'2026-12-01T06:00:00Z',completedAt:'2026-12-01T06:00:00Z',isSimulatedDemo:true
+};
+test('exact recipient allocation identities and minor units are accepted',()=>{
+ assert.doesNotThrow(()=>assertRecipientCertificateScope(card,receipt));
+});
+test('equal payer-wide or unrelated allocation totals cannot unlock certificate',()=>{
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:[allocation(1),{...allocation(2),allocationId:'other'}]}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:[allocation(1),allocation(1)]}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:[allocation(1),{...allocation(2),taxpayerTin:'222222222222'}]}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:[allocation(1),{...allocation(2),assessmentYear:'2025-26'}]}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:[{...allocation(1),amountMinor:9000},{...allocation(2),amountMinor:11000}]}));
+});
+test('missing stable scope, incomplete parent and private payer fields fail closed',()=>{
+ assert.throws(()=>assertRecipientCertificateScope({...card,completed:false},receipt));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:undefined}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,receiptEmail:'private@example.test'}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,receiptMobile:'01234567890'}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,paymentRemarks:'unscoped payer note'}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,payerName:'Different facilitator'}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,treasuryStatus:'TREASURY_SCROLLED'}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,items:[{headId:99,economicCode:'111',headNameEn:'Advance Tax',taxAmount:100,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:100}]}));
+});

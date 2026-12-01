@@ -150,7 +150,7 @@ for (const sample of [
     expect(await gift.locator('.taxpay-modal__body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
     await toggle.click();
     await expect(totals).toBeHidden();
-    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারীর তথ্যে এগিয়ে যান' : 'Continue to Payer Details'}).click();
     await expect(gift.getByTestId('gift-tax-payer-stage')).toBeVisible();
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '3');
     await gift.locator('#gift-review-phone').fill('01712345678');
