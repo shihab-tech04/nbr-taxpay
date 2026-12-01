@@ -151,6 +151,8 @@ test('external saved-recipient TIN stays masked across Activity, filters and pay
   const register=panel.getByTestId(mobile?'signed-in-payment-activity-cards':'signed-in-payment-activity-table');
   await expect(register).toBeVisible();
   await expect(register).toContainText('Taxpayer 1234••••9012');
+  await expect(register).toContainText('2026-27');
+  await expect(register).toContainText('৳15.00');
   const recipientFilter=panel.getByRole('combobox',{name:'Filter transactions by beneficiary'});
   await expect(recipientFilter).toContainText('Taxpayer 1234••••9012');
   await recipientFilter.selectOption({label:'Taxpayer 1234••••9012'});
