@@ -126,11 +126,11 @@ test('approval service outage cannot block a saved beneficiary',async({page})=>{
   await dialog.getByRole('button',{name:'Continue to purpose & amount'}).click();
   await expect(dialog.getByTestId('other-tax-batch')).toBeVisible();
 });
-test('optional NBR reference does not block a valid saved 12-digit TIN',async({page})=>{
+test('removed NBR reference is not required for a valid saved 12-digit TIN',async({page})=>{
   await mockSavedBeneficiaries(page,false,true);await mockAuthorizations(page,null);
   const dialog=await openSignedInPayment(page);
   await dialog.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select Meghna Trading Ltd.'}).check();
-  await dialog.locator('#guest-notice-ref').fill('PN-2026-000392');
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
   await dialog.getByRole('button',{name:'Continue to purpose & amount'}).click();
   await expect(dialog.getByTestId('other-tax-batch')).toBeVisible();
 });
