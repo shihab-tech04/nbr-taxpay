@@ -119,7 +119,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   });
   expect(hierarchyIsCorrect).toBe(true);
   await expect(dialog.locator('.receipt-view__actions .receipt-view__restart')).toHaveCount(0);
-  await invitation.getByRole('button', { name: 'Continue without signing in' }).click();
+  await invitation.getByRole('button', { name: 'Continue without Login', exact: true }).click();
   await expect(invitation).toHaveCount(0);
   await expect(receiptPaper).toBeVisible();
   const backToConfirmation = dialog.getByRole('button', { name: 'Back to confirmation', exact: true });
@@ -134,7 +134,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
 });
 
 
-test('after a saved walk-in record, Sign in is optional and opens the existing login route', async ({ page }) => {
+test('after a saved walk-in record, Login is optional and opens the existing login route', async ({ page }) => {
   const dialog = await openReview(page, 'Other Tax');
   await dialog.getByRole('button', { name: 'Pay online' }).click();
   await dialog.getByRole('button', { name: 'Cards' }).click();
@@ -146,7 +146,7 @@ test('after a saved walk-in record, Sign in is optional and opens the existing l
   const invitation = dialog.getByTestId('walkin-postpayment-login');
   await expect(invitation).toBeVisible();
   await expect(dialog.locator('.receipt-view__reference-strip')).toBeVisible();
-  await invitation.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await invitation.getByRole('button', { name: 'Login', exact: true }).click();
   await expect(page).toHaveURL(/action=taxpayer_login/);
   await expect(page.getByRole('dialog').getByLabel('User ID')).toBeVisible();
 });

@@ -17,7 +17,7 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
   await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeFocused();
   await expect(dialog.getByLabel('Password', {exact:true})).toHaveAttribute('type','password');
   await expect(dialog.getByText('Forgot your details?')).toBeVisible();
-  await dialog.getByRole('button',{name:'Recover Account'}).click();
+  await dialog.getByRole('button',{name:'Recover account',exact:true}).click();
   await expect(dialog.getByRole('status')).toContainText('password is the same as the User ID');
   await expect(dialog.getByRole('status')).toContainText('user1–user30');
   await dialog.getByRole('button',{name:'Show password'}).click();
@@ -242,7 +242,7 @@ test('account options float without resizing the login form or footer (desktop a
     expect(optionsBounds!.x).toBeGreaterThanOrEqual(inputBounds!.x-2);
     expect(optionsBounds!.width).toBeGreaterThanOrEqual(inputBounds!.width-4);
     // Existing recovery must remain a clickable target below the dropdown.
-    await dialog.getByRole('button',{name:'Recover Account'}).click();
+    await dialog.getByRole('button',{name:'Recover account',exact:true}).click();
     await expect(dialog.getByRole('status')).toContainText('password is the same as the User ID');
     await expect(userId).toHaveAttribute('aria-expanded','false');
     await userId.click();
