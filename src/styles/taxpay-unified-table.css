@@ -2061,3 +2061,10 @@ table.taxpay-unified-table {
   outline: 2px solid var(--taxpay-table-primary, #2c5ead);
   outline-offset: -2px;
 }
+
+/* Unread state remains attached to the recipient record, including mobile cards. */
+.taxpay-unified-table.taxpay-universal-transaction-table tbody tr.taxpay-transaction-unread,
+.taxpay-mobile-table-card.taxpay-transaction-unread {
+  background: var(--taxpay-table-selected, #eaf2ff);
+}
+.taxpay-transaction-unread :is(p,time,dd) {font-weight:600;}

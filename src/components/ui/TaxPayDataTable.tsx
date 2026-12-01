@@ -316,7 +316,7 @@ export function TaxPayDataGrid<Row>({
        rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:<>
       {variant==='tabular'?<TaxPayTableViewport className="hidden md:block" role="region" aria-label={ariaLabel} tabIndex={0}>{desktopTable}</TaxPayTableViewport>:desktopTable}
     <ul className="taxpay-mobile-table-cards grid gap-2 p-3 md:hidden" data-testid={mobileTestId} aria-label={ariaLabel}>
-      {rows.map(row=><li className="taxpay-mobile-table-card" key={getRowKey(row)}
+      {rows.map(row=><li className={merge('taxpay-mobile-table-card',!renderMobileCard?getRowClassName?.(row):undefined)} key={getRowKey(row)}
         role={!renderMobileCard&&onViewRow?'button':undefined}
         tabIndex={!renderMobileCard&&onViewRow?0:undefined}
         onClick={!renderMobileCard&&onViewRow?(event)=>{
