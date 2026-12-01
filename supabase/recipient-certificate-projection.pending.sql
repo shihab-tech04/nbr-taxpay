@@ -447,15 +447,67 @@ BEGIN
     OR jsonb_array_length(p_events)=0 THEN
     RAISE EXCEPTION 'NOTICE_NOT_FOUND' USING ERRCODE='42501';
   END IF;
-  SELECT p.id,p.created_at,p.service_code,p.status,p.data INTO parent
+  SELECT p.id,p.created_at,p.service_code,p.status,p.amount_minor,p.data INTO parent
     FROM demo_payment.story_payments p
     WHERE p.id=p_payment_id AND p.data->>'origin'='TAXPAY_UI';
   IF NOT FOUND OR parent.status IS DISTINCT FROM 'SIMULATED_SUCCESS' THEN RETURN NULL; END IF;
-  -- The only currently evidenced recipient allocation contract is combined
-  -- Other Tax. Gift and travel require separate verified eligibility rules.
-  IF parent.service_code IS DISTINCT FROM 'OTHER_TAX_PAYMENT' THEN RETURN NULL; END IF;
   details:=parent.data->'details';
   snapshot:=details->'receiptSnapshot';
+  -- Return uses an exact single legacy saved-TIN event, not a fabricated
+  -- allocation ID. The owner-scoped notice API has already authorized it.
+  IF parent.service_code='TAX_WITH_RETURN' THEN
+    IF jsonb_array_length(p_events)<>1 OR NOT coalesce(
+      taxpay_guest_private.is_saved_tax_recipient_line(parent.service_code,parent.amount_minor,parent.data),false)
+      THEN RETURN NULL; END IF;
+    event:=p_events->0;
+    head:=snapshot->'items'->0;
+    payer_name:=btrim(coalesce(details->>'payerName',''));
+    payment_method:=details->>'paymentMethod';
+    reference:=details->>'receiptReference';
+    IF event->>'paymentId' IS DISTINCT FROM parent.id::text
+      OR event->>'eventId' IS DISTINCT FROM parent.id::text||':legacy:1'
+      OR event->>'allocationId' IS NOT NULL
+      OR event->>'recipientTin' IS DISTINCT FROM details->>'taxpayerTin'
+      OR event->>'serviceCode' IS DISTINCT FROM 'TAX_WITH_RETURN'
+      OR event->>'headId' IS DISTINCT FROM '125'
+      OR event->>'amountMinor' IS DISTINCT FROM parent.amount_minor::text
+      OR event->>'receiptReference' IS DISTINCT FROM reference
+      OR event->>'assessmentYear' IS DISTINCT FROM details->>'assessmentYear'
+      OR event->>'paymentStatus' IS DISTINCT FROM 'SIMULATED_SUCCESS'
+      OR length(payer_name) NOT BETWEEN 1 AND 200
+      OR coalesce(btrim(snapshot->>'taxpayerName'),'')=''
+      OR length(snapshot->>'taxpayerName')>200
+      OR snapshot->>'taxpayerName' IS DISTINCT FROM details->>'taxpayerName'
+      OR payment_method IS DISTINCT FROM snapshot->>'paymentMethod'
+      OR coalesce(payment_method,'') NOT IN ('BKASH','NAGAD','ROCKET','SONALI_E_SHEBA','A_CHALLAN_CARD',
+        'BEFTN_RTGS','INTERNET_BANKING','VISA','MASTERCARD','BANK_BRANCH','SIMULATED')
+      OR coalesce(btrim(head->>'headNameEn'),'')=''
+      OR length(head->>'headNameEn')>200
+      OR length(coalesce(head->>'economicCode','')) NOT BETWEEN 1 AND 80
+      OR EXISTS (SELECT 1 FROM unnest(ARRAY['taxAmount','penaltyAmount','surchargeAmount','interestAmount']) f(key)
+        WHERE coalesce(head->>f.key,'') !~ '^[0-9]{1,12}(\.[0-9]{1,2})?$')
+    THEN RETURN NULL; END IF;
+    IF ((head->>'taxAmount')::numeric+(head->>'penaltyAmount')::numeric+
+        (head->>'surchargeAmount')::numeric+(head->>'interestAmount')::numeric)*100
+      <>parent.amount_minor THEN RETURN NULL; END IF;
+    RETURN jsonb_build_object(
+      'id',parent.id,'paymentTransactionId',parent.id,'challanNo',reference,'tokenNumber','',
+      'paymentCategory','TAX_WITH_RETURN','assessmentYear',event->>'assessmentYear',
+      'payerName',payer_name,'payerTin','','taxpayerName',snapshot->>'taxpayerName',
+      'taxpayerTin',event->>'recipientTin','isRepresentativePayment',true,
+      'taxZone','','taxCircle','','isWithholding',false,
+      'items',jsonb_build_array(jsonb_build_object('headId',125,
+        'headNameEn',head->>'headNameEn','economicCode',head->>'economicCode',
+        'taxAmount',(head->>'taxAmount')::numeric,'penaltyAmount',(head->>'penaltyAmount')::numeric,
+        'surchargeAmount',(head->>'surchargeAmount')::numeric,'interestAmount',(head->>'interestAmount')::numeric,
+        'totalAmount',parent.amount_minor::numeric/100)),
+      'totalAmount',parent.amount_minor::numeric/100,'paymentMethod',payment_method,
+      'gatewayTransactionId',parent.id,'treasuryStatus','GATEWAY_SUCCESS',
+      'taxCreditStatus','PENDING_RECONCILIATION','createdAt',parent.created_at,
+      'completedAt',parent.created_at,'isSimulatedDemo',true);
+  END IF;
+  -- Gift remains recorded-only; travel requires verified passenger binding.
+  IF parent.service_code IS DISTINCT FROM 'OTHER_TAX_PAYMENT' THEN RETURN NULL; END IF;
   IF coalesce(details->>'allocationContractVersion','') NOT IN ('3','5')
     OR jsonb_typeof(details->'allocations') IS DISTINCT FROM 'array'
     OR jsonb_typeof(snapshot->'allocationItems') IS DISTINCT FROM 'array'

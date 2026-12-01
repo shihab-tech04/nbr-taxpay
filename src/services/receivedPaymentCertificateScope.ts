@@ -11,8 +11,7 @@ export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt
   const minor=Math.round(receipt.totalAmount*100);
   if(card.rows.some(row=>row.paymentStatus==='SIMULATED_INITIATED')||receipt.paymentTransactionId!==card.paymentId||!Number.isSafeInteger(minor)||
      BigInt(minor)!==card.amountMinor||receipt.isSimulatedDemo!==true||!receipt.completedAt||
-     receipt.treasuryStatus!=='GATEWAY_SUCCESS'||!receipt.allocationItems?.length||
-     receipt.allocationItems.length!==card.rows.length)fail();
+     receipt.treasuryStatus!=='GATEWAY_SUCCESS')fail();
   // The certificate must carry the reference of the exact recipient notice.
   // Missing historical references are not inferred from amounts or names.
   if(!receipt.challanNo?.trim()||card.rows.some(row=>
@@ -20,6 +19,26 @@ export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt
   if(receipt.receiptEmail||receipt.receiptMobile||receipt.reusableAccountingLines?.length||
      receipt.travelDetails||receipt.giftDetails||receipt.paymentRemarks)fail();
   if(card.payerName&&receipt.payerName.trim()!==card.payerName)fail();
+  // A verified single saved-TIN Return has no allocation ID. Require the
+  // exact server-issued legacy event, recipient TIN, head, year and reference.
+  if(receipt.paymentCategory==='TAX_WITH_RETURN'&&!receipt.allocationItems){
+    const row=card.rows[0];const head=receipt.items[0];
+    if(card.rows.length!==1||!row||row.eventId!==card.paymentId+':legacy:1'||
+       row.allocationId!==null||row.serviceCode!=='TAX_WITH_RETURN'||row.headId!=='125'||
+       row.paymentStatus!=='SIMULATED_SUCCESS'||!row.recipientTin||
+       !/^\d{12,13}$/.test(row.recipientTin)||receipt.taxpayerTin!==row.recipientTin||
+       !row.receiptReference||receipt.challanNo!==row.receiptReference||
+       receipt.assessmentYear!==row.assessmentYear||receipt.payerTin||
+       receipt.isRepresentativePayment!==true||receipt.isWithholding||
+       receipt.taxCreditStatus!=='PENDING_RECONCILIATION'||receipt.items.length!==1||!head||
+       head.headId!==125||Math.round(head.totalAmount*100)!==row.amountMinor||
+       [head.taxAmount,head.penaltyAmount,head.surchargeAmount,head.interestAmount].some(a=>!Number.isFinite(a)||a<0)||
+       Math.round((head.taxAmount+head.penaltyAmount+head.surchargeAmount+head.interestAmount)*100)!==row.amountMinor||
+       !head.headNameEn?.trim()||!head.economicCode?.trim()||
+       !receipt.taxpayerName?.trim())fail();
+    return;
+  }
+  if(!receipt.allocationItems?.length||receipt.allocationItems.length!==card.rows.length)fail();
   const rows=new Map(card.rows.map(row=>[row.allocationId,row]));
   if(rows.has(null)||rows.size!==card.rows.length)fail();
   const seen=new Set<string>();

@@ -54,3 +54,18 @@ test('known notice references must match the displayed challan',()=>{
  assert.throws(()=>assertRecipientCertificateScope({...card,rows:[card.rows[0],{...card.rows[1],receiptReference:'REF-WRONG'}]},receipt));
  assert.doesNotThrow(()=>assertRecipientCertificateScope({...card,rows:card.rows.map(row=>({...row,receiptReference:null}))},receipt));
 });
+
+test('single saved-TIN Return requires exact recipient, legacy event and verified head',()=>{
+ const item={headId:125,economicCode:'111',headNameEn:'Tax with Return',taxAmount:100,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:100};
+ const saved={...row(1),eventId:paymentId+':legacy:1',allocationId:null,serviceCode:'TAX_WITH_RETURN',headId:'125'};
+ const legacy=groupReceivedPaymentNotificationCards([saved])[0];
+ const doc:ChallanReceipt={...receipt,paymentCategory:'TAX_WITH_RETURN',allocationItems:undefined,
+   taxpayerTin:tin,taxpayerName:'Recipient',totalAmount:100,items:[item]};
+ assert.doesNotThrow(()=>assertRecipientCertificateScope(legacy,doc));
+ for(const bad of [{...doc,taxpayerTin:'222222222222'},{...doc,challanNo:'WRONG'},{...doc,payerTin:tin},
+   {...doc,items:[{...item,headId:121}]},{...doc,items:[{...item,taxAmount:90}]},
+   {...doc,paymentRemarks:'Private'},{...doc,allocationItems:[]}])
+   assert.throws(()=>assertRecipientCertificateScope(legacy,bad));
+ assert.throws(()=>assertRecipientCertificateScope({...legacy,rows:[{...saved,recipientTin:null}]},doc));
+ assert.throws(()=>assertRecipientCertificateScope({...legacy,rows:[{...saved,eventId:paymentId+':legacy:2'}]},doc));
+});

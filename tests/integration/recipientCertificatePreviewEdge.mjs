@@ -67,3 +67,16 @@ assert.deepEqual(after,first,'Acknowledgement must not remove a scoped allocatio
 const other=await request('received-notices-unread',{offset:0,limit:100},b);
 assert.ok(other.items.some(row=>row.paymentId===paymentId),'Read state must remain recipient-specific');
 console.log('PASS real local Edge certificate retrieval, separate recipient allocations, payer denial, independent dismissal/read/unread persistence, cross-account state denial and private-field exclusion');
+
+const savedReturn=feed.items.find(row=>row.serviceCode==='TAX_WITH_RETURN'&&row.amountMinor===700&&row.allocationId===null);
+assert.ok(savedReturn,'Actual saved Return recipient event');
+const returnDoc=await request('received-payment-certificate',{paymentId:savedReturn.paymentId},a);
+assert.equal(returnDoc.paymentCategory,'TAX_WITH_RETURN');
+assert.equal(returnDoc.taxpayerTin,'222222222222');
+assert.equal(returnDoc.totalAmount,7);
+assert.equal(returnDoc.items.length,1);
+assert.equal(returnDoc.items[0].headId,125);
+assert.equal(Object.hasOwn(returnDoc,'allocationItems'),false);
+await request('received-payment-certificate',{paymentId:savedReturn.paymentId},b,404);
+await request('received-payment-certificate',{paymentId:savedReturn.paymentId},payer,404);
+console.log('PASS actual saved-TIN Return certificate and cross-recipient isolation');

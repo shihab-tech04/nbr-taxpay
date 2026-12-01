@@ -156,9 +156,22 @@ BEGIN
        AND a->>'amountMinor'='700' AND a->>'allocationId' IS NULL)
      OR EXISTS(SELECT 1 FROM jsonb_array_elements(notice3->'items') a WHERE a->>'paymentId'=payment_id::text)
   THEN RAISE EXCEPTION 'Saved Return recipient feed isolation failed'; END IF;
+  notice2:=public.taxpay_demo_received_payment_certificate(recipient2_hash,payment_id);
+  IF notice2 IS NULL OR notice2->>'taxpayerTin' IS DISTINCT FROM '222222222222'
+    OR notice2->>'paymentCategory' IS DISTINCT FROM 'TAX_WITH_RETURN'
+    OR (notice2->>'totalAmount')::numeric IS DISTINCT FROM 7::numeric
+    OR notice2->'items'->0->>'headId' IS DISTINCT FROM '125'
+    OR notice2 ? 'allocationItems' OR notice2 ? 'receiptEmail' OR notice2 ? 'paymentRemarks'
+  THEN RAISE EXCEPTION 'Saved Return certificate scope failed'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.taxpay_demo_received_payment_certificate(recipient3_hash,payment_id);
+  EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Other recipient accessed Return certificate'; END IF;
   ack:=public.taxpay_demo_received_notice_state(recipient2_hash,'dismiss',event2);
   IF ack->>'isRead' IS DISTINCT FROM 'false' OR ack->>'isDismissed' IS DISTINCT FROM 'true'
   THEN RAISE EXCEPTION 'Saved Return independent state failed'; END IF;
+  IF public.taxpay_demo_received_payment_certificate(recipient2_hash,payment_id) IS DISTINCT FROM notice2
+  THEN RAISE EXCEPTION 'Dismissed Return certificate disappeared'; END IF;
   -- Gift uses the validated saved donor, not the donee or payer. This
   -- is a recorded payment, not a newly invented allocation/certificate.
   payment_key:=gen_random_uuid();

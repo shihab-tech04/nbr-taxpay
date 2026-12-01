@@ -15,6 +15,8 @@ CREATE TABLE taxpay_guest_private.demo_received_payment_notice_ack(
   demo_id text NOT NULL REFERENCES taxpay_guest_private.demo_profiles(demo_id) ON DELETE CASCADE,
   event_id text NOT NULL, acknowledged_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY(demo_id,event_id));
+-- The isolated Phase 7 fixture omits the production immutable amount column.
+ALTER TABLE demo_payment.story_payments ADD COLUMN amount_minor bigint;
 \i supabase/recipient-certificate-projection.pending.sql
 
 INSERT INTO demo_payment.story_payments(id,created_at,service_code,status,data) VALUES
