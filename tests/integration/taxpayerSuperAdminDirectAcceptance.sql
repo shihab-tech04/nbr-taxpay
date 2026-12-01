@@ -242,7 +242,7 @@ DO $direct$
 DECLARE cmd jsonb; got jsonb; replay jsonb; v_inquiry uuid; x record;
 BEGIN
  SELECT inquiry_id INTO v_inquiry FROM correction_bridge_test_state;
- cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL','messageId','90000000-0000-4000-8000-000000000021','requestId',v_inquiry,'officerUid','90000000-0000-4000-8000-000000000099','officerRole','SUPER_ADMIN','action','APPROVE','idempotencyKey','90000000-0000-4000-8000-000000000031','reason','Verified correction in disposable fixture','expectedReviewState','PENDING_OFFICER','occurredAt',now());
+ cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL','messageId','90000000-0000-4000-8000-000000000021','requestId',v_inquiry,'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE','idempotencyKey','90000000-0000-4000-8000-000000000031','reason','Verified correction in disposable fixture','expectedReviewState','PENDING_OFFICER','occurredAt',now());
  BEGIN
   PERFORM public.taxpay_correction_record_office_decision(cmd||'{"officerRole":"MAKER","action":"MAKER_ACKNOWLEDGE"}');
   RAISE EXCEPTION 'TEST_UNEXPECTED_LEGACY_ACTION';
@@ -263,9 +263,16 @@ BEGIN
  ('90000000-0000-4000-8000-000000000004'::uuid,'90000000-0000-4000-8000-000000000025'::uuid,'REJECT','REJECTED'),
  ('90000000-0000-4000-8000-000000000005'::uuid,'90000000-0000-4000-8000-000000000026'::uuid,'APPROVE','APPROVED')) q(request_id,message_id,action,expected)
  LOOP
-  cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL','messageId',x.message_id,'requestId',x.request_id,'officerUid','90000000-0000-4000-8000-000000000099','officerRole','SUPER_ADMIN','action',x.action,'idempotencyKey',x.message_id,'reason','Verified disposable correction decision','expectedReviewState','PENDING_OFFICER','occurredAt',now(),'sourceProject','v2','simulationOnly',true);
-  got:=public.taxpay_demo_correction_office_decision(cmd);
-  replay:=public.taxpay_demo_correction_office_decision(cmd);
+  cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL','messageId',x.message_id,'requestId',x.request_id,'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action',x.action,'idempotencyKey',x.message_id,'reason','Verified disposable correction decision','expectedReviewState','PENDING_OFFICER','occurredAt',now(),'sourceProject','v2','simulationOnly',true);
+  IF x.request_id='90000000-0000-4000-8000-000000000005'::uuid THEN
+   -- R10 report decisions remain on their dedicated RPC.
+   got:=public.taxpay_demo_original_report_decide(cmd);
+   replay:=public.taxpay_demo_original_report_decide(cmd);
+  ELSE
+   cmd:=cmd||'{"caseKind":"CORRECTION_REVIEW"}'::jsonb;
+   got:=public.taxpay_demo_correction_office_decision(cmd);
+   replay:=public.taxpay_demo_correction_office_decision(cmd);
+  END IF;
   IF got->>'reviewState' IS DISTINCT FROM x.expected OR replay IS DISTINCT FROM got THEN RAISE EXCEPTION 'Direct simulation decision/replay failed'; END IF;
  END LOOP;
 END;
@@ -276,7 +283,7 @@ BEGIN
  cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','OFFICE_CORRECTION_INITIATED','origin','OFFICE_SQL',
  'messageId','90000000-0000-4000-8000-000000000081','requestId','90000000-0000-4000-8000-000000000081',
  'sourcePaymentId','90000000-0000-4000-8000-000000000082','originalReference','SYN-TYPED-082','taxpayerTin','909000000030',
- 'officerUid','90000000-0000-4000-8000-000000000099','officerRole','SUPER_ADMIN','reason','Verified typed correction reason',
+ 'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','reason','Verified typed correction reason',
  'requestedOutcome','Correct the assessment year','evidenceNote','Verified evidence note','occurredAt',now(),'sourceProject','v2','simulationOnly',true,
  'typedCorrection','{"allocationIndex":0,"allocationId":"typed-owner-line","currentAY":"2025-2026","currentCircle":"Circle A","currentHeadCode":"HEAD-A","proposedAY":"2026-2027","proposedCircle":"Circle A","proposedHeadCode":"HEAD-A"}'::jsonb);
  got:=public.taxpay_demo_correction_office_initiation(cmd);
