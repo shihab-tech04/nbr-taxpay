@@ -4,10 +4,11 @@ import {readFileSync} from 'node:fs';
 
 test('browser session notifications use one shared semantic responsive register',()=>{
  const src=readFileSync('src/components/screens/SessionPaymentNotifications.tsx','utf8');
- assert.match(src,/TaxPayDataGrid variant="tabular"/);
+ assert.match(src,/<TaxPayTransactionGrid/);
  assert.match(src,/testId="session-payment-table"/);
  assert.match(src,/mobileTestId="session-payment-cards"/);
- assert.match(src,/renderMobileCard=/);
+ assert.match(src,/onViewRow=\{notice=>setSelectedId\(notice.id\)\}/);
+ assert.match(src,/<TaxPayModal/);
  assert.match(src,/rows=\{filtered\}/);
  assert.match(src,/getRowKey=\{notice=>String\(notice.id\)\}/);
  assert.match(src,/type="search"/);

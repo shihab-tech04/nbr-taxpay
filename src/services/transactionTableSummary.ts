@@ -17,7 +17,7 @@ export const transactionMoreLabel=(hidden:number,language:'en'|'bn')=>
 
 /** The approved display convention for an imported source record is not a legal
  * attribution change: actual source payer and taxpayer identities remain intact. */
-export function ledgerDisplayParties(event:{sourceCode?:string;source:string;taxpayerName?:string;taxpayerTin?:string;payerName?:string;payerTin?:string},language:'en'|'bn'){
+export function ledgerDisplayParties(event:{sourceCode?:string;source:string;taxpayerName?:string;taxpayerTin?:string|null;payerName?:string;payerTin?:string|null},language:'en'|'bn'){
   const taxpayer=event.taxpayerName||event.taxpayerTin?[{name:event.taxpayerName||(language==='bn'?'করদাতা':'Taxpayer'),tin:event.taxpayerTin}]:[];
   if(event.sourceCode)return {by:taxpayer,for:[{name:event.source}]};
   return {by:event.payerName||event.payerTin?[{name:event.payerName||(language==='bn'?'পরিশোধকারী':'Payer'),tin:event.payerTin}]:[],for:taxpayer};
