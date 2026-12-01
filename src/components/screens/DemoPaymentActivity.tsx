@@ -157,7 +157,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const allocationTin=(beneficiary:SimulationUser)=>{
     const external=/^SAVED_TIN:([0-9]{12,13})$/.exec(beneficiary);
     if(external)return external[1];
-    const match=/^user(\\d+)$/.exec(beneficiary);
+    const match=/^user([0-9]+)$/.exec(beneficiary);
     return match?sampleTinForUserNumber(Number(match[1])):null;
   };
   const allocationPerson=(beneficiary:SimulationUser)=>{
