@@ -29,7 +29,8 @@ type RpcName =
   | 'taxpay_demo_recover_story1_session'
   | 'taxpay_demo_payment_form_drafts'
   | 'taxpay_guest_payment_form_drafts'
-  | 'taxpay_demo_received_payment_notices';
+  | 'taxpay_demo_received_payment_notices'
+  | 'taxpay_demo_received_payment_certificate';
 
 function response(value: unknown, status: number, origin: string): Response {
   return new Response(status === 204 ? null : JSON.stringify(value), {
@@ -170,6 +171,12 @@ Deno.serve(async (request: Request) => {
         throw new Error('INVALID_PREFERENCE');
       data = await rpc(client, 'taxpay_demo_profile_settings', {
         p_capability_hash, p_key: key, p_value: value,
+      });
+    } else if (action === 'received-payment-certificate') {
+      if (typeof body.paymentId !== 'string' || !uuidPattern.test(body.paymentId))
+        throw new Error('INVALID_NOTICE_REQUEST');
+      data = await rpc(client, 'taxpay_demo_received_payment_certificate', {
+        p_capability_hash, p_payment_id: body.paymentId,
       });
     } else if (typeof action === 'string' && action.startsWith('received-notices-')) {
       const noticeAction = action.slice('received-notices-'.length);

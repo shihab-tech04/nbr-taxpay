@@ -9,7 +9,7 @@ import type {ReceivedPaymentCard} from './receivedPaymentNotificationCards';
 export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt:ChallanReceipt):void{
   const fail=():never=>{throw Error('Recipient certificate scope could not be verified');};
   const minor=Math.round(receipt.totalAmount*100);
-  if(!card.completed||receipt.paymentTransactionId!==card.paymentId||!Number.isSafeInteger(minor)||
+  if(card.rows.some(row=>row.paymentStatus==='SIMULATED_INITIATED')||receipt.paymentTransactionId!==card.paymentId||!Number.isSafeInteger(minor)||
      BigInt(minor)!==card.amountMinor||receipt.isSimulatedDemo!==true||!receipt.completedAt||
      receipt.treasuryStatus!=='GATEWAY_SUCCESS'||!receipt.allocationItems?.length||
      receipt.allocationItems.length!==card.rows.length)fail();

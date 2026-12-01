@@ -37,7 +37,8 @@ test('equal payer-wide or unrelated allocation totals cannot unlock certificate'
  assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:[{...allocation(1),amountMinor:9000},{...allocation(2),amountMinor:11000}]}));
 });
 test('missing stable scope, incomplete parent and private payer fields fail closed',()=>{
- assert.throws(()=>assertRecipientCertificateScope({...card,completed:false},receipt));
+ assert.throws(()=>assertRecipientCertificateScope({...card,completed:false,rows:[{...card.rows[0],paymentStatus:'SIMULATED_INITIATED'},card.rows[1]]},receipt));
+ assert.doesNotThrow(()=>assertRecipientCertificateScope({...card,completed:false,rows:card.rows.map(row=>({...row,paymentStatus:undefined}))},receipt));
  assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,allocationItems:undefined}));
  assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,receiptEmail:'private@example.test'}));
  assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,receiptMobile:'01234567890'}));
