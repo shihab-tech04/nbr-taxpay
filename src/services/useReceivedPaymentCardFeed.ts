@@ -1,0 +1,67 @@
+import {useEffect,useRef,useState} from 'react';
+import {listAccountReceivedPayments,acknowledgeAccountReceivedPayment} from './accountReceivedPaymentNotices';
+import {listReceivedPaymentNotices,acknowledgeReceivedPaymentNotice} from './demoReceivedPaymentNotices';
+import {groupReceivedPaymentNotificationCards,type ReceivedPaymentCard} from './receivedPaymentNotificationCards';
+
+type Kind='auth'|'preview';
+type Snapshot={key:string;cards:ReceivedPaymentCard[]};
+const read=(kind:Kind,owner:string)=>kind==='auth'?listAccountReceivedPayments(owner):listReceivedPaymentNotices(owner);
+const ack=(kind:Kind,owner:string,event:string)=>kind==='auth'?acknowledgeAccountReceivedPayment(owner,event):acknowledgeReceivedPaymentNotice(owner,event);
+
+/** Full owner-scoped list (including already-read allocations) is necessary to
+ * compute each transaction's complete recipient amount. No TIN-based lookup.
+ * Legacy explicit-close ACK semantics are retained until a separate durable
+ * dismissal API is accepted. Never acknowledge a newly arrived unseen event. */
+export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:boolean,language:'en'|'bn'){
+ const key=enabled&&owner?kind+':'+owner:'';
+ const keyRef=useRef(key);keyRef.current=key;
+ const epoch=useRef(0);
+ const lock=useRef<object|null>(null);
+ const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const cards=snapshot?.key===key?snapshot.cards:[];
+ useEffect(()=>{
+  epoch.current++;lock.current=null;setBusy(false);setError('');setSnapshot(null);
+  if(!key||!owner)return;
+  let alive=true;
+  const refresh=async()=>{
+   if(lock.current)return;
+   const revision=++epoch.current;
+   try{
+    const next=groupReceivedPaymentNotificationCards(await read(kind,owner));
+    if(alive&&keyRef.current===key&&revision===epoch.current&&!lock.current)
+      setSnapshot({key,cards:next});
+   }catch{/* Preserve only the last verified snapshot for this same owner. */}
+  };
+  void refresh();
+  const timer=window.setInterval(()=>void refresh(),kind==='auth'?30000:5000);
+  return()=>{alive=false;epoch.current++;window.clearInterval(timer);};
+ },[key,kind,owner]);
+ const dismiss=async()=>{
+  if(!key||!owner||lock.current||!cards.length)return;
+  const operation={};lock.current=operation;epoch.current++;
+  setBusy(true);setError('');
+  // Snapshot exactly the events the consolidated modal contains at this click.
+  const events=[...new Set(cards.flatMap(card=>card.unreadEventIds))];
+  const stillActive=()=>keyRef.current===key&&lock.current===operation;
+  try{
+   for(const event of events){
+    if(!stillActive())return;
+    await ack(kind,owner,event);
+   }
+   const rows=await read(kind,owner);
+   const remaining=new Set(rows.filter(row=>row.isRead).map(row=>row.eventId));
+   if(events.some(event=>!remaining.has(event)))throw Error('Acknowledgment not verified');
+   if(stillActive()){
+    setSnapshot({key,cards:groupReceivedPaymentNotificationCards(rows)});
+    setError('');
+   }
+  }catch{
+   if(stillActive())setError(language==='bn'?'বিজ্ঞপ্তি বন্ধ করা যায়নি। আবার চেষ্টা করুন।':'Could not confirm dismissal. Please retry.');
+  }finally{
+   if(stillActive()){lock.current=null;setBusy(false);}
+  }
+ };
+ return {cards,busy:snapshot?.key===key&&busy,error:snapshot?.key===key?error:'',dismiss};
+}

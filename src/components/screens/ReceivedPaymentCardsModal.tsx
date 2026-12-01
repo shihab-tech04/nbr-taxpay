@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef,useState,useEffect} from 'react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
+import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import {formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
 import {canViewPaymentCertificate} from '../../services/paymentCertificateModel';
@@ -16,9 +17,11 @@ type Props={
   language:'en'|'bn';
   cards:readonly ReceivedPaymentCard[];
   onDismiss:()=>void;
+  busy?:boolean;
+  externalError?:string;
   /** This resolver must enforce recipient authorization on the server, not reuse
    * the payer receipt reader or infer a certificate from notification rows. */
-  loadRecipientCertificate:(paymentId:string)=>Promise<ChallanReceipt>;
+  loadRecipientCertificate:(card:ReceivedPaymentCard)=>Promise<ChallanReceipt|null>;
   onReport:(row:StoredReceivedPaymentNotice)=>void;
   onCorrection:(row:StoredReceivedPaymentNotice)=>void;
 };
@@ -26,16 +29,18 @@ type Props={
 /** Shared list-to-certificate UI. Mount with an owner-specific key, using the
  * complete scoped feed and the existing authorized report/correction handlers.
  * No account/SQL access or notice acknowledgement is invented by this view. */
-export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipientCertificate,onReport,onCorrection}:Props){
+export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipientCertificate,onReport,onCorrection,busy=false,externalError=''}:Props){
   const bn=language==='bn';
   const tr=(en:string,translated:string)=>bn?translated:en;
   const [active,setActive]=useState<ReceivedPaymentCard|null>(null);
   const [receipt,setReceipt]=useState<ChallanReceipt|null>(null);
   const [loading,setLoading]=useState(false);
+  const [unavailable,setUnavailable]=useState(false);
   const [error,setError]=useState('');
   const [caseTarget,setCaseTarget]=useState<{card:ReceivedPaymentCard;kind:'report'|'correction'}|null>(null);
   const [caseEventId,setCaseEventId]=useState('');
   const dispatchCase=(row:StoredReceivedPaymentNotice,kind:'report'|'correction')=>{
+    if(busy)return;
     if(kind==='report')onReport(row);else onCorrection(row);
   };
   const caseHead=(row:StoredReceivedPaymentNotice)=>{
@@ -62,14 +67,16 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
     if(!active&&triggerId.current)triggers.current.get(triggerId.current)?.focus({preventScroll:true});
   },[active,caseTarget]);
   const back=()=>{
-    request.current++;setActive(null);setReceipt(null);setLoading(false);setError('');
+    request.current++;setActive(null);setReceipt(null);setLoading(false);setUnavailable(false);setError('');
   };
   const open=async(card:ReceivedPaymentCard)=>{
+    if(busy)return;
     const revision=++request.current;
     scroll.current=list.current?.closest<HTMLElement>('.taxpay-modal__body')?.scrollTop??scroll.current;
-    setActive(card);setReceipt(null);setLoading(true);setError('');
+    setActive(card);setReceipt(null);setLoading(true);setUnavailable(false);setError('');
     try{
-      const next=await loadRecipientCertificate(card.paymentId);
+      const next=await loadRecipientCertificate(card);
+      if(next===null){if(revision===request.current)setUnavailable(true);return;}
       // A receipt for a different parent or payer-wide total is never shown.
       // This is defense in depth; the resolver must scope the entire document.
       assertRecipientCertificateScope(card,next);
@@ -87,8 +94,10 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
     :tr(count+' received payment records','প্রাপ্ত পেমেন্ট রেকর্ড '+count+'টি');
   const category=(card:ReceivedPaymentCard)=>card.serviceCodes.map(service=>recordedActivityCategoryLabel(service,language)).join(', ');
   return <TaxPayModal title={caseTarget?tr(caseTarget.kind==='report'?'Report Payment':'Apply for Correction',caseTarget.kind==='report'?'পেমেন্ট রিপোর্ট করুন':'সংশোধনের আবেদন'):active?category(active):title} className={active&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal'}
-    onClose={onDismiss} onBack={caseTarget?()=>setCaseTarget(null):active?back:undefined} backLabel={tr('Back','ফিরে যান')}
-    closeIconLabel={tr('Close modal','বন্ধ করুন')} hideFooter={caseTarget?false:!active||!receipt} footer={caseTarget?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>setCaseTarget(null)}>{tr('Cancel','বাতিল করুন')}</button><button type="button" className="receipt-view__action receipt-view__action--primary" disabled={!caseEventId} onClick={()=>{const row=caseTarget.card.rows.find(row=>row.eventId===caseEventId);if(row)dispatchCase(row,caseTarget.kind);}}>{tr('Continue','চালিয়ে যান')}</button></div>:<></>}>
+    onClose={()=>{if(!busy)onDismiss();}} onBack={caseTarget?()=>setCaseTarget(null):active?back:undefined} backLabel={tr('Back','ফিরে যান')}
+    closeIconLabel={tr('Close modal','বন্ধ করুন')} hideFooter={caseTarget?false:!active||(!receipt&&!unavailable)} footer={caseTarget?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>setCaseTarget(null)}>{tr('Cancel','বাতিল করুন')}</button><button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy||!caseEventId} onClick={()=>{const row=caseTarget.card.rows.find(row=>row.eventId===caseEventId);if(row)dispatchCase(row,caseTarget.kind);}}>{tr('Continue','চালিয়ে যান')}</button></div>:unavailable&&active?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" disabled={busy} className="receipt-view__action receipt-view__action--secondary" onClick={()=>chooseCase(active,'report')}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button><button type="button" disabled={busy} className="receipt-view__action receipt-view__action--primary" onClick={()=>chooseCase(active,'correction')}>{tr('Apply for Correction','সংশোধনের আবেদন')}</button></div>:<></>}>
+    {externalError&&<p role="alert" className="text-sm text-taxpay-error">{externalError}</p>}
+    {busy&&<p role="status">{tr('Confirming dismissal…','নিশ্চিত করা হচ্ছে…')}</p>}
     {caseTarget?<fieldset className="space-y-3" data-testid="received-payment-case-target"><legend className="mb-3 font-semibold">{tr('Select the payment item for this request','এই অনুরোধের জন্য পেমেন্ট আইটেম নির্বাচন করুন')}</legend>{caseTarget.card.rows.map(row=><label key={row.eventId} className="flex cursor-pointer items-start gap-3 rounded-lg border border-taxpay-border p-3"><input type="radio" name="received-payment-case-target" checked={caseEventId===row.eventId} onChange={()=>setCaseEventId(row.eventId)}/><span className="min-w-0 flex-1 space-y-1 text-sm"><span className="block font-medium">{caseHead(row)}</span><span className="block">{row.assessmentYear} · {receivedPaymentNoticePresentation(row,language).amount}</span></span></label>)}</fieldset>:!active?<div ref={list} className="space-y-3" data-testid="received-payment-card-list">
       <p className="text-sm text-taxpay-muted">{tr('Review your received payments below.','নিচে আপনার প্রাপ্ত পেমেন্ট দেখুন।')}</p>
       <p className="text-xs text-taxpay-muted">{tr('Recorded payments do not confirm Treasury settlement or tax credit.','নথিভুক্ত পেমেন্ট ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত করে না।')}</p>
@@ -108,14 +117,15 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
           {card.rows.length>1&&<span>{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(card.rows.length)} {tr('tax items','কর আইটেম')}</span>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-taxpay-border pt-2">
-          <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>chooseCase(card,'report')}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button>
-          <button type="button" className="receipt-view__action receipt-view__action--primary" ref={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}} onClick={()=>{triggerId.current=card.paymentId;void open(card);}}>{tr('View Certificate','সনদ দেখুন')}</button>
+          <button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={busy} onClick={()=>chooseCase(card,'report')}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button>
+          <button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy} ref={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}} onClick={()=>{triggerId.current=card.paymentId;void open(card);}}>{tr('View Certificate','সনদ দেখুন')}</button>
         </div>
       </article>)}
     </div>:<div ref={content}>
       {loading&&<p role="status">{tr('Verifying certificate…','সনদ যাচাই করা হচ্ছে…')}</p>}
       {error&&<div role="alert" className="space-y-3"><p>{error}</p><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>void open(active)}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>}
-      {receipt&&<ReceiptView receipt={receipt} embedded certificate accountRecordView receivedNotificationActions={{onReport:()=>chooseCase(active,'report'),onCorrection:()=>chooseCase(active,'correction')}}/>}
+      {unavailable&&<div className="space-y-3" data-testid="received-payment-certificate-unavailable"><p role="status">{tr('A certificate is not available for this recorded payment. Review the verified payment details below.','এই নথিভুক্ত পেমেন্টের সনদ পাওয়া যাচ্ছে না। যাচাইকৃত পেমেন্টের বিবরণ দেখুন।')}</p>{active.rows.map(row=><div key={row.eventId} className="rounded-lg border border-taxpay-border p-3"><ReceivedPaymentNoticeDetails notice={row} language={language}/></div>)}</div>}
+      {receipt&&!caseTarget&&<ReceiptView receipt={receipt} embedded certificate accountRecordView receivedNotificationActions={{onReport:()=>chooseCase(active,'report'),onCorrection:()=>chooseCase(active,'correction')}}/>}
     </div>}
   </TaxPayModal>;
 }
