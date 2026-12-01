@@ -1,6 +1,8 @@
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {formatCurrency} from '../../services/numberFormat';
 import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import {createPortal} from 'react-dom';
-import {TaxPayModalFooterTarget} from '../ui/TaxPayModal';
+import {TaxPayModal,TaxPayModalFooterTarget} from '../ui/TaxPayModal';
 import {UiButton,UiSelect} from '../ui/Controls';
 import {
   Send,
@@ -12,7 +14,7 @@ import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { MASTER_PAYMENT_HEADS } from '../../data/paymentHeads';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
-import {TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import type {ChallanReceipt,CorrectionRequest} from '../../types/tax';
 import {listPreviewCorrections,submitPreviewCorrection,previewCorrectionStatus,type PreviewCorrectionRecord} from '../../services/previewCorrections';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -62,6 +64,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const [historyError,setHistoryError]=useState(false);
   const [historyRetry,setHistoryRetry]=useState(0);
   const [historyOwner,setHistoryOwner]=useState<string|null>(null);
+  const [viewedCase,setViewedCase]=useState<{owner:string|null;id:string}|null>(null);
   useEffect(()=>{
     let active=true, sequence=0;
     setServerRecords([]);setHistoryOwner(ownerKey);
@@ -97,6 +100,10 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
       ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
     }))
     :localCorrections;
+
+  const viewed=viewedCase?.owner===ownerKey?visibleCorrections.find(c=>c.id===viewedCase.id):undefined;
+  const caseReceipt=(c:CorrectionRequest)=>visibleReceipts.find(r=>r.challanNo===c.challanNo||r.paymentTransactionId===c.challanNo);
+  const caseStatusLabel=(c:typeof visibleCorrections[number])=>c.simulationRecorded?previewCorrectionStatus(c,language):c.makerRemarks?.startsWith('Local sample request only')?tr('Saved locally','স্থানীয়ভাবে সংরক্ষিত'):c.workflowStage.replaceAll('_',' ');
 
   const routeReference=typeof routeParams?.originalReference==='string'
     ?routeParams.originalReference.slice(0,80):'';
@@ -417,48 +424,31 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         {(historyLoading||serverMode&&historyOwner!==ownerKey)?<TaxPayTableState>{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</TaxPayTableState>:historyError?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="outline" onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>:filteredCases.length===0?<TaxPayTableState>{visibleCorrections.length
           ?tr('No requests match your filters.','নির্বাচিত ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি।')
           :tr('No correction requests saved yet.','এখনো কোনো সংশোধনের অনুরোধ সংরক্ষিত হয়নি।')}</TaxPayTableState>:
-          <TaxPayDataGrid variant="tabular" rows={filteredCases} getRowKey={c=>c.id}
+          <TaxPayTransactionGrid language={language} rows={filteredCases} getRowKey={c=>c.id}
             ariaLabel={tr('Correction request history','সংশোধনের অনুরোধের ইতিহাস')}
-            testId="preview-correction-table" mobileTestId="preview-correction-cards"
-            columns={[
-              {key:'reference',header:tr('Case / challan','বিষয় / চালান'),renderCell:c=><div>
-                <p className="break-all font-semibold text-taxpay-text">{c.ticketNo}</p>
-                <p className="break-all font-mono-plex text-sm text-taxpay-muted">{c.challanNo}</p>
-              </div>},
-              {key:'change',header:tr('Proposed change','প্রস্তাবিত পরিবর্তন'),renderCell:c=><div>
-                <p className="text-taxpay-text">{tr('Assessment year','করবর্ষ')}: {c.currentAssessmentYear} → {c.proposedAssessmentYear}</p>
-                <p className="text-sm text-taxpay-muted">{tr('Circle','সার্কেল')}: {c.currentCircle} → {c.proposedCircle}</p>
-              </div>},
-              {key:'status',header:tr('Recorded status','নথিভুক্ত অবস্থা'),renderCell:c=><p className="font-semibold text-taxpay-text">{c.simulationRecorded?previewCorrectionStatus(c,language):c.makerRemarks?.startsWith('Local sample request only')?tr('Saved locally','স্থানীয়ভাবে সংরক্ষিত'):c.workflowStage.replaceAll('_',' ')}</p>},
-              {key:'detail',header:tr('Details','বিস্তারিত'),renderCell:c=><details className="max-w-[22rem] rounded-lg border border-taxpay-border p-2">
-                <summary className="min-h-11 cursor-pointer font-semibold text-taxpay-primary">{tr('View request','অনুরোধ দেখুন')}</summary>
-                <div className="mt-2 space-y-2 text-sm text-taxpay-text">
-                  <p className="break-words">{tr('Payment head','কর খাত')}: {c.currentHeadCode||'—'} → {c.proposedHeadCode||'—'}</p>
-                  {c.initiatedBy==='OFFICE'&&<p className="font-semibold">{tr('Initiated by Office','অফিস থেকে শুরু হয়েছে')}</p>}
-                  <p className="break-words">{tr('Reason','কারণ')}: {c.reason}</p>
-                  {c.requestedOutcome&&<p className="break-words">{tr('Requested outcome','প্রত্যাশিত ফলাফল')}: {c.requestedOutcome}</p>}
-                  {c.evidenceNote&&<p className="break-words">{tr('Evidence note','প্রমাণের বিবরণ')}: {c.evidenceNote}</p>}
-                  {c.approverRemarks&&<p className="break-words">{tr('Review note','পর্যালোচনার মন্তব্য')}: {c.approverRemarks}</p>}
-                </div>
-              </details>}
-            ]}
-            renderMobileCard={c=><div className="space-y-2">
-              <div className="taxpay-mobile-table-card__header">
-                <p className="taxpay-mobile-table-card__title">{c.ticketNo}</p>
-                <p className="text-sm font-semibold text-taxpay-primary">{c.simulationRecorded?previewCorrectionStatus(c,language):c.makerRemarks?.startsWith('Local sample request only')?tr('Saved locally','স্থানীয়ভাবে সংরক্ষিত'):c.workflowStage.replaceAll('_',' ')}</p>
-              </div>
-              <p className="taxpay-mobile-table-card__meta break-all">{tr('Challan','চালান')}: {c.challanNo}</p>
-              <p className="taxpay-mobile-table-card__meta">{tr('Year','করবর্ষ')}: {c.currentAssessmentYear} → {c.proposedAssessmentYear}</p>
-              <p className="taxpay-mobile-table-card__meta">{tr('Circle','সার্কেল')}: {c.currentCircle} → {c.proposedCircle}</p>
-              <details className="mt-2 rounded-lg border border-taxpay-border p-2">
-                <summary className="min-h-11 cursor-pointer font-semibold text-taxpay-primary">{tr('View request','অনুরোধ দেখুন')}</summary>
-                {c.initiatedBy==='OFFICE'&&<p className="mt-2 text-sm font-semibold">{tr('Initiated by Office','অফিস থেকে শুরু হয়েছে')}</p>}
-                <p className="mt-2 break-words text-sm">{c.reason}</p>
-                {c.requestedOutcome&&<p className="break-words text-sm">{tr('Requested outcome','প্রত্যাশিত ফলাফল')}: {c.requestedOutcome}</p>}
-                {c.evidenceNote&&<p className="break-words text-sm">{tr('Evidence note','প্রমাণের বিবরণ')}: {c.evidenceNote}</p>}
-                {c.approverRemarks&&<p className="mt-2 break-words text-sm">{tr('Review note','পর্যালোচনার মন্তব্য')}: {c.approverRemarks}</p>}
-              </details>
-            </div>}/>}
+            testId="preview-correction-table" mobileTestId="preview-correction-cards" onViewRow={c=>setViewedCase({owner:ownerKey,id:c.id})}
+            cells={{
+              head:c=>{return <TransactionSummaryCell language={language} values={[c.currentHeadCode||tr('Correction request','সংশোধনের আবেদন')]} secondary={c.ticketNo}/>;},
+              date:c=><div className="space-y-1"><time dateTime={c.requestDate}>{c.requestDate&&Number.isFinite(Date.parse(c.requestDate))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(c.requestDate)):tr('Not recorded','তথ্য নেই')}</time><p className="text-xs text-taxpay-muted">{c.currentAssessmentYear}</p></div>,
+              by:c=>{const receipt=caseReceipt(c);return <TransactionPartyCell language={language} parties={receipt?.payerName?[{name:receipt.payerName,tin:receipt.payerTin}]:[]}/>;},
+              for:c=>{const receipt=caseReceipt(c);const allocation=receipt?.allocationItems?.find(a=>c.targetAllocationId&&a.allocationId===c.targetAllocationId)??(receipt?.allocationItems?.length===1?receipt.allocationItems[0]:undefined);return <TransactionPartyCell language={language} parties={allocation?[{name:allocation.taxpayerName,tin:allocation.taxpayerTin}]:receipt?.taxpayerName&&!receipt.allocationItems?.length?[{name:receipt.taxpayerName,tin:receipt.taxpayerTin}]:[]}/>;},
+              status:c=><p className="font-semibold">{caseStatusLabel(c)}</p>,
+              amount:c=>{const receipt=caseReceipt(c);const allocation=receipt?.allocationItems?.find(a=>c.targetAllocationId&&a.allocationId===c.targetAllocationId);const amount=allocation?allocation.amountMinor/100:receipt&&!receipt.allocationItems?.length?receipt.totalAmount:receipt?.allocationItems?.length===1?receipt.allocationItems[0].amountMinor/100:undefined;return <p className="font-semibold tabular-nums">{amount===undefined?'—':formatCurrency(amount,language)}</p>;}
+            }}/>}
+          {viewed&&<TaxPayModal title={tr('Correction request details','সংশোধনের অনুরোধের বিস্তারিত')} onClose={()=>setViewedCase(null)} hideFooter>
+            <dl className="grid gap-3 sm:grid-cols-2">{[
+              [tr('Case / challan','বিষয় / চালান'),viewed.ticketNo+' · '+viewed.challanNo],
+              [tr('Recorded status','নথিভুক্ত অবস্থা'),caseStatusLabel(viewed)],
+              [tr('Assessment year','করবর্ষ'),viewed.currentAssessmentYear+' → '+viewed.proposedAssessmentYear],
+              [tr('Circle','সার্কেল'),viewed.currentCircle+' → '+viewed.proposedCircle],
+              [tr('Payment head','কর খাত'),(viewed.currentHeadCode||'—')+' → '+(viewed.proposedHeadCode||'—')],
+              [tr('Reason','কারণ'),viewed.reason],
+              [tr('Requested outcome','প্রত্যাশিত ফলাফল'),viewed.requestedOutcome],
+              [tr('Evidence note','প্রমাণের বিবরণ'),viewed.evidenceNote],
+              [tr('Review note','পর্যালোচনার মন্তব্য'),viewed.approverRemarks]
+            ].filter(([,value])=>Boolean(value)).map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-xs text-taxpay-muted">{label}</dt><dd className="mt-1 text-sm">{value}</dd></div>)}</dl>
+            {viewed.initiatedBy==='OFFICE'&&<p className="mt-3 font-semibold">{tr('Initiated by Office','অফিস থেকে শুরু হয়েছে')}</p>}
+          </TaxPayModal>}
       </section>}
     </div>
   );
