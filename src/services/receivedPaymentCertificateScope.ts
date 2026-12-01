@@ -7,7 +7,7 @@ import type {ReceivedPaymentCard} from './receivedPaymentNotificationCards';
  * ID and total alone are insufficient (two different recipients may owe equal
  * amounts). Never infer a missing allocation from the amount or payer name. */
 export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt:ChallanReceipt):void{
-  const fail=()=>{throw Error('Recipient certificate scope could not be verified');};
+  const fail=():never=>{throw Error('Recipient certificate scope could not be verified');};
   const minor=Math.round(receipt.totalAmount*100);
   if(!card.completed||receipt.paymentTransactionId!==card.paymentId||!Number.isSafeInteger(minor)||
      BigInt(minor)!==card.amountMinor||receipt.isSimulatedDemo!==true||!receipt.completedAt||

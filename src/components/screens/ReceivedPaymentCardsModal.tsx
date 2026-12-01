@@ -8,7 +8,9 @@ import type {ReceivedPaymentCard} from '../../services/receivedPaymentNotificati
 import type {ChallanReceipt} from '../../types/tax';
 import type {StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
 import {assertRecipientCertificateScope} from '../../services/receivedPaymentCertificateScope';
-import {receivedPaymentHeadLabel,receivedPaymentNoticePresentation} from '../../services/receivedPaymentNoticePresentation';
+import {receivedPaymentNoticePresentation} from '../../services/receivedPaymentNoticePresentation';
+import {V11_PAYMENT_OPTIONS} from '../../data/v11PaymentOptions';
+import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 
 type Props={
   language:'en'|'bn';
@@ -36,7 +38,14 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
   const dispatchCase=(row:StoredReceivedPaymentNotice,kind:'report'|'correction')=>{
     if(kind==='report')onReport(row);else onCorrection(row);
   };
+  const caseHead=(row:StoredReceivedPaymentNotice)=>{
+    const head=row.headId&&/^\d+$/.test(row.headId)?V11_PAYMENT_OPTIONS.find(option=>String(option.id)===row.headId):undefined;
+    return head&&(head.category===row.serviceCode||row.serviceCode==='OTHER_TAX_PAYMENT')
+      ?formatSourceHeadSection(head.economicCode)+' — '+(bn?head.nameBn:head.nameEn)
+      :tr('Payment head unavailable','পেমেন্ট খাত পাওয়া যায়নি')+' · '+recordedActivityCategoryLabel(row.serviceCode,language);
+  };
   const chooseCase=(card:ReceivedPaymentCard,kind:'report'|'correction')=>{
+    if(!active)scroll.current=list.current?.closest<HTMLElement>('.taxpay-modal__body')?.scrollTop??scroll.current;
     if(card.rows.length===1){dispatchCase(card.rows[0],kind);return;}
     setCaseEventId('');setCaseTarget({card,kind});
   };
@@ -80,7 +89,7 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
   return <TaxPayModal title={caseTarget?tr(caseTarget.kind==='report'?'Report Payment':'Apply for Correction',caseTarget.kind==='report'?'পেমেন্ট রিপোর্ট করুন':'সংশোধনের আবেদন'):active?category(active):title} className={active&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal'}
     onClose={onDismiss} onBack={caseTarget?()=>setCaseTarget(null):active?back:undefined} backLabel={tr('Back','ফিরে যান')}
     closeIconLabel={tr('Close modal','বন্ধ করুন')} hideFooter={caseTarget?false:!active||!receipt} footer={caseTarget?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>setCaseTarget(null)}>{tr('Cancel','বাতিল করুন')}</button><button type="button" className="receipt-view__action receipt-view__action--primary" disabled={!caseEventId} onClick={()=>{const row=caseTarget.card.rows.find(row=>row.eventId===caseEventId);if(row)dispatchCase(row,caseTarget.kind);}}>{tr('Continue','চালিয়ে যান')}</button></div>:<></>}>
-    {caseTarget?<fieldset className="space-y-3" data-testid="received-payment-case-target"><legend className="mb-3 font-semibold">{tr('Select the payment item for this request','এই অনুরোধের জন্য পেমেন্ট আইটেম নির্বাচন করুন')}</legend>{caseTarget.card.rows.map(row=><label key={row.eventId} className="flex cursor-pointer items-start gap-3 rounded-lg border border-taxpay-border p-3"><input type="radio" name="received-payment-case-target" checked={caseEventId===row.eventId} onChange={()=>setCaseEventId(row.eventId)}/><span className="min-w-0 flex-1 space-y-1 text-sm"><span className="block font-medium">{receivedPaymentHeadLabel(row,language)}</span><span className="block">{row.assessmentYear} · {receivedPaymentNoticePresentation(row,language).amount}</span></span></label>)}</fieldset>:!active?<div ref={list} className="space-y-3" data-testid="received-payment-card-list">
+    {caseTarget?<fieldset className="space-y-3" data-testid="received-payment-case-target"><legend className="mb-3 font-semibold">{tr('Select the payment item for this request','এই অনুরোধের জন্য পেমেন্ট আইটেম নির্বাচন করুন')}</legend>{caseTarget.card.rows.map(row=><label key={row.eventId} className="flex cursor-pointer items-start gap-3 rounded-lg border border-taxpay-border p-3"><input type="radio" name="received-payment-case-target" checked={caseEventId===row.eventId} onChange={()=>setCaseEventId(row.eventId)}/><span className="min-w-0 flex-1 space-y-1 text-sm"><span className="block font-medium">{caseHead(row)}</span><span className="block">{row.assessmentYear} · {receivedPaymentNoticePresentation(row,language).amount}</span></span></label>)}</fieldset>:!active?<div ref={list} className="space-y-3" data-testid="received-payment-card-list">
       <p className="text-sm text-taxpay-muted">{tr('Review your received payments below.','নিচে আপনার প্রাপ্ত পেমেন্ট দেখুন।')}</p>
       <p className="text-xs text-taxpay-muted">{tr('Recorded payments do not confirm Treasury settlement or tax credit.','নথিভুক্ত পেমেন্ট ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত করে না।')}</p>
       {cards.map(card=><article key={card.paymentId} className="space-y-2 rounded-xl border border-taxpay-border p-3" data-testid="received-payment-card">
