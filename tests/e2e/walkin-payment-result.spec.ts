@@ -78,7 +78,7 @@ test('parallel Walk-in result offers a guest challan before optional account ben
   await expect(offer).toContainText('Payment Certificates');
   await expect(offer).toContainText('previous payment records and challans');
   await expect(offer).toContainText('payment history');
-  await expect(offer.getByRole('button', {name:'Log In'})).toBeVisible();
+  await expect(offer.getByRole('button', {name:'Login',exact:true})).toBeVisible();
   await expect(offer.getByRole('button', {name:'Continue without Login'})).toBeVisible();
   await expect(dialog.getByRole('button', {name:'Payment Certificate',exact:true})).toHaveCount(1);
   await expect(dialog.getByRole('button', {name:/View receipt|Print receipt/})).toHaveCount(0);
@@ -98,6 +98,6 @@ test('guest result invitation navigates to existing sign-in, with no automatic p
   await stubCompletedWalkIn(page);
   const dialog = await reachWalkInResult(page, 'en');
   await expect(dialog.getByTestId('walkin-result-benefits')).toContainText('not automatically linked');
-  await dialog.getByTestId('walkin-result-benefits').getByRole('button', {name:'Log In'}).click();
-  await expect(page.getByRole('dialog', {name:/Sign In To Your .* Account/})).toBeVisible();
+  await dialog.getByTestId('walkin-result-benefits').getByRole('button', {name:'Login',exact:true}).click();
+  await expect(page.getByRole('dialog', {name:'Login to your sohojkor account'})).toBeVisible();
 });

@@ -201,7 +201,22 @@ try{
       await payer.locator('#gift-review-payer-name').fill('Sample Payer');
       await payer.locator('#gift-review-phone').fill('01712345678');
       await payer.locator('#gift-review-email').fill('sample@example.com');
-      await payer.locator('#gift-tax-final-remarks').fill('Gift Tax production UX acceptance only');
+      const remarksField=payer.locator('#gift-tax-final-remarks');
+      const unit=bn?'ক':'a';
+      await expect(payer.locator('#gift-remarks-limit')).toContainText(bn?'৪৫০':'450');
+      for(const length of [449,450,451]){
+        const value=unit.repeat(length-1)+'🙂';
+        await remarksField.fill(value);
+        await expect(remarksField).toHaveValue(value);
+        await expect(remarksField).toHaveAttribute('aria-invalid',length===451?'true':'false');
+      }
+      const finalPreview=gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'});
+      await finalPreview.click();
+      await expect(payer).toBeVisible();
+      await expect(remarksField).toBeFocused();
+      await expect(remarksField).toHaveValue(unit.repeat(450)+'🙂');
+      await remarksField.fill('Gift Tax production UX acceptance only');
+      console.log('PASS: deployed Gift Tax 449/450/451 Unicode code point limits and retained invalid input '+sample.name);
       await expect(payer.locator('#gift-review-reference')).toHaveCount(0);
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
       const review=gift.getByTestId('gift-tax-review');

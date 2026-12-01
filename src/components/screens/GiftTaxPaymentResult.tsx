@@ -189,7 +189,7 @@ export function GiftTaxPaymentResult({
         </ul>
         <div className="walkin-result-benefits__actions">
           <button type="button" className="walkin-postpayment-login__signin" onClick={onLogin}>
-            {t('Log In','সাইন ইন')}<ArrowRight size={16} aria-hidden="true"/>
+            {t('Login','সাইন ইন')}<ArrowRight size={16} aria-hidden="true"/>
           </button>
           <button type="button" className="walkin-postpayment-login__skip"
             onClick={()=>setSkipAccount(true)}>

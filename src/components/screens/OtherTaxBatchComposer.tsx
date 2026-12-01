@@ -4,7 +4,7 @@ import { SuggestedAmountInfo } from '../ui/SuggestedAmountInfo';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { paymentAmountSuggestionFor } from '../../services/paymentAmountSuggestions';
 import type { DemoUserId } from '../../data/demoUsers';
-import { V11_SOURCE_HEADS } from '../../data/v11SourceHeads';
+import { V11_SOURCE_HEADS, formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
 import { BLOCKED_HEAD_IDS } from '../../data/paymentHeads';
 import { fitsCombinedAllocationCapacity, MAX_COMBINED_ALLOCATIONS } from '../../services/otherTaxCombinedPayment';
@@ -200,7 +200,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
       {frequentHeads.map(head =>
         <button key={head.id} type="button" data-frequent-head-id={head.id}
           onClick={() => openFrequentHead(head.id)}>
-          <span className="other-tax-frequent-head__copy"><small>{head.codeEn}</small>
+          <span className="other-tax-frequent-head__copy"><small>{formatSourceHeadSection(head.codeEn)}</small>
             <span>{bn ? head.bn || head.en : head.en}</span></span>
           <ChevronRight size={15} aria-hidden="true" />
         </button>
@@ -485,7 +485,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                             aria-label={tx('Select', 'নির্বাচন করুন') + ' ' + head.codeEn + ' — ' + head.en} />
                           <span className="min-w-0 text-sm">
                             <span className="block text-taxpay-dark">
-                              <strong className="font-mono-plex">{head.codeEn}</strong> — {bn ? head.bn || head.en : head.en}
+                              <strong className="font-mono-plex">{formatSourceHeadSection(head.codeEn)}</strong> — {bn ? head.bn || head.en : head.en}
                             </span>
                             {head.bn && <span lang={bn ? 'en' : 'bn'} className="block text-xs text-slate-600 mt-1">
                               {bn ? head.en : head.bn}

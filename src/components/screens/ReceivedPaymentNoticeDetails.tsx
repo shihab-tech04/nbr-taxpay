@@ -16,9 +16,9 @@ export function ReceivedPaymentNoticeDetails({notice,language,variant='notice'}:
     <div><dt>{bn?'যার মাধ্যমে পরিশোধ করা হয়েছে':'Facilitated by'}</dt><dd>{details.payer}</dd></div>
     <div><dt>{bn?'করের ধরন':'Tax type'}</dt><dd>{details.category}</dd></div>
     <div><dt>{bn?'করবর্ষ':'Assessment Year'}</dt><dd>{details.year}</dd></div>
-    <div><dt>{bn?'পেমেন্টের পরিমাণ':'Payment amount'}</dt><dd className="font-semibold">{details.amount}</dd></div>
+    <div><dt>{bn?'পেমেন্টের পরিমাণ':'Payment amount'}</dt><dd className="mt-1 break-words"><span data-testid="received-notice-amount" className="text-xl font-semibold tabular-nums">{details.amount}</span></dd></div>
     <div><dt>{bn?'পেমেন্ট রেফারেন্স নম্বর':'Payment reference number'}</dt><dd className="break-all">{details.reference}</dd></div>
     <div><dt>{bn?'তারিখ ও সময়':'Date and time'}</dt><dd><time dateTime={notice.createdAt}>{details.dateTime}</time></dd></div>
-    <div><dt>{bn?'পেমেন্টের অবস্থা':'Payment status'}</dt><dd>{details.status}</dd></div>
+    <div><dt>{bn?'পেমেন্টের অবস্থা':'Payment status'}</dt><dd><span data-testid="received-notice-status" className="mt-1 inline-flex max-w-full rounded-full border border-taxpay-border px-3 py-1 text-sm font-medium text-taxpay-text">{details.status}</span></dd></div>
   </dl>;
 }

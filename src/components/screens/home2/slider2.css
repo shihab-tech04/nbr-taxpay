@@ -122,7 +122,7 @@
       color-mix(in srgb,var(--slider2-bg) 62%,transparent) 50%,transparent 65%);
   }
   .home2-import-root .home2-slider2__actions {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+    display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
     margin-top:auto;padding:6px;border-radius:18px;background:rgb(255 255 255 / 75%);
     box-shadow:0 10px 30px -12px rgba(74,61,16,.45);backdrop-filter:blur(8px);
   }

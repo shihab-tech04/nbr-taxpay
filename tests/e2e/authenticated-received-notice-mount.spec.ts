@@ -85,6 +85,13 @@ for (const language of ['en', 'bn'] as const) {
       await expect(popup.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
       await expect(popup).toContainText(confirmed?(bangla?'সম্পন্ন (সিমুলেটেড)':'Completed (simulated)'):(bangla?'নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়':'Recorded — settlement not confirmed'));
       if(confirmed){await expect(popup).toContainText('Recorded payer');await expect(popup).toContainText(bangla?'দানকর':'Gift Tax');}
+      const amount=popup.getByTestId('received-notice-amount');
+      const status=popup.getByTestId('received-notice-status');
+      await expect(amount).toBeVisible();
+      await expect(status).toBeVisible();
+      expect(await amount.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(20);
+      expect(await status.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
+      expect(await status.evaluate(el=>parseFloat(getComputedStyle(el).borderRadius))).toBeGreaterThanOrEqual(16);
       if(fixture===receivedFixtures[1]&&!bangla) await dialog.getByRole('button',{name:'Close modal',exact:true}).click();
       else await dialog.getByTestId('received-notice-close').click();
     }

@@ -55,7 +55,7 @@ test('the approved single modal progressively reveals all three choice groups an
 
 test('standalone login uses shared modal chrome, left heading, Back and full-width footer', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const dialog=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(dialog).toHaveClass(/taxpay-modal/);
   await expect(dialog.locator('.taxpay-modal__header')).toBeVisible();
   await expect(dialog.locator('.taxpay-modal__body .taxpayer-login-dialog--embedded')).toBeVisible();
@@ -66,10 +66,10 @@ test('standalone login uses shared modal chrome, left heading, Back and full-wid
   await expect(dialog.locator('.taxpayer-login-heading,.taxpayer-login-backdrop')).toHaveCount(0);
   await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeFocused();
   await expect(dialog.getByLabel('Password',{exact:true})).toBeVisible();
-  await expect(dialog.locator('.taxpay-modal__footer').getByRole('button',{name:'Sign In'})).toBeDisabled();
+  await expect(dialog.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeDisabled();
   await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
   await dialog.getByLabel('Password',{exact:true}).fill('user1');
-  await expect(dialog.locator('.taxpay-modal__footer').getByRole('button',{name:'Sign In'})).toBeEnabled();
+  await expect(dialog.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeEnabled();
   const actionWidths = await dialog.locator('.taxpayer-login-actions').evaluate(element => ({
     action: element.clientWidth,
     button: element.querySelector('button')!.clientWidth,
@@ -78,7 +78,7 @@ test('standalone login uses shared modal chrome, left heading, Back and full-wid
 });
 test('both login entry points use the identical reusable login modal variant', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const standalone = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const standalone = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(standalone).toHaveAttribute('data-public-service', 'login');
   await expect(standalone).toHaveClass(/taxpayer-login-modal/);
   const width = await standalone.evaluate(el => getComputedStyle(el).width);
@@ -87,7 +87,7 @@ test('both login entry points use the identical reusable login modal variant', a
     display: getComputedStyle(el).display,
     justify: getComputedStyle(el).justifyContent,
   }));
-  const standaloneButton = await standalone.getByRole('button',{name:'Sign In'}).evaluate(el => ({
+  const standaloneButton = await standalone.getByRole('button',{name:'Login'}).evaluate(el => ({
     height: Math.round(el.getBoundingClientRect().height),
     width: Math.round(el.getBoundingClientRect().width),
   }));
@@ -101,11 +101,11 @@ test('both login entry points use the identical reusable login modal variant', a
   await payment.locator('[data-payment-entry="TAX_WITH_RETURN"]').click();
   await payment.locator('[data-payment-access="ACCOUNT"]').click();
   await payment.getByRole('button', { name: 'Continue', exact: true }).click();
-  const embedded = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const embedded = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(embedded).toHaveAttribute('data-public-service', 'login');
   await expect(embedded).toHaveClass(/taxpayer-login-modal/);
   await expect(embedded.locator('.taxpay-modal__back')).toBeVisible();
-  await expect(embedded.locator('.taxpay-modal__footer').getByRole('button', { name: 'Sign In' })).toBeDisabled();
+  await expect(embedded.locator('.taxpay-modal__footer').getByRole('button', { name: 'Login' })).toBeDisabled();
   await expect.poll(() => embedded.evaluate(el => getComputedStyle(el).width)).toBe(width);
   expect(await embedded.locator('.taxpay-modal__body').evaluate(el => getComputedStyle(el).padding)).toBe(padding);
   await expect(embedded.locator('.taxpayer-login-actions')).toHaveCount(1);
@@ -115,7 +115,7 @@ test('both login entry points use the identical reusable login modal variant', a
     display: getComputedStyle(el).display,
     justify: getComputedStyle(el).justifyContent,
   }))).toEqual(standaloneFooter);
-  const embeddedButton = await embedded.getByRole('button',{name:'Sign In'}).evaluate(el => ({
+  const embeddedButton = await embedded.getByRole('button',{name:'Login'}).evaluate(el => ({
     height: Math.round(el.getBoundingClientRect().height),
     width: Math.round(el.getBoundingClientRect().width),
   }));
@@ -130,14 +130,14 @@ test('homepage Login and payment journey account login use the same modal chrome
   await page.goto('/?action=landing');
   if (page.viewportSize()!.width <= 900) {
     await page.getByRole('button',{name:'Open menu'}).click();
-    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Sign in'}).click();
+    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Login'}).click();
   } else {
     await page.locator('.public-home-header__tools .public-home-login-link--desktop').click();
   }
-  const standalone=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const standalone=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(standalone.locator('.taxpay-modal__header')).toBeVisible();
   await expect(standalone.locator('.taxpay-modal__body .taxpayer-login-dialog--embedded')).toBeVisible();
-  await expect(standalone.locator('.taxpay-modal__footer').getByRole('button',{name:'Sign In'})).toBeVisible();
+  await expect(standalone.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeVisible();
   await standalone.getByRole('button',{name:'Close modal'}).click();
   await openLegacyTaxServiceChoice(page);
   const payment=page.getByRole('dialog',{name:'Pay Tax'});
@@ -146,10 +146,10 @@ test('homepage Login and payment journey account login use the same modal chrome
   await payment.locator('[data-payment-access="ACCOUNT"]').click();
   await payment.getByRole('button',{name:'Continue',exact:true}).click();
   // The shared modal stays mounted but its accessible name changes with the workflow step.
-  const paymentLogin=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
-  await expect(paymentLogin.locator('.taxpay-modal__title')).toContainText('Sign In To Your Sohojkor Account');
+  const paymentLogin=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+  await expect(paymentLogin.locator('.taxpay-modal__title')).toContainText('Login to your sohojkor account');
   await expect(paymentLogin.locator('.taxpay-modal__body .taxpayer-login-dialog--embedded')).toBeVisible();
-  await expect(paymentLogin.locator('.taxpay-modal__footer').getByRole('button',{name:'Sign In'})).toBeDisabled();
+  await expect(paymentLogin.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeDisabled();
   await expect(paymentLogin.locator('.taxpay-modal__back')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await paymentLogin.locator('.taxpay-modal__back').click();
@@ -229,7 +229,7 @@ test('single modal expands when groups are revealed and respects reduced motion'
 
 test('standalone sign-in Back returns to the public landing page without a second dialog', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const dialog = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(dialog.getByRole('button', { name: 'Back' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Back' }).click();
   await expect(page.locator('.taxpay-modal')).toHaveCount(0);

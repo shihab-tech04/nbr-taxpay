@@ -11,6 +11,9 @@ import {
 import { useTaxState } from '../../services/taxState';
 import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
+import { formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
+import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { PaymentCategory, ChallanReceipt, PaymentLineItem } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
 import { ReceiptView } from '../common/ReceiptView';
@@ -86,17 +89,6 @@ export const PaymentWizard: React.FC = () => {
     </div>
   );
 
-  // Avoid presenting the old Ordinance payment-head code as a current Income Tax Act section.
-  // The correct current-law section depends on filing facts, not AY alone.
-  const returnLawLabel = bn
-    ? '১৭৪ — রিটার্নের সাথে কর (বিলম্বিত রিটার্ন)'
-    : '174 — Tax with return (late filing)';
-  // Display reference only. Section 173 governs on-time return payment.
-  // Filing-date applicability and the late-return calculation are not inferred from this screen.
-  const returnLawNote = bn
-    ? 'সময়মতো রিটার্নের ক্ষেত্রে ধারা ১৭৩ প্রযোজ্য; প্রযোজ্যতা যাচাই ছাড়া ধারা ১৭৪ প্রয়োগ করবেন না।'
-    : 'Section 173 applies to on-time returns; section 174 applies to late returns. Filing-date applicability is not determined here.';
-
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Initial category from params if any
@@ -115,6 +107,7 @@ export const PaymentWizard: React.FC = () => {
   const [surchargeAmount, setSurchargeAmount] = useState<number>(0);
   const [interestAmount, setInterestAmount] = useState<number>(0);
   const [note, setNote] = useState('');
+  const remarksValid = isPaymentRemarksValid(note);
 
   // Gateway
   const [paymentMethod, setPaymentMethod] = useState<'BKASH' | 'NAGAD' | 'ROCKET' | 'SONALI_E_SHEBA' | 'A_CHALLAN_CARD' | 'BEFTN_RTGS'>('BKASH');
@@ -159,7 +152,15 @@ export const PaymentWizard: React.FC = () => {
     setStep(2);
   };
 
+  const rejectInvalidRemarks = () => {
+    if (remarksValid) return false;
+    setErrorMessage(paymentRemarksLimitMessage(language));
+    document.getElementById('wizard-payment-reference')?.focus();
+    return true;
+  };
+
   const handleStep2Next = () => {
+    if (rejectInvalidRemarks()) return;
     if (totalAmount <= 0) {
       setErrorMessage(t.positive);
       return;
@@ -169,6 +170,7 @@ export const PaymentWizard: React.FC = () => {
   };
 
   const handleExecutePayment = () => {
+    if (rejectInvalidRemarks()) { setStep(2); return; }
     setIsProcessing(true);
     setErrorMessage('');
 
@@ -382,7 +384,7 @@ export const PaymentWizard: React.FC = () => {
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-mono-plex font-bold text-taxpay-dark">
-                            {category === 'TAX_WITH_RETURN' ? (bn ? 'ধারা ১৭৩ / ১৭৪' : 's.173 / s.174') : head.economicCode}
+                            {formatSourceHeadSection(head.economicCode)}
                           </span>
                           <span className="font-semibold text-slate-800">
                             {bn ? head.nameBn : head.nameEn}
@@ -396,7 +398,7 @@ export const PaymentWizard: React.FC = () => {
                         </div>
                         {!bn && <div className="text-sm text-slate-500 font-bengali">{head.nameBn}</div>}
                         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                          <span>{category === 'TAX_WITH_RETURN' ? (bn ? 'প্রযোজ্য ধারা' : 'Applicable section') : (bn ? 'মূল নথির খাত-কোড' : 'Source head code')}: <strong>{category === 'TAX_WITH_RETURN' ? '173 / 174' : head.economicCode}</strong></span>
+                          <span>{bn ? 'মূল নথির খাত-কোড' : 'Source head code'}: <strong>{head.economicCode}</strong></span>
                         </div>
                         {head.rateNote && (
                           <div className="text-sm text-emerald-800 font-medium">
@@ -444,10 +446,10 @@ export const PaymentWizard: React.FC = () => {
               </h3>
               <div data-testid="wizard-return-tax-head-inline" className="text-sm text-slate-700">
                 <strong className="font-mono-plex text-taxpay-dark">
-                  {category === 'TAX_WITH_RETURN' ? returnLawLabel : `${selectedHead?.economicCode} — ${bn ? selectedHead?.nameBn : selectedHead?.nameEn}`}
+                  {formatSourceHeadSection(selectedHead?.economicCode)} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}
                 </strong>
                 <span className="ml-2 text-slate-600">· {t.year}: {assessmentYear}</span>
-                {category === 'TAX_WITH_RETURN' && <p className="mt-1 text-xs text-slate-600">{returnLawNote}</p>}
+                {selectedHead && <PaymentHeadLawInfo headId={selectedHead.id} sourceCode={selectedHead.economicCode} headName={bn ? selectedHead.nameBn : selectedHead.nameEn} language={language} />}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-sm">
                 <div>
@@ -511,9 +513,12 @@ export const PaymentWizard: React.FC = () => {
                   type="text"
                   placeholder={t.referencePlaceholder}
                   value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  aria-invalid={!remarksValid}
+                  aria-describedby="wizard-payment-remarks-limit"
+                  onChange={(e) => { setNote(e.target.value); setErrorMessage(''); }}
                   className="w-full px-3 py-1.5 text-sm rounded border border-slate-300"
                 />
+                <p id="wizard-payment-remarks-limit" className={remarksValid?'mt-1 text-xs text-slate-600':'mt-1 text-xs text-rose-700'}>{paymentRemarksLimitMessage(language)}</p>
               </div>
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
@@ -570,7 +575,7 @@ export const PaymentWizard: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-slate-500 block">{t.headCode}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark">{category === 'TAX_WITH_RETURN' ? returnLawLabel : selectedHead?.economicCode}</strong>
+                  <strong className="font-mono-plex text-taxpay-dark">{formatSourceHeadSection(selectedHead?.economicCode)}{category === 'TAX_WITH_RETURN' && ` — ${bn ? selectedHead?.nameBn : selectedHead?.nameEn}`}</strong>
                 </div>
               </div>
 

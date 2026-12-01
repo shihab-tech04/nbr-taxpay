@@ -122,7 +122,7 @@ test('public mobile header stays in shared Korbritto shell without account imper
  await header.getByRole('button',{name:'Open menu'}).click();
  const sheet=page.getByRole('dialog',{name:'Services & menu'});
  await expect(sheet.getByRole('button',{name:'Help'})).toBeVisible();
- await expect(sheet.getByRole('button',{name:'Sign in'})).toBeVisible();
+ await expect(sheet.getByRole('button',{name:'Login'})).toBeVisible();
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
  await expect(sheet.getByRole('button',{name:'Sign out'})).toHaveCount(0);
  await page.keyboard.press('Escape');
