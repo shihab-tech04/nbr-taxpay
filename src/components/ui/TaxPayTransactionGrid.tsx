@@ -22,7 +22,7 @@ export function TransactionPartyCell({parties,language,emptyLabel}:{parties:read
     <p className="font-medium text-taxpay-text" data-testid="transaction-party-primary">{maskTransactionName(first.name)}</p>
     {identifier&&<p className="text-xs tabular-nums text-taxpay-muted">{identifier}</p>}
     {first.secondary&&first.secondary!==identifier&&<p className="text-xs text-taxpay-muted">{first.secondary}</p>}
-    {hiddenCount>0&&<p className="text-xs font-medium text-taxpay-primary">{transactionMoreLabel(hiddenCount,language)}</p>}
+    {hiddenCount>0&&<p className="text-xs font-medium text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
   </div>;
 }
 
