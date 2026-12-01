@@ -259,7 +259,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         <div className="taxpayer-login-recovery-row">
           <p>{bn ? 'আপনার তথ্য ভুলে গেছেন?' : 'Forgot your details?'}</p>
           <button type="button" aria-expanded={showRecovery} aria-controls="taxpayer-login-recovery"
-            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover Account'}</button>
+            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover account'}</button>
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
           {bn ? `বর্তমান user1–${lastSelectableAccount} অ্যাকাউন্টগুলোর পাসওয়ার্ড তাদের ইউজার আইডির সমান।` : `For the current user1–${lastSelectableAccount} accounts, the password is the same as the User ID.`}
@@ -280,7 +280,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
             </div>
           </div>
           {embedded&&<button type="button" className="taxpayer-login-recovery-row"
-            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to sign in'}</button>}
+            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to Login'}</button>}
         </div>}
         {step==='success'&&<p className="text-sm font-semibold text-emerald-800" role="status" aria-live="polite">
           {bn?'সাইন ইন সফল হয়েছে। আপনার অ্যাকাউন্ট খোলা হচ্ছে…':'Sign-in successful. Opening your account…'}
@@ -301,7 +301,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
     title={title}
     onClose={close}
     onBack={step==='otp'?returnToCredentials:close}
-    backLabel={step==='otp'?(bn?'সাইন ইন-এ ফিরুন':'Back to sign in'):(bn ? 'ফিরুন' : 'Back')}
+    backLabel={step==='otp'?(bn?'সাইন ইন-এ ফিরুন':'Back to Login'):(bn ? 'ফিরুন' : 'Back')}
     closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
     className="taxpayer-login-modal"
     service="login"
