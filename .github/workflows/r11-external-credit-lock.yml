@@ -1,0 +1,97 @@
+name: R11 disposable external credit importer acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**external**.sql'
+      - 'tests/integration/externalLedgerCreditLockAcceptance.sql'
+      - '.github/workflows/r11-external-credit-lock.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**external**.sql'
+      - 'tests/integration/externalLedgerCreditLockAcceptance.sql'
+      - '.github/workflows/r11-external-credit-lock.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  disposable-credit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare PostgreSQL client and loopback port
+        env:
+          LOCAL_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          test -n "$LOCAL_PORT"
+          echo "PGPORT=$LOCAL_PORT" >> "$GITHUB_ENV"
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+      - name: Resolve committed CLI-generated migration
+        id: migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          migration="supabase/migrations/20261201030828_taxpay_external_credit_import_lock.sql"
+          test -f "$migration"
+          echo "migration=$migration" >> "$GITHUB_OUTPUT"
+      - name: Test actual migrations, importer privileges and owner isolation
+        run: psql -X -v ON_ERROR_STOP=1 -v candidate_path="${{ steps.migration.outputs.migration }}" -f tests/integration/externalLedgerCreditLockAcceptance.sql
+      - name: Verify concurrent imports cannot overcredit a source allocation
+        shell: bash
+        run: |
+          set -euo pipefail
+          # First transaction holds the allocation-specific lock while the second attempts a competing posting.
+          psql -X -v ON_ERROR_STOP=1 > "$RUNNER_TEMP/credit-first.log" 2>&1 <<'SQL' &
+          BEGIN;
+          SET LOCAL ROLE service_role;
+          INSERT INTO public.taxpay_external_credit_postings(payment_record_id,owner_uid,official_credit_reference,official_credit_source,credited_amount_minor,credited_at,verification_evidence_ref)
+          VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','11111111-1111-4111-8111-111111111111','LOCAL-RACE-1','LOCAL-TEST',7000,now(),'local-only');
+          SELECT pg_sleep(4);
+          COMMIT;
+          SQL
+          first=$!
+          locked=f
+          for i in $(seq 1 30); do
+            locked=$(psql -X -Atqc "select exists(select 1 from pg_locks where locktype='advisory' and granted)")
+            if [ "$locked" = t ]; then break; fi
+            sleep 0.1
+          done
+          test "$locked" = t
+          if psql -X -v ON_ERROR_STOP=1 > "$RUNNER_TEMP/credit-second.log" 2>&1 <<'SQL'
+          SET ROLE service_role;
+          INSERT INTO public.taxpay_external_credit_postings(payment_record_id,owner_uid,official_credit_reference,official_credit_source,credited_amount_minor,credited_at,verification_evidence_ref)
+          VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','11111111-1111-4111-8111-111111111111','LOCAL-RACE-2','LOCAL-TEST',4000,now(),'local-only');
+          SQL
+          then
+            wait "$first"
+            echo 'Competing overcredit unexpectedly succeeded' >&2
+            exit 1
+          fi
+          wait "$first"
+          grep -F 'External credit exceeds recorded source amount' "$RUNNER_TEMP/credit-second.log"
+          test "$(psql -X -Atqc "select sum(credited_amount_minor) from public.taxpay_external_credit_postings where payment_record_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3'")" = 7000
+          echo 'PASS concurrent importer serialized on allocation; second overcredit rejected'
