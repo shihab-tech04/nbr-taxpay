@@ -102,7 +102,33 @@ BEGIN
   IF NOT denied THEN RAISE EXCEPTION 'Payer unexpectedly authorized via recipient API'; END IF;
   IF (SELECT data FROM demo_payment.story_payments WHERE id=payment_id) IS DISTINCT FROM before_data
   THEN RAISE EXCEPTION 'Certificate retrieval changed source payment'; END IF;
-  RAISE NOTICE 'PASS actual preview capability RPC and recipient certificate isolation';
+  event2:=payment_id::text||':allocation:1';
+  event3:=payment_id::text||':allocation:2';
+  ack:=public.taxpay_demo_received_notice_state(recipient2_hash,'dismiss',event2);
+  IF ack->>'isRead' IS DISTINCT FROM 'false' OR ack->>'isDismissed' IS DISTINCT FROM 'true'
+    THEN RAISE EXCEPTION 'Preview dismissal marked register read'; END IF;
+  ack:=public.taxpay_demo_received_notice_state(recipient2_hash,'mark-read',event2);
+  IF ack->>'isRead' IS DISTINCT FROM 'true' OR ack->>'isDismissed' IS DISTINCT FROM 'true'
+    THEN RAISE EXCEPTION 'Preview independent read failed'; END IF;
+  ack:=public.taxpay_demo_received_notice_state(recipient2_hash,'mark-unread',event2);
+  IF ack->>'isRead' IS DISTINCT FROM 'false' OR ack->>'isDismissed' IS DISTINCT FROM 'true'
+    THEN RAISE EXCEPTION 'Preview unread reopened popup'; END IF;
+  notice2:=public.taxpay_demo_received_notice_state(recipient2_hash,'list');
+  notice3:=public.taxpay_demo_received_notice_state(recipient3_hash,'list');
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(notice2->'items') a
+       WHERE a->>'eventId'=event2 AND a->>'isDismissed'='true' AND a->>'isRead'='false')
+    OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(notice3->'items') a
+       WHERE a->>'eventId'=event3 AND a->>'isDismissed'='false' AND a->>'isRead'='false')
+  THEN RAISE EXCEPTION 'Preview independent state reload or isolation failed'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.taxpay_demo_received_notice_state(recipient3_hash,'mark-unread',event2);
+  EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-preview-account state change accepted'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.taxpay_demo_received_notice_state(payer_hash,'dismiss',event2);
+  EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Payer dismissal accepted'; END IF;
+  RAISE NOTICE 'PASS actual preview capability RPC, recipient certificate isolation and independent popup state';
 END;
 $demo_recipient_notice$;
 -- Keep the disposable fixture only for the subsequent loopback Edge test.

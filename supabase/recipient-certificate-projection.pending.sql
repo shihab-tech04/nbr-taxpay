@@ -328,4 +328,218 @@ $preview$;
 REVOKE ALL ON FUNCTION public.taxpay_demo_received_payment_certificate(text,uuid)
   FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.taxpay_demo_received_payment_certificate(text,uuid) TO service_role;
+
+-- Independent popup dismissal vs register read state. Never modify payments.
+-- Existing ACK rows are a legacy mixed-state history: seed dismissal once to
+-- preserve the previous no-repeat behavior. Subsequent read/unread actions
+-- cannot create or remove dismissal records.
+
+DO $state_init$
+BEGIN
+  IF to_regclass('taxpay_guest_private.account_received_payment_popup_dismissal') IS NULL THEN
+    CREATE TABLE taxpay_guest_private.account_received_payment_popup_dismissal (
+      owner_uid uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+      event_id text NOT NULL CHECK (length(event_id) BETWEEN 1 AND 200),
+      dismissed_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (owner_uid,event_id)
+    );
+    INSERT INTO taxpay_guest_private.account_received_payment_popup_dismissal(owner_uid,event_id,dismissed_at)
+      SELECT owner_uid,event_id,acknowledged_at FROM taxpay_guest_private.account_received_payment_notice_ack;
+  END IF;
+END;
+$state_init$;
+ALTER TABLE taxpay_guest_private.account_received_payment_popup_dismissal ENABLE ROW LEVEL SECURITY;
+ALTER TABLE taxpay_guest_private.account_received_payment_popup_dismissal FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON taxpay_guest_private.account_received_payment_popup_dismissal FROM PUBLIC,anon,authenticated,service_role;
+
+-- The existing authorized feed remains the sole source of eligibility.
+-- No caller-supplied recipient identity, TIN, allocation or amount is trusted.
+CREATE OR REPLACE FUNCTION public.taxpay_account_received_notice_state(
+  p_action text DEFAULT 'list', p_event_id text DEFAULT NULL,
+  p_offset integer DEFAULT 0, p_limit integer DEFAULT 100
+) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=''
+AS $state$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_page jsonb;
+  v_items jsonb;
+  v_offset integer:=0;
+  v_total integer;
+  v_count integer;
+  v_expected integer;
+  v_read timestamptz;
+  v_dismissed timestamptz;
+  v_found boolean:=false;
+BEGIN
+  IF p_action IS NULL OR p_action NOT IN ('list','dismiss','mark-read','mark-unread')
+    OR p_offset IS NULL OR p_offset NOT BETWEEN 0 AND 100000
+    OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 100
+    OR (p_action<>'list' AND (p_event_id IS NULL OR length(p_event_id) NOT BETWEEN 1 AND 200))
+  THEN RAISE EXCEPTION 'INVALID_NOTICE_REQUEST'; END IF;
+
+  -- This also validates the confirmed Auth identity or active capability.
+  IF p_action='list' THEN
+    v_page:=public.taxpay_account_received_payment_notices('list',NULL,p_offset,p_limit);
+  ELSE
+    v_page:=public.taxpay_account_received_payment_notices('list',NULL,0,100);
+  END IF;
+
+  IF v_actor IS NULL THEN RAISE EXCEPTION 'NOTICE_NOT_FOUND' USING ERRCODE='42501'; END IF;
+
+  IF p_action='list' THEN
+    SELECT coalesce(jsonb_agg(
+      item.value||jsonb_build_object('isDismissed',d.dismissed_at IS NOT NULL,'dismissedAt',d.dismissed_at)
+      ORDER BY item.ordinality),'[]'::jsonb)
+      INTO v_items
+      FROM jsonb_array_elements(v_page->'items') WITH ORDINALITY item(value,ordinality)
+      LEFT JOIN taxpay_guest_private.account_received_payment_popup_dismissal d
+        ON d.owner_uid=v_actor AND d.event_id=item.value->>'eventId';
+    RETURN v_page||jsonb_build_object('items',v_items);
+  END IF;
+
+  -- Verify exact event membership using bounded owner-scoped pages. Failure
+  -- or a changed feed aborts without changing either persisted state.
+  LOOP
+    v_total:=(v_page->>'total')::integer;
+    v_count:=jsonb_array_length(v_page->'items');
+    IF v_expected IS NULL THEN v_expected:=v_total; END IF;
+    IF v_total IS NULL OR v_total<0 OR v_total>10000 OR v_total IS DISTINCT FROM v_expected
+       OR (v_page->>'offset')::integer IS DISTINCT FROM v_offset
+       OR v_count IS NULL OR v_count>100 OR v_offset+v_count>v_total
+    THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_SCOPE_CHANGED'; END IF;
+    SELECT EXISTS (SELECT 1 FROM jsonb_array_elements(v_page->'items') item(value)
+      WHERE item.value->>'eventId'=p_event_id) INTO v_found;
+    EXIT WHEN v_found OR v_offset+v_count=v_total;
+    IF v_count=0 THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_SCOPE_CHANGED'; END IF;
+    v_offset:=v_offset+v_count;
+    v_page:=public.taxpay_account_received_payment_notices('list',NULL,v_offset,100);
+  END LOOP;
+  IF NOT v_found THEN RAISE EXCEPTION 'NOTICE_NOT_FOUND' USING ERRCODE='42501'; END IF;
+
+  IF p_action='dismiss' THEN
+    INSERT INTO taxpay_guest_private.account_received_payment_popup_dismissal(owner_uid,event_id)
+      VALUES(v_actor,p_event_id) ON CONFLICT (owner_uid,event_id) DO NOTHING;
+  ELSIF p_action='mark-read' THEN
+    PERFORM public.taxpay_account_received_payment_notices('ack',p_event_id,0,100);
+  ELSE
+    DELETE FROM taxpay_guest_private.account_received_payment_notice_ack
+      WHERE owner_uid=v_actor AND event_id=p_event_id;
+  END IF;
+  SELECT a.acknowledged_at INTO v_read FROM taxpay_guest_private.account_received_payment_notice_ack a
+    WHERE a.owner_uid=v_actor AND a.event_id=p_event_id;
+  SELECT d.dismissed_at INTO v_dismissed FROM taxpay_guest_private.account_received_payment_popup_dismissal d
+    WHERE d.owner_uid=v_actor AND d.event_id=p_event_id;
+  RETURN jsonb_build_object('eventId',p_event_id,
+    'isRead',v_read IS NOT NULL,'acknowledgedAt',v_read,
+    'isDismissed',v_dismissed IS NOT NULL,'dismissedAt',v_dismissed);
+END;
+$state$;
+REVOKE ALL ON FUNCTION public.taxpay_account_received_notice_state(text,text,integer,integer) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.taxpay_account_received_notice_state(text,text,integer,integer) TO authenticated;
+
+DO $state_init$
+BEGIN
+  IF to_regclass('taxpay_guest_private.demo_received_payment_popup_dismissal') IS NULL THEN
+    CREATE TABLE taxpay_guest_private.demo_received_payment_popup_dismissal (
+      demo_id text NOT NULL REFERENCES taxpay_guest_private.demo_profiles(demo_id) ON DELETE CASCADE,
+      event_id text NOT NULL CHECK (length(event_id) BETWEEN 1 AND 200),
+      dismissed_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (demo_id,event_id)
+    );
+    INSERT INTO taxpay_guest_private.demo_received_payment_popup_dismissal(demo_id,event_id,dismissed_at)
+      SELECT demo_id,event_id,acknowledged_at FROM taxpay_guest_private.demo_received_payment_notice_ack;
+  END IF;
+END;
+$state_init$;
+ALTER TABLE taxpay_guest_private.demo_received_payment_popup_dismissal ENABLE ROW LEVEL SECURITY;
+ALTER TABLE taxpay_guest_private.demo_received_payment_popup_dismissal FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON taxpay_guest_private.demo_received_payment_popup_dismissal FROM PUBLIC,anon,authenticated,service_role;
+
+-- The existing authorized feed remains the sole source of eligibility.
+-- No caller-supplied recipient identity, TIN, allocation or amount is trusted.
+CREATE OR REPLACE FUNCTION public.taxpay_demo_received_notice_state(
+  p_capability_hash text, p_action text DEFAULT 'list', p_event_id text DEFAULT NULL,
+  p_offset integer DEFAULT 0, p_limit integer DEFAULT 100
+) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=''
+AS $state$
+DECLARE
+  v_actor text;
+  v_page jsonb;
+  v_items jsonb;
+  v_offset integer:=0;
+  v_total integer;
+  v_count integer;
+  v_expected integer;
+  v_read timestamptz;
+  v_dismissed timestamptz;
+  v_found boolean:=false;
+BEGIN
+  IF p_action IS NULL OR p_action NOT IN ('list','dismiss','mark-read','mark-unread')
+    OR p_offset IS NULL OR p_offset NOT BETWEEN 0 AND 100000
+    OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 100
+    OR (p_action<>'list' AND (p_event_id IS NULL OR length(p_event_id) NOT BETWEEN 1 AND 200))
+  THEN RAISE EXCEPTION 'INVALID_NOTICE_REQUEST'; END IF;
+
+  -- This also validates the confirmed Auth identity or active capability.
+  IF p_action='list' THEN
+    v_page:=public.taxpay_demo_received_payment_notices(p_capability_hash,'list',NULL,p_offset,p_limit);
+  ELSE
+    v_page:=public.taxpay_demo_received_payment_notices(p_capability_hash,'list',NULL,0,100);
+  END IF;
+  SELECT d.demo_id INTO v_actor FROM taxpay_guest_private.demo_profiles d
+    WHERE encode(extensions.digest(convert_to(d.capability_token,'UTF8'),'sha256'),'hex')=p_capability_hash;
+  IF v_actor IS NULL THEN RAISE EXCEPTION 'NOTICE_NOT_FOUND' USING ERRCODE='42501'; END IF;
+  IF v_actor IS NULL THEN RAISE EXCEPTION 'NOTICE_NOT_FOUND' USING ERRCODE='42501'; END IF;
+
+  IF p_action='list' THEN
+    SELECT coalesce(jsonb_agg(
+      item.value||jsonb_build_object('isDismissed',d.dismissed_at IS NOT NULL,'dismissedAt',d.dismissed_at)
+      ORDER BY item.ordinality),'[]'::jsonb)
+      INTO v_items
+      FROM jsonb_array_elements(v_page->'items') WITH ORDINALITY item(value,ordinality)
+      LEFT JOIN taxpay_guest_private.demo_received_payment_popup_dismissal d
+        ON d.demo_id=v_actor AND d.event_id=item.value->>'eventId';
+    RETURN v_page||jsonb_build_object('items',v_items);
+  END IF;
+
+  -- Verify exact event membership using bounded owner-scoped pages. Failure
+  -- or a changed feed aborts without changing either persisted state.
+  LOOP
+    v_total:=(v_page->>'total')::integer;
+    v_count:=jsonb_array_length(v_page->'items');
+    IF v_expected IS NULL THEN v_expected:=v_total; END IF;
+    IF v_total IS NULL OR v_total<0 OR v_total>10000 OR v_total IS DISTINCT FROM v_expected
+       OR (v_page->>'offset')::integer IS DISTINCT FROM v_offset
+       OR v_count IS NULL OR v_count>100 OR v_offset+v_count>v_total
+    THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_SCOPE_CHANGED'; END IF;
+    SELECT EXISTS (SELECT 1 FROM jsonb_array_elements(v_page->'items') item(value)
+      WHERE item.value->>'eventId'=p_event_id) INTO v_found;
+    EXIT WHEN v_found OR v_offset+v_count=v_total;
+    IF v_count=0 THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_SCOPE_CHANGED'; END IF;
+    v_offset:=v_offset+v_count;
+    v_page:=public.taxpay_demo_received_payment_notices(p_capability_hash,'list',NULL,v_offset,100);
+  END LOOP;
+  IF NOT v_found THEN RAISE EXCEPTION 'NOTICE_NOT_FOUND' USING ERRCODE='42501'; END IF;
+
+  IF p_action='dismiss' THEN
+    INSERT INTO taxpay_guest_private.demo_received_payment_popup_dismissal(demo_id,event_id)
+      VALUES(v_actor,p_event_id) ON CONFLICT (demo_id,event_id) DO NOTHING;
+  ELSIF p_action='mark-read' THEN
+    PERFORM public.taxpay_demo_received_payment_notices(p_capability_hash,'ack',p_event_id,0,100);
+  ELSE
+    DELETE FROM taxpay_guest_private.demo_received_payment_notice_ack
+      WHERE demo_id=v_actor AND event_id=p_event_id;
+  END IF;
+  SELECT a.acknowledged_at INTO v_read FROM taxpay_guest_private.demo_received_payment_notice_ack a
+    WHERE a.demo_id=v_actor AND a.event_id=p_event_id;
+  SELECT d.dismissed_at INTO v_dismissed FROM taxpay_guest_private.demo_received_payment_popup_dismissal d
+    WHERE d.demo_id=v_actor AND d.event_id=p_event_id;
+  RETURN jsonb_build_object('eventId',p_event_id,
+    'isRead',v_read IS NOT NULL,'acknowledgedAt',v_read,
+    'isDismissed',v_dismissed IS NOT NULL,'dismissedAt',v_dismissed);
+END;
+$state$;
+REVOKE ALL ON FUNCTION public.taxpay_demo_received_notice_state(text,text,text,integer,integer) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.taxpay_demo_received_notice_state(text,text,text,integer,integer) TO service_role;
+
 COMMIT;

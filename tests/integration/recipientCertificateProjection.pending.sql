@@ -7,6 +7,14 @@
 -- This does NOT constitute preview permission or integration acceptance.
 CREATE FUNCTION public.taxpay_demo_received_payment_notices(text,text,text,integer,integer)
 RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'PREVIEW_NOT_INSTALLED'; END $$;
+-- Only the isolated Auth harness lacks the preview tables. These empty
+-- tables satisfy the pending migration's FK/backfill DDL; actual preview
+-- behavior is tested against the real disposable Supabase project.
+CREATE TABLE taxpay_guest_private.demo_profiles(demo_id text PRIMARY KEY,capability_token text);
+CREATE TABLE taxpay_guest_private.demo_received_payment_notice_ack(
+  demo_id text NOT NULL REFERENCES taxpay_guest_private.demo_profiles(demo_id) ON DELETE CASCADE,
+  event_id text NOT NULL, acknowledged_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(demo_id,event_id));
 \i supabase/recipient-certificate-projection.pending.sql
 
 INSERT INTO demo_payment.story_payments(id,created_at,service_code,status,data) VALUES
@@ -63,3 +71,47 @@ BEGIN
  THEN RAISE EXCEPTION 'Unexpected certificate execute grant'; END IF;
  RAISE NOTICE 'PASS: Auth recipient scope, equal allocation amount isolation, read retention, unbound and unconfirmed denial, ACLs';
 END $test$;
+
+DO $independent_state$
+DECLARE v jsonb; page jsonb; denied boolean;
+  event_a text:='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee:allocation:3';
+  event_b text:='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee:allocation:2';
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+  v:=public.taxpay_account_received_notice_state('dismiss',event_a);
+  IF v->>'isRead' IS DISTINCT FROM 'false' OR v->>'isDismissed' IS DISTINCT FROM 'true'
+    THEN RAISE EXCEPTION 'Dismissal unexpectedly read the register item'; END IF;
+  v:=public.taxpay_account_received_notice_state('mark-read',event_a);
+  IF v->>'isRead' IS DISTINCT FROM 'true' OR v->>'isDismissed' IS DISTINCT FROM 'true'
+    THEN RAISE EXCEPTION 'Read state did not persist independently'; END IF;
+  v:=public.taxpay_account_received_notice_state('mark-unread',event_a);
+  IF v->>'isRead' IS DISTINCT FROM 'false' OR v->>'isDismissed' IS DISTINCT FROM 'true'
+    THEN RAISE EXCEPTION 'Mark unread reopened dismissed popup'; END IF;
+  page:=public.taxpay_account_received_notice_state('list');
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(page->'items') x
+    WHERE x->>'eventId'=event_a AND x->>'isRead'='false' AND x->>'isDismissed'='true')
+    THEN RAISE EXCEPTION 'Reload did not retain independent state'; END IF;
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(page->'items') x
+    WHERE x->>'eventId'='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa:allocation:1'
+      AND x->>'isRead'='true' AND x->>'isDismissed'='true')
+    THEN RAISE EXCEPTION 'Legacy acknowledged event reopened'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.taxpay_account_received_notice_state('dismiss',event_b);
+  EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-account dismissal accepted'; END IF;
+  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+  page:=public.taxpay_account_received_notice_state('list');
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(page->'items') x
+    WHERE x->>'eventId'=event_b AND x->>'isDismissed'='false' AND x->>'isRead'='false')
+    THEN RAISE EXCEPTION 'Other recipient state changed'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.taxpay_account_received_notice_state('mark-unread',event_a);
+  EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Cross-account unread accepted'; END IF;
+  IF has_function_privilege('anon','public.taxpay_account_received_notice_state(text,text,integer,integer)','EXECUTE')
+    OR has_function_privilege('authenticated','public.taxpay_demo_received_notice_state(text,text,text,integer,integer)','EXECUTE')
+    OR has_table_privilege('authenticated','taxpay_guest_private.account_received_payment_popup_dismissal','SELECT')
+    OR has_table_privilege('service_role','taxpay_guest_private.demo_received_payment_popup_dismissal','INSERT')
+    THEN RAISE EXCEPTION 'Independent state ACL invalid'; END IF;
+  RAISE NOTICE 'PASS independent Auth dismissal/read/unread, legacy migration, owner isolation, ACL';
+END $independent_state$;
