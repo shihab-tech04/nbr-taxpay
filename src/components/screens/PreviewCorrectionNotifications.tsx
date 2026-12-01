@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {useCorrectionNotices,markCorrectionNoticeRead,correctionNoticeTitle,listPreviewCorrections} from '../../services/previewCorrections';
 import {UiButton} from '../ui/Controls';
+import {TaxPayModal} from '../ui/TaxPayModal';
 import {listReceivedPaymentNotices} from '../../services/demoReceivedPaymentNotices';
 import {queueReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
 export function PreviewCorrectionNotifications(){
@@ -9,6 +10,8 @@ export function PreviewCorrectionNotifications(){
  const notices=useCorrectionNotices(previewAccount?.id??null,true);
  const [busy,setBusy]=useState<string|null>(null),[error,setError]=useState(false);
  const tr=(en:string,bn:string)=>language==='bn'?bn:en;
+ const [selected,setSelected]=useState<{owner:string;eventId:string}|null>(null);
+ const detail=selected?.owner===previewAccount?.id?notices.items.find(n=>n.eventId===selected?.eventId):undefined;
  if(!previewAccount)return null;
  const openNotice=async(requestId:string,reference:string,code:string)=>{
   if(!code.startsWith('REPORT_')){navigate('corrections',{correctionRequestId:requestId,originalReference:reference});return;}
@@ -27,12 +30,15 @@ export function PreviewCorrectionNotifications(){
  <div className="taxpay-table-toolbar"><h2 className="text-base font-semibold">{tr('Correction notifications','সংশোধনের বিজ্ঞপ্তি')}</h2><UiButton variant="outline" type="button" onClick={notices.retry}>{tr('Refresh','রিফ্রেশ')}</UiButton></div>
  {notices.phase==='loading'?<p role="status">{tr('Loading notifications…','বিজ্ঞপ্তি লোড হচ্ছে…')}</p>:notices.phase==='error'?<p role="alert">{tr('Correction notifications unavailable. Try again.','বিজ্ঞপ্তি পাওয়া যায়নি। আবার চেষ্টা করুন।')}</p>:notices.items.length===0?<p role="status">{tr('No correction notifications yet.','এখনো সংশোধনের বিজ্ঞপ্তি নেই।')}</p>:<ul className="divide-y divide-taxpay-border">
  {notices.items.map(n=><li key={n.eventId} className="py-3 space-y-2">
- <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{correctionNoticeTitle(n.code,language)}</p><span className="text-xs">{n.isRead?tr('Read','পঠিত'):tr('Unread','অপঠিত')}</span></div>
+ <div className="flex flex-wrap items-center justify-between gap-2"><p className={n.isRead?"text-sm font-medium":"text-sm font-semibold"}>{correctionNoticeTitle(n.code,language)}</p></div>
  <p className="text-sm break-all">{n.reference} · {new Date(n.createdAt).toLocaleString(language==='bn'?'bn-BD':'en-GB')}</p>
  {n.detail&&<p className="text-sm break-words">{n.detail}</p>}
- <div className="flex flex-wrap gap-2"><UiButton type="button" variant="outline" disabled={busy!==null} onClick={()=>void openNotice(n.requestId,n.reference,n.code)}>{n.code.startsWith('REPORT_')?tr('View report','রিপোর্ট দেখুন'):tr('View correction','সংশোধন দেখুন')}</UiButton>
- {!n.isRead&&<UiButton type="button" variant="outline" disabled={busy!==null} onClick={async()=>{setBusy(n.eventId);setError(false);try{await markCorrectionNoticeRead(n.eventId);notices.retry();}catch{setError(true);}finally{setBusy(null);}}}>{tr('Mark as read','পঠিত হিসেবে চিহ্নিত করুন')}</UiButton>}</div>
+ <UiButton type="button" variant="outline" disabled={busy!==null} onClick={()=>{setSelected({owner:previewAccount.id,eventId:n.eventId});setError(false);}}>{tr('Details','বিস্তারিত')}</UiButton>
  </li>)}</ul>}
  {error&&<p role="alert">{tr('Could not complete the notification action. Please retry.','বিজ্ঞপ্তির কার্যক্রম সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।')}</p>}
+ {detail&&<TaxPayModal title={correctionNoticeTitle(detail.code,language)} ariaLabel={tr('Notification details','বিজ্ঞপ্তির বিস্তারিত')} onClose={()=>{if(!busy)setSelected(null);}} footer={<div className="flex flex-wrap gap-2 justify-end w-full">
+ <UiButton type="button" variant="outline" disabled={busy!==null} onClick={async()=>{setBusy(detail.eventId);setError(false);try{await markCorrectionNoticeRead(detail.eventId,!detail.isRead);notices.retry();}catch{setError(true);}finally{setBusy(null);}}}>{detail.isRead?tr('Mark as unread','অপঠিত হিসেবে চিহ্নিত করুন'):tr('Mark as read','পঠিত হিসেবে চিহ্নিত করুন')}</UiButton>
+ <UiButton type="button" disabled={busy!==null} onClick={()=>void openNotice(detail.requestId,detail.reference,detail.code)}>{detail.code.startsWith('REPORT_')?tr('View report','রিপোর্ট দেখুন'):tr('View correction','সংশোধন দেখুন')}</UiButton>
+ </div>}><div className="space-y-3"><p className="break-all text-sm">{detail.reference} · <time dateTime={detail.createdAt}>{new Date(detail.createdAt).toLocaleString(language==='bn'?'bn-BD':'en-GB')}</time></p>{detail.detail&&<p className="break-words">{detail.detail}</p>}{error&&<p role="alert">{tr('Could not complete the notification action. Please retry.','বিজ্ঞপ্তির কার্যক্রম সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।')}</p>}</div></TaxPayModal>}
  </section>;
 }

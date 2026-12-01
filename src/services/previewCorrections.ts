@@ -7,7 +7,13 @@ export type PreviewCorrectionInput = {
   proposedAY:string; proposedCircle:string; proposedHeadCode:string; reason:string;
 };
 export type PreviewReportInput={caseKind:'UNSOLICITED_PAYMENT_REPORT';eventId:string;requestKey:string;reason:string};
+export type AppliedPreviewCorrection = Readonly<{
+  paymentId:string; allocationIndex:number|null; allocationId:string|null;
+  assessmentYear:string; circle:string; headCode:string;
+  sourceProject:'original'|'v2'; decisionMessageId:string;
+}>;
 export type PreviewCorrectionRecord = {
+  appliedCorrection?:AppliedPreviewCorrection|null;
   caseKind?:'CORRECTION_REVIEW'|'UNSOLICITED_PAYMENT_REPORT';recipientEventId?:string|null;paymentCompleted?:boolean;
   id:string; paymentId:string|null; originalReference:string; allocationIndex:number|null; allocationId:string|null;
   currentAY:string; proposedAY:string; currentCircle:string; proposedCircle:string;
@@ -37,6 +43,23 @@ export function previewCorrectionStatus(record:Pick<PreviewCorrectionRecord,'off
     default:return bn?'অফিসে জমা হয়েছে':'Submitted to Office';
   }
 }
+/** Never infer applied changes from proposed values or status alone. */
+export function validateAppliedPreviewCorrection(row:Record<string,unknown>):AppliedPreviewCorrection|null{
+  if(row.appliedCorrection===undefined||row.appliedCorrection===null)return null;
+  const raw=row.appliedCorrection;
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid applied correction');
+  const value=raw as Record<string,unknown>;
+  if(row.caseKind!=='CORRECTION_REVIEW'||row.reviewState!=='APPROVED'||row.officeSyncState!=='ACKNOWLEDGED'||
+    typeof row.paymentId!=='string'||value.paymentId!==row.paymentId||
+    value.allocationIndex!==row.allocationIndex||value.allocationId!==row.allocationId||
+    typeof value.assessmentYear!=='string'||value.assessmentYear!==row.proposedAY||
+    typeof value.circle!=='string'||value.circle!==row.proposedCircle||
+    typeof value.headCode!=='string'||value.headCode!==row.proposedHeadCode||
+    !['original','v2'].includes(String(value.sourceProject))||typeof value.decisionMessageId!=='string'||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.decisionMessageId))
+    throw Error('Invalid applied correction provenance');
+  return value as unknown as AppliedPreviewCorrection;
+}
 function checked(raw:unknown):PreviewCorrectionRecord{
   if(!raw||typeof raw!=='object')throw Error('Invalid correction response');
   const row=raw as Record<string,unknown>;
@@ -51,9 +74,10 @@ function checked(raw:unknown):PreviewCorrectionRecord{
   if(row.paymentCompleted!==undefined&&typeof row.paymentCompleted!=='boolean')throw Error('Invalid report payment state');
   if(row.caseKind!==undefined&&!['CORRECTION_REVIEW','UNSOLICITED_PAYMENT_REPORT'].includes(String(row.caseKind)))throw Error('Invalid case kind');
   if(row.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&(typeof row.recipientEventId!=='string'||!row.recipientEventId.startsWith(String(row.paymentId)+':')))throw Error('Invalid report event identity');
+  validateAppliedPreviewCorrection(row);
   return row as unknown as PreviewCorrectionRecord;
 }
-async function request(path:string,method:'GET'|'POST',body?:PreviewCorrectionInput|PreviewReportInput|{eventId:string}):Promise<unknown>{
+async function request(path:string,method:'GET'|'POST',body?:PreviewCorrectionInput|PreviewReportInput|{eventId:string;isRead?:boolean}):Promise<unknown>{
   const session=activePreviewSession();
   const {url,publishableKey}=TAXPAY_PUBLIC_ENDPOINT;
   if(!session||!url||!publishableKey)throw Error('Correction session unavailable');
@@ -134,7 +158,7 @@ export function usePreviewCorrectionRegister(profileId:string|null,enabled=true)
 
 export type CorrectionNotice={eventId:string;requestId:string;code:string;reference:string;createdAt:string;detail:string|null;isRead:boolean};
 export function correctionNoticeTitle(code:string,language:'en'|'bn'){
- const labels:Record<string,[string,string]>={REPORT_RECORDED:['Payment report recorded','পেমেন্ট রিপোর্ট নথিভুক্ত'],REPORT_OFFICE_RECEIVED:['Office received payment report','অফিস পেমেন্ট রিপোর্ট পেয়েছে'],REPORT_MAKER_ACKNOWLEDGED:['Payment report acknowledged','পেমেন্ট রিপোর্ট গ্রহণ করা হয়েছে'],REPORT_REVIEWER_VERIFIED:['Payment report reviewed','পেমেন্ট রিপোর্ট পর্যালোচিত হয়েছে'],REPORT_APPROVED:['Payment report approved','পেমেন্ট রিপোর্ট অনুমোদিত'],REPORT_APPROVER_CLOSED:['Payment report closed','পেমেন্ট রিপোর্ট নিষ্পত্তি হয়েছে'],REPORT_REJECTED:['Payment report rejected','পেমেন্ট রিপোর্ট প্রত্যাখ্যাত'],SUBMITTED:['Correction request recorded','সংশোধনের আবেদন নথিভুক্ত'],OFFICE_INITIATED:['Office initiated correction','অফিস সংশোধনের আবেদন শুরু করেছে'],OFFICE_RECEIVED:['Office received correction','অফিস সংশোধনের আবেদন পেয়েছে'],MAKER_ACKNOWLEDGED:['Maker acknowledged','অফিসার আবেদন গ্রহণ করেছেন'],REVIEWER_VERIFIED:['Reviewer verified','আবেদন পর্যালোচিত হয়েছে'],APPROVER_CLOSED:['Correction review closed','সংশোধনের আবেদন নিষ্পত্তি হয়েছে'],REJECTED:['Correction rejected','সংশোধনের আবেদন প্রত্যাখ্যাত']};
+ const labels:Record<string,[string,string]>={REPORT_RECORDED:['Payment report recorded','পেমেন্ট রিপোর্ট নথিভুক্ত'],REPORT_OFFICE_RECEIVED:['Office received payment report','অফিস পেমেন্ট রিপোর্ট পেয়েছে'],REPORT_MAKER_ACKNOWLEDGED:['Payment report acknowledged','পেমেন্ট রিপোর্ট গ্রহণ করা হয়েছে'],REPORT_REVIEWER_VERIFIED:['Payment report reviewed','পেমেন্ট রিপোর্ট পর্যালোচিত হয়েছে'],REPORT_APPROVED:['Payment report approved','পেমেন্ট রিপোর্ট অনুমোদিত'],REPORT_APPROVER_CLOSED:['Payment report closed','পেমেন্ট রিপোর্ট নিষ্পত্তি হয়েছে'],REPORT_REJECTED:['Payment report rejected','পেমেন্ট রিপোর্ট প্রত্যাখ্যাত'],SUBMITTED:['Correction request recorded','সংশোধনের আবেদন নথিভুক্ত'],OFFICE_INITIATED:['Office initiated correction','অফিস সংশোধনের আবেদন শুরু করেছে'],OFFICE_RECEIVED:['Office received correction','অফিস সংশোধনের আবেদন পেয়েছে'],MAKER_ACKNOWLEDGED:['Maker acknowledged','অফিসার আবেদন গ্রহণ করেছেন'],REVIEWER_VERIFIED:['Reviewer verified','আবেদন পর্যালোচিত হয়েছে'],APPROVED:['Correction approved','সংশোধনের আবেদন অনুমোদিত'],APPROVER_CLOSED:['Correction review closed','সংশোধনের আবেদন নিষ্পত্তি হয়েছে'],REJECTED:['Correction rejected','সংশোধনের আবেদন প্রত্যাখ্যাত']};
  return (labels[code]??[code,code])[language==='bn'?1:0];
 }
 async function noticePage(offset=0,limit=100){
@@ -143,9 +167,9 @@ async function noticePage(offset=0,limit=100){
  for(const n of raw.items)if(!n||typeof n.eventId!=='string'||typeof n.requestId!=='string'||typeof n.code!=='string'||typeof n.reference!=='string'||!Number.isFinite(Date.parse(n.createdAt))||typeof n.isRead!=='boolean'||(n.detail!==null&&typeof n.detail!=='string'))throw Error('Invalid correction notice');
  return raw;
 }
-export async function markCorrectionNoticeRead(eventId:string){
- const r=await request('/notices','POST',{eventId}) as {eventId:string;isRead:boolean};
- if(r?.eventId!==eventId||r.isRead!==true)throw Error('Notice acknowledgement mismatch');
+export async function markCorrectionNoticeRead(eventId:string,isRead=true){
+ const r=await request('/notices','POST',{eventId,isRead}) as {eventId:string;isRead:boolean};
+ if(r?.eventId!==eventId||r.isRead!==isRead)throw Error('Notice acknowledgement mismatch');
  window.dispatchEvent(new Event('taxpay:correction-notices-changed'));
 }
 export function useCorrectionNotices(profileId:string|null,full=false){
