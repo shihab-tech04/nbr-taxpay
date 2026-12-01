@@ -366,7 +366,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     </div>
     {selected&&<TaxPayModal title={selected.title} onClose={()=>setSelected(null)} hideFooter className="taxpayer-transaction-detail">
       <section className="space-y-4 p-1" data-testid="tax-event-details">
-        {selected.simulationOnly&&simulationPresentation&&<p role="note" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — no official financial effect.','শুধু সিমুলেশন — কোনো সরকারি আর্থিক প্রভাব নেই।')}</p>}
+        {(selected.simulationOnly&&simulationPresentation||showRecordedScenarioBalance)&&<p role="note" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — no official financial effect.','শুধু সিমুলেশন — কোনো সরকারি আর্থিক প্রভাব নেই।')}</p>}
         <div className="flex items-center gap-2 text-xs text-taxpay-muted"><Clock3 size={16}/>{dateTime(selected.occurredAt,language)}</div>
         <p className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm">{t('Ledger events retain their recorded source; corrections must be added as linked events.','লেজারের মূল ঘটনাটি অপরিবর্তিত থাকে; সংশোধন নতুন সংযুক্ত ঘটনা হিসেবে যোগ হয়।')}</p>
         <FactGrid>

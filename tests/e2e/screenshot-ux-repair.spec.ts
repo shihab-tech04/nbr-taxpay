@@ -81,7 +81,9 @@ test('mobile SQL event ledger preserves readable entries without inventing balan
   await entry.click();
   const detail=page.getByTestId('tax-event-details');
   await expect(detail).toContainText('Ledger entry ID');
-  await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('Not available');
+  await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('৳ 25,000');
+  await expect(detail.getByText('Effect on balance',{exact:true}).locator('..').locator('dd')).toHaveText('None confirmed');
+  await expect(detail).toContainText('Simulation only — no official financial effect.');
   await expect(detail).toContainText('Source system');
   await expect(detail).toContainText('Effect on balance');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);

@@ -272,7 +272,7 @@ test('authorized User1 with empty SQL reads never displays hardcoded payments or
     await expect(page.getByTestId('tax-event-details').getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('৳ 25,000');
     await page.keyboard.press('Escape');
   await ledger.getByRole('button',{name:'All',exact:true}).click();
-  await financial.getByRole('button',{name:'Income tax',exact:true}).first().click();
+  await financial.locator('tbody tr').filter({hasText:'Income tax'}).first().click();
   const details=page.getByTestId('tax-event-details');
   await expect(details).toContainText('Simulation only — no official financial effect.');
   await expect(details.getByRole('button',{name:'Open payment'})).toHaveCount(0);

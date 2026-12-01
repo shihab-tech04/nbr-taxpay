@@ -237,8 +237,8 @@ test('taxpayer ledger table and mobile labels follow the EN/BN selector',async({
   await openSampleTaxpayer(page);
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   await rail.getByRole('button',{name:'Tax ledger'}).click();
-  await page.getByRole('button',{name:'Simulation only',exact:true}).click();
-  const financialTable=page.getByTestId('financial-ledger-table');
+  await page.goto('/?action=ledger&demoUser=user1&qaScenario=1&scenarioYear=2025-2026');
+  const financialTable=page.getByTestId('event-ledger-table');
   await expect(financialTable).toBeVisible();
   await expect(financialTable.getByRole('columnheader')).toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
   await rail.getByRole('button',{name:'বাংলা'}).click();
