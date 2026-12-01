@@ -613,6 +613,8 @@ test('Home 2 Payment History reference card preserves its single action and fits
     const root=page.getByTestId('home2-root');
     const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment history':'পেমেন্টের ইতিহাস',exact:true})});
     await expect(card).toBeVisible();
+    await expect(card).toContainText(lang==='en'?'Past payments, tax years and payment certificates.':'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।');
+    await expect(card).not.toContainText(lang==='en'?'Past payments, tax years and receipts.':'আগের পেমেন্ট, করবর্ষ ও রসিদ।');
     const panel=card.getByTestId('home2-history-record-info');
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
     const rows=panel.getByTestId('home2-history-record-row');
