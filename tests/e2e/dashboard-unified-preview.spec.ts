@@ -135,3 +135,31 @@ test('User2 real preview History renderer preserves recorded dedicated-service c
   await page.reload();
   await expect(rows).toHaveCount(3);
 });
+
+
+test('external saved-recipient TIN stays masked across Activity, filters and payment details',async({page},info)=>{
+  test.skip(!['desktop-1280','mobile-375'].includes(info.project.name),'Targeted responsive privacy coverage');
+  const mobile=info.project.name==='mobile-375';
+  const tin='123456789012';
+  const records=[{id:'external-recipient-01',transactionId:'external-recipient-01',payer:'user2',
+    state:'SIMULATED',createdAt:'2026-11-30T10:00:00Z',simulationOnly:true,totalMinor:1500,
+    reviewStatus:'PENDING_OFFICER',events:[],allocations:[{id:'external-allocation-01',lineNo:1,
+      beneficiary:'SAVED_TIN:'+tin,category:'ADVANCE_TAX',assessmentYear:'2026-27',amountMinor:1500}]}];
+  await mockAccount(page,'user2',true,false,records);
+  await page.goto('/?action=history&lang=en');
+  const panel=page.getByTestId('signed-in-payment-activity');
+  const register=panel.getByTestId(mobile?'signed-in-payment-activity-cards':'signed-in-payment-activity-table');
+  await expect(register).toBeVisible();
+  await expect(register).toContainText('Taxpayer 1234••••9012');
+  const recipientFilter=panel.getByRole('combobox',{name:'Filter transactions by beneficiary'});
+  await expect(recipientFilter).toContainText('Taxpayer 1234••••9012');
+  await recipientFilter.selectOption({label:'Taxpayer 1234••••9012'});
+  const row=register.locator(mobile?':scope > li':'tbody tr').filter({hasText:'external-recipient-01'});
+  await expect(row).toBeVisible();
+  await row.click();
+  const details=page.getByRole('dialog',{name:'Payment details'});
+  await expect(details).toBeVisible();
+  await expect(details).toContainText('Taxpayer 1234••••9012');
+  await expect(panel).not.toContainText(tin);
+  await expect(details).not.toContainText(tin);
+});
