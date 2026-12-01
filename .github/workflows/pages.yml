@@ -506,6 +506,15 @@ jobs:
           VITE_SUPABASE_URL: ''
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
         run: npx playwright test tests/e2e/screenshot-ux-repair.spec.ts tests/e2e/travel-receipt-modal-parity.spec.ts
+      - name: Retain public journey failure evidence after lane balancing
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taxpay-public-journey-failure-evidence
+          path: |
+            test-results/screenshots/
+            playwright-report/
+          if-no-files-found: ignore
 
 
 
