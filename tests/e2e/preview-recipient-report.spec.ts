@@ -110,6 +110,9 @@ for(const language of ['en','bn'] as const){
   await page.goto('/?action=history&lang='+language);
   const activity=page.getByTestId('recipient-activity-payments');
   await expect(activity).toContainText('FIXTURE-5511');
+  await expect(activity.getByText(tr('Facilitator Name','সহায়তাকারীর নাম'),{exact:false}).filter({visible:true}).first()).toBeVisible();
+  await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toContainText(tr('Completed (simulated)','সম্পন্ন (সিমুলেটেড)'));
+  await expect(activity.getByRole('button',{name:tr('Request correction','সংশোধনের অনুরোধ'),exact:true})).toBeVisible();
   await activity.getByRole('button',{name:tr('Details','বিস্তারিত'),exact:true}).click();
   await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);

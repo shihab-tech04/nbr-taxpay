@@ -208,22 +208,23 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             mobileTestId="received-payment-notice-cards"
             columns={[
               {key:'reference',header:tr('Reference','রেফারেন্স'),renderCell:row=>
-                <div><p className="break-all text-sm font-mono-plex">{row.receiptReference??row.paymentId}</p>
-                  <p className="text-sm text-taxpay-muted">{receivedPaymentNoticePresentation(row,language).payer}</p></div>},
+                <div className="min-w-0 space-y-1"><p className="break-all text-sm font-medium font-mono-plex">{row.receiptReference??row.paymentId}</p>
+                  <p className="break-words text-sm text-taxpay-muted">{context!=='notifications'&&<span className="font-medium">{tr('Facilitator Name','সহায়তাকারীর নাম')}: </span>}{receivedPaymentNoticePresentation(row,language).payer}</p></div>},
               {key:'year',header:tr('Assessment year / tax type','করবর্ষ / করের ধরন'),renderCell:row=>
-                <p>{row.assessmentYear} · {receivedPaymentNoticePresentation(row,language).category}</p>},
+                <div className="min-w-0 space-y-1"><p className="text-sm font-medium tabular-nums">{row.assessmentYear}</p><p className="break-words text-sm text-taxpay-muted">{receivedPaymentNoticePresentation(row,language).category}</p></div>},
               {key:'amount',header:tr('Your allocation','আপনার বরাদ্দ'),
                 headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:row=>
                 <p className="font-semibold">{receivedPaymentNoticePresentation(row,language).amount}</p>},
               {key:'date',header:tr('Date and time','তারিখ ও সময়'),renderCell:row=>
-                <time dateTime={row.createdAt}>
+                <time className="text-sm tabular-nums" dateTime={row.createdAt}>
                   {receivedPaymentNoticePresentation(row,language).dateTime}
                 </time>},
               {key:'read',header:tr('Status / action','অবস্থা / কার্যক্রম'),renderCell:row=>
-                <div className="flex flex-wrap items-center gap-2">
-                  {context!=='notifications'&&<button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary" onClick={()=>setDetail({owner,eventId:row.eventId})}>{tr('Details','বিস্তারিত')}</button>}
-                  <span className="w-full text-sm font-semibold">{receivedPaymentNoticePresentation(row,language).status}</span>
+                <div className="min-w-0 space-y-2" data-testid="recipient-register-status-actions">
+                  <span className="inline-flex max-w-full rounded-full border border-taxpay-border px-3 py-1 text-sm font-medium text-taxpay-text" data-testid="recipient-register-payment-status">{receivedPaymentNoticePresentation(row,language).status}</span>
                   {reportStatus(row)}
+                  <div className="flex flex-wrap items-center gap-2">
+                  {context!=='notifications'&&<button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary" onClick={()=>setDetail({owner,eventId:row.eventId})}>{tr('Details','বিস্তারিত')}</button>}
                   {row.isRead
                     ?<span className="text-sm text-taxpay-muted">{tr('Read','পঠিত')}</span>
                     :<button type="button" disabled={busy!==null}
@@ -241,6 +242,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
                     onClick={()=>openCase(row,'UNSOLICITED_PAYMENT_REPORT')}>
                     {tr('Report payment','পেমেন্ট রিপোর্ট করুন')}
                   </button>
+                  </div>
                 </div>},
             ]}/>}
     {selected&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}

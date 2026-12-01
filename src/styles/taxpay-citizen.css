@@ -3521,13 +3521,13 @@
    A max-height-only grid with an auto-sized track can size the body to its full
    content and clip it at the dialog. Flex shrink applies the viewport cap to
    the body while header/progress/footer keep their natural size. Checkout is unchanged. */
-.taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"]:has([data-testid="travel-unified-final-preview"]) {
+.taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"]:has([data-testid="travel-unified-final-preview"]) {
   display:flex;flex-direction:column;height:auto;min-height:0;
 }
-.taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"]:has([data-testid="travel-unified-final-preview"]) > :is(.taxpay-modal__header,.taxpay-modal__progress,.taxpay-modal__footer) {
+.taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"]:has([data-testid="travel-unified-final-preview"]) > :is(.taxpay-modal__header,.taxpay-modal__progress,.taxpay-modal__footer) {
   flex:0 0 auto;
 }
-.taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"]:has([data-testid="travel-unified-final-preview"]) > .taxpay-modal__body {
+.taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"]:has([data-testid="travel-unified-final-preview"]) > .taxpay-modal__body {
   flex:0 1 auto;min-height:0;height:auto;overflow-y:auto;overflow-x:hidden;
 }
 
