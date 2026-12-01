@@ -372,7 +372,9 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await expect(payment.locator('#guest-assessment-year')).toBeVisible();
     await payment.locator('#guest-tax-amount').fill('125');
     await payment.getByRole('button',{name:'Continue to Final Preview'}).click();
-    await expect(payment.locator('#guest-receipt-email')).toHaveValue(marker + '@example.invalid');
+    await expect(payment.getByTestId('restored-payment-contact-email')).toHaveText(marker + '@example.invalid');
+    await expect(payment.locator('#guest-receipt-email')).toHaveCount(0);
+    await expect(payment.getByTestId('signed-in-facilitator-details').locator('input,button,textarea')).toHaveCount(0);
     await expect(cards).toBeVisible();
     await expect(cards.locator('[data-draft-id]')).toHaveCount(countBefore);
     if (page.viewportSize()!.width > 900) await expect(desktopPay).toBeVisible();
