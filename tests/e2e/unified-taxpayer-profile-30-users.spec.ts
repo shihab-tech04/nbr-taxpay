@@ -18,7 +18,7 @@ async function openPreviewProfile(page:import('@playwright/test').Page,id:string
   await page.goto('/?action=account_profile');
 }
 
-test('all 30 preview accounts use the exact same approved 21-field profile template',async({page},info)=>{
+test('all 30 preview accounts use the exact same approved 22-field profile template',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Complete account parity matrix on desktop');
   test.setTimeout(180_000);
   const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
@@ -36,8 +36,10 @@ test('all 30 preview accounts use the exact same approved 21-field profile templ
       await expect(profile.getByTestId(card)).toBeVisible();
     }
     await expect(profile.getByTestId('profile-jurisdiction-card')).toHaveCount(0);
-    expect(await profile.getByTestId('user1-profile-summary').locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-profile-field')))).toEqual(['tinType','taxesCircle','taxesZone','registeredOn','lastLoginAt']);
+    expect(await profile.getByTestId('user1-profile-summary').locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-profile-field')))).toEqual(['tinType','taxesCircle','taxesZone','taxesRange','registeredOn','lastLoginAt']);
+    await expect(profile.locator('[data-profile-field="taxesRange"]')).toBeVisible();
     if(id!=='user1'){
+      await expect(profile.locator('[data-profile-field="taxesRange"]')).toContainText('Not available');
       await expect(profile).not.toContainText(DEMO_USERS.user1.nameEn);
       await expect(profile.locator('[data-profile-field="tin"]')).toContainText('Not available');
       await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
@@ -55,7 +57,8 @@ test('small screens and Bengali retain the identical profile grid without overfl
     await expect(template.getByRole('heading',{name:'করদাতা প্রোফাইল'})).toBeVisible();
     await expect(profile.getByText('অ্যাকাউন্ট: '+id)).toBeVisible();
     await expect(profile.locator('[data-profile-field="taxpayerName"]')).toContainText(DEMO_USERS[id].nameBn);
-    await expect(profile.locator('[data-profile-field]')).toHaveCount(21);
+    await expect(profile.locator('[data-profile-field]')).toHaveCount(22);
+    await expect(profile.locator('[data-profile-field="taxesRange"]')).toContainText('কর রেঞ্জ');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),
       'no horizontal overflow: '+id).toBeLessThanOrEqual(2);
   }
