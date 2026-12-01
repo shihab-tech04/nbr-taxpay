@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {deriveGiftTaxJourney} from '../src/services/giftTaxJourney.ts';
+import {deriveGiftTaxJourney, linkedDonorRelationshipReset} from '../src/services/giftTaxJourney.ts';
 
 for (const ready of [false, true]) {
   test(`zero tax skips payer and remarks (payer ready=${ready})`, () => {
@@ -31,4 +31,19 @@ test('recalculation from positive to zero or zero to positive recalculates stage
   assert.equal(deriveGiftTaxJourney(0, false)?.previewAction, 'generate-certificate');
   assert.equal(deriveGiftTaxJourney(100, false)?.previewAction, 'make-payment');
   assert.equal(deriveGiftTaxJourney(100, true)?.nextAfterGift, 'preview');
+});
+
+test('switching to a different linked donor requires a new relationship for the same donee', () => {
+  const donee = {tin: 'donee', name: 'Fixture'};
+  assert.deepEqual(linkedDonorRelationshipReset('donor', 'linked', 'previous', donee), {candidate: donee});
+  assert.deepEqual(linkedDonorRelationshipReset('donor', 'linked', undefined, donee), {candidate: donee});
+});
+test('switching to the linked donor rejects a same-party donee', () => {
+  assert.deepEqual(linkedDonorRelationshipReset('donor', 'linked', 'previous', {tin: 'linked'}), {candidate: null});
+});
+test('a preserved donor, missing donee, or facilitator role does not reset a relationship here', () => {
+  const donee = {tin: 'donee'};
+  assert.equal(linkedDonorRelationshipReset('donor', 'linked', 'linked', donee), null);
+  assert.equal(linkedDonorRelationshipReset('donor', 'linked', 'previous', null), null);
+  assert.equal(linkedDonorRelationshipReset('facilitator', 'linked', 'previous', donee), null);
 });
