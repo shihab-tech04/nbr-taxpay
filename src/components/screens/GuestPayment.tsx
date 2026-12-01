@@ -315,7 +315,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   // The signed-in preview uses the owner-bound payment identity.
   // Optional registration contact is never inferred from an Auth login alias.
   const lockedAccountPreview = unifiedFlow && signedInAccount;
-  const contactOwner = lockedAccountPreview && signedInProfile ? paymentOwnerId : null;
+  const contactOwner = lockedAccountPreview && signedInProfile && step === 3 ? paymentOwnerId : null;
   const previewContactId = !authenticatedUser && previewAccount && activePreviewSession()?.profileId === previewAccount.id
     ? previewAccount.id : null;
   const [accountContact, setAccountContact] = useState<{owner:string; email:string} | null>(null);
@@ -334,7 +334,11 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     return () => { active = false; };
   }, [contactOwner, authenticatedUser?.id, previewContactId]);
   const accountEmail = contactOwner && accountContact?.owner === contactOwner ? accountContact.email : '';
-  const effectiveReceiptEmail = lockedAccountPreview ? accountEmail : receiptEmail;
+  const accountContactPending = Boolean(contactOwner && accountContact?.owner !== contactOwner);
+  // Previously saved receipt contact is payment-specific, not account identity.
+  // Keep it separately visible and preserve the original draft payload.
+  const restoredPaymentEmail = lockedAccountPreview && receiptEmail.trim() ? receiptEmail.trim() : '';
+  const effectiveReceiptEmail = lockedAccountPreview ? restoredPaymentEmail || accountEmail : receiptEmail;
   const ownProfile = ownAccountTax ? signedInProfile : null;
   const accountName = ownProfile ? language === 'bn' ? ownProfile.nameBn : ownProfile.nameEn : '';
   const signedInPayerName = signedInProfile ? language === 'bn' ? signedInProfile.nameBn : signedInProfile.nameEn : '';
@@ -1400,7 +1404,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   };
 
   const validateFinalPayerDetails = (): boolean => {
-    if (!validatePaymentRemarks()) return false;
+    if (!validatePaymentRemarks() || accountContactPending) return false;
     if (lockedAccountPreview && !signedInProfile) {
       setValidationError(language === 'bn' ? 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি।' : 'Linked taxpayer profile is unavailable.', 'tin');
       setStep(1);
@@ -2789,8 +2793,9 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                 {unifiedFlow && <PaymentReviewTotal language={language} amount={totalAmount} formatted={formatCurrency(totalAmount, language)}/>}
               </PaymentReviewDetails>
               {unifiedFlow && <PaymentPayerDetails language={language} facilitator={lockedAccountPreview || forSelf === false}
-                accountDetails={lockedAccountPreview ? {name:signedInPayerName,tin:signedInProfile?.tin ?? '',mobile:signedInProfile?.receiptMobile ?? '',email:accountEmail} : undefined}
+                accountDetails={lockedAccountPreview ? {name:signedInPayerName,tin:signedInProfile?.tin ?? '',mobile:signedInProfile?.receiptMobile ?? '',email:accountEmail,paymentEmail:restoredPaymentEmail && restoredPaymentEmail !== accountEmail ? restoredPaymentEmail : undefined} : undefined}
                 extra={!lockedAccountPreview && ownAccountTax && !isWithholdingMode && receiptEmailControl}>{payerReceiptFields}</PaymentPayerDetails>}
+              {lockedAccountPreview && fieldError('email')}
               {!unifiedFlow && <section className="payment-review__panel" aria-labelledby="guest-payment-channel-title">
                 <div className="payment-review__section-title"><span className="payment-review__section-number">01</span><div><h2 id="guest-payment-channel-title">{language === 'bn' ? 'পেমেন্ট চ্যানেল বেছে নিন' : 'Choose payment channel'}</h2><p>{language === 'bn' ? 'অনলাইন পেমেন্ট অথবা ব্যাংক শাখা বেছে নিন' : 'Choose online payment or a bank branch'}</p></div></div>
                 {!storyAmountSupported && <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
@@ -2825,7 +2830,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </aside>}
             {!embedded && <div className="payment-review__standalone-actions">
               <button type="button" className="payment-review__back" onClick={() => setStep(2)}><ArrowLeft size={17} />{commonCopy.btnBack}</button>
-              <button type="button" className="payment-review__pay" onClick={unifiedFlow ? openUnifiedCheckout : handleExecutePayment} disabled={batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) || (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) || (!unifiedFlow && (!paymentChannel || !paymentMethod || !acknowledged))}>{paymentChannel === 'OTC'
+              <button type="button" className="payment-review__pay" onClick={unifiedFlow ? openUnifiedCheckout : handleExecutePayment} disabled={accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) || (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) || (!unifiedFlow && (!paymentChannel || !paymentMethod || !acknowledged))}>{paymentChannel === 'OTC'
                 ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')
                 : unifiedFlow
                   ? (language === 'bn' ? 'পেমেন্ট করুন' : 'Make Payment')
@@ -2899,7 +2904,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </button>}
             <button type="button" className="tax-service-choice__continue"
               onClick={unifiedFlow && !unifiedCheckout ? openUnifiedCheckout : handleExecutePayment}
-              disabled={batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
+              disabled={accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
                 (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) ||
                 ((!unifiedFlow || unifiedCheckout) && (!paymentChannel || !paymentMethod || !acknowledged))}
               aria-busy={isProcessing}>

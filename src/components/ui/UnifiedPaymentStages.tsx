@@ -75,7 +75,7 @@ export function PaymentReviewDetails({ language, children, actions, headingId = 
   </section>;
 }
 export function PaymentPayerDetails({ language, children, extra, facilitator = false, accountDetails, headingId = 'payment-final-payer-title', testId, className = '' }: {
-  language: Language; children: Content; extra?: Content; facilitator?: boolean; accountDetails?: {name:string;tin:string;mobile:string;email:string}; headingId?: string; testId?: string; className?: string;
+  language: Language; children: Content; extra?: Content; facilitator?: boolean; accountDetails?: {name:string;tin:string;mobile:string;email:string;paymentEmail?:string}; headingId?: string; testId?: string; className?: string;
 }) {
   return <section className={['payment-review__panel payment-review__payer', className].filter(Boolean).join(' ')} aria-labelledby={headingId} data-testid={testId}>
     <div className="payment-review__section-title">
@@ -91,6 +91,10 @@ export function PaymentPayerDetails({ language, children, extra, facilitator = f
         <dt className="text-xs font-medium text-slate-500">{label}</dt>
         <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{value || (language === 'bn' ? 'পাওয়া যায়নি' : 'Not provided')}</dd>
       </div>)}
+      {accountDetails.paymentEmail && <div className="min-w-0 col-span-full">
+        <dt className="text-xs font-medium text-slate-500">{language === 'bn' ? 'পেমেন্টের যোগাযোগের ইমেইল' : 'Payment contact email'}</dt>
+        <dd data-testid="restored-payment-contact-email" className="mt-1 break-words text-sm font-semibold text-slate-800">{accountDetails.paymentEmail}</dd>
+      </div>}
     </dl> : <>
     <p className="unified-v5-payer-hint">{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Facilitator information will appear on the payment certificate.') : (language === 'bn' ? 'পরিশোধকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Payer information will appear on the payment certificate.')}</p>
     <div className="payment-identity__fields">{children}</div>

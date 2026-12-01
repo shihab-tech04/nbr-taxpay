@@ -76,7 +76,9 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await expect(restoredModal.locator('#guest-assessment-year')).toBeVisible();
     await restoredModal.locator('#guest-tax-amount').fill('125');
     await restoredModal.getByRole('button',{name:'Continue to Final Preview'}).click();
-    await expect(restoredModal.locator('#guest-receipt-email')).toHaveValue(marker + '@example.invalid');
+    await expect(restoredModal.getByTestId('restored-payment-contact-email')).toHaveText(marker + '@example.invalid');
+    await expect(restoredModal.locator('#guest-receipt-email')).toHaveCount(0);
+    await expect(restoredModal.getByTestId('signed-in-facilitator-details').locator('input,button,textarea')).toHaveCount(0);
     await restoredModal.getByRole('button', { name: 'Close payment services' }).click();
     const exitPrompt = restoredModal.getByRole('alertdialog');
     await expect(exitPrompt).toBeVisible();

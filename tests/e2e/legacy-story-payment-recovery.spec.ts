@@ -71,6 +71,10 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
         return;
       }
       recovered=true;data={recovered:1};
+    }else if(action==='demo-registration'){
+      expect(body.profileId).toBe('user1');
+      expect(route.request().headers()['x-taxpay-guest-capability']).toBe(cap);
+      data=null;
     }else if(action==='lists'||action==='people')data=[];
     else if(action==='payment-draft-list')data=savedPaymentDraft?[savedPaymentDraft]:[];
     else if(action==='payment-draft-create'||action==='payment-draft-update'){
