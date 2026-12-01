@@ -43,7 +43,7 @@ import { deletePaymentFormDraft, isPaymentDraftService, type PaymentFormDraft, t
 import { isOptionalReceiptEmailValid, normaliseReceiptEmail } from '../../services/receiptEmail';
 import { usePaymentAccountProfile } from '../../services/paymentAccountProfile';
 import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
-import { limitChallanRemarks } from '../../services/challanRemarks';
+import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import { getStorySessionId, persistSimulatedPayment, type StoryPaymentInput } from '../../services/simulatedPaymentStory';
 import { prepareCombinedOtherTaxPayment, saveCombinedOtherTaxRequest, loadCombinedOtherTaxRequest, clearCombinedOtherTaxRequest, fitsCombinedAllocationCapacity, MAX_COMBINED_ALLOCATIONS } from '../../services/otherTaxCombinedPayment';
@@ -144,7 +144,7 @@ const GUEST_COPY = {
   },
 } as const;
 
-type GuestErrorField = 'payerChoice' | 'tin' | 'payerName' | 'payerTin' | 'phone' | 'email' | 'noticeReference' | 'incomeTaxType' | 'headId' | 'assessmentYear' | 'taxAmount';
+type GuestErrorField = 'payerChoice' | 'tin' | 'payerName' | 'payerTin' | 'phone' | 'email' | 'noticeReference' | 'paymentRemarks' | 'incomeTaxType' | 'headId' | 'assessmentYear' | 'taxAmount';
 const ERROR_ID = 'guest-payment-error';
 
 type LifecycleStage = 'INITIATED' | 'AUTHORIZED' | 'ACS_REFERENCE_CREATED' | 'PROCESSING' | 'TREASURY_SETTLED' | 'NBR_LEDGER_POSTED' | 'CREDITED' | 'FAILED';
@@ -714,7 +714,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (!errorField || !errorMessage) return;
     const id: Record<GuestErrorField, string> = {
       payerChoice: 'guest-payer-self', tin: invalidBatchTaxpayerId && invalidBatchTaxpayerId !== 'primary' ? `other-tax-tin-${invalidBatchTaxpayerId}` : 'guest-tin', payerName: 'guest-payer-name', payerTin: 'guest-payer-tin', phone: 'guest-phone', email: 'guest-receipt-email',
-      noticeReference: 'guest-notice-ref', incomeTaxType: 'guest-income-type-NON_COMPANY',
+      noticeReference: 'guest-notice-ref', paymentRemarks: 'guest-payment-remarks', incomeTaxType: 'guest-income-type-NON_COMPANY',
       headId: 'guest-head-static', assessmentYear: 'guest-assessment-year', taxAmount: errorHeadId && selectedHeadIds.length > 0 && selectedHeadIds[0] !== errorHeadId ? `guest-tax-amount-${errorHeadId}` : 'guest-tax-amount'
     };
     const control = document.getElementById(id[errorField]) ||
@@ -1158,7 +1158,14 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     setStep(2);
   };
 
+  const validatePaymentRemarks = (): boolean => {
+    if (isPaymentRemarksValid(paymentRemarks)) return true;
+    setValidationError(paymentRemarksLimitMessage(language), 'paymentRemarks');
+    return false;
+  };
+
   const handleStep2Next = () => {
+    if (!unifiedFlow && !validatePaymentRemarks()) return;
     if (blockInvalidReturn()) return;
     if (otherBatch) {
       const invalid = otherTaxLines.find(line =>
@@ -1382,6 +1389,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   };
 
   const validateFinalPayerDetails = (): boolean => {
+    if (!validatePaymentRemarks()) return false;
     if (!/^01\d{9}$/.test(receiptPhone)) {
       setValidationError(language === 'bn'
         ? 'রসিদের জন্য ১১ সংখ্যার মোবাইল নম্বর দিন।'
@@ -1426,6 +1434,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       setStep(1);
       return;
     }
+    if (!unifiedFlow && !validatePaymentRemarks()) { setStep(2); return; }
     if (unifiedFlow && !validateFinalPayerDetails()) { setUnifiedCheckout(false); onCheckoutChange?.(false); return; }
     if (blockInvalidReturn()) { setUnifiedCheckout(false); onCheckoutChange?.(false); setStep(exclusiveReturnIssue === 'year' ? 2 : 1); return; }
     if (batchRecoveryError || isProcessing || !acknowledged || !paymentChannel || !paymentMethod ||
@@ -2027,13 +2036,15 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           {copy.remarks}
         </label>
         <textarea id="guest-payment-remarks" rows={unifiedFlow ? 4 : 3} value={paymentRemarks}
-          aria-describedby="guest-payment-remarks-limit"
-          onChange={event => setPaymentRemarks(limitChallanRemarks(event.target.value))}
+          aria-invalid={!isPaymentRemarksValid(paymentRemarks) || undefined}
+          aria-describedby={errorDescription('paymentRemarks','guest-payment-remarks-limit')}
+          onChange={event => { setPaymentRemarks(event.target.value); if (isFieldInvalid('paymentRemarks')) clearValidationError(); }}
           placeholder={copy.remarksPlaceholder}
           className="min-h-24 w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary" />
-        <p id="guest-payment-remarks-limit" className="mt-1 text-xs text-slate-600">
-          {language === 'bn' ? 'সর্বোচ্চ ৪,০০০ অক্ষর' : 'Maximum 4,000 characters'}
+        <p id="guest-payment-remarks-limit" className={isPaymentRemarksValid(paymentRemarks) ? 'mt-1 text-xs text-slate-600' : 'mt-1 text-xs text-rose-700'}>
+          {paymentRemarksLimitMessage(language)}
         </p>
+        {fieldError('paymentRemarks')}
       </div>
     </section>
   );
