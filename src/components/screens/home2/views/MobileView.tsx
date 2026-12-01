@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, FilePen, Globe, House, MessageCircle, ShieldAlert, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
 import { Slider2 } from '../Slider2'
-import { HeaderBrand } from '../HeaderBrand'
+import { MobileHeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
 import { HistoryRecordInfo, Home2HelpMenu, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
@@ -8,12 +8,12 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
   const f = c.features
   const open = (action: Home2Action) => () => onAction(action)
 const links=[{action:'status' as const,label:c.links.status,icon:CalendarCheck},{action:'receipts' as const,label:c.links.receipts,icon:FilePen},{action:'security' as const,label:c.links.security,icon:ShieldCheck},{action:'nbr' as const,label:c.links.nbr,icon:ArrowUpRight,external:true}]
-return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb-24 shadow-[0_0_60px_-20px_rgba(15,29,52,0.25)]"><header role="banner" className="home2-v2-type sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe5ee] bg-white/90 px-4 py-2.5 backdrop-blur-xl">
- <HeaderBrand />
+return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb-24 shadow-[0_0_60px_-20px_rgba(15,29,52,0.25)]"><header role="banner" className="home2-v2-type sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[#dfe5ee] bg-white/90 px-3 py-3 backdrop-blur-xl max-[350px]:gap-[5px] max-[350px]:px-2" style={signedIn ? {flexWrap:"wrap"} : undefined}>
+ <MobileHeaderBrand />
 
- <div className="ml-auto flex shrink-0 items-center gap-1.5">
- <button onClick={onToggleLang} aria-label={c.langSwitchLabel} className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-semibold text-[#0f1d34]"><Globe className="size-[15px] text-[#5d697e]" /> {c.langSwitch}</button>
- <button onClick={open('login')} className="home2-press flex h-9 items-center gap-1 rounded-lg bg-white pr-2.5 pl-3 text-[12.5px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef]">{signedIn ? (c.langSwitch === 'English' ? 'ড্যাশবোর্ড' : 'Dashboard') : c.login}<ArrowRight className="size-[15px]" /></button></div></header><section aria-label={c.section.title} className="space-y-3 px-4 pt-3">        {/* Slider 2: existing CMS, Home 2 presentation */}
+ <div className="ml-auto flex shrink-0 items-center gap-1.5 max-[350px]:gap-1">
+ <button onClick={onToggleLang} aria-label={c.langSwitchLabel} className="flex h-9 items-center gap-1.5 rounded-lg px-1 text-[12.5px] font-semibold whitespace-nowrap text-[#0f1d34] max-[350px]:px-0"><Globe className="size-[15px] text-[#5d697e]" /> {c.langSwitch}</button>
+ <button onClick={open('login')} className="home2-press flex h-9 items-center gap-1 rounded-lg bg-white px-2.5 text-[12.5px] font-semibold whitespace-nowrap text-[#1c3d70] max-[350px]:px-[7px] ring-1 ring-[#cad8ef]">{signedIn ? (c.langSwitch === 'English' ? 'ড্যাশবোর্ড' : 'Dashboard') : c.login}<ArrowRight className="size-[15px]" /></button></div></header><section aria-label={c.section.title} className="space-y-3 px-4 pt-3">        {/* Slider 2: existing CMS, Home 2 presentation */}
           <Tile><Slider2 language={c.langSwitch === 'English' ? 'bn' : 'en'} onAction={onAction} paused={sliderPaused}/></Tile>
 
 <Tile delay={80} className="home2-v2-type relative overflow-hidden rounded-[20px] bg-white p-5 ring-1 ring-[#dfe5ee]">

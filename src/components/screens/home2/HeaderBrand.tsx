@@ -11,3 +11,12 @@ export function HeaderBrand() {
     <SiteLogo data-testid="home2-sohojkor-logo" alt="সহজকর — আমার করেই গড়ব স্বদেশ" className="block h-9 w-[78px] shrink-0 object-contain object-left min-[960px]:h-12 min-[960px]:w-[128px]" />
   </div>
 }
+
+// Mobile-only emblem crop from the original government artwork; desktop remains unchanged.
+export function MobileHeaderBrand() {
+  return <div data-testid="home2-header-brand" className="flex min-w-0 max-w-full shrink-0 items-center gap-2 max-[350px]:gap-[5px]">
+    <img data-testid="home2-nbr-logo" src={nbrArtwork} alt="Government of Bangladesh emblem" width={793} height={157} className="block size-[34px] shrink-0 object-cover object-left max-[350px]:size-[29px]" />
+    <span data-testid="home2-brand-divider" aria-hidden="true" className="h-[29px] w-px shrink-0 bg-[#dfe5ee]" />
+    <SiteLogo data-testid="home2-sohojkor-logo" alt="সহজকর — আমার করেই গড়ব স্বদেশ" className="block h-9 w-[90px] shrink-0 object-contain object-left max-[350px]:w-[79px]" />
+  </div>
+}
