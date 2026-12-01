@@ -43,3 +43,23 @@ test('external saved-recipient identifiers remain masked in EN/BN fallback label
   assert.equal(transactionBeneficiaryFallback('SAVED_TIN:123456789012','bn'),'করদাতা 1234••••9012');
   assert.equal(transactionBeneficiaryFallback('user19','en'),'user19');
 });
+
+import {recordedTransactionYears,transactionYearLabel} from '../src/services/transactionTableSummary';
+
+test('historical unresolved recipients retain a localized display without fabricated identity',()=>{
+  for(const value of [null,undefined,'','  ']){
+    assert.equal(transactionBeneficiaryFallback(value,'en'),'Beneficiary not recorded');
+    assert.equal(transactionBeneficiaryFallback(value,'bn'),'উপকারভোগীর তথ্য নেই');
+  }
+  assert.equal(transactionBeneficiaryFallback('user2','en'),'user2');
+  assert.equal(transactionBeneficiaryFallback('SAVED_TIN:123456789012','en'),'Taxpayer 1234••••9012');
+});
+test('historical allocations with no assessment year cannot crash year filters or acquire an invented year',()=>{
+  const years=['2025-26',null,'2026-27',undefined,'','2025-26'];
+  const before=JSON.stringify(years);
+  assert.deepEqual(recordedTransactionYears(years),['2026-27','2025-26']);
+  assert.equal(JSON.stringify(years),before);
+  assert.equal(transactionYearLabel(null,'en'),'Assessment year not recorded');
+  assert.equal(transactionYearLabel(undefined,'bn'),'করবর্ষের তথ্য নেই');
+  assert.equal(transactionYearLabel('2025-26','en'),'2025-26');
+});

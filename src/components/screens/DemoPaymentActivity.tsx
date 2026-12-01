@@ -13,7 +13,7 @@ import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
 import {beneficiaryFinalTagLabel} from '../../services/beneficiaryTags';
 import {beneficiaryNameForDisplay} from '../../services/beneficiaryNames';
-import {maskTransactionName,maskTransactionTin,transactionBeneficiaryFallback} from '../../services/transactionTableSummary';
+import {maskTransactionName,maskTransactionTin,transactionBeneficiaryFallback,recordedTransactionYears,transactionYearLabel} from '../../services/transactionTableSummary';
 import {PAYMENT_TAG_GROUPS,paymentTagGroupLabels,paymentTagGroupForTin,type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {activeAuthorizationFor,getHostedAuthorizations} from '../../services/hostedDemoAuthorizations';
 import {formatCurrency} from '../../services/numberFormat';
@@ -155,6 +155,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     return()=>{active=false;};
   },[id,authenticatedUser?.id,revision]);
   const allocationTin=(beneficiary:SimulationUser)=>{
+    if(typeof beneficiary!=='string'||!beneficiary.trim())return null;
     const external=/^SAVED_TIN:([0-9]{12,13})$/.exec(beneficiary);
     if(external)return external[1];
     const match=/^user([0-9]+)$/.exec(beneficiary);
@@ -320,9 +321,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     <p role="status">{bindingError||'Checking your verified account assignment…'}</p>
     <p className="text-sm text-taxpay-muted">Ask your account administrator to assign a taxpayer profile.</p>
   </main>;
-  const availableRecordYears=[...new Set(rows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)))].sort((a,b)=>b.localeCompare(a));
+  const availableRecordYears=recordedTransactionYears(rows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)));
   const needle=recordQuery.trim().toLocaleLowerCase();
-  const availableRecipients=[...new Set(rows.flatMap(tx=>tx.allocations.map(a=>a.beneficiary)))].sort();
+  const availableRecipients=[...new Set(rows.flatMap(tx=>tx.allocations.map(a=>a.beneficiary)).filter(value=>typeof value==='string'&&value.trim().length>0))].sort();
   const visibleRows=rows.filter(tx=>(recordYear==='all'||tx.allocations.some(a=>a.assessmentYear===recordYear))&&
     (recordTag==='all'||(savedTags.status==='ready'&&tx.allocations.some(a=>allocationTag(a.beneficiary)===recordTag)))&&
     (recordBeneficiary==='all'||tx.allocations.some(a=>a.beneficiary===recordBeneficiary))&&
@@ -337,7 +338,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       occurredAt:e.occurredAt,source:'TaxPay SQL',note:e.note})),
     allocations:tx.allocations.map(a=>({id:a.id,
       title:allocationDisplayName(a.beneficiary)+' · '+recordedActivityCategoryLabel(a.category,language),
-      assessmentYear:a.assessmentYear,amountMinor:a.amountMinor}))
+      assessmentYear:transactionYearLabel(a.assessmentYear,language),amountMinor:a.amountMinor}))
   });
   if(!id)return null;
   return <main data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-5 pb-12" lang={language}>
@@ -496,7 +497,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
          cells={{
            head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]} reference={tx.id}/>,
-           date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{Number.isFinite(Date.parse(tx.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(tx.createdAt)):txt('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>a.assessmentYear))]}/></div>,
+           date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{Number.isFinite(Date.parse(tx.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(tx.createdAt)):txt('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>{const person=allocationPerson(beneficiary);return {name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)};})}/>,
            status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-xs text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,
@@ -514,14 +515,14 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         transactionId:selectedPayment.transactionId,
         payerName:selectedPayment.payer,
         taxpayerName:selectedPayment.allocations.length===1?allocationDisplayName(selectedPayment.allocations[0].beneficiary):undefined,
-        assessmentYear:[...new Set(selectedPayment.allocations.map(a=>a.assessmentYear))].join(', '),
+        assessmentYear:[...new Set(selectedPayment.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))].join(', '),
         paymentType:[...new Set(selectedPayment.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))].join(', '),
         amountMinor:selectedPayment.totalMinor,createdAt:selectedPayment.createdAt,
         status:selectedPayment.state,financialReceiptStatus:txt('Not verified','যাচাই হয়নি'),
         taxCreditStatus:txt('Not verified','যাচাই হয়নি'),source:'TaxPay SQL',
         ...lifecycleParts(selectedPayment)
       }}/>
-      <section className="mt-4 rounded-lg border border-taxpay-border p-3" aria-label={txt('Allocation identities','বরাদ্দের পরিচয়')}><ul className="divide-y divide-taxpay-border">{selectedPayment.allocations.map(a=><li key={a.id} className="py-2 text-sm">{allocationLabel(a.beneficiary)} · {recordedActivityCategoryLabel(a.category,language)} · {a.assessmentYear} · {formatSimulatedAmount(a.amountMinor)}</li>)}</ul></section>
+      <section className="mt-4 rounded-lg border border-taxpay-border p-3" aria-label={txt('Allocation identities','বরাদ্দের পরিচয়')}><ul className="divide-y divide-taxpay-border">{selectedPayment.allocations.map(a=><li key={a.id} className="py-2 text-sm">{allocationLabel(a.beneficiary)} · {recordedActivityCategoryLabel(a.category,language)} · {transactionYearLabel(a.assessmentYear,language)} · {formatSimulatedAmount(a.amountMinor)}</li>)}</ul></section>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         {canPayAgain(selectedPayment,id??'',view)&&<button type="button" data-testid="pay-again-details" onClick={()=>payAgain(selectedPayment)}
           className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm text-taxpay-primary">
