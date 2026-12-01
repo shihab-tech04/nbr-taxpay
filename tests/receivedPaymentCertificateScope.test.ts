@@ -47,3 +47,10 @@ test('missing stable scope, incomplete parent and private payer fields fail clos
  assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,treasuryStatus:'TREASURY_SCROLLED'}));
  assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,items:[{headId:99,economicCode:'111',headNameEn:'Advance Tax',taxAmount:100,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:100}]}));
 });
+
+test('known notice references must match the displayed challan',()=>{
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,challanNo:'REF-WRONG'}));
+ assert.throws(()=>assertRecipientCertificateScope(card,{...receipt,challanNo:''}));
+ assert.throws(()=>assertRecipientCertificateScope({...card,rows:[card.rows[0],{...card.rows[1],receiptReference:'REF-WRONG'}]},receipt));
+ assert.doesNotThrow(()=>assertRecipientCertificateScope({...card,rows:card.rows.map(row=>({...row,receiptReference:null}))},receipt));
+});

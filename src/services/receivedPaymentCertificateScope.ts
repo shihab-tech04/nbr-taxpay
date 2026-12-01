@@ -13,6 +13,10 @@ export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt
      BigInt(minor)!==card.amountMinor||receipt.isSimulatedDemo!==true||!receipt.completedAt||
      receipt.treasuryStatus!=='GATEWAY_SUCCESS'||!receipt.allocationItems?.length||
      receipt.allocationItems.length!==card.rows.length)fail();
+  // The certificate must carry the reference of the exact recipient notice.
+  // Missing historical references are not inferred from amounts or names.
+  if(!receipt.challanNo?.trim()||card.rows.some(row=>
+     row.receiptReference!==null&&row.receiptReference!==receipt.challanNo))fail();
   if(receipt.receiptEmail||receipt.receiptMobile||receipt.reusableAccountingLines?.length||
      receipt.travelDetails||receipt.giftDetails||receipt.paymentRemarks)fail();
   if(card.payerName&&receipt.payerName.trim()!==card.payerName)fail();
