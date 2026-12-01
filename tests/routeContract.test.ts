@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {test} from 'node:test';
-import {OFFICE_MANAGEMENT_ROUTE_ALIASES, ROUTES, publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, safePrivateAuthReturnRoute, validRoute, writeRouteContext} from '../src/services/routeContract';
+import {OFFICE_MANAGEMENT_ROUTE_ALIASES, ROUTES, publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, safePrivateAuthReturnRoute, standardNavigationRoute, validRoute, writeRouteContext} from '../src/services/routeContract';
 
 test('the TaxPay route contract matches its public and taxpayer app router', () => {
   const app = readFileSync('src/App.tsx', 'utf8');
@@ -10,8 +10,8 @@ test('the TaxPay route contract matches its public and taxpayer app router', () 
   screens.push('office_login');
   assert.deepEqual([...new Set(screens)].sort(), [...ROUTES].sort());
   assert.equal(new Set(ROUTES).size, ROUTES.length);
-  assert.equal(validRoute('does_not_exist'), 'landing');
-  assert.equal(validRoute(''), 'landing');
+  assert.equal(validRoute('does_not_exist'), 'home-2');
+  assert.equal(validRoute(''), 'home-2');
   assert.equal(validRoute(null), 'home-2');
   assert.equal(validRoute(undefined), 'home-2');
   assert.equal(validRoute('landing'), 'landing');
@@ -20,8 +20,14 @@ test('the TaxPay route contract matches its public and taxpayer app router', () 
   assert.equal(validRoute('home-3'), 'home-3');
   for (const route of OFFICE_MANAGEMENT_ROUTE_ALIASES) {
     assert.equal((ROUTES as readonly string[]).includes(route), false, route + ' must stay outside TaxPay routes');
-    assert.equal(validRoute(route), 'landing', route);
+    assert.equal(validRoute(route), 'home-2', route);
   }
+});
+
+test('standard home navigation resolves legacy destinations without changing contextual or private routes', () => {
+  for(const route of ['landing','home-2','does_not_exist','']) assert.equal(standardNavigationRoute(route),'home-2');
+  for(const route of ['taxpayer_home','dashboard','history','guest','guestwh','travel','home-3','taxpayer_login','payment_details']) assert.equal(standardNavigationRoute(route),route);
+  assert.equal(validRoute('landing'),'landing'); // deliberate historical review URL only
 });
 
 test('published route-to-component index covers every registered screen with an existing file', () => {

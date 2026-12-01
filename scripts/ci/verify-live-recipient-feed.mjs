@@ -10,7 +10,12 @@ const url=action=>{const u=new URL(base);u.searchParams.set('action',action);u.s
 const browser=await chromium.launch({headless:true});
 let verified=false;
 try{
- for(const id of ['user2','user3','user4','user30','user1']){
+ // Prefer the known fictional sample accounts, then cover every authorized User1–30
+ // identity. Read state is user-owned and changes over time; do not reset it or
+ // manufacture payments to create a release fixture.
+ const fictionalProfiles=[...new Set(['user10','user12','user22','user2','user3','user4','user30','user1',
+   ...Array.from({length:30},(_,i)=>`user${i+1}`)])];
+ for(const id of fictionalProfiles){
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   try{
    await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});

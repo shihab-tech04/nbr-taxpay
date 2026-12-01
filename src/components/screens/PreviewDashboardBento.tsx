@@ -3,10 +3,12 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, CircleHelp, FileCheck2, FilePenLine, ReceiptText, Users, WalletCards} from 'lucide-react';
 import {ASSESSMENT_YEARS} from '../../data/mockData';
 import {getDemoStoryPaymentHistory} from '../../services/simulatedPaymentsApi';
+import {createPaymentHistoryRefresh} from '../../services/paymentHistoryRefresh';
 import type {SimulationAllocation, SimulationTransaction, SimulationUser} from '../../contracts/paymentSimulationContract';
 import {loadBeneficiaries, type Beneficiary} from '../../services/beneficiaries';
 import {paymentTagGroupForTin, paymentTagGroupLabels, type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
+import {maskTinForDisplay} from '../../services/tinDisplay';
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
 import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
 import {DashboardPaymentDrafts} from './DashboardPaymentDrafts';
@@ -70,22 +72,34 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     if(draftCount!==null&&draftCount>0)setTab('drafts');
   },[draftCount]);
   useEffect(()=>{
-    let active=true;
     setSnapshot({owner:profileId,phase:'loading',transactions:[],people:[]});
     setDraftCount(null);
-    // Only the current signed-in preview capability can read this payer's history.
-    void Promise.all([
-      getDemoStoryPaymentHistory(profileId,'payer'),
-      loadBeneficiaries(null).catch(()=>({people:[] as Beneficiary[]}))
-    ]).then(([transactions,result])=>{
-      if(!active)return;
-      if(transactions.some(t=>t.payer!==profileId||t.simulationOnly!==true))
-        throw Error('Dashboard owner mismatch');
-      setSnapshot({owner:profileId,phase:'ready',transactions,people:result.people});
-    }).catch(()=>{
-      if(active)setSnapshot({owner:profileId,phase:'error',transactions:[],people:[]});
-    });
-    return()=>{active=false;};
+    // Use the same serialized, owner-scoped refresh as Activity. A confirmed
+    // payment can finish in a modal while this dashboard remains mounted.
+    // Discard superseded reads, never inject local receipts, and never show
+    // another profile's transactions when the session changes.
+    const queue=createPaymentHistoryRefresh(
+      async()=>{
+        const [transactions,result]=await Promise.all([
+          getDemoStoryPaymentHistory(profileId,'payer'),
+          loadBeneficiaries(null).catch(()=>({people:[] as Beneficiary[]}))
+        ]);
+        if(transactions.some(t=>t.payer!==profileId||t.simulationOnly!==true))
+          throw Error('Dashboard owner mismatch');
+        return {transactions,people:result.people};
+      },
+      ({transactions,people})=>setSnapshot({owner:profileId,phase:'ready',transactions,people}),
+      ()=>setSnapshot({owner:profileId,phase:'error',transactions:[],people:[]})
+    );
+    window.addEventListener('taxpay:story-payments-recovered',queue.refresh);
+    queue.refresh();
+    // Match Activity's fallback for delayed SQL indexing or cross-tab payments.
+    const timer=window.setInterval(queue.poll,7000);
+    return()=>{
+      queue.dispose();
+      window.removeEventListener('taxpay:story-payments-recovered',queue.refresh);
+      window.clearInterval(timer);
+    };
   },[profileId]);
   const visible=snapshot.owner===profileId?snapshot:{owner:profileId,phase:'loading' as const,transactions:[],people:[]};
   const valid=visible.phase==='ready';
@@ -110,7 +124,8 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     for(const item of row.allocations){
       if(item.beneficiary===profileId)continue;
       const number=/^user(\d+)$/.exec(item.beneficiary);
-      const tin=number?sampleTinForUserNumber(Number(number[1])):null;
+      const savedTin=/^SAVED_TIN:([0-9]{12,13})$/.exec(item.beneficiary);
+      const tin=number?sampleTinForUserNumber(Number(number[1])):savedTin?.[1]??null;
       const tag=paymentTagGroupForTin(tin??undefined,visible.people);
       const prior=recipientMap.get(item.beneficiary)??{total:0n,count:0,tag};
       recipientMap.set(item.beneficiary,{total:prior.total+BigInt(item.amountMinor),
@@ -274,7 +289,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
             <h3 id="taxpay-unified-top-title">{tr('Top beneficiaries','শীর্ষ উপকারভোগী')}</h3>
             {recipients.length?<ol className="taxpay-unified-ranked">
               {recipients.slice(0,5).map(([recipient,info],index)=><li key={recipient}>
-                <div><span>{index+1}. {tr('Taxpayer Account ','করদাতা অ্যাকাউন্ট ')}{recipient.replace(/^user/,'')}</span>
+                <div><span>{index+1}. {recipient.startsWith('SAVED_TIN:')?tr('Taxpayer TIN ','করদাতার টিআইএন ')+maskTinForDisplay(recipient.slice('SAVED_TIN:'.length)):tr('Taxpayer Account ','করদাতা অ্যাকাউন্ট ')+recipient.replace(/^user/,'')}</span>
                   <strong>{money(info.total,language)}</strong></div>
                 <p>{paymentTagGroupLabels[info.tag][language]} · {info.count} {tr('payments','পেমেন্ট')}</p>
                 <div className="taxpay-unified-progress"><span style={{width:recipients[0][1].total>0n?Number(info.total*100n/recipients[0][1].total)+'%':'0%'}}/></div>
