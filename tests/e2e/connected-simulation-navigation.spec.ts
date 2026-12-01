@@ -29,8 +29,8 @@ test('Anonymous notifications never call protected SQL and offer secure sign-in'
  });
  await page.goto('/?action=notifications&demoUser=user1');
  await expect(page.getByRole('heading',{name:'Sign in to view payment notifications'})).toBeVisible();
- await expect(page.getByRole('button',{name:'Open sign-in'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Login',exact:true})).toBeVisible();
  expect(requests).toBe(0);
- await page.getByRole('button',{name:'Open sign-in'}).click();
+ await page.getByRole('button',{name:'Login',exact:true}).click();
  await expect(page).toHaveURL(/action=taxpayer_login/);
 });
