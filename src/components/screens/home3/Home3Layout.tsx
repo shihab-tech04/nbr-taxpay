@@ -351,9 +351,9 @@ function SearchCard() {
       <ActionLink action="search" className={`group flex items-center gap-4 p-4 sm:hidden ${cardBase} ${focusRing}`}>
         <IconTile icon={SearchIcon} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[16px] font-semibold leading-tight text-[#0b1f44]">{t("Find Your Payment Record","আপনার পেমেন্ট রেকর্ড খুঁজুন")}</span>
+          <span className="block text-[16px] font-semibold leading-tight text-[#0b1f44]">{t("Find your payment record","আপনার পেমেন্ট রেকর্ড খুঁজুন")}</span>
           <span className="mt-1 block text-[13px] leading-snug text-slate-600">
-            {t("Search by Challan, Token or Transaction Reference.","চালান, টোকেন বা লেনদেনের রেফারেন্স দিয়ে খুঁজুন।")}
+            {t("Search by challan, token or transaction reference.","চালান, টোকেন বা লেনদেনের রেফারেন্স দিয়ে খুঁজুন।")}
           </span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-slate-500" />
@@ -371,9 +371,9 @@ function SearchCard() {
           </div>
           <span aria-hidden="true" className="hidden h-12 w-px bg-slate-200 lg:block" />
           <div className="min-w-0">
-            <h2 className="text-[19px] font-semibold leading-tight text-[#0b1f44] lg:text-[20px]">{t("Find Your Payment Record","আপনার পেমেন্ট রেকর্ড খুঁজুন")}</h2>
+            <h2 className="text-[19px] font-semibold leading-tight text-[#0b1f44] lg:text-[20px]">{t("Find your payment record","আপনার পেমেন্ট রেকর্ড খুঁজুন")}</h2>
             <p className="mt-1 text-[14px] leading-snug text-slate-600 lg:text-[15px]">
-              {t("Search by Challan, Token or Transaction Reference.","চালান, টোকেন বা লেনদেনের রেফারেন্স দিয়ে খুঁজুন।")}
+              {t("Search by challan, token or transaction reference.","চালান, টোকেন বা লেনদেনের রেফারেন্স দিয়ে খুঁজুন।")}
             </p>
           </div>
         </div>
@@ -385,7 +385,7 @@ function SearchCard() {
             id="home3-ref"
             value={reference} onChange={e=>{setReference(e.target.value);setError(false)}} maxLength={120} aria-invalid={error} aria-describedby={error?"home3-ref-error":undefined}
             autoComplete="off"
-            placeholder={t("Enter Challan, Token or Transaction Reference","চালান, টোকেন বা লেনদেনের রেফারেন্স লিখুন")}
+            placeholder={t("Enter challan, token or transaction reference","চালান, টোকেন বা লেনদেনের রেফারেন্স লিখুন")}
             className="h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-4 text-[15px] text-[#0b1f44] outline-none transition placeholder:text-slate-400 focus:border-[#0a4bb5] focus:ring-4 focus:ring-[#0a4bb5]/15"
           />
           <button
@@ -403,9 +403,9 @@ function SearchCard() {
 }
 
 const services = [
-  { icon: ClockIcon, action:'history' as const, title: 'Payment History', titleBn:'পেমেন্টের ইতিহাস', descBn:'আগের পেমেন্ট ও রসিদ দেখুন।', desc: 'View past payments and receipts.' },
-  { icon: AwardIcon, action:'certificates' as const, title: 'Tax Certificates', titleBn:'কর সনদ', descBn:'কর সনদ খুঁজুন ও ডাউনলোড করুন।', desc: 'Find and download tax certificates.' },
-  { icon: EditIcon, action:'corrections' as const, title: 'Corrections & Requests', titleBn:'সংশোধন ও আবেদন', descBn:'আবেদন করুন ও অগ্রগতি দেখুন।', desc: 'Submit a request and track progress.' },
+  { icon: ClockIcon, action:'history' as const, title: 'Payment history', titleBn:'পেমেন্টের ইতিহাস', descBn:'আগের পেমেন্ট ও রসিদ দেখুন।', desc: 'View past payments and receipts.' },
+  { icon: AwardIcon, action:'certificates' as const, title: 'Tax certificates', titleBn:'কর সনদ', descBn:'কর সনদ খুঁজুন ও ডাউনলোড করুন।', desc: 'Find and download tax certificates.' },
+  { icon: EditIcon, action:'corrections' as const, title: 'Corrections & requests', titleBn:'সংশোধন ও আবেদন', descBn:'আবেদন করুন ও অগ্রগতি দেখুন।', desc: 'Submit a request and track progress.' },
 ]
 
 function Services() {
@@ -440,7 +440,7 @@ function Footer() {
           </ActionLink>
           <span aria-hidden="true" className="h-5 w-px bg-slate-300" />
           <ActionLink action="nbr" className="flex items-center gap-2 rounded-md transition hover:text-[#0a4bb5]">
-            <DocIcon className="size-5" /> {bn?"এনবিআর প্রকাশনা":"NBR Publications"} <ArrowUpRight className="size-3.5" />
+            <DocIcon className="size-5" /> {bn?"এনবিআর প্রকাশনা":"NBR publications"} <ArrowUpRight className="size-3.5" />
           </ActionLink>
         </div>
         <p className="text-[13px] text-slate-600 lg:text-[14px]">{bn?"© ২০২৬ জাতীয় রাজস্ব বোর্ড (এনবিআর)":"© 2026 National Board of Revenue (NBR)"} <span className="block text-center"><ActionLink action="landing" className="underline">{bn?"মূল পাতা":"Original Home"}</ActionLink>{" · "}<ActionLink action="home-2" className="underline">Home 2</ActionLink></span></p>
