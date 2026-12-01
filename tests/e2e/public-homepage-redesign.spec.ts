@@ -1,5 +1,6 @@
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
+import { copy as home2Copy } from '../../src/components/screens/home2/i18n';
 
 test('public homepage temporarily hides payment steps and FAQ, preserving entry actions', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -577,7 +578,17 @@ for (const lang of ['en', 'bn']) {
     expect(d.x+d.width).toBeLessThan(s.x);
     expect(s.x+s.width).toBeLessThanOrEqual(h.x+h.width);
     expect(d.width).toBeLessThanOrEqual(2);
-    expect(Math.abs(n.width/n.height - 793/157)).toBeLessThan(0.2);
+    if (await root.getAttribute('data-viewport') === 'mobile') {
+      expect(Math.abs(n.width/n.height - 1)).toBeLessThan(0.1);
+      await expect(nbr).toHaveCSS('object-fit','cover');
+      await expect(nbr).toHaveCSS('object-position','0% 50%');
+      for (const button of await header.getByRole('button').all()) {
+        const b = (await button.boundingBox())!;
+        expect(Math.abs((b.y+b.height/2)-(n.y+n.height/2))).toBeLessThanOrEqual(2);
+      }
+    } else {
+      expect(Math.abs(n.width/n.height - 793/157)).toBeLessThan(0.2);
+    }
     await expect(header.getByRole('navigation')).toHaveCount(0);
     const footer = root.getByRole('contentinfo');
     await expect(footer).toBeVisible();
@@ -632,6 +643,32 @@ test('Home 2 Payment History reference card preserves its single action and fits
   }
 });
 
+// WS01: use certificate wording only for eligible documents; preserve the actual utility routes.
+test('Home 2 payment record wording and unchanged destinations EN/BN', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const lang of ['en','bn'] as const) {
+    const bn=lang==='bn';
+    const c=home2Copy[lang];
+    expect(c.trust[2]).toBe(bn?'পেমেন্ট রেফারেন্স':'Payment references');
+    expect(c.slides.cert.body).toBe(bn?'যোগ্য পেমেন্টের সনদ PDF হিসেবে ডাউনলোড করুন।':'Download a certificate as a PDF for eligible payments.');
+    expect(c.find.noRecordHint).toBe(bn?'আপনার চালান, টোকেন বা লেনদেনের রেফারেন্স যাচাই করুন, অথবা সব পেমেন্ট দেখতে লগইন করুন।':'Check your challan, token or transaction reference, or log in to see all your payments.');
+    await page.goto('/?action=home-2&lang='+lang);
+    const root=page.getByTestId('home2-root');
+    await expect(root.getByText(bn?'পেমেন্টের তথ্য দেখুন':'Review payment details',{exact:true})).toBeVisible();
+    await expect(root.getByText(bn?'এনক্রিপ্টেড পেমেন্ট ও পেমেন্ট রেকর্ড অনুসন্ধান।':'Encrypted payments and payment record lookup.',{exact:true})).toBeVisible();
+    await expect(root.getByText(bn?'রসিদ নিন':'Get your receipt',{exact:true})).toHaveCount(0);
+    await expect(root.getByText(bn?'পেমেন্টের অবস্থা ও রসিদ':'Payment status & receipt',{exact:true})).toHaveCount(0);
+    await expect(root.getByText(bn?'রসিদ ও সংশোধন':'Receipts & corrections',{exact:true})).toHaveCount(0);
+    await root.getByRole('button',{name:bn?'পেমেন্টের অবস্থা ও তথ্য':'Payment status & details',exact:true}).click();
+    await expect(page).toHaveURL(/action=verify/);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.goto('/?action=home-2&lang='+lang);
+    await root.getByRole('button',{name:bn?'পেমেন্ট রেকর্ড ও সংশোধন':'Payment records & corrections',exact:true}).click();
+    await expect(page).toHaveURL(/action=user_guide/);
+    await expect.poll(()=>new URL(page.url()).searchParams.get('category')).toBe('records');
+  }
+});
+
 // HP-06–08: the relocated card and Help preserve the existing destinations.
 test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -646,6 +683,15 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.goto('/?action=home-2&lang='+lang);
     const trigger=root.getByTestId('home2-help-trigger');
+    await trigger.focus();
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
+    await expect(trigger).toHaveAttribute('aria-expanded','true');
+    await root.getByTestId('home2-guide-action').focus();
+    await expect(root.getByTestId('home2-guide-action')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toHaveAttribute('aria-expanded','false');
+    await expect(trigger).toBeFocused();
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded','true');
     await root.getByTestId('home2-chat-action').click();
@@ -680,3 +726,44 @@ test('Home 2 mobile income-tax shortcut uses approved bilingual copy and preserv
     }
   }
 });
+
+// Temporary mobile-only header acceptance. The existing desktop test retains its original artwork checks.
+for (const width of [320,390,430]) {
+  test('Mobile compact header single row at '+width+'px EN and BN', async ({page}) => {
+    await page.setViewportSize({width,height:844});
+    for (const lang of ['en','bn']) {
+      await page.goto('/?lang='+lang);
+      const root=page.getByTestId('home2-root');
+      await expect(root).toHaveAttribute('data-viewport','mobile');
+      const header=root.getByRole('banner');
+      const brand=header.getByTestId('home2-header-brand');
+      const emblem=brand.getByTestId('home2-nbr-logo');
+      const wordmark=brand.getByTestId('home2-sohojkor-logo');
+      await expect(emblem).toBeVisible();
+      await expect(wordmark).toBeVisible();
+      await expect(header.getByRole('button')).toHaveCount(2);
+      const n=(await emblem.boundingBox())!, s=(await wordmark.boundingBox())!, h=(await header.boundingBox())!;
+      expect(Math.abs(n.width-n.height)).toBeLessThanOrEqual(1);
+      expect(Math.abs(n.y+n.height/2-s.y-s.height/2)).toBeLessThanOrEqual(2);
+      for(const button of await header.getByRole('button').all()) {
+        const b=(await button.boundingBox())!;
+        expect(Math.abs(b.y+b.height/2-n.y-n.height/2)).toBeLessThanOrEqual(2);
+        expect(b.x+b.width).toBeLessThanOrEqual(h.x+h.width+1);
+        expect(b.x).toBeGreaterThanOrEqual(s.x+s.width);
+      }
+      expect(await header.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await expect(wordmark).toHaveCSS('object-fit','contain');
+      const footer=root.getByRole('contentinfo');
+      const footerLogo=footer.getByTestId('home2-footer-sohojkor-logo');
+      await expect(footerLogo).toBeVisible();
+      await expect.poll(()=>footerLogo.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      await expect.poll(async()=>await footerLogo.getAttribute('src')===await wordmark.getAttribute('src')).toBe(true);
+      expect(await footer.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+      await header.screenshot({path:'test-results/screenshots/ws01-compact-header-'+width+'-'+lang+'.png',animations:'disabled'});
+      await footer.screenshot({path:'test-results/screenshots/ws01-footer-'+width+'-'+lang+'.png',animations:'disabled'});
+      await header.getByRole('button').first().click();
+      await expect(root).toHaveAttribute('lang',lang==='en'?'bn':'en');
+    }
+  });
+}
