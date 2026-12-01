@@ -304,7 +304,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   if(!authenticatedUser&&!previewMode)return <main className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
     <h1 className="text-2xl font-bold text-taxpay-text">{txt('Sign in to manage payments','পেমেন্ট পরিচালনা করতে সাইন ইন করুন')}</h1>
     <p className="text-sm text-taxpay-muted">{txt('Sign in with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে সাইন ইন করুন।')}</p>
-    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Open sign-in','সাইন ইন খুলুন')}</button>
+    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Login','সাইন ইন খুলুন')}</button>
   </main>;
   if(privateMode&&!id)return <main className="mx-auto max-w-5xl space-y-3 p-6">
     <h1 className="text-xl font-semibold text-taxpay-text">Protected payment account</h1>
