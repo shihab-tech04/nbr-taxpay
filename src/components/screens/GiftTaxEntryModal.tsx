@@ -179,6 +179,19 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     setDeclaredRole(role);setConfirmedRelationshipKey(null);setClaimRequested(false);
     if(signedIn&&ownTin){
       setAdded(current=>({...current,donor:null}));setSearched(current=>({...current,donor:null}));setEditing(current=>({...current,donor:false}));setTinInput(current=>({...current,donor:''}));setLookupError(current=>({...current,donor:''}));setLastRemoved(null);
+      // Returning to the linked donor changes the reference person for the
+      // relationship. Keep a distinct donee as an unconfirmed candidate;
+      // never carry the previous donor's relationship into a new estimate.
+      if(role==='donor'&&added.donor?.tin!==ownTin&&added.donee){
+        const candidate=added.donee.tin===ownTin?null:added.donee;
+        setAdded(current=>({...current,donee:null}));
+        setSearched(current=>({...current,donee:candidate}));
+        setTinInput(current=>({...current,donee:candidate?.tin??''}));
+        setEditing(current=>({...current,donee:false}));
+        setLookupError(current=>({...current,donee:''}));
+        setDoneeChoice('');setDoneeOther('');
+        setCommittedDoneeChoice('');setCommittedDoneeOther('');
+      }
     }
     setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);setPayerError(null);setPayerStageUsed(false);
   };
