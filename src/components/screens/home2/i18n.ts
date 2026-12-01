@@ -38,8 +38,8 @@ const en = {
     clear: 'Clear search',
   },
   help: {
-    title: 'Other tax payments',
-    body: 'Pay travel tax, gift tax and other applicable taxes.',
+    title: 'New to paying online?',
+    body: 'Our step-by-step guide walks you through your first payment.',
     guide: 'Read the guide',
     chat: 'Chat with us',
   },
@@ -122,8 +122,8 @@ const bn: Copy = {
     clear: 'মুছে ফেলুন',
   },
   help: {
-    title: 'অন্যান্য কর পরিশোধ',
-    body: 'ভ্রমণ কর, দানকর ও অন্যান্য প্রযোজ্য কর পরিশোধ করুন।',
+    title: 'অনলাইনে কর দেওয়া নতুন?',
+    body: 'ধাপে ধাপে নির্দেশিকা আপনার প্রথম পেমেন্টে সাহায্য করবে।',
     guide: 'নির্দেশিকা পড়ুন',
     chat: 'চ্যাট করুন',
   },
