@@ -1,5 +1,5 @@
 import {chromium, expect} from '@playwright/test';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 
 /**
  * Nonfinancial, signed-out production acceptance for the approved Gift Tax UI.
@@ -215,6 +215,22 @@ try{
       await expect(payer).toBeVisible();
       await expect(remarksField).toBeFocused();
       await expect(remarksField).toHaveValue(unit.repeat(450)+'🙂');
+      if(!mobile){
+        // Exercise actual clipboard paste on Chromium, including a non-BMP character.
+        // The existing EN/BN mobile cases exercise the same Unicode input contract.
+        await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:base.origin});
+        const pasted=unit.repeat(450)+'🙂';
+        await page.evaluate(value=>navigator.clipboard.writeText(value),pasted);
+        await remarksField.fill('');
+        await remarksField.focus();
+        await page.keyboard.press('Control+V');
+        await expect(remarksField).toHaveValue(pasted);
+        await expect(remarksField).toHaveAttribute('aria-invalid','true');
+        await finalPreview.click();
+        await expect(payer).toBeVisible();
+        await expect(remarksField).toHaveValue(pasted);
+        console.log('PASS: deployed clipboard paste rejects 451 Unicode code points without truncation');
+      }
       await remarksField.fill('Gift Tax production UX acceptance only');
       console.log('PASS: deployed Gift Tax 449/450/451 Unicode code point limits and retained invalid input '+sample.name);
       await expect(payer.locator('#gift-review-reference')).toHaveCount(0);
@@ -337,6 +353,47 @@ try{
       await expect(sampleDocument).not.toContainText('SIM-GIFT-');
       await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
       await gift.screenshot({path:'test-results/live-gift-tax-sample-certificate-'+sample.name+'.png',animations:'disabled'});
+      // Exercise the existing sample-only PDF and exact print surface on the actual
+      // published application. No payment or official certificate issuance occurs.
+      const [download]=await Promise.all([
+        page.waitForEvent('download',{timeout:30000}),
+        sampleDocument.getByRole('button',{name:bn?'নমুনা ডাউনলোড':'Download sample'}).click()
+      ]);
+      expect(download.suggestedFilename()).toBe('Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf');
+      expect(await download.failure()).toBeNull();
+      const pdf=await readFile(await download.path());
+      expect(pdf.subarray(0,5).toString()).toBe('%PDF-');
+      expect(pdf.toString('latin1')).toContain('/Title (SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE)');
+      expect(pdf.toString('latin1')).toMatch(/\/Count 1\b/);
+      expect(pdf.length).toBeGreaterThan(10000);
+      // Suppress only the OS print dialog, not document construction or image loading.
+      // Capture the exact marked document delivered to window.print.
+      await page.evaluate(()=>{
+        const nativeAppend=document.body.appendChild.bind(document.body);
+        document.body.appendChild=function(node){
+          if(node instanceof HTMLIFrameElement&&node.id==='gift-tax-sample-print-frame'){
+            const handler=node.onload;
+            node.onload=function(event){
+              if(node.contentWindow){
+                const frameWindow=node.contentWindow;
+                frameWindow.print=()=>{
+                  window.giftSamplePrintedText=frameWindow.document.body.innerText;
+                  frameWindow.dispatchEvent(new Event('afterprint'));
+                };
+              }
+              handler?.call(node,event);
+            };
+          }
+          return nativeAppend(node);
+        };
+      });
+      await sampleDocument.getByRole('button',{name:bn?'নমুনা প্রিন্ট':'Print sample'}).click();
+      await expect.poll(()=>page.evaluate(()=>window.giftSamplePrintedText??''),{timeout:30000})
+        .toContain(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
+      const printed=await page.evaluate(()=>window.giftSamplePrintedText??'');
+      expect(printed).not.toContain('SIM-GIFT-');
+      await expect(page.locator('#gift-tax-sample-print-frame')).toHaveCount(0);
+      console.log('PASS: deployed zero-tax sample certificate PDF download and isolated print '+sample.name);
       await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
       await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় ফিরুন':'Back to Final Preview'}).click();
@@ -381,7 +438,101 @@ try{
       await page.close();
     }
   }
+  // Read-only signed-in role acceptance using the already authorized fictional
+  // account's normal published Login flow. No payment submission, profile mutation,
+  // registration changes, or assertion of genuine taxpayer Auth.
+  const accountPage=await browser.newPage({viewport:{width:1600,height:900}});
+  const writes=[];
+  let watchAccountWrites=false;
+  accountPage.on('request',req=>{
+    if(!watchAccountWrites||req.method()==='GET'||req.method()==='OPTIONS')return;
+    const u=new URL(req.url());
+    if(u.hostname.endsWith('.supabase.co')&&/payment|gift|challan|credit|ledger|receipt/i.test(u.pathname))writes.push(req.method()+' '+u.pathname);
+  });
+  try{
+    const accountUrl=new URL(base);
+    accountUrl.searchParams.set('action','taxpayer_home');
+    accountUrl.searchParams.set('lang','en');
+    await accountPage.goto(accountUrl.toString(),{waitUntil:'domcontentloaded',timeout:45000});
+    const login=accountPage.getByRole('dialog',{name:/Login to your sohojkor account|Sign In To Your Sohojkor Account/i});
+    await expect(login).toBeVisible({timeout:30000});
+    // These are the same fictional User1 credentials and approved demo OTP
+    // used by scripts/verify-live-public-auth.mjs, not real taxpayer credentials.
+    await login.getByRole('textbox',{name:'User ID'}).fill('user1');
+    await login.getByLabel('Password',{exact:true}).fill('user1');
+    await login.getByRole('button',{name:/^(Login|Sign In)$/}).click();
+    const demoOtp=login.getByTestId('demo-otp-input');
+    await expect.poll(async()=>await demoOtp.isVisible().catch(()=>false)||/action=taxpayer_home/.test(accountPage.url()),{timeout:30000}).toBe(true);
+    if(await demoOtp.isVisible().catch(()=>false)){
+      await demoOtp.fill('111111');
+      await login.getByRole('button',{name:'Verify code'}).click();
+    }
+    await expect(accountPage).toHaveURL(/action=taxpayer_home/,{timeout:30000});
+    await expect(accountPage.getByTestId('user1-synthetic-workspace')).toBeVisible({timeout:30000});
+    // Honor the existing account language instead of changing saved preferences.
+    const bn=(await accountPage.locator('.taxpay-citizen-shell').getAttribute('lang'))==='bn';
+    const rail=accountPage.getByRole('complementary',{name:bn?'করদাতা ডেস্কটপ নেভিগেশন':'Taxpayer desktop navigation'});
+    await rail.getByRole('button',{name:bn?'কর পরিশোধের মেনু':'Pay Tax menu'}).click();
+    await accountPage.getByRole('menu',{name:bn?'কর পরিশোধের বিকল্প':'Payment options'})
+      .getByRole('menuitem',{name:bn?'দানকর':'Gift Tax',exact:true}).click();
+    watchAccountWrites=true;
+    const gift=accountPage.getByRole('dialog',{name:bn?'দানকর':'Gift Tax'});
+    const roles=gift.getByTestId('gift-tax-declared-role');
+    const donor=gift.getByTestId('gift-donor-section');
+    const donee=gift.getByTestId('gift-donee-section');
+    const addDonee=async()=>{
+      await donee.locator('#gift-donee-tin').fill('222222222222');
+      await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/}).click();
+      await donee.locator('#gift-donee-relationship').click();
+      await accountPage.getByRole('option',{name:bn?'বাবা':'Father',exact:true}).click();
+      await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
+    };
+    const details=async()=>{
+      await gift.getByRole('button',{name:bn?'দান ও করের তথ্যে এগিয়ে যান':'Continue to Gift & Tax Information'}).click();
+      await gift.locator('#gift-tax-date').fill('2025-01-15');
+      await gift.locator('#gift-tax-amount').fill('2500000');
+      await gift.locator('.taxpay-modal__footer .tax-service-choice__continue').click();
+      const payer=gift.getByTestId('gift-tax-payer-stage');
+      const review=gift.getByTestId('gift-tax-review');
+      await expect(payer.or(review)).toBeVisible();
+      if(await payer.isVisible()){
+        await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('111111111111');
+        await expect(payer.locator('#gift-review-payer-tin')).toHaveAttribute('readonly','');
+        const phone=payer.locator('#gift-review-phone');
+        if(!/^01[3-9]\d{8}$/.test(await phone.inputValue()))await phone.fill('01712345678');
+        await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
+      }
+      await expect(review).toBeVisible();
+      await expect(review.locator('input,textarea')).toHaveCount(0);
+      return review;
+    };
+    await expect(roles.getByRole('radio',{name:bn?'দাতা':'Donor',exact:true})).toBeChecked();
+    await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
+    await expect(donor.locator('#gift-donor-tin')).toHaveCount(0);
+    await addDonee();
+    const review=await details();
+    await expect(review.getByTestId('gift-role-preview')).toHaveText(bn?'দাতা':'Donor');
+    await expect(review.getByTestId('gift-preview-donor')).toContainText('111*********');
+    await expect(review.getByTestId('gift-preview-payable')).toContainText(bn?'২,৭২,০০০':'2,72,000');
+    await gift.getByRole('button',{name:bn?'দাতা / গ্রহীতা':'Donor / Donee',exact:true}).click();
+    await roles.getByRole('radio',{name:bn?'সহায়তাকারী':'Facilitator',exact:true}).check();
+    await expect(donee).toHaveCount(0);
+    await donor.locator('#gift-donor-tin').fill('333333333333');
+    await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/}).click();
+    await donor.getByRole('button',{name:bn?'দাতা যোগ করুন':'Add Donor'}).click();
+    if(!(await donee.getByTestId('gift-confirmed-donee').count()))await addDonee();
+    const facilitated=await details();
+    await expect(facilitated.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
+    await expect(facilitated.getByTestId('gift-preview-donor')).toContainText('333*********');
+    await expect(facilitated.getByTestId('gift-preview-zone')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
+    await expect(facilitated.getByTestId('gift-preview-circle')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
+    await expect(facilitated.getByRole('heading',{name:bn?'পরিশোধকারী ও রসিদের তথ্য':'Payer & Receipt Information'})).toBeVisible();
+    expect(writes,'Read-only Gift Tax role acceptance must never submit a payment').toEqual([]);
+    console.log('PASS: hosted fictional signed-in donor auto identity, distinct facilitator donor, owner-bound payer and read-only preview');
+  }finally{
+    await accountPage.close();
+  }
 }finally{
   await browser.close();
 }
-console.log('PASS: complete nonfinancial Gift Tax production UX at desktop 1280, mobile 375 Bengali and mobile 320 English');
+console.log('PASS: nonfinancial Gift Tax production UX at desktop 1280, mobile 375 Bengali and mobile 320 English, plus fictional signed-in role acceptance');

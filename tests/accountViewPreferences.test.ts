@@ -64,7 +64,7 @@ test('approved published login retains User ID and password without added email 
   assert.match(login,/id="taxpayer-login-user-id"/);
   assert.match(login,/id="taxpayer-login-password"/);
   assert.match(login,/initialFocusSelector="#taxpayer-login-user-id"/);
-  assert.doesNotMatch(login,/Sign in with email|signInWithOtp/);
+  assert.doesNotMatch(login,/Sign in with email|Login with email|signInWithOtp/);
   assert.match(state,/const storedPreviewAccount = \(\) => getDemoUser/);
   assert.doesNotMatch(state,/if\(!sampleJourneysEnabled\)return false/);
   assert.match(app,/currentRoute === 'beneficiaries'/);
