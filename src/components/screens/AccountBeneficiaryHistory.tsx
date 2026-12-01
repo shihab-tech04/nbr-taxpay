@@ -1,10 +1,12 @@
-import {TaxPayDataGrid,TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
+import {beneficiaryFinalTagLabel} from '../../services/beneficiaryTags';
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
+import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, FileText, Download, UserPlus } from 'lucide-react';
+import { Search, Download, UserPlus } from 'lucide-react';
 import { getAccountStoryPayments, beneficiaryPaymentEntries, type BeneficiaryPaymentEntry } from '../../services/story1AccountPaymentHistory';
 import { formatCurrency } from '../../services/numberFormat';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
-import {beneficiaryFinalTagLabel} from '../../services/beneficiaryTags';
 import {beneficiaryNameForDisplay,beneficiaryNameForPrefill} from '../../services/beneficiaryNames';
 import {PAYMENT_TAG_GROUPS,paymentTagGroupForTin,paymentTagGroupLabels,type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import { TaxPayModal } from '../ui/TaxPayModal';
@@ -156,18 +158,9 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     startBeneficiarySave({ownerUid,tin:entry.taxpayerTin,name});
     setSelected(null);
   };
-  const personLabel=(row:BeneficiaryPaymentEntry)=>{
+  const personParty=(row:BeneficiaryPaymentEntry)=>{
     const person=savedPerson(row.taxpayerTin);
-    const name=person?beneficiaryNameForDisplay(person.display_name,row.beneficiaryName):row.beneficiaryName;
-    const tag=person?beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label):null;
-    return <div>
-      {person?<button type="button"
-        onClick={()=>navigate('beneficiaries',{openBeneficiaryTin:row.taxpayerTin,returnTo:'history'})}
-        className="min-h-9 text-left font-semibold text-taxpay-primary hover:underline"
-        aria-label={tr('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+name}>{name}</button>
-      :<p className="font-semibold text-taxpay-text">{name}</p>}
-      {tag&&<p className="text-sm text-taxpay-muted">{tag}</p>}
-    </div>;
+    return {name:person?beneficiaryNameForDisplay(person.display_name,row.beneficiaryName):row.beneficiaryName,tin:row.taxpayerTin};
   };
   const years=[...new Set(rows.map(row=>row.assessmentYear))].sort().reverse();
   const heads=[...new Set(rows.map(row=>row.paymentHead))].sort();
@@ -295,45 +288,17 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     {!loading&&!error&&filtered.length>0&&<>
 
     <div className="mt-4">
-      <TaxPayDataGrid variant="tabular" rows={filtered} getRowKey={row=>row.key}
+      <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={row=>row.key}
         ariaLabel={tr('Individual beneficiary payment records','প্রতিটি উপকারভোগীর পেমেন্ট রেকর্ড')}
-        mobileTestId="beneficiary-payment-mobile-cards"
-        columns={[
-          {key:'beneficiary',header:tr('Beneficiary / TIN','উপকারভোগী / টিআইএন'),renderCell:row=><div>
-            {personLabel(row)}
-            <p className="break-all font-mono-plex text-sm text-taxpay-muted">{row.taxpayerTin||'—'}</p>
-          </div>},
-          {key:'head',header:tr('Payment head / year','খাত / করবর্ষ'),renderCell:row=><div>
-            <p className="text-taxpay-text">{row.paymentHead}</p>
-            {row.economicCode&&<p className="text-sm text-taxpay-muted">{row.economicCode}</p>}
-            <p className="text-sm text-taxpay-muted">{row.assessmentYear}</p>
-          </div>},
-          {key:'reference',header:tr('Reference','রেফারেন্স'),renderCell:row=><div>
-            <p className="break-all font-mono-plex text-sm">{displayAccountBeneficiaryPaymentReference(row)}</p>
-            {row.batchItemIndex&&row.batchItemCount&&<p className="text-sm text-taxpay-muted">
-              {tr('Batch item','ব্যাচের রেকর্ড')} {row.batchItemIndex}/{row.batchItemCount}</p>}
-          </div>},
-          {key:'amount',header:tr('Amount','পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:row=><p className="font-semibold">{formatCurrency(row.amountMinor/100,language)}</p>},
-          {key:'receipt',header:tr('Receipt','রসিদ'),renderCell:row=><div className="flex flex-wrap gap-2">
-            <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-              onClick={()=>setSelected(row)}><FileText size={16} aria-hidden="true"/>{tr('View details','বিস্তারিত দেখুন')}</button>
-          </div>}
-        ]}
-        renderMobileCard={row=><>
-          <div className="taxpay-mobile-table-card__header">
-            <div className="taxpay-mobile-table-card__title">{personLabel(row)}</div>
-            <p className="shrink-0 font-semibold tabular-nums">{formatCurrency(row.amountMinor/100,language)}</p>
-          </div>
-          <p className="taxpay-mobile-table-card__meta">{tr('TIN','টিআইএন')}: {row.taxpayerTin||'—'}</p>
-          <p className="taxpay-mobile-table-card__meta">{row.paymentHead} · {row.assessmentYear}</p>
-          {row.economicCode&&<p className="taxpay-mobile-table-card__meta">{row.economicCode}</p>}
-          <p className="taxpay-mobile-table-card__meta">{tr('Reference','রেফারেন্স')}: {displayAccountBeneficiaryPaymentReference(row)}</p>
-          {row.batchItemIndex&&row.batchItemCount&&<p className="taxpay-mobile-table-card__meta">{tr('Batch item','ব্যাচের রেকর্ড')} {row.batchItemIndex}/{row.batchItemCount}</p>}
-          <div className="taxpay-mobile-table-card__actions"><button type="button"
-            className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-            onClick={()=>setSelected(row)}><FileText size={16} aria-hidden="true"/>{tr('View details','বিস্তারিত দেখুন')}</button>
-          </div>
-        </>}/>
+        mobileTestId="beneficiary-payment-mobile-cards" onViewRow={setSelected}
+        cells={{
+          head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
+          date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
+          by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
+          for:row=><TransactionPartyCell language={language} parties={[personParty(row)]}/>,
+          status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,
+          amount:row=><p className="font-semibold whitespace-nowrap">{formatCurrency(row.amountMinor/100,language)}</p>
+        }}/>
     </div>
 
     </>}
@@ -346,6 +311,8 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         onPayAgain={canReuse(selected)?()=>payAgain(selected):undefined}
         onApplyForCorrection={()=>applyForCorrection(selected)}/>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
+        {savedPerson(selected.taxpayerTin)&&<button type="button" aria-label={tr('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+personParty(selected).name} className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary" onClick={()=>{setSelected(null);navigate('beneficiaries',{openBeneficiaryTin:selected.taxpayerTin,returnTo:'history'});}}>{tr('Open beneficiary profile','উপকারভোগীর প্রোফাইল খুলুন')}</button>}
+        <p className="w-full text-xs text-taxpay-muted">{tr('Reference','রেফারেন্স')}: {displayAccountBeneficiaryPaymentReference(selected)}{selected.batchItemIndex&&selected.batchItemCount?' · '+selected.batchItemIndex+'/'+selected.batchItemCount:''}</p>
         {canSaveBeneficiary(selected)&&<button type="button" data-testid="account-save-beneficiary-receipt"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary"
           onClick={()=>saveBeneficiary(selected)}><UserPlus size={16} aria-hidden="true"/>{tr('Save Beneficiary','উপকারভোগী সংরক্ষণ করুন')}</button>}

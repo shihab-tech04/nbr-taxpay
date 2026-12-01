@@ -95,7 +95,8 @@ for(const language of ['en','bn'] as const){
     await expect(resultRows()).not.toContainText('Beneficiary A');
     await expect(resultRows()).not.toContainText('Beneficiary B');
 
-    await history.getByRole('button',{
+    await resultRows().first().click();
+    await page.getByRole('dialog').getByRole('button',{
       name:language==='bn'?'উপকারভোগীর প্রোফাইল খুলুন: Beneficiary C':'Open beneficiary profile for Beneficiary C'
     }).click();
     const profile=page.getByTestId('beneficiary-profile');

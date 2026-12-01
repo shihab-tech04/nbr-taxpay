@@ -1,6 +1,6 @@
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {activePreviewSession} from './previewAccountSession';
-import {receivedNoticeDhakaDay,receivedPaymentNoticePresentation} from './receivedPaymentNoticePresentation';
+import {receivedNoticeDhakaDay,receivedPaymentNoticePresentation,receivedPaymentHeadLabel} from './receivedPaymentNoticePresentation';
 
 /** The server resolves recipients from the existing fictional-profile capability. */
 export type ReceivedPaymentNotice = {
@@ -216,7 +216,7 @@ export async function listReceivedPaymentNotices(profileId:string):Promise<Store
 
 export type ReceivedNoticeFilter={
   query:string;readStatus:'all'|'read'|'unread';
-  dateFrom?:string;dateTo?:string;displayLanguage?:'en'|'bn';
+  dateFrom?:string;dateTo?:string;displayLanguage?:'en'|'bn';includePaymentHead?:boolean;
 };
 /** All filters operate only on the already validated recipient-owned SQL list.
  * Never expand the data source or infer a payer's unrelated allocations. */
@@ -237,7 +237,8 @@ export function filterStoredReceivedPaymentNotices(
     return !query || [
       row.paymentId,row.receiptReference??'',row.assessmentYear,row.headId??'',
       row.serviceCode??'',row.eventId,day,row.payerName??'',
-      ...(filter.displayLanguage?[receivedPaymentNoticePresentation(row,filter.displayLanguage).category]:[])
+      ...(filter.displayLanguage?[receivedPaymentNoticePresentation(row,filter.displayLanguage).category]:[]),
+      ...(filter.includePaymentHead&&filter.displayLanguage?[receivedPaymentHeadLabel(row,filter.displayLanguage)]:[])
     ].some(value=>value.toLocaleLowerCase().includes(query));
   });
 }

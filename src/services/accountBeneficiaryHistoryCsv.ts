@@ -1,4 +1,6 @@
 import type {BeneficiaryPaymentEntry} from './story1AccountPaymentHistory';
+import type {StoredReceivedPaymentNotice} from './demoReceivedPaymentNotices';
+import {receivedPaymentNoticePresentation,receivedPaymentHeadLabel,receivedPaymentAccountLabel} from './receivedPaymentNoticePresentation';
 
 type Language='en'|'bn';
 
@@ -25,6 +27,20 @@ export function buildAccountBeneficiaryHistoryCsv(rows:readonly BeneficiaryPayme
       throw Error('Payment allocation identity is invalid');
     return [row.receipt.createdAt,row.beneficiaryName,row.taxpayerTin,row.paymentHead,row.assessmentYear,
       row.paymentId,row.batchId??'',exactTaka(row.amountMinor)].map(escapeCsv).join(',');
+  });
+  return '\uFEFF'+[headers.map(escapeCsv).join(','),...lines].join('\r\n');
+}
+
+/** Received-payment CSV is a filtered account-owned register, not a certificate.
+ * No TIN, private payer metadata, raw allocation or inferred identity is exported. */
+export function buildReceivedPaymentRegisterCsv(rows:readonly StoredReceivedPaymentNotice[],language:Language):string{
+  const headers=language==='bn'
+    ?['পেমেন্ট রেফারেন্স','করদাতা','করের ধরন','পেমেন্ট খাত','করবর্ষ','যার মাধ্যমে পরিশোধ করা হয়েছে','তারিখ ও সময়','পরিমাণ ৳','পেমেন্টের অবস্থা']
+    :['Payment reference','Taxpayer','Tax type','Payment head','Assessment year','Facilitated by','Date and time','Amount ৳','Payment status'];
+  const lines=rows.map(row=>{
+    if(!row.paymentId.trim()||!Number.isFinite(Date.parse(row.createdAt)))throw Error('Payment allocation identity is invalid');
+    const view=receivedPaymentNoticePresentation(row,language);
+    return [view.reference,receivedPaymentAccountLabel(language),view.category,receivedPaymentHeadLabel(row,language),view.year,view.payer,view.dateTime,exactTaka(row.amountMinor),view.status].map(escapeCsv).join(',');
   });
   return '\uFEFF'+[headers.map(escapeCsv).join(','),...lines].join('\r\n');
 }

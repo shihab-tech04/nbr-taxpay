@@ -1,4 +1,6 @@
-import {TaxPayDataGrid} from '../ui/TaxPayDataTable';
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {receiptParties} from '../../services/transactionReceiptParties';
+import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useState } from 'react';
 import { 
   Search, 
@@ -105,32 +107,17 @@ export const PaymentSearch: React.FC = () => {
           </div>
 
 
-          <TaxPayDataGrid variant="tabular" rows={filtered} getRowKey={receipt=>receipt.id}
+          <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={r=>r.id}
             ariaLabel={language==='bn'?'পেমেন্ট অনুসন্ধানের ফলাফল':'Payment search results'}
-            mobileTestId="payment-search-mobile-cards"
-            columns={[
-              {key:'challan',header:language==='bn'?'চালান নম্বর':'Challan number',renderCell:rcpt=><p className="break-all font-mono-plex font-semibold text-taxpay-text">{rcpt.challanNo}</p>},
-              {key:'ay',header:language==='bn'?'করবর্ষ':'AY',renderCell:rcpt=><p>{rcpt.assessmentYear}</p>},
-              {key:'payer',header:language==='bn'?'পরিশোধকারী':'Payer name',renderCell:rcpt=><p className="font-semibold">{rcpt.payerName}</p>},
-              {key:'tin',header:language==='bn'?'টিআইএন':'TIN',renderCell:rcpt=><p className="break-all font-mono-plex">{rcpt.payerTin}</p>},
-              {key:'amount',header:language==='bn'?'পরিমাণ (৳)':'Amount (৳)',headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:rcpt=><p className="font-semibold">{formatCurrency(rcpt.totalAmount,language)}</p>},
-              {key:'scroll',header:language==='bn'?'স্ক্রল নম্বর':'Scroll number',renderCell:rcpt=><p className="break-all font-mono-plex">{rcpt.treasuryScrollNo || (language==='bn'?'অপেক্ষমাণ':'Pending')}</p>},
-              {key:'status',header:language==='bn'?'ট্রেজারির অবস্থা':'Treasury status',renderCell:rcpt=><p className="font-semibold">{rcpt.treasuryStatus.replaceAll('_',' ')}</p>},
-              {key:'actions',header:language==='bn'?'কার্যক্রম':'Action',renderCell:rcpt=><button type="button" onClick={()=>selectReceipt(rcpt.id)}
-                 className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary">{language==='bn'?'বিস্তারিত দেখুন':'Inspect'}</button>}
-            ]}
-            renderMobileCard={rcpt=><>
-              <div className="taxpay-mobile-table-card__header">
-                <p className="taxpay-mobile-table-card__title">{rcpt.challanNo}</p>
-                <p className="shrink-0 font-semibold tabular-nums">{formatCurrency(rcpt.totalAmount,language)}</p>
-              </div>
-              <p className="taxpay-mobile-table-card__meta">{language==='bn'?'করবর্ষ':'AY'}: {rcpt.assessmentYear}</p>
-              <p className="taxpay-mobile-table-card__meta">{rcpt.payerName} · {rcpt.payerTin}</p>
-              <p className="taxpay-mobile-table-card__meta">{language==='bn'?'ট্রেজারির অবস্থা':'Treasury status'}: {rcpt.treasuryStatus.replaceAll('_',' ')}</p>
-              <p className="taxpay-mobile-table-card__meta">{language==='bn'?'স্ক্রল নম্বর':'Scroll number'}: {rcpt.treasuryScrollNo||(language==='bn'?'অপেক্ষমাণ':'Pending')}</p>
-              <div className="taxpay-mobile-table-card__actions"><button type="button" onClick={()=>selectReceipt(rcpt.id)}
-                className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary">{language==='bn'?'বিস্তারিত দেখুন':'Inspect'}</button></div>
-            </>}/>
+            testId="payment-search-table" mobileTestId="payment-search-mobile-cards" onViewRow={r=>selectReceipt(r.id)}
+            cells={{
+              head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>language==='bn'?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={r.challanNo}/>,
+              date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):'—'}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
+              by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
+              for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
+              status:r=><p>{paymentStatusLabel(r.treasuryStatus,language,Boolean(r.isSimulatedDemo))}</p>,
+              amount:r=><p className="font-semibold whitespace-nowrap">{formatCurrency(r.totalAmount,language)}</p>
+            }}/>
           {filtered.length===0&&<div className="taxpay-table-state" role="status">{language==='bn'?'কোনো মিল পাওয়া যায়নি।':'No matching payment records.'}</div>}
         </div>
       </div>

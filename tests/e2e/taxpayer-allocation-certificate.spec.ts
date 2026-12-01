@@ -336,9 +336,12 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     await expect(register).toContainText('2026-27');
     await expect(register).toContainText('৳');
     await expect(visibleRecords.getByRole('button', { name: receiptAction, exact: true })).toHaveCount(0);
-    await expect(visibleRecords.getByRole('button', { name: certificateAction, exact: true })).toBeVisible();
-
-    await register.getByRole('button', { name: certificateAction, exact: true }).click();
+    await expect(visibleRecords.getByRole('button', { name: certificateAction, exact: true })).toHaveCount(0);
+    const row=visibleRecords.locator(language==='bn'?':scope > li':'tbody tr').filter({hasText:accountCertificateId});
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveAttribute('tabindex','0');
+    await expect(row.locator('button')).toHaveCount(0);
+    await row.click();
     const paper = page.locator('.receipt-view__paper');
     await expect(paper).toBeVisible();
     await expect(paper).toContainText('Nusrat Jahan');
@@ -423,9 +426,11 @@ test('F-168 / US-169 opens the reconciled payment certificate directly from reco
   await installCertificateAccountFixture(page, accountCertificateOwner);
   await page.goto('/?action=certificates');
   const register = page.getByTestId('account-certificate-record-register');
-  const documentAction = register.getByRole('button', { name: 'View payment certificate', exact: true });
-  await expect(documentAction).toBeVisible();
-  await documentAction.click();
+  const documentRow = register.getByTestId('account-certificate-payment-table').locator('tbody tr').filter({hasText:accountCertificateId});
+  await expect(documentRow).toBeVisible();
+  await expect(documentRow.locator('button')).toHaveCount(0);
+  await documentRow.focus();
+  await documentRow.press('Enter');
 
   const document = page.getByRole('dialog', { name: 'Sohojkor Payment Certificate' });
   await expect(document.getByTestId('payment-certificate-document')).toBeVisible();
@@ -446,9 +451,13 @@ test('F-168 / US-169 restores the account payment register after a temporary doc
   fixture.enableLedger();
   await page.reload();
   const register = page.getByTestId('account-certificate-record-register');
-  await expect(register.getByText(accountCertificateId, { exact: true })).toBeVisible();
-  await expect(register.getByRole('button', { name: 'View receipt', exact: true })).toHaveCount(0);
-  await expect(register.getByRole('button', { name: 'View payment certificate', exact: true })).toHaveCount(1);
+  const row=register.getByTestId('account-certificate-payment-table').locator('tbody tr').filter({hasText:accountCertificateId});
+  await expect(row).toHaveCount(1);
+  await expect(row.getByTestId('transaction-reference')).toHaveText(accountCertificateId);
+  await expect(row.locator('button')).toHaveCount(0);
+  await row.click();
+  await expect(page.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(page.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+accountCertificateId);
   expect(fixture.ledgerRequests.length).toBeGreaterThan(1);
 });
 
