@@ -92,7 +92,7 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(gift.getByTestId('gift-tax-entry-form')).toBeVisible();
     await gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'}).click();
     await expect(gift.locator('#gift-tax-amount')).toHaveValue('2500000');
-    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারীর তথ্যে এগিয়ে যান' : 'Continue to Payer Details'}).click();
     const payer=gift.getByTestId('gift-tax-payer-stage');
     await expect(payer).toBeVisible();
     await expect(payer.locator('#gift-review-payer-name')).toHaveValue(bn?'ইউজার 1':'User 1');
@@ -298,7 +298,7 @@ for (const language of ['en', 'bn'] as const) {
     await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
     await gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'}).click();
     await gift.locator('#gift-tax-amount').fill('2500000');
-    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারীর তথ্যে এগিয়ে যান' : 'Continue to Payer Details'}).click();
     const date = gift.locator('#gift-tax-date');
     await expect(date).toBeFocused();
     await expect(date).toHaveAttribute('aria-invalid', 'true');
@@ -306,7 +306,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(gift.locator('#gift-tax-date-error')).toBeVisible();
     await date.fill('2025-01-15');
     await expect(date).toHaveAttribute('aria-invalid', 'false');
-    await gift.getByRole('button', {name: bn ? 'পরিশোধকারী ও রসিদের তথ্যে এগিয়ে যান' : 'Continue to Payer & Receipt Information'}).click();
+    await gift.getByRole('button', {name: bn ? 'পরিশোধকারীর তথ্যে এগিয়ে যান' : 'Continue to Payer Details'}).click();
     await gift.locator('#gift-review-phone').fill('01712345678');
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
@@ -364,7 +364,8 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
     await expect(payer).toHaveCount(0);
     const review=gift.getByTestId('gift-tax-review');
     await expect(review).toBeVisible();
-    await expect(review.getByTestId('gift-role-preview')).toHaveText(bn?'দাতা':'Donor');
+    if(zero)await expect(review.getByTestId('gift-role-preview')).toHaveCount(0);
+    else await expect(review.getByTestId('gift-role-preview')).toHaveText(bn?'দাতা':'Donor');
     await expect(review.getByTestId('gift-preview-donor')).toContainText('111*********');
     await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
     await expect(review.getByTestId('gift-preview-payable')).toHaveText(
