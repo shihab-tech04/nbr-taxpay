@@ -282,7 +282,7 @@ test('mobile return payment uses one fixed head and focuses inline validation er
   await expect(payment.locator('.payment-form-section').last()).toContainText('Enter the amount from your return');
   await expect(payment.locator('.payment-form-section').last()).toContainText('See the legal information for the applicable sections');
   await expect(payment.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
-  await expect(payment.locator('.payment-form-summary__rows')).not.toContainText('74 —');
+  await expect(payment.locator('.payment-form-summary__rows')).not.toContainText('Section 174');
   await expect(payment.locator('#guest-head-search')).toHaveCount(0);
 
   await payment.getByRole('button', { name: 'Continue to payment channel' }).click();

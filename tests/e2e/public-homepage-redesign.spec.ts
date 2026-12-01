@@ -387,10 +387,10 @@ test('Home 3 is reachable from the original footer and preserves existing paymen
   const home=page.getByTestId('home3-root');
   await expect(home).toBeVisible();
   await expect(home.getByRole('heading',{name:/Pay and Manage\s*Your Taxes Digitally/i})).toBeVisible();
-  await expect(home.getByText('Find Your Payment Record',{exact:true}).filter({visible:true})).toBeVisible();
-  await expect(home.getByRole('heading',{name:'Payment History'})).toBeVisible();
-  await expect(home.getByRole('heading',{name:'Tax Certificates'})).toBeVisible();
-  await expect(home.getByRole('heading',{name:'Corrections & Requests'})).toBeVisible();
+  await expect(home.getByText('Find your payment record',{exact:true}).filter({visible:true})).toBeVisible();
+  await expect(home.getByRole('heading',{name:'Payment history',exact:true})).toBeVisible();
+  await expect(home.getByRole('heading',{name:'Tax certificates',exact:true})).toBeVisible();
+  await expect(home.getByRole('heading',{name:'Corrections & requests',exact:true})).toBeVisible();
   await expect(home.locator('a[href="#"]')).toHaveCount(0);
   await expect.poll(()=>home.locator('img').evaluateAll(imgs=>imgs.every(i=>i instanceof HTMLImageElement&&i.complete&&i.naturalWidth>0))).toBe(true);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -400,7 +400,7 @@ test('Home 3 is reachable from the original footer and preserves existing paymen
     await home.getByRole('button',{name:'Search',exact:true}).click();
     await expect(home.getByRole('alert')).toHaveText('Enter a payment reference.');
   } else {
-    await home.getByRole('link',{name:/Find Your Payment Record/}).click();
+    await home.getByRole('link',{name:/Find your payment record/}).click();
     await expect(page).toHaveURL(/action=verify/);
     await page.goto('/?action=home-3&lang=en');
   }

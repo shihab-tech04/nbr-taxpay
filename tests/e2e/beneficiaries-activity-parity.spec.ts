@@ -45,6 +45,7 @@ for(const language of ['en','bn'] as const){
     await expect(screen.getByText(t('For lists across devices, use your email account.',
       'সব ডিভাইসে একই তালিকা পেতে ইমেইল অ্যাকাউন্ট ব্যবহার করুন।'))).toHaveCount(0);
     await expect(screen.getByRole('button',{name:t('Sign in with email','ইমেইল দিয়ে সাইন ইন')})).toHaveCount(0);
+    await expect(screen.getByRole('button',{name:t('Login with email','ইমেইল দিয়ে সাইন ইন')})).toHaveCount(0);
     await expect(screen.getByRole('heading',{level:1,name:t('Beneficiaries','উপকারভোগী')})).toBeVisible();
     await expect(screen.getByRole('heading',{level:2,name:t('Beneficiary list','উপকারভোগীর তালিকা')})).toBeVisible();
     await screen.getByRole('button',{name:t('Filter','ফিল্টার'),exact:true}).click();

@@ -65,37 +65,37 @@ export const PublicLanding: React.FC<{home2?: boolean; home3?: boolean}> = ({hom
     {
       id: 'payments',
       Icon: WalletCards,
-      title: t('All Tax Payments', 'সব ধরনের কর পরিশোধ'),
+      title: t('All tax payments', 'সব ধরনের কর পরিশোধ'),
       detail: t('Pay taxes for yourself, family or clients.', 'নিজের, পরিবারের বা ক্লায়েন্টের কর পরিশোধ করুন।'),
     },
     {
       id: 'certificates',
       Icon: FileCheck2,
-      title: t('Tax Certificates', 'কর সনদ'),
+      title: t('Tax certificates', 'কর সনদ'),
       detail: t('Find and download available tax certificates.', 'উপলব্ধ কর সনদ খুঁজুন ও ডাউনলোড করুন।'),
     },
     {
       id: 'corrections',
       Icon: FilePenLine,
-      title: t('Corrections & Requests', 'সংশোধন ও আবেদন'),
+      title: t('Corrections & requests', 'সংশোধন ও আবেদন'),
       detail: t('Request corrections and follow their progress.', 'সংশোধনের আবেদন করুন ও অগ্রগতি দেখুন।'),
     },
     {
       id: 'history',
       Icon: History,
-      title: t('Payment History', 'পেমেন্টের ইতিহাস'),
+      title: t('Payment history', 'পেমেন্টের ইতিহাস'),
       detail: t('See past payments, tax years and receipts.', 'আগের পেমেন্ট, করবর্ষ ও রসিদ দেখুন।'),
     },
     {
       id: 'pay-again',
       Icon: Repeat2,
-      title: t('Pay Again', 'আবার পরিশোধ'),
+      title: t('Pay again', 'আবার পরিশোধ'),
       detail: t('Reuse and edit a previous payment.', 'আগের পেমেন্টের তথ্য বদলে আবার পরিশোধ করুন।'),
     },
     {
       id: 'saved-drafts',
       Icon: Save,
-      title: t('Saved Drafts', 'সংরক্ষিত খসড়া'),
+      title: t('Saved drafts', 'সংরক্ষিত খসড়া'),
       detail: t('Save a payment and continue it later.', 'পেমেন্ট খসড়া সংরক্ষণ করে পরে চালিয়ে যান।'),
     },
   ];

@@ -34,7 +34,7 @@ test('Beneficiaries stays in the signed-in taxpayer shell and is absent from gue
   assert.match(page,/matchesBeneficiaryClassification\(savedPerson,classification\)/, 'single add verifies the selected classification from SQL readback');
   assert.match(page,/matchesBeneficiaryClassification\(savedByTin\.get\(row\.tin\),classification\)/, 'bulk add verifies every selected classification from SQL readback');
   assert.match(page,/chosen\.some\(row=>!savedByTin\.has\(row\.tin\)\)/, 'bulk import verifies every requested TIN');
-  assert.doesNotMatch(page,/beneficiaries-account-sync|For lists across devices|Sign in with email/, 'Beneficiaries must not show an unrequested email sign-in banner');
+  assert.doesNotMatch(page,/beneficiaries-account-sync|For lists across devices|Sign in with email|Login with email/, 'Beneficiaries must not show an unrequested email sign-in banner');
   assert.ok(page.includes("searchPlaceholder={tr('Name or TIN','নাম বা টিআইএন')}"));
   assert.ok(page.includes('Pay Tax for Others'));
   const firstListStart=page.indexOf('!lists.length?');
