@@ -345,7 +345,11 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
 
   useEffect(() => {
     if (paused || prefersReducedMotion || isHovered || hasFocus || isSwiping || !isDocumentVisible) return;
-    const timer = window.setTimeout(goNext, AUTOPLAY_INTERVAL_MS);
+    // A media preference change can arrive before React processes its change event.
+    // Recheck the browser preference at execution time to prevent a queued rotation.
+    const timer = window.setTimeout(() => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) goNext();
+    }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearTimeout(timer);
   }, [activeIndex, goNext, hasFocus, isDocumentVisible, isHovered, isSwiping, paused, prefersReducedMotion]);
 

@@ -252,7 +252,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   return (
     <TaxPayModal
       title={view === 'login' || view === 'entry'
-        ? tr(`Sign In To Your ${taxpayerBrandName(language)} Account`, `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন`)
+        ? tr('Login to your sohojkor account', `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন`)
         : view === 'payment' && stage === 4
         ? resultView !== 'result' ? tr('Payment Certificate', 'পেমেন্ট সনদ')
           : tr('Payment result', 'পেমেন্টের ফলাফল')
