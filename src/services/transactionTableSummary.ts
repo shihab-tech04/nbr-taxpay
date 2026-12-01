@@ -15,6 +15,16 @@ export function maskTransactionPassport(value:string,language:'en'|'bn'):string{
 export const transactionMoreLabel=(hidden:number,language:'en'|'bn')=>
   language==='bn'?'আরও '+hidden+' টি':'+'+hidden+' more';
 
+/** Resolve saved external-recipient identities without displaying their raw TIN. */
+export function savedTinFromBeneficiary(value:string):string|null{
+  const match=/^SAVED_TIN:([0-9]{12,13})$/.exec(value);
+  return match?.[1]??null;
+}
+export function transactionBeneficiaryFallback(value:string,language:'en'|'bn'){
+  const tin=savedTinFromBeneficiary(value);
+  return tin?(language==='bn'?'করদাতা ':'Taxpayer ')+maskTransactionTin(tin):maskTransactionName(value);
+}
+
 /** The approved display convention for an imported source record is not a legal
  * attribution change: actual source payer and taxpayer identities remain intact. */
 export function ledgerDisplayParties(event:{sourceCode?:string;source:string;taxpayerName?:string;taxpayerTin?:string|null;payerName?:string;payerTin?:string|null},language:'en'|'bn'){

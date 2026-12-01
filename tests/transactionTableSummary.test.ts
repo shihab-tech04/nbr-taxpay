@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {maskTransactionTin,maskTransactionName,maskTransactionPassport,transactionMoreLabel} from '../src/services/transactionTableSummary';
+import {maskTransactionTin,maskTransactionName,maskTransactionPassport,transactionMoreLabel,savedTinFromBeneficiary,transactionBeneficiaryFallback} from '../src/services/transactionTableSummary';
 
 test('transaction table masks middle TIN digits and historical fallback names',()=>{
   assert.equal(maskTransactionTin('123456789012'),'1234••••9012');
@@ -31,4 +31,15 @@ test('imported tax deductions follow approved taxpayer-to-source display without
   }
   assert.deepEqual(ledgerDisplayParties({source:'Sohojkor',payerName:'Payer',taxpayerName:'Recipient'},'en'),{by:[{name:'Payer',tin:undefined}],for:[{name:'Recipient',tin:undefined}]});
   assert.deepEqual(ledgerDisplayParties({sourceCode:'BRTA',source:'BRTA'},'en'),{by:[],for:[{name:'BRTA'}]});
+});
+
+test('external saved-recipient identifiers remain masked in EN/BN fallback labels',()=>{
+  assert.equal(savedTinFromBeneficiary('SAVED_TIN:123456789012'),'123456789012');
+  assert.equal(savedTinFromBeneficiary('SAVED_TIN:1234567890123'),'1234567890123');
+  assert.equal(savedTinFromBeneficiary('SAVED_TIN:12345678901'),null);
+  assert.equal(savedTinFromBeneficiary('user19'),null);
+  assert.equal(transactionBeneficiaryFallback('SAVED_TIN:123456789012','en'),'Taxpayer 1234••••9012');
+  assert.equal(transactionBeneficiaryFallback('SAVED_TIN:1234567890123','en'),'Taxpayer 1234•••••0123');
+  assert.equal(transactionBeneficiaryFallback('SAVED_TIN:123456789012','bn'),'করদাতা 1234••••9012');
+  assert.equal(transactionBeneficiaryFallback('user19','en'),'user19');
 });
