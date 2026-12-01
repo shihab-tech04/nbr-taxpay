@@ -77,7 +77,7 @@ function checked(raw:unknown):PreviewCorrectionRecord{
   validateAppliedPreviewCorrection(row);
   return row as unknown as PreviewCorrectionRecord;
 }
-async function request(path:string,method:'GET'|'POST',body?:PreviewCorrectionInput|PreviewReportInput|{eventId:string}):Promise<unknown>{
+async function request(path:string,method:'GET'|'POST',body?:PreviewCorrectionInput|PreviewReportInput|{eventId:string;isRead?:boolean}):Promise<unknown>{
   const session=activePreviewSession();
   const {url,publishableKey}=TAXPAY_PUBLIC_ENDPOINT;
   if(!session||!url||!publishableKey)throw Error('Correction session unavailable');
@@ -167,9 +167,9 @@ async function noticePage(offset=0,limit=100){
  for(const n of raw.items)if(!n||typeof n.eventId!=='string'||typeof n.requestId!=='string'||typeof n.code!=='string'||typeof n.reference!=='string'||!Number.isFinite(Date.parse(n.createdAt))||typeof n.isRead!=='boolean'||(n.detail!==null&&typeof n.detail!=='string'))throw Error('Invalid correction notice');
  return raw;
 }
-export async function markCorrectionNoticeRead(eventId:string){
- const r=await request('/notices','POST',{eventId}) as {eventId:string;isRead:boolean};
- if(r?.eventId!==eventId||r.isRead!==true)throw Error('Notice acknowledgement mismatch');
+export async function markCorrectionNoticeRead(eventId:string,isRead=true){
+ const r=await request('/notices','POST',{eventId,isRead}) as {eventId:string;isRead:boolean};
+ if(r?.eventId!==eventId||r.isRead!==isRead)throw Error('Notice acknowledgement mismatch');
  window.dispatchEvent(new Event('taxpay:correction-notices-changed'));
 }
 export function useCorrectionNotices(profileId:string|null,full=false){
