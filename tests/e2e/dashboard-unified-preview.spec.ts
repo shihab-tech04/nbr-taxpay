@@ -18,6 +18,7 @@ async function mockAccount(page:import('@playwright/test').Page, userId:PreviewU
     else return route.fulfill({status:404,contentType:'application/json',body:'{"success":false}'});
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
   });
+  await page.route('**/functions/v1/demo-story1-taxpay/authorizations*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[]})}));
   await page.route('**/functions/v1/demo-story1-taxpay/profile-history*',route=>{
     if(failHistory)return route.fulfill({status:503,contentType:'application/json',body:'{"error":"unavailable"}'});
     if(route.request().headers()['x-taxpay-guest-capability']!==capability)
