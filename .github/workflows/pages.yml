@@ -432,7 +432,7 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
         run: |
           node --check scripts/verify-live-gift-tax.mjs
-          npx playwright test tests/e2e/gift-tax-entry.spec.ts tests/e2e/gift-tax-ui-parity.spec.ts tests/e2e/gift-tax-payment-result.spec.ts --grep-invert 'signed in' --project=desktop-1280 --project=mobile-320 --project=mobile-375
+          npx playwright test tests/e2e/gift-tax-entry.spec.ts tests/e2e/gift-tax-ui-parity.spec.ts tests/e2e/gift-tax-payment-result.spec.ts --grep-invert 'signed in|connected guest' --project=desktop-1280 --project=mobile-320 --project=mobile-375
       - name: Preserve disconnected Gift Tax document evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -442,12 +442,12 @@ jobs:
             test-results/**/gift-tax-*-sample.pdf
             playwright-report/
           if-no-files-found: warn
-      - name: Verify capability-bound signed-in Gift Tax simulation
+      - name: Verify capability-bound signed-in and guest-session Gift Tax simulation
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: 'https://gift-tax-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
-        run: npx playwright test tests/e2e/gift-tax-payment-result.spec.ts --grep 'signed in' --project=desktop-1280 --project=mobile-320 --project=mobile-375
+        run: npx playwright test tests/e2e/gift-tax-payment-result.spec.ts --grep 'signed in|connected guest' --project=desktop-1280 --project=mobile-320 --project=mobile-375
       - name: Upload responsive citizen screenshots and Playwright evidence
         if: always()
         uses: actions/upload-artifact@v4

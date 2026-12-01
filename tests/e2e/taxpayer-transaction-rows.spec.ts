@@ -27,8 +27,8 @@ test('history uses one content panel and aligned, legible payment rows',async({p
   expect(visuals[0].background).not.toBe(visuals[1].background);
   expect(visuals[0].borderBottom).toBe('1px');
   await expect(rows).toHaveCount(10);
-  await expect(panel.getByTestId('taxpayer-transaction-table').locator('thead th')).toHaveText(['Payment','Paid by','Paid for','Reference','Payment type','Date','Amount','Status','Actions']);
-  // A nine-column DOM assertion alone cannot catch a table that renders only
+  await expect(panel.getByTestId('taxpayer-transaction-table').locator('thead th')).toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
+  // A six-column DOM assertion alone cannot catch a table that renders only
   // Payment in the viewport while the other columns are kilometres offscreen.
   const columnGeometry=await panel.getByTestId('taxpayer-transaction-table').evaluate(table=>{
     const viewport=table.parentElement!;
@@ -43,43 +43,35 @@ test('history uses one content panel and aligned, legible payment rows',async({p
     return {count:headers.length,firstWidth,visibleHeaders,tableWidth:table.getBoundingClientRect().width,
       viewportWidth:viewportRect.width,viewportScrollable:viewport.scrollWidth>viewport.clientWidth};
   });
-  expect(columnGeometry.count).toBe(9);
+  expect(columnGeometry.count).toBe(6);
   expect(columnGeometry.firstWidth).toBeLessThan(280);
   expect(columnGeometry.visibleHeaders).toBeGreaterThanOrEqual(3);
   expect(columnGeometry.tableWidth).toBeLessThanOrEqual(Math.max(1400,columnGeometry.viewportWidth)*1.1);
-  expect(columnGeometry.viewportScrollable).toBe(true);
+  expect(columnGeometry.tableWidth).toBeGreaterThanOrEqual(columnGeometry.viewportWidth-2);
   await expect(panel.getByRole('navigation',{name:'Page navigation'})).toBeVisible();
 
   const first=rows.first();
   const positions=await first.evaluate(row=>Array.from(row.querySelectorAll('td'))
     .filter(cell=>getComputedStyle(cell).display!=='none')
     .map(cell=>({left:cell.getBoundingClientRect().left,right:cell.getBoundingClientRect().right})));
-  expect(positions).toHaveLength(9);
-  // The first Payment and last Actions cells are intentionally sticky.
-  // Adjacent middle data columns must still preserve their reading order;
-  // a fixed action column may overlay the scrolled center at the viewport edge.
-  for(let i=2;i<6;i++)
+  expect(positions).toHaveLength(6);
+  for(let i=1;i<positions.length;i++)
     expect(positions[i].left).toBeGreaterThanOrEqual(positions[i-1].right-1);
-  const pinStyles=await first.evaluate(row=>{
-    const cells=row.querySelectorAll<HTMLElement>('td');
-    return [0,6,7,8].map(index=>getComputedStyle(cells[index]).position);
-  });
-  expect(pinStyles).toEqual(['sticky','sticky','sticky','sticky']);
   const viewport=panel.locator('.taxpay-table-viewport');
-  // Office registers keep all columns; the actions remain reachable by local horizontal scroll.
   await viewport.evaluate(element=>{element.scrollLeft=element.scrollWidth;});
-  const [bounds,actionBounds]=await Promise.all([
-    viewport.boundingBox(),first.getByRole('button',{name:'Details for Pending bank reconciliation'}).boundingBox()
+  const [bounds,amountBounds]=await Promise.all([
+    viewport.boundingBox(),first.locator('td[data-column-key="amount"]').boundingBox()
   ]);
   expect(bounds).not.toBeNull();
-  expect(actionBounds).not.toBeNull();
-  expect(actionBounds!.x+actionBounds!.width).toBeLessThanOrEqual(bounds!.x+bounds!.width+2);
-  await expect(first.locator('td:nth-child(2)')).toContainText('Md. Arif Rahman');
-  await expect(first.locator('td:nth-child(3)')).toContainText('No beneficiary linked');
-  await expect(first.locator('td:nth-child(4)').getByText('DEMO-PAY-PEND-01',{exact:true})).toBeVisible();
-  await expect(first.getByRole('button',{name:'Details for Pending bank reconciliation'})).toBeVisible();
-
-  await first.getByRole('button',{name:'Details for Pending bank reconciliation'}).click();
+  expect(amountBounds).not.toBeNull();
+  expect(amountBounds!.x+amountBounds!.width).toBeLessThanOrEqual(bounds!.x+bounds!.width+2);
+  await expect(first.locator('td[data-column-key="paid-by"]')).toContainText('Md. Arif Rahman');
+  await expect(first.locator('td[data-column-key="paid-for"]')).toContainText('No beneficiary linked');
+  await expect(first.locator('td[data-column-key="actions"]')).toHaveCount(0);
+  await expect(first.locator('button')).toHaveCount(0);
+  await expect(first).toHaveAttribute('tabindex','0');
+  await first.focus();
+  await first.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Pending bank reconciliation'});
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText('৳ 14,000')).toBeVisible();
@@ -87,7 +79,7 @@ test('history uses one content panel and aligned, legible payment rows',async({p
   await expect(dialog.getByRole('button',{name:'Close'})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(first.getByRole('button',{name:'Details for Pending bank reconciliation'})).toBeFocused();
+  await expect(first).toBeFocused();
 
   await panel.getByRole('navigation',{name:'Page navigation'}).getByRole('button',{name:'Next'}).click();
   await expect(rows).toHaveCount(4);
@@ -116,17 +108,16 @@ test('history rows, filters and detail modal fit narrow screens',async({page},in
     await expect(panel.getByRole('searchbox',{name:'Search transaction reference'})).toBeVisible();
     const visibleRows=width>=768 ? panel.getByTestId('taxpayer-transaction-table').locator('tbody tr') : panel.getByTestId('taxpayer-transaction-mobile-cards').locator(':scope > li');
     await expect(visibleRows.first()).toBeVisible();
-    const actionSelector=width>=768?'td[data-column-key="actions"] button':'.taxpayer-transaction-mobile-record__footer button';
     for(const row of await visibleRows.all()){
-      await expect(row.locator(actionSelector)).toHaveCount(1);
-      await expect(row.locator(actionSelector)).toHaveText('Details');
+      await expect(row.locator('button,a')).toHaveCount(0);
+      await expect(row).toHaveAttribute('tabindex','0');
     }
     if(width<768){
-      await expect(visibleRows.first()).toContainText('Paid by:');
-      await expect(visibleRows.first()).toContainText('Paid for:');
+      await expect(visibleRows.first()).toContainText('Facilitated by');
+      await expect(visibleRows.first()).toContainText('Facilitated for');
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),`overflow at ${width}px`).toBeLessThanOrEqual(2);
-    await panel.getByRole('button',{name:'Details for Pending bank reconciliation'}).click();
+    await visibleRows.first().click();
     await expect(page.getByRole('dialog',{name:'Pending bank reconciliation'})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),`modal overflow at ${width}px`).toBeLessThanOrEqual(2);
     await page.keyboard.press('Escape');

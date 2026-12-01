@@ -5,6 +5,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { chooseBeneficiaryOption } from './beneficiarySearchableSelect';
 
+// Dashboard has responsive DOM variants; interact with the visible record only.
+const draftDetail=(page:Page)=>page.getByRole('dialog',{name:/^(Saved payment draft|সংরক্ষিত পেমেন্ট খসড়া)$/});
 type Account = 'user23' | 'user25' | 'user27' | 'user28' | 'user29' | 'user30';
 
 /** Full React Save Draft → another browser → Continue Draft acceptance.
@@ -61,11 +63,12 @@ test('payment form drafts survive another browser, protect owner isolation and r
     const dashboard = await open(accounts.owner);
     await dashboard.goto('/?action=taxpayer_home');
     const cards = dashboard.getByTestId('dashboard-payment-drafts');
-    const firstCard = cards.locator('[data-draft-id]').first();
+    const firstCard = cards.locator('[data-draft-id]:visible').first();
     await expect(firstCard).toBeVisible();
     const draftId = await firstCard.getAttribute('data-draft-id');
     expect(draftId).toBeTruthy();
-    await firstCard.getByRole('button', { name: 'Continue' }).click();
+    await firstCard.click();
+    await draftDetail(dashboard).getByRole('button', { name: 'Continue' }).click();
     const restoredModal = dashboard.getByRole('dialog', { name: 'Pay Tax' });
     // The unified account editor revalidates the taxpayer before presenting
     // the restored receipt email in Final Preview, not in the legacy identity step.
@@ -86,7 +89,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     // and revision unchanged for the independent stale-write checks below.
     await exitPrompt.getByTestId('payment-draft-exit-discard-row').getByRole('button').click();
     await expect(restoredModal).toHaveCount(0);
-    await expect(cards.locator('[data-draft-id="' + draftId + '"]')).toBeVisible();
+    await expect(cards.locator('[data-draft-id="' + draftId + '"]:visible')).toBeVisible();
 
     // The existing draft makes Pay Tax open its compact two-choice modal.
     // Regression: choosing Start new must EXPAND to the original complete payer
@@ -213,14 +216,15 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await expect(unrelated.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
     await unrelated.goto('/?action=taxpayer_home');
     const otherCards = unrelated.getByTestId('dashboard-payment-drafts');
-    const otherCard = otherCards.locator('[data-draft-id]').first();
+    const otherCard = otherCards.locator('[data-draft-id]:visible').first();
     await expect(otherCard).toBeVisible();
-    await otherCard.getByRole('button', { name: 'Delete' }).click();
-    await expect(otherCard.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
-    await otherCard.getByRole('button', { name: 'Cancel' }).click();
+    await otherCard.click();
+    await draftDetail(unrelated).getByRole('button', { name: 'Delete' }).click();
+    await expect(draftDetail(unrelated).getByRole('button', { name: 'Confirm delete' })).toBeVisible();
+    await draftDetail(unrelated).getByRole('button', { name: 'Cancel' }).click();
     await expect(otherCard).toBeVisible();
-    await otherCard.getByRole('button', { name: 'Delete' }).click();
-    await otherCard.getByRole('button', { name: 'Confirm delete' }).click();
+    await draftDetail(unrelated).getByRole('button', { name: 'Delete' }).click();
+    await draftDetail(unrelated).getByRole('button', { name: 'Confirm delete' }).click();
     await expect(otherCard).toHaveCount(0);
 
 
@@ -235,7 +239,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await expect(fresh.getByText('Payment draft', { exact: true })).toHaveCount(0);
     await dashboard.goto('/?action=taxpayer_home');
     await expect(dashboard.getByTestId('dashboard-payment-drafts')
-      .locator('[data-draft-id="' + draftId + '"]')).toHaveCount(0);
+      .locator('[data-draft-id="' + draftId + '"]:visible')).toHaveCount(0);
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
   }
@@ -300,11 +304,12 @@ test('payment form drafts survive another browser and retain multiline challan r
     // confirmed delete action after verifying the resumed form.
     await second.goto('/?action=taxpayer_home');
     const dashboardDraft = second.getByTestId('dashboard-payment-drafts')
-      .locator('[data-draft-id="' + savedDraftId + '"]');
+      .locator('[data-draft-id="' + savedDraftId + '"]:visible');
     await expect(dashboardDraft).toBeVisible();
-    await dashboardDraft.getByRole('button', { name: 'Delete' }).click();
-    await expect(dashboardDraft.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
-    await dashboardDraft.getByRole('button', { name: 'Confirm delete' }).click();
+    await dashboardDraft.click();
+    await draftDetail(second).getByRole('button', { name: 'Delete' }).click();
+    await expect(draftDetail(second).getByRole('button', { name: 'Confirm delete' })).toBeVisible();
+    await draftDetail(second).getByRole('button', { name: 'Confirm delete' }).click();
     await expect(dashboardDraft).toHaveCount(0);
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
@@ -350,20 +355,21 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     // Follow-ups is tabbed in the approved overview; expose the saved-draft panel before its actions.
     await workspace.getByRole('button', { name: /^Drafts/ }).click();
     await expect(cards.getByRole('heading', { name: 'Saved payment drafts' })).toBeVisible();
-    const savedCard = cards.locator('[data-draft-id]').first();
+    const savedCard = cards.locator('[data-draft-id]:visible').first();
     await expect(savedCard).toBeVisible();
     const id = await savedCard.getAttribute('data-draft-id');
     expect(id).toBeTruthy();
     // The entire approved Overview and its existing Pay action must remain mounted
     // and keep their geometry when a payment dialog covers the page.
-    const countBefore = await cards.locator('[data-draft-id]').count();
+    const countBefore = await cards.locator('[data-draft-id]:visible').count();
     const layoutBefore = await cards.boundingBox();
     expect(layoutBefore).not.toBeNull();
     const desktopPay = page.locator('.taxpayer-reference-main-action');
     if (page.viewportSize()!.width > 900) await expect(desktopPay).toBeVisible();
     // Preserve existing user1 financial dashboard; insert cards after the heading.
     await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
-    await savedCard.getByRole('button', { name: 'Continue' }).click();
+    await savedCard.click();
+    await draftDetail(page).getByRole('button', { name: 'Continue' }).click();
     const payment = page.getByRole('dialog', { name: 'Pay Tax' });
     await expect(payment).toHaveClass(/taxpay-v5-locked/);
     await expect(payment.getByTestId('unified-account-own').getByRole('checkbox')).toBeChecked();
@@ -376,7 +382,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await expect(payment.locator('#guest-receipt-email')).toHaveCount(0);
     await expect(payment.getByTestId('signed-in-facilitator-details').locator('input,button,textarea')).toHaveCount(0);
     await expect(cards).toBeVisible();
-    await expect(cards.locator('[data-draft-id]')).toHaveCount(countBefore);
+    await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
     if (page.viewportSize()!.width > 900) await expect(desktopPay).toBeVisible();
     const layoutUnderModal = await cards.boundingBox();
     expect(layoutUnderModal).not.toBeNull();
@@ -392,7 +398,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await exitPrompt.getByRole('button', { name: 'Save Draft', exact: true }).click();
     // The modal closes only after the local SQL update and readback succeed.
     await expect(payment).toHaveCount(0);
-    await expect(cards.locator('[data-draft-id]')).toHaveCount(countBefore);
+    await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
 
     // Opening Pay Tax from the sidebar must also keep both the sidebar and
     // saved draft cards unchanged, including the background mobile Pay action.
@@ -402,10 +408,10 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
       await expect(page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Continue from draft' })).toBeVisible();
       await expect(desktopPay).toBeVisible();
-      await expect(cards.locator('[data-draft-id]')).toHaveCount(countBefore);
+      await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
       await page.setViewportSize({ width: 375, height: 812 });
       await expect(page.locator('.citizen-pay')).toBeVisible();
-      await expect(cards.locator('[data-draft-id]')).toHaveCount(countBefore);
+      await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
       await page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Close payment services' }).click();
     } else {
@@ -416,23 +422,24 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
       await expect(page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Continue from draft' })).toBeVisible();
       await expect(mobilePay).toBeVisible();
-      await expect(cards.locator('[data-draft-id]')).toHaveCount(countBefore);
+      await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
       await page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Close payment services' }).click();
     }
-    const matching = workspace.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="' + id + '"]');
+    const matching = workspace.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="' + id + '"]:visible');
     await expect(matching).toBeVisible();
-    await matching.getByRole('button', { name: 'Delete' }).click();
-    await expect(matching.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
-    await matching.getByRole('button', { name: 'Cancel' }).click();
+    await matching.click();
+    await draftDetail(page).getByRole('button', { name: 'Delete' }).click();
+    await expect(draftDetail(page).getByRole('button', { name: 'Confirm delete' })).toBeVisible();
+    await draftDetail(page).getByRole('button', { name: 'Cancel' }).click();
     await expect(matching).toBeVisible();
-    await matching.getByRole('button', { name: 'Delete' }).click();
-    await matching.getByRole('button', { name: 'Confirm delete' }).click();
+    await draftDetail(page).getByRole('button', { name: 'Delete' }).click();
+    await draftDetail(page).getByRole('button', { name: 'Confirm delete' }).click();
     await expect(matching).toHaveCount(0);
     // Other user1 saved drafts must not be deleted or changed by this action.
     await page.reload();
     await workspace.locator('.taxpay-bento-tasks__tabs').getByRole('button',{name:/Drafts/}).click();
-    await expect(workspace.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="' + id + '"]')).toHaveCount(0);
+    await expect(workspace.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="' + id + '"]:visible')).toHaveCount(0);
     // Reload starts on Requests; open Drafts to verify the empty-state recovery action.
     await workspace.getByRole('button', { name: /^Drafts/ }).click();
     const empty = workspace.getByTestId('dashboard-payment-drafts');
@@ -618,9 +625,10 @@ for (const language of ['en', 'bn'] as const) {
     // A second browser reloads the owner dashboard from Auth-backed SQL.
     const resume = await open(owner.session, 'taxpayer_home');
     const cards = resume.getByTestId('dashboard-payment-drafts');
-    const card = cards.locator('[data-draft-id="' + draftId + '"]');
+    const card = cards.locator('[data-draft-id="' + draftId + '"]:visible');
     await expect(card).toBeVisible();
-    await card.getByRole('button', { name: continueLabel, exact: true }).click();
+    await card.click();
+    await draftDetail(resume).getByRole('button', { name: continueLabel, exact: true }).click();
     const modal = resume.getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' });
     await expect(modal.locator('#guest-assessment-year')).toHaveValue('2025-26');
     await expect(modal.locator('#guest-income-type-NON_COMPANY')).toBeChecked();
@@ -689,8 +697,9 @@ for (const language of ['en', 'bn'] as const) {
 
     // Refresh then resume the exact updated value. Draft activity must not create a payment.
     await resume.goto(`/?action=taxpayer_home&lang=${language}`);
-    await expect(cards.locator('[data-draft-id="' + draftId + '"]')).toBeVisible();
-    await cards.locator('[data-draft-id="' + draftId + '"]').getByRole('button', { name: continueLabel, exact: true }).click();
+    await expect(cards.locator('[data-draft-id="' + draftId + '"]:visible')).toBeVisible();
+    await cards.locator('[data-draft-id="' + draftId + '"]:visible').click();
+    await draftDetail(resume).getByRole('button', { name: continueLabel, exact: true }).click();
     const refreshedModal = resume.getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' });
     await expect(refreshedModal.locator('#guest-assessment-year')).toHaveValue('2025-26');
     await expect(refreshedModal.locator('#guest-income-type-NON_COMPANY')).toBeChecked();
@@ -713,16 +722,17 @@ for (const language of ['en', 'bn'] as const) {
     expect(await readBeneficiaries(other.session)).toEqual([]);
 
     // Delete confirmation can be cancelled; confirming deletes this draft only.
-    const finalCard = cards.locator('[data-draft-id="' + draftId + '"]');
-    await finalCard.getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await expect(finalCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true })).toBeVisible();
-    await finalCard.getByRole('button', { name: bn ? 'বাতিল' : 'Cancel', exact: true }).click();
+    const finalCard = cards.locator('[data-draft-id="' + draftId + '"]:visible');
+    await finalCard.click();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
+    await expect(draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true })).toBeVisible();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'বাতিল' : 'Cancel', exact: true }).click();
     await expect(finalCard).toBeVisible();
-    await finalCard.getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await finalCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
     await expect(finalCard).toHaveCount(0);
     expect(await readRows(owner.session, { owner_uid: 'eq.' + owner.id, id: 'eq.' + draftId })).toEqual([]);
-    const siblingCard = cards.locator('[data-draft-id="' + siblingDraft!.id + '"]');
+    const siblingCard = cards.locator('[data-draft-id="' + siblingDraft!.id + '"]:visible');
     await expect(siblingCard).toBeVisible();
     const remainingRows = await readRows(owner.session, { owner_uid: 'eq.' + owner.id });
     expect(remainingRows).toHaveLength(2);
@@ -730,15 +740,17 @@ for (const language of ['en', 'bn'] as const) {
       .toMatchObject({ id: siblingDraft!.id, owner_uid: owner.id, revision: 1 });
     expect(remainingRows.find(row => row.id === fork!.id)?.form_payload.paymentRemarks)
       .toBe(marker + '-STALE');
-    const forkCard = cards.locator('[data-draft-id="' + fork!.id + '"]');
+    const forkCard = cards.locator('[data-draft-id="' + fork!.id + '"]:visible');
     await expect(forkCard).toBeVisible();
-    await forkCard.getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await forkCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
+    await forkCard.click();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
     await expect(forkCard).toHaveCount(0);
     expect((await readRows(owner.session, { owner_uid: 'eq.' + owner.id })).map(row => row.id))
       .toEqual([siblingDraft!.id]);
-    await siblingCard.getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await siblingCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
+    await siblingCard.click();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
+    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
     await expect(siblingCard).toHaveCount(0);
     expect(await readRows(owner.session, { owner_uid: 'eq.' + owner.id })).toEqual([]);
     expect(query('select count(*) from public.sim_payment_transactions')).toBe(paymentCountBefore);

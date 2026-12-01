@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 
 const capability='A'.repeat(43),paymentSessionId='00000000-0000-4000-8000-000000004444';
 const paymentId='00000000-0000-4000-8000-000000005511',eventId=paymentId+':allocation:1';
@@ -10,7 +11,7 @@ for(const language of ['en','bn'] as const){
   const bn=language==='bn';
   const tr=(en:string,বাংলা:string)=>bn?বাংলা:en;
   const settings={profileId:'user2',capability,paymentSessionId,language,selectedListId:null};
-  let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined;
+  let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined,extraRows=false;
   const notice=()=>({eventId,paymentId,allocationId,recipientTin:null,serviceCode:'GIFT_TAX',headId:'GIFT',assessmentYear:'2026-27',amountMinor:12345,receiptReference:'FIXTURE-5511',createdAt,payerName:'Recorded payer',paymentStatus:completed?'SIMULATED_SUCCESS':'SIMULATED_INITIATED',isRead:read,acknowledgedAt:read?createdAt:null});
   const report=()=>({id:reportId,paymentId,originalReference:'FIXTURE-5511',allocationId,allocationIndex:0,caseKind:'UNSOLICITED_PAYMENT_REPORT',recipientEventId:eventId,paymentCompleted:completed,currentAY:'2026-27',proposedAY:'2026-27',currentCircle:'',proposedCircle:'',currentHeadCode:'GIFT',proposedHeadCode:'GIFT',reason,createdAt,status:'RECORDED',officeSyncState:officeAck?'ACKNOWLEDGED':'PENDING',reviewState:reviewed?'MAKER_ACKNOWLEDGED':'PENDING_OFFICER'});
   await page.addInitScript(s=>{
@@ -32,6 +33,13 @@ for(const language of ['en','bn'] as const){
    if(input.action==='received-notices-list'||input.action==='received-notices-unread'){
     expect(route.request().headers()['x-taxpay-guest-capability']).toBe(capability);
     const items=input.action==='received-notices-unread'&&read?[]:[notice()];
+    if(extraRows&&input.action==='received-notices-list'){
+      for(let n=0;n<11;n++){
+        const id='00000000-0000-4000-8000-'+String(6000+n).padStart(12,'0');
+        items.push({...notice(),paymentId:id,eventId:id+':allocation:1',allocationId:'fixture-extra-'+n,
+          receiptReference:'FIXTURE-EXTRA-'+n,...(n===0?{headId:'121',serviceCode:'ADVANCE_TAX'}:{}),paymentStatus:n===0?'SIMULATED_INITIATED':'SIMULATED_SUCCESS',isRead:true,acknowledgedAt:createdAt});
+      }
+    }
     return send({items,total:items.length,offset:input.offset,limit:input.limit,hasMore:false});
    }
    if(['lists','people','payment-draft-list'].includes(String(input.action)))return send([]);
@@ -100,22 +108,79 @@ for(const language of ['en','bn'] as const){
   await expect(popup).toBeVisible();
   await page.getByTestId('received-notice-close').click();
   await expect(popup).toHaveCount(0);
-  const register=page.getByTestId('received-payment-notice-register');
-  await expect(register).toContainText('FIXTURE-5511');
+  // The durable payment register belongs to Payments & Activity, not Notifications.
+  await page.goto('/?action=notifications&lang='+language);
+  await expect(page.getByTestId('received-payment-notice-register')).toHaveCount(0);
+  await page.goto('/?action=history&lang='+language);
+  await expect(page.getByTestId('recipient-activity-payments')).toHaveCount(0);
+  await page.getByRole('button',{name:tr('Received Payments','প্রাপ্ত পেমেন্ট'),exact:true}).click();
+  await expect(page).toHaveURL(/activityView=received/);
+  const register=page.getByTestId('recipient-activity-payments');
+  const firstReceived=(scope:typeof register)=>scope.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
   await expect(register).toContainText(reportId);
-  await register.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
+  await expect(firstReceived(register)).toBeVisible();
+  await expect(firstReceived(register).locator('button')).toHaveCount(0);
+  await firstReceived(register).click();
+  const firstDetails=page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')});
+  await expect(firstDetails).toContainText('FIXTURE-5511');
+  await firstDetails.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
   await expect(dialog.getByRole('textbox')).toBeDisabled();
   await dialog.getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
-  await page.goto('/?action=history&lang='+language);
+  await page.goto('/?action=history&activityView=received&lang='+language);
   const activity=page.getByTestId('recipient-activity-payments');
-  await expect(activity).toContainText('FIXTURE-5511');
-  await expect(activity.getByText(tr('Facilitator Name','সহায়তাকারীর নাম'),{exact:false}).filter({visible:true}).first()).toBeVisible();
-  await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toContainText(tr('Completed (simulated)','সম্পন্ন (সিমুলেটেড)'));
-  await expect(activity.getByRole('button',{name:tr('Request correction','সংশোধনের অনুরোধ'),exact:true})).toBeVisible();
-  await activity.getByRole('button',{name:tr('Details','বিস্তারিত'),exact:true}).click();
+  await expect(firstReceived(activity)).toContainText('Recorded payer');
+  await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toHaveText(tr('Completed','সম্পন্ন'));
+  await expect(firstReceived(activity).locator('button')).toHaveCount(0);
+  await firstReceived(activity).click();
+  await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Request correction','সংশোধনের অনুরোধ'),exact:true})).toBeVisible();
   await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
+  expect(posts).toBe(3);
+  // Existing report flow above remains unchanged. Exercise the shared register
+  // with additional acknowledged fictional records and no new financial writes.
+  extraRows=true;
+  await page.goto('/?action=history&activityView=received&lang='+language);
+  const paged=page.getByTestId('recipient-activity-payments');
+  const filter=paged.getByRole('button',{name:tr('Filter','ফিল্টার'),exact:true});
+  const advanced=paged.getByTestId('received-payment-filters');
+  const paging=paged.locator('.taxpay-table-pagination');
+  await expect(filter).toHaveAttribute('aria-expanded','false');
+  await expect(advanced).toHaveCount(0);
+  await expect(paging).toContainText('1–10');
+  await expect(paging).toContainText('12');
+  await paging.getByRole('button',{name:tr('Next','পরের'),exact:true}).click();
+  await expect(paging).toContainText('11–12');
+  await filter.click();
+  await expect(advanced).toBeVisible();
+  await expect(advanced.getByLabel(tr('Read status','পঠিত অবস্থা'))).toHaveCount(0);
+  await expect(paged.getByRole('button',{name:tr('Mark as read','পঠিত করুন'),exact:true})).toHaveCount(0);
+  await expect(paged.getByText(tr('Read','পঠিত'),{exact:true})).toHaveCount(0);
+  const paymentStatus=advanced.getByLabel(tr('Payment status','পেমেন্টের অবস্থা'));
+  await paymentStatus.selectOption('SIMULATED_INITIATED');
+  await expect(paging).toContainText('1–1');
+  await firstReceived(paged).click();
+  await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')})).toContainText('FIXTURE-EXTRA-0');
+  await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).last().click();
+  await expect(paged.getByTestId('recipient-payment-head').filter({visible:true}).first()).toContainText('Sec. 64');
+  const csvPromise=page.waitForEvent('download');
+  await paged.getByTestId('received-payment-export').click();
+  const csv=await readFile((await (await csvPromise).path())!,'utf8');
+  expect(csv).toContain('FIXTURE-EXTRA-0');expect(csv).toContain('Sec. 64');expect(csv).not.toContain('FIXTURE-5511');
+  expect(csv).not.toContain('fixture-extra-0');
+  await paymentStatus.selectOption('all');
+  await advanced.getByLabel(tr('From date','শুরুর তারিখ')).fill('2026-11-26');
+  await expect(paged).toContainText(tr('No received payments match these filters.','এই ফিল্টারে কোনো প্রাপ্ত পেমেন্ট নেই।'));
+  await filter.click();
+  await expect(advanced).toHaveCount(0);
+  await paged.getByRole('button',{name:tr('Clear filters','ফিল্টার মুছুন'),exact:true}).click();
+  await expect(paging).toContainText('1–10');
+  await paging.getByLabel(tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')).selectOption('25');
+  await expect(paging).toContainText('1–12');
+  await paged.getByRole('searchbox',{name:tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}).fill('FIXTURE-5511');
+  await expect(paging).toContainText('1–1');
+  await firstReceived(paged).click();
+  await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')})).toContainText('FIXTURE-5511');
   expect(posts).toBe(3);
  });
 }

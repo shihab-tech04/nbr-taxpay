@@ -35,7 +35,9 @@ test('authenticated corrections use the real route and searchable register witho
   assert.match(app,/\? <CorrectionInquiries authenticatedUserId=\{verifiedApplicationUser.id\} language=\{language\} \/>/);
   assert.match(corrections,/data-testid="authenticated-correction-register"/);
   assert.match(corrections,/testId="authenticated-correction-inquiry-table"/);
-  assert.match(corrections,/TaxPayDataGrid variant="tabular"/);
+  assert.match(corrections,/<TaxPayTransactionGrid/);
+  assert.match(corrections,/onViewRow=\{r=>setViewedInquiry/);
+  assert.match(corrections,/<TaxPayModal/);
   assert.match(corrections,/value=\{historySearch\}/);
   assert.match(corrections,/mobileTestId="authenticated-correction-inquiry-cards"/);
   assert.match(corrections,/getRowKey=\{r=>r.inquiry_id\}/);
@@ -53,7 +55,8 @@ test('authenticated corrections use the real route and searchable register witho
 test('real receipts page exposes searchable payment-record register outside government print layout',()=>{
   const source=read('src/components/screens/CertificatesView.tsx');
   assert.match(source,/data-testid="account-certificate-record-register"/);
-  assert.match(source,/TaxPayDataGrid variant="tabular"/);
+  assert.match(source,/<TaxPayTransactionGrid/);
+  assert.match(source,/onViewRow=\{row=>openDocument\(row.receipt\)\}/);
   assert.match(source,/testId="account-certificate-payment-table"/);
   assert.match(source,/mobileTestId="account-certificate-payment-cards"/);
   assert.match(source,/searchValue=\{recordSearch\}/);

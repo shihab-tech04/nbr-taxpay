@@ -238,11 +238,12 @@ test('taxpayer ledger table and mobile labels follow the EN/BN selector',async({
   await openSampleTaxpayer(page);
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   await rail.getByRole('button',{name:'Tax ledger'}).click();
-  const financialTable=page.getByTestId('financial-ledger-table');
+  await page.goto('/?action=ledger&demoUser=user1&qaScenario=1&scenarioYear=2025-2026');
+  const financialTable=page.getByTestId('event-ledger-table');
   await expect(financialTable).toBeVisible();
-  await expect(financialTable.getByRole('columnheader')).toHaveText(['Date / time','Assessment year','Tax type','Tax head / section','Debit (৳)','Credit (৳)','Running balance (৳)']);
+  await expect(financialTable.getByRole('columnheader')).toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
   await rail.getByRole('button',{name:'বাংলা'}).click();
-  await expect(financialTable.getByRole('columnheader')).toHaveText(['তারিখ / সময়','করবর্ষ','করের ধরন','কর খাত / ধারা','ডেবিট (৳)','ক্রেডিট (৳)','চলতি ব্যালেন্স (৳)']);
+  await expect(financialTable.getByRole('columnheader')).toHaveText(['পেমেন্ট খাত','তারিখ ও সময় / করবর্ষ','সহায়তাকারী','যার জন্য পরিশোধ','অবস্থা','পরিমাণ (৳)']);
 });
 
 test('Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls', async ({page}) => {
