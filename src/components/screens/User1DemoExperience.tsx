@@ -1,7 +1,7 @@
 import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import {PreviewCorrectionNotifications} from './PreviewCorrectionNotifications';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
-import {TaxPayCompactCellList,TaxPayUnifiedTable,TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {TaxPayCompactCellList,TaxPayUnifiedTable,TaxPayTableControls,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import React, {useEffect, useMemo, useState} from 'react';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,type TransactionParty} from '../ui/TaxPayTransactionGrid';
 import {maskTransactionPassport} from '../../services/transactionTableSummary';
@@ -498,6 +498,24 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   const formatDate=(date:string)=>new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{
     day:'numeric',month:'short',year:'numeric',timeZone:'UTC'
   }).format(new Date(date+'T00:00:00Z'));
+  const transactionCells={
+        head:(item:RecordItem)=><TransactionSummaryCell language={language}
+          values={transactionHeads(item).length?transactionHeads(item):[item.title]}
+          secondary={item.typeLabel??tr(...labels[item.kind])}/>,
+        date:(item:RecordItem)=><div className="space-y-1">
+          <time dateTime={item.occurredAt??item.date} className="block font-medium">
+            {item.occurredAt&&Number.isFinite(Date.parse(item.occurredAt))
+              ?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(item.occurredAt))
+              :formatDate(item.date)}
+          </time>
+          <TransactionSummaryCell language={language} values={item.kind==='travel'?[]:(item.years??[item.year]).filter(value=>value!=='—')}/>
+        </div>,
+        by:(item:RecordItem)=><TransactionPartyCell language={language} parties={transactionPayer(item)?[transactionPayer(item)!]:[]}/>,
+        for:(item:RecordItem)=><div data-testid="transaction-beneficiaries"><TransactionPartyCell language={language}
+          parties={transactionParties(item)} emptyLabel={tr('No beneficiary linked','উপকারভোগীর তথ্য সংযুক্ত নেই')}/></div>,
+        status:transactionStatus,
+        amount:(item:RecordItem)=><p className="font-semibold tabular-nums whitespace-nowrap">{item.sql?'৳ '+item.amount.toLocaleString(bn?'bn-BD':'en-BD',{minimumFractionDigits:2,maximumFractionDigits:2}):money(item.amount)}</p>
+      };
   const csv=()=>{
     const clean=(v:string|number)=>{let s=String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
     const lines=[['Record source','Reference','Assessment year','Kind','Amount ৳','Status','Event date','Challan sample','Paid by','Paid for','Beneficiary TINs','Beneficiary tags','Tax heads'],
@@ -580,24 +598,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       ariaLabel={tr('Payment transactions','পেমেন্ট লেনদেন')}
       testId="taxpayer-transaction-table" mobileTestId="taxpayer-transaction-mobile-cards"
       onViewRow={item=>setSelected(item)}
-      cells={{
-        head:item=><TransactionSummaryCell language={language}
-          values={transactionHeads(item).length?transactionHeads(item):[item.title]}
-          secondary={item.typeLabel??tr(...labels[item.kind])}/>,
-        date:item=><div className="space-y-1">
-          <time dateTime={item.occurredAt??item.date} className="block font-medium">
-            {item.occurredAt&&Number.isFinite(Date.parse(item.occurredAt))
-              ?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(item.occurredAt))
-              :formatDate(item.date)}
-          </time>
-          <TransactionSummaryCell language={language} values={item.kind==='travel'?[]:(item.years??[item.year]).filter(value=>value!=='—')}/>
-        </div>,
-        by:item=><TransactionPartyCell language={language} parties={transactionPayer(item)?[transactionPayer(item)!]:[]}/>,
-        for:item=><div data-testid="transaction-beneficiaries"><TransactionPartyCell language={language}
-          parties={transactionParties(item)} emptyLabel={tr('No beneficiary linked','উপকারভোগীর তথ্য সংযুক্ত নেই')}/></div>,
-        status:transactionStatus,
-        amount:item=><p className="font-semibold tabular-nums whitespace-nowrap">{item.sql?'৳ '+item.amount.toLocaleString(bn?'bn-BD':'en-BD',{minimumFractionDigits:2,maximumFractionDigits:2}):money(item.amount)}</p>
-      }}/>:sqlLoading?<p role="status" className="taxpay-table-state mt-4">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>:sqlLoadError?null:<div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center"><h3 className="font-semibold">{!activityRecords.length?tr('No transactions yet.','এখনও কোনো লেনদেন নেই।'):tr('No matching records','মিল পাওয়া যায়নি')}</h3>{!activityRecords.length?sub('Completed payments will appear here.','সম্পন্ন পেমেন্ট এখানে দেখা যাবে।'):sub('Change the filters or select another year.','ফিল্টার বা করবর্ষ পরিবর্তন করুন।')}</div>}
+      cells={transactionCells}/>:sqlLoading?<p role="status" className="taxpay-table-state mt-4">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>:sqlLoadError?null:<div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center"><h3 className="font-semibold">{!activityRecords.length?tr('No transactions yet.','এখনও কোনো লেনদেন নেই।'):tr('No matching records','মিল পাওয়া যায়নি')}</h3>{!activityRecords.length?sub('Completed payments will appear here.','সম্পন্ন পেমেন্ট এখানে দেখা যাবে।'):sub('Change the filters or select another year.','ফিল্টার বা করবর্ষ পরিবর্তন করুন।')}</div>}
   </section>;
   const overviewRoute=route==='taxpayer_home'||route==='dashboard';
   const pageTitle=route==='history'?tr('Payments & activity','পেমেন্ট ও লেনদেন'):route==='ledger'?tr('Tax ledger','কর লেজার'):route==='certificates'?tr('Receipts & payment records','রসিদ ও পেমেন্ট রেকর্ড'):route==='corrections'?tr('Corrections & exceptions','সংশোধন ও ব্যতিক্রম'):route==='journey'?tr('My tax journey','আমার কর কার্যক্রম'):route==='account_profile'?tr('Taxpayer profile','করদাতা প্রোফাইল'):route==='account_notifications'?tr('Notifications','বিজ্ঞপ্তি'):route==='account_settings'?tr('Profile settings','প্রোফাইল সেটিংস'):tr('Overview','সংক্ষিপ্ত বিবরণ');
@@ -984,18 +985,9 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       onClear={()=>setDocumentSearch('')}
       filters={documentSearch.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+documentSearch.trim(),onRemove:()=>setDocumentSearch('')}]:[]}/>
     {documentRecords.length?<div className="mt-4">
-      <TaxPayDataGrid variant="documents" rows={documentRecords} getRowKey={x=>x.id}
-        ariaLabel={tr('Payment records and supporting references','পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স')}
-        columns={[
-          {key:'name',header:tr('Payment','পেমেন্ট'),renderCell:x=><div>
-            <h3 className="text-sm font-semibold text-taxpay-text">{x.title}</h3>
-            <p className="mt-1 text-sm text-taxpay-muted">{tr(...labels[x.kind])}</p>
-          </div>},
-          {key:'reference',header:tr('Reference','রেফারেন্স'),renderCell:x=><p className="break-all text-sm text-taxpay-muted">{x.challan||x.ref}</p>},
-          {key:'amount',header:tr('Amount','পরিমাণ'),renderCell:x=><p className="text-sm font-semibold tabular-nums">{money(x.amount)}</p>},
-          {key:'action',header:tr('Actions','কার্যক্রম'),renderCell:x=><button type="button" className={action}
-            onClick={()=>setSelected(x)} aria-label={tr('View payment details for ','পেমেন্টের বিস্তারিত: ')+x.title}>{tr('View details','বিস্তারিত দেখুন')}</button>}
-        ]}/>
+      <TaxPayTransactionGrid language={language} rows={documentRecords} getRowKey={x=>x.id}
+        ariaLabel={tr('Payment records and supporting references','পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স')} onViewRow={setSelected}
+        cells={transactionCells}/>
     </div>:sqlLoading?<p role="status" className="taxpay-table-state mt-4">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>:sqlLoadError?<div role="alert" className="taxpay-table-state mt-4">{tr('Recorded payments could not be verified.','সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')} <button type="button" className={action} onClick={retryRecordedPayments}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>:<p role="status" className="taxpay-table-state mt-4">{documentSearch?tr('No payment records match this search.','এই অনুসন্ধানে কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।'):tr('No recorded payment references for this assessment year.','এই করবর্ষে কোনো পেমেন্ট রেফারেন্স নেই।')}</p>}
     <TaxPayOfficeRegisterFooter shown={documentRecords.length} total={allDocumentRecords.length}
       labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
@@ -1037,19 +1029,9 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
           ...(caseStatus!=='all'?[{key:'status',label:tr(...stateLabels[caseStatus]),onRemove:()=>setCaseStatus('all')}]:[])
         ]}/>
       {correctionRecords.length?<div className="mt-4">
-        <TaxPayDataGrid variant="exceptions" rows={correctionRecords} getRowKey={x=>x.id}
-          ariaLabel={tr('Correction and exception cases','সংশোধন ও ব্যতিক্রমের তালিকা')}
-          columns={[
-            {key:'case',header:tr('Case','বিষয়'),renderCell:x=><div>
-              <h3 className="text-sm font-semibold text-taxpay-text">{x.title}</h3>
-              <p className="mt-1 text-sm text-taxpay-muted"><time dateTime={x.date}>{formatDate(x.date)}</time></p>
-              <p className="break-all text-xs text-taxpay-muted">{x.ref}</p>
-            </div>},
-            {key:'reason',header:tr('Recorded reason','নথিভুক্ত কারণ'),renderCell:x=><p className="text-sm text-taxpay-text">{x.detail}</p>},
-            {key:'status',header:tr('Status','অবস্থা'),renderCell:x=><div>{tag(x.state)}</div>},
-            {key:'action',header:tr('Actions','কার্যক্রম'),renderCell:x=><button type="button" className={action}
-              onClick={()=>setSelected(x)} aria-label={tr('View case details for ','বিষয়ের বিস্তারিত: ')+x.title}>{tr('View details','বিস্তারিত দেখুন')}</button>}
-          ]}/>
+        <TaxPayTransactionGrid language={language} rows={correctionRecords} getRowKey={x=>x.id}
+        ariaLabel={tr('Correction and exception cases','সংশোধন ও ব্যতিক্রমের তালিকা')} onViewRow={setSelected}
+        cells={transactionCells}/>
       </div>:<p role="status" className="taxpay-table-state mt-4">{caseSearch||caseStatus!=='all'?tr('No cases match the selected filters.','নির্বাচিত ফিল্টারে কোনো বিষয় পাওয়া যায়নি।'):showIllustrativeRecords?tr('No unresolved or disputed records for this assessment year.','এই করবর্ষে কোনো অমীমাংসিত বা বিরোধপূর্ণ রেকর্ড নেই।'):tr('Correction register status unavailable.','সংশোধন রেজিস্টারের অবস্থা পাওয়া যাচ্ছে না।')}</p>}
       <TaxPayOfficeRegisterFooter shown={correctionRecords.length} total={allCorrectionRecords.length}
         labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('cases','বিষয়')}}/>
