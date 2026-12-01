@@ -123,9 +123,9 @@ test('User2 real preview History renderer preserves recorded dedicated-service c
   for(const [i,payment] of records.entries()){
     const row=rows.filter({hasText:payment.id});
     await expect(row).toBeVisible();
-    await row.getByText(language==='bn'?'বরাদ্দ দেখুন':'View allocations',{exact:true}).click();
     await expect(row).toContainText(labels[i]);
-    await row.getByRole('button',{name:language==='bn'?'বিস্তারিত দেখুন':'View details',exact:true}).click();
+    await expect(row.locator('button')).toHaveCount(0);
+    await row.click();
     const dialog=page.getByRole('dialog',{name:language==='bn'?'পেমেন্টের বিবরণ':'Payment details'});
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(labels[i]);

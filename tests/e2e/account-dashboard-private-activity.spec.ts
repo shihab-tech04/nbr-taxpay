@@ -290,18 +290,19 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
   await years.selectOption('2026-27');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/i}).first().click();
+  await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 65.50');
   await page.getByRole('dialog').getByRole('button',{name:'Close modal'}).click();
   await years.selectOption('2025-26');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/i}).first().click();
+  await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 34.50');
   await expect(page.getByTestId('tax-event-details')).not.toContainText('৳ 65.50');
   await expect(ledger).not.toContainText('৳ 164.50');
   await expect(ledger).not.toContainText('৳ 64.50');
-  await expect(lifecycle.locator('tbody [data-column-key="credit"]')).toHaveText('—');
-  await expect(lifecycle.locator('tbody [data-column-key="balance"]')).toHaveText('—');
+  const detail=page.getByTestId('tax-event-details');
+  await expect(detail.getByText('Credit (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('—');
+  await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('Not available');
 });
 
 test('completed summary and amounts count only successful payer records in the selected year',async({page})=>{
@@ -894,8 +895,15 @@ test('WS03 TL-28 ledger delayed data, API error, network failure, retry and refr
   await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
   const life=ledger.getByTestId('event-ledger-table');
   await expect(life.locator('tbody tr')).toHaveCount(2);
-  await expect(life.locator('tbody [data-column-key="credit"]')).toHaveText(['—','—']);
-  await expect(life.locator('tbody [data-column-key="balance"]')).toHaveText(['—','—']);
+  const visibleRows=ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+  await expect(visibleRows).toHaveCount(2);
+  for(const row of await visibleRows.all()){
+    await row.click();
+    const detail=page.getByTestId('tax-event-details');
+    await expect(detail.getByText('Credit (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('—');
+    await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('Not available');
+    await page.keyboard.press('Escape');
+  }
   await expect(life).not.toContainText('৳ 64.50');
   await expect(life).not.toContainText('৳ 164.50');
   await page.goto('/?action=history');

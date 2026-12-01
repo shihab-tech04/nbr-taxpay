@@ -987,7 +987,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     {documentRecords.length?<div className="mt-4">
       <TaxPayTransactionGrid language={language} rows={documentRecords} getRowKey={x=>x.id}
         ariaLabel={tr('Payment records and supporting references','পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স')} testId="user1-document-table" mobileTestId="user1-document-cards" onViewRow={setSelected}
-        cells={transactionCells}/>
+        cells={{...transactionCells,head:item=><><TransactionSummaryCell language={language} values={transactionHeads(item).length?transactionHeads(item):[item.title]} secondary={item.typeLabel??tr(...labels[item.kind])} reference={item.ref}/>{item.challan&&item.challan!==item.ref&&<p className="text-xs text-taxpay-muted break-all">{item.challan}</p>}</>}}/>
     </div>:sqlLoading?<p role="status" className="taxpay-table-state mt-4">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>:sqlLoadError?<div role="alert" className="taxpay-table-state mt-4">{tr('Recorded payments could not be verified.','সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')} <button type="button" className={action} onClick={retryRecordedPayments}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>:<p role="status" className="taxpay-table-state mt-4">{documentSearch?tr('No payment records match this search.','এই অনুসন্ধানে কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।'):tr('No recorded payment references for this assessment year.','এই করবর্ষে কোনো পেমেন্ট রেফারেন্স নেই।')}</p>}
     <TaxPayOfficeRegisterFooter shown={documentRecords.length} total={allDocumentRecords.length}
       labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
@@ -1147,6 +1147,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         events:[{id:selected.id,title:selected.title,occurredAt:selected.date+'T00:00:00Z',
           source:selected.channel,note:selected.detail}],
       }}/>}
+      {!selected.sql&&transactionBeneficiaries(selected).length>0&&<section aria-label={tr('Facilitated for','যার জন্য পরিশোধ')}>{transactionBeneficiaryCell(selected,false)}</section>}
     </TaxPayModal>}
     {correctionTarget && canApplyCorrection(correctionTarget) ? (
       <TaxPayModal
