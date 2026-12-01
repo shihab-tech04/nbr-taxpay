@@ -299,6 +299,7 @@ export function TaxPayDataGrid<Row>({
         data-clickable-row={onViewRow?'true':undefined} tabIndex={onViewRow?0:undefined}
         onClick={onViewRow?(event)=>{
           if((event.target as HTMLElement).closest('button,a,input,select,textarea,[role="button"]'))return;
+          event.currentTarget.focus({preventScroll:true});
           onViewRow(row);
         }:undefined}
         onKeyDown={onViewRow?(event)=>{
@@ -322,6 +323,7 @@ export function TaxPayDataGrid<Row>({
         onClick={!renderMobileCard&&onViewRow?(event)=>{
           const interactive=(event.target as HTMLElement).closest('button,a,input,select,textarea,[role="button"]');
           if(interactive&&interactive!==event.currentTarget)return;
+          event.currentTarget.focus({preventScroll:true});
           onViewRow(row);
         }:undefined}
         onKeyDown={!renderMobileCard&&onViewRow?(event)=>{

@@ -2068,3 +2068,21 @@ table.taxpay-unified-table {
   background: var(--taxpay-table-selected, #eaf2ff);
 }
 .taxpay-transaction-unread :is(p,time,dd) {font-weight:600;}
+
+/* Retain the approved 16px body, compact secondary copy and readable totals. */
+.taxpay-unified-table.taxpay-universal-transaction-table tbody td {
+  font-size: 16px;
+  line-height: 1.45;
+  min-height: 64px;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table th {
+  white-space: normal;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table [data-column-key="payment"] {
+  max-width: 265px;
+}
+.taxpay-universal-transaction-table [data-testid="transaction-reference"] {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.taxpay-mobile-table-card[role="button"] {cursor:pointer;}
