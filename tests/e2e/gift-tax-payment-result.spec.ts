@@ -749,7 +749,7 @@ for(const language of ['en','bn'] as const)for(const role of ['donor','facilitat
    await gift.getByRole('button',{name:t('Pay online','অনলাইনে পরিশোধ')}).click();
    await gift.getByRole('button',{name:t('Mobile banking','মোবাইল ব্যাংকিং')}).click();
    await gift.getByRole('radio',{name:'bKash'}).check();
-  }else await gift.getByRole('button',{name:t('Pay at a bank branch','ব্যাংক শাখায় পরিশোধ')}).click();
+  }else await gift.getByRole('button',{name:t('Pay at a bank branch','ব্যাংক শাখায় পরিশোধ')}).click();
   await gift.locator('.payment-review__ack input[type=checkbox]').check();
   await gift.getByRole('button',{name:t('Confirm sample payment','নমুনা পেমেন্ট নিশ্চিত করুন')}).click();
   const result=gift.getByTestId('gift-tax-payment-result');
