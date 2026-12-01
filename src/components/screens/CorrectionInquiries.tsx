@@ -1,3 +1,5 @@
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayModal} from '../ui/TaxPayModal';
 import React, {useEffect,useState} from 'react';
 import {supabase} from '../../services/supabaseClient';
 import {claimPendingOfficeCorrections} from '../../services/officeCorrectionClaim';
@@ -6,7 +8,7 @@ import {sameAuthenticatedOwner} from '../../services/secureWorkspacePolicy';
 import {validateCorrectionInquiry, type ProposedAttributionField, type CorrectionCaseKind} from '../../services/correctionInquiryValidation';
 import {readReceivedPaymentCaseIntent,clearReceivedPaymentCaseIntent,receivedAllocationForReference} from '../../services/receivedPaymentCaseIntent';
 import {UiButton,UiInput,UiTextarea,UiSelect} from '../ui/Controls';
-import {TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {useTaxState} from '../../services/taxState';
 
 type Row=Readonly<{
@@ -109,6 +111,8 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [rows,setRows]=useState<readonly Row[]>([]);
+ const [viewedInquiry,setViewedInquiry]=useState<{owner:string;id:string}|null>(null);
+ const viewed=viewedInquiry?.owner===authenticatedUserId?rows.find(row=>row.inquiry_id===viewedInquiry.id):undefined;
  const [reviewHistory,setReviewHistory]=useState<readonly CorrectionHistoryEvent[]>([]);
  const [reviewHistoryError,setReviewHistoryError]=useState(false);
  const [historySearch,setHistorySearch]=useState('');
@@ -317,25 +321,24 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
       </TaxPayTableControls>
       <TaxPayTableCounter label={language==='bn'?'অনুসন্ধান':'Inquiries'} shown={matchingRows.length} total={rows.length}/>
       {matchingRows.length===0?<TaxPayTableState>{language==='bn'?'কোনো মিল পাওয়া যায়নি।':'No review inquiries match this search.'}</TaxPayTableState>:
-        <TaxPayDataGrid variant="tabular" rows={matchingRows} getRowKey={r=>r.inquiry_id}
+        <TaxPayTransactionGrid language={language} rows={matchingRows} getRowKey={r=>r.inquiry_id}
           ariaLabel={labels.history} testId="authenticated-correction-inquiry-table" mobileTestId="authenticated-correction-inquiry-cards"
-          columns={[
-            {key:'reference',header:language==='bn'?'রেফারেন্স':'Reference',renderCell:r=><div>
-              <p className="break-all font-semibold text-taxpay-text">{r.original_reference} — {r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p>
-              <time dateTime={r.created_at} className="text-sm text-taxpay-muted">{r.created_at}</time>
-            </div>},
-            {key:'reason',header:language==='bn'?'অনুরোধের কারণ':'Recorded reason',renderCell:r=><div>
-              <p className="text-sm font-semibold text-taxpay-muted">{r.origin_system==='OFFICE_SQL'?labels.historyActions.OFFICE_INITIATED:(r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection)}</p>
-              <p className="line-clamp-2 break-words text-taxpay-text">{r.reason}</p>
-             </div>},
-            {key:'status',header:labels.officeReview,renderCell:r=><div aria-live="polite" aria-atomic="true">
-              <p className="font-semibold text-taxpay-text">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p>
-              {r.office_review_revision!==null&&<p className="text-sm text-taxpay-muted">{labels.officeReviewRevision}: {r.office_review_revision}</p>}
-              {r.office_review_updated_at&&<p className="text-sm text-taxpay-muted">{labels.officeReviewUpdated}: {r.office_review_updated_at}</p>}
-            </div>},
-            {key:'action',header:language==='bn'?'বিস্তারিত':'Details',renderCell:r=><details className="min-w-0 rounded-lg border border-taxpay-border p-3">
-              <summary className="min-h-11 cursor-pointer font-semibold text-taxpay-primary">{labels.details}</summary>
-              <div className="mt-2 space-y-2 break-words text-sm text-taxpay-text">
+          onViewRow={r=>setViewedInquiry({owner:authenticatedUserId,id:r.inquiry_id})}
+          cells={{
+            head:r=><TransactionSummaryCell language={language} values={[r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection]} secondary={r.original_reference}/>,
+            date:r=><time className="text-sm" dateTime={r.created_at}>{Number.isFinite(Date.parse(r.created_at))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.created_at)):labels.statusUnavailable}</time>,
+            by:()=> <TransactionPartyCell language={language} parties={[]}/>,
+            for:()=> <TransactionPartyCell language={language} parties={[]}/>,
+            status:r=><div aria-live="polite"><p className="font-semibold">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p><p className="text-xs text-taxpay-muted">{r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p></div>,
+            amount:()=> <span className="text-taxpay-muted">—</span>
+          }}/>}
+        {viewed&&<TaxPayModal title={language==='bn'?'সংশোধনের অনুরোধের বিস্তারিত':'Correction request details'} onClose={()=>setViewedInquiry(null)} hideFooter>
+          {((r:Row)=><>
+            <p className="break-all font-semibold">{r.original_reference}</p>
+            <p className="text-sm text-taxpay-muted">{labels.officeReview}: {labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p>
+            {r.office_review_revision!==null&&<p className="text-sm text-taxpay-muted">{labels.officeReviewRevision}: {r.office_review_revision}</p>}
+            {r.office_review_updated_at&&<p className="text-sm text-taxpay-muted">{labels.officeReviewUpdated}: {r.office_review_updated_at}</p>}
+            <div className="mt-2 space-y-2 break-words text-sm text-taxpay-text">
                 <p>{labels.caseType}: {r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection}</p>
                 <p>{labels.reasonLabel}: {r.reason}</p>
                 <p>{labels.outcomeLabel}: {r.requested_outcome}</p>
@@ -371,8 +374,9 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
                       </ol>}
                 </div>
               </div>
-            </details>}
-          ]}/>}
+          </>)(viewed)}
+        </TaxPayModal>}
+
     </div>}
   </section>}
   {dashboard && <details className="rounded-lg border border-taxpay-border p-3" data-testid="dashboard-new-correction-request">
