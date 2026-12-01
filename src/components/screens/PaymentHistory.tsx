@@ -1,7 +1,9 @@
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,type TransactionParty} from '../ui/TaxPayTransactionGrid';
+import {maskTransactionPassport} from '../../services/transactionTableSummary';
 import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
-import {TaxPayDataGrid,TaxPayTableState,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {TaxPayTableState,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import React, { useState } from 'react';
-import { ArrowRight, Download, Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { DemoPaymentActivity } from './DemoPaymentActivity';
 import {RecoveredStoryHistory} from './RecoveredStoryHistory';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -12,7 +14,6 @@ import { useTaxState } from '../../services/taxState';
 import { paymentStatusLabel } from '../../services/paymentStatusDisplay';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
-import { ServiceCategoryTag } from '../ui/ServiceCategoryTag';
 import { formatCurrency } from '../../services/numberFormat';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import type { ChallanReceipt, PaymentCategory, Language } from '../../types/tax';
@@ -82,6 +83,22 @@ function historyLifecycleRecord(receipt:ChallanReceipt,language:Language):Paymen
     }))||receipt.items.map((a,index)=>({id:String(index),title:a.headNameEn,
       assessmentYear:receipt.assessmentYear,amountMinor:Math.round(a.totalAmount*100)}))
   };
+}
+
+/** Presentation only: do not infer a recipient from the payer. */
+function receiptParties(receipt:ChallanReceipt,language:Language):TransactionParty[]{
+  if(receipt.travelDetails?.passengers.length)return receipt.travelDetails.passengers.map(p=>({name:p.name,secondary:maskTransactionPassport(p.passportMasked,language)}));
+  if(receipt.giftDetails)return [{name:receipt.giftDetails.donor.name,tin:receipt.giftDetails.donor.tin}];
+  if(receipt.allocationItems?.length){
+    const parties=new Map<string,TransactionParty>();
+    for(const a of receipt.allocationItems){
+      const key=a.taxpayerTin||a.taxpayerName;
+      if(!parties.has(key))parties.set(key,{name:a.taxpayerName,tin:a.taxpayerTin});
+    }
+    return [...parties.values()];
+  }
+  if(receipt.isWithholding)return receipt.deducteeName?[{name:receipt.deducteeName,tin:receipt.deducteeTin}]:[];
+  return receipt.taxpayerName?[{name:receipt.taxpayerName,tin:receipt.taxpayerTin}]:[];
 }
 
 const escapeCsv = (value: unknown) => {
@@ -181,32 +198,17 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
           </TaxPayTableState>
         ) : <>
 
-          <TaxPayDataGrid variant="tabular" rows={filtered} getRowKey={r=>r.id}
-            ariaLabel={label('Payment records','পেমেন্টের তথ্য')}
-            columns={[
-              {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:r=><p className="break-all font-mono-plex text-sm">{r.challanNo}</p>},
-              {key:'type',header:label('Payment type','পেমেন্টের ধরন'),renderCell:r=><ServiceCategoryTag code={r.paymentCategory}>{categoryText(r.paymentCategory)}</ServiceCategoryTag>},
-              {key:'year',header:label('Year','বর্ষ'),renderCell:r=><p className="whitespace-nowrap">{r.assessmentYear}</p>},
-              {key:'amount',header:label('Amount','টাকার পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:r=><p className="whitespace-nowrap font-semibold">{formatCurrency(r.totalAmount,language)}</p>},
-              {key:'status',header:label('Status','অবস্থা'),renderCell:r=><p>{treasuryLabel(r)}</p>},
-              {key:'details',header:label('Details','বিস্তারিত'),renderCell:r=><div className="flex flex-wrap gap-1">
-                <button type="button" onClick={()=>setLifecycleReceipt(r)} className="min-h-11 rounded-lg px-3 font-semibold text-taxpay-dark hover:bg-taxpay-light">{label('Lifecycle','পেমেন্ট ধাপ')}</button>
-                <button type="button" onClick={()=>selectReceipt(r.id)} className="min-h-11 rounded-lg px-3 font-semibold text-taxpay-dark hover:bg-taxpay-light">{label('View','দেখুন')}</button>
-              </div>}
-            ]}
-            renderMobileCard={r=><>
-              <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 break-all font-mono-plex text-sm font-semibold text-taxpay-text">{r.challanNo}</p>
-                <p className="shrink-0 text-sm font-semibold tabular-nums">{formatCurrency(r.totalAmount,language)}</p>
-              </div>
-              <p className="taxpay-mobile-table-card__meta"><ServiceCategoryTag code={r.paymentCategory}>{categoryText(r.paymentCategory)}</ServiceCategoryTag> · {label('AY','করবর্ষ')} {r.assessmentYear}</p>
-              <p className="taxpay-mobile-table-card__meta">{label('Treasury status','ট্রেজারির অবস্থা')}: {treasuryLabel(r)}</p>
-              <p className="taxpay-mobile-table-card__meta">{label('Credit status','ক্রেডিটের অবস্থা')}: {statusLabel(r.taxCreditStatus)}</p>
-              <div className="taxpay-mobile-table-card__actions">
-                <button type="button" onClick={()=>setLifecycleReceipt(r)} className="min-h-11 flex-1 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-dark">{label('Payment lifecycle','পেমেন্টের ধাপসমূহ')} <ArrowRight aria-hidden="true" size={16}/></button>
-                <button type="button" onClick={()=>selectReceipt(r.id)} className="min-h-11 flex-1 rounded-lg bg-taxpay-light px-3 text-sm font-semibold text-taxpay-dark">{label('View details','বিস্তারিত দেখুন')} <ArrowRight aria-hidden="true" size={16}/></button>
-              </div>
-            </>}/>
+          <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={r=>r.id}
+            ariaLabel={label('Payment records','পেমেন্টের তথ্য')} onViewRow={setLifecycleReceipt}
+            cells={{
+              head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)}/>,
+              date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):label('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
+              by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
+              for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
+              status:r=><p>{treasuryLabel(r)}</p>,
+              amount:r=><p className="whitespace-nowrap font-semibold">{formatCurrency(r.totalAmount,language)}</p>
+            }}/>
+
 
         </>}
       </div>
@@ -216,6 +218,7 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
       {lifecycleReceipt&&<TaxPayModal title={label('Payment details','পেমেন্টের বিবরণ')}
         onClose={()=>setLifecycleReceipt(null)} hideFooter className="taxpayer-transaction-detail">
         <PaymentLifecycleDetails language={language} record={historyLifecycleRecord(lifecycleReceipt,language)}/>
+        <div className="mt-4 flex justify-end"><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary" onClick={()=>{const id=lifecycleReceipt.id;setLifecycleReceipt(null);selectReceipt(id);}}>{label('View payment details','পেমেন্টের বিবরণ দেখুন')}</button></div>
       </TaxPayModal>}
     </div>
   );
