@@ -1,4 +1,5 @@
--- Candidate only: test on disposable SQL before registering an ordered migration.
+-- Ordered, guarded payer-history projection migration. No source payment writes, grants,
+-- recipient eligibility changes, or ownership changes.
 -- Scope: existing owner/capability-scoped payer history projection. No source
 -- payment/Office writes, grants, recipient eligibility, or ownership changes.
 -- The fresh migration chain and observed hosted v3 projection differ; accept
