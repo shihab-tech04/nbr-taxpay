@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 async function openV5(page: import('@playwright/test').Page, language: 'en'|'bn' = 'en') {
   await page.goto(`/?action=landing&lang=${language}`);
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
-  const modal = page.getByRole('dialog', {name:'Pay Tax'});
+  const modal = page.getByRole('dialog', {name:language==='bn'?'কর পরিশোধ':'Pay Tax'});
   await modal.getByRole('button',{name:language==='bn'?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
   await expect(modal.getByTestId('unified-taxpayer-workspace')).toBeVisible();
   return modal;
