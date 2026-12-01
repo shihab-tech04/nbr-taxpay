@@ -2,7 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {loadAuthenticatedRegistrationProfile} from '../../services/authenticatedRegistrationProfile';
 import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
 import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
-import {deriveGiftTaxJourney} from '../../services/giftTaxJourney';
+import {deriveGiftTaxJourney,linkedDonorRelationshipReset} from '../../services/giftTaxJourney';
 import {isPaymentRemarksValid,paymentRemarksLength,paymentRemarksLimitMessage} from '../../services/challanRemarks';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -182,8 +182,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       // Returning to the linked donor changes the reference person for the
       // relationship. Keep a distinct donee as an unconfirmed candidate;
       // never carry the previous donor's relationship into a new estimate.
-      if(role==='donor'&&added.donor?.tin!==ownTin&&added.donee){
-        const candidate=added.donee.tin===ownTin?null:added.donee;
+      const reset=linkedDonorRelationshipReset(role,ownTin,added.donor?.tin,added.donee);
+      if(reset){
+        const {candidate}=reset;
         setAdded(current=>({...current,donee:null}));
         setSearched(current=>({...current,donee:candidate}));
         setTinInput(current=>({...current,donee:candidate?.tin??''}));
