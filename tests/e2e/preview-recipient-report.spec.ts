@@ -100,7 +100,10 @@ for(const language of ['en','bn'] as const){
   await expect(popup).toBeVisible();
   await page.getByTestId('received-notice-close').click();
   await expect(popup).toHaveCount(0);
-  const register=page.getByTestId('received-payment-notice-register');
+  // The durable payment register belongs to Payments & Activity, not Notifications.
+  await expect(page.getByTestId('received-payment-notice-register')).toHaveCount(0);
+  await page.goto('/?action=history&lang='+language);
+  const register=page.getByTestId('recipient-activity-payments');
   await expect(register).toContainText('FIXTURE-5511');
   await expect(register).toContainText(reportId);
   await register.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
