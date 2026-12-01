@@ -55,7 +55,7 @@ import { SignedInTaxpayerCard } from './SignedInPaymentEnhancements';
 import { SuggestedAmountInfo } from '../ui/SuggestedAmountInfo';
 import { paymentAmountSuggestionFor, type SuggestedAmountGroup } from '../../services/paymentAmountSuggestions';
 import { loadBeneficiaries } from '../../services/beneficiaries';
-import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel, type IncomeTaxEntityType } from '../../services/demoIncomeTaxType';
+import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel } from '../../services/demoIncomeTaxType';
 import { userIdForHostedTin } from '../../services/hostedDemoAuthorizations';
 import { isSupportedBeneficiaryTin } from '../../services/taxpayerTinValidation';
 import { normalizeRestoredWalkInPayerTin } from '../../services/walkInPayerTinDraft';
@@ -340,7 +340,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const [verifiedReference, setVerifiedReference] = useState<V11GuestNotice | null>(null);
   const tinAttempts = useRef<number[]>([]);
   const [incomeTaxType, setIncomeTaxType] = useState<'NON_COMPANY' | 'COMPANY' | null>(null);
-  const [taxpayerEntityOverrides, setTaxpayerEntityOverrides] = useState<Record<string, IncomeTaxEntityType>>({});
   const [unifiedReturnSelectionNotice, setUnifiedReturnSelectionNotice] = useState('');
   // Park the alternative Other Tax allocations while Return is active. They are
   // not part of the exclusive Return payload and can be restored on switching back.
@@ -372,8 +371,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   ];
   const batchTaxpayers: OtherTaxTaxpayer[] = forSelf === false && oneTimeTaxpayer
     ? [...savedBatchTaxpayers, oneTimeTaxpayer] : savedBatchTaxpayers;
-  const entityTypeForTin = (value: string): IncomeTaxEntityType | null =>
-    taxpayerEntityOverrides[value] ?? demoIncomeTaxTypeForTin(value);
+  const entityTypeForTin = demoIncomeTaxTypeForTin;
   // A confirmed one-time recipient may occupy the primary slot when no saved
   // beneficiary was selected. Never silently save or duplicate that recipient.
   const primaryOneTimeRecipient: OtherTaxTaxpayer | null =
@@ -479,7 +477,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   // gateway status and payment authorizations must be re-established on resume.
   const snapshotAccountDraft = (): Record<string, unknown> => ({
     schemaVersion: 1, category, step: Math.min(step, 2),
-    ...(unifiedAccountSelection ? {unifiedFlowVersion:5, taxpayerEntityOverrides} : {}),
+    ...(unifiedAccountSelection ? {unifiedFlowVersion:5} : {}),
     forSelf, tin, payerName, walkInPayerTin, otherTaxpayerName, additionalTaxpayers, oneTimeTaxpayer,
     otherTaxLines, phone, receiptEmail, assessmentYear, noticeReference, paymentRemarks,
     incomeTaxType, selectedHeadIds, amountInputs, sourcePaymentId, sourceAllocationIds,
@@ -561,10 +559,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       if (savedOneTime && typeof savedOneTime.tin === 'string' && typeof savedOneTime.name === 'string' && typeof savedOneTime.id === 'string') {
         setAdditionalTaxpayers(previous => previous.some(p=>p.tin===savedOneTime.tin) ? previous : [...previous,{tin:savedOneTime.tin!,name:savedOneTime.name!,id:savedOneTime.id!}]);
       }
-    }
-    if (unifiedAccountSelection) {
-      const overrides=saved.taxpayerEntityOverrides;
-      setTaxpayerEntityOverrides(overrides && typeof overrides==='object' && !Array.isArray(overrides) ? Object.fromEntries(Object.entries(overrides).filter(([key,value])=>/^\d{12,13}$/.test(key)&&(value==='COMPANY'||value==='NON_COMPANY'))) as Record<string,IncomeTaxEntityType> : {});
     }
     setStep(unifiedAccountSelection ? 1 : saved.step === 2 ? 2 : 1);
   };
@@ -1011,7 +1005,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     }
     if (otherBatch) {
       if (unifiedFlow && batchTaxpayers.some(person => !entityTypeForTin(person.tin))) {
-        setValidationError(language === 'bn' ? 'প্রত্যেক করদাতার আয়করের ধরন নির্বাচন করুন।' : 'Select an income tax type for each taxpayer.', 'incomeTaxType');
+        setValidationError(language === 'bn' ? 'এক বা একাধিক করদাতার ধরন যাচাই করা যায়নি। এগোতে তাঁদের সরান।' : 'One or more taxpayer types are unverified. Remove those taxpayers to continue.', 'incomeTaxType');
         return false;
       }
       const seenTins = new Set<string>();
@@ -2173,7 +2167,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               },
               canAdd:canAddAccountRecipient,onAdd:addAccountRecipient,
               classification:entityTypeForTin,
-              onClassification:(value,type)=>setTaxpayerEntityOverrides(previous=>({...previous,[value]:type})),
               savedBeneficiaries:<SavedBeneficiaryPicker key={beneficiaryRefreshKey} language={language} allowMultiple
                 selectedTins={selectedAccountRecipients.filter(p=>p.tin!==signedInProfile?.tin).map(p=>p.tin)}
                 onAvailableTins={setAvailableSavedTins} onManage={onManageBeneficiaries}
@@ -2463,21 +2456,12 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                   <div className="space-y-3">
                     {batchTaxpayers.filter(person => person.tin).map((person, index) => (
                       <div key={person.id} className="rounded-lg border border-taxpay-border p-3">
-                        <label htmlFor={`tax-type-${person.id}`} className="block text-sm font-medium text-taxpay-dark mb-2">
+                        <div className="block text-sm font-medium text-taxpay-dark">
                           {person.name || (language === 'bn' ? `করদাতা ${index + 1}` : `Taxpayer ${index + 1}`)}
-                          <span className="block text-xs font-normal text-taxpay-muted">{language === 'bn' ? 'আয়করের ধরন' : 'Income tax type'} *</span>
-                        </label>
-                        <select id={`tax-type-${person.id}`} value={entityTypeForTin(person.tin) ?? ''}
-                          onChange={event => {
-                            const next = event.target.value as IncomeTaxEntityType;
-                            setTaxpayerEntityOverrides(previous => ({...previous, [person.tin]: next}));
-                            if (isFieldInvalid('incomeTaxType')) clearValidationError();
-                          }}
-                          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 py-2 text-sm text-taxpay-dark">
-                          <option value="" disabled>{language === 'bn' ? 'ধরন নির্বাচন করুন' : 'Select income tax type'}</option>
-                          <option value="NON_COMPANY">{incomeTaxEntityTypeLabel('NON_COMPANY', language)}</option>
-                          <option value="COMPANY">{incomeTaxEntityTypeLabel('COMPANY', language)}</option>
-                        </select>
+                          <span className="block text-xs font-normal text-taxpay-muted">
+                            {entityTypeForTin(person.tin) ? incomeTaxEntityTypeLabel(entityTypeForTin(person.tin)!, language) : (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>

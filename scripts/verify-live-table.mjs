@@ -104,6 +104,30 @@ try{
     if(!viewportBox||!actionBox||actionBox.x+actionBox.width>viewportBox.x+viewportBox.width+2)
       throw new Error('Published desktop Transactions Details action is cut off');
     await page.screenshot({path:'test-results/live-table-desktop.png',fullPage:true});
+    // This is the user's actual Activity → Details entry, not a fixture-only URL.
+    // PR preflight is against the previous published build; check the new layout after deployment.
+    if(process.env.GITHUB_EVENT_NAME!=='pull_request'){
+      await action.click();
+      const detail=page.locator('.taxpayer-transaction-detail');
+      await expect(detail).toBeVisible();
+      const papers=detail.locator('.receipt-view__paper');
+      await expect(papers.first()).toBeVisible();
+      for(const paper of await papers.all()){
+        await expect(paper.getByTestId('universal-certificate-header')).toHaveCount(1);
+        await expect(paper.locator('.receipt-view__summary')).toHaveCount(0);
+        await expect(paper.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
+        if(await paper.getByTestId('payment-certificate-document').count()){
+          await expect(paper.getByTestId('payment-certificate-reference')).toBeVisible();
+        }else{
+          await expect(paper.getByTestId('payment-record-readonly')).toBeVisible();
+          await expect(paper.getByTestId('payment-certificate-unavailable')).toBeVisible();
+          await expect(paper.getByTestId('certificate-verification')).toHaveCount(0);
+        }
+      }
+      await expect(detail.getByRole('button',{name:/View receipt|Print receipt/})).toHaveCount(0);
+      await detail.getByRole('button',{name:'Close transaction details'}).click();
+      console.log('PASS: deployed User1 Activity Details opens the shared certificate frame directly; no legacy receipt switch or banner');
+    }
     const next=panel.getByRole('navigation',{name:'Page navigation'}).getByRole('button',{name:'Next'});
     if(await next.isVisible().catch(()=>false)&&await next.isEnabled()){
       await next.click();
