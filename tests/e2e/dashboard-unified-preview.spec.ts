@@ -147,7 +147,8 @@ test('external saved-recipient TIN stays masked across Activity, filters and pay
       beneficiary:'SAVED_TIN:'+tin,category:'ADVANCE_TAX',assessmentYear:'2026-27',amountMinor:1500}]}];
   await mockAccount(page,'user2',true,false,records);
   await expect(page.getByTestId('dashboard-unified-preview')).toHaveAttribute('data-account-id','user2');
-  await page.goto('/?action=history&lang=en');
+  await page.getByRole('button',{name:'Activity',exact:true}).first().click();
+  await expect(page).toHaveURL(/action=history/);
   const panel=page.getByTestId('signed-in-payment-activity');
   const register=panel.getByTestId(mobile?'signed-in-payment-activity-cards':'signed-in-payment-activity-table');
   await expect(register).toBeVisible();
