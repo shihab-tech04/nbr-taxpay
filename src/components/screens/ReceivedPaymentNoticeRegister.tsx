@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {TaxPayDataGrid,TaxPayTableCounter,TaxPayTableState,TaxPayTableControls} from '../ui/TaxPayDataTable';
+import {TaxPayDataGrid,TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayActiveFilterChips,TaxPayTablePagination} from '../ui/TaxPayDataTable';
 import {receivedPaymentNoticePresentation} from '../../services/receivedPaymentNoticePresentation';
 import {projectRecipientPaymentActivity,formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -45,6 +45,9 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const [readFilter,setReadFilter]=useState<'all'|'read'|'unread'>('all');
   const [dateFrom,setDateFrom]=useState('');
   const [dateTo,setDateTo]=useState('');
+  const [filtersOpen,setFiltersOpen]=useState(false);
+  const [page,setPage]=useState(1);
+  const [perPage,setPerPage]=useState(10);
   const busyRef=useRef<string|null>(null);
   // Older in-flight polls must not overwrite newer reads or a confirmed ACK.
   const loadRevisionRef=useRef(0);
@@ -55,7 +58,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     let active=true;
     setState({owner,status:'loading',rows:[]});
     setAckError('');setBusy(null);busyRef.current=null;
-    setSearch('');setReadFilter('all');setDateFrom('');setDateTo('');setDetail(null);
+    setSearch('');setReadFilter('all');setDateFrom('');setDateTo('');setDetail(null);setFiltersOpen(false);setPage(1);setPerPage(10);
     const load=async()=>{
       if(busyRef.current)return;
       const requestRevision=++loadRevisionRef.current;
@@ -135,35 +138,36 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     query:search,readStatus:readFilter,dateFrom,dateTo,displayLanguage:language
   });
   const invalidDates=Boolean(dateFrom&&dateTo&&dateFrom>dateTo);
+  const currentPage=Math.max(1,Math.min(page,Math.ceil(filtered.length/perPage)));
+  const pageRows=filtered.slice((currentPage-1)*perPage,currentPage*perPage);
+  const clearFilters=()=>{setSearch('');setReadFilter('all');setDateFrom('');setDateTo('');setPage(1);};
+  const activeFilters=[
+    ...(search.trim()?[{key:'search',label:search.trim(),onRemove:()=>{setSearch('');setPage(1);}}]:[]),
+    ...(readFilter!=='all'?[{key:'read',label:readFilter==='read'?tr('Read','পঠিত'):tr('Unread','অপঠিত'),onRemove:()=>{setReadFilter('all');setPage(1);}}]:[]),
+    ...(dateFrom?[{key:'from',label:tr('From','শুরু')+': '+dateFrom,onRemove:()=>{setDateFrom('');setPage(1);}}]:[]),
+    ...(dateTo?[{key:'to',label:tr('To','শেষ')+': '+dateTo,onRemove:()=>{setDateTo('');setPage(1);}}]:[]),
+  ];
   return <section className="taxpayer-records-panel rounded-xl border border-taxpay-border bg-white p-4 sm:p-6"
     data-testid={context==='notifications'?'received-payment-notice-register':context==='dashboard'?'recipient-dashboard-payments':'recipient-activity-payments'}
     aria-label={heading}>
-    <div className="taxpay-table-toolbar">
-      <h2 className="text-base font-semibold text-taxpay-text">
-        {heading}
-      </h2>
-      <TaxPayTableCounter label={context==='notifications'?tr('Notices','বিজ্ঞপ্তি'):tr('Allocations','বরাদ্দ')}
-        shown={filtered.length} total={rows.length}/>
-    </div>
-    <p className="mt-1 text-sm text-taxpay-muted">
-      {tr('Saved recipient allocations, including notices already read. These are payment records, not Treasury settlement or tax credit.',
+    <TaxPayOfficeRegisterToolbar title={heading}
+      description={tr('Saved recipient allocations, including notices already read. These are payment records, not Treasury settlement or tax credit.',
         'ইতিমধ্যে পঠিত বিজ্ঞপ্তিসহ সংরক্ষিত প্রাপকের বরাদ্দ। এগুলো পেমেন্টের রেকর্ড, ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নয়।')}
-    </p>
+      count={filtered.length} total={rows.length} countLabel={context==='notifications'?tr('Notices','বিজ্ঞপ্তি'):tr('Allocations','বরাদ্দ')}
+      searchValue={search} onSearchChange={value=>{setSearch(value);setPage(1);}}
+      searchLabel={tr('Find a received notice','প্রাপ্ত বিজ্ঞপ্তি খুঁজুন')}
+      searchPlaceholder={tr('Reference, payer, tax type or year','রেফারেন্স, পেমেন্টকারী, করের ধরন বা করবর্ষ')}
+      filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(value=>!value)} filterLabel={tr('Filter','ফিল্টার')}/>
     {projection&&projection.inconsistentAllocationCount>0&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{tr('Some allocation records conflict. Completed totals exclude them.','কিছু বরাদ্দের রেকর্ডে অমিল রয়েছে। সম্পন্ন মোট পরিমাণে সেগুলো বাদ দেওয়া হয়েছে।')}</p>}
     {projection&&current.status==='ready'&&<div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="recipient-completed-summary">
       <p className="text-sm text-taxpay-muted">{tr('Completed payments received','প্রাপ্ত সম্পন্ন পেমেন্ট')}: <strong className="text-taxpay-text tabular-nums">{projection.completedPaymentCount.toLocaleString(bn?'bn-BD':'en-BD')}</strong></p>
       <p className="text-sm text-taxpay-muted">{tr('Completed allocation total','সম্পন্ন বরাদ্দের মোট পরিমাণ')}: <strong className="text-taxpay-text tabular-nums">{formatRecipientCompletedMinor(projection.completedMinor,language)}</strong></p>
     </div>}
-    <TaxPayTableControls className="taxpayer-transaction-filters taxpay-record-page-filters">
-      <label className="taxpayer-transaction-filter">
-        <span>{tr('Find a received notice','প্রাপ্ত বিজ্ঞপ্তি খুঁজুন')}</span>
-        <input type="search" value={search} onChange={e=>setSearch(e.target.value)}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"
-          placeholder={tr('Reference, payer, tax type or year','রেফারেন্স, পেমেন্টকারী, করের ধরন বা করবর্ষ')}/>
-      </label>
+    <TaxPayOfficeRegisterFilters open={filtersOpen} className="taxpayer-transaction-filters taxpay-record-page-filters"
+      testId="received-payment-filters" ariaLabel={tr('Received payment filters','প্রাপ্ত পেমেন্টের ফিল্টার')}>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Read status','পঠিত অবস্থা')}</span>
-        <select value={readFilter} onChange={e=>setReadFilter(e.target.value as 'all'|'read'|'unread')}
+        <select value={readFilter} onChange={e=>{setReadFilter(e.target.value as 'all'|'read'|'unread');setPage(1);}}
           className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
           <option value="all">{tr('All notices','সব বিজ্ঞপ্তি')}</option>
           <option value="unread">{tr('Unread','অপঠিত')}</option>
@@ -172,20 +176,16 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('From date','শুরুর তারিখ')}</span>
-        <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)}
+        <input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPage(1);}}
           className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('To date','শেষ তারিখ')}</span>
-        <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)}
+        <input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}}
           className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
       </label>
-      {(search||readFilter!=='all'||dateFrom||dateTo)&&<button type="button"
-        className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary"
-        onClick={()=>{setSearch('');setReadFilter('all');setDateFrom('');setDateTo('');}}>
-        {tr('Clear filters','ফিল্টার মুছুন')}
-      </button>}
-    </TaxPayTableControls>
+    </TaxPayOfficeRegisterFilters>
+    <TaxPayActiveFilterChips filters={activeFilters} onClear={clearFilters} clearLabel={tr('Clear filters','ফিল্টার মুছুন')}/>
     {invalidDates&&<p role="alert" className="mt-2 text-sm text-taxpay-error">
       {tr('End date must be on or after start date.','শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।')}
     </p>}
@@ -203,7 +203,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
           ?<TaxPayTableState>{tr('No received payments recorded.','এখনো প্রাপ্ত পেমেন্ট নেই।')}</TaxPayTableState>
           :filtered.length===0
             ?<TaxPayTableState>{tr('No received notices match these filters.','এই ফিল্টারে কোনো প্রাপ্ত বিজ্ঞপ্তি নেই।')}</TaxPayTableState>
-          :<TaxPayDataGrid variant="tabular" rows={filtered} getRowKey={row=>row.eventId}
+          :<TaxPayDataGrid variant="tabular" rows={pageRows} getRowKey={row=>row.eventId}
             ariaLabel={tr('Received payment register','প্রাপ্ত পেমেন্টের তালিকা')}
             mobileTestId="received-payment-notice-cards"
             columns={[
@@ -245,6 +245,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
                   </div>
                 </div>},
             ]}/>}
+    {current.status==='ready'&&<TaxPayTablePagination page={currentPage} perPage={perPage} total={filtered.length}
+      onPageChange={setPage} alwaysShow pageSizes={[10,25,50]} onPerPageChange={size=>{setPerPage(size);setPage(1);}}
+      rowsPerPageLabel={tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')}
+      labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>}
     {selected&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}
       footer={<><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>setDetail(null)}>{tr('Close','বন্ধ করুন')}</button>
         <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-white" onClick={()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');}}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button></>}>

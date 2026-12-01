@@ -10,7 +10,7 @@ for(const language of ['en','bn'] as const){
   const bn=language==='bn';
   const tr=(en:string,বাংলা:string)=>bn?বাংলা:en;
   const settings={profileId:'user2',capability,paymentSessionId,language,selectedListId:null};
-  let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined;
+  let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined,extraRows=false;
   const notice=()=>({eventId,paymentId,allocationId,recipientTin:null,serviceCode:'GIFT_TAX',headId:'GIFT',assessmentYear:'2026-27',amountMinor:12345,receiptReference:'FIXTURE-5511',createdAt,payerName:'Recorded payer',paymentStatus:completed?'SIMULATED_SUCCESS':'SIMULATED_INITIATED',isRead:read,acknowledgedAt:read?createdAt:null});
   const report=()=>({id:reportId,paymentId,originalReference:'FIXTURE-5511',allocationId,allocationIndex:0,caseKind:'UNSOLICITED_PAYMENT_REPORT',recipientEventId:eventId,paymentCompleted:completed,currentAY:'2026-27',proposedAY:'2026-27',currentCircle:'',proposedCircle:'',currentHeadCode:'GIFT',proposedHeadCode:'GIFT',reason,createdAt,status:'RECORDED',officeSyncState:officeAck?'ACKNOWLEDGED':'PENDING',reviewState:reviewed?'MAKER_ACKNOWLEDGED':'PENDING_OFFICER'});
   await page.addInitScript(s=>{
@@ -32,6 +32,13 @@ for(const language of ['en','bn'] as const){
    if(input.action==='received-notices-list'||input.action==='received-notices-unread'){
     expect(route.request().headers()['x-taxpay-guest-capability']).toBe(capability);
     const items=input.action==='received-notices-unread'&&read?[]:[notice()];
+    if(extraRows&&input.action==='received-notices-list'){
+      for(let n=0;n<11;n++){
+        const id='00000000-0000-4000-8000-'+String(6000+n).padStart(12,'0');
+        items.push({...notice(),paymentId:id,eventId:id+':allocation:1',allocationId:'fixture-extra-'+n,
+          receiptReference:'FIXTURE-EXTRA-'+n,isRead:true,acknowledgedAt:createdAt});
+      }
+    }
     return send({items,total:items.length,offset:input.offset,limit:input.limit,hasMore:false});
    }
    if(['lists','people','payment-draft-list'].includes(String(input.action)))return send([]);
@@ -116,6 +123,34 @@ for(const language of ['en','bn'] as const){
   await activity.getByRole('button',{name:tr('Details','বিস্তারিত'),exact:true}).click();
   await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
+  expect(posts).toBe(3);
+  // Existing report flow above remains unchanged. Exercise the shared register
+  // with additional acknowledged fictional records and no new financial writes.
+  extraRows=true;
+  await page.goto('/?action=history&lang='+language);
+  const paged=page.getByTestId('recipient-activity-payments');
+  const filter=paged.getByRole('button',{name:tr('Filter','ফিল্টার'),exact:true});
+  const advanced=paged.getByTestId('received-payment-filters');
+  const paging=paged.locator('.taxpay-table-pagination');
+  await expect(filter).toHaveAttribute('aria-expanded','false');
+  await expect(advanced).toHaveCount(0);
+  await expect(paging).toContainText('1–10');
+  await expect(paging).toContainText('12');
+  await paging.getByRole('button',{name:tr('Next','পরের'),exact:true}).click();
+  await expect(paging).toContainText('11–12');
+  await filter.click();
+  await expect(advanced).toBeVisible();
+  await advanced.getByLabel(tr('From date','শুরুর তারিখ')).fill('2026-11-26');
+  await expect(paged).toContainText(tr('No received notices match these filters.','এই ফিল্টারে কোনো প্রাপ্ত বিজ্ঞপ্তি নেই।'));
+  await filter.click();
+  await expect(advanced).toHaveCount(0);
+  await paged.getByRole('button',{name:tr('Clear filters','ফিল্টার মুছুন'),exact:true}).click();
+  await expect(paging).toContainText('1–10');
+  await paging.getByLabel(tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')).selectOption('25');
+  await expect(paging).toContainText('1–12');
+  await paged.getByRole('searchbox',{name:tr('Find a received notice','প্রাপ্ত বিজ্ঞপ্তি খুঁজুন')}).fill('FIXTURE-5511');
+  await expect(paging).toContainText('1–1');
+  await expect(paged.getByText('FIXTURE-5511',{exact:true}).filter({visible:true}).first()).toBeVisible();
   expect(posts).toBe(3);
  });
 }
