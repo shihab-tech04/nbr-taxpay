@@ -341,7 +341,7 @@ test('Home 2 matches the new uploaded Bento palette and monoline artwork',async(
     await page.goto('/?action=home-2&lang='+lang);
     const root=page.getByTestId('home2-root');
     const desktop=(page.viewportSize()?.width??1280)>=960;
-    const labels=lang==='en'?['All Tax Payments','Payment History','Tax Certificates','Corrections & Requests','Pay Again','Saved Drafts']:['সকল কর পরিশোধ','পেমেন্টের ইতিহাস','কর সনদ','সংশোধন ও অনুরোধ','আবার পরিশোধ','সংরক্ষিত খসড়া'];
+    const labels=lang==='en'?['All tax payments','Payment history','Tax certificates','Corrections & requests','Pay again','Saved drafts']:['সকল কর পরিশোধ','পেমেন্টের ইতিহাস','কর সনদ','সংশোধন ও অনুরোধ','আবার পরিশোধ','সংরক্ষিত খসড়া'];
     const colors=['rgb(165, 188, 225)','rgb(227, 221, 212)','rgb(206, 207, 235)','rgb(227, 210, 212)',desktop?'rgb(227, 221, 212)':'rgb(204, 228, 235)','rgb(213, 230, 212)'];
     for(const [i,label] of labels.entries()){
       const tile=root.getByRole('button').filter({has:page.getByRole('heading',{name:label,exact:true})});
@@ -611,7 +611,7 @@ test('Home 2 Payment History reference card preserves its single action and fits
   for(const lang of ['en','bn']){
     await page.goto('/?action=home-2&lang='+lang);
     const root=page.getByTestId('home2-root');
-    const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment History':'পেমেন্টের ইতিহাস',exact:true})});
+    const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment history':'পেমেন্টের ইতিহাস',exact:true})});
     await expect(card).toBeVisible();
     const panel=card.getByTestId('home2-history-record-info');
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
@@ -652,5 +652,29 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
     await trigger.click();
     await root.getByTestId('home2-guide-action').click();
     await expect(page).toHaveURL(/action=user_guide/);
+  }
+});
+
+// HP-03: this income-only shortcut keeps its existing action and fits narrow phones.
+test('Home 2 mobile income-tax shortcut uses approved bilingual copy and preserves entry',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const width of [320,375]){
+    await page.setViewportSize({width,height:812});
+    for(const lang of ['en','bn']){
+      await page.goto('/?action=home-2&lang='+lang);
+      const root=page.getByTestId('home2-root');
+      const nav=root.getByRole('navigation',{name:lang==='en'?'Home':'হোম',exact:true});
+      const action=nav.getByRole('button',{name:lang==='en'?'Pay Income Tax':'আয়কর পরিশোধ করুন',exact:true});
+      await expect(action).toBeVisible();
+      const bounds=await action.boundingBox();
+      const navBounds=await nav.boundingBox();
+      expect(bounds).not.toBeNull();expect(navBounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(navBounds!.x);
+      expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(navBounds!.x+navBounds!.width+1);
+      expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(navBounds!.y+navBounds!.height+1);
+      expect(await action.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await action.click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    }
   }
 });

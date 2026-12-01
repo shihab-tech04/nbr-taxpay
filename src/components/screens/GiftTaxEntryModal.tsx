@@ -3,6 +3,7 @@ import {loadAuthenticatedRegistrationProfile} from '../../services/authenticated
 import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
 import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import {deriveGiftTaxJourney} from '../../services/giftTaxJourney';
+import {isPaymentRemarksValid,paymentRemarksLength,paymentRemarksLimitMessage} from '../../services/challanRemarks';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
@@ -197,8 +198,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     : relationshipEligibility === 'qualifying_relationship' ? t('Qualifying relationship — claim required for sample estimate', 'যোগ্য সম্পর্ক — নমুনা হিসাবের জন্য দাবি প্রয়োজন')
     : t('Relationship exemption not established', 'সম্পর্কভিত্তিক অব্যাহতি প্রতিষ্ঠিত নয়');
   // F-178 immutable parent contract: Unicode character and UTF-8 byte limits.
-  const remarksLength=Array.from(remarks).length;
-  const remarksValid=remarksLength<=450;
+  const remarksLength=paymentRemarksLength(remarks);
+  const remarksValid=isPaymentRemarksValid(remarks);
   const payerFieldsValid=remarksValid&&(!signedIn||!ownTin||payerTin===ownTin)&&payerName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
   const suggestedPayerName=signedIn?ownPayerName:declaredRole==='donor'?added.donor?.name??'':'';
   const suggestedPayerTin=signedIn?ownTin??'':declaredRole==='donor'?added.donor?.tin??'':'';
@@ -488,7 +489,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     return <section className="gift-tax-person-section" data-testid={'gift-' + party + '-section'}>
       <h2 className="unified-taxpayer-workspace__heading">
         {confirmed && !editing[party]
-          ? (party === 'donor' ? t('Donor added', 'দাতা যোগ হয়েছে') : t('Donee added', 'গ্রহীতা যোগ হয়েছে'))
+          ? title
           : editing[party]
             ? (party === 'donor' ? t('Edit donor', 'দাতা সম্পাদনা') : t('Edit donee', 'গ্রহীতা সম্পাদনা'))
             : (party === 'donor' ? t('Add donor', 'দাতা যোগ করুন') : t('Add donee', 'গ্রহীতা যোগ করুন'))}
@@ -670,9 +671,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           <div className="gift-tax-details-grid__full"><span className="gift-tax-field-label">{t('Assessment Year','করবর্ষ')}</span><output className="block text-sm" data-testid="gift-details-assessment-year">{assessmentYear??'—'}</output></div>
         </div>
         {formError && !invalidGiftField && <p role="alert" className="unified-taxpayer-workspace__error">{formError}</p>}
-        <p className="gift-tax-lookup-notice">{relationshipExempt
-          ? t('This zero-tax sample assumes the confirmed relationship is true. No official exemption, payment or credit is established.', 'এই শূন্য করের নমুনায় নিশ্চিত করা সম্পর্ক সত্য ধরে নেওয়া হয়েছে। কোনো সরকারি অব্যাহতি, পেমেন্ট বা ক্রেডিট প্রতিষ্ঠিত হয়নি।')
-          : t('Estimate assumes the annual ৳20,000 allowance is available. Other exemptions and earlier gifts are not checked.', 'এই হিসাবে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরা হয়েছে। অন্যান্য অব্যাহতি ও আগের দান যাচাই করা হয়নি।')}</p>
+        <p className="gift-tax-lookup-notice">{t('Where applicable, the estimate assumes the annual ৳20,000 allowance is available. Prior gifts and official exemption eligibility are not verified.', 'প্রযোজ্য ক্ষেত্রে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরে হিসাব করা হয়। আগের দান ও সরকারি অব্যাহতির যোগ্যতা যাচাই করা হয়নি।')}</p>
         {roleControls('exemption')}
       </>,
       <aside className="unified-taxpayer-workspace__rail gift-tax-aside payment-form-summary"
@@ -717,9 +716,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               <span>{t('I have checked the donor, donee, gift details and estimated tax. This is a sample, not an official payment.',
                 'দাতা, গ্রহীতা, দানের তথ্য ও আনুমানিক কর যাচাই করেছি। এটি নমুনা, সরকারি পেমেন্ট নয়।')}</span>
             </label>}
-            <p className="gift-tax-preview-notice" role="note">
-              {t('SIMULATION ONLY — no funds, official challan or donor credit are generated.',
-                'শুধু সিমুলেশন — অর্থ, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হবে না।')}
+            <p className="gift-tax-lookup-notice mx-4 mb-4" role="note">
+              {t('Sample payment — no funds, official challan or donor tax credit will be created.',
+                'নমুনা পেমেন্ট — অর্থ, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হবে না।')}
             </p>
             {formError && <p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
           </section>
@@ -792,7 +791,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                 rows={4} value={remarks} aria-invalid={!remarksValid} aria-describedby="gift-remarks-limit"
                 onChange={e=>setRemarks(e.target.value)}
                 placeholder={t('e.g. Gift document or payment reference','যেমন দানের দলিল বা পেমেন্ট রেফারেন্স')}/>
-              <p id="gift-remarks-limit" className="gift-tax-lookup-notice">{t('Maximum 450 characters','সর্বোচ্চ ৪৫০ অক্ষর')} · {new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(remarksLength)}</p>
+              <p id="gift-remarks-limit" className="gift-tax-lookup-notice">{paymentRemarksLimitMessage(language)} · {new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(remarksLength)}</p>
             </div>
           </section>
 
@@ -877,9 +876,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
             </dl>
           </section>}
           {formError&&<p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
-          <p role="status" className="gift-tax-preview-notice" data-testid="gift-tax-review-complete">
-            {t('Simulation only. No money was charged, and no official challan or donor credit has been created.',
-              'শুধু সিমুলেশন। কোনো টাকা কাটা হয়নি এবং সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।')}
+          <p role="status" className="gift-tax-lookup-notice" data-testid="gift-tax-review-complete">
+            {t('Sample review. No money was charged, and no official challan or donor credit has been created.',
+              'নমুনা পর্যালোচনা। কোনো টাকা কাটা হয়নি এবং সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।')}
           </p>
           <button type="button" className="gift-tax-close-preview"
             onClick={requestClose}>{t('Close preview','পর্যালোচনা বন্ধ করুন')}</button>
