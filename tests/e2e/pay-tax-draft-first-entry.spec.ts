@@ -25,10 +25,11 @@ test('signed-in Pay Tax offers saved drafts before original journey and restores
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(2);
 
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'SELF');
-  const notice = dialog.locator('#guest-notice-ref');
-  await expect(notice).toBeEditable();
-  const marker = 'DRAFT-ENTRY-' + Date.now().toString();
-  await notice.fill(marker);
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
+  const email = dialog.locator('#guest-receipt-email');
+  await expect(email).toBeEditable();
+  const marker = 'DRAFT-ENTRY-' + Date.now().toString() + '@example.invalid';
+  await email.fill(marker);
   await dialog.getByRole('button', { name: 'Save Draft' }).click();
   await expect(dialog.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
   await expect(dialog.getByText('Draft saved to your account. You can continue in another browser.')).toHaveCount(0);
@@ -128,7 +129,8 @@ test('signed-in Pay Tax offers saved drafts before original journey and restores
   await savedList.locator('[data-draft-id]').first().click();
 
   await expect(dialog.getByTestId('account-draft-entry')).toHaveCount(0);
-  await expect(dialog.locator('#guest-notice-ref')).toHaveValue(marker);
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
+  await expect(dialog.locator('#guest-receipt-email')).toHaveValue(marker);
   await expect(dialog.getByRole('button', { name: 'Save Draft' })).toBeVisible();
 
   // Re-entering a fresh payment remains the original journey even with drafts.

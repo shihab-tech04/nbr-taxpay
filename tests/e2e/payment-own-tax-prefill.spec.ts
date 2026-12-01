@@ -41,9 +41,8 @@ test('already signed-in user2 pays own tax with prefilled locked account identit
   await expect(payment.getByRole('button', { name: 'Search', exact: true })).toHaveCount(0);
   await expect(payment.getByTestId('other-tax-primary-taxpayer')).toHaveCount(0);
   await expect(payment.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);
-  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(1);
-  await expect(payment.locator('#guest-notice-ref')).toBeEditable();
-  await payment.locator('#guest-notice-ref').fill('PN-2026-000392');
+  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(0);
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
 
   await payment.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(payment.locator('.taxpay-modal__step-count')).toHaveText('2/4 Steps');
@@ -69,7 +68,7 @@ test('changing from own tax to another taxpayer shows saved beneficiary lists wi
   await expect(payment.getByTestId('saved-beneficiary-picker').getByRole('button', {name:'Manage beneficiaries'})).toBeVisible();
   await expect(payment.locator('#guest-tin, #guest-taxpayer-name, #guest-payer-name')).toHaveCount(0);
   await expect(payment.getByRole('button',{name:'Add another taxpayer'})).toHaveCount(0);
-  await expect(payment.locator('#guest-notice-ref')).toBeEditable();
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
   await payment.locator('.taxpay-modal__back').click();
   await payment.locator('[data-payer-relationship="SELF"]').click();
   await expect(payment.locator('[data-payment-entry="TAX_WITH_RETURN"]')).toHaveAttribute('aria-pressed', 'true');
@@ -113,5 +112,5 @@ test('standalone payment form also recognizes an existing account session', asyn
   await page.getByRole('radio', { name: 'My tax liability' }).check();
   await expect(page.locator('#signed-in-account-taxpayer-card')).toContainText('3333333333333');
   await expect(page.locator('#guest-tin, #guest-phone')).toHaveCount(0);
-  await expect(page.locator('#guest-notice-ref')).toBeEditable();
+  await expect(page.locator('#guest-notice-ref')).toHaveCount(0);
 });
