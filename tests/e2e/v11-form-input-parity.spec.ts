@@ -14,7 +14,7 @@ test('payer relationship is required at entry and head choice is still validated
   await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(dialog.locator('.payment-form-payer-confirmation')).toHaveCount(0);
   await expect(dialog.locator('.taxpay-modal__subtitle')).toContainText("Facilitate another taxpayer’s payment");
-  await expect(dialog.getByLabel('Facilitator Name')).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Facilitator Name *', exact: true })).toBeVisible();
   await expect(dialog.locator('label[for="guest-payer-name"]')).toHaveText('Facilitator Name *');
   await dialog.locator('#guest-tin').fill('123456789012');
   await dialog.locator('#guest-payer-name').fill('Sample Agent');
