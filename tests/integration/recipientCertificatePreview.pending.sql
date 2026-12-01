@@ -128,7 +128,81 @@ BEGIN
   BEGIN PERFORM public.taxpay_demo_received_notice_state(payer_hash,'dismiss',event2);
   EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
   IF NOT denied THEN RAISE EXCEPTION 'Payer dismissal accepted'; END IF;
-  RAISE NOTICE 'PASS actual preview capability RPC, recipient certificate isolation and independent popup state';
+  -- Normal validated Return submission for an existing saved recipient.
+  payment_key:=gen_random_uuid();
+  lines:=jsonb_build_array(jsonb_build_object('headId',125,'headNameEn','Tax with Return','economicCode','111','totalAmount',7,'taxAmount',7,'penaltyAmount',0,'surchargeAmount',0,'interestAmount',0));
+  snapshot:=jsonb_build_object('challanNo','SIM-'||payment_key::text,'paymentCategory','TAX_WITH_RETURN',
+    'payerName','WS3 disposable payer','payerTin','111111111111','taxpayerTin','222222222222','taxpayerName','User 2',
+    'assessmentYear','2026-27','items',lines,'totalAmount',7,'isSimulatedDemo',true,'paymentMethod','BKASH');
+  payload:=jsonb_build_object('origin','TAXPAY_UI','idempotencyKey',payment_key,'sessionId',session_id,
+    'service','TAX_WITH_RETURN','amountMinor',700,'details',jsonb_build_object(
+      'payerId','user1','payerMode','OTHER','payerName','WS3 disposable payer','payerTin','111111111111',
+      'taxpayerTin','222222222222','taxpayerName','User 2','assessmentYear','2026-27',
+      'receiptReference','SIM-'||payment_key::text,'receiptLines',lines,'paymentMethod','BKASH',
+      'lines',jsonb_build_array(jsonb_build_object('beneficiary','SAVED_TIN:222222222222','category','TAX_WITH_RETURN',
+        'headId',125,'assessmentYear','2026-27','totalAmount',7,'amountMinor',700)), 'receiptSnapshot',snapshot));
+  IF taxpay_guest_private.is_saved_tax_recipient_line('TAX_WITH_RETURN',700,payload) IS DISTINCT FROM true
+    OR taxpay_guest_private.is_saved_tax_recipient_line('TAX_WITH_RETURN',701,payload) IS DISTINCT FROM false
+    OR taxpay_guest_private.is_saved_tax_recipient_line('TAX_WITH_RETURN',700,jsonb_set(payload,'{details,receiptSnapshot,taxpayerTin}','"333333333333"')) IS DISTINCT FROM false
+  THEN RAISE EXCEPTION 'Saved Return validation failed'; END IF;
+  payment:=public.taxpay_demo_story1_submit(payer_hash,payload);
+  payment_id:=(payment->>'id')::uuid;
+  event2:=payment_id::text||':legacy:1';
+  notice2:=public.taxpay_demo_received_notice_state(recipient2_hash,'list');
+  notice3:=public.taxpay_demo_received_notice_state(recipient3_hash,'list');
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(notice2->'items') a
+       WHERE a->>'eventId'=event2 AND a->>'recipientTin'='222222222222'
+       AND a->>'headId'='125' AND a->>'serviceCode'='TAX_WITH_RETURN'
+       AND a->>'amountMinor'='700' AND a->>'allocationId' IS NULL)
+     OR EXISTS(SELECT 1 FROM jsonb_array_elements(notice3->'items') a WHERE a->>'paymentId'=payment_id::text)
+  THEN RAISE EXCEPTION 'Saved Return recipient feed isolation failed'; END IF;
+  ack:=public.taxpay_demo_received_notice_state(recipient2_hash,'dismiss',event2);
+  IF ack->>'isRead' IS DISTINCT FROM 'false' OR ack->>'isDismissed' IS DISTINCT FROM 'true'
+  THEN RAISE EXCEPTION 'Saved Return independent state failed'; END IF;
+  -- Gift uses the validated saved donor, not the donee or payer. This
+  -- is a recorded payment, not a newly invented allocation/certificate.
+  payment_key:=gen_random_uuid();
+  lines:=jsonb_build_array(jsonb_build_object('headId',0,'economicCode','SIM-GIFT','headNameEn','Gift Tax',
+    'taxAmount',272000,'penaltyAmount',0,'surchargeAmount',0,'interestAmount',0,'totalAmount',272000));
+  bad_payload:=jsonb_build_object('donor',jsonb_build_object('tin','333333333333','name','User 3'),
+    'donee',jsonb_build_object('tin','222222222222','name','User 2','tag','friends_family','relationship','father','otherLabel',NULL),
+    'giftAmountMinor',250000000,'estimatedTaxMinor',27200000,'giftDate','2025-01-15',
+    'description','Disposable saved donor acceptance','remarks','Disposable gift remarks');
+  snapshot:=jsonb_build_object('id','SIM-GIFT-'||payment_key::text,'challanNo','SIM-GIFT-'||payment_key::text,'tokenNumber','SIMULATION',
+    'paymentCategory','GIFT_TAX','assessmentYear','2025-26','payerName','WS3 disposable payer','payerTin','111111111111',
+    'taxpayerName','User 3','taxpayerTin','333333333333','receiptMobile','','receiptEmail','','noticeReference','',
+    'paymentRemarks','Disposable gift remarks','giftDetails',bad_payload,'isRepresentativePayment',false,
+    'taxZone','—','taxCircle','—','isWithholding',false,'items',lines,'totalAmount',272000,'paymentMethod','BKASH',
+    'gatewayTransactionId','SIM-GIFT-'||payment_key::text,'treasuryStatus','INITIATED','taxCreditStatus','NOT_APPLICABLE',
+    'createdAt','2025-01-15T00:00:00.000Z','isSimulatedDemo',true);
+  payload:=jsonb_build_object('origin','TAXPAY_UI','idempotencyKey',payment_key,'sessionId',session_id,
+    'service','GIFT_TAX','amountMinor',27200000,'details',jsonb_build_object(
+      'sampleOnly',true,'payerId','user1','payerMode','OTHER','payerName','WS3 disposable payer','payerTin','111111111111',
+      'taxpayerName','User 3','taxpayerTin','333333333333','assessmentYear','2025-26','receiptReference','SIM-GIFT-'||payment_key::text,
+      'receiptMobile','','receiptEmail','','noticeReference','','challanRemarks','Disposable gift remarks','paymentMethod','BKASH',
+      'giftDetails',bad_payload,'receiptLines',lines,
+      'lines',jsonb_build_array(jsonb_build_object('beneficiary','SAVED_TIN:333333333333','category','GIFT_TAX','assessmentYear','2025-26','amountMinor',27200000)),
+      'receiptSnapshot',snapshot));
+  IF taxpay_guest_private.is_saved_tax_recipient_line('GIFT_TAX',27200000,payload) IS DISTINCT FROM true
+    OR taxpay_guest_private.is_saved_tax_recipient_line('GIFT_TAX',27200000,jsonb_set(payload,'{details,giftDetails,donor,tin}','"222222222222"')) IS DISTINCT FROM false
+  THEN RAISE EXCEPTION 'Saved Gift validation failed'; END IF;
+  payment:=public.taxpay_demo_story1_submit(payer_hash,payload);
+  payment_id:=(payment->>'id')::uuid;
+  event3:=payment_id::text||':legacy:1';
+  notice2:=public.taxpay_demo_received_notice_state(recipient2_hash,'list');
+  notice3:=public.taxpay_demo_received_notice_state(recipient3_hash,'list');
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(notice3->'items') a
+       WHERE a->>'eventId'=event3 AND a->>'recipientTin'='333333333333' AND a->>'serviceCode'='GIFT_TAX'
+       AND a->>'amountMinor'='27200000' AND a->>'allocationId' IS NULL)
+     OR EXISTS(SELECT 1 FROM jsonb_array_elements(notice2->'items') a WHERE a->>'paymentId'=payment_id::text)
+  THEN RAISE EXCEPTION 'Gift donor versus donee eligibility failed'; END IF;
+  IF public.taxpay_demo_received_payment_certificate(recipient3_hash,payment_id) IS NOT NULL
+  THEN RAISE EXCEPTION 'Gift sample unexpectedly produced a certificate'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.taxpay_demo_received_notice_state(payer_hash,'dismiss',event3);
+  EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Gift payer gained recipient state access'; END IF;
+  RAISE NOTICE 'PASS actual preview capability RPC, recipient certificate isolation, independent popup state and saved Return/Gift recipients';
 END;
 $demo_recipient_notice$;
 -- Keep the disposable fixture only for the subsequent loopback Edge test.
