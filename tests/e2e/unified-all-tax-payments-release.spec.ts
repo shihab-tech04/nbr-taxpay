@@ -271,3 +271,4 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
     expect(overflow).toBe(false);
 });
+

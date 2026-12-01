@@ -42,6 +42,12 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     // Signed-in payment entry reads saved drafts independently of the beneficiary
     // address book. A read must not be counted as a beneficiary write.
     else if(body.action==='payment-draft-list') data=[];
+    else if(body.action==='demo-registration') {
+      expect(route.request().headers()['x-taxpay-guest-capability']).toBe('A'.repeat(43));
+      expect((body as {profileId?:string}).profileId).toBe('user1');
+      data={accountId:'user1',tin:'123456789012',revision:1,updatedAt:'2026-01-01T00:00:00Z',
+        profile:{source:'REVIEWED_CERTIFICATE',sourceUpdatedAt:'2026-01-01T00:00:00Z',tin:'123456789012',emailAddress:'facilitator@example.invalid'}};
+    }
     else { writes.push(String(body.action??'unknown')); data=[]; }
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
   });
@@ -1168,3 +1174,33 @@ test('F-039 signed-in calculation restores independent taxpayer head disclosure 
   await expect(dialog.getByRole('button',{name:'Copy TIN'})).toHaveCount(0);
   expect(writes).toEqual([]);
 });
+
+for (const other of [false,true]) {
+  test('F-039 signed-in Final Preview uses read-only owner details for '+(other?'facilitated':'own')+' payment',async({page})=>{
+    const writes:string[]=[];
+    const {dialog}=await mockSignedInOtherTax(page,writes,'en','OTHER',true);
+    if(other) await dialog.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select Saved Taxpayer Two'}).check();
+    else await dialog.getByTestId('unified-account-own').getByRole('checkbox').check();
+    await dialog.getByRole('button',{name:'Continue to Payment Head'}).click();
+    const batch=dialog.getByTestId('other-tax-batch');
+    const group=batch.locator('details[data-head-group="Advance Tax"]');
+    await group.locator('summary').click();
+    await batch.getByRole('checkbox',{name:/Select 68A/}).check();
+    await batch.getByTestId('other-tax-line').locator('input[id^="other-tax-amount-"]').fill('700');
+    await dialog.getByRole('button',{name:'Continue to Final Preview'}).click();
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+    const details=dialog.getByTestId('signed-in-facilitator-details');
+    await expect(details.locator('dt')).toHaveText(['Facilitator Name','Facilitator TIN','Mobile Number','Email Address']);
+    await expect(details.locator('dd')).toHaveText(['Md. Arif Rahman','111'+'*'.repeat(10),'01700000001','facilitator@example.invalid']);
+    await expect(dialog.getByRole('heading',{name:'Facilitator Details'})).toBeVisible();
+    await expect(details.locator('input,button,textarea')).toHaveCount(0);
+    await expect(dialog.locator('#guest-payer-name,#guest-payer-tin,#guest-phone,#guest-receipt-email,#guest-notice-ref,.unified-v5-payer-hint')).toHaveCount(0);
+    if(other) await expect(dialog.getByTestId('unified-v3-payment-details')).toContainText('Saved Taxpayer Two');
+    await expect(dialog.getByTestId('unified-v5-payment-total')).toContainText('700');
+    await expect(dialog.locator('#guest-payment-remarks')).toBeEditable();
+    await expect(dialog.getByText('Maximum 450 characters')).toBeVisible();
+    await dialog.getByRole('button',{name:'Make Payment'}).click();
+    await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+}
