@@ -3,6 +3,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, CircleHelp, FileCheck2, FilePenLine, ReceiptText, Users, WalletCards} from 'lucide-react';
 import {ASSESSMENT_YEARS} from '../../data/mockData';
 import {getDemoStoryPaymentHistory} from '../../services/simulatedPaymentsApi';
+import {createPaymentHistoryRefresh} from '../../services/paymentHistoryRefresh';
 import type {SimulationAllocation, SimulationTransaction, SimulationUser} from '../../contracts/paymentSimulationContract';
 import {loadBeneficiaries, type Beneficiary} from '../../services/beneficiaries';
 import {paymentTagGroupForTin, paymentTagGroupLabels, type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
@@ -70,22 +71,34 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     if(draftCount!==null&&draftCount>0)setTab('drafts');
   },[draftCount]);
   useEffect(()=>{
-    let active=true;
     setSnapshot({owner:profileId,phase:'loading',transactions:[],people:[]});
     setDraftCount(null);
-    // Only the current signed-in preview capability can read this payer's history.
-    void Promise.all([
-      getDemoStoryPaymentHistory(profileId,'payer'),
-      loadBeneficiaries(null).catch(()=>({people:[] as Beneficiary[]}))
-    ]).then(([transactions,result])=>{
-      if(!active)return;
-      if(transactions.some(t=>t.payer!==profileId||t.simulationOnly!==true))
-        throw Error('Dashboard owner mismatch');
-      setSnapshot({owner:profileId,phase:'ready',transactions,people:result.people});
-    }).catch(()=>{
-      if(active)setSnapshot({owner:profileId,phase:'error',transactions:[],people:[]});
-    });
-    return()=>{active=false;};
+    // Use the same serialized, owner-scoped refresh as Activity. A confirmed
+    // payment can finish in a modal while this dashboard remains mounted.
+    // Discard superseded reads, never inject local receipts, and never show
+    // another profile's transactions when the session changes.
+    const queue=createPaymentHistoryRefresh(
+      async()=>{
+        const [transactions,result]=await Promise.all([
+          getDemoStoryPaymentHistory(profileId,'payer'),
+          loadBeneficiaries(null).catch(()=>({people:[] as Beneficiary[]}))
+        ]);
+        if(transactions.some(t=>t.payer!==profileId||t.simulationOnly!==true))
+          throw Error('Dashboard owner mismatch');
+        return {transactions,people:result.people};
+      },
+      ({transactions,people})=>setSnapshot({owner:profileId,phase:'ready',transactions,people}),
+      ()=>setSnapshot({owner:profileId,phase:'error',transactions:[],people:[]})
+    );
+    window.addEventListener('taxpay:story-payments-recovered',queue.refresh);
+    queue.refresh();
+    // Match Activity's fallback for delayed SQL indexing or cross-tab payments.
+    const timer=window.setInterval(queue.poll,7000);
+    return()=>{
+      queue.dispose();
+      window.removeEventListener('taxpay:story-payments-recovered',queue.refresh);
+      window.clearInterval(timer);
+    };
   },[profileId]);
   const visible=snapshot.owner===profileId?snapshot:{owner:profileId,phase:'loading' as const,transactions:[],people:[]};
   const valid=visible.phase==='ready';
