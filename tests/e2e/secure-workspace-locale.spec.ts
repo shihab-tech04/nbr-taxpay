@@ -85,7 +85,7 @@ test('sign-in and localized workspace remain usable at all six Phase 02 widths',
       await expect(email).toHaveAttribute('type', 'email');
       await email.focus();
       await expect(email).toBeFocused();
-      const send = page.getByRole('button', { name: mode === 'bn' ? 'সাইন ইন লিংক পাঠান' : 'Email sign-in link' });
+      const send = page.getByRole('button', { name: mode === 'bn' ? 'সাইন ইন লিংক পাঠান' : 'Email login link' });
       await expect(send).toBeVisible();
       const bounds = await page.evaluate(() => ({
         client: document.documentElement.clientWidth,

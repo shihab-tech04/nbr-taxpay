@@ -50,3 +50,17 @@ export const TAXPAYER_PROFILE_LAYOUT={
 
 export const TAXPAYER_PROFILE_FIELD_ORDER:readonly ProfileFieldRow[]=
   (Object.values(TAXPAYER_PROFILE_LAYOUT) as readonly (readonly ProfileFieldRow[])[]).flatMap(rows=>rows);
+
+/** M-09: citizen presentation only. Preserve the complete source/export contract above. */
+export const TAXPAYER_PROFILE_DISPLAY_LAYOUT={
+  identity:TAXPAYER_PROFILE_LAYOUT.identity,
+  summary:[...TAXPAYER_PROFILE_LAYOUT.summary.slice(0,2),
+    ['taxesZone',['Tax Zone','কর অঞ্চল'],'certificate'],
+    ...TAXPAYER_PROFILE_LAYOUT.summary.slice(2)],
+  personal:TAXPAYER_PROFILE_LAYOUT.personal,
+  contact:TAXPAYER_PROFILE_LAYOUT.contact,
+  certificate:TAXPAYER_PROFILE_LAYOUT.certificate,
+} as const satisfies Record<string,readonly ProfileFieldRow[]>;
+
+export const TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER:readonly ProfileFieldRow[]=
+  (Object.values(TAXPAYER_PROFILE_DISPLAY_LAYOUT) as readonly (readonly ProfileFieldRow[])[]).flatMap(rows=>rows);
