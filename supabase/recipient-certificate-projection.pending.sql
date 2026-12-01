@@ -22,6 +22,7 @@ DECLARE
   allocation_id text;
   result_allocations jsonb := '[]'::jsonb;
   result_items jsonb := '[]'::jsonb;
+  any_withholding boolean := false;
   seen text[] := ARRAY[]::text[];
   total_minor bigint := 0;
   amount_minor bigint;
@@ -43,7 +44,7 @@ BEGIN
   IF parent.service_code IS DISTINCT FROM 'OTHER_TAX_PAYMENT' THEN RETURN NULL; END IF;
   details:=parent.data->'details';
   snapshot:=details->'receiptSnapshot';
-  IF details->>'allocationContractVersion' NOT IN ('3','5')
+  IF coalesce(details->>'allocationContractVersion','') NOT IN ('3','5')
     OR jsonb_typeof(details->'allocations') IS DISTINCT FROM 'array'
     OR jsonb_typeof(snapshot->'allocationItems') IS DISTINCT FROM 'array'
     OR jsonb_typeof(snapshot->'items') IS DISTINCT FROM 'array'
@@ -60,7 +61,7 @@ BEGIN
     OR reference IS NULL OR reference IS DISTINCT FROM snapshot->>'challanNo'
     OR length(reference) NOT BETWEEN 1 AND 200
     OR payment_method IS DISTINCT FROM snapshot->>'paymentMethod'
-    OR payment_method NOT IN ('BKASH','NAGAD','ROCKET','SONALI_E_SHEBA','A_CHALLAN_CARD',
+    OR coalesce(payment_method,'') NOT IN ('BKASH','NAGAD','ROCKET','SONALI_E_SHEBA','A_CHALLAN_CARD',
       'BEFTN_RTGS','INTERNET_BANKING','VISA','MASTERCARD','BANK_BRANCH','SIMULATED')
   THEN RETURN NULL; END IF;
 
@@ -111,6 +112,7 @@ BEGIN
     ));
     -- Only the fields already reconciled above; no invented tax sub-breakdown.
     -- Receipt renderer consumes the verified allocation rows directly.
+    any_withholding:=any_withholding OR coalesce(source_allocation->>'serviceCode','')='SOURCE_TAX_DEPOSIT' OR coalesce(source_allocation->>'isWithholding','')='true';
     seen:=array_append(seen,allocation_id);
     total_minor:=total_minor+amount_minor;
     IF total_minor>9007199254740991 THEN RETURN NULL; END IF;
@@ -122,7 +124,7 @@ BEGIN
     'paymentCategory',parent.service_code,'assessmentYear',year_label,
     'payerName',payer_name,'payerTin','',
     'isRepresentativePayment',true,'taxZone','','taxCircle','',
-    'isWithholding',false,'items',result_items,'allocationItems',result_allocations,
+    'isWithholding',any_withholding,'items',result_items,'allocationItems',result_allocations,
     'totalAmount',total_minor::numeric/100,'paymentMethod',payment_method,
     'gatewayTransactionId',parent.id,'treasuryStatus','GATEWAY_SUCCESS',
     'taxCreditStatus','PENDING_RECONCILIATION',

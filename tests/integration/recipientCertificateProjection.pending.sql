@@ -1,0 +1,62 @@
+\set ON_ERROR_STOP on
+-- Disposable DB only. Run from repo root on an EMPTY PostgreSQL instance.
+-- Reuse the existing Auth notice ownership and acknowledgement fixtures.
+\i tests/integration/phase7VerifiedRecipientNotices.sql
+-- Stub the preview entrypoint solely for this isolated Auth fixture because
+-- the original phase7 harness does not install preview capability SQL.
+-- This does NOT constitute preview permission or integration acceptance.
+CREATE FUNCTION public.taxpay_demo_received_payment_notices(text,text,text,integer,integer)
+RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'PREVIEW_NOT_INSTALLED'; END $$;
+\i supabase/recipient-certificate-projection.pending.sql
+
+INSERT INTO demo_payment.story_payments(id,created_at,service_code,status,data) VALUES
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','2026-11-17 00:00:00+00','OTHER_TAX_PAYMENT','SIMULATED_SUCCESS',
+  '{"origin":"TAXPAY_UI","details":{"payerId":"payer","payerName":"Fixture facilitator","paymentMethod":"BKASH","allocationContractVersion":5,"receiptReference":"REF-2026-002",
+    "allocations":[
+      {"allocationId":"A1","taxpayerTin":"111111111111","headId":10,"assessmentYear":"2026-27","amountMinor":1000},
+      {"allocationId":"B1","taxpayerTin":"222222222222","headId":20,"assessmentYear":"2026-27","amountMinor":1000},
+      {"allocationId":"A2","taxpayerTin":"111111111111","headId":30,"assessmentYear":"2025-26","amountMinor":2000}],
+    "receiptSnapshot":{"paymentCategory":"OTHER_TAX_PAYMENT","isSimulatedDemo":true,"payerName":"Fixture facilitator","paymentMethod":"BKASH","challanNo":"REF-2026-002",
+      "receiptEmail":"private@example.invalid","paymentRemarks":"private note",
+      "allocationItems":[
+        {"allocationId":"A1","taxpayerName":"Recipient A","taxpayerTin":"111111111111","paymentServiceEn":"Head A1","paymentServiceBn":"খাত ১","assessmentYear":"2026-27","amountMinor":1000,"economicCode":"111"},
+        {"allocationId":"B1","taxpayerName":"Recipient B","taxpayerTin":"222222222222","paymentServiceEn":"Head B1","paymentServiceBn":"খাত ২","assessmentYear":"2026-27","amountMinor":1000,"economicCode":"222"},
+        {"allocationId":"A2","taxpayerName":"Recipient A","taxpayerTin":"111111111111","paymentServiceEn":"Head A2","paymentServiceBn":"খাত ৩","assessmentYear":"2025-26","amountMinor":2000,"economicCode":"333"}],
+      "items":[{"headId":10,"headNameEn":"Head A1","economicCode":"111","totalAmount":10},
+        {"headId":20,"headNameEn":"Head B1","economicCode":"222","totalAmount":10},
+        {"headId":30,"headNameEn":"Head A2","economicCode":"333","totalAmount":20}]}}}'::jsonb);
+DO $test$
+DECLARE v jsonb; denied boolean; parent_id uuid:='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+BEGIN
+ PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+ v:=public.taxpay_account_received_payment_certificate(parent_id);
+ IF v IS NULL OR (v->>'totalAmount')::numeric<>30 OR jsonb_array_length(v->'allocationItems')<>2
+    OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(v->'allocationItems') a WHERE a->>'allocationId'='A1')
+    OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(v->'allocationItems') a WHERE a->>'allocationId'='A2')
+    OR EXISTS(SELECT 1 FROM jsonb_array_elements(v->'allocationItems') a WHERE a->>'allocationId'='B1' OR a->>'taxpayerTin'<>'111111111111')
+    OR v ? 'receiptEmail' OR v ? 'paymentRemarks'
+ THEN RAISE EXCEPTION 'Recipient A projection invalid'; END IF;
+ PERFORM public.taxpay_account_received_payment_notices('ack',parent_id::text||':allocation:1');
+ IF (public.taxpay_account_received_payment_certificate(parent_id)->>'totalAmount')::numeric<>30
+ THEN RAISE EXCEPTION 'Read allocation disappeared from certificate'; END IF;
+ PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+ v:=public.taxpay_account_received_payment_certificate(parent_id);
+ IF v IS NULL OR (v->>'totalAmount')::numeric<>10 OR jsonb_array_length(v->'allocationItems')<>1
+    OR v->'allocationItems'->0->>'allocationId'<>'B1'
+ THEN RAISE EXCEPTION 'Recipient B projection invalid'; END IF;
+ PERFORM set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
+ denied:=false;
+ BEGIN PERFORM public.taxpay_account_received_payment_certificate(parent_id);
+ EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Unbound recipient gained certificate access'; END IF;
+ PERFORM set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
+ denied:=false;
+ BEGIN PERFORM public.taxpay_account_received_payment_certificate(parent_id);
+ EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Unconfirmed recipient gained access'; END IF;
+ IF has_function_privilege('anon','public.taxpay_account_received_payment_certificate(uuid)','EXECUTE')
+    OR has_function_privilege('authenticated','public.taxpay_demo_received_payment_certificate(text,uuid)','EXECUTE')
+    OR has_function_privilege('authenticated','taxpay_guest_private.project_received_payment_certificate(uuid,jsonb)','EXECUTE')
+ THEN RAISE EXCEPTION 'Unexpected certificate execute grant'; END IF;
+ RAISE NOTICE 'PASS: Auth recipient scope, equal allocation amount isolation, read retention, unbound and unconfirmed denial, ACLs';
+END $test$;
