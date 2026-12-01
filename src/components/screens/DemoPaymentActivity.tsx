@@ -487,7 +487,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
          ariaLabel={txt('Transactions','লেনদেন')} testId="signed-in-payment-activity-table"
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
          cells={{
-           head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]}/>,
+           head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]} reference={tx.transactionId}/>,
            date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{Number.isFinite(Date.parse(tx.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(tx.createdAt)):txt('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>a.assessmentYear))]}/></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>{const person=allocationPerson(beneficiary);return {name:person?beneficiaryNameForDisplay(person.display_name,beneficiary):beneficiary,tin:allocationTin(beneficiary)};})}/>,

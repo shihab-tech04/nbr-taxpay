@@ -118,7 +118,7 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             testId="account-owner-review-table" mobileTestId="account-owner-review-mobile-cards"
             onViewRow={row=>setViewedRequest({owner:ownerUid,id:row.id})}
             cells={{
-              head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]}/>,
+              head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]} reference={row.id}/>,
               date:row=><div className="space-y-1"><time dateTime={row.submitted_at}>{formatDate(row.submitted_at)}</time><p className="text-xs text-taxpay-muted">{row.assessment_year}</p></div>,
               by:()=> <TransactionPartyCell language={language} parties={[]}/>,
               for:()=> <TransactionPartyCell language={language} parties={[]}/>,

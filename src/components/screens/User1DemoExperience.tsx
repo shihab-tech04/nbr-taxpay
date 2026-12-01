@@ -501,7 +501,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   const transactionCells={
         head:(item:RecordItem)=><TransactionSummaryCell language={language}
           values={transactionHeads(item).length?transactionHeads(item):[item.title]}
-          secondary={item.typeLabel??tr(...labels[item.kind])}/>,
+          secondary={item.typeLabel??tr(...labels[item.kind])} reference={item.ref}/>,
         date:(item:RecordItem)=><div className="space-y-1">
           <time dateTime={item.occurredAt??item.date} className="block font-medium">
             {item.occurredAt&&Number.isFinite(Date.parse(item.occurredAt))

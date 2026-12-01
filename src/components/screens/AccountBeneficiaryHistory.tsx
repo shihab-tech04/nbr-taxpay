@@ -292,7 +292,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         ariaLabel={tr('Individual beneficiary payment records','প্রতিটি উপকারভোগীর পেমেন্ট রেকর্ড')}
         mobileTestId="beneficiary-payment-mobile-cards" onViewRow={setSelected}
         cells={{
-          head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode}/>,
+          head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
           date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
           by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
           for:row=><TransactionPartyCell language={language} parties={[personParty(row)]}/>,
