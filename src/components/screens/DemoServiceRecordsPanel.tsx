@@ -1,4 +1,5 @@
-import {TaxPayDataGrid} from '../ui/TaxPayDataTable';
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayModal} from '../ui/TaxPayModal';
 import React from 'react';
 import { ServiceCategoryTag } from '../ui/ServiceCategoryTag';
 import { useTaxState } from '../../services/taxState';
@@ -223,8 +224,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
             </ul>
           </section>
           {selectedRecord && (
-            <section aria-label={tr('Selected service record details', 'নির্বাচিত সেবার রেকর্ডের বিস্তারিত')}
-              data-testid="demo-service-record-detail" className="rounded-xl border border-taxpay-primary bg-white p-4" aria-live="polite">
+            <TaxPayModal title={tr('Recorded activity details','নথিভুক্ত কার্যক্রমের বিস্তারিত')} onClose={()=>setSelectedRecordId(null)} hideFooter><div data-testid="demo-service-record-detail">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-base font-semibold text-taxpay-text">
@@ -253,7 +253,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                 {tr('The stored record is shown here. Treasury settlement, assessed balance and tax credit are not verified.',
                   'এখানে সংরক্ষিত রেকর্ড দেখানো হয়েছে। ট্রেজারি নিষ্পত্তি, নির্ধারিত বকেয়া ও কর ক্রেডিট যাচাই করা হয়নি।')}
               </p>
-            </section>
+            {selectedRecord.relatedUserId&&<p className="mt-2 text-sm">{tr('Related account','সম্পর্কিত অ্যাকাউন্ট')}: {selectedRecord.relatedUserId}</p>}</div></TaxPayModal>
           )}
           {records.length === 0 ? (
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-sm text-taxpay-muted" role="status">
@@ -262,7 +262,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
           ) : (
             <>
               <div className="mt-3" data-testid="taxpay-service-record-register">
-                <TaxPayDataGrid variant="tabular" rows={filteredRecords} getRowKey={record=>record.recordId}
+                <TaxPayTransactionGrid language={language} rows={filteredRecords} getRowKey={record=>record.recordId}
                   ariaLabel={tr('Service records','সেবার রেকর্ড')}
                   onViewRow={record=>setSelectedRecordId(record.recordId)}
                   emptyLabel={tr('No service records match your search and filters.', 'অনুসন্ধান ও ফিল্টারে কোনো সেবার রেকর্ড পাওয়া যায়নি।')}
@@ -290,41 +290,14 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                         {tr('Clear filters','ফিল্টার মুছুন')}
                       </button>:undefined,
                   }}
-                  columns={[
-                    {key:'service',header:tr('Service','সেবা'),renderCell:record=><div>
-                      <ServiceCategoryTag code={record.serviceCode}>{label(serviceLabels[record.serviceCode])}</ServiceCategoryTag>
-                      <button type="button" className="mt-1 block min-h-11 break-all text-left text-sm font-medium text-taxpay-primary underline underline-offset-2"
-                        onClick={()=>setSelectedRecordId(record.recordId)}
-                        aria-label={tr('View record','রেকর্ড দেখুন')+': '+record.recordId}>{record.recordId}</button>
-                    </div>},
-                    {key:'participant',header:tr('Year / participant','করবর্ষ / অংশগ্রহণ'),renderCell:record=><div>
-                      <p>{record.assessmentYear??tr('Not applicable','প্রযোজ্য নয়')}</p>
-                      <p className="mt-1 text-sm text-taxpay-muted">{participant(record)}{record.relatedUserId ? ` · ${record.relatedUserId}` : ''}</p>
-                    </div>},
-                    {key:'amount',header:tr('Amount','পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:record=><p className="font-semibold">{amount(record.amountMinor,locale)}</p>},
-                    {key:'state',header:tr('Status','অবস্থা'),renderCell:record=>renderState(record)},
-                    {key:'date',header:tr('Date','তারিখ'),renderCell:record=><time dateTime={record.recordedAt}>{renderDate(record.recordedAt)}</time>},
-                    {key:'actions',header:tr('Actions','কার্যক্রম'),renderCell:record=>
-                      <button type="button" className="min-h-11 rounded-lg px-3 text-sm font-medium text-taxpay-primary hover:bg-taxpay-light"
-                        onClick={()=>setSelectedRecordId(record.recordId)} aria-label={tr('Open details for record','রেকর্ডের বিস্তারিত খুলুন')+': '+record.recordId}>
-                        {tr('Details','বিস্তারিত')}
-                      </button>}
-                  ]}
-                  renderMobileCard={record=><>
-                    <div className="taxpay-mobile-table-card__header">
-                      <p className="taxpay-mobile-table-card__title"><ServiceCategoryTag code={record.serviceCode}>{label(serviceLabels[record.serviceCode])}</ServiceCategoryTag></p>
-                      {renderState(record)}
-                    </div>
-                    <button type="button" className="mt-1 min-h-11 break-all text-left text-sm font-medium text-taxpay-primary underline underline-offset-2"
-                      onClick={()=>setSelectedRecordId(record.recordId)}
-                      aria-label={tr('View record','রেকর্ড দেখুন')+': '+record.recordId}>{record.recordId}</button>
-                    <p className="mt-3 text-lg font-semibold tabular-nums text-taxpay-text">{amount(record.amountMinor,locale)}</p>
-                    <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-taxpay-muted">
-                      <p>{record.assessmentYear??tr('No assessment year','করবর্ষ প্রযোজ্য নয়')}</p>
-                      <p>{participant(record)}{record.relatedUserId ? ` · ${record.relatedUserId}` : ''}</p>
-                      <p><time dateTime={record.recordedAt}>{renderDate(record.recordedAt)}</time></p>
-                    </div>
-                  </>}/>
+                  cells={{
+                    head:record=><TransactionSummaryCell language={language} values={[label(serviceLabels[record.serviceCode])]} secondary={record.recordId}/>,
+                    date:record=><div><time dateTime={record.recordedAt}>{renderDate(record.recordedAt)}</time><p className="text-xs text-taxpay-muted">{record.assessmentYear??tr('Not applicable','প্রযোজ্য নয়')}</p></div>,
+                    by:record=><TransactionPartyCell language={language} parties={record.participantRole==='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
+                    for:record=><TransactionPartyCell language={language} parties={record.participantRole!=='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
+                    status:record=>renderState(record),
+                    amount:record=><p className="font-semibold whitespace-nowrap">{amount(record.amountMinor,locale)}</p>
+                  }}/>
               </div>
             </>
           )}

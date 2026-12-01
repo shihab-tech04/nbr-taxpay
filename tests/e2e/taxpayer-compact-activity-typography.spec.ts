@@ -15,36 +15,36 @@ test('real Activity register bounds each recipient summary and preserves Details
     await page.goto('/?action=history&demoUser=user1&scenarioYear=2025-2026&lang='+lang);
     const table=page.getByTestId('taxpayer-transaction-table');
     await expect(table).toBeVisible();
-    await expect(table.locator('thead th')).toHaveCount(9);
-    const recipientLists=table.locator('.taxpay-compact-cell-list');
-    expect(await recipientLists.count()).toBeGreaterThan(0);
-    for(const list of await recipientLists.all()) {
-      expect(await list.locator('.taxpay-compact-cell-list__item').count()).toBeLessThanOrEqual(1);
-    }
-    const multi=table.locator('.taxpay-compact-cell-list__more').first();
-    if(await multi.count()) {
-      await multi.click();
-    } else {
-      await table.locator('tbody tr').first().locator('.taxpayer-transaction-row__action').first().click();
-    }
+    await expect(table.locator('thead th')).toHaveCount(6);
+    const recipients=table.locator('tbody [data-column-key="paid-for"]');
+    expect(await recipients.count()).toBeGreaterThan(0);
+    for(const cell of await recipients.all())expect(await cell.getByTestId('transaction-party-primary').count()).toBeLessThanOrEqual(1);
+    const row=table.locator('tbody tr').first();
+    await expect(row.locator('button')).toHaveCount(0);
+    await row.click();
     await expect(page.getByRole('dialog').last()).toBeVisible();
     await page.keyboard.press('Escape');
     await page.setViewportSize({width:375,height:812});
     await page.goto('/?action=history&demoUser=user1&scenarioYear=2025-2026&lang='+lang);
     const mobile=page.getByTestId('taxpayer-transaction-mobile-cards');
     await expect(mobile).toBeVisible();
-    const mobileLists=mobile.locator('.taxpay-compact-cell-list');
-    expect(await mobileLists.count()).toBeGreaterThan(0);
-    for(const list of await mobileLists.all()) {
-      expect(await list.locator('.taxpay-compact-cell-list__item').count()).toBeLessThanOrEqual(1);
+    const cards=mobile.locator(':scope > li');
+    expect(await cards.count()).toBeGreaterThan(0);
+    for(const card of await cards.all()){
+      await expect(card.locator('dt')).toHaveCount(6);
+      await expect(card.locator('button')).toHaveCount(0);
+      expect(await card.getByTestId('transaction-party-primary').count()).toBeLessThanOrEqual(2);
     }
+    await cards.first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),
       'No full-page horizontal overflow on the phone').toBeLessThanOrEqual(2);
   }
 });
 
 
-test('desktop table retains nine fields but keeps Payment and Actions visible while scrolling',async ({page},info)=>{
+test('desktop table retains six fields and keeps all fields reachable by local scrolling',async ({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Measured at real laptop widths with EN/BN');
   for(const lang of ['en','bn'] as const){
     await page.setViewportSize({width:1024,height:820});
@@ -52,49 +52,23 @@ test('desktop table retains nine fields but keeps Payment and Actions visible wh
     const table=page.getByTestId('taxpayer-transaction-table');
     const viewport=page.locator('.taxpayer-transaction-panel .taxpay-table-viewport');
     await expect(viewport).toBeVisible();
-    await expect(table.locator('thead th')).toHaveCount(9);
+    await expect(table.locator('thead th')).toHaveCount(6);
     await expect(viewport).toHaveAttribute('tabindex','0');
-    const geometry=await table.evaluate(t=>{
-      const viewport=t.closest('.taxpay-table-viewport')!;
-      const first=t.querySelector<HTMLElement>('thead [data-column-key="payment"]')!;
-      const last=t.querySelector<HTMLElement>('thead [data-column-key="actions"]')!;
-      const before=t.querySelector<HTMLElement>('tbody [data-column-key="payment"]')!;
-      return {
-        table:t.getBoundingClientRect().width,
-        viewport:viewport.getBoundingClientRect().width,
-        width:viewport.scrollWidth,
-        paymentPosition:getComputedStyle(first).position,
-        actionPosition:getComputedStyle(last).position,
-        amountPosition:getComputedStyle(t.querySelector('thead [data-column-key="amount"]')!).position,
-        statusPosition:getComputedStyle(t.querySelector('thead [data-column-key="status"]')!).position,
-        paymentText:before.textContent||'',
-      };
-    });
-    expect(geometry.table,'No oversized 1440px fixed minimum').toBeLessThanOrEqual(1300);
-    expect(geometry.width).toBeGreaterThan(geometry.viewport);
-    expect(geometry.paymentPosition).toBe('sticky');
-    expect(geometry.actionPosition).toBe('sticky');
-    expect(geometry.amountPosition).toBe('sticky');
-    expect(geometry.statusPosition).toBe('sticky');
-    expect(geometry.paymentText,'Reference has its own column; no duplicate identity').not.toMatch(/DEMO-PAY-|[0-9a-f]{8}-[0-9a-f]{4}/i);
-    await viewport.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
-    const edge=await table.evaluate(t=>{
-      const pane=t.closest('.taxpay-table-viewport')!.getBoundingClientRect();
-      const first=t.querySelector('tbody [data-column-key="payment"]')!.getBoundingClientRect();
-      const last=t.querySelector('tbody [data-column-key="actions"]')!.getBoundingClientRect();
-      const amount=t.querySelector('tbody [data-column-key="amount"]')!.getBoundingClientRect();
-      const status=t.querySelector('tbody [data-column-key="status"]')!.getBoundingClientRect();
-      return {start:first.left,end:last.right,paneStart:pane.left,paneEnd:pane.right,
-        amountStart:amount.left,amountEnd:amount.right,statusStart:status.left,statusEnd:status.right,actionStart:last.left};
-    });
-    expect(edge.start).toBeGreaterThanOrEqual(edge.paneStart-2);
-    expect(edge.end).toBeLessThanOrEqual(edge.paneEnd+2);
-    expect(edge.amountEnd).toBeLessThanOrEqual(edge.statusStart+2);
-    expect(edge.statusEnd).toBeLessThanOrEqual(edge.actionStart+2);
-    expect(edge.amountStart).toBeGreaterThanOrEqual(edge.paneStart);
-    await expect(table.locator('tbody [data-column-key="actions"] button').first()).toBeVisible();
-    await expect(page.locator('.taxpay-register-scroll-note')).toBeVisible();
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth))
-      .toBeLessThanOrEqual(2);
+    const geometry=await table.evaluate(t=>({table:t.getBoundingClientRect().width,viewport:t.parentElement!.clientWidth}));
+    expect(geometry.table).toBeLessThanOrEqual(1300);
+    expect(geometry.table).toBeGreaterThanOrEqual(geometry.viewport-2);
+    const row=table.locator('tbody tr').first();
+    await expect(row.getByTestId('transaction-reference')).not.toHaveText('');
+    await expect(row.locator('button')).toHaveCount(0);
+    for(const key of ['payment','date','paid-by','paid-for','status','amount']){
+      const cell=row.locator('[data-column-key="'+key+'"]');
+      await cell.scrollIntoViewIfNeeded();
+      const [pane,box]=await Promise.all([viewport.boundingBox(),cell.boundingBox()]);
+      expect(pane&&box&&box.x>=pane.x-2&&box.x+box.width<=pane.x+pane.width+2).toBeTruthy();
+    }
+    await row.focus();await row.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');await expect(row).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }
 });

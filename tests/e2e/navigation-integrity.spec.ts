@@ -367,10 +367,10 @@ test('Taxpayer receipt inspection is modal, preserves its deep link and returns 
   await expect(page).toHaveURL(/action=history/);
   if(page.viewportSize()!.width >= 1440){
     await expect(page.getByRole('complementary',{name:'Taxpayer desktop navigation'})).toBeVisible();
-    await page.getByRole('button',{name:'View',exact:true}).first().click();
-  } else {
-    await page.getByRole('button',{name:'View details'}).first().click();
   }
+  const row=page.locator('tr[data-clickable-row="true"]:visible,.taxpay-mobile-table-card[role="button"]:visible').first();
+  await expect(row).toBeVisible();
+  await row.click();
   await expect(page).toHaveURL(/action=payment_details&returnTo=history/);
   await expect(page.getByRole('dialog',{name:'Payment receipt details'}).locator('.receipt-view--embedded')).toBeVisible();
   await expect(page).toHaveURL(/demoReceipt=rcpt-101/);

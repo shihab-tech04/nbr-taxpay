@@ -1935,7 +1935,7 @@ table.taxpay-unified-table {
     outline: 2px solid var(--taxpay-table-primary, #2c5ead);
     outline-offset: -2px;
   }
-  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"] {
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"]:not(.taxpay-universal-transaction-table) {
     /* Fixed column tracks keep the right offsets exact, even for long amounts
        and Bengali headings. Narrow workspaces shrink only the pinned tracks. */
     --ledger-event-width: clamp(156px, 32cqw, 230px);
@@ -1949,7 +1949,7 @@ table.taxpay-unified-table {
     border-collapse: separate;
     border-spacing: 0;
   }
-  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"]:has([data-column-key="dhara"]) {
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"]:not(.taxpay-universal-transaction-table):has([data-column-key="dhara"]) {
     --ledger-other-width: 1490px;
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="date"] {width:155px;}
@@ -1959,7 +1959,7 @@ table.taxpay-unified-table {
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="actor"] {width:165px;}
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] [data-column-key="taxEvent"] {width:245px;}
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] :is([data-column-key="dhara"],[data-column-key="recorded"]) {width:150px;}
-  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"] :is(th,td) {
+  .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"]:not(.taxpay-universal-transaction-table) :is(th,td) {
     overflow-wrap:anywhere;
     white-space:normal;
   }
@@ -2037,3 +2037,52 @@ table.taxpay-unified-table {
   .other-tax-batch-panel--unified-v5 .other-tax-category-table :is(th,td) { padding: 8px 5px; }
   .other-tax-batch-panel--unified-v5 .other-tax-category-table__action button { padding: 4px; font-size: .72rem; }
 }
+
+/* Approved six-column transaction register: same visual tokens and local scroll.
+ * Deliberately exclude the historical wide accounting table tracks above. */
+.taxpay-unified-table.taxpay-universal-transaction-table {
+  width: 100%;
+  min-width: 820px;
+  table-layout: auto;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table :is(th,td) {
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table :is(th,td)[data-column-key="amount"] {
+  text-align: right;
+  white-space: nowrap;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table tbody tr[data-clickable-row="true"] {
+  cursor: pointer;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table tbody tr[data-clickable-row="true"]:focus-visible,
+.taxpay-mobile-table-card[role="button"]:focus-visible {
+  outline: 2px solid var(--taxpay-table-primary, #2c5ead);
+  outline-offset: -2px;
+}
+
+/* Unread state remains attached to the recipient record, including mobile cards. */
+.taxpay-unified-table.taxpay-universal-transaction-table tbody tr.taxpay-transaction-unread,
+.taxpay-mobile-table-card.taxpay-transaction-unread {
+  background: var(--taxpay-table-selected, #eaf2ff);
+}
+.taxpay-transaction-unread :is(p,time,dd) {font-weight:600;}
+
+/* Retain the approved 16px body, compact secondary copy and readable totals. */
+.taxpay-unified-table.taxpay-universal-transaction-table tbody td {
+  font-size: 16px;
+  line-height: 1.45;
+  min-height: 64px;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table th {
+  white-space: normal;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table [data-column-key="payment"] {
+  max-width: 265px;
+}
+.taxpay-universal-transaction-table [data-testid="transaction-reference"] {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.taxpay-mobile-table-card[role="button"] {cursor:pointer;}

@@ -21,7 +21,7 @@ test('user6 sees stored advance-tax installments and matching SQL profile', asyn
   await signIn(page, 'user6');
   const panel = page.getByTestId('demo-sql-service-panel');
   await expect(panel).toHaveAttribute('data-scenario-user', 'user6');
-  await expect(panel.getByText('Advance-tax Taxpayer 06')).toBeVisible();
+  await expect(panel.locator('header').getByText('Advance-tax Taxpayer 06', { exact: true })).toBeVisible();
   await expect(panel.getByRole('table').getByText('SAMPLE-SRV-017')).toBeVisible();
   await expect(panel.getByRole('table').getByText('SAMPLE-SRV-018')).toBeVisible();
   await expect(panel.getByText('SAMPLE-SRV-023')).toHaveCount(0);

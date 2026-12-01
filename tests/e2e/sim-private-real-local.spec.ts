@@ -111,15 +111,18 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  const transactionCard=two.page.getByTestId('signed-in-payment-activity-cards')
    .locator(':scope > li').filter({hasText:tx!.id}).first();
  await expect(transactionCard.getByText(tx!.id)).toBeVisible({timeout:15000});
- await transactionCard.getByText('View allocations',{exact:false}).click();
- await expect(transactionCard.getByText('৳23.50',{exact:true})).toBeVisible();
- // Assert recipient-only details on the actual recipient History screen,
- // before navigating this account to its beneficiary and notification pages.
- await expect(transactionCard.locator('.taxpay-mobile-table-card__actions button')).toHaveCount(1);
+ // The approved shared register opens allocation details directly from the card.
+ await expect(transactionCard).toHaveAttribute('role','button');
+ await expect(transactionCard.getByRole('button')).toHaveCount(0);
  await expect(two.page.getByTestId('pay-again-mobile')).toHaveCount(0);
- await transactionCard.getByRole('button',{name:'View details',exact:true}).click();
- await expect(two.page.getByRole('dialog')).toBeVisible();
- await expect(two.page.getByRole('dialog').getByTestId('pay-again-details')).toHaveCount(0);
+ await transactionCard.click();
+ const recipientDetails=two.page.getByRole('dialog',{name:'Payment details'});
+ await expect(recipientDetails).toBeVisible();
+ const recipientAllocations=recipientDetails.getByRole('region',{name:'Allocation identities'});
+ await expect(recipientAllocations.getByRole('listitem')).toHaveCount(1);
+ await expect(recipientAllocations).toContainText(/৳\s*23\.50/);
+ await expect(recipientAllocations).not.toContainText(/৳\s*150\.25/);
+ await expect(recipientDetails.getByTestId('pay-again-details')).toHaveCount(0);
  await two.page.keyboard.press('Escape');
  await expect(two.page.getByRole('dialog')).toHaveCount(0);
 
@@ -189,8 +192,8 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  await expect(one.page.getByRole('heading',{name:'Payments and transaction history'})).toBeVisible({timeout:15000});
  const payerCard=one.page.getByTestId('signed-in-payment-activity-cards')
    .locator(':scope > li').filter({hasText:tx!.id}).first();
- await payerCard.getByText('View allocations',{exact:false}).click();
- const profileLink=payerCard.getByRole('button',{name:'Open beneficiary profile for User 7'});
+ await payerCard.click();
+ const profileLink=one.page.getByRole('dialog',{name:'Payment details'}).getByRole('button',{name:'Open beneficiary profile for User 7'});
  await expect(profileLink).toBeVisible({timeout:15000});
  await profileLink.click();
  const profile=one.page.getByTestId('beneficiary-profile');
@@ -292,8 +295,9 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  // transaction. A supported historical year remains selected and editable.
  const repeatCard=one.page.getByTestId('signed-in-payment-activity-cards')
   .locator(':scope > li').filter({hasText:tx!.id}).first();
- await expect(repeatCard.locator('.taxpay-mobile-table-card__actions button')).toHaveCount(1,{timeout:15000});
- await repeatCard.getByRole('button',{name:'View details',exact:true}).click();
+ await expect(repeatCard).toHaveAttribute('role','button',{timeout:15000});
+ await expect(repeatCard.getByRole('button')).toHaveCount(0);
+ await repeatCard.click();
  await expect(one.page.getByRole('dialog').getByTestId('pay-again-details')).toBeEnabled();
  await one.page.getByRole('dialog').getByTestId('pay-again-details').click();
  await expect(one.page.getByTestId('pay-again-copy-status')).toContainText(tx!.id);
@@ -413,11 +417,14 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  const preservedCard=one.page.getByTestId('signed-in-payment-activity-cards')
   .locator(':scope > li').filter({hasText:tx!.id}).first();
  await expect(preservedCard.getByText(tx!.id)).toBeVisible({timeout:15000});
- await preservedCard.getByText('View allocations',{exact:false}).click();
+ await preservedCard.click();
  // The retained address-book display name remains authoritative for the payer UI;
- // the immutable SQL allocation identity was independently asserted above.
- await expect(preservedCard.getByRole('button',{name:'Open beneficiary profile for '+savedContacts[0].display_name})).toBeVisible();
- await expect(preservedCard).toContainText(savedContacts[0].tin);
- await expect(preservedCard).toContainText('৳23.50');
+ // the immutable full SQL allocation identity was independently asserted above.
+ const preservedAllocations=one.page.getByRole('dialog',{name:'Payment details'}).getByRole('region',{name:'Allocation identities'});
+ await expect(preservedAllocations.getByRole('button',{name:'Open beneficiary profile for '+savedContacts[0].display_name})).toBeVisible();
+ const maskedTin=savedContacts[0].tin.slice(0,4)+'•'.repeat(savedContacts[0].tin.length-8)+savedContacts[0].tin.slice(-4);
+ await expect(preservedAllocations).toContainText(maskedTin);
+ await expect(preservedAllocations).not.toContainText(savedContacts[0].tin);
+ await expect(preservedAllocations).toContainText(/৳\s*23\.50/);
  await one.context.close();await two.context.close();
 });
