@@ -262,6 +262,9 @@ jobs:
         run: |
           set -euo pipefail
           export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          # Candidate SQL is applied ONLY to the disposable loopback database.
+          psql -X -v ON_ERROR_STOP=1 -f supabase/v5-payer-history-projection.pending.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/v5PayerHistoryProjection.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/demoProfilePaymentScope.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/combinedOtherTaxSqlAcceptance.sql
           # F-178 exact multilingual remarks + non-text rejection, transaction-rolled back.

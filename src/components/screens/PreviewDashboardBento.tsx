@@ -8,6 +8,7 @@ import type {SimulationAllocation, SimulationTransaction, SimulationUser} from '
 import {loadBeneficiaries, type Beneficiary} from '../../services/beneficiaries';
 import {paymentTagGroupForTin, paymentTagGroupLabels, type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
+import {maskTinForDisplay} from '../../services/tinDisplay';
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
 import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
 import {DashboardPaymentDrafts} from './DashboardPaymentDrafts';
@@ -123,7 +124,8 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     for(const item of row.allocations){
       if(item.beneficiary===profileId)continue;
       const number=/^user(\d+)$/.exec(item.beneficiary);
-      const tin=number?sampleTinForUserNumber(Number(number[1])):null;
+      const savedTin=/^SAVED_TIN:([0-9]{12,13})$/.exec(item.beneficiary);
+      const tin=number?sampleTinForUserNumber(Number(number[1])):savedTin?.[1]??null;
       const tag=paymentTagGroupForTin(tin??undefined,visible.people);
       const prior=recipientMap.get(item.beneficiary)??{total:0n,count:0,tag};
       recipientMap.set(item.beneficiary,{total:prior.total+BigInt(item.amountMinor),
@@ -287,7 +289,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
             <h3 id="taxpay-unified-top-title">{tr('Top beneficiaries','শীর্ষ উপকারভোগী')}</h3>
             {recipients.length?<ol className="taxpay-unified-ranked">
               {recipients.slice(0,5).map(([recipient,info],index)=><li key={recipient}>
-                <div><span>{index+1}. {tr('Taxpayer Account ','করদাতা অ্যাকাউন্ট ')}{recipient.replace(/^user/,'')}</span>
+                <div><span>{index+1}. {recipient.startsWith('SAVED_TIN:')?tr('Taxpayer TIN ','করদাতার টিআইএন ')+maskTinForDisplay(recipient.slice('SAVED_TIN:'.length)):tr('Taxpayer Account ','করদাতা অ্যাকাউন্ট ')+recipient.replace(/^user/,'')}</span>
                   <strong>{money(info.total,language)}</strong></div>
                 <p>{paymentTagGroupLabels[info.tag][language]} · {info.count} {tr('payments','পেমেন্ট')}</p>
                 <div className="taxpay-unified-progress"><span style={{width:recipients[0][1].total>0n?Number(info.total*100n/recipients[0][1].total)+'%':'0%'}}/></div>
