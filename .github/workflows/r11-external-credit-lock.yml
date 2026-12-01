@@ -33,7 +33,6 @@ jobs:
           --health-retries 12
     env:
       PGHOST: 127.0.0.1
-      PGPORT: ${{ job.services.postgres.ports[5432] }}
       PGUSER: postgres
       PGDATABASE: postgres
       PGPASSWORD: postgres
@@ -41,8 +40,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Prepare PostgreSQL client
+      - name: Prepare PostgreSQL client and loopback port
+        env:
+          LOCAL_PORT: ${{ job.services.postgres.ports[5432] }}
         run: |
+          test -n "$LOCAL_PORT"
+          echo "PGPORT=$LOCAL_PORT" >> "$GITHUB_ENV"
           if ! command -v psql >/dev/null 2>&1; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq postgresql-client
