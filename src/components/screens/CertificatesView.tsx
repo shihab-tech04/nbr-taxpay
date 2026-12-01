@@ -201,7 +201,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
              for:row=><TransactionPartyCell language={language} parties={[{name:row.beneficiaryName,tin:row.taxpayerTin}]}/>,
              status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,
              amount:row=><p className="font-semibold whitespace-nowrap">{formatCurrency(row.amountMinor/100,language)}</p>
-           }}/>>}
+           }}/>}
         <TaxPayOfficeRegisterFooter shown={matchingPayments.length} total={scopedPayments.length}
           labels={{showing:label('Showing','দেখানো হচ্ছে'),of:label('of','মোট'),records:label('records','রেকর্ড')}}/>
       </section>
