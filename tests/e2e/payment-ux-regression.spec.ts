@@ -87,8 +87,8 @@ test('online method categories reveal only relevant providers and reset the prev
   await dialog.getByRole('radio', { name: /Person other than company/ }).check();
   await expect(dialog.locator('.payment-head-single')).toHaveCount(0);
   await expect(dialog.locator('.payment-form-section').last()).not.toContainText('Selected payment head');
-  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the payment summary for the applicable sections');
-  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the legal information for the applicable sections');
+  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   // On mobile, expand the sticky footer to inspect the exact return-law context.
   const disclosure = dialog.getByTestId('mobile-payment-calculation');
   if (await disclosure.count()) {
@@ -140,8 +140,8 @@ test('payment wizard stays within the viewport at phone widths', async ({ page }
   await dialog.getByRole('radio', { name: /Person other than company/ }).check();
   await expect(dialog.locator('.payment-head-single')).toHaveCount(0);
   await expect(dialog.locator('.payment-form-section').last()).not.toContainText('Selected payment head');
-  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the payment summary for the applicable sections');
-  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the legal information for the applicable sections');
+  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   // On mobile, expand the sticky footer to inspect the exact return-law context.
   const disclosure = dialog.getByTestId('mobile-payment-calculation');
   if (await disclosure.count()) {

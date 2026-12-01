@@ -1,5 +1,6 @@
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
+import { copy as home2Copy } from '../../src/components/screens/home2/i18n';
 
 test('public homepage temporarily hides payment steps and FAQ, preserving entry actions', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -623,6 +624,8 @@ test('Home 2 Payment History reference card preserves its single action and fits
     const root=page.getByTestId('home2-root');
     const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment history':'পেমেন্টের ইতিহাস',exact:true})});
     await expect(card).toBeVisible();
+    await expect(card).toContainText(lang==='en'?'Past payments, tax years and payment certificates.':'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।');
+    await expect(card).not.toContainText(lang==='en'?'Past payments, tax years and receipts.':'আগের পেমেন্ট, করবর্ষ ও রসিদ।');
     const panel=card.getByTestId('home2-history-record-info');
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
     const rows=panel.getByTestId('home2-history-record-row');
@@ -640,6 +643,32 @@ test('Home 2 Payment History reference card preserves its single action and fits
   }
 });
 
+// WS01: use certificate wording only for eligible documents; preserve the actual utility routes.
+test('Home 2 payment record wording and unchanged destinations EN/BN', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const lang of ['en','bn'] as const) {
+    const bn=lang==='bn';
+    const c=home2Copy[lang];
+    expect(c.trust[2]).toBe(bn?'পেমেন্ট রেফারেন্স':'Payment references');
+    expect(c.slides.cert.body).toBe(bn?'যোগ্য পেমেন্টের সনদ PDF হিসেবে ডাউনলোড করুন।':'Download a certificate as a PDF for eligible payments.');
+    expect(c.find.noRecordHint).toBe(bn?'আপনার চালান, টোকেন বা লেনদেনের রেফারেন্স যাচাই করুন, অথবা সব পেমেন্ট দেখতে লগইন করুন।':'Check your challan, token or transaction reference, or log in to see all your payments.');
+    await page.goto('/?action=home-2&lang='+lang);
+    const root=page.getByTestId('home2-root');
+    await expect(root.getByText(bn?'পেমেন্টের তথ্য দেখুন':'Review payment details',{exact:true})).toBeVisible();
+    await expect(root.getByText(bn?'এনক্রিপ্টেড পেমেন্ট ও পেমেন্ট রেকর্ড অনুসন্ধান।':'Encrypted payments and payment record lookup.',{exact:true})).toBeVisible();
+    await expect(root.getByText(bn?'রসিদ নিন':'Get your receipt',{exact:true})).toHaveCount(0);
+    await expect(root.getByText(bn?'পেমেন্টের অবস্থা ও রসিদ':'Payment status & receipt',{exact:true})).toHaveCount(0);
+    await expect(root.getByText(bn?'রসিদ ও সংশোধন':'Receipts & corrections',{exact:true})).toHaveCount(0);
+    await root.getByRole('button',{name:bn?'পেমেন্টের অবস্থা ও তথ্য':'Payment status & details',exact:true}).click();
+    await expect(page).toHaveURL(/action=verify/);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.goto('/?action=home-2&lang='+lang);
+    await root.getByRole('button',{name:bn?'পেমেন্ট রেকর্ড ও সংশোধন':'Payment records & corrections',exact:true}).click();
+    await expect(page).toHaveURL(/action=user_guide/);
+    await expect.poll(()=>new URL(page.url()).searchParams.get('category')).toBe('records');
+  }
+});
+
 // HP-06–08: the relocated card and Help preserve the existing destinations.
 test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -654,6 +683,15 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.goto('/?action=home-2&lang='+lang);
     const trigger=root.getByTestId('home2-help-trigger');
+    await trigger.focus();
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
+    await expect(trigger).toHaveAttribute('aria-expanded','true');
+    await root.getByTestId('home2-guide-action').focus();
+    await expect(root.getByTestId('home2-guide-action')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toHaveAttribute('aria-expanded','false');
+    await expect(trigger).toBeFocused();
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded','true');
     await root.getByTestId('home2-chat-action').click();
@@ -714,6 +752,16 @@ for (const width of [320,390,430]) {
         expect(b.x).toBeGreaterThanOrEqual(s.x+s.width);
       }
       expect(await header.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await expect(wordmark).toHaveCSS('object-fit','contain');
+      const footer=root.getByRole('contentinfo');
+      const footerLogo=footer.getByTestId('home2-footer-sohojkor-logo');
+      await expect(footerLogo).toBeVisible();
+      await expect.poll(()=>footerLogo.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      await expect.poll(async()=>await footerLogo.getAttribute('src')===await wordmark.getAttribute('src')).toBe(true);
+      expect(await footer.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+      await header.screenshot({path:'test-results/screenshots/ws01-compact-header-'+width+'-'+lang+'.png',animations:'disabled'});
+      await footer.screenshot({path:'test-results/screenshots/ws01-footer-'+width+'-'+lang+'.png',animations:'disabled'});
       await header.getByRole('button').first().click();
       await expect(root).toHaveAttribute('lang',lang==='en'?'bn':'en');
     }

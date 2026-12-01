@@ -144,7 +144,7 @@ test('single-head return service remains intact and Other Tax selected amounts r
   await dialog.locator('#guest-phone').fill('01712345678');
   await dialog.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(dialog.locator('#guest-tax-amount')).toBeVisible();
-  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   await dialog.locator('#guest-tax-amount').fill('1000');
   await expect(dialog.locator('.payment-form-summary__total')).toContainText('1,000');
   await dialog.locator('.taxpay-modal__back').click();
@@ -280,9 +280,9 @@ test('mobile return payment uses one fixed head and focuses inline validation er
   await continueButton.click();
   await expect(payment.locator('.payment-head-single')).toHaveCount(0);
   await expect(payment.locator('.payment-form-section').last()).toContainText('Enter the amount from your return');
-  await expect(payment.locator('.payment-form-section').last()).toContainText('See the payment summary for the applicable sections');
-  await expect(payment.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
-  await expect(payment.locator('.payment-form-summary__rows')).not.toContainText('74 —');
+  await expect(payment.locator('.payment-form-section').last()).toContainText('See the legal information for the applicable sections');
+  await expect(payment.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
+  await expect(payment.locator('.payment-form-summary__rows')).not.toContainText('Section 174');
   await expect(payment.locator('#guest-head-search')).toHaveCount(0);
 
   await payment.getByRole('button', { name: 'Continue to payment channel' }).click();

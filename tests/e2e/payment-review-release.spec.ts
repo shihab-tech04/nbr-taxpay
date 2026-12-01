@@ -187,12 +187,12 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await expect(pageWidth(page)).resolves.toBeLessThanOrEqual(info.project.name === 'mobile-320' ? 322 : info.project.name === 'mobile-375' ? 377 : 1282);
 
   await page.getByLabel('Taxpayer TIN').fill('123456789012');
-  await page.getByLabel('Mobile number for receipt').fill('01712345678');
+  await page.getByLabel('Mobile number for certificate').fill('01712345678');
   await page.getByRole('button', { name: 'Continue to Payment Head' }).click();
   await expect(page.locator('.payment-head-single')).toHaveCount(0);
   await expect(page.locator('.payment-head-single')).toHaveCount(0);
   await expect(page.locator('.payment-form-section').last()).toContainText('Enter the amount from your return');
-  await expect(page.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(page.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   await expect(page.locator('.payment-form-summary__rows--return-context')).toBeVisible();
   await page.getByRole('radio', { name: /Person other than company/ }).check();
 
@@ -353,7 +353,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   await expect(services.getByRole('heading', { name: 'Payment calculation' })).toBeVisible();
   await expect(services.locator('.payment-head-single')).toHaveCount(0);
   await expect(services.locator('.payment-form-section').last()).toContainText('Enter the amount from your return');
-  await expect(services.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(services.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   await expect(services.locator('.payment-form-summary__rows--return-context')).toBeVisible();
   await expect(services.locator('.payment-form-summary__rows [data-payment-service]')).toHaveCount(0);
   await expect(services.locator('.taxpay-modal__subtitle')).toContainText('Tax with Return');
