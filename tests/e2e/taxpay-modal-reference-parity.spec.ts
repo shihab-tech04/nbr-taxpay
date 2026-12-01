@@ -101,7 +101,7 @@ test('both login entry points use the identical reusable login modal variant', a
   await payment.locator('[data-payment-entry="TAX_WITH_RETURN"]').click();
   await payment.locator('[data-payment-access="ACCOUNT"]').click();
   await payment.getByRole('button', { name: 'Continue', exact: true }).click();
-  const embedded = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const embedded = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(embedded).toHaveAttribute('data-public-service', 'login');
   await expect(embedded).toHaveClass(/taxpayer-login-modal/);
   await expect(embedded.locator('.taxpay-modal__back')).toBeVisible();
@@ -146,8 +146,8 @@ test('homepage Login and payment journey account login use the same modal chrome
   await payment.locator('[data-payment-access="ACCOUNT"]').click();
   await payment.getByRole('button',{name:'Continue',exact:true}).click();
   // The shared modal stays mounted but its accessible name changes with the workflow step.
-  const paymentLogin=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
-  await expect(paymentLogin.locator('.taxpay-modal__title')).toContainText('Sign In To Your Sohojkor Account');
+  const paymentLogin=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+  await expect(paymentLogin.locator('.taxpay-modal__title')).toContainText('Login to your sohojkor account');
   await expect(paymentLogin.locator('.taxpay-modal__body .taxpayer-login-dialog--embedded')).toBeVisible();
   await expect(paymentLogin.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeDisabled();
   await expect(paymentLogin.locator('.taxpay-modal__back')).toBeVisible();
