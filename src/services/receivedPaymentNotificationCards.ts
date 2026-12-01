@@ -1,8 +1,10 @@
 import type {StoredReceivedPaymentNotice} from './demoReceivedPaymentNotices';
 
+export type PopupNoticeRow=StoredReceivedPaymentNotice & {isDismissed?:boolean;dismissedAt?:string|null};
+
 export type ReceivedPaymentCard = Readonly<{
   paymentId:string;
-  rows:readonly StoredReceivedPaymentNotice[];
+  rows:readonly PopupNoticeRow[];
   unreadEventIds:readonly string[];
   amountMinor:bigint;
   payerName:string|null;
@@ -16,8 +18,8 @@ export type ReceivedPaymentCard = Readonly<{
  * An unread allocation triggers the card; previously read allocations belonging to
  * that same transaction still count. Do not use payer totals or a TIN supplied by
  * the browser to derive entitlement. Conflicting evidence fails closed. */
-export function groupReceivedPaymentNotificationCards(input:readonly StoredReceivedPaymentNotice[]):ReceivedPaymentCard[]{
-  const byPayment=new Map<string,Map<string,StoredReceivedPaymentNotice>>();
+export function groupReceivedPaymentNotificationCards(input:readonly PopupNoticeRow[]):ReceivedPaymentCard[]{
+  const byPayment=new Map<string,Map<string,PopupNoticeRow>>();
   const byEvent=new Map<string,string>();
   for(const row of input){
     if(!row.paymentId||!row.eventId||!Number.isSafeInteger(row.amountMinor)||row.amountMinor<=0||
@@ -26,7 +28,7 @@ export function groupReceivedPaymentNotificationCards(input:readonly StoredRecei
     const previousKey=byEvent.get(row.eventId);
     if(previousKey&&previousKey!==key)throw Error('Conflicting recipient event');
     byEvent.set(row.eventId,key);
-    const allocations=byPayment.get(row.paymentId)??new Map<string,StoredReceivedPaymentNotice>();
+    const allocations=byPayment.get(row.paymentId)??new Map<string,PopupNoticeRow>();
     byPayment.set(row.paymentId,allocations);
     const previous=allocations.get(key);
     if(previous){
@@ -35,7 +37,8 @@ export function groupReceivedPaymentNotificationCards(input:readonly StoredRecei
          previous.headId!==row.headId||previous.paymentStatus!==row.paymentStatus||
          previous.payerName!==row.payerName||previous.recipientTin!==row.recipientTin||
          previous.createdAt!==row.createdAt||previous.receiptReference!==row.receiptReference||
-         previous.isRead!==row.isRead||previous.acknowledgedAt!==row.acknowledgedAt)
+         previous.isRead!==row.isRead||previous.acknowledgedAt!==row.acknowledgedAt||
+         previous.isDismissed!==row.isDismissed||previous.dismissedAt!==row.dismissedAt)
         throw Error('Conflicting recipient allocation');
       continue;
     }
@@ -44,7 +47,8 @@ export function groupReceivedPaymentNotificationCards(input:readonly StoredRecei
   const cards:ReceivedPaymentCard[]=[];
   for(const [paymentId,allocations] of byPayment){
     const rows=[...allocations.values()];
-    const unreadEventIds=rows.filter(row=>!row.isRead).map(row=>row.eventId);
+    // Legacy clients use read state. Independent-state clients use dismissal only.
+    const unreadEventIds=rows.filter(row=>!(row.isDismissed??row.isRead)).map(row=>row.eventId);
     if(!unreadEventIds.length)continue;
     const names=[...new Set(rows.map(row=>row.payerName?.trim()).filter((name):name is string=>Boolean(name)))];
     if(names.length>1)throw Error('Conflicting facilitator identity');

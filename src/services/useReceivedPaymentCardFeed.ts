@@ -3,15 +3,25 @@ import {listAccountReceivedPayments,acknowledgeAccountReceivedPayment} from './a
 import {listReceivedPaymentNotices,acknowledgeReceivedPaymentNotice} from './demoReceivedPaymentNotices';
 import {groupReceivedPaymentNotificationCards,visibleUnreadAcknowledgements,type ReceivedPaymentCard} from './receivedPaymentNotificationCards';
 
+import {listReceivedNoticeState,changeReceivedNoticeState} from './receivedPaymentNoticeState';
+
 type Kind='auth'|'preview';
 type Snapshot={key:string;cards:ReceivedPaymentCard[]};
-const read=(kind:Kind,owner:string)=>kind==='auth'?listAccountReceivedPayments(owner):listReceivedPaymentNotices(owner);
-const ack=(kind:Kind,owner:string,event:string)=>kind==='auth'?acknowledgeAccountReceivedPayment(owner,event):acknowledgeReceivedPaymentNotice(owner,event);
+// Explicit rollout gate: enable only with the corresponding SQL and Edge
+// version. Once enabled, never fall back to legacy ACK on a failed request.
+const independent=import.meta.env.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
+const read=(kind:Kind,owner:string)=>independent?listReceivedNoticeState(kind,owner):
+  kind==='auth'?listAccountReceivedPayments(owner):listReceivedPaymentNotices(owner);
+const ack=async(kind:Kind,owner:string,event:string)=>{
+  if(independent){await changeReceivedNoticeState(kind,owner,'dismiss',event);return;}
+  if(kind==='auth')await acknowledgeAccountReceivedPayment(owner,event);
+  else await acknowledgeReceivedPaymentNotice(owner,event);
+};
 
 /** Full owner-scoped list (including already-read allocations) is necessary to
  * compute each transaction's complete recipient amount. No TIN-based lookup.
- * Legacy explicit-close ACK semantics are retained until a separate durable
- * dismissal API is accepted. Never acknowledge a newly arrived unseen event. */
+ * The release-gated independent API persists dismissal without reading the
+ * register. Never acknowledge a newly arrived unseen event. */
 export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:boolean,language:'en'|'bn'){
  const key=enabled&&owner?kind+':'+owner:'';
  const keyRef=useRef(key);keyRef.current=key;
@@ -52,7 +62,7 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
     await ack(kind,owner,event);
    }
    const rows=await read(kind,owner);
-   const remaining=new Set(rows.filter(row=>row.isRead).map(row=>row.eventId));
+   const remaining=new Set(rows.filter(row=>independent?('isDismissed' in row&&row.isDismissed===true):row.isRead).map(row=>row.eventId));
    if(events.some(event=>!remaining.has(event)))throw Error('Acknowledgment not verified');
    if(stillActive()){
     setSnapshot({key,cards:groupReceivedPaymentNotificationCards(rows)});

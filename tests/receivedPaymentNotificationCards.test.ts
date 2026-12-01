@@ -47,3 +47,16 @@ test('dismiss only acknowledges rendered unread events, not background additions
  assert.deepEqual(visibleUnreadAcknowledgements(current,[]),[]);
  assert.deepEqual(visibleUnreadAcknowledgements(current,current.flatMap(card=>card.unreadEventIds)),['p1:allocation:2','p1:allocation:3','p2:allocation:1','p3:allocation:1']);
 });
+
+test('independent popup dismissal is not equivalent to read state',()=>{
+ const rows=[
+   {...row('p1',1),isDismissed:true,dismissedAt:'2026-12-01T07:00:00Z'},
+   {...row('p1',2,{isRead:true,acknowledgedAt:'2026-12-01T07:00:00Z'}),isDismissed:false,dismissedAt:null},
+   {...row('p2',1),isDismissed:true,dismissedAt:'2026-12-01T07:00:00Z'}
+ ];
+ const cards=groupReceivedPaymentNotificationCards(rows);
+ assert.equal(cards.length,1);
+ assert.equal(cards[0].amountMinor,20000n);
+ assert.deepEqual(cards[0].unreadEventIds,['p1:allocation:2']);
+ assert.throws(()=>groupReceivedPaymentNotificationCards([rows[0],{...rows[0],isDismissed:false,dismissedAt:null}]),/Conflicting/);
+});
