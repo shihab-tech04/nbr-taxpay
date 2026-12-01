@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {groupReceivedPaymentNotificationCards} from '../src/services/receivedPaymentNotificationCards';
+import type {StoredReceivedPaymentNotice} from '../src/services/demoReceivedPaymentNotices';
+
+const row=(paymentId:string,index:number,extra:Partial<StoredReceivedPaymentNotice>={}):StoredReceivedPaymentNotice=>({
+  paymentId,eventId:paymentId+':allocation:'+index,allocationId:'a'+index,
+  recipientTin:null,serviceCode:'ADVANCE_TAX',headId:'1',assessmentYear:'2026-27',
+  amountMinor:10000,receiptReference:null,createdAt:'2026-12-01T06:00:00Z',
+  isRead:false,acknowledgedAt:null,payerName:'Facilitator',paymentStatus:'SIMULATED_SUCCESS',...extra
+});
+test('twenty allocations are one transaction; already-read allocations remain in its recipient total',()=>{
+  const rows=Array.from({length:20},(_,i)=>row('p1',i,{isRead:i===0,acknowledgedAt:i===0?'2026-12-01T07:00:00Z':null}));
+  const [card]=groupReceivedPaymentNotificationCards(rows);
+  assert.equal(card.rows.length,20);
+  assert.equal(card.amountMinor,200000n);
+  assert.equal(card.unreadEventIds.length,19);
+  assert.equal(card.completed,true);
+});
+test('separate transactions from one facilitator are never merged; 12 payments are retained',()=>{
+  const cards=groupReceivedPaymentNotificationCards(Array.from({length:12},(_,i)=>row('p'+i,1)));
+  assert.equal(cards.length,12);
+  assert.equal(new Set(cards.map(c=>c.paymentId)).size,12);
+});
+test('mixed services and assessment years remain distinct within the same parent',()=>{
+  const [card]=groupReceivedPaymentNotificationCards([row('p1',1),row('p1',2,{serviceCode:'SOURCE_TAX_DEPOSIT',assessmentYear:'2025-26'})]);
+  assert.deepEqual(card.serviceCodes,['ADVANCE_TAX','SOURCE_TAX_DEPOSIT']);
+  assert.deepEqual(card.assessmentYears,['2025-26','2026-27']);
+});
+test('exact duplicates do not inflate money; conflicting evidence is rejected',()=>{
+  const a=row('p1',1);
+  assert.equal(groupReceivedPaymentNotificationCards([a,{...a}])[0].amountMinor,10000n);
+  assert.throws(()=>groupReceivedPaymentNotificationCards([a,{...a,amountMinor:1}]),/Conflicting/);
+  assert.throws(()=>groupReceivedPaymentNotificationCards([a,{...a,paymentId:'p2'}]),/Conflicting/);
+});
+test('no unread card for fully read parent; pending or unknown status never claims completion',()=>{
+  assert.deepEqual(groupReceivedPaymentNotificationCards([row('p1',1,{isRead:true,acknowledgedAt:'2026-12-01T07:00:00Z'})]),[]);
+  assert.equal(groupReceivedPaymentNotificationCards([row('p1',1,{paymentStatus:undefined})])[0].completed,false);
+  assert.equal(groupReceivedPaymentNotificationCards([row('p1',1,{paymentStatus:'SIMULATED_INITIATED'})])[0].completed,false);
+});

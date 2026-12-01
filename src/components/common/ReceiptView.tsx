@@ -37,6 +37,8 @@ interface ReceiptViewProps {
   compactWalkInLayout?: boolean;
   /** Authenticated Activity detail chrome only. Printed receipt and payment contracts are unchanged. */
   accountRecordView?: boolean;
+  /** Explicit recipient-notification context. Callers must supply an independently authorized recipient receipt. */
+  receivedNotificationActions?: {onReport:()=>void;onCorrection:()=>void};
   /** Optional post-payment invitation. Excluded from printed or downloaded receipt. */
   postReceiptInvitation?: React.ReactNode;
 }
@@ -45,7 +47,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   giftSimulationDetails:giftSimulationDetailsProp, simulationServiceName,
   transactionActions = false, onPayAgain, onApplyForCorrection, payAgainUnavailableReason,
   payAgainTestId = 'receipt-pay-again', suppressFooterActions = false,
-  compactWalkInLayout = false, accountRecordView = false, postReceiptInvitation }) => {
+  compactWalkInLayout = false, accountRecordView = false, postReceiptInvitation, receivedNotificationActions }) => {
   const { language, navigate } = useTaxState();
   // One document for a reconciled payment. Incomplete historical records
   // remain inspectable, but may never be exported as a payment certificate.
@@ -82,7 +84,21 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     {print:'Print certificate',export:'Download',payAgain:'Pay Again',applyCorrection:'Apply for Correction',title:'Sohojkor — Payment details'};
 
   // The existing shared modal owns the action footer. The receipt supplies its controls.
-  const receiptActions = (
+  const receiptActions = receivedNotificationActions ? (
+    <div className="receipt-view__actions no-print flex w-full flex-wrap items-center justify-between gap-2">
+      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={receivedNotificationActions.onReport}>
+        {bn?'পেমেন্ট রিপোর্ট করুন':'Report Payment'}
+      </button>
+      <div className="receipt-view__action-group">
+        {canViewCertificate&&<button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={downloading} onClick={downloadCertificate}>
+          <Download size={18} aria-hidden="true"/><span>{labels.export}</span>
+        </button>}
+        <button type="button" data-testid="receipt-apply-correction" className="receipt-view__action receipt-view__action--primary" onClick={receivedNotificationActions.onCorrection}>
+          <FilePenLine size={18} aria-hidden="true"/><span>{labels.applyCorrection}</span>
+        </button>
+      </div>
+    </div>
+  ) : (
     <div className={'receipt-view__actions no-print'+(showReceiptTransactionActions?' receipt-view__actions--transaction':'')}>
       {!compactWalkInLayout && !showReceiptTransactionActions && onBack && <button type="button" className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
         onClick={onBack}>{bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation'}</button>}
@@ -128,13 +144,13 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         giftSimulationDetails={giftSimulationDetailsProp} simulationServiceName={simulationServiceName}
         transactionActions={transactionActions} onPayAgain={onPayAgain}
         onApplyForCorrection={onApplyForCorrection} payAgainUnavailableReason={payAgainUnavailableReason}
-        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation}/>
+        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation} receivedNotificationActions={receivedNotificationActions}/>
     </TaxPayModal>
   );
 
   return (
     <div className={`receipt-view receipt-view--embedded${compactWalkInLayout ? ' receipt-view--walkin' : ''}${accountRecordView ? ' receipt-view--account-history' : ''}${bn ? ' font-bengali' : ''}`} lang={language}>
-      {!suppressFooterActions && (canViewCertificate || transactionActions || !!onBack || !!onNewPayment) && (footerTarget ? createPortal(receiptActions, footerTarget) : receiptActions)}
+      {!suppressFooterActions && (canViewCertificate || transactionActions || !!onBack || !!onNewPayment || !!receivedNotificationActions) && (footerTarget ? createPortal(receiptActions, footerTarget) : receiptActions)}
 
       {showReceiptTransactionActions && onBack && !compactWalkInLayout && <button type="button"
         className="receipt-view__action receipt-view__action--secondary receipt-view__restart no-print"
