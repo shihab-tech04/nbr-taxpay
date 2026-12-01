@@ -10,13 +10,14 @@ RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'PREVIEW_NOT_INSTALLE
 -- Only the isolated Auth harness lacks the preview tables. These empty
 -- tables satisfy the pending migration's FK/backfill DDL; actual preview
 -- behavior is tested against the real disposable Supabase project.
-CREATE TABLE taxpay_guest_private.demo_profiles(demo_id text PRIMARY KEY,capability_token text);
+CREATE TABLE taxpay_guest_private.demo_profiles(demo_id text PRIMARY KEY,capability_token text,payment_session_id uuid);
+CREATE TABLE taxpay_guest_private.demo_story_session_links(demo_id text,legacy_session_id uuid);
 CREATE TABLE taxpay_guest_private.demo_received_payment_notice_ack(
   demo_id text NOT NULL REFERENCES taxpay_guest_private.demo_profiles(demo_id) ON DELETE CASCADE,
   event_id text NOT NULL, acknowledged_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY(demo_id,event_id));
 -- The isolated Phase 7 fixture omits the production immutable amount column.
-ALTER TABLE demo_payment.story_payments ADD COLUMN amount_minor bigint;
+ALTER TABLE demo_payment.story_payments ADD COLUMN amount_minor bigint, ADD COLUMN session_id uuid;
 \i supabase/recipient-certificate-projection.pending.sql
 
 INSERT INTO demo_payment.story_payments(id,created_at,service_code,status,data) VALUES
@@ -117,3 +118,64 @@ BEGIN
     THEN RAISE EXCEPTION 'Independent state ACL invalid'; END IF;
   RAISE NOTICE 'PASS independent Auth dismissal/read/unread, legacy migration, owner isolation, ACL';
 END $independent_state$;
+
+-- Explicit synthetic source rows for Auth binding/ACL acceptance. These are
+-- not submission tests; real submissions are exercised by the preview suite.
+DO $saved_auth$
+DECLARE
+  v_session uuid:='99999999-9999-4999-8999-999999999991';
+  v_return uuid:='99999999-9999-4999-8999-999999999992';
+  v_gift uuid:='99999999-9999-4999-8999-999999999993';
+  v_wrong uuid:='99999999-9999-4999-8999-999999999994';
+  payload jsonb; g jsonb; line jsonb; page jsonb; doc jsonb; denied boolean;
+BEGIN
+  INSERT INTO taxpay_guest_private.demo_profiles(demo_id,payment_session_id) VALUES ('user9',v_session);
+  line:='{"headId":125,"headNameEn":"Tax with Return","economicCode":"111","taxAmount":7,"penaltyAmount":0,"surchargeAmount":0,"interestAmount":0,"totalAmount":7}'::jsonb;
+  payload:=jsonb_build_object('origin','TAXPAY_UI','service','TAX_WITH_RETURN','amountMinor',700,
+    'details',jsonb_build_object('payerId','user9','payerMode','OTHER','payerTin','999999999999','payerName','Fixture payer',
+      'taxpayerTin','111111111111','taxpayerName','Recipient A','assessmentYear','2026-27',
+      'receiptReference','REF-RETURN-A','paymentMethod','BKASH',
+      'lines',jsonb_build_array(jsonb_build_object('beneficiary','SAVED_TIN:111111111111','category','TAX_WITH_RETURN','headId',125,'assessmentYear','2026-27','amountMinor',700,'totalAmount',7)),
+      'receiptSnapshot',jsonb_build_object('paymentCategory','TAX_WITH_RETURN','taxpayerTin','111111111111','taxpayerName','Recipient A',
+        'payerTin','999999999999','payerName','Fixture payer','assessmentYear','2026-27','challanNo','REF-RETURN-A','paymentMethod','BKASH','isSimulatedDemo',true,'totalAmount',7,'items',jsonb_build_array(line))));
+  INSERT INTO demo_payment.story_payments(id,created_at,service_code,status,data,amount_minor,session_id) VALUES
+    (v_return,now(),'TAX_WITH_RETURN','SIMULATED_SUCCESS',payload,700,v_session),
+    (v_wrong,now(),'TAX_WITH_RETURN','SIMULATED_SUCCESS',payload,700,gen_random_uuid());
+  g:='{"donor":{"tin":"111111111111"},"donee":{"tin":"222222222222"},"estimatedTaxMinor":700}'::jsonb;
+  payload:=jsonb_build_object('origin','TAXPAY_UI','service','GIFT_TAX','amountMinor',700,
+    'details',jsonb_build_object('sampleOnly',true,'payerId','user9','payerMode','OTHER','payerTin','999999999999','payerName','Fixture payer',
+      'taxpayerTin','111111111111','assessmentYear','2026-27','receiptReference','REF-GIFT-A','giftDetails',g,
+      'lines',jsonb_build_array(jsonb_build_object('beneficiary','SAVED_TIN:111111111111','category','GIFT_TAX','assessmentYear','2026-27','amountMinor',700)),
+      'receiptSnapshot',jsonb_build_object('paymentCategory','GIFT_TAX','taxpayerTin','111111111111','payerTin','999999999999','payerName','Fixture payer',
+        'assessmentYear','2026-27','challanNo','REF-GIFT-A','giftDetails',g,'isSimulatedDemo',true,'totalAmount',7,
+        'taxCreditStatus','NOT_APPLICABLE','items','[{"headId":0,"economicCode":"SIM-GIFT","totalAmount":7}]'::jsonb)));
+  INSERT INTO demo_payment.story_payments(id,created_at,service_code,status,data,amount_minor,session_id) VALUES
+    (v_gift,now(),'GIFT_TAX','SIMULATED_SUCCESS',payload,700,v_session);
+  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+  page:=public.taxpay_account_received_notice_state('list');
+  IF (SELECT count(*) FROM jsonb_array_elements(page->'items') e
+      WHERE e->>'paymentId' IN (v_return::text,v_gift::text) AND e->>'recipientTin' IS NULL AND e->>'allocationId' IS NULL
+        AND e->>'recordState'='RECORDED_NOT_CONFIRMED_TAX_CREDIT')<>2
+    OR EXISTS(SELECT 1 FROM jsonb_array_elements(page->'items') e WHERE e->>'paymentId'=v_wrong::text)
+  THEN RAISE EXCEPTION 'Auth saved recipient ownership or masking invalid'; END IF;
+  doc:=public.taxpay_account_received_payment_certificate(v_return);
+  IF doc IS NULL OR doc->>'taxpayerTin' IS DISTINCT FROM '111111111111'
+    OR (doc->>'totalAmount')::numeric IS DISTINCT FROM 7::numeric
+    OR doc->>'paymentCategory' IS DISTINCT FROM 'TAX_WITH_RETURN'
+    OR doc ? 'allocationItems' OR doc ? 'receiptEmail'
+  THEN RAISE EXCEPTION 'Auth Return certificate invalid'; END IF;
+  IF public.taxpay_account_received_payment_certificate(v_gift) IS NOT NULL
+  THEN RAISE EXCEPTION 'Auth Gift produced certificate'; END IF;
+  PERFORM public.taxpay_account_received_notice_state('dismiss',v_return::text||':legacy:1');
+  IF public.taxpay_account_received_payment_certificate(v_return) IS DISTINCT FROM doc
+  THEN RAISE EXCEPTION 'Dismissal changed Auth Return document'; END IF;
+  PERFORM set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+  page:=public.taxpay_account_received_notice_state('list');
+  IF EXISTS(SELECT 1 FROM jsonb_array_elements(page->'items') e WHERE e->>'paymentId' IN (v_return::text,v_gift::text))
+  THEN RAISE EXCEPTION 'Other owner/donee saw saved payment'; END IF;
+  denied:=false;
+  BEGIN PERFORM public.taxpay_account_received_payment_certificate(v_return);
+  EXCEPTION WHEN SQLSTATE '42501' THEN denied:=true; END;
+  IF NOT denied THEN RAISE EXCEPTION 'Other owner accessed Auth Return document'; END IF;
+  RAISE NOTICE 'PASS Auth saved Return/Gift donor eligibility, masked feed, source session isolation and Return certificate';
+END $saved_auth$;

@@ -6,7 +6,7 @@ import type {ReceivedPaymentCard} from './receivedPaymentNotificationCards';
  * before the document renderer or download can consume it. The original parent
  * ID and total alone are insufficient (two different recipients may owe equal
  * amounts). Never infer a missing allocation from the amount or payer name. */
-export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt:ChallanReceipt):void{
+export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt:ChallanReceipt,authenticated=false):void{
   const fail=():never=>{throw Error('Recipient certificate scope could not be verified');};
   const minor=Math.round(receipt.totalAmount*100);
   if(card.rows.some(row=>row.paymentStatus==='SIMULATED_INITIATED')||receipt.paymentTransactionId!==card.paymentId||!Number.isSafeInteger(minor)||
@@ -25,8 +25,9 @@ export function assertRecipientCertificateScope(card:ReceivedPaymentCard,receipt
     const row=card.rows[0];const head=receipt.items[0];
     if(card.rows.length!==1||!row||row.eventId!==card.paymentId+':legacy:1'||
        row.allocationId!==null||row.serviceCode!=='TAX_WITH_RETURN'||row.headId!=='125'||
-       row.paymentStatus!=='SIMULATED_SUCCESS'||!row.recipientTin||
-       !/^\d{12,13}$/.test(row.recipientTin)||receipt.taxpayerTin!==row.recipientTin||
+       row.paymentStatus!=='SIMULATED_SUCCESS'||!receipt.taxpayerTin||
+       !/^\d{12,13}$/.test(receipt.taxpayerTin)||
+       (row.recipientTin===null?!authenticated:receipt.taxpayerTin!==row.recipientTin)||
        !row.receiptReference||receipt.challanNo!==row.receiptReference||
        receipt.assessmentYear!==row.assessmentYear||receipt.payerTin||
        receipt.isRepresentativePayment!==true||receipt.isWithholding||

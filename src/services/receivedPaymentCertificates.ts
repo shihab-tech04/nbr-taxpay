@@ -7,13 +7,13 @@ import type {ReceivedPaymentCard} from './receivedPaymentNotificationCards';
 import type {ChallanReceipt} from '../types/tax';
 import {canViewPaymentCertificate} from './paymentCertificateModel';
 
-function verifiedReceipt(value:unknown,card:ReceivedPaymentCard):ChallanReceipt|null {
+function verifiedReceipt(value:unknown,card:ReceivedPaymentCard,authenticated=false):ChallanReceipt|null {
   // null means a verified eligible notice has no reconciled certificate.
   // A failed request, malformed response or ownership denial is NOT null.
   if(value===null)return null;
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid certificate response');
   const receipt=value as ChallanReceipt;
-  assertRecipientCertificateScope(card,receipt);
+  assertRecipientCertificateScope(card,receipt,authenticated);
   if(!canViewPaymentCertificate(receipt))throw Error('Recipient certificate is not verified');
   return receipt;
 }
@@ -27,7 +27,7 @@ export async function loadAuthenticatedRecipientCertificate(ownerUid:string,card
   if(error)throw Error('Recipient certificate unavailable');
   const {data:after,error:afterError}=await client.auth.getUser();
   if(afterError||after.user?.id!==ownerUid)throw Error('Signed-in account changed');
-  return verifiedReceipt(data,card);
+  return verifiedReceipt(data,card,true);
 }
 
 export async function loadPreviewRecipientCertificate(profileId:string,card:ReceivedPaymentCard):Promise<ChallanReceipt|null>{

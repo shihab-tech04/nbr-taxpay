@@ -35,7 +35,7 @@ export function listAccountReceivedPayments(ownerUid:string):Promise<StoredRecei
     authenticatedNoticeRequest(ownerUid,'list',{offset,limit}));
 }
 export async function acknowledgeAccountReceivedPayment(ownerUid:string,eventId:string):Promise<void> {
-  if(!/^[0-9a-f-]{36}:allocation:[1-9][0-9]*$/i.test(eventId))
+  if(!/^[0-9a-f-]{36}:(?:allocation:[1-9][0-9]*|legacy:1)$/i.test(eventId))
     throw Error('Invalid recipient event identity.');
   const response=await authenticatedNoticeRequest(ownerUid,'ack',{eventId});
   if(!response||typeof response!=='object'||Array.isArray(response))throw Error('Notice read state was not confirmed.');

@@ -77,6 +77,41 @@ BEGIN
       e.receipt_reference, e.head_id, e.assessment_year, e.amount_minor,
       e.payer_name,e.payment_status
     FROM eligible e
+    UNION ALL
+    -- Registered saved-TIN single-head records require both a verified
+    -- recipient binding and the persisted payer's actual session ownership.
+    -- Keep recipientTin masked in this public Auth feed.
+    SELECT DISTINCT p.id::text||':legacy:1',p.id,p.created_at,p.service_code,NULL::text,
+      p.data->'details'->>'receiptReference',
+      p.data#>>'{details,receiptSnapshot,items,0,headId}',
+      p.data->'details'->>'assessmentYear',p.amount_minor,
+      CASE WHEN length(btrim(coalesce(p.data->'details'->>'payerName',''))) BETWEEN 1 AND 200
+        THEN btrim(p.data->'details'->>'payerName') ELSE NULL END,p.status
+    FROM demo_payment.story_payments p
+    JOIN verified_tins bound ON bound.tin=p.data->'details'->>'taxpayerTin'
+    JOIN taxpay_guest_private.demo_profiles payer ON payer.demo_id=p.data->'details'->>'payerId'
+    WHERE p.status='SIMULATED_SUCCESS'
+      AND p.service_code IN ('TAX_WITH_RETURN','GIFT_TAX')
+      AND payer.demo_id IS DISTINCT FROM bound.user_id
+      AND NOT EXISTS (
+        SELECT 1 FROM public.sim_payment_account_bindings own
+        WHERE own.owner_uid=v_actor AND own.user_id=payer.demo_id
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM public.taxpay_taxpayer_registration_profiles conflicting
+        WHERE conflicting.tin=bound.tin AND conflicting.account_id<>bound.user_id
+      )
+      AND (payer.payment_session_id=p.session_id OR EXISTS (
+        SELECT 1 FROM taxpay_guest_private.demo_story_session_links link
+        WHERE link.demo_id=payer.demo_id AND link.legacy_session_id=p.session_id
+          AND NOT EXISTS (
+            SELECT 1 FROM demo_payment.story_payments unverified
+            WHERE unverified.session_id=link.legacy_session_id
+              AND (unverified.data->>'origin' IS DISTINCT FROM 'TAXPAY_UI'
+                OR unverified.data->'details'->>'payerId' IS DISTINCT FROM payer.demo_id)
+          )
+      ))
+      AND taxpay_guest_private.is_saved_tax_recipient_line(p.service_code,p.amount_minor,p.data)
   )
   SELECT coalesce(jsonb_agg(
     jsonb_build_object(
@@ -608,6 +643,7 @@ AS $auth$
 DECLARE
   page jsonb; events jsonb:='[]'::jsonb; offset_rows integer:=0;
   total_rows integer; current_total integer; chunk_size integer;
+  v_tin text;
 BEGIN
   IF p_payment_id IS NULL THEN RAISE EXCEPTION 'NOTICE_NOT_FOUND' USING ERRCODE='42501'; END IF;
   LOOP
@@ -625,6 +661,21 @@ BEGIN
     EXIT WHEN offset_rows=total_rows;
     IF chunk_size=0 OR offset_rows>total_rows THEN RAISE EXCEPTION 'RECIPIENT_CERTIFICATE_SCOPE_CHANGED'; END IF;
   END LOOP;
+  -- Only enrich the internal exact saved-TIN event after the public
+  -- owner-scoped feed authorized it. Never reveal TIN in notice list rows.
+  IF jsonb_array_length(events)=1 AND events->0->>'eventId'=p_payment_id::text||':legacy:1' THEN
+    SELECT p.data->'details'->>'taxpayerTin' INTO v_tin
+    FROM demo_payment.story_payments p
+    WHERE p.id=p_payment_id AND p.service_code='TAX_WITH_RETURN'
+      AND EXISTS (
+        SELECT 1 FROM public.sim_payment_account_bindings b
+        JOIN public.taxpay_taxpayer_registration_profiles profile ON profile.account_id=b.user_id
+        WHERE b.owner_uid=auth.uid() AND profile.tin=p.data->'details'->>'taxpayerTin'
+      );
+    IF v_tin IS NOT NULL THEN
+      events:=jsonb_set(events,'{0,recipientTin}',to_jsonb(v_tin));
+    END IF;
+  END IF;
   RETURN taxpay_guest_private.project_received_payment_certificate(p_payment_id,events);
 END;
 $auth$;
