@@ -108,12 +108,12 @@ test('M02 shared profile refuses URL-only access and never replaces missing SQL 
 });
 
 
-test('M-09 citizen display moves Tax Zone beside Tax Circle without deleting source data',async()=>{
+test('M-09 citizen display moves Tax Zone and Tax Range beside Tax Circle without deleting source data',async()=>{
  const {TAXPAYER_PROFILE_DISPLAY_LAYOUT,TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER,TAXPAYER_PROFILE_FIELD_ORDER}=await import('../src/contracts/taxpayerProfileFieldLayout');
- assert.deepEqual(TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([key])=>key),['tinType','taxesCircle','taxesZone','registeredOn','lastLoginAt']);
+ assert.deepEqual(TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([key])=>key),['tinType','taxesCircle','taxesZone','taxesRange','registeredOn','lastLoginAt']);
  const visible=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([key])=>key);
- assert.equal(visible.length,21);
- assert.equal(new Set(visible).size,21);
- assert.deepEqual(TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key).filter(key=>!visible.includes(key)).sort(),['country','district','taxesRange']);
+ assert.equal(visible.length,22);
+ assert.equal(new Set(visible).size,22);
+ assert.deepEqual(TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key).filter(key=>!visible.includes(key)).sort(),['country','district']);
  assert.equal(TAXPAYER_PROFILE_FIELD_ORDER.length,24);
 });
