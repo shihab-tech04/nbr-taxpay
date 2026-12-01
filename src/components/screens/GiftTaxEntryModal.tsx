@@ -2,7 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {loadAuthenticatedRegistrationProfile} from '../../services/authenticatedRegistrationProfile';
 import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
 import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
-import {deriveGiftTaxJourney,linkedDonorRelationshipReset} from '../../services/giftTaxJourney';
+import {deriveGiftTaxJourney} from '../../services/giftTaxJourney';
 import {isPaymentRemarksValid,paymentRemarksLength,paymentRemarksLimitMessage} from '../../services/challanRemarks';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -85,7 +85,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const ownTin=ownPreview?sampleAlias:ownProfile?.tin??null;
   const sampleIdentity=sampleAlias?lookupSampleTaxpayer(sampleAlias):null;
   const ownName=ownPreview?(sampleIdentity?(language==='bn'?sampleIdentity.nameBn:sampleIdentity.nameEn):''):ownProfile?.taxpayerName??'';
-  const ownPayerName=ownProfile?.taxpayerName??(ownPreview?(language==='bn'?ownPreview.nameBn:ownPreview.nameEn):ownName);
   const ownPhone=ownProfile?.mobileNumber??'';
   const ownEmail=ownProfile?.emailAddress??'';
   const profileLoading=signedIn&&(identityLoading||Boolean(ownerKey&&(!registration||registration.owner!==ownerKey||registration.status==='loading')));
@@ -183,25 +182,16 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     setConfirmedRelationshipKey(requested&&confirmationKey!==null?confirmationKey:null);
   };
   const changeDeclaredRole=(role:GiftTaxDeclaredRole)=>{if(role===declaredRole)return;
-    setDeclaredRole(role);setConfirmedRelationshipKey(null);setClaimRequested(false);
-    if(signedIn&&ownTin){
-      setAdded(current=>({...current,donor:null}));setSearched(current=>({...current,donor:null}));setEditing(current=>({...current,donor:false}));setTinInput(current=>({...current,donor:''}));setLookupError(current=>({...current,donor:''}));setLastRemoved(null);
-      // Returning to the linked donor changes the reference person for the
-      // relationship. Keep a distinct donee as an unconfirmed candidate;
-      // never carry the previous donor's relationship into a new estimate.
-      const reset=linkedDonorRelationshipReset(role,ownTin,added.donor?.tin,added.donee??searched.donee);
-      if(reset){
-        const {candidate}=reset;
-        setAdded(current=>({...current,donee:null}));
-        setSearched(current=>({...current,donee:candidate}));
-        setTinInput(current=>({...current,donee:candidate?.tin??''}));
-        setEditing(current=>({...current,donee:false}));
-        setLookupError(current=>({...current,donee:''}));
-        setDoneeChoice('');setDoneeOther('');
-        setCommittedDoneeChoice('');setCommittedDoneeOther('');
-      }
-    }
-    setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);setPayerError(null);setPayerStageUsed(false);
+    setDeclaredRole(role);
+    // A role change only replaces role-specific receipt details. The parties,
+    // gift, relationship declaration and estimate remain the same.
+    const donorRole=role==='donor';
+    const linkedDonor=Boolean(donorRole&&signedIn&&ownTin&&added.donor?.tin===ownTin);
+    setPayerName(donorRole?added.donor?.name??'':'');
+    setPayerTin(donorRole?added.donor?.tin??'':'');
+    setReceiptPhone(linkedDonor&&/^01[3-9]\d{8}$/.test(ownPhone)?ownPhone:'');
+    setReceiptEmail(linkedDonor&&isOptionalReceiptEmailValid(ownEmail)?ownEmail:'');
+    setPayerLookup(null);setPayerError(null);setFormError('');
   };
   const toggleRelationshipConfirmation=()=>{
     if(!confirmationKey)return;
@@ -221,29 +211,25 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   // F-178 immutable parent contract: Unicode character and UTF-8 byte limits.
   const remarksLength=paymentRemarksLength(remarks);
   const remarksValid=isPaymentRemarksValid(remarks);
-  const suggestedPayerName=signedIn?ownPayerName:declaredRole==='donor'?added.donor?.name??'':'';
-  const suggestedPayerTin=signedIn?ownTin??'':declaredRole==='donor'?added.donor?.tin??'':'';
-  const suggestedPayerPhone=signedIn&&/^01[3-9]\d{8}$/.test(ownPhone)?ownPhone:'';
-  const suggestedPayerEmail=signedIn&&isOptionalReceiptEmailValid(ownEmail)?ownEmail:'';
-  const candidateName=signedIn?suggestedPayerName:payerName||suggestedPayerName;
+  const suggestedPayerName=facilitating?'':added.donor?.name??'';
+  const suggestedPayerTin=facilitating?'':added.donor?.tin??'';
+  const linkedDonorSelected=Boolean(signedIn&&ownTin&&added.donor?.tin===ownTin);
+  const suggestedPayerPhone=!facilitating&&linkedDonorSelected&&/^01[3-9]\d{8}$/.test(ownPhone)?ownPhone:'';
+  const suggestedPayerEmail=!facilitating&&linkedDonorSelected&&isOptionalReceiptEmailValid(ownEmail)?ownEmail:'';
+  const candidateName=facilitating?payerName:suggestedPayerName;
   const candidatePhone=suggestedPayerPhone||receiptPhone;
   const candidateEmail=suggestedPayerEmail||receiptEmail;
-  const candidateTin=signedIn?suggestedPayerTin:payerTin||suggestedPayerTin;
-  // The current authorized account, not editable contact state, owns identity.
-  // Preserve user-entered missing contact fields; matching profile values win.
-  useLayoutEffect(()=>{
-    if(!signedIn||recovered||profileLoading||(step!==3&&step!==5))return;
-    setPayerName(suggestedPayerName);setPayerTin(suggestedPayerTin);
-    if(suggestedPayerPhone)setReceiptPhone(suggestedPayerPhone);
-    if(suggestedPayerEmail)setReceiptEmail(suggestedPayerEmail);
-  },[signedIn,recovered,profileLoading,step,suggestedPayerName,suggestedPayerTin,suggestedPayerPhone,suggestedPayerEmail]);
-  const payerFieldsValid=remarksValid&&!profileLoading&&(!signedIn||(payerName===suggestedPayerName&&payerTin===suggestedPayerTin&&(!suggestedPayerPhone||receiptPhone===suggestedPayerPhone)&&(!suggestedPayerEmail||receiptEmail===suggestedPayerEmail)))&&payerName.trim().length>=2&&/^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
-  const candidatePayerValid=remarksValid&&candidateName.trim().length>=2&&/^01[3-9]\d{8}$/.test(candidatePhone)&&isOptionalReceiptEmailValid(candidateEmail)&&(!candidateTin||/^\d{12,13}$/.test(candidateTin));
-  const journey=deriveGiftTaxJourney(breakdown?.taxMinor??null,step===2?candidatePayerValid:payerFieldsValid);
-  const ownDonor=Boolean(signedIn&&declaredRole==='donor'&&ownTin&&ownName);
+  const candidateTin=facilitating?payerTin:suggestedPayerTin;
+  const donorRoleBlocked=!facilitating&&signedIn&&(
+    profileLoading||!ownTin||!ownName||added.donor?.tin!==ownTin
+  );
+  const payerFieldsValid=remarksValid&&!donorRoleBlocked&&payerName.trim().length>=2&&
+    /^01[3-9]\d{8}$/.test(receiptPhone)&&isOptionalReceiptEmailValid(receiptEmail)&&(!payerTin||/^\d{12,13}$/.test(payerTin));
+  const journey=deriveGiftTaxJourney(breakdown?.taxMinor??null);
+  const ownDonor=Boolean(signedIn&&ownTin&&ownName&&added.donor?.tin===ownTin);
   useLayoutEffect(()=>{
     if(!ownTin||!ownName||declaredRole!=='donor'||recovered||profileLoading)return;
-    setAdded(current=>current.donor?.tin===ownTin&&current.donor.name===ownName?current:{...current,donor:{tin:ownTin,name:ownName},donee:current.donee?.tin===ownTin?null:current.donee});
+    setAdded(current=>current.donor?current:{...current,donor:{tin:ownTin,name:ownName},donee:current.donee?.tin===ownTin?null:current.donee});
     setTinInput(current=>({...current,donor:ownTin}));setEditing(current=>({...current,donor:false}));
   },[ownTin,ownName,declaredRole,recovered,profileLoading]);
   const bothAdded = Boolean(added.donor && added.donee && added.donor.tin !== added.donee.tin && !editing.donor && !editing.donee && committedDoneeValid);
@@ -257,7 +243,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if (party === 'donee') {setDoneeChoice(''); setDoneeOther('');}
   };
   const beginEdit = (party: Party) => {
-    if(party==='donor'&&ownDonor)return;
     const current = added[party];
     if (!current) return;
     setEditing(states => ({...states, [party]: true}));
@@ -339,7 +324,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       return;
     }
     setConfirmedRelationshipKey(null);setClaimRequested(false);
-    if(party==='donor'&&added.donor?.tin!==match.tin&&!signedIn&&declaredRole==='donor'){
+    if(party==='donor'&&added.donor?.tin!==match.tin&&declaredRole==='donor'){
       setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);
     }
     const donorChanged=party==='donor'&&added.donor?.tin!==match.tin&&Boolean(added.donee);
@@ -389,9 +374,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(journey?.showPaymentRemarks){
       setPayerName(candidateName);setPayerTin(candidateTin);
       setReceiptPhone(candidatePhone);setReceiptEmail(candidateEmail);
-      const next=deriveGiftTaxJourney(breakdown?.taxMinor??null,candidatePayerValid);
-      setPayerStageUsed(next?.nextAfterGift==='payer');setRemarksReturnToPreview(false);
-      setStep(next?.nextAfterGift==='payer'?5:3);
+      setPayerStageUsed(true);setRemarksReturnToPreview(false);
+      setStep(5);
     }else{setPayerStageUsed(false);setStep(3);}
   };
   // Complete the EXISTING sample bank journey without suggesting Treasury settlement:
@@ -411,6 +395,12 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     finally{setPaymentBusy(false);}
   };
   const validatePayer = () => {
+    if(donorRoleBlocked){
+      setFormError(t('Your selected donor must match your linked taxpayer profile. Go back and change the donor, or choose Facilitator.',
+        'নির্বাচিত দাতাকে আপনার সংযুক্ত করদাতা প্রোফাইলের সঙ্গে মিলতে হবে। আগের ধাপে ফিরে দাতা পরিবর্তন করুন অথবা সহায়তাকারী নির্বাচন করুন।'));
+      document.querySelector<HTMLElement>('[data-testid="gift-tax-declared-role"] input')?.focus();
+      return false;
+    }
     if (payerName.trim().length < 2) {
       setPayerError('name');document.getElementById('gift-review-payer-name')?.focus();return false;
     }
@@ -541,7 +531,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       {confirmed && !editing[party] ? <div className="gift-tax-confirmed-person" data-testid={'gift-confirmed-' + party}>
         <div className="gift-tax-confirmed-person__content">
           <div className="min-w-0"><strong className="block break-words">{confirmed.name}</strong><span className="text-sm">{maskTinForDisplay(confirmed.tin)}</span></div>
-          <button type="button" className={secondaryClass} onClick={() => party==='donor'&&ownDonor?changeDeclaredRole('facilitator'):beginEdit(party)}>{party==='donor'&&ownDonor?t('Change role','ভূমিকা পরিবর্তন করুন'):t('Change','পরিবর্তন করুন')}</button>
+          <button type="button" className={secondaryClass} onClick={() => beginEdit(party)}>{t('Change','পরিবর্তন করুন')}</button>
         </div>
       </div> : <>
         {editing[party] && <div className="gift-tax-editing-notice" role="status">
@@ -668,10 +658,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       </button> : null}
     </div>}>
     {step === 1 && workspace('gift-tax-entry-form',
-      <>{roleControls('role')}
-        {signedIn&&declaredRole==='donor'&&profileLoading&&<p role="status" className="gift-tax-lookup-notice">{t('Loading your donor profile…','দাতার প্রোফাইল লোড হচ্ছে…')}</p>}
-        {signedIn&&declaredRole==='donor'&&!profileLoading&&!ownDonor&&<p className="gift-tax-lookup-notice" role="status">{t('Your linked donor profile is unavailable. Use the existing TIN search to review a sample record.','সংযুক্ত দাতা প্রোফাইল পাওয়া যায়নি। নমুনা তথ্য দেখতে বিদ্যমান টিআইএন অনুসন্ধান ব্যবহার করুন।')}</p>}
-        {!(signedIn&&declaredRole==='donor'&&profileLoading)&&partyLookup('donor')}{added.donor&&!editing.donor&&partyLookup('donee')}
+      <>{signedIn&&profileLoading&&<p role="status" className="gift-tax-lookup-notice">{t('Loading your donor profile…','দাতার প্রোফাইল লোড হচ্ছে…')}</p>}
+        {signedIn&&!profileLoading&&(!ownTin||!ownName)&&<p className="gift-tax-lookup-notice" role="status">{t('Your linked donor profile is unavailable. Use the existing TIN search to review a sample record.','সংযুক্ত দাতা প্রোফাইল পাওয়া যায়নি। নমুনা তথ্য দেখতে বিদ্যমান টিআইএন অনুসন্ধান ব্যবহার করুন।')}</p>}
+        {!(signedIn&&profileLoading)&&partyLookup('donor')}{added.donor&&!editing.donor&&partyLookup('donee')}
       </>,
       <SelectedIdentityRail prefix="unified-taxpayer-workspace"
         className="gift-tax-aside payment-form-summary" testId="gift-tax-identity-rail"
@@ -766,6 +755,11 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     </div>}
     {step===5&&journey?.showPaymentRemarks&&<div className="payment-flow-embedded--unified gift-tax-approved-flow gift-tax-preview" data-testid="gift-tax-payer-stage">
       <section className="payment-review payment-review--unified-v5"><div className="payment-review__main">
+          {roleControls('role')}
+          {donorRoleBlocked&&<p role="alert" className="unified-taxpayer-workspace__error" data-testid="gift-donor-role-mismatch">
+            {t('Your selected donor must match your linked taxpayer profile. Go back and change the donor, or choose Facilitator.',
+              'নির্বাচিত দাতাকে আপনার সংযুক্ত করদাতা প্রোফাইলের সঙ্গে মিলতে হবে। আগের ধাপে ফিরে দাতা পরিবর্তন করুন অথবা সহায়তাকারী নির্বাচন করুন।')}
+          </p>}
           <section className="payment-review__panel payment-review__payer"
             aria-labelledby="gift-approved-payer-title">
             <div className="payment-review__section-title">
@@ -778,9 +772,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                   <label htmlFor="gift-review-payer-name">{contactNameLabel} *</label>
                   <input id="gift-review-payer-name" className="gift-tax-field-control"
                     autoComplete="name" required placeholder={t('Your full name','আপনার পূর্ণ নাম')}
-                    value={payerName} readOnly={signedIn} aria-readonly={signedIn||undefined} aria-invalid={payerError==='name'}
-                    onChange={e=>{if(!signedIn){setPayerName(e.target.value);setPayerError(null)}}}/>
-                  {payerError==='name'&&<p role="alert">{signedIn?t('Your linked account name is unavailable. Update your account profile.','সংযুক্ত অ্যাকাউন্টের নাম পাওয়া যায়নি। অ্যাকাউন্ট প্রোফাইল হালনাগাদ করুন।'):t('Enter a name of at least two characters.','অন্তত দুই অক্ষরের নাম লিখুন।')}</p>}
+                    value={payerName} readOnly={!facilitating} aria-readonly={!facilitating||undefined} aria-invalid={payerError==='name'}
+                    onChange={e=>{if(facilitating){setPayerName(e.target.value);setPayerError(null)}}}/>
+                  {payerError==='name'&&<p role="alert">{facilitating?t('Enter a name of at least two characters.','অন্তত দুই অক্ষরের নাম লিখুন.'):t('The selected donor name is unavailable. Change the donor before continuing.','নির্বাচিত দাতার নাম পাওয়া যায়নি। এগোনোর আগে দাতা পরিবর্তন করুন।')}</p>}
                 </div>
                 <div>
                   <label htmlFor="gift-review-phone">{t('Mobile Number','মোবাইল নম্বর')} *</label>
@@ -788,7 +782,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                     type="tel" inputMode="numeric" autoComplete="tel-national"
                     placeholder="01XXXXXXXXX" maxLength={11} required
                     value={receiptPhone} readOnly={Boolean(suggestedPayerPhone)} aria-readonly={Boolean(suggestedPayerPhone)||undefined} aria-invalid={payerError==='phone'}
-                    onChange={e=>{if(!suggestedPayerPhone){setReceiptPhone(e.target.value.replace(/\D/g,'').slice(0,11));setPayerError(null)}}}/>
+                    onChange={e=>{if(facilitating||!suggestedPayerPhone){setReceiptPhone(e.target.value.replace(/\D/g,'').slice(0,11));setPayerError(null)}}}/>
                   {payerError==='phone'&&<p role="alert">{t('Enter a valid Bangladeshi mobile number.','সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।')}</p>}
                 </div>
                 <div>
@@ -796,7 +790,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                   <input id="gift-review-email" type="email" className="gift-tax-field-control"
                     autoComplete="email" maxLength={254} placeholder="name@example.com"
                     value={receiptEmail} readOnly={Boolean(suggestedPayerEmail)} aria-readonly={Boolean(suggestedPayerEmail)||undefined} aria-invalid={payerError==='email'}
-                    onChange={e=>{if(!suggestedPayerEmail){setReceiptEmail(e.target.value);setPayerError(null)}}}/>
+                    onChange={e=>{if(facilitating||!suggestedPayerEmail){setReceiptEmail(e.target.value);setPayerError(null)}}}/>
                   {payerError==='email'&&<p role="alert">{t('Enter a valid email or leave blank.','সঠিক ইমেইল দিন অথবা খালি রাখুন।')}</p>}
                 </div>
               </div>
@@ -804,11 +798,11 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                 <TaxpayerTinLookup language={language} directDigitEdit
                   tinId="gift-review-payer-tin" nameId="gift-review-payer-lookup-name"
                   tin={payerTin} name={payerLookup?.name??''}
-                  onTinChange={value=>{if(!signedIn){setPayerTin(value);setPayerLookup(null);setPayerError(null)}}}
+                  onTinChange={value=>{if(facilitating){setPayerTin(value);setPayerLookup(null);setPayerError(null)}}}
                   onSearch={()=>{const found=lookupSampleTaxpayer(payerTin);
                     setPayerLookup(found?{tin:payerTin,name:bn?found.nameBn:found.nameEn}:null);}}
-                  onClear={()=>{if(!signedIn){setPayerTin('');setPayerLookup(null);setPayerError(null)}}}
-                  omitNameField maxTinLength={13} requiredTin={false} readonlyTin={signedIn}
+                  onClear={()=>{if(facilitating){setPayerTin('');setPayerLookup(null);setPayerError(null)}}}
+                  omitNameField maxTinLength={13} requiredTin={false} readonlyTin={!facilitating}
                   canSearch={/^\d{12,13}$/.test(payerTin)}
                   tinLabel={contactTinLabel+' '+t('(optional)','(ঐচ্ছিক)')}
                   searchLabel={facilitating?t('Search facilitator TIN','সহায়তাকারীর টিআইএন খুঁজুন'):t('Search payer TIN','পরিশোধকারীর টিআইএন খুঁজুন')}
@@ -901,13 +895,18 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               <p>{amountInTakaWords(estimatedTax,language)??'—'}</p>
             </div>
           </PaymentReviewDetails>
-          {journey?.showPaymentRemarks&&<section className="payment-review__panel payment-review__payer" aria-labelledby="gift-approved-payer-title">
-            <div className="payment-review__section-title"><h2 id="gift-approved-payer-title">{contactHeading}</h2><button type="button" className={secondaryClass} onClick={()=>{setFormError('');setRemarksReturnToPreview(true);setStep(5);}}>{t('Edit','সম্পাদনা করুন')}</button></div>
+          {journey?.showPaymentRemarks&&facilitating&&<section className="payment-review__panel payment-review__payer" aria-labelledby="gift-approved-facilitator-title">
+            <div className="payment-review__section-title"><h2 id="gift-approved-facilitator-title">{t('Facilitator Information','সহায়তাকারীর তথ্য')}</h2></div>
             <dl className="gift-tax-approved-extra">
-              {line(contactNameLabel,payerName||'—')}
+              {line(t('Facilitator Name','সহায়তাকারীর নাম'),payerName||'—')}
               {line(t('Mobile Number','মোবাইল নম্বর'),receiptPhone||'—')}
               {line(t('Email address','ইমেইল ঠিকানা'),receiptEmail||'—')}
-              {line(contactTinLabel,maskTinForDisplay(payerTin))}
+              {line(t('Facilitator TIN','সহায়তাকারীর টিআইএন'),maskTinForDisplay(payerTin))}
+            </dl>
+          </section>}
+          {journey?.showPaymentRemarks&&<section className="payment-review__panel payment-review__payer" aria-labelledby="gift-approved-remarks-title" data-testid="gift-preview-payment-remarks">
+            <div className="payment-review__section-title"><h2 id="gift-approved-remarks-title">{t('Challan Remarks','চালানের মন্তব্য')}</h2><button type="button" className={secondaryClass} onClick={()=>{setFormError('');setRemarksReturnToPreview(true);setStep(5);}}>{t('Edit','সম্পাদনা করুন')}</button></div>
+            <dl className="gift-tax-approved-extra">
               {line(t('Challan Remarks','চালানের মন্তব্য'),remarks||'—')}
             </dl>
           </section>}
