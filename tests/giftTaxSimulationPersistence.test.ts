@@ -60,3 +60,23 @@ test('Gift Tax recovery preserves the same input, method and key only for the ma
  assert.equal(parsePendingGiftTax(JSON.stringify({...pending,input:{...input,idempotencyKey:'not-a-uuid'}}),preview),null);
  assert.equal(parsePendingGiftTax('bad JSON',preview),null);
 });
+
+
+test('guest Gift Tax journal is scoped to the opaque session, not a profile or a different session',()=>{
+ const guest={profileId:null,paymentSessionId:sessionId};
+ const pending={profileId:null,sessionId,input,method:'BANK_BRANCH',phase:'bank'};
+ const raw=JSON.stringify(pending);
+ assert.deepEqual(parsePendingGiftTax(raw,guest),pending);
+ assert.equal(parsePendingGiftTax(raw,{...guest,paymentSessionId:id}),null);
+ assert.equal(parsePendingGiftTax(raw,{profileId:'user1',paymentSessionId:sessionId}),null);
+ assert.equal(parsePendingGiftTax(JSON.stringify({...pending,method:'BKASH'}),guest),null);
+ assert.equal(parsePendingGiftTax(JSON.stringify({...pending,phase:'unknown'}),guest),null);
+ const donor=giftTaxStoryInput({...input,declaredRole:'donor',payer:{...input.payer!,tin:input.donor.tin}},'BKASH',sessionId,null);
+ const facilitator=giftTaxStoryInput({...input,declaredRole:'facilitator',payer:{...input.payer!,tin:'333333333333'}},'BANK_BRANCH',sessionId,null);
+ assert.equal(donor.details.payerMode,'SELF');assert.equal(facilitator.details.payerMode,'OTHER');
+ for(const story of [donor,facilitator]){
+  assert.equal(story.details.taxpayerTin,input.donor.tin);
+  assert.equal('payerId' in story.details,false);
+  assert.deepEqual(story.details.lines,(story.details.receiptSnapshot as {items:unknown}).items);
+ }
+});
