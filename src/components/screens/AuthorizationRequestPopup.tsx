@@ -91,7 +91,7 @@ export function AuthorizationRequestPopup(){
     </TaxPayModal>;
   }
   if(!visibleIncoming&&visibleReceived){
-    return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards}
+    return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards} certificateAudience="preview"
       busy={feed.busy} externalError={receivedError||feed.error}
       onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>loadPreviewRecipientCertificate(actor,card)}
       onReport={row=>openReceivedCase(row,'UNSOLICITED_PAYMENT_REPORT')}

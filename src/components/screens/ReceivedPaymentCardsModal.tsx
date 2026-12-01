@@ -16,6 +16,7 @@ import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 type Props={
   language:'en'|'bn';
   cards:readonly ReceivedPaymentCard[];
+  certificateAudience:'auth'|'preview';
   onDismiss:(shown:readonly string[])=>void;
   busy?:boolean;
   externalError?:string;
@@ -29,7 +30,7 @@ type Props={
 /** Shared list-to-certificate UI. Mount with an owner-specific key, using the
  * complete scoped feed and the existing authorized report/correction handlers.
  * No account/SQL access or notice acknowledgement is invented by this view. */
-export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipientCertificate,onReport,onCorrection,busy=false,externalError=''}:Props){
+export function ReceivedPaymentCardsModal({language,cards,certificateAudience,onDismiss,loadRecipientCertificate,onReport,onCorrection,busy=false,externalError=''}:Props){
   const bn=language==='bn';
   const tr=(en:string,translated:string)=>bn?translated:en;
   const [active,setActive]=useState<ReceivedPaymentCard|null>(null);
@@ -83,7 +84,7 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
       if(next===null){if(revision===request.current)setUnavailable(true);return;}
       // A receipt for a different parent or payer-wide total is never shown.
       // This is defense in depth; the resolver must scope the entire document.
-      assertRecipientCertificateScope(card,next);
+      assertRecipientCertificateScope(card,next,certificateAudience==='auth');
       if(!canViewPaymentCertificate(next))throw Error('Recipient certificate is not verified');
       if(revision===request.current)setReceipt(next);
     }catch{

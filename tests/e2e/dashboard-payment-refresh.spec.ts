@@ -73,3 +73,18 @@ for(const user of ['user2','user30'] as const){
     await expect(dashboard.getByTestId('dashboard-overview-total')).toHaveText('৳0');
   });
 }
+
+// Exact external identity stays owner-scoped and is masked in the dashboard.
+test('dashboard masks saved external recipient TIN without losing recorded totals',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-1280','Targeted external recipient display');
+  const tin='000000000018';
+  const records=[{id:'external-01',transactionId:'external-01',payer:'user2',state:'SIMULATED',
+    createdAt:'2026-12-01T10:00:00Z',simulationOnly:true,totalMinor:1500,events:[],
+    allocations:[{id:'external-1',lineNo:1,beneficiary:'SAVED_TIN:'+tin,category:'ADVANCE_TAX',
+      assessmentYear:'2026-27',amountMinor:1500}]}];
+  await mockAccount(page,'user2',false,false,records);
+  const dashboard=page.getByTestId('dashboard-unified-preview');
+  await expect(dashboard.getByTestId('dashboard-overview-total')).toHaveText('৳15');
+  await expect(dashboard.getByText('1. Taxpayer TIN 000*********')).toBeVisible();
+  await expect(dashboard).not.toContainText(tin);
+});
