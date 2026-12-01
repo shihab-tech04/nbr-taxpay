@@ -329,7 +329,7 @@ begin
           end if;
           n_after:=public.taxpay_demo_correction_notices(first_hash,100,0);
           if not exists(select 1 from jsonb_array_elements(n_after->'items') e where e->>'eventId'=eid and (e->>'isRead')::boolean=desired)
-             or (n_after->>'unreadCount')::bigint<>before_count+case when desired then 0 else 1 end then
+             or ((n_after->>'unreadCount')::bigint <> (before_count + (case when desired then 0 else 1 end))) then
             raise exception 'Notice reversible persistence/count mismatch';
           end if;
           if public.taxpay_demo_correction_notice_set_read(first_hash,eid,desired) is distinct from result then
