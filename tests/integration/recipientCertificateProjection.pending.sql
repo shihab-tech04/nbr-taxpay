@@ -26,9 +26,12 @@ INSERT INTO demo_payment.story_payments(id,created_at,service_code,status,data) 
         {"headId":20,"headNameEn":"Head B1","economicCode":"222","totalAmount":10},
         {"headId":30,"headNameEn":"Head A2","economicCode":"333","totalAmount":20}]}}}'::jsonb);
 DO $test$
-DECLARE v jsonb; denied boolean; parent_id uuid:='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+DECLARE v jsonb; notices jsonb; denied boolean; parent_id uuid:='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 BEGIN
  PERFORM set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+ notices:=public.taxpay_account_received_payment_notices('list');
+ IF (SELECT count(*) FROM jsonb_array_elements(notices->'items') a WHERE a->>'paymentId'=parent_id::text AND a->>'payerName'='Fixture facilitator' AND a->>'paymentStatus'='SIMULATED_SUCCESS' AND a->>'recipientTin' IS NULL AND a->>'recordState'='RECORDED_NOT_CONFIRMED_TAX_CREDIT')<>2 THEN
+   RAISE EXCEPTION 'Auth notice facilitator/status provenance invalid'; END IF;
  v:=public.taxpay_account_received_payment_certificate(parent_id);
  IF v IS NULL OR (v->>'totalAmount')::numeric<>30 OR jsonb_array_length(v->'allocationItems')<>2
     OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(v->'allocationItems') a WHERE a->>'allocationId'='A1')
