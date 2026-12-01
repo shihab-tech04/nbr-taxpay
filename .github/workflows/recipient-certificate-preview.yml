@@ -1,0 +1,68 @@
+name: Real preview recipient certificate SQL and Edge
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths:
+      - 'supabase/recipient-certificate-projection.pending.sql'
+      - 'supabase/functions/taxpay-guest-beneficiaries/index.ts'
+      - 'tests/integration/recipientCertificatePreview.pending.sql'
+      - 'tests/integration/recipientCertificatePreviewEdge.mjs'
+      - '.github/workflows/recipient-certificate-preview.yml'
+permissions:
+  contents: read
+concurrency:
+  group: recipient-certificate-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  preview-sql-edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Start isolated disposable project
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          python3 scripts/ci/isolate-local-supabase.py
+          supabase start -x studio,imgproxy,realtime,storage-api,logflare,vector,supavisor,postgres-meta
+          supabase status -o env | grep -E '^(API_URL|ANON_KEY|DB_URL)=' |
+            sed -e 's/^API_URL=/TAXPAY_LOCAL_SUPABASE_URL=/' -e 's/^ANON_KEY=/TAXPAY_LOCAL_SUPABASE_ANON_KEY=/' -e 's/^DB_URL=/TAXPAY_LOCAL_PG_DSN=/' -e 's/="\(.*\)"$/=\1/' >> "$GITHUB_ENV"
+      - name: Install pending candidate and create disposable fixture
+        run: |
+          set -euo pipefail
+          node --input-type=module -e "import {localSupabaseEndpoints} from './tests/integration/localSupabaseEndpoints.mjs'; localSupabaseEndpoints()"
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          psql -X -v ON_ERROR_STOP=1 -f supabase/recipient-certificate-projection.pending.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientCertificatePreview.pending.sql
+          psql -X -v ON_ERROR_STOP=1 -c "NOTIFY pgrst, 'reload schema'"
+      - name: Real loopback Edge acceptance
+        run: |
+          set -euo pipefail
+          supabase functions serve --no-verify-jwt > "$RUNNER_TEMP/recipient-certificate-edge.log" 2>&1 &
+          for attempt in $(seq 1 90); do
+            code=$(curl --silent --show-error --output "$RUNNER_TEMP/recipient-certificate-probe.json" --write-out '%{http_code}' --max-time 5 --request POST --header "apikey: $TAXPAY_LOCAL_SUPABASE_ANON_KEY" --header 'Content-Type: application/json' --header 'Origin: http://127.0.0.1:4173' --data '{"action":"open"}' "${TAXPAY_LOCAL_SUPABASE_URL%/}/functions/v1/taxpay-guest-beneficiaries" 2>/dev/null || true)
+            if [ "$code" = 400 ] && grep -q '"code":"INVALID_CAPABILITY"' "$RUNNER_TEMP/recipient-certificate-probe.json"; then
+              node tests/integration/recipientCertificatePreviewEdge.mjs
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Local Edge readiness not verified" >&2
+          exit 1
+      - name: Destroy disposable fixture and database
+        if: always()
+        run: |
+          if [ -n "${TAXPAY_LOCAL_DB_PORT:-}" ]; then supabase stop --no-backup; fi
