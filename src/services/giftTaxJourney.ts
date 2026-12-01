@@ -24,3 +24,15 @@ export function deriveGiftTaxJourney(
     showPaymentRemarks: positive,
   };
 }
+
+/** When the donor changes to the linked account, a relationship declared for
+ * the old donor cannot be reused. A distinct donee may be re-confirmed. */
+export function linkedDonorRelationshipReset<T extends {tin: string}>(
+  role: 'donor' | 'facilitator',
+  linkedTin: string,
+  previousDonorTin: string | undefined,
+  donee: T | null,
+): {candidate: T | null} | null {
+  if (role !== 'donor' || previousDonorTin === linkedTin || !donee) return null;
+  return {candidate: donee.tin === linkedTin ? null : donee};
+}

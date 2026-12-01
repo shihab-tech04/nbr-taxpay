@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
 import { amountInTakaWords } from '../../services/amountInWords';
+import { maskTinForDisplay } from '../../services/tinDisplay';
 type Language = 'en' | 'bn';
 type Content = React.ReactNode;
 
@@ -73,16 +74,32 @@ export function PaymentReviewDetails({ language, children, actions, headingId = 
     {children}
   </section>;
 }
-export function PaymentPayerDetails({ language, children, extra, headingId = 'payment-final-payer-title', testId, className = '' }: {
-  language: Language; children: Content; extra?: Content; headingId?: string; testId?: string; className?: string;
+export function PaymentPayerDetails({ language, children, extra, facilitator = false, accountDetails, headingId = 'payment-final-payer-title', testId, className = '' }: {
+  language: Language; children: Content; extra?: Content; facilitator?: boolean; accountDetails?: {name:string;tin:string;mobile:string;email:string;paymentEmail?:string}; headingId?: string; testId?: string; className?: string;
 }) {
   return <section className={['payment-review__panel payment-review__payer', className].filter(Boolean).join(' ')} aria-labelledby={headingId} data-testid={testId}>
     <div className="payment-review__section-title">
-      <div><h2 id={headingId}>{language === 'bn' ? 'পরিশোধকারী ও রসিদের তথ্য' : 'Payer and receipt details'}</h2></div>
+      <div><h2 id={headingId}>{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য' : 'Facilitator Details') : (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer Details')}</h2></div>
     </div>
-    <p className="unified-v5-payer-hint">{language === 'bn' ? 'পরিশোধকারীর তথ্য রসিদে দেখানো হবে।' : 'Payer information will appear on the receipt.'}</p>
+    {accountDetails ? <dl data-testid="signed-in-facilitator-details" className="account-taxpayer-summary__fields grid grid-cols-1 gap-x-5 gap-y-3 p-3 sm:grid-cols-2">
+      {([
+        [language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator Name', accountDetails.name],
+        [language === 'bn' ? 'সহায়তাকারীর টিআইএন' : 'Facilitator TIN', maskTinForDisplay(accountDetails.tin)],
+        [language === 'bn' ? 'মোবাইল নম্বর' : 'Mobile Number', accountDetails.mobile],
+        [language === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address', accountDetails.email],
+      ] as const).map(([label,value]) => <div key={label} className="min-w-0">
+        <dt className="text-xs font-medium text-slate-500">{label}</dt>
+        <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{value || (language === 'bn' ? 'পাওয়া যায়নি' : 'Not provided')}</dd>
+      </div>)}
+      {accountDetails.paymentEmail && <div className="min-w-0 col-span-full">
+        <dt className="text-xs font-medium text-slate-500">{language === 'bn' ? 'পেমেন্টের যোগাযোগের ইমেইল' : 'Payment contact email'}</dt>
+        <dd data-testid="restored-payment-contact-email" className="mt-1 break-words text-sm font-semibold text-slate-800">{accountDetails.paymentEmail}</dd>
+      </div>}
+    </dl> : <>
+    <p className="unified-v5-payer-hint">{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Facilitator information will appear on the payment certificate.') : (language === 'bn' ? 'পরিশোধকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Payer information will appear on the payment certificate.')}</p>
     <div className="payment-identity__fields">{children}</div>
     {extra}
+    </>}
   </section>;
 }
 export function PaymentConfirmationHeading({ state, icon, children }: {

@@ -162,7 +162,9 @@ test('unified v5 Final Preview stacks rows and retains only the payment CTA',asy
   const owner=table.locator('tbody tr.unified-v3-review__owner').first();
   await expect(owner.locator('strong')).toContainText('User 2');
   await expect(owner.locator('span')).toBeVisible();
-  await expect(dialog.getByRole('heading',{name:'Payer and receipt details'})).toBeVisible();
+  await expect(dialog.getByRole('heading',{name:'Facilitator Details'})).toBeVisible();
+  await expect(dialog.locator('label[for="guest-payer-name"]')).toHaveText('Facilitator Name *');
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Copy TIN'})).toHaveCount(0);
 
   const footer=dialog.locator('.taxpay-modal__footer .payment-flow-embedded__footer-actions');
