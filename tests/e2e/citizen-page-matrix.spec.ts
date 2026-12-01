@@ -66,9 +66,9 @@ test.describe('read-only citizen screen matrix',()=>{
   }
   test('legacy Office deep link resolves to the public TaxPay entry at this viewport',async({page})=>{
     await page.goto('/?action=officer_home');
-    await expect(page).toHaveURL(/action=landing/);
+    await expect(page).toHaveURL(/action=home-2/);
     await expect(page.locator('.taxpay-citizen-shell')).toBeVisible();
-    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page.getByTestId('home2-root')).toBeVisible();
     await expect(page.locator('header.bg-emerald-950')).toHaveCount(0);
   });
 });

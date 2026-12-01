@@ -51,7 +51,8 @@ test('failed preference write keeps profile signed in, retries, and restores sav
 
   rejectSettingWrites=false;
   await page.locator('#main-content').getByRole('button',{name:'সাইন আউট',exact:true}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   expect(persistedLanguage).toBe('bn');
   await page.goto('/?action=taxpayer_login');
@@ -69,7 +70,8 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
   await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Sign out',exact:true}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('en');
 
   // The public header's profile menu is a third sign-out entry point.
@@ -87,6 +89,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
   await page.locator('.public-home-profile-menu').getByRole('button',{name:'সাইন আউট',exact:true}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('bn');
 });

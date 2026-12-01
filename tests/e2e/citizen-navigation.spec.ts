@@ -178,7 +178,8 @@ test('leaving an active payment through the logo confirms before discarding ente
   const clickHomeAgain = page.getByRole('button', { name: 'Sohojkor home' }).click();
   await (await confirmExit).accept();
   await clickHomeAgain;
-  await expect(page.locator('#public-home-title')).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 

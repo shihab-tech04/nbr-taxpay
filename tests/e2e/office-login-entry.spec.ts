@@ -9,7 +9,8 @@ test('the former Office login deep link now opens the Sohojkor taxpayer popup', 
   await expect(dialog.getByLabel('Password',{exact:true})).toHaveAttribute('type','password');
   await expect(page.locator('.office-auth')).toHaveCount(0);
   await dialog.getByRole('button',{name:'Close'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('login popup preserves Bengali interface and returns to taxpayer dashboard', async ({page}) => {

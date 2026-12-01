@@ -41,7 +41,8 @@ test('Public and Taxpayer retain Government Blue tokens; legacy Office URL retur
   expect(taxpayerTheme.toLowerCase()).toBe(guestTheme.toLowerCase());
   expect(await taxpayer.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Noto Sans');
   await page.goto('/?action=officer_home');
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.locator('.taxpay-citizen-shell')).toBeVisible();
   await expect(page.locator('.taxpay-taxpayer-reference')).toHaveCount(0);
   await expect(page.locator('header.bg-emerald-950')).toHaveCount(0);
