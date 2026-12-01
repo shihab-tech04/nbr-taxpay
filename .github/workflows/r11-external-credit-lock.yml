@@ -4,13 +4,13 @@ on:
     branches: [main]
     paths:
       - 'supabase/migrations/**external**.sql'
-      - 'tests/integration/externalLedgerCreditLock*.sql'
+      - 'tests/integration/externalLedgerCreditLockAcceptance.sql'
       - '.github/workflows/r11-external-credit-lock.yml'
   push:
     branches: [main]
     paths:
       - 'supabase/migrations/**external**.sql'
-      - 'tests/integration/externalLedgerCreditLock*.sql'
+      - 'tests/integration/externalLedgerCreditLockAcceptance.sql'
       - '.github/workflows/r11-external-credit-lock.yml'
   workflow_dispatch:
 permissions:
@@ -50,25 +50,14 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq postgresql-client
           fi
-      - uses: supabase/setup-cli@v3
-        with:
-          version: latest
-      - name: Resolve CLI-generated migration candidate
+      - name: Resolve committed CLI-generated migration
         id: migration
         shell: bash
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          migrations=(supabase/migrations/*_taxpay_external_credit_import_lock.sql)
-          if [ "${#migrations[@]}" -eq 0 ]; then
-            supabase migration new taxpay_external_credit_import_lock
-            migrations=(supabase/migrations/*_taxpay_external_credit_import_lock.sql)
-            test "${#migrations[@]}" -eq 1
-            cp tests/integration/externalLedgerCreditLockCandidate.sql "${migrations[0]}"
-          fi
-          test "${#migrations[@]}" -eq 1
-          echo "migration=${migrations[0]}" >> "$GITHUB_OUTPUT"
-          echo "Exact CLI-generated migration: ${migrations[0]}"
+          migration="supabase/migrations/20261201030828_taxpay_external_credit_import_lock.sql"
+          test -f "$migration"
+          echo "migration=$migration" >> "$GITHUB_OUTPUT"
       - name: Test actual migrations, importer privileges and owner isolation
         run: psql -X -v ON_ERROR_STOP=1 -v candidate_path="${{ steps.migration.outputs.migration }}" -f tests/integration/externalLedgerCreditLockAcceptance.sql
       - name: Verify concurrent imports cannot overcredit a source allocation
@@ -106,8 +95,3 @@ jobs:
           grep -F 'External credit exceeds recorded source amount' "$RUNNER_TEMP/credit-second.log"
           test "$(psql -X -Atqc "select sum(credited_amount_minor) from public.taxpay_external_credit_postings where payment_record_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3'")" = 7000
           echo 'PASS concurrent importer serialized on allocation; second overcredit rejected'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: r11-cli-generated-migration
-          path: ${{ steps.migration.outputs.migration }}
-          if-no-files-found: error
