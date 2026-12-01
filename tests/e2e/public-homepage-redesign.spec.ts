@@ -319,11 +319,16 @@ test('Imported Home 2 retains source typography and never clips desktop hero or 
       const copy=root.getByTestId('home2-hero-copy');
       await expect(copy.locator('p').first()).toHaveCSS('font-size','14.5px');
       await expect(copy.locator('li')).toHaveCount(0);
-      await expect(root.getByTestId('home2-other')).toHaveCSS('font-size','13px');
+      await expect(root.getByTestId('home2-card-guide-action')).toHaveCSS('font-size','13px');
       const outer=await hero.boundingBox();
-      for(const id of ['home2-pay']){
+      for(const id of ['home2-pay','home2-other']){
         const action=await root.getByTestId(id).boundingBox();
         expect(action!.y+action!.height,'payment actions remain inside the hero').toBeLessThanOrEqual(outer!.y+outer!.height+1);
+      }
+      for(const id of ['home2-card-guide-action','home2-card-chat-action']){
+        const action=root.getByTestId(id);
+        await expect(action).toBeVisible();
+        expect(await action.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
       }
       await root.getByTestId('home2-help-trigger').click();
       for(const id of ['home2-guide-action','home2-chat-action']){
@@ -350,7 +355,9 @@ test('Home 2 matches the new uploaded Bento palette and monoline artwork',async(
       await expect(tile).toHaveCSS('background-color',colors[i]);
       await expect(tile.locator('.home2-line-art svg')).toHaveCount(1);
     }
-    await expect(root.getByRole('heading',{name:lang==='en'?'Other tax payments':'অন্যান্য কর পরিশোধ',exact:true})).toBeVisible();
+    await expect(root.getByRole('heading',{name:lang==='en'?'New to paying online?':'অনলাইনে কর দেওয়া নতুন?',exact:true})).toBeVisible();
+    await expect(root.getByTestId('home2-card-guide-action')).toBeVisible();
+    await expect(root.getByTestId('home2-card-chat-action')).toBeVisible();
     await root.getByTestId('home2-help-trigger').click();
     await expect(root.getByTestId('home2-guide-action')).toBeVisible();
     await expect(root.getByTestId('home2-chat-action')).toBeVisible();
@@ -371,7 +378,7 @@ test('Home 2 primary banner omits the eyebrow and trust labels in both languages
     await expect(hero.getByRole('heading',{level:1})).toBeVisible();
     await expect(hero.locator('p')).toBeVisible();
     await expect(hero.getByTestId('home2-pay')).toBeVisible();
-    await expect(hero.getByTestId('home2-other')).toHaveCount(0);
+    await expect(hero.getByTestId('home2-other')).toBeVisible();
     await expect(root.getByTestId('home2-other')).toBeVisible();
     for(const label of ['Income tax, simplified','Secure payment','Instant challan','Receipts kept','আয়কর, সহজভাবে','নিরাপদ পেমেন্ট','তাৎক্ষণিক চালান','রসিদ সংরক্ষিত থাকে']){
       await expect(hero.getByText(label,{exact:true})).toHaveCount(0);
@@ -542,7 +549,7 @@ test('Slider 2 protects complete bilingual description lines and removes the All
         expect(result.inside).toBe(true);expect(result.protected).toBe(true);
         expect(result.readableFade).toBe(true);expect(result.noTextOverflow).toBe(true);expect(result.noClamp).toBe(true);
         await expect(frame.getByTestId('home2-pay')).toBeVisible();
-        await expect(frame.getByTestId('home2-other')).toHaveCount(0);
+        await expect(frame.getByTestId('home2-other')).toBeVisible();
         await expect(root.getByTestId('home2-other')).toBeVisible();
       }
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -669,17 +676,26 @@ test('Home 2 payment record wording and unchanged destinations EN/BN', async ({p
   }
 });
 
-// HP-06–08: the relocated card and Help preserve the existing destinations.
+// HP-06–08: latest approved hero and restored introductory card preserve existing destinations.
 test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const lang of ['en','bn']){
     await page.goto('/?action=home-2&lang='+lang);
     const root=page.getByTestId('home2-root');
-    const card=root.getByRole('heading',{name:lang==='en'?'Other tax payments':'অন্যান্য কর পরিশোধ',exact:true}).locator('..').locator('..');
-    await expect(card).toContainText(lang==='en'?'Pay travel tax, gift tax and other applicable taxes.':'ভ্রমণ কর, দানকর ও অন্যান্য প্রযোজ্য কর পরিশোধ করুন।');
-    await expect(card.getByTestId('home2-other')).toHaveText(lang==='en'?'Other Tax':'অন্যান্য কর');
-    await expect(root.getByTestId('home2-desktop-hero').getByTestId('home2-other')).toHaveCount(0);
-    await card.getByTestId('home2-other').click();
+    const card=root.getByRole('heading',{name:lang==='en'?'New to paying online?':'অনলাইনে কর দেওয়া নতুন?',exact:true}).locator('..').locator('..');
+    await expect(card).toContainText(lang==='en'?'Our step-by-step guide walks you through your first payment.':'ধাপে ধাপে নির্দেশিকা আপনার প্রথম পেমেন্টে সাহায্য করবে।');
+    const hero=root.getByTestId('home2-desktop-hero');
+    const actions=hero.locator('.home2-slider2__actions');
+    await expect(actions.getByTestId('home2-pay')).toBeVisible();
+    await expect(actions.getByTestId('home2-other')).toHaveText(lang==='en'?'Other Tax':'অন্যান্য কর');
+    await expect(card.getByTestId('home2-other')).toHaveCount(0);
+    await expect(card.getByTestId('home2-card-guide-action')).toBeVisible();
+    await expect(card.getByTestId('home2-card-chat-action')).toBeVisible();
+    const payBounds=(await actions.getByTestId('home2-pay').boundingBox())!;
+    const otherBounds=(await actions.getByTestId('home2-other').boundingBox())!;
+    expect(otherBounds.x).toBeGreaterThanOrEqual(payBounds.x+payBounds.width-1);
+    expect(Math.abs(otherBounds.y-payBounds.y)).toBeLessThanOrEqual(2);
+    await actions.getByTestId('home2-other').click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.goto('/?action=home-2&lang='+lang);
     const trigger=root.getByTestId('home2-help-trigger');
@@ -700,6 +716,16 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
     await trigger.click();
     await root.getByTestId('home2-guide-action').click();
     await expect(page).toHaveURL(/action=user_guide/);
+    await page.goto('/?action=home-2&lang='+lang);
+    await root.getByTestId('home2-card-guide-action').focus();
+    await expect(root.getByTestId('home2-card-guide-action')).toBeFocused();
+    await root.getByTestId('home2-card-guide-action').press('Enter');
+    await expect(page).toHaveURL(/action=user_guide/);
+    await page.goto('/?action=home-2&lang='+lang);
+    await root.getByTestId('home2-card-chat-action').focus();
+    await expect(root.getByTestId('home2-card-chat-action')).toBeFocused();
+    await root.getByTestId('home2-card-chat-action').press('Enter');
+    await expect(page.locator('#public-help-panel')).toBeVisible();
   }
 });
 
