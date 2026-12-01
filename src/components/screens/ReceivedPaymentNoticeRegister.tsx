@@ -131,7 +131,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       if(busyRef.current===notice.eventId){busyRef.current=null;setBusy(null);}
     }
   };
-  if(!enabled)return null;
+  if(!enabled)return context==='activity'?<section className="rounded-xl border border-taxpay-border bg-white p-4" data-testid="recipient-activity-payments" aria-label={tr('Received Payments','প্রাপ্ত পেমেন্ট')}><p role="status">{tr('Received payment records are unavailable for this account.','এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।')}</p></section>:null;
   const current=state.owner===owner?state:{owner,status:'loading' as const,rows:[]};
   const notifications=context==='notifications';
   const projection=notifications?null:projectRecipientPaymentActivity(current.rows,assessmentYear);

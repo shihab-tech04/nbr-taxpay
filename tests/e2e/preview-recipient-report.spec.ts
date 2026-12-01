@@ -112,6 +112,9 @@ for(const language of ['en','bn'] as const){
   await page.goto('/?action=notifications&lang='+language);
   await expect(page.getByTestId('received-payment-notice-register')).toHaveCount(0);
   await page.goto('/?action=history&lang='+language);
+  await expect(page.getByTestId('recipient-activity-payments')).toHaveCount(0);
+  await page.getByRole('button',{name:tr('Received Payments','প্রাপ্ত পেমেন্ট'),exact:true}).click();
+  await expect(page).toHaveURL(/activityView=received/);
   const register=page.getByTestId('recipient-activity-payments');
   const firstReceived=(scope:typeof register)=>scope.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
   await expect(register).toContainText(reportId);
@@ -124,7 +127,7 @@ for(const language of ['en','bn'] as const){
   await expect(dialog).toContainText(reportId);
   await expect(dialog.getByRole('textbox')).toBeDisabled();
   await dialog.getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
-  await page.goto('/?action=history&lang='+language);
+  await page.goto('/?action=history&activityView=received&lang='+language);
   const activity=page.getByTestId('recipient-activity-payments');
   await expect(firstReceived(activity)).toContainText('Recorded payer');
   await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toHaveText(tr('Completed','সম্পন্ন'));
@@ -137,7 +140,7 @@ for(const language of ['en','bn'] as const){
   // Existing report flow above remains unchanged. Exercise the shared register
   // with additional acknowledged fictional records and no new financial writes.
   extraRows=true;
-  await page.goto('/?action=history&lang='+language);
+  await page.goto('/?action=history&activityView=received&lang='+language);
   const paged=page.getByTestId('recipient-activity-payments');
   const filter=paged.getByRole('button',{name:tr('Filter','ফিল্টার'),exact:true});
   const advanced=paged.getByTestId('received-payment-filters');

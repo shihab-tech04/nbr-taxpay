@@ -93,7 +93,7 @@ const escapeCsv = (value: unknown) => {
 };
 
 export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=false}) => {
-  const { receipts, selectReceipt, language, taxpayerProfile, userRole, demoUser, previewAccount } = useTaxState();
+  const { receipts, selectReceipt, language, taxpayerProfile, userRole, demoUser, previewAccount, routeParams } = useTaxState();
   const {user:authenticatedUser}=useAccountIdentity();
   const [query, setQuery] = useState('');
   const [tableFiltersExpanded,setTableFiltersExpanded]=useState(false);
@@ -124,9 +124,14 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
     document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   };
 
-  if (authenticatedUser) return <><AuthenticatedHistorySwitch ownerUid={authenticatedUser.id}
-    language={language} activityTabs={activityTabs} /><ReceivedPaymentNoticeRegister authOwnerUid={authenticatedUser.id} language={language} context="activity"/></>;
-  if (demoUser) return <>{previewAccount&&<LegacyPaymentRecovery language={language}/>}<DemoPaymentActivity activityTabs={activityTabs}/>{previewAccount&&activePreviewSession()?.profileId===previewAccount.id&&<RecoveredStoryHistory profileId={previewAccount.id} language={language}/>}<ReceivedPaymentNoticeRegister profileId={previewAccount?.id} language={language} context="activity"/></>;
+  if (routeParams.activityView==='received') return <div data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
+    <TaxpayerPageHeading title={label('Payments & activity','পেমেন্ট ও লেনদেন')}/>
+    {activityTabs&&<TaxpayerActivityTabs/>}
+    <ReceivedPaymentNoticeRegister authOwnerUid={authenticatedUser?.id} profileId={authenticatedUser?undefined:previewAccount?.id} language={language} context="activity"/>
+  </div>;
+  if (authenticatedUser) return <AuthenticatedHistorySwitch ownerUid={authenticatedUser.id}
+    language={language} activityTabs={activityTabs} />;
+  if (demoUser) return <>{previewAccount&&<LegacyPaymentRecovery language={language}/>}<DemoPaymentActivity activityTabs={activityTabs}/>{previewAccount&&activePreviewSession()?.profileId===previewAccount.id&&<RecoveredStoryHistory profileId={previewAccount.id} language={language}/>}</>;
 
 
   return (

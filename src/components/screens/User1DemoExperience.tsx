@@ -1092,7 +1092,8 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       <button type="button" className={action+' mt-3'} onClick={()=>navigate('account_profile')}>{tr('View profile','প্রোফাইল দেখুন')}<ArrowRight size={16} aria-hidden="true"/></button>
     </div>
   </section>;
-  const content=route==='ledger'?ledger:route==='history'?transactionList:route==='certificates'?documents:
+  const receivedView=route==='history'&&routeParams.activityView==='received';
+  const content=route==='ledger'?ledger:route==='history'?(receivedView?<ReceivedPaymentNoticeRegister profileId={previewAccount?.id} language={language} context="activity" assessmentYear={historyYear}/>:transactionList):route==='certificates'?documents:
     route==='corrections'&&authorizedPreviewScenario
       ?<>{localQaScenario&&routeParams?.applyForCorrection!==true&&exceptions}<CorrectionRequests historyOnly={routeParams?.applyForCorrection!==true} assessmentYear={correctionYear}
         historicalRecords={historicalCorrectionRecords} recordedReceipts={sqlRows.flatMap(row=>row.sql?.receipts??[])}
@@ -1106,8 +1107,8 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     {header}
     {activityTabs && <TaxpayerActivityTabs />}
     {content}
-    {previewAccount?.id==='user1'&&(overviewRoute||route==='history')&&<ReceivedPaymentNoticeRegister profileId={previewAccount.id} language={language} context={overviewRoute?'dashboard':'activity'} assessmentYear={overviewRoute?year:historyYear}/>}
-    {route==='history'&&activePreviewSession()?.profileId==='user1'&&<LegacyPaymentRecovery language={language}/>}
+    {previewAccount?.id==='user1'&&overviewRoute&&<ReceivedPaymentNoticeRegister profileId={previewAccount.id} language={language} context="dashboard" assessmentYear={year}/>}
+    {route==='history'&&!receivedView&&activePreviewSession()?.profileId==='user1'&&<LegacyPaymentRecovery language={language}/>}
     {selected && <TaxPayModal
       title={selected.title}
       onClose={() => setSelected(null)}
