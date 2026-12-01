@@ -32,12 +32,13 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
   const list=useRef<HTMLDivElement>(null);
   const content=useRef<HTMLDivElement>(null);
   const scroll=useRef(0);
-  const trigger=useRef<HTMLButtonElement|null>(null);
+  const triggerId=useRef<string|null>(null);
+  const triggers=useRef(new Map<string,HTMLButtonElement>());
   useEffect(()=>()=>{request.current++;},[]);
   useLayoutEffect(()=>{
     const body=(active?content.current:list.current)?.closest<HTMLElement>('.taxpay-modal__body');
     if(body)body.scrollTop=active?0:scroll.current;
-    if(!active)trigger.current?.focus({preventScroll:true});
+    if(!active&&triggerId.current)triggers.current.get(triggerId.current)?.focus({preventScroll:true});
   },[active]);
   const back=()=>{
     request.current++;setActive(null);setReceipt(null);setLoading(false);setError('');
@@ -84,11 +85,12 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
         </dl>
         <div className="flex flex-wrap justify-between gap-2 text-xs text-taxpay-muted">
           <time dateTime={card.createdAt}>{new Date(card.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>
+          {!card.completed&&<span>{tr('Recorded — settlement not confirmed','নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়')}</span>}
           {card.rows.length>1&&<span>{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(card.rows.length)} {tr('tax items','কর আইটেম')}</span>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-taxpay-border pt-2">
           <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>onReport(card)}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button>
-          <button type="button" className="receipt-view__action receipt-view__action--primary" onClick={event=>{trigger.current=event.currentTarget;void open(card);}}>{tr('View Certificate','সনদ দেখুন')}</button>
+          <button type="button" className="receipt-view__action receipt-view__action--primary" ref={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}} onClick={()=>{triggerId.current=card.paymentId;void open(card);}}>{tr('View Certificate','সনদ দেখুন')}</button>
         </div>
       </article>)}
     </div>:<div ref={content}>
