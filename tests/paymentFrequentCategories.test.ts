@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rankFrequentTaxCategoryNames, rankFrequentTaxHeadIds} from '../src/services/paymentFrequentCategories';
+import {rankFrequentTaxCategoryNames, rankFrequentTaxHeadIds, rankFrequentTaxHeads} from '../src/services/paymentFrequentCategories';
 import type {SimulationTransaction, SimulationCategory} from '../src/contracts/paymentSimulationContract';
 
 const paid = (category: SimulationCategory, day: number, state: SimulationTransaction['state']='SIMULATED', allocations: SimulationCategory[]=[category]) => ({
@@ -44,4 +44,18 @@ test('exact-head favorites count paid transactions, deduplicate lines, cap at fi
   assert.deepEqual(rankFrequentTaxHeadIds([a,b,row(22,[h(3,'16G')],'FAILED')],catalogue),[8,121,1,2,3]);
   assert.deepEqual(rankFrequentTaxHeadIds([row(20,[{category:'ADVANCE_TAX'}]),row(21,[{category:'ADVANCE_TAX'}])],catalogue),[]);
   assert.deepEqual(rankFrequentTaxHeadIds([a,b],catalogue,10).length,5);
+});
+
+test('exact-head last-used dates come only from successful matching allocations',()=>{
+  const catalogue=new Map([[1,'64'],[2,'50']]);
+  const h=(headId:number,economicCode:string)=>({headId,economicCode});
+  const rows=[
+    {state:'SIMULATED',createdAt:'2026-11-20T10:00:00Z',allocations:[h(1,'64'),h(2,'50')]},
+    {state:'SIMULATED',createdAt:'2026-11-25T10:00:00Z',allocations:[h(1,'64'),h(1,'64'),h(2,'WRONG')]},
+    {state:'FAILED',createdAt:'2026-11-30T10:00:00Z',allocations:[h(1,'64'),h(2,'50')]},
+    {state:'SIMULATED',createdAt:'invalid',allocations:[h(2,'50')]},
+  ];
+  assert.deepEqual(rankFrequentTaxHeads(rows,catalogue),[{headId:1,lastUsedAt:'2026-11-25T10:00:00.000Z'},{headId:2,lastUsedAt:'2026-11-20T10:00:00.000Z'}]);
+  assert.deepEqual(rankFrequentTaxHeadIds(rows,catalogue),[1,2]);
+  assert.deepEqual(rankFrequentTaxHeads(rows.slice(0,1),catalogue),[]);
 });
