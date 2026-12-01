@@ -93,8 +93,8 @@ test('account taxpayer data is flat and recommendations do not claim liabilities
   await expect(accountCard).toContainText('Md. Arif Rahman');
   await expect(accountCard).toContainText('1111111111111');
   await expect(dialog.locator('#guest-tin, #guest-taxpayer-name, #guest-phone')).toHaveCount(0);
-  await expect(dialog.locator('#guest-notice-ref')).toBeEditable();
-  await expect(dialog.locator('.payment-identity__fields input')).toHaveCount(1);
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
+  await expect(dialog.locator('.payment-identity__fields input')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(dialog.getByText('Based on this taxpayer’s recorded demo activity.')).toHaveCount(0);
 });
