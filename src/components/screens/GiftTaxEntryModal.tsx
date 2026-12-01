@@ -182,7 +182,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       // Returning to the linked donor changes the reference person for the
       // relationship. Keep a distinct donee as an unconfirmed candidate;
       // never carry the previous donor's relationship into a new estimate.
-      const reset=linkedDonorRelationshipReset(role,ownTin,added.donor?.tin,added.donee);
+      const reset=linkedDonorRelationshipReset(role,ownTin,added.donor?.tin,added.donee??searched.donee);
       if(reset){
         const {candidate}=reset;
         setAdded(current=>({...current,donee:null}));
