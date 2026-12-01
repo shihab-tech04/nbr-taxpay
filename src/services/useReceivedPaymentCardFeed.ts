@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {listAccountReceivedPayments,acknowledgeAccountReceivedPayment} from './accountReceivedPaymentNotices';
 import {listReceivedPaymentNotices,acknowledgeReceivedPaymentNotice} from './demoReceivedPaymentNotices';
-import {groupReceivedPaymentNotificationCards,type ReceivedPaymentCard} from './receivedPaymentNotificationCards';
+import {groupReceivedPaymentNotificationCards,visibleUnreadAcknowledgements,type ReceivedPaymentCard} from './receivedPaymentNotificationCards';
 
 type Kind='auth'|'preview';
 type Snapshot={key:string;cards:ReceivedPaymentCard[]};
@@ -38,12 +38,13 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
   const timer=window.setInterval(()=>void refresh(),kind==='auth'?30000:5000);
   return()=>{alive=false;epoch.current++;window.clearInterval(timer);};
  },[key,kind,owner]);
- const dismiss=async()=>{
+ const dismiss=async(shown:readonly string[])=>{
   if(!key||!owner||lock.current||!cards.length)return;
+  const events=visibleUnreadAcknowledgements(cards,shown);
+  if(!events.length)return;
   const operation={};lock.current=operation;epoch.current++;
   setBusy(true);setError('');
-  // Snapshot exactly the events the consolidated modal contains at this click.
-  const events=[...new Set(cards.flatMap(card=>card.unreadEventIds))];
+  // The view supplies its last rendered list, not hidden polling additions.
   const stillActive=()=>keyRef.current===key&&lock.current===operation;
   try{
    for(const event of events){

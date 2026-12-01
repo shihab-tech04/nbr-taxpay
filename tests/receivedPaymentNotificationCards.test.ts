@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {groupReceivedPaymentNotificationCards} from '../src/services/receivedPaymentNotificationCards';
+import {groupReceivedPaymentNotificationCards,visibleUnreadAcknowledgements} from '../src/services/receivedPaymentNotificationCards';
 import type {StoredReceivedPaymentNotice} from '../src/services/demoReceivedPaymentNotices';
 
 const row=(paymentId:string,index:number,extra:Partial<StoredReceivedPaymentNotice>={}):StoredReceivedPaymentNotice=>({
@@ -37,4 +37,13 @@ test('no unread card for fully read parent; pending or unknown status never clai
   assert.deepEqual(groupReceivedPaymentNotificationCards([row('p1',1,{isRead:true,acknowledgedAt:'2026-12-01T07:00:00Z'})]),[]);
   assert.equal(groupReceivedPaymentNotificationCards([row('p1',1,{paymentStatus:undefined})])[0].completed,false);
   assert.equal(groupReceivedPaymentNotificationCards([row('p1',1,{paymentStatus:'SIMULATED_INITIATED'})])[0].completed,false);
+});
+
+test('dismiss only acknowledges rendered unread events, not background additions or already-read events',()=>{
+ const original=groupReceivedPaymentNotificationCards([row('p1',1),row('p1',2),row('p2',1)]);
+ const shown=original.flatMap(card=>card.unreadEventIds);
+ const current=groupReceivedPaymentNotificationCards([row('p1',1,{isRead:true,acknowledgedAt:'2026-12-01T07:00:00Z'}),row('p1',2),row('p1',3),row('p2',1),row('p3',1)]);
+ assert.deepEqual(visibleUnreadAcknowledgements(current,[...shown,shown[0],'unrelated']),['p1:allocation:2','p2:allocation:1']);
+ assert.deepEqual(visibleUnreadAcknowledgements(current,[]),[]);
+ assert.deepEqual(visibleUnreadAcknowledgements(current,current.flatMap(card=>card.unreadEventIds)),['p1:allocation:2','p1:allocation:3','p2:allocation:1','p3:allocation:1']);
 });

@@ -57,3 +57,11 @@ export function groupReceivedPaymentNotificationCards(input:readonly StoredRecei
   }
   return cards.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)||a.paymentId.localeCompare(b.paymentId));
 }
+
+/** Limit acknowledgement to events actually shown in this modal instance and
+ * still present in the current owner-scoped unread feed. A polling refresh can
+ * add new events while the list is hidden behind a certificate or case picker. */
+export function visibleUnreadAcknowledgements(cards:readonly ReceivedPaymentCard[],shown:readonly string[]):string[]{
+  const visible=new Set(shown);
+  return [...new Set(cards.flatMap(card=>card.unreadEventIds).filter(id=>visible.has(id)))];
+}

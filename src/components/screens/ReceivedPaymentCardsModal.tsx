@@ -16,7 +16,7 @@ import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 type Props={
   language:'en'|'bn';
   cards:readonly ReceivedPaymentCard[];
-  onDismiss:()=>void;
+  onDismiss:(shown:readonly string[])=>void;
   busy?:boolean;
   externalError?:string;
   /** This resolver must enforce recipient authorization on the server, not reuse
@@ -54,6 +54,10 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
     if(card.rows.length===1){dispatchCase(card.rows[0],kind);return;}
     setCaseEventId('');setCaseTarget({card,kind});
   };
+  const shownUnread=useRef<readonly string[]>([]);
+  useLayoutEffect(()=>{
+    if(!active&&!caseTarget)shownUnread.current=cards.flatMap(card=>card.unreadEventIds);
+  },[cards,active,caseTarget]);
   const request=useRef(0);
   const list=useRef<HTMLDivElement>(null);
   const content=useRef<HTMLDivElement>(null);
@@ -95,7 +99,7 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
       :tr(count+(cards.length===1?' received payment record':' received payment records'),'প্রাপ্ত পেমেন্ট রেকর্ড '+count+'টি');
   const category=(card:ReceivedPaymentCard)=>card.serviceCodes.map(service=>recordedActivityCategoryLabel(service,language)).join(', ');
   return <TaxPayModal title={caseTarget?tr(caseTarget.kind==='report'?'Report Payment':'Apply for Correction',caseTarget.kind==='report'?'পেমেন্ট রিপোর্ট করুন':'সংশোধনের আবেদন'):active?category(active):title} className={active&&receipt&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal'}
-    onClose={()=>{if(!busy)onDismiss();}} onBack={caseTarget?()=>setCaseTarget(null):active?back:undefined} backLabel={tr('Back','ফিরে যান')}
+    onClose={()=>{if(!busy){const shown=shownUnread.current;onDismiss(shown);setCaseTarget(null);back();}}} onBack={caseTarget?()=>setCaseTarget(null):active?back:undefined} backLabel={tr('Back','ফিরে যান')}
     closeIconLabel={tr('Close modal','বন্ধ করুন')} hideFooter={caseTarget?false:!active||(!receipt&&!unavailable)} footer={caseTarget?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>setCaseTarget(null)}>{tr('Cancel','বাতিল করুন')}</button><button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy||!caseEventId} onClick={()=>{const row=caseTarget.card.rows.find(row=>row.eventId===caseEventId);if(row)dispatchCase(row,caseTarget.kind);}}>{tr('Continue','চালিয়ে যান')}</button></div>:unavailable&&active?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" disabled={busy} className="receipt-view__action receipt-view__action--secondary" onClick={()=>chooseCase(active,'report')}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button><button type="button" disabled={busy} className="receipt-view__action receipt-view__action--primary" onClick={()=>chooseCase(active,'correction')}>{tr('Apply for Correction','সংশোধনের আবেদন')}</button></div>:<></>}>
     {externalError&&<p role="alert" className="text-sm text-taxpay-error">{externalError}</p>}
     {busy&&<p role="status">{tr('Confirming dismissal…','নিশ্চিত করা হচ্ছে…')}</p>}

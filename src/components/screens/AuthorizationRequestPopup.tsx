@@ -93,7 +93,7 @@ export function AuthorizationRequestPopup(){
   if(!visibleIncoming&&visibleReceived){
     return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards}
       busy={feed.busy} externalError={receivedError||feed.error}
-      onDismiss={()=>void feed.dismiss()} loadRecipientCertificate={card=>loadPreviewRecipientCertificate(actor,card)}
+      onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>loadPreviewRecipientCertificate(actor,card)}
       onReport={row=>openReceivedCase(row,'UNSOLICITED_PAYMENT_REPORT')}
       onCorrection={row=>openReceivedCase(row,'CORRECTION_REVIEW')}/>;
   }
