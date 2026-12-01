@@ -1,23 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { DEMO_USERS } from '../src/data/demoUsers';
 import { sampleTinForUserNumber } from '../src/data/sampleTinSuggestions';
 import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel } from '../src/services/demoIncomeTaxType';
 
-test('requested fictional User 2 and User 3 entity classifications are preserved', () => {
+test('fictional User 2 and User 3 assignments are preserved independently of their roles', () => {
   assert.equal(demoIncomeTaxTypeForTin(sampleTinForUserNumber(2)!), 'NON_COMPANY');
   assert.equal(demoIncomeTaxTypeForTin(sampleTinForUserNumber(3)!), 'COMPANY');
   assert.equal(incomeTaxEntityTypeLabel('NON_COMPANY', 'en'), 'Person other than company');
   assert.equal(incomeTaxEntityTypeLabel('COMPANY', 'en'), 'Company');
+  assert.equal(incomeTaxEntityTypeLabel('NON_COMPANY', 'bn'), 'কোম্পানি ব্যতীত ব্যক্তি');
+  assert.equal(incomeTaxEntityTypeLabel('COMPANY', 'bn'), 'কোম্পানি');
 });
 
-test('the thirty existing fictional accounts have metadata or an explicit classification gap', () => {
+test('all thirty fixtures use explicit catalogue assignments, including withholding-role Users 21 and 28', () => {
   for (let i = 1; i <= 30; i++) {
     const tin = sampleTinForUserNumber(i);
     assert.ok(tin);
-    const type = demoIncomeTaxTypeForTin(tin!);
-    if ([14, 21, 28].includes(i)) assert.equal(type, null);
-    else assert.ok(type === 'NON_COMPANY' || type === 'COMPANY');
+    const id = `user${i}` as keyof typeof DEMO_USERS;
+    assert.ok(Object.hasOwn(DEMO_USERS[id], 'incomeTaxEntityType'));
+    assert.equal(demoIncomeTaxTypeForTin(tin!), DEMO_USERS[id].incomeTaxEntityType);
+    assert.equal(demoIncomeTaxTypeForTin(DEMO_USERS[id].tin), DEMO_USERS[id].incomeTaxEntityType);
+    assert.ok(DEMO_USERS[id].incomeTaxEntityType === 'NON_COMPANY' || DEMO_USERS[id].incomeTaxEntityType === 'COMPANY');
   }
+  assert.equal(DEMO_USERS.user14.role, 'WITHHOLDING_AGENT');
+  assert.equal(DEMO_USERS.user14.incomeTaxEntityType, 'COMPANY');
+  assert.equal(DEMO_USERS.user21.role, 'WITHHOLDING_AGENT');
+  assert.equal(DEMO_USERS.user21.incomeTaxEntityType, 'NON_COMPANY');
+  assert.equal(DEMO_USERS.user28.role, 'WITHHOLDING_AGENT');
+  assert.equal(DEMO_USERS.user28.incomeTaxEntityType, 'COMPANY');
 });
 
 test('TIN length or digits alone never determine legal entity classification', () => {

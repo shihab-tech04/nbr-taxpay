@@ -4,9 +4,12 @@ import test from 'node:test';
 import { demoIncomeTaxTypeForTin } from '../src/services/demoIncomeTaxType';
 import { sampleTinForUserNumber } from '../src/data/sampleTinSuggestions';
 
-test('Account 28 withholding-agent role is not a verified income tax classification', () => {
-  assert.equal(demoIncomeTaxTypeForTin(sampleTinForUserNumber(28)!), null);
-  assert.equal(demoIncomeTaxTypeForTin('9000000000028'), null);
+test('fictional entity type is read from explicit metadata rather than withholding-agent role or TIN digits', () => {
+  assert.equal(demoIncomeTaxTypeForTin(sampleTinForUserNumber(21)!), 'NON_COMPANY');
+  assert.equal(demoIncomeTaxTypeForTin('9000000000021'), 'NON_COMPANY');
+  assert.equal(demoIncomeTaxTypeForTin(sampleTinForUserNumber(28)!), 'COMPANY');
+  assert.equal(demoIncomeTaxTypeForTin('9000000000028'), 'COMPANY');
+  assert.equal(demoIncomeTaxTypeForTin(sampleTinForUserNumber(14)!), 'COMPANY');
   assert.equal(demoIncomeTaxTypeForTin('222222222222'), 'NON_COMPANY');
   assert.equal(demoIncomeTaxTypeForTin('333333333333'), 'COMPANY');
 });
