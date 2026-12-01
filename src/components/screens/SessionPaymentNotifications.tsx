@@ -1,8 +1,11 @@
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayModal} from '../ui/TaxPayModal';
+import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import React, { useEffect, useState } from 'react';
 import { getStoryNotices, getStorySessionPayments } from '../../services/simulatedPaymentStory';
 import { reconcileStoryPaymentNotices, type VerifiedStoryPaymentNotice } from '../../services/storyNotificationReconciliation';
 import { formatSimulatedAmount } from '../../services/simulatedPaymentsApi';
-import {TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
 
 /** The browser-session payment inbox is separate from authenticated tax identity.
  * It reads the existing SQL notification and matching SQL payment every time;
@@ -12,6 +15,8 @@ export const SessionPaymentNotifications: React.FC<{ language: 'en' | 'bn' }> = 
   const [notices, setNotices] = useState<VerifiedStoryPaymentNotice[]>([]);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [selectedId,setSelectedId]=useState<VerifiedStoryPaymentNotice['id']|null>(null);
+  const selected=notices.find(notice=>notice.id===selectedId);
   const [knownSession, setKnownSession] = useState(() => {
     try { return sessionStorage.getItem('taxpay-guest-story-payment') === 'true'; }
     catch { return false; }
@@ -64,23 +69,28 @@ export const SessionPaymentNotifications: React.FC<{ language: 'en' | 'bn' }> = 
         </TaxPayTableControls>
         <TaxPayTableCounter label={label('Records','রেকর্ড')} shown={filtered.length} total={notices.length}/>
         {filtered.length===0?<TaxPayTableState>{label('No payment updates match your search.','অনুসন্ধানে কোনো পেমেন্ট হালনাগাদ পাওয়া যায়নি।')}</TaxPayTableState>:
-          <TaxPayDataGrid variant="tabular" rows={filtered} getRowKey={notice=>String(notice.id)}
+          <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={notice=>String(notice.id)}
             ariaLabel={label('Browser session payment register','ব্রাউজার সেশনের পেমেন্ট রেকর্ড')}
             testId="session-payment-table" mobileTestId="session-payment-cards"
-            columns={[
-              {key:'record',header:label('Update','হালনাগাদ'),renderCell:()=> <p className="font-semibold text-taxpay-text">{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</p>},
-              {key:'reference',header:label('Payment reference','পেমেন্ট রেফারেন্স'),renderCell:notice=><p className="break-all font-mono-plex text-sm text-taxpay-muted">{notice.paymentId}</p>},
-              {key:'amount',header:label('Amount','পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:notice=><p className="font-semibold tabular-nums">{formatSimulatedAmount(notice.amountMinor)}</p>},
-              {key:'recorded',header:label('Recorded','সংরক্ষণের সময়'),renderCell:notice=><time dateTime={notice.createdAt} className="text-sm text-taxpay-muted">{new Date(notice.createdAt).toLocaleString(bn?'bn-BD':'en-GB')}</time>}
-            ]}
-            renderMobileCard={notice=><div className="space-y-2">
-              <div className="taxpay-mobile-table-card__header">
-                <p className="taxpay-mobile-table-card__title">{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</p>
-                <p className="shrink-0 font-semibold tabular-nums">{formatSimulatedAmount(notice.amountMinor)}</p>
-              </div>
-              <p className="taxpay-mobile-table-card__meta break-all">{label('Reference','রেফারেন্স')}: {notice.paymentId}</p>
-              <p className="taxpay-mobile-table-card__meta"><time dateTime={notice.createdAt}>{new Date(notice.createdAt).toLocaleString(bn?'bn-BD':'en-GB')}</time></p>
-            </div>}/>}
+            onViewRow={notice=>setSelectedId(notice.id)}
+            cells={{
+              head:notice=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(notice.service,language)]} reference={notice.paymentId}/>,
+              date:notice=><time dateTime={notice.createdAt}>{new Date(notice.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>,
+              by:()=> <TransactionPartyCell language={language} parties={[]}/>,
+              for:()=> <TransactionPartyCell language={language} parties={[]}/>,
+              status:()=> <p>{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</p>,
+              amount:notice=><p className="font-semibold tabular-nums">{formatSimulatedAmount(notice.amountMinor)}</p>
+            }}/>}
+        {selected&&<TaxPayModal title={label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')} onClose={()=>setSelectedId(null)} hideFooter>
+          <div className="space-y-3">
+            <p className="break-all">{label('Reference','রেফারেন্স')}: {selected.paymentId}</p>
+            <p>{recordedActivityCategoryLabel(selected.service,language)}</p>
+            <time dateTime={selected.createdAt}>{new Date(selected.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>
+            <p className="font-semibold">{formatSimulatedAmount(selected.amountMinor)}</p>
+            <p>{label('Settlement and tax credit are not confirmed.','নিষ্পত্তি ও কর ক্রেডিট নিশ্চিত হয়নি।')}</p>
+          </div>
+        </TaxPayModal>}
+
       </div>}
 
   </section>;

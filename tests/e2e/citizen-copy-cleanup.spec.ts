@@ -63,7 +63,7 @@ test('read-only receipt remains clearly non-official even after copy reduction',
   await page.goto('/?action=history&demoUser=user1');
   const main=page.getByTestId('user1-synthetic-workspace');
   await expect(main.getByRole('heading',{name:'Transaction history'})).toBeVisible();
-  await main.getByRole('button',{name:'Details'}).first().click();
+  await main.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByText('Not a government challan')).toHaveCount(0);
   await expect(page.getByRole('dialog').getByText('DEMO-PAY-PEND-01')).toBeVisible();

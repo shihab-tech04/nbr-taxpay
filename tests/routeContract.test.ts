@@ -151,3 +151,19 @@ test('dashboard month chart links keep exact safe calendar month through reload 
   writeRouteContext('journey',{},url);
   assert.equal(url.has('monthFilter'),false);
 });
+
+
+test('received activity is a reloadable private history view and clears on navigation',()=>{
+  const url=new URLSearchParams('action=history&lang=bn');
+  writeRouteContext('history',{activityView:'received',recipientTin:'123456789012'},url);
+  assert.equal(url.get('activityView'),'received');
+  assert.equal(url.has('recipientTin'),false);
+  assert.deepEqual(routeContextFromUrl('history',url),{activityView:'received'});
+  assert.deepEqual(routeContextFromUrl('dashboard',url),{});
+  writeRouteContext('history',{},url);
+  assert.equal(url.has('activityView'),false);
+  url.set('activityView','unknown');
+  assert.deepEqual(routeContextFromUrl('history',url),{});
+  writeRouteContext('notifications',{activityView:'received'},url);
+  assert.equal(url.has('activityView'),false);
+});

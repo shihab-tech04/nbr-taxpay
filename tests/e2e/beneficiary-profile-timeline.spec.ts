@@ -87,8 +87,12 @@ test('beneficiary profile shows only this payer’s allocations, filters and ret
   const activityRecipient=testInfo.project.name.startsWith('mobile-')
     ?register.getByTestId('taxpayer-transaction-mobile-cards')
     :activityRow.first();
-  await expect(activityRecipient.getByRole('button',{name:'Open beneficiary profile for User Two'}).first()).toBeVisible();
-  await activityRecipient.getByRole('button',{name:'Open beneficiary profile for User Two'}).first().click();
+  const selectedRow=testInfo.project.name.startsWith('mobile-')?activityRecipient.locator(':scope > li').first():activityRecipient;
+  await expect(selectedRow).toBeVisible();
+  await selectedRow.click();
+  const profileLink=page.getByRole('dialog').getByRole('button',{name:'Open beneficiary profile for User Two'}).first();
+  await expect(profileLink).toBeVisible();
+  await profileLink.click();
   await expect(page.getByTestId('beneficiary-profile')).toBeVisible();
   await expect(page.getByTestId('beneficiary-chronological-timeline')).toBeVisible();
   await page.getByRole('button',{name:'Back to activity'}).click();

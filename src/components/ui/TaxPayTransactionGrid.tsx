@@ -1,0 +1,47 @@
+import type {ReactNode} from 'react';
+import {TaxPayDataGrid,type TaxPayTablePaginationProps,type TaxPayRecordToolbarProps} from './TaxPayDataTable';
+import {compactRecordItems} from './compactRecordItems';
+import {maskTransactionName,maskTransactionTin,transactionMoreLabel} from '../../services/transactionTableSummary';
+
+export type TransactionParty={name:string;tin?:string|null;secondary?:string};
+export function TransactionSummaryCell({values,secondary,reference,language}:{values:readonly string[];secondary?:string;reference?:string;language:'en'|'bn'}){
+  const {visible,hiddenCount}=compactRecordItems(values);
+  return <div className="min-w-0 space-y-1 break-words">
+    {visible.length>0&&<p className="font-medium text-taxpay-text" data-testid="transaction-primary">{visible[0]}</p>}
+    {secondary&&secondary!==visible[0]&&<p className="text-xs text-taxpay-muted">{secondary}</p>}
+    {hiddenCount>0&&<p className="text-xs font-medium text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
+    {reference&&<p className="text-xs text-taxpay-muted break-all" data-testid="transaction-reference">{reference}</p>}
+  </div>;
+}
+export function TransactionPartyCell({parties,language,emptyLabel}:{parties:readonly TransactionParty[];language:'en'|'bn';emptyLabel?:string}){
+  const {visible,hiddenCount}=compactRecordItems(parties);
+  const first=visible[0];
+  if(!first)return <p className="text-sm text-taxpay-muted">{emptyLabel??(language==='bn'?'তথ্য নেই':'Not recorded')}</p>;
+  const identifier=maskTransactionTin(first.tin);
+  return <div className="min-w-0 space-y-1 break-words">
+    <p className="font-medium text-taxpay-text" data-testid="transaction-party-primary">{maskTransactionName(first.name)}</p>
+    {identifier&&<p className="text-xs tabular-nums text-taxpay-muted">{identifier}</p>}
+    {first.secondary&&first.secondary!==identifier&&<p className="text-xs text-taxpay-muted">{first.secondary}</p>}
+    {hiddenCount>0&&<p className="text-xs font-medium text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
+  </div>;
+}
+
+type Cells<Row>={head:(row:Row)=>ReactNode;date:(row:Row)=>ReactNode;by:(row:Row)=>ReactNode;for:(row:Row)=>ReactNode;status:(row:Row)=>ReactNode;amount:(row:Row)=>ReactNode};
+export function TaxPayTransactionGrid<Row>({language,rows,getRowKey,onViewRow,cells,ariaLabel,testId,mobileTestId,pagination,getRowClassName,toolbar,emptyLabel}:{
+  language:'en'|'bn';rows:readonly Row[];getRowKey:(row:Row)=>string;onViewRow:(row:Row)=>void;
+  cells:Cells<Row>;ariaLabel:string;testId?:string;mobileTestId?:string;pagination?:TaxPayTablePaginationProps;
+  getRowClassName?:(row:Row)=>string;toolbar?:TaxPayRecordToolbarProps;emptyLabel?:string;
+}){
+  const tr=(en:string,bn:string)=>language==='bn'?bn:en;
+  return <TaxPayDataGrid variant="tabular" rows={rows} getRowKey={getRowKey}
+    ariaLabel={ariaLabel} testId={testId} mobileTestId={mobileTestId} pagination={pagination} toolbar={toolbar} emptyLabel={emptyLabel}
+    onViewRow={onViewRow} getRowClassName={getRowClassName} className="taxpay-universal-transaction-table"
+    columns={[
+      {key:'payment',header:tr('Payment head','পেমেন্ট খাত'),renderCell:cells.head,cellClassName:'min-w-[160px]'},
+      {key:'date',header:tr('Date & time / AY','তারিখ ও সময় / করবর্ষ'),renderCell:cells.date,cellClassName:'min-w-[135px]'},
+      {key:'paid-by',header:tr('Facilitated by','সহায়তাকারী'),renderCell:cells.by,cellClassName:'min-w-[125px]'},
+      {key:'paid-for',header:tr('Facilitated for','যার জন্য পরিশোধ'),renderCell:cells.for,cellClassName:'min-w-[125px]'},
+      {key:'status',header:tr('Status','অবস্থা'),renderCell:cells.status,cellClassName:'min-w-[100px]'},
+      {key:'amount',header:tr('Amount (৳)','পরিমাণ (৳)'),renderCell:cells.amount,headerClassName:'text-right',cellClassName:'min-w-[105px] text-right tabular-nums'}
+    ]}/>;
+}

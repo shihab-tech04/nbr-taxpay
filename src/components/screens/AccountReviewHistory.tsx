@@ -1,10 +1,13 @@
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayModal} from '../ui/TaxPayModal';
+import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import React, {useEffect,useState} from 'react';
 import {supabase} from '../../services/supabaseClient';
 import {useTaxState} from '../../services/taxState';
 import {TaxpayerActivityTabs,TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
 import {formattedReviewAmount,safeReviewStatus} from '../../services/accountReviewHistory';
 import {AccountBeneficiaryHistory} from './AccountBeneficiaryHistory';
-import {TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
+import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
 
 type Row={
   id:string;owner_uid:string;category:string;assessment_year:string;
@@ -27,6 +30,7 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
   const [search,setSearch]=useState('');
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [selectedYear,setSelectedYear]=useState('all');
+  const [viewedRequest,setViewedRequest]=useState<{owner:string;id:string}|null>(null);
   const bn=language==='bn';
   const tr=(en:string,other:string)=>bn?other:en;
   useEffect(()=>{
@@ -53,6 +57,7 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
     return()=>{active=false;};
   },[ownerUid,retry]);
   const state=snapshot.uid===ownerUid?snapshot:{uid:ownerUid,status:'loading' as const,rows:[]};
+  const viewed=viewedRequest?.owner===ownerUid?state.rows.find(row=>row.id===viewedRequest.id):undefined;
   const needle=search.trim().toLocaleLowerCase();
   const years=[...new Set(state.rows.map(row=>row.assessment_year))].filter(Boolean).sort((a,b)=>b.localeCompare(a));
   const visible=state.rows.filter(row=>(selectedYear==='all'||row.assessment_year===selectedYear)&&
@@ -108,25 +113,31 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             ...(selectedYear!=='all'?[{key:'year',label:selectedYear,onRemove:()=>setSelectedYear('all')}]:[])
           ]}/>
         {visible.length===0?<TaxPayTableState>{tr('No submitted requests match those filters.','এই ফিল্টারে কোনো অনুরোধ মেলেনি।')}</TaxPayTableState>:
-          <TaxPayDataGrid variant="tabular" rows={visible} getRowKey={row=>row.id}
+          <TaxPayTransactionGrid language={language} rows={visible} getRowKey={row=>row.id}
             ariaLabel={tr('Submitted request register','জমা দেওয়া অনুরোধের তালিকা')}
-            testId="account-owner-review-table" mobileTestId="account-owner-review-mobile-cards" className="taxpay-convay-signed-in-table"
-            columns={[
-              {key:'category',header:tr('Service / reference','সেবা / রেফারেন্স'),renderCell:row=><div>
-                <p className="font-semibold">{row.category.replaceAll('_',' ')}</p>
-                <p className="break-all font-mono-plex text-sm text-taxpay-muted">{row.id}</p>
-              </div>},
-              {key:'year',header:tr('Assessment year','করবর্ষ'),renderCell:row=><p>{row.assessment_year}</p>},
-              {key:'amount',header:tr('Requested amount (not paid)','অনুরোধের পরিমাণ (পরিশোধ নয়)'),
-                headerClassName:'text-right',cellClassName:'text-right tabular-nums',
-                renderCell:row=><p className="font-semibold">{formattedReviewAmount(row.amount_minor,language)}</p>},
-              {key:'status',header:tr('Review status','পর্যালোচনার অবস্থা'),
-                renderCell:row=><p className="font-semibold text-taxpay-text">{statuses[safeReviewStatus(row.request_status)][language]}</p>},
-              {key:'submitted',header:tr('Submitted / verification','জমা / যাচাই'),renderCell:row=><div>
-                <time dateTime={row.submitted_at} className="block">{formatDate(row.submitted_at)}</time>
-                <p className="text-sm text-taxpay-muted">{tr('Financial status: Not verified','আর্থিক অবস্থা: যাচাই হয়নি')}</p>
-              </div>}
-            ]}/>}
+            testId="account-owner-review-table" mobileTestId="account-owner-review-mobile-cards"
+            onViewRow={row=>setViewedRequest({owner:ownerUid,id:row.id})}
+            cells={{
+              head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]} reference={row.id}/>,
+              date:row=><div className="space-y-1"><time dateTime={row.submitted_at}>{formatDate(row.submitted_at)}</time><p className="text-xs text-taxpay-muted">{row.assessment_year}</p></div>,
+              by:()=> <TransactionPartyCell language={language} parties={[]}/>,
+              for:()=> <TransactionPartyCell language={language} parties={[]}/>,
+              status:row=><div className="space-y-1"><p className="font-semibold">{statuses[safeReviewStatus(row.request_status)][language]}</p><p className="text-xs text-taxpay-muted">{tr('Financial status: Not verified','আর্থিক অবস্থা: যাচাই হয়নি')}</p></div>,
+              amount:row=><div><p className="font-semibold tabular-nums">{formattedReviewAmount(row.amount_minor,language)}</p><p className="text-xs text-taxpay-muted">{tr('Requested — not paid','অনুরোধ — পরিশোধ নয়')}</p></div>
+            }}/>}
+        {viewed&&<TaxPayModal title={tr('Payment request details','পেমেন্ট অনুরোধের বিস্তারিত')} onClose={()=>setViewedRequest(null)} hideFooter>
+          <dl className="grid gap-3 sm:grid-cols-2">{[
+            [tr('Reference','রেফারেন্স'),viewed.id],
+            [tr('Payment head','পেমেন্ট খাত'),recordedActivityCategoryLabel(viewed.category,language)],
+            [tr('Assessment year','করবর্ষ'),viewed.assessment_year],
+            [tr('Submitted','জমা'),formatDate(viewed.submitted_at)],
+            [tr('Review status','পর্যালোচনার অবস্থা'),statuses[safeReviewStatus(viewed.request_status)][language]],
+            [tr('Requested amount (not paid)','অনুরোধের পরিমাণ (পরিশোধ নয়)'),formattedReviewAmount(viewed.amount_minor,language)],
+            [tr('Financial status','আর্থিক অবস্থা'),tr('Not verified','যাচাই হয়নি')],
+            [tr('Tax credit','কর ক্রেডিট'),tr('Not verified','যাচাই হয়নি')]
+          ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-xs text-taxpay-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}</dl>
+        </TaxPayModal>}
+
         <TaxPayOfficeRegisterFooter shown={visible.length} total={state.rows.length}
           labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
       </div>}

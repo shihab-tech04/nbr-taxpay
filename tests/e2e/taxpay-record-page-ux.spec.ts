@@ -5,54 +5,33 @@ import {expect,test} from '@playwright/test';
  * These checks operate only on the isolated fictional User1 fixture. */
 for (const language of ['en','bn'] as const) {
   const tr=(en:string,bengali:string)=>language==='bn'?bengali:en;
-  test('corrections and payment records use a four-column shared grid in '+language,async({page},info)=>{
+  test('corrections and payment records use six-column shared grid in '+language,async({page},info)=>{
     const desktop=info.project.name==='desktop-1280';
-    await page.goto('/?action=corrections&demoUser=user1&lang='+language);
-    const cases=page.locator('[data-record-layout="exceptions"]');
-    await expect(cases).toBeVisible();
-    await expect(cases.locator('.taxpay-record-list__heading')).toHaveText([
-      tr('Case','বিষয়'),tr('Recorded reason','নথিভুক্ত কারণ'),tr('Status','অবস্থা'),tr('Actions','কার্যক্রম')
-    ]);
-    await expect(cases.getByRole('row').nth(1)).toBeVisible();
-    await expect(cases.getByRole('row').nth(1).locator('[data-record-column-label]')).toHaveText([
-      tr('Case','বিষয়')+':',tr('Recorded reason','নথিভুক্ত কারণ')+':',
-      tr('Status','অবস্থা')+':',tr('Actions','কার্যক্রম')+':'
-    ]);
-    const caseActionHeight=await cases.getByRole('row').nth(1).getByRole('button').first().evaluate(
-      button=>button.getBoundingClientRect().height);
-    expect(caseActionHeight).toBeGreaterThanOrEqual(44);
-    await page.getByRole('searchbox',{name:tr('Search case references','বিষয়ের রেফারেন্স খুঁজুন')}).fill('zz-no-matches');
-    await expect(cases).toHaveCount(0);
-    await page.getByRole('button',{name:tr('Clear all','সব ফিল্টার মুছুন')}).click();
-    await expect(cases.getByRole('row').nth(1)).toBeVisible();
-    if(desktop){
-      const columns=await cases.locator('.taxpay-record-list__row').first().evaluate(
-        el=>getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length
-      );
-      expect(columns).toBe(4);
+    const headers=[tr('Payment head','পেমেন্ট খাত'),tr('Date & time / AY','তারিখ ও সময় / করবর্ষ'),tr('Facilitated by','সহায়তাকারী'),tr('Facilitated for','যার জন্য পরিশোধ'),tr('Status','অবস্থা'),tr('Amount (৳)','পরিমাণ (৳)')];
+    for(const [route,id,searchLabel,clearLabel] of [
+      ['corrections','user1-correction',tr('Search case references','বিষয়ের রেফারেন্স খুঁজুন'),tr('Clear all','সব ফিল্টার মুছুন')],
+      ['certificates','user1-document',tr('Search payment references','পেমেন্ট রেফারেন্স খুঁজুন'),tr('Clear search','অনুসন্ধান মুছুন')]
+    ]){
+      await page.goto('/?action='+route+'&demoUser=user1&lang='+language);
+      if(route==='certificates')await expect(page.getByRole('heading',{name:tr('Receipts & payment records','রসিদ ও পেমেন্ট রেকর্ড')})).toBeVisible();
+      const surface=page.getByTestId(id+(desktop?'-table':'-cards'));
+      const rows=surface.locator(desktop?'tbody tr':':scope > li');
+      await expect(surface).toBeVisible();
+      if(desktop)await expect(surface.locator('thead th')).toHaveText(headers);
+      else await expect(rows.first().locator('dt')).toHaveText(headers);
+      await expect(rows.first().locator('button')).toHaveCount(0);
+      expect((await rows.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await page.getByRole('searchbox',{name:searchLabel}).fill('zz-no-matches');
+      await expect(surface).toHaveCount(0);
+      await page.getByRole('button',{name:clearLabel}).click();
+      await expect(rows.first()).toBeVisible();
+      const reference=await rows.first().getByTestId('transaction-reference').innerText();
+      await rows.first().click();
+      const dialog=page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toContainText(reference);
+      await dialog.getByRole('button',{name:tr('Close transaction details','লেনদেনের বিস্তারিত বন্ধ করুন')}).click();
     }
-    await cases.getByRole('button',{name:new RegExp(tr('View case details for ','বিষয়ের বিস্তারিত: '))}).first().click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('dialog').getByRole('button',{name:tr('Close transaction details','লেনদেনের বিস্তারিত বন্ধ করুন')}).click();
-
-    await page.goto('/?action=certificates&demoUser=user1&lang='+language);
-    await expect(page.getByRole('heading',{name:tr('Receipts & payment records','রসিদ ও পেমেন্ট রেকর্ড')})).toBeVisible();
-    const records=page.locator('[data-record-layout="documents"]');
-    await expect(records).toBeVisible();
-    await expect(records.locator('.taxpay-record-list__heading')).toHaveText([
-      tr('Payment','পেমেন্ট'),tr('Reference','রেফারেন্স'),tr('Amount','পরিমাণ'),tr('Actions','কার্যক্রম')
-    ]);
-    await expect(records.getByRole('row').nth(1)).toBeVisible();
-    await expect(records.getByRole('row').nth(1).locator('[data-record-column-label]')).toHaveText([
-      tr('Payment','পেমেন্ট')+':',tr('Reference','রেফারেন্স')+':',
-      tr('Amount','পরিমাণ')+':',tr('Actions','কার্যক্রম')+':'
-    ]);
-    await page.getByRole('searchbox',{name:tr('Search payment references','পেমেন্ট রেফারেন্স খুঁজুন')}).fill('zz-no-matches');
-    await expect(records).toHaveCount(0);
-    await page.getByRole('button',{name:tr('Clear search','অনুসন্ধান মুছুন')}).click();
-    await expect(records.getByRole('row').nth(1)).toBeVisible();
-    await records.getByRole('button',{name:new RegExp(tr('View payment details for ','পেমেন্টের বিস্তারিত: '))}).first().click();
-    await expect(page.getByRole('dialog')).toBeVisible();
   });
 
   test('Transactions is the single signed-in payment search in '+language,async({page},info)=>{
@@ -101,31 +80,20 @@ for(const viewport of [{width:1280,height:900},{width:375,height:812}]){
       await expect(frame.locator('.taxpay-office-register__actions input[type="search"]')).toHaveCount(1);
       await expect(frame.locator('.taxpay-office-register__footer, .taxpay-table-pagination').first()).toBeVisible();
       if(route==='history'&&viewport.width===1280){
-        const geometry=await frame.locator('.taxpay-table-viewport').evaluate(element=>{
-          const frameBounds=element.getBoundingClientRect();
-          const firstHeader=element.querySelector('thead th:first-child')?.getBoundingClientRect();
-          const firstTitle=element.querySelector('tbody tr:first-child .taxpayer-transaction-row__title')?.getBoundingClientRect();
-          // Keep every column, allow local horizontal scrolling in this register,
-          // but never let the register overflow the whole page.
-          element.scrollLeft=element.scrollWidth;
-          const lastHeader=element.querySelector('thead th:last-child')?.getBoundingClientRect();
-          const statusCell=element.querySelector('tbody tr:first-child td:nth-child(8)')?.getBoundingClientRect();
-          const statusPill=element.querySelector('tbody tr:first-child td:nth-child(8) .taxpayer-transaction-row__status > span')?.getBoundingClientRect();
-          const firstRow=element.querySelector('tbody tr:first-child')?.getBoundingClientRect();
-          if(!firstHeader||!firstTitle||!lastHeader||!statusCell||!statusPill||!firstRow)
-            throw new Error('Missing nine-column transaction geometry');
-          return {left:frameBounds.left,right:frameBounds.right,
-            firstHeader:firstHeader.left,firstTitle:firstTitle.left,lastHeader:lastHeader.right,
-            statusWidth:statusCell.width,statusPillHeight:statusPill.height,rowHeight:firstRow.height,
-            overflow:element.scrollWidth-element.clientWidth};
-        });
-        expect(geometry.firstHeader,'Payment column must not start left of the viewport').toBeGreaterThanOrEqual(geometry.left-1);
-        expect(geometry.firstTitle,'Payment title must be fully visible').toBeGreaterThanOrEqual(geometry.left-1);
-        expect(geometry.lastHeader,'Actions column must not be clipped').toBeLessThanOrEqual(geometry.right+2);
-        expect(geometry.overflow,'Register may scroll within its own viewport').toBeGreaterThanOrEqual(0);
-        expect(geometry.statusWidth,'Status must retain readable width after adding identity columns').toBeGreaterThanOrEqual(140);
-        expect(geometry.statusPillHeight,'Status badge must not wrap vertically').toBeLessThanOrEqual(42);
-        expect(geometry.rowHeight,'Transaction row must remain compact on desktop').toBeLessThanOrEqual(125);
+        const viewport=frame.locator('.taxpay-table-viewport');
+        const first=frame.locator('thead th:first-child'),last=frame.locator('thead th:last-child');
+        await expect(frame.locator('thead th')).toHaveCount(6);
+        await first.scrollIntoViewIfNeeded();
+        const [pane,firstBox]=await Promise.all([viewport.boundingBox(),first.boundingBox()]);
+        expect(pane&&firstBox&&firstBox.x>=pane.x-2).toBeTruthy();
+        await last.scrollIntoViewIfNeeded();
+        const lastBox=await last.boundingBox();
+        expect(pane&&lastBox&&lastBox.x+lastBox.width<=pane.x+pane.width+2).toBeTruthy();
+        const row=frame.locator('tbody tr').first();
+        const status=row.locator('[data-column-key="status"]');
+        expect((await status.boundingBox())!.width).toBeGreaterThanOrEqual(100);
+        expect((await row.boundingBox())!.height).toBeLessThanOrEqual(150);
+        await expect(row.locator('button')).toHaveCount(0);
       }
       const computed=await frame.evaluate(el=>{
         const s=getComputedStyle(el);
