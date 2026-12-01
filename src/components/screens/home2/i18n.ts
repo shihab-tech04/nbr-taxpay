@@ -9,7 +9,7 @@ const en = {
   eyebrow: 'Income tax, simplified',
   heroTitle: 'Tax payments, without the confusion',
   heroBody: 'Choose the payment you need, see what happens next, and keep the payment reference handy when you need it.',
-  payTax: 'Pay Tax',
+  payTax: 'Pay Income Tax',
   otherTax: 'Other Tax',
   trust: ['Secure payment', 'Instant challan', 'Receipts kept'],
   slides: {
@@ -46,13 +46,13 @@ const en = {
   section: { eyebrow: 'Services', title: 'Everything in one place', body: 'Pay, organise and track your taxes.', cta: 'Login to your dashboard' },
   features: {
     all: {
-      title: 'All Tax Payments',
+      title: 'All tax payments',
       badge: 'Start here',
       body: 'Pay taxes for yourself, family or clients.',
       chips: ['Yourself', 'Family', 'Clients'],
       steps: ['Choose tax type', 'Pay securely', 'Get your receipt'],
     },
-    history: { title: 'Payment History', body: 'Past payments, tax years and receipts.', taxYear: 'Tax year',
+    history: { title: 'Payment history', body: 'Past payments, tax years and receipts.', taxYear: 'Tax year',
       includes: 'Each record includes',
       records: [
         { title: 'Date & amount', body: 'Every payment you have made' },
@@ -60,10 +60,10 @@ const en = {
         { title: 'Payment certificate', body: 'View available payment certificates' },
       ],
     },
-    certs: { title: 'Tax Certificates', body: 'Find and download available tax certificates.', short: 'Find & download' },
-    corrections: { title: 'Corrections & Requests', body: 'Request corrections and follow their progress.', short: 'Request & track' },
-    again: { title: 'Pay Again', body: 'Reuse and edit a previous payment.', short: 'Reuse & edit' },
-    drafts: { title: 'Saved Drafts', body: 'Save a payment and continue it later.', short: 'Continue later' },
+    certs: { title: 'Tax certificates', body: 'Find and download available tax certificates.', short: 'Find & download' },
+    corrections: { title: 'Corrections & requests', body: 'Request corrections and follow their progress.', short: 'Request & track' },
+    again: { title: 'Pay again', body: 'Reuse and edit a previous payment.', short: 'Reuse & edit' },
+    drafts: { title: 'Saved drafts', body: 'Save a payment and continue it later.', short: 'Continue later' },
     secure: { title: 'Secure & NBR-aligned', body: 'Encrypted payments with instant challan and receipt.' },
   },
   links: {
@@ -93,7 +93,7 @@ const bn: Copy = {
   eyebrow: 'আয়কর, সহজভাবে',
   heroTitle: 'বিভ্রান্তি ছাড়াই কর পরিশোধ',
   heroBody: 'প্রয়োজনীয় পেমেন্টটি বেছে নিন, এরপর কী হবে জেনে নিন, আর দরকারের সময় পেমেন্ট রেফারেন্স হাতের কাছে রাখুন।',
-  payTax: 'কর দিন',
+  payTax: 'আয়কর পরিশোধ করুন',
   otherTax: 'অন্যান্য কর',
   trust: ['নিরাপদ পেমেন্ট', 'তাৎক্ষণিক চালান', 'রসিদ সংরক্ষিত থাকে'],
   slides: {
