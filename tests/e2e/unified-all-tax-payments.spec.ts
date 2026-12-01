@@ -4,7 +4,7 @@ async function openV5(page: import('@playwright/test').Page, language: 'en'|'bn'
   await page.goto(`/?action=landing&lang=${language}`);
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
   const modal = page.getByRole('dialog', {name:'Pay Tax'});
-  await modal.getByRole('button',{name:'Walk-in Payment'}).click();
+  await modal.getByRole('button',{name:language==='bn'?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
   await expect(modal.getByTestId('unified-taxpayer-workspace')).toBeVisible();
   return modal;
 }
