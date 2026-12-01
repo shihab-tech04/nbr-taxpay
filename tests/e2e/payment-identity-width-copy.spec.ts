@@ -47,7 +47,8 @@ test('self payment uses full-width name, receipt fields and accurate singular he
   expect(tin).not.toBeNull();
   expect(rowBox).not.toBeNull();
   expect(tin!.width).toBeGreaterThan(rowBox!.width * (page.viewportSize()!.width <= 420 ? 0.9 : 0.65));
-  for (const id of ['guest-phone', 'guest-notice-ref', 'guest-receipt-email']) {
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
+  for (const id of ['guest-phone', 'guest-receipt-email']) {
     const input = payment.locator('#' + id);
     await expectFillsParent(input, input.locator('xpath=..'));
   }
@@ -67,7 +68,8 @@ test('facilitator payer and taxpayer rows fill their grid cell without changing 
   await expect(payment.getByRole('heading', { name: 'Taxpayers', exact: true })).toBeVisible();
   const fields = payment.locator('.payment-flow-embedded__identity .payment-identity__receipt-row');
   await expect(fields).toHaveCount(1);
-  for (const id of ['guest-payer-name', 'guest-phone', 'guest-notice-ref', 'guest-receipt-email']) {
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
+  for (const id of ['guest-payer-name', 'guest-phone', 'guest-receipt-email']) {
     const input = payment.locator('#' + id);
     await expectFillsParent(input, input.locator('xpath=..'));
   }
