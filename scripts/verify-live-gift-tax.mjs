@@ -1,5 +1,5 @@
 import {chromium, expect} from '@playwright/test';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 
 /**
  * Nonfinancial, signed-out production acceptance for the approved Gift Tax UI.
@@ -337,6 +337,47 @@ try{
       await expect(sampleDocument).not.toContainText('SIM-GIFT-');
       await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
       await gift.screenshot({path:'test-results/live-gift-tax-sample-certificate-'+sample.name+'.png',animations:'disabled'});
+      // Exercise the existing sample-only PDF and exact print surface on the actual
+      // published application. No payment or official certificate issuance occurs.
+      const [download]=await Promise.all([
+        page.waitForEvent('download',{timeout:30000}),
+        sampleDocument.getByRole('button',{name:bn?'নমুনা ডাউনলোড':'Download sample'}).click()
+      ]);
+      expect(download.suggestedFilename()).toBe('Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf');
+      expect(await download.failure()).toBeNull();
+      const pdf=await readFile(await download.path());
+      expect(pdf.subarray(0,5).toString()).toBe('%PDF-');
+      expect(pdf.toString('latin1')).toContain('/Title (SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE)');
+      expect(pdf.toString('latin1')).toMatch(/\/Count 1\b/);
+      expect(pdf.length).toBeGreaterThan(10000);
+      // Suppress only the OS print dialog, not document construction or image loading.
+      // Capture the exact marked document delivered to window.print.
+      await page.evaluate(()=>{
+        const nativeAppend=document.body.appendChild.bind(document.body);
+        document.body.appendChild=function(node){
+          if(node instanceof HTMLIFrameElement&&node.id==='gift-tax-sample-print-frame'){
+            const handler=node.onload;
+            node.onload=function(event){
+              if(node.contentWindow){
+                const frameWindow=node.contentWindow;
+                frameWindow.print=()=>{
+                  window.giftSamplePrintedText=frameWindow.document.body.innerText;
+                  frameWindow.dispatchEvent(new Event('afterprint'));
+                };
+              }
+              handler?.call(node,event);
+            };
+          }
+          return nativeAppend(node);
+        };
+      });
+      await sampleDocument.getByRole('button',{name:bn?'নমুনা প্রিন্ট':'Print sample'}).click();
+      await expect.poll(()=>page.evaluate(()=>window.giftSamplePrintedText??''),{timeout:30000})
+        .toContain(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
+      const printed=await page.evaluate(()=>window.giftSamplePrintedText??'');
+      expect(printed).not.toContain('SIM-GIFT-');
+      await expect(page.locator('#gift-tax-sample-print-frame')).toHaveCount(0);
+      console.log('PASS: deployed zero-tax sample certificate PDF download and isolated print '+sample.name);
       await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
       await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় ফিরুন':'Back to Final Preview'}).click();
