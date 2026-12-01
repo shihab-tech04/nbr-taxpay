@@ -577,7 +577,17 @@ for (const lang of ['en', 'bn']) {
     expect(d.x+d.width).toBeLessThan(s.x);
     expect(s.x+s.width).toBeLessThanOrEqual(h.x+h.width);
     expect(d.width).toBeLessThanOrEqual(2);
-    expect(Math.abs(n.width/n.height - 793/157)).toBeLessThan(0.2);
+    if (await root.getAttribute('data-viewport') === 'mobile') {
+      expect(Math.abs(n.width/n.height - 1)).toBeLessThan(0.1);
+      await expect(nbr).toHaveCSS('object-fit','cover');
+      await expect(nbr).toHaveCSS('object-position','0% 50%');
+      for (const button of await header.getByRole('button').all()) {
+        const b = (await button.boundingBox())!;
+        expect(Math.abs((b.y+b.height/2)-(n.y+n.height/2))).toBeLessThanOrEqual(2);
+      }
+    } else {
+      expect(Math.abs(n.width/n.height - 793/157)).toBeLessThan(0.2);
+    }
     await expect(header.getByRole('navigation')).toHaveCount(0);
     const footer = root.getByRole('contentinfo');
     await expect(footer).toBeVisible();
@@ -678,3 +688,34 @@ test('Home 2 mobile income-tax shortcut uses approved bilingual copy and preserv
     }
   }
 });
+
+// Temporary mobile-only header acceptance. The existing desktop test retains its original artwork checks.
+for (const width of [320,390,430]) {
+  test('Mobile compact header single row at '+width+'px EN and BN', async ({page}) => {
+    await page.setViewportSize({width,height:844});
+    for (const lang of ['en','bn']) {
+      await page.goto('/?lang='+lang);
+      const root=page.getByTestId('home2-root');
+      await expect(root).toHaveAttribute('data-viewport','mobile');
+      const header=root.getByRole('banner');
+      const brand=header.getByTestId('home2-header-brand');
+      const emblem=brand.getByTestId('home2-nbr-logo');
+      const wordmark=brand.getByTestId('home2-sohojkor-logo');
+      await expect(emblem).toBeVisible();
+      await expect(wordmark).toBeVisible();
+      await expect(header.getByRole('button')).toHaveCount(2);
+      const n=(await emblem.boundingBox())!, s=(await wordmark.boundingBox())!, h=(await header.boundingBox())!;
+      expect(Math.abs(n.width-n.height)).toBeLessThanOrEqual(1);
+      expect(Math.abs(n.y+n.height/2-s.y-s.height/2)).toBeLessThanOrEqual(2);
+      for(const button of await header.getByRole('button').all()) {
+        const b=(await button.boundingBox())!;
+        expect(Math.abs(b.y+b.height/2-n.y-n.height/2)).toBeLessThanOrEqual(2);
+        expect(b.x+b.width).toBeLessThanOrEqual(h.x+h.width+1);
+        expect(b.x).toBeGreaterThanOrEqual(s.x+s.width);
+      }
+      expect(await header.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await header.getByRole('button').first().click();
+      await expect(root).toHaveAttribute('lang',lang==='en'?'bn':'en');
+    }
+  });
+}
