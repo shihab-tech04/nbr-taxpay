@@ -151,7 +151,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await pageB.goto('/?action=account_profile');
   await expect(pageB.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
   await pageB.getByRole('button', { name: 'Open menu' }).click();
-  await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Sign out' }).click();
+  await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Logout' }).click();
   await expect(pageB.getByTestId('home2-root')).toBeVisible();
   await pageB.goto('/?action=account_profile');
   await expect(pageB.getByText('Sign in to view your account.')).toBeVisible();
