@@ -131,7 +131,7 @@ export function PublicHomeHeader() {
               <button type="button" onClick={()=>go('account_profile')}><UserRound size={18} aria-hidden="true"/>{bn?'প্রোফাইল':'Profile'}</button>
               <button type="button" onClick={()=>go('account_settings')}><Settings2 size={18} aria-hidden="true"/>{bn?'সেটিংস':'Settings'}</button>
               <div className="public-home-profile-menu__divider" aria-hidden="true"/>
-              <button type="button" disabled={signingOut} onClick={signOut}><LogOut size={18} aria-hidden="true"/>{bn?'সাইন আউট':'Sign out'}</button>
+              <button type="button" disabled={signingOut} onClick={signOut}><LogOut size={18} aria-hidden="true"/>{bn?'লগআউট':'Logout'}</button>
               {signOutError && <p role="alert">{signOutError}</p>}
             </nav>}
           </div>

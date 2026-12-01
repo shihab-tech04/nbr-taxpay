@@ -83,12 +83,12 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   rejectSettingWrites=true;
   await page.locator('.public-home-language').click();
   await page.locator('.public-home-avatar-trigger').click();
-  await page.locator('.public-home-profile-menu').getByRole('button',{name:'সাইন আউট',exact:true}).click();
+  await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect(page.locator('.public-home-profile-menu').getByRole('alert'))
     .toContainText('আবার সাইন আউট করুন');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
-  await page.locator('.public-home-profile-menu').getByRole('button',{name:'সাইন আউট',exact:true}).click();
+  await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('bn');
