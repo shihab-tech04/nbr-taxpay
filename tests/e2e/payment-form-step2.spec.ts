@@ -411,12 +411,14 @@ for (const locale of ['en', 'bn'] as const) {
       const name = section.querySelector('#other-tax-primary-name')!.getBoundingClientRect();
       const tin = section.querySelector('#guest-tin')!.getBoundingClientRect();
       const phone = section.querySelector('#guest-phone')!.getBoundingClientRect();
-      const reference = section.querySelector('#guest-notice-ref')!.getBoundingClientRect();
-      return { tinBeforeName: tin.bottom < name.top, nameBeforeReceipt: name.bottom < phone.top, sameReceiptRow: Math.abs(phone.top - reference.top) < 12 };
+      const email = section.querySelector('#guest-receipt-email')!.getBoundingClientRect();
+      return { tinBeforeName: tin.bottom < name.top, nameBeforeReceipt: name.bottom < phone.top, emailBelowPhone: email.top >= phone.bottom, alignedReceiptFields: Math.abs(phone.left-email.left)<3 && Math.abs(phone.width-email.width)<3 };
     });
     expect(geometry.tinBeforeName).toBe(true);
     expect(geometry.nameBeforeReceipt).toBe(true);
-    if (page.viewportSize()!.width > 650) expect(geometry.sameReceiptRow).toBe(true);
+    await expect(modal.locator('#guest-notice-ref')).toHaveCount(0);
+    expect(geometry.emailBelowPhone).toBe(true);
+    if (page.viewportSize()!.width > 650) expect(geometry.alignedReceiptFields).toBe(true);
 
     await card.locator('#guest-tin').fill('111111111111');
     await card.getByRole('button', { name: locale === 'bn' ? 'খুঁজুন' : 'Search', exact: true }).click();

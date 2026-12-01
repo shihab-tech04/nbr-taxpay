@@ -229,6 +229,17 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     const finalPreview = dialog.getByTestId('unified-v3-payment-details');
     await expect(finalPreview).toBeVisible();
 
+    // A restored or pasted over-limit remark is kept verbatim for correction.
+    const remarksInput=dialog.locator('#guest-payment-remarks');
+    await remarksInput.fill('ক'.repeat(451));
+    await expect(remarksInput).toHaveValue('ক'.repeat(451));
+    await expect(remarksInput).toHaveAttribute('aria-invalid','true');
+    await dialog.getByRole('button', { name: 'Make Payment' }).click();
+    await expect(finalPreview).toBeVisible();
+    await expect(remarksInput).toBeFocused();
+    await expect(remarksInput).toHaveValue('ক'.repeat(451));
+    await expect(dialog.getByRole('alert')).toContainText('Maximum 450 characters');
+    await remarksInput.fill('Assessment payment for sample user 2');
     // Make Payment opens a DISTINCT checkout screen, never another preview panel.
     await dialog.getByRole('button', { name: 'Make Payment' }).click();
     await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment channel');

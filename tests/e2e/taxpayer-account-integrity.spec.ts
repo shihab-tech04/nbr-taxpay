@@ -28,6 +28,7 @@ test('other URL-selected fictional accounts do not inherit shared financial bala
   await expect(page.getByText('৳ 1,49,500')).toHaveCount(0);
   await page.goto('/?action=history&demoUser=user2');
   await expect(page.getByRole('heading',{name:'Sign in to manage payments'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Login',exact:true}).filter({visible:true}).first()).toBeVisible();
   await page.goto('/?action=certificates&demoUser=user2');
   await expect(page.getByRole('heading',{name:'Receipts & payment records'})).toBeVisible();
   // Certificate totals now belong inside the shared document modal, not the list page.

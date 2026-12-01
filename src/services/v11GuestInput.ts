@@ -55,3 +55,10 @@ export function findV11GuestNotice(tin: string, reference: string): V11GuestNoti
   const normalized = reference.trim().toUpperCase();
   return V11_GUEST_NOTICES.find(notice => notice.tin === tin && notice.reference === normalized) ?? null;
 }
+
+/** M-01: archived draft references may recover their original fictional notice,
+ * but a missing or mismatched reference is never a required new-payment input. */
+export function findRestoredV11GuestNotice(tin: string, reference: string, category: PaymentCategory): V11GuestNotice | null {
+  const notice = findV11GuestNotice(tin, reference);
+  return notice?.category === category ? notice : null;
+}
