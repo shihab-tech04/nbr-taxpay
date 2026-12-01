@@ -55,12 +55,12 @@ test('user1 reference profile matches uploaded e-TIN and dashboard fields withou
   assert.ok(sample.taxOfficeAddress?.includes('Purana Paltan'));
 });
 
-test('profile and e-TIN certificate fields match the canonical UI/export field map 1:1',async()=>{
+test('profile and e-TIN certificate fields retain the canonical source/export field map 1:1',async()=>{
   const {TAXPAYER_PROFILE_LAYOUT,TAXPAYER_PROFILE_FIELD_ORDER}=await import('../src/contracts/taxpayerProfileFieldLayout');
   const {USER1_FICTIONAL_TIN_PROFILE:sample}=await import('../src/data/user1FictionalTinProfile');
   const all=TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key);
   const expected=Object.keys(sample).filter(k=>k!=='source'&&k!=='sourceUpdatedAt');
-  assert.equal(all.length,24,'24 distinct visible source fields');
+  assert.equal(all.length,24,'24 distinct source/export fields');
   assert.equal(new Set(all).size,all.length,'no repeated profile, date, circle, or address field');
   assert.deepEqual([...all].sort(),expected.sort(),'no source field omitted and no new unsupported field');
   assert.deepEqual(TAXPAYER_PROFILE_LAYOUT.identity.map(([key])=>key),['taxpayerName','tin']);
@@ -105,4 +105,15 @@ test('M02 shared profile refuses URL-only access and never replaces missing SQL 
   assert.match(screen,/status==='error'/);
   assert.match(screen,/role="alert"/);
   assert.match(screen,/disabled=\{!tin\}/);
+});
+
+
+test('M-09 citizen display moves Tax Zone beside Tax Circle without deleting source data',async()=>{
+ const {TAXPAYER_PROFILE_DISPLAY_LAYOUT,TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER,TAXPAYER_PROFILE_FIELD_ORDER}=await import('../src/contracts/taxpayerProfileFieldLayout');
+ assert.deepEqual(TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([key])=>key),['tinType','taxesCircle','taxesZone','registeredOn','lastLoginAt']);
+ const visible=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([key])=>key);
+ assert.equal(visible.length,21);
+ assert.equal(new Set(visible).size,21);
+ assert.deepEqual(TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key).filter(key=>!visible.includes(key)).sort(),['country','district','taxesRange']);
+ assert.equal(TAXPAYER_PROFILE_FIELD_ORDER.length,24);
 });

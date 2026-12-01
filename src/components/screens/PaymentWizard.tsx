@@ -12,11 +12,13 @@ import { useTaxState } from '../../services/taxState';
 import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
 import { formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { PaymentCategory, ChallanReceipt, PaymentLineItem } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
 import { ReceiptView } from '../common/ReceiptView';
 import { TaxPayModal } from '../ui/TaxPayModal';
+import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import { DemoPaymentActivity } from './DemoPaymentActivity';
 import { PaymentFormSection, PaymentLiveSummary } from '../ui/PaymentFormLayout';
 import {useAccountIdentity} from '../../services/accountIdentity';
@@ -106,6 +108,7 @@ export const PaymentWizard: React.FC = () => {
   const [surchargeAmount, setSurchargeAmount] = useState<number>(0);
   const [interestAmount, setInterestAmount] = useState<number>(0);
   const [note, setNote] = useState('');
+  const remarksValid = isPaymentRemarksValid(note);
 
   // Gateway
   const [paymentMethod, setPaymentMethod] = useState<'BKASH' | 'NAGAD' | 'ROCKET' | 'SONALI_E_SHEBA' | 'A_CHALLAN_CARD' | 'BEFTN_RTGS'>('BKASH');
@@ -150,7 +153,15 @@ export const PaymentWizard: React.FC = () => {
     setStep(2);
   };
 
+  const rejectInvalidRemarks = () => {
+    if (remarksValid) return false;
+    setErrorMessage(paymentRemarksLimitMessage(language));
+    document.getElementById('wizard-payment-reference')?.focus();
+    return true;
+  };
+
   const handleStep2Next = () => {
+    if (rejectInvalidRemarks()) return;
     if (totalAmount <= 0) {
       setErrorMessage(t.positive);
       return;
@@ -160,6 +171,7 @@ export const PaymentWizard: React.FC = () => {
   };
 
   const handleExecutePayment = () => {
+    if (rejectInvalidRemarks()) { setStep(2); return; }
     setIsProcessing(true);
     setErrorMessage('');
 
@@ -502,9 +514,12 @@ export const PaymentWizard: React.FC = () => {
                   type="text"
                   placeholder={t.referencePlaceholder}
                   value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  aria-invalid={!remarksValid}
+                  aria-describedby="wizard-payment-remarks-limit"
+                  onChange={(e) => { setNote(e.target.value); setErrorMessage(''); }}
                   className="w-full px-3 py-1.5 text-sm rounded border border-slate-300"
                 />
+                <p id="wizard-payment-remarks-limit" className={remarksValid?'mt-1 text-xs text-slate-600':'mt-1 text-xs text-rose-700'}>{paymentRemarksLimitMessage(language)}</p>
               </div>
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
@@ -546,24 +561,43 @@ export const PaymentWizard: React.FC = () => {
               <h3 className="font-serif-fraunces font-bold text-base text-slate-900 border-b border-slate-200 pb-2">
                 {t.review}
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="wizard-review-taxpayer">
+                <div className="min-w-0">
                   <span className="text-slate-500 block">{t.payer}:</span>
-                  <strong className="text-slate-900">{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</strong>
+                  <strong className="text-slate-900 break-words">{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</strong>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className="text-slate-500 block">{t.tin}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark">{taxpayerProfile.tin}</strong>
+                  <strong className="font-mono-plex text-taxpay-dark break-all">{taxpayerProfile.tin}</strong>
                 </div>
-                <div>
-                  <span className="text-slate-500 block">{t.year}:</span>
-                  <strong className="text-slate-900">{assessmentYear}</strong>
+                <div className="min-w-0">
+                  <span className="text-slate-500 block">{bn ? 'কর অঞ্চল' : 'Tax Zone'}:</span>
+                  <strong className="text-slate-900 break-words" data-testid="wizard-review-zone">{taxpayerProfile.taxZone?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
-                <div>
-                  <span className="text-slate-500 block">{t.headCode}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark">{formatSourceHeadSection(selectedHead?.economicCode)}{category === 'TAX_WITH_RETURN' && ` — ${bn ? selectedHead?.nameBn : selectedHead?.nameEn}`}</strong>
+                <div className="min-w-0">
+                  <span className="text-slate-500 block">{bn ? 'কর সার্কেল' : 'Tax Circle'}:</span>
+                  <strong className="text-slate-900 break-words" data-testid="wizard-review-circle">{taxpayerProfile.taxCircle?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
               </div>
+              <div className="unified-v3-review__table-wrap overflow-x-auto">
+                <TaxPayUnifiedTable className="unified-v3-review__table" data-testid="wizard-review-payment-table" aria-label={t.review}>
+                  <thead><tr><th>{t.headCode}</th><th>{t.year}</th><th>{bn ? 'পরিমাণ' : 'Amount'}</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td className="break-words">{formatSourceHeadSection(selectedHead?.economicCode)} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}</td>
+                      <td>{assessmentYear}</td>
+                      <td className="text-right tabular-nums">{formatCurrency(taxAmount, language)}</td>
+                    </tr>
+                    {([ [t.penalty, penaltyAmount], [t.surcharge, surchargeAmount], [t.interest, interestAmount] ] as const).filter(([,amount])=>amount>0).map(([label,amount])=>(
+                      <tr key={label}><td>{label}</td><td>{assessmentYear}</td><td className="text-right tabular-nums">{formatCurrency(amount,language)}</td></tr>
+                    ))}
+                  </tbody>
+                </TaxPayUnifiedTable>
+              </div>
+              {note !== '' && <div className="min-w-0">
+                <span className="text-slate-500 block">{bn ? 'পেমেন্টের মন্তব্য' : 'Payment Remarks'}:</span>
+                <p className="whitespace-pre-wrap break-words" data-testid="wizard-review-remarks">{note}</p>
+              </div>}
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                 <span className="font-bold text-sm text-slate-800">{t.remittance}:</span>

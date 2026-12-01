@@ -421,7 +421,7 @@ export const SecureWorkspace: React.FC = () => {
             {emailCodeMessage&&<p role="alert" className="text-sm text-taxpay-error">{emailCodeMessage}</p>}
             <UiButton type="button" onClick={()=>void verifyEmailCode()}
               disabled={busy||!isCompleteEmailOneTimeCode(emailCode)}>
-              {busy?(bn?'যাচাই হচ্ছে…':'Verifying…'):(bn?'কোড যাচাই ও সাইন ইন':'Verify code and sign in')}
+              {busy?(bn?'যাচাই হচ্ছে…':'Verifying…'):(bn?'কোড যাচাই ও সাইন ইন':'Verify code and Login')}
             </UiButton>
           </section>}
         </form>

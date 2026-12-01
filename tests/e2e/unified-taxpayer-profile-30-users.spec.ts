@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {DEMO_USERS,DEMO_USER_IDS} from '../../src/data/demoUsers';
-import {TAXPAYER_PROFILE_FIELD_ORDER} from '../../src/contracts/taxpayerProfileFieldLayout';
+import {TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER} from '../../src/contracts/taxpayerProfileFieldLayout';
 
 /** UI contract only: a mock preview capability keeps this test independent
  * of hosted SQL, Auth and any financial activity. Production ownership is
@@ -18,10 +18,10 @@ async function openPreviewProfile(page:import('@playwright/test').Page,id:string
   await page.goto('/?action=account_profile');
 }
 
-test('all 30 preview accounts use the exact same User1-approved 24-field profile template',async({page},info)=>{
+test('all 30 preview accounts use the exact same approved 21-field profile template',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Complete account parity matrix on desktop');
   test.setTimeout(180_000);
-  const expected=TAXPAYER_PROFILE_FIELD_ORDER.map(([field])=>field);
+  const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
   for(const id of DEMO_USER_IDS){
     await openPreviewProfile(page,id);
     const template=page.getByTestId('taxpayer-unified-profile-page');
@@ -32,9 +32,11 @@ test('all 30 preview accounts use the exact same User1-approved 24-field profile
     await expect(profile.locator('[data-profile-field="taxpayerName"]')).toContainText(DEMO_USERS[id].nameEn);
     expect(await profile.locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-profile-field'))),
       'exact same ordered fields for '+id).toEqual(expected);
-    for(const card of ['profile-personal-card','profile-contact-card','profile-jurisdiction-card','profile-certificate-card']){
+    for(const card of ['profile-personal-card','profile-contact-card','profile-certificate-card']){
       await expect(profile.getByTestId(card)).toBeVisible();
     }
+    await expect(profile.getByTestId('profile-jurisdiction-card')).toHaveCount(0);
+    expect(await profile.getByTestId('user1-profile-summary').locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-profile-field')))).toEqual(['tinType','taxesCircle','taxesZone','registeredOn','lastLoginAt']);
     if(id!=='user1'){
       await expect(profile).not.toContainText(DEMO_USERS.user1.nameEn);
       await expect(profile.locator('[data-profile-field="tin"]')).toContainText('Not available');
@@ -53,7 +55,7 @@ test('small screens and Bengali retain the identical profile grid without overfl
     await expect(template.getByRole('heading',{name:'করদাতা প্রোফাইল'})).toBeVisible();
     await expect(profile.getByText('অ্যাকাউন্ট: '+id)).toBeVisible();
     await expect(profile.locator('[data-profile-field="taxpayerName"]')).toContainText(DEMO_USERS[id].nameBn);
-    await expect(profile.locator('[data-profile-field]')).toHaveCount(24);
+    await expect(profile.locator('[data-profile-field]')).toHaveCount(21);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),
       'no horizontal overflow: '+id).toBeLessThanOrEqual(2);
   }

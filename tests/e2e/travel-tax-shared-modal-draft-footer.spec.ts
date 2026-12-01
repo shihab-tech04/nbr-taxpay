@@ -4,10 +4,10 @@ import {assertAccountDraftFooter} from './account-draft-footer-assertion';
 
 async function previewLogin(page:Page) {
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.getByRole('textbox',{name:'User ID'}).fill('user2');
   await login.getByLabel('Password',{exact:true}).fill('user2');
-  await login.getByRole('button',{name:'Sign In'}).click();
+  await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);
 }
 

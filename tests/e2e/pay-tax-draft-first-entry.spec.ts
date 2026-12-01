@@ -3,10 +3,10 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 
 test('signed-in Pay Tax offers saved drafts before original journey and restores the selected form', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user28');
   await login.getByLabel('Password', { exact: true }).fill('user28');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
 
   await page.goto('/?action=landing');
@@ -25,10 +25,11 @@ test('signed-in Pay Tax offers saved drafts before original journey and restores
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(2);
 
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'SELF');
-  const notice = dialog.locator('#guest-notice-ref');
-  await expect(notice).toBeEditable();
-  const marker = 'DRAFT-ENTRY-' + Date.now().toString();
-  await notice.fill(marker);
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
+  const email = dialog.locator('#guest-receipt-email');
+  await expect(email).toBeEditable();
+  const marker = 'DRAFT-ENTRY-' + Date.now().toString() + '@example.invalid';
+  await email.fill(marker);
   await dialog.getByRole('button', { name: 'Save Draft' }).click();
   await expect(dialog.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
   await expect(dialog.getByText('Draft saved to your account. You can continue in another browser.')).toHaveCount(0);
@@ -128,7 +129,8 @@ test('signed-in Pay Tax offers saved drafts before original journey and restores
   await savedList.locator('[data-draft-id]').first().click();
 
   await expect(dialog.getByTestId('account-draft-entry')).toHaveCount(0);
-  await expect(dialog.locator('#guest-notice-ref')).toHaveValue(marker);
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
+  await expect(dialog.locator('#guest-receipt-email')).toHaveValue(marker);
   await expect(dialog.getByRole('button', { name: 'Save Draft' })).toBeVisible();
 
   // Re-entering a fresh payment remains the original journey even with drafts.
@@ -144,10 +146,10 @@ test('dashboard Pay Tax draft action typography uses body role in EN and BN at n
   test.skip(info.project.name !== 'desktop-1280', 'One session covers explicit mobile and desktop widths');
   test.setTimeout(120000);
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', {name: 'Sign In To Your Sohojkor Account'});
+  const login = page.getByRole('dialog', {name: 'Login to your sohojkor account'});
   await login.getByRole('textbox', {name: 'User ID'}).fill('user1');
   await login.getByLabel('Password', {exact: true}).fill('user1');
-  await login.getByRole('button', {name: 'Sign In'}).click();
+  await login.getByRole('button', {name: 'Login'}).click();
   await expect(login).toHaveCount(0);
   for (const width of [320, 375, 786, 1280]) {
     for (const lang of ['en', 'bn']) {

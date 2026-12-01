@@ -22,7 +22,7 @@ test('approved Sohojkor branding stays consistent across public and taxpayer she
   await setWorkspaceLanguage(page, 'en');
   await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'Sohojkor');
   await page.goto('/?action=office_login&lang=en');
-  await expect(page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Login to your sohojkor account' })).toBeVisible();
 });
 
 test('last published Sohojkor logo remains approved across desktop and mobile', async ({ page }) => {

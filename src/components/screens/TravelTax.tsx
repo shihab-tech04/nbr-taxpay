@@ -1309,6 +1309,9 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
                     <div><dt>{tr('Travel','ভ্রমণ')}</dt><dd>{mode === 'LAND' ? tr('By land','স্থলপথে') : tr('By water','নৌপথে')}</dd></div>
                     <div><dt>{tr('Departure port','যাত্রা বন্দর')}</dt><dd>{selectedPort}</dd></div>
                     <div><dt>{tr('Destination / date','গন্তব্য / তারিখ')}</dt><dd>{destination} / {travelDate}</dd></div>
+                    <div><dt>{tr('Tax Zone','কর অঞ্চল')}</dt><dd>{tr('Not available','পাওয়া যায়নি')}</dd></div>
+                    <div><dt>{tr('Tax Circle','কর সার্কেল')}</dt><dd>{tr('Not available','পাওয়া যায়নি')}</dd></div>
+                    <div><dt>{tr('Assessment Year','করবর্ষ')}</dt><dd>{TRAVEL_TAX_YEAR}</dd></div>
                   </dl>
                   <div className="unified-v3-review__table-wrap travel-flow__table-wrap taxpay-table-viewport">
                     <TaxPayUnifiedTable className="unified-v3-review__table travel-flow__passenger-table taxpay-unified-table"

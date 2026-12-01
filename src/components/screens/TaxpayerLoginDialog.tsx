@@ -45,8 +45,8 @@ export function TaxpayerLoginFooter({ formId, disabled, language, paymentEntryLa
     :step==='success'
       ?(language==='bn'?'সাইন ইন হচ্ছে…':'Signing in…')
       :paymentEntryLabel
-        ?(language==='bn'?'কর পরিশোধ করতে সাইন ইন করুন':'Sign In to Pay Tax')
-        :(language==='bn'?'সাইন ইন':'Sign In');
+        ?(language==='bn'?'কর পরিশোধ করতে সাইন ইন করুন':'Login')
+        :(language==='bn'?'সাইন ইন':'Login');
   return <div className="tax-service-choice__actions taxpayer-login-actions">
     <button data-testid="taxpayer-login-submit" className="tax-service-choice__continue" type="submit" form={formId} disabled={disabled}>
       {label} <ArrowRight size={18} aria-hidden="true" />
@@ -193,7 +193,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
 
   const returnToCredentials=()=>{setStep('credentials');setOtpCode('');setError(null);};
 
-  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন` : `Sign In To Your ${taxpayerBrandName(language)} Account`;
+  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন` : 'Login to your sohojkor account';
   const content = <section className="taxpayer-login-dialog taxpayer-login-dialog--embedded">
       <form id={embedded ? 'taxpay-embedded-login-form' : 'taxpay-standalone-login-form'}
         data-demo-login-step={step} onSubmit={submit} noValidate>
@@ -259,7 +259,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         <div className="taxpayer-login-recovery-row">
           <p>{bn ? 'আপনার তথ্য ভুলে গেছেন?' : 'Forgot your details?'}</p>
           <button type="button" aria-expanded={showRecovery} aria-controls="taxpayer-login-recovery"
-            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover Account'}</button>
+            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover account'}</button>
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
           {bn ? `বর্তমান user1–${lastSelectableAccount} অ্যাকাউন্টগুলোর পাসওয়ার্ড তাদের ইউজার আইডির সমান।` : `For the current user1–${lastSelectableAccount} accounts, the password is the same as the User ID.`}
@@ -280,7 +280,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
             </div>
           </div>
           {embedded&&<button type="button" className="taxpayer-login-recovery-row"
-            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to sign in'}</button>}
+            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to Login'}</button>}
         </div>}
         {step==='success'&&<p className="text-sm font-semibold text-emerald-800" role="status" aria-live="polite">
           {bn?'সাইন ইন সফল হয়েছে। আপনার অ্যাকাউন্ট খোলা হচ্ছে…':'Sign-in successful. Opening your account…'}
@@ -301,7 +301,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
     title={title}
     onClose={close}
     onBack={step==='otp'?returnToCredentials:close}
-    backLabel={step==='otp'?(bn?'সাইন ইন-এ ফিরুন':'Back to sign in'):(bn ? 'ফিরুন' : 'Back')}
+    backLabel={step==='otp'?(bn?'সাইন ইন-এ ফিরুন':'Back to Login'):(bn ? 'ফিরুন' : 'Back')}
     closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
     className="taxpayer-login-modal"
     service="login"

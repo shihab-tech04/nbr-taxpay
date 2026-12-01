@@ -67,11 +67,20 @@ test('one combined receipt covers multiple TINs, survives response loss, and ret
   expect(remarks.length).toBeGreaterThan(20);
   const remarksInput=dialog.getByLabel('Payment Remarks / Invoice Reference (Optional)');
   await expect(remarksInput).not.toHaveAttribute('maxlength');
-  await expect(dialog.getByText('Maximum 4,000 characters')).toBeVisible();
-  const maximumRemarks = '😀'.repeat(4000);
-  await remarksInput.fill(maximumRemarks + '😀');
-  await expect(remarksInput).toHaveValue(maximumRemarks);
-  expect(Array.from(await remarksInput.inputValue())).toHaveLength(4000);
+  await expect(dialog.getByText('Maximum 450 characters')).toBeVisible();
+  for (const length of [449,450,451]) {
+    const text = '😀'.repeat(length);
+    await remarksInput.fill(text);
+    await expect(remarksInput).toHaveValue(text);
+    expect(Array.from(await remarksInput.inputValue())).toHaveLength(length);
+    if (length > 450) await expect(remarksInput).toHaveAttribute('aria-invalid','true');
+    else await expect(remarksInput).not.toHaveAttribute('aria-invalid','true');
+  }
+  await dialog.getByRole('button',{name:'Continue to payment channel'}).click();
+  await expect(remarksInput).toBeFocused();
+  await expect(remarksInput).toHaveValue('😀'.repeat(451));
+  await expect(dialog.getByRole('alert')).toContainText('Maximum 450 characters');
+  expect(calls).toHaveLength(0);
   await remarksInput.fill(remarks);
   await dialog.getByRole('button',{name:'Continue to payment channel'}).click();
   await expect(dialog.getByTestId('payment-review-remarks')).toContainText('Challan clarification for two taxpayers');

@@ -48,10 +48,10 @@ async function openSignedInPayment(page:Page,service='OTHER_TAX_PAYMENT'){
     return route.fallback();
   });
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.getByRole('textbox',{name:'User ID'}).fill('user1');
   await login.getByLabel('Password',{exact:true}).fill('user1');
-  await login.getByRole('button',{name:'Sign In'}).click();
+  await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
@@ -126,11 +126,11 @@ test('approval service outage cannot block a saved beneficiary',async({page})=>{
   await dialog.getByRole('button',{name:'Continue to purpose & amount'}).click();
   await expect(dialog.getByTestId('other-tax-batch')).toBeVisible();
 });
-test('optional NBR reference does not block a valid saved 12-digit TIN',async({page})=>{
+test('removed NBR reference is not required for a valid saved 12-digit TIN',async({page})=>{
   await mockSavedBeneficiaries(page,false,true);await mockAuthorizations(page,null);
   const dialog=await openSignedInPayment(page);
   await dialog.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select Meghna Trading Ltd.'}).check();
-  await dialog.locator('#guest-notice-ref').fill('PN-2026-000392');
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
   await dialog.getByRole('button',{name:'Continue to purpose & amount'}).click();
   await expect(dialog.getByTestId('other-tax-batch')).toBeVisible();
 });

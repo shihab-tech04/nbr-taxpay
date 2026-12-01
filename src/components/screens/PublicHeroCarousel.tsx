@@ -345,7 +345,11 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
 
   useEffect(() => {
     if (paused || prefersReducedMotion || isHovered || hasFocus || isSwiping || !isDocumentVisible) return;
-    const timer = window.setTimeout(goNext, AUTOPLAY_INTERVAL_MS);
+    // A media preference change can arrive before React processes its change event.
+    // Recheck the browser preference at execution time to prevent a queued rotation.
+    const timer = window.setTimeout(() => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) goNext();
+    }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearTimeout(timer);
   }, [activeIndex, goNext, hasFocus, isDocumentVisible, isHovered, isSwiping, paused, prefersReducedMotion]);
 
@@ -400,8 +404,15 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
     const index = Math.min(activeIndex, Math.max(0, slides.length - 1));
     const current = slides[index];
     const fixed = slides.find(slide => !slide.serviceCode) ?? fallbackSlides[0];
-    const heading = bn ? fixed.headingBn : fixed.headingEn;
-    const mobileHeading = bn ? fixed.mobileHeadingBn : fixed.mobileHeadingEn;
+    // Home 2's approved introductory title replaces only retired default copy.
+    // Preserve deliberately published custom CMS headings and the shared original carousel.
+    const normalizeHeading = (value: string) =>
+      !value?.trim() || (bn
+        ? ['কর পরিশোধে আর বিভ্রান্তি নয়।', 'কর পরিশোধ সহজ করুন', 'কর পরিশোধ'].includes(value.trim())
+        : ['Tax payments, without the confusion', 'Pay tax with confidence', 'Tax payments'].includes(value.trim()))
+        ? (bn ? 'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন' : 'Pay and Manage Your Taxes Digitally') : value;
+    const heading = normalizeHeading(bn ? fixed.headingBn : fixed.headingEn);
+    const mobileHeading = normalizeHeading(bn ? fixed.mobileHeadingBn : fixed.mobileHeadingEn);
     const action = incomeTaxHeroAction(bn ? fixed.actionBn : fixed.actionEn, bn);
     const controls = slides.length > 1 && (
       <div className="home2-slider2__controls" role="group"
@@ -447,7 +458,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
             <h1>{slides.length ? <>
               <span className="home2-slider2__desktop-copy">{heading}</span>
               <span className="home2-slider2__mobile-copy">{mobileHeading}</span>
-            </> : (bn ? 'কর পরিশোধ' : 'Tax payments')}</h1>
+            </> : normalizeHeading('')}</h1>
             <p>{slides.length ? <>
               <span className="home2-slider2__desktop-copy">{bn ? fixed.descriptionBn : fixed.descriptionEn}</span>
               <span className="home2-slider2__mobile-copy">{bn ? fixed.mobileDescriptionBn : fixed.mobileDescriptionEn}</span>
@@ -455,8 +466,6 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
             <div className="home2-slider2__actions">
               <button type="button" data-testid="home2-pay" className="home2-slider2__pay home2-press"
                 onClick={() => onPayTax()}><WalletCards size={18} aria-hidden="true"/>{slides.length ? action : incomeTaxHeroAction(undefined, bn)}</button>
-              <button type="button" data-testid="home2-other" className="home2-slider2__other home2-press"
-                onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
             </div>
             {!slides.length && bannerStatus === 'unavailable' && <button type="button"
               className="home2-slider2__retry" onClick={() => { setBannerStatus('loading'); setRetryNonce(n => n + 1); }}>

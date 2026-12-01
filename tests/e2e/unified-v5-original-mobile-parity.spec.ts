@@ -11,7 +11,7 @@ test('unified v5 mobile footer has one primary action and preserves calculation 
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   const walkIn=dialog.getByRole('button',{name:'Walk-in Payment'});
-  const signIn=dialog.getByRole('button',{name:'Sign In to Pay Tax'});
+  const signIn=dialog.getByRole('button',{name:'Login'});
   const entryFooter=dialog.locator('.taxpay-unified-entry__actions');
   await expect(entryFooter.locator('.taxpay-unified-entry__divider')).toContainText('OR');
   await expect(walkIn).toHaveCSS('min-height','48px');
@@ -114,7 +114,7 @@ test('unified v5 Final Preview stacks rows and retains only the payment CTA',asy
   await page.locator('.public-benefits__item[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   const walkIn=dialog.getByRole('button',{name:'Walk-in Payment'});
-  const signIn=dialog.getByRole('button',{name:'Sign In to Pay Tax'});
+  const signIn=dialog.getByRole('button',{name:'Login'});
   const entryFooter=dialog.locator('.taxpay-unified-entry__actions');
   await expect(entryFooter.locator('.taxpay-unified-entry__divider')).toContainText('OR');
   await expect(walkIn).toHaveCSS('min-height','48px');

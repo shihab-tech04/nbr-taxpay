@@ -6,10 +6,10 @@ test('authorization request uses Add taxpayer and inline Cancel, never a large C
     status:200, contentType:'application/json', body:JSON.stringify({success:true,data:[]})
   }));
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.getByRole('textbox',{name:'User ID'}).fill('user1');
   await login.getByRole('textbox',{name:'Password'}).fill('user1');
-  await login.getByRole('button',{name:'Sign In'}).click();
+  await login.getByRole('button',{name:'Login'}).click();
   // Offline layout fixture only: the hosted demo consent API separately
   // verifies that this fabricated capability is not valid for any account.
   await page.evaluate(() => {

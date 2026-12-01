@@ -38,20 +38,21 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox', { name: 'User ID' }).fill(id);
     await page.getByLabel('Password', { exact: true }).fill(id);
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=guest');
     await expect(page.getByRole('button', { name: 'Save Draft', exact: true })).toBeVisible();
     // The approved form intentionally starts with no payer relationship chosen.
-    // Select self before using the receipt-reference input; do not bypass this UX gate.
+    // Select self before using the receipt-email input; do not bypass this UX gate.
     await page.locator('#guest-payer-self').check();
-    await expect(page.locator('#guest-notice-ref')).toBeVisible();
+    await expect(page.locator('#guest-notice-ref')).toHaveCount(0);
+    await expect(page.locator('#guest-receipt-email')).toBeVisible();
     return page;
   };
   try {
     const a = await open(accounts.owner);
     const marker = 'CROSS-BROWSER-DRAFT-' + Date.now();
-    await a.locator('#guest-notice-ref').fill(marker);
+    await a.locator('#guest-receipt-email').fill(marker + '@example.invalid');
     await a.getByRole('button', { name: 'Save Draft', exact: true }).click();
     await expect(a.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
     await expect(a.getByText('Draft saved to your account. You can continue in another browser.')).toHaveCount(0);
@@ -67,7 +68,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await firstCard.getByRole('button', { name: 'Continue' }).click();
     const restoredModal = dashboard.getByRole('dialog', { name: 'Pay Tax' });
     // The unified account editor revalidates the taxpayer before presenting
-    // the restored reference in Final Preview, not in the legacy identity step.
+    // the restored receipt email in Final Preview, not in the legacy identity step.
     await expect(restoredModal).toHaveClass(/taxpay-v5-locked/);
     await expect(restoredModal.getByTestId('unified-account-own').getByRole('checkbox')).toBeChecked();
     await expect(restoredModal.locator('.taxpay-modal__subtitle')).toHaveText('Signed-in Payment');
@@ -75,7 +76,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await expect(restoredModal.locator('#guest-assessment-year')).toBeVisible();
     await restoredModal.locator('#guest-tax-amount').fill('125');
     await restoredModal.getByRole('button',{name:'Continue to Final Preview'}).click();
-    await expect(restoredModal.locator('#guest-notice-ref')).toHaveValue(marker);
+    await expect(restoredModal.locator('#guest-receipt-email')).toHaveValue(marker + '@example.invalid');
     await restoredModal.getByRole('button', { name: 'Close payment services' }).click();
     const exitPrompt = restoredModal.getByRole('alertdialog');
     await expect(exitPrompt).toBeVisible();
@@ -182,30 +183,30 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await b.locator('.payment-form-draft-controls__open').click();
     await expect(b.getByRole('button', { name: 'Continue', exact: true }).first()).toBeVisible();
     await b.getByRole('button', { name: 'Continue', exact: true }).first().click();
-    await expect(b.locator('#guest-notice-ref')).toHaveValue(marker);
-    await b.locator('#guest-notice-ref').fill(marker + '-UPDATED');
+    await expect(b.locator('#guest-receipt-email')).toHaveValue(marker + '@example.invalid');
+    await b.locator('#guest-receipt-email').fill(marker + '-UPDATED@example.invalid');
     await b.getByRole('button', { name: 'Save Draft', exact: true }).click();
     await expect(b.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
     await expect(b.getByText('Draft saved to your account. You can continue in another browser.')).toHaveCount(0);
 
     // Browser A is still at the older revision; no silent loss of Browser B's changes.
-    await a.locator('#guest-notice-ref').fill(marker + '-STALE');
+    await a.locator('#guest-receipt-email').fill(marker + '-STALE@example.invalid');
     await a.getByRole('button', { name: 'Save Draft', exact: true }).click();
     await expect(a.getByRole('alert').filter({ hasText: /changed in another session/ })).toBeVisible();
     // F-079: the newer saved revision stays intact, and the payer can
     // explicitly open that version instead of overwriting it from stale form data.
     await expect(a.getByRole('button', { name: 'Save my edits as a new draft' })).toBeVisible();
     await a.getByRole('button', { name: 'Open latest saved version' }).click();
-    await expect(a.locator('#guest-notice-ref')).toHaveValue(marker + '-UPDATED');
+    await expect(a.locator('#guest-receipt-email')).toHaveValue(marker + '-UPDATED@example.invalid');
     await expect(a.getByRole('button', { name: 'Save my edits as a new draft' })).toHaveCount(0);
 
     const unrelated = await open(accounts.other);
     await unrelated.locator('.payment-form-draft-controls__open').click();
     await expect(unrelated.getByText('Payment draft', { exact: true })).toHaveCount(0);
-    await expect(unrelated.locator('#guest-notice-ref')).not.toHaveValue(marker + '-UPDATED');
+    await expect(unrelated.locator('#guest-receipt-email')).not.toHaveValue(marker + '-UPDATED@example.invalid');
 
     // Separate owner: dashboard Delete is a two-action confirmation and persists.
-    await unrelated.locator('#guest-notice-ref').fill('DASHBOARD-DELETE-' + Date.now());
+    await unrelated.locator('#guest-receipt-email').fill('DASHBOARD-DELETE-' + Date.now() + '@example.invalid');
     await unrelated.getByRole('button', { name: 'Save Draft' }).click();
     await expect(unrelated.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
     await unrelated.goto('/?action=taxpayer_home');
@@ -260,7 +261,7 @@ test('payment form drafts survive another browser and retain multiline challan r
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox', { name: 'User ID' }).fill(owner);
     await page.getByLabel('Password', { exact: true }).fill(owner);
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     return { context, page };
   };
@@ -328,7 +329,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
     await page.getByLabel('Password', { exact: true }).fill('user1');
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.getByRole('button', { name: 'Login', exact: true }).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
 
@@ -336,7 +337,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await page.goto('/?action=guest');
     await page.locator('#guest-payer-self').check();
     const marker = 'USER1-OVERVIEW-DRAFT-' + Date.now();
-    await page.locator('#guest-notice-ref').fill(marker);
+    await page.locator('#guest-receipt-email').fill(marker + '@example.invalid');
     await page.getByRole('button', { name: 'Save Draft', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Draft Saved' })).toBeVisible();
 
@@ -369,7 +370,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await expect(payment.locator('#guest-assessment-year')).toBeVisible();
     await payment.locator('#guest-tax-amount').fill('125');
     await payment.getByRole('button',{name:'Continue to Final Preview'}).click();
-    await expect(payment.locator('#guest-notice-ref')).toHaveValue(marker);
+    await expect(payment.locator('#guest-receipt-email')).toHaveValue(marker + '@example.invalid');
     await expect(cards).toBeVisible();
     await expect(cards.locator('[data-draft-id]')).toHaveCount(countBefore);
     if (page.viewportSize()!.width > 900) await expect(desktopPay).toBeVisible();
@@ -566,10 +567,9 @@ for (const language of ['en', 'bn'] as const) {
     const beneficiaryPicker = payer.getByTestId('saved-beneficiary-picker');
     await expect(beneficiaryPicker).toContainText('Local Draft Beneficiary');
     await beneficiaryPicker.locator('input[type="radio"]').check();
-    await expect(payer.locator('#guest-notice-ref')).toBeVisible();
+    await expect(payer.locator('#guest-notice-ref')).toHaveCount(0);
     await expect(payer.locator('#guest-phone')).toBeVisible();
     await expect(payer.locator('#guest-receipt-email')).toBeVisible();
-    await payer.locator('#guest-notice-ref').fill(marker);
     await payer.locator('#guest-phone').fill(receiptPhone);
     await payer.locator('#guest-receipt-email').fill(receiptEmail);
     await payer.getByRole('button', { name: bn ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to Payment Head', exact: true }).click();
@@ -581,6 +581,7 @@ for (const language of ['en', 'bn'] as const) {
     await availableHead.check();
     await payer.locator('#guest-assessment-year').selectOption('2025-26');
     await payer.locator('#guest-tax-amount').fill('125.75');
+    await payer.locator('#guest-payment-remarks').fill(marker);
     await payer.getByRole('button', { name: saveLabel, exact: true }).click();
     await expect(payer.getByRole('button', { name: savedLabel, exact: true })).toBeVisible();
 
@@ -589,7 +590,7 @@ for (const language of ['en', 'bn'] as const) {
     const draftId = firstRows[0].id;
     expect(firstRows[0]).toMatchObject({ owner_uid: owner.id, revision: 1 });
     expect(firstRows[0].form_payload).toMatchObject({
-      category: 'ADVANCE_TAX', step: 2, noticeReference: marker, forSelf: false, tin: '012345678901',
+      category: 'ADVANCE_TAX', step: 2, paymentRemarks: marker, forSelf: false, tin: '012345678901',
       otherTaxpayerName: 'Local Draft Beneficiary', phone: receiptPhone, receiptEmail,
       incomeTaxType: 'NON_COMPANY', assessmentYear: '2025-26', selectedHeadIds: [selectedHeadId],
       amountInputs: { [selectedHeadId]: '125.75' },
@@ -598,14 +599,15 @@ for (const language of ['en', 'bn'] as const) {
     // A separate fresh form creates a sibling draft for the same owner. The
     // later discard must remove only the selected draft, never this sibling.
     const sibling = await open(owner.session, 'guest');
-    const siblingMarker = marker + '-SIBLING';
+    const siblingMarker = marker + '-SIBLING@example.invalid';
     await sibling.locator('#guest-payer-self').check();
-    await sibling.locator('#guest-notice-ref').fill(siblingMarker);
+    await expect(sibling.locator('#guest-notice-ref')).toHaveCount(0);
+    await sibling.locator('#guest-receipt-email').fill(siblingMarker);
     await sibling.getByRole('button', { name: saveLabel, exact: true }).click();
     await expect(sibling.getByRole('button', { name: savedLabel, exact: true })).toBeVisible();
     const siblingRows = await readRows(owner.session, { owner_uid: 'eq.' + owner.id });
     expect(siblingRows).toHaveLength(2);
-    const siblingDraft = siblingRows.find(row => row.form_payload.noticeReference === siblingMarker);
+    const siblingDraft = siblingRows.find(row => row.form_payload.receiptEmail === siblingMarker);
     expect(siblingDraft).toMatchObject({ owner_uid: owner.id, revision: 1 });
     expect(siblingDraft?.id).not.toBe(draftId);
 
@@ -620,6 +622,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(modal.locator('#guest-income-type-NON_COMPANY')).toBeChecked();
     await expect(modal.locator('#guest-head-' + selectedHeadId)).toBeChecked();
     await expect(modal.locator('#guest-tax-amount')).toHaveValue('125.75');
+    await expect(modal.locator('#guest-payment-remarks')).toHaveValue(marker);
 
     // The approved embedded Pay Tax modal retains the payer relationship from the
     // draft entry. Its relationship selector is not duplicated inside this step.
@@ -629,7 +632,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(modal.locator('[data-payer-relationship]')).toHaveCount(0);
     await expect(modal.locator('.taxpay-modal__subtitle')).toContainText(
       bn ? 'অন্য করদাতার কর পরিশোধে সহায়তা করুন' : 'Facilitate another taxpayer’s payment');
-    await expect(modal.locator('#guest-notice-ref')).toHaveValue(marker);
+    await expect(modal.locator('#guest-notice-ref')).toHaveCount(0);
     await expect(modal.locator('#guest-phone')).toHaveValue(receiptPhone);
     await expect(modal.locator('#guest-receipt-email')).toHaveValue(receiptEmail);
     const restoredPicker = modal.getByTestId('saved-beneficiary-picker');
@@ -650,7 +653,7 @@ for (const language of ['en', 'bn'] as const) {
     expect(updatedRows).toHaveLength(1);
     expect(updatedRows[0]).toMatchObject({ id: draftId, owner_uid: owner.id, revision: 2 });
     expect(updatedRows[0].form_payload).toMatchObject({
-      category: 'ADVANCE_TAX', step: 2, noticeReference: marker, forSelf: false, tin: '012345678901',
+      category: 'ADVANCE_TAX', step: 2, paymentRemarks: marker, forSelf: false, tin: '012345678901',
       otherTaxpayerName: 'Local Draft Beneficiary', phone: receiptPhone, receiptEmail,
       incomeTaxType: 'NON_COMPANY', assessmentYear: '2025-26', selectedHeadIds: [selectedHeadId],
       amountInputs: { [selectedHeadId]: '126.75' },
@@ -658,7 +661,10 @@ for (const language of ['en', 'bn'] as const) {
 
     // The first browser retains revision 1; a stale update must be rejected.
     await payer.getByRole('button', { name: bn ? 'পূর্ববর্তী ধাপ' : 'Back', exact: true }).click();
-    await payer.locator('#guest-notice-ref').fill(marker + '-STALE');
+    await expect(payer.locator('#guest-notice-ref')).toHaveCount(0);
+    await expect(payer.locator('#guest-receipt-email')).toHaveValue(receiptEmail);
+    await payer.getByRole('button', { name: bn ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to Payment Head', exact: true }).click();
+    await payer.locator('#guest-payment-remarks').fill(marker + '-STALE');
     await payer.getByRole('button', { name: saveLabel, exact: true }).click();
     await expect(payer.getByRole('alert').filter({ hasText: /changed in another session/ })).toBeVisible();
     const afterConflict = await readRows(owner.session, { owner_uid: 'eq.' + owner.id, id: 'eq.' + draftId });
@@ -666,14 +672,14 @@ for (const language of ['en', 'bn'] as const) {
 
     // F-079: preserve browser A's edits as a SEPARATE revision-1 draft.
     // Browser B's newer revision-2 original must remain exactly as stored.
-    await expect(payer.locator('#guest-notice-ref')).toHaveValue(marker + '-STALE');
+    await expect(payer.locator('#guest-payment-remarks')).toHaveValue(marker + '-STALE');
     const forkLabel = bn ? 'আমার পরিবর্তন নতুন খসড়ায় রাখুন' : 'Save my edits as a new draft';
     await payer.getByRole('button', { name: forkLabel, exact: true }).click();
     await expect(payer.getByRole('button', { name: savedLabel, exact: true })).toBeVisible();
     const allAfterFork = await readRows(owner.session, { owner_uid: 'eq.' + owner.id });
     const fork = allAfterFork.find(row => row.id !== draftId && row.id !== siblingDraft!.id);
     expect(fork).toMatchObject({ owner_uid: owner.id, revision: 1 });
-    expect(fork?.form_payload.noticeReference).toBe(marker + '-STALE');
+    expect(fork?.form_payload.paymentRemarks).toBe(marker + '-STALE');
     expect(allAfterFork.find(row => row.id === draftId)?.form_payload.amountInputs)
       .toEqual({ [selectedHeadId]: '126.75' });
 
@@ -718,7 +724,7 @@ for (const language of ['en', 'bn'] as const) {
     expect(remainingRows).toHaveLength(2);
     expect(remainingRows.find(row => row.id === siblingDraft!.id))
       .toMatchObject({ id: siblingDraft!.id, owner_uid: owner.id, revision: 1 });
-    expect(remainingRows.find(row => row.id === fork!.id)?.form_payload.noticeReference)
+    expect(remainingRows.find(row => row.id === fork!.id)?.form_payload.paymentRemarks)
       .toBe(marker + '-STALE');
     const forkCard = cards.locator('[data-draft-id="' + fork!.id + '"]');
     await expect(forkCard).toBeVisible();

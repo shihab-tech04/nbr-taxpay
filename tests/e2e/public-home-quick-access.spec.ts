@@ -20,7 +20,7 @@ test('All Tax Payments benefit opens the approved parallel chooser', async ({ pa
   await expect(dialog.getByText('User ID')).toBeVisible();
   await expect(dialog.getByText('Password', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Sign In to Pay Tax' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Login' })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
   await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer Information');
   await expect(dialog.getByRole('progressbar', { name: 'Payment progress' })).toHaveAttribute('aria-valuemax', '3');
@@ -736,6 +736,9 @@ test('Home keeps only All Tax Payments actionable in English and Bengali', async
       await page.goto('/?action=landing&lang=' + lang);
       const cells = page.locator('.public-benefits__item');
       await expect(cells).toHaveCount(6);
+      await expect(cells.locator('.public-benefits__copy h3')).toHaveText(lang === 'en'
+        ? ['All tax payments', 'Tax certificates', 'Corrections & requests', 'Payment history', 'Pay again', 'Saved drafts']
+        : ['সব ধরনের কর পরিশোধ', 'কর সনদ', 'সংশোধন ও আবেদন', 'পেমেন্টের ইতিহাস', 'আবার পরিশোধ', 'সংরক্ষিত খসড়া']);
       await expect(cells.first()).toHaveJSProperty('tagName','BUTTON');
       for(let i=1;i<6;i++) await expect(cells.nth(i)).toHaveJSProperty('tagName','ARTICLE');
       await expect(page.locator('.public-benefits__heading button')).toHaveCount(0);

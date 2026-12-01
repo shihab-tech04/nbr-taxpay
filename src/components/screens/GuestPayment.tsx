@@ -35,15 +35,14 @@ import { PaymentJourneyFooter } from '../ui/PaymentJourneyFooter';
 import { TaxPayModalFooterTarget } from '../ui/TaxPayModal';
 import { parseGuestAmount, parseGuestMinorUnits, sumGuestAmounts, sumGuestMinorUnits, normalizeGuestAmountInput } from '../../services/guestAmount';
 import { paymentAmountRowColumns } from '../../services/paymentAmountLayout';
-import { resolvePaymentServiceAccess } from '../../services/paymentServiceAccessPolicy';
-import { findV11GuestNotice, type V11GuestNotice } from '../../services/v11GuestInput';
+import { findRestoredV11GuestNotice, type V11GuestNotice } from '../../services/v11GuestInput';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { AccountPaymentDraftControls } from '../ui/AccountPaymentDraftControls';
 import { deletePaymentFormDraft, isPaymentDraftService, type PaymentFormDraft, type PaymentDraftActor } from '../../services/accountPaymentFormDrafts';
 import { isOptionalReceiptEmailValid, normaliseReceiptEmail } from '../../services/receiptEmail';
 import { usePaymentAccountProfile } from '../../services/paymentAccountProfile';
 import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
-import { limitChallanRemarks } from '../../services/challanRemarks';
+import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import { getStorySessionId, persistSimulatedPayment, type StoryPaymentInput } from '../../services/simulatedPaymentStory';
 import { prepareCombinedOtherTaxPayment, saveCombinedOtherTaxRequest, loadCombinedOtherTaxRequest, clearCombinedOtherTaxRequest, fitsCombinedAllocationCapacity, MAX_COMBINED_ALLOCATIONS } from '../../services/otherTaxCombinedPayment';
@@ -144,7 +143,7 @@ const GUEST_COPY = {
   },
 } as const;
 
-type GuestErrorField = 'payerChoice' | 'tin' | 'payerName' | 'payerTin' | 'phone' | 'email' | 'noticeReference' | 'incomeTaxType' | 'headId' | 'assessmentYear' | 'taxAmount';
+type GuestErrorField = 'payerChoice' | 'tin' | 'payerName' | 'payerTin' | 'phone' | 'email' | 'noticeReference' | 'paymentRemarks' | 'incomeTaxType' | 'headId' | 'assessmentYear' | 'taxAmount';
 const ERROR_ID = 'guest-payment-error';
 
 type LifecycleStage = 'INITIATED' | 'AUTHORIZED' | 'ACS_REFERENCE_CREATED' | 'PROCESSING' | 'TREASURY_SETTLED' | 'NBR_LEDGER_POSTED' | 'CREDITED' | 'FAILED';
@@ -424,11 +423,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (forSelf === false && !signedInAccount && effectivePayerName.trim().length < 2) return false;
     if (otherBatch && forSelf === false && !signedInAccount && walkInPayerTin &&
       (!(unifiedFlow ? /^\d{12,13}$/ : /^\d{12}$/).test(walkInPayerTin) || !confirmedWalkInPayer)) return false;
-    const reference = noticeReference.trim();
-    if (reference && /^\d{12}$/.test(taxpayerTin) && !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection) {
-      const matched = findV11GuestNotice(taxpayerTin, reference);
-      if (!matched || matched.category !== category) return false;
-    }
     }
     return true;
   })();
@@ -511,7 +505,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     setWalkInPayerLookup(null); setWalkInPayerConfirmed(false); setWalkInPayerSearchedTin('');
     setOtherTaxpayerName(stringField('otherTaxpayerName')); setPhone(stringField('phone'));
     setReceiptEmail(stringField('receiptEmail')); setAssessmentYear(stringField('assessmentYear') || (initialReuse ? '' : '2026-27'));
+    // Preserve the original draft data; a hidden obsolete field must never block payment.
     setNoticeReference(stringField('noticeReference'));
+    setVerifiedReference(null);
     setPaymentRemarks(stringField('paymentRemarks'));
     setIncomeTaxType(saved.incomeTaxType === 'COMPANY' || saved.incomeTaxType === 'NON_COMPANY'
       ? saved.incomeTaxType : null);
@@ -708,7 +704,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (!errorField || !errorMessage) return;
     const id: Record<GuestErrorField, string> = {
       payerChoice: 'guest-payer-self', tin: invalidBatchTaxpayerId && invalidBatchTaxpayerId !== 'primary' ? `other-tax-tin-${invalidBatchTaxpayerId}` : 'guest-tin', payerName: 'guest-payer-name', payerTin: 'guest-payer-tin', phone: 'guest-phone', email: 'guest-receipt-email',
-      noticeReference: 'guest-notice-ref', incomeTaxType: 'guest-income-type-NON_COMPANY',
+      noticeReference: 'guest-notice-ref', paymentRemarks: 'guest-payment-remarks', incomeTaxType: 'guest-income-type-NON_COMPANY',
       headId: 'guest-head-static', assessmentYear: 'guest-assessment-year', taxAmount: errorHeadId && selectedHeadIds.length > 0 && selectedHeadIds[0] !== errorHeadId ? `guest-tax-amount-${errorHeadId}` : 'guest-tax-amount'
     };
     const control = document.getElementById(id[errorField]) ||
@@ -822,7 +818,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     ? otherTaxLines.map(line => line.amount)
     : selectedHeads.map(head => amountRawForHead(head.id)));
   const storyAmountSupported = storyAmountMinor !== null && storyAmountMinor > 0n && storyAmountMinor <= MAX_STORY_AMOUNT_MINOR;
-  const requiresNBRReference = resolvePaymentServiceAccess(category, 'MAKE_PAYMENT').requiresNBRReference;
   const otherTaxSummaryLineLabel = (line: OtherTaxAllocation, head = otherTaxAllocationHead(line.headId)): string => {
     const name = language === 'bn' ? head?.nameBn : head?.nameEn;
     if (!unifiedFlow) return `${head?.economicCode || ''} — ${name}`;
@@ -1061,19 +1056,12 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       setValidationError(language === 'bn' ? 'সঠিক ইমেইল ঠিকানা দিন অথবা খালি রাখুন।' : 'Enter a valid email address or leave it blank.', 'email');
       return false;
     }
-    // Preserve the existing optional sample-reference behavior for the older
-    // 12-digit v11 fixture tests. New 13-digit simulated payer profiles do not
-    // require a reference lookup or an authenticated account.
-    const reference = noticeReference.trim();
-    const shouldMatchSample = !!reference && /^\d{12}$/.test(taxpayerTin) && !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection;
-    const matched = shouldMatchSample ? findV11GuestNotice(taxpayerTin, reference) : null;
-    if (shouldMatchSample && (!matched || matched.category !== category)) {
-      setValidationError(language === 'bn' ? 'এই তথ্য নিশ্চিত করা যায়নি। টিআইএন ও রেফারেন্স মিলিয়ে দেখুন।' : 'We could not confirm these details. Check the TIN and reference.', 'noticeReference');
-      return false;
-    }
+    // Only recover a pre-existing, exactly matched legacy sample reference.
+    // New payments need no notice input and unmatched archived text cannot gate entry.
+    const matched = !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection
+      ? findRestoredV11GuestNotice(taxpayerTin, noticeReference, category) : null;
     setVerifiedReference(matched);
     if (matched) {
-      setNoticeReference(matched.reference);
       setAssessmentYear(matched.assessmentYear);
       setSelectedHeadIds(matched.defaultHeadId ? [matched.defaultHeadId] : []);
       setAmountInputs({});
@@ -1152,7 +1140,14 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     setStep(2);
   };
 
+  const validatePaymentRemarks = (): boolean => {
+    if (isPaymentRemarksValid(paymentRemarks)) return true;
+    setValidationError(paymentRemarksLimitMessage(language), 'paymentRemarks');
+    return false;
+  };
+
   const handleStep2Next = () => {
+    if (!unifiedFlow && !validatePaymentRemarks()) return;
     if (blockInvalidReturn()) return;
     if (otherBatch) {
       const invalid = otherTaxLines.find(line =>
@@ -1376,6 +1371,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   };
 
   const validateFinalPayerDetails = (): boolean => {
+    if (!validatePaymentRemarks()) return false;
     if (!/^01\d{9}$/.test(receiptPhone)) {
       setValidationError(language === 'bn'
         ? 'রসিদের জন্য ১১ সংখ্যার মোবাইল নম্বর দিন।'
@@ -1398,16 +1394,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         : 'Search and confirm the payer TIN, or leave it blank.', 'payerTin');
       return false;
     }
-    const ref = noticeReference.trim();
-    if (ref && /^\d{12}$/.test(taxpayerTin) && !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection) {
-      const matched = findV11GuestNotice(taxpayerTin, ref);
-      if (!matched || matched.category !== category) {
-        setValidationError(language === 'bn'
-          ? 'টিআইএন ও পেমেন্ট রেফারেন্স মিলিয়ে দেখুন।'
-          : 'Check the taxpayer TIN and payment reference.', 'noticeReference');
-        return false;
-      }
-    }
     clearValidationError();
     return true;
   };
@@ -1420,6 +1406,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       setStep(1);
       return;
     }
+    if (!unifiedFlow && !validatePaymentRemarks()) { setStep(2); return; }
     if (unifiedFlow && !validateFinalPayerDetails()) { setUnifiedCheckout(false); onCheckoutChange?.(false); return; }
     if (blockInvalidReturn()) { setUnifiedCheckout(false); onCheckoutChange?.(false); setStep(exclusiveReturnIssue === 'year' ? 2 : 1); return; }
     if (batchRecoveryError || isProcessing || !acknowledged || !paymentChannel || !paymentMethod ||
@@ -1439,6 +1426,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       const attemptId = crypto.randomUUID();
       const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
 
+      const paymentNoticeReference = verifiedReference?.tin === taxpayerTin && verifiedReference.category === category
+        ? verifiedReference.reference : '';
       const lineItems: PaymentLineItem[] = otherBatch ? otherTaxLines.map(line => {
         const head = line.headId === RETURN_HEAD_ID && unifiedFlow
           ? V11_PAYMENT_OPTIONS.find(option => option.id === RETURN_HEAD_ID)
@@ -1465,7 +1454,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           surchargeAmount: 0,
           interestAmount: 0,
           totalAmount: amount,
-          note: [noticeReference && `NBR reference: ${noticeReference.trim()}`, !isWithholdingMode && `Income tax type: ${incomeTaxType}`].filter(Boolean).join(' · ') || undefined
+          note: [paymentNoticeReference && `NBR reference: ${paymentNoticeReference}`, !isWithholdingMode && `Income tax type: ${incomeTaxType}`].filter(Boolean).join(' · ') || undefined
         };
       });
 
@@ -1496,7 +1485,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         taxpayerName: paymentParty.taxpayerName,
         receiptMobile: receiptPhone,
         receiptEmail: normaliseReceiptEmail(receiptEmail),
-        noticeReference: noticeReference.trim() || undefined,
+        noticeReference: paymentNoticeReference || undefined,
         paymentRemarks: paymentRemarks || undefined,
         isRepresentativePayment: forSelf !== true,
         representativeTin: undefined,
@@ -1537,7 +1526,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
             taxZone, taxCircle,
             receiptMobile: receiptPhone,
             receiptEmail: normaliseReceiptEmail(receiptEmail),
-            noticeReference,
+            noticeReference: paymentNoticeReference,
             ...(newReceipt.paymentRemarks ? { paymentRemarks: newReceipt.paymentRemarks } : {}),
             ...(newReceipt.paymentRemarks ? { challanRemarks: newReceipt.paymentRemarks } : {}),
             incomeTaxType,
@@ -1754,7 +1743,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           onBack={() => setShowReceiptDetails(false)}
           compactWalkInLayout={embedded}
           postReceiptInvitation={!unifiedFlow && embedded && completed && !officeMirrorPending && !signedInAccount && !skipPostPaymentLogin
-            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক সাইন ইন' : 'Optional sign in'}>
+            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক সাইন ইন' : 'Optional Login'}>
                 <div className="walkin-postpayment-login__copy">
                   <strong>{language === 'bn' ? 'আপনার পেমেন্ট রেকর্ড পরে দেখতে চান?' : 'Want easier access to your payment history?'}</strong>
                   <p>{language === 'bn'
@@ -1764,11 +1753,11 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                 <div className="walkin-postpayment-login__actions">
                   <button type="button" className="walkin-postpayment-login__signin"
                     onClick={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}>
-                    {language === 'bn' ? 'সাইন ইন' : 'Sign in'} <ArrowRight size={16} aria-hidden="true" />
+                    {language === 'bn' ? 'সাইন ইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                   <button type="button" className="walkin-postpayment-login__skip"
                     onClick={() => setSkipPostPaymentLogin(true)}>
-                    {language === 'bn' ? 'সাইন ইন ছাড়াই চালিয়ে যান' : 'Continue without signing in'}
+                    {language === 'bn' ? 'সাইন ইন ছাড়াই চালিয়ে যান' : 'Continue without Login'}
                   </button>
                 </div>
               </aside> : undefined}
@@ -1886,7 +1875,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   }
 
   const receiptEmailControl = (
-    <div className={forSelf === true ? 'payment-identity__email-field--full' : undefined}>
+    <div className="payment-identity__email-field--full">
       <label htmlFor="guest-receipt-email" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'ইমেইল ঠিকানা (ঐচ্ছিক)' : 'Email address (optional)'}</label>
       <input id="guest-receipt-email" type="email" inputMode="email" autoComplete="email"
         placeholder="name@example.com" maxLength={254} value={receiptEmail}
@@ -1901,7 +1890,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   // The same validated fields render in the original Step 1 or, for the
   // consolidated Home journey, in Step 3. No duplicate payer implementation.
   const payerReceiptFields = (<>
-              {(!ownAccountTax || !isWithholdingMode) && <div className={`payment-identity__receipt-row${ownAccountTax ? " payment-identity__receipt-row--account" : ""}`}>
+              {(!ownAccountTax || (!isWithholdingMode && !signedInProfile?.receiptMobile)) && <div className={`payment-identity__receipt-row${ownAccountTax ? " payment-identity__receipt-row--account" : ""}`}>
               {forSelf === false && !signedInAccount && <div>
                 <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{otherBatch ? (language === 'bn' ? 'আপনার নাম (পরিশোধকারী)' : 'Your name (payer)') : (language === 'bn' ? 'আপনার নাম (পরিশোধকারী)' : 'Your name (payer)')} *</label>
                 <input
@@ -1920,7 +1909,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               </div>}
 
 
-                {(!signedInAccount || !signedInProfile?.receiptMobile) && <div>
+                {(!signedInAccount || !signedInProfile?.receiptMobile) && <div className={forSelf === true || signedInAccount ? 'col-span-full' : undefined}>
                 <label htmlFor="guest-phone" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'রসিদের জন্য মোবাইল নম্বর' : 'Mobile number for receipt'} *</label>
                 <input
                   id="guest-phone"
@@ -1940,13 +1929,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
 
 
               {!ownAccountTax && forSelf !== true && receiptEmailControl}
-              {!isWithholdingMode && <div>
-                <label htmlFor="guest-notice-ref" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'NBR নোটিশ বা পেমেন্ট রেফারেন্স' : 'NBR notice or payment reference'} {requiresNBRReference ? '*' : (language === 'bn' ? '(ঐচ্ছিক)' : '(optional)')}</label>
-                <input id="guest-notice-ref" type="text" value={noticeReference} onChange={event => { clearReferenceSelection(); setNoticeReference(event.target.value); }} required={requiresNBRReference}
-                  aria-invalid={isFieldInvalid('noticeReference') || undefined} aria-describedby={errorDescription('noticeReference')}
-                  placeholder="PN-2026-000392" className="min-h-11 w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
-                {fieldError('noticeReference')}
-                </div>}
               {!ownAccountTax && forSelf === true && receiptEmailControl}
               </div>}
               {otherBatch && forSelf === false && !signedInAccount && <div data-testid="walkin-payer-tin">
@@ -2021,13 +2003,15 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           {copy.remarks}
         </label>
         <textarea id="guest-payment-remarks" rows={unifiedFlow ? 4 : 3} value={paymentRemarks}
-          aria-describedby="guest-payment-remarks-limit"
-          onChange={event => setPaymentRemarks(limitChallanRemarks(event.target.value))}
+          aria-invalid={!isPaymentRemarksValid(paymentRemarks) || undefined}
+          aria-describedby={errorDescription('paymentRemarks','guest-payment-remarks-limit')}
+          onChange={event => { setPaymentRemarks(event.target.value); if (isFieldInvalid('paymentRemarks')) clearValidationError(); }}
           placeholder={copy.remarksPlaceholder}
           className="min-h-24 w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary" />
-        <p id="guest-payment-remarks-limit" className="mt-1 text-xs text-slate-600">
-          {language === 'bn' ? 'সর্বোচ্চ ৪,০০০ অক্ষর' : 'Maximum 4,000 characters'}
+        <p id="guest-payment-remarks-limit" className={isPaymentRemarksValid(paymentRemarks) ? 'mt-1 text-xs text-slate-600' : 'mt-1 text-xs text-rose-700'}>
+          {paymentRemarksLimitMessage(language)}
         </p>
+        {fieldError('paymentRemarks')}
       </div>
     </section>
   );
@@ -2264,7 +2248,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                 {fieldError('payerChoice')}
               </fieldset>
             </PaymentFormSection> : null}
-            {forSelf !== null && !(unifiedFlow && otherBatch && !signedInAccount && forSelf === false) && <PaymentFormSection number={2} staticView={embedded} hideHeading={ownAccountTax} title={simpleOwnOtherTax ? (language === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer information') : signedInAccount && forSelf === false ? (language === 'bn' ? 'উপকারভোগী নির্বাচন' : 'Choose beneficiaries') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্টের তথ্য' : 'Account details') : otherBatch ? (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer details') : (language === 'bn' ? 'করদাতার পরিচয়' : 'Taxpayer identification')} description={simpleOwnOtherTax ? '' : signedInAccount && forSelf === false ? (language === 'bn' ? 'সংরক্ষিত তালিকা থেকে উপকারভোগী নির্বাচন করুন' : 'Select beneficiaries from your saved lists') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্ট থেকে আপনার করদাতার তথ্য দেখানো হচ্ছে' : 'Your taxpayer information is filled from your signed-in account') : otherBatch ? '' : (language === 'bn' ? 'করদাতার টিআইএন ও ঐচ্ছিক রেফারেন্স' : 'Taxpayer TIN and optional NBR reference')}>
+            {forSelf !== null && !(unifiedFlow && otherBatch && !signedInAccount && forSelf === false) && <PaymentFormSection number={2} staticView={embedded} hideHeading={ownAccountTax} title={simpleOwnOtherTax ? (language === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer information') : signedInAccount && forSelf === false ? (language === 'bn' ? 'উপকারভোগী নির্বাচন' : 'Choose beneficiaries') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্টের তথ্য' : 'Account details') : otherBatch ? (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer details') : (language === 'bn' ? 'করদাতার পরিচয়' : 'Taxpayer identification')} description={simpleOwnOtherTax ? '' : signedInAccount && forSelf === false ? (language === 'bn' ? 'সংরক্ষিত তালিকা থেকে উপকারভোগী নির্বাচন করুন' : 'Select beneficiaries from your saved lists') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্ট থেকে আপনার করদাতার তথ্য দেখানো হচ্ছে' : 'Your taxpayer information is filled from your signed-in account') : otherBatch ? '' : (language === 'bn' ? 'করদাতার টিআইএন' : 'Taxpayer TIN')}>
             
             {signedInBeneficiarySelection && <SavedBeneficiaryPicker key={beneficiaryRefreshKey} language={language} allowMultiple={otherBatch}
               selectedTins={(otherBatch ? batchTaxpayers : batchTaxpayers.slice(0,1)).map(person=>person.tin).filter(Boolean)}

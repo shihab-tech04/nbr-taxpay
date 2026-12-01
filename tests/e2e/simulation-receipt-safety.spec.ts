@@ -112,7 +112,30 @@ test('legacy wizard submits only a synthetic receipt', async ({ page }) => {
   await expect(progress.locator('li')).toHaveCount(4);
   await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Continue to amounts' }).click();
+  const remarks=page.locator('#wizard-payment-reference');
+  for(const length of [449,450,451]){
+    const value='ক'.repeat(length);
+    await remarks.fill(value);
+    await expect(remarks).toHaveValue(value);
+    await expect(remarks).toHaveAttribute('aria-invalid',String(length>450));
+  }
+  await page.getByRole('button', {name:'Continue to review'}).click();
+  await expect(remarks).toBeFocused();
+  await expect(remarks).toHaveValue('ক'.repeat(451));
+  await expect(page.locator('#wizard-payment-remarks-limit')).toContainText('450');
+  expect(submissions).toHaveLength(0);
+  await remarks.fill('ক'.repeat(450));
   await page.getByRole('button', { name: 'Continue to review' }).click();
+  const jurisdiction=page.getByTestId('wizard-review-taxpayer');
+  await expect(jurisdiction).toContainText('Tax Zone');
+  await expect(jurisdiction).toContainText('Tax Circle');
+  await expect(page.getByTestId('wizard-review-zone')).not.toBeEmpty();
+  await expect(page.getByTestId('wizard-review-circle')).not.toBeEmpty();
+  const reviewTable=page.getByTestId('wizard-review-payment-table');
+  await expect(reviewTable.getByRole('columnheader',{name:'Assessment year'})).toBeVisible();
+  await expect(reviewTable.locator('tbody')).toContainText('2026-27');
+  await expect(reviewTable.locator('tbody')).toContainText('25,000');
+  await expect(page.getByTestId('wizard-review-remarks')).toHaveText('ক'.repeat(450));
   await page.getByRole('button', { name: /Continue payment/ }).click();
   await expect(page.locator('.receipt-view')).toBeVisible();
   const receiptProgress = page.getByRole('list', { name: 'Payment steps' });

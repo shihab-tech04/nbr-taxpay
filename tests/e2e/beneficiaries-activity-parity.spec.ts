@@ -45,6 +45,7 @@ for(const language of ['en','bn'] as const){
     await expect(screen.getByText(t('For lists across devices, use your email account.',
       'সব ডিভাইসে একই তালিকা পেতে ইমেইল অ্যাকাউন্ট ব্যবহার করুন।'))).toHaveCount(0);
     await expect(screen.getByRole('button',{name:t('Sign in with email','ইমেইল দিয়ে সাইন ইন')})).toHaveCount(0);
+    await expect(screen.getByRole('button',{name:t('Login with email','ইমেইল দিয়ে সাইন ইন')})).toHaveCount(0);
     await expect(screen.getByRole('heading',{level:1,name:t('Beneficiaries','উপকারভোগী')})).toBeVisible();
     await expect(screen.getByRole('heading',{level:2,name:t('Beneficiary list','উপকারভোগীর তালিকা')})).toBeVisible();
     await screen.getByRole('button',{name:t('Filter','ফিল্টার'),exact:true}).click();
@@ -319,7 +320,7 @@ test('User1 loads beneficiary tags for overview and Activity, not Profile or Set
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect.poll(()=>addressBookReads).toBeGreaterThan(0);
   const initialOverviewReads=addressBookReads;
@@ -371,7 +372,7 @@ test('signed-in Activity shows new payments across assessment years immediately 
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await page.goto('/?action=history');
   const year=page.getByRole('combobox',{name:'Assessment year'});
@@ -435,7 +436,7 @@ for(const entry of ['row','profile','bulk'] as const){
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill('user1');
     await page.getByLabel('Password',{exact:true}).fill('user1');
-    await page.getByRole('button',{name:'Sign In',exact:true}).click();
+    await page.getByRole('button',{name:'Login',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=beneficiaries');
     const screen=page.getByTestId('beneficiaries-page');

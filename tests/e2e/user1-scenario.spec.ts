@@ -158,7 +158,7 @@ test('user1 unified profile displays all distinct TIN fields with no tabs, dupli
   if (process.env.VITE_SUPABASE_DISABLED === 'true') {
     // This Pages shard has no authenticated SQL/Edge source. Confirm the
     // private registration profile is never replaced by bundled reference
-    // values; the complete 24-field journey is exercised only with a real
+    // values; the complete 21-field presentation journey is exercised only with a real
     // capability-bound backend.
     await expect(content).toHaveCount(0);
     await expect(profile.getByRole('alert')).toContainText(
@@ -177,52 +177,47 @@ test('user1 unified profile displays all distinct TIN fields with no tabs, dupli
 
   await expect(profile.getByTestId('user1-profile-tin')).toHaveText('577*********');
   await expect(profile.getByRole('tab')).toHaveCount(0);
-  // All 24 source fields appear exactly once: name/TIN in the identity, the
-  // approved four-field summary, and the remaining fields in their sections.
+  // All 21 approved visible fields appear exactly once: name/TIN in the identity, the
+  // approved five-field summary, and the remaining fields in their sections.
   const rendered=await profile.locator('[data-profile-field]').evaluateAll(nodes=>
     nodes.map(node=>node.getAttribute('data-profile-field')));
-  expect(rendered).toHaveLength(24);
-  expect(new Set(rendered).size).toBe(24);
+  expect(rendered).toHaveLength(21);
+  expect(new Set(rendered).size).toBe(21);
   expect(rendered).toEqual([
-    'taxpayerName','tin','tinType','taxesCircle','registeredOn','lastLoginAt',
+    'taxpayerName','tin','tinType','taxesCircle','taxesZone','registeredOn','lastLoginAt',
     'taxpayerStatus','tinSubtype','userType','localTaxpayer',
     'mobileNumber','emailAddress','registeredAddress','currentAddress',
-    'taxesZone','taxesRange','district','country',
     'previousTin','certificateIssuedOn','certificateLastUpdatedOn','issuingOfficer',
     'taxOfficeAddress','taxOfficePhone'
   ]);
   await expect(profile.getByRole('tablist')).toHaveCount(0);
   await expect(profile.getByRole('button',{name:'View payment activity'})).toHaveCount(0);
   const cards=content.getByTestId('user1-profile-detail-columns');
-  await expect(cards.locator(':scope > div')).toHaveCount(4);
-  // Keep the approved top summary and jurisdiction grouping, with no repeated labels.
-  const jurisdiction=content.getByTestId('profile-jurisdiction-card');
-  for(const field of ['Taxes zone','Taxes range'])
-    await expect(jurisdiction.getByText(field,{exact:true})).toHaveCount(1);
+  await expect(cards.locator(':scope > div')).toHaveCount(3);
+  await expect(content.getByTestId('profile-jurisdiction-card')).toHaveCount(0);
   const profileSummary=profile.getByTestId('user1-profile-summary');
   // The shared minimum readable copy is 14px even for account identifiers and
-  // the four top-summary labels (all viewports and EN/BN typography).
+  // the five top-summary labels (all viewports and EN/BN typography).
   const identityLabel=profile.locator(':scope > section:first-child > div:first-child p').first();
   const labelSizes=await Promise.all([
     identityLabel.evaluate(element=>parseFloat(getComputedStyle(element).fontSize)),
     ...await profileSummary.locator(':scope > div > p:first-child')
       .evaluateAll(elements=>elements.map(element=>parseFloat(getComputedStyle(element).fontSize)))
   ]);
-  expect(labelSizes).toHaveLength(5);
+  expect(labelSizes).toHaveLength(6);
   for(const size of labelSizes)expect(size).toBeGreaterThanOrEqual(14);
 
   await expect(profileSummary.getByText('Previous TIN',{exact:true})).toHaveCount(0);
   await expect(content.getByTestId('profile-certificate-card').getByText('Previous TIN',{exact:true})).toHaveCount(1);
   if(info.project.name==='desktop-1280'){
     const personal=await content.getByTestId('profile-personal-card').boundingBox();
-    const tax=await jurisdiction.boundingBox();
     const contact=await content.getByTestId('profile-contact-card').boundingBox();
     const certificate=await content.getByTestId('profile-certificate-card').boundingBox();
-    expect(personal&&tax&&contact&&certificate).toBeTruthy();
-    expect(Math.abs(personal!.y-tax!.y)).toBeLessThanOrEqual(2);
-    expect(Math.abs(personal!.height-tax!.height)).toBeLessThanOrEqual(2);
-    expect(Math.abs(contact!.y-certificate!.y)).toBeLessThanOrEqual(2);
-    expect(Math.abs(contact!.height-certificate!.height)).toBeLessThanOrEqual(2);
+    expect(personal&&contact&&certificate).toBeTruthy();
+    expect(Math.abs(personal!.y-contact!.y)).toBeLessThanOrEqual(2);
+    expect(Math.abs(personal!.height-contact!.height)).toBeLessThanOrEqual(2);
+    expect(certificate!.y).toBeGreaterThanOrEqual(personal!.y+personal!.height);
+    expect(Math.abs(certificate!.width-(contact!.x+contact!.width-personal!.x))).toBeLessThanOrEqual(2);
     // Keep the established roomy profile spacing. Grid stretch may align card
     // borders, but must not compress card padding or distribute field rows.
     const spacing=await page.evaluate(()=>{
@@ -253,12 +248,12 @@ test('user1 unified profile displays all distinct TIN fields with no tabs, dupli
     expect(spacing.rowPadding).toBeGreaterThanOrEqual(12);
     expect(spacing.rowDisplay).toBe('grid');
   }
-  for(const section of ['Personal information','Contact and addresses','TIN registration and jurisdiction',
+  for(const section of ['Personal information','Contact and addresses',
     'Certificate details'])
     await expect(content.getByRole('heading',{name:section,exact:true})).toHaveCount(1);
   for(const field of ['Taxpayer status','TIN classification','User type','Local taxpayer',
     'Mobile number','Email address','Registered / permanent address','Current address',
-    'Taxes zone','Taxes range','District','Country','Previous TIN',
+    'Previous TIN',
     'Certificate issue date','Certificate last updated','Issuing tax officer','Tax office address',
     'Tax office phone']){
     await expect(content.getByText(field,{exact:true})).toHaveCount(1);
@@ -272,11 +267,11 @@ test('user1 unified profile displays all distinct TIN fields with no tabs, dupli
   await expect(content.getByText('Last account login',{exact:true})).toHaveCount(0);
   await expect(profile.getByRole('heading',{name:'Account information'})).toHaveCount(0);
   const summary=profile.getByTestId('user1-profile-summary');
-  await expect(summary.locator(':scope > div')).toHaveCount(4);
+  await expect(summary.locator(':scope > div')).toHaveCount(5);
   const summaryFields=await summary.locator(':scope > div').evaluateAll(nodes=>
     nodes.map(node=>node.getAttribute('data-profile-field')));
-  expect(summaryFields).toEqual(['tinType','taxesCircle','registeredOn','lastLoginAt']);
-  for(const field of ['TIN type','Taxes circle','Registered since','Last account login'])
+  expect(summaryFields).toEqual(['tinType','taxesCircle','taxesZone','registeredOn','lastLoginAt']);
+  for(const field of ['TIN type','Taxes circle','Tax Zone','Registered since','Last account login'])
     await expect(summary.getByText(field,{exact:true})).toHaveCount(1);
   await expect(summary).toContainText('11 Nov 2026, 11:23:40 AM');
   await expect(content).toContainText('Taxes Zone-12, Dhaka');

@@ -29,7 +29,7 @@ test('sample beneficiaries stay browser-scoped without an unsolicited sign-in ba
   assert.match(page,/const owner=user\?\.id\?\?null/);
   assert.match(page,/loadBeneficiaries\(owner,\{forceFresh:true\}\)/);
   assert.doesNotMatch(page,/owner=previewAccount|owner=demoUser|owner="user1"/);
-  assert.doesNotMatch(page,/beneficiaries-account-sync|For lists across devices|Sign in with email/);
+  assert.doesNotMatch(page,/beneficiaries-account-sync|For lists across devices|Sign in with email|Login with email/);
 });
 
 test('published payment picker uses the approved signed-in lists without email gate',()=>{
@@ -42,7 +42,7 @@ test('published payment picker uses the approved signed-in lists without email g
   assert.doesNotMatch(app,/verifiedOnly/);
   assert.match(login,/id="taxpayer-login-user-id"/);
   assert.match(login,/id="taxpayer-login-password"/);
-  assert.doesNotMatch(login,/supabase\.auth\.signInWithOtp|Sign in with email/);
+  assert.doesNotMatch(login,/supabase\.auth\.signInWithOtp|Sign in with email|Login with email/);
 });
 
 // The signed-in directory is account-scoped; legacy guest data and recovery

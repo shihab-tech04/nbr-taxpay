@@ -11,7 +11,7 @@ async function enterUser1(page:Page){
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 }
 
