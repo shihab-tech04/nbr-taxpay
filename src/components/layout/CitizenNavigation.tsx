@@ -9,7 +9,7 @@ const GiftTaxServiceModal = React.lazy(() => import('../screens/GiftTaxEntryModa
 
 type CitizenAction = { route: string; en: string; bn: string; category?: string };
 const guestLinks: CitizenAction[] = [
-  { route: 'landing', en: 'Home', bn: 'মূল পাতা' },
+  { route: 'home-2', en: 'Home', bn: 'মূল পাতা' },
   { route: 'verify', en: 'Payment Status', bn: 'পেমেন্টের অবস্থা' },
   { route: 'user_guide', category:'security', en: 'Help', bn: 'সহায়তা' }
 ];
@@ -87,7 +87,7 @@ export function CitizenNavigation() {
   const showNotifications = isTaxpayer;
   const notificationRoute = 'account_notifications';
   const inTransaction = transactionRoutes.has(currentRoute);
-  const home = isTaxpayer ? 'taxpayer_home' : 'landing';
+  const home = isTaxpayer ? 'taxpayer_home' : 'home-2';
   const links = isTaxpayer ? taxpayerLinks : guestLinks;
   const [scrollCompact, setCompact] = useState(false);
   // Signed-in taxpayers keep the approved mobile header, bottom dock and Pay
@@ -153,9 +153,8 @@ export function CitizenNavigation() {
     if (inTransaction && !window.confirm(bn
       ? 'আপনি কি এই পেমেন্ট ধাপ থেকে বের হবেন? এখন পর্যন্ত দেওয়া তথ্য হারিয়ে যাবে।'
       : 'Leave this payment step? The information entered so far will be lost.')) return;
-    // Keep the approved guest home route, but for a signed-in taxpayer the
-    // wordmark returns to the existing private dashboard.
-    go(home);
+    // Branding always returns to the public Homepage 2; Overview stays separate.
+    go('home-2');
   };
   useEffect(() => {
     // An identity change can occur without a route/userRole change.
@@ -241,7 +240,7 @@ export function CitizenNavigation() {
       className="citizen-nav-link">{label(item)}</button>
   );
   const menuAction = (item: CitizenAction) => {
-    const Icon = item.route === 'taxpayer_home' || item.route === 'landing' ? Home
+    const Icon = item.route === 'taxpayer_home' || item.route === 'home-2' ? Home
       : item.route === 'history' ? Activity : item.route === 'ledger' ? BookOpen
       : item.route === 'verify' ? Receipt : item.route === 'services' ? CreditCard
       : item.route === 'certificates' ? FileCheck2 : item.route === 'corrections' ? RotateCcw
@@ -316,7 +315,7 @@ export function CitizenNavigation() {
             aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}><Menu aria-hidden="true"/></button>
           {showNotifications && <button className="citizen-corner citizen-corner--top-right" onClick={() => go(notificationRoute)}
             aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-xs font-semibold" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
-          {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={() => go(home)}
+          {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={goHome}
             aria-label={bn ? 'মূল পাতা' : 'Home'}><Home aria-hidden="true"/></button>}
         </div>
       )}

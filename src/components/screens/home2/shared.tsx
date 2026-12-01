@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, 
 import { ArrowRight, FileText, ReceiptText, Search, Wallet, X } from 'lucide-react'
 import type { Copy } from './i18n'
 import { SiteLogo } from '../../layout/SiteLogo'
+import { Home2BrandLink } from './HeaderBrand'
 
 export type Home2Action = 'home' | 'original' | 'pay' | 'other' | 'login' | 'guide' | 'report' | 'help' | 'history' | 'certificates' | 'corrections' | 'again' | 'drafts' | 'status' | 'receipts' | 'security' | 'nbr'
 
@@ -28,7 +29,7 @@ export function useMediaQuery(query: string) {
 
 /** Reuse the same published Sohojkor artwork as the header. */
 export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  return <SiteLogo data-testid="home2-footer-sohojkor-logo" alt="সহজকর — আমার করেই গড়ব স্বদেশ" className={size === 'lg' ? 'block h-12 w-[144px] shrink-0 object-contain' : 'block h-10 w-[120px] shrink-0 object-contain'} />
+  return <Home2BrandLink className="block shrink-0"><SiteLogo data-testid="home2-footer-sohojkor-logo" alt="সহজকর — আমার করেই গড়ব স্বদেশ" className={size === 'lg' ? 'block h-12 w-[144px] shrink-0 object-contain' : 'block h-10 w-[120px] shrink-0 object-contain'} /></Home2BrandLink>
 }
 
 /** Shared Home 2 help disclosure. Keep the current guide and chat actions. */

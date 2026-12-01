@@ -416,9 +416,9 @@ test('Home 3 is reachable from the original footer and preserves existing paymen
   await expect(page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
   await page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Close payment services'}).click();
   await expect(home).toBeVisible();
-  await home.getByRole('link',{name:'Original Home',exact:true}).click();
-  await expect(page).toHaveURL(/action=landing/);
-  await expect(page.locator('.public-record-discovery')).toBeVisible();
+  await home.getByRole('link',{name:'National Board of Revenue home',exact:true}).click();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 test('Home 3 direct URL and Bengali translation retain the separate Home 2 route', async ({page})=>{
   await page.goto('/?action=home-3&lang=bn');
@@ -791,5 +791,29 @@ for (const width of [320,390,430]) {
       await header.getByRole('button').first().click();
       await expect(root).toHaveAttribute('lang',lang==='en'?'bn':'en');
     }
+  });
+}
+
+for (const lang of ['en','bn']) {
+  test('WS01 canonical Home actions and both logo targets: '+lang, async ({page})=>{
+    await page.goto('/?action=home-2&lang='+lang);
+    const root=page.getByTestId('home2-root');
+    await expect(root).toBeVisible();
+    for (const id of ['home2-nbr-logo','home2-sohojkor-logo','home2-footer-sohojkor-logo']) {
+      const logo=root.getByTestId(id);
+      await expect(logo.locator('xpath=ancestor::a[1]')).toHaveAttribute('href', /action=home-2/);
+      await logo.click();
+      await expect(root).toBeVisible();
+      await expect(page).toHaveURL(/action=home-2/);
+    }
+    await page.goto('/?action=incident&lang='+lang);
+    const brand=page.locator('.public-home-brand:visible, .citizen-brand:visible').first();
+    await expect(brand).toBeVisible();
+    await brand.click();
+    await expect(root).toBeVisible();
+    await expect(page).toHaveURL(/action=home-2/);
+    await page.goto('/?action=unknown-route&lang='+lang);
+    await expect(root).toBeVisible();
+    await expect(page.locator('.public-record-discovery')).toHaveCount(0);
   });
 }
