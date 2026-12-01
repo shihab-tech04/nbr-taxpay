@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DEMO_USERS } from '../src/data/demoUsers';
 import { sampleTinForUserNumber } from '../src/data/sampleTinSuggestions';
 import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel } from '../src/services/demoIncomeTaxType';
+import { demoTaxpayerFixtureForTin } from '../src/data/demoTaxpayerCatalogue';
 
 test('fictional User 2 and User 3 assignments are preserved independently of their roles', () => {
   assert.equal(demoIncomeTaxTypeForTin(sampleTinForUserNumber(2)!), 'NON_COMPANY');
@@ -29,6 +30,28 @@ test('all thirty fixtures use explicit catalogue assignments, including withhold
   assert.equal(DEMO_USERS.user21.incomeTaxEntityType, 'NON_COMPANY');
   assert.equal(DEMO_USERS.user28.role, 'WITHHOLDING_AGENT');
   assert.equal(DEMO_USERS.user28.incomeTaxEntityType, 'COMPANY');
+});
+
+test('all thirty demo jurisdictions are stable and shared by exact fixture TINs and sample aliases', () => {
+  for (let i = 1; i <= 30; i++) {
+    const id = `user${i}` as keyof typeof DEMO_USERS;
+    const alias = sampleTinForUserNumber(i)!;
+    const byAlias = demoTaxpayerFixtureForTin(alias);
+    const byFixtureTin = demoTaxpayerFixtureForTin(DEMO_USERS[id].tin);
+    assert.ok(byAlias);
+    assert.ok(byFixtureTin);
+    assert.equal(byAlias.user.id, id);
+    assert.equal(byAlias.simulationOnly, true);
+    assert.deepEqual(byAlias, byFixtureTin);
+    assert.deepEqual(byAlias.jurisdiction, {
+      taxZone: `Taxes Zone ${i}`,
+      taxCircle: `circle-${i}`,
+      taxRange: `Range-${i}`,
+      source: 'DEMO_FIXTURE',
+    });
+  }
+  assert.equal(demoTaxpayerFixtureForTin('123456789012'), null);
+  assert.equal(demoTaxpayerFixtureForTin('1234567890123'), null);
 });
 
 test('TIN length or digits alone never determine legal entity classification', () => {

@@ -1,5 +1,5 @@
-import { DEMO_USERS, type DemoIncomeTaxEntityType, type DemoUserId } from '../data/demoUsers';
-import { sampleUserNumberForTin } from '../data/sampleTinSuggestions';
+import type { DemoIncomeTaxEntityType } from '../data/demoUsers';
+import { demoTaxpayerFixtureForTin } from '../data/demoTaxpayerCatalogue';
 
 export type IncomeTaxEntityType = DemoIncomeTaxEntityType;
 
@@ -9,11 +9,7 @@ export type IncomeTaxEntityType = DemoIncomeTaxEntityType;
  * Every fixture's assignment lives in the catalogue and is independent of its role.
  */
 export function demoIncomeTaxTypeForTin(tin: string): IncomeTaxEntityType | null {
-  const number = sampleUserNumberForTin(tin);
-  const sample = number !== null
-    ? DEMO_USERS[`user${number}` as DemoUserId]
-    : Object.values(DEMO_USERS).find(user => user.tin === tin);
-  return sample?.incomeTaxEntityType ?? null;
+  return demoTaxpayerFixtureForTin(tin)?.user.incomeTaxEntityType ?? null;
 }
 
 export function incomeTaxEntityTypeLabel(type: IncomeTaxEntityType, language: 'en'|'bn'): string {
