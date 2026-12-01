@@ -4,11 +4,12 @@ import {ReceiptView} from '../common/ReceiptView';
 import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import {formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
-import {canViewPaymentCertificate} from '../../services/paymentCertificateModel';
+import {canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel} from '../../services/paymentCertificateModel';
 import type {ReceivedPaymentCard} from '../../services/receivedPaymentNotificationCards';
 import type {ChallanReceipt} from '../../types/tax';
 import type {StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
 import {assertRecipientCertificateScope} from '../../services/receivedPaymentCertificateScope';
+import {assertReceivedPaymentSampleCertificateScope,type ReceivedPaymentSampleCertificate} from '../../services/receivedPaymentSampleCertificate';
 import {receivedPaymentNoticePresentation} from '../../services/receivedPaymentNoticePresentation';
 import {V11_PAYMENT_OPTIONS} from '../../data/v11PaymentOptions';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
@@ -20,9 +21,9 @@ type Props={
   onDismiss:(shown:readonly string[])=>void;
   busy?:boolean;
   externalError?:string;
-  /** This resolver must enforce recipient authorization on the server, not reuse
-   * the payer receipt reader or infer a certificate from notification rows. */
-  loadRecipientCertificate:(card:ReceivedPaymentCard)=>Promise<ChallanReceipt|null>;
+  /** Authenticated results must be server-authorized. Preview samples are built
+   * locally only from the current capability-scoped notice rows. */
+  loadRecipientCertificate:(card:ReceivedPaymentCard)=>Promise<ChallanReceipt|ReceivedPaymentSampleCertificate|null>;
   onReport:(row:StoredReceivedPaymentNotice)=>void;
   onCorrection:(row:StoredReceivedPaymentNotice)=>void;
 };
@@ -35,6 +36,7 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,on
   const tr=(en:string,translated:string)=>bn?translated:en;
   const [active,setActive]=useState<ReceivedPaymentCard|null>(null);
   const [receipt,setReceipt]=useState<ChallanReceipt|null>(null);
+  const [certificateModel,setCertificateModel]=useState<PaymentCertificateModel|null>(null);
   const [loading,setLoading]=useState(false);
   const [unavailable,setUnavailable]=useState(false);
   const [error,setError]=useState('');
@@ -72,21 +74,28 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,on
     if(!active&&triggerId.current)triggers.current.get(triggerId.current)?.focus({preventScroll:true});
   },[active,caseTarget]);
   const back=()=>{
-    request.current++;setActive(null);setReceipt(null);setLoading(false);setUnavailable(false);setError('');
+    request.current++;setActive(null);setReceipt(null);setCertificateModel(null);setLoading(false);setUnavailable(false);setError('');
   };
   const open=async(card:ReceivedPaymentCard)=>{
     if(busy)return;
     const revision=++request.current;
     scroll.current=list.current?.closest<HTMLElement>('.taxpay-modal__body')?.scrollTop??scroll.current;
-    setActive(card);setReceipt(null);setLoading(true);setUnavailable(false);setError('');
+    setActive(card);setReceipt(null);setCertificateModel(null);setLoading(true);setUnavailable(false);setError('');
     try{
-      const next=await loadRecipientCertificate(card);
-      if(next===null){if(revision===request.current)setUnavailable(true);return;}
-      // A receipt for a different parent or payer-wide total is never shown.
-      // This is defense in depth; the resolver must scope the entire document.
-      assertRecipientCertificateScope(card,next,certificateAudience==='auth');
-      if(!canViewPaymentCertificate(next))throw Error('Recipient certificate is not verified');
-      if(revision===request.current)setReceipt(next);
+      const loaded=await loadRecipientCertificate(card);
+      if(loaded===null){if(revision===request.current)setUnavailable(true);return;}
+      const sample='receipt' in loaded&&'model' in loaded;
+      const next=sample?loaded.receipt:loaded;
+      if(sample){
+        assertReceivedPaymentSampleCertificateScope(loaded.profileId,card,loaded);
+        if(!isValidLocalSampleCertificateModel(loaded.model))throw Error('Invalid sample certificate model');
+      }else{
+        // A receipt for a different parent or payer-wide total is never shown.
+        // Authenticated resolvers still enforce recipient authorization server-side.
+        assertRecipientCertificateScope(card,next,certificateAudience==='auth');
+        if(!canViewPaymentCertificate(next))throw Error('Recipient certificate is not verified');
+      }
+      if(revision===request.current){setReceipt(next);setCertificateModel(sample?loaded.model:null);}
     }catch{
       if(revision===request.current)setError(tr('The certificate could not be verified. Please retry.','সনদ যাচাই করা যায়নি। আবার চেষ্টা করুন।'));
     }finally{if(revision===request.current)setLoading(false);}
@@ -131,7 +140,9 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,on
       {loading&&<p role="status">{tr('Verifying certificate…','সনদ যাচাই করা হচ্ছে…')}</p>}
       {error&&<div role="alert" className="space-y-3"><p>{error}</p><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>void open(active)}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>}
       {unavailable&&<div className="space-y-3" data-testid="received-payment-certificate-unavailable"><p role="status">{tr('A certificate is not available for this recorded payment. Review the verified payment details below.','এই নথিভুক্ত পেমেন্টের সনদ পাওয়া যাচ্ছে না। যাচাইকৃত পেমেন্টের বিবরণ দেখুন।')}</p>{active.rows.map(row=><div key={row.eventId} className="rounded-lg border border-taxpay-border p-3"><ReceivedPaymentNoticeDetails notice={row} language={language}/></div>)}</div>}
-      {receipt&&!caseTarget&&<ReceiptView receipt={receipt} embedded certificate accountRecordView receivedNotificationActions={{onReport:()=>chooseCase(active,'report'),onCorrection:()=>chooseCase(active,'correction')}}/>}
+      {receipt&&!caseTarget&&<ReceiptView receipt={receipt} embedded certificate accountRecordView
+        certificateModelOverride={certificateModel??undefined}
+        receivedNotificationActions={{onReport:()=>chooseCase(active,'report'),onCorrection:()=>chooseCase(active,'correction')}}/>}
     </div>}
   </TaxPayModal>;
 }

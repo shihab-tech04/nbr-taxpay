@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {groupReceivedPaymentNotificationCards,visibleUnreadAcknowledgements} from '../src/services/receivedPaymentNotificationCards';
+import {completedPreviewPaymentNotices,groupReceivedPaymentNotificationCards,visibleUnreadAcknowledgements} from '../src/services/receivedPaymentNotificationCards';
 import type {StoredReceivedPaymentNotice} from '../src/services/demoReceivedPaymentNotices';
 
 const row=(paymentId:string,index:number,extra:Partial<StoredReceivedPaymentNotice>={}):StoredReceivedPaymentNotice=>({
@@ -37,6 +37,16 @@ test('no unread card for fully read parent; pending or unknown status never clai
   assert.deepEqual(groupReceivedPaymentNotificationCards([row('p1',1,{isRead:true,acknowledgedAt:'2026-12-01T07:00:00Z'})]),[]);
   assert.equal(groupReceivedPaymentNotificationCards([row('p1',1,{paymentStatus:undefined})])[0].completed,false);
   assert.equal(groupReceivedPaymentNotificationCards([row('p1',1,{paymentStatus:'SIMULATED_INITIATED'})])[0].completed,false);
+});
+
+test('preview popup accepts completed events only; initiated, failed, cancelled and unknown states stay out',()=>{
+ const completed=row('p1',1);
+ const candidates=[completed,
+  row('p2',1,{paymentStatus:'SIMULATED_INITIATED'}),
+  row('p3',1,{paymentStatus:undefined}),
+  row('p4',1,{paymentStatus:'SIMULATED_FAILED' as never}),
+  row('p5',1,{paymentStatus:'SIMULATED_CANCELLED' as never})];
+ assert.deepEqual(completedPreviewPaymentNotices(candidates),[completed]);
 });
 
 test('dismiss only acknowledges rendered unread events, not background additions or already-read events',()=>{

@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {listAccountReceivedPayments,acknowledgeAccountReceivedPayment} from './accountReceivedPaymentNotices';
 import {listReceivedPaymentNotices,acknowledgeReceivedPaymentNotice} from './demoReceivedPaymentNotices';
-import {groupReceivedPaymentNotificationCards,visibleUnreadAcknowledgements,type ReceivedPaymentCard} from './receivedPaymentNotificationCards';
+import {completedPreviewPaymentNotices,groupReceivedPaymentNotificationCards,visibleUnreadAcknowledgements,type ReceivedPaymentCard} from './receivedPaymentNotificationCards';
 
 import {listReceivedNoticeState,changeReceivedNoticeState} from './receivedPaymentNoticeState';
 
@@ -10,8 +10,11 @@ type Snapshot={key:string;cards:ReceivedPaymentCard[]};
 // Explicit rollout gate: enable only with the corresponding SQL and Edge
 // version. Once enabled, never fall back to legacy ACK on a failed request.
 const independent=import.meta.env.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
-const read=(kind:Kind,owner:string)=>independent?listReceivedNoticeState(kind,owner):
-  kind==='auth'?listAccountReceivedPayments(owner):listReceivedPaymentNotices(owner);
+const read=async(kind:Kind,owner:string)=>{
+  const rows=independent?await listReceivedNoticeState(kind,owner):
+    kind==='auth'?await listAccountReceivedPayments(owner):await listReceivedPaymentNotices(owner);
+  return kind==='preview'?completedPreviewPaymentNotices(rows):rows;
+};
 const ack=async(kind:Kind,owner:string,event:string)=>{
   if(independent){await changeReceivedNoticeState(kind,owner,'dismiss',event);return;}
   if(kind==='auth')await acknowledgeAccountReceivedPayment(owner,event);

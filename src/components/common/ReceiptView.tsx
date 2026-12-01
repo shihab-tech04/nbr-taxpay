@@ -12,7 +12,7 @@ import { downloadUniversalCertificate, printUniversalCertificate } from '../../s
 import '../../styles/receipt-allocation-table.css';
 import { TaxPayModal, TaxPayModalFooterTarget } from '../ui/TaxPayModal';
 import { PaymentCertificateDocument } from './PaymentCertificateDocument';
-import { canViewPaymentCertificate } from '../../services/paymentCertificateModel';
+import { canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel } from '../../services/paymentCertificateModel';
 
 interface ReceiptViewProps {
   receipt: ChallanReceipt;
@@ -39,6 +39,8 @@ interface ReceiptViewProps {
   accountRecordView?: boolean;
   /** Explicit recipient-notification context. Callers must supply an independently authorized recipient receipt. */
   receivedNotificationActions?: {onReport:()=>void;onCorrection:()=>void};
+  /** Local recipient sample built only from the active demo profile's scoped notice allocations. */
+  certificateModelOverride?: PaymentCertificateModel;
   /** Optional post-payment invitation. Excluded from printed or downloaded receipt. */
   postReceiptInvitation?: React.ReactNode;
 }
@@ -47,11 +49,14 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   giftSimulationDetails:giftSimulationDetailsProp, simulationServiceName,
   transactionActions = false, onPayAgain, onApplyForCorrection, payAgainUnavailableReason,
   payAgainTestId = 'receipt-pay-again', suppressFooterActions = false,
-  compactWalkInLayout = false, accountRecordView = false, postReceiptInvitation, receivedNotificationActions }) => {
+  compactWalkInLayout = false, accountRecordView = false, postReceiptInvitation, receivedNotificationActions,
+  certificateModelOverride }) => {
   const { language, navigate } = useTaxState();
   // One document for a reconciled payment. Incomplete historical records
   // remain inspectable, but may never be exported as a payment certificate.
-  const canViewCertificate = canViewPaymentCertificate(receipt);
+  const canViewCertificate = certificateModelOverride
+    ? isValidLocalSampleCertificateModel(certificateModelOverride)
+    : canViewPaymentCertificate(receipt);
   const showReceiptTransactionActions = transactionActions;
   const paperRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
@@ -65,7 +70,8 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     setDownloading(true);
     setDownloadError(false);
     try {
-      await downloadUniversalCertificate(receipt,paperRef.current);
+      if(certificateModelOverride)await downloadUniversalCertificate(receipt,paperRef.current,certificateModelOverride);
+      else await downloadUniversalCertificate(receipt,paperRef.current);
     } catch {
       setDownloadError(true);
     } finally {
@@ -144,7 +150,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         giftSimulationDetails={giftSimulationDetailsProp} simulationServiceName={simulationServiceName}
         transactionActions={transactionActions} onPayAgain={onPayAgain}
         onApplyForCorrection={onApplyForCorrection} payAgainUnavailableReason={payAgainUnavailableReason}
-        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation} receivedNotificationActions={receivedNotificationActions}/>
+        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation} receivedNotificationActions={receivedNotificationActions} certificateModelOverride={certificateModelOverride}/>
     </TaxPayModal>
   );
 
@@ -159,7 +165,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         {bn ? 'সনদ ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।' : 'Unable to download the certificate. Try again.'}
       </p>}
       <div ref={paperRef} className="receipt-view__paper print-card" lang={language}>
-        <PaymentCertificateDocument receipt={receipt} language={language}
+        <PaymentCertificateDocument receipt={receipt} language={language} modelOverride={certificateModelOverride}
           giftSimulationDetails={giftSimulationDetailsProp} simulationServiceName={simulationServiceName}/>
       </div>
       {postReceiptInvitation}

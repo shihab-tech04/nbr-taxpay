@@ -14,6 +14,13 @@ export type ReceivedPaymentCard = Readonly<{
   completed:boolean;
 }>;
 
+/** Preview notification popups are for completed simulated payments only.
+ * Keep this predicate at the preview feed boundary so authenticated notice
+ * behavior and the independently accessible register remain unchanged. */
+export function completedPreviewPaymentNotices(input:readonly PopupNoticeRow[]):PopupNoticeRow[]{
+  return input.filter(row=>row.paymentStatus==='SIMULATED_SUCCESS');
+}
+
 /** Input must be the entire server-authorized recipient list, including read rows.
  * An unread allocation triggers the card; previously read allocations belonging to
  * that same transaction still count. Do not use payer totals or a TIN supplied by
