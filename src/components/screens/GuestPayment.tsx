@@ -1760,7 +1760,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           onBack={() => setShowReceiptDetails(false)}
           compactWalkInLayout={embedded}
           postReceiptInvitation={!unifiedFlow && embedded && completed && !officeMirrorPending && !signedInAccount && !skipPostPaymentLogin
-            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক সাইন ইন' : 'Optional sign in'}>
+            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক সাইন ইন' : 'Optional Login'}>
                 <div className="walkin-postpayment-login__copy">
                   <strong>{language === 'bn' ? 'আপনার পেমেন্ট রেকর্ড পরে দেখতে চান?' : 'Want easier access to your payment history?'}</strong>
                   <p>{language === 'bn'
@@ -1770,11 +1770,11 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                 <div className="walkin-postpayment-login__actions">
                   <button type="button" className="walkin-postpayment-login__signin"
                     onClick={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}>
-                    {language === 'bn' ? 'সাইন ইন' : 'Sign in'} <ArrowRight size={16} aria-hidden="true" />
+                    {language === 'bn' ? 'সাইন ইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                   <button type="button" className="walkin-postpayment-login__skip"
                     onClick={() => setSkipPostPaymentLogin(true)}>
-                    {language === 'bn' ? 'সাইন ইন ছাড়াই চালিয়ে যান' : 'Continue without signing in'}
+                    {language === 'bn' ? 'সাইন ইন ছাড়াই চালিয়ে যান' : 'Continue without Login'}
                   </button>
                 </div>
               </aside> : undefined}
