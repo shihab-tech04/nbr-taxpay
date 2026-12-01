@@ -15,7 +15,7 @@ import {PaymentReviewDetails} from '../ui/UnifiedPaymentStages';
 import {GiftTaxPaymentResult} from './GiftTaxPaymentResult';
 import {GiftTaxRoleExemptionControls,giftTaxDeclaredRoleLabel,type GiftTaxDeclaredRole} from './GiftTaxRoleExemptionControls';
 import {simulateGiftTaxPayment, type GiftTaxPaymentInput, type GiftTaxPaymentOutcome} from '../../services/giftTaxPaymentGateway';
-import {persistGiftTaxSimulation,readPendingGiftTax} from '../../services/giftTaxSimulationPersistence';
+import {persistGiftTaxSimulation,readPendingGiftTax,readGuestGiftTax,giftGuestPersistenceEnabled,prepareGuestGiftBankSlip,dismissGuestGiftResult} from '../../services/giftTaxSimulationPersistence';
 import {PaymentMethodSelector,type PaymentChannel,type PaymentMethodGroup,type PaymentMethod} from '../ui/PaymentMethodSelector';
 import {Pencil} from 'lucide-react';
 import {SearchableSelect} from '../ui/SearchableSelect';
@@ -91,7 +91,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const profileLoading=signedIn&&(identityLoading||Boolean(ownerKey&&(!registration||registration.owner!==ownerKey||registration.status==='loading')));
   const bn = language === 'bn';
   const t = (en: string, bd: string) => bn ? bd : en;
-  const [recovered] = useState(()=>signedIn?readPendingGiftTax():null);
+  const connectedGuest=!signedIn&&giftGuestPersistenceEnabled;
+  const [recovered] = useState(()=>signedIn?readPendingGiftTax():readGuestGiftTax());
+  const recoveryStarted=useRef(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(recovered?4:1);
   const [tinInput, setTinInput] = useState<Record<Party, string>>({donor: '', donee: ''});
   const [searched, setSearched] = useState<PartyMap>(emptyParties);
@@ -101,7 +103,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const [dateOfGift, setDateOfGift] = useState('');
   const [remarks, setRemarks] = useState('');
   // Same walk-in payer/receipt fields as the approved Taxpayer Final Preview.
-  // Signed-out previews remain local; signed-in simulations use the checked SQL path.
+  // Connected guest and fictional profile simulations use the existing checked SQL path.
   const [payerName, setPayerName] = useState('');
   const [receiptPhone, setReceiptPhone] = useState('');
   const [receiptEmail, setReceiptEmail] = useState('');
@@ -126,7 +128,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   } | null>(null);
   const [exitPromptOpen, setExitPromptOpen] = useState(false);
   const [paymentInput, setPaymentInput] = useState<GiftTaxPaymentInput | null>(recovered?.input??null);
-  const [paymentOutcome, setPaymentOutcome] = useState<GiftTaxPaymentOutcome | null>(recovered?{kind:'SIMULATED_SYNC_PENDING',reference:'SIM-GIFT-'+recovered.input.idempotencyKey,method:recovered.method}:null);
+  const [paymentOutcome, setPaymentOutcome] = useState<GiftTaxPaymentOutcome | null>(recovered?(recovered.phase==='bank'?{kind:'SIMULATED_PENDING',reference:'SIM-GIFT-'+recovered.input.idempotencyKey}:{kind:'SIMULATED_SYNC_PENDING',reference:'SIM-GIFT-'+recovered.input.idempotencyKey,method:recovered.method}):null);
   const [paymentAttemptKey, setPaymentAttemptKey] = useState<string | null>(recovered?.input.idempotencyKey??null);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [checkoutOpen,setCheckoutOpen]=useState(false);
@@ -142,7 +144,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   }, [step, checkoutOpen]);
   const requestClose = () => {
     if(paymentBusy)return;
-    if(paymentOutcome?.kind==='SIMULATED_SYNC_PENDING'&&readPendingGiftTax()){onClose();return;}
+    if(paymentOutcome?.kind==='SIMULATED_SYNC_PENDING'&&(signedIn?readPendingGiftTax():readGuestGiftTax())){onClose();return;}
     setExitPromptOpen(true);
   };
   const doneeClass = beneficiaryChoiceParts(doneeChoice);
@@ -393,17 +395,19 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     }else{setPayerStageUsed(false);setStep(3);}
   };
   // Complete the EXISTING sample bank journey without suggesting Treasury settlement:
-  // this only advances a browser-local simulation using its unchanged SIM reference.
+  // Reuse the immutable SIM reference; never charge real funds.
   const continueSimulatedBankPayment = async () => {
     if (!paymentInput || paymentOutcome?.kind!=='SIMULATED_PENDING' || paymentBusy) return;
     setPaymentBusy(true);
-    try{setPaymentOutcome(signedIn?await persistGiftTaxSimulation(paymentInput,'BANK_BRANCH'):{kind:'SIMULATED_SUCCESS',reference:paymentOutcome.reference,method:'BANK_BRANCH',createdAt:new Date().toISOString()});}
+    try{if(!canRunGiftSimulation)return;setPaymentOutcome(signedIn||connectedGuest?await persistGiftTaxSimulation(paymentInput,'BANK_BRANCH',connectedGuest):{kind:'SIMULATED_SUCCESS',reference:paymentOutcome.reference,method:'BANK_BRANCH',createdAt:new Date().toISOString()});}
+    catch{/* Retain the unconfirmed slip for explicit retry. */}
     finally{setPaymentBusy(false);}
   };
   const retryGiftSync=async()=>{
     if(!paymentInput||paymentOutcome?.kind!=='SIMULATED_SYNC_PENDING'||paymentBusy)return;
     setPaymentBusy(true);
-    try{setPaymentOutcome(await persistGiftTaxSimulation(paymentInput,paymentOutcome.method));}
+    try{if(!canRunGiftSimulation)return;setPaymentOutcome(await persistGiftTaxSimulation(paymentInput,paymentOutcome.method,connectedGuest));}
+    catch{/* Retain the original recovery reference, not a new attempt. */}
     finally{setPaymentBusy(false);}
   };
   const validatePayer = () => {
@@ -423,7 +427,12 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(!payerFieldsValid){setFormError(t('Review the linked account details before continuing.','এগিয়ে যাওয়ার আগে সংযুক্ত অ্যাকাউন্টের তথ্য যাচাই করুন।'));return false;}
     setPayerError(null);setFormError('');return true;
   };
-  const canRunGiftSimulation=!user&&!identityLoading&&(!signedIn||Boolean(ownPreview));
+  const canRunGiftSimulation=!user&&!identityLoading&&(signedIn?Boolean(ownPreview):!activePreviewSession());
+  useEffect(()=>{
+    if(!connectedGuest||!recovered||identityLoading)return;
+    if(!canRunGiftSimulation){onClose();return;}
+    if(recovered.phase==='complete'&&!recoveryStarted.current){recoveryStarted.current=true;void retryGiftSync();}
+  },[connectedGuest,recovered,identityLoading,canRunGiftSimulation,onClose]);
   const proceedToApprovedChannel=()=>{
     if(estimatedTax===0&&canRunGiftSimulation){setFormError('');void attemptSimulatedPayment();return;}
     if(estimatedTax===0){setFormError(t('Gift Tax certificate issuance is not configured. No certificate or payment has been created.','দানকর সনদ ইস্যুর ব্যবস্থা চালু নেই। কোনো সনদ বা পেমেন্ট তৈরি হয়নি।'));return;}
@@ -468,8 +477,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     setPaymentBusy(true);
     try {
       const nextOutcome=simulateGiftTaxPayment(nextInput,paymentMethod??'SIMULATED',simulateDecline);
-      setPaymentOutcome(signedIn&&nextOutcome.kind==='SIMULATED_SUCCESS'
-        ?await persistGiftTaxSimulation(nextInput,nextOutcome.method):nextOutcome);
+      if(connectedGuest&&nextOutcome.kind==='SIMULATED_PENDING')prepareGuestGiftBankSlip(nextInput);
+      setPaymentOutcome((signedIn||connectedGuest)&&nextOutcome.kind==='SIMULATED_SUCCESS'
+        ?await persistGiftTaxSimulation(nextInput,nextOutcome.method,connectedGuest):nextOutcome);
     } catch {
       setPaymentOutcome({kind:'SIMULATED_FAILED',reason:t('Unable to prepare the simulation. Retry without losing your details.','সিমুলেশন প্রস্তুত হয়নি। তথ্য না হারিয়ে আবার চেষ্টা করুন।'),retryable:true});
     } finally {
@@ -911,17 +921,17 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         </div>
       </section>
     </div>}
-    {step === 4 && paymentInput && paymentOutcome && <div
+    {step === 4 && paymentInput && paymentOutcome && (!recovered||!identityLoading&&!user) && <div
       className="gift-tax-approved-flow gift-tax-result-workspace"
       data-testid="gift-tax-result-workspace">
       <GiftTaxPaymentResult signedIn={signedIn} language={language} input={paymentInput} outcome={paymentOutcome}
-        onBack={()=>{if(recovered){onClose();return;}setCheckoutOpen(false);setStep(3);}}
+        onBack={()=>{if(connectedGuest)dismissGuestGiftResult();if(recovered){onClose();return;}setCheckoutOpen(false);setStep(3);}}
         onRetry={()=>{setCheckoutOpen(true);setStep(3);setPaymentAcknowledged(false);}}
         onContinueBank={continueSimulatedBankPayment}
         onRefresh={retryGiftSync} busy={paymentBusy}
-        onLogin={()=>{onClose();navigate('taxpayer_login');}}/>
+        onLogin={()=>{if(connectedGuest)dismissGuestGiftResult();onClose();navigate('taxpayer_login');}}/>
     </div>}
   </TaxPayModal>
-    {exitPromptOpen && <WalkInDiscardConfirmation language={language} onKeepEditing={() => setExitPromptOpen(false)} onDiscard={onClose} />}
+    {exitPromptOpen && <WalkInDiscardConfirmation language={language} onKeepEditing={() => setExitPromptOpen(false)} onDiscard={()=>{if(connectedGuest)dismissGuestGiftResult();onClose();}} />}
   </>;
 }
