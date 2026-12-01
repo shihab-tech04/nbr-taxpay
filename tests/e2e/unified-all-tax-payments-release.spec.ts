@@ -271,3 +271,40 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
     expect(overflow).toBe(false);
 });
+
+// Local account login; never submits a payment or writes hosted data.
+test('signed-in unified preview displays the account holder without editable facilitator fields', async ({page}) => {
+  await page.goto('/?action=taxpayer_login&lang=en');
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+  await login.getByRole('textbox',{name:'User ID'}).fill('user2');
+  await login.getByLabel('Password',{exact:true}).fill('user2');
+  await login.getByRole('button',{name:'Login',exact:true}).click();
+  await expect(login).toHaveCount(0);
+  await page.goto('/?action=landing&lang=en');
+  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  const dialog=page.getByRole('dialog',{name:'Pay Tax'});
+  await expect(dialog.getByTestId('unified-account-own')).toBeVisible();
+  await dialog.getByTestId('unified-account-own').getByRole('checkbox').check();
+  await dialog.getByRole('button',{name:'Continue to Payment Head'}).click();
+  const group=dialog.getByTestId('unified-v5-return-group');
+  await group.locator('summary').click();
+  await group.getByTestId('unified-v5-return-checkbox').check();
+  await dialog.getByTestId('unified-v5-return-amount').fill('700');
+  await dialog.getByRole('button',{name:'Continue to Final Preview'}).click();
+  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  const details=dialog.getByTestId('signed-in-facilitator-details');
+  await expect(details).toBeVisible();
+  await expect(details.locator('dt')).toHaveText(['Facilitator Name','Facilitator TIN','Mobile Number','Email Address']);
+  await expect(details.locator('dd').nth(0)).toHaveText('Meghna Trading Ltd.');
+  await expect(details.locator('dd').nth(1)).toHaveText('222'+'*'.repeat(10));
+  await expect(details.locator('dd').nth(2)).toHaveText('01700000002');
+  await expect(details.locator('dd').nth(3)).not.toBeEmpty();
+  await expect(dialog.getByRole('heading',{name:'Facilitator Details'})).toBeVisible();
+  await expect(details.locator('input,button,textarea')).toHaveCount(0);
+  await expect(dialog.locator('#guest-payer-name,#guest-payer-tin,#guest-phone,#guest-receipt-email,#guest-notice-ref,.unified-v5-payer-hint')).toHaveCount(0);
+  await expect(dialog.getByTestId('unified-v5-payment-total')).toContainText('700');
+  await expect(dialog.locator('#guest-payment-remarks')).toBeEditable();
+  await expect(dialog.getByText('Maximum 450 characters')).toBeVisible();
+  await dialog.getByRole('button',{name:'Make Payment'}).click();
+  await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
+});
