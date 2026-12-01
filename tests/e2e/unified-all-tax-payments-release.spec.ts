@@ -204,6 +204,9 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await payerLookup.getByRole('button', {name: 'Search payer TIN'}).click();
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('User 1');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Individual');
+    await expect(dialog.getByRole('group', {name: 'Facilitator Details'})).toContainText('Facilitator Name');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Not available');
     await payerLookup.locator('#guest-payer-tin').fill('222222222222');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toHaveCount(0);
     await payerLookup.locator('#guest-payer-tin').clear();
