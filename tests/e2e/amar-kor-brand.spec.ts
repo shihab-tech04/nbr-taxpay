@@ -19,8 +19,17 @@ test('approved Sohojkor branding stays consistent across public and taxpayer she
   const bengaliDialog = page.getByRole('dialog', { name: 'আপনার সহজকর অ্যাকাউন্টে সাইন ইন করুন' });
   await expect(bengaliDialog).toBeVisible();
   await bengaliDialog.getByRole('button', { name: 'বন্ধ করুন' }).click();
+  const home2 = page.getByTestId('home2-root');
+  await expect(home2).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(home2).toHaveAttribute('lang', 'bn');
+  await expect(home2.getByTestId('home2-nbr-logo')).toBeVisible();
+  const home2Logo=home2.getByTestId('home2-sohojkor-logo');
+  await expect.poll(()=>home2Logo.evaluate((image: HTMLImageElement)=>image.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(async()=>home2.getByTestId('home2-footer-sohojkor-logo').getAttribute('src')).toBe(await home2Logo.getAttribute('src'));
   await setWorkspaceLanguage(page, 'en');
-  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'Sohojkor');
+  await expect(home2).toHaveAttribute('lang', 'en');
+  await expect(home2Logo).toBeVisible();
   await page.goto('/?action=office_login&lang=en');
   await expect(page.getByRole('dialog', { name: 'Login to your sohojkor account' })).toBeVisible();
 });

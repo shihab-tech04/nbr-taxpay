@@ -7,6 +7,12 @@ import { expect, type Page } from '@playwright/test';
  * the existing tests' legal, ownership and persistence assertions.
  */
 export async function setWorkspaceLanguage(page: Page, language: 'en' | 'bn') {
+  const home2=page.getByTestId('home2-root');
+  if (await home2.isVisible()) {
+    if (await home2.getAttribute('lang')!==language) await home2.getByRole('banner').getByRole('button',{name:language==='bn'?'Switch to Bangla':'Switch to English',exact:true}).click();
+    await expect(home2).toHaveAttribute('lang',language);
+    return;
+  }
   const mobile = (page.viewportSize()?.width ?? 1280) <= 900;
   if (!mobile) {
     // The public desktop header remains frozen; private desktop uses CitizenNavigation.

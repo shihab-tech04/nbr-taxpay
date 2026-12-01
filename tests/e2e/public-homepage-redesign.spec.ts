@@ -812,6 +812,12 @@ for (const lang of ['en','bn']) {
     await brand.click();
     await expect(root).toBeVisible();
     await expect(page).toHaveURL(/action=home-2/);
+    await page.goto('/?action=user_guide&lang='+lang);
+    const footerLogo=page.locator('.public-footer__wordmark');
+    await expect(footerLogo.locator('xpath=ancestor::a[1]')).toHaveAttribute('href', /action=home-2/);
+    await footerLogo.click();
+    await expect(root).toBeVisible();
+    await expect(page).toHaveURL(/action=home-2/);
     await page.goto('/?action=unknown-route&lang='+lang);
     await expect(root).toBeVisible();
     await expect(page.locator('.public-record-discovery')).toHaveCount(0);

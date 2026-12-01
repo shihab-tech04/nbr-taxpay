@@ -25,7 +25,8 @@ export function PublicHomeHeader() {
   const profileRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const bn = language==='bn';
-  const activeRoute = currentRoute === 'guidance' ? 'user_guide' : currentRoute;
+  // Keep the original review layout's selected Home styling without routing there.
+  const activeRoute = currentRoute === 'landing' ? 'home-2' : currentRoute === 'guidance' ? 'user_guide' : currentRoute;
   useEffect(()=>{setMenuOpen(false);setProfileOpen(false);},[currentRoute]);
   useEffect(()=>{
     if(!profileOpen) return;

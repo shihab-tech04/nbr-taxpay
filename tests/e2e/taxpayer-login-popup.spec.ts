@@ -40,7 +40,8 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('user1-user30 selector filters, keyboard-selects, fills only QA credentials and dismisses',async({page})=>{
@@ -125,7 +126,7 @@ test('all ten matching ID/password pairs open their own taxpayer dashboard and p
     // The same template, not an obsolete generic badge, belongs to all users.
     if(id!==1) await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
     await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Sign out'}).click();
-    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page.getByTestId('home2-root')).toBeVisible();
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   }
   expect([...authorizationActors], 'Offline fictional login must not contact hosted consent without an issued profile capability').toEqual([]);

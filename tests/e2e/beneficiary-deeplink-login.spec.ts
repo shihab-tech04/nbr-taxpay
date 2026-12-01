@@ -31,7 +31,8 @@ test('Beneficiaries sign-in retains Bengali and closes to the public home',async
   await expect(dialog.getByLabel('পাসওয়ার্ড',{exact:true})).toBeVisible();
   await expect(page).toHaveURL(/lang=bn/);
   await dialog.getByRole('button',{name:'বন্ধ করুন'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toHaveCount(0);
 });
 
