@@ -91,7 +91,8 @@ export function ReceivedPaymentCardsModal({language,cards,onDismiss,loadRecipien
   const title=cards.every(card=>card.completed)
     ?cards.length===1?tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')
       :tr(count+' payments have been made on your behalf.','আপনার পক্ষ থেকে '+count+'টি পেমেন্ট করা হয়েছে।')
-    :tr(count+' received payment records','প্রাপ্ত পেমেন্ট রেকর্ড '+count+'টি');
+    :cards.length===1&&cards[0].rows.every(row=>row.paymentStatus==='SIMULATED_INITIATED')?tr('A payment has been initiated on your behalf','আপনার পক্ষ থেকে একটি পেমেন্ট শুরু হয়েছে')
+      :tr(count+(cards.length===1?' received payment record':' received payment records'),'প্রাপ্ত পেমেন্ট রেকর্ড '+count+'টি');
   const category=(card:ReceivedPaymentCard)=>card.serviceCodes.map(service=>recordedActivityCategoryLabel(service,language)).join(', ');
   return <TaxPayModal title={caseTarget?tr(caseTarget.kind==='report'?'Report Payment':'Apply for Correction',caseTarget.kind==='report'?'পেমেন্ট রিপোর্ট করুন':'সংশোধনের আবেদন'):active?category(active):title} className={active&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal'}
     onClose={()=>{if(!busy)onDismiss();}} onBack={caseTarget?()=>setCaseTarget(null):active?back:undefined} backLabel={tr('Back','ফিরে যান')}
