@@ -146,6 +146,7 @@ test('external saved-recipient TIN stays masked across Activity, filters and pay
     reviewStatus:'PENDING_OFFICER',events:[],allocations:[{id:'external-allocation-01',lineNo:1,
       beneficiary:'SAVED_TIN:'+tin,category:'ADVANCE_TAX',assessmentYear:'2026-27',amountMinor:1500}]}];
   await mockAccount(page,'user2',true,false,records);
+  await expect(page.getByTestId('dashboard-unified-preview')).toHaveAttribute('data-account-id','user2');
   await page.goto('/?action=history&lang=en');
   const panel=page.getByTestId('signed-in-payment-activity');
   const register=panel.getByTestId(mobile?'signed-in-payment-activity-cards':'signed-in-payment-activity-table');
@@ -153,6 +154,7 @@ test('external saved-recipient TIN stays masked across Activity, filters and pay
   await expect(register).toContainText('Taxpayer 1234••••9012');
   await expect(register).toContainText('2026-27');
   await expect(register).toContainText('৳15.00');
+  await panel.getByRole('button',{name:'Filter'}).click();
   const recipientFilter=panel.getByRole('combobox',{name:'Filter transactions by beneficiary'});
   await expect(recipientFilter).toContainText('Taxpayer 1234••••9012');
   await recipientFilter.selectOption({label:'Taxpayer 1234••••9012'});
