@@ -503,7 +503,7 @@ test('Slider 2 protects complete bilingual description lines and removes the All
       await expect(body).toHaveCSS('white-space','normal');
       await expect(body).toHaveCSS('overflow','visible');
       const copy=root.getByTestId('home2-all-payments-copy');
-      await expect(copy.getByRole('heading',{name:lang==='en'?'All Tax Payments':'সকল কর পরিশোধ',exact:true})).toBeVisible();
+      await expect(copy.getByRole('heading',{name:lang==='en'?'All tax payments':'সকল কর পরিশোধ',exact:true})).toBeVisible();
       await expect(root.getByText(/^(Start here|এখান থেকে শুরু)$/i)).toHaveCount(0);
       const paymentCard=copy.locator('xpath=ancestor::button[1]');
       await expect(paymentCard.locator('ol li')).toHaveCount(3);
