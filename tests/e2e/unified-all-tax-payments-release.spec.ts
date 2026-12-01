@@ -191,10 +191,12 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__cancel')).toHaveCount(0);
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > button')).toHaveCount(1);
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__continue')).toHaveText(/Make Payment/);
-    await expect(dialog.getByRole('heading', { name: 'Payer and receipt details' })).toBeVisible();
-    await expect(dialog.getByText('Payer information will appear on the receipt.')).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Facilitator Details' })).toBeVisible();
+    await expect(dialog.getByText('Facilitator information will appear on the payment certificate.')).toBeVisible();
     await expect(dialog.getByRole('heading', { name: 'Payment Remarks / Invoice Reference' })).toBeVisible();
     await expect(dialog.locator('#guest-phone')).toHaveCount(1);
+    await expect(dialog.locator('label[for="guest-payer-name"]')).toContainText('Facilitator Name');
+    await expect(dialog.locator('label[for="guest-payer-tin"]')).toContainText('Facilitator TIN');
     await expect(dialog.locator('#guest-payment-remarks')).toBeVisible();
     // Payer TIN is optional: hide the redundant matched-name input until Search.
     const payerLookup = dialog.getByTestId('walkin-payer-tin');

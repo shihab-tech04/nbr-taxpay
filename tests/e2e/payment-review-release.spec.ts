@@ -187,7 +187,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await expect(pageWidth(page)).resolves.toBeLessThanOrEqual(info.project.name === 'mobile-320' ? 322 : info.project.name === 'mobile-375' ? 377 : 1282);
 
   await page.getByLabel('Taxpayer TIN').fill('123456789012');
-  await page.getByLabel('Mobile number for receipt').fill('01712345678');
+  await page.getByLabel('Mobile number for certificate').fill('01712345678');
   await page.getByRole('button', { name: 'Continue to Payment Head' }).click();
   await expect(page.locator('.payment-head-single')).toHaveCount(0);
   await expect(page.locator('.payment-head-single')).toHaveCount(0);

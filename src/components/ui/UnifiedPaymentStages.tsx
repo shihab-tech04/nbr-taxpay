@@ -73,14 +73,14 @@ export function PaymentReviewDetails({ language, children, actions, headingId = 
     {children}
   </section>;
 }
-export function PaymentPayerDetails({ language, children, extra, headingId = 'payment-final-payer-title', testId, className = '' }: {
-  language: Language; children: Content; extra?: Content; headingId?: string; testId?: string; className?: string;
+export function PaymentPayerDetails({ language, children, extra, facilitator = false, headingId = 'payment-final-payer-title', testId, className = '' }: {
+  language: Language; children: Content; extra?: Content; facilitator?: boolean; headingId?: string; testId?: string; className?: string;
 }) {
   return <section className={['payment-review__panel payment-review__payer', className].filter(Boolean).join(' ')} aria-labelledby={headingId} data-testid={testId}>
     <div className="payment-review__section-title">
-      <div><h2 id={headingId}>{language === 'bn' ? 'পরিশোধকারী ও রসিদের তথ্য' : 'Payer and receipt details'}</h2></div>
+      <div><h2 id={headingId}>{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য' : 'Facilitator Details') : (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer Details')}</h2></div>
     </div>
-    <p className="unified-v5-payer-hint">{language === 'bn' ? 'পরিশোধকারীর তথ্য রসিদে দেখানো হবে।' : 'Payer information will appear on the receipt.'}</p>
+    <p className="unified-v5-payer-hint">{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Facilitator information will appear on the payment certificate.') : (language === 'bn' ? 'পরিশোধকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Payer information will appear on the payment certificate.')}</p>
     <div className="payment-identity__fields">{children}</div>
     {extra}
   </section>;
