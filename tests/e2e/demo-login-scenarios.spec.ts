@@ -125,3 +125,36 @@ test('User 1 login keeps the bento Overview and financial sources after refresh'
   await expect(page.getByRole('heading',{name:'Current tax position'})).toHaveCount(0);
   await expect(page.locator('.taxpay-bento-position')).toHaveCount(0);
 });
+
+
+test('signed-in menu uses the approved Logout wording in English and Bengali',async({page},info)=>{
+ test.skip(info.project.name!=='mobile-320','One compact mobile run verifies the shared bilingual account menu');
+ const authorizationActors=new Set<string>();
+ await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',async route=>{
+   const request=route.request();
+   expect(request.method()).toBe('GET');
+   authorizationActors.add(new URL(request.url()).searchParams.get('actor')??'');
+   await route.fulfill({status:200,contentType:'application/json',body:'{"success":true,"data":[]}'});
+ });
+ const hostedCalls:string[]=[];
+ page.on('request',request=>{if(new URL(request.url()).hostname.endsWith('.supabase.co')) hostedCalls.push(request.url());});
+ await page.goto('/?action=taxpayer_login');
+ await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+ await page.getByLabel('Password',{exact:true}).fill('user1');
+ await page.getByRole('button',{name:'Login',exact:true}).click();
+ await expect(page).toHaveURL(/action=taxpayer_home/);
+ await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+ expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user1');
+ await page.locator('.citizen-header').getByRole('button',{name:'Open menu'}).click();
+ const menu=page.getByRole('dialog',{name:'Services & menu'});
+ await expect(menu.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
+ await expect(menu.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
+ await menu.getByRole('button',{name:'বাংলা'}).click();
+ const bnMenu=page.getByRole('dialog',{name:'সেবা ও মেনু'});
+ await expect(bnMenu.getByRole('button',{name:'লগআউট',exact:true})).toBeVisible();
+ await expect(bnMenu.getByRole('button',{name:'সাইন আউট',exact:true})).toHaveCount(0);
+ await page.keyboard.press('Escape');
+ await expect(bnMenu).toHaveCount(0);
+ expect([...authorizationActors]).toEqual([]);
+ expect(hostedCalls.every(url=>new URL(url).pathname==='/functions/v1/demo-story1-taxpay/authorizations')).toBe(true);
+});

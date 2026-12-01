@@ -17,12 +17,12 @@ const fixture:TaxpayerTinProfile={
  taxOfficePhone:'02-9588253',lastLoginAt:null,
 };
 
-test('M02 signed-in registration panel renders exactly 21 sourced fields and no raw identifiers',()=>{
+test('M02 signed-in registration panel renders exactly 22 sourced fields and no raw identifiers',()=>{
  const html=renderToStaticMarkup(createElement(TaxpayerTinInformation,{language:'en',record:fixture}));
- assert.equal((html.match(/<dt\b/g)||[]).length,21,'approved source fields rendered once each');
+ assert.equal((html.match(/<dt\b/g)||[]).length,22,'approved source fields rendered once each');
  assert.match(html,/data-testid="authenticated-profile-summary"/);
- assert.match(html,/data-profile-field="taxesCircle"[\s\S]*?data-profile-field="taxesZone"[\s\S]*?data-profile-field="registeredOn"/);
- assert.doesNotMatch(html,/TIN registration and jurisdiction|data-profile-field="(?:taxesRange|district|country)"/);
+ assert.match(html,/data-profile-field="taxesCircle"[\s\S]*?data-profile-field="taxesZone"[\s\S]*?data-profile-field="taxesRange"[\s\S]*?data-profile-field="registeredOn"/);
+ assert.doesNotMatch(html,/TIN registration and jurisdiction|data-profile-field="(?:district|country)"/);
  assert.match(html,/data-testid="authenticated-profile-detail-columns"/);
  assert.ok(html.includes('123*********'),'TIN masks all but its first three digits');
  assert.ok(html.includes('017********'),'phone masks all but its first three digits');
@@ -42,10 +42,10 @@ test('M02 signed-in registration panel renders exactly 21 sourced fields and no 
 test('M02 registration panel fails closed with no identity source and preserves EN/BN empty states',()=>{
  for(const language of ['en','bn'] as const){
    const html=renderToStaticMarkup(createElement(TaxpayerTinInformation,{language,record:null}));
-   assert.equal((html.match(/<dt\b/g)||[]).length,21,
+   assert.equal((html.match(/<dt\b/g)||[]).length,22,
      'Show every approved field with an unavailable placeholder, not an invented value');
-   assert.equal((html.match(/<dd\b/g)||[]).length,21);
-   assert.equal(html.split(language==='bn'?'পাওয়া যায়নি':'Not available').length-1,21);
+   assert.equal((html.match(/<dd\b/g)||[]).length,22);
+   assert.equal(html.split(language==='bn'?'পাওয়া যায়নি':'Not available').length-1,22);
    assert.ok(!html.includes('123456789012'));
    assert.ok(html.includes('role="status"'));
    assert.ok(html.includes(language==='bn'?'ই-টিআইএন':'e-TIN'));
@@ -63,5 +63,5 @@ test('M02 keeps authenticated app account metadata inside the single approved id
  const detailColumns=html.indexOf('data-testid="authenticated-profile-detail-columns"');
  assert.ok(root>=0&&summary>root&&metadata>summary&&detailColumns>metadata);
  assert.equal((html.match(/data-testid="authenticated-profile-account-metadata"/g)||[]).length,1);
- assert.equal((html.match(/<dt\b/g)||[]).length,21,'registration keys stay singular');
+ assert.equal((html.match(/<dt\b/g)||[]).length,22,'registration keys stay singular');
 });
