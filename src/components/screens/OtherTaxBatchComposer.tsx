@@ -14,7 +14,8 @@ import { RETURN_HEAD_ID } from '../../services/taxWithReturnContract';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { getDemoStoryPaymentHistory, type SimulationUser } from '../../services/simulatedPaymentsApi';
-import { rankFrequentTaxHeadIds } from '../../services/paymentFrequentCategories';
+import { rankFrequentTaxHeads, type FrequentTaxHead } from '../../services/paymentFrequentCategories';
+import { FrequentPaymentHeadShortcuts } from './FrequentPaymentHeadShortcuts';
 import { getAccountStoryPayments } from '../../services/story1AccountPaymentHistory';
 import { paymentDraftOwnerScope } from '../../services/accountPaymentFormDrafts';
 import { activePreviewSession } from '../../services/previewAccountSession';
@@ -41,7 +42,7 @@ const liability = V11_SOURCE_HEADS.filter(head =>
 const grouped = GROUP_ORDER.map(name => ({ name, rows: liability.filter(head => head.grpEn === name) }));
 // Both backend history APIs are owner/capability-scoped and read-only. Do not
 // rank by TIN, public fixtures, guessed preferences or browser cache.
-type CategoryHistory = { status: 'signed-out' | 'loading' | 'ready' | 'unavailable'; ownerKey: string; headIds: number[] };
+type CategoryHistory = { status: 'signed-out' | 'loading' | 'ready' | 'unavailable'; ownerKey: string; heads: FrequentTaxHead[] };
 // Tax with Return shares the Walk-in catalogue UI; its one-year accounting
 // contract and original return service classification remain unchanged.
 const returnHead = V11_SOURCE_HEADS.find(head => head.id === RETURN_HEAD_ID &&
@@ -96,16 +97,16 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
   const ownerKey = user?.id ? paymentDraftOwnerScope({kind:'authenticated',userId:user.id})
     : previewAccount?.id && activePreviewSession()?.profileId===previewAccount.id
       ? paymentDraftOwnerScope({kind:'preview',profileId:previewAccount.id}) : '';
-  const [categoryHistory, setCategoryHistory] = useState<CategoryHistory>({ status: 'signed-out', ownerKey: '', headIds: [] });
+  const [categoryHistory, setCategoryHistory] = useState<CategoryHistory>({ status: 'signed-out', ownerKey: '', heads: [] });
   useEffect(() => {
     // Even a signed-in user who intentionally selected Walk-in must not
     // request account history or see personalized categories here.
     if (!allowMixedReturn || !showFrequentCategories || !ownerKey) {
-      setCategoryHistory({ status: 'signed-out', ownerKey: '', headIds: [] });
+      setCategoryHistory({ status: 'signed-out', ownerKey: '', heads: [] });
       return;
     }
     let current = true;
-    setCategoryHistory({ status: 'loading', ownerKey, headIds: [] });
+    setCategoryHistory({ status: 'loading', ownerKey, heads: [] });
     // Both reads use the existing account-bound history capability. The
     // general simulation ledger only exposes category codes, not exact heads.
     const history = !user?.id && previewAccount?.id
@@ -121,8 +122,8 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
       .map(head => [head.id, head.economicCode] as const));
     history.then(transactions => {
       if (!current) return;
-      setCategoryHistory({ status: 'ready', ownerKey, headIds: rankFrequentTaxHeadIds(transactions, catalogue) });
-    }).catch(() => { if (current) setCategoryHistory({ status: 'unavailable', ownerKey, headIds: [] }); });
+      setCategoryHistory({ status: 'ready', ownerKey, heads: rankFrequentTaxHeads(transactions, catalogue) });
+    }).catch(() => { if (current) setCategoryHistory({ status: 'unavailable', ownerKey, heads: [] }); });
     return () => { current = false; };
   }, [allowMixedReturn, showFrequentCategories, ownerKey, previewAccount?.id, user?.id]);
   const [query, setQuery] = useState('');
@@ -181,10 +182,10 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
   const search = query.trim().toLocaleLowerCase();
   // Shortcuts navigate to the original editor; they do not select a head,
   // add a line, copy an amount, modify a draft or mutate Pay Again state.
-  const frequentHeads = categoryHistory.headIds.flatMap(id => {
+  const frequentHeads = categoryHistory.heads.flatMap(({headId:id,lastUsedAt}) => {
     const group = selectableGroups.find(item => item.rows.some(head => head.id === id));
     const head = group?.rows.find(item => item.id === id);
-    return head && headEligible(id) ? [head] : [];
+    return head && headEligible(id) ? [{id,code:head.codeEn,description:bn?head.bn||head.en:head.en,lastUsedAt}] : [];
   });
   const openFrequentHead = (id: number) => {
     const row = rootRef.current?.querySelector<HTMLElement>(`[data-head-row="${id}"]`);
@@ -194,19 +195,6 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
     row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     row.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus({ preventScroll: true });
   };
-  const categoryQuickLinks = () => (
-    <div className="other-tax-category-shortcuts" data-testid="frequent-tax-categories"
-      role="group" aria-label={tx('Frequently used tax payment heads', 'বেশি ব্যবহৃত করের খাত')}>
-      {frequentHeads.map(head =>
-        <button key={head.id} type="button" data-frequent-head-id={head.id}
-          onClick={() => openFrequentHead(head.id)}>
-          <span className="other-tax-frequent-head__copy"><small>{formatSourceHeadSection(head.codeEn)}</small>
-            <span>{bn ? head.bn || head.en : head.en}</span></span>
-          <ChevronRight size={15} aria-hidden="true" />
-        </button>
-      )}
-    </div>
-  );
   const count = selectableGroups.reduce((n, group) => n + (maskTaxpayerTin
     ? group.rows.filter(head => headEligible(head.id)).length
     : group.rows.length), 0);
@@ -418,10 +406,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
             </div>
             {allowMixedReturn && !search && showFrequentCategories && categoryHistory.ownerKey === ownerKey &&
               categoryHistory.status === 'ready' && frequentHeads.length > 0 && (
-                <section className="other-tax-category-shortcut-section" data-testid="frequent-category-section">
-                  <h3>{tx('Frequently used tax payment heads', 'বেশি ব্যবহৃত করের খাত')}</h3>
-                  {categoryQuickLinks()}
-                </section>
+                <FrequentPaymentHeadShortcuts language={language} heads={frequentHeads} onOpen={openFrequentHead} />
               )}
              {allowMixedReturn && <h3 className="unified-v5-row-heading unified-v5-tax-head-heading">{tx('Tax head','করের খাত')}</h3>}
             <p className="other-tax-selection-status" role="status">
