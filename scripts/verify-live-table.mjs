@@ -82,7 +82,7 @@ try{
     if(latestDetail.success!==true||latestDetail.data?.id!==latest.id||!d)throw Error('Latest owner payment detail mismatch');
     const validBatch=typeof d.batchId==='string'&&Number.isSafeInteger(d.batchItemIndex)&&d.batchItemIndex>0&&Number.isSafeInteger(d.batchItemCount)&&d.batchItemIndex<=d.batchItemCount;
     const reference=validBatch?d.batchId:latest.id;
-    await expect(panel.getByTestId('taxpayer-transaction-table').locator('tbody tr').first().locator('td:nth-child(4)')).toContainText(reference,{timeout:30000});
+    await expect(panel.getByTestId('taxpayer-transaction-table').locator('tbody tr').first().getByTestId('transaction-reference')).toContainText(reference,{timeout:30000});
     console.log('PASS: newest owner-scoped SQL payment is first in default all-year Activity');
   }
   await expect(panel.getByTestId('convay-table-toolbar')).toBeVisible({timeout:30000});
@@ -94,20 +94,25 @@ try{
   const rows=panel.getByTestId('taxpayer-transaction-table').locator('tbody tr');
   if(latest){
     await expect(panel.getByTestId('taxpayer-transaction-table').locator('thead th'))
-      .toHaveText(['Payment','Paid by','Paid for','Reference','Payment type','Date','Amount','Status','Actions']);
+      .toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
     await expect(rows.first()).toBeVisible();
     await expect(panel.getByRole('button',{name:'Export CSV'})).toBeVisible();
-    const firstRef=await rows.first().locator('td:nth-child(4)').innerText();
-    const action=rows.first().getByRole('button',{name:/Details for/});
+    const firstRef=await rows.first().getByTestId('transaction-reference').innerText();
+    const first=rows.first();
+    await expect(first).toHaveAttribute('data-clickable-row','true');
+    await expect(first).toHaveAttribute('tabindex','0');
+    await expect(first.locator('td[data-column-key="actions"]')).toHaveCount(0);
+    await expect(first.locator('button')).toHaveCount(0);
     await panel.locator('.taxpay-table-viewport').evaluate(el=>{el.scrollLeft=el.scrollWidth;});
-    const [viewportBox,actionBox]=await Promise.all([panel.locator('.taxpay-table-viewport').boundingBox(),action.boundingBox()]);
-    if(!viewportBox||!actionBox||actionBox.x+actionBox.width>viewportBox.x+viewportBox.width+2)
-      throw new Error('Published desktop Transactions Details action is cut off');
+    const [viewportBox,amountBox]=await Promise.all([panel.locator('.taxpay-table-viewport').boundingBox(),first.locator('td[data-column-key="amount"]').boundingBox()]);
+    if(!viewportBox||!amountBox||amountBox.x+amountBox.width>viewportBox.x+viewportBox.width+2)
+      throw new Error('Published desktop Transactions amount column is cut off');
     await page.screenshot({path:'test-results/live-table-desktop.png',fullPage:true});
     // This is the user's actual Activity → Details entry, not a fixture-only URL.
     // PR preflight is against the previous published build; check the new layout after deployment.
     if(process.env.GITHUB_EVENT_NAME!=='pull_request'){
-      await action.click();
+      await first.focus();
+      await first.press('Enter');
       const detail=page.locator('.taxpayer-transaction-detail');
       await expect(detail).toBeVisible();
       const papers=detail.locator('.receipt-view__paper');
@@ -131,18 +136,27 @@ try{
     const next=panel.getByRole('navigation',{name:'Page navigation'}).getByRole('button',{name:'Next'});
     if(await next.isVisible().catch(()=>false)&&await next.isEnabled()){
       await next.click();
-      await expect(rows.first().locator('td:nth-child(4)')).not.toHaveText(firstRef);
+      await expect(rows.first().getByTestId('transaction-reference')).not.toHaveText(firstRef);
       await panel.getByRole('navigation',{name:'Page navigation'}).getByRole('button',{name:'Previous'}).click();
-      await expect(rows.first().locator('td:nth-child(4)')).toHaveText(firstRef);
+      await expect(rows.first().getByTestId('transaction-reference')).toHaveText(firstRef);
     }
     await panel.getByRole('searchbox',{name:'Search transaction reference'}).fill('DEMO-');
     await expect(rows).toHaveCount(0);
+    await expect(panel.getByRole('heading',{name:'No matching records'})).toBeVisible();
     await panel.getByRole('searchbox',{name:'Search transaction reference'}).clear();
-    await expect(rows.first().locator('td:nth-child(4)')).toHaveText(firstRef);
+    await expect(rows.first().getByTestId('transaction-reference')).toHaveText(firstRef);
     await page.setViewportSize({width:375,height:812});
     const cards=panel.getByTestId('taxpayer-transaction-mobile-cards');
     await expect(cards).toBeVisible();
-    await expect(cards.locator(':scope > li').first()).toContainText(firstRef);
+    const mobileFirst=cards.locator(':scope > li').first();
+    await expect(mobileFirst.getByTestId('transaction-reference')).toHaveText(firstRef);
+    await expect(mobileFirst).toHaveAttribute('role','button');
+    await expect(mobileFirst).toHaveAttribute('tabindex','0');
+    await mobileFirst.click();
+    const mobileDetail=page.locator('.taxpayer-transaction-detail');
+    await expect(mobileDetail).toBeVisible();
+    await expect(mobileDetail.locator('.receipt-view__paper').first()).toBeVisible();
+    await mobileDetail.getByRole('button',{name:'Close transaction details'}).click();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     if(overflow>2)throw new Error('Published mobile page overflows by '+overflow+' pixels');
     await page.screenshot({path:'test-results/live-table-mobile.png',fullPage:true});
