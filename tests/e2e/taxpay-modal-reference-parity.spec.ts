@@ -95,6 +95,10 @@ test('both login entry points use the identical reusable login modal variant', a
   await expect(standalone.locator('.taxpay-modal__footer-close')).toHaveCount(0);
   await expect(page.locator('.taxpay-modal__overlay')).toHaveCount(1);
   await standalone.getByRole('button', { name: 'Close modal' }).click();
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
+  // Directly exercise the preserved legacy chooser for this modal parity test.
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await payment.locator('[data-payer-relationship="SELF"]').click();
@@ -139,6 +143,9 @@ test('homepage Login and payment journey account login use the same modal chrome
   await expect(standalone.locator('.taxpay-modal__body .taxpayer-login-dialog--embedded')).toBeVisible();
   await expect(standalone.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeVisible();
   await standalone.getByRole('button',{name:'Close modal'}).click();
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment=page.getByRole('dialog',{name:'Pay Tax'});
   await payment.locator('[data-payer-relationship="SELF"]').click();

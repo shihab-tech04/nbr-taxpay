@@ -14,7 +14,7 @@ const Home3Context=createContext<Context|null>(null)
 function useHome3(){const value=useContext(Home3Context);if(!value)throw new Error('Home 3 context missing');return value}
 function ActionLink({action,children,...props}:AnchorHTMLAttributes<HTMLAnchorElement>&{action:Action}){
   const {act,bn,signedIn}=useHome3()
-  const fallback=action==='search'?'verify':action==='gift'?'head_catalogue':action==='travel'?'travel':action==='help'?'user_guide':action==='pay'?'head_catalogue':action==='login'?(signedIn?'taxpayer_home':'taxpayer_login'):action==='certificates'&&!signedIn?'verify':action
+  const fallback=action==='landing'?'home-2':action==='search'?'verify':action==='gift'?'head_catalogue':action==='travel'?'travel':action==='help'?'user_guide':action==='pay'?'head_catalogue':action==='login'?(signedIn?'taxpayer_home':'taxpayer_login'):action==='certificates'&&!signedIn?'verify':action
   const href=action==='nbr'?'https://nbr.gov.bd/':`?action=${fallback}${bn?'&lang=bn':''}`
   return <a {...props} href={href} target={action==='nbr'?'_blank':undefined} rel={action==='nbr'?'noopener noreferrer':undefined} onClick={e=>{if(action==='nbr')return;if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();act(action)}}}>{children}</a>
 }
@@ -155,7 +155,7 @@ const cardHover =
 function Brand() {
   const {bn}=useHome3()
   return (
-    <ActionLink action="home-3" aria-label={bn?"জাতীয় রাজস্ব বোর্ড মূল পাতা":"National Board of Revenue home"} className="flex min-w-0 items-center gap-2.5 rounded-md">
+    <ActionLink action="home-2" aria-label={bn?"জাতীয় রাজস্ব বোর্ড মূল পাতা":"National Board of Revenue home"} className="flex min-w-0 items-center gap-2.5 rounded-md">
       <img src={logo} alt="" className="size-9 shrink-0 rounded-full lg:size-11" />
       <span className="flex min-w-0 flex-col leading-tight text-white">
         <span className="truncate home3-font-bn text-[15px] font-bold lg:text-[19px]">জাতীয় রাজস্ব বোর্ড (এনবিআর)</span>
@@ -443,7 +443,7 @@ function Footer() {
             <DocIcon className="size-5" /> {bn?"এনবিআর প্রকাশনা":"NBR publications"} <ArrowUpRight className="size-3.5" />
           </ActionLink>
         </div>
-        <p className="text-[13px] text-slate-600 lg:text-[14px]">{bn?"© ২০২৬ জাতীয় রাজস্ব বোর্ড (এনবিআর)":"© 2026 National Board of Revenue (NBR)"} <span className="block text-center"><ActionLink action="landing" className="underline">{bn?"মূল পাতা":"Original Home"}</ActionLink>{" · "}<ActionLink action="home-2" className="underline">Home 2</ActionLink></span></p>
+        <p className="text-[13px] text-slate-600 lg:text-[14px]">{bn?"© ২০২৬ জাতীয় রাজস্ব বোর্ড (এনবিআর)":"© 2026 National Board of Revenue (NBR)"} <span className="block text-center"><ActionLink action="home-2" className="underline">Home 2</ActionLink></span></p>
       </div>
     </footer>
   )

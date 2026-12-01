@@ -6,7 +6,7 @@ import { SiteLogo } from './SiteLogo';
 
 const ACCOUNT_ACCESS_ROUTE = 'taxpayer_login';
 const LINKS = [
-  {route:'landing',en:'Home',bn:'মূল পাতা',Icon:House},
+  {route:'home-2',en:'Home',bn:'মূল পাতা',Icon:House},
   {route:'user_guide',en:'User guide',bn:'ব্যবহার নির্দেশিকা',Icon:CircleHelp},
   {route:'incident',en:'Report',bn:'অভিযোগ',Icon:ShieldAlert}
 ] as const;
@@ -15,7 +15,7 @@ export function PublicHomeHeader() {
   const {language,setLanguage,currentRoute,navigate,previewAccount,logoutPreviewAccount,setUserRole} = useTaxState();
   const {user,loading:checkingAccount} = useAccountIdentity();
   const signedIn = Boolean(user || previewAccount);
-  const logoHomeRoute = signedIn ? 'taxpayer_home' : 'landing';
+  const logoHomeRoute = 'home-2';
   const [menuOpen,setMenuOpen] = useState(false);
   const [profileOpen,setProfileOpen] = useState(false);
   const [signingOut,setSigningOut] = useState(false);
@@ -25,7 +25,8 @@ export function PublicHomeHeader() {
   const profileRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const bn = language==='bn';
-  const activeRoute = currentRoute === 'guidance' ? 'user_guide' : currentRoute;
+  // Keep the original review layout's selected Home styling without routing there.
+  const activeRoute = currentRoute === 'landing' ? 'home-2' : currentRoute === 'guidance' ? 'user_guide' : currentRoute;
   useEffect(()=>{setMenuOpen(false);setProfileOpen(false);},[currentRoute]);
   useEffect(()=>{
     if(!profileOpen) return;
@@ -79,7 +80,7 @@ export function PublicHomeHeader() {
     } finally {setSigningOut(false);}
   };
   const routeLink=(item:typeof LINKS[number])=>
-    <a key={item.route} href={item.route==='landing' ? import.meta.env.BASE_URL + (bn ? '?lang=bn' : '') : '?action='+item.route+(bn?'&lang=bn':'')}
+    <a key={item.route} href={'?action='+item.route+(bn?'&lang=bn':'')}
       aria-current={activeRoute===item.route?'page':undefined}
       onClick={event=>{
         if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
@@ -98,7 +99,7 @@ export function PublicHomeHeader() {
   return <header className="public-home-header">
     <a className="public-home-skip-link" href="#main-content">{bn?'মূল কনটেন্টে যান':'Skip to main content'} <ArrowRight size={16} aria-hidden="true"/></a>
     <div className="public-home-header__inner">
-      <a href={import.meta.env.BASE_URL + (signedIn ? '?action=taxpayer_home'+(bn?'&lang=bn':'') : bn ? '?lang=bn' : '')}
+      <a href={import.meta.env.BASE_URL + '?action=home-2'+(bn?'&lang=bn':'')}
         className="public-home-brand" onClick={event=>{
         if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
         event.preventDefault();go(logoHomeRoute);
