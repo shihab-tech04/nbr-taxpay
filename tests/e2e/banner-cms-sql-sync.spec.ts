@@ -389,23 +389,30 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(layers.first().locator('source')).toHaveAttribute('srcset',/slider2-mobile.png/);
   // Desktop fills the frame; dedicated mobile artwork keeps its approved contain fit.
   await expect(layers.first().locator('img')).toHaveCSS('object-fit',desktop?'cover':'contain');
-  const pay=frame.getByTestId('home2-pay'),other=page.getByTestId('home2-other');
-  await expect(frame.getByTestId('home2-other')).toHaveCount(0);
+  const pay=frame.getByTestId('home2-pay'),other=frame.getByTestId('home2-other');
+  await expect(frame.getByTestId('home2-other')).toHaveCount(1);
+  await expect(frame.getByTestId('home2-other')).toBeVisible();
   await expect(pay).toHaveText('Start tax payment');
   await expect(other).toHaveText('Other Tax');
   const before=await pay.boundingBox();
+  const otherBefore=await other.boundingBox();
+  expect(otherBefore!.x).toBeGreaterThanOrEqual(before!.x+before!.width-1);
+  expect(Math.abs(otherBefore!.y-before!.y)).toBeLessThanOrEqual(2);
   await slider.getByRole('button',{name:'Next slide'}).click();
   await expect(frame).toHaveAttribute('data-banner-id','return');
   await expect(frame).toHaveCSS('background-color','rgb(231, 244, 237)');
   await expect(frame.getByRole('heading')).toHaveCSS('color','rgb(24, 79, 55)');
   await expect(frame.locator('p')).toHaveCSS('color','rgb(41, 94, 71)');
   await expect(other).toBeVisible();
-  await expect(frame.getByTestId('home2-other')).toHaveCount(0);
+  await expect(frame.getByTestId('home2-other')).toHaveCount(1);
+  await expect(frame.getByTestId('home2-other')).toBeVisible();
   await expect(frame.getByRole('heading',{name:heading})).toBeVisible();
   await expect(pay).toHaveText('Start tax payment');
   await expect(other).toHaveText('Other Tax');
   const after=await pay.boundingBox();
   expect(after?.x).toBeCloseTo(before!.x,0); expect(after?.y).toBeCloseTo(before!.y,0);
+  const otherAfter=await other.boundingBox();
+  expect(otherAfter?.x).toBeCloseTo(otherBefore!.x,0); expect(otherAfter?.y).toBeCloseTo(otherBefore!.y,0);
   await frame.focus(); await page.keyboard.press('ArrowRight');
   await expect(frame).toHaveAttribute('data-banner-id','advance');
   await slider.getByRole('button',{name:'Go to slide 5'}).click();
@@ -449,7 +456,8 @@ test('Slider 2 uses shared image fallback, autoplay and reduced-motion controls'
   await frame.focus();await page.keyboard.press('ArrowLeft');
   await expect(frame).toHaveAttribute('data-active-slide','0');
   await expect(frame.getByTestId('home2-pay')).toBeVisible();
-  await expect(frame.getByTestId('home2-other')).toHaveCount(0);
+  await expect(frame.getByTestId('home2-other')).toHaveCount(1);
+  await expect(frame.getByTestId('home2-other')).toBeVisible();
   await expect(page.getByTestId('home2-other')).toBeVisible();
 });
 
@@ -483,7 +491,8 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     await expect(primary).toBeVisible();
     await expect(primary).toContainText('Pay Income Tax');
     if(action==='home-2') {
-      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toHaveCount(0);
+      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toHaveCount(1);
+      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
       await expect(page.getByTestId('home2-other')).toHaveText('Other Tax');
       await expect(page.getByTestId('home2-other')).toBeVisible();
     } else {
@@ -500,7 +509,8 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     await expect(bnPay).toBeVisible();
     await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
     if(action==='home-2') {
-      await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toHaveCount(0);
+      await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toHaveCount(1);
+      await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toBeVisible();
       await expect(page.getByTestId('home2-other')).toHaveText('অন্যান্য কর');
       await expect(page.getByTestId('home2-other')).toBeVisible();
     } else {
@@ -508,15 +518,24 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     }
     await page.evaluate(async()=>{await document.fonts.ready;});
     expect(await bnPay.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+    if(action==='home-2') {
+      const bnOther=bnFrame.getByTestId('home2-other');
+      expect(await bnOther.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
+      const primaryBounds=(await bnPay.boundingBox())!,otherBounds=(await bnOther.boundingBox())!;
+      expect(otherBounds.x).toBeGreaterThanOrEqual(primaryBounds.x+primaryBounds.width-1);
+      expect(Math.abs(otherBounds.y-primaryBounds.y)).toBeLessThanOrEqual(2);
+    }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     rows=[];
     await advanceBrandingRefresh(page);
     await expect(bnPay).toBeVisible();
     await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
+    await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toBeVisible();
     if(action==='home-2')await page.getByRole('button',{name:'Switch to English',exact:true}).click();
     else await setWorkspaceLanguage(page,'en');
     await expect(primary).toBeVisible();
     await expect(primary).toContainText('Pay Income Tax');
+    await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
   }
 });
 
@@ -528,7 +547,8 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     await page.goto('/?action=home-2&lang='+lang);
     const frame=page.getByTestId('slider2').getByRole('region');
     await expect(frame.getByRole('heading',{name:lang==='en'?'Pay and Manage Your Taxes Digitally':'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন',exact:true})).toBeVisible();
-    await expect(frame.getByTestId('home2-other')).toHaveCount(0);
+    await expect(frame.getByTestId('home2-other')).toHaveCount(1);
+  await expect(frame.getByTestId('home2-other')).toBeVisible();
     await expect(page.getByTestId('home2-other')).toBeVisible();
   }
  });
