@@ -24,7 +24,7 @@ interface Props {
   onAddAdditional: (person: OtherTaxTaxpayer) => void;
   onRemove: (id: string) => void;
   error?: string;
-  account?: { own:{tin:string;name:string}|null; selected:OtherTaxTaxpayer[]; onToggleOwn:()=>void; savedBeneficiaries:React.ReactNode; canAdd:(tin:string)=>boolean; onAdd:(tin:string,name:string)=>void; classification:(tin:string)=>'COMPANY'|'NON_COMPANY'|null; onClassification:(tin:string,type:'COMPANY'|'NON_COMPANY')=>void; };
+  account?: { own:{tin:string;name:string}|null; selected:OtherTaxTaxpayer[]; onToggleOwn:()=>void; savedBeneficiaries:React.ReactNode; canAdd:(tin:string)=>boolean; onAdd:(tin:string,name:string)=>void; classification:(tin:string)=>'COMPANY'|'NON_COMPANY'|null; };
 }
 
 const mask = maskTinForDisplay;
@@ -126,7 +126,7 @@ export function UnifiedTaxpayerWorkspace({
                 title={tx('Remove taxpayer', 'করদাতা সরান')} type="button"
                 onClick={()=>count ? setPendingRemoval(person.id):onRemove(person.id)}><Trash2 size={17}/></button>
             </div>
-            {account&&!personType&&<label className="unified-taxpayer-workspace__person-copy">{tx('Income tax type','আয়করের ধরন')}<select aria-label={tx('Income tax type for ','আয়করের ধরন ')+person.name} value="" onChange={event=>{const value=event.target.value;if(value==='COMPANY'||value==='NON_COMPANY')account.onClassification(person.tin,value);}}><option value="" disabled>{tx('Select income tax type','আয়করের ধরন নির্বাচন করুন')}</option><option value="NON_COMPANY">{tx('Individual','ব্যক্তি')}</option><option value="COMPANY">{tx('Company','কোম্পানি')}</option></select></label>}
+            {account&&!personType&&<p role="status" className="unified-taxpayer-workspace__error">{tx('Taxpayer type unverified. Remove this taxpayer to continue.', 'করদাতার ধরন যাচাই করা যায়নি। এগোতে এই করদাতাকে সরান।')}</p>}
             {confirming && <div className="unified-taxpayer-workspace__confirm" role="alert">
               <span>{tx('This also removes the taxpayer’s assigned payment heads. Continue?', 'এই করদাতার নির্বাচিত খাতও বাদ যাবে। এগোবেন?')}</span>
               <button type="button" onClick={()=>{onRemove(person.id);setPendingRemoval(null);}}>{tx('Remove', 'সরান')}</button>
