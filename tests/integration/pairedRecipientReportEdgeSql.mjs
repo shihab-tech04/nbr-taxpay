@@ -34,6 +34,8 @@ function rpc(origin,name,a={}){
   payment_v1_internal_bridge_config:'public.payment_v1_internal_bridge_config()',
   payment_v1_demo_correction_key:"coalesce(to_jsonb(public.payment_v1_demo_correction_key()),'null'::jsonb)",
   taxpay_demo_received_payment_report_save:'public.taxpay_demo_received_payment_report_save('+t(a.p_capability_hash)+','+t(a.p_event_id)+','+u(a.p_request_key)+','+t(a.p_reason)+')',
+  taxpay_demo_correction_save:'public.taxpay_demo_correction_save('+t(a.p_capability_hash)+','+u(a.p_payment_id)+','+u(a.p_request_key)+','+j(a.p_input)+')',
+  taxpay_demo_correction_office_initiation:'public.taxpay_demo_correction_office_initiation('+j(a.p_command)+')',
   taxpay_demo_correction_claim:'public.taxpay_demo_correction_claim('+Number(a.p_limit)+','+(a.p_id?u(a.p_id):'NULL::uuid')+')',
   taxpay_demo_original_report_claim:'public.taxpay_demo_original_report_claim('+Number(a.p_limit)+','+(a.p_id?u(a.p_id):'NULL::uuid')+')',
   taxpay_demo_correction_ack:'public.taxpay_demo_correction_ack('+u(a.p_id)+','+u(a.p_claim_token)+','+a.p_success+')',
@@ -49,12 +51,15 @@ function rpc(origin,name,a={}){
   payment_v1_internal_ingest_demo_correction:'public.payment_v1_internal_ingest_demo_correction('+j(a.p_event)+')',
   payment_v1_demo_correction_route:"coalesce(to_jsonb(public.payment_v1_demo_correction_route("+u(a.p_id)+")),'null'::jsonb)",
   payment_v1_internal_claim_commands:'public.payment_v1_internal_claim_commands('+Number(a.p_limit)+')',
+  payment_v1_internal_ack_typed_office_correction:'public.payment_v1_internal_ack_typed_office_correction('+u(a.p_message_id)+','+u(a.p_claim_token)+','+j(a.p_applied_correction)+')',
+  payment_v1_internal_ack_command:'public.payment_v1_internal_ack_command('+u(a.p_message_id)+','+u(a.p_claim_token)+','+a.p_success+','+(a.p_error===null?'NULL':t(a.p_error))+')',
   payment_v1_internal_ack_correction_command:'public.payment_v1_internal_ack_correction_command('+u(a.p_message_id)+','+u(a.p_claim_token)+','+a.p_success+','+(a.p_review_state===null?'NULL':t(a.p_review_state))+','+(a.p_error===null?'NULL':t(a.p_error))+')',
  };
  const expression=(origin==='office'?office:source)[name];
  if(!expression)throw Error('Unexpected disposable report RPC '+origin+'.'+name);
  return sql(origin==='office'?officeDb:sourceDb,'BEGIN; SET LOCAL ROLE service_role; SELECT '+expression+'; COMMIT;');
 }
+const directMode=process.env.WS04_DIRECT_CORRECTIONS==='1';
 const captured=[],decisions=[],handlers={};let outage=null;
 async function routedFetch(input,init){
  const url=new URL(typeof input==='string'?input:input.url);
@@ -109,7 +114,7 @@ handlers['office|command']=load(resolve(officeRoot,'supabase/functions/payment-c
 const sourcePath='/demo-story1-taxpay/corrections';
 const fingerprint=db=>sql(db,"SELECT jsonb_build_object('count',count(*),'digest',md5(string_agg(to_jsonb(p)::text,'|' ORDER BY id))) FROM demo_payment.story_payments p;");
 sql(officeDb,"INSERT INTO auth.users(id,email,email_confirmed_at,is_anonymous) VALUES("+u(admin)+",'shihabshajib01@gmail.com',now(),false) ON CONFLICT(id) DO UPDATE SET email_confirmed_at=excluded.email_confirmed_at,is_anonymous=false; SELECT true;");
-for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','APPROVE'],['v2','REJECT']]){
+if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','APPROVE'],['v2','REJECT']]){
  const beforeSource=fingerprint(sourceDb),beforeOffice=fingerprint(officeDb);
  const payload=structuredClone(seed),key=randomUUID();
  payload.idempotencyKey=key;payload.sessionId=payer.paymentSessionId;
@@ -160,4 +165,101 @@ for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2'
  assert.equal(sql(officeDb,'SELECT to_jsonb(review_state) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),expected);
  assert.deepEqual(fingerprint(sourceDb),beforeSource);assert.deepEqual(fingerprint(officeDb),beforeOffice);
  console.log('PASS '+origin+' '+action+' actual signed report/ACK/decision before payment completion, exact allocation/provenance, retry, replay, cross-source denial and unchanged payment ledgers');
+}
+
+/** Replacement ordinary-correction acceptance. Use only the existing completed
+ * and mirrored disposable source payment; never manufacture settled credits. */
+if(directMode){
+ const payment=sql(sourceDb,"SELECT jsonb_build_object('id',id,'data',data) FROM demo_payment.story_payments WHERE status='SIMULATED_SUCCESS' AND data#>>'{details,allocations,0,allocationId}'='ws3-edge-sql-allocation-2' AND data#>>'{details,payerId}'='user1' ORDER BY created_at DESC LIMIT 1;");
+ assert.ok(payment?.id&&payment.data?.details?.allocations?.length>=2,'Previously accepted paired payment is required');
+ assert.deepEqual(sql(officeDb,"SELECT data FROM demo_payment.story_payments WHERE id="+u(payment.id)+" AND status='SIMULATED_SUCCESS';"),payment.data);
+ const originalSource=fingerprint(sourceDb),originalOffice=fingerprint(officeDb);
+ const details=payment.data.details,snapshot=details.receiptSnapshot??{};
+ const officeAction=(uid,expression)=>sql(officeDb,"BEGIN; SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub',"+t(uid)+",true); SELECT "+expression+"; COMMIT;");
+ const readCases=async(p)=>{const r=await call('v2','source',sourcePath+'?limit=100&offset=0',undefined,p.capability);assert.equal(r.status,200);assert.ok(Array.isArray(r.data.data));return r.data.data;};
+ const readNotices=async(p)=>{const r=await call('v2','source',sourcePath+'/notices?limit=100&offset=0',undefined,p.capability);assert.equal(r.status,200);return r.data.data.items;};
+ const dispatch=async(id)=>{
+  const result=await call('office','command','/payment-command-bridge',{mode:'dispatch',token:officeConfig.dispatchToken});
+  assert.equal(result.status,200);
+  const command=decisions.find(x=>JSON.parse(x.body.commandText).requestId===id);
+  assert.ok(command,'Office must actually dispatch the signed command');
+  assert.equal(command.origin,'v2');
+  const envelope=JSON.parse(command.body.commandText);
+  assert.equal(envelope.sourceProject,'v2');assert.equal(envelope.officerRole,'SUPER_ADMIN');
+  const replay=await call('v2','source',sourcePath+'/office-decision',command.body);
+  assert.equal(replay.status,200);
+  const crossSource=await call('original','source',sourcePath+'/office-decision',command.body);
+  assert.ok([401,403].includes(crossSource.status));
+  assert.equal(sql(officeDb,"SELECT to_jsonb(delivery_state) FROM payment_sync.control_outbox WHERE message_id="+u(envelope.messageId)),'ACKNOWLEDGED');
+  return {envelope,replayed:replay.data};
+ };
+ for(const [action,year] of [['APPROVE','2027-2028'],['REJECT','2028-2029']]){
+  const input={paymentId:payment.id,requestKey:randomUUID(),allocationIndex:0,
+   allocationId:details.allocations[0].allocationId,proposedAY:year,proposedCircle:'',proposedHeadCode:'',
+   reason:'Disposable ordinary correction request for exact allocation'};
+  const denied=await call('v2','source',sourcePath,input,outsider.capability);
+  assert.equal(denied.status,403,'Unrelated account may not submit a correction on payer-owned source');
+  outage='v2';
+  const first=await call('v2','source',sourcePath,input,payer.capability);
+  assert.equal(first.status,200);
+  const id=first.data.data.id;
+  assert.equal(first.data.data.caseKind,'CORRECTION_REVIEW');
+  assert.equal(first.data.data.officeSyncState,'PENDING');
+  sql(sourceDb,"UPDATE taxpay_guest_private.story_correction_requests SET sync_next_at=now() WHERE id="+u(id)+"; SELECT true;");
+  const retry=await call('v2','source',sourcePath,input,payer.capability);
+  assert.equal(retry.status,200);assert.equal(retry.data.data.id,id);assert.equal(retry.data.data.officeSyncState,'ACKNOWLEDGED');
+  const events=captured.filter(x=>JSON.parse(x.eventText).requestId===id);
+  assert.equal(events.length,2);assert.equal(events[0].eventText,events[1].eventText);
+  const event=JSON.parse(events[1].eventText);
+  assert.equal(event.sourceProject,'v2');
+  const queue=officeAction(admin,'public.payment_v1_correction_queue_page(200,NULL,NULL)');
+  const item=queue.items.find(x=>x.requestId===id);
+  assert.ok(item,'Verified Super Admin sees exact ordinary request');
+  assert.equal(item.caseKind,'CORRECTION_REVIEW');assert.ok(item.availableActions.includes(action));
+  const key=randomUUID(),reason='Verified disposable Super Admin '+action.toLowerCase();
+  const decisionCall='public.payment_v1_correction_officer_action('+u(id)+','+t(action)+','+t(reason)+','+u(key)+')';
+  assert.throws(()=>officeAction(maker,decisionCall),/Verified Office Super Admin required/);
+  const queued=officeAction(admin,decisionCall),repeated=officeAction(admin,decisionCall);
+  assert.equal(queued.queued,true);assert.equal(repeated.messageId,queued.messageId);assert.equal(repeated.replayed,true);
+  const signed=await dispatch(id),expected=action==='APPROVE'?'APPROVED':'REJECTED';
+  assert.equal(signed.envelope.caseKind,'CORRECTION_REVIEW');assert.equal(signed.envelope.action,action);
+  assert.equal(signed.replayed.reviewState,expected);
+  const read=(await readCases(payer)).find(x=>x.id===id);
+  assert.ok(read);assert.equal(read.reviewState,expected);assert.equal(read.reviewReason,reason);
+  if(action==='APPROVE')assert.deepEqual(read.appliedCorrection,{paymentId:payment.id,allocationIndex:0,
+   allocationId:input.allocationId,assessmentYear:year,circle:retry.data.data.proposedCircle,
+   headCode:retry.data.data.proposedHeadCode,sourceProject:'v2',decisionMessageId:queued.messageId});
+  else assert.equal(read.appliedCorrection,null);
+  assert.equal(sql(officeDb,'SELECT to_jsonb(review_state) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),expected);
+  assert.equal((await readNotices(payer)).filter(x=>x.requestId===id&&x.code===expected).length,1);
+  assert.equal((await readCases(outsider)).some(x=>x.id===id),false);
+  assert.equal((await readNotices(outsider)).some(x=>x.requestId===id),false);
+  console.log('PASS ordinary '+action+' via actual Edge/SQL: owner persistence, immutable event retry, direct queue, signed decision, applied projection, notification and replay');
+ }
+ const index=1,allocation=details.allocations[index],snap=snapshot.allocationItems?.[index]??{},line=details.lines?.[index]??{};
+ const currentAY=allocation.assessmentYear||snap.assessmentYear||line.assessmentYear||snapshot.assessmentYear||details.assessmentYear||'';
+ const currentCircle=snapshot.taxCircle??details.taxCircle??'';
+ const currentHeadCode=snap.economicCode||line.economicCode||snapshot.items?.[index]?.economicCode||'';
+ const typed={allocationIndex:index,allocationId:allocation.allocationId,currentAY,currentCircle,currentHeadCode,
+  proposedAY:'2027-2028',proposedCircle:currentCircle,proposedHeadCode:currentHeadCode};
+ assert.equal(allocation.taxpayerTin,'333333333333','Direct correction must target the verified fixture recipient');
+ const reference=snapshot.challanNo||details.receiptReference,requestKey=randomUUID();
+ const initiate='public.payment_v1_office_initiate_correction('+u(payment.id)+','+t(allocation.taxpayerTin)+','+t(reference)+','+
+  t('Verified disposable direct correction reason')+','+t('Correct selected assessment year')+','+t('Existing source payment evidence')+','+u(requestKey)+','+j(typed)+')';
+ assert.throws(()=>officeAction(maker,initiate),/Verified Office Super Admin required/);
+ const initiated=officeAction(admin,initiate),again=officeAction(admin,initiate);
+ assert.equal(again.caseId,initiated.caseId);assert.equal(again.replayed,true);
+ const id=initiated.caseId,signed=await dispatch(id);
+ assert.equal(signed.envelope.commandType,'OFFICE_CORRECTION_INITIATED');assert.deepEqual(signed.envelope.typedCorrection,typed);
+ const applied={paymentId:payment.id,allocationIndex:index,allocationId:allocation.allocationId,
+  assessmentYear:typed.proposedAY,circle:typed.proposedCircle,headCode:typed.proposedHeadCode,sourceProject:'v2',decisionMessageId:id};
+ assert.deepEqual(signed.replayed.appliedCorrection,applied);
+ assert.deepEqual(sql(officeDb,'SELECT source_applied_correction FROM payment_sync.office_initiated_corrections WHERE case_id='+u(id)),applied);
+ const target=profile('user3'),own=(await readCases(target)).find(x=>x.id===id);
+ assert.ok(own);assert.equal(own.initiatedBy,'OFFICE');assert.equal(own.reviewState,'APPROVED');assert.deepEqual(own.appliedCorrection,applied);
+ assert.equal((await readNotices(target)).filter(x=>x.requestId===id&&x.code==='OFFICE_INITIATED').length,1);
+ assert.equal((await readCases(recipient)).some(x=>x.id===id),false);
+ assert.equal((await readNotices(recipient)).some(x=>x.requestId===id),false);
+ assert.deepEqual(fingerprint(sourceDb),originalSource);assert.deepEqual(fingerprint(officeDb),originalOffice);
+ console.log('PASS direct typed Office initiation via actual Edge/SQL: exact allocation, persisted source projection, typed Office acknowledgement, owner notification, replay, account isolation and immutable financial parents');
 }
