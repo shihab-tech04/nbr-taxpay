@@ -47,8 +47,8 @@ test('signed-in own-tax payment uses the account TIN read-only and never carries
   await expect(card).toContainText('2222222222222');
   await expect(card).toContainText('01700000002');
   await expect(payment.locator('#guest-tin, #guest-phone, #guest-taxpayer-name')).toHaveCount(0);
-  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(1);
-  await expect(payment.locator('#guest-notice-ref')).toBeEditable();
+  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(0);
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
   await payment.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(payment.locator('.taxpay-modal__step-count')).toHaveText('2/4 Steps');
 
