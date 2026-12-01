@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {DEMO_USERS} from '../../src/data/demoUsers';
 import {assertGiftSamplePdf,assertGiftSamplePrint} from './giftTaxSampleDocumentChecks';
 
 const GIFT_ID='10000000-0000-4000-8000-000000000901';
@@ -59,7 +60,9 @@ async function mockGiftSql(page:Page,language:'en'|'bn',verifiedContact=false){
      const input=req.postDataJSON();
      if(input.sessionId!==GIFT_SESSION||input.details?.payerId!=='user1'||input.service!=='GIFT_TAX'||
        input.origin!=='TAXPAY_UI'||input.details?.sampleOnly!==true)return reject();
+     if(verifiedContact&&calls.length)expect(input,'Retry must reuse the exact original simulated parent').toEqual(calls[0]);
      calls.push(input);
+     if(verifiedContact&&calls.length===1)return route.fulfill({status:503,headers,json:{success:false,error:'OFFICE_SYNC_PENDING',retryable:true,requestId:GIFT_ID}});
      return route.fulfill({status:200,headers,json:{success:true,id:GIFT_ID,status:'SIMULATED_SUCCESS',mirrored:true,officeSyncStatus:'SYNCED',simulationOnly:true}});
    }
    if(req.method()!=='GET')return route.fulfill({status:405,headers});
@@ -92,6 +95,7 @@ for(const sample of [
     const fixture=signedIn?await mockGiftSql(page,sample.lang):null;
     const calls=fixture?.calls??[];
     const bn=sample.lang==='bn';
+    const expectedPayerName= signedIn ? (bn?DEMO_USERS.user1.nameBn:DEMO_USERS.user1.nameEn) : 'Sample Payer';
     if(signedIn){
       await page.goto('/?action=taxpayer_login&lang='+sample.lang);
       const login=page.getByRole('dialog');
@@ -178,7 +182,7 @@ for(const sample of [
     const payer=gift.getByTestId('gift-tax-payer-stage');
     await expect(payer).toBeVisible();
     if(signedIn){
-      await expect(payer.locator('#gift-review-payer-name')).toHaveValue(bn?'ইউজার 1':'User 1');
+      await expect(payer.locator('#gift-review-payer-name')).toHaveValue(expectedPayerName);
       await expect(payer.locator('#gift-review-payer-name')).toHaveAttribute('readonly','');
       await expect(payer.locator('#gift-review-payer-tin')).toHaveAttribute('readonly','');
       await expect(payer.locator('#gift-review-phone')).toBeEditable();
@@ -218,7 +222,7 @@ for(const sample of [
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2026-27');
     await expect(review.getByTestId('gift-preview-rates')).toHaveText(bn?'৫% / ১০% / ১৫% / ২০%':'5% / 10% / 15% / 20%');
     await expect(review.getByTestId('gift-preview-payable')).toHaveText(previewMoney(625000));
-    await expect(review).toContainText(signedIn?(bn?'ইউজার 1':'User 1'):'Sample Payer');
+    await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).toContainText(expectedPayerName);
     await expect(review).toContainText('01712345678');
     await expect(review).toContainText('Test gift remarks');
     await gift.getByRole('button',{name:bn?'দানের তথ্য সম্পাদনা':'Edit gift information'}).click();
@@ -227,7 +231,7 @@ for(const sample of [
     await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
     await expect(review.getByTestId('gift-preview-payable')).toHaveText(previewMoney(272000));
-    await expect(review).toContainText(signedIn?(bn?'ইউজার 1':'User 1'):'Sample Payer');
+    await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).toContainText(expectedPayerName);
     await expect(review).toContainText('01712345678');
     expect(await gift.locator('.taxpay-modal__body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
     await gift.getByRole('button',{name:bn?'পেমেন্ট করুন':'Make Payment'}).click();
@@ -535,12 +539,15 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   await login.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   expect(fixture.loggedIn()).toBe(true);
-  if(desktop){
-   const rail=page.getByRole('complementary',{name:t('Taxpayer desktop navigation','করদাতা ডেস্কটপ নেভিগেশন')});
-   await rail.getByRole('button',{name:t('Activity','লেনদেন'),exact:true}).click();
-   await rail.getByRole('button',{name:t('Pay Tax menu','কর পরিশোধের মেনু')}).click();
-  }else await page.getByRole('button',{name:t('Pay — select payment type','কর পরিশোধের ধরন নির্বাচন')}).click();
-  await page.getByRole('menuitem',{name:t('Gift Tax','দানকর'),exact:true}).click();
+  const openGift=async()=>{
+   if(desktop){
+    const rail=page.getByRole('complementary',{name:t('Taxpayer desktop navigation','করদাতা ডেস্কটপ নেভিগেশন')});
+    await rail.getByRole('button',{name:t('Activity','লেনদেন'),exact:true}).click();
+    await rail.getByRole('button',{name:t('Pay Tax menu','কর পরিশোধের মেনু')}).click();
+   }else await page.getByRole('button',{name:t('Pay — select payment type','কর পরিশোধের ধরন নির্বাচন')}).click();
+   await page.getByRole('menuitem',{name:t('Gift Tax','দানকর'),exact:true}).click();
+  };
+  await openGift();
   const gift=page.getByRole('dialog',{name:t('Gift Tax','দানকর')});
   const roles=gift.getByTestId('gift-tax-declared-role'),donor=gift.getByTestId('gift-donor-section'),donee=gift.getByTestId('gift-donee-section');
   const donorRole=roles.getByRole('radio',{name:t('Donor','দাতা'),exact:true});
@@ -664,8 +671,22 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   await gift.getByRole('radio',{name:'bKash'}).check();
   await gift.locator('.payment-review__ack input[type=checkbox]').check();
   await gift.getByRole('button',{name:t('Confirm sample payment','নমুনা পেমেন্ট নিশ্চিত করুন')}).click();
+  if(verifiedContact){
+   // Source persisted, but Office acknowledgement is pending. Exercise actual
+   // reload/reopen recovery with the same capability and immutable request.
+   await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(t('Payment synchronization pending','পেমেন্ট সিঙ্ক অপেক্ষমাণ'));
+   expect(fixture.calls).toHaveLength(1);
+   await expect(gift.getByTestId('gift-tax-sample-certificate-action')).toHaveCount(0);
+   await page.reload({waitUntil:'domcontentloaded'});
+   if(!(await gift.isVisible()))await openGift();
+   await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(t('Payment synchronization pending','পেমেন্ট সিঙ্ক অপেক্ষমাণ'));
+   expect(fixture.calls).toHaveLength(1);
+   await gift.getByRole('button',{name:t('Check status','অবস্থা দেখুন')}).click();
+   expect(fixture.calls).toHaveLength(2);
+   expect(fixture.calls[1]).toEqual(fixture.calls[0]);
+  }
   await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(t('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত'));
-  expect(fixture.calls).toHaveLength(1);expect(fixture.readbacks()).toBeGreaterThanOrEqual(2);
+  expect(fixture.calls).toHaveLength(verifiedContact?2:1);expect(fixture.readbacks()).toBeGreaterThanOrEqual(2);
   expect(fixture.calls[0]).toMatchObject({sessionId:GIFT_SESSION,service:'GIFT_TAX',amountMinor:27200000,details:{
    payerId:'user1',payerTin:'111111111111',taxpayerTin:donorTin,payerMode:role==='donor'?'SELF':'OTHER',assessmentYear:'2025-26',
    giftDetails:{donor:{tin:donorTin},donee:{tin:'222222222222'}},

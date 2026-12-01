@@ -41,6 +41,8 @@ import { AccountPaymentDraftControls } from '../ui/AccountPaymentDraftControls';
 import { deletePaymentFormDraft, isPaymentDraftService, type PaymentFormDraft, type PaymentDraftActor } from '../../services/accountPaymentFormDrafts';
 import { isOptionalReceiptEmailValid, normaliseReceiptEmail } from '../../services/receiptEmail';
 import { usePaymentAccountProfile } from '../../services/paymentAccountProfile';
+import { loadTaxpayerRegistrationProfile } from '../../services/taxpayerRegistrationProfile';
+import { loadAuthenticatedRegistrationProfile } from '../../services/authenticatedRegistrationProfile';
 import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
 import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -310,6 +312,33 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const paymentOwnerId=authenticatedUser?.id??previewAccount?.id??null;
   const activeOneTimeRecipient=paymentOwnerId&&oneTimeRecipient?.ownerId===paymentOwnerId?oneTimeRecipient:null;
   const signedInProfile = signedInAccount ? accountTaxpayer.profile : null;
+  // The signed-in preview uses the owner-bound payment identity.
+  // Optional registration contact is never inferred from an Auth login alias.
+  const lockedAccountPreview = unifiedFlow && signedInAccount;
+  const contactOwner = lockedAccountPreview && signedInProfile && step === 3 ? paymentOwnerId : null;
+  const previewContactId = !authenticatedUser && previewAccount && activePreviewSession()?.profileId === previewAccount.id
+    ? previewAccount.id : null;
+  const [accountContact, setAccountContact] = useState<{owner:string; email:string} | null>(null);
+  useEffect(() => {
+    if (!contactOwner) { setAccountContact(null); return; }
+    let active = true;
+    setAccountContact(null);
+    const read = authenticatedUser?.id
+      ? loadAuthenticatedRegistrationProfile(authenticatedUser.id)
+      : previewContactId ? loadTaxpayerRegistrationProfile(previewContactId).then(row => row?.profile ?? null)
+        : Promise.resolve(null);
+    void read.then(profile => {
+      const email = profile?.emailAddress?.trim() ?? '';
+      if (active) setAccountContact({owner:contactOwner,email:isOptionalReceiptEmailValid(email) ? email : ''});
+    }).catch(() => { if (active) setAccountContact({owner:contactOwner,email:''}); });
+    return () => { active = false; };
+  }, [contactOwner, authenticatedUser?.id, previewContactId]);
+  const accountEmail = contactOwner && accountContact?.owner === contactOwner ? accountContact.email : '';
+  const accountContactPending = Boolean(contactOwner && accountContact?.owner !== contactOwner);
+  // Previously saved receipt contact is payment-specific, not account identity.
+  // Keep it separately visible and preserve the original draft payload.
+  const restoredPaymentEmail = lockedAccountPreview && receiptEmail.trim() ? receiptEmail.trim() : '';
+  const effectiveReceiptEmail = lockedAccountPreview ? restoredPaymentEmail || accountEmail : receiptEmail;
   const ownProfile = ownAccountTax ? signedInProfile : null;
   const accountName = ownProfile ? language === 'bn' ? ownProfile.nameBn : ownProfile.nameEn : '';
   const signedInPayerName = signedInProfile ? language === 'bn' ? signedInProfile.nameBn : signedInProfile.nameEn : '';
@@ -1375,7 +1404,12 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   };
 
   const validateFinalPayerDetails = (): boolean => {
-    if (!validatePaymentRemarks()) return false;
+    if (!validatePaymentRemarks() || accountContactPending) return false;
+    if (lockedAccountPreview && !signedInProfile) {
+      setValidationError(language === 'bn' ? 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি।' : 'Linked taxpayer profile is unavailable.', 'tin');
+      setStep(1);
+      return false;
+    }
     if (!/^01\d{9}$/.test(receiptPhone)) {
       setValidationError(language === 'bn'
         ? 'রসিদের জন্য ১১ সংখ্যার মোবাইল নম্বর দিন।'
@@ -1386,7 +1420,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       setValidationError(copy.requiredPayer, 'payerName');
       return false;
     }
-    if (!isOptionalReceiptEmailValid(receiptEmail)) {
+    if (!isOptionalReceiptEmailValid(effectiveReceiptEmail)) {
       setValidationError(language === 'bn' ? 'সঠিক ইমেইল ঠিকানা দিন অথবা খালি রাখুন।'
         : 'Enter a valid email address or leave it blank.', 'email');
       return false;
@@ -1488,7 +1522,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         taxpayerTin,
         taxpayerName: paymentParty.taxpayerName,
         receiptMobile: receiptPhone,
-        receiptEmail: normaliseReceiptEmail(receiptEmail),
+        receiptEmail: normaliseReceiptEmail(effectiveReceiptEmail),
         noticeReference: paymentNoticeReference || undefined,
         paymentRemarks: paymentRemarks || undefined,
         isRepresentativePayment: forSelf !== true,
@@ -1529,7 +1563,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
             ...(newReceipt.taxpayerName ? { taxpayerName: newReceipt.taxpayerName } : {}),
             taxZone, taxCircle,
             receiptMobile: receiptPhone,
-            receiptEmail: normaliseReceiptEmail(receiptEmail),
+            receiptEmail: normaliseReceiptEmail(effectiveReceiptEmail),
             noticeReference: paymentNoticeReference,
             ...(newReceipt.paymentRemarks ? { paymentRemarks: newReceipt.paymentRemarks } : {}),
             ...(newReceipt.paymentRemarks ? { challanRemarks: newReceipt.paymentRemarks } : {}),
@@ -2758,7 +2792,10 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                 </div>
                 {unifiedFlow && <PaymentReviewTotal language={language} amount={totalAmount} formatted={formatCurrency(totalAmount, language)}/>}
               </PaymentReviewDetails>
-              {unifiedFlow && <PaymentPayerDetails language={language} facilitator={forSelf === false} extra={ownAccountTax && !isWithholdingMode && receiptEmailControl}>{payerReceiptFields}</PaymentPayerDetails>}
+              {unifiedFlow && <PaymentPayerDetails language={language} facilitator={lockedAccountPreview || forSelf === false}
+                accountDetails={lockedAccountPreview ? {name:signedInPayerName,tin:signedInProfile?.tin ?? '',mobile:signedInProfile?.receiptMobile ?? '',email:accountEmail,paymentEmail:restoredPaymentEmail && restoredPaymentEmail !== accountEmail ? restoredPaymentEmail : undefined} : undefined}
+                extra={!lockedAccountPreview && ownAccountTax && !isWithholdingMode && receiptEmailControl}>{payerReceiptFields}</PaymentPayerDetails>}
+              {lockedAccountPreview && fieldError('email')}
               {!unifiedFlow && <section className="payment-review__panel" aria-labelledby="guest-payment-channel-title">
                 <div className="payment-review__section-title"><span className="payment-review__section-number">01</span><div><h2 id="guest-payment-channel-title">{language === 'bn' ? 'পেমেন্ট চ্যানেল বেছে নিন' : 'Choose payment channel'}</h2><p>{language === 'bn' ? 'অনলাইন পেমেন্ট অথবা ব্যাংক শাখা বেছে নিন' : 'Choose online payment or a bank branch'}</p></div></div>
                 {!storyAmountSupported && <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
@@ -2793,7 +2830,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </aside>}
             {!embedded && <div className="payment-review__standalone-actions">
               <button type="button" className="payment-review__back" onClick={() => setStep(2)}><ArrowLeft size={17} />{commonCopy.btnBack}</button>
-              <button type="button" className="payment-review__pay" onClick={unifiedFlow ? openUnifiedCheckout : handleExecutePayment} disabled={batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) || (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) || (!unifiedFlow && (!paymentChannel || !paymentMethod || !acknowledged))}>{paymentChannel === 'OTC'
+              <button type="button" className="payment-review__pay" onClick={unifiedFlow ? openUnifiedCheckout : handleExecutePayment} disabled={accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) || (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) || (!unifiedFlow && (!paymentChannel || !paymentMethod || !acknowledged))}>{paymentChannel === 'OTC'
                 ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')
                 : unifiedFlow
                   ? (language === 'bn' ? 'পেমেন্ট করুন' : 'Make Payment')
@@ -2867,7 +2904,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </button>}
             <button type="button" className="tax-service-choice__continue"
               onClick={unifiedFlow && !unifiedCheckout ? openUnifiedCheckout : handleExecutePayment}
-              disabled={batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
+              disabled={accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
                 (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) ||
                 ((!unifiedFlow || unifiedCheckout) && (!paymentChannel || !paymentMethod || !acknowledged))}
               aria-busy={isProcessing}>

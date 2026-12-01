@@ -604,6 +604,7 @@ try{
   assert.equal(facilitatedReplay.data.replayed,true);
   for(const db of [sourceDb,officeDb]){
     assert.equal(Number(psql(db,"SELECT count(*) FROM demo_payment.story_payments WHERE id="+sqlText(facilitatedId)+"::uuid;")),1);
+    assert.equal(Number(psql(db,"SELECT count(*) FROM demo_payment.story_notifications WHERE payment_id="+sqlText(facilitatedId)+"::uuid;")),1);
   }
   // A TIN search alone is not authorization: User4 is not in this payer's
   // saved list. Reject without creating a source or mirror parent.
