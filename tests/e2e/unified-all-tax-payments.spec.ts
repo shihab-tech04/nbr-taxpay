@@ -129,3 +129,15 @@ test('v5 390px mobile stacks taxpayer rail without page overflow', async ({page}
   expect(mobile.overflow).toBe(false);
   expect(mobile.rightTop).toBeGreaterThanOrEqual((mobile.leftBottom??0)-2);
 });
+
+test('v5 unverified sample taxpayer does not offer manual classification', async ({page}) => {
+  const modal = await openV5(page);
+  await modal.getByTestId('unified-tin-input').fill('909000000028');
+  await modal.getByRole('button', {name:'Search taxpayer TIN'}).click();
+  const result = modal.getByTestId('unified-taxpayer-search-result');
+  await expect(result).toContainText('Taxpayer Account 28');
+  await expect(result).toContainText('Income tax type is not confirmed for this sample profile.');
+  await expect(result.getByRole('button', {name:'Add taxpayer'})).toBeDisabled();
+  await expect(modal.getByRole('combobox', {name:/income tax type/i})).toHaveCount(0);
+  await expect(modal.getByRole('button', {name:'Continue to Payment Head'})).toBeDisabled();
+});
