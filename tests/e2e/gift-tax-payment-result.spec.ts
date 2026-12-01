@@ -1,5 +1,6 @@
 import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {assertGiftSamplePdf,assertGiftSamplePrint} from './giftTaxSampleDocumentChecks';
 
 const GIFT_ID='10000000-0000-4000-8000-000000000901';
 // Isolated HTTP fixture for the approved capability-bound fictional account login.
@@ -274,6 +275,7 @@ for(const sample of [
     expect(positivePaper.toString('latin1')).toMatch(/\/Count 1\b/);
     expect(positivePaper.length).toBeGreaterThan(10000);
     await positiveDownload.saveAs(test.info().outputPath('gift-tax-positive-sample.pdf'));
+    await assertGiftSamplePrint(page,sampleDocument,bn,true);
     await expect(gift.locator('.gift-tax-workspace .gift-tax-aside')).toBeHidden();
     const paperRect=await gift.getByTestId('gift-tax-result-workspace').boundingBox();
     const receiptDialogRect=await gift.boundingBox();
@@ -325,6 +327,8 @@ for(const sample of [
     await expect(sampleDocument).toContainText(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
     await expect(sampleDocument).toContainText(previewMoney(0));
     await expect(sampleDocument).not.toContainText('SIM-GIFT-');
+    await assertGiftSamplePdf(page,sampleDocument,bn,test.info().outputPath('gift-tax-zero-sample.pdf'));
+    await assertGiftSamplePrint(page,sampleDocument,bn,false);
   await expect(sampleDocument.getByTestId('universal-certificate-header')).toBeVisible();
   await expect(sampleDocument.getByTestId('gift-tax-sample-breakdown')).toBeVisible();
   await expect(sampleDocument.getByTestId('universal-certificate-footer')).toContainText(bn?'এই নমুনার জন্য কোনো সরকারি যাচাইকরণ কিউআর কোড ইস্যু করা হয় না।':'No official verification QR is issued');
@@ -589,6 +593,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   const review=gift.getByTestId('gift-tax-review'),payer=gift.getByTestId('gift-tax-payer-stage');
   const money=(n:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
   await expect(review).toBeVisible();await expect(payer).toHaveCount(0);
+  await expect(review.getByTestId('unified-v3-gift-payment-details')).toHaveAccessibleName(t('Payment details','পেমেন্টের বিবরণ'));
   await expect(review.getByTestId('gift-preview-donor')).toContainText(donorTin.slice(0,3)+'*********');
   await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
   await expect(review.getByTestId('gift-role-preview')).toHaveText(role==='donor'?t('Donor','দাতা'):t('Facilitator','সহায়তাকারী'));
@@ -604,6 +609,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
    expect(bytes.toString('latin1')).toContain('/Title (SIMULATION ONLY - NOT AN OFFICIAL CERTIFICATE)');
    expect(bytes.toString('latin1')).toMatch(/\/Count 1\b/);
    await file.saveAs(info.outputPath('gift-tax-'+kind+'-sample.pdf'));
+   await assertGiftSamplePrint(page,sample,bn,kind==='positive');
   };
   await expect(sample).not.toContainText('SIM-GIFT-');expect(fixture.calls).toHaveLength(0);
   await download('zero');

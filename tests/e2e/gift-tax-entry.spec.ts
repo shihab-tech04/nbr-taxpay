@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {assertGiftSamplePdf,assertGiftSamplePrint} from './giftTaxSampleDocumentChecks';
 
 for (const locale of ['en', 'bn'] as const) {
   test('Other Tax routes to Gift Tax role-first conditional payer journey in ' + locale, async ({page}) => {
@@ -390,6 +391,8 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
     if(zero)await expect(sample).not.toContainText('SIM-GIFT-');
     else await expect(sample).toContainText('SIM-GIFT-');
     await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
+    await assertGiftSamplePdf(page,sample,bn,test.info().outputPath('gift-tax-'+(zero?'zero':'positive')+'-sample.pdf'));
+    await assertGiftSamplePrint(page,sample,bn,!zero);
     expect(financialRequests,'walk-in result must not attempt remote financial mutation').toEqual([]);
   });
 }

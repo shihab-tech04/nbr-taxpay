@@ -11,6 +11,7 @@ import {ArrowRight, ReceiptText, Search, Trash2} from 'lucide-react';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {WalkInDiscardConfirmation} from '../ui/WalkInDiscardConfirmation';
+import {PaymentReviewDetails} from '../ui/UnifiedPaymentStages';
 import {GiftTaxPaymentResult} from './GiftTaxPaymentResult';
 import {GiftTaxRoleExemptionControls,giftTaxDeclaredRoleLabel,type GiftTaxDeclaredRole} from './GiftTaxRoleExemptionControls';
 import {simulateGiftTaxPayment, type GiftTaxPaymentInput, type GiftTaxPaymentOutcome} from '../../services/giftTaxPaymentGateway';
@@ -817,10 +818,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       <section className="payment-review payment-review--unified-v5"
         aria-labelledby="gift-tax-review-heading">
         <div className="payment-review__main">
-          <section className="payment-review__panel unified-v3-review"
-            data-testid="unified-v3-gift-payment-details">
-            <div className="payment-review__section-title unified-v3-review__heading">
-              <h2 id="gift-tax-review-heading">{t('Payment details','পেমেন্টের বিবরণ')}</h2>
+          <PaymentReviewDetails language={language} headingId="gift-tax-review-heading"
+            testId="unified-v3-gift-payment-details" actions={
               <div className="unified-v3-review__actions">
                 <button type="button" onClick={()=>setStep(1)}>
                   <Pencil size={14} aria-hidden="true"/>{t('Donor / Donee','দাতা / গ্রহীতা')}
@@ -828,8 +827,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                 <button type="button" aria-label={t('Edit gift information','দানের তথ্য সম্পাদনা')} onClick={()=>setStep(2)}>
                   <Pencil size={14} aria-hidden="true"/>{t('Gift & amount','দান ও পরিমাণ')}
                 </button>
-              </div>
-            </div>
+              </div>}>
             <div className="unified-v3-review__table-wrap">
               <table className="unified-v3-review__table gift-tax-approved-table"
                 aria-label={t('Gift Tax payment details','দানকরের পেমেন্টের বিবরণ')}>
@@ -878,7 +876,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               </div>
               <p>{amountInTakaWords(estimatedTax,language)??'—'}</p>
             </div>
-          </section>
+          </PaymentReviewDetails>
           {journey?.showPaymentRemarks&&<section className="payment-review__panel payment-review__payer" aria-labelledby="gift-approved-payer-title">
             <div className="payment-review__section-title"><h2 id="gift-approved-payer-title">{t('Payer & Receipt Information','পরিশোধকারী ও রসিদের তথ্য')}</h2><button type="button" className={secondaryClass} onClick={()=>{setFormError('');setRemarksReturnToPreview(true);setStep(5);}}>{t('Edit','সম্পাদনা করুন')}</button></div>
             <dl className="gift-tax-approved-extra">
