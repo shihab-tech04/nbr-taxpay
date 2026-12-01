@@ -52,7 +52,7 @@ const en = {
       chips: ['Yourself', 'Family', 'Clients'],
       steps: ['Choose tax type', 'Pay securely', 'Get your receipt'],
     },
-    history: { title: 'Payment history', body: 'Past payments, tax years and receipts.', taxYear: 'Tax year',
+    history: { title: 'Payment history', body: 'Past payments, tax years and payment certificates.', taxYear: 'Tax year',
       includes: 'Each record includes',
       records: [
         { title: 'Date & amount', body: 'Every payment you have made' },
@@ -136,7 +136,7 @@ const bn: Copy = {
       chips: ['নিজের জন্য', 'পরিবার', 'ক্লায়েন্ট'],
       steps: ['করের ধরন বাছুন', 'নিরাপদে পরিশোধ করুন', 'রসিদ নিন'],
     },
-    history: { title: 'পেমেন্টের ইতিহাস', body: 'আগের পেমেন্ট, করবর্ষ ও রসিদ।', taxYear: 'করবর্ষ',
+    history: { title: 'পেমেন্টের ইতিহাস', body: 'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।', taxYear: 'করবর্ষ',
       includes: 'প্রতিটি রেকর্ডে রয়েছে',
       records: [
         { title: 'তারিখ ও পরিমাণ', body: 'আপনার করা প্রতিটি পেমেন্ট' },
