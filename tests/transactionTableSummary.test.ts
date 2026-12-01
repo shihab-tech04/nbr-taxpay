@@ -19,3 +19,16 @@ test('compact count shows additional, not total, people',()=>{
   assert.equal(transactionMoreLabel(3,'en'),'+3 more');
   assert.equal(transactionMoreLabel(3,'bn'),'আরও 3 টি');
 });
+
+import {ledgerDisplayParties} from '../src/services/transactionTableSummary';
+
+test('imported tax deductions follow approved taxpayer-to-source display without mutating legal identity',()=>{
+  for(const source of ['BRTA','e-TDS','iBAS++','NSD','Sub-Registrar Office','Bank','SA Coder']){
+    const event={sourceCode:source,source,taxpayerName:'Recorded taxpayer',taxpayerTin:'123456789012',payerName:'Recorded deductor',payerTin:'234567890123'};
+    const before=JSON.stringify(event);
+    assert.deepEqual(ledgerDisplayParties(event,'en'),{by:[{name:'Recorded taxpayer',tin:'123456789012'}],for:[{name:source}]});
+    assert.equal(JSON.stringify(event),before);
+  }
+  assert.deepEqual(ledgerDisplayParties({source:'Sohojkor',payerName:'Payer',taxpayerName:'Recipient'},'en'),{by:[{name:'Payer',tin:undefined}],for:[{name:'Recipient',tin:undefined}]});
+  assert.deepEqual(ledgerDisplayParties({sourceCode:'BRTA',source:'BRTA'},'en'),{by:[],for:[{name:'BRTA'}]});
+});
