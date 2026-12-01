@@ -36,7 +36,7 @@ for(const language of ['en','bn'] as const){
       for(let n=0;n<11;n++){
         const id='00000000-0000-4000-8000-'+String(6000+n).padStart(12,'0');
         items.push({...notice(),paymentId:id,eventId:id+':allocation:1',allocationId:'fixture-extra-'+n,
-          receiptReference:'FIXTURE-EXTRA-'+n,isRead:true,acknowledgedAt:createdAt});
+          receiptReference:'FIXTURE-EXTRA-'+n,paymentStatus:n===0?'SIMULATED_INITIATED':'SIMULATED_SUCCESS',isRead:true,acknowledgedAt:createdAt});
       }
     }
     return send({items,total:items.length,offset:input.offset,limit:input.limit,hasMore:false});
@@ -107,7 +107,11 @@ for(const language of ['en','bn'] as const){
   await expect(popup).toBeVisible();
   await page.getByTestId('received-notice-close').click();
   await expect(popup).toHaveCount(0);
-  const register=page.getByTestId('received-payment-notice-register');
+  // The durable payment register belongs to Payments & Activity, not Notifications.
+  await page.goto('/?action=notifications&lang='+language);
+  await expect(page.getByTestId('received-payment-notice-register')).toHaveCount(0);
+  await page.goto('/?action=history&lang='+language);
+  const register=page.getByTestId('recipient-activity-payments');
   await expect(register).toContainText('FIXTURE-5511');
   await expect(register).toContainText(reportId);
   await register.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
@@ -140,15 +144,23 @@ for(const language of ['en','bn'] as const){
   await expect(paging).toContainText('11–12');
   await filter.click();
   await expect(advanced).toBeVisible();
+  await expect(advanced.getByLabel(tr('Read status','পঠিত অবস্থা'))).toHaveCount(0);
+  await expect(paged.getByRole('button',{name:tr('Mark as read','পঠিত করুন'),exact:true})).toHaveCount(0);
+  await expect(paged.getByText(tr('Read','পঠিত'),{exact:true})).toHaveCount(0);
+  const paymentStatus=advanced.getByLabel(tr('Payment status','পেমেন্টের অবস্থা'));
+  await paymentStatus.selectOption('SIMULATED_INITIATED');
+  await expect(paging).toContainText('1–1');
+  await expect(paged.getByText('FIXTURE-EXTRA-0',{exact:true}).filter({visible:true}).first()).toBeVisible();
+  await paymentStatus.selectOption('all');
   await advanced.getByLabel(tr('From date','শুরুর তারিখ')).fill('2026-11-26');
-  await expect(paged).toContainText(tr('No received notices match these filters.','এই ফিল্টারে কোনো প্রাপ্ত বিজ্ঞপ্তি নেই।'));
+  await expect(paged).toContainText(tr('No received payments match these filters.','এই ফিল্টারে কোনো প্রাপ্ত পেমেন্ট নেই।'));
   await filter.click();
   await expect(advanced).toHaveCount(0);
   await paged.getByRole('button',{name:tr('Clear filters','ফিল্টার মুছুন'),exact:true}).click();
   await expect(paging).toContainText('1–10');
   await paging.getByLabel(tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')).selectOption('25');
   await expect(paging).toContainText('1–12');
-  await paged.getByRole('searchbox',{name:tr('Find a received notice','প্রাপ্ত বিজ্ঞপ্তি খুঁজুন')}).fill('FIXTURE-5511');
+  await paged.getByRole('searchbox',{name:tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}).fill('FIXTURE-5511');
   await expect(paging).toContainText('1–1');
   await expect(paged.getByText('FIXTURE-5511',{exact:true}).filter({visible:true}).first()).toBeVisible();
   expect(posts).toBe(3);
