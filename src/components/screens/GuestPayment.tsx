@@ -62,7 +62,9 @@ import { normalizeRestoredWalkInPayerTin } from '../../services/walkInPayerTinDr
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { resolvePaymentPartyIdentity } from '../../services/paymentPartyIdentity';
 import { RETURN_HEAD_ID, RETURN_YEARS, returnOnlyIssue, assertReturnDraftExclusive } from '../../services/taxWithReturnContract';
-import { V11_SOURCE_HEADS } from '../../data/v11SourceHeads';
+import { V11_SOURCE_HEADS, formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
+import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import type { DemoUserId } from '../../data/demoUsers';
 import { OtherTaxBatchComposer, otherTaxAllocationTotal, otherTaxAllocationHead, isOtherTaxHeadEligible, OTHER_TAX_YEARS, type OtherTaxTaxpayer, type OtherTaxAllocation } from './OtherTaxBatchComposer';
 
@@ -818,9 +820,19 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     ? otherTaxLines.map(line => line.amount)
     : selectedHeads.map(head => amountRawForHead(head.id)));
   const storyAmountSupported = storyAmountMinor !== null && storyAmountMinor > 0n && storyAmountMinor <= MAX_STORY_AMOUNT_MINOR;
+  const previewHeadLabel = (head: typeof V11_PAYMENT_OPTIONS[number] | undefined): string => {
+    if (!head) return '—';
+    const name = head.id === RETURN_HEAD_ID ? (language === 'bn' ? 'রিটার্নসহ কর' : 'Tax with Return') : (language === 'bn' ? head.nameBn : head.nameEn);
+    return `${formatSourceHeadSection(head.economicCode)} — ${name}`;
+  };
+  const previewJurisdiction = (tin: string) => {
+    const profile = signedInProfile?.tin === tin ? signedInProfile : null;
+    const unavailable = language === 'bn' ? 'পাওয়া যায়নি' : 'Not available';
+    return { zone: profile?.taxZone || unavailable, circle: profile?.taxCircle || unavailable };
+  };
   const otherTaxSummaryLineLabel = (line: OtherTaxAllocation, head = otherTaxAllocationHead(line.headId)): string => {
-    const name = language === 'bn' ? head?.nameBn : head?.nameEn;
-    if (!unifiedFlow) return `${head?.economicCode || ''} — ${name}`;
+    const name = previewHeadLabel(head);
+    if (!unifiedFlow) return name;
     const person = batchTaxpayers.find(taxpayer => taxpayer.id === line.taxpayerId);
     const entityType = person ? entityTypeForTin(person.tin) : null;
     if (entityType !== 'COMPANY') return name || '';
@@ -885,20 +897,12 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     })} /> : <PaymentLiveSummary language={language} hideService={embedded} compactTaxpayerView={unifiedFlow}
     category={language === 'bn' ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en}
     categoryCode={category} tin={taxpayerTin} year={assessmentYear}
-    head={category === 'TAX_WITH_RETURN'
-      // The legacy v11 "74" is a historical label, not the current-law section.
-      // Applicability cannot be inferred from assessment year alone: on-time §173, late §174.
-      ? (language === 'bn'
-        ? 'রিটার্নসহ কর — সময়মতো দাখিল: ধারা ১৭৩; বিলম্বিত দাখিল: ধারা ১৭৪'
-        : 'Tax with Return — Section 173 (on-time) / 174 (late filing)')
-      : selectedHeads.length === 1
-        ? `${selectedHead?.economicCode} — ${language === 'bn' ? selectedHead?.nameBn : selectedHead?.nameEn}`
-        : undefined}
+    head={selectedHeads.length === 1 ? previewHeadLabel(selectedHead) : undefined}
     amount={summedAmount}
     breakdown={step >= 3 ? [
-      ...(selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: `${head.economicCode} — ${language === 'bn' ? head.nameBn : head.nameEn}`, value: parseGuestAmount(amountRawForHead(head.id)) })) : [{ label: language === 'bn' ? 'পরিশোধের পরিমাণ' : 'Payment amount', value: totalAmount }]),
+      ...(selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: previewHeadLabel(head), value: parseGuestAmount(amountRawForHead(head.id)) })) : [{ label: language === 'bn' ? 'পরিশোধের পরিমাণ' : 'Payment amount', value: totalAmount }]),
       { label: language === 'bn' ? 'সার্ভিস চার্জ' : 'Service charge', value: 0 }
-    ] : selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: `${head.economicCode} — ${language === 'bn' ? head.nameBn : head.nameEn}`, value: parseGuestAmount(amountRawForHead(head.id)) })) : undefined} />;
+    ] : selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: previewHeadLabel(head), value: parseGuestAmount(amountRawForHead(head.id)) })) : undefined} />;
   const inlinePaymentCalculation = embedded && mobilePaymentFooter && (!unifiedFlow || step === 2) ? null : paymentCalculation;
   const mobileSummaryTotal = otherBatch
     ? (step === 1 ? (unifiedFlow ? 0 : null) : unifiedFlow ? v5EnteredAmountTotal : batchAmount)
@@ -1892,7 +1896,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const payerReceiptFields = (<>
               {(!ownAccountTax || (!isWithholdingMode && !signedInProfile?.receiptMobile)) && <div className={`payment-identity__receipt-row${ownAccountTax ? " payment-identity__receipt-row--account" : ""}`}>
               {forSelf === false && !signedInAccount && <div>
-                <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{otherBatch ? (language === 'bn' ? 'আপনার নাম (পরিশোধকারী)' : 'Your name (payer)') : (language === 'bn' ? 'আপনার নাম (পরিশোধকারী)' : 'Your name (payer)')} *</label>
+                <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator Name'} *</label>
                 <input
                   id="guest-payer-name"
                   type="text"
@@ -1910,7 +1914,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
 
 
                 {(!signedInAccount || !signedInProfile?.receiptMobile) && <div className={forSelf === true || signedInAccount ? 'col-span-full' : undefined}>
-                <label htmlFor="guest-phone" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'রসিদের জন্য মোবাইল নম্বর' : 'Mobile number for receipt'} *</label>
+                <label htmlFor="guest-phone" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'পেমেন্ট সার্টিফিকেটের জন্য মোবাইল নম্বর' : 'Mobile number for certificate'} *</label>
                 <input
                   id="guest-phone"
                   type="tel"
@@ -1938,8 +1942,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   tin={walkInPayerTin}
                   name={walkInPayerLookup?.tin === walkInPayerTin
                     ? (language === 'bn' ? walkInPayerLookup.nameBn : walkInPayerLookup.nameEn) : ''}
-                  tinLabel={language === 'bn' ? 'পরিশোধকারীর নিজের টিআইএন (ঐচ্ছিক)' : 'Payer TIN (optional)'}
-                  nameLabel={language === 'bn' ? 'মিলে যাওয়া পরিশোধকারীর নাম' : 'Matched payer name'}
+                  tinLabel={language === 'bn' ? 'সহায়তাকারীর টিআইএন (ঐচ্ছিক)' : 'Facilitator TIN (optional)'}
+                  nameLabel={language === 'bn' ? 'মিলে যাওয়া সহায়তাকারীর নাম' : 'Matched facilitator name'}
                   hideNameField={unifiedFlow || walkInPayerLookup?.tin === walkInPayerTin}
                   omitNameField={unifiedFlow}
                   searchLabel={language === 'bn' ? 'পরিশোধকারীর টিআইএন খুঁজুন' : 'Search payer TIN'}
@@ -1971,7 +1975,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   error={fieldError('payerTin')}
                 />
                 {walkInPayerLookup?.tin === walkInPayerTin && <TaxpayerTinSearchResultCard
-                  key={walkInPayerTin} testId={unifiedFlow ? 'unified-v5-payer-result' : 'walkin-payer-search-result'}
+                  key={walkInPayerTin} identityRole="facilitator" testId={unifiedFlow ? 'unified-v5-payer-result' : 'walkin-payer-search-result'}
                   language={language} tin={walkInPayerTin}
                   name={language === 'bn' ? walkInPayerLookup.nameBn : walkInPayerLookup.nameEn}
                   classification={entityTypeForTin(walkInPayerTin) === 'COMPANY'
@@ -2585,7 +2589,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-mono-plex font-bold text-taxpay-dark">
-                            {head.economicCode}
+                            {formatSourceHeadSection(head.economicCode)}
                           </span>
                           <span className="font-semibold text-slate-800" lang={language === 'bn' ? 'bn' : 'en'}>
                             {language === 'bn' ? head.nameBn : head.nameEn}
@@ -2635,8 +2639,8 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             {/* Financial Amounts Breakdown */}
             <PaymentFormSection number={4} staticView={embedded} title={language === 'bn' ? 'পরিশোধের পরিমাণ' : 'Payment amount'} description={category === 'TAX_WITH_RETURN'
               ? language === 'bn'
-                ? 'রিটার্ন অনুযায়ী পরিশোধের পরিমাণ লিখুন। প্রযোজ্য ধারা পেমেন্টের সারসংক্ষেপে দেখুন।'
-                : 'Enter the amount from your return. See the payment summary for the applicable sections.'
+                ? 'রিটার্ন অনুযায়ী পরিশোধের পরিমাণ লিখুন। প্রযোজ্য ধারা আইনি তথ্যে দেখুন।'
+                : 'Enter the amount from your return. See the legal information for the applicable sections.'
               : language === 'bn' ? 'পরিশোধের পরিমাণ লিখুন' : 'Enter the amount shown on your return, notice or order'}>
             <div className="payment-amount-fields payment-amount-fields--simple">
               <div>
@@ -2661,6 +2665,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
               <div className="payment-head-amount__control">
               <div className="mb-1 flex items-center gap-1">
                 <label htmlFor={index === 0 ? 'guest-tax-amount' : `guest-tax-amount-${head.id}`} className="text-slate-600 font-medium">{language === 'bn' ? 'পরিশোধের পরিমাণ (৳)' : 'Payment amount (৳)'} *</label>
+                <PaymentHeadLawInfo language={language} headId={head.id} sourceCode={head.economicCode} headName={language === 'bn' ? head.nameBn : head.nameEn}/>
                 {suggestedAmount && amountRawForHead(head.id) === suggestedAmount.amount &&
                   <SuggestedAmountInfo suggestion={suggestedAmount} language={language} controlId={`guest-tax-amount-${head.id}`} />}
               </div>
@@ -2675,7 +2680,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                 className="min-h-11 w-full px-3 py-2 rounded border border-slate-300 font-mono-plex" />
               {isFieldInvalid('taxAmount') && errorHeadId === head.id && fieldError('taxAmount')}
               </div>
-              {selectedHeads.length > 1 && <p className="payment-head-amount__label">{head.economicCode} — {language === 'bn' ? head.nameBn : head.nameEn}</p>}
+              {selectedHeads.length > 1 && <p className="payment-head-amount__label">{previewHeadLabel(head)}</p>}
             </div>)}
             </div>
             {isFieldInvalid('taxAmount') && errorHeadId === null && fieldError('taxAmount')}
@@ -2713,16 +2718,16 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
         {step === 3 && (!unifiedFlow || !unifiedCheckout) && (
           <div className={unifiedFlow ? "payment-review payment-review--unified-v5" : "payment-review"} data-testid="payment-review">
             <div className="payment-review__main">
-              {unifiedFlow && <PaymentReviewDetails language={language} actions={<div className="unified-v3-review__actions">
+              <PaymentReviewDetails language={language} actions={unifiedFlow ? <div className="unified-v3-review__actions">
                     <button type="button" aria-label={language === 'bn' ? 'করদাতা সম্পাদনা' : 'Edit taxpayers'} onClick={() => setStep(1)}>
                       <Pencil size={14} aria-hidden="true"/>{language === 'bn' ? 'করদাতা' : 'Taxpayers'}
                     </button>
                     <button type="button" aria-label={language === 'bn' ? 'খাত ও পরিমাণ সম্পাদনা' : 'Edit heads & amounts'} onClick={() => setStep(2)}>
                       <Pencil size={14} aria-hidden="true"/>{language === 'bn' ? 'খাত ও পরিমাণ' : 'Heads & amounts'}
                     </button>
-                  </div>}>
+                  </div> : undefined}>
                 <div className="unified-v3-review__table-wrap">
-                  <table className="unified-v3-review__table">
+                  <TaxPayUnifiedTable className="unified-v3-review__table">
                     <thead><tr>
                       <th>{language === 'bn' ? 'করদাতা / খাত' : 'Taxpayer / Payment head'}</th>
                       <th>{language === 'bn' ? 'করবর্ষ' : 'Assessment year'}</th>
@@ -2737,19 +2742,23 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                               ? (language === 'bn' ? 'ব্যক্তি' : 'Individual')
                               : (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}</strong>
                           <span>{person.tin.slice(0,3) + '*'.repeat(Math.max(0, person.tin.length - 3))}</span>
+                          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs break-words" data-testid="preview-taxpayer-jurisdiction">
+                            <div><dt className="font-medium">{copy.zone}</dt><dd>{previewJurisdiction(person.tin).zone}</dd></div>
+                            <div><dt className="font-medium">{copy.circle}</dt><dd>{previewJurisdiction(person.tin).circle}</dd></div>
+                          </dl>
                         </td></tr>
                         {otherBatch ? otherTaxLines.filter(line => line.taxpayerId === person.id).map(line => (
-                          <tr key={line.id}><td>{line.headId === RETURN_HEAD_ID
-                              ? (language === 'bn' ? 'রিটার্নসহ কর' : 'Tax with Return')
-                              : language === 'bn' ? otherTaxAllocationHead(line.headId)?.nameBn : otherTaxAllocationHead(line.headId)?.nameEn}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{line.assessmentYear}</td><td>{formatCurrency(parseGuestAmount(line.amount) ?? 0, language)}</td></tr>
-                        )) : <tr><td>{language === 'bn' ? 'রিটার্নসহ কর' : 'Tax with Return'}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{assessmentYear}</td><td>{formatCurrency(summedAmount ?? 0, language)}</td></tr>}
+                          <tr key={line.id}><td>{previewHeadLabel(otherTaxAllocationHead(line.headId))}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{line.assessmentYear}</td><td>{formatCurrency(parseGuestAmount(line.amount) ?? 0, language)}</td></tr>
+                        )) : selectedHeads.map(head => (
+                          <tr key={head.id}><td>{previewHeadLabel(head)}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{assessmentYear}</td><td>{formatCurrency(headAmount(head.id), language)}</td></tr>
+                        ))}
                       </React.Fragment>
                     ))}</tbody>
-                  </table>
+                  </TaxPayUnifiedTable>
                 </div>
-                <PaymentReviewTotal language={language} amount={totalAmount} formatted={formatCurrency(totalAmount, language)}/>
-              </PaymentReviewDetails>}
-              {unifiedFlow && <PaymentPayerDetails language={language} extra={ownAccountTax && !isWithholdingMode && receiptEmailControl}>{payerReceiptFields}</PaymentPayerDetails>}
+                {unifiedFlow && <PaymentReviewTotal language={language} amount={totalAmount} formatted={formatCurrency(totalAmount, language)}/>}
+              </PaymentReviewDetails>
+              {unifiedFlow && <PaymentPayerDetails language={language} facilitator={forSelf === false} extra={ownAccountTax && !isWithholdingMode && receiptEmailControl}>{payerReceiptFields}</PaymentPayerDetails>}
               {!unifiedFlow && <section className="payment-review__panel" aria-labelledby="guest-payment-channel-title">
                 <div className="payment-review__section-title"><span className="payment-review__section-number">01</span><div><h2 id="guest-payment-channel-title">{language === 'bn' ? 'পেমেন্ট চ্যানেল বেছে নিন' : 'Choose payment channel'}</h2><p>{language === 'bn' ? 'অনলাইন পেমেন্ট অথবা ব্যাংক শাখা বেছে নিন' : 'Choose online payment or a bank branch'}</p></div></div>
                 {!storyAmountSupported && <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">

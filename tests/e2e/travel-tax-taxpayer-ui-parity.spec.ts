@@ -95,7 +95,7 @@ test('Travel Tax keeps taxpayer v5 review and checkout components without a sque
   await expect(context.locator('div').filter({hasText:'Tax Zone'})).toContainText('Not available');
   await expect(context.locator('div').filter({hasText:'Tax Circle'})).toContainText('Not available');
   await expect(context.locator('div').filter({hasText:'Assessment Year'})).toContainText('2026-27');
-  await expect(modal.getByRole('heading', {name:'Payer and receipt details'})).toBeVisible();
+  await expect(modal.getByRole('heading', {name:'Payer Details'})).toBeVisible();
   await modal.screenshot({path: test.info().outputPath('travel-final-preview.png'),animations:'disabled'});
   const metrics = await preview.evaluate(element => {
     const modalBody = element.closest('.taxpay-modal__body') as HTMLElement;
