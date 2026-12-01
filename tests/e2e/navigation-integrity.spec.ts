@@ -101,7 +101,8 @@ test('public payment and receipt actions reach their dedicated flows', async ({p
   await expect(page).toHaveURL(/action=verify/);
   await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
   await receiptDialog.getByRole('button',{name:'Close modal'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('legacy tracking links retain the sample Transactions workspace without separate lookup', async ({page}) => {
@@ -321,13 +322,14 @@ test('taxpayer mobile menu matches the compact desktop destinations and keeps ex
   const dialog=page.getByRole('dialog',{name:'Services & menu'});
   await expect(dialog.locator('.citizen-dialog__account button').last()).toHaveText('Exit workspace');
   await dialog.getByRole('button',{name:'Exit workspace'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('unknown destination falls back to Home without leaving an incorrect URL',async({page})=>{
   await page.goto('/?action=missing_destination');
-  await expect(page.locator('#public-home-title')).toBeVisible();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
 });
 
 test('a sample taxpayer preview restores only its own browser-history entry',async({page})=>{
@@ -349,8 +351,8 @@ test('TaxPay rejects Office Management destinations at every direct route entry'
     'incident_investigation','offline_evidence','audit_trail','intelligence','monitoring'];
   for(const route of routes){
     await page.goto('/?action='+route);
-    await expect(page).toHaveURL(/action=landing(?:&|$)/);
-    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page).toHaveURL(/action=home-2(?:&|$)/);
+    await expect(page.getByTestId('home2-root')).toBeVisible();
     await expect(page.locator('header.bg-emerald-950')).toHaveCount(0);
     await expect(page.getByRole('heading',{name:'Officer review inbox'})).toHaveCount(0);
   }

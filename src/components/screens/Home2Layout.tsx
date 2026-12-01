@@ -20,7 +20,7 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
     const origin={fromHome2:true};
     switch(action){
       case 'home': navigate('home-2'); break;
-      case 'original': navigate('landing'); break;
+      case 'original': navigate('home-2'); break;
       case 'pay': openAllTaxPayments(); break;
       case 'other': onOtherTax(); break;
       case 'login': navigate(signedIn?'taxpayer_home':'taxpayer_login',origin); break;
