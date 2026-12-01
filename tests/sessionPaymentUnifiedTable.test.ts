@@ -22,11 +22,13 @@ test('browser session notifications use one shared semantic responsive register'
 test('preview correction request history keeps existing form and records but uses a unified table',()=>{
  const src=readFileSync('src/components/screens/CorrectionRequests.tsx','utf8');
  assert.match(src,/data-testid="preview-correction-register"/);
- assert.match(src,/TaxPayDataGrid variant="tabular"/);
+ assert.match(src,/<TaxPayTransactionGrid/);
+ assert.match(src,/onViewRow=\{c=>setViewedCase/);
+ assert.match(src,/<TaxPayModal/);
  assert.match(src,/testId="preview-correction-table"/);
  assert.match(src,/mobileTestId="preview-correction-cards"/);
  assert.match(src,/value=\{caseSearch\}/);
- assert.match(src,/renderMobileCard=/);
+ assert.match(src,/mobileTestId="preview-correction-cards"/);
  assert.match(src,/localCorrections = corrections\.filter\(c=>visibleReceipts\.some/);
  assert.match(src,/visibleCorrections:[^\n]+=serverMode/);
  assert.match(src,/\?\(historyOwner===ownerKey\?serverRecords:\[\]\)\.map/);
@@ -35,9 +37,9 @@ test('preview correction request history keeps existing form and records but use
  assert.match(src,/await submitPreviewCorrection\(/);
  assert.match(src,/setServerRecords\(rows=>\[saved,/);
  assert.match(src,/addCorrectionRequest\(/);
- assert.match(src,/c\.approverRemarks/);
- assert.match(src,/c\.currentCircle/);
- assert.match(src,/c\.proposedCircle/);
+ assert.match(src,/viewed\.approverRemarks/);
+ assert.match(src,/viewed\.currentCircle/);
+ assert.match(src,/viewed\.proposedCircle/);
  assert.match(src,/c\.workflowStage/);
  assert.doesNotMatch(src,/\{visibleCorrections\.map\(/);
 });

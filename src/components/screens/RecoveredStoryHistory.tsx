@@ -1,5 +1,5 @@
-import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell,type TransactionParty} from '../ui/TaxPayTransactionGrid';
-import {maskTransactionPassport} from '../../services/transactionTableSummary';
+import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
+import {receiptParties} from '../../services/transactionReceiptParties';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import type {ChallanReceipt} from '../../types/tax';
@@ -19,18 +19,6 @@ import type {DemoUserId} from '../../data/demoUsers';
 function receiptFor(payment:OwnedStoryPayment):ChallanReceipt|null{
   try{return makeConfirmedReceipt(payment);}catch{return null;}
 }
-function receiptParties(receipt:ChallanReceipt,language:'en'|'bn'):TransactionParty[]{
-  if(receipt.travelDetails?.passengers.length)return receipt.travelDetails.passengers.map(p=>({name:p.name,secondary:maskTransactionPassport(p.passportMasked,language)}));
-  if(receipt.giftDetails)return [{name:receipt.giftDetails.donor.name,tin:receipt.giftDetails.donor.tin}];
-  if(receipt.allocationItems?.length){
-    const parties=new Map<string,TransactionParty>();
-    for(const a of receipt.allocationItems)if(!parties.has(a.taxpayerTin||a.taxpayerName))parties.set(a.taxpayerTin||a.taxpayerName,{name:a.taxpayerName,tin:a.taxpayerTin});
-    return [...parties.values()];
-  }
-  if(receipt.isWithholding)return receipt.deducteeName?[{name:receipt.deducteeName,tin:receipt.deducteeTin}]:[];
-  return receipt.taxpayerName?[{name:receipt.taxpayerName,tin:receipt.taxpayerTin}]:[];
-}
-
 /** Preserve the approved Transactions register; show only old session records
  * not already in its payer table. Never rewrite their payer/beneficiary fields. */
 export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false,showEmpty=false,embedded=false,onReuse}:{profileId:DemoUserId;language:'en'|'bn';skipDemoRegister?:boolean;showEmpty?:boolean;embedded?:boolean;onReuse?:()=>void}) {

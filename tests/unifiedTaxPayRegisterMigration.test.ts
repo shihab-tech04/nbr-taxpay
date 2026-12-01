@@ -7,8 +7,8 @@ const read=(screen:string)=>readFileSync('src/components/screens/'+screen+'.tsx'
 test('dashboard, service activity and offline evidence use one column-driven record source',()=>{
   for(const screen of ['TaxpayerDashboard','DemoServiceRecordsPanel','OfflineEvidence']){
     const source=read(screen);
-    assert.match(source, /<TaxPayDataGrid variant="tabular" rows=/,screen);
-    assert.match(source, /renderMobileCard=/,screen+' must preserve mobile record representation');
+    assert.match(source, /<TaxPayDataGrid variant="tabular" rows=|<TaxPayTransactionGrid language=\{language\} rows=/,screen);
+    assert.match(source, /renderMobileCard=|<TaxPayTransactionGrid/,screen+' must preserve mobile record representation');
     assert.doesNotMatch(source, /<TaxPayUnifiedTable/,screen+' must not also render a separate desktop table');
     assert.match(source, /getRowKey=/,screen+' must preserve stable row identity');
   }
@@ -25,7 +25,7 @@ test('dashboard still filters records, caps the summary, and opens receipt detai
 
 test('service records retain owner-provided values, record inspection and language',()=>{
   const source=read('DemoServiceRecordsPanel');
-  for(const item of ['record.recordId','record.assessmentYear','record.relatedUserId',
+  for(const item of ['record.recordId','record.assessmentYear','selectedRecord.relatedUserId',
     'amount(record.amountMinor,locale)','renderState(record)','renderDate(record.recordedAt)',
     'setSelectedRecordId(record.recordId)'])
     assert.ok(source.includes(item),item);

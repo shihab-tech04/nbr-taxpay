@@ -16,7 +16,7 @@ import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
 import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {paymentDateInRange} from '../../services/paymentDateFilter';
 import {buildAccountBeneficiaryHistoryCsv} from '../../services/accountBeneficiaryHistoryCsv';
-import {accountBeneficiaryPaymentReferences} from '../../services/accountBeneficiaryHistoryReferences';
+import {accountBeneficiaryPaymentReferences,displayAccountBeneficiaryPaymentReference} from '../../services/accountBeneficiaryHistoryReferences';
 
 type StoredHistoryFilters={
   search:string;
@@ -312,7 +312,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         onApplyForCorrection={()=>applyForCorrection(selected)}/>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         {savedPerson(selected.taxpayerTin)&&<button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary" onClick={()=>{setSelected(null);navigate('beneficiaries',{openBeneficiaryTin:selected.taxpayerTin,returnTo:'history'});}}>{tr('Open beneficiary profile','উপকারভোগীর প্রোফাইল খুলুন')}</button>}
-        <p className="w-full text-xs text-taxpay-muted">{tr('Reference','রেফারেন্স')}: {selected.paymentId}{selected.batchItemIndex&&selected.batchItemCount?' · '+selected.batchItemIndex+'/'+selected.batchItemCount:''}</p>
+        <p className="w-full text-xs text-taxpay-muted">{tr('Reference','রেফারেন্স')}: {displayAccountBeneficiaryPaymentReference(selected)}{selected.batchItemIndex&&selected.batchItemCount?' · '+selected.batchItemIndex+'/'+selected.batchItemCount:''}</p>
         {canSaveBeneficiary(selected)&&<button type="button" data-testid="account-save-beneficiary-receipt"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary"
           onClick={()=>saveBeneficiary(selected)}><UserPlus size={16} aria-hidden="true"/>{tr('Save Beneficiary','উপকারভোগী সংরক্ষণ করুন')}</button>}
