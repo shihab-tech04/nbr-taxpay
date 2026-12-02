@@ -68,12 +68,26 @@ for(const language of ['en','bn'] as const){
   expect(stored.cases).toHaveLength(1);
   const saved=stored.cases[0];
   expect(saved).toMatchObject({transactionId:paymentId,allocationId,reference,kind:'CORRECTION_REVIEW'});
-  expect(saved.note).toContain('SOHOJKOR-RECIPIENT-CORRECTION-V1:');
-  const envelope=JSON.parse(saved.note.slice('SOHOJKOR-RECIPIENT-CORRECTION-V1:'.length));
-  expect(envelope).toMatchObject({version:1,reason:correctionReason,details:{
-   proposedAY:proposedYear,proposedCircle:'Circle 42',proposedHeadCode:proposedHead
-  }});
-  expect(envelope.requestKey).toMatch(/^recipient-[a-f0-9]{16}$/);
+  const expectedDetails={proposedAY:proposedYear,proposedCircle:'Circle 42',proposedHeadCode:proposedHead};
+  const legacyPrefix='SOHOJKOR-RECIPIENT-CORRECTION-V1:';
+  let expectedRequestKey:string;
+  if(typeof saved.requestKey==='string'){
+   // Current shared repository contract: structured fields, exact recipient event and stable request key.
+   expect(saved).toMatchObject({
+    requestKey:expect.stringMatching(/^recipient-[a-f0-9]{16}$/),
+    recipientEventId:paymentId+':'+allocationId,
+    note:correctionReason,
+    details:expectedDetails,
+   });
+   expectedRequestKey=saved.requestKey;
+  }else{
+   // Backward-compatible Main contract until the accepted shared adapter is merged.
+   expect(saved.note).toContain(legacyPrefix);
+   const envelope=JSON.parse(saved.note.slice(legacyPrefix.length));
+   expect(envelope).toMatchObject({version:1,reason:correctionReason,details:expectedDetails});
+   expect(envelope.requestKey).toMatch(/^recipient-[a-f0-9]{16}$/);
+   expectedRequestKey=envelope.requestKey;
+  }
 
   const retryIntent={...intent,createdAt:Date.now()};
   await page.evaluate(({intent,intentKey})=>sessionStorage.setItem(intentKey,JSON.stringify(intent)),{intent:retryIntent,intentKey});
@@ -89,6 +103,10 @@ for(const language of ['en','bn'] as const){
   const retried=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}'),storageKey);
   expect(retried.cases).toHaveLength(1);
   expect(retried.cases[0].id).toBe(saved.id);
+  if(typeof saved.requestKey==='string'){
+   expect(retried.cases[0].requestKey).toBe(expectedRequestKey);
+   expect(retried.cases[0].recipientEventId).toBe(paymentId+':'+allocationId);
+  }
 
   await page.reload();
   await expect(page.getByTestId('preview-correction-register')).toContainText(bn?'স্থানীয়ভাবে সংরক্ষিত':'Saved locally');
