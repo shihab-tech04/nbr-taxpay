@@ -78,7 +78,10 @@ for(const language of ['en','bn'] as const){
   await page.route('**/storage/v1/**',route=>route.abort());
   await page.addInitScript(({repositoryState,storageKey})=>{
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user2');
-    localStorage.setItem(storageKey,repositoryState);
+    if(!sessionStorage.getItem('ws04-popup-fixture-seeded')){
+      localStorage.setItem(storageKey,repositoryState);
+      sessionStorage.setItem('ws04-popup-fixture-seeded','1');
+    }
   },{repositoryState,storageKey});
   await page.goto('/?action=taxpayer_home&lang='+language);
 
