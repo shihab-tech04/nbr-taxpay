@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildReceivedPaymentCaseIntent,isValidReceivedPaymentCaseIntent,receivedAllocationForReference,
+  buildReceivedPaymentCaseIntent,isValidReceivedPaymentCaseIntent,receivedAllocationForReference,shouldOpenReceivedPaymentCaseDirectly,
 } from '../src/services/receivedPaymentCaseIntent';
 
 const paymentId='329c4d63-cc18-4f9b-9fda-e3b25ae4929c';
@@ -94,4 +94,12 @@ test('local intent rejects mismatched parent, missing stable allocation and miss
   assert.throws(()=>buildReceivedPaymentCaseIntent({...local,receiptReference:null},'CORRECTION_REVIEW',100_000,'local-demo'));
   const hosted=buildReceivedPaymentCaseIntent(notice,'CORRECTION_REVIEW',100_000);
   assert.equal(isValidReceivedPaymentCaseIntent(hosted,100_001,'local-demo'),false);
+});
+
+
+test('case entry routes disconnected correction intents directly while preserving hosted authorization and reports',()=>{
+  assert.equal(shouldOpenReceivedPaymentCaseDirectly('CORRECTION_REVIEW',false,true),true);
+  assert.equal(shouldOpenReceivedPaymentCaseDirectly('CORRECTION_REVIEW',false,false),false);
+  assert.equal(shouldOpenReceivedPaymentCaseDirectly('CORRECTION_REVIEW',true,false),true);
+  assert.equal(shouldOpenReceivedPaymentCaseDirectly('UNSOLICITED_PAYMENT_REPORT',false,false),true);
 });

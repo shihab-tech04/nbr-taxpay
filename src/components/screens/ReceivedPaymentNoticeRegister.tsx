@@ -12,7 +12,7 @@ import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
-import {queueReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
+import {queueReceivedPaymentCaseIntent,shouldOpenReceivedPaymentCaseDirectly} from '../../services/receivedPaymentCaseIntent';
 import {listAccountReceivedPayments,acknowledgeAccountReceivedPayment} from '../../services/accountReceivedPaymentNotices';
 import {resolveReceivedNoticeRegisterScope} from '../../services/receivedNoticeRegisterScope';
 import {listReceivedNoticeState,changeReceivedNoticeState} from '../../services/receivedPaymentNoticeState';
@@ -111,7 +111,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     if(state.owner!==owner||!enabled)return;
     try{
       queueReceivedPaymentCaseIntent(notice,caseKind);
-      if(authenticatedUser||caseKind==='UNSOLICITED_PAYMENT_REPORT')navigate('corrections');
+      if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(authenticatedUser),local))navigate('corrections');
       else navigate('secure_workspace',{returnTo:'corrections'});
     }catch{
       setAckError(tr('Could not prepare the request. Please retry.',

@@ -80,6 +80,10 @@ export function isValidReceivedPaymentCaseIntent(raw:unknown,now=Date.now(),sour
     Number.isSafeInteger(now)&&item.createdAt<=now&&now-item.createdAt<=MAX_AGE_MS;
 }
 
+export function shouldOpenReceivedPaymentCaseDirectly(caseKind:CorrectionCaseKind,authenticated:boolean,disconnectedDemo:boolean):boolean {
+  return authenticated||disconnectedDemo||caseKind==='UNSOLICITED_PAYMENT_REPORT';
+}
+
 export function queueReceivedPaymentCaseIntent(notice:Notice,caseKind:CorrectionCaseKind):void {
   const draft=buildReceivedPaymentCaseIntent(notice,caseKind,Date.now(),intentSource());
   window.sessionStorage.setItem(STORAGE_KEY,JSON.stringify(draft));

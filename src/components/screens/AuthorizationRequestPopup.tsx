@@ -5,7 +5,7 @@ import {AuthenticatedReceivedPaymentPopup} from './AuthenticatedReceivedPaymentP
 import {DEMO_USERS} from '../../data/demoUsers';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
-import {queueReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
+import {queueReceivedPaymentCaseIntent,shouldOpenReceivedPaymentCaseDirectly} from '../../services/receivedPaymentCaseIntent';
 import type {CorrectionCaseKind} from '../../services/correctionInquiryValidation';
 import type {StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
 import {useReceivedPaymentCardFeed} from '../../services/useReceivedPaymentCardFeed';
@@ -66,7 +66,7 @@ export function AuthorizationRequestPopup(){
     try{
       queueReceivedPaymentCaseIntent(row,caseKind);
       setReceivedError('');
-      if(caseKind==='UNSOLICITED_PAYMENT_REPORT')navigate('corrections');
+      if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(actor),disconnectedRecipientMode()))navigate('corrections');
       else navigate('secure_workspace',{returnTo:'corrections'});
     }catch{setReceivedError(bn?'অনুরোধের তথ্য প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।':'Could not prepare the request. Please retry.');}
   };
