@@ -173,7 +173,12 @@ try{
    }else{
     await expect(unavailable).toBeVisible();
     let allocation=unavailable.locator('[data-recipient-event-id="'+selected.eventId+'"]');
-    if(!strictLiveUi&&await allocation.count()===0)allocation=unavailable.locator('dl').filter({hasText:selected.receiptReference});
+    if(!strictLiveUi&&await allocation.count()===0){
+     allocation=unavailable.locator('dl')
+      .filter({hasText:selected.receiptReference})
+      .filter({hasText:formatDocumentMinor(selected.amountMinor)})
+      .filter({hasText:selected.assessmentYear});
+    }
     await expect(allocation).toHaveCount(1);
     await expect(allocation.locator('dt')).toHaveCount(7);
     await expect(allocation).toContainText(selected.receiptReference);
