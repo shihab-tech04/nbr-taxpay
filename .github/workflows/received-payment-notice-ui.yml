@@ -11,6 +11,7 @@ on:
       - 'tests/e2e/authenticated-received-notice-mount.spec.ts'
       - 'src/components/screens/PreviewReceivedPaymentReport.tsx'
       - 'tests/e2e/preview-recipient-report-refresh.spec.ts'
+      - 'scripts/ci/verify-live-recipient-feed.mjs'
       - '.github/workflows/received-payment-notice-ui.yml'
   workflow_dispatch:
 permissions:
@@ -64,3 +65,7 @@ jobs:
           VITE_SUPABASE_URL: 'https://nbr-taxpay-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
           VITE_RECIPIENT_NOTICE_FEED_ENABLED: 'true'
+      - name: Verify published recipient popup/report without acknowledgement or submission
+        env:
+          TAXPAY_LIVE_URL: https://shihab-tech04.github.io/nbr-taxpay/
+        run: node scripts/ci/verify-live-recipient-feed.mjs
