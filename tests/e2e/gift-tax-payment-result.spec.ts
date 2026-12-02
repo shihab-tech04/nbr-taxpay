@@ -705,8 +705,16 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   }
   const selectedDonorFixture=demoTaxpayerFixtureForTin(donorTin);
   expect(selectedDonorFixture,'The selected demo donor must resolve through the approved fixture catalogue').not.toBeNull();
-  await expect(review.getByTestId('gift-preview-zone')).toHaveText(selectedDonorFixture!.jurisdiction.taxZone);
-  await expect(review.getByTestId('gift-preview-circle')).toHaveText(selectedDonorFixture!.jurisdiction.taxCircle);
+  if(role==='donor'&&verifiedContact){
+   // The exact matching registration row is authoritative even when its
+   // jurisdiction fields are blank; do not backfill them from the fixture.
+   const unavailable=t('Not available in selected demo profile','নির্বাচিত ডেমো প্রোফাইলে নেই');
+   await expect(review.getByTestId('gift-preview-zone')).toHaveText(unavailable);
+   await expect(review.getByTestId('gift-preview-circle')).toHaveText(unavailable);
+  }else{
+   await expect(review.getByTestId('gift-preview-zone')).toHaveText(selectedDonorFixture!.jurisdiction.taxZone);
+   await expect(review.getByTestId('gift-preview-circle')).toHaveText(selectedDonorFixture!.jurisdiction.taxCircle);
+  }
   await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
   await gift.getByRole('button',{name:t('Make Payment','পেমেন্ট করুন'),exact:true}).click();
   await gift.getByRole('button',{name:t('Pay online','অনলাইনে পরিশোধ')}).click();
