@@ -19,9 +19,10 @@ function repository(owner:string){
 }
 
 /** Only repository-projected allocations, never the payer's full amount.
- * The repository records booleans, not read timestamps; leave those unknown. */
+ * Persisted timestamps are optional for compatibility with legacy repository records. */
 export function projectDisconnectedRecipientNotice(owner:string,notice:DemoLocalNotice):PopupNoticeRow{
   const recipient=getDemoUser(owner),{transaction:tx,allocation:line}=notice;
+  const state=notice as DemoLocalNotice & {acknowledgedAt?:string|null;dismissedAt?:string|null};
   if(!recipient||line.recipient!==recipient.id||tx.status!=='COMPLETED'||tx.simulationOnly!==true||
      !tx.completedAt||!tx.allocations.some(a=>a.id===line.id&&a.recipient===recipient.id)||
      tx.allocations.some(a=>a.recipient!==recipient.id)||notice.eventId!==tx.id+':'+line.id)
@@ -33,7 +34,8 @@ export function projectDisconnectedRecipientNotice(owner:string,notice:DemoLocal
     assessmentYear:line.assessmentYear,amountMinor:line.amountMinor,receiptReference:tx.reference,
     createdAt:tx.completedAt,payerName:tx.payer.kind==='account'?getDemoUser(tx.payer.id)?.nameEn??null:null,
     paymentStatus:'SIMULATED_SUCCESS',isRead:notice.isRead,isDismissed:notice.isDismissed,
-    acknowledgedAt:null,dismissedAt:null};
+    acknowledgedAt:notice.isRead?state.acknowledgedAt??null:null,
+    dismissedAt:notice.isDismissed?state.dismissedAt??null:null};
 }
 export function readDisconnectedRecipientNotices(owner:string):PopupNoticeRow[]{
   return repository(owner).notices().map(n=>projectDisconnectedRecipientNotice(owner,n));
