@@ -8,6 +8,7 @@ on:
       - 'src/components/screens/AuthenticatedReceivedPaymentPopup.tsx'
       - 'src/components/screens/AuthorizationRequestPopup.tsx'
       - 'src/components/screens/ReceivedPaymentNoticeRegister.tsx'
+      - 'src/services/receivedPaymentRegisterStatus.ts'
       - 'src/components/screens/PreviewReceivedPaymentReport.tsx'
       - 'src/services/receivedPaymentCertificate*.ts'
       - 'src/services/receivedPaymentCaseIntent.ts'
@@ -18,6 +19,7 @@ on:
       - 'tests/receivedPaymentCaseIntent.test.ts'
       - 'tests/disconnectedRecipientNotices.test.ts'
       - 'tests/receivedPaymentNoticeState.test.ts'
+      - 'tests/receivedPaymentRegisterStatus.test.ts'
       - 'tests/e2e/independent-received-notice-state.spec.ts'
       - 'tests/e2e/authenticated-received-notice-mount.spec.ts'
       - 'tests/e2e/preview-recipient-report*.spec.ts'
@@ -42,7 +44,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
-      - run: node --import tsx --test tests/receivedPaymentNotificationCards.test.ts tests/receivedPaymentCertificateScope.test.ts tests/receivedPaymentNoticeState.test.ts tests/receivedPaymentCaseIntent.test.ts tests/disconnectedRecipientNotices.test.ts
+      - run: node --import tsx --test tests/receivedPaymentNotificationCards.test.ts tests/receivedPaymentCertificateScope.test.ts tests/receivedPaymentNoticeState.test.ts tests/receivedPaymentRegisterStatus.test.ts tests/receivedPaymentCaseIntent.test.ts tests/disconnectedRecipientNotices.test.ts
       - run: npx playwright install chromium
       - name: Auth certificate, EN/BN, fallback, Back, exact dismissal and recipient history
         run: npx playwright test tests/e2e/authenticated-received-notice-mount.spec.ts --project=desktop-1280 --project=mobile-320 --workers=1

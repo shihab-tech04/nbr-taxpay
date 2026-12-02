@@ -1,3 +1,4 @@
+import {matchesReceivedPaymentRegisterStatus,receivedPaymentRegisterStatusOptions,type ReceivedPaymentRegisterStatusFilter} from '../../services/receivedPaymentRegisterStatus';
 import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState,listDisconnectedRecipientCases} from '../../services/disconnectedRecipientNotices';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
@@ -63,7 +64,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const [search,setSearch]=useState('');
   const [detail,setDetail]=useState<{owner:string;eventId:string}|null>(null);
   const [readFilter,setReadFilter]=useState<'all'|'read'|'unread'>('all');
-  const [statusFilter,setStatusFilter]=useState<'all'|'SIMULATED_SUCCESS'|'SIMULATED_INITIATED'|'recorded'>('all');
+  const [statusFilter,setStatusFilter]=useState<ReceivedPaymentRegisterStatusFilter>('all');
   const [dateFrom,setDateFrom]=useState('');
   const [dateTo,setDateTo]=useState('');
   const [filtersOpen,setFiltersOpen]=useState(false);
@@ -162,16 +163,12 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const heading=context==='notifications'?tr('Received payment notices','প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি'):tr('Payments made on your behalf','আপনার পক্ষ থেকে করা পেমেন্ট');
   const filtered=filterStoredReceivedPaymentNotices(rows,{
     query:search,readStatus:notifications?readFilter:'all',dateFrom,dateTo,displayLanguage:language,includePaymentHead:!notifications
-  }).filter(row=>notifications||statusFilter==='all'||(row.paymentStatus??'recorded')===statusFilter);
+  }).filter(row=>notifications||matchesReceivedPaymentRegisterStatus(row,statusFilter));
   const invalidDates=Boolean(dateFrom&&dateTo&&dateFrom>dateTo);
   const currentPage=Math.max(1,Math.min(page,Math.ceil(filtered.length/perPage)));
   const pageRows=filtered.slice((currentPage-1)*perPage,currentPage*perPage);
   const clearFilters=()=>{setSearch('');setReadFilter('all');setStatusFilter('all');setDateFrom('');setDateTo('');setPage(1);};
-  const paymentStatuses=[
-    {value:'SIMULATED_SUCCESS',label:tr('Completed (simulated)','সম্পন্ন (সিমুলেটেড)')},
-    {value:'SIMULATED_INITIATED',label:tr('Initiated (simulated)','শুরু হয়েছে (সিমুলেটেড)')},
-    {value:'recorded',label:tr('Recorded — settlement not confirmed','নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়')},
-  ];
+  const paymentStatuses=receivedPaymentRegisterStatusOptions(language);
   const activeFilters=[
     ...(search.trim()?[{key:'search',label:search.trim(),onRemove:()=>{setSearch('');setPage(1);}}]:[]),
     ...(notifications&&readFilter!=='all'?[{key:'read',label:readFilter==='read'?tr('Read','পঠিত'):tr('Unread','অপঠিত'),onRemove:()=>{setReadFilter('all');setPage(1);}}]:[]),
@@ -224,7 +221,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
         </select>
       </label>: <label className="taxpayer-transaction-filter">
         <span>{tr('Payment status','পেমেন্টের অবস্থা')}</span>
-        <select value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as typeof statusFilter);setPage(1);}}
+        <select value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as ReceivedPaymentRegisterStatusFilter);setPage(1);}}
           className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
           <option value="all">{tr('All statuses','সব অবস্থা')}</option>
           {paymentStatuses.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
