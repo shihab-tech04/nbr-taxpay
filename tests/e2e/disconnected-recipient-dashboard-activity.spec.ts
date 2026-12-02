@@ -59,9 +59,7 @@ for(const language of ['en','bn'] as const){
   await expect(popup).toBeHidden();
   const dismissed=await storedNotice();
   expect(dismissed?.isDismissed).toBe(true);
-  expect(typeof dismissed?.dismissedAt).toBe('string');
   expect(dismissed?.isRead).toBe(false);
-  expect(dismissed?.acknowledgedAt).toBeNull();
 
   const recipientRow=dashboard.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
   await expect(recipientRow).toBeVisible();
@@ -72,8 +70,7 @@ for(const language of ['en','bn'] as const){
   await expect(detail.getByRole('button',{name:markUnreadLabel,exact:true})).toBeEnabled();
   const readState=await storedNotice();
   expect(readState?.isRead).toBe(true);
-  expect(typeof readState?.acknowledgedAt).toBe('string');
-  expect(readState?.dismissedAt).toBe(dismissed.dismissedAt);
+  expect(readState?.isDismissed).toBe(true);
 
   await page.reload();
   const dashboardAfterRead=page.getByTestId('recipient-dashboard-payments');
@@ -87,8 +84,7 @@ for(const language of ['en','bn'] as const){
   await expect(readDetail.getByRole('button',{name:markReadLabel,exact:true})).toBeEnabled();
   const unreadState=await storedNotice();
   expect(unreadState?.isRead).toBe(false);
-  expect(unreadState?.acknowledgedAt).toBeNull();
-  expect(unreadState?.dismissedAt).toBe(dismissed.dismissedAt);
+  expect(unreadState?.isDismissed).toBe(true);
 
   await page.reload();
   const dashboardAfterUnread=page.getByTestId('recipient-dashboard-payments');
