@@ -17,13 +17,19 @@ const formatMinor=minor=>{
 };
 const formatDocumentMinor=minor=>formatMinor(minor).replace(/^৳/,'৳ ');
 const browser=await chromium.launch({headless:true});
-let verified=false;
+const requiredRecipients=['user10','user12','user22'];
+const verifiedRecipients=new Set();
 const diagnostics=[];
 try{
- for(const id of [...new Set(['user10','user12','user22','user2','user3','user4','user30','user1',
-   ...Array.from({length:30},(_,index)=>`user${index+1}`)])]){
+ for(const id of requiredRecipients){
   const page=await browser.newPage({viewport:{width:1280,height:900}});
+  const noticeActions=[];
   try{
+   page.on('request',request=>{
+    if(!request.url().includes('/taxpay-guest-beneficiaries'))return;
+    try{noticeActions.push(request.postDataJSON()?.action??'missing-action');}
+    catch{noticeActions.push('invalid-action');}
+   });
    await page.addInitScript(()=>{
     Object.defineProperty(window,'print',{configurable:true,value:()=>{
      window.__ws04PrintCalled=true;
@@ -68,9 +74,10 @@ try{
    const eligible=completedUnread.filter(item=>typeof item?.paymentId==='string'&&typeof item?.eventId==='string'&&
      typeof item?.allocationId==='string'&&typeof item?.receiptReference==='string'&&item.receiptReference.trim()&&
      Number.isSafeInteger(item?.amountMinor)&&item.amountMinor>0);
-   diagnostics.push({user:id,total:items.length,unread:unread.length,completedUnread:completedUnread.length,
-    eligible:eligible.length,statuses:[...new Set(items.map(item=>item?.paymentStatus??'MISSING'))]});
-   if(!eligible.length)continue;
+   const eligibility={user:id,total:items.length,unread:unread.length,completedUnread:completedUnread.length,
+    eligible:eligible.length,statuses:[...new Set(items.map(item=>item?.paymentStatus??'MISSING'))]};
+   diagnostics.push(eligibility);
+   if(!eligible.length)throw Error('Required recipient has no existing eligible unread completed allocation: '+JSON.stringify(eligibility));
 
    const paymentRowsFor=selected=>items.filter(item=>item?.paymentId===selected.paymentId&&item?.paymentStatus==='SIMULATED_SUCCESS');
    // The PR preflight reads the previously published UI, which lacks the new
@@ -80,6 +87,9 @@ try{
     const rows=paymentRowsFor(candidate);
     return rows.length===1||rows.filter(row=>row.assessmentYear===candidate.assessmentYear&&row.amountMinor===candidate.amountMinor).length===1;
    })??eligible[0];
+   Object.assign(eligibility,{selectedNotice:{paymentId:selected.paymentId,eventId:selected.eventId,
+    allocationId:selected.allocationId,receiptReference:selected.receiptReference,amountMinor:selected.amountMinor,
+    assessmentYear:selected.assessmentYear,createdAt:selected.createdAt,isRead:selected.isRead,isDismissed:selected.isDismissed}});
    const paymentRows=paymentRowsFor(selected);
    const locatePaymentCard=async()=>{
     // The preview feed resolves asynchronously after login and after route reload.
@@ -202,13 +212,17 @@ try{
    await receivedPaymentsTab.click();
    await expect(page).toHaveURL(/action=history.*activityView=received/);
    await expect(page.getByTestId('recipient-activity-payments')).toContainText(selected.receiptReference,{timeout:30000});
-   verified=true;
-   console.log('PASS existing fictional completed recipient allocation: exact card/certificate or seven-field details, report target, Activity readback; no production writes');
-   break;
+   if(!noticeActions.length||noticeActions.some(action=>action!=='received-notices-list'))
+    throw Error('Hosted check issued an unexpected recipient-notice action: '+JSON.stringify({user:id,noticeActions}));
+   verifiedRecipients.add(id);
+   console.log('PASS existing unread recipient '+id+': exact notice '+JSON.stringify(eligibility.selectedNotice)+
+    '; card/certificate, allocation report route, Activity readback; notice actions='+JSON.stringify(noticeActions));
   }finally{await page.close();}
  }
- if(!verified){
+ const missingRecipients=requiredRecipients.filter(id=>!verifiedRecipients.has(id));
+ if(missingRecipients.length){
   console.log('Read-only fictional recipient feed counts: '+JSON.stringify(diagnostics));
-  throw Error('No existing unread completed fictional recipient allocation was available for hosted verification');
+  throw Error('Hosted verification did not complete for every required recipient: '+missingRecipients.join(', '));
  }
+ console.log('PASS all required existing unread recipient notices: '+requiredRecipients.join(', '));
 }finally{await browser.close();}

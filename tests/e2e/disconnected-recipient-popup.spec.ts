@@ -159,13 +159,28 @@ for(const language of ['en','bn'] as const){
   expect(Date.parse(storedNotice.dismissedAt)).not.toBeNaN();
 
   await page.goto('/?action=history&lang='+language);
+  const persistedStore=await page.evaluate(key=>localStorage.getItem(key),storageKey);
+  if(!persistedStore)throw Error('Saved report disappeared after navigation');
+  const persistedMap=new Map([[storageKey,persistedStore]]);
+  const persistedRepo=createDisconnectedDemoRepository(
+    {getItem:key=>persistedMap.get(key)??null,setItem:(key,value)=>{persistedMap.set(key,value);}},
+    ()=>({kind:'account',id:'user2'}),true,()=>completedAt,()=>paymentId);
+  const persistedCases=persistedRepo.cases();
+  expect(persistedCases).toHaveLength(1);
+  expect(persistedCases[0]).toMatchObject({transactionId:paymentId,allocationId,reference,recipient:'user2',kind:'UNSOLICITED_PAYMENT_REPORT'});
+  expect(persistedCases[0].note).toContain(caseReason);
+  storedNotice=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
+  expect(storedNotice).toMatchObject({eventId:paymentId+':'+allocationId,isRead:false,acknowledgedAt:null,isDismissed:true});
+  expect(storedNotice.dismissedAt).toBeTruthy();
+  await expect(page.getByTestId('received-payment-card-list')).toHaveCount(0);
   await page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true}).click();
   await expect(page).toHaveURL(/action=history.*activityView=received/);
   const activity=page.getByTestId('recipient-activity-payments');
-  const activityRow=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
-    .filter({hasText:reference}).first();
-  await expect(activityRow).toBeVisible();
-  await activityRow.click();
+  const activityRows=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
+    .filter({hasText:reference});
+  await expect(activityRows).toHaveCount(1);
+  await expect(activityRows).toBeVisible();
+  await activityRows.click();
   await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toBeVisible();
   await expect.poll(async()=>{
     const state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
