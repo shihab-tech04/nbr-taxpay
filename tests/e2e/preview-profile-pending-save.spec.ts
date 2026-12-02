@@ -43,14 +43,14 @@ test('failed preference write keeps profile signed in, retries, and restores sav
 
   await page.goto('/?action=account_settings');
   await page.locator('#taxpay-demo-language').selectOption('bn');
-  await page.locator('#main-content').getByRole('button',{name:'সাইন আউট',exact:true}).click();
+  await page.locator('#main-content').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
   await expect(page.getByText('আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার সাইন আউট করুন।')).toBeVisible();
   await expect(page).toHaveURL(/action=account_settings/);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
 
   rejectSettingWrites=false;
-  await page.locator('#main-content').getByRole('button',{name:'সাইন আউট',exact:true}).click();
+  await page.locator('#main-content').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
@@ -64,12 +64,12 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   // The approved desktop rail must also await SQL preference confirmation.
   rejectSettingWrites=true;
   await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:/ভাষা/}).click();
-  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Sign out',exact:true}).click();
+  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
   await expect(page.locator('.taxpayer-reference-rail-bottom').getByRole('alert'))
     .toContainText('Retry signing out');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
-  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Sign out',exact:true}).click();
+  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('en');
