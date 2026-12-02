@@ -1,6 +1,7 @@
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {activePreviewSession} from './previewAccountSession';
 import {receivedNoticeDhakaDay,receivedPaymentNoticePresentation,receivedPaymentHeadLabel} from './receivedPaymentNoticePresentation';
+import {currentDisconnectedDemoActor,disconnectedDemoModeEnabled,disconnectedRepository} from './disconnectedDemoStory';
 
 /** The server resolves recipients from the existing fictional-profile capability. */
 export type ReceivedPaymentNotice = {
@@ -124,12 +125,37 @@ export async function loadUnreadReceivedPaymentNotices(
   throw Error('Notice retrieval exceeded its safe limit');
 }
 export async function unreadReceivedPaymentNotices(profileId:string):Promise<ReceivedPaymentNotice[]> {
+  if(disconnectedDemoModeEnabled()){
+    const actor=currentDisconnectedDemoActor();
+    if(actor?.kind!=='account'||actor.id!==profileId)throw Error('Sign in to the matching disconnected demo account.');
+    return disconnectedRepository().notices().filter(item=>!item.isRead&&!item.isDismissed).map(item=>{
+      const {transaction,allocation}=item,details=transaction.details??{};
+      return parseReceivedPaymentNotice({
+        eventId:item.eventId,paymentId:transaction.id,allocationId:allocation.id,
+        recipientTin:allocation.taxpayerTin??null,
+        serviceCode:allocation.serviceCode??(typeof details.localServiceCode==='string'?details.localServiceCode:transaction.service),
+        headId:allocation.headId===null?null:String(allocation.headId),assessmentYear:allocation.assessmentYear,
+        amountMinor:allocation.amountMinor,receiptReference:transaction.reference,
+        createdAt:transaction.completedAt??transaction.updatedAt,isRead:false,
+        ...(typeof details.payerName==='string'?{payerName:details.payerName}:{}),
+        paymentStatus:'SIMULATED_SUCCESS',
+      });
+    }).sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt)||a.paymentId.localeCompare(b.paymentId)||a.eventId.localeCompare(b.eventId));
+  }
   return loadUnreadReceivedPaymentNotices((offset,limit)=>
     scopedRequest(profileId,'received-notices-unread',{offset,limit}));
 }
 
 export async function acknowledgeReceivedPaymentNotice(profileId:string,eventId:string):Promise<void>{
   if(!eventId||eventId.length>200)throw new Error('Invalid received-payment ID');
+  if(disconnectedDemoModeEnabled()){
+    const actor=currentDisconnectedDemoActor();
+    if(actor?.kind!=='account'||actor.id!==profileId)throw Error('Sign in to the matching disconnected demo account.');
+    disconnectedRepository().setNoticeState(eventId,{isRead:true});
+    const confirmed=disconnectedRepository().notices().find(item=>item.eventId===eventId);
+    if(!confirmed?.isRead||!confirmed.acknowledgedAt)throw Error('Notice acknowledgement could not be verified');
+    return;
+  }
   const value=await scopedRequest(profileId,'received-notices-ack',{eventId});
   if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Notice acknowledgement failed');
   const row=value as Record<string,unknown>;
@@ -145,6 +171,24 @@ export async function acknowledgeReceivedPaymentNotice(profileId:string,eventId:
 export type StoredReceivedPaymentNotice=Omit<ReceivedPaymentNotice,'isRead'> & {
   isRead:boolean; acknowledgedAt:string|null;
 };
+
+function disconnectedNoticeRows(profileId:string):StoredReceivedPaymentNotice[]{
+  const actor=currentDisconnectedDemoActor();
+  if(!disconnectedDemoModeEnabled()||actor?.kind!=='account'||actor.id!==profileId)
+    throw Error('Sign in to the matching disconnected demo account.');
+  return disconnectedRepository().notices().map(item=>{
+    const {transaction,allocation}=item,details=transaction.details??{};
+    return parseStoredReceivedPaymentNotice({
+      eventId:item.eventId,paymentId:transaction.id,allocationId:allocation.id,
+      recipientTin:allocation.taxpayerTin??null,
+      serviceCode:allocation.serviceCode??(typeof details.localServiceCode==='string'?details.localServiceCode:transaction.service),
+      headId:allocation.headId===null?null:String(allocation.headId),assessmentYear:allocation.assessmentYear,
+      amountMinor:allocation.amountMinor,receiptReference:transaction.reference,
+      createdAt:transaction.completedAt??transaction.updatedAt,isRead:item.isRead,acknowledgedAt:item.acknowledgedAt,
+      ...(typeof details.payerName==='string'?{payerName:details.payerName}:{}),paymentStatus:'SIMULATED_SUCCESS',
+    });
+  }).sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt)||a.paymentId.localeCompare(b.paymentId)||a.eventId.localeCompare(b.eventId));
+}
 
 export function parseStoredReceivedPaymentNotice(value:unknown):StoredReceivedPaymentNotice {
   if(!value||typeof value!=='object'||Array.isArray(value))
@@ -209,6 +253,7 @@ export async function loadStoredReceivedPaymentNotices(
 }
 
 export async function listReceivedPaymentNotices(profileId:string):Promise<StoredReceivedPaymentNotice[]> {
+  if(disconnectedDemoModeEnabled())return disconnectedNoticeRows(profileId);
   return loadStoredReceivedPaymentNotices((offset,limit)=>
     scopedRequest(profileId,'received-notices-list',{offset,limit}));
 }

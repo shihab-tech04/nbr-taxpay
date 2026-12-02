@@ -3,6 +3,7 @@
  */
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {activePreviewSession} from './previewAccountSession';
+import {disconnectedDemoModeEnabled,disconnectedStoryPaymentHistory} from './disconnectedDemoStory';
 const ROOT=TAXPAY_PUBLIC_ENDPOINT.url.replace(/\/$/,'');
 const PUBLIC_KEY=TAXPAY_PUBLIC_ENDPOINT.publishableKey;
 export {simulationUsers,simulationCategories,TAXPAY_SIMULATION_CONTRACT_VERSION,simulationCategoryLabels,paymentJourneyStages,paymentStageLabels} from '../contracts/paymentSimulationContract';
@@ -28,6 +29,7 @@ export const submitSimulatedPayment=(payer:SimulationUser,lines:SimulationLine[]
  rpc<SimSubmission>('sim_submit_payment',{p_payer_id:payer,p_lines:lines,p_idempotency_key:key});
 /** Story1 rows are shared with Office SQL, unlike the authenticated simulator ledger. */
 export const getDemoStoryPaymentHistory=async (user:SimulationUser,view:'beneficiary'|'payer')=>{
+ if(disconnectedDemoModeEnabled())return disconnectedStoryPaymentHistory(user,view);
  const profile=activePreviewSession();
  if(!profile||profile.profileId!==user)throw Error('Sign in to the matching demo profile to view its payment activity.');
  // Bind payment history to the server-issued profile capability. The old

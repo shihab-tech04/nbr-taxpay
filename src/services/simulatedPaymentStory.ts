@@ -2,6 +2,7 @@ import type { ChallanReceipt } from '../types/tax';
 import { MAX_COMBINED_ALLOCATIONS } from './otherTaxCombinedPayment';
 import {activePreviewSession} from './previewAccountSession';
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
+import {disconnectedDemoModeEnabled,persistDisconnectedStoryPayment} from './disconnectedDemoStory';
 /** Synthetic-only persistence; browser session ID is not an authenticated account. */
 export type StoryPaymentInput = {
   idempotencyKey: string;
@@ -176,6 +177,13 @@ export function bindPreviewStoryPayer(
   }};
 }
 export async function persistSimulatedPayment(input: StoryPaymentInput,options:{claimAccount?:boolean}={}): Promise<StoryPaymentAcknowledgement> {
+  if(disconnectedDemoModeEnabled()){
+    const transaction=persistDisconnectedStoryPayment(input);
+    try { sessionStorage.setItem('taxpay-guest-story-payment', 'true'); } catch { /* optional navigation hint only */ }
+    if(typeof window!=='undefined')window.dispatchEvent(new Event('taxpay:story-payments-recovered'));
+    return {success:true,id:transaction.id,status:'SIMULATED_SUCCESS',mirrored:false,
+      officeSyncStatus:'DISABLED',simulationOnly:true};
+  }
   const preview=activePreviewSession();
   const scoped=bindPreviewStoryPayer(input,preview);
   const response = await fetch(API + '/payments', {
