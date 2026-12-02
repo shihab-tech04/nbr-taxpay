@@ -433,6 +433,7 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
       await expect(recoveredResult).toContainText(bn?'পেমেন্ট রেকর্ড সংরক্ষিত':'Payment record saved');
       await expect(recoveredResult.locator('.payment-lifecycle__reference-value')).toHaveText(paymentReference);
       expect((await disconnectedStore()).transactions.filter(tx=>tx.service==='GIFT_TAX')).toHaveLength(1);
+      await gift.getByRole('button',{name:bn?'নমুনা সনদ দেখুন':'View sample certificate'}).click();
     }
     const sample=gift.getByTestId('gift-tax-sample-certificate');
     await expect(sample).toBeVisible();
