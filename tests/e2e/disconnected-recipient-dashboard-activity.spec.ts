@@ -52,9 +52,9 @@ for(const language of ['en','bn'] as const){
   await expect(dashboard).toContainText(reference);
 
   // Closing the popup dismisses the notice; it must not mark the register row read.
-  const popup=page.getByRole('dialog').filter({hasText:reference});
+  const popup=page.getByRole('dialog');
   await expect(popup).toBeVisible();
-  await expect(popup.getByTestId('received-payment-card')).toContainText(reference);
+  await expect(popup.getByTestId('received-payment-card')).toContainText(bn?'১২৩.৪৫':'123.45');
   await popup.getByRole('button',{name:closeLabel,exact:true}).click();
   await expect(popup).toBeHidden();
   const dismissed=await storedNotice();
