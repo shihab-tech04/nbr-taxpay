@@ -6,12 +6,12 @@ import {
   receivedPaymentRegisterStatusOptions,
 } from '../src/services/receivedPaymentRegisterStatus';
 
-const rows=[
+const rows:{id:string;paymentStatus?:string|null}[]=[
   {id:'completed',paymentStatus:'SIMULATED_SUCCESS'},
   {id:'initiated',paymentStatus:'SIMULATED_INITIATED'},
   {id:'recorded'},
   {id:'recorded-null',paymentStatus:null},
-] as const;
+];
 
 test('payment status filter labels are exact in English and Bangla while values stay stable',()=>{
   assert.deepEqual(receivedPaymentRegisterStatusOptions('en'),[
