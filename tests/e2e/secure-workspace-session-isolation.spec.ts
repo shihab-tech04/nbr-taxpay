@@ -174,20 +174,20 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   await expect(page.getByRole('dialog')).toContainText('Reason provided: PRIVATE-OWNER-A-INQUIRY');
   await page.keyboard.press('Escape');
 
-  await page.locator('#main-content').getByRole('button', { name: 'Sign out' }).click();
+  await page.locator('#main-content').getByRole('button', { name: 'Logout' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Signed out on this browser. The server could not confirm revoking the session:' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Login with email', exact:true })).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);
   await expect(page.getByText('SYN-A-REF-100001')).toHaveCount(0);
   await setWorkspaceLanguage(page, 'bn');
-  await expect(page.getByRole('status').filter({ hasText: 'এই ব্রাউজার থেকে সাইন আউট হয়েছে। সার্ভার সেশন বাতিল নিশ্চিত করতে পারেনি:' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'এই ব্রাউজার থেকে লগআউট হয়েছে। সার্ভার সেশন বাতিল নিশ্চিত করতে পারেনি:' })).toBeVisible();
   await setWorkspaceLanguage(page, 'en');
   expect(logoutScopes).toEqual(['local']);
 
   await page.goto(callbackUrl(makeSession(userA), 1));
   await expect(page.getByRole('heading', { name: 'Signed-in application user' })).toBeVisible();
   await expect(page.getByText('PRIVATE-OWNER-A-DRAFT')).toBeVisible();
-  await page.locator('#main-content').getByRole('button', { name: 'Sign out' }).click();
+  await page.locator('#main-content').getByRole('button', { name: 'Logout' }).click();
   await expect(page.getByRole('heading', { name: 'Login with email', exact:true })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Signed out.' })).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);

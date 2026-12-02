@@ -148,11 +148,11 @@ test('signed-in menu uses the approved Logout wording in English and Bengali',as
  await page.locator('.citizen-header').getByRole('button',{name:'Open menu'}).click();
  const menu=page.getByRole('dialog',{name:'Services & menu'});
  await expect(menu.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
- await expect(menu.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
+ await expect(menu.getByRole('button',{name:'Logout',exact:true})).toHaveCount(0);
  await menu.getByRole('button',{name:'বাংলা'}).click();
  const bnMenu=page.getByRole('dialog',{name:'সেবা ও মেনু'});
  await expect(bnMenu.getByRole('button',{name:'লগআউট',exact:true})).toBeVisible();
- await expect(bnMenu.getByRole('button',{name:'সাইন আউট',exact:true})).toHaveCount(0);
+ await expect(bnMenu.getByRole('button',{name:'লগআউট',exact:true})).toHaveCount(0);
  await page.keyboard.press('Escape');
  await expect(bnMenu).toHaveCount(0);
  expect([...authorizationActors]).toEqual([]);
