@@ -92,6 +92,7 @@ test('explicit offline payment stays local and supports exact recipient correcti
     assert.equal(report.localOnly,true);assert.equal(report.caseKind,'UNSOLICITED_PAYMENT_REPORT');
     assert.equal((await listPreviewCorrections()).length,2);
 
+    sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     const receipt=await getConfirmedReceipt(ack.id);
     assert.equal(receipt.isSimulatedDemo,true);assert.equal(receipt.totalAmount,123.45);
     assert.equal(receipt.challanNo,'SIM-OFFLINE-1');
