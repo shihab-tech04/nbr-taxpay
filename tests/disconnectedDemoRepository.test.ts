@@ -49,6 +49,28 @@ test('dismiss and read are independent, persistent and account scoped; case exac
   f.setActor({kind:'account',id:'user3'});assert.throws(()=>r.setNoticeState(notice.eventId,{isRead:true}));
   assert.deepEqual(r.cases(),[]);assert.throws(()=>r.submitCase(c));
 });
+test('recipient cases keep exact event and details, retry idempotently, and persist read acknowledgement',()=>{
+  const f=setup(),r=f.open(),p=r.begin(intent,'CARD');r.transition(p.id,'COMPLETED');
+  f.setActor({kind:'account',id:'user2'});
+  const eventId=p.id+':a';
+  const input={transactionId:p.id,allocationId:'a',kind:'CORRECTION_REVIEW' as const,
+    reasonCode:'CORRECTION_REVIEW',note:'Correct the assessment year for this payment.',
+    requestKey:'correction-request-1',recipientEventId:eventId,
+    details:{currentAY:'2026-27',proposedAY:'2027-28',allocationIndex:0}};
+  const first=r.submitCase(input);
+  assert.equal(first.recipientEventId,eventId);
+  assert.deepEqual(first.details,input.details);
+  assert.throws(()=>r.submitCase({...input,note:'Call me at 01712345678 for this correction.'}),/Invalid demo case/);
+  assert.throws(()=>r.submitCase({...input,details:{...input.details,contact:'person@example.invalid'}}),/Invalid demo case/);
+  assert.equal(r.submitCase(input).id,first.id);
+  assert.throws(()=>r.submitCase({...input,note:'Changed request payload is rejected.'}),/idempotency conflict/);
+  r.setCaseRead(first.id,true);
+  const read=r.cases()[0];assert.equal(read.isRead,true);assert.equal(read.acknowledgedAt,'2026-12-02T00:00:00Z');
+  r.setCaseRead(first.id,false);
+  assert.equal(r.cases()[0].isRead,false);assert.equal(r.cases()[0].acknowledgedAt,null);
+  f.setActor({kind:'account',id:'user3'});
+  assert.deepEqual(r.cases(),[]);assert.throws(()=>r.setCaseRead(first.id,true));
+});
 test('guest is never automatically claimed on login and unknown passenger has no recipient account',()=>{
   const f=setup();f.setActor({kind:'guest',id:'guest-session-1'});const r=f.open();
   const p=r.begin({...intent,service:'TRAVEL_TAX',allocations:[{...intent.allocations[0],recipient:null}]},'CARD');
