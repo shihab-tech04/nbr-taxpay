@@ -32,8 +32,12 @@ try{
    await sign.getByRole('textbox',{name:'User ID'}).fill(id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const noticeList=page.waitForResponse(response=>{
-    try{return response.url().includes('/taxpay-guest-beneficiaries')&&
-      response.request().postDataJSON()?.action==='received-notices-list';}catch{return false;}
+    try{
+     const path=new URL(response.url()).pathname;
+     const body=response.request().postDataJSON();
+     return /\/rest\/v1\/rpc\/taxpay_account_received_(?:payment_notices|notice_state)$/.test(path)&&
+      body?.p_action==='list';
+    }catch{return false;}
    },{timeout:45000});
    noticeList.catch(()=>{});
    await sign.getByRole('button',{name:hostedLoginAction,exact:true}).click();
@@ -46,19 +50,26 @@ try{
    await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
    const response=await noticeList;
    if(!response.ok())throw Error(`Live recipient list request failed: HTTP ${response.status()}`);
-   const items=(await response.json())?.data?.items;
+   const payload=await response.json();
+   const items=payload?.items??payload?.data?.items;
    if(!Array.isArray(items))throw Error('Invalid live recipient list response');
-   const unread=items.filter(item=>item?.isRead===false&&item?.isDismissed!==true);
-   const completedUnread=unread.filter(item=>item?.paymentStatus==='SIMULATED_SUCCESS');
+   const unread=items.filter(item=>item?.isDismissed===false||
+    (item?.isDismissed==null&&item?.isRead===false));
+   // The authenticated SQL contract only returns TAXPAY_UI source allocations
+   // whose immutable parent status is SIMULATED_SUCCESS. recordState is its
+   // public provenance marker; it deliberately makes no Treasury-settlement claim.
+   const completed=items.filter(item=>item?.recordState==='RECORDED_NOT_CONFIRMED_TAX_CREDIT'&&item?.recipientTin===null);
+   const unreadEvents=new Set(unread.map(item=>item?.eventId));
+   const completedUnread=completed.filter(item=>unreadEvents.has(item?.eventId));
    const eligible=completedUnread.filter(item=>typeof item?.paymentId==='string'&&typeof item?.eventId==='string'&&
      typeof item?.allocationId==='string'&&typeof item?.receiptReference==='string'&&item.receiptReference.trim()&&
      Number.isSafeInteger(item?.amountMinor)&&item.amountMinor>0);
    diagnostics.push({user:id,total:items.length,unread:unread.length,completedUnread:completedUnread.length,
-    eligible:eligible.length,statuses:[...new Set(items.map(item=>item?.paymentStatus??'MISSING'))]});
+    eligible:eligible.length,provenance:[...new Set(items.map(item=>item?.recordState??'MISSING'))]});
    if(!eligible.length)continue;
 
    const selected=eligible[0];
-   const paymentRows=items.filter(item=>item?.paymentId===selected.paymentId&&item?.paymentStatus==='SIMULATED_SUCCESS');
+   const paymentRows=completed.filter(item=>item?.paymentId===selected.paymentId);
    const paymentTotal=paymentRows.reduce((sum,item)=>sum+BigInt(item.amountMinor),0n);
    const card=page.locator(`[data-testid="received-payment-card"][data-payment-id="${selected.paymentId}"]`);
    await expect(page.getByTestId('received-payment-card-list')).toBeVisible({timeout:30000});
@@ -72,6 +83,7 @@ try{
    if(await document.count()){
     await expect(document).toContainText(selected.receiptReference);
     await expect(document).toContainText(formatMinor(paymentTotal));
+    await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(paymentRows.length);
     const certificate=page.getByRole('dialog').filter({has:document});
     const download=page.waitForEvent('download');
     await certificate.getByRole('button',{name:/^(Download|ডাউনলোড)$/}).click();
