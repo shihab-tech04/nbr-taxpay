@@ -208,7 +208,11 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Individual');
     await expect(dialog.getByRole('group', {name: 'Facilitator Details'})).toContainText('Facilitator Name');
     await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone');
-    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Not available');
+    // User 2 is a known fictional fixture, so TP-01 supplies its matching
+    // demonstration jurisdiction. Unknown non-fixture TINs remain unavailable.
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone 2');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('circle-2');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Range-2');
     await payerLookup.locator('#guest-payer-tin').fill('222222222222');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toHaveCount(0);
     await payerLookup.locator('#guest-payer-tin').clear();

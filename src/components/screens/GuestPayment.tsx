@@ -46,6 +46,7 @@ import { loadAuthenticatedRegistrationProfile } from '../../services/authenticat
 import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
 import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
 import {activePreviewSession} from '../../services/previewAccountSession';
+import {demoTaxpayerFixtureForTin} from '../../data/demoTaxpayerCatalogue';
 import { getStorySessionId, persistSimulatedPayment, type StoryPaymentInput } from '../../services/simulatedPaymentStory';
 import { prepareCombinedOtherTaxPayment, saveCombinedOtherTaxRequest, loadCombinedOtherTaxRequest, clearCombinedOtherTaxRequest, fitsCombinedAllocationCapacity, MAX_COMBINED_ALLOCATIONS } from '../../services/otherTaxCombinedPayment';
 import { clearOtherTaxBatch, confirmedBatchReceipts, loadOtherTaxBatch,
@@ -79,7 +80,7 @@ const GUEST_COPY = {
     steps: ['Taxpayer', 'Payment details', 'Review', 'Status'],
     tinPlaceholder: 'e-TIN', tinHint: 'Enter the 12-digit taxpayer identification number.',
     payerName: 'Payer Legal Name', payerNamePlaceholder: 'Your full name',
-    year: 'Assessment Year', zoneCircle: 'Taxes Zone & Circle', zone: 'Taxes Zone', circle: 'Taxes Circle',
+    year: 'Assessment Year', zoneCircle: 'Taxes Zone & Circle', zone: 'Taxes Zone', circle: 'Taxes Circle', range: 'Tax Range',
     mobile: 'Mobile number (optional)', mobilePlaceholder: 'Contact number',
     email: 'Email Address (optional)', deducteeDetails: 'Deductee (Supplier / Beneficiary) Particulars',
     deducteeTin: 'Deductee TIN', deducteeTinPlaceholder: 'Beneficiary vendor 12-digit TIN',
@@ -116,7 +117,7 @@ const GUEST_COPY = {
     steps: ['করদাতা', 'পরিশোধের বিবরণ', 'পর্যালোচনা', 'অবস্থা'],
     tinPlaceholder: 'ই-টিআইএন', tinHint: '১২ সংখ্যার করদাতা শনাক্তকরণ নম্বর লিখুন।',
     payerName: 'পরিশোধকারীর নাম', payerNamePlaceholder: 'আপনার পূর্ণ নাম',
-    year: 'করবর্ষ', zoneCircle: 'কর অঞ্চল ও সার্কেল', zone: 'কর অঞ্চল', circle: 'কর সার্কেল',
+    year: 'করবর্ষ', zoneCircle: 'কর অঞ্চল ও সার্কেল', zone: 'কর অঞ্চল', circle: 'কর সার্কেল', range: 'কর রেঞ্জ',
     mobile: 'মোবাইল নম্বর (ঐচ্ছিক)', mobilePlaceholder: 'যোগাযোগ নম্বর',
     email: 'ইমেইল ঠিকানা (ঐচ্ছিক)', deducteeDetails: 'কর কর্তনগ্রহীতা (সরবরাহকারী / সুবিধাভোগী) তথ্য',
     deducteeTin: 'কর কর্তনগ্রহীতার টিআইএন', deducteeTinPlaceholder: 'সুবিধাভোগী বিক্রেতার ১২ সংখ্যার টিআইএন',
@@ -856,8 +857,13 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   };
   const previewJurisdiction = (tin: string) => {
     const profile = signedInProfile?.tin === tin ? signedInProfile : null;
+    const fixture = profile ? null : demoTaxpayerFixtureForTin(tin);
     const unavailable = language === 'bn' ? 'পাওয়া যায়নি' : 'Not available';
-    return { zone: profile?.taxZone || unavailable, circle: profile?.taxCircle || unavailable };
+    return {
+      zone: profile?.taxZone || fixture?.jurisdiction.taxZone || unavailable,
+      circle: profile?.taxCircle || fixture?.jurisdiction.taxCircle || unavailable,
+      range: profile?.taxRange || fixture?.jurisdiction.taxRange || unavailable,
+    };
   };
   const otherTaxSummaryLineLabel = (line: OtherTaxAllocation, head = otherTaxAllocationHead(line.headId)): string => {
     const name = previewHeadLabel(head);
@@ -2779,6 +2785,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                           <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs break-words" data-testid="preview-taxpayer-jurisdiction">
                             <div><dt className="font-medium">{copy.zone}</dt><dd>{previewJurisdiction(person.tin).zone}</dd></div>
                             <div><dt className="font-medium">{copy.circle}</dt><dd>{previewJurisdiction(person.tin).circle}</dd></div>
+                            <div><dt className="font-medium">{copy.range}</dt><dd>{previewJurisdiction(person.tin).range}</dd></div>
                           </dl>
                         </td></tr>
                         {otherBatch ? otherTaxLines.filter(line => line.taxpayerId === person.id).map(line => (

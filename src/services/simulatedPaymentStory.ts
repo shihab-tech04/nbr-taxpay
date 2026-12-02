@@ -2,7 +2,7 @@ import type { ChallanReceipt } from '../types/tax';
 import { MAX_COMBINED_ALLOCATIONS } from './otherTaxCombinedPayment';
 import {activePreviewSession} from './previewAccountSession';
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
-import {disconnectedDemoModeEnabled,persistDisconnectedStoryPayment} from './disconnectedDemoStory';
+import {disconnectedDemoModeEnabled,disconnectedRepository,persistDisconnectedStoryPayment} from './disconnectedDemoStory';
 /** Synthetic-only persistence; browser session ID is not an authenticated account. */
 export type StoryPaymentInput = {
   idempotencyKey: string;
@@ -261,12 +261,22 @@ export async function persistSimulatedPayment(input: StoryPaymentInput,options:{
 }
 
 export type StoryPaymentNotice = {
-  id: number;
+  /** Hosted notices keep their numeric event ID; local demo notices use the stable transaction ID. */
+  id: number|string;
   paymentId: string;
   type: string;
   createdAt: string;
 };
 export async function getStoryNotices(): Promise<StoryPaymentNotice[]> {
+  if(disconnectedDemoModeEnabled()){
+    return disconnectedRepository().payerHistory().filter(transaction=>transaction.status==='COMPLETED')
+      .map(transaction=>({
+        id:`local:${transaction.id}`,
+        paymentId:transaction.id,
+        type:'SIMULATED_PAYMENT_SUCCESS',
+        createdAt:transaction.completedAt??transaction.updatedAt,
+      }));
+  }
   const sessionId=getStorySessionId();
   const result = await fetch(API + '/notifications?sessionId=' + encodeURIComponent(sessionId),{headers:storyApiHeaders(sessionId),cache:'no-store'});
   if (!result.ok) throw new Error('Notification service unavailable');
@@ -280,6 +290,17 @@ export type StorySessionPayment={
  id:string;service:string;amountMinor:number;status:string;createdAt:string;
 };
 export async function getStorySessionPayments():Promise<StorySessionPayment[]>{
+  if(disconnectedDemoModeEnabled()){
+    return disconnectedRepository().payerHistory().filter(transaction=>transaction.status==='COMPLETED')
+      .map(transaction=>({
+        id:transaction.id,
+        service:typeof transaction.details?.localServiceCode==='string'
+          ?transaction.details.localServiceCode:transaction.service,
+        amountMinor:transaction.totalMinor,
+        status:'SIMULATED_SUCCESS',
+        createdAt:transaction.completedAt??transaction.updatedAt,
+      }));
+  }
   const results:StorySessionPayment[]=[];
   const sessionId=getStorySessionId();
   const session=encodeURIComponent(sessionId);

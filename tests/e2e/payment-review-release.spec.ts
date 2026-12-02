@@ -3,6 +3,7 @@ import { fillTravelDetails, fillForeignPassenger } from './travel-tax-test-helpe
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService } from './pay-tax-entry-helper';
 import AxeBuilder from '@axe-core/playwright';
+import {blockDisconnectedFunctions,DISCONNECTED_DEMO_REPOSITORY_KEY} from './disconnected-demo-fixtures';
 
 const pageWidth = async (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth);
@@ -139,10 +140,12 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   // contract is verified separately; never depend on external latency here.
   let paymentPosts = 0;
   let paymentReadbacks = 0;
+  const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
+  const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
   let savedInput: Record<string, unknown> | null = null;
   // Return the same synthetic SQL source record the client just submitted.
   // Never create hosted payments during UI acceptance.
-  await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
     if (route.request().method() !== 'GET') return route.continue();
     expect(new URL(route.request().url()).searchParams.get('sessionId')).toBe(savedInput?.sessionId);
     expect(savedInput).not.toBeNull();
@@ -154,7 +157,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
       },
     })});
   });
-  await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     const payload = route.request().postDataJSON() as {
       origin?: string; service?: string; amountMinor?: number; sessionId?: string;
@@ -186,7 +189,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await expect(page.locator('.citizen-pay')).toHaveCount(0);
   await expect(pageWidth(page)).resolves.toBeLessThanOrEqual(info.project.name === 'mobile-320' ? 322 : info.project.name === 'mobile-375' ? 377 : 1282);
 
-  await page.getByLabel('Taxpayer TIN').fill('123456789012');
+  await page.getByLabel('Taxpayer TIN').fill(disconnected?'111111111111':'123456789012');
   await page.getByLabel('Mobile number for certificate').fill('01712345678');
   await page.getByRole('button', { name: 'Continue to Payment Head' }).click();
   await expect(page.locator('.payment-head-single')).toHaveCount(0);
@@ -228,8 +231,20 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await page.getByRole('checkbox', { name: /টিআইএন, খাত/ }).check();
   await page.getByRole('button', { name: /১৫,০০০ পরিশোধ করুন/ }).click();
   await expect(page.getByRole('heading', { name: 'পেমেন্ট রেকর্ড সংরক্ষিত' })).toBeVisible({ timeout: 12000 });
-  expect(paymentPosts).toBe(1);
-  expect(paymentReadbacks).toBe(1);
+  if(disconnected){
+    expect(paymentPosts).toBe(0);
+    expect(paymentReadbacks).toBe(0);
+    expect(noRemote()).toBe(0);
+    const persisted=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'null'),DISCONNECTED_DEMO_REPOSITORY_KEY) as
+      {transactions?:Array<{payer:{kind:string;id:string};status:string;simulationOnly:boolean;totalMinor:number;allocations:Array<{recipient:string|null;amountMinor:number}>}>}|null;
+    expect(persisted?.transactions).toHaveLength(1);
+    expect(persisted?.transactions?.[0]).toMatchObject({status:'COMPLETED',simulationOnly:true,totalMinor:1500000});
+    expect(persisted?.transactions?.[0]?.allocations.reduce((sum,line)=>sum+line.amountMinor,0)).toBe(1500000);
+    expect(persisted?.transactions?.[0]?.allocations.some(line=>line.recipient==='user1')).toBe(true);
+  }else{
+    expect(paymentPosts).toBe(1);
+    expect(paymentReadbacks).toBe(1);
+  }
   await page.getByRole('button', { name: 'পেমেন্ট সনদ' }).click();
   await expect(page.getByTestId('universal-certificate-header').getByRole('heading', { name: 'পেমেন্ট সনদ' })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name);
@@ -275,10 +290,12 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   // exact simulated request rather than creating a hosted QA payment.
   let paymentPosts = 0;
   let paymentReadbacks = 0;
+  const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
+  const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
   let savedInput: Record<string, unknown> | null = null;
   // Return the same synthetic SQL source record the client just submitted.
   // Never create hosted payments during UI acceptance.
-  await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
     if (route.request().method() !== 'GET') return route.continue();
     expect(new URL(route.request().url()).searchParams.get('sessionId')).toBe(savedInput?.sessionId);
     expect(savedInput).not.toBeNull();
@@ -290,7 +307,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
       },
     })});
   });
-  await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     const payload = route.request().postDataJSON() as { origin?: string; service?: string; amountMinor?: number; sessionId?: string };
     expect(payload.origin).toBe('QA_BROWSER');
@@ -339,7 +356,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   // The original taxpayer dashboard remains mounted behind the modal.
   await expect(services).toBeVisible();
   await expect(services.getByRole('radio', { name: 'My tax liability' })).toHaveCount(0);
-  await services.locator('#guest-tin').fill('123456789012');
+  await services.locator('#guest-tin').fill(disconnected?'111111111111':'123456789012');
   await services.locator('#guest-phone').fill('01712345678');
   await services.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   // On mobile the full calculation is intentionally collapsed in the sticky
@@ -382,8 +399,20 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   await services.getByRole('checkbox', { name: /I confirm the TIN/ }).check();
   await services.getByRole('button', { name: /Pay ৳ 25,000/ }).click();
   await expect(services.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
-  expect(paymentPosts).toBe(1);
-  expect(paymentReadbacks).toBe(1);
+  if(disconnected){
+    expect(paymentPosts).toBe(0);
+    expect(paymentReadbacks).toBe(0);
+    expect(noRemote()).toBe(0);
+    const persisted=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'null'),DISCONNECTED_DEMO_REPOSITORY_KEY) as
+      {transactions?:Array<{payer:{kind:string;id:string};status:string;simulationOnly:boolean;totalMinor:number;allocations:Array<{recipient:string|null;amountMinor:number}>}>}|null;
+    expect(persisted?.transactions).toHaveLength(1);
+    expect(persisted?.transactions?.[0]).toMatchObject({status:'COMPLETED',simulationOnly:true,totalMinor:2500000});
+    expect(persisted?.transactions?.[0]?.allocations.reduce((sum,line)=>sum+line.amountMinor,0)).toBe(2500000);
+    expect(persisted?.transactions?.[0]?.allocations.some(line=>line.recipient==='user1')).toBe(true);
+  }else{
+    expect(paymentPosts).toBe(1);
+    expect(paymentReadbacks).toBe(1);
+  }
   await services.getByRole('button', { name:'Payment Certificate' }).click();
   await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name, 'en', true);

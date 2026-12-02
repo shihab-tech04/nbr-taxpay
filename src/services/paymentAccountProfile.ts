@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getDemoUser, type DemoUser } from '../data/demoUsers';
+import { demoTaxJurisdictionForUser } from '../data/demoTaxpayerCatalogue';
 import { supabase } from './supabaseClient';
 
 /** The payment form's fictional identity, never an issued or verified e-TIN. */
@@ -10,18 +11,23 @@ export type PaymentAccountProfile = {
   receiptMobile: string;
   taxZone: string;
   taxCircle: string;
+  taxRange: string;
+  simulationOnly: true;
 };
 
 function toPaymentProfile(user: DemoUser): PaymentAccountProfile {
   const sequence = Number(user.id.slice(4));
+  const jurisdiction = demoTaxJurisdictionForUser(user);
   return {
     tin: user.tin,
     nameEn: user.nameEn,
     nameBn: user.nameBn,
     // Clearly synthetic contact/jurisdiction data, scoped to the thirty previews.
     receiptMobile: `017${String(sequence).padStart(8, '0')}`,
-    taxZone: `Taxes Zone ${sequence}`,
-    taxCircle: user.taxCircle,
+    taxZone: jurisdiction.taxZone,
+    taxCircle: jurisdiction.taxCircle,
+    taxRange: jurisdiction.taxRange,
+    simulationOnly: true,
   };
 }
 

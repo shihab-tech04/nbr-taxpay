@@ -1,5 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {DEMO_USERS,DEMO_USER_IDS} from '../../src/data/demoUsers';
+import {demoTaxpayerFixtureForTin} from '../../src/data/demoTaxpayerCatalogue';
 import {TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER} from '../../src/contracts/taxpayerProfileFieldLayout';
 
 /** UI contract only: a mock preview capability keeps this test independent
@@ -37,9 +38,13 @@ test('all 30 preview accounts use the exact same approved 22-field profile templ
     }
     await expect(profile.getByTestId('profile-jurisdiction-card')).toHaveCount(0);
     expect(await profile.getByTestId('user1-profile-summary').locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-profile-field')))).toEqual(['tinType','taxesCircle','taxesZone','taxesRange','registeredOn','lastLoginAt']);
-    await expect(profile.locator('[data-profile-field="taxesRange"]')).toBeVisible();
+    const fixture=demoTaxpayerFixtureForTin(DEMO_USERS[id].tin);
+    if(!fixture)throw new Error('Missing fictional profile fixture for '+id);
+    await expect(profile.locator('[data-profile-field="taxesCircle"]')).toContainText(fixture.jurisdiction.taxCircle);
+    await expect(profile.locator('[data-profile-field="taxesZone"]')).toContainText(fixture.jurisdiction.taxZone);
+    await expect(profile.locator('[data-profile-field="taxesRange"]')).toContainText(fixture.jurisdiction.taxRange);
+    await expect(profile).not.toContainText(/TIN Registration|Registration Card/);
     if(id!=='user1'){
-      await expect(profile.locator('[data-profile-field="taxesRange"]')).toContainText('Not available');
       await expect(profile).not.toContainText(DEMO_USERS.user1.nameEn);
       await expect(profile.locator('[data-profile-field="tin"]')).toContainText('Not available');
       await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
@@ -59,6 +64,12 @@ test('small screens and Bengali retain the identical profile grid without overfl
     await expect(profile.locator('[data-profile-field="taxpayerName"]')).toContainText(DEMO_USERS[id].nameBn);
     await expect(profile.locator('[data-profile-field]')).toHaveCount(22);
     await expect(profile.locator('[data-profile-field="taxesRange"]')).toContainText('কর রেঞ্জ');
+    const fixture=demoTaxpayerFixtureForTin(DEMO_USERS[id].tin);
+    if(!fixture)throw new Error('Missing fictional profile fixture for '+id);
+    await expect(profile.locator('[data-profile-field="taxesCircle"]')).toContainText(fixture.jurisdiction.taxCircle);
+    await expect(profile.locator('[data-profile-field="taxesZone"]')).toContainText(fixture.jurisdiction.taxZone);
+    await expect(profile.locator('[data-profile-field="taxesRange"]')).toContainText(fixture.jurisdiction.taxRange);
+    await expect(profile).not.toContainText(/টিআইএন নিবন্ধন|নিবন্ধন কার্ড/);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),
       'no horizontal overflow: '+id).toBeLessThanOrEqual(2);
   }

@@ -115,7 +115,18 @@ test('mobile guest shell shares signed-in compact-on-scroll behavior, without du
 test('public mobile footer stays compact and the floating Pay action remains reachable',async({page})=>{
   await page.setViewportSize({width:375,height:812});
   await page.goto('/?action=landing');
-  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  // The public shell uses web fonts and a CMS hero. Let the final font metrics
+  // settle before measuring the footer, then re-scroll after any resulting
+  // document-height change. The geometry limits below remain unchanged.
+  await page.evaluate(async()=>{
+    await document.fonts.ready;
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+    window.scrollTo(0,document.documentElement.scrollHeight);
+  });
+  await expect.poll(async()=>{
+    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    return page.evaluate(()=>Math.abs(document.documentElement.scrollHeight-window.innerHeight-window.scrollY));
+  }).toBeLessThanOrEqual(2);
   const footer=page.locator('.public-footer');
   await expect(footer).toBeVisible();
   await expect(footer.locator('.public-footer__navs')).toBeHidden();
