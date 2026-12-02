@@ -1,6 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {DEMO_USERS} from '../../src/data/demoUsers';
+import {demoTaxpayerFixtureForTin} from '../../src/data/demoTaxpayerCatalogue';
 import {assertGiftSamplePdf,assertGiftSamplePrint} from './giftTaxSampleDocumentChecks';
 
 const GIFT_ID='10000000-0000-4000-8000-000000000901';
@@ -216,7 +217,7 @@ for(const sample of [
     await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'ইউজার 2':'User 2');
     await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
     await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
-    await expect(review.getByTestId('gift-preview-zone')).toHaveText(bn?'নির্বাচিত ডেমো প্রোফাইলে নেই':'Not available in selected demo profile');
+    await expect(review.getByTestId('gift-preview-zone')).toHaveText(demoTaxpayerFixtureForTin('111111111111')!.jurisdiction.taxZone);
     await expect(review.getByTestId('gift-preview-circle')).toHaveText(DEMO_USERS.user1.taxCircle);
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
     await expect(review.getByTestId('gift-preview-date')).toHaveText('2025-01-15');
@@ -439,6 +440,12 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
     .getByRole('button',{name:'Walk-in Payment'}).click();
   await page.getByTestId('other-tax-chooser').getByRole('button',{name:'Gift Tax'}).click();
   const gift=page.getByRole('dialog',{name:'Gift Tax'});
+  const disconnectedStore=()=>page.evaluate(()=>{
+    const raw=localStorage.getItem('sohojkor.disconnected-demo-repository.v1');
+    return raw?JSON.parse(raw) as {transactions:Array<{service:string;status:string;simulationOnly:boolean;totalMinor:number;
+      payer:{kind:string;id:string};allocations:Array<{recipient:string|null;assessmentYear:string;amountMinor:number;
+        zone:string|null;circle:string|null;range:string|null}>}>}:{transactions:[]};
+  });
   const donor=gift.getByTestId('gift-donor-section');
   await donor.locator('#gift-donor-tin').fill('111111111111');
   await donor.getByRole('button',{name:/Search Donor/}).click();
@@ -476,9 +483,14 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
   await expect(result).toContainText('This is not tax paid yet');
   const ref=await result.locator('.payment-lifecycle__reference-value').innerText();
   expect(ref).toMatch(/^SIM-GIFT-/);
+  const pending=(await disconnectedStore()).transactions.filter(tx=>tx.service==='GIFT_TAX');
+  expect(pending).toHaveLength(1);
+  expect(pending[0]).toMatchObject({status:'INITIATED',simulationOnly:true,totalMinor:27200000,payer:{kind:'guest'},
+    allocations:[{recipient:'user1',assessmentYear:'2025-26',amountMinor:27200000,zone:'Taxes Zone 1',circle:'circle-1',range:'Range-1'}]});
   await result.getByRole('button',{name:'Continue sample bank payment'}).click();
   await expect(result.getByRole('heading',{name:'Payment record saved'})).toBeVisible();
   await expect(result.locator('.payment-lifecycle__reference-value')).toHaveText(ref);
+  expect((await disconnectedStore()).transactions.filter(tx=>tx.service==='GIFT_TAX')).toMatchObject([{status:'COMPLETED'}]);
   await expect(gift.getByTestId('gift-tax-sample-certificate-action')).toBeVisible();
   await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
   await gift.getByRole('button',{name:'View sample certificate'}).click();
@@ -490,6 +502,7 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
   await gift.locator('#gift-tax-amount').fill('1');
   await gift.getByRole('button',{name:'Continue to Final Preview'}).click();
   await gift.getByRole('button',{name:'Generate Sample Certificate'}).click();
+  expect((await disconnectedStore()).transactions.filter(tx=>tx.service==='GIFT_TAX')).toHaveLength(1);
   const sampleDocument=gift.getByTestId('gift-tax-sample-certificate');
   await expect(sampleDocument).toContainText('NOT AN OFFICIAL CERTIFICATE');
   await expect(sampleDocument).not.toContainText('Bank simulation reference sample only');
@@ -690,10 +703,10 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
    await expect(review.getByRole('heading',{name:t('Facilitator Information','সহায়তাকারীর তথ্য')})).toHaveCount(0);
    await expect(review.getByRole('heading',{name:t('Payer Information','পরিশোধকারীর তথ্য')})).toBeVisible();
   }
-  const selectedDonorFixture=role==='donor'?DEMO_USERS.user1:DEMO_USERS.user3;
-  const expectedZone=(selectedDonorFixture as typeof selectedDonorFixture&{taxZone?:string|null}).taxZone;
-  await expect(review.getByTestId('gift-preview-zone')).toHaveText(expectedZone??t('Not available in selected demo profile','নির্বাচিত ডেমো প্রোফাইলে নেই'));
-  await expect(review.getByTestId('gift-preview-circle')).toHaveText(selectedDonorFixture.taxCircle);
+  const selectedDonorFixture=demoTaxpayerFixtureForTin(donorTin);
+  expect(selectedDonorFixture,'The selected demo donor must resolve through the approved fixture catalogue').not.toBeNull();
+  await expect(review.getByTestId('gift-preview-zone')).toHaveText(selectedDonorFixture!.jurisdiction.taxZone);
+  await expect(review.getByTestId('gift-preview-circle')).toHaveText(selectedDonorFixture!.jurisdiction.taxCircle);
   await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
   await gift.getByRole('button',{name:t('Make Payment','পেমেন্ট করুন'),exact:true}).click();
   await gift.getByRole('button',{name:t('Pay online','অনলাইনে পরিশোধ')}).click();

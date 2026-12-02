@@ -6,8 +6,8 @@ import {deriveGiftTaxJourney} from '../../services/giftTaxJourney';
 import {isPaymentRemarksValid,paymentRemarksLength,paymentRemarksLimitMessage} from '../../services/challanRemarks';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {activePreviewSession} from '../../services/previewAccountSession';
-import {sampleTinForUserNumber,sampleUserNumberForTin} from '../../data/sampleTinSuggestions';
-import {DEMO_USERS} from '../../data/demoUsers';
+import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
+import {demoTaxpayerFixtureForTin} from '../../data/demoTaxpayerCatalogue';
 import {ArrowRight, ReceiptText, Search, Trash2} from 'lucide-react';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -16,7 +16,8 @@ import {PaymentReviewDetails} from '../ui/UnifiedPaymentStages';
 import {GiftTaxPaymentResult} from './GiftTaxPaymentResult';
 import {GiftTaxRoleExemptionControls,giftTaxDeclaredRoleLabel,type GiftTaxDeclaredRole} from './GiftTaxRoleExemptionControls';
 import {simulateGiftTaxPayment, type GiftTaxPaymentInput, type GiftTaxPaymentOutcome} from '../../services/giftTaxPaymentGateway';
-import {persistGiftTaxSimulation,readPendingGiftTax,readGuestGiftTax,giftGuestPersistenceEnabled,prepareGuestGiftBankSlip,dismissGuestGiftResult} from '../../services/giftTaxSimulationPersistence';
+import {persistGiftTaxSimulation,persistGiftTaxSimulationFailure,readPendingGiftTax,readGuestGiftTax,giftGuestPersistenceEnabled,
+  giftTaxDisconnectedDemoEnabled,prepareGiftTaxBankSlip,dismissGiftTaxPending} from '../../services/giftTaxSimulationPersistence';
 import {PaymentMethodSelector,type PaymentChannel,type PaymentMethodGroup,type PaymentMethod} from '../ui/PaymentMethodSelector';
 import {Pencil} from 'lucide-react';
 import {SearchableSelect} from '../ui/SearchableSelect';
@@ -93,6 +94,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const bn = language === 'bn';
   const t = (en: string, bd: string) => bn ? bd : en;
   const connectedGuest=!signedIn&&giftGuestPersistenceEnabled;
+  const disconnectedDemoMode=giftTaxDisconnectedDemoEnabled();
+  const guestSimulation=connectedGuest||(!signedIn&&disconnectedDemoMode);
   const [recovered] = useState(()=>signedIn?readPendingGiftTax():readGuestGiftTax());
   const recoveryStarted=useRef(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(recovered?4:1);
@@ -129,7 +132,10 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   } | null>(null);
   const [exitPromptOpen, setExitPromptOpen] = useState(false);
   const [paymentInput, setPaymentInput] = useState<GiftTaxPaymentInput | null>(recovered?.input??null);
-  const [paymentOutcome, setPaymentOutcome] = useState<GiftTaxPaymentOutcome | null>(recovered?(recovered.phase==='bank'?{kind:'SIMULATED_PENDING',reference:'SIM-GIFT-'+recovered.input.idempotencyKey}:{kind:'SIMULATED_SYNC_PENDING',reference:'SIM-GIFT-'+recovered.input.idempotencyKey,method:recovered.method}):null);
+  const [paymentOutcome, setPaymentOutcome] = useState<GiftTaxPaymentOutcome | null>(recovered?
+    recovered.phase==='bank'?{kind:'SIMULATED_PENDING',reference:'SIM-GIFT-'+recovered.input.idempotencyKey}:
+    recovered.phase==='failed'?{kind:'SIMULATED_FAILED',reason:language==='bn'?'আগের নমুনা পেমেন্ট প্রত্যাখ্যাত হয়েছে। অন্য পদ্ধতিতে আবার চেষ্টা করুন।':'The previous sample payment was declined. Retry with another method.',retryable:true}:
+    {kind:'SIMULATED_SYNC_PENDING',reference:'SIM-GIFT-'+recovered.input.idempotencyKey,method:recovered.method}:null);
   const [paymentAttemptKey, setPaymentAttemptKey] = useState<string | null>(recovered?.input.idempotencyKey??null);
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [checkoutOpen,setCheckoutOpen]=useState(false);
@@ -216,12 +222,13 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const selectedDonorMatchesProfile=Boolean(signedIn&&ownTin&&added.donor?.tin===ownTin);
   const donorRoleIdentityMismatch=Boolean(signedIn&&declaredRole==='donor'&&!selectedDonorMatchesProfile);
   const payerProfileBound=Boolean(signedIn&&declaredRole==='donor'&&selectedDonorMatchesProfile);
-  const selectedDonorUserNumber=added.donor?sampleUserNumberForTin(added.donor.tin):null;
-  const selectedDemoDonor=selectedDonorUserNumber===null?null:
-    DEMO_USERS[('user'+selectedDonorUserNumber) as keyof typeof DEMO_USERS] as
-      (typeof DEMO_USERS[keyof typeof DEMO_USERS]&{taxZone?:string|null});
-  const donorTaxZone=(selectedDonorMatchesProfile?ownProfile?.taxesZone:null)??selectedDemoDonor?.taxZone??null;
-  const donorTaxCircle=(selectedDonorMatchesProfile?ownProfile?.taxesCircle:null)??selectedDemoDonor?.taxCircle??null;
+  const selectedDemoDonor=added.donor?demoTaxpayerFixtureForTin(added.donor.tin):null;
+  // A matching registration row stays authoritative, including when one of its
+  // jurisdiction fields is blank. Only an unlinked known fixture uses WS05's
+  // explicit demo catalogue; unknown TINs never receive guessed locations.
+  const donorTaxZone=selectedDonorMatchesProfile?ownProfile?.taxesZone??null:selectedDemoDonor?.jurisdiction.taxZone??null;
+  const donorTaxCircle=selectedDonorMatchesProfile?ownProfile?.taxesCircle??null:selectedDemoDonor?.jurisdiction.taxCircle??null;
+  const donorTaxRange=selectedDonorMatchesProfile?ownProfile?.taxesRange??null:selectedDemoDonor?.jurisdiction.taxRange??null;
   const selectedDonorName=added.donor?.name??'';
   const suggestedPayerName=facilitating?'':signedIn?(selectedDonorMatchesProfile?(ownPayerName||selectedDonorName):selectedDonorName):selectedDonorName;
   const suggestedPayerTin=facilitating?'':added.donor?.tin??'';
@@ -406,14 +413,16 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const continueSimulatedBankPayment = async () => {
     if (!paymentInput || paymentOutcome?.kind!=='SIMULATED_PENDING' || paymentBusy) return;
     setPaymentBusy(true);
-    try{if(!canRunGiftSimulation)return;setPaymentOutcome(signedIn||connectedGuest?await persistGiftTaxSimulation(paymentInput,'BANK_BRANCH',connectedGuest):{kind:'SIMULATED_SUCCESS',reference:paymentOutcome.reference,method:'BANK_BRANCH',createdAt:new Date().toISOString()});}
+    try{if(!canRunGiftSimulation)return;setPaymentOutcome(signedIn||connectedGuest||disconnectedDemoMode
+      ?await persistGiftTaxSimulation(paymentInput,'BANK_BRANCH',guestSimulation)
+      :{kind:'SIMULATED_SUCCESS',reference:paymentOutcome.reference,method:'BANK_BRANCH',createdAt:new Date().toISOString()});}
     catch{/* Retain the unconfirmed slip for explicit retry. */}
     finally{setPaymentBusy(false);}
   };
   const retryGiftSync=async()=>{
     if(!paymentInput||paymentOutcome?.kind!=='SIMULATED_SYNC_PENDING'||paymentBusy)return;
     setPaymentBusy(true);
-    try{if(!canRunGiftSimulation)return;setPaymentOutcome(await persistGiftTaxSimulation(paymentInput,paymentOutcome.method,connectedGuest));}
+    try{if(!canRunGiftSimulation)return;setPaymentOutcome(await persistGiftTaxSimulation(paymentInput,paymentOutcome.method,guestSimulation));}
     catch{/* Retain the original recovery reference, not a new attempt. */}
     finally{setPaymentBusy(false);}
   };
@@ -441,10 +450,11 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   };
   const canRunGiftSimulation=!user&&!identityLoading&&(signedIn?Boolean(ownPreview):!activePreviewSession());
   useEffect(()=>{
-    if(!connectedGuest||!recovered||identityLoading)return;
+    if((!connectedGuest&&!disconnectedDemoMode)||!recovered||identityLoading)return;
     if(!canRunGiftSimulation){onClose();return;}
-    if(recovered.phase==='complete'&&!recoveryStarted.current){recoveryStarted.current=true;void retryGiftSync();}
-  },[connectedGuest,recovered,identityLoading,canRunGiftSimulation,onClose]);
+    const shouldRetry=disconnectedDemoMode?recovered.phase!=='bank'&&recovered.phase!=='failed':recovered.phase==='complete';
+    if(shouldRetry&&!recoveryStarted.current){recoveryStarted.current=true;void retryGiftSync();}
+  },[connectedGuest,disconnectedDemoMode,recovered,identityLoading,canRunGiftSimulation,onClose]);
   const proceedToApprovedChannel=()=>{
     if(estimatedTax===0&&canRunGiftSimulation){setFormError('');void attemptSimulatedPayment();return;}
     if(estimatedTax===0){setFormError(t('Gift Tax certificate issuance is not configured. No certificate or payment has been created.','দানকর সনদ ইস্যুর ব্যবস্থা চালু নেই। কোনো সনদ বা পেমেন্ট তৈরি হয়নি।'));return;}
@@ -478,6 +488,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       giftAmountMinor: giftMinor, estimatedTaxMinor: taxMinor,
       // Keep the existing SQL/API string contract; the approved form no longer collects gift description.
       description: '', giftDate: dateOfGift, remarks:taxMinor>0?remarks:'', idempotencyKey: key,
+      donorJurisdiction:{zone:donorTaxZone,circle:donorTaxCircle,range:donorTaxRange,
+        source:selectedDonorMatchesProfile?'REGISTRATION':selectedDemoDonor?'DEMO_FIXTURE':'UNAVAILABLE'},
       declaredRole, relationshipClaim:relationshipExempt?'confirmed_sample':claimRequested?'requested':'not_claimed',
       ...(taxMinor>0?{payer:{name:payerName.trim(),phone:receiptPhone,email:receiptEmail.trim(),noticeReference:'',tin:payerTin}}:{}),
     };
@@ -489,9 +501,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     setPaymentBusy(true);
     try {
       const nextOutcome=simulateGiftTaxPayment(nextInput,paymentMethod??'SIMULATED',simulateDecline);
-      if(connectedGuest&&nextOutcome.kind==='SIMULATED_PENDING')prepareGuestGiftBankSlip(nextInput);
-      setPaymentOutcome((signedIn||connectedGuest)&&nextOutcome.kind==='SIMULATED_SUCCESS'
-        ?await persistGiftTaxSimulation(nextInput,nextOutcome.method,connectedGuest):nextOutcome);
+      if((connectedGuest||disconnectedDemoMode)&&nextOutcome.kind==='SIMULATED_PENDING')
+        prepareGiftTaxBankSlip(nextInput,guestSimulation);
+      const persistedOutcome=(signedIn||connectedGuest||disconnectedDemoMode)&&nextOutcome.kind==='SIMULATED_SUCCESS'
+        ?await persistGiftTaxSimulation(nextInput,nextOutcome.method,guestSimulation)
+        :disconnectedDemoMode&&nextOutcome.kind==='SIMULATED_FAILED'
+          ?await persistGiftTaxSimulationFailure(nextInput,paymentMethod??'SIMULATED',nextOutcome,guestSimulation)
+          :nextOutcome;
+      setPaymentOutcome(persistedOutcome);
     } catch {
       setPaymentOutcome({kind:'SIMULATED_FAILED',reason:t('Unable to prepare the simulation. Retry without losing your details.','সিমুলেশন প্রস্তুত হয়নি। তথ্য না হারিয়ে আবার চেষ্টা করুন।'),retryable:true});
     } finally {
@@ -940,14 +957,21 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       className="gift-tax-approved-flow gift-tax-result-workspace"
       data-testid="gift-tax-result-workspace">
       <GiftTaxPaymentResult signedIn={signedIn} language={language} input={paymentInput} outcome={paymentOutcome}
-        onBack={()=>{if(connectedGuest)dismissGuestGiftResult();if(recovered){onClose();return;}setCheckoutOpen(false);setStep(3);}}
+        onBack={()=>{
+          dismissGiftTaxPending(guestSimulation);
+          if(recovered){onClose();return;}
+          if(paymentOutcome.kind==='SIMULATED_PENDING'){
+            setPaymentInput(null);setPaymentOutcome(null);setPaymentAttemptKey(null);
+          }
+          setCheckoutOpen(false);setStep(3);
+        }}
         onRetry={()=>{setCheckoutOpen(true);setStep(3);setPaymentAcknowledged(false);}}
         onContinueBank={continueSimulatedBankPayment}
         onRefresh={retryGiftSync} busy={paymentBusy}
-        onLogin={()=>{if(connectedGuest)dismissGuestGiftResult();onClose();navigate('taxpayer_login');}}/>
+        onLogin={()=>{dismissGiftTaxPending(guestSimulation);onClose();navigate('taxpayer_login');}}/>
     </div>}
   </TaxPayModal>
-    {exitPromptOpen && <WalkInDiscardConfirmation language={language} onKeepEditing={() => setExitPromptOpen(false)} onDiscard={()=>{if(connectedGuest)dismissGuestGiftResult();onClose();}} />}
+    {exitPromptOpen && <WalkInDiscardConfirmation language={language} onKeepEditing={() => setExitPromptOpen(false)} onDiscard={()=>{dismissGiftTaxPending(guestSimulation);onClose();}} />}
   </>;
 }
 

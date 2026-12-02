@@ -5,6 +5,7 @@ import {TAXPAYER_PROFILE_DISPLAY_LAYOUT,TAXPAYER_PROFILE_FIELD_ORDER,type Profil
 import {user1FictionalTinValue} from '../../data/user1FictionalTinProfile';
 import type {TaxpayerTinField,TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import {getDemoUser,type DemoUser,type DemoUserId} from '../../data/demoUsers';
+import {demoTaxJurisdictionForUser} from '../../data/demoTaxpayerCatalogue';
 import {useDemoSqlProfileAndServiceRecords} from '../../services/demoSqlProfiles';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
@@ -75,7 +76,10 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
     if(!owner)return null;
     if(field==='taxpayerName')return bn?(sqlAccount?.nameBn??owner.nameBn):(sqlAccount?.nameEn??owner.nameEn);
     if(field==='taxpayerStatus'||field==='tinType')return accountStatus;
-    if(field==='taxesCircle')return sqlAccount?.jurisdictionLabel??owner.taxCircle;
+    const jurisdiction=demoTaxJurisdictionForUser(owner);
+    if(field==='taxesCircle')return jurisdiction.taxCircle;
+    if(field==='taxesZone')return jurisdiction.taxZone;
+    if(field==='taxesRange')return jurisdiction.taxRange;
     return null;
   };
   const value=(field:TaxpayerTinField,lang:Language):string=>{
