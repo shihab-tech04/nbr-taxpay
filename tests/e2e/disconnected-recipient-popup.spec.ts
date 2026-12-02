@@ -3,6 +3,7 @@ import {V11_PAYMENT_OPTIONS} from '../../src/data/v11PaymentOptions';
 import {getDemoUser} from '../../src/data/demoUsers';
 import {createDisconnectedDemoRepository,type DemoActor} from '../../src/services/disconnectedDemoRepository';
 import {formatRecipientCompletedMinor} from '../../src/services/recipientPaymentActivity';
+import {formatCurrency} from '../../src/services/numberFormat';
 
 const paymentId='00000000-0000-4000-8000-000000009931';
 const initiatedId='00000000-0000-4000-8000-000000009932';
@@ -70,7 +71,8 @@ for(const language of ['en','bn'] as const){
   await expect(list.getByTestId('received-payment-card')).toHaveCount(1);
   await expect(card).toContainText('2026-27');
   await expect(card).toContainText(formatRecipientCompletedMinor(12345n,language));
-  await expect(card).toContainText(bn?getDemoUser('user1')!.nameBn:getDemoUser('user1')!.nameEn);
+  // Transaction names remain as recorded while labels and numerals follow the selected language.
+  await expect(card).toContainText(getDemoUser('user1')!.nameEn);
   await expect(card).not.toContainText(formatRecipientCompletedMinor(98765n,language));
   await expect(card).not.toContainText('WS04-POPUP-INITIATED-001');
 
@@ -79,8 +81,8 @@ for(const language of ['en','bn'] as const){
   await expect(certificate).toBeVisible();
   const certificateDocument=certificate.getByTestId('payment-certificate-document');
   await expect(certificateDocument).toContainText('WS04-POPUP-RECIPIENT-001');
-  await expect(certificateDocument).toContainText(bn?recipient.nameBn:recipient.nameEn);
-  await expect(certificateDocument).toContainText(formatRecipientCompletedMinor(12345n,language));
+  await expect(certificateDocument).toContainText(recipient.nameEn);
+  await expect(certificateDocument).toContainText(formatCurrency(123.45,language));
   await expect(certificateDocument).not.toContainText(formatRecipientCompletedMinor(98765n,language));
   await expect(certificate.getByRole('button',{name:bn?'ডাউনলোড':'Download',exact:true})).toBeVisible();
   const pdfDownload=page.waitForEvent('download');
@@ -104,8 +106,8 @@ for(const language of ['en','bn'] as const){
     ?['পেমেন্ট রেফারেন্স নম্বর','পেমেন্টের তারিখ ও সময়','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','যার মাধ্যমে পরিশোধ করা হয়েছে']
     :['Payment reference number','Payment date and time','Tax type','Assessment Year','Payment amount','Facilitated by']);
   await expect(report).toContainText(bn?'পেমেন্টের অবস্থা':'Payment status');
-  await expect(report).toContainText(formatRecipientCompletedMinor(12345n,language));
-  await expect(report).toContainText(bn?getDemoUser('user1')!.nameBn:getDemoUser('user1')!.nameEn);
+  await expect(report).toContainText(formatCurrency(123.45,language));
+  await expect(report).toContainText(getDemoUser('user1')!.nameEn);
   const intent=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('sohojkor.received-payment-case-intent.v1')??'null'));
   expect(intent).toMatchObject({eventId:paymentId+':'+allocationId,originalReference:reference,targetAllocationId:allocationId,caseKind:'UNSOLICITED_PAYMENT_REPORT'});
   const reason=report.getByLabel(bn?'কারণ':'Reason for reporting');
