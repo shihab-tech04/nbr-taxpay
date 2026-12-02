@@ -65,12 +65,19 @@ for(const language of ['en','bn'] as const){
    if(url.pathname.endsWith('/profile-history')||url.pathname.endsWith('/authorizations'))return send([]);
    return route.fulfill({status:404,json:{success:false}});
   });
+  const initialNoticeRead=page.waitForResponse(response=>response.url().includes('/taxpay-guest-beneficiaries')&&
+    response.request().method()==='POST'&&response.request().postDataJSON()?.action==='received-notices-list');
   await page.goto('/?action=taxpayer_home&lang='+language);
-  const popup=page.getByTestId('received-payment-notice');
+  await initialNoticeRead;
+  const popup=page.getByTestId('received-payment-card-list');
+  await expect(popup).toHaveCount(0);
+  completed=true;
   await expect(popup).toBeVisible();
-  const initial=page.getByRole('dialog',{name:tr('A payment has been initiated on your behalf','আপনার পক্ষ থেকে একটি পেমেন্ট শুরু হয়েছে')});
+  const initial=page.getByRole('dialog',{name:tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')});
   await expect(initial).toBeVisible();
-  await expect(popup.locator('dt')).toHaveCount(7);
+  await expect(popup.getByTestId('received-payment-card')).toHaveCount(1);
+  await expect(popup).toContainText('Recorded payer');
+  await expect(popup.getByRole('button',{name:tr('View Certificate','সনদ দেখুন'),exact:true})).toBeVisible();
   await initial.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   const dialog=page.getByRole('dialog',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true});
   await expect(dialog).toBeVisible();

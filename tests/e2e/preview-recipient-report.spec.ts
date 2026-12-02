@@ -6,12 +6,12 @@ const paymentId='00000000-0000-4000-8000-000000005511',eventId=paymentId+':alloc
 const reportId='00000000-0000-4000-8000-000000005512',allocationId='recipient-alloc-01';
 const createdAt='2026-11-25T10:30:00Z',reason='I do not recognize this payment.\nAdditional fixture information.';
 for(const language of ['en','bn'] as const){
- test('fictional recipient directly reports an initiated allocation and tracks its completion and Office decision ('+language+')',async({page})=>{
+ test('fictional recipient sees completed allocations only and can view its sample certificate before reporting ('+language+')',async({page})=>{
   test.skip(process.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED!=='true','Requires existing fictional recipient feed flag.');
   const bn=language==='bn';
   const tr=(en:string,বাংলা:string)=>bn?বাংলা:en;
   const settings={profileId:'user2',capability,paymentSessionId,language,selectedListId:null};
-  let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined,extraRows=false;
+  let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined,extraRows=false,certificateCalls=0;
   const notice=()=>({eventId,paymentId,allocationId,recipientTin:null,serviceCode:'GIFT_TAX',headId:'GIFT',assessmentYear:'2026-27',amountMinor:12345,receiptReference:'FIXTURE-5511',createdAt,payerName:'Recorded payer',paymentStatus:completed?'SIMULATED_SUCCESS':'SIMULATED_INITIATED',isRead:read,acknowledgedAt:read?createdAt:null});
   const report=()=>({id:reportId,paymentId,originalReference:'FIXTURE-5511',allocationId,allocationIndex:0,caseKind:'UNSOLICITED_PAYMENT_REPORT',recipientEventId:eventId,paymentCompleted:completed,currentAY:'2026-27',proposedAY:'2026-27',currentCircle:'',proposedCircle:'',currentHeadCode:'GIFT',proposedHeadCode:'GIFT',reason,createdAt,status:'RECORDED',officeSyncState:officeAck?'ACKNOWLEDGED':'PENDING',reviewState:reviewed?'MAKER_ACKNOWLEDGED':'PENDING_OFFICER'});
   await page.addInitScript(s=>{
@@ -26,6 +26,7 @@ for(const language of ['en','bn'] as const){
    const input=route.request().postDataJSON() as Record<string,unknown>;
    const send=(data:unknown)=>route.fulfill({json:{success:true,data}});
    if(input.action==='demo-settings'||input.action==='demo-login')return send(settings);
+   if(input.action==='received-payment-certificate'){certificateCalls++;return route.fulfill({status:404,json:{success:false}});}
    if(input.action==='received-notices-ack'){
     expect(route.request().headers()['x-taxpay-guest-capability']).toBe(capability);
     expect(input.eventId).toBe(eventId);read=true;return send({eventId,isRead:true,acknowledgedAt:createdAt});
@@ -69,12 +70,39 @@ for(const language of ['en','bn'] as const){
    if(url.pathname.endsWith('/profile-history')||url.pathname.endsWith('/authorizations'))return send([]);
    return route.fulfill({status:404,json:{success:false}});
   });
+  const initialNoticeRead=page.waitForResponse(response=>response.url().includes('/taxpay-guest-beneficiaries')&&
+    response.request().method()==='POST'&&response.request().postDataJSON()?.action==='received-notices-list');
   await page.goto('/?action=taxpayer_home&lang='+language);
-  const popup=page.getByTestId('received-payment-notice');
+  await initialNoticeRead;
+  const popup=page.getByTestId('received-payment-card-list');
+  await expect(popup).toHaveCount(0);
+  completed=true;
   await expect(popup).toBeVisible();
-  const initial=page.getByRole('dialog',{name:tr('A payment has been initiated on your behalf','আপনার পক্ষ থেকে একটি পেমেন্ট শুরু হয়েছে')});
+  const initial=page.getByRole('dialog',{name:tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')});
   await expect(initial).toBeVisible();
-  await expect(popup.locator('dt')).toHaveCount(7);
+  await expect(popup.getByTestId('received-payment-card')).toHaveCount(1);
+  await expect(popup).toContainText('Recorded payer');
+  const viewCertificate=popup.getByRole('button',{name:tr('View Certificate','সনদ দেখুন'),exact:true});
+  await expect(viewCertificate).toBeVisible();
+  await viewCertificate.click();
+  let certificate=page.getByRole('dialog').filter({has:page.getByTestId('payment-certificate-document')});
+  await expect(certificate).toBeVisible();
+  await expect(certificate.getByTestId('payment-certificate-document')).toContainText(tr('Sample Payment Certificate','নমুনা পেমেন্ট সনদ'));
+  await expect(certificate.getByTestId('payment-certificate-line-row')).toHaveCount(1);
+  await expect(certificate.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true})).toBeVisible();
+  await expect(certificate.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true})).toBeVisible();
+  await expect(certificate.getByRole('button',{name:tr('Apply for Correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
+  await expect(certificate.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true})).toHaveCount(0);
+  await expect(certificate.getByRole('button',{name:tr('Pay Again','আবার পরিশোধ'),exact:true})).toHaveCount(0);
+  await certificate.getByRole('button',{name:tr('Back','ফিরে যান'),exact:true}).click();
+  await expect(viewCertificate).toBeFocused();
+  await viewCertificate.click();
+  certificate=page.getByRole('dialog').filter({has:page.getByTestId('payment-certificate-document')});
+  const pdfDownload=page.waitForEvent('download');
+  await certificate.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true}).click();
+  expect((await pdfDownload).suggestedFilename()).toContain('Sample-payment-certificate-');
+  expect(certificateCalls).toBe(0);
+  await certificate.getByRole('button',{name:tr('Back','ফিরে যান'),exact:true}).click();
   await initial.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   const dialog=page.getByRole('dialog',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true});
   await expect(dialog).toBeVisible();
@@ -106,7 +134,7 @@ for(const language of ['en','bn'] as const){
   await expect(dialog).toContainText(reportId);
   await dialog.getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
   await expect(popup).toBeVisible();
-  await page.getByTestId('received-notice-close').click();
+  await page.getByRole('dialog').filter({has:popup}).getByRole('button',{name:tr('Close modal','বন্ধ করুন'),exact:true}).click();
   await expect(popup).toHaveCount(0);
   // The durable payment register belongs to Payments & Activity, not Notifications.
   await page.goto('/?action=notifications&lang='+language);

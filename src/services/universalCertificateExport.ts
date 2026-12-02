@@ -1,5 +1,5 @@
 import type { ChallanReceipt } from '../types/tax';
-import { buildPaymentCertificateModel, canViewPaymentCertificate } from './paymentCertificateModel';
+import { buildPaymentCertificateModel, canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel } from './paymentCertificateModel';
 
 // 186 x 273 mm printable area within a portrait A4 page, 12 mm margins.
 const WIDTH=703;
@@ -74,8 +74,9 @@ export async function withCertificatePages<T>(paper:HTMLElement, consume:(pages:
   }finally{host.remove();}
 }
 
-async function renderPages(receipt:ChallanReceipt,paper:HTMLElement){
-  if(!canViewPaymentCertificate(receipt))throw Error('Payment certificate is unavailable');
+async function renderPages(receipt:ChallanReceipt,paper:HTMLElement,modelOverride?:PaymentCertificateModel){
+  if(modelOverride?!isValidLocalSampleCertificateModel(modelOverride):!canViewPaymentCertificate(receipt))
+    throw Error('Payment certificate is unavailable');
   const {default:render}=await import('html2canvas-pro');
   return withCertificatePages(paper,async pages=>{
     const canvases:HTMLCanvasElement[]=[];
@@ -88,9 +89,9 @@ async function renderPages(receipt:ChallanReceipt,paper:HTMLElement){
   });
 }
 
-export async function downloadUniversalCertificate(receipt:ChallanReceipt,paper:HTMLElement){
-  const [{jsPDF},canvases]=await Promise.all([import('jspdf'),renderPages(receipt,paper)]);
-  const model=buildPaymentCertificateModel(receipt);
+export async function downloadUniversalCertificate(receipt:ChallanReceipt,paper:HTMLElement,modelOverride?:PaymentCertificateModel){
+  const [{jsPDF},canvases]=await Promise.all([import('jspdf'),renderPages(receipt,paper,modelOverride)]);
+  const model=modelOverride??buildPaymentCertificateModel(receipt);
   if(!model)throw Error('Payment certificate is unavailable');
   const id=model.paymentTransactionId;
   const pdf=new jsPDF({format:'a4',unit:'mm',compress:true});

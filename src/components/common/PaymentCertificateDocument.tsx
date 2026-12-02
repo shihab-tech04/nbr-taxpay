@@ -6,7 +6,7 @@ import { CertificateDocumentFooter } from './CertificateDocumentFooter';
 import { UnreconciledPaymentDetails } from './UnreconciledPaymentDetails';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
-import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../../services/paymentCertificateModel';
+import { buildPaymentCertificateModel, canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel } from '../../services/paymentCertificateModel';
 import '../../styles/payment-certificate-document.css';
 
 interface Props {
@@ -14,12 +14,14 @@ interface Props {
   language: Language;
   giftSimulationDetails?: React.ComponentProps<typeof UnreconciledPaymentDetails>['giftSimulationDetails'];
   simulationServiceName?: string;
+  modelOverride?:PaymentCertificateModel;
 }
 
-export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language, giftSimulationDetails, simulationServiceName }) => {
-  const model = buildPaymentCertificateModel(receipt);
+export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language, giftSimulationDetails, simulationServiceName,modelOverride }) => {
+  const model = modelOverride??buildPaymentCertificateModel(receipt);
   const bn = language === 'bn';
-  if (!model || !canViewPaymentCertificate(receipt)) return (
+  const certificateAvailable=modelOverride?isValidLocalSampleCertificateModel(modelOverride):canViewPaymentCertificate(receipt);
+  if (!model || !certificateAvailable) return (
     <article className="payment-certificate-document space-y-4" data-testid="payment-record-readonly" aria-label={bn?'পেমেন্টের বিবরণ':'Payment details'}>
       <header className="payment-certificate-document__header" data-testid="universal-certificate-header">
         <CertificateBrandHeader language={language} title={bn?'পেমেন্টের বিবরণ':'Payment details'}
