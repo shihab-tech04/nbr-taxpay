@@ -20,6 +20,8 @@ import {listPreviewCorrections,submitPreviewCorrection,previewCorrectionStatus,t
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {getDetailedStorySessionPayments} from '../../services/story1AccountPaymentHistory';
 import {makeConfirmedReceipt} from '../../services/confirmedPaymentCertificate';
+import {clearReceivedPaymentCaseIntent,readReceivedPaymentCaseIntent,type ReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
+import {disconnectedRecipientMode,listDisconnectedRecipientCases,readDisconnectedRecipientCaseReceipt,readDisconnectedRecipientCorrectionSelection,submitDisconnectedRecipientCase} from '../../services/disconnectedRecipientNotices';
 
 type HistoricalCorrectionReference={reference:string;year:string;amount:number;title:string};
 export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipts?:readonly ChallanReceipt[];historicalRecords?:readonly HistoricalCorrectionReference[];preferredReference?:string;embedded?:boolean;historyOnly?:boolean;assessmentYear?:string;onViewRequests?:()=>void}> =
@@ -31,13 +33,19 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const {user:authenticatedUser}=useAccountIdentity();
   const session=activePreviewSession();
   const ownerKey=previewAccount&&session?.profileId===previewAccount.id?session.capability:null;
-  const serverMode=Boolean(ownerKey);
+  const disconnectedMode=disconnectedRecipientMode();
+  const serverMode=Boolean(ownerKey)&&!disconnectedMode;
+  const [recipientCaseIntent]=useState<ReceivedPaymentCaseIntent|null>(()=>disconnectedMode?readReceivedPaymentCaseIntent():null);
+  const localCorrectionRequested=disconnectedMode&&recipientCaseIntent?.source==='local-demo'&&recipientCaseIntent.caseKind==='CORRECTION_REVIEW';
+  const localCorrectionSelection=localCorrectionRequested&&recipientCaseIntent&&demoUser?.id
+    ?(()=>{try{return readDisconnectedRecipientCorrectionSelection(demoUser.id,recipientCaseIntent);}catch{return null;}})()
+    :null;
   const [receiptState,setReceiptState]=useState<{key:string|null;phase:'loading'|'ready'|'error';rows:ChallanReceipt[]}>({key:null,phase:'loading',rows:[]});
   const [receiptRetry,setReceiptRetry]=useState(0);
   useEffect(()=>{
     let active=true;
-    setReceiptState({key:ownerKey,phase:ownerKey?'loading':'ready',rows:[]});
-    if(!ownerKey||historyOnly){setReceiptState({key:ownerKey,phase:'ready',rows:[]});return()=>{active=false;};}
+    setReceiptState({key:ownerKey,phase:serverMode?'loading':'ready',rows:[]});
+    if(!serverMode||historyOnly){setReceiptState({key:ownerKey,phase:'ready',rows:[]});return()=>{active=false;};}
     // The existing preview capability authorizes this owner-scoped read.
     // Do not infer a receipt from route parameters or from illustrative cases.
     void getDetailedStorySessionPayments().then(payments=>{
@@ -48,18 +56,26 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
       setReceiptState({key:ownerKey,phase:'ready',rows});
     }).catch(()=>{if(active)setReceiptState({key:ownerKey,phase:'error',rows:[]});});
     return()=>{active=false;};
-  },[ownerKey,receiptRetry,historyOnly]);
+  },[ownerKey,serverMode,receiptRetry,historyOnly]);
   const receiptPhase=receiptState.key===ownerKey?receiptState.phase:'loading';
   // Server-mode receipt ownership comes from the private session API, not a
   // client-supplied e-TIN or an illustrative profile's legacy identifier.
-  const visibleReceipts=[...new Map((serverMode
+  const regularReceipts=(serverMode
     ?(receiptState.key===ownerKey?receiptState.rows:[])
     :previewAccount?[]:[
       ...taxpayerPreviewReceipts(receipts,taxpayerProfile.tin,userRole,demoUser,Boolean(authenticatedUser)),
       ...recordedReceipts
-    ].filter(r=>r.isSimulatedDemo===true && r.payerTin===taxpayerProfile.tin)
-  ).map(r=>[r.paymentTransactionId||r.challanNo,r])).values()];
+    ].filter(r=>r.isSimulatedDemo===true && r.payerTin===taxpayerProfile.tin));
+  const visibleReceipts=localCorrectionRequested
+    ?localCorrectionSelection?[localCorrectionSelection.receipt]:[]
+    :[...new Map([...regularReceipts].map(r=>[r.paymentTransactionId||r.challanNo,r])).values()];
   const [serverRecords,setServerRecords]=useState<PreviewCorrectionRecord[]>([]);
+  const [localCaseSnapshot,setLocalCaseSnapshot]=useState<{owner:string|null;rows:PreviewCorrectionRecord[];status:'idle'|'loading'|'ready'|'error'}>({owner:null,rows:[],status:'idle'});
+  const localCaseOwner=disconnectedMode?demoUser?.id??null:null;
+  const localCaseSnapshotCurrent=Boolean(localCaseOwner)&&localCaseSnapshot.owner===localCaseOwner;
+  const localCaseRecords=localCaseSnapshotCurrent&&localCaseSnapshot.status==='ready'?localCaseSnapshot.rows:[];
+  const localHistoryLoading=Boolean(localCaseOwner)&&(!localCaseSnapshotCurrent||localCaseSnapshot.status==='loading');
+  const localHistoryError=localCaseSnapshotCurrent&&localCaseSnapshot.status==='error';
   const [historyLoading,setHistoryLoading]=useState(Boolean(previewAccount));
   const [historyError,setHistoryError]=useState(false);
   const [historyRetry,setHistoryRetry]=useState(0);
@@ -67,8 +83,8 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const [viewedCase,setViewedCase]=useState<{owner:string|null;id:string}|null>(null);
   useEffect(()=>{
     let active=true, sequence=0;
-    setServerRecords([]);setHistoryOwner(ownerKey);
-    setHistoryError(Boolean(previewAccount&&!serverMode));setHistoryLoading(serverMode&&!embedded);
+    setServerRecords([]);setHistoryOwner(serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey);
+    setHistoryError(Boolean(previewAccount&&!serverMode&&!disconnectedMode));setHistoryLoading(serverMode&&!embedded);
     if(!serverMode||embedded)return()=>{active=false;};
     const load=()=>{
       const attempt=++sequence;
@@ -85,28 +101,65 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     document.addEventListener('visibilitychange',refreshVisible);
     const timer=window.setInterval(refreshVisible,60000);
     return()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',refreshVisible);window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('focus',load);};
-  },[ownerKey,serverMode,historyRetry,embedded,Boolean(previewAccount)]);
+  },[ownerKey,serverMode,historyRetry,embedded,Boolean(previewAccount),disconnectedMode,demoUser?.id]);
+  useEffect(()=>{
+    if(!disconnectedMode||!demoUser?.id){setLocalCaseSnapshot({owner:null,rows:[],status:'idle'});return;}
+    const owner=demoUser.id;
+    let active=true;
+    const load=()=>{
+      setLocalCaseSnapshot({owner,rows:[],status:'loading'});
+      try{const rows=listDisconnectedRecipientCases(owner);if(active)setLocalCaseSnapshot({owner,rows,status:'ready'});}
+      catch{if(active)setLocalCaseSnapshot({owner,rows:[],status:'error'});}
+    };
+    load();
+    window.addEventListener('taxpay:preview-corrections-changed',load);
+    window.addEventListener('focus',load);
+    const refreshVisible=()=>{if(document.visibilityState==='visible')load();};
+    document.addEventListener('visibilitychange',refreshVisible);
+    return()=>{active=false;window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',refreshVisible);};
+  },[disconnectedMode,demoUser?.id,historyRetry]);
   const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && r.payerTin===c.taxpayerTin));
-  const visibleCorrections:(CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null})[]=serverMode
+  const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
+  type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null};
+  const visibleCorrections:VisibleCorrection[]=serverMode
     ?(historyOwner===ownerKey?serverRecords:[]).map(row=>({
       id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
       taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
       requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
       proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
       currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
-      workflowStage:'MAKER_SUBMITTED',simulationRecorded:true,officeSyncState:row.officeSyncState,reviewState:row.reviewState,
+      workflowStage:'MAKER_SUBMITTED' as const,simulationRecorded:true,officeSyncState:row.officeSyncState,reviewState:row.reviewState,
       approverRemarks:row.reviewReason??undefined,initiatedBy:row.initiatedBy,requestedOutcome:row.requestedOutcome,evidenceNote:row.evidenceNote,
       ...(row.allocationIndex!==null?{targetAllocationIndex:row.allocationIndex}:{}),
       ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
     }))
     :localCorrections;
+  const localRecipientCorrections:VisibleCorrection[]=(recordOwner===demoUser?.id?localCaseRecords:[])
+    .filter(row=>row.caseKind==='CORRECTION_REVIEW')
+    .map(row=>({
+      id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
+      taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
+      requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
+      proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
+      currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
+      workflowStage:'MAKER_SUBMITTED' as const,makerRemarks:'Local sample request only. No official petition or Revenue Officer workflow initiated.',
+      ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
+    }));
+  const displayedCorrections:VisibleCorrection[]=disconnectedMode
+    ?[...visibleCorrections,...localRecipientCorrections]
+    :visibleCorrections;
 
-  const viewed=viewedCase?.owner===ownerKey?visibleCorrections.find(c=>c.id===viewedCase.id):undefined;
-  const caseReceipt=(c:CorrectionRequest)=>visibleReceipts.find(r=>r.challanNo===c.challanNo||r.paymentTransactionId===c.challanNo);
+  const viewed=viewedCase?.owner===recordOwner?displayedCorrections.find(c=>c.id===viewedCase.id):undefined;
+  const caseReceipt=(c:CorrectionRequest)=>{
+    const local=disconnectedMode&&demoUser?.id?localCaseRecords.find(row=>row.caseKind==='CORRECTION_REVIEW'&&
+      row.originalReference===c.challanNo&&row.allocationId===c.targetAllocationId):undefined;
+    if(local)try{return readDisconnectedRecipientCaseReceipt(demoUser!.id,local);}catch{return undefined;}
+    return visibleReceipts.find(r=>r.challanNo===c.challanNo||r.paymentTransactionId===c.challanNo);
+  };
   const caseStatusLabel=(c:typeof visibleCorrections[number])=>c.simulationRecorded?previewCorrectionStatus(c,language):c.makerRemarks?.startsWith('Local sample request only')?tr('Saved locally','স্থানীয়ভাবে সংরক্ষিত'):c.workflowStage.replaceAll('_',' ');
 
-  const routeReference=typeof routeParams?.originalReference==='string'
-    ?routeParams.originalReference.slice(0,80):'';
+  const routeReference=localCorrectionRequested?recipientCaseIntent!.originalReference.slice(0,80):
+    typeof routeParams?.originalReference==='string'?routeParams.originalReference.slice(0,80):'';
   const [challanNo, setChallanNo] = useState(preferredReference||routeReference);
   const visibleHistorical=serverMode&&previewAccount?.id==='user1'?historicalRecords:[];
   const selectedHistorical=visibleHistorical.find(x=>x.reference===challanNo);
@@ -141,7 +194,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const normalizeYear=(year:string)=>year.trim().replace(/^(\d{4})-(\d{2})$/,(_,start:string,end:string)=>start+'-'+start.slice(0,2)+end);
 
   const caseNeedle=caseSearch.trim().toLocaleLowerCase();
-  const yearCases=visibleCorrections.filter(c=>assessmentYear==='all'||normalizeYear(c.currentAssessmentYear)===normalizeYear(assessmentYear));
+  const yearCases=displayedCorrections.filter(c=>assessmentYear==='all'||normalizeYear(c.currentAssessmentYear)===normalizeYear(assessmentYear));
   const filteredCases=yearCases.filter(c=>!caseNeedle || [
     c.ticketNo,c.challanNo,c.simulationRecorded?previewCorrectionStatus(c,language):c.workflowStage,c.reason,c.currentAssessmentYear,c.proposedAssessmentYear
   ].some(value=>String(value??'').toLocaleLowerCase().includes(caseNeedle)));
@@ -164,7 +217,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     }
     submitLock.current=true;setBusy(true);setError('');
     try{
-      if(previewAccount && !serverMode)throw Error('Session expired');
+      if(previewAccount && !serverMode&&!disconnectedMode)throw Error('Session expired');
       if(serverMode){
         if(!selectedHistorical&&!selectedReceipt?.paymentTransactionId)throw Error('Payment unavailable');
         const payload={
@@ -183,6 +236,21 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         setHistoryError(false);setHistoryLoading(false);
         if(activePreviewSession()?.capability!==ownerKey)return;
         setSubmittedTicket('SIM-CORR-'+saved.id);setReason('');
+        setProposedAY('');setProposedCircle('');setProposedHeadCode('');
+        return;
+      }
+      if(localCorrectionRequested){
+        if(!localCorrectionSelection||!recipientCaseIntent||recipientCaseIntent.source!=='local-demo'||
+           !demoUser?.id||!selectedAllocation||selectedAllocation.allocationId!==localCorrectionSelection.allocationId||
+           selectedReceipt?.paymentTransactionId!==localCorrectionSelection.receipt.paymentTransactionId)
+          throw Error('Selected recipient allocation is unavailable');
+        const saved=submitDisconnectedRecipientCase(demoUser.id,recipientCaseIntent,'RECIPIENT-CORRECTION',reason.trim(),{
+          proposedAY:effectiveAY,proposedCircle:effectiveCircle,proposedHeadCode:proposedHead
+        });
+        const refreshed=listDisconnectedRecipientCases(demoUser.id);
+        setLocalCaseSnapshot({owner:demoUser.id,rows:refreshed,status:'ready'});
+        clearReceivedPaymentCaseIntent();
+        setSubmittedTicket(saved.id);setReason('');
         setProposedAY('');setProposedCircle('');setProposedHeadCode('');
         return;
       }
@@ -205,10 +273,12 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
       });
       setSubmittedTicket(ticketNo);setReason('');
       setProposedAY('');setProposedCircle('');setProposedHeadCode('');
-    }catch{
+    }catch(error){
       setError(serverMode
         ?tr('Could not confirm the request. Your entries are preserved; retry to safely recover the same request.','আবেদন নিশ্চিত করা যায়নি। আপনার তথ্য রাখা হয়েছে; একই আবেদন পুনরুদ্ধার করতে আবার চেষ্টা করুন।')
-        :tr('Unable to save this local draft. Check your session and payment, then try again.','খসড়া সংরক্ষণ করা যায়নি। সেশন ও পরিশোধ যাচাই করে আবার চেষ্টা করুন।'));
+        :localCorrectionRequested&&error instanceof Error&&error.message==='Local correction details exceed the repository limit'
+          ?tr('Shorten the reason or proposed circle, then retry the local save.','কারণ বা প্রস্তাবিত সার্কেলের লেখা সংক্ষিপ্ত করে আবার স্থানীয়ভাবে সংরক্ষণ করুন।')
+          :tr('Unable to save this local draft. Check your session and payment, then try again.','খসড়া সংরক্ষণ করা যায়নি। সেশন ও পরিশোধ যাচাই করে আবার চেষ্টা করুন।'));
     }finally{submitLock.current=false;setBusy(false);}
   };
 
@@ -245,7 +315,8 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         )}
 
         {/* New Correction Form */}
-        {serverMode&&receiptPhase==='loading'&&!selectedHistorical?<p role="status" className="text-sm">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>
+        {localCorrectionRequested&&!localCorrectionSelection?<p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{tr('The selected received payment is no longer available in this demo account. Return to Received Payments and reopen it.','এই ডেমো অ্যাকাউন্টে নির্বাচিত প্রাপ্ত পেমেন্টটি আর পাওয়া যাচ্ছে না। প্রাপ্ত পেমেন্টে ফিরে গিয়ে আবার খুলুন।')}</p>
+           :serverMode&&receiptPhase==='loading'&&!selectedHistorical?<p role="status" className="text-sm">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>
            :serverMode&&receiptPhase==='error'&&!selectedHistorical&&!visibleHistorical.length?<div role="alert" className="space-y-2 text-sm"><p>{tr('Payment records could not be loaded.','পেমেন্ট রেকর্ড লোড করা যায়নি।')}</p><UiButton variant="outline" type="button" onClick={()=>setReceiptRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>
           :(visibleReceipts.length||visibleHistorical.length) ? <form id={formId} onSubmit={handleSubmit} className="space-y-3 text-sm" aria-busy={busy} data-testid="correction-request-form">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -263,7 +334,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                   setAllocationIndex('');
                   setProposedHeadCode('');
                 }}
-                disabled={Boolean(preferredReference)||busy}
+                disabled={Boolean(preferredReference)||Boolean(localCorrectionSelection)||busy}
                 className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm"
               >
                 {!selectedChallanNo&&<option value="" disabled>{tr('Select a payment','পেমেন্ট নির্বাচন করুন')}</option>}
@@ -421,12 +492,12 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
           {caseSearch&&<button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
             onClick={()=>setCaseSearch('')}>{tr('Clear search','অনুসন্ধান মুছুন')}</button>}
         </TaxPayTableControls>
-        {(historyLoading||serverMode&&historyOwner!==ownerKey)?<TaxPayTableState>{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</TaxPayTableState>:historyError?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="outline" onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>:filteredCases.length===0?<TaxPayTableState>{visibleCorrections.length
+        {(historyLoading||localHistoryLoading||serverMode&&historyOwner!==recordOwner)?<TaxPayTableState>{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</TaxPayTableState>:(historyError||localHistoryError)?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="outline" onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>:filteredCases.length===0?<TaxPayTableState>{displayedCorrections.length
           ?tr('No requests match your filters.','নির্বাচিত ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি।')
           :tr('No correction requests saved yet.','এখনো কোনো সংশোধনের অনুরোধ সংরক্ষিত হয়নি।')}</TaxPayTableState>:
           <TaxPayTransactionGrid language={language} rows={filteredCases} getRowKey={c=>c.id}
             ariaLabel={tr('Correction request history','সংশোধনের অনুরোধের ইতিহাস')}
-            testId="preview-correction-table" mobileTestId="preview-correction-cards" onViewRow={c=>setViewedCase({owner:ownerKey,id:c.id})}
+            testId="preview-correction-table" mobileTestId="preview-correction-cards" onViewRow={c=>setViewedCase({owner:recordOwner,id:c.id})}
             cells={{
               head:c=>{return <TransactionSummaryCell language={language} values={[c.currentHeadCode||tr('Correction request','সংশোধনের আবেদন')]} secondary={c.ticketNo} reference={c.challanNo}/>;},
               date:c=><div className="space-y-1"><time dateTime={c.requestDate}>{c.requestDate&&Number.isFinite(Date.parse(c.requestDate))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(c.requestDate)):tr('Not recorded','তথ্য নেই')}</time><p className="text-xs text-taxpay-muted">{c.currentAssessmentYear}</p></div>,

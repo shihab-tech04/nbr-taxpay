@@ -259,7 +259,7 @@ export function createDisconnectedDemoRepository(storage:StoragePort,currentActo
       if(previous){
         if(previous.transactionId!==tx.id||previous.allocationId!==allocation.id||previous.recipientEventId!==recipientEventId||
           previous.kind!==input.kind||previous.reasonCode!==input.reasonCode||previous.note!==input.note||
-          canonical(previous.details??{})!==canonical(details??{}))throw Error('Demo case idempotency conflict');
+          canonical(previous.details??{})!==canonical(details??{}))throw Error('Demo case already submitted: idempotency conflict (request payload differs)');
         return previous;
       }
       const id=newId();if(!token(id)||s.cases.some(c=>c.id===id))throw Error('Invalid demo case ID');

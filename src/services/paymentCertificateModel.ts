@@ -36,6 +36,35 @@ export interface PaymentCertificateModel {
   localPreview?: true;
 }
 
+/** Local notification certificates use the shared document renderer, but are
+ * accepted only as explicitly labelled, internally reconciled sample models. */
+export function isValidLocalSampleCertificateModel(value:unknown):value is PaymentCertificateModel{
+  if(!value||typeof value!=='object'||Array.isArray(value))return false;
+  const model=value as Partial<PaymentCertificateModel>;
+  if(model.contractVersion!==1||model.localPreview!==true||
+     typeof model.paymentTransactionId!=='string'||!validCertificateTransactionId(model.paymentTransactionId)||
+     model.certificateReference!=='SAMPLE-PC-'+model.paymentTransactionId||
+     typeof model.paymentReference!=='string'||!model.paymentReference.trim()||
+     typeof model.paymentDate!=='string'||!Number.isFinite(Date.parse(model.paymentDate))||
+     typeof model.payerName!=='string'||!model.payerName.trim()||
+     typeof model.serviceEn!=='string'||!model.serviceEn.trim()||
+     typeof model.serviceBn!=='string'||!model.serviceBn.trim()||
+     !Array.isArray(model.assessmentYears)||model.assessmentYears.some(year=>typeof year!=='string'||!year.trim())||
+     !Number.isSafeInteger(model.totalMinor)||Number(model.totalMinor)<=0||
+     !Array.isArray(model.lines)||model.lines.length<1)return false;
+  let total=0;
+  for(const line of model.lines){
+    if(!line||typeof line.recipientName!=='string'||!line.recipientName.trim()||
+       typeof line.descriptionEn!=='string'||!line.descriptionEn.trim()||
+       typeof line.descriptionBn!=='string'||!line.descriptionBn.trim()||
+       typeof line.assessmentYear!=='string'||!line.assessmentYear.trim()||
+       !Number.isSafeInteger(line.amountMinor)||line.amountMinor<=0)return false;
+    total+=line.amountMinor;
+    if(!Number.isSafeInteger(total))return false;
+  }
+  return total===model.totalMinor;
+}
+
 const validTin = (value: string | undefined): value is string =>
   typeof value === 'string' && /^\d{12,13}$/.test(value.trim());
 

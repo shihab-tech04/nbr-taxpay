@@ -1,3 +1,5 @@
+import {matchesReceivedPaymentRegisterStatus,receivedPaymentRegisterStatusOptions,type ReceivedPaymentRegisterStatusFilter} from '../../services/receivedPaymentRegisterStatus';
+import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState,listDisconnectedRecipientCases} from '../../services/disconnectedRecipientNotices';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
 import React,{useEffect,useRef,useState} from 'react';
@@ -11,9 +13,10 @@ import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
-import {queueReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
+import {queueReceivedPaymentCaseIntent,shouldOpenReceivedPaymentCaseDirectly} from '../../services/receivedPaymentCaseIntent';
 import {listAccountReceivedPayments,acknowledgeAccountReceivedPayment} from '../../services/accountReceivedPaymentNotices';
 import {resolveReceivedNoticeRegisterScope} from '../../services/receivedNoticeRegisterScope';
+import {listReceivedNoticeState,changeReceivedNoticeState} from '../../services/receivedPaymentNoticeState';
 import type {CorrectionCaseKind} from '../../services/correctionInquiryValidation';
 import {
   acknowledgeReceivedPaymentNotice,listReceivedPaymentNotices,filterStoredReceivedPaymentNotices,
@@ -21,6 +24,12 @@ import {
 } from '../../services/demoReceivedPaymentNotices';
 
 type Snapshot={owner:string|null;status:'loading'|'ready'|'error';rows:StoredReceivedPaymentNotice[]};
+const independent=import.meta.env.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
+function readRegister(mode:'auth'|'preview',ownerId:string):Promise<StoredReceivedPaymentNotice[]>{
+  if(mode==='preview'&&disconnectedRecipientMode())return Promise.resolve(readDisconnectedRecipientNotices(ownerId));
+  if(independent)return listReceivedNoticeState(mode,ownerId);
+  return mode==='auth'?listAccountReceivedPayments(ownerId):listReceivedPaymentNotices(ownerId);
+}
 
 /** Only the server-issued preview capability determines whose payment allocation
  * appears here. Never include payer's private head/lines or a payment-success claim.
@@ -36,12 +45,17 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const scope=resolveReceivedNoticeRegisterScope({
     profileId,authOwnerUid,authenticatedUid:authenticatedUser?.id??null,
     realFeedEnabled:import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED==='true',
-    previewFeedEnabled:import.meta.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED==='true',
+    previewFeedEnabled:disconnectedRecipientMode()||import.meta.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED==='true',
   });
   const enabled=scope!==null;
   const owner=scope?.ownerKey??'';
   const mode=scope?.mode??null;
-  const reports=usePreviewCorrectionRegister(mode==='preview'&&enabled?profileId??null:null,mode==='preview'&&enabled);
+  const ownerId=mode==='auth'?authOwnerUid:profileId;
+  const local=mode==='preview'&&disconnectedRecipientMode();
+  const independentState=local||independent;
+  const ownerRef=useRef(owner);ownerRef.current=owner;
+  const reports=usePreviewCorrectionRegister(!local&&mode==='preview'&&enabled?profileId??null:null,!local&&mode==='preview'&&enabled);
+  const [localCases,setLocalCases]=useState<ReturnType<typeof listDisconnectedRecipientCases>>([]);
   const [state,setState]=useState<Snapshot>({owner:null,status:'loading',rows:[]});
   const [revision,setRevision]=useState(0);
   const [busy,setBusy]=useState<string|null>(null);
@@ -50,7 +64,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const [search,setSearch]=useState('');
   const [detail,setDetail]=useState<{owner:string;eventId:string}|null>(null);
   const [readFilter,setReadFilter]=useState<'all'|'read'|'unread'>('all');
-  const [statusFilter,setStatusFilter]=useState<'all'|'SIMULATED_SUCCESS'|'SIMULATED_INITIATED'|'recorded'>('all');
+  const [statusFilter,setStatusFilter]=useState<ReceivedPaymentRegisterStatusFilter>('all');
   const [dateFrom,setDateFrom]=useState('');
   const [dateTo,setDateTo]=useState('');
   const [filtersOpen,setFiltersOpen]=useState(false);
@@ -62,22 +76,22 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const bn=language==='bn';
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   useEffect(()=>{
-    if(!enabled)return;
+    if(!enabled||!mode||!ownerId)return;
     let active=true;
-    setState({owner,status:'loading',rows:[]});
+    setState({owner,status:'loading',rows:[]});setLocalCases([]);
     setAckError('');setExportError('');setBusy(null);busyRef.current=null;
     setSearch('');setReadFilter('all');setStatusFilter('all');setDateFrom('');setDateTo('');setDetail(null);setFiltersOpen(false);setPage(1);setPerPage(10);
     const load=async()=>{
       if(busyRef.current)return;
       const requestRevision=++loadRevisionRef.current;
       try{
-        const rows=mode==='auth'&&authOwnerUid
-          ?await listAccountReceivedPayments(authOwnerUid)
-          :await listReceivedPaymentNotices(profileId!);
-        if(active&&requestRevision===loadRevisionRef.current&&busyRef.current===null)
+        const rows=await readRegister(mode,ownerId);
+        const cases=local?listDisconnectedRecipientCases(ownerId):[];
+        if(active&&ownerRef.current===owner&&requestRevision===loadRevisionRef.current)setLocalCases(cases);
+        if(active&&ownerRef.current===owner&&requestRevision===loadRevisionRef.current&&busyRef.current===null)
           setState({owner,status:'ready',rows});
       }catch{
-        if(active&&requestRevision===loadRevisionRef.current&&busyRef.current===null)
+        if(active&&ownerRef.current===owner&&requestRevision===loadRevisionRef.current&&busyRef.current===null)
           setState(previous=>previous.owner===owner&&previous.status==='ready'
             ?previous:{owner,status:'error',rows:[]});
       }
@@ -92,13 +106,13 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       window.removeEventListener('online',refresh);
       window.removeEventListener('focus',refresh);
     };
-  },[profileId,authOwnerUid,owner,mode,revision,enabled]);
+  },[ownerId,owner,mode,revision,enabled,local]);
 
   const openCase=(notice:StoredReceivedPaymentNotice,caseKind:CorrectionCaseKind)=>{
     if(state.owner!==owner||!enabled)return;
     try{
       queueReceivedPaymentCaseIntent(notice,caseKind);
-      if(authenticatedUser||caseKind==='UNSOLICITED_PAYMENT_REPORT')navigate('corrections');
+      if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(authenticatedUser),local))navigate('corrections');
       else navigate('secure_workspace',{returnTo:'corrections'});
     }catch{
       setAckError(tr('Could not prepare the request. Please retry.',
@@ -106,29 +120,30 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     }
   };
 
-  const acknowledge=async(notice:StoredReceivedPaymentNotice)=>{
-    if(busyRef.current||notice.isRead||state.owner!==owner||!enabled)return;
+  const acknowledge=async(notice:StoredReceivedPaymentNotice,read=true)=>{
+    if(busyRef.current||notice.isRead===read||state.owner!==owner||ownerRef.current!==owner||!enabled||!mode||!ownerId||(!independentState&&!read))return;
     busyRef.current=notice.eventId;setBusy(notice.eventId);setAckError('');
-    // Invalidate every poll begun before the acknowledgement was requested.
+    // Invalidate every poll begun before the read-state change was requested.
     const requestRevision=++loadRevisionRef.current;
+    const stillActive=()=>ownerRef.current===owner&&requestRevision===loadRevisionRef.current;
     try{
-      if(mode==='auth'&&authOwnerUid)
-        await acknowledgeAccountReceivedPayment(authOwnerUid,notice.eventId);
-      else await acknowledgeReceivedPaymentNotice(profileId!,notice.eventId);
-      const rows=mode==='auth'&&authOwnerUid
-        ?await listAccountReceivedPayments(authOwnerUid)
-        :await listReceivedPaymentNotices(profileId!);
+      if(local)setDisconnectedRecipientNoticeState(ownerId,notice.eventId,{isRead:read});
+      else if(independent)await changeReceivedNoticeState(mode,ownerId,read?'mark-read':'mark-unread',notice.eventId);
+      else if(mode==='auth')await acknowledgeAccountReceivedPayment(ownerId,notice.eventId);
+      else await acknowledgeReceivedPaymentNotice(ownerId,notice.eventId);
+      if(!stillActive())return;
+      const rows=await readRegister(mode,ownerId);
       const confirmed=rows.find(row=>row.eventId===notice.eventId);
-      if(!confirmed?.isRead||!confirmed.acknowledgedAt)
-        throw Error('Read acknowledgement has not been verified');
-      if(requestRevision===loadRevisionRef.current)
+      if(!confirmed||confirmed.isRead!==read||(!local&&(read?!confirmed.acknowledgedAt:confirmed.acknowledgedAt!==null)))
+        throw Error('Read state has not been verified');
+      if(stillActive())
         setState(previous=>previous.owner===owner?{owner,status:'ready',rows}:previous);
     }catch{
-      if(requestRevision===loadRevisionRef.current)
-        setAckError(tr('Read acknowledgement could not be verified. Retry.',
-          'পঠিত নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।'));
+      if(stillActive())
+        setAckError(tr('Read state could not be verified. Retry.',
+          'পঠিত অবস্থা নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।'));
     }finally{
-      if(busyRef.current===notice.eventId){busyRef.current=null;setBusy(null);}
+      if(stillActive()&&busyRef.current===notice.eventId){busyRef.current=null;setBusy(null);}
     }
   };
   if(!enabled)return context==='activity'?<section className="rounded-xl border border-taxpay-border bg-white p-4" data-testid="recipient-activity-payments" aria-label={tr('Received Payments','প্রাপ্ত পেমেন্ট')}><p role="status">{tr('Received payment records are unavailable for this account.','এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।')}</p></section>:null;
@@ -136,28 +151,24 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const notifications=context==='notifications';
   const projection=notifications?null:projectRecipientPaymentActivity(current.rows,assessmentYear);
   const rows=projection?.rows??current.rows;
-  const reportFor=(row:StoredReceivedPaymentNotice)=>reports.phase==='ready'?reports.rows.find(r=>r.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId):undefined;
-  const correctionFor=(row:StoredReceivedPaymentNotice)=>reports.phase==='ready'?reports.rows.find(r=>r.caseKind==='CORRECTION_REVIEW'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId&&!['APPROVED','REJECTED','APPROVER_CLOSED'].includes(r.reviewState??'')):undefined;
+  const reportFor=(row:StoredReceivedPaymentNotice)=>(local||reports.phase==='ready')?(local?localCases:reports.rows).find(r=>r.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId):undefined;
+  const correctionFor=(row:StoredReceivedPaymentNotice)=>(local||reports.phase==='ready')?(local?localCases:reports.rows).find(r=>r.caseKind==='CORRECTION_REVIEW'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId&&!['APPROVED','REJECTED','APPROVER_CLOSED'].includes(r.reviewState??'')):undefined;
   // Completion describes the stored record, not an official Treasury settlement.
   const displayStatus=(row:StoredReceivedPaymentNotice)=>row.paymentStatus==='SIMULATED_SUCCESS'?tr('Completed','সম্পন্ন'):row.paymentStatus==='SIMULATED_INITIATED'?tr('Initiated','শুরু হয়েছে'):receivedPaymentNoticePresentation(row,language).status;
   const reportStatus=(row:StoredReceivedPaymentNotice)=>{
     const report=reportFor(row);
-    return report?<p className="text-sm text-taxpay-muted" data-testid="recipient-report-status">{tr('Report status','রিপোর্টের অবস্থা')}: {previewCorrectionStatus(report,language)} · {report.id}</p>:null;
+    return report?<p className="text-sm text-taxpay-muted" data-testid="recipient-report-status">{tr('Report status','রিপোর্টের অবস্থা')}: {local?tr('Submitted locally','স্থানীয়ভাবে জমা হয়েছে'):previewCorrectionStatus(report,language)} · {report.id}</p>:null;
   };
   const selected=detail?.owner===owner?rows.find(row=>row.eventId===detail.eventId):undefined;
   const heading=context==='notifications'?tr('Received payment notices','প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি'):tr('Payments made on your behalf','আপনার পক্ষ থেকে করা পেমেন্ট');
   const filtered=filterStoredReceivedPaymentNotices(rows,{
     query:search,readStatus:notifications?readFilter:'all',dateFrom,dateTo,displayLanguage:language,includePaymentHead:!notifications
-  }).filter(row=>notifications||statusFilter==='all'||(row.paymentStatus??'recorded')===statusFilter);
+  }).filter(row=>notifications||matchesReceivedPaymentRegisterStatus(row,statusFilter));
   const invalidDates=Boolean(dateFrom&&dateTo&&dateFrom>dateTo);
   const currentPage=Math.max(1,Math.min(page,Math.ceil(filtered.length/perPage)));
   const pageRows=filtered.slice((currentPage-1)*perPage,currentPage*perPage);
   const clearFilters=()=>{setSearch('');setReadFilter('all');setStatusFilter('all');setDateFrom('');setDateTo('');setPage(1);};
-  const paymentStatuses=[
-    {value:'SIMULATED_SUCCESS',label:tr('Completed (simulated)','সম্পন্ন (সিমুলেটেড)')},
-    {value:'SIMULATED_INITIATED',label:tr('Initiated (simulated)','শুরু হয়েছে (সিমুলেটেড)')},
-    {value:'recorded',label:tr('Recorded — settlement not confirmed','নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়')},
-  ];
+  const paymentStatuses=receivedPaymentRegisterStatusOptions(language);
   const activeFilters=[
     ...(search.trim()?[{key:'search',label:search.trim(),onRemove:()=>{setSearch('');setPage(1);}}]:[]),
     ...(notifications&&readFilter!=='all'?[{key:'read',label:readFilter==='read'?tr('Read','পঠিত'):tr('Unread','অপঠিত'),onRemove:()=>{setReadFilter('all');setPage(1);}}]:[]),
@@ -210,7 +221,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
         </select>
       </label>: <label className="taxpayer-transaction-filter">
         <span>{tr('Payment status','পেমেন্টের অবস্থা')}</span>
-        <select value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as typeof statusFilter);setPage(1);}}
+        <select value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as ReceivedPaymentRegisterStatusFilter);setPage(1);}}
           className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
           <option value="all">{tr('All statuses','সব অবস্থা')}</option>
           {paymentStatuses.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
@@ -265,7 +276,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>}
     {selected&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}
       footer={<div className="flex flex-wrap justify-end gap-2"><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>setDetail(null)}>{tr('Close','বন্ধ করুন')}</button>
-        {!selected.isRead&&<button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>void acknowledge(selected)}>{busy===selected.eventId?tr('Confirming…','নিশ্চিত করা হচ্ছে…'):tr('Mark as read','পঠিত করুন')}</button>}
+        {(independentState||!selected.isRead)&&<button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>void acknowledge(selected,!selected.isRead)}>{busy===selected.eventId?tr('Confirming…','নিশ্চিত করা হচ্ছে…'):selected.isRead?tr('Mark as unread','অপঠিত করুন'):tr('Mark as read','পঠিত করুন')}</button>}
         <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>{setDetail(null);openCase(selected,'CORRECTION_REVIEW');}}>{tr('Request correction','সংশোধনের অনুরোধ')}</button>
         <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-white" onClick={()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');}}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button></div>}>
       <ReceivedPaymentNoticeDetails notice={selected} language={language}/><p className="mt-3 text-sm">{tr('Payment head','পেমেন্ট খাত')}: {receivedPaymentHeadLabel(selected,language)}</p>{reportStatus(selected)}{ackError&&<p role="alert" className="text-sm text-taxpay-error">{ackError}</p>}
