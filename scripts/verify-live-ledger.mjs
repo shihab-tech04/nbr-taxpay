@@ -40,13 +40,12 @@ const localized = {
     mobileRecordedAmount: 'Recorded amount',
     mobileBalanceEffect: 'Effect on balance',
     headers: [
-      'Date / time',
-      'Assessment year',
-      'Tax type',
-      'Tax head / section',
-      'Debit (৳)',
-      'Credit (৳)',
-      'Running balance (৳)'
+      'Payment head',
+      'Date & time / AY',
+      'Facilitated by',
+      'Facilitated for',
+      'Status',
+      'Amount (৳)'
     ]
   },
   bn: {
@@ -70,13 +69,12 @@ const localized = {
     mobileRecordedAmount: 'নথিভুক্ত পরিমাণ',
     mobileBalanceEffect: 'ব্যালেন্সের প্রভাব',
     headers: [
-      'তারিখ / সময়',
-      'করবর্ষ',
-      'করের ধরন',
-      'কর খাত / ধারা',
-      'ডেবিট (৳)',
-      'ক্রেডিট (৳)',
-      'চলতি ব্যালেন্স (৳)'
+      'পেমেন্ট খাত',
+      'তারিখ ও সময় / করবর্ষ',
+      'সহায়তাকারী',
+      'যার জন্য পরিশোধ',
+      'অবস্থা',
+      'পরিমাণ (৳)'
     ]
   }
 };
@@ -137,8 +135,31 @@ try {
 
   const assertFinancialHeaders = async (table, language) => {
     await expect(table).toBeVisible();
-    await expect(table.getByRole('columnheader')).toHaveCount(7);
+    await expect(table.getByRole('columnheader')).toHaveCount(6);
     await expect(table.getByRole('columnheader')).toHaveText(localized[language].headers);
+  };
+
+  // The approved compact grid keeps debit, credit and balance in the row detail.
+  // Assert the same amounts against those fields, never infer them from the summary.
+  const field = label => page.getByTestId('tax-event-details').locator('dl > div')
+    .filter({has:page.locator('dt').getByText(label,{exact:true})}).locator('dd');
+  const detailLabels = language => language === 'bn'
+    ? {balance:'চলতি ব্যালেন্স (৳)',debit:'ডেবিট (৳)',credit:'ক্রেডিট (৳)',effect:'ব্যালেন্সের প্রভাব',unavailable:'পাওয়া যায়নি',none:'নিশ্চিত নয়'}
+    : {balance:'Running balance (৳)',debit:'Debit (৳)',credit:'Credit (৳)',effect:'Effect on balance',unavailable:'Not available',none:'None confirmed'};
+  const openRow = async row => {
+    await expect(row).toHaveAttribute('data-clickable-row','true');
+    await expect(row).toHaveAttribute('tabindex','0');
+    await row.click();
+    await expect(page.getByTestId('tax-event-details')).toBeVisible();
+  };
+  const closeRow = async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('tax-event-details')).toHaveCount(0);
+  };
+  const assertDetailAmount = async (row,label,expected) => {
+    await openRow(row);
+    await expect.poll(async()=>numericAmount(await field(label).innerText())).toBe(expected);
+    await closeRow();
   };
 
   const assertNoPageOverflow = async (language, width, mode) => {
@@ -221,8 +242,8 @@ try {
       await expect(ledger.getByText(words.recordedActivity, { exact: true })).toBeVisible();
       await expect(recordedSource).toHaveAttribute('aria-pressed', 'true');
       await expect(simulationSource).toHaveAttribute('aria-pressed', 'false');
-      await assertFinancialHeaders(financialTable, language);
-      await expect(financialTable.locator('tbody tr')).toHaveCount(0);
+      // No confirmed postings: the shared grid uses an explicit empty state.
+      await expect(financialTable).toHaveCount(0);
       await expect(ledger.getByRole('status').filter({ hasText: words.noOfficialPostings })).toBeVisible();
       await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
       await page.screenshot({
@@ -236,9 +257,14 @@ try {
       await expect(lifecycleTable).toBeVisible();
       await expect(ledger.getByText(words.noPaymentCredit, { exact: true })).toBeVisible();
       await expect.poll(async () => lifecycleTable.locator('tbody tr').count(), { timeout: 30000 }).toBeGreaterThan(0);
-      await expect(lifecycleTable.locator('tbody [data-column-key="credit"]').first()).toHaveText('—');
-      await expect(lifecycleTable.locator('tbody [data-column-key="effect"]').first()).toHaveText('—');
-      await expect(lifecycleTable.locator('tbody [data-column-key="balance"]').first()).toHaveText('—');
+      await assertFinancialHeaders(lifecycleTable,language);
+      const labels = detailLabels(language);
+      await openRow(lifecycleTable.locator('tbody tr').first());
+      await expect(field(labels.credit)).toHaveText('—');
+      await expect(field(labels.debit)).toHaveText('—');
+      await expect(field(labels.effect)).toHaveText(labels.none);
+      await expect(field(labels.balance)).toHaveText(labels.unavailable);
+      await closeRow();
 
       for (const width of [768, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
@@ -263,7 +289,8 @@ try {
       }
 
       const lifecycleFirst = lifecycleTable.locator('tbody tr').first();
-      await lifecycleFirst.locator('[data-column-key="event"] button').click();
+      await lifecycleFirst.focus();
+      await lifecycleFirst.press('Enter');
       const lifecycleDetails = page.getByTestId('tax-event-details');
       await expect(lifecycleDetails).toBeVisible();
       await expect(lifecycleDetails).toContainText(words.sourceSystem);
@@ -278,15 +305,13 @@ try {
 
       let rows = financialTable.locator('tbody tr');
       await expect(rows).toHaveCount(10);
-      await expect.poll(async () => numericAmount(await rows.first().locator('[data-column-key="financialBalance"]').innerText()))
-        .toBe('25000');
+      await assertDetailAmount(rows.first(),labels.balance,'25000');
 
       await ledger.getByRole('button', { name: words.next, exact: true }).click();
       await expect(rows).toHaveCount(7);
       await ledger.getByLabel(words.pageSize).selectOption('20');
       await expect(rows).toHaveCount(17);
-      await expect.poll(async () => numericAmount(await rows.first().locator('[data-column-key="financialBalance"]').innerText()))
-        .toBe('25000');
+      await assertDetailAmount(rows.first(),labels.balance,'25000');
       await expect(ledger.getByRole('button', { name: words.previous, exact: true })).toBeDisabled();
       await ledger.getByLabel(words.pageSize).selectOption('10');
       await ledger.getByRole('button', { name: words.filter, exact: true }).click();
@@ -300,12 +325,9 @@ try {
         await years.selectOption(year);
         rows = financialTable.locator('tbody tr');
         await expect(rows).toHaveCount(count);
-        await expect.poll(async () => numericAmount(await rows.first().locator('[data-column-key="financialBalance"]').innerText()))
-          .toBe(closing);
-        await expect.poll(async () => numericAmount(await rows.last().locator('[data-column-key="financialDebit"]').innerText()))
-          .toBe(opening);
-        await expect.poll(async () => numericAmount(await rows.last().locator('[data-column-key="financialBalance"]').innerText()))
-          .toBe(opening);
+        await assertDetailAmount(rows.first(),labels.balance,closing);
+        await assertDetailAmount(rows.last(),labels.debit,opening);
+        await assertDetailAmount(rows.last(),labels.balance,opening);
         await expect(financialTable).not.toContainText('Refund inquiry');
         await expect(financialTable).not.toContainText('Pending bank reconciliation');
       }
@@ -313,14 +335,12 @@ try {
       await years.selectOption('2025-2026');
       await ledger.getByRole('button', { name: words.payments, exact: true }).click();
       await expect(rows).toHaveCount(2);
-      await expect.poll(async () => numericAmount(await rows.first().locator('[data-column-key="financialBalance"]').innerText()))
-        .toBe('25000');
+      await assertDetailAmount(rows.first(),labels.balance,'25000');
       await ledger.getByRole('button', { name: words.all, exact: true }).click();
       rows = financialTable.locator('tbody tr');
       await expect(rows).toHaveCount(8);
 
-      const financialHead = rows.first().locator('[data-column-key="head"] button');
-      await financialHead.click();
+      await openRow(rows.first());
       const financialDetails = page.getByTestId('tax-event-details');
       await expect(financialDetails).toBeVisible();
       await expect(financialDetails).toContainText(words.simulationDetail);
@@ -338,7 +358,9 @@ try {
           path: 'test-results/live-ledger-simulation-' + language + '-' + width + '.png',
           animations: 'disabled'
         });
-        await card.getByRole('button').first().click();
+        await expect(card).toHaveAttribute('role','button');
+        await expect(card).toHaveAttribute('tabindex','0');
+        await card.click();
         await expect(financialDetails).toBeVisible();
         await expect(financialDetails).toContainText(words.simulationDetail);
         await expect(financialDetails.getByRole('button', { name: /Open payment|পেমেন্ট খুলুন/ })).toHaveCount(0);
@@ -358,7 +380,9 @@ try {
         const card = ledger.locator('.taxpay-mobile-table-card').first();
         await expect(card).toBeVisible();
         await assertNoPageOverflow(language, width, 'Payment Lifecycle');
-        await card.getByRole('button').first().click();
+        await expect(card).toHaveAttribute('role','button');
+        await expect(card).toHaveAttribute('tabindex','0');
+        await card.click();
         await expect(page.getByTestId('tax-event-details')).toBeVisible();
         await expect(page.getByTestId('tax-event-details')).toContainText(words.sourceSystem);
         await page.keyboard.press('Escape');
@@ -368,14 +392,16 @@ try {
       await page.setViewportSize({ width: 1280, height: 900 });
       await recordedSource.click();
       await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
-      await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+      await expect(ledger.getByTestId('financial-ledger-table')).toHaveCount(0);
+      await expect(ledger.getByRole('status').filter({hasText:words.noOfficialPostings})).toBeVisible();
       await page.reload();
       await expect(workspace).toHaveAttribute('data-payment-source-state', 'ready', { timeout: 60000 });
       await expect.poll(currentLanguage, { timeout: 20000 }).toBe(language);
       await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
-      await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+      await expect(ledger.getByTestId('financial-ledger-table')).toHaveCount(0);
+      await expect(ledger.getByRole('status').filter({hasText:words.noOfficialPostings})).toBeVisible();
       await expect(ledger).not.toContainText('DEMO-PAY-');
-      console.log('PASS ' + language + ' hosted User1 preview ledger: seven-column recorded-only view, owner-scoped lifecycle, simulation-only balances, filters, pagination, recovery and responsive layout.');
+      console.log('PASS ' + language + ' hosted User1 preview ledger: six-column recorded-only view with financial detail, owner-scoped lifecycle, simulation-only balances, filters, pagination, recovery and responsive layout.');
     }
   } catch (error) {
     runError = error;
