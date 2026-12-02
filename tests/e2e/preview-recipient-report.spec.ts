@@ -10,6 +10,11 @@ for(const language of ['en','bn'] as const){
   test.skip(process.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED!=='true','Requires existing fictional recipient feed flag.');
   const bn=language==='bn';
   const tr=(en:string,বাংলা:string)=>bn?বাংলা:en;
+  await page.addInitScript(()=>{
+   Object.defineProperty(window,'print',{configurable:true,value:()=>{
+    (window as Window&{__ws04PrintCalled?:boolean}).__ws04PrintCalled=true;
+   }});
+  });
   const settings={profileId:'user2',capability,paymentSessionId,language,selectedListId:null};
   let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined,extraRows=false,certificateCalls=0;
   const notice=()=>({eventId,paymentId,allocationId,recipientTin:null,serviceCode:'GIFT_TAX',headId:'GIFT',assessmentYear:'2026-27',amountMinor:12345,receiptReference:'FIXTURE-5511',createdAt,payerName:'Recorded payer',paymentStatus:completed?'SIMULATED_SUCCESS':'SIMULATED_INITIATED',isRead:read,acknowledgedAt:read?createdAt:null});
@@ -92,7 +97,14 @@ for(const language of ['en','bn'] as const){
   await expect(certificate.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true})).toBeVisible();
   await expect(certificate.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true})).toBeVisible();
   await expect(certificate.getByRole('button',{name:tr('Apply for Correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
-  await expect(certificate.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true})).toHaveCount(0);
+  const print=certificate.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true});
+  await expect(print).toBeVisible();
+  await print.click();
+  await page.waitForFunction(()=>{
+   const frame=document.querySelector<HTMLIFrameElement>('iframe[title="Payment certificate print"]');
+   return Boolean((frame?.contentWindow as (Window&{__ws04PrintCalled?:boolean})|null)?.__ws04PrintCalled);
+  });
+  await page.evaluate(()=>document.querySelector<HTMLIFrameElement>('iframe[title="Payment certificate print"]')?.contentWindow?.dispatchEvent(new Event('afterprint')));
   await expect(certificate.getByRole('button',{name:tr('Pay Again','আবার পরিশোধ'),exact:true})).toHaveCount(0);
   await certificate.getByRole('button',{name:tr('Back','ফিরে যান'),exact:true}).click();
   await expect(viewCertificate).toBeFocused();

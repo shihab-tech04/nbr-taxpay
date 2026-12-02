@@ -104,8 +104,8 @@ export async function downloadUniversalCertificate(receipt:ChallanReceipt,paper:
 }
 
 /** Print exactly the same pages as Download, never the surrounding app. */
-export async function printUniversalCertificate(receipt:ChallanReceipt,paper:HTMLElement){
-  const canvases=await renderPages(receipt,paper);
+export async function printUniversalCertificate(receipt:ChallanReceipt,paper:HTMLElement,modelOverride?:PaymentCertificateModel){
+  const canvases=await renderPages(receipt,paper,modelOverride);
   const frame=document.createElement('iframe');
   frame.title='Payment certificate print';
   frame.style.cssText='position:fixed;width:0;height:0;border:0;left:0;top:0';

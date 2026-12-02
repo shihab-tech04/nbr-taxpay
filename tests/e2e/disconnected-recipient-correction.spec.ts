@@ -1,6 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {ASSESSMENT_YEARS} from '../../src/data/mockData';
 import {V11_PAYMENT_OPTIONS} from '../../src/data/v11PaymentOptions';
+import {createDisconnectedDemoRepository,type DemoActor} from '../../src/services/disconnectedDemoRepository';
 
 const paymentId='00000000-0000-4000-8000-000000009921';
 const allocationId='ws04-recipient-allocation-01';
@@ -16,16 +17,23 @@ for(const language of ['en','bn'] as const){
   test.skip(process.env.VITE_SUPABASE_DISABLED!=='true','Requires explicit disconnected demo mode.');
   const bn=language==='bn';
   const head=V11_PAYMENT_OPTIONS[0];
-  const transaction={
-   id:paymentId,payer:{kind:'account',id:'user1'},idempotencyKey:'ws04-local-correction-fixture',
-   reference,service:'INCOME_TAX',
+  const localStore=new Map<string,string>();
+  let currentActor:DemoActor={kind:'account',id:'user1'};
+  const repository=()=>createDisconnectedDemoRepository(
+   {getItem:key=>localStore.get(key)??null,setItem:(key,value)=>{localStore.set(key,value);}},
+   ()=>currentActor,true,()=>completedAt,()=>paymentId);
+  const transaction=repository().begin({idempotencyKey:'ws04-local-correction-fixture',reference,service:'INCOME_TAX',
    allocations:[{id:allocationId,recipient:'user2',headId:head.id,economicCode:head.economicCode,
-    assessmentYear:'2026-27',amountMinor:12345,zone:'Zone 7',circle:'Circle 11',range:'Range 4'}],
-   method:'BKASH',status:'COMPLETED',simulationOnly:true,totalMinor:12345,
-   createdAt,updatedAt:completedAt,completedAt
-  };
-  const intent={eventId:paymentId+':'+allocationId,originalReference:reference,targetAllocationId:allocationId,
+    assessmentYear:'2026-27',amountMinor:12345,zone:'Zone 7',circle:'Circle 11',range:'Range 4'}]},'BKASH');
+  repository().transition(transaction.id,'COMPLETED');
+  currentActor={kind:'account',id:'user2'};
+  const [notice]=repository().notices();
+  expect(notice?.transaction.id).toBe(paymentId);
+  expect(notice?.allocation.id).toBe(allocationId);
+  const intent={eventId:notice.eventId,originalReference:reference,targetAllocationId:allocationId,
    caseKind:'CORRECTION_REVIEW',createdAt:Date.now(),source:'local-demo'};
+  const repositoryState=localStore.get(storageKey);
+  if(!repositoryState)throw Error('Shared repository did not persist the synthetic correction fixture');
   const apiRequests:string[]=[];
   page.on('request',request=>{
    const path=new URL(request.url()).pathname;
@@ -33,14 +41,14 @@ for(const language of ['en','bn'] as const){
   });
   await page.route('**/functions/v1/**',route=>route.abort());
   await page.route('**/auth/v1/**',route=>route.abort());
-  await page.addInitScript(({transaction,intent,storageKey,intentKey})=>{
+  await page.addInitScript(({repositoryState,intent,storageKey,intentKey})=>{
    if(!sessionStorage.getItem('ws04-correction-fixture-initialized')){
     sessionStorage.setItem('ws04-correction-fixture-initialized','1');
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user2');
     sessionStorage.setItem(intentKey,JSON.stringify(intent));
-    localStorage.setItem(storageKey,JSON.stringify({version:1,transactions:[transaction],notices:[],cases:[]}));
+    localStorage.setItem(storageKey,repositoryState);
    }
-  },{transaction,intent,storageKey,intentKey});
+  },{repositoryState,intent,storageKey,intentKey});
   const url='/?action=corrections&originalReference='+encodeURIComponent(reference)+'&lang='+language;
   await page.goto(url);
   const form=page.getByTestId('correction-request-form');
@@ -68,6 +76,12 @@ for(const language of ['en','bn'] as const){
   expect(stored.cases).toHaveLength(1);
   const saved=stored.cases[0];
   expect(saved).toMatchObject({transactionId:paymentId,allocationId,reference,kind:'CORRECTION_REVIEW'});
+  const storedMap=new Map([[storageKey,JSON.stringify(stored)]]);
+  const savedRepository=createDisconnectedDemoRepository(
+   {getItem:key=>storedMap.get(key)??null,setItem:(key,value)=>{storedMap.set(key,value);}},
+   ()=>({kind:'account',id:'user2'}),true,()=>completedAt,()=>paymentId);
+  expect(savedRepository.cases()).toHaveLength(1);
+  expect(savedRepository.submitCase({transactionId:paymentId,allocationId,kind:'CORRECTION_REVIEW',reasonCode:saved.reasonCode,note:saved.note}).id).toBe(saved.id);
   const expectedDetails={proposedAY:proposedYear,proposedCircle:'Circle 42',proposedHeadCode:proposedHead};
   const legacyPrefix='SOHOJKOR-RECIPIENT-CORRECTION-V1:';
   let expectedRequestKey:string;
@@ -103,6 +117,11 @@ for(const language of ['en','bn'] as const){
   const retried=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}'),storageKey);
   expect(retried.cases).toHaveLength(1);
   expect(retried.cases[0].id).toBe(saved.id);
+  const retriedMap=new Map([[storageKey,JSON.stringify(retried)]]);
+  const retriedRepository=createDisconnectedDemoRepository(
+   {getItem:key=>retriedMap.get(key)??null,setItem:(key,value)=>{retriedMap.set(key,value);}},
+   ()=>({kind:'account',id:'user2'}),true,()=>completedAt,()=>paymentId);
+  expect(retriedRepository.cases()[0]?.id).toBe(saved.id);
   if(typeof saved.requestKey==='string'){
    expect(retried.cases[0].requestKey).toBe(expectedRequestKey);
    expect(retried.cases[0].recipientEventId).toBe(paymentId+':'+allocationId);

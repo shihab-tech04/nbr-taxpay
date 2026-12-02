@@ -20,14 +20,14 @@ export type DemoLocalTransaction=DemoLocalIntent&{
 };
 export type DemoLocalNotice={
   eventId:string;transaction:DemoLocalTransaction;allocation:DemoLocalAllocation;
-  isRead:boolean;isDismissed:boolean;
+  isRead:boolean;acknowledgedAt:string|null;isDismissed:boolean;dismissedAt:string|null;
 };
 export type DemoLocalCase={
   id:string;recipient:SimulationUser;transactionId:string;allocationId:string;
   reference:string;kind:'CORRECTION_REVIEW'|'UNSOLICITED_PAYMENT_REPORT';
   reasonCode:string;note:string;status:'SUBMITTED';createdAt:string;
 };
-type NoticeState={eventId:string;recipient:SimulationUser;isRead:boolean;isDismissed:boolean};
+type NoticeState={eventId:string;recipient:SimulationUser;isRead:boolean;acknowledgedAt:string|null;isDismissed:boolean;dismissedAt:string|null};
 type Store={version:1;transactions:DemoLocalTransaction[];notices:NoticeState[];cases:DemoLocalCase[]};
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 const KEY='sohojkor.disconnected-demo-repository.v1';
@@ -89,11 +89,19 @@ function load(storage:StoragePort):Store {
     const ownsNotice=(recipient:SimulationUser,eventId:string)=>s.transactions.some(tx=>
       tx.status==='COMPLETED'&&tx.allocations.some(l=>l.recipient===recipient&&noticeId(tx,l)===eventId));
     const seen=new Set<string>();
-    for(const n of s.notices){
+    s.notices=s.notices.map(raw=>{
+      // Version 1 records written before timestamps were added remain readable.
+      // Unknown historical timestamps stay null; future state changes record real clock values.
+      const n=raw as NoticeState&{acknowledgedAt?:unknown;dismissedAt?:unknown};
+      const acknowledgedAt=n.acknowledgedAt===undefined?null:n.acknowledgedAt;
+      const dismissedAt=n.dismissedAt===undefined?null:n.dismissedAt;
       if(!account(n.recipient)||!ownsNotice(n.recipient,n.eventId)||seen.has(n.eventId)||
-        typeof n.isRead!=='boolean'||typeof n.isDismissed!=='boolean')throw Error();
+        typeof n.isRead!=='boolean'||typeof n.isDismissed!=='boolean'||
+        acknowledgedAt!==null&&!timestamp(acknowledgedAt)||dismissedAt!==null&&!timestamp(dismissedAt)||
+        !n.isRead&&acknowledgedAt!==null||!n.isDismissed&&dismissedAt!==null)throw Error();
       seen.add(n.eventId);
-    }
+      return {...n,acknowledgedAt,dismissedAt} as NoticeState;
+    });
     const cases=new Set<string>();
     for(const c of s.cases){
       if(!token(c.id)||cases.has(c.id)||!account(c.recipient)||!timestamp(c.createdAt)||
@@ -149,7 +157,8 @@ export function createDisconnectedDemoRepository(storage:StoragePort,currentActo
       return s.transactions.filter(t=>t.status==='COMPLETED'&&!(t.payer.kind==='account'&&t.payer.id===recipient))
         .flatMap(t=>t.allocations.filter(l=>l.recipient===recipient).map(l=>{
           const eventId=noticeId(t,l),n=s.notices.find(n=>n.recipient===recipient&&n.eventId===eventId);
-          return {eventId,transaction:recipientProjection(t,recipient),allocation:l,isRead:n?.isRead??false,isDismissed:n?.isDismissed??false};
+          return {eventId,transaction:recipientProjection(t,recipient),allocation:l,isRead:n?.isRead??false,
+            acknowledgedAt:n?.acknowledgedAt??null,isDismissed:n?.isDismissed??false,dismissedAt:n?.dismissedAt??null};
         }));
     },
     setNoticeState(eventId:string,patch:{isRead?:boolean;isDismissed?:boolean}):void{
@@ -157,7 +166,12 @@ export function createDisconnectedDemoRepository(storage:StoragePort,currentActo
       if(!s.transactions.some(t=>t.status==='COMPLETED'&&!(t.payer.kind==='account'&&t.payer.id===recipient)&&t.allocations.some(l=>l.recipient===recipient&&noticeId(t,l)===eventId)))throw Error('Demo notice unavailable');
       if((patch.isRead!==undefined&&typeof patch.isRead!=='boolean')||(patch.isDismissed!==undefined&&typeof patch.isDismissed!=='boolean'))throw Error('Invalid demo notice state');
       const old=s.notices.find(n=>n.recipient===recipient&&n.eventId===eventId);
-      const next={eventId,recipient,isRead:patch.isRead??old?.isRead??false,isDismissed:patch.isDismissed??old?.isDismissed??false};
+      const now=time();
+      const isRead=patch.isRead??old?.isRead??false;
+      const isDismissed=patch.isDismissed??old?.isDismissed??false;
+      const next={eventId,recipient,isRead,
+        acknowledgedAt:patch.isRead===undefined?old?.acknowledgedAt??null:isRead?old?.acknowledgedAt??now:null,
+        isDismissed,dismissedAt:patch.isDismissed===undefined?old?.dismissedAt??null:isDismissed?old?.dismissedAt??now:null};
       s.notices=s.notices.filter(n=>!(n.recipient===recipient&&n.eventId===eventId));s.notices.push(next);save(s);
     },
     submitCase(input:{transactionId:string;allocationId:string;kind:DemoLocalCase['kind'];reasonCode:string;note:string}):DemoLocalCase{
