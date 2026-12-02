@@ -224,6 +224,8 @@ for(const language of ['en','bn'] as const){
     const paymentUpdates=page.getByRole('region',{name:language==='bn'?'পেমেন্ট হালনাগাদ':'Payment updates'});
     const authorizationRecords=authorizationUpdates.locator('table.taxpay-unified-table');
     const paymentRecords=paymentUpdates.locator('table.taxpay-unified-table');
+    const visiblePaymentRecords=info.project.name==='desktop-1280'
+      ?paymentRecords:paymentUpdates.locator('ul.taxpay-mobile-table-cards:visible');
     await expect(authorizationRecords).toHaveCount(1);
     await expect(paymentRecords).toHaveCount(1);
     await expect(authorizationRecords.locator('tbody tr')).toHaveCount(1);
@@ -234,7 +236,7 @@ for(const language of ['en','bn'] as const){
     await expect(paymentRecords.locator('thead th')).toHaveText(
       language==='bn'?['পেমেন্ট','রেফারেন্স','পরিমাণ','অবস্থা']
         :['Payment','Reference','Amount','Status']);
-    await expect(paymentRecords.getByText('৳2,345.67')).toBeVisible();
+    await expect(visiblePaymentRecords.getByText('৳2,345.67')).toBeVisible();
     const visibleRegister=info.project.name==='desktop-1280'
       ?authorizationRecords:authorizationUpdates.locator('ul.taxpay-mobile-table-cards:visible');
     await expect(visibleRegister.getByRole('button',{name:language==='bn'?'অনুমোদন দেখুন':'Review authorization'})).toBeVisible();
