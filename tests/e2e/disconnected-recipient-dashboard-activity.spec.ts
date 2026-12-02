@@ -65,8 +65,7 @@ for(const language of ['en','bn'] as const){
   await expect(recipientRow).toBeVisible();
   await recipientRow.click();
   const detail=page.getByRole('dialog').filter({hasText:reference});
-  await expect(detail.getByRole('button',{name:markReadLabel,exact:true})).toBeEnabled();
-  await detail.getByRole('button',{name:markReadLabel,exact:true}).click();
+  // Opening an unread register row acknowledges it; the detail modal then offers Mark as unread.
   await expect(detail.getByRole('button',{name:markUnreadLabel,exact:true})).toBeEnabled();
   const readState=await storedNotice();
   expect(readState?.isRead).toBe(true);
@@ -91,9 +90,9 @@ for(const language of ['en','bn'] as const){
   await expect(page.getByTestId('received-payment-card')).toHaveCount(0);
   const rowAfterUnread=dashboardAfterUnread.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
   await expect(rowAfterUnread).toBeVisible();
-  await rowAfterUnread.click();
-  const unreadDetail=page.getByRole('dialog').filter({hasText:reference});
-  await expect(unreadDetail.getByRole('button',{name:markReadLabel,exact:true})).toBeEnabled();
+  const unreadStateAfterReload=await storedNotice();
+  expect(unreadStateAfterReload?.isRead).toBe(false);
+  expect(unreadStateAfterReload?.isDismissed).toBe(true);
 
   await page.goto('/?action=history&lang='+language);
   const receivedTab=page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true});
