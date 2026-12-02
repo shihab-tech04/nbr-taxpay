@@ -19,3 +19,10 @@ test('preview sign-out does not add an email login or alter the frozen login for
   assert.match(login,/id="taxpayer-login-user-id"/);
   assert.match(login,/id="taxpayer-login-password"/);
 });
+
+test('Account Center uses the approved Logout label in English and Bengali',()=>{
+  const screen=readFileSync('src/components/screens/AccountCenter.tsx','utf8');
+  assert.match(screen,/logout:\s*'Logout'/);
+  assert.match(screen,/logout:\s*'লগআউট'/);
+  assert.doesNotMatch(screen,/logout:\s*'(?:Sign out|সাইন আউট)'/);
+});
