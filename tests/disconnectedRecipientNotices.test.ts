@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDisconnectedDemoRepository,type DemoActor} from '../src/services/disconnectedDemoRepository';
+import {projectDisconnectedRecipientNotice} from '../src/services/disconnectedRecipientNotices';
+import {groupReceivedPaymentNotificationCards} from '../src/services/receivedPaymentNotificationCards';
+import {V11_PAYMENT_OPTIONS} from '../src/data/v11PaymentOptions';
+
+test('local recipient projection uses shared repository, exact allocation, independent dismissal and read state',()=>{
+  const store=new Map<string,string>();
+  let actor:DemoActor={kind:'account',id:'user1'};
+  const repo=()=>createDisconnectedDemoRepository({getItem:k=>store.get(k)??null,setItem:(k,v)=>{store.set(k,v);}},()=>actor,true);
+  const head=V11_PAYMENT_OPTIONS[0];
+  const allocation=(id:string,recipient:'user2'|'user3',amountMinor:number)=>({id,recipient,headId:head.id,economicCode:head.economicCode,assessmentYear:'2026-27',amountMinor,zone:null,circle:null,range:null});
+  const tx=repo().begin({idempotencyKey:'recipient-projection-test',reference:'DEMO-RECIPIENT-01',service:'INCOME_TAX',allocations:[allocation('a','user2',700),allocation('b','user3',900)]},'BKASH');
+  repo().transition(tx.id,'COMPLETED');
+  actor={kind:'account',id:'user2'};
+  const notices=repo().notices();
+  assert.equal(notices.length,1);
+  const project=()=>repo().notices().map(n=>projectDisconnectedRecipientNotice('user2',n));
+  const [row]=project();
+  assert.equal(row.amountMinor,700);
+  assert.equal(row.allocationId,'a');
+  assert.equal(row.serviceCode,head.category);
+  assert.equal(row.isRead,false);
+  assert.equal(groupReceivedPaymentNotificationCards(project())[0].amountMinor,700n);
+  assert.throws(()=>projectDisconnectedRecipientNotice('user3',notices[0]));
+  repo().setNoticeState(row.eventId,{isDismissed:true});
+  assert.equal(project()[0].isRead,false);
+  assert.equal(groupReceivedPaymentNotificationCards(project()).length,0);
+  repo().setNoticeState(row.eventId,{isRead:true});
+  assert.equal(project()[0].isRead,true);
+  assert.equal(project()[0].acknowledgedAt,null);
+  repo().setNoticeState(row.eventId,{isRead:false});
+  assert.equal(project()[0].isDismissed,true);
+  actor={kind:'account',id:'user3'};
+  assert.throws(()=>repo().setNoticeState(row.eventId,{isRead:true}));
+});

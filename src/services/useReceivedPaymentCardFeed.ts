@@ -1,3 +1,4 @@
+import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState} from './disconnectedRecipientNotices';
 import {useEffect,useRef,useState} from 'react';
 import {listAccountReceivedPayments,acknowledgeAccountReceivedPayment} from './accountReceivedPaymentNotices';
 import {listReceivedPaymentNotices,acknowledgeReceivedPaymentNotice} from './demoReceivedPaymentNotices';
@@ -10,12 +11,15 @@ type Snapshot={key:string;cards:ReceivedPaymentCard[]};
 // Explicit rollout gate: enable only with the corresponding SQL and Edge
 // version. Once enabled, never fall back to legacy ACK on a failed request.
 const independent=import.meta.env.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
+const local=(kind:Kind)=>kind==='preview'&&disconnectedRecipientMode();
 const read=async(kind:Kind,owner:string)=>{
+  if(local(kind))return readDisconnectedRecipientNotices(owner);
   const rows=independent?await listReceivedNoticeState(kind,owner):
     kind==='auth'?await listAccountReceivedPayments(owner):await listReceivedPaymentNotices(owner);
   return kind==='preview'?completedPreviewPaymentNotices(rows):rows;
 };
 const ack=async(kind:Kind,owner:string,event:string)=>{
+  if(local(kind)){setDisconnectedRecipientNoticeState(owner,event,{isDismissed:true});return;}
   if(independent){await changeReceivedNoticeState(kind,owner,'dismiss',event);return;}
   if(kind==='auth')await acknowledgeAccountReceivedPayment(owner,event);
   else await acknowledgeReceivedPaymentNotice(owner,event);
@@ -65,7 +69,7 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
     await ack(kind,owner,event);
    }
    const rows=await read(kind,owner);
-   const remaining=new Set(rows.filter(row=>independent?('isDismissed' in row&&row.isDismissed===true):row.isRead).map(row=>row.eventId));
+   const remaining=new Set(rows.filter(row=>(local(kind)||independent)?('isDismissed' in row&&row.isDismissed===true):row.isRead).map(row=>row.eventId));
    if(events.some(event=>!remaining.has(event)))throw Error('Acknowledgment not verified');
    if(stillActive()){
     setSnapshot({key,cards:groupReceivedPaymentNotificationCards(rows)});

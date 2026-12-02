@@ -1,3 +1,4 @@
+import {disconnectedRecipientMode} from '../../services/disconnectedRecipientNotices';
 import React,{useEffect,useState} from 'react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {AuthenticatedReceivedPaymentPopup} from './AuthenticatedReceivedPaymentPopup';
@@ -27,7 +28,7 @@ export function AuthorizationRequestPopup(){
   const [code,setCode]=useState<string|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const feed=useReceivedPaymentCardFeed('preview',actor??null,import.meta.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED==='true',language);
+  const feed=useReceivedPaymentCardFeed('preview',actor??null,(disconnectedRecipientMode()||import.meta.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED==='true'),language);
   const [receivedError,setReceivedError]=useState('');
   const [welcomeOwner,setWelcomeOwner]=useState<string|null>(null);
   useEffect(()=>{
@@ -39,7 +40,7 @@ export function AuthorizationRequestPopup(){
     catch{setWelcomeOwner(null);}
   },[actor]);
   useEffect(()=>{
-    if(!actor)return;
+    if(!actor||disconnectedRecipientMode())return;
     let active=true;
     const poll=async()=>{
       try{
