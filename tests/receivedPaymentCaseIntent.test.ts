@@ -68,3 +68,30 @@ test('recipient-only report bypasses payer claims only for same notice reference
   assert.equal(receivedAllocationForReference(null,'TPAY-REF-123456'),null);
   assert.equal(receivedAllocationForReference({...intent,targetAllocationId:null},'TPAY-REF-123456'),null);
 });
+
+
+test('explicit disconnected case hints preserve the immutable allocation ID without pretending it is a hosted position',()=>{
+  const local={...notice,allocationId:'allocation-f4:head-125',eventId:paymentId+':allocation-f4:head-125'};
+  for(const kind of ['CORRECTION_REVIEW','UNSOLICITED_PAYMENT_REPORT'] as const){
+    const hint=buildReceivedPaymentCaseIntent(local,kind,100_000,'local-demo');
+    assert.equal(hint.source,'local-demo');
+    assert.equal(hint.targetAllocationId,local.allocationId);
+    assert.equal(hint.eventId,local.eventId);
+    assert.equal(hint.originalReference,local.receiptReference);
+    assert.equal(isValidReceivedPaymentCaseIntent(hint,100_001,'local-demo'),true);
+    assert.equal(isValidReceivedPaymentCaseIntent(hint,100_001),false);
+    assert.equal(receivedAllocationForReference(hint,local.receiptReference),null);
+    assert.throws(()=>buildReceivedPaymentCaseIntent(local,kind,100_000));
+    assert.equal(isValidReceivedPaymentCaseIntent({...hint,targetAllocationId:'another-allocation'},100_001,'local-demo'),false);
+    assert.equal(isValidReceivedPaymentCaseIntent(hint,100_000+30*60*1000+1,'local-demo'),false);
+  }
+});
+
+test('local intent rejects mismatched parent, missing stable allocation and missing exact reference; hosted hints remain hosted only',()=>{
+  const local={...notice,allocationId:'local-head',eventId:paymentId+':local-head'};
+  assert.throws(()=>buildReceivedPaymentCaseIntent({...local,eventId:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:local-head'},'CORRECTION_REVIEW',100_000,'local-demo'));
+  assert.throws(()=>buildReceivedPaymentCaseIntent({...local,allocationId:null},'CORRECTION_REVIEW',100_000,'local-demo'));
+  assert.throws(()=>buildReceivedPaymentCaseIntent({...local,receiptReference:null},'CORRECTION_REVIEW',100_000,'local-demo'));
+  const hosted=buildReceivedPaymentCaseIntent(notice,'CORRECTION_REVIEW',100_000);
+  assert.equal(isValidReceivedPaymentCaseIntent(hosted,100_001,'local-demo'),false);
+});
