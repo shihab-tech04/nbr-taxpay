@@ -36,7 +36,7 @@ test('user6 sees stored advance-tax installments and matching SQL profile', asyn
   await expect(profile).toContainText('Account: user6');
   await expect(profile.locator('[data-profile-field="tin"]')).toContainText('Not available');
   await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
-  await expect(profile.locator('[data-profile-field]')).toHaveCount(21);
+  await expect(profile.locator('[data-profile-field]')).toHaveCount(22);
   await expect(profile.getByTestId('profile-jurisdiction-card')).toHaveCount(0);
   await expect(profile).not.toContainText('6666666666666');
 });
@@ -57,7 +57,7 @@ test('user8 begins with no saved activity or personal tax profile; user6 data st
   await expect(profile).toContainText('Account: user8');
   await expect(profile.locator('[data-profile-field="tin"]')).toContainText('Not available');
   await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
-  await expect(profile.locator('[data-profile-field]')).toHaveCount(21);
+  await expect(profile.locator('[data-profile-field]')).toHaveCount(22);
   await expect(profile.getByTestId('profile-personal-card')).toBeVisible();
   await expect(profile.getByText('Payment Exception 08')).toHaveCount(0);
   await expect(profile).not.toContainText('6666666666666');

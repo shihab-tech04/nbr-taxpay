@@ -20,7 +20,10 @@ export function savedTinFromBeneficiary(value:string):string|null{
   const match=/^SAVED_TIN:([0-9]{12,13})$/.exec(value);
   return match?.[1]??null;
 }
-export function transactionBeneficiaryFallback(value:string,language:'en'|'bn'){
+export function transactionBeneficiaryFallback(value:unknown,language:'en'|'bn'){
+  // Historical allocations may have no resolved identity. Retain the allocation
+  // and amount without inventing a person or disclosing another account's TIN.
+  if(typeof value!=='string'||!value.trim())return language==='bn'?'উপকারভোগীর তথ্য নেই':'Beneficiary not recorded';
   const tin=savedTinFromBeneficiary(value);
   return tin?(language==='bn'?'করদাতা ':'Taxpayer ')+maskTransactionTin(tin):maskTransactionName(value);
 }
@@ -31,4 +34,12 @@ export function ledgerDisplayParties(event:{sourceCode?:string;source:string;tax
   const taxpayer=event.taxpayerName||event.taxpayerTin?[{name:event.taxpayerName||(language==='bn'?'করদাতা':'Taxpayer'),tin:event.taxpayerTin}]:[];
   if(event.sourceCode)return {by:taxpayer,for:[{name:event.source}]};
   return {by:event.payerName||event.payerTin?[{name:event.payerName||(language==='bn'?'পরিশোধকারী':'Payer'),tin:event.payerTin}]:[],for:taxpayer};
+}
+
+/** Keep only recorded year values in filter options; missing years remain on the original allocation. */
+export function recordedTransactionYears(values:readonly unknown[]):string[]{
+  return [...new Set(values.filter((value):value is string=>typeof value==='string'&&value.trim().length>0))].sort((a,b)=>b.localeCompare(a));
+}
+export function transactionYearLabel(value:unknown,language:'en'|'bn'):string{
+  return typeof value==='string'&&value.trim()?value:language==='bn'?'করবর্ষের তথ্য নেই':'Assessment year not recorded';
 }

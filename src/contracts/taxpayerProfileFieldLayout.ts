@@ -56,6 +56,7 @@ export const TAXPAYER_PROFILE_DISPLAY_LAYOUT={
   identity:TAXPAYER_PROFILE_LAYOUT.identity,
   summary:[...TAXPAYER_PROFILE_LAYOUT.summary.slice(0,2),
     ['taxesZone',['Tax Zone','কর অঞ্চল'],'certificate'],
+    ['taxesRange',['Tax Range','কর রেঞ্জ'],'tin_profile'],
     ...TAXPAYER_PROFILE_LAYOUT.summary.slice(2)],
   personal:TAXPAYER_PROFILE_LAYOUT.personal,
   contact:TAXPAYER_PROFILE_LAYOUT.contact,

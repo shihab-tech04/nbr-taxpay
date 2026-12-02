@@ -49,11 +49,13 @@ export type FrequentHeadHistory = {
   createdAt: string;
   allocations: readonly unknown[];
 };
-export function rankFrequentTaxHeadIds(
+export type FrequentTaxHead = {headId:number;lastUsedAt:string};
+
+export function rankFrequentTaxHeads(
   transactions: readonly FrequentHeadHistory[],
   catalogue: ReadonlyMap<number, string>,
   limit = 5,
-): number[] {
+): FrequentTaxHead[] {
   if (!Number.isInteger(limit) || limit < 1) return [];
   const counts = new Map<number, {count:number;last:number}>();
   let completed = 0;
@@ -78,5 +80,10 @@ export function rankFrequentTaxHeadIds(
   }
   if (completed < 2) return [];
   return [...counts].sort((a,b)=>b[1].count-a[1].count || b[1].last-a[1].last || a[0]-b[0])
-    .slice(0,Math.min(5,limit)).map(([id])=>id);
+    .slice(0,Math.min(5,limit)).map(([headId,meta])=>({headId,lastUsedAt:new Date(meta.last).toISOString()}));
+}
+
+/** Compatibility for existing callers that only need exact head IDs. */
+export function rankFrequentTaxHeadIds(transactions:readonly FrequentHeadHistory[],catalogue:ReadonlyMap<number,string>,limit=5):number[]{
+  return rankFrequentTaxHeads(transactions,catalogue,limit).map(head=>head.headId);
 }
