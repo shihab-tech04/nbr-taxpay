@@ -3,9 +3,8 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { expect, test, type Page } from '@playwright/test';
 
 async function openReview(page: Page, category = 'Tax with Return') {
-  // This is the disconnected browser/UI suite. Verify the request payload while
-  // avoiding hosted synthetic writes; separate disposable-SQL E2E tests cover
-  // actual TaxPay → Office persistence, acknowledgments and notification delivery.
+  // The payment route is a Playwright-only stub at the reserved `.invalid`
+  // endpoint; this checks the browser payload without hosted synthetic writes.
   await mockSubmittedPaymentSqlReadback(page);
   await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
@@ -14,7 +13,7 @@ async function openReview(page: Page, category = 'Tax with Return') {
     };
     expect(request.amountMinor).toBe(1250000);
     expect(request.sessionId).toMatch(/^[0-9a-f-]{36}$/i);
-    expect(request.origin).toBe('QA_BROWSER');
+    expect(request.origin).toBe('TAXPAY_UI');
     expect(request.service).toBe(category === 'Tax with Return' ? 'TAX_WITH_RETURN' : 'OTHER_TAX_PAYMENT');
     await route.fulfill({
       status: 200, contentType: 'application/json',

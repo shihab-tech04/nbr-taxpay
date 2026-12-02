@@ -98,7 +98,9 @@ function localAuthorizationAction(actor:DemoUserId,action:AuthorizationAction,
     }
     case 'delete':{
       if(!record||![record.payerId,record.taxpayerId].includes(actor))throw Error('Authorization record unavailable.');
-      save(cancelDemoAuthorization(records,actor,record.id),record.id,null);
+      const cancelled=cancelDemoAuthorization(records,actor,record.id);
+      save(cancelled.map(row=>row.id!==record.id?row:{...row,
+        deletedBy:[...new Set([...(row.deletedBy??[]),actor])]}),record.id,null);
       break;
     }
   }

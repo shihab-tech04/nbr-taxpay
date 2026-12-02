@@ -72,8 +72,16 @@ test('in-app notice fails closed if stored payment amount cannot be verified',as
   test.skip(info.project.name!=='mobile-375','Session-notice regression on mobile layout');
   const noRemote=await mockSessionNotifications(page,null);
   await page.goto('/?action=notifications');
-  await expect(page.getByRole('alert')).toContainText('Could not verify the amount');
-  await expect(page.getByText(/Amount:/)).toHaveCount(0);
+  if(disconnected){
+    // The browser-only repository cannot contain a corrupt SQL row. With no
+    // local source transaction, it must show no session payment notification.
+    await expect(page.getByRole('heading',{name:'Payment notifications'})).toBeVisible();
+    await expect(page.getByText('No notifications yet.')).toBeVisible();
+    await expect(page.getByText(/Amount:/)).toHaveCount(0);
+  }else{
+    await expect(page.getByRole('alert')).toContainText('Could not verify the amount');
+    await expect(page.getByText(/Amount:/)).toHaveCount(0);
+  }
   expect(noRemote()).toBe(0);
 });
 
@@ -104,9 +112,11 @@ test('preview account notifications show only the payer’s recorded simulation 
   });
   await page.goto('/?action=notifications');
   await expect(page.getByRole('heading',{name:'Payment updates'})).toBeVisible();
-  await expect(page.getByText('৳2,345.67').filter({visible:true})).toBeVisible();
-  await expect(page.getByText('৳9,999.99')).toHaveCount(0);
-  await expect(page.getByText('No funds transferred or tax credit issued.',{exact:false})).toBeVisible();
+  const paymentUpdates=page.getByRole('region',{name:'Payment updates'});
+  const payerRecords=paymentUpdates.getByRole('list',{name:'Recorded payment updates'});
+  await expect(payerRecords.getByText('৳2,345.67')).toBeVisible();
+  await expect(paymentUpdates.getByText('৳9,999.99')).toHaveCount(0);
+  await expect(paymentUpdates.getByText('No funds transferred or tax credit issued.',{exact:false})).toBeVisible();
   expect(noRemote()).toBe(0);
 });
 
@@ -210,42 +220,49 @@ for(const language of ['en','bn'] as const){
   test('notification registers preserve actions, filters, amounts and mobile containment in '+language,async({page},info)=>{
     const noRemote=await mockNotificationRegisters(page,language);
     await page.goto('/?action=notifications&lang='+language);
-    const records=page.locator('table.taxpay-unified-table');
-    await expect(records).toHaveCount(2);
-    await expect(records.first().locator('tbody tr')).toHaveCount(1);
-    await expect(records.last().locator('tbody tr')).toHaveCount(1);
-    await expect(records.first().locator('thead th')).toHaveText(
+    const authorizationUpdates=page.getByRole('region',{name:language==='bn'?'অনুমোদনের হালনাগাদ':'Authorization updates'});
+    const paymentUpdates=page.getByRole('region',{name:language==='bn'?'পেমেন্ট হালনাগাদ':'Payment updates'});
+    const authorizationRecords=authorizationUpdates.locator('table.taxpay-unified-table');
+    const paymentRecords=paymentUpdates.locator('table.taxpay-unified-table');
+    await expect(authorizationRecords).toHaveCount(1);
+    await expect(paymentRecords).toHaveCount(1);
+    await expect(authorizationRecords.locator('tbody tr')).toHaveCount(1);
+    await expect(paymentRecords.locator('tbody tr')).toHaveCount(1);
+    await expect(authorizationRecords.locator('thead th')).toHaveText(
       language==='bn'?['অনুমোদন','অবস্থা','অনুরোধের সময়','কার্যক্রম']
         :['Authorization','Status','Requested','Actions']);
-    await expect(records.last().locator('thead th')).toHaveText(
+    await expect(paymentRecords.locator('thead th')).toHaveText(
       language==='bn'?['পেমেন্ট','রেফারেন্স','পরিমাণ','অবস্থা']
         :['Payment','Reference','Amount','Status']);
-    await expect(page.getByText('৳2,345.67').filter({visible:true})).toBeVisible();
+    await expect(paymentUpdates.getByRole('list',{name:'Recorded payment updates'}).getByText('৳2,345.67')).toBeVisible();
     const visibleRegister=info.project.name==='desktop-1280'
-      ?records.first():page.locator('ul.taxpay-mobile-table-cards:visible').first();
+      ?authorizationRecords:authorizationUpdates.locator('ul.taxpay-mobile-table-cards:visible');
     await expect(visibleRegister.getByRole('button',{name:language==='bn'?'অনুমোদন দেখুন':'Review authorization'})).toBeVisible();
 
     const authSearch=page.getByRole('searchbox',{name:language==='bn'?'অনুমোদন খুঁজুন':'Search authorizations'});
     await authSearch.fill('no-match-999');
-    await expect(records).toHaveCount(1);
+    await expect(authorizationRecords).toHaveCount(0);
     await page.getByRole('button',{name:language==='bn'?'ফিল্টার মুছুন':'Clear filters'}).click();
-    await expect(records).toHaveCount(2);
+    await expect(authorizationRecords).toHaveCount(1);
 
     const paymentSearch=page.getByRole('searchbox',{name:language==='bn'?'পেমেন্টের হালনাগাদ খুঁজুন':'Search payment updates'});
     await paymentSearch.fill('no-match-999');
-    await expect(records).toHaveCount(1);
+    await expect(paymentRecords).toHaveCount(0);
     await page.getByRole('button',{name:language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}).click();
-    await expect(records).toHaveCount(2);
+    await expect(paymentRecords).toHaveCount(1);
 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     if(info.project.name==='desktop-1280'){
-      await expect(records.first()).toBeVisible();
-      await expect(records.first().locator('tbody tr td')).toHaveCount(4);
+      await expect(authorizationRecords).toBeVisible();
+      await expect(authorizationRecords.locator('tbody tr td')).toHaveCount(4);
     }else{
-      await expect(records.first()).toBeHidden();
-      const cards=page.locator('ul.taxpay-mobile-table-cards:visible');
-      await expect(cards).toHaveCount(2);
-      await expect(cards.first().locator('li')).toHaveCount(1);
+      await expect(authorizationRecords).toBeHidden();
+      const authorizationCards=authorizationUpdates.locator('ul.taxpay-mobile-table-cards:visible');
+      const paymentCards=paymentUpdates.locator('ul.taxpay-mobile-table-cards:visible');
+      await expect(authorizationCards).toHaveCount(1);
+      await expect(paymentCards).toHaveCount(1);
+      await expect(authorizationCards.locator('li')).toHaveCount(1);
+      await expect(paymentCards.locator('li')).toHaveCount(1);
     }
     expect(noRemote()).toBe(0);
   });

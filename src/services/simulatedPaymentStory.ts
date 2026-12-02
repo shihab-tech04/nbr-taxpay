@@ -269,6 +269,7 @@ export type StoryPaymentNotice = {
 };
 export async function getStoryNotices(): Promise<StoryPaymentNotice[]> {
   if(disconnectedDemoModeEnabled()){
+    if(!currentDisconnectedDemoActor())return [];
     return disconnectedRepository().payerHistory().filter(transaction=>transaction.status==='COMPLETED')
       .map(transaction=>({
         id:`local:${transaction.id}`,
@@ -291,6 +292,7 @@ export type StorySessionPayment={
 };
 export async function getStorySessionPayments():Promise<StorySessionPayment[]>{
   if(disconnectedDemoModeEnabled()){
+    if(!currentDisconnectedDemoActor())return [];
     return disconnectedRepository().payerHistory().filter(transaction=>transaction.status==='COMPLETED')
       .map(transaction=>({
         id:transaction.id,

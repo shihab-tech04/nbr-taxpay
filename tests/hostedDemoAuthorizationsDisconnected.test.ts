@@ -39,6 +39,12 @@ test('disconnected authorization keeps the existing accept-and-confirm roles wit
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user2');
     const revoked=await performHostedAuthorization('user2','revoke',{id:requested.id});
     assert.equal(revoked.status,'REVOKED');
+    await performHostedAuthorization('user2','delete',{id:requested.id});
+    assert.equal((await getHostedAuthorizations('user2')).some(row=>row.id===requested.id),false);
+
+    sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
+    const retainedAudit=(await getHostedAuthorizations('user1')).find(row=>row.id===requested.id);
+    assert.equal(retainedAudit?.status,'REVOKED');
     assert.deepEqual(calls,[]);
   }finally{
     globalThis.fetch=oldFetch;

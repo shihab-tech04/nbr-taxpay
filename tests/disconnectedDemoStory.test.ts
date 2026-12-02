@@ -92,11 +92,12 @@ test('explicit offline payment stays local and supports exact recipient correcti
     assert.equal(report.localOnly,true);assert.equal(report.caseKind,'UNSOLICITED_PAYMENT_REPORT');
     assert.equal((await listPreviewCorrections()).length,2);
 
-    sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     const receipt=await getConfirmedReceipt(ack.id);
     assert.equal(receipt.isSimulatedDemo,true);assert.equal(receipt.totalAmount,123.45);
     assert.equal(receipt.challanNo,'SIM-OFFLINE-1');
     assert.equal(paymentStatusLabel(receipt.treasuryStatus,'en',true),'Payment record saved');
+    // The recipient was selected above; restore the paying profile before testing its private receipt lookup.
+    sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     const profileMatch=await findProfileReceiptByReference('SIM-OFFLINE-1','01712345678');
     assert.equal(profileMatch.checked,true);assert.equal(profileMatch.receipt?.challanNo,'SIM-OFFLINE-1');
     const wrongProfileMobile=await findProfileReceiptByReference('SIM-OFFLINE-1','01700000000');

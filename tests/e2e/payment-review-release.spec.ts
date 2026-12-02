@@ -162,7 +162,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
     const payload = route.request().postDataJSON() as {
       origin?: string; service?: string; amountMinor?: number; sessionId?: string;
     };
-    expect(payload.origin).toBe('QA_BROWSER');
+    expect(payload.origin).toBe(disconnected?'QA_BROWSER':'TAXPAY_UI');
     expect(payload.service).toBe('TAX_WITH_RETURN');
     expect(payload.amountMinor).toBe(1500000);
     expect(payload.sessionId).toMatch(/^[0-9a-f-]{36}$/i);
@@ -232,6 +232,8 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await page.getByRole('button', { name: /১৫,০০০ পরিশোধ করুন/ }).click();
   await expect(page.getByRole('heading', { name: 'পেমেন্ট রেকর্ড সংরক্ষিত' })).toBeVisible({ timeout: 12000 });
   if(disconnected){
+    await expect(page.getByText('অফিস সমন্বয় এখনো অপেক্ষমাণ। একই অনুরোধ দিয়ে আবার চেষ্টা করুন।')).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'অফিস সমন্বয় আবার চেষ্টা'})).toHaveCount(0);
     expect(paymentPosts).toBe(0);
     expect(paymentReadbacks).toBe(0);
     expect(noRemote()).toBe(0);
@@ -310,7 +312,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     const payload = route.request().postDataJSON() as { origin?: string; service?: string; amountMinor?: number; sessionId?: string };
-    expect(payload.origin).toBe('QA_BROWSER');
+    expect(payload.origin).toBe(disconnected?'QA_BROWSER':'TAXPAY_UI');
     expect(payload.service).toBe('TAX_WITH_RETURN');
     expect(payload.amountMinor).toBe(2500000);
     expect(payload.sessionId).toMatch(/^[0-9a-f-]{36}$/i);
@@ -357,6 +359,11 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   await expect(services).toBeVisible();
   await expect(services.getByRole('radio', { name: 'My tax liability' })).toHaveCount(0);
   await services.locator('#guest-tin').fill(disconnected?'111111111111':'123456789012');
+  if(disconnected){
+    const taxpayerLookup=services.locator('.payment-identity__tin');
+    await taxpayerLookup.getByRole('button',{name:'Search',exact:true}).click();
+    await expect(taxpayerLookup.locator('.taxpayer-tin-lookup__result-card')).toBeVisible();
+  }
   await services.locator('#guest-phone').fill('01712345678');
   await services.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   // On mobile the full calculation is intentionally collapsed in the sticky

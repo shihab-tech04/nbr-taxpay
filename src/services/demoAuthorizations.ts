@@ -16,6 +16,7 @@ export type DemoAuthorization = {
   revokedAt: number | null;
   codeSentAt?:number|null;
   codeResends?:number;
+  /** Actors who hid the preserved demo audit row from their own request list. */
   deletedBy?:DemoUserId[];
 };
 
@@ -36,7 +37,7 @@ const isRecord = (v: unknown): v is DemoAuthorization => {
     typeof r.attempts === 'number' && (r.revokedAt === null || typeof r.revokedAt === 'number')&&
     (r.codeSentAt===undefined||r.codeSentAt===null||typeof r.codeSentAt==='number')&&
     (r.codeResends===undefined||Number.isSafeInteger(r.codeResends)&&r.codeResends>=0)&&
-    (r.deletedBy===undefined||Array.isArray(r.deletedBy)&&r.deletedBy.every(isId)&&new Set(r.deletedBy).size===r.deletedBy.length);
+    (r.deletedBy===undefined||(Array.isArray(r.deletedBy)&&r.deletedBy.every(isId)&&new Set(r.deletedBy).size===r.deletedBy.length));
 };
 
 export function effectiveAuthorizationStatus(record: DemoAuthorization, now = Date.now()): DemoAuthorizationStatus | 'EXPIRED' {
@@ -134,9 +135,11 @@ export function cancelDemoAuthorization(records:DemoAuthorization[],actorId:Demo
  if(!record||![record.payerId,record.taxpayerId].includes(actorId))
   throw Error('This authorization cannot be removed.');
  return records.map(item=>item.id!==recordId?item:{...item,
-  status:item.status==='ACTIVE'?'REVOKED':'CANCELLED',
+  status:item.status==='ACTIVE'?'REVOKED':
+   item.status==='PENDING'||item.status==='CODE_ISSUED'?'CANCELLED':item.status,
   deletedBy:[...new Set([...(item.deletedBy??[]),actorId])],
-  ...(item.status==='ACTIVE'?{revokedAt:now}:{consentCode:'000000'})});
+  ...(item.status==='ACTIVE'?{revokedAt:now}:{}),
+  ...(item.status==='PENDING'||item.status==='CODE_ISSUED'?{consentCode:'000000'}:{})});
 }
 
 // Browser storage is used only to let user1–user30 demonstrate switching roles
