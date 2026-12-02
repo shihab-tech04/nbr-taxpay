@@ -2,18 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDisconnectedDemoRepository,type DemoActor} from '../src/services/disconnectedDemoRepository';
 import {buildDisconnectedRecipientCorrectionSelection,decodeDisconnectedRecipientCorrectionNote,
-  disconnectedRecipientCaseRequestKey,encodeDisconnectedRecipientCorrectionNote,projectDisconnectedRecipientNotice} from '../src/services/disconnectedRecipientNotices';
+  disconnectedRecipientCaseRequestKey,encodeDisconnectedRecipientCorrectionNote,projectDisconnectedRecipientCases,
+  projectDisconnectedRecipientNotice} from '../src/services/disconnectedRecipientNotices';
 import type {ReceivedPaymentCaseIntent} from '../src/services/receivedPaymentCaseIntent';
 import {groupReceivedPaymentNotificationCards} from '../src/services/receivedPaymentNotificationCards';
 import {V11_PAYMENT_OPTIONS} from '../src/data/v11PaymentOptions';
-import {projectDisconnectedRecipientCases} from '../src/services/disconnectedRecipientNotices';
 
 test('local recipient projection uses shared repository, exact allocation, independent dismissal and read state',()=>{
   const store=new Map<string,string>();
   let actor:DemoActor={kind:'account',id:'user1'};
-  let tick=0;
-  const repo=()=>createDisconnectedDemoRepository({getItem:k=>store.get(k)??null,setItem:(k,v)=>{store.set(k,v);}},()=>actor,true,
-    ()=>new Date(Date.UTC(2026,11,2,8,tick++)).toISOString());
+  let now='2026-12-02T08:00:00.000Z';
+  const repo=()=>createDisconnectedDemoRepository({getItem:k=>store.get(k)??null,setItem:(k,v)=>{store.set(k,v);}},()=>actor,true,()=>now);
   const head=V11_PAYMENT_OPTIONS[0];
   const allocation=(id:string,recipient:'user2'|'user3',amountMinor:number)=>({id,recipient,headId:head.id,economicCode:head.economicCode,assessmentYear:'2026-27',amountMinor,zone:null,circle:null,range:null});
   const tx=repo().begin({idempotencyKey:'recipient-projection-test',reference:'DEMO-RECIPIENT-01',service:'INCOME_TAX',allocations:[allocation('a','user2',700),allocation('b','user3',900)]},'BKASH');
@@ -29,19 +28,32 @@ test('local recipient projection uses shared repository, exact allocation, indep
   assert.equal(row.isRead,false);
   assert.equal(row.acknowledgedAt,null);
   assert.equal(row.dismissedAt,null);
+  const stamped={...notices[0],isRead:true,isDismissed:true,
+    acknowledgedAt:'2026-12-02T08:00:00.000Z',dismissedAt:'2026-12-02T08:05:00.000Z'};
+  const projected=projectDisconnectedRecipientNotice('user2',stamped);
+  assert.equal(projected.acknowledgedAt,'2026-12-02T08:00:00.000Z');
+  assert.equal(projected.dismissedAt,'2026-12-02T08:05:00.000Z');
+  assert.equal(projectDisconnectedRecipientNotice('user2',{...stamped,isRead:false}).acknowledgedAt,null);
+  assert.equal(projectDisconnectedRecipientNotice('user2',{...stamped,isDismissed:false}).dismissedAt,null);
   assert.equal(groupReceivedPaymentNotificationCards(project())[0].amountMinor,700n);
   assert.throws(()=>projectDisconnectedRecipientNotice('user3',notices[0]));
+  now='2026-12-02T08:05:00.000Z';
   repo().setNoticeState(row.eventId,{isDismissed:true});
-  const dismissedAt=project()[0].dismissedAt;
-  assert.equal(project()[0].isRead,false);
-  assert.equal(project()[0].acknowledgedAt,null);
+  const dismissedNotice=project()[0];
+  const dismissedAt=dismissedNotice.dismissedAt;
+  assert.equal(dismissedNotice.isRead,false);
+  assert.equal(dismissedNotice.acknowledgedAt,null);
   assert.equal(typeof dismissedAt,'string');
+  assert.equal(dismissedAt,now);
   assert.equal(groupReceivedPaymentNotificationCards(project()).length,0);
+  now='2026-12-02T08:10:00.000Z';
   repo().setNoticeState(row.eventId,{isRead:true});
   const readNotice=project()[0];
   assert.equal(readNotice.isRead,true);
   assert.equal(typeof readNotice.acknowledgedAt,'string');
+  assert.equal(readNotice.acknowledgedAt,now);
   assert.equal(readNotice.dismissedAt,dismissedAt);
+  now='2026-12-02T08:15:00.000Z';
   repo().setNoticeState(row.eventId,{isRead:false});
   const unreadNotice=project()[0];
   assert.equal(unreadNotice.isDismissed,true);

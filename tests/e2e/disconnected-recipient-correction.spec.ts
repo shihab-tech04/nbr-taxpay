@@ -81,7 +81,10 @@ for(const language of ['en','bn'] as const){
    {getItem:key=>storedMap.get(key)??null,setItem:(key,value)=>{storedMap.set(key,value);}},
    ()=>({kind:'account',id:'user2'}),true,()=>completedAt,()=>paymentId);
   expect(savedRepository.cases()).toHaveLength(1);
-  expect(savedRepository.submitCase({transactionId:paymentId,allocationId,kind:'CORRECTION_REVIEW',reasonCode:saved.reasonCode,note:saved.note}).id).toBe(saved.id);
+  expect(savedRepository.submitCase({transactionId:paymentId,allocationId,kind:'CORRECTION_REVIEW',reasonCode:saved.reasonCode,note:saved.note,
+   ...(typeof saved.requestKey==='string'?{requestKey:saved.requestKey}:{}),
+   ...(typeof saved.recipientEventId==='string'?{recipientEventId:saved.recipientEventId}:{}),
+   ...(saved.details&&typeof saved.details==='object'?{details:saved.details}:{})}).id).toBe(saved.id);
   const expectedDetails={proposedAY:proposedYear,proposedCircle:'Circle 42',proposedHeadCode:proposedHead};
   const legacyPrefix='SOHOJKOR-RECIPIENT-CORRECTION-V1:';
   let expectedRequestKey:string;

@@ -1275,18 +1275,19 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       if (createdReceipt?.paymentTransactionId !== confirmed.id) addPaymentReceipt(settledReceipt);
       setAttemptReceipt(settledReceipt);
       setCreatedReceipt(settledReceipt);
-      setOfficeMirrorPending(!confirmed.mirrored);
+      const officeSyncPending=!confirmed.mirrored&&confirmed.officeSyncStatus!=='DISABLED';
+      setOfficeMirrorPending(officeSyncPending);
       if (confirmed.mirrored) setPaymentStorageWarning(false);
       pendingConfirmationRetryable.current = false;
       setPaymentValidationBlocked(false);
-      setErrorMessage(confirmed.mirrored ? '' : language === 'bn'
+      setErrorMessage(!officeSyncPending ? '' : language === 'bn'
         ? 'অফিস সমন্বয় এখনো অপেক্ষমাণ। একই অনুরোধ দিয়ে আবার চেষ্টা করুন।'
         : 'Office synchronization is still pending. Retry the same request.');
       setPaymentPhase('settled');
       // Keep the original idempotency key while Office's durable retry queue
       // is pending, so a manual retry never creates a second simulation.
-      pendingStoryRef.current = confirmed.mirrored ? null : pending;
-      if (confirmed.mirrored && pending.payload.details.combinedPayment === true) {
+      pendingStoryRef.current = officeSyncPending ? pending : null;
+      if (!officeSyncPending && pending.payload.details.combinedPayment === true) {
         try { clearCombinedOtherTaxRequest(getStorySessionId()); } catch { /* confirmed SQL record remains authoritative */ }
       }
     } catch (error) {

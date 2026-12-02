@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  AUTH_WINDOW_MS, approveDemoAuthorization, declineDemoAuthorization,
+  AUTH_WINDOW_MS, approveDemoAuthorization, cancelDemoAuthorization, declineDemoAuthorization,
   effectiveAuthorizationStatus, requestDemoAuthorization, revokeDemoAuthorization,
   userIdForDemoTin,
 } from '../src/services/demoAuthorizations';
@@ -48,4 +48,14 @@ test('taxpayer can revoke or decline, and payer cannot revoke taxpayer consent',
   assert.throws(() => revokeDemoAuthorization(active, 'user1', 'request-4', NOW + 3), /Only the authorizing taxpayer/);
   const revoked = revokeDemoAuthorization(active, 'user2', 'request-4', NOW + 3);
   assert.equal(effectiveAuthorizationStatus(revoked[0], NOW + 4), 'REVOKED');
+});
+
+
+test('local authorization deletion hides the row from the actor and retains its audit record', () => {
+  const pending = requestDemoAuthorization([], 'user1', 'user2', '4826', NOW, 'request-delete');
+  const deleted = cancelDemoAuthorization(pending, 'user2', 'request-delete', NOW + 1);
+  assert.equal(deleted.length, 1);
+  assert.equal(deleted[0].status, 'CANCELLED');
+  assert.deepEqual(deleted[0].deletedBy, ['user2']);
+  assert.equal(deleted[0].payerId, 'user1');
 });
