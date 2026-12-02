@@ -151,6 +151,15 @@ test('beneficiary in-app notification shows only allocated demo amount, not paye
   await expect(payerRecords.getByText('৳32.50',{exact:true})).toBeVisible();
   await expect(payerRecords.getByText('Allocated to you by user4',{exact:true})).toBeVisible();
   await expect(paymentUpdates.getByText('৳1,250.00',{exact:true})).toHaveCount(0);
+  await expect(page.getByText('৳1,250.00',{exact:true})).toHaveCount(0);
+  if(disconnected){
+    const recipientPopup=page.getByTestId('received-payment-card-list');
+    await expect(recipientPopup).toBeVisible();
+    const recipientCards=recipientPopup.getByTestId('received-payment-card');
+    await expect(recipientCards).toHaveCount(1);
+    await expect(recipientCards).toContainText('৳32.50');
+    await expect(recipientCards).not.toContainText('৳1,250.00');
+  }
   await expect(paymentUpdates.getByText('No funds transferred or tax credit issued.',{exact:false})).toBeVisible();
   expect(noRemote()).toBe(0);
 });
