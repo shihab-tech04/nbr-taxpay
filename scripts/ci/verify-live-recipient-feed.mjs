@@ -82,26 +82,51 @@ try{
    })??eligible[0];
    const paymentRows=paymentRowsFor(selected);
    const locatePaymentCard=async()=>{
+    // The preview feed resolves asynchronously after login and after route reload.
+    // Wait for the owner-scoped card list before resolving either the new identity
+    // hook or the pre-deploy visible-field fallback.
+    await expect(page.getByTestId('received-payment-card-list')).toBeVisible({timeout:30000});
     const byPayment=page.locator('[data-testid="received-payment-card"][data-payment-id="'+selected.paymentId+'"]');
-    if(await byPayment.count())return byPayment;
-    if(strictLiveUi)throw Error('Published recipient card is missing its payment identity');
+    const identityCount=await byPayment.count();
+    if(identityCount===1)return byPayment;
+    if(strictLiveUi)throw Error('Published recipient card is missing a unique payment identity: '+JSON.stringify({
+     user:id,paymentId:selected.paymentId,eventId:selected.eventId,matches:identityCount
+    }));
     const latest=paymentRows.reduce((value,row)=>Date.parse(row.createdAt)>Date.parse(value)?row.createdAt:value,paymentRows[0].createdAt);
     const years=[...new Set(paymentRows.map(row=>row.assessmentYear))].sort().join(', ');
     const payers=[...new Set(paymentRows.map(row=>row.payerName?.trim()).filter(Boolean))];
     const expected={amount:formatMinor(paymentRows.reduce((sum,row)=>sum+BigInt(row.amountMinor),0n)),latest,years,payer:payers.length===1?payers[0]:null};
-    const indexes=await page.getByTestId('received-payment-card').evaluateAll((nodes,want)=>nodes.flatMap((node,index)=>{
-     const amount=node.querySelector('strong')?.textContent?.trim()??'';
-     const latest=node.querySelector('time')?.getAttribute('datetime')??'';
+    const fallback=page.getByTestId('received-payment-card');
+    const indexes=await fallback.evaluateAll((nodes,want)=>nodes.flatMap((node,index)=>{
+     const compact=value=>(value??'').replace(/[\\s\\u00a0\\u202f]/g,'');
+     const amount=node.querySelector('strong')?.textContent??'';
+     const latest=node.querySelector('time[datetime]')?.getAttribute('datetime')??'';
      const fields=Array.from(node.querySelectorAll('dl > div')).map(field=>({
-      label:field.querySelector('dt')?.textContent?.trim()??'',value:field.querySelector('dd')?.textContent?.trim()??''
+      label:field.querySelector('dt')?.textContent?.trim()?.toLowerCase()??'',
+      value:field.querySelector('dd')?.textContent?.trim()??''
      }));
-     const year=fields.find(field=>field.label==='Assessment year')?.value??'';
-     const payer=fields.find(field=>field.label==='Facilitated by')?.value??'';
-     return amount===want.amount&&latest===want.latest&&year===want.years&&(!want.payer||payer===want.payer)?[index]:[];
+     const year=fields.find(field=>field.label==='assessment year')?.value??'';
+     const payer=fields.find(field=>field.label==='facilitated by')?.value??'';
+     return compact(amount)===compact(want.amount)&&latest===want.latest&&year===want.years&&
+       (!want.payer||payer===want.payer)?[index]:[];
     }),expected);
-    if(indexes.length!==1)throw Error('Previously published recipient card is not uniquely identifiable by amount, years, date and payer');
-    return page.getByTestId('received-payment-card').nth(indexes[0]);
+    if(indexes.length!==1){
+     const visible=await fallback.evaluateAll(nodes=>nodes.map(node=>({
+      amount:node.querySelector('strong')?.textContent?.trim()??'',
+      datetime:node.querySelector('time[datetime]')?.getAttribute('datetime')??'',
+      fields:Array.from(node.querySelectorAll('dl > div')).map(field=>({
+       label:field.querySelector('dt')?.textContent?.trim()??'',
+       value:field.querySelector('dd')?.textContent?.trim()??''
+      }))
+     })));
+     throw Error('Previously published recipient card is not uniquely identifiable after feed readiness: '+JSON.stringify({
+      user:id,paymentId:selected.paymentId,eventId:selected.eventId,receiptReference:selected.receiptReference,
+      expected,matches:indexes.length,visible
+     }));
+    }
+    return fallback.nth(indexes[0]);
    };
+
    const paymentTotal=paymentRows.reduce((sum,item)=>sum+BigInt(item.amountMinor),0n);
    const card=await locatePaymentCard();
    await expect(page.getByTestId('received-payment-card-list')).toBeVisible({timeout:30000});
