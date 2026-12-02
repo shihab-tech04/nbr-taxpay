@@ -220,15 +220,19 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const remarksLength=paymentRemarksLength(remarks);
   const remarksValid=isPaymentRemarksValid(remarks);
   const selectedDonorMatchesProfile=Boolean(signedIn&&ownTin&&added.donor?.tin===ownTin);
+  // A synthetic preview alias can match the signed-in demo account without
+  // having a registration row for that exact TIN. Registration remains
+  // authoritative only when the loaded row itself matches the selected donor.
+  const selectedDonorMatchesRegistration=Boolean(selectedDonorMatchesProfile&&ownProfile&&ownProfile.tin===added.donor?.tin);
   const donorRoleIdentityMismatch=Boolean(signedIn&&declaredRole==='donor'&&!selectedDonorMatchesProfile);
   const payerProfileBound=Boolean(signedIn&&declaredRole==='donor'&&selectedDonorMatchesProfile);
   const selectedDemoDonor=added.donor?demoTaxpayerFixtureForTin(added.donor.tin):null;
-  // A matching registration row stays authoritative, including when one of its
-  // jurisdiction fields is blank. Only an unlinked known fixture uses WS05's
-  // explicit demo catalogue; unknown TINs never receive guessed locations.
-  const donorTaxZone=selectedDonorMatchesProfile?ownProfile?.taxesZone??null:selectedDemoDonor?.jurisdiction.taxZone??null;
-  const donorTaxCircle=selectedDonorMatchesProfile?ownProfile?.taxesCircle??null:selectedDemoDonor?.jurisdiction.taxCircle??null;
-  const donorTaxRange=selectedDonorMatchesProfile?ownProfile?.taxesRange??null:selectedDemoDonor?.jurisdiction.taxRange??null;
+  // An exact matching registration row stays authoritative, including when
+  // jurisdiction fields are blank. Without that row, known fictional donors
+  // use the shared demo catalogue; unknown TINs stay unavailable.
+  const donorTaxZone=selectedDonorMatchesRegistration?ownProfile?.taxesZone??null:selectedDemoDonor?.jurisdiction.taxZone??null;
+  const donorTaxCircle=selectedDonorMatchesRegistration?ownProfile?.taxesCircle??null:selectedDemoDonor?.jurisdiction.taxCircle??null;
+  const donorTaxRange=selectedDonorMatchesRegistration?ownProfile?.taxesRange??null:selectedDemoDonor?.jurisdiction.taxRange??null;
   const selectedDonorName=added.donor?.name??'';
   const suggestedPayerName=facilitating?'':signedIn?(selectedDonorMatchesProfile?(ownPayerName||selectedDonorName):selectedDonorName):selectedDonorName;
   const suggestedPayerTin=facilitating?'':added.donor?.tin??'';
@@ -489,7 +493,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       // Keep the existing SQL/API string contract; the approved form no longer collects gift description.
       description: '', giftDate: dateOfGift, remarks:taxMinor>0?remarks:'', idempotencyKey: key,
       donorJurisdiction:{zone:donorTaxZone,circle:donorTaxCircle,range:donorTaxRange,
-        source:selectedDonorMatchesProfile?'REGISTRATION':selectedDemoDonor?'DEMO_FIXTURE':'UNAVAILABLE'},
+        source:selectedDonorMatchesRegistration?'REGISTRATION':selectedDemoDonor?'DEMO_FIXTURE':'UNAVAILABLE'},
       declaredRole, relationshipClaim:relationshipExempt?'confirmed_sample':claimRequested?'requested':'not_claimed',
       ...(taxMinor>0?{payer:{name:payerName.trim(),phone:receiptPhone,email:receiptEmail.trim(),noticeReference:'',tin:payerTin}}:{}),
     };
