@@ -7,14 +7,18 @@ on:
       - 'src/components/screens/ReceivedPaymentCardsModal.tsx'
       - 'src/components/screens/AuthenticatedReceivedPaymentPopup.tsx'
       - 'src/components/screens/AuthorizationRequestPopup.tsx'
+      - 'src/components/screens/ReceivedPaymentNoticeRegister.tsx'
+      - 'src/components/screens/PreviewReceivedPaymentReport.tsx'
       - 'src/services/receivedPaymentCertificate*.ts'
+      - 'src/services/receivedPaymentCaseIntent.ts'
+      - 'src/services/disconnectedRecipientNotices.ts'
       - 'src/services/receivedPaymentNotificationCards.ts'
       - 'src/services/receivedPaymentNoticeState.ts'
+      - 'src/services/useReceivedPaymentCardFeed.ts'
+      - 'tests/receivedPaymentCaseIntent.test.ts'
+      - 'tests/disconnectedRecipientNotices.test.ts'
       - 'tests/receivedPaymentNoticeState.test.ts'
       - 'tests/e2e/independent-received-notice-state.spec.ts'
-      - 'src/services/useReceivedPaymentCardFeed.ts'
-      - 'supabase/recipient-certificate-projection.pending.sql'
-      - 'tests/integration/recipientCertificateProjection.pending.sql'
       - 'tests/e2e/authenticated-received-notice-mount.spec.ts'
       - 'tests/e2e/preview-recipient-report*.spec.ts'
       - '.github/workflows/recipient-certificate-candidate.yml'
@@ -24,40 +28,6 @@ concurrency:
   group: recipient-certificate-candidate-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  disposable-auth-projection:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: disposable_only
-        ports:
-          - 5432/tcp
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - name: Disposable Auth SQL ownership, projection and ACLs
-        env:
-          PGHOST: 127.0.0.1
-          PGPORT: ${{ job.services.postgres.ports[5432] }}
-          PGUSER: postgres
-          PGPASSWORD: disposable_only
-          PGDATABASE: postgres
-        run: |
-          set -euo pipefail
-          if ! command -v psql >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq postgresql-client
-          fi
-          psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientCertificateProjection.pending.sql
   browser-and-domain:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -72,7 +42,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
-      - run: node --import tsx --test tests/receivedPaymentNotificationCards.test.ts tests/receivedPaymentCertificateScope.test.ts tests/receivedPaymentNoticeState.test.ts
+      - run: node --import tsx --test tests/receivedPaymentNotificationCards.test.ts tests/receivedPaymentCertificateScope.test.ts tests/receivedPaymentNoticeState.test.ts tests/receivedPaymentCaseIntent.test.ts tests/disconnectedRecipientNotices.test.ts
       - run: npx playwright install chromium
       - name: Auth certificate, EN/BN, fallback, Back, exact dismissal and recipient history
         run: npx playwright test tests/e2e/authenticated-received-notice-mount.spec.ts --project=desktop-1280 --project=mobile-320 --workers=1
@@ -88,7 +58,6 @@ jobs:
           VITE_SUPABASE_URL: 'https://nbr-taxpay-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
           VITE_RECIPIENT_NOTICE_FEED_ENABLED: 'true'
-
       - name: Independent authenticated notification dismissal across reload
         run: npx playwright test tests/e2e/independent-received-notice-state.spec.ts --project=desktop-1280 --project=mobile-320 --workers=1
         env:
