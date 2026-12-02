@@ -1,3 +1,5 @@
+import type {PreviewCorrectionRecord} from './previewCorrections';
+import type {ReceivedPaymentCaseIntent} from './receivedPaymentCaseIntent';
 import {getDemoUser} from '../data/demoUsers';
 import {V11_PAYMENT_OPTIONS} from '../data/v11PaymentOptions';
 import {openDisconnectedDemoRepository,type DemoLocalNotice} from './disconnectedDemoRepository';
@@ -38,4 +40,27 @@ export function readDisconnectedRecipientNotices(owner:string):PopupNoticeRow[]{
 }
 export function setDisconnectedRecipientNoticeState(owner:string,eventId:string,patch:{isRead?:boolean;isDismissed?:boolean}):void{
   repository(owner).setNoticeState(eventId,patch);
+}
+
+export function listDisconnectedRecipientCases(owner:string):PreviewCorrectionRecord[]{
+  const repo=repository(owner),notices=repo.notices();
+  return repo.cases().map(c=>{
+    const n=notices.find(n=>n.transaction.id===c.transactionId&&n.allocation.id===c.allocationId);
+    if(!n||n.transaction.reference!==c.reference)throw Error('Local case target unavailable');
+    return {id:c.id,caseKind:c.kind,recipientEventId:n.eventId,paymentCompleted:true,
+      paymentId:c.transactionId,originalReference:c.reference,allocationIndex:null,allocationId:c.allocationId,
+      currentAY:n.allocation.assessmentYear,proposedAY:'',currentCircle:n.allocation.circle??'',proposedCircle:'',
+      currentHeadCode:n.allocation.economicCode??'',proposedHeadCode:'',reason:c.note,createdAt:c.createdAt,status:'RECORDED'};
+  });
+}
+export function submitDisconnectedRecipientCase(owner:string,intent:ReceivedPaymentCaseIntent,reasonCode:string,note:string):PreviewCorrectionRecord{
+  if(intent.source!=='local-demo'||!intent.targetAllocationId)throw Error('Exact local recipient intent required');
+  const repo=repository(owner);
+  const n=repo.notices().find(n=>n.eventId===intent.eventId&&n.allocation.id===intent.targetAllocationId&&n.transaction.reference===intent.originalReference);
+  if(!n||note.trim().length<10||Array.from(note).length>450)throw Error('Invalid local case details');
+  const c=repo.submitCase({transactionId:n.transaction.id,allocationId:n.allocation.id,kind:intent.caseKind,reasonCode,note});
+  const saved=listDisconnectedRecipientCases(owner).find(r=>r.id===c.id&&r.recipientEventId===intent.eventId);
+  if(!saved)throw Error('Local case not confirmed');
+  window.dispatchEvent(new Event('taxpay:preview-corrections-changed'));
+  return saved;
 }

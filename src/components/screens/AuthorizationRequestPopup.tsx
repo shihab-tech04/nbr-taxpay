@@ -40,7 +40,7 @@ export function AuthorizationRequestPopup(){
     catch{setWelcomeOwner(null);}
   },[actor]);
   useEffect(()=>{
-    if(!actor||disconnectedRecipientMode())return;
+    if(!actor)return;
     let active=true;
     const poll=async()=>{
       try{

@@ -1,4 +1,4 @@
-import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState} from '../../services/disconnectedRecipientNotices';
+import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState,listDisconnectedRecipientCases} from '../../services/disconnectedRecipientNotices';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
 import React,{useEffect,useRef,useState} from 'react';
@@ -53,7 +53,8 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const local=mode==='preview'&&disconnectedRecipientMode();
   const independentState=local||independent;
   const ownerRef=useRef(owner);ownerRef.current=owner;
-  const reports=usePreviewCorrectionRegister(mode==='preview'&&enabled?profileId??null:null,mode==='preview'&&enabled);
+  const reports=usePreviewCorrectionRegister(!local&&mode==='preview'&&enabled?profileId??null:null,!local&&mode==='preview'&&enabled);
+  const [localCases,setLocalCases]=useState<ReturnType<typeof listDisconnectedRecipientCases>>([]);
   const [state,setState]=useState<Snapshot>({owner:null,status:'loading',rows:[]});
   const [revision,setRevision]=useState(0);
   const [busy,setBusy]=useState<string|null>(null);
@@ -76,7 +77,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   useEffect(()=>{
     if(!enabled||!mode||!ownerId)return;
     let active=true;
-    setState({owner,status:'loading',rows:[]});
+    setState({owner,status:'loading',rows:[]});setLocalCases([]);
     setAckError('');setExportError('');setBusy(null);busyRef.current=null;
     setSearch('');setReadFilter('all');setStatusFilter('all');setDateFrom('');setDateTo('');setDetail(null);setFiltersOpen(false);setPage(1);setPerPage(10);
     const load=async()=>{
@@ -84,6 +85,8 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       const requestRevision=++loadRevisionRef.current;
       try{
         const rows=await readRegister(mode,ownerId);
+        const cases=local?listDisconnectedRecipientCases(ownerId):[];
+        if(active&&ownerRef.current===owner&&requestRevision===loadRevisionRef.current)setLocalCases(cases);
         if(active&&ownerRef.current===owner&&requestRevision===loadRevisionRef.current&&busyRef.current===null)
           setState({owner,status:'ready',rows});
       }catch{
@@ -102,7 +105,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       window.removeEventListener('online',refresh);
       window.removeEventListener('focus',refresh);
     };
-  },[ownerId,owner,mode,revision,enabled]);
+  },[ownerId,owner,mode,revision,enabled,local]);
 
   const openCase=(notice:StoredReceivedPaymentNotice,caseKind:CorrectionCaseKind)=>{
     if(state.owner!==owner||!enabled)return;
@@ -147,13 +150,13 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const notifications=context==='notifications';
   const projection=notifications?null:projectRecipientPaymentActivity(current.rows,assessmentYear);
   const rows=projection?.rows??current.rows;
-  const reportFor=(row:StoredReceivedPaymentNotice)=>reports.phase==='ready'?reports.rows.find(r=>r.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId):undefined;
-  const correctionFor=(row:StoredReceivedPaymentNotice)=>reports.phase==='ready'?reports.rows.find(r=>r.caseKind==='CORRECTION_REVIEW'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId&&!['APPROVED','REJECTED','APPROVER_CLOSED'].includes(r.reviewState??'')):undefined;
+  const reportFor=(row:StoredReceivedPaymentNotice)=>(local||reports.phase==='ready')?(local?localCases:reports.rows).find(r=>r.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId):undefined;
+  const correctionFor=(row:StoredReceivedPaymentNotice)=>(local||reports.phase==='ready')?(local?localCases:reports.rows).find(r=>r.caseKind==='CORRECTION_REVIEW'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId&&!['APPROVED','REJECTED','APPROVER_CLOSED'].includes(r.reviewState??'')):undefined;
   // Completion describes the stored record, not an official Treasury settlement.
   const displayStatus=(row:StoredReceivedPaymentNotice)=>row.paymentStatus==='SIMULATED_SUCCESS'?tr('Completed','সম্পন্ন'):row.paymentStatus==='SIMULATED_INITIATED'?tr('Initiated','শুরু হয়েছে'):receivedPaymentNoticePresentation(row,language).status;
   const reportStatus=(row:StoredReceivedPaymentNotice)=>{
     const report=reportFor(row);
-    return report?<p className="text-sm text-taxpay-muted" data-testid="recipient-report-status">{tr('Report status','রিপোর্টের অবস্থা')}: {previewCorrectionStatus(report,language)} · {report.id}</p>:null;
+    return report?<p className="text-sm text-taxpay-muted" data-testid="recipient-report-status">{tr('Report status','রিপোর্টের অবস্থা')}: {local?tr('Submitted locally','স্থানীয়ভাবে জমা হয়েছে'):previewCorrectionStatus(report,language)} · {report.id}</p>:null;
   };
   const selected=detail?.owner===owner?rows.find(row=>row.eventId===detail.eventId):undefined;
   const heading=context==='notifications'?tr('Received payment notices','প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি'):tr('Payments made on your behalf','আপনার পক্ষ থেকে করা পেমেন্ট');
