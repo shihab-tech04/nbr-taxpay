@@ -11,7 +11,7 @@ import {buildReceivedPaymentSampleCertificate} from './receivedPaymentSampleCert
 
 export const disconnectedRecipientMode=()=>import.meta.env?.VITE_SUPABASE_DISABLED==='true';
 
-export export type RecipientCorrectionDetails=Readonly<{proposedAY:string;proposedCircle:string;proposedHeadCode:string}>;
+export type RecipientCorrectionDetails=Readonly<{proposedAY:string;proposedCircle:string;proposedHeadCode:string}>;
 type RecipientCorrectionEnvelope={version:1;requestKey:string;reason:string;details:RecipientCorrectionDetails};
 const LOCAL_CORRECTION_NOTE_PREFIX='SOHOJKOR-RECIPIENT-CORRECTION-V1:';
 
@@ -176,18 +176,6 @@ export function listDisconnectedRecipientCases(owner:string):PreviewCorrectionRe
       currentHeadCode:n.allocation.economicCode??'',proposedHeadCode:details?.proposedHeadCode??'',
       reason:stored.reason,createdAt:c.createdAt,status:'RECORDED'};
   });
-}
-
-/** Build the same one-allocation sample receipt for an already saved local case. */
-export function readDisconnectedRecipientCaseReceipt(
-  owner:string,record:Pick<PreviewCorrectionRecord,'caseKind'|'recipientEventId'|'paymentId'|'allocationId'|'originalReference'>,
-):ChallanReceipt|null{
-  if(record.caseKind!=='CORRECTION_REVIEW'||!record.allocationId)return null;
-  const matches=repository(owner).notices().filter(n=>n.eventId===record.recipientEventId&&
-    n.transaction.id===record.paymentId&&n.allocation.id===record.allocationId&&
-    n.transaction.reference===record.originalReference);
-  if(matches.length!==1)return null;
-  return exactRecipientReceipt(owner,matches[0]);
 }
 
 /** Build the same one-allocation sample receipt for an already saved local case. */
