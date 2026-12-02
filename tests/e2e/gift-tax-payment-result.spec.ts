@@ -40,7 +40,7 @@ async function mockGiftSql(page:Page,language:'en'|'bn',verifiedContact=false,gu
      // Isolated, capability-scoped fixture: either no contacts, or matching owner data.
      data=verifiedContact?{accountId:'user1',tin:'111111111111',revision:1,updatedAt:'2026-11-24T06:00:00Z',profile:{
        source:'REVIEWED_CERTIFICATE',sourceUpdatedAt:'2026-11-24T06:00:00Z',tin:'111111111111',
-       taxpayerName:language==='bn'?'ইউজার 1':'User 1',mobileNumber:'01712345678',emailAddress:'owner@example.test',
+       taxpayerName:language==='bn'?DEMO_USERS.user1.nameBn:DEMO_USERS.user1.nameEn,mobileNumber:'01712345678',emailAddress:'owner@example.test',
        taxpayerStatus:null,tinType:null,tinSubtype:null,registeredOn:null,userType:null,localTaxpayer:null,
        previousTin:null,taxesCircle:null,taxesZone:null,taxesRange:null,district:null,country:null,
        registeredAddress:null,currentAddress:null,certificateIssuedOn:null,certificateLastUpdatedOn:null,
@@ -684,7 +684,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
    await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).toContainText('Sample Facilitator');
    await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).toContainText('01712345678');
    await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).toContainText('facilitator@example.test');
-   await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).toContainText('Facilitator Mobile Number');
+   await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).toContainText(t('Facilitator Mobile Number','সহায়তাকারীর মোবাইল নম্বর'));
    await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]')).not.toContainText(bn?'পরিশোধকারীর নাম':'Payer Name');
   }else{
    await expect(review.getByRole('heading',{name:t('Facilitator Information','সহায়তাকারীর তথ্য')})).toHaveCount(0);
