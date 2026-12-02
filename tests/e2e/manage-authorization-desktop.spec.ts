@@ -83,7 +83,7 @@ test('recipient accepts, payer confirms 4 digits, and recipient revokes', async 
   await authorization.getByLabel('Taxpayer account reference').fill('2222222222222');
   await authorization.getByRole('button',{name:'Request authorization'}).click();
   await expect(authorization.getByRole('status')).toContainText('Request sent');
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user2');
   const popup=page.getByRole('dialog',{name:'Payment authorization request'});
@@ -91,7 +91,7 @@ test('recipient accepts, payer confirms 4 digits, and recipient revokes', async 
   await popup.getByRole('button',{name:'Accept'}).click();
   await expect(popup.getByText('4826')).toBeVisible();
   await popup.getByRole('button',{name:'Close'}).click();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user1');
   await expect(authorization.getByText('Awaiting code')).toBeVisible();
@@ -99,20 +99,20 @@ test('recipient accepts, payer confirms 4 digits, and recipient revokes', async 
   await authorization.getByRole('button',{name:'Resend code'}).click();
   await expect(authorization.getByRole('status')).toContainText('New code sent');
   await expect(authorization.getByRole('button',{name:'Resend code'})).toBeDisabled();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user2');
   const resent=page.getByRole('dialog',{name:'Payment authorization request'});
   await expect(resent).toBeVisible();
   await expect(resent.getByText('7139')).toBeVisible();
   await resent.getByRole('button',{name:'Close'}).click();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user1');
   await authorization.getByRole('textbox',{name:'Four-digit confirmation code'}).fill('7139');
   await authorization.getByRole('button',{name:'Complete authorization'}).click();
   await expect(authorization.getByText('Active',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user2');
   await authorization.getByRole('navigation',{name:'Authorization direction'})
