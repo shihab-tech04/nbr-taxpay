@@ -247,10 +247,10 @@ for(const language of ['en','bn'] as const){
     await page.getByRole('button',{name:language==='bn'?'ফিল্টার মুছুন':'Clear filters'}).click();
     await expect(authorizationRecords).toHaveCount(1);
 
-    const paymentSearch=page.getByRole('searchbox',{name:language==='bn'?'পেমেন্টের হালনাগাদ খুঁজুন':'Search payment updates'});
+    const paymentSearch=paymentUpdates.getByRole('searchbox',{name:language==='bn'?'পেমেন্টের হালনাগাদ খুঁজুন':'Search payment updates'});
     await paymentSearch.fill('no-match-999');
     await expect(paymentRecords).toHaveCount(0);
-    await page.getByRole('button',{name:language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}).click();
+    await paymentUpdates.getByRole('button',{name:language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}).click();
     await expect(paymentRecords).toHaveCount(1);
 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
