@@ -234,7 +234,7 @@ for(const language of ['en','bn'] as const){
     await expect(paymentRecords.locator('thead th')).toHaveText(
       language==='bn'?['পেমেন্ট','রেফারেন্স','পরিমাণ','অবস্থা']
         :['Payment','Reference','Amount','Status']);
-    await expect(paymentUpdates.getByRole('list',{name:'Recorded payment updates'}).getByText('৳2,345.67')).toBeVisible();
+    await expect(paymentRecords.getByText('৳2,345.67')).toBeVisible();
     const visibleRegister=info.project.name==='desktop-1280'
       ?authorizationRecords:authorizationUpdates.locator('ul.taxpay-mobile-table-cards:visible');
     await expect(visibleRegister.getByRole('button',{name:language==='bn'?'অনুমোদন দেখুন':'Review authorization'})).toBeVisible();

@@ -190,6 +190,7 @@ test('returning from Top 5 clears the hidden relationship filter and restores th
 
 test('authorized User1 with empty SQL reads never displays hardcoded payments or totals',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Scoped SQL-only account acceptance');
+  test.skip(process.env.VITE_SUPABASE_DISABLED==='true','This acceptance requires intercepted synthetic API reads.');
   test.setTimeout(60_000);
   await page.addInitScript(()=>{
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
