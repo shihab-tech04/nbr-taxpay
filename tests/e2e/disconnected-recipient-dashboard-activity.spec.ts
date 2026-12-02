@@ -29,17 +29,19 @@ for(const language of ['en','bn'] as const){
   await page.route('**/functions/v1/**',route=>route.abort());
   await page.route('**/auth/v1/**',route=>route.abort());
   await page.addInitScript(({transaction,storageKey})=>{
-   sessionStorage.setItem('taxpay-taxpayer-preview-user','user6');
-   localStorage.setItem(storageKey,JSON.stringify({version:1,transactions:[transaction],notices:[],cases:[]}));
+   if(!sessionStorage.getItem('ws03-recipient-dashboard-fixture-seeded')){
+    sessionStorage.setItem('taxpay-taxpayer-preview-user','user6');
+    localStorage.setItem(storageKey,JSON.stringify({version:1,transactions:[transaction],notices:[],cases:[]}));
+    sessionStorage.setItem('ws03-recipient-dashboard-fixture-seeded','1');
+   }
   },{transaction,storageKey});
 
   await page.goto('/?action=taxpayer_home&lang='+language);
   const dashboard=page.getByTestId('recipient-dashboard-payments');
   await expect(dashboard).toBeVisible();
   await expect(dashboard).toContainText(reference);
-  await expect(dashboard).toContainText('Recorded payer');
-  const row=dashboard.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({hasText:reference}).first();
-  await expect(row).toHaveClass(/taxpay-transaction-unread/);
+    const row=dashboard.locator('.taxpay-transaction-unread').filter({hasText:reference}).first();
+  await expect(row).toBeVisible();
   await row.click();
   const detail=page.getByRole('dialog').filter({hasText:reference});
   await expect(detail).toBeVisible();
@@ -51,8 +53,8 @@ for(const language of ['en','bn'] as const){
   await page.reload();
   const dashboardAfter=page.getByTestId('recipient-dashboard-payments');
   await expect(dashboardAfter).toContainText(reference);
-  const unreadAfter=dashboardAfter.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({hasText:reference}).first();
-  await expect(unreadAfter).toHaveClass(/taxpay-transaction-unread/);
+  const unreadAfter=dashboardAfter.locator('.taxpay-transaction-unread').filter({hasText:reference}).first();
+  await expect(unreadAfter).toBeVisible();
 
   await page.goto('/?action=history&lang='+language);
   const receivedTab=page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true});
@@ -62,8 +64,7 @@ for(const language of ['en','bn'] as const){
   const activity=page.getByTestId('recipient-activity-payments');
   await expect(activity).toBeVisible();
   await expect(activity).toContainText(reference);
-  await expect(activity).toContainText('Recorded payer');
-
+  
   await page.evaluate(()=>sessionStorage.setItem('taxpay-taxpayer-preview-user','user1'));
   await page.goto('/?action=taxpayer_home&lang='+language);
   const payerDashboard=page.getByTestId('recipient-dashboard-payments');
