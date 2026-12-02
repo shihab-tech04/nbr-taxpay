@@ -63,13 +63,19 @@ function paymentReference(receipt: ChallanReceipt, parentId: string): string {
   return candidate;
 }
 
+type LocalTravelPreviewKind = 'transient'|'persisted';
 /** A disconnected travel preview is explicitly local, never a server transaction. */
-function localTravelPreview(receipt:ChallanReceipt):boolean {
-  return import.meta.env?.VITE_SUPABASE_DISABLED==='true' &&
-    receipt.paymentCategory==='TRAVEL_TAX' && receipt.isSimulatedDemo===true &&
-    /^SIM-TOKEN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(receipt.paymentTransactionId??'') &&
-    receipt.paymentTransactionId===receipt.tokenNumber &&
-    receipt.treasuryStatus==='GATEWAY_SUCCESS' && !!receipt.completedAt;
+function localTravelPreview(receipt:ChallanReceipt):LocalTravelPreviewKind|null {
+  const disabled=import.meta.env?.VITE_SUPABASE_DISABLED??(typeof process==='undefined'?undefined:process.env.VITE_SUPABASE_DISABLED);
+  const token=/^SIM-TOKEN-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(receipt.tokenNumber);
+  const gateway=/^SIM-TXN-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(receipt.gatewayTransactionId);
+  if(String(disabled??'').trim().toLowerCase()!=='true' ||
+    receipt.paymentCategory!=='TRAVEL_TAX' || receipt.isSimulatedDemo!==true ||
+    !token || !gateway || token[1].toLowerCase()!==gateway[1].toLowerCase() ||
+    receipt.treasuryStatus!=='GATEWAY_SUCCESS' || !receipt.completedAt) return null;
+  if(receipt.paymentTransactionId===receipt.tokenNumber)return 'transient';
+  if(validCertificateTransactionId(receipt.paymentTransactionId??''))return 'persisted';
+  return null;
 }
 /** Public examples are shipped fictional records, not caller-supplied identities. */
 function publicSampleModel(receipt:ChallanReceipt):PaymentCertificateModel|null {
@@ -123,10 +129,12 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
     lines = details.passengers.map((passenger): PaymentCertificateLine | null => {
       const amountMinor = toMinor(passenger.amount);
       // Never print a plaintext passport or mislabel an invalid nationality in
-      // an official-looking internal payment certificate. The source preview
-      // stores only a four-character masked suffix, never a passport identity.
+      // an official-looking internal payment certificate. The disconnected
+      // demo uses a fixed non-identifying suffix; connected previews retain the
+      // established four-character masked suffix contract.
       if (amountMinor === null || !passenger.name.trim() ||
-          !/^••••[^\s\u0000-\u001F\u007F-\u009F]{4}$/.test(passenger.passportMasked) ||
+          (localPreview==='persisted'?passenger.passportMasked!=='••••DEMO':
+            !/^••••[^\s\u0000-\u001F\u007F-\u009F]{4}$/.test(passenger.passportMasked)) ||
           !['BD', 'FOREIGN'].includes(passenger.nationality) ||
           (passenger.nationality === 'FOREIGN' && !passenger.country?.trim())) return null;
       return {
@@ -152,7 +160,7 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
         const person = details.passengers[index];
         const value = toMinor(person.amount);
         return value === null || item.headId !== 155 + index ||
-          item.headNameEn.trim() !== 'Travel tax — ' + person.name.trim() ||
+          item.headNameEn.trim() !== (localPreview==='persisted'?'Travel Tax':'Travel tax — ' + person.name.trim()) ||
           item.economicCode.trim() !== details.economicCode.trim() ||
           toMinor(item.totalAmount) !== value || toMinor(item.taxAmount) !== value ||
           toMinor(item.penaltyAmount) !== 0 || toMinor(item.surchargeAmount) !== 0 ||
@@ -242,7 +250,7 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
 /** A saved payment can offer its own Sohojkor document, never a tax-credit/settlement claim. */
 export function canViewPaymentCertificate(receipt: ChallanReceipt): boolean {
   if(INITIAL_RECEIPTS.includes(receipt))return publicSampleModel(receipt)!==null;
-  return (validCertificateTransactionId(receipt.paymentTransactionId) || localTravelPreview(receipt)) &&
+  return Boolean(validCertificateTransactionId(receipt.paymentTransactionId) || localTravelPreview(receipt)) &&
     Boolean(receipt.completedAt) &&
     (receipt.treasuryStatus === 'GATEWAY_SUCCESS' || receipt.treasuryStatus === 'TREASURY_SCROLLED') &&
     buildPaymentCertificateModel(receipt) !== null;

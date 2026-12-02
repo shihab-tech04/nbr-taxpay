@@ -3,9 +3,11 @@ import { fillTravelDetails } from './travel-tax-test-helper';
 import { openTravelTaxFromBanner } from './public-travel-tax-entry';
 import {expect,test,type Page} from '@playwright/test';
 import {openTaxpayerTravelTax} from './taxpayer-travel-menu-helper';
+import {blockDisconnectedFunctions,seedDisconnectedAuthorizations} from './disconnected-demo-fixtures';
+import type {DemoAuthorization} from '../../src/services/demoAuthorizations';
 
-async function enterUser1(page:Page){
-  await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
+async function enterUser1(page:Page,disconnected=false){
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
     status:200,contentType:'application/json',body:'{"success":true,"data":[]}'
   }));
   await page.goto('/?action=taxpayer_login');
@@ -91,10 +93,12 @@ test('mobile SQL event ledger preserves readable entries without inventing balan
 
 test('authorization input and compact delete confirmation remain within mobile viewport',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile authorization reflow');
-  const row={id:'9e13df95-85ec-4548-8363-467a6d6e95f0',payerId:'user1',taxpayerId:'user3',
-    status:'REVOKED',requestedAt:Date.now()-300000,codeExpiresAt:Date.now()+300000,consentCode:null,
+  const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
+  const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
+  const row:DemoAuthorization={id:'9e13df95-85ec-4548-8363-467a6d6e95f0',payerId:'user1',taxpayerId:'user3',
+    status:'REVOKED',requestedAt:Date.now()-300000,codeExpiresAt:Date.now()+300000,consentCode:'0000',
     confirmedAt:null,activeUntil:null,attempts:0,revokedAt:Date.now()-100000,codeResends:0,codeSentAt:null};
-  await enterUser1(page);
+  await enterUser1(page,disconnected);
   // This geometry test stubs the authorization endpoint. Supply its matching
   // fictional session token locally; the separate real-Edge SQL test proves
   // fabricated capabilities cannot authorize a hosted account.
@@ -106,10 +110,13 @@ test('authorization input and compact delete confirmation remain within mobile v
       language:'en',selectedListId:null
     }));
   });
-  await page.unroute('**/functions/v1/demo-story1-taxpay/authorizations?actor=*');
-  await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
-    status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[row]})
-  }));
+  if(disconnected)await seedDisconnectedAuthorizations(page,[row]);
+  else{
+    await page.unroute('**/functions/v1/demo-story1-taxpay/authorizations?actor=*');
+    await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
+      status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[row]})
+    }));
+  }
   await page.goto('/?action=manage_authorization');
   const auth=page.getByTestId('manage-authorization');
   await auth.getByRole('button',{name:'Add'}).click();
@@ -126,6 +133,7 @@ test('authorization input and compact delete confirmation remain within mobile v
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await cancel.click();
   await expect(confirm).toHaveCount(0);
+  expect(noRemote()).toBe(0);
 });
 
 test('mobile Travel Tax keeps the total and Continue in separate contained regions',async({page},info)=>{

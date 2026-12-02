@@ -1,5 +1,6 @@
 import type { ChallanReceipt } from '../types/tax';
 import { canViewPaymentCertificate } from './paymentCertificateModel';
+import {DEMO_USERS} from '../data/demoUsers';
 
 function minorUnits(amount: number): number | null {
   if (!Number.isFinite(amount) || amount < 0) return null;
@@ -89,4 +90,33 @@ export function matchesConfirmedTravelTaxReceipt(
     sameAccountingLine(line, recorded.items[index]))) return false;
 
   return canViewPaymentCertificate(recorded);
+}
+
+/**
+ * Browser-only disconnected demos intentionally replace entered passenger and
+ * contact identifiers with fixed labels before persistence. Keep the exact
+ * financial, route, age-band and item checks while requiring that safe projection.
+ * This helper is only for the explicitly disconnected demo adapter; connected
+ * readback continues to use the exact-identity check above.
+ */
+export function matchesDisconnectedDemoTravelTaxReceipt(
+  expected:ChallanReceipt,recorded:ChallanReceipt,transactionId:string,
+):boolean{
+  const expectedTravel=expected.travelDetails,recordedTravel=recorded.travelDetails;
+  if(!expectedTravel||!recordedTravel||
+    recorded.receiptMobile!==undefined||recorded.receiptEmail!==undefined||
+    !(recorded.payerName==='Guest payer'&&!recorded.payerTin||
+      Object.values(DEMO_USERS).some(profile=>profile.nameEn===recorded.payerName&&profile.tin===recorded.payerTin))||
+    recordedTravel.passengers.some((person,index)=>
+      person.name!=='Passenger '+(index+1)||person.passportMasked!=='••••DEMO'))return false;
+  const projectedExpected:ChallanReceipt={
+    ...expected,payerName:recorded.payerName,payerTin:recorded.payerTin,
+    tokenNumber:recorded.tokenNumber,
+    receiptMobile:undefined,receiptEmail:undefined,
+    items:expected.items.map(({note:_note,...line})=>({...line,headNameEn:'Travel Tax'})),
+    travelDetails:{...expectedTravel,passengers:expectedTravel.passengers.map((person,index)=>({
+      ...person,name:'Passenger '+(index+1),passportMasked:'••••DEMO',
+    }))},
+  };
+  return matchesConfirmedTravelTaxReceipt(projectedExpected,recorded,transactionId);
 }
