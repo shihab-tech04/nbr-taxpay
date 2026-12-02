@@ -70,8 +70,11 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     ?localCorrectionSelection?[localCorrectionSelection.receipt]:[]
     :[...new Map([...regularReceipts].map(r=>[r.paymentTransactionId||r.challanNo,r])).values()];
   const [serverRecords,setServerRecords]=useState<PreviewCorrectionRecord[]>([]);
-  const [localCaseRecords,setLocalCaseRecords]=useState<PreviewCorrectionRecord[]>([]);
-  const [localHistoryError,setLocalHistoryError]=useState(false);
+  const [localCaseSnapshot,setLocalCaseSnapshot]=useState<{owner:string|null;rows:PreviewCorrectionRecord[];error:boolean}>({owner:null,rows:[],error:false});
+  const localCaseOwner=disconnectedMode?demoUser?.id??null:null;
+  const localCaseSnapshotCurrent=Boolean(localCaseOwner)&&localCaseSnapshot.owner===localCaseOwner;
+  const localCaseRecords=localCaseSnapshotCurrent?localCaseSnapshot.rows:[];
+  const localHistoryError=localCaseSnapshotCurrent&&localCaseSnapshot.error;
   const [historyLoading,setHistoryLoading]=useState(Boolean(previewAccount));
   const [historyError,setHistoryError]=useState(false);
   const [historyRetry,setHistoryRetry]=useState(0);
@@ -99,11 +102,12 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     return()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',refreshVisible);window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('focus',load);};
   },[ownerKey,serverMode,historyRetry,embedded,Boolean(previewAccount),disconnectedMode,demoUser?.id]);
   useEffect(()=>{
-    if(!disconnectedMode||!demoUser?.id){setLocalCaseRecords([]);setLocalHistoryError(false);return;}
+    if(!disconnectedMode||!demoUser?.id){setLocalCaseSnapshot({owner:null,rows:[],error:false});return;}
+    const owner=demoUser.id;
     let active=true;
     const load=()=>{
-      try{const rows=listDisconnectedRecipientCases(demoUser.id);if(active){setLocalCaseRecords(rows);setLocalHistoryError(false);}}
-      catch{if(active){setLocalCaseRecords([]);setLocalHistoryError(true);}}
+      try{const rows=listDisconnectedRecipientCases(owner);if(active)setLocalCaseSnapshot({owner,rows,error:false});}
+      catch{if(active)setLocalCaseSnapshot({owner,rows:[],error:true});}
     };
     load();
     window.addEventListener('taxpay:preview-corrections-changed',load);
@@ -111,7 +115,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     const refreshVisible=()=>{if(document.visibilityState==='visible')load();};
     document.addEventListener('visibilitychange',refreshVisible);
     return()=>{active=false;window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',refreshVisible);};
-  },[disconnectedMode,demoUser?.id]);
+  },[disconnectedMode,demoUser?.id,historyRetry]);
   const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && r.payerTin===c.taxpayerTin));
   const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
   type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null};
@@ -242,7 +246,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
           proposedAY:effectiveAY,proposedCircle:effectiveCircle,proposedHeadCode:proposedHead
         });
         const refreshed=listDisconnectedRecipientCases(demoUser.id);
-        setLocalCaseRecords(refreshed);setLocalHistoryError(false);
+        setLocalCaseSnapshot({owner:demoUser.id,rows:refreshed,error:false});
         clearReceivedPaymentCaseIntent();
         setSubmittedTicket(saved.id);setReason('');
         setProposedAY('');setProposedCircle('');setProposedHeadCode('');
