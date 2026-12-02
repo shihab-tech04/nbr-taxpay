@@ -115,7 +115,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && r.payerTin===c.taxpayerTin));
   const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
   const visibleCorrections:(CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null})[]=serverMode
-    ?(historyOwner===recordOwner?serverRecords:[]).map(row=>({
+    ?(historyOwner===ownerKey?serverRecords:[]).map(row=>({
       id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
       taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
       requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
