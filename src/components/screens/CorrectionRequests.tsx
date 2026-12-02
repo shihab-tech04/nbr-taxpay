@@ -114,32 +114,33 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   },[disconnectedMode,demoUser?.id]);
   const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && r.payerTin===c.taxpayerTin));
   const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
-  const visibleCorrections:(CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null})[]=serverMode
-    ?(historyOwner===ownerKey?serverRecords:[]).map(row=>({
+  type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null};
+  const serverCorrectionRows=(historyOwner===ownerKey?serverRecords:[]).map(row=>({
+    id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
+    taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
+    requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
+    proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
+    currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
+    workflowStage:'MAKER_SUBMITTED' as const,simulationRecorded:true,officeSyncState:row.officeSyncState,reviewState:row.reviewState,
+    approverRemarks:row.reviewReason??undefined,initiatedBy:row.initiatedBy,requestedOutcome:row.requestedOutcome,evidenceNote:row.evidenceNote,
+    ...(row.allocationIndex!==null?{targetAllocationIndex:row.allocationIndex}:{}),
+    ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
+  }));
+  const visibleCorrectionsBase:VisibleCorrection[]=serverMode?serverCorrectionRows:localCorrections;
+  const localRecipientCorrections:VisibleCorrection[]=(recordOwner===demoUser?.id?localCaseRecords:[])
+    .filter(row=>row.caseKind==='CORRECTION_REVIEW')
+    .map(row=>({
       id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
       taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
       requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
       proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
       currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
-      workflowStage:'MAKER_SUBMITTED',simulationRecorded:true,officeSyncState:row.officeSyncState,reviewState:row.reviewState,
-      approverRemarks:row.reviewReason??undefined,initiatedBy:row.initiatedBy,requestedOutcome:row.requestedOutcome,evidenceNote:row.evidenceNote,
-      ...(row.allocationIndex!==null?{targetAllocationIndex:row.allocationIndex}:{}),
+      workflowStage:'MAKER_SUBMITTED' as const,makerRemarks:'Local sample request only. No official petition or Revenue Officer workflow initiated.',
       ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
-    }))
-    :[
-      ...localCorrections,
-      ...(recordOwner===demoUser?.id?localCaseRecords:[])
-        .filter(row=>row.caseKind==='CORRECTION_REVIEW')
-        .map(row=>({
-          id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
-          taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
-          requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
-          proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
-          currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
-          workflowStage:'MAKER_SUBMITTED' as const,makerRemarks:'Local sample request only. No official petition or Revenue Officer workflow initiated.',
-          ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
-        }))
-    ];
+    }));
+  const visibleCorrections:VisibleCorrection[]=disconnectedMode
+    ?[...visibleCorrectionsBase,...localRecipientCorrections]
+    :visibleCorrectionsBase;
 
   const viewed=viewedCase?.owner===recordOwner?visibleCorrections.find(c=>c.id===viewedCase.id):undefined;
   const caseReceipt=(c:CorrectionRequest)=>{
