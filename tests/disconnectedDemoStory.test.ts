@@ -44,15 +44,15 @@ test('explicit offline payment stays local and supports exact recipient correcti
       payerMode:'OTHER',assessmentYear:'2026-27',taxpayerTin:DEMO_USERS.user2.tin,taxpayerName:'PRIVATE RECIPIENT NAME',
       paymentMethod:'SIMULATED',
       lines:[{beneficiary:'user2',category:'ADVANCE_TAX',assessmentYear:'2026-27',amountMinor:12345,
-        headId:1,economicCode:'64',headNameEn:'Advance Tax',headNameBn:'অগ্রিম কর',totalAmount:123.45,note:'PRIVATE NOTE 01712345678'}],
+        headId:11,economicCode:'1-1141-0015-0201',headNameEn:'Advance Tax - 1st Quarter Installment (Section 154)',headNameBn:'অগ্রিম কর - ১ম কিস্তি (ধারা ১৫৪)',totalAmount:123.45,note:'PRIVATE NOTE 01712345678'}],
       allocations:[{taxpayerTin:DEMO_USERS.user2.tin,taxpayerName:DEMO_USERS.user2.nameEn,
-        assessmentYear:'2026-27',amountMinor:12345,headId:1,economicCode:'64'}],
+        assessmentYear:'2026-27',amountMinor:12345,headId:11,economicCode:'1-1141-0015-0201'}],
       receiptSnapshot:{id:'SIM-OFFLINE-1',challanNo:'SIM-OFFLINE-1',tokenNumber:'SIM-TOKEN-OFFLINE',
         paymentCategory:'ADVANCE_TAX',assessmentYear:'2026-27',payerName:'PRIVATE PAYER NAME',
         payerTin:'9876543210987',taxpayerName:'PRIVATE RECIPIENT NAME',taxpayerTin:DEMO_USERS.user2.tin,
         receiptMobile:'01712345678',receiptEmail:'private.person@example.invalid',noticeReference:'PRIVATE NOTICE',
         isRepresentativePayment:true,taxZone:'Taxes Zone 2',taxCircle:'Circle 2',isWithholding:false,
-        items:[{headId:1,economicCode:'64',headNameEn:'Advance Tax',headNameBn:'অগ্রিম কর',
+        items:[{headId:11,economicCode:'1-1141-0015-0201',headNameEn:'Advance Tax - 1st Quarter Installment (Section 154)',headNameBn:'অগ্রিম কর - ১ম কিস্তি (ধারা ১৫৪)',
           taxAmount:123.45,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:123.45,note:'PRIVATE NOTE'}],
         totalAmount:123.45,paymentMethod:'SIMULATED',gatewayTransactionId:'SIM-TXN-OFFLINE',
         treasuryStatus:'INITIATED',taxCreditStatus:'NOT_APPLICABLE',createdAt:'2026-12-02T00:00:00Z',isSimulatedDemo:true}}};
@@ -102,8 +102,8 @@ test('explicit offline payment stays local and supports exact recipient correcti
     assert.equal(receipt.allocationItems?.length,1);
     assert.equal(receipt.allocationItems?.[0].taxpayerTin,DEMO_USERS.user2.tin);
     assert.equal(receipt.items.length,1);
-    assert.equal(receipt.items[0].headId,1);
-    assert.equal(receipt.items[0].economicCode,'64');
+    assert.equal(receipt.items[0].headId,11);
+    assert.equal(receipt.items[0].economicCode,'1-1141-0015-0201');
     // The recipient was selected above; restore the paying profile before testing its private receipt lookup.
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     const profileMatch=await findProfileReceiptByReference('SIM-OFFLINE-1','01712345678');

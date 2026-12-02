@@ -422,8 +422,8 @@ export async function getConfirmedReceipt(transactionId:string):Promise<ChallanR
    const projected=allocations.map(allocation=>{
     const tin=allocation.taxpayerTin??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.tin:null)??'';
     const name=allocation.taxpayerName??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.nameEn:null)??'';
-    const catalogued=V11_PAYMENT_OPTIONS.find(item=>item.id===allocation.headId);
-    const master=allocation.headId===null?undefined:MASTER_PAYMENT_HEADS.find(item=>item.id===allocation.headId);
+    const catalogued=V11_PAYMENT_OPTIONS.find(item=>item.id===allocation.headId&&item.economicCode===allocation.economicCode);
+    const master=allocation.headId===null?undefined:MASTER_PAYMENT_HEADS.find(item=>item.id===allocation.headId&&item.economicCode===allocation.economicCode);
     const headNameEn=nonblankReceiptValue(catalogued?.nameEn)||nonblankReceiptValue(master?.nameEn);
     const headNameBn=nonblankReceiptValue(catalogued?.nameBn)||nonblankReceiptValue(master?.nameBn);
     const economicCode=nonblankReceiptValue(allocation.economicCode)||nonblankReceiptValue(catalogued?.economicCode)||nonblankReceiptValue(master?.economicCode);
