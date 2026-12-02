@@ -115,18 +115,19 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && r.payerTin===c.taxpayerTin));
   const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
   type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null};
-  const serverCorrectionRows=(historyOwner===ownerKey?serverRecords:[]).map(row=>({
-    id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
-    taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
-    requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
-    proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
-    currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
-    workflowStage:'MAKER_SUBMITTED' as const,simulationRecorded:true,officeSyncState:row.officeSyncState,reviewState:row.reviewState,
-    approverRemarks:row.reviewReason??undefined,initiatedBy:row.initiatedBy,requestedOutcome:row.requestedOutcome,evidenceNote:row.evidenceNote,
-    ...(row.allocationIndex!==null?{targetAllocationIndex:row.allocationIndex}:{}),
-    ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
-  }));
-  const visibleCorrectionsBase:VisibleCorrection[]=serverMode?serverCorrectionRows:localCorrections;
+  const visibleCorrections:VisibleCorrection[]=serverMode
+    ?(historyOwner===ownerKey?serverRecords:[]).map(row=>({
+      id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
+      taxpayerName:taxpayerProfile.nameEn,requestedBy:taxpayerProfile.nameEn,
+      requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
+      proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
+      currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
+      workflowStage:'MAKER_SUBMITTED' as const,simulationRecorded:true,officeSyncState:row.officeSyncState,reviewState:row.reviewState,
+      approverRemarks:row.reviewReason??undefined,initiatedBy:row.initiatedBy,requestedOutcome:row.requestedOutcome,evidenceNote:row.evidenceNote,
+      ...(row.allocationIndex!==null?{targetAllocationIndex:row.allocationIndex}:{}),
+      ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
+    }))
+    :localCorrections;
   const localRecipientCorrections:VisibleCorrection[]=(recordOwner===demoUser?.id?localCaseRecords:[])
     .filter(row=>row.caseKind==='CORRECTION_REVIEW')
     .map(row=>({
@@ -138,11 +139,11 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
       workflowStage:'MAKER_SUBMITTED' as const,makerRemarks:'Local sample request only. No official petition or Revenue Officer workflow initiated.',
       ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
     }));
-  const visibleCorrections:VisibleCorrection[]=disconnectedMode
-    ?[...visibleCorrectionsBase,...localRecipientCorrections]
-    :visibleCorrectionsBase;
+  const displayedCorrections:VisibleCorrection[]=disconnectedMode
+    ?[...visibleCorrections,...localRecipientCorrections]
+    :visibleCorrections;
 
-  const viewed=viewedCase?.owner===recordOwner?visibleCorrections.find(c=>c.id===viewedCase.id):undefined;
+  const viewed=viewedCase?.owner===recordOwner?displayedCorrections.find(c=>c.id===viewedCase.id):undefined;
   const caseReceipt=(c:CorrectionRequest)=>{
     const local=disconnectedMode&&demoUser?.id?localCaseRecords.find(row=>row.caseKind==='CORRECTION_REVIEW'&&
       row.originalReference===c.challanNo&&row.allocationId===c.targetAllocationId):undefined;
@@ -187,7 +188,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const normalizeYear=(year:string)=>year.trim().replace(/^(\d{4})-(\d{2})$/,(_,start:string,end:string)=>start+'-'+start.slice(0,2)+end);
 
   const caseNeedle=caseSearch.trim().toLocaleLowerCase();
-  const yearCases=visibleCorrections.filter(c=>assessmentYear==='all'||normalizeYear(c.currentAssessmentYear)===normalizeYear(assessmentYear));
+  const yearCases=displayedCorrections.filter(c=>assessmentYear==='all'||normalizeYear(c.currentAssessmentYear)===normalizeYear(assessmentYear));
   const filteredCases=yearCases.filter(c=>!caseNeedle || [
     c.ticketNo,c.challanNo,c.simulationRecorded?previewCorrectionStatus(c,language):c.workflowStage,c.reason,c.currentAssessmentYear,c.proposedAssessmentYear
   ].some(value=>String(value??'').toLocaleLowerCase().includes(caseNeedle)));
@@ -485,7 +486,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
           {caseSearch&&<button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
             onClick={()=>setCaseSearch('')}>{tr('Clear search','অনুসন্ধান মুছুন')}</button>}
         </TaxPayTableControls>
-        {(historyLoading||serverMode&&historyOwner!==recordOwner)?<TaxPayTableState>{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</TaxPayTableState>:(historyError||localHistoryError)?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="outline" onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>:filteredCases.length===0?<TaxPayTableState>{visibleCorrections.length
+        {(historyLoading||serverMode&&historyOwner!==recordOwner)?<TaxPayTableState>{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</TaxPayTableState>:(historyError||localHistoryError)?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="outline" onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>:filteredCases.length===0?<TaxPayTableState>{displayedCorrections.length
           ?tr('No requests match your filters.','নির্বাচিত ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি।')
           :tr('No correction requests saved yet.','এখনো কোনো সংশোধনের অনুরোধ সংরক্ষিত হয়নি।')}</TaxPayTableState>:
           <TaxPayTransactionGrid language={language} rows={filteredCases} getRowKey={c=>c.id}
