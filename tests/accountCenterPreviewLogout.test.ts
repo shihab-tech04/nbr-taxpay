@@ -25,4 +25,9 @@ test('Account Center uses the approved Logout label in English and Bengali',()=>
   assert.match(screen,/logout:\s*'Logout'/);
   assert.match(screen,/logout:\s*'লগআউট'/);
   assert.doesNotMatch(screen,/logout:\s*'(?:Sign out|সাইন আউট)'/);
+  const rail=readFileSync('src/components/layout/TaxpayerReferenceRail.tsx','utf8');
+  const approvedLogout=screen.match(/logout:\s*'([^']+)'/);
+  assert.ok(approvedLogout);
+  assert.ok(rail.includes(`bn ? '${approvedLogout[1]}' : 'Logout'`));
+  assert.doesNotMatch(rail,/bn \? '[^']+' : 'Sign out'/);
 });
