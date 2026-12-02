@@ -136,7 +136,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
           requestDate:row.createdAt,lastUpdated:row.createdAt,currentAssessmentYear:row.currentAY,
           proposedAssessmentYear:row.proposedAY,currentCircle:row.currentCircle,proposedCircle:row.proposedCircle,
           currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
-          workflowStage:'MAKER_SUBMITTED',makerRemarks:'Local sample request only. No official petition or Revenue Officer workflow initiated.',
+          workflowStage:'MAKER_SUBMITTED' as const,makerRemarks:'Local sample request only. No official petition or Revenue Officer workflow initiated.',
           ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
         }))
     ];
