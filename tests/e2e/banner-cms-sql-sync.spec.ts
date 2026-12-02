@@ -144,23 +144,35 @@ test('a newly published image replaces an earlier broken CMS image without a pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install();
   let currentImage = 'banners/intro/old-broken.jpg';
+  let onOldImageRequest: () => void = () => {};
+  let releaseOldImageFailure: () => void = () => {};
+  const oldImageRequested = new Promise<void>(resolve => { onOldImageRequest = resolve; });
+  const allowOldImageFailure = new Promise<void>(resolve => { releaseOldImageFailure = resolve; });
   await page.route('**/rest/v1/taxpay_site_logo**', route => route.fulfill({
-    status: 200, contentType: 'application/json', body: JSON.stringify({ image_path: null, version: 1 }),
+    status: 200, contentType: 'application/json', body: JSON.stringify({
+      id: 'primary', image_path: 'logos/04d6e79e-ab94-4303-97b7-0faa0d945362.jpg', version: 18,
+    }),
   }));
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9U33LwAAAABJRU5ErkJggg==', 'base64');
   await page.route('**/rest/v1/taxpay_site_banners**', route =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(
       banners.map(row => row.id === 'intro' ? { ...row, desktop_image_path: currentImage } : row),
     ) }));
-  await page.route('**/storage/v1/object/public/taxpay-banners/**', route =>
-    route.request().url().includes('old-broken.jpg')
-      ? route.fulfill({ status: 404, body: 'missing' })
-      : route.fulfill({ status: 200, contentType: 'image/png', body: png }));
+  await page.route('**/storage/v1/object/public/taxpay-banners/**', async route => {
+    if (route.request().url().includes('old-broken.jpg')) {
+      onOldImageRequest();
+      await allowOldImageFailure;
+      await route.fulfill({ status: 404, body: 'missing' });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: 'image/png', body: png });
+  });
   await page.goto('/?action=landing');
   const image = page.locator('.public-hero-carousel__image-layer').first().locator('img');
   await expect(image).toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
-  await expect(image).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/old-broken\.jpg/);
+  await oldImageRequested;
   currentImage = 'banners/intro/new-good.jpg';
+  releaseOldImageFailure();
   await advanceBrandingRefresh(page);
   await expect(image).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/new-good\.jpg/);
   await expect.poll(() => image.evaluate(element =>
