@@ -27,8 +27,10 @@ try{
   try{
    page.on('request',request=>{
     if(!request.url().includes('/taxpay-guest-beneficiaries'))return;
-    try{noticeActions.push(request.postDataJSON()?.action??'missing-action');}
-    catch{noticeActions.push('invalid-action');}
+    try{
+     const action=request.postDataJSON()?.action;
+     if(typeof action==='string'&&action.startsWith('received-notices-'))noticeActions.push(action);
+    }catch{noticeActions.push('invalid-action');}
    });
    await page.addInitScript(()=>{
     Object.defineProperty(window,'print',{configurable:true,value:()=>{
