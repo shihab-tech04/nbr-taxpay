@@ -33,8 +33,12 @@ try{
    await sign.getByRole('textbox',{name:'User ID'}).fill(id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const noticeList=page.waitForResponse(response=>{
-    try{return response.url().includes('/taxpay-guest-beneficiaries')&&
-      response.request().postDataJSON()?.action==='received-notices-list';}catch{return false;}
+    try{
+     const path=new URL(response.url()).pathname;
+     const body=response.request().postDataJSON();
+     return /\/rest\/v1\/rpc\/taxpay_account_received_(?:payment_notices|notice_state)$/.test(path)&&
+      body?.p_action==='list';
+    }catch{return false;}
    },{timeout:45000});
    noticeList.catch(()=>{});
    await sign.getByRole('button',{name:hostedLoginAction,exact:true}).click();
@@ -47,18 +51,24 @@ try{
    await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
    const response=await noticeList;
    if(!response.ok())throw Error(`Live recipient list request failed: HTTP ${response.status()}`);
-   const items=(await response.json())?.data?.items;
+   const payload=await response.json();
+   const items=payload?.items??payload?.data?.items;
    if(!Array.isArray(items))throw Error('Invalid live recipient list response');
-   const unread=items.filter(item=>item?.isRead===false&&item?.isDismissed!==true);
-   const completedUnread=unread.filter(item=>item?.paymentStatus==='SIMULATED_SUCCESS');
+   const unread=items.filter(item=>item?.isDismissed===false||
+    (item?.isDismissed==null&&item?.isRead===false));
+   // This Auth RPC emits only owner-bound TAXPAY_UI allocations whose immutable
+   // payment parent is SIMULATED_SUCCESS. The marker does not claim Treasury settlement.
+   const completed=items.filter(item=>item?.recordState==='RECORDED_NOT_CONFIRMED_TAX_CREDIT'&&item?.recipientTin===null);
+   const unreadEvents=new Set(unread.map(item=>item?.eventId));
+   const completedUnread=completed.filter(item=>unreadEvents.has(item?.eventId));
    const eligible=completedUnread.filter(item=>typeof item?.paymentId==='string'&&typeof item?.eventId==='string'&&
      typeof item?.allocationId==='string'&&typeof item?.receiptReference==='string'&&item.receiptReference.trim()&&
      Number.isSafeInteger(item?.amountMinor)&&item.amountMinor>0);
    diagnostics.push({user:id,total:items.length,unread:unread.length,completedUnread:completedUnread.length,
-    eligible:eligible.length,statuses:[...new Set(items.map(item=>item?.paymentStatus??'MISSING'))]});
+    eligible:eligible.length,provenance:[...new Set(items.map(item=>item?.recordState??'MISSING'))]});
    if(!eligible.length)continue;
 
-   const paymentRowsFor=selected=>items.filter(item=>item?.paymentId===selected.paymentId&&item?.paymentStatus==='SIMULATED_SUCCESS');
+   const paymentRowsFor=selected=>completed.filter(item=>item?.paymentId===selected.paymentId);
    // The PR preflight reads the previously published UI, which lacks the new
    // event-id hooks. Prefer a visible year/amount pair that uniquely identifies
    // one allocation there; the post-deploy gate requires the exact event hook.
@@ -86,9 +96,13 @@ try{
    // its close handler dismisses the notices currently shown.
    await card.getByRole('button',{name:/^(View Certificate|সনদ দেখুন)$/}).click();
    const document=page.getByTestId('payment-certificate-document');
+   const unavailable=page.getByTestId('received-payment-certificate-unavailable');
+   await expect.poll(async()=>await document.count()+await unavailable.count(),{timeout:30000}).toBeGreaterThan(0);
    if(await document.count()){
     await expect(document).toContainText(selected.receiptReference);
     await expect(document).toContainText(formatMinor(paymentTotal));
+    await expect(document).toContainText(formatMinor(selected.amountMinor));
+    await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(paymentRows.length);
     const certificate=page.getByRole('dialog').filter({has:document});
     const download=page.waitForEvent('download');
     await certificate.getByRole('button',{name:/^(Download|ডাউনলোড)$/}).click();
@@ -104,7 +118,6 @@ try{
      await page.evaluate(()=>document.querySelector('iframe[title="Payment certificate print"]')?.contentWindow?.dispatchEvent(new Event('afterprint')));
     }else await expect(print).toHaveCount(0);
    }else{
-    const unavailable=page.getByTestId('received-payment-certificate-unavailable');
     await expect(unavailable).toBeVisible();
     let allocation=unavailable.locator('[data-recipient-event-id="'+selected.eventId+'"]');
     if(!strictLiveUi&&await allocation.count()===0)allocation=unavailable.locator('dl').filter({hasText:selected.receiptReference});
@@ -112,7 +125,7 @@ try{
     await expect(allocation.locator('dt')).toHaveCount(7);
     await expect(allocation).toContainText(selected.receiptReference);
     await expect(allocation).toContainText(formatMinor(selected.amountMinor));
-    await expect(allocation).toContainText('Completed');
+    await expect(allocation).toContainText('Recorded — settlement not confirmed');
    }
 
    // Navigate away directly so the modal close/dismiss callback is not invoked.
