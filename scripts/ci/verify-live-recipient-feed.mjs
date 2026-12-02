@@ -28,6 +28,18 @@ try{
     Object.defineProperty(window,'print',{configurable:true,value:()=>{
      window.__ws04PrintCalled=true;
     }});
+    const observer=new MutationObserver(records=>{
+     for(const record of records)for(const node of Array.from(record.addedNodes)){
+      if(!(node instanceof HTMLIFrameElement)||node.title!=='Payment certificate print')continue;
+      node.addEventListener('load',()=>{
+       const target=node.contentWindow;
+       if(target)Object.defineProperty(target,'print',{configurable:true,value:()=>{
+        target.__ws04PrintCalled=true;
+       }});
+      },{once:true});
+     }
+    });
+    observer.observe(document,{childList:true,subtree:true});
    });
    await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
    const sign=page.getByRole('dialog',{name:hostedLoginTitle});
@@ -74,9 +86,21 @@ try{
     if(await byPayment.count())return byPayment;
     if(strictLiveUi)throw Error('Published recipient card is missing its payment identity');
     const latest=paymentRows.reduce((value,row)=>Date.parse(row.createdAt)>Date.parse(value)?row.createdAt:value,paymentRows[0].createdAt);
-    const fallback=page.getByTestId('received-payment-card').filter({has:page.locator('time[datetime="'+latest+'"]')});
-    if(await fallback.count()!==1)throw Error('Previously published recipient card is not uniquely identifiable');
-    return fallback;
+    const years=[...new Set(paymentRows.map(row=>row.assessmentYear))].sort().join(', ');
+    const payers=[...new Set(paymentRows.map(row=>row.payerName?.trim()).filter(Boolean))];
+    const expected={amount:formatMinor(paymentRows.reduce((sum,row)=>sum+BigInt(row.amountMinor),0n)),latest,years,payer:payers.length===1?payers[0]:null};
+    const indexes=await page.getByTestId('received-payment-card').evaluateAll((nodes,want)=>nodes.flatMap((node,index)=>{
+     const amount=node.querySelector('strong')?.textContent?.trim()??'';
+     const latest=node.querySelector('time')?.getAttribute('datetime')??'';
+     const fields=Array.from(node.querySelectorAll('dl > div')).map(field=>({
+      label:field.querySelector('dt')?.textContent?.trim()??'',value:field.querySelector('dd')?.textContent?.trim()??''
+     }));
+     const year=fields.find(field=>field.label==='Assessment year')?.value??'';
+     const payer=fields.find(field=>field.label==='Facilitated by')?.value??'';
+     return amount===want.amount&&latest===want.latest&&year===want.years&&(!want.payer||payer===want.payer)?[index]:[];
+    }),expected);
+    if(indexes.length!==1)throw Error('Previously published recipient card is not uniquely identifiable by amount, years, date and payer');
+    return page.getByTestId('received-payment-card').nth(indexes[0]);
    };
    const paymentTotal=paymentRows.reduce((sum,item)=>sum+BigInt(item.amountMinor),0n);
    const card=await locatePaymentCard();

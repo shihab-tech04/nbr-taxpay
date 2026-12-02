@@ -134,7 +134,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       if(!stillActive())return;
       const rows=await readRegister(mode,ownerId);
       const confirmed=rows.find(row=>row.eventId===notice.eventId);
-      if(!confirmed||confirmed.isRead!==read||(!local&&(read?!confirmed.acknowledgedAt:confirmed.acknowledgedAt!==null)))
+      if(!confirmed||confirmed.isRead!==read||(read?!confirmed.acknowledgedAt:confirmed.acknowledgedAt!==null))
         throw Error('Read state has not been verified');
       if(stillActive())
         setState(previous=>previous.owner===owner?{owner,status:'ready',rows}:previous);

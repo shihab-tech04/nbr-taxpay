@@ -144,6 +144,40 @@ for(const language of ['en','bn'] as const){
   expect(savedCases).toHaveLength(1);
   expect(savedCases[0]).toMatchObject({transactionId:paymentId,allocationId,reference,recipient:'user2',kind:'UNSOLICITED_PAYMENT_REPORT'});
   expect(savedCases[0].note).toContain(caseReason);
+
+  // Popup dismissal and Activity acknowledgement persist as separate state.
+  await page.goto('/?action=taxpayer_home&lang='+language);
+  const reopenedPopup=page.getByTestId('received-payment-card-list');
+  await expect(reopenedPopup).toBeVisible();
+  await page.getByRole('dialog').filter({has:reopenedPopup})
+    .getByRole('button',{name:bn?'বন্ধ করুন':'Close modal',exact:true}).click();
+  let storedNotice=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
+  expect(storedNotice).toMatchObject({eventId:paymentId+':'+allocationId,isRead:false,acknowledgedAt:null,isDismissed:true});
+  expect(Date.parse(storedNotice.dismissedAt)).not.toBeNaN();
+
+  await page.goto('/?action=history&lang='+language);
+  await page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true}).click();
+  await expect(page).toHaveURL(/action=history.*activityView=received/);
+  const activity=page.getByTestId('recipient-activity-payments');
+  const activityRow=activity.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]')
+    .filter({hasText:reference}).first();
+  await expect(activityRow).toBeVisible();
+  await activityRow.click();
+  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toBeVisible();
+  await expect.poll(async()=>{
+    const state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
+    return state?.isRead===true&&typeof state?.acknowledgedAt==='string';
+  }).toBe(true);
+  storedNotice=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
+  expect(storedNotice.isDismissed).toBe(true);
+  expect(storedNotice.dismissedAt).toBeTruthy();
+  expect(storedNotice.acknowledgedAt).not.toBe(storedNotice.dismissedAt);
+  await page.reload();
+  await expect(page.getByTestId('recipient-activity-payments')).toContainText(reference);
+  const reloadedNotice=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
+  expect(reloadedNotice).toMatchObject({eventId:paymentId+':'+allocationId,isRead:true,isDismissed:true});
+  expect(reloadedNotice.acknowledgedAt).toBe(storedNotice.acknowledgedAt);
+  expect(reloadedNotice.dismissedAt).toBe(storedNotice.dismissedAt);
   expect(apiRequests).toEqual([]);
  });
 }
