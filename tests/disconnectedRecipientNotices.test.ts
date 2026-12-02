@@ -22,6 +22,13 @@ test('local recipient projection uses shared repository, exact allocation, indep
   assert.equal(row.allocationId,'a');
   assert.equal(row.serviceCode,head.category);
   assert.equal(row.isRead,false);
+  const stamped={...notices[0],isRead:true,isDismissed:true,
+    acknowledgedAt:'2026-12-02T08:00:00.000Z',dismissedAt:'2026-12-02T08:05:00.000Z'};
+  const projected=projectDisconnectedRecipientNotice('user2',stamped);
+  assert.equal(projected.acknowledgedAt,'2026-12-02T08:00:00.000Z');
+  assert.equal(projected.dismissedAt,'2026-12-02T08:05:00.000Z');
+  assert.equal(projectDisconnectedRecipientNotice('user2',{...stamped,isRead:false}).acknowledgedAt,null);
+  assert.equal(projectDisconnectedRecipientNotice('user2',{...stamped,isDismissed:false}).dismissedAt,null);
   assert.equal(groupReceivedPaymentNotificationCards(project())[0].amountMinor,700n);
   assert.throws(()=>projectDisconnectedRecipientNotice('user3',notices[0]));
   repo().setNoticeState(row.eventId,{isDismissed:true});
