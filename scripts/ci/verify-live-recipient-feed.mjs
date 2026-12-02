@@ -9,6 +9,7 @@ if(base.protocol!=='https:'||base.hostname!=='shihab-tech04.github.io'||!base.pa
 const url=action=>{const u=new URL(base);u.searchParams.set('action',action);u.searchParams.set('lang','en');return u.toString();};
 const browser=await chromium.launch({headless:true});
 let verified=false;
+const diagnostics=[];
 try{
  // Prefer the known fictional sample accounts, then cover every authorized User1–30
  // identity. Read state is user-owned and changes over time; do not reset it or
@@ -34,7 +35,11 @@ try{
    if(!response.ok())throw Error(`Live recipient list request failed: HTTP ${response.status()}`);
    const data=(await response.json())?.data;
    if(!Array.isArray(data?.items))throw Error('Invalid live recipient list response');
-   const eligibleUnread=data.items.filter(item=>item?.isRead===false&&item?.paymentStatus==='SIMULATED_SUCCESS'&&typeof item?.receiptReference==='string'&&item.receiptReference.trim());
+   const unread=data.items.filter(item=>item?.isRead===false);
+   const completedUnread=unread.filter(item=>item?.paymentStatus==='SIMULATED_SUCCESS');
+   const eligibleUnread=completedUnread.filter(item=>typeof item?.receiptReference==='string'&&item.receiptReference.trim());
+   diagnostics.push({user:id,total:data.items.length,unread:unread.length,completedUnread:completedUnread.length,withReceiptReference:eligibleUnread.length,
+    paymentStatuses:[...new Set(data.items.map(item=>item?.paymentStatus==='SIMULATED_SUCCESS'||item?.paymentStatus==='SIMULATED_INITIATED'?item.paymentStatus:'MISSING_OR_UNSUPPORTED'))]});
    if(!eligibleUnread.length)continue;
    const popup=page.getByTestId('received-payment-notice');
    if(!await popup.isVisible().catch(()=>false)){
@@ -60,5 +65,8 @@ try{
    verified=true;console.log('PASS real fictional recipient popup, seven fields, exact report target and Activity readback; no acknowledgement or report write');break;
   }finally{await page.close();}
  }
- if(!verified)throw Error('No available unread fictional recipient popup could be verified');
+ if(!verified){
+  console.log('Read-only fictional recipient feed counts (no receipt data): '+JSON.stringify(diagnostics));
+  throw Error('No available unread fictional recipient popup could be verified');
+ }
 }finally{await browser.close();}
