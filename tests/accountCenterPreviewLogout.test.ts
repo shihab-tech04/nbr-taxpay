@@ -27,4 +27,8 @@ test('account-center sign-out uses approved bilingual Logout labels and preserve
   assert.match(screen,/exitDemo: 'Exit workspace'/);
   assert.match(screen,/exitDemo: 'ওয়ার্কস্পেস থেকে বের হন'/);
   assert.match(screen,/onClick=\{signOut\}/);
+  const rail = readFileSync('src/components/layout/TaxpayerReferenceRail.tsx','utf8');
+  assert.match(rail,/bn \? 'লগআউট' : 'Logout'/);
+  assert.match(rail,/bn \? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace'/);
+  assert.match(rail,/onClick=\{logout\}/);
 });
