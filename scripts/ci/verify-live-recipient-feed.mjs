@@ -15,6 +15,7 @@ const formatMinor=minor=>{
   const value=BigInt(minor),whole=new Intl.NumberFormat('en-BD').format(value/100n),fraction=value%100n;
   return '৳'+whole+(fraction?'.'+new Intl.NumberFormat('en-BD',{minimumIntegerDigits:2,useGrouping:false}).format(fraction):'');
 };
+const formatDocumentMinor=minor=>formatMinor(minor).replace(/^৳/,'৳ ');
 const browser=await chromium.launch({headless:true});
 let verified=false;
 const diagnostics=[];
@@ -33,12 +34,8 @@ try{
    await sign.getByRole('textbox',{name:'User ID'}).fill(id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const noticeList=page.waitForResponse(response=>{
-    try{
-     const path=new URL(response.url()).pathname;
-     const body=response.request().postDataJSON();
-     return /\/rest\/v1\/rpc\/taxpay_account_received_(?:payment_notices|notice_state)$/.test(path)&&
-      body?.p_action==='list';
-    }catch{return false;}
+    try{return response.url().includes('/taxpay-guest-beneficiaries')&&
+      response.request().postDataJSON()?.action==='received-notices-list';}catch{return false;}
    },{timeout:45000});
    noticeList.catch(()=>{});
    await sign.getByRole('button',{name:hostedLoginAction,exact:true}).click();
@@ -51,24 +48,19 @@ try{
    await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
    const response=await noticeList;
    if(!response.ok())throw Error(`Live recipient list request failed: HTTP ${response.status()}`);
-   const payload=await response.json();
-   const items=payload?.items??payload?.data?.items;
+   const data=(await response.json())?.data;
+   const items=data?.items;
    if(!Array.isArray(items))throw Error('Invalid live recipient list response');
-   const unread=items.filter(item=>item?.isDismissed===false||
-    (item?.isDismissed==null&&item?.isRead===false));
-   // This Auth RPC emits only owner-bound TAXPAY_UI allocations whose immutable
-   // payment parent is SIMULATED_SUCCESS. The marker does not claim Treasury settlement.
-   const completed=items.filter(item=>item?.recordState==='RECORDED_NOT_CONFIRMED_TAX_CREDIT'&&item?.recipientTin===null);
-   const unreadEvents=new Set(unread.map(item=>item?.eventId));
-   const completedUnread=completed.filter(item=>unreadEvents.has(item?.eventId));
+   const unread=items.filter(item=>item?.isRead===false&&item?.isDismissed!==true);
+   const completedUnread=unread.filter(item=>item?.paymentStatus==='SIMULATED_SUCCESS');
    const eligible=completedUnread.filter(item=>typeof item?.paymentId==='string'&&typeof item?.eventId==='string'&&
      typeof item?.allocationId==='string'&&typeof item?.receiptReference==='string'&&item.receiptReference.trim()&&
      Number.isSafeInteger(item?.amountMinor)&&item.amountMinor>0);
    diagnostics.push({user:id,total:items.length,unread:unread.length,completedUnread:completedUnread.length,
-    eligible:eligible.length,provenance:[...new Set(items.map(item=>item?.recordState??'MISSING'))]});
+    eligible:eligible.length,statuses:[...new Set(items.map(item=>item?.paymentStatus??'MISSING'))]});
    if(!eligible.length)continue;
 
-   const paymentRowsFor=selected=>completed.filter(item=>item?.paymentId===selected.paymentId);
+   const paymentRowsFor=selected=>items.filter(item=>item?.paymentId===selected.paymentId&&item?.paymentStatus==='SIMULATED_SUCCESS');
    // The PR preflight reads the previously published UI, which lacks the new
    // event-id hooks. Prefer a visible year/amount pair that uniquely identifies
    // one allocation there; the post-deploy gate requires the exact event hook.
@@ -100,8 +92,8 @@ try{
    await expect.poll(async()=>await document.count()+await unavailable.count(),{timeout:30000}).toBeGreaterThan(0);
    if(await document.count()){
     await expect(document).toContainText(selected.receiptReference);
-    await expect(document).toContainText(formatMinor(paymentTotal));
-    await expect(document).toContainText(formatMinor(selected.amountMinor));
+    await expect(document).toContainText(formatDocumentMinor(paymentTotal));
+    await expect(document).toContainText(formatDocumentMinor(selected.amountMinor));
     await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(paymentRows.length);
     const certificate=page.getByRole('dialog').filter({has:document});
     const download=page.waitForEvent('download');
@@ -124,8 +116,8 @@ try{
     await expect(allocation).toHaveCount(1);
     await expect(allocation.locator('dt')).toHaveCount(7);
     await expect(allocation).toContainText(selected.receiptReference);
-    await expect(allocation).toContainText(formatMinor(selected.amountMinor));
-    await expect(allocation).toContainText('Recorded — settlement not confirmed');
+    await expect(allocation).toContainText(formatDocumentMinor(selected.amountMinor));
+    await expect(allocation).toContainText('Completed');
    }
 
    // Navigate away directly so the modal close/dismiss callback is not invoked.
@@ -138,7 +130,7 @@ try{
     const exactTarget=allocationChooser.locator('[data-recipient-event-id="'+selected.eventId+'"] input');
     if(await exactTarget.count())await exactTarget.check();
     else if(!strictLiveUi){
-     const visibleTarget=allocationChooser.locator('label').filter({hasText:selected.assessmentYear}).filter({hasText:formatMinor(selected.amountMinor)});
+     const visibleTarget=allocationChooser.locator('label').filter({hasText:selected.assessmentYear}).filter({hasText:formatDocumentMinor(selected.amountMinor)});
      await expect(visibleTarget).toHaveCount(1);
      await visibleTarget.locator('input').check();
     }else throw Error('Published recipient allocation is missing its event identity');
