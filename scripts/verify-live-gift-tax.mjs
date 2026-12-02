@@ -251,7 +251,9 @@ try{
       await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'ইউজার 2':'User 2');
       await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
       await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
-      await expect(review.getByTestId('gift-preview-zone')).toHaveText(bn?'নির্বাচিত ডেমো প্রোফাইলে নেই':'Not available in selected demo profile');
+      // The User 1 sample alias has no exact registration row, so the approved
+      // shared fictional catalogue supplies its display-only jurisdiction.
+      await expect(review.getByTestId('gift-preview-zone')).toHaveText('Taxes Zone 1');
       await expect(review.getByTestId('gift-preview-circle')).toHaveText('circle-1');
       await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
       await expect(review.getByTestId('gift-preview-date')).toHaveText('2025-01-15');
@@ -553,7 +555,8 @@ try{
     const facilitated=await details('facilitator');
     await expect(facilitated.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
     await expect(facilitated.getByTestId('gift-preview-donor')).toContainText('333*********');
-    await expect(facilitated.getByTestId('gift-preview-zone')).toHaveText(bn?'নির্বাচিত ডেমো প্রোফাইলে নেই':'Not available in selected demo profile');
+    // The User 3 sample alias likewise resolves through the shared fixture catalogue.
+    await expect(facilitated.getByTestId('gift-preview-zone')).toHaveText('Taxes Zone 3');
     await expect(facilitated.getByTestId('gift-preview-circle')).toHaveText('circle-3');
     await expect(facilitated.getByTestId('gift-preview-donee')).toContainText('222*********');
     await expect(facilitated.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
