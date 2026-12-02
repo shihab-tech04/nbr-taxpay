@@ -146,10 +146,12 @@ test('beneficiary in-app notification shows only allocated demo amount, not paye
   });
   await page.goto('/?action=notifications');
   await expect(page.getByRole('heading',{name:'Payment updates'})).toBeVisible();
-  await expect(page.getByText('৳32.50').filter({visible:true})).toBeVisible();
-  await expect(page.getByText('Allocated to you by user4').filter({visible:true})).toBeVisible();
-  await expect(page.getByText('৳1,250.00')).toHaveCount(0);
-  await expect(page.getByText('No funds transferred or tax credit issued.',{exact:false})).toBeVisible();
+  const paymentUpdates=page.getByRole('region',{name:'Payment updates'});
+  const payerRecords=paymentUpdates.getByRole('list',{name:'Recorded payment updates'});
+  await expect(payerRecords.getByText('৳32.50',{exact:true})).toBeVisible();
+  await expect(payerRecords.getByText('Allocated to you by user4',{exact:true})).toBeVisible();
+  await expect(paymentUpdates.getByText('৳1,250.00',{exact:true})).toHaveCount(0);
+  await expect(paymentUpdates.getByText('No funds transferred or tax credit issued.',{exact:false})).toBeVisible();
   expect(noRemote()).toBe(0);
 });
 
