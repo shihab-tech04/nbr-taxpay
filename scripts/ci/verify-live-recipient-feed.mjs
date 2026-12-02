@@ -22,23 +22,25 @@ try{
    const sign=page.getByRole('dialog',{name: hostedLoginTitle});
    await sign.getByRole('textbox',{name:'User ID'}).fill(id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
-   const unread=page.waitForResponse(r=>{try{return r.ok()&&r.url().includes('/taxpay-guest-beneficiaries')&&r.request().postDataJSON()?.action==='received-notices-unread';}catch{return false;}},{timeout:45000});
+   const noticeList=page.waitForResponse(r=>{try{return r.url().includes('/taxpay-guest-beneficiaries')&&r.request().postDataJSON()?.action==='received-notices-list';}catch{return false;}},{timeout:45000});
    // Attach rejection handling immediately: a failed login must not leave a rejected listener unhandled.
-   unread.catch(()=>{});
+   noticeList.catch(()=>{});
    await sign.getByRole('button',{name: hostedLoginAction, exact: true}).click();
    const otp=sign.getByTestId('demo-otp-input');
    await expect.poll(async()=>await otp.isVisible().catch(()=>false)||/action=taxpayer_home/.test(page.url()),{timeout:15000}).toBe(true);
    if(await otp.isVisible().catch(()=>false)){await otp.fill('111111');await sign.getByRole('button',{name:'Verify code'}).click();}
    await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30000});
-   const data=(await (await unread).json()).data;
-   if(!Array.isArray(data?.items))throw Error('Invalid live unread response');
-   if(!data.items.length)continue;
+   const response=await noticeList;
+   if(!response.ok())throw Error(`Live recipient list request failed: HTTP ${response.status()}`);
+   const data=(await response.json())?.data;
+   if(!Array.isArray(data?.items))throw Error('Invalid live recipient list response');
+   const eligibleUnread=data.items.filter(item=>item?.isRead===false&&item?.paymentStatus==='SIMULATED_SUCCESS'&&typeof item?.receiptReference==='string'&&item.receiptReference.trim());
+   if(!eligibleUnread.length)continue;
    const popup=page.getByTestId('received-payment-notice');
    if(!await popup.isVisible().catch(()=>false)){
     try{await popup.waitFor({state:'visible',timeout:10000});}catch{continue;}
    }
-   const reference=data.items[0].receiptReference;
-   if(!reference)throw Error('Live record lacks receipt reference');
+   const reference=eligibleUnread[0].receiptReference;
    await expect(popup.locator('dt')).toHaveCount(7);
    await expect(popup).toContainText(reference);
    const dialog=page.getByRole('dialog').filter({has:popup});
