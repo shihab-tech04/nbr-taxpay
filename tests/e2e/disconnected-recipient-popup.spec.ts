@@ -162,7 +162,7 @@ for(const language of ['en','bn'] as const){
   await page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true}).click();
   await expect(page).toHaveURL(/action=history.*activityView=received/);
   const activity=page.getByTestId('recipient-activity-payments');
-  const activityRow=activity.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]')
+  const activityRow=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
     .filter({hasText:reference}).first();
   await expect(activityRow).toBeVisible();
   await activityRow.click();
