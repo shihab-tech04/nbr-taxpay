@@ -104,12 +104,13 @@ for (const language of ['en', 'bn'] as const) {
       await expect(certificate).toContainText(fixture.receiptReference);
       await expect(certificate.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
       await expect(certificate.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for Correction',exact:true})).toBeVisible();
-      await expect(certificate.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeVisible();
       await expect(certificate.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay Again',exact:true})).toHaveCount(0);
       if(mode==='certificate'){
+        await expect(certificate.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeVisible();
         await expect(certificate.getByTestId('payment-certificate-line-row')).toHaveCount(1);
         await expect(certificate.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true})).toBeVisible();
       }else{
+        await expect(certificate.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
         await expect(certificate.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true})).toHaveCount(0);
         await expect(certificate.locator('dt')).toHaveCount(7);
       }
