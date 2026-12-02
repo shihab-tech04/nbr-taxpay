@@ -61,3 +61,32 @@ test('reject malformed data without clearing or overwriting and reject invalid a
   const key=[...f.data.keys()][0];f.data.set(key,'{broken');
   assert.throws(()=>r.payerHistory(),/could not be verified/);assert.equal(f.data.get(key),'{broken');
 });
+
+
+test('notice timestamps persist across reload, remain independent, and are idempotent',()=>{
+  const data=new Map<string,string>();let actor:DemoActor={kind:'account',id:'user1'},serial=0;
+  let now='2026-12-02T01:00:00Z';
+  const open=()=>createDisconnectedDemoRepository({getItem:k=>data.get(k)??null,setItem:(k,v)=>{data.set(k,v);}},()=>actor,true,()=>now,()=> 'demo-'+(++serial));
+  const tx=open().begin(intent,'CARD');open().transition(tx.id,'COMPLETED');actor={kind:'account',id:'user2'};
+  const [notice]=open().notices();assert.equal(notice.acknowledgedAt,null);assert.equal(notice.dismissedAt,null);
+  now='2026-12-02T01:01:00Z';open().setNoticeState(notice.eventId,{isRead:true});
+  now='2026-12-02T01:02:00Z';open().setNoticeState(notice.eventId,{isDismissed:true});
+  now='2026-12-02T01:03:00Z';open().setNoticeState(notice.eventId,{isRead:true,isDismissed:true});
+  assert.equal(open().notices()[0].acknowledgedAt,'2026-12-02T01:01:00Z');
+  assert.equal(open().notices()[0].dismissedAt,'2026-12-02T01:02:00Z');
+  open().setNoticeState(notice.eventId,{isRead:false});assert.equal(open().notices()[0].acknowledgedAt,null);
+  assert.equal(open().notices()[0].dismissedAt,'2026-12-02T01:02:00Z');
+  open().setNoticeState(notice.eventId,{isRead:true,isDismissed:false});
+  assert.equal(open().notices()[0].acknowledgedAt,now);assert.equal(open().notices()[0].dismissedAt,null);
+  actor={kind:'account',id:'user3'};assert.equal(open().notices()[0].acknowledgedAt,null);assert.throws(()=>open().setNoticeState(notice.eventId,{isRead:false}));
+});
+
+test('legacy boolean-only notice records are preserved without inventing timestamps',()=>{
+  const f=setup(),r=f.open(),p=r.begin(intent,'CARD');r.transition(p.id,'COMPLETED');f.setActor({kind:'account',id:'user2'});
+  const eventId=r.notices()[0].eventId;r.setNoticeState(eventId,{isRead:true,isDismissed:true});
+  const key=[...f.data.keys()][0],legacy=JSON.parse(f.data.get(key)!);delete legacy.notices[0].acknowledgedAt;delete legacy.notices[0].dismissedAt;f.data.set(key,JSON.stringify(legacy));
+  assert.equal(f.open().notices()[0].isRead,true);assert.equal(f.open().notices()[0].acknowledgedAt,null);
+  r.setNoticeState(eventId,{isRead:true});assert.equal(r.notices()[0].acknowledgedAt,null);
+  r.setNoticeState(eventId,{isRead:false});r.setNoticeState(eventId,{isRead:true});assert.equal(r.notices()[0].acknowledgedAt,'2026-12-02T00:00:00Z');
+  assert.equal(r.notices()[0].isDismissed,true);assert.equal(r.notices()[0].dismissedAt,null);
+});

@@ -21,13 +21,15 @@ export type DemoLocalTransaction=DemoLocalIntent&{
 export type DemoLocalNotice={
   eventId:string;transaction:DemoLocalTransaction;allocation:DemoLocalAllocation;
   isRead:boolean;isDismissed:boolean;
+  acknowledgedAt:string|null;dismissedAt:string|null;
 };
 export type DemoLocalCase={
   id:string;recipient:SimulationUser;transactionId:string;allocationId:string;
   reference:string;kind:'CORRECTION_REVIEW'|'UNSOLICITED_PAYMENT_REPORT';
   reasonCode:string;note:string;status:'SUBMITTED';createdAt:string;
 };
-type NoticeState={eventId:string;recipient:SimulationUser;isRead:boolean;isDismissed:boolean};
+// Missing timestamps are supported for legacy records; their original time is unknown.
+type NoticeState={eventId:string;recipient:SimulationUser;isRead:boolean;isDismissed:boolean;acknowledgedAt?:string|null;dismissedAt?:string|null};
 type Store={version:1;transactions:DemoLocalTransaction[];notices:NoticeState[];cases:DemoLocalCase[]};
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 const KEY='sohojkor.disconnected-demo-repository.v1';
@@ -91,7 +93,9 @@ function load(storage:StoragePort):Store {
     const seen=new Set<string>();
     for(const n of s.notices){
       if(!account(n.recipient)||!ownsNotice(n.recipient,n.eventId)||seen.has(n.eventId)||
-        typeof n.isRead!=='boolean'||typeof n.isDismissed!=='boolean')throw Error();
+        typeof n.isRead!=='boolean'||typeof n.isDismissed!=='boolean'||
+        (n.acknowledgedAt!=null&&(!n.isRead||!timestamp(n.acknowledgedAt)))||
+        (n.dismissedAt!=null&&(!n.isDismissed||!timestamp(n.dismissedAt))))throw Error();
       seen.add(n.eventId);
     }
     const cases=new Set<string>();
@@ -149,7 +153,8 @@ export function createDisconnectedDemoRepository(storage:StoragePort,currentActo
       return s.transactions.filter(t=>t.status==='COMPLETED'&&!(t.payer.kind==='account'&&t.payer.id===recipient))
         .flatMap(t=>t.allocations.filter(l=>l.recipient===recipient).map(l=>{
           const eventId=noticeId(t,l),n=s.notices.find(n=>n.recipient===recipient&&n.eventId===eventId);
-          return {eventId,transaction:recipientProjection(t,recipient),allocation:l,isRead:n?.isRead??false,isDismissed:n?.isDismissed??false};
+          return {eventId,transaction:recipientProjection(t,recipient),allocation:l,isRead:n?.isRead??false,isDismissed:n?.isDismissed??false,
+            acknowledgedAt:n?.acknowledgedAt??null,dismissedAt:n?.dismissedAt??null};
         }));
     },
     setNoticeState(eventId:string,patch:{isRead?:boolean;isDismissed?:boolean}):void{
@@ -157,7 +162,12 @@ export function createDisconnectedDemoRepository(storage:StoragePort,currentActo
       if(!s.transactions.some(t=>t.status==='COMPLETED'&&!(t.payer.kind==='account'&&t.payer.id===recipient)&&t.allocations.some(l=>l.recipient===recipient&&noticeId(t,l)===eventId)))throw Error('Demo notice unavailable');
       if((patch.isRead!==undefined&&typeof patch.isRead!=='boolean')||(patch.isDismissed!==undefined&&typeof patch.isDismissed!=='boolean'))throw Error('Invalid demo notice state');
       const old=s.notices.find(n=>n.recipient===recipient&&n.eventId===eventId);
-      const next={eventId,recipient,isRead:patch.isRead??old?.isRead??false,isDismissed:patch.isDismissed??old?.isDismissed??false};
+      const isRead=patch.isRead??old?.isRead??false,isDismissed=patch.isDismissed??old?.isDismissed??false;
+      if(isRead===(old?.isRead??false)&&isDismissed===(old?.isDismissed??false))return;
+      const now=(isRead&&!old?.isRead||isDismissed&&!old?.isDismissed)?time():null;
+      const next:NoticeState={eventId,recipient,isRead,isDismissed,
+        acknowledgedAt:isRead?(old?.isRead?old.acknowledgedAt??null:now):null,
+        dismissedAt:isDismissed?(old?.isDismissed?old.dismissedAt??null:now):null};
       s.notices=s.notices.filter(n=>!(n.recipient===recipient&&n.eventId===eventId));s.notices.push(next);save(s);
     },
     submitCase(input:{transactionId:string;allocationId:string;kind:DemoLocalCase['kind'];reasonCode:string;note:string}):DemoLocalCase{
