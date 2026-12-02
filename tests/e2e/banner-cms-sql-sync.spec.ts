@@ -144,6 +144,9 @@ test('a newly published image replaces an earlier broken CMS image without a pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install();
   let currentImage = 'banners/intro/old-broken.jpg';
+  await page.route('**/rest/v1/taxpay_site_logo**', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify({ image_path: null, version: 1 }),
+  }));
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9U33LwAAAABJRU5ErkJggg==', 'base64');
   await page.route('**/rest/v1/taxpay_site_banners**', route =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(
