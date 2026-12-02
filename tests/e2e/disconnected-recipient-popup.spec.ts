@@ -55,6 +55,23 @@ for(const language of ['en','bn'] as const){
     const path=new URL(request.url()).pathname;
     if(/\/(?:functions|auth|rest|storage)\/v1\//.test(path))apiRequests.push(path);
   });
+  await page.addInitScript(()=>{
+    Object.defineProperty(window,'print',{configurable:true,value:()=>{
+      (window as Window&{__ws04PrintCalled?:boolean}).__ws04PrintCalled=true;
+    }});
+    const observer=new MutationObserver(records=>{
+      for(const record of records)for(const node of Array.from(record.addedNodes)){
+        if(!(node instanceof HTMLIFrameElement)||node.title!=='Payment certificate print')continue;
+        node.addEventListener('load',()=>{
+          const target=node.contentWindow as (Window&{__ws04PrintCalled?:boolean})|null;
+          if(target)Object.defineProperty(target,'print',{configurable:true,value:()=>{
+            target.__ws04PrintCalled=true;
+          }});
+        },{once:true});
+      }
+    });
+    observer.observe(document,{childList:true,subtree:true});
+  });
   await page.route('**/functions/v1/**',route=>route.abort());
   await page.route('**/auth/v1/**',route=>route.abort());
   await page.route('**/rest/v1/**',route=>route.abort());
