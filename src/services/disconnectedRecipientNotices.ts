@@ -76,7 +76,6 @@ function repository(owner:string){
  * Persisted timestamps are optional for compatibility with legacy repository records. */
 export function projectDisconnectedRecipientNotice(owner:string,notice:DemoLocalNotice):PopupNoticeRow{
   const recipient=getDemoUser(owner),{transaction:tx,allocation:line}=notice;
-  const state=notice as DemoLocalNotice & {acknowledgedAt?:string|null;dismissedAt?:string|null};
   if(!recipient||line.recipient!==recipient.id||tx.status!=='COMPLETED'||tx.simulationOnly!==true||
      !tx.completedAt||!tx.allocations.some(a=>a.id===line.id&&a.recipient===recipient.id)||
      tx.allocations.some(a=>a.recipient!==recipient.id)||notice.eventId!==tx.id+':'+line.id)
@@ -88,8 +87,8 @@ export function projectDisconnectedRecipientNotice(owner:string,notice:DemoLocal
     assessmentYear:line.assessmentYear,amountMinor:line.amountMinor,receiptReference:tx.reference,
     createdAt:tx.completedAt,payerName:tx.payer.kind==='account'?getDemoUser(tx.payer.id)?.nameEn??null:null,
     paymentStatus:'SIMULATED_SUCCESS',isRead:notice.isRead,isDismissed:notice.isDismissed,
-    acknowledgedAt:notice.isRead?state.acknowledgedAt??null:null,
-    dismissedAt:notice.isDismissed?state.dismissedAt??null:null};
+    acknowledgedAt:notice.isRead?notice.acknowledgedAt:null,
+    dismissedAt:notice.isDismissed?notice.dismissedAt:null};
 }
 export function readDisconnectedRecipientNotices(owner:string):PopupNoticeRow[]{
   return repository(owner).notices().map(n=>projectDisconnectedRecipientNotice(owner,n));
@@ -162,9 +161,18 @@ function storedCaseDetails(row:StoredRecipientCase):{
 
 export function listDisconnectedRecipientCases(owner:string):PreviewCorrectionRecord[]{
   const repo=repository(owner),notices=repo.notices();
-  return (repo.cases() as StoredRecipientCase[]).map(c=>{
+  return projectDisconnectedRecipientCases(owner,notices,repo.cases());
+}
+
+/** Read both the current structured case representation and legacy note envelopes. */
+export function projectDisconnectedRecipientCases(
+  owner:string,notices:readonly DemoLocalNotice[],cases:readonly DemoLocalCase[],
+):PreviewCorrectionRecord[]{
+  return (cases as readonly StoredRecipientCase[]).map(c=>{
+    if(c.recipient!==owner)throw Error('Local case owner mismatch');
     const n=notices.find(n=>n.transaction.id===c.transactionId&&n.allocation.id===c.allocationId);
-    if(!n||n.transaction.reference!==c.reference||
+    if(!n||n.allocation.recipient!==owner||n.transaction.status!=='COMPLETED'||
+       n.transaction.reference!==c.reference||
        (c.recipientEventId!==undefined&&c.recipientEventId!==null&&c.recipientEventId!==n.eventId))
       throw Error('Local case target unavailable');
     const stored=storedCaseDetails(c);
