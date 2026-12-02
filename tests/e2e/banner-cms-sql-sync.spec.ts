@@ -156,6 +156,7 @@ test('a newly published image replaces an earlier broken CMS image without a pag
   await page.goto('/?action=landing');
   const image = page.locator('.public-hero-carousel__image-layer').first().locator('img');
   await expect(image).toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
+  await expect(image).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/old-broken\.jpg/);
   currentImage = 'banners/intro/new-good.jpg';
   await advanceBrandingRefresh(page);
   await expect(image).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/new-good\.jpg/);
