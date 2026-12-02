@@ -53,7 +53,7 @@ try{
    const receivedPaymentsTab=page.getByRole('button',{name:'Received Payments',exact:true});
    await expect(receivedPaymentsTab).toBeVisible({timeout:30000});
    await receivedPaymentsTab.click();
-   await expect(page).toHaveURL(/activityView=received/);
+   await expect(page).toHaveURL(/action=history.*activityView=received/);
    await expect(page.getByTestId('recipient-activity-payments')).toContainText(reference,{timeout:30000});
    verified=true;console.log('PASS real fictional recipient popup, seven fields, exact report target and Activity readback; no acknowledgement or report write');break;
   }finally{await page.close();}

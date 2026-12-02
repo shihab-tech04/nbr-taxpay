@@ -40,14 +40,30 @@ for (const sample of [
     await expect(gift.getByTestId('gift-donee-section')).toHaveCount(0);
     const bounds = await gift.evaluate(element => {
       const rect = element.getBoundingClientRect();
-      return {width:rect.width,height:rect.height};
+      const body = element.querySelector('.taxpay-modal__body')?.getBoundingClientRect();
+      const footer = element.querySelector('.taxpay-modal__footer')?.getBoundingClientRect();
+      const maxHeight = Number.parseFloat(getComputedStyle(element).maxHeight);
+      return {
+        width:rect.width,height:rect.height,top:rect.top,bottom:rect.bottom,
+        viewportHeight:window.innerHeight,
+        maxHeight:Number.isFinite(maxHeight)?maxHeight:window.innerHeight,
+        bodyTop:body?.top??-1,bodyBottom:body?.bottom??-1,
+        footerTop:footer?.top??-1,footerBottom:footer?.bottom??-1,
+      };
     });
     if (sample.width > 650) {
       expect(bounds.width).toBeCloseTo(Math.min(1160, sample.width - 32), 0);
       expect(bounds.height).toBeLessThanOrEqual(Math.min(sample.height * .9, 800) + 1);
     } else {
+      // The shared mobile sheet is content-sized, bottom-anchored and capped by the safe viewport.
       expect(bounds.width).toBeCloseTo(sample.width, 0);
-      expect(bounds.height).toBeCloseTo(sample.height, 0);
+      expect(bounds.bottom).toBeCloseTo(bounds.viewportHeight, 0);
+      expect(bounds.height).toBeGreaterThan(0);
+      expect(bounds.height).toBeLessThanOrEqual(Math.min(bounds.viewportHeight,bounds.maxHeight)+1);
+      expect(bounds.bodyTop).toBeGreaterThanOrEqual(bounds.top);
+      expect(bounds.bodyTop).toBeLessThan(bounds.bodyBottom);
+      expect(bounds.bodyBottom).toBeLessThanOrEqual(bounds.footerTop+1);
+      expect(bounds.footerBottom).toBeCloseTo(bounds.bottom, 0);
     }
     if (sample.width > 900) {
       const [editorRect, railRect, bodyRect] = await Promise.all([
