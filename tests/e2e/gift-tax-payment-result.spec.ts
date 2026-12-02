@@ -654,7 +654,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
    await expect(payer.getByTestId('gift-tax-donor-role-mismatch')).toHaveCount(0);
    await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('111111111111');
    await expect(payer.locator('#gift-review-payer-tin')).toHaveAttribute('readonly','');
-   await expect(payer.locator('#gift-review-payer-name')).toHaveValue(bn?'ইউজার 1':'User 1');
+   await expect(payer.locator('#gift-review-payer-name')).toHaveValue(bn?DEMO_USERS.user1.nameBn:DEMO_USERS.user1.nameEn);
    await expect(payer.locator('#gift-review-payer-name')).toHaveAttribute('readonly','');
   }
   await expect(payer.getByRole('heading',{name:role==='donor'?t('Payer Details','পরিশোধকারীর তথ্য'):t('Facilitator Details','সহায়তাকারীর তথ্য')})).toBeVisible();
@@ -674,7 +674,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   await gift.getByRole('button',{name:t('Continue to Final Preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}).click();
   await expect(review.getByTestId('gift-preview-payable')).toHaveText(money(272000));
   await expect(review.getByTestId('gift-role-preview')).toHaveText(role==='donor'?t('Donor','দাতা'):t('Facilitator','সহায়তাকারী'));
-  await expect(review.getByTestId('gift-preview-payment-remarks')).toBeVisible();
+  await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]').getByText('Distinct local Gift Tax acceptance',{exact:true})).toBeVisible();
   await expect(review.getByTestId('gift-preview-donor')).toContainText(donorTin.slice(0,3)+'*********');
   await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
   await expect(review.getByTestId('gift-preview-donee')).toContainText(t('Father','বাবা'));
