@@ -7,10 +7,17 @@ on:
       - 'src/App.tsx'
       - 'src/components/screens/AuthorizationRequestPopup.tsx'
       - 'src/components/screens/AuthenticatedReceivedPaymentPopup.tsx'
+      - 'src/components/screens/ReceivedPaymentCardsModal.tsx'
       - 'src/services/accountReceivedPaymentNotices.ts'
+      - 'src/components/common/ReceiptView.tsx'
+      - 'src/services/universalCertificateExport.ts'
       - 'tests/e2e/authenticated-received-notice-mount.spec.ts'
+      - 'tests/e2e/disconnected-recipient-popup.spec.ts'
+      - 'tests/e2e/disconnected-recipient-correction.spec.ts'
       - 'src/components/screens/PreviewReceivedPaymentReport.tsx'
       - 'tests/e2e/preview-recipient-report-refresh.spec.ts'
+      - 'tests/e2e/preview-recipient-report.spec.ts'
+      - 'scripts/ci/verify-live-recipient-feed.mjs'
       - '.github/workflows/received-payment-notice-ui.yml'
   workflow_dispatch:
 permissions:
@@ -64,3 +71,7 @@ jobs:
           VITE_SUPABASE_URL: 'https://nbr-taxpay-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
           VITE_RECIPIENT_NOTICE_FEED_ENABLED: 'true'
+      - name: Verify published recipient popup, report target and Activity without writes
+        env:
+          TAXPAY_LIVE_URL: https://shihab-tech04.github.io/nbr-taxpay/
+        run: node scripts/ci/verify-live-recipient-feed.mjs

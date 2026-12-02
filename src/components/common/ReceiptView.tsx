@@ -81,7 +81,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   async function printDocument(){
     if(downloading||!paperRef.current||!canViewCertificate){setDownloadError(true);return;}
     setDownloading(true);setDownloadError(false);
-    try{await printUniversalCertificate(receipt,paperRef.current);}catch{setDownloadError(true);}finally{setDownloading(false);}
+    try{await printUniversalCertificate(receipt,paperRef.current,certificateModelOverride);}catch{setDownloadError(true);}finally{setDownloading(false);}
   }
   const footerTarget = useContext(TaxPayModalFooterTarget);
   const bn = language === 'bn';
@@ -98,6 +98,9 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
       <div className="receipt-view__action-group">
         {canViewCertificate&&<button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={downloading} onClick={downloadCertificate}>
           <Download size={18} aria-hidden="true"/><span>{labels.export}</span>
+        </button>}
+        {canViewCertificate&&<button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={downloading} onClick={printDocument}>
+          <Printer size={18} aria-hidden="true"/><span>{labels.print}</span>
         </button>}
         <button type="button" data-testid="receipt-apply-correction" className="receipt-view__action receipt-view__action--primary" onClick={receivedNotificationActions.onCorrection}>
           <FilePenLine size={18} aria-hidden="true"/><span>{labels.applyCorrection}</span>
