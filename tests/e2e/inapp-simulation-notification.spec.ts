@@ -194,7 +194,7 @@ async function mockNotificationRegisters(page:Page,language:'en'|'bn'){
     await seedDisconnectedRepository(page,[completedDemoTransaction({
       id:'70000000-0000-4000-8000-000000000001',payer:{kind:'account',id:'user1'},
       allocations:[allocation('line-1','user2',234567)],totalMinor:234567,reference:'SIM-REGISTER-001',
-    })],{kind:'account',id:'user1'});
+    })],{kind:'account',id:'user1'},{hasStoryPayment:true});
     await seedDisconnectedAuthorizations(page,[authorizationFixture()]);
     return noRemote;
   }

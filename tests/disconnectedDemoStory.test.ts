@@ -96,6 +96,14 @@ test('explicit offline payment stays local and supports exact recipient correcti
     assert.equal(receipt.isSimulatedDemo,true);assert.equal(receipt.totalAmount,123.45);
     assert.equal(receipt.challanNo,'SIM-OFFLINE-1');
     assert.equal(paymentStatusLabel(receipt.treasuryStatus,'en',true),'Payment record saved');
+    assert.equal(receipt.payerTin,'');
+    assert.equal(receipt.receiptMobile,undefined);
+    assert.equal(receipt.paymentRemarks,undefined);
+    assert.equal(receipt.allocationItems?.length,1);
+    assert.equal(receipt.allocationItems?.[0].taxpayerTin,DEMO_USERS.user2.tin);
+    assert.equal(receipt.items.length,1);
+    assert.equal(receipt.items[0].headId,1);
+    assert.equal(receipt.items[0].economicCode,'64');
     // The recipient was selected above; restore the paying profile before testing its private receipt lookup.
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     const profileMatch=await findProfileReceiptByReference('SIM-OFFLINE-1','01712345678');

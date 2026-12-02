@@ -416,28 +416,62 @@ export async function getConfirmedReceipt(transactionId:string):Promise<ChallanR
    details={...source,localServiceCode:service,payerMode:'OTHER'};
   }else{
    const allocations=transaction.allocations;
+   if(!allocations.length||allocations.length>200)throw Error('Recipient payment allocations unavailable');
    const payer=transaction.payer.kind==='account'?DEMO_USERS[transaction.payer.id as keyof typeof DEMO_USERS]:null;
-   const lines=allocations.map(allocation=>{
-    const category=allocation.serviceCode&&isPaymentCategory(allocation.serviceCode)?allocation.serviceCode:service;
-    const tin=allocation.taxpayerTin??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.tin:null)??null;
-    const name=allocation.taxpayerName??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.nameEn:null)??null;
-    const head=allocation.headId===null?undefined:MASTER_PAYMENT_HEADS.find(item=>item.id===allocation.headId);
-    return {beneficiary:allocation.recipient??(tin?`SAVED_TIN:${tin}`:''),category,assessmentYear:allocation.assessmentYear,
-     amountMinor:allocation.amountMinor,...(tin?{taxpayerTin:tin}:{}),...(allocation.headId!==null?{headId:allocation.headId}:{}),
-     ...(allocation.economicCode?{economicCode:allocation.economicCode}:{}),headNameEn:head?.nameEn||category,
-     headNameBn:head?.nameBn||head?.nameEn||category,totalAmount:allocation.amountMinor/100,
-     taxAmount:allocation.amountMinor/100,penaltyAmount:0,surchargeAmount:0,interestAmount:0};
+   const payerName=nonblankReceiptValue(source.payerName)||(payer?.nameEn??'Guest payer');
+   const projected=allocations.map(allocation=>{
+    const tin=allocation.taxpayerTin??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.tin:null)??'';
+    const name=allocation.taxpayerName??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.nameEn:null)??'';
+    const catalogued=V11_PAYMENT_OPTIONS.find(item=>item.id===allocation.headId);
+    const master=allocation.headId===null?undefined:MASTER_PAYMENT_HEADS.find(item=>item.id===allocation.headId);
+    const headNameEn=nonblankReceiptValue(catalogued?.nameEn)||nonblankReceiptValue(master?.nameEn);
+    const headNameBn=nonblankReceiptValue(catalogued?.nameBn)||nonblankReceiptValue(master?.nameBn);
+    const economicCode=nonblankReceiptValue(allocation.economicCode)||nonblankReceiptValue(catalogued?.economicCode)||nonblankReceiptValue(master?.economicCode);
+    if(!allocation.id||!Number.isSafeInteger(allocation.headId)||!validTin(tin)||!name||
+      !allocation.assessmentYear||!Number.isSafeInteger(allocation.amountMinor)||allocation.amountMinor<=0||
+      !headNameEn||!headNameBn||!economicCode)
+      throw Error('Recipient allocation is not certificate-ready');
+    const amount=allocation.amountMinor/100;
+    const line={beneficiary:allocation.recipient??'SAVED_TIN:'+tin,category:service,
+      assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,
+      taxpayerTin:tin,taxpayerName:name,headId:allocation.headId,economicCode,
+      headNameEn,headNameBn,totalAmount:amount};
+    const receiptLine={headId:allocation.headId,headNameEn,headNameBn,economicCode,
+      taxAmount:amount,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:amount};
+    const savedAllocation={allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
+      assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,
+      headId:allocation.headId,economicCode};
+    const snapshotAllocationItem={allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
+      paymentServiceEn:headNameEn,paymentServiceBn:headNameBn,
+      assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,economicCode};
+    return {allocation,line,receiptLine,savedAllocation,snapshotAllocationItem,tin,name};
    });
-   const one=allocations.length===1?allocations[0]:null;
-   const recipient=one?.recipient?DEMO_USERS[one.recipient as keyof typeof DEMO_USERS]:null;
-   details={localServiceCode:service,receiptReference:transaction.reference,paymentMethod:transaction.method,
-    payerName:nonblankReceiptValue(source.payerName)||(payer?.nameEn??'Guest payer'),
-    payerTin:nonblankReceiptValue(source.payerTin)||(payer?.tin??''),payerMode:'OTHER',
-    taxpayerName:nonblankReceiptValue(one?.taxpayerName)||recipient?.nameEn||'',
-    taxpayerTin:nonblankReceiptValue(one?.taxpayerTin)||recipient?.tin||'',
-    assessmentYear:one?.assessmentYear??allocations.map(item=>item.assessmentYear).join(', '),
-    taxZone:one?.zone??'',taxCircle:one?.circle??'',
-    ...(nonblankReceiptValue(source.challanRemarks)?{challanRemarks:source.challanRemarks}:{}),lines};
+   const totalMinor=projected.reduce((sum,item)=>sum+item.allocation.amountMinor,0);
+   if(totalMinor!==transaction.totalMinor)throw Error('Recipient allocation total mismatch');
+   const years=Array.from(new Set(projected.map(item=>item.allocation.assessmentYear)));
+   const first=projected[0];
+   const completedAt=transaction.completedAt??transaction.createdAt;
+   const lines=projected.map(item=>item.line);
+   const receiptLines=projected.map(item=>item.receiptLine);
+   const savedAllocations=projected.map(item=>item.savedAllocation);
+   const snapshotAllocationItems=projected.map(item=>item.snapshotAllocationItem);
+   const taxCreditStatus=service==='SOURCE_TAX_DEPOSIT'?'NOT_APPLICABLE':'PENDING_RECONCILIATION';
+   const receiptSnapshot={
+    challanNo:transaction.reference,tokenNumber:'SIM-'+transaction.id.slice(0,12),
+    paymentCategory:service,assessmentYear:years.join(', '),payerName,payerTin:'',
+    taxpayerName:first.name,taxpayerTin:first.tin,
+    taxZone:first.allocation.zone??'—',taxCircle:first.allocation.circle??'—',
+    items:receiptLines,allocationItems:snapshotAllocationItems,totalAmount:totalMinor/100,
+    paymentMethod:transaction.method,gatewayTransactionId:'SIM-TXN-'+transaction.id,
+    treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus,isSimulatedDemo:true,
+    isRepresentativePayment:true,isWithholding:service==='SOURCE_TAX_DEPOSIT',
+    createdAt:completedAt,completedAt
+   };
+   details={localServiceCode:service,receiptReference:transaction.reference,
+    paymentMethod:transaction.method,payerName,payerTin:'',payerMode:'OTHER',
+    taxpayerName:first.name,taxpayerTin:first.tin,assessmentYear:years.join(', '),
+    taxZone:first.allocation.zone??'—',taxCircle:first.allocation.circle??'—',
+    allocationContractVersion:3,allocations:savedAllocations,lines,receiptLines,receiptSnapshot};
   }
   return makeConfirmedReceipt({id:transaction.id,status:'SIMULATED_SUCCESS',service,amountMinor:transaction.totalMinor,
    createdAt:transaction.completedAt,details});
