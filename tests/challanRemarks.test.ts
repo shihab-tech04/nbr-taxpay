@@ -107,3 +107,17 @@ test('M-03 EN/BN labels, live counter and single validation message', () => {
     /৪৫০/,
   );
 });
+
+test('M-03 Bengali IME composition commits complete conjuncts safely at Unicode limit', () => {
+  // 'ক্ষ' = ক + ্ + ষ (3 code points), 'ত্র' = ত + ্ + র (3 code points).
+  const prefix = 'ক'.repeat(446);
+  const committed = applyPaymentRemarksInput(prefix, prefix + 'ক্ষত্র');
+  assert.equal(committed.value, prefix + 'ক্ষত');
+  assert.equal(paymentRemarksLength(committed.value), 450);
+  assert.equal(committed.prevented, true);
+
+  const fit = applyPaymentRemarksInput('ক'.repeat(447), 'ক'.repeat(447) + 'ক্ষ');
+  assert.equal(fit.value, 'ক'.repeat(447) + 'ক্ষ');
+  assert.equal(paymentRemarksLength(fit.value), 450);
+  assert.equal(fit.prevented, false);
+});

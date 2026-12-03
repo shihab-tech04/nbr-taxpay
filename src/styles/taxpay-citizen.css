@@ -2621,6 +2621,44 @@
 .taxpay-citizen-shell .taxpay-modal.taxpayer-authorization-modal {
   width: min(100%, 640px);
 }
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
+  width: min(100%, 700px);
+  max-height: min(94dvh, 860px);
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__body {
+  padding: 0.75rem 1.125rem;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] {
+  display: grid;
+  gap: 0.5rem;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] > * {
+  margin-top: 0;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] {
+  padding: 0.5rem 0.75rem;
+  gap: 0.25rem;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
+  min-height: 36px;
+  min-width: 0;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+}
+@media (max-width: 650px) {
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+  }
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__body {
+    padding: 0.85rem 0.85rem;
+  }
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+  }
+}
 /* First-login notice action uses the shared modal footer, not payment-step
    button geometry. Keep the text contained in both languages and viewports. */
 .taxpay-citizen-shell .taxpay-modal.taxpayer-authorization-modal .taxpayer-welcome__action {

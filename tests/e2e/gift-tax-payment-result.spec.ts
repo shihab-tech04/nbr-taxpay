@@ -11,7 +11,9 @@ const GIFT_ID='10000000-0000-4000-8000-000000000901';
 const GIFT_FIXTURE_ORIGIN='https://gift-tax-test.invalid';
 const GIFT_CAPABILITY='G'.repeat(43);
 const GIFT_SESSION='00000000-0000-4000-8000-000000009001';
-async function mockGiftSql(page:Page,language:'en'|'bn',verifiedContact=false,guest=false){
+async function mockGiftSql(page:Page,language:'en'|'bn',contactMode:boolean|'partial'=false,guest=false){
+ const verifiedContact=contactMode===true;
+ const hasRegistration=contactMode===true||contactMode==='partial';
  const calls:Record<string,any>[]=[];
  let loggedIn=false,readbacks=0,savedLanguage=language,guestSession:string|undefined;
  const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
@@ -38,10 +40,11 @@ async function mockGiftSql(page:Page,language:'en'|'bn',verifiedContact=false,gu
      data=settings();
    }else if(body.action==='demo-registration'){
      if(body.profileId!=='user1')return route.fulfill({status:403,headers,json:{success:false,code:'SESSION_NOT_AUTHORIZED'}});
-     // Isolated, capability-scoped fixture: either no contacts, or matching owner data.
-     data=verifiedContact?{accountId:'user1',tin:'111111111111',revision:1,updatedAt:'2026-11-24T06:00:00Z',profile:{
+     // Isolated, capability-scoped fixture: either no registration, identity-only partial registration, or full contacts.
+     data=hasRegistration?{accountId:'user1',tin:'111111111111',revision:1,updatedAt:'2026-11-24T06:00:00Z',profile:{
        source:'REVIEWED_CERTIFICATE',sourceUpdatedAt:'2026-11-24T06:00:00Z',tin:'111111111111',
-       taxpayerName:language==='bn'?DEMO_USERS.user1.nameBn:DEMO_USERS.user1.nameEn,mobileNumber:'01712345678',emailAddress:'owner@example.test',
+       taxpayerName:language==='bn'?DEMO_USERS.user1.nameBn:DEMO_USERS.user1.nameEn,
+       mobileNumber:verifiedContact?'01712345678':null,emailAddress:verifiedContact?'owner@example.test':null,
        taxpayerStatus:null,tinType:null,tinSubtype:null,registeredOn:null,userType:null,localTaxpayer:null,
        previousTin:null,taxesCircle:null,taxesZone:null,taxesRange:null,district:null,country:null,
        registeredAddress:null,currentAddress:null,certificateIssuedOn:null,certificateLastUpdatedOn:null,
@@ -95,10 +98,10 @@ for(const sample of [
   test('Gift Tax shared simulated payment, sample receipt and edit recovery '+sample.lang+' '+sample.width+('signedIn' in sample?' signed in':' guest'),async({page})=>{
     await page.setViewportSize({width:sample.width,height:sample.height});
     const signedIn='signedIn' in sample && sample.signedIn;
-    const fixture=signedIn?await mockGiftSql(page,sample.lang):null;
+    const fixture=signedIn?await mockGiftSql(page,sample.lang,'partial'):null;
     const calls=fixture?.calls??[];
     const bn=sample.lang==='bn';
-    const expectedPayerName='Sample Facilitator';
+    const expectedPayerName=signedIn?(bn?DEMO_USERS.user1.nameBn:DEMO_USERS.user1.nameEn):'Sample Facilitator';
     if(signedIn){
       await page.goto('/?action=taxpayer_login&lang='+sample.lang);
       const login=page.getByRole('dialog');
@@ -194,13 +197,22 @@ for(const sample of [
     const roles=payer.getByTestId('gift-tax-declared-role');
     await expect(roles.getByRole('radio',{name:bn?'দাতা':'Donor',exact:true})).toBeChecked();
     await roles.getByRole('radio',{name:bn?'সহায়তাকারী':'Facilitator',exact:true}).check();
-    await expect(payer.locator('#gift-review-payer-name')).toBeEditable();
-    await expect(payer.locator('#gift-review-payer-tin')).toBeEditable();
-    await expect(payer.locator('#gift-review-payer-name')).toHaveValue('');
-    await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('');
-    await expect(payer.locator('#gift-review-phone')).toHaveValue('');
-    await expect(payer.locator('#gift-review-email')).toHaveValue('');
-    await payer.locator('#gift-review-payer-name').fill(expectedPayerName);
+    if(signedIn){
+      await expect(payer.locator('#gift-review-payer-name')).toHaveAttribute('readonly','');
+      await expect(payer.locator('#gift-review-payer-tin')).toHaveAttribute('readonly','');
+      await expect(payer.locator('#gift-review-payer-name')).toHaveValue(expectedPayerName);
+      await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('111111111111');
+      await expect(payer.locator('#gift-review-phone')).toBeEditable();
+      await expect(payer.locator('#gift-review-email')).toBeEditable();
+    }else{
+      await expect(payer.locator('#gift-review-payer-name')).toBeEditable();
+      await expect(payer.locator('#gift-review-payer-tin')).toBeEditable();
+      await expect(payer.locator('#gift-review-payer-name')).toHaveValue('');
+      await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('');
+      await expect(payer.locator('#gift-review-phone')).toHaveValue('');
+      await expect(payer.locator('#gift-review-email')).toHaveValue('');
+      await payer.locator('#gift-review-payer-name').fill(expectedPayerName);
+    }
     await payer.locator('#gift-review-phone').fill('01712345678');
     await payer.locator('#gift-tax-final-remarks').fill('Test gift remarks');
     await expect(payer.locator('#gift-review-reference')).toHaveCount(0);
@@ -657,15 +669,15 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
     await expect(payer.getByTestId('signed-in-facilitator-details')).toContainText('owner@example.test');
     await expect(payer.getByTestId('gift-facilitator-binding-notice')).toHaveCount(0);
    }else{
-    await expect(payer.getByTestId('gift-facilitator-binding-notice')).toBeVisible();
-    await expect(payer.locator('#gift-review-payer-name')).toBeEditable();
-    await expect(payer.locator('#gift-review-payer-tin')).toBeEditable();
-    await expect(payer.locator('#gift-review-payer-name')).toHaveValue('');
-    await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('');
-    await expect(payer.locator('#gift-review-phone')).toBeEditable();
-    await expect(payer.locator('#gift-review-email')).toBeEditable();
-    await expect(payer.locator('#gift-review-phone')).toHaveValue('');
-    await expect(payer.locator('#gift-review-email')).toHaveValue('');
+    const bindingNotice=payer.getByTestId('gift-facilitator-binding-notice');
+    await expect(bindingNotice).toBeVisible();
+    await expect(bindingNotice).toHaveAttribute('role','alert');
+    await expect(payer.getByTestId('gift-facilitator-unavailable-guard')).toBeVisible();
+    await expect(payer.locator('#gift-review-payer-name')).toHaveCount(0);
+    await expect(payer.locator('#gift-review-payer-tin')).toHaveCount(0);
+    await expect(payer.locator('#gift-review-phone')).toHaveCount(0);
+    await expect(payer.locator('#gift-review-email')).toHaveCount(0);
+    await expect(gift.getByRole('button',{name:t('Continue to Final Preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')})).toBeDisabled();
    }
    await payerRoles.getByRole('radio',{name:t('Donor','দাতা'),exact:true}).check();
    await expect(payer.getByTestId('gift-tax-donor-role-mismatch')).toBeVisible();
@@ -673,10 +685,12 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
    await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('333333333333');
    await payerRoles.getByRole('radio',{name:t('Facilitator','সহায়তাকারী'),exact:true}).check();
    if(!verifiedContact){
-    await expect(payer.locator('#gift-review-payer-name')).toHaveValue('');
-    await payer.locator('#gift-review-payer-name').fill('Sample Facilitator');
-    await payer.locator('#gift-review-phone').fill('01712345678');
-    await payer.locator('#gift-review-email').fill('facilitator@example.test');
+    await expect(payer.getByTestId('gift-facilitator-binding-notice')).toBeVisible();
+    await expect(payer.locator('#gift-review-payer-name')).toHaveCount(0);
+    await payer.getByTestId('gift-facilitator-binding-notice').getByRole('button',{name:t('Change donor in Step 1','ধাপ ১-এ দাতা পরিবর্তন করুন')}).click();
+    await expect(donor).toBeVisible();
+    expect(fixture.calls).toHaveLength(0);
+    return;
    }
   }else{
    await expect(payer.getByTestId('gift-tax-donor-role-mismatch')).toHaveCount(0);

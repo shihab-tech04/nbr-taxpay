@@ -275,7 +275,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(suggestedPayerPhone)setReceiptPhone(suggestedPayerPhone);
     if(suggestedPayerEmail)setReceiptEmail(suggestedPayerEmail);
   },[recovered,profileLoading,step,suggestedPayerName,suggestedPayerTin,suggestedPayerPhone,suggestedPayerEmail]);
-  const payerFieldsValid=remarksValid&&!profileLoading&&!donorRoleIdentityMismatch&&
+  const facilitatorUnavailableBlocked=Boolean(facilitating&&signedIn&&facilitatorBindingUnavailable);
+  const payerFieldsValid=remarksValid&&!profileLoading&&!donorRoleIdentityMismatch&&!facilitatorUnavailableBlocked&&
     (!payerProfileBound||((!suggestedPayerName||payerName===suggestedPayerName)&&
       (!suggestedPayerTin||payerTin===suggestedPayerTin)&&
       (!suggestedPayerPhone||receiptPhone===suggestedPayerPhone)&&
@@ -456,6 +457,11 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(donorRoleIdentityMismatch){
       setFormError(t('The selected donor does not match your linked profile. Choose Facilitator, or return to Step 1 and change the donor.',
         'নির্বাচিত দাতা আপনার সংযুক্ত প্রোফাইলের সঙ্গে মেলে না। সহায়তাকারী নির্বাচন করুন, অথবা ধাপ ১-এ ফিরে দাতা পরিবর্তন করুন।'));
+      return false;
+    }
+    if(facilitatorUnavailableBlocked){
+      setFormError(t('Authoritative linked account details are required to continue as a signed-in facilitator. Complete your linked registration profile, change the donor in Step 1, or sign out for a walk-in payment.',
+        'সাইন-ইন করা সহায়তাকারী হিসেবে এগোতে আপনার সংযুক্ত অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য প্রয়োজন। সংযুক্ত প্রোফাইল সম্পূর্ণ করুন, ধাপ ১-এ দাতা পরিবর্তন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য সাইন আউট করুন।'));
       return false;
     }
     if (payerName.trim().length < 2) {
@@ -708,7 +714,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         onClick={continueToPreview}>
         {journey?.nextAfterGift==='payer'?(facilitating?t('Continue to Facilitator Details','সহায়তাকারীর তথ্যে এগিয়ে যান'):t('Continue to Payer Details','পরিশোধকারীর তথ্যে এগিয়ে যান')):t('Continue to Final Preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}
         <ArrowRight size={18} aria-hidden="true" />
-      </button> : step === 5 ? <button type="button" className="tax-service-choice__continue" onClick={()=>{if(validatePayer()){setStep(3);setRemarksReturnToPreview(false);}}}>
+      </button> : step === 5 ? <button type="button" className="tax-service-choice__continue" disabled={facilitatorUnavailableBlocked||donorRoleIdentityMismatch} onClick={()=>{if(validatePayer()){setStep(3);setRemarksReturnToPreview(false);}}}>
         {t('Continue to Final Preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}<ArrowRight size={18} aria-hidden="true"/>
       </button> : step === 3 ? <button type="button" className="tax-service-choice__continue"
         onClick={() => {
@@ -811,60 +817,71 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     {step===5&&journey?.showPaymentRemarks&&<div className="payment-flow-embedded--unified gift-tax-approved-flow gift-tax-preview" data-testid="gift-tax-payer-stage">
       <section className="payment-review payment-review--unified-v5"><div className="payment-review__main">
           {roleControls('role')}
-          {donorRoleIdentityMismatch&&<div className="gift-tax-lookup-notice" role="alert" data-testid="gift-tax-donor-role-mismatch">
+          {donorRoleIdentityMismatch&&<div className="gift-tax-lookup-notice rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950 space-y-2.5" role="alert" data-testid="gift-tax-donor-role-mismatch">
             <p>{t('The selected donor does not match your linked profile. Choose Facilitator to continue for this donor, or return to Step 1 and change the donor.','নির্বাচিত দাতা আপনার সংযুক্ত প্রোফাইলের সঙ্গে মেলে না। এই দাতার হয়ে এগোতে সহায়তাকারী নির্বাচন করুন, অথবা ধাপ ১-এ ফিরে দাতা পরিবর্তন করুন।')}</p>
             <button type="button" className={secondaryClass} onClick={()=>{setFormError('');setStep(1);}}>{t('Change donor in Step 1','ধাপ ১-এ দাতা পরিবর্তন করুন')}</button>
           </div>}
-          {facilitating&&signedIn&&facilitatorBindingUnavailable&&<p className="gift-tax-lookup-notice" role="status" data-testid="gift-facilitator-binding-notice">
-            {t('Verified account registration details are unavailable for this signed-in account. Enter facilitator details manually below.','এই সাইন-ইন অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য পাওয়া যায়নি। নিচে সহায়তাকারীর তথ্য নিজ হাতে লিখুন।')}
-          </p>}
+          {facilitatorUnavailableBlocked&&<div className="gift-tax-lookup-notice rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950 space-y-2.5" role="alert" data-testid="gift-facilitator-binding-notice">
+            <p>{t('Authoritative linked account details are unavailable for this signed-in account, so manual facilitator entry is disabled. Update your linked account registration profile, select yourself as donor in Step 1, or sign out for a walk-in payment.',
+              'এই সাইন-ইন অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য পাওয়া যায়নি, তাই নিজ হাতে অন্য সহায়তাকারীর তথ্য বসানো যাবে না। সংযুক্ত প্রোফাইলের নিবন্ধন তথ্য হালনাগাদ করুন, ধাপ ১-এ নিজের টিআইএন দাতা হিসেবে নির্বাচন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য সাইন আউট করুন।')}</p>
+            <button type="button" className={secondaryClass} onClick={()=>{setFormError('');setStep(1);}}>{t('Change donor in Step 1','ধাপ ১-এ দাতা পরিবর্তন করুন')}</button>
+          </div>}
           <PaymentPayerDetails language={language} facilitator={facilitating} title={contactHeading}
             headingId="gift-approved-payer-title" hideHint
             accountDetails={facilitatorAccountDetails ?? undefined}>
-            <div className="payment-identity__receipt-row">
-              <div>
-                <label htmlFor="gift-review-payer-name">{contactNameLabel} *</label>
-                <input id="gift-review-payer-name" className="gift-tax-field-control"
-                  autoComplete="name" required placeholder={t('Your full name','আপনার পূর্ণ নাম')}
-                  value={payerName} readOnly={readOnlyPayerName} aria-readonly={readOnlyPayerName||undefined} aria-invalid={payerError==='name'}
-                  onChange={e=>{if(!readOnlyPayerName){setPayerName(e.target.value);setPayerError(null)}}}/>
-                {payerError==='name'&&<p role="alert">{readOnlyPayerName?t('Your linked account name is unavailable. Update your account profile.','সংযুক্ত অ্যাকাউন্টের নাম পাওয়া যায়নি। অ্যাকাউন্ট প্রোফাইল হালনাগাদ করুন।'):t('Enter a name of at least two characters.','অন্তত দুই অক্ষরের নাম লিখুন।')}</p>}
-              </div>
-              <div>
-                <label htmlFor="gift-review-phone">{contactPhoneLabel} *</label>
-                <input id="gift-review-phone" className="gift-tax-field-control"
-                  type="tel" inputMode="numeric" autoComplete="tel-national"
-                  placeholder="01XXXXXXXXX" maxLength={11} required
-                  value={receiptPhone} readOnly={readOnlyPayerPhone} aria-readonly={readOnlyPayerPhone||undefined} aria-invalid={payerError==='phone'}
-                  onChange={e=>{if(!readOnlyPayerPhone){setReceiptPhone(e.target.value.replace(/\D/g,'').slice(0,11));setPayerError(null)}}}/>
-                {payerError==='phone'&&<p role="alert">{t('Enter a valid Bangladeshi mobile number.','সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।')}</p>}
-              </div>
-              <div>
-                <label htmlFor="gift-review-email">{contactEmailLabel}</label>
-                <input id="gift-review-email" type="email" className="gift-tax-field-control"
-                  autoComplete="email" maxLength={254} placeholder="name@example.com"
-                  value={receiptEmail} readOnly={readOnlyPayerEmail} aria-readonly={readOnlyPayerEmail||undefined} aria-invalid={payerError==='email'}
-                  onChange={e=>{if(!readOnlyPayerEmail){setReceiptEmail(e.target.value);setPayerError(null)}}}/>
-                {payerError==='email'&&<p role="alert">{t('Enter a valid email or leave blank.','সঠিক ইমেইল দিন অথবা খালি রাখুন।')}</p>}
-              </div>
-            </div>
-            <div className="gift-tax-payer-tin" data-testid="gift-tax-payer-tin">
-              <TaxpayerTinLookup language={language} directDigitEdit
-                tinId="gift-review-payer-tin" nameId="gift-review-payer-lookup-name"
-                tin={payerTin} name={payerLookup?.name??''}
-                onTinChange={value=>{if(!readOnlyPayerTin){setPayerTin(value);setPayerLookup(null);setPayerError(null)}}}
-                onSearch={()=>{const found=lookupSampleTaxpayer(payerTin);
-                  setPayerLookup(found?{tin:payerTin,name:bn?found.nameBn:found.nameEn}:null);}}
-                onClear={()=>{if(!readOnlyPayerTin){setPayerTin('');setPayerLookup(null);setPayerError(null)}}}
-                omitNameField maxTinLength={13} requiredTin={false} readonlyTin={readOnlyPayerTin}
-                canSearch={!readOnlyPayerTin&&/^\d{12,13}$/.test(payerTin)}
-                tinLabel={contactTinLabel+' '+t('(optional)','(ঐচ্ছিক)')}
-                searchLabel={facilitating?t('Search facilitator TIN','সহায়তাকারীর টিআইএন খুঁজুন'):t('Search payer TIN','পরিশোধকারীর টিআইএন খুঁজুন')}
-                tinPlaceholder={t('12- or 13-digit TIN','১২ বা ১৩ সংখ্যার টিআইএন')}
-                invalidTin={payerError==='tin'}/>
-              {payerError==='tin'&&<p role="alert">{t('Use 12 or 13 digits, or leave blank.',
-                '১২ বা ১৩ সংখ্যা লিখুন, অথবা খালি রাখুন।')}</p>}
-            </div>
+            {facilitatorUnavailableBlocked ? (
+              <p className="gift-tax-lookup-notice" data-testid="gift-facilitator-unavailable-guard">
+                {t('Signed-in facilitator payments use only verified linked account identity and cannot substitute another person manually.',
+                  'সাইন-ইন অবস্থায় সহায়তাকারী হিসেবে কেবল সংযুক্ত অ্যাকাউন্টের যাচাইকৃত পরিচিতি ব্যবহৃত হয়; হাতে অন্য ব্যক্তির তথ্য বসানো অনুমোদিত নয়।')}
+              </p>
+            ) : (
+              <>
+                <div className="payment-identity__receipt-row">
+                  <div>
+                    <label htmlFor="gift-review-payer-name">{contactNameLabel} *</label>
+                    <input id="gift-review-payer-name" className="gift-tax-field-control"
+                      autoComplete="name" required placeholder={t('Your full name','আপনার পূর্ণ নাম')}
+                      value={payerName} readOnly={readOnlyPayerName} aria-readonly={readOnlyPayerName||undefined} aria-invalid={payerError==='name'}
+                      onChange={e=>{if(!readOnlyPayerName){setPayerName(e.target.value);setPayerError(null)}}}/>
+                    {payerError==='name'&&<p role="alert">{readOnlyPayerName?t('Your linked account name is unavailable. Update your account profile.','সংযুক্ত অ্যাকাউন্টের নাম পাওয়া যায়নি। অ্যাকাউন্ট প্রোফাইল হালনাগাদ করুন।'):t('Enter a name of at least two characters.','অন্তত দুই অক্ষরের নাম লিখুন।')}</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="gift-review-phone">{contactPhoneLabel} *</label>
+                    <input id="gift-review-phone" className="gift-tax-field-control"
+                      type="tel" inputMode="numeric" autoComplete="tel-national"
+                      placeholder="01XXXXXXXXX" maxLength={11} required
+                      value={receiptPhone} readOnly={readOnlyPayerPhone} aria-readonly={readOnlyPayerPhone||undefined} aria-invalid={payerError==='phone'}
+                      onChange={e=>{if(!readOnlyPayerPhone){setReceiptPhone(e.target.value.replace(/\D/g,'').slice(0,11));setPayerError(null)}}}/>
+                    {payerError==='phone'&&<p role="alert">{t('Enter a valid Bangladeshi mobile number.','সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।')}</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="gift-review-email">{contactEmailLabel}</label>
+                    <input id="gift-review-email" type="email" className="gift-tax-field-control"
+                      autoComplete="email" maxLength={254} placeholder="name@example.com"
+                      value={receiptEmail} readOnly={readOnlyPayerEmail} aria-readonly={readOnlyPayerEmail||undefined} aria-invalid={payerError==='email'}
+                      onChange={e=>{if(!readOnlyPayerEmail){setReceiptEmail(e.target.value);setPayerError(null)}}}/>
+                    {payerError==='email'&&<p role="alert">{t('Enter a valid email or leave blank.','সঠিক ইমেইল দিন অথবা খালি রাখুন।')}</p>}
+                  </div>
+                </div>
+                <div className="gift-tax-payer-tin" data-testid="gift-tax-payer-tin">
+                  <TaxpayerTinLookup language={language} directDigitEdit
+                    tinId="gift-review-payer-tin" nameId="gift-review-payer-lookup-name"
+                    tin={payerTin} name={payerLookup?.name??''}
+                    onTinChange={value=>{if(!readOnlyPayerTin){setPayerTin(value);setPayerLookup(null);setPayerError(null)}}}
+                    onSearch={()=>{const found=lookupSampleTaxpayer(payerTin);
+                      setPayerLookup(found?{tin:payerTin,name:bn?found.nameBn:found.nameEn}:null);}}
+                    onClear={()=>{if(!readOnlyPayerTin){setPayerTin('');setPayerLookup(null);setPayerError(null)}}}
+                    omitNameField maxTinLength={13} requiredTin={false} readonlyTin={readOnlyPayerTin}
+                    canSearch={!readOnlyPayerTin&&/^\d{12,13}$/.test(payerTin)}
+                    tinLabel={contactTinLabel+' '+t('(optional)','(ঐচ্ছিক)')}
+                    searchLabel={facilitating?t('Search facilitator TIN','সহায়তাকারীর টিআইএন খুঁজুন'):t('Search payer TIN','পরিশোধকারীর টিআইএন খুঁজুন')}
+                    tinPlaceholder={t('12- or 13-digit TIN','১২ বা ১৩ সংখ্যার টিআইএন')}
+                    invalidTin={payerError==='tin'}/>
+                  {payerError==='tin'&&<p role="alert">{t('Use 12 or 13 digits, or leave blank.',
+                    '১২ বা ১৩ সংখ্যা লিখুন, অথবা খালি রাখুন।')}</p>}
+                </div>
+              </>
+            )}
           </PaymentPayerDetails>
           <PaymentRemarksField
             id="gift-tax-final-remarks"

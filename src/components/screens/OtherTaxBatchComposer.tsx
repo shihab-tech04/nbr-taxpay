@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, ListChecks, Plus, Search, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, History, ListChecks, Plus, Search, Trash2 } from 'lucide-react';
 import { SuggestedAmountInfo } from '../ui/SuggestedAmountInfo';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { paymentAmountSuggestionFor } from '../../services/paymentAmountSuggestions';
@@ -437,6 +437,16 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
             {allowMixedReturn && !search && showFrequentCategories && categoryHistory.ownerKey === ownerKey &&
               categoryHistory.status === 'ready' && frequentHeads.length > 0 && (
                 <FrequentPaymentHeadShortcuts language={language} heads={frequentHeads} onOpen={openFrequentHead} />
+              )}
+            {allowMixedReturn && !search && showFrequentCategories && categoryHistory.ownerKey === ownerKey &&
+              categoryHistory.status === 'unavailable' && (
+                <section className="other-tax-category-shortcut-section" data-testid="frequent-category-unavailable">
+                  <h3 className="other-tax-frequent-heading"><History size={16} aria-hidden="true"/>{tx('Frequently used','বেশি ব্যবহৃত')}</h3>
+                  <p role="status" className="other-tax-frequent-unavailable">
+                    {tx('Payment history is temporarily unavailable, so frequently used heads cannot be displayed.',
+                      'পেমেন্টের ইতিহাস সাময়িকভাবে পাওয়া যাচ্ছে না, তাই বেশি ব্যবহৃত খাত দেখানো যাচ্ছে না।')}
+                  </p>
+                </section>
               )}
              {allowMixedReturn && <h3 className="unified-v5-row-heading unified-v5-tax-head-heading">{tx('Tax head','করের খাত')}</h3>}
             <p className="other-tax-selection-status" role="status">
