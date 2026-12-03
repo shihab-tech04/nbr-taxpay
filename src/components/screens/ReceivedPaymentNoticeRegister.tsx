@@ -39,14 +39,14 @@ function RecipientRegisterCertificate({row,mode,ownerId,local,language}:{row:Sto
     createdAt:row.createdAt,completed:row.paymentStatus==='SIMULATED_SUCCESS'};
   useEffect(()=>{
     let active=true;setPhase('loading');setResult(null);
-    const load=async()=>local?buildReceivedPaymentSampleCertificate(ownerId,card):
+    const load=async()=>local||(mode==='preview'&&row.serviceCode==='GIFT_TAX')?buildReceivedPaymentSampleCertificate(ownerId,card):
       mode==='auth'?loadAuthenticatedRecipientCertificate(ownerId,card,row.eventId):loadPreviewRecipientCertificate(ownerId,card,row.eventId);
     void load().then(value=>{if(active){setResult(value);setPhase('ready');}}).catch(()=>{if(active)setPhase('error');});
     return()=>{active=false;};
   },[row.eventId,row.paymentId,row.amountMinor,row.headId,row.assessmentYear,row.paymentStatus,row.receiptReference,mode,ownerId,local,retry]);
   if(phase==='loading')return <p role="status">{bn?'সনদ যাচাই করা হচ্ছে…':'Verifying certificate…'}</p>;
-  if(phase==='error')return <div role="alert"><p>{bn?'সনদ যাচাই করা যায়নি।':'Could not verify the certificate.'}</p><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3" onClick={()=>setRetry(v=>v+1)}>{bn?'আবার চেষ্টা করুন':'Retry'}</button></div>;
-  if(!result)return <p role="status">{bn?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'}</p>;
+  if(phase==='error')return <><ReceivedPaymentNoticeDetails notice={row} language={language}/><div role="alert"><p>{bn?'সনদ যাচাই করা যায়নি।':'Could not verify the certificate.'}</p><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3" onClick={()=>setRetry(v=>v+1)}>{bn?'আবার চেষ্টা করুন':'Retry'}</button></div></>;
+  if(!result)return <><p role="status">{bn?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'}</p><ReceivedPaymentNoticeDetails notice={row} language={language}/></>;
   const sample='receipt' in result&&'model' in result;
   return <ReceiptView receipt={sample?result.receipt:result} certificate embedded accountRecordView certificateModelOverride={sample?result.model:undefined}/>;
 }
