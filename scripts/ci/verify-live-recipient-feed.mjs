@@ -103,7 +103,7 @@ try{
     await expect(page).toHaveURL(/action=history.*activityView=received/);
     const register=page.getByTestId('recipient-activity-payments');
     await expect(register).toBeVisible({timeout:30000});
-    await register.getByRole('textbox',{name:'Find a received payment'}).fill(selected.receiptReference);
+    await register.getByRole('searchbox',{name:'Find a received payment'}).fill(selected.receiptReference);
     const row=register.getByTestId('received-payment-notice-table').locator('tbody tr')
       .filter({has:page.getByTestId('transaction-reference').filter({hasText:selected.receiptReference})})
       .filter({has:page.locator('time[datetime="'+selected.createdAt+'"]')})
