@@ -9,7 +9,7 @@ DECLARE
   lines jsonb; allocations jsonb; snapshot jsonb; payload jsonb;
   payment jsonb; replay jsonb; notice2 jsonb; notice3 jsonb;
   event2 text; event3 text; ack jsonb;
-  payment_id uuid; before_data jsonb;
+  payment_id uuid; before_data jsonb; certificate2 jsonb; certificate3 jsonb;
   before_outbox bigint; before_payment_count bigint;
   before_story_notices bigint; denied boolean;
   invalid_case text; bad_payload jsonb; v_bad_key uuid;
@@ -169,6 +169,28 @@ BEGIN
      OR notice2->'items'->0 ? 'payerTin'
      OR notice2->'items'->0 ? 'allocations'
   THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_DETAIL_PRIVACY_FAILED'; END IF;
+  certificate2:=public.taxpay_demo_received_payment_certificate(recipient2_hash,payment_id,event2);
+  certificate3:=public.taxpay_demo_received_payment_certificate(recipient3_hash,payment_id);
+  IF certificate2 IS NULL OR certificate3 IS NULL
+     OR certificate2->>'paymentTransactionId' IS DISTINCT FROM payment_id::text
+     OR certificate2->>'totalAmount'::text IS NULL
+     OR (certificate2->>'totalAmount')::numeric<>15
+     OR (certificate3->>'totalAmount')::numeric<>35
+     OR jsonb_array_length(certificate2->'items')<>1
+     OR jsonb_array_length(certificate3->'allocationItems')<>1
+     OR certificate2#>>'{allocationItems,0,allocationId}' IS DISTINCT FROM 'ws3-recipient-2'
+     OR certificate3#>>'{allocationItems,0,allocationId}' IS DISTINCT FROM 'ws3-recipient-3'
+     OR certificate2#>>'{allocationItems,0,taxpayerTin}' IS DISTINCT FROM '222222222222'
+     OR jsonb_typeof(certificate2#>'{items,0,headId}') IS DISTINCT FROM 'number'
+     OR certificate2 ? 'receiptEmail' OR certificate2 ? 'receiptMobile'
+     OR certificate2 ? 'paymentRemarks' OR certificate2 ? 'reusableAccountingLines'
+     OR certificate2->>'payerTin' IS DISTINCT FROM ''
+  THEN RAISE EXCEPTION 'RECIPIENT_CERTIFICATE_SOURCE_OR_SCOPE_FAILED'; END IF;
+  BEGIN
+    PERFORM public.taxpay_demo_received_payment_certificate(recipient2_hash,payment_id,event3);
+    RAISE EXCEPTION 'RECIPIENT_CERTIFICATE_CROSS_ALLOCATION_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  RAISE NOTICE 'M01_RECIPIENT_CERTIFICATE_EXACT_ALLOCATION_AND_CROSS_SCOPE_PASS';
   denied:=false;
   BEGIN
     PERFORM public.taxpay_demo_received_payment_notices(recipient2_hash,'ack',event3);
