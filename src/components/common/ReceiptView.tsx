@@ -99,9 +99,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         {canViewCertificate&&<button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={downloading} onClick={downloadCertificate}>
           <Download size={18} aria-hidden="true"/><span>{labels.export}</span>
         </button>}
-        {canViewCertificate&&<button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={downloading} onClick={printDocument}>
-          <Printer size={18} aria-hidden="true"/><span>{labels.print}</span>
-        </button>}
+        {/* Notification certificate footer excludes Print and Pay Again. Other certificate contexts retain their existing actions. */}
         <button type="button" data-testid="receipt-apply-correction" className="receipt-view__action receipt-view__action--primary" onClick={receivedNotificationActions.onCorrection}>
           <FilePenLine size={18} aria-hidden="true"/><span>{labels.applyCorrection}</span>
         </button>

@@ -1,4 +1,5 @@
 import {chromium,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 
 // Read-only hosted check. It consumes existing fictional recipient data and never
 // changes production notices, creates payments or submits a report.
@@ -19,6 +20,7 @@ const formatDocumentMinor=minor=>formatMinor(minor).replace(/^৳/,'৳ ');
 const browser=await chromium.launch({headless:true});
 const requiredRecipients=['user10','user12','user22'];
 const verifiedRecipients=new Set();
+const popupVerifiedRecipients=new Set();
 const diagnostics=[];
 try{
  for(const id of requiredRecipients){
@@ -29,7 +31,7 @@ try{
     if(!request.url().includes('/taxpay-guest-beneficiaries'))return;
     try{
      const action=request.postDataJSON()?.action;
-     if(typeof action==='string'&&action.startsWith('received-notices-'))noticeActions.push(action);
+     if(typeof action==='string'&&(action.startsWith('received-notices-')||action.startsWith('received-notice-state-')))noticeActions.push(action);
     }catch{noticeActions.push('invalid-action');}
    });
    await page.addInitScript(()=>{
@@ -55,7 +57,7 @@ try{
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const noticeList=page.waitForResponse(response=>{
     try{return response.url().includes('/taxpay-guest-beneficiaries')&&
-      response.request().postDataJSON()?.action==='received-notices-list';}catch{return false;}
+      ['received-notices-list','received-notice-state-list'].includes(response.request().postDataJSON()?.action);}catch{return false;}
    },{timeout:45000});
    noticeList.catch(()=>{});
    await sign.getByRole('button',{name:hostedLoginAction,exact:true}).click();
@@ -71,15 +73,68 @@ try{
    const data=(await response.json())?.data;
    const items=data?.items;
    if(!Array.isArray(items))throw Error('Invalid live recipient list response');
-   const unread=items.filter(item=>item?.isRead===false&&item?.isDismissed!==true);
-   const completedUnread=unread.filter(item=>item?.paymentStatus==='SIMULATED_SUCCESS');
-   const eligible=completedUnread.filter(item=>typeof item?.paymentId==='string'&&typeof item?.eventId==='string'&&
-     typeof item?.allocationId==='string'&&typeof item?.receiptReference==='string'&&item.receiptReference.trim()&&
-     Number.isSafeInteger(item?.amountMinor)&&item.amountMinor>0);
-   const eligibility={user:id,total:items.length,unread:unread.length,completedUnread:completedUnread.length,
-    eligible:eligible.length,statuses:[...new Set(items.map(item=>item?.paymentStatus??'MISSING'))]};
+   // Match the deployed card grouper: independent dismissal takes precedence,
+   // while legacy feeds use read state. Never mutate either to create a fixture.
+   const pending=item=>!(item.isDismissed??item.isRead);
+   const validCompleted=item=>item?.paymentStatus==='SIMULATED_SUCCESS'&&
+     typeof item.paymentId==='string'&&typeof item.eventId==='string'&&
+     typeof item.allocationId==='string'&&typeof item.receiptReference==='string'&&item.receiptReference.trim()&&
+     Number.isSafeInteger(item.amountMinor)&&item.amountMinor>0;
+   const completed=items.filter(validCompleted);
+   const eligible=completed.filter(pending);
+   const eligibility={user:id,total:items.length,unread:items.filter(item=>item.isRead===false).length,
+    pendingPopup:items.filter(pending).length,eligible:eligible.length,
+    statuses:[...new Set(items.map(item=>item?.paymentStatus??'MISSING'))]};
    diagnostics.push(eligibility);
-   if(!eligible.length)throw Error('Required recipient has no existing eligible unread completed allocation: '+JSON.stringify(eligibility));
+   if(!eligible.length){
+    // An already-read, already-dismissed (or legacy read) allocation must not
+    // reopen a popup. Check the existing read-only register and exact case
+    // target instead, without acknowledging a new item or fabricating a notice.
+    // This branch is not popup or PDF evidence; the suite still requires a
+    // genuine hosted popup in addition to deterministic candidate coverage.
+    if(items.some(pending))throw Error('Pending popup lacks an eligible completed allocation: '+JSON.stringify(eligibility));
+    const sameVisible=(a,b)=>a.receiptReference===b.receiptReference&&a.assessmentYear===b.assessmentYear&&a.amountMinor===b.amountMinor&&a.createdAt===b.createdAt;
+    const selected=completed.find(item=>item.isRead===true&&items.filter(row=>sameVisible(row,item)).length===1);
+    if(!selected)throw Error('No uniquely identifiable read-only completed allocation: '+JSON.stringify(eligibility));
+    await page.goto(url('history'),{waitUntil:'domcontentloaded',timeout:45000});
+    const tab=page.getByRole('button',{name:'Received Payments',exact:true});
+    await expect(tab).toBeVisible({timeout:30000});
+    await tab.click();
+    await expect(page).toHaveURL(/action=history.*activityView=received/);
+    const register=page.getByTestId('recipient-activity-payments');
+    await expect(register).toBeVisible({timeout:30000});
+    await register.getByRole('searchbox',{name:'Find a received payment'}).fill(selected.receiptReference);
+    const row=register.getByTestId('received-payment-notice-table').locator('tbody tr')
+      .filter({has:page.getByTestId('transaction-reference').filter({hasText:selected.receiptReference})})
+      .filter({has:page.locator('time[datetime="'+selected.createdAt+'"]')})
+      .filter({hasText:selected.assessmentYear})
+      .filter({hasText:formatDocumentMinor(selected.amountMinor)});
+    await expect(row).toHaveCount(1,{timeout:30000});
+    await expect(row).not.toHaveClass(/taxpay-transaction-unread/);
+    await expect(page.getByTestId('received-payment-card-list')).toHaveCount(0);
+    await row.click();
+    const detail=page.getByRole('dialog',{name:'Payment details'});
+    await expect(detail).toBeVisible();
+    await expect(detail).toContainText(selected.receiptReference);
+    await expect(detail).toContainText(selected.assessmentYear);
+    await expect(detail).toContainText(formatDocumentMinor(selected.amountMinor));
+    await expect(detail.getByTestId('received-notice-status')).toContainText('Completed');
+    await detail.getByRole('button',{name:'Report Payment',exact:true}).click();
+    await expect(page).toHaveURL(/action=corrections/,{timeout:30000});
+    const form=page.getByRole('dialog',{name:'Report Payment'});
+    await expect(form).toBeVisible({timeout:30000});
+    await expect(form).toContainText(selected.receiptReference);
+    await expect(form.locator('dl dt')).toHaveCount(6);
+    await expect(form).toContainText('Payment status');
+    const intent=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('sohojkor.received-payment-case-intent.v1')??'null'));
+    expect(intent).toMatchObject({eventId:selected.eventId,originalReference:selected.receiptReference,
+     targetAllocationId:selected.allocationId,caseKind:'UNSOLICITED_PAYMENT_REPORT'});
+    if(!noticeActions.length||noticeActions.some(action=>!['received-notices-list','received-notice-state-list'].includes(action)))
+     throw Error('Read-only register check issued unexpected notice action');
+    verifiedRecipients.add(id);
+    console.log('PASS existing read recipient '+id+'; evidence=READ_REGISTER_AND_EXACT_REPORT_TARGET_ONLY; no popup or PDF claimed');
+    continue;
+   }
 
    const paymentRowsFor=selected=>items.filter(item=>item?.paymentId===selected.paymentId&&item?.paymentStatus==='SIMULATED_SUCCESS');
    // The PR preflight reads the previously published UI, which lacks the new
@@ -151,7 +206,8 @@ try{
    const document=page.getByTestId('payment-certificate-document');
    const unavailable=page.getByTestId('received-payment-certificate-unavailable');
    await expect.poll(async()=>await document.count()+await unavailable.count(),{timeout:30000}).toBeGreaterThan(0);
-   if(await document.count()){
+   const certificateAvailable=Boolean(await document.count());
+   if(certificateAvailable){
     await expect(document).toContainText(selected.receiptReference);
     await expect(document).toContainText(formatDocumentMinor(paymentTotal));
     await expect(document).toContainText(formatDocumentMinor(selected.amountMinor));
@@ -159,17 +215,21 @@ try{
     const certificate=page.getByRole('dialog').filter({has:document});
     const download=page.waitForEvent('download');
     await certificate.getByRole('button',{name:/^(Download|ডাউনলোড)$/}).click();
-    expect((await download).suggestedFilename()).toMatch(/(?:Sample-)?payment-certificate-/i);
+    const downloaded=await download;
+    expect(downloaded.suggestedFilename()).toMatch(/(?:Sample-)?payment-certificate-/i);
+    const pdfPath=await downloaded.path();
+    expect(pdfPath).toBeTruthy();
+    expect((await readFile(pdfPath)).subarray(0,5).toString('ascii')).toBe('%PDF-');
     const print=certificate.getByRole('button',{name:/^(Print certificate|সনদ প্রিন্ট)$/});
-    if(strictLiveUi){
-     await expect(print).toBeVisible();
-     await print.click();
-     await page.waitForFunction(()=>{
-      const frame=document.querySelector('iframe[title="Payment certificate print"]');
-      return Boolean(frame?.contentWindow?.__ws04PrintCalled);
-     });
-     await page.evaluate(()=>document.querySelector('iframe[title="Payment certificate print"]')?.contentWindow?.dispatchEvent(new Event('afterprint')));
-    }else await expect(print).toHaveCount(0);
+    if(strictLiveUi)await expect(print).toHaveCount(0);
+    else {
+     // PR checks inspect the previously published UI, not this candidate.
+     // Candidate EN/BN browser tests enforce the new footer; post-publish is strict.
+     expect(await print.count()).toBeLessThanOrEqual(1);
+    }
+    await expect(certificate.getByRole('button',{name:/^(Pay Again|আবার পরিশোধ)$/})).toHaveCount(0);
+    await expect(certificate.getByRole('button',{name:/^(Report Payment|পেমেন্ট রিপোর্ট করুন)$/})).toBeVisible();
+    await expect(certificate.getByRole('button',{name:/^(Apply for Correction|সংশোধনের আবেদন)$/})).toBeVisible();
    }else{
     await expect(unavailable).toBeVisible();
     let allocation=unavailable.locator('[data-recipient-event-id="'+selected.eventId+'"]');
@@ -219,11 +279,13 @@ try{
    await receivedPaymentsTab.click();
    await expect(page).toHaveURL(/action=history.*activityView=received/);
    await expect(page.getByTestId('recipient-activity-payments')).toContainText(selected.receiptReference,{timeout:30000});
-   if(!noticeActions.length||noticeActions.some(action=>action!=='received-notices-list'))
+   if(!noticeActions.length||noticeActions.some(action=>!['received-notices-list','received-notice-state-list'].includes(action)))
     throw Error('Hosted check issued an unexpected recipient-notice action: '+JSON.stringify({user:id,noticeActions}));
    verifiedRecipients.add(id);
-   console.log('PASS existing unread recipient '+id+': exact notice '+JSON.stringify(eligibility.selectedNotice)+
-    '; card/certificate, allocation report route, Activity readback; notice actions='+JSON.stringify(noticeActions));
+   popupVerifiedRecipients.add(id);
+   console.log('PASS existing popup-eligible recipient '+id+': exact notice '+JSON.stringify(eligibility.selectedNotice)+
+    '; certificateEvidence='+(certificateAvailable?'PDF_DOWNLOAD_HEADER_VERIFIED':'UNAVAILABLE_FALLBACK_ONLY')+
+    '; allocation report route, Activity readback; notice actions='+JSON.stringify(noticeActions));
   }finally{await page.close();}
  }
  const missingRecipients=requiredRecipients.filter(id=>!verifiedRecipients.has(id));
@@ -231,5 +293,6 @@ try{
   console.log('Read-only fictional recipient feed counts: '+JSON.stringify(diagnostics));
   throw Error('Hosted verification did not complete for every required recipient: '+missingRecipients.join(', '));
  }
- console.log('PASS all required existing unread recipient notices: '+requiredRecipients.join(', '));
+ if(!popupVerifiedRecipients.size)throw Error('No actual hosted popup exercised; register coverage is not popup acceptance: '+JSON.stringify(diagnostics));
+ console.log('PASS required existing recipient coverage: '+requiredRecipients.join(', ')+'; actual popup recipients: '+[...popupVerifiedRecipients].join(', '));
 }finally{await browser.close();}
