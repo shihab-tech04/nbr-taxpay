@@ -32,7 +32,7 @@ const COPY = {
     blocked: 'Unavailable for review', unverified: 'Under review', act: 'Act reference', legacy: 'Legacy reference', note: 'Note',
     continueAmounts: 'Continue to amounts', continueReview: 'Continue to review', back: 'Back',
     selectedHead: 'Selected head', amountBreakdown: 'Payment amount breakdown (৳)', tax: 'Tax amount (৳)', penalty: 'Penalty (৳)', surcharge: 'Surcharge (৳)', interest: 'Interest (৳)',
-    reference: 'Payment reference or assessment note (optional)', referencePlaceholder: 'e.g. Self-assessment return deposit', total: 'Total payable amount',
+    reference: 'Challan remarks (optional)', referencePlaceholder: 'e.g. Self-assessment return deposit', total: 'Total payable amount',
     payer: 'Payer', tin: 'e-TIN', headCode: 'Head code', remittance: 'Total amount', channel: 'Payment method',
     runSimulation: 'Continue payment', running: 'Processing payment…',
     complete: 'Payment record ready.', receipt: 'Payment reference:', newPayment: 'Start another payment',
@@ -46,7 +46,7 @@ const COPY = {
     blocked: 'পর্যালোচনা চলায় অনুপলব্ধ', unverified: 'পর্যালোচনাধীন', act: 'আইনের ধারা', legacy: 'পুরোনো রেফারেন্স', note: 'নোট',
     continueAmounts: 'পরিমাণে এগিয়ে যান', continueReview: 'পর্যালোচনায় এগিয়ে যান', back: 'ফিরে যান',
     selectedHead: 'নির্বাচিত খাত', amountBreakdown: 'পরিশোধের পরিমাণের বিবরণ (টাকা)', tax: 'কর (৳)', penalty: 'জরিমানা (৳)', surcharge: 'সারচার্জ (৳)', interest: 'সুদ (৳)',
-    reference: 'পেমেন্ট রেফারেন্স বা কর নির্ধারণের নোট (ঐচ্ছিক)', referencePlaceholder: 'যেমন, স্বনির্ধারণী রিটার্ন জমা', total: 'মোট প্রদেয় অর্থ',
+    reference: 'চালানের মন্তব্য (ঐচ্ছিক)', referencePlaceholder: 'যেমন, স্বনির্ধারণী রিটার্ন জমা', total: 'মোট প্রদেয় অর্থ',
     payer: 'করদাতা', tin: 'ই-টিআইএন', headCode: 'খাতের কোড', remittance: 'মোট অর্থ', channel: 'পেমেন্ট মাধ্যম',
     runSimulation: 'পেমেন্টে এগিয়ে যান', running: 'পেমেন্ট প্রক্রিয়াধীন…',
     complete: 'পেমেন্ট রেকর্ড প্রস্তুত।', receipt: 'পেমেন্ট রেফারেন্স:', newPayment: 'আরেকটি পেমেন্ট শুরু করুন',
@@ -399,7 +399,7 @@ export const PaymentWizard: React.FC = () => {
                         </div>
                         {!bn && <div className="text-sm text-slate-500 font-bengali">{head.nameBn}</div>}
                         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                          <span>{bn ? 'মূল নথির খাত-কোড' : 'Source head code'}: <strong>{head.economicCode}</strong></span>
+                          <span>{bn ? 'মূল নথির খাত-কোড' : 'Source head code'}: <strong>{formatSourceHeadSection(head.economicCode)}</strong></span>
                         </div>
                         {head.rateNote && (
                           <div className="text-sm text-emerald-800 font-medium">
@@ -432,7 +432,7 @@ export const PaymentWizard: React.FC = () => {
               </button>
             </div>
             </div>
-            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : selectedHead?.economicCode} amount={totalAmount} />
+            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode)} amount={totalAmount} />
           </div>
         )}
 
@@ -440,7 +440,7 @@ export const PaymentWizard: React.FC = () => {
         {step === 2 && (
           <div className="payment-form-layout">
             <div className="payment-form-layout__sections">
-            <PaymentFormSection number={3} title={bn ? 'পরিশোধের পরিমাণ' : 'Tax amount & reference'}>
+            <PaymentFormSection number={3} title={bn ? 'পরিশোধের পরিমাণ ও মন্তব্য' : 'Tax amount & remarks'}>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
               <h3 className="font-bold text-sm uppercase tracking-wider text-taxpay-dark">
                 {t.amountBreakdown}
@@ -550,7 +550,7 @@ export const PaymentWizard: React.FC = () => {
               </button>
             </div>
             </div>
-            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : selectedHead?.economicCode} amount={totalAmount} breakdown={[{label:t.tax,value:taxAmount},{label:t.penalty,value:penaltyAmount},{label:t.surcharge,value:surchargeAmount},{label:t.interest,value:interestAmount}]} />
+            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode)} amount={totalAmount} breakdown={[{label:t.tax,value:taxAmount},{label:t.penalty,value:penaltyAmount},{label:t.surcharge,value:surchargeAmount},{label:t.interest,value:interestAmount}]} />
           </div>
         )}
 

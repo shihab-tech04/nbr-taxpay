@@ -12,6 +12,7 @@ import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageS
 import { useTaxState } from '../../services/taxState';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { MASTER_PAYMENT_HEADS } from '../../data/paymentHeads';
+import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
@@ -443,7 +444,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                 {serverMode&&<option value="">{tr("No change","পরিবর্তন নেই")}</option>}
                 {!serverMode&&currentHeadCode&&!MASTER_PAYMENT_HEADS.some(head=>head.status!=='BLOCKED'&&head.economicCode===currentHeadCode)&&<option value={currentHeadCode}>{currentHeadCode}</option>}
                 {MASTER_PAYMENT_HEADS.filter(head => head.status !== 'BLOCKED').map(head => (
-                  <option key={head.id} value={head.economicCode}>{head.economicCode} — {language==='bn'?head.nameBn:head.nameEn}</option>
+                  <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode)} — {language==='bn'?head.nameBn:head.nameEn}</option>
                 ))}
               </select>
             </div>

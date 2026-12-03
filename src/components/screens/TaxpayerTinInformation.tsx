@@ -64,7 +64,7 @@ export function TaxpayerTinInformation({language,record,accountDetails}:Props){
       </dl>
       <dl data-testid="authenticated-profile-summary" className="grid border-t border-taxpay-border md:grid-cols-3 xl:grid-cols-6">
         {TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([field,label])=><div key={field}
-          data-profile-field={field} className="min-w-0 border-b border-taxpay-border px-5 py-3 last:border-b-0 md:border-r sm:px-6 md:[&:nth-child(3n)]:border-r-0 md:[&:nth-child(n+4)]:border-b-0 xl:border-b-0 xl:[&:nth-child(3)]:border-r">
+          data-profile-field={field} className="min-w-0 border-b border-taxpay-border px-5 py-3 last:border-b-0 md:border-r sm:px-6 md:max-xl:[&:nth-child(3n)]:border-r-0 md:[&:nth-child(n+4)]:border-b-0 xl:border-b-0 xl:last:border-r-0">
           <dt className="taxpay-profile-summary-label text-taxpay-muted">{tr(label)}</dt>
           <dd className="taxpay-profile-summary-value mt-1 break-words text-taxpay-text">{value(field)}</dd>
         </div>)}

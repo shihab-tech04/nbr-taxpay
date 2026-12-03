@@ -1925,6 +1925,7 @@
   flex:0 0 26px;
   display:grid;
   place-items:center;
+  width:26px;
   height:26px;
   border-radius:50%;
   background:var(--citizen-bg);

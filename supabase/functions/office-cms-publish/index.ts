@@ -1,7 +1,6 @@
 // TaxPay writes originate only from this server-side integration.
 // The authenticated user belongs to the independent Office Supabase project.
 import { createClient } from 'npm:@supabase/supabase-js@2.58.0';
-import { cleanupNewBannerUploads, type BannerWriteOutcome } from './bannerRecovery.ts';
 
 const OFFICE_URL = 'https://ihbtabrvmyiwikqqbhrf.supabase.co';
 const OFFICE_PUBLIC_KEY = 'sb_publishable_PyxzQzcf77wnlJQFepowrA_0MfhqGd5';
@@ -193,7 +192,7 @@ Deno.serve(async(req:Request)=>{
       if(!Number.isSafeInteger(position)||position<1||position>1000) fail('Invalid banner position');
       const {data:prior}=await db.from('taxpay_site_banners').select('*').eq('id',raw!.id).maybeSingle();
       if((prior?.version??null)!==expected) fail('Banner changed in another session',409);
-      const uploads:string[]=[];let outcome:BannerWriteOutcome='not-attempted';
+      const uploads:string[]=[];let committed=false;
       try {
         for (const device of ['desktop','mobile'] as const) {
           const file=await readImage(body.get(device));
@@ -203,29 +202,18 @@ Deno.serve(async(req:Request)=>{
           uploads.push(path);
           raw![device+'_image_path']=path;
         }
-        // A lost RPC response does not prove that the SQL transaction failed.
-        outcome='uncertain';
         const {data,error}=await db.rpc('taxpay_office_save_banner',{
           p_banner:raw!,p_expected_version:expected,p_position:position,
         });
-        if(error) {
-          if(error.code==='40001' || error.code==='PT409') {
-            outcome='rejected'; // explicit SQL rollback, not a transport failure
-            fail('Banner changed in another session',409);
-          }
-          throw error;
-        }
-        outcome='committed';
+        if(error) {if(error.code==='40001' || error.code==='PT409') fail('Banner changed in another session',409);throw error;}
+        committed=true;
         const {data:confirmed,error:checkErr}=await db.from('taxpay_site_banners').select('*').eq('id',raw!.id).single();
         if(checkErr || !confirmed || confirmed.version!==data?.version || confirmed.sort_order!==position-1)
           fail('Banner SQL read-back failed',502);
-        // The SQL history retains the previous revision. Its artwork must
-        // remain available for approved recovery; never delete committed art.
+        if(prior) await removeUnused(db,'taxpay-banners',[prior.desktop_image_path,prior.mobile_image_path]
+          .filter((p):p is string=>!!p && p!==confirmed.desktop_image_path && p!==confirmed.mobile_image_path));
         return response({banner:confirmed},200,origin);
-      } catch(e) {
-        await cleanupNewBannerUploads(outcome, uploads, paths => removeUnused(db,'taxpay-banners',paths));
-        throw e;
-      }
+      } catch(e) {if(!committed) await removeUnused(db,'taxpay-banners',uploads);throw e;}
     }
     if(action==='delete-banner') {
       const id=str(body.get('bannerId')),version=Number(body.get('expectedVersion'));
@@ -236,8 +224,7 @@ Deno.serve(async(req:Request)=>{
       const {data,error}=await db.from('taxpay_site_banners').delete().eq('id',id).eq('version',version).select('id').maybeSingle();
       if(error) throw error;
       if(!data) fail('Banner changed in another session',409);
-      // Removing the banner from the published list must not destroy the
-      // artwork referenced by the durable DELETE history snapshot.
+      await removeUnused(db,'taxpay-banners',[prior.desktop_image_path,prior.mobile_image_path].filter(Boolean));
       return response({removed:id},200,origin);
     }
     return response({error:'Unknown CMS operation'},400,origin);

@@ -116,22 +116,22 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,on
      {caseTarget?<fieldset className="space-y-3" data-testid="received-payment-case-target"><legend className="mb-3 font-semibold">{tr('Select the payment item for this request','এই অনুরোধের জন্য পেমেন্ট আইটেম নির্বাচন করুন')}</legend>{caseTarget.card.rows.map(row=><label key={row.eventId} data-recipient-event-id={row.eventId} className="flex cursor-pointer items-start gap-3 rounded-lg border border-taxpay-border p-3"><input type="radio" name="received-payment-case-target" checked={caseEventId===row.eventId} onChange={()=>setCaseEventId(row.eventId)}/><span className="min-w-0 flex-1 space-y-1 text-sm"><span className="block font-medium">{caseHead(row)}</span><span className="block">{row.assessmentYear} · {receivedPaymentNoticePresentation(row,language).amount}</span></span></label>)}</fieldset>:!active?<div ref={list} className="space-y-3" data-testid="received-payment-card-list">
       <p className="text-sm text-taxpay-muted">{tr('Review your received payments below.','নিচে আপনার প্রাপ্ত পেমেন্ট দেখুন।')}</p>
       <p className="text-xs text-taxpay-muted">{tr('Recorded payments do not confirm Treasury settlement or tax credit.','নথিভুক্ত পেমেন্ট ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত করে না।')}</p>
-      {cards.map(card=><article key={card.paymentId} className="space-y-2 rounded-xl border border-taxpay-border p-3" data-testid="received-payment-card" data-payment-id={card.paymentId}>
-        <div className="flex flex-wrap items-start justify-between gap-2">
+      {cards.map(card=><article key={card.paymentId} className="space-y-1.5 rounded-xl border border-taxpay-border p-3 sm:px-3.5 sm:py-2" data-testid="received-payment-card" data-payment-id={card.paymentId}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-semibold text-taxpay-text">{category(card)}</h3>
-          <strong className="text-lg tabular-nums text-taxpay-primary">{formatRecipientCompletedMinor(card.amountMinor,language)}</strong>
+          <strong className="text-base tabular-nums text-taxpay-primary sm:text-lg">{formatRecipientCompletedMinor(card.amountMinor,language)}</strong>
         </div>
-        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-          <div><dt className="text-taxpay-muted">{tr('Facilitated by','যার মাধ্যমে পরিশোধ করা হয়েছে')}</dt>
+        <dl className="grid grid-cols-1 gap-1.5 text-sm sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-4 sm:gap-y-1">
+          <div className="sm:flex sm:items-baseline sm:gap-1.5"><dt className="text-taxpay-muted">{tr('Facilitated by','যার মাধ্যমে পরিশোধ করা হয়েছে')}</dt>
             <dd className="break-words font-medium">{card.payerName??tr('Not available','পাওয়া যায়নি')}</dd></div>
-          {card.assessmentYears.length>0&&<div><dt className="text-taxpay-muted">{tr('Assessment year','করবর্ষ')}</dt><dd>{card.assessmentYears.join(', ')}</dd></div>}
+          {card.assessmentYears.length>0&&<div className="sm:flex sm:items-baseline sm:gap-1.5"><dt className="text-taxpay-muted">{tr('Assessment year','করবর্ষ')}</dt><dd>{card.assessmentYears.join(', ')}</dd></div>}
         </dl>
         <div className="flex flex-wrap justify-between gap-2 text-xs text-taxpay-muted">
           <time dateTime={card.createdAt}>{new Date(card.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>
           {!card.completed&&<span>{tr('Recorded — settlement not confirmed','নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়')}</span>}
           {card.rows.length>1&&<span>{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(card.rows.length)} {tr('tax items','কর আইটেম')}</span>}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-taxpay-border pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-taxpay-border pt-1.5">
           <button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={busy} onClick={()=>chooseCase(card,'report')}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button>
           <button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy} ref={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}} onClick={()=>{triggerId.current=card.paymentId;void open(card);}}>{tr('View Certificate','সনদ দেখুন')}</button>
         </div>
