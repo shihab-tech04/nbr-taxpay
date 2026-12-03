@@ -28,7 +28,7 @@ test('public hero opens payment while standalone receipt search stays accessible
 
 test('guest cannot directly open taxpayer ledger or account activity', async ({page}) => {
   await page.goto('/?action=ledger');
-  await expect(page.locator('#public-home-title')).toBeVisible();
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:/Illustrative Tax Ledger/})).toHaveCount(0);
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
@@ -55,6 +55,7 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  const guestLogoBackground=await publicHeader.locator('.citizen-brand__wordmark').evaluate(el=>getComputedStyle(el).backgroundColor);
  await page.goto('/?action=taxpayer_home');
  const enter=page.getByRole('button',{name:'Explore taxpayer workspace'});
+ await expect(enter.or(page.getByRole('heading',{name:'Overview',exact:true}))).toBeVisible();
  if(await enter.isVisible()) await enter.click();
  const taxpayerHeader=page.locator('.taxpay-taxpayer-reference .citizen-header');
  await expect(taxpayerHeader).toBeVisible();
@@ -95,7 +96,7 @@ test('public information header and sections fit all requested widths',async({pa
     await expect(page.locator('.public-home-header')).toBeHidden();
   } else {
     await expect(page.locator('.public-home-header')).toBeVisible();
-    await expect(page.locator('.public-home-header').getByRole('img',{name:'Sohojkor'})).toBeVisible();
+    await expect(page.locator('.public-home-header').getByRole('img',{name:'সহজকর — আমার করেই গড়ব স্বদেশ',exact:true})).toBeVisible();
   }
   await expect(page.locator('#public-home-title')).toBeVisible();
   await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
@@ -127,7 +128,8 @@ test('public information header and sections fit all requested widths',async({pa
     await expect(page.getByRole('dialog',{name:'Services & menu'})).toBeVisible();
     await page.keyboard.press('Escape');
   }else{
-    await expect(page.getByRole('navigation',{name:'Primary navigation'})).toBeVisible();
+    await expect(page.getByRole('navigation',{name:'Primary navigation'})).toHaveCount(0);
+    await expect(page.locator('.public-home-header .public-home-login-link')).toBeVisible();
   }
  }
 });
@@ -154,7 +156,8 @@ test('public guide remains reachable through the active desktop or mobile naviga
    await page.getByRole('button',{name:'Open menu'}).click();
    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Help'}).click();
  } else {
-   await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'}).click();
+   await page.getByRole('link',{name:'Sohojkor home',exact:true}).click();
+    await page.getByTestId('home2-card-guide-action').click();
  }
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
@@ -191,6 +194,7 @@ test('taxpayer persistent mobile navigation remains usable at six audited widths
     // Re-entering the same history entry can retain its visual sample role.
     // A new entry remains gated; both paths must reach the same dashboard.
     const enterSample = page.getByRole('button',{name:'Explore taxpayer workspace'});
+    await expect(enterSample.or(page.getByRole('heading',{name:'Overview',exact:true}))).toBeVisible();
     if (await enterSample.isVisible()) await enterSample.click();
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
     await page.screenshot({path:'test-results/screenshots/taxpayer-expanded-'+width+'.png',fullPage:false});
@@ -224,38 +228,36 @@ test('taxpayer persistent mobile navigation remains usable at six audited widths
 });
 
 
-test('public header centers icons within the approved width and routes to User Guide',async({page},info)=>{
+test('public header preserves dual logos, approved tools, shared content rail and guide/report journeys',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1280','Desktop at 1600px');
  await page.setViewportSize({width:1600,height:900});
  await page.goto('/?action=landing');
- const nav=page.getByRole('navigation',{name:'Primary navigation'});
- const home=nav.getByRole('link',{name:'Home'});
- const faq=nav.getByRole('link',{name:'User guide'});
- const report=nav.getByRole('link',{name:'Report'});
- const login=page.locator('.public-home-header__tools').getByRole('link',{name:'Login'});
+ const header=page.locator('.public-home-header');
+ const login=header.getByRole('link',{name:'Login',exact:true});
  await expect(login).toBeVisible();
  await expect(login).toHaveAttribute('href','?action=taxpayer_login');
- await expect(home).toHaveAttribute('aria-current','page');
- await expect(report).toBeVisible();
- for(const link of [home,faq,report]) await expect(link.locator('svg')).toHaveCount(1);
- const headerBox=await page.locator('.public-home-header__inner').boundingBox();
- const navBox=await nav.boundingBox();
- expect(headerBox).not.toBeNull();
- expect(navBox).not.toBeNull();
- expect(Math.abs(navBox!.x+navBox!.width/2-(headerBox!.x+headerBox!.width/2))).toBeLessThanOrEqual(5);
+ await expect(header.getByRole('navigation',{name:'Primary navigation'})).toHaveCount(0);
+ const brand=header.getByRole('link',{name:'Sohojkor home',exact:true});
+ await expect(brand.locator('.public-home-nbr-logo')).toBeVisible();
+ await expect(brand.locator('.public-home-wordmark')).toBeVisible();
+ const headerBox=await header.locator('.public-home-header__inner').boundingBox();
+ const brandBox=await brand.boundingBox();
+ const toolsBox=await header.locator('.public-home-header__tools').boundingBox();
+ expect(headerBox&&brandBox&&toolsBox).toBeTruthy();
+ expect(brandBox!.x).toBeGreaterThanOrEqual(headerBox!.x-1);
+ expect(brandBox!.x+brandBox!.width).toBeLessThan(toolsBox!.x);
+ expect(toolsBox!.x+toolsBox!.width).toBeLessThanOrEqual(headerBox!.x+headerBox!.width+1);
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
  const bounds=await page.locator('.public-information-hub').boundingBox();
  expect(bounds).not.toBeNull();
- // Home, Guide and Report share the same approved 1100px rail.
  expect(bounds!.width).toBeGreaterThanOrEqual(1099);
  expect(bounds!.width).toBeLessThanOrEqual(1101);
- await faq.click();
+ await brand.click();
+ await page.getByTestId('home2-card-guide-action').click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
- await expect(faq).toHaveAttribute('aria-current','page');
- await expect(home).not.toHaveAttribute('aria-current','page');
- await report.click();
+ await page.getByRole('link',{name:'Sohojkor home',exact:true}).click();
+    await page.getByTestId('home2-root').getByRole('contentinfo').getByRole('button',{name:'Report',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Report a problem'})).toBeVisible();
- await expect(report).toHaveAttribute('aria-current','page');
 });
 
 test('public mobile menu opens guide and report in EN/BN without exposing private navigation',async({page},info)=>{

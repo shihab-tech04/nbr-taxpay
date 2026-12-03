@@ -89,11 +89,11 @@ test('a signed-in account returning to public home sees notification and profile
   await expect(header.getByRole('link',{name:'Login'})).toHaveCount(0);
   await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
   await expect(header.getByRole('button',{name:'Profile menu'})).toBeVisible();
-  const guideLink=header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'});
-  await expect(guideLink).toBeVisible();
-  await guideLink.click();
+  await expect(header.getByRole('navigation',{name:'Primary navigation'})).toHaveCount(0);
+  await page.getByRole('link',{name:'Sohojkor home',exact:true}).click();
+    await page.getByTestId('home2-card-guide-action').click();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
-  await header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home'}).click();
+  await header.getByRole('link',{name:'Sohojkor home',exact:true}).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
   await home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true}).click();
@@ -193,7 +193,7 @@ test('mobile Services & menu sign-out is readable and actually ends the preview 
   // empty state. Use a genuinely protected private route to verify that
   // sign-out revoked the preview and not just the menu/dialog.
   await page.goto('/?action=ledger');
-  await expect(page.locator('#public-home-title')).toBeVisible();
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.locator('.citizen-account-gate')).toHaveCount(0);
   await expect(page.locator('.taxpayer-reference-rail')).toHaveCount(0);
 });

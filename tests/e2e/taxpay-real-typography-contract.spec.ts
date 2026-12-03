@@ -30,7 +30,7 @@ test('public homepage uses balanced lighter type roles without crowding footer i
       await page.setViewportSize({width,height:900});
       await page.goto('/?action=landing&lang='+lang);
       await expect(page.locator('.public-benefits__heading h2')).toBeVisible();
-      await size(page,'.public-home-nav a',14);
+      await expect(page.locator('.public-home-nav a')).toHaveCount(0);
       // Below 901px the desktop PublicHomeHeader is hidden; the visible mobile
       // shell uses CitizenNavigation. Never assert a hidden desktop duplicate.
       if (width >= 901) await size(page,'.public-home-language',14);
@@ -119,7 +119,8 @@ test('public semantic font weights stay hierarchical across EN/BN phones, tablet
       if (width >= 901) expect(await fontWeight(page,'.public-help-launch')).toBe(500);
       // Desktop nav is visible at >=901px; the public mobile-shell may hide
       // this duplicate desktop header and use its own accessible navigation.
-      if (width >= 901) expect(await fontWeight(page,'.public-home-nav a')).toBe(500);
+      await expect(page.locator('.public-home-nav a')).toHaveCount(0);
+      if (width >= 901) expect(await fontWeight(page,'.public-home-language')).toBe(700);
       await noOverflow(page,width,lang);
     }
   }

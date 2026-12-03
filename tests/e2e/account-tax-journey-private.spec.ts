@@ -381,7 +381,7 @@ for(const language of ['en','bn'] as const){
       // The one-shot fixture must not silently seed the old token during this navigation.
       await page.goto('/?action=history&lang='+language);
       await expect.poll(()=>page.evaluate(()=>localStorage.getItem('sb-nbr-taxpay-test-auth-token'))).toBeNull();
-      await expect(page.locator('#public-home-title')).toBeVisible();
+      await expect(page.getByTestId('home2-root')).toBeVisible();
       await expect(page.getByRole('button',{name:language==='bn'?'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন':'Use User ID (sample account)'})).toBeVisible();
       await expect(page.locator('.taxpayer-reference-rail')).toHaveCount(0);
       await expect(page.getByTestId('beneficiary-payment-history')).toHaveCount(0);
