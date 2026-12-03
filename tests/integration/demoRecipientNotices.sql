@@ -191,6 +191,36 @@ BEGIN
     OR (public.taxpay_demo_received_payment_notices(recipient3_hash,'list')
        ->'items'->0->>'isRead') IS DISTINCT FROM 'false'
   THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_HISTORY_STATE_FAILED'; END IF;
+  -- Independent state must retain the legacy ACK timestamp and keep old
+  -- dismissed welcome items dismissed even after Mark as unread.
+  IF (public.taxpay_demo_received_notice_state(recipient2_hash,'list')->'items'->0->>'isDismissed') IS DISTINCT FROM 'true'
+  THEN RAISE EXCEPTION 'LEGACY_ACK_DISMISSAL_NOT_PRESERVED'; END IF;
+  IF public.taxpay_demo_received_notice_state(recipient2_hash,'mark-unread',event2)
+      IS DISTINCT FROM jsonb_build_object('eventId',event2,'isRead',false,'acknowledgedAt',NULL,
+        'isDismissed',true,'dismissedAt',(ack->>'acknowledgedAt')::timestamptz)
+  THEN RAISE EXCEPTION 'NOTICE_UNREAD_RESURRECTED_DISMISSED'; END IF;
+  IF (public.taxpay_demo_received_payment_notices(recipient2_hash,'unread')->>'total')::integer<>1
+     OR (SELECT acknowledged_at FROM taxpay_guest_private.demo_received_payment_notice_ack WHERE demo_id='user2' AND event_id=event2)
+        IS DISTINCT FROM (ack->>'acknowledgedAt')::timestamptz
+  THEN RAISE EXCEPTION 'NOTICE_UNREAD_LEGACY_PROJECTION_OR_HISTORY_DRIFT'; END IF;
+  IF (public.taxpay_demo_received_notice_state(recipient2_hash,'mark-read',event2)->>'isRead') IS DISTINCT FROM 'true'
+  THEN RAISE EXCEPTION 'NOTICE_MARK_READ_FAILED'; END IF;
+  IF (public.taxpay_demo_received_notice_state(recipient3_hash,'dismiss',event3)->>'isRead') IS DISTINCT FROM 'false'
+     OR (public.taxpay_demo_received_notice_state(recipient3_hash,'list')->'items'->0->>'isDismissed') IS DISTINCT FROM 'true'
+     OR (public.taxpay_demo_received_payment_notices(recipient3_hash,'unread')->>'total')::integer<>1
+  THEN RAISE EXCEPTION 'NOTICE_DISMISS_MARKED_READ'; END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.taxpay_demo_received_notice_state(recipient2_hash,'mark-unread',event3);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM='NOTICE_NOT_FOUND' THEN denied:=true; ELSE RAISE; END IF;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'NOTICE_STATE_CROSS_OWNER_MUTATION'; END IF;
+  IF has_function_privilege('anon','public.taxpay_demo_received_notice_state(text,text,text,integer,integer)','EXECUTE')
+    OR has_function_privilege('authenticated','public.taxpay_demo_received_notice_state(text,text,text,integer,integer)','EXECUTE')
+    OR NOT has_function_privilege('service_role','public.taxpay_demo_received_notice_state(text,text,text,integer,integer)','EXECUTE')
+  THEN RAISE EXCEPTION 'NOTICE_STATE_GRANT_DRIFT'; END IF;
+  RAISE NOTICE 'PASS: independent notice dismissal/read state, historical ACK, legacy unread, cross-owner isolation';
   IF (SELECT data FROM demo_payment.story_payments WHERE id=payment_id)
        IS DISTINCT FROM before_data
     OR (SELECT count(*) FROM demo_payment.story_payments)<>before_payment_count
