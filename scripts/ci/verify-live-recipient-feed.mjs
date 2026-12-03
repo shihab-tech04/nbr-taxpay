@@ -1,4 +1,5 @@
 import {chromium,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 
 // Read-only hosted check. It consumes existing fictional recipient data and never
 // changes production notices, creates payments or submits a report.
@@ -151,7 +152,8 @@ try{
    const document=page.getByTestId('payment-certificate-document');
    const unavailable=page.getByTestId('received-payment-certificate-unavailable');
    await expect.poll(async()=>await document.count()+await unavailable.count(),{timeout:30000}).toBeGreaterThan(0);
-   if(await document.count()){
+   const certificateAvailable=Boolean(await document.count());
+   if(certificateAvailable){
     await expect(document).toContainText(selected.receiptReference);
     await expect(document).toContainText(formatDocumentMinor(paymentTotal));
     await expect(document).toContainText(formatDocumentMinor(selected.amountMinor));
@@ -159,17 +161,21 @@ try{
     const certificate=page.getByRole('dialog').filter({has:document});
     const download=page.waitForEvent('download');
     await certificate.getByRole('button',{name:/^(Download|ডাউনলোড)$/}).click();
-    expect((await download).suggestedFilename()).toMatch(/(?:Sample-)?payment-certificate-/i);
+    const downloaded=await download;
+    expect(downloaded.suggestedFilename()).toMatch(/(?:Sample-)?payment-certificate-/i);
+    const pdfPath=await downloaded.path();
+    expect(pdfPath).toBeTruthy();
+    expect((await readFile(pdfPath)).subarray(0,5).toString('ascii')).toBe('%PDF-');
     const print=certificate.getByRole('button',{name:/^(Print certificate|সনদ প্রিন্ট)$/});
-    if(strictLiveUi){
-     await expect(print).toBeVisible();
-     await print.click();
-     await page.waitForFunction(()=>{
-      const frame=document.querySelector('iframe[title="Payment certificate print"]');
-      return Boolean(frame?.contentWindow?.__ws04PrintCalled);
-     });
-     await page.evaluate(()=>document.querySelector('iframe[title="Payment certificate print"]')?.contentWindow?.dispatchEvent(new Event('afterprint')));
-    }else await expect(print).toHaveCount(0);
+    if(strictLiveUi)await expect(print).toHaveCount(0);
+    else {
+     // PR checks inspect the previously published UI, not this candidate.
+     // Candidate EN/BN browser tests enforce the new footer; post-publish is strict.
+     expect(await print.count()).toBeLessThanOrEqual(1);
+    }
+    await expect(certificate.getByRole('button',{name:/^(Pay Again|আবার পরিশোধ)$/})).toHaveCount(0);
+    await expect(certificate.getByRole('button',{name:/^(Report Payment|পেমেন্ট রিপোর্ট করুন)$/})).toBeVisible();
+    await expect(certificate.getByRole('button',{name:/^(Apply for Correction|সংশোধনের আবেদন)$/})).toBeVisible();
    }else{
     await expect(unavailable).toBeVisible();
     let allocation=unavailable.locator('[data-recipient-event-id="'+selected.eventId+'"]');
@@ -223,7 +229,8 @@ try{
     throw Error('Hosted check issued an unexpected recipient-notice action: '+JSON.stringify({user:id,noticeActions}));
    verifiedRecipients.add(id);
    console.log('PASS existing unread recipient '+id+': exact notice '+JSON.stringify(eligibility.selectedNotice)+
-    '; card/certificate, allocation report route, Activity readback; notice actions='+JSON.stringify(noticeActions));
+    '; certificateEvidence='+(certificateAvailable?'PDF_DOWNLOAD_HEADER_VERIFIED':'UNAVAILABLE_FALLBACK_ONLY')+
+    '; allocation report route, Activity readback; notice actions='+JSON.stringify(noticeActions));
   }finally{await page.close();}
  }
  const missingRecipients=requiredRecipients.filter(id=>!verifiedRecipients.has(id));

@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import {V11_PAYMENT_OPTIONS} from '../../src/data/v11PaymentOptions';
 import {getDemoUser} from '../../src/data/demoUsers';
 import {createDisconnectedDemoRepository,type DemoActor} from '../../src/services/disconnectedDemoRepository';
@@ -17,7 +18,7 @@ const createdAt='2026-12-02T08:00:00.000Z';
 const completedAt='2026-12-02T08:05:00.000Z';
 
 for(const language of ['en','bn'] as const){
- test('shared disconnected repository drives exact recipient popup, certificate print/download and report readback ('+language+')',async({page})=>{
+ test('shared disconnected repository drives exact recipient popup, certificate download and report readback ('+language+')',async({page})=>{
   test.skip(process.env.VITE_SUPABASE_DISABLED!=='true','Requires the explicitly disconnected demo workflow.');
   const bn=language==='bn';
   const head=V11_PAYMENT_OPTIONS[0];
@@ -107,15 +108,14 @@ for(const language of ['en','bn'] as const){
   await expect(certificate.getByRole('button',{name:bn?'ডাউনলোড':'Download',exact:true})).toBeVisible();
   const pdfDownload=page.waitForEvent('download');
   await certificate.getByRole('button',{name:bn?'ডাউনলোড':'Download',exact:true}).click();
-  expect((await pdfDownload).suggestedFilename()).toContain('Sample-payment-certificate-');
-  await expect(certificate.getByRole('button',{name:bn?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeVisible();
-  await certificate.getByRole('button',{name:bn?'সনদ প্রিন্ট':'Print certificate',exact:true}).click();
-  const printed=await page.waitForFunction(()=>{
-    const frame=document.querySelector<HTMLIFrameElement>('iframe[title="Payment certificate print"]');
-    return Boolean((frame?.contentWindow as (Window&{__ws04PrintCalled?:boolean})|null)?.__ws04PrintCalled);
-  });
-  expect(printed).toBeTruthy();
-  await page.evaluate(()=>document.querySelector<HTMLIFrameElement>('iframe[title="Payment certificate print"]')?.contentWindow?.dispatchEvent(new Event('afterprint')));
+  const downloaded=await pdfDownload;
+  expect(downloaded.suggestedFilename()).toContain('Sample-payment-certificate-');
+  const pdfPath=await downloaded.path();
+  expect(pdfPath).toBeTruthy();
+  expect((await readFile(pdfPath!)).subarray(0,5).toString('ascii')).toBe('%PDF-');
+  await expect(certificate.getByRole('button',{name:bn?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
+  await expect(certificate.getByRole('button',{name:bn?'আবার পরিশোধ':'Pay Again',exact:true})).toHaveCount(0);
+  await expect(certificate.getByRole('button',{name:bn?'সংশোধনের আবেদন':'Apply for Correction',exact:true})).toBeVisible();
 
   await certificate.getByRole('button',{name:bn?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true}).click();
   await expect(page).toHaveURL(/action=corrections/);

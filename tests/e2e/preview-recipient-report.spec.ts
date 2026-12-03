@@ -98,13 +98,7 @@ for(const language of ['en','bn'] as const){
   await expect(certificate.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true})).toBeVisible();
   await expect(certificate.getByRole('button',{name:tr('Apply for Correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
   const print=certificate.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true});
-  await expect(print).toBeVisible();
-  await print.click();
-  await page.waitForFunction(()=>{
-   const frame=document.querySelector<HTMLIFrameElement>('iframe[title="Payment certificate print"]');
-   return Boolean((frame?.contentWindow as (Window&{__ws04PrintCalled?:boolean})|null)?.__ws04PrintCalled);
-  });
-  await page.evaluate(()=>document.querySelector<HTMLIFrameElement>('iframe[title="Payment certificate print"]')?.contentWindow?.dispatchEvent(new Event('afterprint')));
+  await expect(print).toHaveCount(0);
   await expect(certificate.getByRole('button',{name:tr('Pay Again','আবার পরিশোধ'),exact:true})).toHaveCount(0);
   await certificate.getByRole('button',{name:tr('Back','ফিরে যান'),exact:true}).click();
   await expect(viewCertificate).toBeFocused();
@@ -112,7 +106,11 @@ for(const language of ['en','bn'] as const){
   certificate=page.getByRole('dialog').filter({has:page.getByTestId('payment-certificate-document')});
   const pdfDownload=page.waitForEvent('download');
   await certificate.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true}).click();
-  expect((await pdfDownload).suggestedFilename()).toContain('Sample-payment-certificate-');
+  const downloaded=await pdfDownload;
+  expect(downloaded.suggestedFilename()).toContain('Sample-payment-certificate-');
+  const pdfPath=await downloaded.path();
+  expect(pdfPath).toBeTruthy();
+  expect((await readFile(pdfPath!)).subarray(0,5).toString('ascii')).toBe('%PDF-');
   expect(certificateCalls).toBe(0);
   await certificate.getByRole('button',{name:tr('Back','ফিরে যান'),exact:true}).click();
   await initial.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
