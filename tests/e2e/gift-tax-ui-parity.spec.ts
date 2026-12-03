@@ -28,7 +28,7 @@ for (const sample of [
     // Match the REAL approved Taxpayer workspace, not just the shell width.
     await expect(gift).toHaveAttribute('data-payment-stage', 'true');
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '1');
-    await expect(gift.locator('.taxpay-modal__subtitle')).toHaveText(bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment');
+    await expect(gift.locator('.taxpay-modal__subtitle')).toHaveText(bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in payment');
     await expect(gift.getByTestId('gift-tax-entry-form')).toHaveClass(/payment-flow-embedded--unified/);
     const editor = gift.locator('.unified-taxpayer-workspace__editor');
     const rail = gift.locator('.unified-taxpayer-workspace__rail');
