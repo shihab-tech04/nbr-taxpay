@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 const backend = 'https://nbr-taxpay-test.invalid';
 const owner = {
@@ -61,6 +62,7 @@ for (const language of ['en', 'bn'] as const) {
         expect(request.headers().authorization).toBe('Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+tokenClaims+'.fixture');
         const fixture=receivedFixtures.find(row=>row.paymentId===request.postDataJSON().p_payment_id);
         expect(fixture).toBeTruthy();
+        if(request.postDataJSON().p_event_id!==undefined) expect(request.postDataJSON().p_event_id).toBe(fixture!.eventId);
         if(mode!=='certificate')return respond(null);
         const index=receivedFixtures.indexOf(fixture!);
         return respond({id:fixture!.paymentId,paymentTransactionId:fixture!.paymentId,challanNo:fixture!.receiptReference,tokenNumber:'',paymentCategory:'OTHER_TAX_PAYMENT',assessmentYear:fixture!.assessmentYear,payerName:'Recorded payer',payerTin:'',isRepresentativePayment:true,taxZone:'',taxCircle:'',isWithholding:false,items:[],allocationItems:[{allocationId:'fixture-alloc-'+index,taxpayerName:'Recipient fixture',taxpayerTin:'111111111111',paymentServiceEn:'Advance Tax',paymentServiceBn:'অগ্রিম কর',assessmentYear:fixture!.assessmentYear,amountMinor:fixture!.amountMinor,economicCode:'64'}],totalAmount:fixture!.amountMinor/100,paymentMethod:'BKASH',gatewayTransactionId:fixture!.paymentId,treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus:'PENDING_RECONCILIATION',createdAt:fixture!.createdAt,completedAt:fixture!.createdAt,isSimulatedDemo:true});
@@ -143,7 +145,48 @@ for (const language of ['en', 'bn'] as const) {
     await receivedRow.focus();
     await receivedRow.press('Enter');
     const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});
+    if(mode==='certificate'){
+      const document=details.getByTestId('payment-certificate-document');
+      await expect(document).toBeVisible();
+      const reference=await document.locator('.receipt-view__reference-strip > div').nth(1).locator('strong').innerText();
+      const fixture=receivedFixtures.find(row=>row.receiptReference===reference);
+      expect(fixture).toBeDefined();
+      const amount='৳ '+new Intl.NumberFormat(bangla?'bn-BD':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(fixture!.amountMinor/100);
+      await expect(document.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+fixture!.paymentId);
+      await expect(document).toContainText('Recorded payer');
+      await expect(document).toContainText('bKash');
+      await expect(document).toContainText(fixture!.assessmentYear);
+      await expect(document).toContainText(new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(fixture!.createdAt)));
+      await expect(document.getByTestId('payment-certificate-total')).toHaveText(amount);
+      const line=document.getByTestId('payment-certificate-line-row');
+      await expect(line).toHaveCount(1);
+      await expect(line.locator('td').nth(0)).toContainText('Recipient fixture');
+      await expect(line.locator('td').nth(0)).toContainText('111111111111');
+      await expect(line.locator('td').nth(1)).toContainText(bangla?'অগ্রিম কর':'Advance Tax');
+      await expect(line.locator('td').nth(1)).toContainText('64');
+      await expect(line.locator('td').nth(2)).toHaveText(fixture!.assessmentYear);
+      await expect(line.locator('td').nth(3)).toHaveText(amount);
+      await expect(document.getByTestId('payment-certificate-total-row')).toHaveText(amount);
+      await expect(document.getByTestId('certificate-record-type')).toBeVisible();
+      await expect(document).toContainText(bangla?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued');
+      await expect(document).toContainText(bangla?'সরকারি কর-ক্রেডিট সনদ':'not a government tax-credit certificate');
+      await expect(details.getByRole('button',{name:bangla?'সংশোধনের অনুরোধ':'Request correction',exact:true})).toBeVisible();
+      await expect(details.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay Again',exact:true})).toHaveCount(0);
+      const download=details.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true});
+      await expect(download).toBeEnabled();
+      const [pdf]=await Promise.all([page.waitForEvent('download'),download.click()]);
+      expect(pdf.suggestedFilename()).toBe('Payment-certificate-'+fixture!.paymentId+'.pdf');
+      const bytes=await readFile((await pdf.path())!);
+      expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
+      expect(bytes.length).toBeGreaterThan(1000);
+      await expect(details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeEnabled();
+    }else{
     await expect(details.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
+      await expect(details.getByTestId('payment-certificate-document')).toHaveCount(0);
+      await expect(details.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true})).toHaveCount(0);
+      await expect(details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
+      await expect(details.getByRole('status').filter({hasText:bangla?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'})).toBeVisible();
+    }
     await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
     await details.getByRole('button',{name:bangla?'বন্ধ করুন':'Close',exact:true}).click();
   });
