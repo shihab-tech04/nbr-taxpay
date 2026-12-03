@@ -44,17 +44,17 @@ test('Pay Tax and Travel Tax keep the same modal width across passenger and trav
   };
 
   // Modal width is an invariant; only its content and allowable height change.
-  await checkWidth('Passenger Information');
+  await checkWidth('Passenger information');
   await travel.locator('#travel-passport-first').fill('TEST123456');
   await travel.locator('#travel-lookup-first').click();
   await travel.getByRole('button',{name:'Add passenger',exact:true}).click();
   await travel.getByRole('button',{name:'Continue to travel details'}).click();
-  await checkWidth('Travel Details');
+  await checkWidth('Travel details');
   await travel.locator('#travel-port').selectOption('Benapole');
   await travel.locator('#travel-destination').fill('India');
   await travel.locator('#travel-departure-date').fill(futureTravelDate);
   await travel.getByRole('button',{name:'Continue to review'}).click();
-  await checkWidth('Final Preview');
+  await checkWidth('Final preview');
   if (info.project.name === 'desktop-1280' || info.project.name === 'mobile-375') {
     await page.screenshot({
       path: `test-results/screenshots/travel-width-parity-${info.project.name}.png`,
@@ -67,7 +67,7 @@ test('Travel Tax: Step 1 validates passengers; preview collects receipt contact'
   await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal = page.getByRole('dialog', {name: 'Travel tax'});
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Passenger Information');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Passenger information');
   await expect(modal.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow','1');
   await expect(modal.locator('#travel-tax-route-results')).toHaveCount(0);
   await expect(modal.locator('#travel-mobile')).toHaveCount(0);
@@ -88,7 +88,7 @@ test('Travel Tax: Step 1 validates passengers; preview collects receipt contact'
   await expect(modal.locator('#travel-new-passport')).toBeVisible();
   await expect(modal.getByRole('button',{name:'Continue to travel details'})).toBeEnabled();
   await modal.getByRole('button',{name:'Continue to travel details'}).click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Travel Details');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Travel details');
   await expect(modal.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow','2');
   await expect(modal.locator('#travel-tax-route-0')).toBeChecked();
   await expect(modal.locator('#travel-passport-first')).toHaveCount(0);
@@ -106,7 +106,7 @@ test('Travel Tax: Step 1 validates passengers; preview collects receipt contact'
   await expect(modal.getByRole('alert')).toHaveText('Select today or a future travel date.');
   await modal.locator('#travel-departure-date').fill(futureTravelDate);
   await continueButton.click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
   await expect(modal.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow','3');
   await expect(modal.locator('#travel-mobile')).toHaveValue('');
   await modal.getByRole('button',{name:'Edit travel details'}).click();
@@ -797,7 +797,7 @@ test('Travel Tax: receipt Back returns to recorded review with all passengers an
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible();
   await modal.getByRole('button',{name:'Back',exact:true}).click();
   await expect(modal).toBeVisible();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
   await expect(modal.locator('.travel-flow__passenger-table tbody tr')).toHaveCount(2);
   await expect(modal.getByRole('button',{name:'Confirm sample payment'})).toHaveCount(0);
   await expect(modal.getByRole('button',{name:'Edit travel details'})).toHaveCount(0);

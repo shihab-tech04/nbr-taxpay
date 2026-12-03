@@ -28,7 +28,7 @@ for (const sample of [
     // Match the REAL approved Taxpayer workspace, not just the shell width.
     await expect(gift).toHaveAttribute('data-payment-stage', 'true');
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '1');
-    await expect(gift.locator('.taxpay-modal__subtitle')).toHaveText(bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment');
+    await expect(gift.locator('.taxpay-modal__subtitle')).toHaveText(bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in payment');
     await expect(gift.getByTestId('gift-tax-entry-form')).toHaveClass(/payment-flow-embedded--unified/);
     const editor = gift.locator('.unified-taxpayer-workspace__editor');
     const rail = gift.locator('.unified-taxpayer-workspace__rail');
@@ -116,7 +116,8 @@ for (const sample of [
     // Revised gift information has date, amount, derived AY and one claim control.
     await expect(details.locator('.gift-tax-field-control')).toHaveCount(2);
     expect(await details.locator('.gift-tax-field-control').evaluateAll(fields => fields.map(field => field.id))).toEqual(['gift-tax-date', 'gift-tax-amount']);
-    await expect(details.getByTestId('gift-details-assessment-year')).toBeVisible();
+    await expect(details.getByTestId('gift-tax-payment-summary').getByTestId('gift-details-assessment-year')).toBeVisible();
+    await expect(details.locator('.gift-tax-main').getByTestId('gift-details-assessment-year')).toHaveCount(0);
     await expect(details.getByTestId('gift-tax-claim-exemption')).toBeVisible();
     await expect(details.locator('#gift-tax-description,#gift-tax-remarks,#gift-review-payer-name')).toHaveCount(0);
     if(sample.width>900){

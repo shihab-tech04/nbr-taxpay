@@ -13,7 +13,7 @@ const WELCOME_KEY='sohojkor.verified-auth-welcome.v1';
 
 /** Auth identity is verified by the existing SQL notice feed and certificate
  * endpoint. The modal key resets all document state at an account boundary. */
-export function AuthenticatedReceivedPaymentPopup(){
+export function AuthenticatedReceivedPaymentPopup({deferPresentation=false}:{deferPresentation?:boolean}={}){
  const {user}=useAccountIdentity();
  const {language,navigate,currentRoute}=useTaxState();
  const uid=user?.id??null;
@@ -26,7 +26,7 @@ export function AuthenticatedReceivedPaymentPopup(){
   try{setWelcomeOwner(uid&&sessionStorage.getItem(WELCOME_KEY)===uid?uid:null);}
   catch{setWelcomeOwner(null);}
  },[uid]);
- if(!uid||!feed.cards.length||currentRoute==='corrections')return null;
+ if(deferPresentation||!uid||!feed.cards.length||currentRoute==='corrections')return null;
  const next=feed.cards[0].rows[0];
  if(welcomeOwner===uid&&next.paymentStatus===undefined&&currentRoute!=='taxpayer_login'){
   const close=()=>{try{sessionStorage.removeItem(WELCOME_KEY);}catch{/* Optional greeting. */}setWelcomeOwner(null);};

@@ -137,7 +137,8 @@ for(const sample of [
     const donor=gift.getByTestId('gift-donor-section');
     if(signedIn){
       // A signed-in donor is selected from the linked profile on entry.
-      await expect(donor.getByTestId('gift-confirmed-donor')).toContainText(bn?'ইউজার 1':'User 1');
+      await expect(donor.getByTestId('gift-confirmed-donor').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
+      await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
     }else{
       await donor.locator('#gift-donor-tin').fill('111111111111');
       await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/}).click();
@@ -149,9 +150,12 @@ for(const sample of [
     await donee.locator('#gift-donee-relationship').click();
     await page.getByRole('option',{name:bn?'বাবা':'Father'}).click();
     await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
-    await expect(gift.getByTestId('gift-rail-donor')).toContainText(bn?'ইউজার 1':'User 1');
-    await expect(gift.getByTestId('gift-rail-donee')).toContainText(bn?'ইউজার 2':'User 2');
-    await expect(donor.getByTestId('gift-confirmed-donor')).toContainText(bn?'ইউজার 1':'User 1');
+    await expect(gift.getByTestId('gift-rail-donor').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
+    await expect(gift.getByTestId('gift-rail-donor')).toContainText('111*********');
+    await expect(gift.getByTestId('gift-rail-donee').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
+    await expect(gift.getByTestId('gift-rail-donee')).toContainText('222*********');
+    await expect(donor.getByTestId('gift-confirmed-donor').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
+    await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
     const next=gift.getByRole('button',{name:bn?'দান ও করের তথ্যে এগিয়ে যান':'Continue to Gift & Tax Information'});
     await gift.getByRole('button',{name:bn?'সরান: দাতা':'Remove Donor',exact:true}).click();
     await expect(next).toBeDisabled();

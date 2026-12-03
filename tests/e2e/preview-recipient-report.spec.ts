@@ -81,8 +81,26 @@ for(const language of ['en','bn'] as const){
   await initialNoticeRead;
   const popup=page.getByTestId('received-payment-card-list');
   await expect(popup).toHaveCount(0);
+  // Reproduce the hosted race: a recipient payment arrives while Gift Tax is open.
+  const rail=page.getByRole('complementary',{name:tr('Taxpayer desktop navigation','করদাতা ডেস্কটপ নেভিগেশন')});
+  const desktopMenu=rail.getByRole('button',{name:tr('Pay Tax menu','কর পরিশোধের মেনু')});
+  if(await desktopMenu.isVisible())await desktopMenu.click();
+  else await page.getByRole('button',{name:tr('Pay — select payment type','কর পরিশোধের ধরন নির্বাচন')}).click();
+  await page.getByRole('menuitem',{name:tr('Gift Tax','দানকর'),exact:true}).click();
+  const gift=page.getByTestId('gift-tax-entry-form');
+  await expect(gift).toBeVisible();
+  const arrival=page.waitForResponse(response=>response.url().includes('/taxpay-guest-beneficiaries')&&
+    response.request().postDataJSON()?.action==='received-notices-list'&&response.ok());
   completed=true;
+  await arrival;
+  await expect(gift).toBeVisible();
+  await expect(popup).toHaveCount(0);
+  expect(read).toBe(false);
+  await page.getByRole('dialog').filter({has:gift}).getByRole('button',{name:tr('Close Gift Tax','দানকর বন্ধ করুন')}).click();
+  await page.getByRole('button',{name:tr('Discard tax payment','কর পরিশোধ বাদ দিন'),exact:true}).click();
+  await expect(gift).toHaveCount(0);
   await expect(popup).toBeVisible();
+  expect(read).toBe(false);
   const initial=page.getByRole('dialog',{name:tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')});
   await expect(initial).toBeVisible();
   await expect(popup.getByTestId('received-payment-card')).toHaveCount(1);
