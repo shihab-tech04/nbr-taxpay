@@ -150,7 +150,7 @@ test('refresh keeps selected preview identity without turning URL into authentic
   if(process.env.WS06_COMPILED_DEMO==='true'){
     // Production explicitly denies private deep links after logout; the
     // development-only guest Profile screen is not its acceptance contract.
-    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page.getByTestId('home2-root')).toBeVisible();
     await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
     await expect(page.getByTestId('dashboard-unified-preview')).toHaveCount(0);
