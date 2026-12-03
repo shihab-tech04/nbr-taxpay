@@ -27,7 +27,7 @@ BEGIN
   IF v_ref IS NULL OR p.service_code IN ('GIFT_TAX','TRAVEL_TAX') THEN RETURN NULL; END IF;
   v_payer:=coalesce(nullif(btrim(d->>'payerName'),''),'Name not available');
   v_method:=coalesce(d->>'paymentMethod',snap->>'paymentMethod','SIMULATED');
-  IF v_method NOT IN ('SIMULATED','BANK','CARD','MOBILE_BANKING','INTERNET_BANKING') THEN v_method:='SIMULATED'; END IF;
+  IF v_method NOT IN ('SIMULATED','BKASH','NAGAD','ROCKET','SONALI_E_SHEBA','A_CHALLAN_CARD','BEFTN_RTGS','INTERNET_BANKING','VISA','MASTERCARD','BANK_BRANCH') THEN v_method:='SIMULATED'; END IF;
   IF jsonb_typeof(d->'allocations')='array' THEN
     IF d->>'allocationContractVersion' NOT IN ('3','5')
        OR jsonb_typeof(d->'lines') IS DISTINCT FROM 'array'
@@ -117,7 +117,7 @@ BEGIN
     v_total:=v_total+v_minor;
   END LOOP;
   IF v_total<=0 OR v_total>p.amount_minor THEN RETURN NULL; END IF;
-  RETURN jsonb_build_object('paymentTransactionId',v_id,'challanNo',v_ref,'tokenNumber','',
+  RETURN jsonb_build_object('id',v_id,'paymentTransactionId',v_id,'challanNo',v_ref,'tokenNumber','',
     'paymentCategory',p.service_code,'payerName',v_payer,'payerTin','',
     'taxpayerTin',v_first->>'taxpayerTin','taxpayerName',v_first->>'taxpayerName',
     'assessmentYear',v_first->>'assessmentYear','taxZone','','taxCircle','',
