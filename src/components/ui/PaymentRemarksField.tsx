@@ -47,22 +47,27 @@ export function PaymentRemarksField({
   textareaClassName,
 }: PaymentRemarksFieldProps) {
   const [prevented, setPrevented] = useState(false);
+  const [compositionDraft, setCompositionDraft] = useState<string | null>(null);
   const composingRef = useRef(false);
   const preComposeValueRef = useRef(value);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Clear transient "extra characters were not added" hint when value is cleared or shortened.
+  // Clear transient hint when cleared and discard stale composition draft when parent updates externally.
   useEffect(() => {
     if (value === '') {
       setPrevented(false);
     }
+    if (!composingRef.current) {
+      setCompositionDraft(null);
+    }
   }, [value]);
 
+  const displayedValue = compositionDraft ?? value;
   const labelText = paymentRemarksLabel(language);
   const optionalText = paymentRemarksOptionalLabel(language);
-  const counterText = paymentRemarksCounter(value, language);
-  const valid = isPaymentRemarksValid(value);
-  const message = paymentRemarksValidationMessage(value, language, {
+  const counterText = paymentRemarksCounter(displayedValue, language);
+  const valid = isPaymentRemarksValid(displayedValue);
+  const message = paymentRemarksValidationMessage(displayedValue, language, {
     prevented,
     externalError,
   });
@@ -100,20 +105,29 @@ export function PaymentRemarksField({
       (event.nativeEvent as InputEvent | undefined)?.isComposing,
     );
     if (composingRef.current || nativeComposing) {
-      onChange(rawNext);
+      if (!composingRef.current) {
+        composingRef.current = true;
+        preComposeValueRef.current = value;
+      }
+      setCompositionDraft(rawNext);
       return;
     }
+    setCompositionDraft(null);
     commitValue(event.target, value, rawNext);
   };
 
-  const handleCompositionStart = () => {
+  const handleCompositionStart = (event: React.CompositionEvent<HTMLTextAreaElement>) => {
     composingRef.current = true;
     preComposeValueRef.current = value;
+    setCompositionDraft(event.currentTarget.value);
   };
 
   const handleCompositionEnd = (event: React.CompositionEvent<HTMLTextAreaElement>) => {
+    const preCompose = preComposeValueRef.current;
+    const committedText = event.currentTarget.value;
     composingRef.current = false;
-    commitValue(event.currentTarget, preComposeValueRef.current, event.currentTarget.value);
+    setCompositionDraft(null);
+    commitValue(event.currentTarget, preCompose, committedText);
   };
 
   const defaultTextareaClass =
@@ -128,7 +142,7 @@ export function PaymentRemarksField({
         ref={inputRef}
         id={id}
         rows={rows}
-        value={value}
+        value={displayedValue}
         aria-invalid={isInvalid ? 'true' : undefined}
         aria-describedby={message ? messageId : undefined}
         onChange={handleChange}

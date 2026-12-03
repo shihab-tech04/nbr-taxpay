@@ -695,7 +695,7 @@
   border-bottom:1px solid var(--citizen-border);
   box-shadow:none;
 }
-.public-home-header__inner {max-width:calc(var(--public-content-max) + 4rem);min-height:78px;padding:.65rem clamp(1rem,3vw,2rem);gap:clamp(.8rem,2vw,1.75rem);}
+.public-home-header__inner {max-width:calc(var(--public-content-max) + 4rem);min-height:78px;padding:.65rem clamp(1rem,3vw,2rem);gap:clamp(.8rem,2vw,1.75rem);justify-content:space-between;}
 .public-home-skip-link {
   position:absolute;top:.3rem;left:1rem;z-index:60;display:inline-flex;align-items:center;gap:.4rem;
   min-height:44px;padding:.55rem .8rem;border-radius:.55rem;background:var(--citizen-primary-dark);color:white;
@@ -703,7 +703,10 @@
 }
 .public-home-skip-link:focus {transform:translateY(0);}
 .public-home-brand {gap:.7rem;color:var(--citizen-text);}
+.public-home-brand img.public-home-nbr-logo {display:block;width:202px;max-width:202px;height:auto;max-height:none;flex:none;object-fit:contain;background:transparent;border-radius:0;padding:0;}
+.public-home-brand__divider {display:block;width:1px;height:2.5rem;flex:none;background:#dfe5ee;}
 .public-home-brand img.public-home-wordmark {display:block;width:123px;height:42px;max-width:123px;object-fit:contain;background:transparent;border-radius:0;padding:0;}
+.public-home-header__tools {margin-left:auto;}
 .public-home-brand__copy {display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
 .public-home-brand strong {color:var(--citizen-primary-dark);font-size:1.15rem;letter-spacing:-.02em;}
 .public-home-seal-fallback {display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--citizen-primary-light);color:var(--citizen-primary-dark);font-size:.8rem;font-weight:850;}
@@ -786,10 +789,12 @@
 }
 @media(max-width:600px){
   .public-home-header__inner {width:100%;max-width:100%;box-sizing:border-box;min-height:66px;gap:.45rem;padding:.5rem .7rem;}
-  .public-home-brand {flex:1 1 0;min-width:0;gap:.45rem;}
+  .public-home-brand {flex:0 1 auto;min-width:0;gap:.45rem;}
+  .public-home-brand img.public-home-nbr-logo {width:120px;max-width:120px;height:auto;max-height:none;}
+  .public-home-brand__divider {height:1.85rem;}
   .public-home-brand img.public-home-wordmark {width:98px;height:34px;max-width:98px;max-height:34px;}
   .public-home-seal-fallback {width:38px;height:38px;max-width:38px;max-height:38px;}
-  .public-home-brand__copy {flex:1 1 0;}
+  .public-home-brand__copy {flex:0 1 auto;}
   .public-home-brand strong {font-size:1rem;}
   .public-home-header__tools {flex:0 0 auto;gap:.3rem;}
   .public-home-language {min-width:52px;min-height:44px;padding:.45rem .3rem;font-size:var(--taxpay-type-body);}
@@ -854,7 +859,7 @@
 .public-home-profile-menu p {padding:.5rem .75rem;color:var(--citizen-text);font-size:.77rem;line-height:1.5;}
 .public-home-nav .public-home-login-link--mobile {display:none;}
 @media(max-width:900px) {
-  .public-home-header__tools .public-home-login-link--desktop {display:none;}
+  .public-home-brand img.public-home-nbr-logo {width:150px;max-width:150px;height:auto;max-height:none;}
   .public-home-nav .public-home-login-link--mobile {
     display:flex;width:100%;min-height:48px;margin-top:.45rem;
     padding:.75rem 1rem;justify-content:center;background:var(--citizen-primary);color:white;
@@ -2620,6 +2625,44 @@
 /* The same shared TaxPayModal shell also covers login, consent and the route register. */
 .taxpay-citizen-shell .taxpay-modal.taxpayer-authorization-modal {
   width: min(100%, 640px);
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
+  width: min(100%, 700px);
+  max-height: min(94dvh, 860px);
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__body {
+  padding: 0.75rem 1.125rem;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] {
+  display: grid;
+  gap: 0.5rem;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] > * {
+  margin-top: 0;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] {
+  padding: 0.5rem 0.75rem;
+  gap: 0.25rem;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
+  min-height: 36px;
+  min-width: 0;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.875rem;
+}
+@media (max-width: 650px) {
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+  }
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__body {
+    padding: 0.85rem 0.85rem;
+  }
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+  }
 }
 /* First-login notice action uses the shared modal footer, not payment-step
    button geometry. Keep the text contained in both languages and viewports. */

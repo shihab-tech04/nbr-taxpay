@@ -145,8 +145,10 @@ test('logged-in facilitator without authoritative registration binding reports u
   assert.equal(result.suggestedTin, '');
   assert.equal(result.suggestedPhone, '');
   assert.equal(result.suggestedEmail, '');
-  assert.equal(result.readOnlyName, false);
-  assert.equal(result.readOnlyTin, false);
+  assert.equal(result.readOnlyName, true);
+  assert.equal(result.readOnlyTin, true);
+  assert.equal(result.readOnlyPhone, true);
+  assert.equal(result.readOnlyEmail, true);
 });
 
 test('logged-out facilitator uses empty manual fields', () => {

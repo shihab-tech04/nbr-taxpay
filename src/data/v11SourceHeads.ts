@@ -69,8 +69,18 @@ export function getVerifiedHeadReferences(head: V11Head): Readonly<{
  * establish current statutory applicability, change an ID, or modify the stored code. */
 export const formatSourceHeadSection = (code: string | undefined): string => {
   const normalized = code?.trim();
-  if (!normalized) return '—';
-  if (/^sec\.\s*/i.test(normalized) || /^sro\b/i.test(normalized) || /^sro\d/i.test(normalized) || /^\d{6,}$/.test(normalized)) {
+  if (!normalized || normalized === '—' || normalized === '-') return normalized || '—';
+  if (
+    /^sec\.\s*/i.test(normalized) ||
+    /^section\b/i.test(normalized) ||
+    /^ধারা(?:\s|$|-)/.test(normalized) ||
+    /^sro\b/i.test(normalized) ||
+    /^sro\d/i.test(normalized) ||
+    /^এসআরও/.test(normalized) ||
+    /^sim-/i.test(normalized) ||
+    /^\d+(?:-\d+)+$/.test(normalized) ||
+    /^\d{6,}$/.test(normalized)
+  ) {
     return normalized;
   }
   return 'Sec. ' + normalized;

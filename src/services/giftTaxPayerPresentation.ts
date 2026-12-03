@@ -96,7 +96,7 @@ export function deriveGiftTaxPayerPresentation(
       verifiedName.length >= 2 && VALID_TIN.test(verifiedTin);
 
     if (!hasVerifiedFacilitatorIdentity) {
-      // Never invent facilitator profile values or substitute the selected donor's identity.
+      // Never invent facilitator profile values, substitute donor identity, or permit manual substitution.
       return {
         selectedDonorMatchesProfile,
         selectedDonorMatchesRegistration,
@@ -106,10 +106,10 @@ export function deriveGiftTaxPayerPresentation(
         suggestedTin: '',
         suggestedPhone: '',
         suggestedEmail: '',
-        readOnlyName: false,
-        readOnlyTin: false,
-        readOnlyPhone: false,
-        readOnlyEmail: false,
+        readOnlyName: true,
+        readOnlyTin: true,
+        readOnlyPhone: true,
+        readOnlyEmail: true,
         facilitatorAccountDetails: null,
         facilitatorBindingUnavailable: true,
       };

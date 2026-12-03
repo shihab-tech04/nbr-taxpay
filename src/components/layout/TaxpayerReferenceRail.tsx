@@ -70,7 +70,7 @@ export function TaxpayerReferenceRail() {
           ? 'আপনার ভাষা বা তালিকা সংরক্ষিত হয়নি। আবার সাইন আউট করুন।'
           : 'Your language or list changes could not be saved. Retry signing out.'); }
         finally { setSigningOut(false); }
-      } else { setUserRole('GUEST'); navigate('landing'); }
+      } else { setUserRole('GUEST'); navigate('home-2'); }
       return;
     }
     setSigningOut(true);
@@ -88,7 +88,7 @@ export function TaxpayerReferenceRail() {
   return (
     <><aside className="taxpayer-reference-rail" aria-label={bn ? 'করদাতা ডেস্কটপ নেভিগেশন' : 'Taxpayer desktop navigation'}>
       <div>
-        <button className="taxpayer-reference-brand" type="button" onClick={() => navigate('landing')}>
+        <button className="taxpayer-reference-brand" type="button" onClick={() => navigate('home-2')}>
           <SiteLogo className="taxpayer-reference-wordmark" alt={taxpayerBrandName(language)} />
         </button>
         {(user || sampleProfile) && currentRoute !== 'wizard' && <div className="taxpayer-reference-pay-anchor" ref={payAnchorRef}>
