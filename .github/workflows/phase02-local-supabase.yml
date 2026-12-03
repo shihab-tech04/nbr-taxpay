@@ -265,7 +265,8 @@ jobs:
           # The ordered migration is applied by isolated Supabase startup; verify it before
           # exercising real capability-scoped reads/writes in rollback-only acceptance.
           test "$(psql -X -Atqc "select count(*) from supabase_migrations.schema_migrations where version='20261201125000'")" = 1
-          psql -X -v ON_ERROR_STOP=1 -f tests/integration/v5PayerHistoryProjection.sql
+          psql -X -At -v ON_ERROR_STOP=1 -f tests/integration/v5PayerHistoryProjection.sql | tee "$RUNNER_TEMP/m02-payer-ranking.txt"
+          node --experimental-strip-types tests/integration/v5PayerHistoryRanking.mjs "$RUNNER_TEMP/m02-payer-ranking.txt"
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/demoProfilePaymentScope.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/combinedOtherTaxSqlAcceptance.sql
           # F-178 exact multilingual remarks + non-text rejection, transaction-rolled back.
