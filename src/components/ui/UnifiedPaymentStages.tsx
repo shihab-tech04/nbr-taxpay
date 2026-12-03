@@ -95,11 +95,11 @@ export function PaymentPayerDetails({ language, children, extra, facilitator = f
         [language === 'bn' ? 'মোবাইল নম্বর' : 'Mobile Number', accountDetails.mobile],
         [language === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address', accountDetails.email],
       ] as const).map(([label,value]) => <div key={label} className="min-w-0">
-        <dt className="text-xs font-medium text-slate-500">{label}</dt>
+        <dt className="text-sm font-medium text-slate-600">{label}</dt>
         <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{value || (language === 'bn' ? 'পাওয়া যায়নি' : 'Not provided')}</dd>
       </div>)}
       {accountDetails.paymentEmail && <div className="min-w-0 col-span-full">
-        <dt className="text-xs font-medium text-slate-500">{language === 'bn' ? 'পেমেন্টের যোগাযোগের ইমেইল' : 'Payment contact email'}</dt>
+        <dt className="text-sm font-medium text-slate-600">{language === 'bn' ? 'পেমেন্টের যোগাযোগের ইমেইল' : 'Payment contact email'}</dt>
         <dd data-testid="restored-payment-contact-email" className="mt-1 break-words text-sm font-semibold text-slate-800">{accountDetails.paymentEmail}</dd>
       </div>}
     </dl> : summaryFields ? <div className="unified-v3-review__table-wrap">

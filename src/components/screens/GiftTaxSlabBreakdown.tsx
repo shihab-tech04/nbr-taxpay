@@ -21,12 +21,6 @@ export function GiftTaxSlabBreakdown({breakdown,language,formatAmount}:Props){
   const t=(en:string,bd:string)=>bn?bd:en;
   const money=(minor:number|undefined)=>minor===undefined?'—':'৳ '+formatAmount(minor/100);
   const rate=(value:number)=>new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(value)+'%';
-  const totals=[
-    {key:'gift',label:t('Gift amount','দানের পরিমাণ'),value:breakdown?.giftMinor},
-    {key:'exempt',label:t('Exempted amount','অব্যাহতিপ্রাপ্ত পরিমাণ'),value:breakdown?.exemptMinor},
-    {key:'taxable',label:t('Taxable amount','করযোগ্য পরিমাণ'),value:breakdown?.taxableMinor},
-    {key:'total',label:t('Estimated total payable','আনুমানিক মোট প্রদেয় কর'),value:breakdown?.taxMinor},
-  ];
   return <details className="mt-3 min-w-0 rounded-lg border border-[var(--citizen-border,#dce5f0)] bg-[var(--citizen-surface,#fff)]" data-testid="gift-tax-slab-breakdown">
     <summary className="cursor-pointer p-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--citizen-primary,#2c5ead)]">
       {t('Tax slab breakdown','কর স্ল্যাবের বিস্তারিত')}
@@ -39,12 +33,6 @@ export function GiftTaxSlabBreakdown({breakdown,language,formatAmount}:Props){
       {breakdown?.relationshipExempt&&<p className="mt-2 font-medium" data-testid="gift-tax-slab-exempt-rate">
         {rate(0)} — {t('Confirmed qualifying relationship (sample only)','নিশ্চিত যোগ্য সম্পর্ক (শুধু নমুনা)')}
       </p>}
-      <dl className="mt-2" data-testid="gift-tax-breakdown-totals">
-        {totals.map(({key,label,value})=><div key={key} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b border-[var(--citizen-border,#dce5f0)] py-2 last:border-0">
-          <dt className={key==='total'?'font-semibold':''}>{label}</dt>
-          <dd className="m-0 font-semibold tabular-nums break-all text-right" data-testid={'gift-slab-'+key}>{money(value)}</dd>
-        </div>)}
-      </dl>
       <div className="mt-2 border-t border-[var(--citizen-border,#dce5f0)] pt-2">
         <p className="font-semibold">{t('Progressive rates','ক্রমবর্ধমান করহার')}</p>
         <p className="gift-tax-lookup-notice">{t('Gift Tax Act, 1990 — Schedule (section 3).','দানকর আইন, ১৯৯০ — তফসিল (ধারা ৩)।')}</p>

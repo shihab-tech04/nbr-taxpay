@@ -13,6 +13,7 @@ import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
 import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
+import { PaymentRemarksField } from '../ui/PaymentRemarksField';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { PaymentCategory, ChallanReceipt, PaymentLineItem } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
@@ -505,22 +506,16 @@ export const PaymentWizard: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="wizard-payment-reference" className="block text-slate-600 text-sm font-medium mb-1">
-                  {t.reference}
-                </label>
-                <input
-                  id="wizard-payment-reference"
-                  type="text"
-                  placeholder={t.referencePlaceholder}
-                  value={note}
-                  aria-invalid={!remarksValid}
-                  aria-describedby="wizard-payment-remarks-limit"
-                  onChange={(e) => { setNote(e.target.value); setErrorMessage(''); }}
-                  className="w-full px-3 py-1.5 text-sm rounded border border-slate-300"
-                />
-                <p id="wizard-payment-remarks-limit" className={remarksValid?'mt-1 text-xs text-slate-600':'mt-1 text-xs text-rose-700'}>{paymentRemarksLimitMessage(language)}</p>
-              </div>
+              <PaymentRemarksField
+                id="wizard-payment-reference"
+                validationId="wizard-payment-remarks-limit"
+                language={language}
+                value={note}
+                onChange={nextValue => { setNote(nextValue); setErrorMessage(''); }}
+                placeholder={t.referencePlaceholder}
+                rows={3}
+                variant="inline"
+              />
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                 <span className="font-bold text-sm text-slate-800">

@@ -116,14 +116,14 @@ test('legacy wizard submits only a synthetic receipt', async ({ page }) => {
   for(const length of [449,450,451]){
     const value='ক'.repeat(length);
     await remarks.fill(value);
-    await expect(remarks).toHaveValue(value);
-    await expect(remarks).toHaveAttribute('aria-invalid',String(length>450));
+    const expectedLength=Math.min(length,450);
+    await expect(remarks).toHaveValue('ক'.repeat(expectedLength));
+    await expect(page.getByTestId('payment-remarks-counter')).toHaveText(`${expectedLength}/450`);
+    if(length>450){
+      await expect(page.locator('#wizard-payment-remarks-limit')).toContainText('450');
+      await expect(remarks).toHaveAttribute('aria-describedby','wizard-payment-remarks-limit');
+    }
   }
-  await page.getByRole('button', {name:'Continue to review'}).click();
-  await expect(remarks).toBeFocused();
-  await expect(remarks).toHaveValue('ক'.repeat(451));
-  await expect(page.locator('#wizard-payment-remarks-limit')).toContainText('450');
-  expect(submissions).toHaveLength(0);
   await remarks.fill('ক'.repeat(450));
   await page.getByRole('button', { name: 'Continue to review' }).click();
   const jurisdiction=page.getByTestId('wizard-review-taxpayer');
