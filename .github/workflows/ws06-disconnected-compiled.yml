@@ -50,7 +50,18 @@ jobs:
           test -s dist/index.html
           ! grep -q '/src/main.tsx' dist/index.html
           ! grep -q '/nbr-taxpay/assets/' dist/index.html
-          ! grep -REq 'sb_secret_|sb_publishable_|service_role' dist/assets
+          # The SDK can contain a bare publishable-key type prefix without key material.
+          # Reject actual publishable key content, all secret/role markers and hosted project URLs.
+          if grep -REq 'sb_secret_|service_role' dist/assets; then
+            echo 'FAIL: forbidden privileged credential marker in compiled bundle'; exit 1
+          fi
+          if grep -REq 'sb_publishable_[A-Za-z0-9_-]+' dist/assets; then
+            echo 'FAIL: publishable credential material in disconnected bundle'; exit 1
+          fi
+          if grep -REq 'https?://[a-z0-9]{20}\.supabase\.(co|in)' dist/assets; then
+            echo 'FAIL: hosted project endpoint in disconnected bundle'; exit 1
+          fi
+          echo 'PASS: compiled demo contains no hosted project endpoint or credential material'
       - name: Verify compiled recipient certificate, correction and dashboard contracts
         run: >-
           npx playwright test --config playwright.disconnected-production.config.ts
