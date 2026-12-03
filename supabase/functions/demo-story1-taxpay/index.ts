@@ -350,6 +350,8 @@ Deno.serve(async(req)=>{
         return respond({success:false,error:"PROFILE_CAPABILITY_REQUIRED"},403);
       // Expose only these non-sensitive, permanent field-validation codes.
       // Never echo raw Postgres errors, payer names, TINs or SQL diagnostics.
+      if(error.message?.includes("CHALLAN_REMARKS_TOO_LONG"))
+        return respond({success:false,error:"CHALLAN_REMARKS_TOO_LONG",retryable:false},422);
       const payerRejections=["INVALID_WALKIN_PAYER_TIN","UNMATCHED_WALKIN_PAYER_TIN","UNCONFIRMED_WALKIN_PAYER"] as const;
       const payerReject=payerRejections.find(code=>error.message?.includes(code));
       if(payerReject)return respond({success:false,error:payerReject,retryable:false},422);
