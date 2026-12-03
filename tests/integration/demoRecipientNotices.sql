@@ -213,6 +213,43 @@ BEGIN
     OR (public.taxpay_demo_received_payment_notices(recipient3_hash,'list')
        ->'items'->0->>'isRead') IS DISTINCT FROM 'false'
   THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_HISTORY_STATE_FAILED'; END IF;
+  -- Real authenticated RPCs use the same immutable source row and existing
+  -- confirmed account-to-TIN binding. All synthetic rows roll back.
+  INSERT INTO auth.users(id,email,raw_user_meta_data,email_confirmed_at)
+    VALUES ('81000000-0000-4000-8000-000000000011','m01-owner@example.invalid','{}'::jsonb,now()),
+      ('81000000-0000-4000-8000-000000000012','m01-outsider@example.invalid','{}'::jsonb,now());
+  INSERT INTO public.sim_payment_users(id) VALUES ('user31'),('user32') ON CONFLICT(id) DO NOTHING;
+  INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
+    VALUES ('user31','222222222222',jsonb_build_object('tin','222222222222','taxpayerName','WS3 recipient 2')
+      || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
+        'source','sourceUpdatedAt','taxpayerStatus','tinType','tinSubtype','registeredOn','userType',
+        'localTaxpayer','previousTin','taxesCircle','taxesZone','taxesRange','district','country',
+        'registeredAddress','currentAddress','mobileNumber','emailAddress','certificateIssuedOn',
+        'certificateLastUpdatedOn','issuingOfficer','taxOfficeAddress','taxOfficePhone','lastLoginAt'
+      ]) AS fields(field)))
+    ON CONFLICT(account_id) DO UPDATE SET tin=excluded.tin,profile=excluded.profile;
+  INSERT INTO public.sim_payment_account_bindings(user_id,owner_uid,assigned_by)
+    VALUES ('user31','81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000011'),
+      ('user32','81000000-0000-4000-8000-000000000012','81000000-0000-4000-8000-000000000012');
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000011',true);
+  SET LOCAL ROLE authenticated;
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_account_received_notice_state('list')->'items') n
+     WHERE n->>'paymentId'=payment_id::text AND n->>'paymentStatus'='SIMULATED_SUCCESS' AND n->>'allocationId'='ws3-recipient-2')
+  THEN RAISE EXCEPTION 'M01_M02_M03_AUTH_STATE_CHAIN_FAILED'; END IF;
+  IF public.taxpay_account_received_payment_certificate(payment_id,event2) IS DISTINCT FROM certificate2
+  THEN RAISE EXCEPTION 'M01_AUTH_CERTIFICATE_SCOPE_MISMATCH'; END IF;
+  BEGIN
+    PERFORM public.taxpay_account_received_payment_certificate(payment_id,event3);
+    RAISE EXCEPTION 'M01_AUTH_CROSS_ALLOCATION_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000012',true);
+  BEGIN
+    PERFORM public.taxpay_account_received_payment_certificate(payment_id);
+    RAISE EXCEPTION 'M01_AUTH_OUTSIDER_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claim.sub','',true);
+  RAISE NOTICE 'M01_AUTH_M02_STATUS_M03_STATE_REAL_RPC_CHAIN_PASS';
   -- Independent state must retain the legacy ACK timestamp and keep old
   -- dismissed welcome items dismissed even after Mark as unread.
   IF (public.taxpay_demo_received_notice_state(recipient2_hash,'list')->'items'->0->>'isDismissed') IS DISTINCT FROM 'true'
