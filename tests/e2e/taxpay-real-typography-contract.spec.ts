@@ -120,7 +120,7 @@ test('public semantic font weights stay hierarchical across EN/BN phones, tablet
       // Desktop nav is visible at >=901px; the public mobile-shell may hide
       // this duplicate desktop header and use its own accessible navigation.
       await expect(page.locator('.public-home-nav a')).toHaveCount(0);
-      if (width >= 901) expect(await fontWeight(page,'.public-home-language')).toBe(700);
+      if (width >= 901) expect(await fontWeight(page,'.public-home-language')).toBe(500);
       await noOverflow(page,width,lang);
     }
   }
