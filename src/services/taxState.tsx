@@ -363,7 +363,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // still being saved. A failed write keeps this session available to retry.
     if(import.meta.env?.VITE_SUPABASE_DISABLED!=='true')await flushPreviewSettings();
     clearPreviewAccount();
-    navigate('landing');
+    navigate('home-2');
   };
 
   const selectReceipt = (id: string | null) => {

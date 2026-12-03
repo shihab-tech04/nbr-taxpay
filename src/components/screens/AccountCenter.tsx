@@ -299,7 +299,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
       if(currentUidRef.current && !isCurrentUid(requestUid))return;
       if (!result.ok) throw new Error(result.error);
       setNoticeSnapshot(null); setUserRole('GUEST'); setFeedback({error:false,content:t.loggedOut});
-      navigate('landing');
+      navigate('home-2');
     } catch {
       if(!currentUidRef.current || isCurrentUid(requestUid))
         setFeedback({error:true,content:t.logoutFailed});
@@ -392,7 +392,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
             <div className="taxpayer-account-actions">
               {!previewAccount && <button type="button" onClick={() => navigate('taxpayer_login')}>{t.accountAccess}</button>}
               {sampleOnly && <button type="button" className="taxpayer-account-secondary" disabled={previewSigningOut} onClick={async () => {
-                if (!previewAccount) { setUserRole('GUEST'); navigate('landing'); return; }
+                if (!previewAccount) { setUserRole('GUEST'); navigate('home-2'); return; }
                 setPreviewSigningOut(true);
                 setFeedback(null);
                 try { await logoutPreviewAccount(); }

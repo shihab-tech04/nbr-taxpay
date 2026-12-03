@@ -253,7 +253,7 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
                 resetLookup();
                 setSearchedReference('');
                 // Close the public status modal before opening the approved Pay Tax flow.
-                if (embedded) navigate('landing');
+                if (embedded) navigate('home-2');
                 startPaymentReuse(repeatCopy);
               } : undefined}
               onApplyForCorrection={verifiedOwnerReceipt ? () => navigate('corrections',{
