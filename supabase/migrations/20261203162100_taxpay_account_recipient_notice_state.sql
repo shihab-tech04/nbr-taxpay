@@ -78,7 +78,7 @@ BEGIN
   v_revised:=v_original;
   FOR i IN 1..array_length(v_old,1) LOOP
     v_count:=(length(v_revised)-length(replace(v_revised,v_old[i],'')))/length(v_old[i]);
-    IF v_count<>CASE WHEN i=4 THEN 2 ELSE 1 END
+    IF v_count<>(CASE WHEN i=4 THEN 2 ELSE 1 END)
     THEN RAISE EXCEPTION 'NOTICE_STATE_BASELINE_MISMATCH_account_%',i; END IF;
     v_revised:=replace(v_revised,v_old[i],v_new[i]);
   END LOOP;
