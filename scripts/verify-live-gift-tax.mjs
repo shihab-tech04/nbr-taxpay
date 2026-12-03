@@ -97,6 +97,12 @@ try{
       await expect(gift.getByTestId('gift-rail-donee')).toContainText(bn?'বাবা':'Father');
       await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
       await expect(donee.getByTestId('gift-confirmed-donee')).toBeVisible();
+      for(const [party,tin] of [['donor','111*********'],['donee','222*********']]){
+        await expect(gift.getByTestId('gift-confirmed-name-'+party)).toHaveText(bn?'ই*** *':'U*** *');
+        await expect(gift.getByTestId('gift-masked-name-'+party)).toHaveText(bn?'ই*** *':'U*** *');
+        await expect(gift.getByTestId('gift-confirmed-'+party)).toContainText(tin);
+      }
+      await expect(gift.locator('.taxpay-modal__title')).toHaveText(bn?'দানকর':'Gift tax');
       // Guard against the previously observed gap between confirmed identities.
       const editor=gift.getByTestId('gift-tax-entry-form').locator('.gift-tax-main');
       await expect(editor).toHaveCSS('display','flex');
@@ -270,6 +276,8 @@ try{
       await expect(review.locator('.unified-taxpayer-workspace__rail')).toHaveCount(0);
       await gift.getByRole('button',{name:bn?'দানের তথ্য সম্পাদনা':'Edit gift information'}).click();
       await gift.locator('#gift-tax-date').fill('2025-07-01');
+      await expect(gift.getByTestId('gift-tax-payment-summary').getByTestId('gift-details-assessment-year')).toBeVisible();
+      await expect(gift.locator('.gift-tax-main').getByTestId('gift-details-assessment-year')).toHaveCount(0);
       await gift.locator('#gift-tax-amount').fill('4520000');
       await gift.getByRole('button',{name:bn?'সহায়তাকারীর তথ্যে এগিয়ে যান':'Continue to Facilitator Details'}).click();
       await expect(payer).toBeVisible();
