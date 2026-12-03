@@ -43,6 +43,12 @@ type Party = 'donor' | 'donee';
 type Person = {tin: string; name: string};
 type PartyMap = Record<Party, Person | null>;
 const emptyParties = (): PartyMap => ({donor: null, donee: null});
+// Presentation only: keep the complete selected identity for edits and the final preview.
+const selectedNameMask = (name: string): string => name.replace(/\S+/gu, word => {
+  const characters = Array.from(new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(word), part => part.segment);
+  return characters.length > 1 && /^\p{L}/u.test(characters[0])
+    ? characters[0] + '*'.repeat(characters.length - 1) : '*'.repeat(characters.length);
+});
 const localToday = () => {
   const parts = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dhaka',year: 'numeric',month: '2-digit',day: '2-digit'}).formatToParts(new Date());
   const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
@@ -535,7 +541,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           {party === 'donor' ? t('D', 'দ') : t('R', 'গ')}
         </span>
         <div className="unified-taxpayer-workspace__person-copy gift-tax-identity-card__copy">
-          <strong>{value.name}</strong>
+          <strong data-testid={'gift-masked-name-'+party}>{selectedNameMask(value.name)}</strong>
           <small>{maskTinForDisplay(value.tin)}</small>
           {party === 'donee' && committedDoneeChoice && <span className="gift-tax-identity-card__relationship">{beneficiaryFinalTagLabel(committedDoneeClass.tag || null, committedDoneeClass.relationship || null, language, committedDoneeOther) ?? doneeClassLabel}</span>}
         </div>
@@ -573,7 +579,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       </p>}
       {confirmed && !editing[party] ? <div className="gift-tax-confirmed-person" data-testid={'gift-confirmed-' + party}>
         <div className="gift-tax-confirmed-person__content">
-          <div className="min-w-0"><strong className="block break-words">{confirmed.name}</strong><span className="text-sm">{maskTinForDisplay(confirmed.tin)}</span></div>
+          <div className="min-w-0"><strong className="block break-words" data-testid={'gift-confirmed-name-'+party}>{selectedNameMask(confirmed.name)}</strong><span className="text-sm">{maskTinForDisplay(confirmed.tin)}</span></div>
           <button type="button" className={secondaryClass} onClick={() => beginEdit(party)}>{t('Change','পরিবর্তন করুন')}</button>
         </div>
       </div> : <>
@@ -659,11 +665,11 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const roleControls=(mode:'role'|'exemption')=><GiftTaxRoleExemptionControls mode={mode} language={language} role={declaredRole} onRoleChange={changeDeclaredRole} claimRequested={claimRequested} onClaimChange={changeClaim} eligibility={relationshipEligibility} confirmed={relationshipExempt} canConfirm={confirmationKey!==null} onConfirm={toggleRelationshipConfirmation}/>;
   return <><TaxPayModal title={step === 4 ? t('Payment result','পেমেন্টের ফলাফল')
     : step === 5 ? contactHeading : step === 3 ? (checkoutOpen ? t('Payment channel','পেমেন্ট চ্যানেল')
-      : t('Final Preview','চূড়ান্ত পর্যালোচনা')) : t('Gift Tax','দানকর')}
-    ariaLabel={t('Gift Tax', 'দানকর')} service="gift"
+      : t('Final preview','চূড়ান্ত পর্যালোচনা')) : t('Gift tax','দানকর')}
+    ariaLabel={t('Gift tax', 'দানকর')} service="gift"
     className={'gift-tax-dialog taxpay-v5-locked' + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')}
     progress={step === 4 || (step === 3 && checkoutOpen) ? undefined : {current: progressCurrent, total: progressTotal, label: t('Steps', 'ধাপ'),
-      subtitle: signedIn ? t('Gift Tax', 'দানকর') : t('Walk-in Payment', 'ওয়াক-ইন পেমেন্ট'),
+      subtitle: signedIn ? t('Gift tax', 'দানকর') : t('Walk-in payment', 'ওয়াক-ইন পেমেন্ট'),
       accessibilityLabel: t('Payment progress', 'পেমেন্টের অগ্রগতি'),
       accessibilityValueText: t(`Step ${progressCurrent} of ${progressTotal}`, `${new Intl.NumberFormat('bn-BD').format(progressTotal)} ধাপের ${new Intl.NumberFormat('bn-BD').format(progressCurrent)} নম্বর ধাপ`)}}
     closeIconLabel={t('Close Gift Tax', 'দানকর বন্ধ করুন')}
@@ -739,7 +745,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               onChange={event => {setGiftAmount(event.target.value);setFormError('');setInvalidGiftField(null);}} />
             {invalidGiftField === 'amount' && <p id="gift-tax-amount-error" role="alert"
               className="unified-taxpayer-workspace__error">{formError}</p>}</div>
-          <div className="gift-tax-details-grid__full"><span className="gift-tax-field-label">{t('Assessment Year','করবর্ষ')}</span><output className="block text-sm" data-testid="gift-details-assessment-year">{assessmentYear??'—'}</output></div>
         </div>
         {formError && !invalidGiftField && <p role="alert" className="unified-taxpayer-workspace__error">{formError}</p>}
         <p className="gift-tax-lookup-notice">{t('Where applicable, the estimate assumes the annual ৳20,000 allowance is available. Prior gifts and official exemption eligibility are not verified.', 'প্রযোজ্য ক্ষেত্রে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরে হিসাব করা হয়। আগের দান ও সরকারি অব্যাহতির যোগ্যতা যাচাই করা হয়নি।')}</p>
@@ -753,6 +758,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           aria-live="polite" aria-atomic="true">{estimatedTax === null ? '—' : '৳ ' + number(estimatedTax)}</p>
         <p className="payment-form-summary__amount-words">{amountInTakaWords(estimatedTax, language) ?? '—'}</p>
         <dl className="gift-tax-summary-lines payment-form-summary__rows">
+          {line(t('Assessment year','করবর্ষ'),<output data-testid="gift-details-assessment-year" aria-live="polite">{assessmentYear??'—'}</output>)}
           {line(t('Total Gift Amount','মোট দানের পরিমাণ'),breakdown===null?'—':'৳ '+number(breakdown.giftMinor/100))}
           {line(relationshipExempt?t('Claimed exempted amount (sample)','দাবিকৃত অব্যাহতিপ্রাপ্ত পরিমাণ (নমুনা)'):t('Standard exempted amount (estimate)','সাধারণ অব্যাহতিপ্রাপ্ত পরিমাণ (আনুমানিক)'),breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100))}
           {line(t('Taxable Amount','করযোগ্য পরিমাণ'),breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100))}
