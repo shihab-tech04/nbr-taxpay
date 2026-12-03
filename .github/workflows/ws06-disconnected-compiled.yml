@@ -74,6 +74,8 @@ jobs:
           disconnected-recipient-dashboard-activity.spec.ts
           --project=desktop-1280 --project=mobile-320 --project=mobile-375 --workers=1
       - name: Verify compiled UI login, validation and session recovery
+        env:
+          WS06_COMPILED_DEMO: 'true'
         run: >-
           npx playwright test --config playwright.disconnected-production.config.ts
           taxpayer-login-popup.spec.ts

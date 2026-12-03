@@ -147,7 +147,17 @@ test('refresh keeps selected preview identity without turning URL into authentic
   await expect(page).not.toHaveURL(/demoUser=/);
   await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
   await page.goto('/?action=account_profile');
-  await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
+  if(process.env.WS06_COMPILED_DEMO==='true'){
+    // Production explicitly denies private deep links after logout; the
+    // development-only guest Profile screen is not its acceptance contract.
+    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
+    await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
+    await expect(page.getByTestId('dashboard-unified-preview')).toHaveCount(0);
+    await expect(page.getByTestId('user1-taxpayer-profile')).toHaveCount(0);
+  }else{
+    await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
+  }
   await expect(page.getByText('user8',{exact:true})).toHaveCount(0);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 });
