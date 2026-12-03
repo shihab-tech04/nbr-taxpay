@@ -6,6 +6,7 @@ export const TaxPayModalFooterTarget = createContext<HTMLDivElement | null>(null
 export type PaymentDraftExitAction = () => Promise<void>;
 export const PaymentDraftExitContext = createContext<((action: PaymentDraftExitAction | null) => void) | null>(null);
 import { ArrowLeft, X } from 'lucide-react';
+import { registerPaymentModalActivity } from '../../services/paymentModalActivity';
 
 export interface TaxPayModalProps {
   title: string;
@@ -74,6 +75,11 @@ export function TaxPayModal({
   onCloseRef.current = onClose;
   const backdropCloseRef = useRef(onBackdropClose);
   backdropCloseRef.current = onBackdropClose;
+
+  // Keep background account notifications queued throughout payment, including
+  // checkout/result steps which have no progress bar.
+  const ownsPaymentActivity = Boolean(progress) || service === 'gift' || service === 'travel' || service === 'payment-choice' || service === 'parallel-taxpayer-draft';
+  useLayoutEffect(() => ownsPaymentActivity ? registerPaymentModalActivity() : undefined, [ownsPaymentActivity]);
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;

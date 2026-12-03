@@ -9,3 +9,16 @@
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__content { min-width: 0; }
 .taxpay-citizen-shell .gift-tax-preview .gift-tax-approved-extra dd { overflow-wrap: anywhere; }
+
+/* The shared compact mobile summary hides its detail list. Keep only the required
+ * read-only Assessment year visible in Gift Tax; do not expand other payment rows. */
+@media (max-width: 800px) {
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-summary-lines.payment-form-summary__rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 14px 8px;
+  }
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-summary-lines > div:not(:has([data-testid="gift-details-assessment-year"])) {
+    display: none;
+  }
+}

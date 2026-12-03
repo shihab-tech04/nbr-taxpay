@@ -1,3 +1,4 @@
+import {usePaymentModalActive} from '../../services/paymentModalActivity';
 import {disconnectedRecipientMode} from '../../services/disconnectedRecipientNotices';
 import React,{useEffect,useState} from 'react';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -19,6 +20,7 @@ import {
 export function AuthorizationRequestPopup(){
   const {previewAccount,language,navigate,currentRoute}=useTaxState();
   const {user:authenticatedUser}=useAccountIdentity();
+  const paymentModalActive=usePaymentModalActive();
   // A real Supabase Auth session must take precedence over any stale preview
   // session so recipient notices never mix two identities.
   const actor=authenticatedUser?undefined:previewAccount?.id;
@@ -71,7 +73,9 @@ export function AuthorizationRequestPopup(){
     }catch{setReceivedError(bn?'অনুরোধের তথ্য প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।':'Could not prepare the request. Please retry.');}
   };
 
-  if(!actor)return <AuthenticatedReceivedPaymentPopup/>;
+  if(!actor)return <AuthenticatedReceivedPaymentPopup deferPresentation={paymentModalActive}/>;
+  // Continue owner-scoped polling; never acknowledge or dismiss unseen arrivals.
+  if(paymentModalActive)return null;
   // A first-login flag alone must not open a modal: check verified unread
   // payment notices or pending authorization requests for this account.
   if(welcomeOwner===actor&&currentRoute!=='taxpayer_login'&&
