@@ -186,20 +186,21 @@ for (const language of ['en', 'bn'] as const) {
       await expect(print).toBeEnabled();
       // Capture the actual document handed to the browser print iframe without opening a system dialog.
       await page.evaluate(()=>{
-        const original=Node.prototype.appendChild;
-        Node.prototype.appendChild=function<T extends Node>(node:T):T{
-          const added=original.call(this,node) as T;
-          if(node instanceof HTMLIFrameElement&&node.title==='Payment certificate print'){
-            node.addEventListener('load',()=>{
-              const target=node.contentWindow;
-              if(target)target.print=()=>{
-                const images=Array.from(node.contentDocument!.images);
-                document.documentElement.dataset.recipientPrint=JSON.stringify(images.map(image=>({width:image.naturalWidth,height:image.naturalHeight,source:image.src.startsWith('data:image/png;')})));
-                target.dispatchEvent(new Event('afterprint'));
-              };
-            },{once:true});
+        const original=Element.prototype.append;
+        Element.prototype.append=function(...nodes:(Node|string)[]){
+          for(const node of nodes){
+            if(node instanceof HTMLIFrameElement&&node.title==='Payment certificate print'){
+              node.addEventListener('load',()=>{
+                const target=node.contentWindow;
+                if(target)target.print=()=>{
+                  const images=Array.from(node.contentDocument!.images);
+                  document.documentElement.dataset.recipientPrint=JSON.stringify(images.map(image=>({width:image.naturalWidth,height:image.naturalHeight,source:image.src.startsWith('data:image/png;')})));
+                  target.dispatchEvent(new Event('afterprint'));
+                };
+              },{once:true});
+            }
           }
-          return added;
+          original.apply(this,nodes);
         };
       });
       await print.click();
