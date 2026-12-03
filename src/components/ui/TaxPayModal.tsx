@@ -1,12 +1,25 @@
 import React, { createContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, X } from 'lucide-react';
+import { registerPaymentModalActivity } from '../../services/paymentModalActivity';
+import {
+  acquireModalScrollLock,
+  computeOverlayZIndex,
+  findSiblingBlockingSubOverlay,
+  getModalFocusableElements,
+  hasBlockingSubOverlay,
+  isFocusInExternalModalPopup,
+  resolveModalTabTarget,
+  sharedModalStack,
+  syncModalInert,
+  type FocusableElementLike,
+} from '../../services/modalStack';
 
 /** Portal target for workflow-owned footer actions; the modal still owns its close control. */
 export const TaxPayModalFooterTarget = createContext<HTMLDivElement | null>(null);
 /** Only payment workflows register a verified, owner-scoped draft save action. */
 export type PaymentDraftExitAction = () => Promise<void>;
 export const PaymentDraftExitContext = createContext<((action: PaymentDraftExitAction | null) => void) | null>(null);
-import { ArrowLeft, X } from 'lucide-react';
-import { registerPaymentModalActivity } from '../../services/paymentModalActivity';
 
 export interface TaxPayModalProps {
   title: string;
@@ -40,9 +53,8 @@ export interface TaxPayModalProps {
 
 /**
  * Shared TaxPay modal shell.
- * Header/title + one close control; optional action footer and scrolling body.
- * Feature-specific forms and actions remain with their respective screens.
- * No default bottom Close action: the header X dismisses read-only dialogs.
+ * Portals to the shell root so viewport backdrop, centering, scroll lock,
+ * inert background isolation, and nested stacking stay independent of caller containers.
  */
 export function TaxPayModal({
   title,
@@ -64,70 +76,185 @@ export function TaxPayModal({
   progress,
 }: TaxPayModalProps) {
   const titleId = useId();
+  const modalId = useId();
+  const portalAnchorRef = useRef<HTMLSpanElement>(null);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [stackTick, setStackTick] = useState(0);
   const [footerTarget, setFooterTarget] = useState<HTMLDivElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const capturedFocusRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const backdropCloseRef = useRef(onBackdropClose);
   backdropCloseRef.current = onBackdropClose;
+  const initialFocusSelectorRef = useRef(initialFocusSelector);
+  initialFocusSelectorRef.current = initialFocusSelector;
 
   // Keep background account notifications queued throughout payment, including
   // checkout/result steps which have no progress bar.
   const ownsPaymentActivity = Boolean(progress) || service === 'gift' || service === 'travel' || service === 'payment-choice' || service === 'parallel-taxpayer-draft';
   useLayoutEffect(() => ownsPaymentActivity ? registerPaymentModalActivity() : undefined, [ownsPaymentActivity]);
 
+  // Capture trigger focus before portaling mounts and resolve the nearest .taxpay-citizen-shell host.
+  useLayoutEffect(() => {
+    if (!capturedFocusRef.current) {
+      capturedFocusRef.current = true;
+      previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    const host = portalAnchorRef.current?.closest<HTMLElement>('.taxpay-citizen-shell') ?? document.body;
+    setPortalTarget(current => (current === host ? current : host));
+  }, []);
+
+  // Maintain LIFO stack membership so stacked modals get ordered z-index and single backdrop.
+  useLayoutEffect(() => {
+    if (!portalTarget) return;
+    sharedModalStack.register(modalId);
+    const unsubscribe = sharedModalStack.subscribe(() => setStackTick(tick => tick + 1));
+    return () => {
+      unsubscribe();
+      sharedModalStack.unregister(modalId);
+    };
+  }, [modalId, portalTarget]);
+
+  const stackIndex = sharedModalStack.getIndex(modalId);
+  const isTopmost = sharedModalStack.isTopmost(modalId) || stackIndex === -1;
+  void stackTick;
+
+  // Synchronize inert background isolation, ref-counted viewport scroll lock, and keyboard focus.
   useEffect(() => {
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const initialControl = initialFocusSelector ? dialogRef.current?.querySelector<HTMLElement>(initialFocusSelector) : null;
-    (initialControl ?? closeRef.current)?.focus();
+    if (!portalTarget) return;
+
+    const releaseScrollLock = acquireModalScrollLock(document);
+
+    const findTopOverlay = (exclude?: HTMLElement | null) => {
+      const order = sharedModalStack.getOrder();
+      for (let i = order.length - 1; i >= 0; i -= 1) {
+        const targetId = order[i];
+        const match = Array.from(portalTarget.children).find(
+          (child): child is HTMLElement =>
+            child instanceof HTMLElement &&
+            child !== exclude &&
+            child.classList.contains('taxpay-modal__overlay') &&
+            child.getAttribute('data-modal-id') === targetId
+        );
+        if (match) return match;
+      }
+      return null;
+    };
+
+    const handledSubOverlays = new WeakSet<Element>();
+    let hadSiblingSubOverlay = false;
+
+    const syncInertForCurrentTop = () => {
+      const topOverlay = findTopOverlay();
+      syncModalInert(portalTarget, topOverlay);
+
+      const siblingSubOverlay = findSiblingBlockingSubOverlay(portalTarget, topOverlay) as HTMLElement | null;
+      if (siblingSubOverlay) {
+        hadSiblingSubOverlay = true;
+        if (!handledSubOverlays.has(siblingSubOverlay)) {
+          handledSubOverlays.add(siblingSubOverlay);
+          if (!siblingSubOverlay.contains(document.activeElement)) {
+            const target =
+              siblingSubOverlay.querySelector<HTMLElement>('[role="alertdialog"] button:not([disabled]), button:not([disabled])') ??
+              getModalFocusableElements(siblingSubOverlay)[0];
+            target?.focus();
+          }
+        }
+      } else if (hadSiblingSubOverlay) {
+        hadSiblingSubOverlay = false;
+        if (
+          sharedModalStack.isTopmost(modalId) &&
+          overlayRef.current &&
+          topOverlay === overlayRef.current &&
+          !hasBlockingSubOverlay(document, overlayRef.current)
+        ) {
+          const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          if (
+            !active ||
+            active === document.body ||
+            (!overlayRef.current.contains(active) &&
+              !isFocusInExternalModalPopup(active))
+          ) {
+            (closeRef.current ?? dialogRef.current)?.focus({ preventScroll: true });
+          }
+        }
+      }
+    };
+    syncInertForCurrentTop();
+
+    const observer = new MutationObserver(() => {
+      syncInertForCurrentTop();
+    });
+    observer.observe(portalTarget, { childList: true, subtree: true });
+
+    const initialControl = initialFocusSelectorRef.current
+      ? dialogRef.current?.querySelector<HTMLElement>(initialFocusSelectorRef.current)
+      : null;
+    (initialControl ?? closeRef.current ?? dialogRef.current)?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      // A login opened by this payment flow owns keyboard focus until it closes.
-      if (document.querySelector('.taxpayer-login-backdrop, .tax-service-auth-overlay')) return;
+      if (!sharedModalStack.isTopmost(modalId)) return;
+      if (hasBlockingSubOverlay(document, overlayRef.current)) return;
+
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
         onCloseRef.current();
         return;
       }
+
       if (event.key !== 'Tab' || !dialogRef.current) return;
-      const candidates = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
-      ).filter(element => element.getClientRects().length > 0);
-      if (candidates.length === 0) {
+      const active = document.activeElement as FocusableElementLike | null;
+      if (isFocusInExternalModalPopup(active)) return;
+
+      const candidates = getModalFocusableElements(dialogRef.current);
+      const target = resolveModalTabTarget(candidates, active, event.shiftKey, dialogRef.current);
+      if (target) {
         event.preventDefault();
-        return;
-      }
-      const first = candidates[0];
-      const last = candidates[candidates.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+        target.focus();
       }
     };
 
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      observer.disconnect();
       document.removeEventListener('keydown', onKeyDown);
-      previousFocus?.focus();
+      sharedModalStack.unregister(modalId);
+      syncModalInert(portalTarget, findTopOverlay(overlayRef.current));
+      releaseScrollLock();
+      const previous = previousFocusRef.current;
+      if (previous?.isConnected) {
+        previous.focus({ preventScroll: true });
+      }
     };
-  }, []);
+  }, [modalId, portalTarget]);
+
+  // Keep inert status updated whenever top-most modal changes between already-open stacked modals.
+  useLayoutEffect(() => {
+    if (!portalTarget) return;
+    const order = sharedModalStack.getOrder();
+    const topId = order[order.length - 1];
+    const topOverlay = topId
+      ? Array.from(portalTarget.children).find(
+          (child): child is HTMLElement =>
+            child instanceof HTMLElement &&
+            child.classList.contains('taxpay-modal__overlay') &&
+            child.getAttribute('data-modal-id') === topId
+        ) ?? null
+      : null;
+    syncModalInert(portalTarget, topOverlay);
+  }, [portalTarget, isTopmost, stackIndex]);
 
   useLayoutEffect(() => {
-    if (!animateSize) {
+    if (!portalTarget || !animateSize) {
       setContentHeight(null);
       return;
     }
@@ -156,63 +283,110 @@ export function TaxPayModal({
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [animateSize, motionKey]);
+  }, [portalTarget, animateSize, motionKey]);
+
+  const modalTree = portalTarget
+    ? createPortal(
+        <PaymentDraftExitContext.Provider value={registerDraftExit ?? null}>
+          <TaxPayModalFooterTarget.Provider value={footerTarget}>
+            <div
+              ref={overlayRef}
+              className="taxpay-modal__overlay public-service-overlay"
+              data-modal-id={modalId}
+              data-modal-topmost={isTopmost ? 'true' : 'false'}
+              style={{ zIndex: computeOverlayZIndex(stackIndex) }}
+              onMouseDown={event => {
+                if (
+                  event.target === event.currentTarget &&
+                  sharedModalStack.isTopmost(modalId) &&
+                  !hasBlockingSubOverlay(document, overlayRef.current)
+                ) {
+                  (backdropCloseRef.current ?? onCloseRef.current)();
+                }
+              }}
+            >
+              <div
+                className={`relative taxpay-modal public-service-dialog ${className}`.trim()}
+                role="dialog"
+                aria-modal="true"
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabel ? undefined : titleId}
+                tabIndex={-1}
+                data-public-service={service}
+                data-payment-stage={progress ? 'true' : undefined}
+                data-size-motion={animateSize ? 'true' : undefined}
+                style={animateSize && contentHeight !== null ? { height: contentHeight } : undefined}
+                ref={dialogRef}
+              >
+                <header ref={headerRef} className="taxpay-modal__header public-service-dialog__header">
+                  {onBack ? (
+                    <button type="button" className="taxpay-modal__back" aria-label={backLabel} onClick={onBack}>
+                      <ArrowLeft size={20} aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <span className="taxpay-modal__back-placeholder" aria-hidden="true" />
+                  )}
+                  {progress ? (
+                    <div className="taxpay-modal__heading">
+                      <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>
+                      <p
+                        className={`taxpay-modal__step-count${progress.subtitle ? ' sr-only' : ''}`}
+                        aria-hidden={Boolean(progress.subtitle)}
+                      >
+                        {progress.current}/{progress.total} {progress.label ?? 'Steps'}
+                      </p>
+                      {progress.subtitle && <p className="taxpay-modal__subtitle">{progress.subtitle}</p>}
+                    </div>
+                  ) : (
+                    <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>
+                  )}
+                  <button
+                    ref={closeRef}
+                    type="button"
+                    className="taxpay-modal__close"
+                    onClick={onClose}
+                    aria-label={closeIconLabel}
+                  >
+                    <X size={20} aria-hidden="true" />
+                  </button>
+                </header>
+                {progress && (
+                  <div
+                    className="taxpay-modal__progress"
+                    role="progressbar"
+                    aria-label={progress.accessibilityLabel ?? 'Payment progress'}
+                    aria-valuemin={0}
+                    aria-valuemax={progress.total}
+                    aria-valuenow={progress.current}
+                    aria-valuetext={progress.accessibilityValueText ?? `Step ${progress.current} of ${progress.total}`}
+                  >
+                    <span
+                      className="taxpay-modal__progress-fill"
+                      style={{ width: `${(100 * progress.current) / progress.total}%` }}
+                    />
+                  </div>
+                )}
+                <div ref={bodyRef} className="taxpay-modal__body public-service-dialog__body">
+                  {children}
+                </div>
+                {!hideFooter && footer != null && (
+                  <footer ref={footerRef} className="taxpay-modal__footer">
+                    {footer}
+                    <div className="taxpay-modal__footer-actions" ref={setFooterTarget} />
+                  </footer>
+                )}
+              </div>
+            </div>
+          </TaxPayModalFooterTarget.Provider>
+        </PaymentDraftExitContext.Provider>,
+        portalTarget
+      )
+    : null;
 
   return (
-    <PaymentDraftExitContext.Provider value={registerDraftExit ?? null}>
-    <TaxPayModalFooterTarget.Provider value={footerTarget}>
-    <div
-      className="taxpay-modal__overlay public-service-overlay"
-      onMouseDown={event => {
-        if (event.target === event.currentTarget) (backdropCloseRef.current ?? onCloseRef.current)();
-      }}
-    >
-      <div
-        className={`relative taxpay-modal public-service-dialog ${className}`.trim()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabel ? undefined : titleId}
-        data-public-service={service}
-        data-payment-stage={progress ? "true" : undefined}
-        data-size-motion={animateSize ? 'true' : undefined}
-        style={animateSize && contentHeight !== null ? { height: contentHeight } : undefined}
-        ref={dialogRef}
-      >
-        <header ref={headerRef} className="taxpay-modal__header public-service-dialog__header">
-          {onBack ? <button type="button" className="taxpay-modal__back" aria-label={backLabel} onClick={onBack}><ArrowLeft size={20} aria-hidden="true" /></button> : <span className="taxpay-modal__back-placeholder" aria-hidden="true" />}
-          {progress ? <div className="taxpay-modal__heading">
-            <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>
-            <p className={`taxpay-modal__step-count${progress.subtitle ? ' sr-only' : ''}`} aria-hidden={Boolean(progress.subtitle)}>{progress.current}/{progress.total} {progress.label ?? 'Steps'}</p>
-            {progress.subtitle && <p className="taxpay-modal__subtitle">{progress.subtitle}</p>}
-          </div> : <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>}
-          <button
-            ref={closeRef}
-            type="button"
-            className="taxpay-modal__close"
-            onClick={onClose}
-            aria-label={closeIconLabel}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-        </header>
-        {progress && <div className="taxpay-modal__progress" role="progressbar"
-          aria-label={progress.accessibilityLabel ?? "Payment progress"}
-          aria-valuemin={0} aria-valuemax={progress.total}
-          aria-valuenow={progress.current}
-          aria-valuetext={progress.accessibilityValueText ?? `Step ${progress.current} of ${progress.total}`}>
-          <span className="taxpay-modal__progress-fill" style={{ width: `${100 * progress.current / progress.total}%` }} />
-        </div>}
-        <div ref={bodyRef} className="taxpay-modal__body public-service-dialog__body">
-          {children}
-        </div>
-        {!hideFooter && footer != null && <footer ref={footerRef} className="taxpay-modal__footer">
-          {footer}
-          <div className="taxpay-modal__footer-actions" ref={setFooterTarget} />
-        </footer>}
-      </div>
-    </div>
-    </TaxPayModalFooterTarget.Provider>
-    </PaymentDraftExitContext.Provider>
+    <>
+      <span ref={portalAnchorRef} hidden />
+      {modalTree}
+    </>
   );
 }
