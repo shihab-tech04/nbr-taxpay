@@ -45,6 +45,7 @@ import { loadTaxpayerRegistrationProfile } from '../../services/taxpayerRegistra
 import { loadAuthenticatedRegistrationProfile } from '../../services/authenticatedRegistrationProfile';
 import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
 import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
+import { PaymentRemarksField } from '../ui/PaymentRemarksField';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {demoTaxpayerFixtureForTin} from '../../data/demoTaxpayerCatalogue';
 import { getStorySessionId, persistSimulatedPayment, type StoryPaymentInput } from '../../services/simulatedPaymentStory';
@@ -2036,29 +2037,20 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   </>);
 
   const paymentRemarksControl = (
-    <section className={unifiedFlow ? 'unified-v5-remarks-section' : 'rounded-lg border border-taxpay-border bg-white p-3 sm:p-4'}
-      data-testid="challan-remarks-field">
-      {unifiedFlow && <h3 className="unified-v5-remarks-heading">
-        {language === 'bn' ? 'পেমেন্টের মন্তব্য / ইনভয়েস রেফারেন্স' : 'Payment Remarks / Invoice Reference'}
-        <small>{language === 'bn' ? '(ঐচ্ছিক)' : '(Optional)'}</small>
-      </h3>}
-      <div className={unifiedFlow ? 'unified-v5-remarks-body' : undefined}>
-        <label htmlFor="guest-payment-remarks"
-          className={unifiedFlow ? 'sr-only' : 'mb-2 block text-sm font-semibold text-taxpay-dark'}>
-          {copy.remarks}
-        </label>
-        <textarea id="guest-payment-remarks" rows={unifiedFlow ? 4 : 3} value={paymentRemarks}
-          aria-invalid={!isPaymentRemarksValid(paymentRemarks) || undefined}
-          aria-describedby={errorDescription('paymentRemarks','guest-payment-remarks-limit')}
-          onChange={event => { setPaymentRemarks(event.target.value); if (isFieldInvalid('paymentRemarks')) clearValidationError(); }}
-          placeholder={copy.remarksPlaceholder}
-          className="min-h-24 w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary" />
-        <p id="guest-payment-remarks-limit" className={isPaymentRemarksValid(paymentRemarks) ? 'mt-1 text-xs text-slate-600' : 'mt-1 text-xs text-rose-700'}>
-          {paymentRemarksLimitMessage(language)}
-        </p>
-        {fieldError('paymentRemarks')}
-      </div>
-    </section>
+    <PaymentRemarksField
+      id="guest-payment-remarks"
+      validationId="guest-payment-remarks-limit"
+      language={language}
+      value={paymentRemarks}
+      onChange={nextValue => {
+        setPaymentRemarks(nextValue);
+        if (isFieldInvalid('paymentRemarks')) clearValidationError();
+      }}
+      placeholder={copy.remarksPlaceholder}
+      rows={unifiedFlow ? 4 : 3}
+      variant={unifiedFlow ? 'unified' : 'card'}
+      externalError={isFieldInvalid('paymentRemarks') ? errorMessage : null}
+    />
   );
 
 

@@ -3455,20 +3455,12 @@
 }
 .taxpay-citizen-shell .travel-flow[data-step="2"]
 .travel-flow__unified-preview .travel-flow__review {
+  display:table;width:100%;border-collapse:collapse;
   border:0;border-bottom:1px solid var(--citizen-border);
-  border-radius:0;margin:0;padding:8px 13px;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;
-}
-.taxpay-citizen-shell .travel-flow[data-step="2"]
-.travel-flow__unified-preview .travel-flow__review > div {
-  display:block;min-width:0;padding:6px 0;border:0;
-}
-.taxpay-citizen-shell .travel-flow[data-step="2"]
-.travel-flow__unified-preview .travel-flow__review dd {
-  margin-top:4px;overflow-wrap:anywhere;
+  border-radius:0;margin:0;padding:0;
 }
 .taxpay-citizen-shell .travel-flow__unified-preview .unified-v3-review__table-wrap {overflow-x:auto;max-width:100%;}
-.taxpay-citizen-shell .travel-flow__unified-preview .unified-v3-review__table {min-width:530px;table-layout:auto;}
+.taxpay-citizen-shell .travel-flow__unified-preview .travel-flow__passenger-table {min-width:530px;table-layout:auto;}
 .taxpay-citizen-shell .travel-flow__unified-contact .payment-identity__fields {display:block;min-width:0;}
 .taxpay-citizen-shell .travel-flow__unified-contact input {width:100%;max-width:100%;box-sizing:border-box;}
 @media (min-width:651px) {
@@ -3483,23 +3475,6 @@
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]
   .travel-flow[data-step="2"] > .travel-flow__main {
     height:auto;min-height:0;overflow-y:auto;padding:14px 12px 18px;
-  }
-  .taxpay-citizen-shell .travel-flow[data-step="2"]
-  .travel-flow__unified-preview .travel-flow__review {
-    grid-template-columns:minmax(0,1fr);gap:0;padding:4px 12px;
-  }
-  .taxpay-citizen-shell .travel-flow[data-step="2"]
-  .travel-flow__unified-preview .travel-flow__review > div {
-    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
-    padding:7px 0;border-bottom:1px solid #eef2f6;
-  }
-  .taxpay-citizen-shell .travel-flow[data-step="2"]
-  .travel-flow__unified-preview .travel-flow__review > div:last-child {
-    border-bottom:0;
-  }
-  .taxpay-citizen-shell .travel-flow[data-step="2"]
-  .travel-flow__unified-preview .travel-flow__review dd {
-    margin:0;text-align:right;
   }
 }
 

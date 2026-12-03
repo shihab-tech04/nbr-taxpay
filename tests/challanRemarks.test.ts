@@ -1,12 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  applyPaymentRemarksInput,
+  clampPaymentRemarksToLimit,
+  isPaymentRemarksValid,
   limitChallanRemarks,
   MAX_CHALLAN_REMARKS_CHARACTERS,
   MAX_PAYMENT_REMARKS_CHARACTERS,
+  MAX_PAYMENT_REMARKS_UTF8_BYTES,
+  paymentRemarksCounter,
+  paymentRemarksLabel,
   paymentRemarksLength,
-  isPaymentRemarksValid,
   paymentRemarksLimitMessage,
+  paymentRemarksOptionalLabel,
+  paymentRemarksUtf8Bytes,
+  paymentRemarksValidationMessage,
 } from '../src/services/challanRemarks.ts';
 
 test('challan remarks limit matches PostgreSQL Unicode character count', () => {
@@ -25,21 +33,77 @@ test('challan remarks preserve Bengali text, line breaks and surrounding spaces'
   assert.equal(limitChallanRemarks(remarks), remarks);
 });
 
+test('M-03 new remarks: Unicode boundary 449/450/451, optionality, paste and selection replacement', () => {
+  assert.equal(MAX_PAYMENT_REMARKS_CHARACTERS, 450);
+  assert.equal(MAX_PAYMENT_REMARKS_UTF8_BYTES, 16000);
+  assert.equal(isPaymentRemarksValid(''), true);
 
-test('M-03 new remarks: Unicode boundary, optionality, paste and original historical value',()=>{
-  assert.equal(MAX_PAYMENT_REMARKS_CHARACTERS,450);
-  assert.equal(isPaymentRemarksValid(''),true);
-  for(const unit of ['a','ক','😀']) for(const length of [449,450,451]){
-    const value=unit.repeat(length);
-    assert.equal(paymentRemarksLength(value),length);
-    assert.equal(isPaymentRemarksValid(value),length<=450);
-    assert.equal(value,unit.repeat(length));
+  for (const unit of ['a', 'ক', '😀']) {
+    for (const length of [449, 450, 451]) {
+      const value = unit.repeat(length);
+      assert.equal(paymentRemarksLength(value), length);
+      assert.equal(isPaymentRemarksValid(value), length <= 450);
+
+      const pasted = applyPaymentRemarksInput('', value);
+      assert.equal(paymentRemarksLength(pasted.value), Math.min(length, 450));
+      assert.equal(pasted.prevented, length > 450);
+      assert.equal(isPaymentRemarksValid(pasted.value), true);
+    }
+
+    // Typing a 451st character at the end of a 450-character value is prevented cleanly.
+    const full = unit.repeat(450);
+    const typedExtra = applyPaymentRemarksInput(full, full + unit);
+    assert.equal(typedExtra.value, full);
+    assert.equal(typedExtra.prevented, true);
   }
-  const oldDraft='ক'.repeat(900)+'\nHistorical reference';
-  const before=oldDraft;
-  assert.equal(isPaymentRemarksValid(oldDraft),false);
-  assert.equal(oldDraft,before);
-  assert.equal(isPaymentRemarksValid(oldDraft.slice(0,450)),true);
-  assert.match(paymentRemarksLimitMessage('en'),/450/);
-  assert.match(paymentRemarksLimitMessage('bn'),/৪৫০/);
+
+  // Selection replacement in the middle preserves prefix and suffix and clamps only inserted text.
+  const base = 'START-' + 'ক'.repeat(438) + '-END';
+  assert.equal(paymentRemarksLength(base), 448);
+  const replaced = applyPaymentRemarksInput(base, 'START-' + '😀'.repeat(5) + 'ক'.repeat(438) + '-END');
+  assert.equal(paymentRemarksLength(replaced.value), 450);
+  assert.equal(replaced.prevented, true);
+  assert.equal(replaced.value.startsWith('START-😀😀'), true);
+  assert.equal(replaced.value.endsWith('-END'), true);
+  assert.equal(clampPaymentRemarksToLimit('😀'.repeat(455)), '😀'.repeat(450));
+});
+
+test('M-03 historical over-limit remarks are never auto-truncated and allow shortening', () => {
+  const oldDraft = 'ক'.repeat(900) + '\nHistorical reference';
+  assert.equal(isPaymentRemarksValid(oldDraft), false);
+  assert.equal(paymentRemarksUtf8Bytes(oldDraft) < MAX_PAYMENT_REMARKS_UTF8_BYTES, true);
+
+  // Attempting to add more characters keeps the original historical text verbatim.
+  const triedAppend = applyPaymentRemarksInput(oldDraft, oldDraft + 'x');
+  assert.equal(triedAppend.value, oldDraft);
+  assert.equal(triedAppend.prevented, true);
+
+  // Shortening historical text is permitted without auto-truncating to 450.
+  const shortened = oldDraft.slice(0, 600);
+  const edited = applyPaymentRemarksInput(oldDraft, shortened);
+  assert.equal(edited.value, shortened);
+  assert.equal(edited.prevented, false);
+
+  assert.equal(isPaymentRemarksValid(oldDraft.slice(0, 450)), true);
+});
+
+test('M-03 EN/BN labels, live counter and single validation message', () => {
+  assert.equal(paymentRemarksLabel('en'), 'Payment remarks / Invoice reference');
+  assert.equal(paymentRemarksLabel('bn'), 'পেমেন্টের মন্তব্য / ইনভয়েস রেফারেন্স');
+  assert.equal(paymentRemarksOptionalLabel('en'), '(Optional)');
+  assert.equal(paymentRemarksOptionalLabel('bn'), '(ঐচ্ছিক)');
+  assert.equal(paymentRemarksCounter('a'.repeat(320), 'en'), '320/450');
+  assert.equal(paymentRemarksCounter('ক'.repeat(320), 'bn'), '৩২০/৪৫০');
+  assert.match(paymentRemarksLimitMessage('en'), /450/);
+  assert.match(paymentRemarksLimitMessage('bn'), /৪৫০/);
+
+  assert.equal(paymentRemarksValidationMessage('a'.repeat(450), 'en'), null);
+  assert.match(
+    paymentRemarksValidationMessage('a'.repeat(450), 'en', { prevented: true }) ?? '',
+    /450/,
+  );
+  assert.match(
+    paymentRemarksValidationMessage('ক'.repeat(451), 'bn') ?? '',
+    /৪৫০/,
+  );
 });
