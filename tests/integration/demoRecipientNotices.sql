@@ -215,6 +215,9 @@ BEGIN
   THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_HISTORY_STATE_FAILED'; END IF;
   -- Real authenticated RPCs use the same immutable source row and existing
   -- confirmed account-to-TIN binding. All synthetic rows roll back.
+  -- The paired Office runner commits the parent fixture. Roll back only
+  -- certificate test identities and bindings before that capture can commit.
+  BEGIN
   INSERT INTO auth.users(id,email,raw_user_meta_data,email_confirmed_at)
     VALUES ('81000000-0000-4000-8000-000000000011','m01-owner@example.invalid','{}'::jsonb,now()),
       ('81000000-0000-4000-8000-000000000012','m01-outsider@example.invalid','{}'::jsonb,now());
@@ -249,7 +252,15 @@ BEGIN
   EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
   RESET ROLE;
   PERFORM set_config('request.jwt.claim.sub','',true);
-  RAISE NOTICE 'M01_AUTH_M02_STATUS_M03_STATE_REAL_RPC_CHAIN_PASS';
+    RAISE NOTICE 'M01_AUTH_M02_STATUS_M03_STATE_REAL_RPC_CHAIN_PASS';
+    RAISE EXCEPTION USING ERRCODE='Z0101', MESSAGE='M01_CERTIFICATE_FIXTURE_ROLLBACK';
+  EXCEPTION WHEN SQLSTATE 'Z0101' THEN
+    IF SQLERRM<>'M01_CERTIFICATE_FIXTURE_ROLLBACK' THEN RAISE; END IF;
+  END;
+  IF EXISTS(SELECT 1 FROM auth.users WHERE id IN ('81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000012'))
+    OR EXISTS(SELECT 1 FROM public.sim_payment_account_bindings WHERE owner_uid IN ('81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000012'))
+  THEN RAISE EXCEPTION 'M01_CERTIFICATE_FIXTURE_LEAK'; END IF;
+  RAISE NOTICE 'M01_AUTH_CERTIFICATE_FIXTURE_ISOLATION_PASS';
   -- Independent state must retain the legacy ACK timestamp and keep old
   -- dismissed welcome items dismissed even after Mark as unread.
   IF (public.taxpay_demo_received_notice_state(recipient2_hash,'list')->'items'->0->>'isDismissed') IS DISTINCT FROM 'true'
