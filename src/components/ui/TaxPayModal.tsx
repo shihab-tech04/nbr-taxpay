@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, X } from 'lucide-react';
 import { registerPaymentModalActivity } from '../../services/paymentModalActivity';
 import {
+  BLOCKING_SUB_OVERLAY_SELECTOR,
   acquireModalScrollLock,
   computeOverlayZIndex,
-  findSiblingBlockingSubOverlay,
+  findActiveBlockingSubOverlay,
   getModalFocusableElements,
   hasBlockingSubOverlay,
   isFocusInExternalModalPopup,
@@ -89,6 +90,7 @@ export function TaxPayModal({
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const lastModalFocusRef = useRef<HTMLElement | null>(null);
   const capturedFocusRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -149,27 +151,51 @@ export function TaxPayModal({
       return null;
     };
 
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        overlayRef.current?.contains(target) &&
+        !target.closest(BLOCKING_SUB_OVERLAY_SELECTOR)
+      ) {
+        lastModalFocusRef.current = target;
+      }
+    };
+    portalTarget.addEventListener('focusin', onFocusIn);
+
     const handledSubOverlays = new WeakSet<Element>();
-    let hadSiblingSubOverlay = false;
+    let hadBlockingSubOverlay = false;
 
     const syncInertForCurrentTop = () => {
       const topOverlay = findTopOverlay();
+      const activeSubOverlay = findActiveBlockingSubOverlay(portalTarget, topOverlay) as HTMLElement | null;
+
+      if (activeSubOverlay && !hadBlockingSubOverlay) {
+        const currentActive = document.activeElement;
+        if (
+          currentActive instanceof HTMLElement &&
+          overlayRef.current?.contains(currentActive) &&
+          !activeSubOverlay.contains(currentActive)
+        ) {
+          lastModalFocusRef.current = currentActive;
+        }
+      }
+
       syncModalInert(portalTarget, topOverlay);
 
-      const siblingSubOverlay = findSiblingBlockingSubOverlay(portalTarget, topOverlay) as HTMLElement | null;
-      if (siblingSubOverlay) {
-        hadSiblingSubOverlay = true;
-        if (!handledSubOverlays.has(siblingSubOverlay)) {
-          handledSubOverlays.add(siblingSubOverlay);
-          if (!siblingSubOverlay.contains(document.activeElement)) {
+      if (activeSubOverlay) {
+        hadBlockingSubOverlay = true;
+        if (!handledSubOverlays.has(activeSubOverlay)) {
+          handledSubOverlays.add(activeSubOverlay);
+          if (!activeSubOverlay.contains(document.activeElement)) {
             const target =
-              siblingSubOverlay.querySelector<HTMLElement>('[role="alertdialog"] button:not([disabled]), button:not([disabled])') ??
-              getModalFocusableElements(siblingSubOverlay)[0];
+              activeSubOverlay.querySelector<HTMLElement>('[role="alertdialog"] button:not([disabled]), button:not([disabled])') ??
+              getModalFocusableElements(activeSubOverlay)[0];
             target?.focus();
           }
         }
-      } else if (hadSiblingSubOverlay) {
-        hadSiblingSubOverlay = false;
+      } else if (hadBlockingSubOverlay) {
+        hadBlockingSubOverlay = false;
         if (
           sharedModalStack.isTopmost(modalId) &&
           overlayRef.current &&
@@ -183,7 +209,13 @@ export function TaxPayModal({
             (!overlayRef.current.contains(active) &&
               !isFocusInExternalModalPopup(active))
           ) {
-            (closeRef.current ?? dialogRef.current)?.focus({ preventScroll: true });
+            const savedFocus =
+              lastModalFocusRef.current?.isConnected &&
+              overlayRef.current.contains(lastModalFocusRef.current) &&
+              !lastModalFocusRef.current.closest('[inert], [hidden], [aria-hidden="true"]')
+                ? lastModalFocusRef.current
+                : null;
+            (savedFocus ?? closeRef.current ?? dialogRef.current)?.focus({ preventScroll: true });
           }
         }
       }
@@ -198,7 +230,11 @@ export function TaxPayModal({
     const initialControl = initialFocusSelectorRef.current
       ? dialogRef.current?.querySelector<HTMLElement>(initialFocusSelectorRef.current)
       : null;
-    (initialControl ?? closeRef.current ?? dialogRef.current)?.focus();
+    const initialTarget = initialControl ?? closeRef.current ?? dialogRef.current;
+    if (initialTarget) {
+      lastModalFocusRef.current = initialTarget;
+      initialTarget.focus();
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (!sharedModalStack.isTopmost(modalId)) return;
@@ -226,6 +262,7 @@ export function TaxPayModal({
     document.addEventListener('keydown', onKeyDown);
     return () => {
       observer.disconnect();
+      portalTarget.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('keydown', onKeyDown);
       sharedModalStack.unregister(modalId);
       syncModalInert(portalTarget, findTopOverlay(overlayRef.current));

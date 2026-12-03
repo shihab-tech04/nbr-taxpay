@@ -240,6 +240,12 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const donorTaxZone=selectedDonorMatchesRegistration?ownProfile?.taxesZone??null:selectedDemoDonor?.jurisdiction.taxZone??null;
   const donorTaxCircle=selectedDonorMatchesRegistration?ownProfile?.taxesCircle??null:selectedDemoDonor?.jurisdiction.taxCircle??null;
   const donorTaxRange=selectedDonorMatchesRegistration?ownProfile?.taxesRange??null:selectedDemoDonor?.jurisdiction.taxRange??null;
+  const selectedDoneeMatchesProfile=Boolean(signedIn&&ownTin&&added.donee?.tin===ownTin);
+  const selectedDoneeMatchesRegistration=Boolean(selectedDoneeMatchesProfile&&ownProfile&&ownProfile.tin===added.donee?.tin);
+  const selectedDemoDonee=added.donee?demoTaxpayerFixtureForTin(added.donee.tin):null;
+  const doneeTaxZone=selectedDoneeMatchesRegistration?ownProfile?.taxesZone??null:selectedDemoDonee?.jurisdiction.taxZone??null;
+  const doneeTaxCircle=selectedDoneeMatchesRegistration?ownProfile?.taxesCircle??null:selectedDemoDonee?.jurisdiction.taxCircle??null;
+  const unavailableJurisdictionLabel=t('Not available in selected demo profile','নির্বাচিত ডেমো প্রোফাইলে নেই');
   const selectedDonorName=added.donor?.name??'';
   const suggestedPayerName=facilitating?'':signedIn?(selectedDonorMatchesProfile?(ownPayerName||selectedDonorName):selectedDonorName):selectedDonorName;
   const suggestedPayerTin=facilitating?'':added.donor?.tin??'';
@@ -881,46 +887,110 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                 </button>
               </div>}>
             <div className="unified-v3-review__table-wrap">
-              <TaxPayUnifiedTable className="unified-v3-review__table gift-tax-approved-table"
-                aria-label={t('Gift Tax payment details','দানকরের পেমেন্টের বিবরণ')}>
+              <TaxPayUnifiedTable className="unified-v3-review__table gift-tax-approved-table gift-tax-parties-table"
+                aria-label={t('Donor and donee information','দাতা ও গ্রহীতার তথ্য')}>
                 <thead><tr>
-                  <th>{t('Donor / Donee / Payment head','দাতা / গ্রহীতা / পেমেন্ট খাত')}</th>
-                  <th>{t('Date of gift','দানের তারিখ')}</th>
-                  <th>{t('Amount','পরিমাণ')}</th>
+                  <th scope="col">{t('Field','বিবরণ')}</th>
+                  <th scope="col">{t('Donor','দাতা')}</th>
+                  <th scope="col">{t('Donee','গ্রহীতা')}</th>
                 </tr></thead>
                 <tbody>
-                  <tr className="unified-v3-review__owner" data-testid="gift-preview-donor"><td colSpan={3}>
-                    <strong>{added.donor?.name} · {t('Donor (tax-liable)','দাতা (করদায়ী)')}</strong>
-                    <span>{maskTinForDisplay(added.donor?.tin)}</span>
-                  </td></tr>
-                  <tr><td>{t('Gift Tax — estimated only','দানকর — শুধু আনুমানিক')}</td>
-                    <td>{dateOfGift}</td>
-                    <td>{'৳ '+number(estimatedTax??0)}</td></tr>
-                  <tr className="unified-v3-review__owner" data-testid="gift-preview-donee"><td colSpan={3}>
-                    <strong>{added.donee?.name} · {t('Donee','গ্রহীতা')}</strong>
-                    <span>{maskTinForDisplay(added.donee?.tin)} · {doneeClassLabel}</span>
-                  </td></tr>
-                  <tr><td>{t('Gift amount','দানের পরিমাণ')}</td><td data-testid="gift-preview-date">{dateOfGift}</td>
-                    <td data-testid="gift-preview-gift-amount">{'৳ '+number(parsedAmount??0)}</td></tr>
+                  <tr>
+                    <th scope="row">{t('Masked name','মাস্ককৃত নাম')}</th>
+                    <td data-testid="gift-preview-donor-name">{selectedNameMask(added.donor?.name??'')}</td>
+                    <td data-testid="gift-preview-donee-name">{selectedNameMask(added.donee?.name??'')}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Masked TIN','মাস্ককৃত টিআইএন')}</th>
+                    <td data-testid="gift-preview-donor">{maskTinForDisplay(added.donor?.tin)}</td>
+                    <td data-testid="gift-preview-donee">{maskTinForDisplay(added.donee?.tin)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Tax zone','কর অঞ্চল')}</th>
+                    <td data-testid="gift-preview-zone">{donorTaxZone||unavailableJurisdictionLabel}</td>
+                    <td data-testid="gift-preview-donee-zone">{doneeTaxZone||unavailableJurisdictionLabel}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Tax circle','কর সার্কেল')}</th>
+                    <td data-testid="gift-preview-circle">{donorTaxCircle||unavailableJurisdictionLabel}</td>
+                    <td data-testid="gift-preview-donee-circle">{doneeTaxCircle||unavailableJurisdictionLabel}</td>
+                  </tr>
                 </tbody>
               </TaxPayUnifiedTable>
             </div>
-            <dl className="gift-tax-approved-extra">
-              {line(t('Through — challan column 2','মাধ্যম — চালানের ২য় কলাম'),added.donee?.name??'—')}
-              {line(t('On Behalf Of — challan column 3','যার পক্ষে — চালানের ৩য় কলাম'),added.donor?.name??'—')}
-              {line(t('Tax liability belongs to','কর দায় যাঁর'),added.donor?.name??'—')}
-              {line(t('Tag / Relationship','ট্যাগ / সম্পর্ক'),doneeClassLabel)}
-              {line(t('Relationship exemption','সম্পর্কভিত্তিক অব্যাহতি'),<span data-testid="gift-exemption-preview">{eligibilityLabel}</span>)}
-              {journey?.showPaymentRemarks&&line(t('Declared role','ঘোষিত ভূমিকা'),<span data-testid="gift-role-preview">{declaredRoleLabel}</span>)}
-              {line(t('Exemption claim','অব্যাহতির দাবি'),<span data-testid="gift-claim-preview">{claimStatusLabel}</span>)}
-              {line(t('Donor tax zone','দাতার কর অঞ্চল'),<span data-testid="gift-preview-zone">{donorTaxZone||t('Not available in selected demo profile','নির্বাচিত ডেমো প্রোফাইলে নেই')}</span>)}
-              {line(t('Donor tax circle','দাতার কর সার্কেল'),<span data-testid="gift-preview-circle">{donorTaxCircle||t('Not available in selected demo profile','নির্বাচিত ডেমো প্রোফাইলে নেই')}</span>)}
-              {line(t('Assessment year (sample)','করবর্ষ (নমুনা)'),<span data-testid="gift-preview-assessment-year">{assessmentYear??'—'}</span>)}
-              {line(t('Applicable Gift Tax rates','প্রযোজ্য দানকরের হার'),<span data-testid="gift-preview-rates">{previewRateLabel}</span>)}
-              {line(t('Exempted amount','অব্যাহতিপ্রাপ্ত পরিমাণ'),<span data-testid="gift-preview-exempt">{breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100)}</span>)}
-              {line(t('Taxable amount','করযোগ্য পরিমাণ'),<span data-testid="gift-preview-taxable">{breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100)}</span>)}
-            </dl>
-            <p className="gift-tax-lookup-notice" data-testid="gift-preview-metadata-notice">{t('Jurisdiction is shown from the selected donor’s available demo profile or matching linked profile. The assessment year is projected from the gift date; this is not an official assessment.','নির্বাচিত দাতার ডেমো প্রোফাইল বা মিলে যাওয়া সংযুক্ত প্রোফাইলে থাকা কর অঞ্চল ও সার্কেল দেখানো হয়। দানের তারিখ থেকে করবর্ষ নির্ধারণ করা হয়েছে; এই হিসাব সরকারি কর নির্ধারণ নয়।')}</p>
+            <div className="unified-v3-review__table-wrap">
+              <TaxPayUnifiedTable className="unified-v3-review__table unified-v3-review__table--kv gift-tax-kv-table"
+                aria-label={t('Gift information','দানের তথ্য')}>
+                <thead><tr>
+                  <th scope="col" colSpan={2}>{t('Gift information','দানের তথ্য')}</th>
+                </tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('Date of gift','দানের তারিখ')}</th>
+                    <td data-testid="gift-preview-date">{dateOfGift}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Assessment year (sample)','করবর্ষ (নমুনা)')}</th>
+                    <td data-testid="gift-preview-assessment-year">{assessmentYear??'—'}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Relationship','সম্পর্ক')}</th>
+                    <td data-testid="gift-preview-relationship">{doneeClassLabel}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Gift amount','দানের পরিমাণ')}</th>
+                    <td data-testid="gift-preview-gift-amount">{'৳ '+number(parsedAmount??0)}</td>
+                  </tr>
+                  {journey?.showPaymentRemarks&&<tr>
+                    <th scope="row">{t('Declared role','ঘোষিত ভূমিকা')}</th>
+                    <td data-testid="gift-role-preview">{declaredRoleLabel}</td>
+                  </tr>}
+                  <tr>
+                    <th scope="row">{t('Tax liability belongs to','কর দায় যাঁর')}</th>
+                    <td>{t('Donor','দাতা')} ({selectedNameMask(added.donor?.name??'')})</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Through','মাধ্যম')}</th>
+                    <td>{selectedNameMask(added.donee?.name??'')}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('On Behalf Of','যার পক্ষে')}</th>
+                    <td>{selectedNameMask(added.donor?.name??'')}</td>
+                  </tr>
+                </tbody>
+              </TaxPayUnifiedTable>
+            </div>
+            <div className="unified-v3-review__table-wrap">
+              <TaxPayUnifiedTable className="unified-v3-review__table unified-v3-review__table--kv gift-tax-kv-table"
+                aria-label={t('Tax calculation','কর হিসাব')}>
+                <thead><tr>
+                  <th scope="col" colSpan={2}>{t('Tax calculation','কর হিসাব')}</th>
+                </tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">{t('Relationship exemption','সম্পর্কভিত্তিক অব্যাহতি')}</th>
+                    <td data-testid="gift-exemption-preview">{eligibilityLabel}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Exemption claim','অব্যাহতির দাবি')}</th>
+                    <td data-testid="gift-claim-preview">{claimStatusLabel}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Exempted amount','অব্যাহতিপ্রাপ্ত পরিমাণ')}</th>
+                    <td data-testid="gift-preview-exempt">{breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Taxable amount','করযোগ্য পরিমাণ')}</th>
+                    <td data-testid="gift-preview-taxable">{breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{t('Applicable tax rate','প্রযোজ্য করের হার')}</th>
+                    <td data-testid="gift-preview-rates">{previewRateLabel}</td>
+                  </tr>
+                </tbody>
+              </TaxPayUnifiedTable>
+            </div>
+            <p className="gift-tax-lookup-notice" data-testid="gift-preview-metadata-notice">{t('Jurisdiction is shown from the selected donor’s and donee’s available demo profile or matching linked profile. The assessment year is projected from the gift date; this is not an official assessment.','নির্বাচিত দাতা ও গ্রহীতার ডেমো প্রোফাইল বা মিলে যাওয়া সংযুক্ত প্রোফাইলে থাকা কর অঞ্চল ও সার্কেল দেখানো হয়। দানের তারিখ থেকে করবর্ষ নির্ধারণ করা হয়েছে; এই হিসাব সরকারি কর নির্ধারণ নয়।')}</p>
             <PaymentReviewTotal language={language}
               label={t('Estimated Gift Tax total','আনুমানিক দানকরের মোট')}
               amount={estimatedTax??0}

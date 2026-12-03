@@ -15,6 +15,7 @@ export interface ScrollLockDocumentLike {
 
 export interface InertElementLike {
   inert?: boolean;
+  parentElement?: InertElementLike | null;
   classList?: {
     contains: (token: string) => boolean;
   };
@@ -160,8 +161,13 @@ function restoreElementInert(element: InertElementLike) {
   savedInertStates.delete(element);
 }
 
-function isBlockingSubOverlayElement(element: InertElementLike): boolean {
-  return Boolean(element.matches?.(BLOCKING_SUB_OVERLAY_SELECTOR) || element.querySelector?.(BLOCKING_SUB_OVERLAY_SELECTOR));
+export function findBlockingSubOverlayIn<T extends InertElementLike>(
+  root: InertElementLike | null
+): T | null {
+  if (!root) return null;
+  if (root.matches?.(BLOCKING_SUB_OVERLAY_SELECTOR)) return root as T;
+  const nested = root.querySelector?.(BLOCKING_SUB_OVERLAY_SELECTOR) as T | null | undefined;
+  return nested ?? null;
 }
 
 export function findSiblingBlockingSubOverlay<T extends InertElementLike>(
@@ -174,6 +180,46 @@ export function findSiblingBlockingSubOverlay<T extends InertElementLike>(
     const nested = child.querySelector?.(BLOCKING_SUB_OVERLAY_SELECTOR) as T | null | undefined;
     if (nested) return nested;
   }
+  return null;
+}
+
+export function findActiveBlockingSubOverlay<T extends InertElementLike>(
+  container: { children: ArrayLike<T> },
+  topOverlay: InertElementLike | null
+): T | null {
+  return findSiblingBlockingSubOverlay(container, topOverlay) ?? findBlockingSubOverlayIn<T>(topOverlay);
+}
+
+function findAncestorPath(
+  root: InertElementLike,
+  target: InertElementLike
+): InertElementLike[] | null {
+  if (root === target) return [root];
+
+  if (target.parentElement) {
+    const chain: InertElementLike[] = [target];
+    let curr: InertElementLike | null | undefined = target.parentElement;
+    while (curr) {
+      chain.push(curr);
+      if (curr === root) {
+        return chain.reverse();
+      }
+      curr = curr.parentElement;
+    }
+  }
+
+  const children = root.children ? Array.from(root.children) : [];
+  for (const child of children) {
+    const subPath = findAncestorPath(child, target);
+    if (subPath) {
+      return [root, ...subPath];
+    }
+  }
+
+  if (root.querySelector?.(BLOCKING_SUB_OVERLAY_SELECTOR) === target) {
+    return [root, target];
+  }
+
   return null;
 }
 
@@ -193,29 +239,41 @@ export function syncModalInert(
     return;
   }
 
-  const childSet = new Set(children);
+  const activeBlockingOverlay = findActiveBlockingSubOverlay(container, topOverlay);
+  const activeTarget = activeBlockingOverlay ?? topOverlay;
+  const containerAsElement = container as unknown as InertElementLike;
+  const path = findAncestorPath(containerAsElement, activeTarget) ?? [containerAsElement, topOverlay];
+
+  const activeSpine = new Set<InertElementLike>();
+  const nextInertElements = new Set<InertElementLike>();
+
+  for (let i = 0; i < path.length - 1; i += 1) {
+    const parent = path[i];
+    const activeBranch = path[i + 1];
+    activeSpine.add(activeBranch);
+    const siblings = parent.children ? Array.from(parent.children) : [];
+    for (const sibling of siblings) {
+      if (sibling !== activeBranch) {
+        nextInertElements.add(sibling);
+      }
+    }
+  }
+
   if (tracked) {
     for (const element of Array.from(tracked)) {
-      if (!childSet.has(element)) {
+      if (!nextInertElements.has(element)) {
         restoreElementInert(element);
         tracked.delete(element);
       }
     }
   }
 
-  for (const child of children) {
-    if (child === topOverlay) {
-      restoreElementInert(child);
-      continue;
-    }
-    const isModalOverlay = Boolean(child.classList?.contains('taxpay-modal__overlay'));
-    if (!isModalOverlay && isBlockingSubOverlayElement(child)) {
-      // Sibling blocking overlays (e.g. GiftTaxEntryModal's WalkInDiscardConfirmation)
-      // live outside TaxPayModal in <main> or the shell; keep that ancestor interactive.
-      restoreElementInert(child);
-      continue;
-    }
-    rememberAndSetInert(container, child, true);
+  for (const spineElement of activeSpine) {
+    restoreElementInert(spineElement);
+  }
+
+  for (const element of nextInertElements) {
+    rememberAndSetInert(container, element, true);
   }
 }
 

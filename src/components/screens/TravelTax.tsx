@@ -1322,11 +1322,21 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
                         <th scope="col">{tr('Age','বয়স')}</th>
                         <th scope="col" className="text-right">{tr('Tax','কর')}</th>
                       </tr></thead>
-                      <tbody>{passengers.map(item => <tr key={item.id}>
-                        <td>{item.name}</td><td>{maskPassport(item.passport)}</td>
-                        <td>{assessTravelPassenger(item, unitRate, travelDate)?.age ?? '—'}</td>
-                        <td className="text-right tabular-nums"><TravelCurrency amount={assessTravelPassenger(item, unitRate, travelDate)?.amount ?? 0} language={language}/></td>
-                      </tr>)}</tbody>
+                      <tbody>{passengers.map(item => {
+                        const assessment = assessTravelPassenger(item, unitRate, travelDate);
+                        const rateNote = assessment
+                          ? assessment.ageBand === 'UNDER5'
+                            ? tr('Exempt (≤5)', 'অব্যাহতিপ্রাপ্ত (≤৫)')
+                            : assessment.ageBand === 'CHILD'
+                              ? tr('Half rate (50%)', 'অর্ধেক হার (৫০%)')
+                              : tr('Full rate', 'পূর্ণ হার')
+                          : null;
+                        return <tr key={item.id}>
+                          <td>{item.name}</td><td>{maskPassport(item.passport)}</td>
+                          <td>{assessment ? `${assessment.age} · ${rateNote}` : '—'}</td>
+                          <td className="text-right tabular-nums"><TravelCurrency amount={assessment?.amount ?? 0} language={language}/></td>
+                        </tr>;
+                      })}</tbody>
                     </TaxPayUnifiedTable>
                   </div>
                   <PaymentReviewTotal language={language} amount={totalAmount} formatted={<TravelCurrency amount={totalAmount} language={language}/>} testId="travel-preview-total" wordsTestId="travel-preview-total-in-words"/>

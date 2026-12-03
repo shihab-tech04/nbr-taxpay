@@ -4,6 +4,7 @@ import {
   acquireModalScrollLock,
   computeOverlayZIndex,
   createModalStackController,
+  findActiveBlockingSubOverlay,
   findSiblingBlockingSubOverlay,
   getModalFocusableElements,
   hasBlockingSubOverlay,
@@ -13,7 +14,7 @@ import {
   type FocusableElementLike,
   type InertElementLike,
   type ScrollLockDocumentLike,
-} from './modalStack.ts';
+} from '../src/services/modalStack.ts';
 
 function createMockDoc(): ScrollLockDocumentLike {
   return {
@@ -30,14 +31,27 @@ function createMockElement({
   isOverlay = false,
   hasBlockingChild = false,
   inert = false,
-}: { isOverlay?: boolean; hasBlockingChild?: boolean; inert?: boolean } = {}): InertElementLike {
-  return {
+  children,
+}: {
+  isOverlay?: boolean;
+  hasBlockingChild?: boolean;
+  inert?: boolean;
+  children?: InertElementLike[];
+} = {}): InertElementLike {
+  const el: InertElementLike = {
     inert,
+    children,
     classList: {
       contains: token => isOverlay && token === 'taxpay-modal__overlay',
     },
     querySelector: () => (hasBlockingChild ? {} : null),
   };
+  if (children) {
+    for (const child of children) {
+      child.parentElement = el;
+    }
+  }
+  return el;
 }
 
 describe('modalStack controller & z-index', () => {
@@ -140,32 +154,95 @@ describe('syncModalInert', () => {
     assert.equal(hiddenFooter.inert, true);
   });
 
-  it('keeps sibling <main> and direct-child blocking sub-overlays interactive', () => {
+  it('isolates a blocking confirmation inside <main> or inside a modal without exempting background siblings', () => {
     const header = createMockElement();
-    const nestedSubOverlay = createMockElement();
-    const mainWithDiscard: InertElementLike = {
-      inert: false,
-      classList: { contains: () => false },
-      querySelector: () => nestedSubOverlay,
-    };
-    const directSubOverlay: InertElementLike = {
+    const pageHero = createMockElement();
+    const pageTable = createMockElement({ inert: true });
+    const nestedSubOverlay: InertElementLike = {
       inert: false,
       classList: { contains: () => false },
       matches: () => true,
       querySelector: () => null,
     };
-    const modal = createMockElement({ isOverlay: true });
-    const container = { children: [header, mainWithDiscard, directSubOverlay, modal] };
+    const mainWithDiscard: InertElementLike = {
+      inert: false,
+      children: [pageHero, pageTable, nestedSubOverlay],
+      classList: { contains: () => false },
+      querySelector: () => nestedSubOverlay,
+    };
+    pageHero.parentElement = mainWithDiscard;
+    pageTable.parentElement = mainWithDiscard;
+    nestedSubOverlay.parentElement = mainWithDiscard;
+
+    const modalHeader = createMockElement();
+    const modalForm = createMockElement();
+    const modalFooter = createMockElement();
+    const modalBody = createMockElement({ children: [modalForm] });
+    const modalDialog = createMockElement({ children: [modalHeader, modalBody, modalFooter] });
+    const modal: InertElementLike = {
+      inert: false,
+      children: [modalDialog],
+      classList: { contains: token => token === 'taxpay-modal__overlay' },
+      querySelector: () => null,
+    };
+    modalDialog.parentElement = modal;
+
+    const container = { children: [header, mainWithDiscard, modal] };
+
+    // When a sibling blocking confirmation inside <main> is active:
+    // - background siblings inside <main> (pageHero, pageTable) and the covered modal are inert
+    // - only nestedSubOverlay (and its required ancestor spine mainWithDiscard) stay non-inert
+    syncModalInert(container, modal);
+    assert.equal(header.inert, true);
+    assert.equal(modal.inert, true);
+    assert.equal(mainWithDiscard.inert, false);
+    assert.equal(pageHero.inert, true);
+    assert.equal(pageTable.inert, true);
+    assert.equal(nestedSubOverlay.inert, false);
+    assert.equal(findSiblingBlockingSubOverlay(container, modal), nestedSubOverlay);
+    assert.equal(findActiveBlockingSubOverlay(container, modal), nestedSubOverlay);
+
+    // When the confirmation inside <main> closes, <main> becomes inert and modal becomes interactive;
+    // pageHero and pre-existing inert pageTable restore their original states
+    mainWithDiscard.children = [pageHero, pageTable];
+    mainWithDiscard.querySelector = () => null;
+    syncModalInert(container, modal);
+    assert.equal(header.inert, true);
+    assert.equal(mainWithDiscard.inert, true);
+    assert.equal(pageHero.inert, false);
+    assert.equal(pageTable.inert, true);
+    assert.equal(modal.inert, false);
+    assert.equal(findSiblingBlockingSubOverlay(container, modal), null);
+
+    // Now open an in-modal blocking confirmation (e.g. payment-draft-exit-overlay inside modalBody)
+    const inModalConfirm: InertElementLike = {
+      inert: false,
+      parentElement: modalBody,
+      classList: { contains: () => false },
+      matches: () => true,
+      querySelector: () => null,
+    };
+    modalBody.children = [modalForm, inModalConfirm];
+    modal.querySelector = () => inModalConfirm;
 
     syncModalInert(container, modal);
     assert.equal(header.inert, true);
-    assert.equal(mainWithDiscard.inert, false);
-    assert.equal(directSubOverlay.inert, false);
+    assert.equal(mainWithDiscard.inert, true);
     assert.equal(modal.inert, false);
+    assert.equal(modalHeader.inert, true);
+    assert.equal(modalFooter.inert, true);
+    assert.equal(modalForm.inert, true);
+    assert.equal(inModalConfirm.inert, false);
+    assert.equal(findActiveBlockingSubOverlay(container, modal), inModalConfirm);
 
-    assert.equal(findSiblingBlockingSubOverlay({ children: [header, mainWithDiscard, modal] }, modal), nestedSubOverlay);
-    assert.equal(findSiblingBlockingSubOverlay({ children: [header, directSubOverlay, modal] }, modal), directSubOverlay);
-    assert.equal(findSiblingBlockingSubOverlay({ children: [header, modal] }, modal), null);
+    // Close the in-modal confirmation: modalHeader, modalFooter, and modalForm become interactive again
+    modalBody.children = [modalForm];
+    modal.querySelector = () => null;
+    syncModalInert(container, modal);
+    assert.equal(modalHeader.inert, false);
+    assert.equal(modalFooter.inert, false);
+    assert.equal(modalForm.inert, false);
+    assert.equal(mainWithDiscard.inert, true);
   });
 });
 

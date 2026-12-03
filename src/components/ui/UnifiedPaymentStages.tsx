@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
 import { amountInTakaWords } from '../../services/amountInWords';
 import { maskTinForDisplay } from '../../services/tinDisplay';
+import { TaxPayUnifiedTable } from './TaxPayDataTable';
 type Language = 'en' | 'bn';
 type Content = React.ReactNode;
 
@@ -101,12 +102,17 @@ export function PaymentPayerDetails({ language, children, extra, facilitator = f
         <dt className="text-xs font-medium text-slate-500">{language === 'bn' ? 'পেমেন্টের যোগাযোগের ইমেইল' : 'Payment contact email'}</dt>
         <dd data-testid="restored-payment-contact-email" className="mt-1 break-words text-sm font-semibold text-slate-800">{accountDetails.paymentEmail}</dd>
       </div>}
-    </dl> : summaryFields ? <dl className="account-taxpayer-summary__fields grid grid-cols-1 gap-x-5 gap-y-3 px-4 py-3.5 sm:grid-cols-2">
-      {summaryFields.map(field => <div key={field.label} className={field.fullWidth ? 'min-w-0 col-span-full' : 'min-w-0'}>
-        <dt className="text-xs font-medium text-slate-500">{field.label}</dt>
-        <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{field.value || '—'}</dd>
-      </div>)}
-    </dl> : <>
+    </dl> : summaryFields ? <div className="unified-v3-review__table-wrap">
+      <TaxPayUnifiedTable className="unified-v3-review__table unified-v3-review__table--kv gift-tax-kv-table"
+        aria-label={typeof headingText === 'string' ? headingText : undefined}>
+        <tbody>
+          {summaryFields.map(field => <tr key={field.label}>
+            <th scope="row">{field.label}</th>
+            <td>{field.value || '—'}</td>
+          </tr>)}
+        </tbody>
+      </TaxPayUnifiedTable>
+    </div> : <>
     {!hideHint && <p className="unified-v5-payer-hint">{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Facilitator information will appear on the payment certificate.') : (language === 'bn' ? 'পরিশোধকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Payer information will appear on the payment certificate.')}</p>}
     <div className="payment-identity__fields">{children}</div>
     {extra}
