@@ -5,6 +5,7 @@ import { Info } from 'lucide-react';
 import type { Language } from '../../types/tax';
 import { getSimulationHeadInformation, getPaymentHeadLawReference } from '../../data/paymentHeadLawReferences';
 import { getRecordedLedgerLawReference } from '../../data/ledgerLawReferences';
+import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 
 type Props = {language:Language;className?:string} & (
   {headId:number;sourceCode:string;headName:string;ledgerSection?:never;information?:never} |
@@ -26,7 +27,7 @@ export function PaymentHeadLawInfo(props: Props) {
   const isLedger=typeof props.ledgerSection==='string';
   const headId=props.headId;
   const information=props.information;
-  const label=information?information.label:isLedger?props.ledgerSection:props.sourceCode+' — '+props.headName;
+  const label=information?information.label:isLedger?props.ledgerSection:formatSourceHeadSection(props.sourceCode)+' — '+props.headName;
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);

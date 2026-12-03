@@ -29,7 +29,7 @@ export function GiftTaxSlabBreakdown({breakdown,language,formatAmount}:Props){
   ];
   return <details className="mt-3 min-w-0 rounded-lg border border-[var(--citizen-border,#dce5f0)] bg-[var(--citizen-surface,#fff)]" data-testid="gift-tax-slab-breakdown">
     <summary className="cursor-pointer p-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--citizen-primary,#2c5ead)]">
-      {t('Tax Slab Breakdown','কর স্ল্যাবের বিস্তারিত')}
+      {t('Tax slab breakdown','কর স্ল্যাবের বিস্তারিত')}
     </summary>
     <div className="min-w-0 border-t border-[var(--citizen-border,#dce5f0)] px-3 pb-3 pt-2 text-sm">
       <p className="gift-tax-lookup-notice" data-testid="gift-tax-annual-assumption">

@@ -14,7 +14,7 @@ export function UnifiedTaxpayerProfilePage(){
     <TaxpayerPageHeading title={bn?'করদাতা প্রোফাইল':'Taxpayer profile'}/>
     {previewAccount?<User1TaxpayerProfile key={previewAccount.id} language={language} account={previewAccount}/>:
       <section className="rounded-xl border border-taxpay-border bg-white p-5" role="status">
-        {bn?'প্রোফাইল দেখতে সাইন ইন করুন।':'Sign in to view your profile.'}
+        {bn?'প্রোফাইল দেখতে সাইন ইন করুন।':'Login to view your profile.'}
       </section>}
   </div>;
 }

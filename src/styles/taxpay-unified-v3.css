@@ -898,7 +898,7 @@
 }
 .taxpay-citizen-shell .gift-tax-approved-flow {
   display:block;width:100%;min-width:0;
-  padding:19px 23px 21px;background:#fff;
+  padding:20px 24px 24px;background:#fff;box-sizing:border-box;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review,
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review__main {
@@ -914,20 +914,24 @@
   padding:0;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review__section-title {
-  min-height:48px;margin:0;padding:12px 13px;
+  min-height:48px;margin:0;padding:10px 13px;
   align-items:center;justify-content:space-between;
   background:#fafbfc;border-bottom:1px solid #e2e7ec;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review__section-title h2 {
-  margin:0;color:#17243c;font-size:14px;font-weight:750;
+  margin:0;color:#17243c;font-size:14px;font-weight:700;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions {
-  display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;align-items:center;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions button {
-  display:inline-flex;align-items:center;gap:6px;min-height:37px;
-  padding:8px 11px;border:1px solid #d4e0ef;border-radius:8px;
-  color:#2c5ead;background:#fff;font-size:12.5px;font-weight:700;
+  display:inline-flex;align-items:center;gap:5px;min-height:32px;
+  padding:5px 0;border:0;border-radius:6px;
+  color:#2059ab;background:transparent;font:inherit;font-size:12px;font-weight:600;
+  cursor:pointer;text-decoration:none;
+}
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions button:hover {
+  text-decoration:underline;text-underline-offset:2px;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions button:focus-visible,
 .taxpay-citizen-shell .gift-tax-approved-flow .gift-tax-close-preview:focus-visible {
@@ -948,21 +952,29 @@
   min-width:0;overflow-wrap:anywhere;
 }
 .taxpay-citizen-shell .gift-tax-approved-extra {
-  padding:3px 14px 9px;margin:0;
-  color:#425874;background:#fff;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;
+  padding:14px 20px;margin:0;border-top:1px solid #e5e9ee;
+  color:#33465f;background:#fafbfc;
 }
 .taxpay-citizen-shell .gift-tax-approved-extra > div {
-  gap:14px;
+  display:flex;flex-direction:column;gap:2px;min-width:0;
+}
+.taxpay-citizen-shell .gift-tax-approved-extra dt {
+  font-size:11.5px;font-weight:500;color:#64748b;line-height:1.4;
 }
 .taxpay-citizen-shell .gift-tax-approved-extra dd {
-  max-width:60%;
+  margin:0;max-width:none;font-size:13px;font-weight:600;color:#17243c;
+  line-height:1.45;overflow-wrap:anywhere;
+}
+.taxpay-citizen-shell .gift-tax-approved-flow [data-testid="gift-preview-metadata-notice"] {
+  margin:0;padding:0 20px 14px;background:#fafbfc;font-size:12px;line-height:1.5;color:#526880;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-review-total {
-  display:grid;gap:7px;padding:16px 18px;
-  border-top:1px solid #e0e7f0;background:#fff;
+  margin:0;padding:14px 20px 16px;
+  border-top:1px solid #e2e7ec;background:#fff;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-review-total p {
-  margin:0;color:#68788e;font-size:13px;
+  margin:4px 0 0;color:#5f6f82;font-size:13px;line-height:1.5;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-payer-hint {
   margin:0;padding:14px 14px 0;color:#697d95;font-size:13px;
@@ -1069,7 +1081,13 @@
   .taxpay-citizen-shell .gift-tax-approved-table td {
     padding:9px 8px;font-size:12px;
   }
-  .taxpay-citizen-shell .gift-tax-approved-extra dd {max-width:55%}
+  .taxpay-citizen-shell .gift-tax-approved-extra {
+    grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px;
+  }
+  .taxpay-citizen-shell .gift-tax-approved-extra dd {max-width:none}
+  .taxpay-citizen-shell .gift-tax-approved-flow [data-testid="gift-preview-metadata-notice"] {
+    padding:0 14px 12px;
+  }
   .taxpay-citizen-shell .gift-tax-result-workspace {padding:16px 12px 24px}
   .taxpay-citizen-shell .gift-tax-checkout .payment-review__channels,
   .taxpay-citizen-shell .gift-tax-checkout .payment-review__methods {margin-inline:12px}

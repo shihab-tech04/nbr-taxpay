@@ -5,12 +5,12 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 type Language = 'en' | 'bn';
 type Content = React.ReactNode;
 
-export function PaymentReviewTotal({ language, amount, formatted, testId = 'unified-v5-payment-total', wordsTestId = 'unified-v5-total-in-words' }: {
-  language: Language; amount: number; formatted: Content; testId?: string; wordsTestId?: string;
+export function PaymentReviewTotal({ language, amount, formatted, label, testId = 'unified-v5-payment-total', outputTestId, wordsTestId = 'unified-v5-total-in-words' }: {
+  language: Language; amount: number; formatted: Content; label?: Content; testId?: string; outputTestId?: string; wordsTestId?: string;
 }) {
   return <div className="unified-v5-review-total" data-testid={testId}>
-    <div className="unified-v5-review-total__row"><strong>{language === 'bn' ? 'মোট পেমেন্ট' : 'Payment total'}</strong>
-      <output aria-live="polite">{formatted}</output></div>
+    <div className="unified-v5-review-total__row"><strong>{label ?? (language === 'bn' ? 'মোট পেমেন্ট' : 'Payment total')}</strong>
+      <output aria-live="polite" data-testid={outputTestId}>{formatted}</output></div>
     <p data-testid={wordsTestId}>{amountInTakaWords(amount, language) ?? '—'}</p>
   </div>;
 }
@@ -74,12 +74,18 @@ export function PaymentReviewDetails({ language, children, actions, headingId = 
     {children}
   </section>;
 }
-export function PaymentPayerDetails({ language, children, extra, facilitator = false, accountDetails, headingId = 'payment-final-payer-title', testId, className = '' }: {
-  language: Language; children: Content; extra?: Content; facilitator?: boolean; accountDetails?: {name:string;tin:string;mobile:string;email:string;paymentEmail?:string}; headingId?: string; testId?: string; className?: string;
+export function PaymentPayerDetails({ language, children, extra, facilitator = false, accountDetails, summaryFields, title, actions, hideHint = false, headingId = 'payment-final-payer-title', testId, className = '' }: {
+  language: Language; children?: Content; extra?: Content; facilitator?: boolean;
+  accountDetails?: {name:string;tin:string;mobile:string;email:string;paymentEmail?:string};
+  summaryFields?: readonly {label:string;value:Content;fullWidth?:boolean}[];
+  title?: Content; actions?: Content; hideHint?: boolean;
+  headingId?: string; testId?: string; className?: string;
 }) {
+  const headingText = title ?? (facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য' : 'Facilitator Details') : (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer Details'));
   return <section className={['payment-review__panel payment-review__payer', className].filter(Boolean).join(' ')} aria-labelledby={headingId} data-testid={testId}>
     <div className="payment-review__section-title">
-      <div><h2 id={headingId}>{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য' : 'Facilitator Details') : (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer Details')}</h2></div>
+      <div><h2 id={headingId}>{headingText}</h2></div>
+      {actions}
     </div>
     {accountDetails ? <dl data-testid="signed-in-facilitator-details" className="account-taxpayer-summary__fields grid grid-cols-1 gap-x-5 gap-y-3 p-3 sm:grid-cols-2">
       {([
@@ -95,8 +101,13 @@ export function PaymentPayerDetails({ language, children, extra, facilitator = f
         <dt className="text-xs font-medium text-slate-500">{language === 'bn' ? 'পেমেন্টের যোগাযোগের ইমেইল' : 'Payment contact email'}</dt>
         <dd data-testid="restored-payment-contact-email" className="mt-1 break-words text-sm font-semibold text-slate-800">{accountDetails.paymentEmail}</dd>
       </div>}
+    </dl> : summaryFields ? <dl className="account-taxpayer-summary__fields grid grid-cols-1 gap-x-5 gap-y-3 px-4 py-3.5 sm:grid-cols-2">
+      {summaryFields.map(field => <div key={field.label} className={field.fullWidth ? 'min-w-0 col-span-full' : 'min-w-0'}>
+        <dt className="text-xs font-medium text-slate-500">{field.label}</dt>
+        <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{field.value || '—'}</dd>
+      </div>)}
     </dl> : <>
-    <p className="unified-v5-payer-hint">{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Facilitator information will appear on the payment certificate.') : (language === 'bn' ? 'পরিশোধকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Payer information will appear on the payment certificate.')}</p>
+    {!hideHint && <p className="unified-v5-payer-hint">{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Facilitator information will appear on the payment certificate.') : (language === 'bn' ? 'পরিশোধকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Payer information will appear on the payment certificate.')}</p>}
     <div className="payment-identity__fields">{children}</div>
     {extra}
     </>}
