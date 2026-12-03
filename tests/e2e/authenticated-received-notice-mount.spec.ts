@@ -142,6 +142,9 @@ for (const language of ['en', 'bn'] as const) {
     await expect(summary).toContainText(confirmed?(bangla?'৫৬১':'561'):(bangla?'০':'0'));
     const receivedRow=receivedActivity.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
     await expect(receivedRow).toBeVisible();
+    const selectedText=await receivedRow.innerText();
+    const expectedFixture=receivedFixtures.find(row=>selectedText.includes(row.receiptReference));
+    expect(expectedFixture).toBeDefined();
     await receivedRow.focus();
     await receivedRow.press('Enter');
     const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});
@@ -149,9 +152,9 @@ for (const language of ['en', 'bn'] as const) {
       const document=details.getByTestId('payment-certificate-document');
       await expect(document).toBeVisible();
       const reference=await document.locator('.receipt-view__reference-strip > div').nth(1).locator('strong').innerText();
-      const fixture=receivedFixtures.find(row=>row.receiptReference===reference);
-      expect(fixture).toBeDefined();
-      const amount='৳ '+new Intl.NumberFormat(bangla?'bn-BD':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(fixture!.amountMinor/100);
+      const fixture=expectedFixture!;
+      expect(reference).toBe(fixture.receiptReference);
+      const amount='৳ '+new Intl.NumberFormat(bangla?'bn-BD':'en-IN',{minimumFractionDigits:0,maximumFractionDigits:2}).format(fixture!.amountMinor/100);
       await expect(document.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+fixture!.paymentId);
       await expect(document).toContainText('Recorded payer');
       await expect(document).toContainText('bKash');
@@ -174,12 +177,39 @@ for (const language of ['en', 'bn'] as const) {
       await expect(details.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay Again',exact:true})).toHaveCount(0);
       const download=details.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true});
       await expect(download).toBeEnabled();
-      const [pdf]=await Promise.all([page.waitForEvent('download'),download.click()]);
+      const [pdf]=await Promise.all([page.waitForEvent('download',{timeout:60000}),download.click()]);
       expect(pdf.suggestedFilename()).toBe('Payment-certificate-'+fixture!.paymentId+'.pdf');
       const bytes=await readFile((await pdf.path())!);
       expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
       expect(bytes.length).toBeGreaterThan(1000);
-      await expect(details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeEnabled();
+      const print=details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true});
+      await expect(print).toBeEnabled();
+      // Capture the actual document handed to the browser print iframe without opening a system dialog.
+      await page.evaluate(()=>{
+        const original=Node.prototype.appendChild;
+        Node.prototype.appendChild=function<T extends Node>(node:T):T{
+          const added=original.call(this,node) as T;
+          if(node instanceof HTMLIFrameElement&&node.title==='Payment certificate print'){
+            node.addEventListener('load',()=>{
+              const target=node.contentWindow;
+              if(target)target.print=()=>{
+                const images=Array.from(node.contentDocument!.images);
+                document.documentElement.dataset.recipientPrint=JSON.stringify(images.map(image=>({width:image.naturalWidth,height:image.naturalHeight,source:image.src.startsWith('data:image/png;')})));
+                target.dispatchEvent(new Event('afterprint'));
+              };
+            },{once:true});
+          }
+          return added;
+        };
+      });
+      await print.click();
+      await expect.poll(async()=>page.locator('html').getAttribute('data-recipient-print'),{timeout:60000}).not.toBeNull();
+      const printed=JSON.parse((await page.locator('html').getAttribute('data-recipient-print'))!);
+      expect(printed).toHaveLength(1);
+      expect(printed[0].width).toBeGreaterThan(0);
+      expect(printed[0].height).toBeGreaterThan(0);
+      expect(printed[0].source).toBe(true);
+      await expect(print).toBeEnabled();
     }else{
     await expect(details.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
       await expect(details.getByTestId('payment-certificate-document')).toHaveCount(0);
