@@ -353,7 +353,9 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
   const desktopFooter=page.locator('.public-footer');
   await expect(desktopFooter.locator('.public-footer__mobile-actions')).toBeHidden();
   await expect(desktopFooter.getByRole('navigation',{name:'Footer navigation'})).toBeVisible();
-  await expect(page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
+  await expect(page.getByRole('navigation',{name:'Primary navigation'})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Sohojkor home',exact:true})).toBeVisible();
+  await expect(page.locator('.public-home-header').getByRole('link',{name:'Login',exact:true})).toBeVisible();
   await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toBeHidden();
   await expect(page.getByRole('navigation',{name:'Mobile primary navigation'})).toBeHidden();
   await expect(page.getByRole('button',{name:'Pay — select payment type'})).toBeHidden();
