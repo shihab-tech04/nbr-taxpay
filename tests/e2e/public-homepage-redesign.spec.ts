@@ -470,7 +470,15 @@ test('Slider 2 artwork fills desktop top and bottom without moving the approved 
     await expect(art).toHaveCSS('object-position','100% 50%');
     const pay=frame.getByTestId('home2-pay');
     const other=page.getByTestId('home2-other');
+    // Capture the settled initial slide, not the fallback-font layout while the
+    // first banner/font resources are still loading. Keep the exact 1px gate.
+    await expect(pay).toBeVisible();
+    await expect(other).toBeVisible();
+    await expect.poll(()=>art.evaluate((image:HTMLImageElement)=>image.complete&&image.naturalWidth>0&&image.naturalHeight>0)).toBe(true);
+    await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));});
     const payBefore=await pay.boundingBox();
+    const otherBefore=await other.boundingBox();
+    expect(payBefore&&otherBefore).toBeTruthy();
     for(let i=1;i<=5;i++){
       await page.getByTestId('slider2').getByRole('button',{name:'Go to slide '+i}).click();
       await expect(frame).toHaveAttribute('data-active-slide',String(i-1));
@@ -489,6 +497,9 @@ test('Slider 2 artwork fills desktop top and bottom without moving the approved 
       expect(Math.abs(pos!.x-payBefore!.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(pos!.y-payBefore!.y)).toBeLessThanOrEqual(1);
       await expect(other).toBeVisible();
+      const otherPos=await other.boundingBox();
+      expect(Math.abs(otherPos!.x-otherBefore!.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(otherPos!.y-otherBefore!.y)).toBeLessThanOrEqual(1);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }
