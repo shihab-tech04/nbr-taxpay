@@ -11,6 +11,7 @@ on:
       - 'tests/e2e/taxpayer-login-popup.spec.ts'
       - 'package-lock.json'
       - 'vite.config.ts'
+      - 'vite.disconnected-production.config.ts'
   workflow_dispatch:
 
 permissions:
@@ -46,14 +47,17 @@ jobs:
       - run: npx playwright install chromium --only-shell
       - name: Build the isolated root-origin demo (no hosted backend)
         run: |
-          npm run build
+          npm run build -- --config vite.disconnected-production.config.ts
           test -s dist/index.html
-          ! grep -q '/src/main.tsx' dist/index.html
-          ! grep -q '/nbr-taxpay/assets/' dist/index.html
+          if grep -Eq '/src/main.tsx|/nbr-taxpay/assets/' dist/index.html; then
+            echo 'FAIL: non-production or shared-origin asset path'; exit 1
+          fi
           # The SDK can contain a bare publishable-key type prefix without key material.
           # Reject actual publishable key content, all secret/role markers and hosted project URLs.
           if grep -REq 'sb_secret_|service_role' dist/assets; then
-            echo 'FAIL: forbidden privileged credential marker in compiled bundle'; exit 1
+            echo 'FAIL: forbidden privileged credential marker in compiled bundle'
+            grep -REl 'sb_secret_|service_role' dist/assets || true
+            exit 1
           fi
           if grep -REq 'sb_publishable_[A-Za-z0-9_-]+' dist/assets; then
             echo 'FAIL: publishable credential material in disconnected bundle'; exit 1
