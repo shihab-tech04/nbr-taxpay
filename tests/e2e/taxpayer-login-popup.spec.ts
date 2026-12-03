@@ -155,6 +155,20 @@ test('refresh keeps selected preview identity without turning URL into authentic
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
     await expect(page.getByTestId('dashboard-unified-preview')).toHaveCount(0);
     await expect(page.getByTestId('user1-taxpayer-profile')).toHaveCount(0);
+    // The approved public fictional-account chooser lists every test account;
+    // its text is not proof of an authenticated profile. Check empty fields,
+    // require the matching option only inside the public chooser, then close it.
+    const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+    const identity=login.getByLabel('User ID',{exact:true});
+    await expect(identity).toBeEmpty();
+    await expect(login.getByLabel('Password',{exact:true})).toBeEmpty();
+    const options=login.getByRole('listbox',{name:'Test accounts'});
+    await expect(options.getByRole('option')).toHaveCount(30);
+    await expect(options.locator('#taxpayer-login-account-user8')).toBeVisible();
+    await identity.press('Escape');
+    await expect(identity).toHaveAttribute('aria-expanded','false');
+    await expect(options).toHaveCount(0);
+    await expect(login).toBeVisible();
   }else{
     await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
   }
