@@ -10,6 +10,7 @@ import {queueReceivedPaymentCaseIntent,shouldOpenReceivedPaymentCaseDirectly} fr
 import type {CorrectionCaseKind} from '../../services/correctionInquiryValidation';
 import type {StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
 import {useReceivedPaymentCardFeed} from '../../services/useReceivedPaymentCardFeed';
+import {loadPreviewRecipientCertificate} from '../../services/receivedPaymentCertificates';
 import {buildReceivedPaymentSampleCertificate} from '../../services/receivedPaymentSampleCertificate';
 import {ReceivedPaymentCardsModal} from './ReceivedPaymentCardsModal';
 import {
@@ -98,7 +99,7 @@ export function AuthorizationRequestPopup(){
   if(!visibleIncoming&&visibleReceived){
     return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards} certificateAudience="preview"
       busy={feed.busy} externalError={receivedError||feed.error}
-      onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>Promise.resolve(buildReceivedPaymentSampleCertificate(actor,card))}
+      onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>disconnectedRecipientMode()?Promise.resolve(buildReceivedPaymentSampleCertificate(actor,card)):loadPreviewRecipientCertificate(actor,card)}
       onReport={row=>openReceivedCase(row,'UNSOLICITED_PAYMENT_REPORT')}
       onCorrection={row=>openReceivedCase(row,'CORRECTION_REVIEW')}/>;
   }
