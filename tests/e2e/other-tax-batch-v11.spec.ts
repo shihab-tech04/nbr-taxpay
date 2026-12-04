@@ -59,20 +59,12 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   if(language==='bn') {
-    // Signed-in desktop uses the header language button; the approved mobile
-    // navigation places the same setting inside Open menu > Language.
-    const mobileMenu=page.getByRole('button',{name:'Open menu'});
-    if(await mobileMenu.isVisible()) {
-      await mobileMenu.click();
-      const menu=page.locator('#citizen-menu-dialog');
-      await menu.getByRole('button',{name:'বাংলা',exact:true}).click();
-      await expect(menu.getByRole('button',{name:'English',exact:true})).toBeVisible();
-      await menu.getByRole('button',{name:'বন্ধ করুন'}).click();
-      await expect(menu).toHaveCount(0);
-    } else {
-      await page.getByRole('button',{name:'বাংলা',exact:true}).click();
-      await expect(page.getByRole('button',{name:'Switch to English'})).toBeVisible();
-    }
+    // Home2 exposes the visible language control in its responsive header.
+    // Its accessible name is the destination language in both desktop and mobile.
+    const languageSwitch=page.getByRole('button',{name:'Switch to Bangla',exact:true});
+    await expect(languageSwitch).toBeVisible();
+    await languageSwitch.click();
+    await expect(page.getByRole('button',{name:'Switch to English',exact:true})).toBeVisible();
   }
   if(unified){
     await page.goto('/?action=taxpayer_home');
