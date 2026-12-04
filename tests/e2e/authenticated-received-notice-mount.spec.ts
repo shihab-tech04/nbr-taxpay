@@ -62,7 +62,7 @@ for (const language of ['en', 'bn'] as const) {
         expect(request.headers().authorization).toBe('Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+tokenClaims+'.fixture');
         const fixture=receivedFixtures.find(row=>row.paymentId===request.postDataJSON().p_payment_id);
         expect(fixture).toBeTruthy();
-        if(request.postDataJSON().p_event_id!==undefined) expect(request.postDataJSON().p_event_id).toBe(fixture!.eventId);
+        expect(request.postDataJSON().p_event_id).toBe(fixture!.eventId);
         if(mode!=='certificate')return respond(null);
         const index=receivedFixtures.indexOf(fixture!);
         return respond({id:fixture!.paymentId,paymentTransactionId:fixture!.paymentId,challanNo:fixture!.receiptReference,tokenNumber:'',paymentCategory:'OTHER_TAX_PAYMENT',assessmentYear:fixture!.assessmentYear,payerName:'Recorded payer',payerTin:'',isRepresentativePayment:true,taxZone:'',taxCircle:'',isWithholding:false,items:[],allocationItems:[{allocationId:'fixture-alloc-'+index,taxpayerName:'Recipient fixture',taxpayerTin:'111111111111',paymentServiceEn:'Advance Tax',paymentServiceBn:'অগ্রিম কর',assessmentYear:fixture!.assessmentYear,amountMinor:fixture!.amountMinor,economicCode:'64'}],totalAmount:fixture!.amountMinor/100,paymentMethod:'BKASH',gatewayTransactionId:fixture!.paymentId,treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus:'PENDING_RECONCILIATION',createdAt:fixture!.createdAt,completedAt:fixture!.createdAt,isSimulatedDemo:true});

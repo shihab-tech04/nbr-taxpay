@@ -43,6 +43,6 @@ export function AuthenticatedReceivedPaymentPopup({deferPresentation=false}:{def
  };
  return <ReceivedPaymentCardsModal key={'auth:'+uid} language={language} cards={feed.cards} certificateAudience="auth"
    busy={feed.busy} externalError={caseError||feed.error}
-   onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>loadAuthenticatedRecipientCertificate(uid,card)}
+   onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>loadAuthenticatedRecipientCertificate(uid,card,card.rows.length===1?card.rows[0].eventId:undefined)}
    onReport={row=>openCase(row,'UNSOLICITED_PAYMENT_REPORT')} onCorrection={row=>openCase(row,'CORRECTION_REVIEW')}/>;
 }
