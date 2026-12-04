@@ -9,7 +9,7 @@ DECLARE
   lines jsonb; allocations jsonb; snapshot jsonb; payload jsonb;
   payment jsonb; replay jsonb; notice2 jsonb; notice3 jsonb;
   event2 text; event3 text; ack jsonb;
-  payment_id uuid; before_data jsonb;
+  payment_id uuid; before_data jsonb; certificate2 jsonb; certificate3 jsonb;
   before_outbox bigint; before_payment_count bigint;
   before_story_notices bigint; denied boolean;
   invalid_case text; bad_payload jsonb; v_bad_key uuid;
@@ -169,6 +169,28 @@ BEGIN
      OR notice2->'items'->0 ? 'payerTin'
      OR notice2->'items'->0 ? 'allocations'
   THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_DETAIL_PRIVACY_FAILED'; END IF;
+  certificate2:=public.taxpay_demo_received_payment_certificate(recipient2_hash,payment_id,event2);
+  certificate3:=public.taxpay_demo_received_payment_certificate(recipient3_hash,payment_id);
+  IF certificate2 IS NULL OR certificate3 IS NULL
+     OR certificate2->>'paymentTransactionId' IS DISTINCT FROM payment_id::text
+     OR certificate2->>'totalAmount'::text IS NULL
+     OR (certificate2->>'totalAmount')::numeric<>15
+     OR (certificate3->>'totalAmount')::numeric<>35
+     OR jsonb_array_length(certificate2->'items')<>1
+     OR jsonb_array_length(certificate3->'allocationItems')<>1
+     OR certificate2#>>'{allocationItems,0,allocationId}' IS DISTINCT FROM 'ws3-recipient-2'
+     OR certificate3#>>'{allocationItems,0,allocationId}' IS DISTINCT FROM 'ws3-recipient-3'
+     OR certificate2#>>'{allocationItems,0,taxpayerTin}' IS DISTINCT FROM '222222222222'
+     OR jsonb_typeof(certificate2#>'{items,0,headId}') IS DISTINCT FROM 'number'
+     OR certificate2 ? 'receiptEmail' OR certificate2 ? 'receiptMobile'
+     OR certificate2 ? 'paymentRemarks' OR certificate2 ? 'reusableAccountingLines'
+     OR certificate2->>'payerTin' IS DISTINCT FROM ''
+  THEN RAISE EXCEPTION 'RECIPIENT_CERTIFICATE_SOURCE_OR_SCOPE_FAILED'; END IF;
+  BEGIN
+    PERFORM public.taxpay_demo_received_payment_certificate(recipient2_hash,payment_id,event3);
+    RAISE EXCEPTION 'RECIPIENT_CERTIFICATE_CROSS_ALLOCATION_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  RAISE NOTICE 'M01_RECIPIENT_CERTIFICATE_EXACT_ALLOCATION_AND_CROSS_SCOPE_PASS';
   denied:=false;
   BEGIN
     PERFORM public.taxpay_demo_received_payment_notices(recipient2_hash,'ack',event3);
@@ -191,6 +213,84 @@ BEGIN
     OR (public.taxpay_demo_received_payment_notices(recipient3_hash,'list')
        ->'items'->0->>'isRead') IS DISTINCT FROM 'false'
   THEN RAISE EXCEPTION 'RECIPIENT_NOTICE_HISTORY_STATE_FAILED'; END IF;
+  -- Real authenticated RPCs use the same immutable source row and existing
+  -- confirmed account-to-TIN binding. All synthetic rows roll back.
+  -- The paired Office runner commits the parent fixture. Roll back only
+  -- certificate test identities and bindings before that capture can commit.
+  BEGIN
+  INSERT INTO auth.users(id,email,raw_user_meta_data,email_confirmed_at)
+    VALUES ('81000000-0000-4000-8000-000000000011','m01-owner@example.invalid','{}'::jsonb,now()),
+      ('81000000-0000-4000-8000-000000000012','m01-outsider@example.invalid','{}'::jsonb,now());
+  INSERT INTO public.sim_payment_users(id) VALUES ('user31'),('user32') ON CONFLICT(id) DO NOTHING;
+  INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
+    VALUES ('user31','222222222222',jsonb_build_object('tin','222222222222','taxpayerName','WS3 recipient 2')
+      || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
+        'source','sourceUpdatedAt','taxpayerStatus','tinType','tinSubtype','registeredOn','userType',
+        'localTaxpayer','previousTin','taxesCircle','taxesZone','taxesRange','district','country',
+        'registeredAddress','currentAddress','mobileNumber','emailAddress','certificateIssuedOn',
+        'certificateLastUpdatedOn','issuingOfficer','taxOfficeAddress','taxOfficePhone','lastLoginAt'
+      ]) AS fields(field)))
+    ON CONFLICT(account_id) DO UPDATE SET tin=excluded.tin,profile=excluded.profile;
+  INSERT INTO public.sim_payment_account_bindings(user_id,owner_uid,assigned_by)
+    VALUES ('user31','81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000011'),
+      ('user32','81000000-0000-4000-8000-000000000012','81000000-0000-4000-8000-000000000012');
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000011',true);
+  SET LOCAL ROLE authenticated;
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_account_received_notice_state('list')->'items') n
+     WHERE n->>'paymentId'=payment_id::text AND n->>'paymentStatus'='SIMULATED_SUCCESS' AND n->>'allocationId'='ws3-recipient-2')
+  THEN RAISE EXCEPTION 'M01_M02_M03_AUTH_STATE_CHAIN_FAILED'; END IF;
+  IF public.taxpay_account_received_payment_certificate(payment_id,event2) IS DISTINCT FROM certificate2
+  THEN RAISE EXCEPTION 'M01_AUTH_CERTIFICATE_SCOPE_MISMATCH'; END IF;
+  BEGIN
+    PERFORM public.taxpay_account_received_payment_certificate(payment_id,event3);
+    RAISE EXCEPTION 'M01_AUTH_CROSS_ALLOCATION_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000012',true);
+  BEGIN
+    PERFORM public.taxpay_account_received_payment_certificate(payment_id);
+    RAISE EXCEPTION 'M01_AUTH_OUTSIDER_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claim.sub','',true);
+    RAISE NOTICE 'M01_AUTH_M02_STATUS_M03_STATE_REAL_RPC_CHAIN_PASS';
+    RAISE EXCEPTION USING ERRCODE='Z0101', MESSAGE='M01_CERTIFICATE_FIXTURE_ROLLBACK';
+  EXCEPTION WHEN SQLSTATE 'Z0101' THEN
+    IF SQLERRM<>'M01_CERTIFICATE_FIXTURE_ROLLBACK' THEN RAISE; END IF;
+  END;
+  IF EXISTS(SELECT 1 FROM auth.users WHERE id IN ('81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000012'))
+    OR EXISTS(SELECT 1 FROM public.sim_payment_account_bindings WHERE owner_uid IN ('81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000012'))
+  THEN RAISE EXCEPTION 'M01_CERTIFICATE_FIXTURE_LEAK'; END IF;
+  RAISE NOTICE 'M01_AUTH_CERTIFICATE_FIXTURE_ISOLATION_PASS';
+  -- Independent state must retain the legacy ACK timestamp and keep old
+  -- dismissed welcome items dismissed even after Mark as unread.
+  IF (public.taxpay_demo_received_notice_state(recipient2_hash,'list')->'items'->0->>'isDismissed') IS DISTINCT FROM 'true'
+  THEN RAISE EXCEPTION 'LEGACY_ACK_DISMISSAL_NOT_PRESERVED'; END IF;
+  IF public.taxpay_demo_received_notice_state(recipient2_hash,'mark-unread',event2)
+      IS DISTINCT FROM jsonb_build_object('eventId',event2,'isRead',false,'acknowledgedAt',NULL,
+        'isDismissed',true,'dismissedAt',(ack->>'acknowledgedAt')::timestamptz)
+  THEN RAISE EXCEPTION 'NOTICE_UNREAD_RESURRECTED_DISMISSED'; END IF;
+  IF (public.taxpay_demo_received_payment_notices(recipient2_hash,'unread')->>'total')::integer<>1
+     OR (SELECT acknowledged_at FROM taxpay_guest_private.demo_received_payment_notice_ack WHERE demo_id='user2' AND event_id=event2)
+        IS DISTINCT FROM (ack->>'acknowledgedAt')::timestamptz
+  THEN RAISE EXCEPTION 'NOTICE_UNREAD_LEGACY_PROJECTION_OR_HISTORY_DRIFT'; END IF;
+  IF (public.taxpay_demo_received_notice_state(recipient2_hash,'mark-read',event2)->>'isRead') IS DISTINCT FROM 'true'
+  THEN RAISE EXCEPTION 'NOTICE_MARK_READ_FAILED'; END IF;
+  IF (public.taxpay_demo_received_notice_state(recipient3_hash,'dismiss',event3)->>'isRead') IS DISTINCT FROM 'false'
+     OR (public.taxpay_demo_received_notice_state(recipient3_hash,'list')->'items'->0->>'isDismissed') IS DISTINCT FROM 'true'
+     OR (public.taxpay_demo_received_payment_notices(recipient3_hash,'unread')->>'total')::integer<>1
+  THEN RAISE EXCEPTION 'NOTICE_DISMISS_MARKED_READ'; END IF;
+  denied:=false;
+  BEGIN
+    PERFORM public.taxpay_demo_received_notice_state(recipient2_hash,'mark-unread',event3);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM='NOTICE_NOT_FOUND' THEN denied:=true; ELSE RAISE; END IF;
+  END;
+  IF NOT denied THEN RAISE EXCEPTION 'NOTICE_STATE_CROSS_OWNER_MUTATION'; END IF;
+  IF has_function_privilege('anon','public.taxpay_demo_received_notice_state(text,text,text,integer,integer)','EXECUTE')
+    OR has_function_privilege('authenticated','public.taxpay_demo_received_notice_state(text,text,text,integer,integer)','EXECUTE')
+    OR NOT has_function_privilege('service_role','public.taxpay_demo_received_notice_state(text,text,text,integer,integer)','EXECUTE')
+  THEN RAISE EXCEPTION 'NOTICE_STATE_GRANT_DRIFT'; END IF;
+  RAISE NOTICE 'PASS: independent notice dismissal/read state, historical ACK, legacy unread, cross-owner isolation';
   IF (SELECT data FROM demo_payment.story_payments WHERE id=payment_id)
        IS DISTINCT FROM before_data
     OR (SELECT count(*) FROM demo_payment.story_payments)<>before_payment_count

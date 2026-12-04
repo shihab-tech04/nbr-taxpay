@@ -1,5 +1,6 @@
 -- Disposable PostgreSQL only: real source inserts, capability reads, rollback.
 BEGIN;
+CREATE TEMP TABLE v5_payer_history_ranking_rows (payer text, row_data jsonb) ON COMMIT DROP;
 DO $v5_payer_history$
 DECLARE
   c record; login jsonb; other_login jsonb; owner_hash text; other_hash text;
@@ -55,8 +56,12 @@ BEGIN
        OR projected->>'simulationOnly' IS DISTINCT FROM 'true'
        OR projected->'allocations' IS DISTINCT FROM jsonb_build_array(jsonb_build_object(
          'id',allocation->>'allocationId','lineNo',1,'beneficiary',c.recipient,
-         'category','ADVANCE_TAX','assessmentYear','2026-27','amountMinor',1500))
+         'category','ADVANCE_TAX','headId',121,'economicCode','64','assessmentYear','2026-27','amountMinor',1500))
     THEN RAISE EXCEPTION 'V5_PAYER_HISTORY_ALLOCATION_MISMATCH_%_%',c.payer,c.contract; END IF;
+    INSERT INTO v5_payer_history_ranking_rows(payer,row_data)
+      VALUES(c.payer,jsonb_build_object('state',projected->'state','createdAt',projected->'createdAt',
+        'allocations',(SELECT jsonb_agg(jsonb_build_object('headId',a->'headId','economicCode',a->'economicCode'))
+          FROM jsonb_array_elements(projected->'allocations') a)));
     IF EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_story1_history_page(other_hash,'payer',null,null,100))
         WHERE value->>'transactionId'=payment_id::text)
     THEN RAISE EXCEPTION 'V5_CROSS_OWNER_HISTORY_LEAK'; END IF;
@@ -70,4 +75,6 @@ BEGIN
   RAISE NOTICE 'PASS: v3/v5 payer projection, 12/13-digit aliases, saved external TIN, exact source amounts and AY, owner isolation, grants and immutable source';
 END
 $v5_payer_history$;
+SELECT 'M02_RANKING_JSON:' || jsonb_agg(jsonb_build_object('payer',payer,'rows',rows) ORDER BY payer)::text
+FROM (SELECT payer,jsonb_agg(row_data ORDER BY row_data->>'createdAt') AS rows FROM v5_payer_history_ranking_rows GROUP BY payer) groups;
 ROLLBACK;
