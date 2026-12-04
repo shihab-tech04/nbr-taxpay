@@ -80,6 +80,9 @@ jobs:
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify correction projection parsing and localization
+        run: node --import tsx --test tests/previewCorrectionDirectStatus.test.ts
+
       - name: Prepare direct PostgreSQL client
         run: |
           if ! command -v psql >/dev/null 2>&1; then
@@ -652,7 +655,18 @@ jobs:
           node tests/integration/pairedRecipientReportEdgeSql.mjs
           npm ci --prefix "$OFFICE_DIR" --no-audit --no-fund
           node tests/integration/pairedOfficeUiReadback.mjs
-          echo "PASS: current Work A composer matrix, original Taxpayer Edge/SQL, separate current Office SQL/API, same paired record in Office UI, retry and authorized readback"
+          # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
+          DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
+          DIRECT_OFFICE_SHA="308618306c73fd6cb07d17d473090d0159f551ec"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
+          git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
+          git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
+          test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
+          psql -X -v ON_ERROR_STOP=1 "$WS3_TAXPAYER_DB_URL" -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
+          psql -X -v ON_ERROR_STOP=1 "$WS3_TAXPAYER_DB_URL" -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
+          psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
+          WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 
       - name: Verify capability-bound guest reference recovery via real local Edge

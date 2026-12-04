@@ -17,7 +17,7 @@ import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import type {ChallanReceipt,CorrectionRequest} from '../../types/tax';
-import {listPreviewCorrections,submitPreviewCorrection,previewCorrectionStatus,type PreviewCorrectionRecord} from '../../services/previewCorrections';
+import {listPreviewCorrections,submitPreviewCorrection,previewCorrectionStatus,type AppliedPreviewCorrection,type PreviewCorrectionRecord} from '../../services/previewCorrections';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {getDetailedStorySessionPayments} from '../../services/story1AccountPaymentHistory';
 import {makeConfirmedReceipt} from '../../services/confirmedPaymentCertificate';
@@ -121,7 +121,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   },[disconnectedMode,demoUser?.id,historyRetry]);
   const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && r.payerTin===c.taxpayerTin));
   const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
-  type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null};
+  type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null;appliedCorrection?:AppliedPreviewCorrection|null};
   const visibleCorrections:VisibleCorrection[]=serverMode
     ?(historyOwner===ownerKey?serverRecords:[]).map(row=>({
       id:row.id,ticketNo:'SIM-CORR-'+row.id,challanNo:row.originalReference,taxpayerTin:taxpayerProfile.tin,
@@ -131,6 +131,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
       currentHeadCode:row.currentHeadCode,proposedHeadCode:row.proposedHeadCode,reason:row.reason,
       workflowStage:'MAKER_SUBMITTED' as const,simulationRecorded:true,officeSyncState:row.officeSyncState,reviewState:row.reviewState,
       approverRemarks:row.reviewReason??undefined,initiatedBy:row.initiatedBy,requestedOutcome:row.requestedOutcome,evidenceNote:row.evidenceNote,
+       appliedCorrection:row.appliedCorrection??null,
       ...(row.allocationIndex!==null?{targetAllocationIndex:row.allocationIndex}:{}),
       ...(row.allocationId?{targetAllocationId:row.allocationId}:{})
     }))
@@ -519,6 +520,16 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
               [tr('Evidence note','প্রমাণের বিবরণ'),viewed.evidenceNote],
               [tr('Review note','পর্যালোচনার মন্তব্য'),viewed.approverRemarks]
             ].filter(([,value])=>Boolean(value)).map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-xs text-taxpay-muted">{label}</dt><dd className="mt-1 text-sm">{value}</dd></div>)}</dl>
+            {viewed.appliedCorrection&&<section data-testid="approved-correction-projection" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+              <h3 className="font-semibold">{tr('Approved correction details','অনুমোদিত সংশোধনের বিবরণ')}</h3>
+              <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                {[
+                  [tr('Assessment year','করবর্ষ'),viewed.appliedCorrection.assessmentYear||'—'],
+                  [tr('Circle','সার্কেল'),viewed.appliedCorrection.circle||'—'],
+                  [tr('Payment head','কর খাত'),viewed.appliedCorrection.headCode||'—']
+                ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-xs text-taxpay-muted">{label}</dt><dd className="mt-1 text-sm">{value}</dd></div>)}
+              </dl>
+            </section>}
             {viewed.initiatedBy==='OFFICE'&&<p className="mt-3 font-semibold">{tr('Initiated by Office','অফিস থেকে শুরু হয়েছে')}</p>}
           </TaxPayModal>}
       </section>}
