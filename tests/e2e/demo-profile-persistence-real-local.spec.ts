@@ -545,7 +545,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await expect(workspace).toBeVisible();
     await expect(workspace.getByRole('combobox',{name:/Assessment year|করবর্ষ/})).toHaveValue('2023-2024');
     const row=(reference:string)=>page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:reference});
-    const form=()=>page.getByRole('dialog',{name:/^(Apply for Correction|সংশোধনের আবেদন)$/});
+    const form=()=>page.getByRole('dialog',{name:/^(Apply for correction|সংশোধনের আবেদন)$/});
     for(const reference of ['DEMO-PAY-23-01','DEMO-AIT-23-01','DEMO-ETDS-23-01']){
       await row(reference).click();
       const action=page.getByTestId('historical-detail-apply-correction');
