@@ -82,7 +82,7 @@ test('account taxpayer data is flat and recommendations do not claim liabilities
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await page.getByRole('textbox', { name: 'Password' }).fill('user1');
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -135,7 +135,7 @@ test('account beneficiary lists keep selection separate from taxpayer consent', 
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByRole('textbox',{name:'Password'}).fill('user1');
-  await page.getByRole('button',{name:'Login'}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   let dialog=page.getByRole('dialog',{name:'Pay Tax'});

@@ -52,7 +52,7 @@ test('changing from own tax to another taxpayer shows saved beneficiary lists wi
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await page.getByLabel('Password', { exact: true }).fill('user1');
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -81,7 +81,7 @@ test('own Other Tax keeps the account taxpayer without saved beneficiary control
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await page.getByLabel('Password', { exact: true }).fill('user1');
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -107,7 +107,7 @@ test('standalone payment form also recognizes an existing account session', asyn
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user3');
   await page.getByLabel('Password', { exact: true }).fill('user3');
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=guest');
   await page.getByRole('radio', { name: 'My tax liability' }).check();
   await expect(page.locator('#signed-in-account-taxpayer-card')).toContainText('3333333333333');
