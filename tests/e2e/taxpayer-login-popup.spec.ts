@@ -139,7 +139,7 @@ test('refresh keeps selected preview identity without turning URL into authentic
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user8');
   await page.getByLabel('Password',{exact:true}).fill('user8');
-  await page.getByRole('button',{name:'Login'}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.getByRole('heading',{name:'Your tax overview',exact:true})).toBeVisible();
   await page.reload();

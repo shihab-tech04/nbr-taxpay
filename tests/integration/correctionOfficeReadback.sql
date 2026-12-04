@@ -295,8 +295,8 @@ BEGIN
     PERFORM public.taxpay_correction_record_office_decision(pg_catalog.jsonb_build_object(
       'schemaVersion','1.0.0','commandType','CORRECTION_REVIEW',
       'messageId','80000000-0000-4000-8000-000000000015','requestId',v_inquiry,
-      'origin','OFFICE_SQL','action','MAKER_ACKNOWLEDGE',
-      'officerUid','80000000-0000-4000-8000-000000000024','officerRole','MAKER',
+      'origin','OFFICE_SQL','action','APPROVE',
+      'officerUid','80000000-0000-4000-8000-000000000024','officerRole','SUPER_ADMIN',
       'reason','Stale correction command must be rejected',
       'idempotencyKey','80000000-0000-4000-8000-000000000035',
       'expectedReviewState','REVIEWER_VERIFIED'));
@@ -308,8 +308,8 @@ BEGIN
     PERFORM public.taxpay_correction_record_office_decision(pg_catalog.jsonb_build_object(
       'schemaVersion','1.0.0','commandType','CORRECTION_REVIEW',
       'messageId','80000000-0000-4000-8000-000000000016','requestId','80000000-0000-4000-8000-000000000099',
-      'origin','OFFICE_SQL','action','MAKER_ACKNOWLEDGE',
-      'officerUid','80000000-0000-4000-8000-000000000024','officerRole','MAKER',
+      'origin','OFFICE_SQL','action','APPROVE',
+      'officerUid','80000000-0000-4000-8000-000000000024','officerRole','SUPER_ADMIN',
       'reason','Missing correction inquiry must be rejected',
       'idempotencyKey','80000000-0000-4000-8000-000000000036',
       'expectedReviewState','PENDING_OFFICER'));
