@@ -33,60 +33,60 @@ const defaultSlides = [
   {
     id: 'return',
     serviceCode: 'TAX_WITH_RETURN',
-    headingEn: 'Tax with Return',
+    headingEn: 'Tax with return',
     headingBn: 'রিটার্নের সঙ্গে কর',
-    mobileHeadingEn: 'Tax with Return',
+    mobileHeadingEn: 'Tax with return',
     mobileHeadingBn: 'রিটার্নের সঙ্গে কর',
     descriptionEn: 'Filing an income tax return and still have tax to pay? Make that payment here and keep its reference with your return.',
     descriptionBn: 'রিটার্ন জমা দেওয়ার সময় কর পরিশোধ বাকি আছে? এখান থেকে সেই কর দিন এবং পেমেন্টের তথ্য রিটার্নের সঙ্গে রাখুন।',
     mobileDescriptionEn: 'Pay tax due with your return.',
     mobileDescriptionBn: 'রিটার্নের বাকি কর দিন।',
-    actionEn: 'Pay Tax with Return',
+    actionEn: 'Pay tax with return',
     actionBn: 'রিটার্নের সঙ্গে কর পরিশোধ',
     image: returnTaxIllustration,
   },
   {
     id: 'advance',
     serviceCode: 'ADVANCE_TAX',
-    headingEn: 'Advance Income Tax',
+    headingEn: 'Advance income tax',
     headingBn: 'অগ্রিম আয়কর',
-    mobileHeadingEn: 'Advance Income Tax',
+    mobileHeadingEn: 'Advance income tax',
     mobileHeadingBn: 'অগ্রিম আয়কর',
     descriptionEn: 'Making an advance income tax payment? Select the assessment year, enter the amount and review the details before paying.',
     descriptionBn: 'অগ্রিম আয়কর দিতে চান? করবর্ষ ও টাকার পরিমাণ নির্বাচন করে পরিশোধের আগে তথ্য মিলিয়ে নিন।',
     mobileDescriptionEn: 'Pay ahead for your tax year.',
     mobileDescriptionBn: 'করবর্ষ বেছে অগ্রিম কর দিন।',
-    actionEn: 'Pay Advance Income Tax',
+    actionEn: 'Pay advance income tax',
     actionBn: 'অগ্রিম আয়কর পরিশোধ',
     image: advanceTaxIllustration,
   },
   {
     id: 'withholding',
     serviceCode: 'SOURCE_TAX_DEPOSIT',
-    headingEn: 'Source Tax Deposit (TDS/TCS)',
+    headingEn: 'Source tax deposit (TDS/TCS)',
     headingBn: 'উৎসে কর জমা (টিডিএস/টিসিএস)',
-    mobileHeadingEn: 'Source Tax (TDS/TCS)',
+    mobileHeadingEn: 'Source tax (TDS/TCS)',
     mobileHeadingBn: 'উৎসে কর জমা',
     descriptionEn: 'Deducted tax from a salary or supplier bill, or collected tax on a transaction? Deposit that tax under the applicable payment category.',
     descriptionBn: 'বেতন বা সরবরাহকারীর বিল থেকে কর কেটেছেন, কিংবা কোনো লেনদেনে কর আদায় করেছেন? প্রযোজ্য খাতে সেই কর জমা দিন।',
     mobileDescriptionEn: 'Deposit tax deducted at source.',
     mobileDescriptionBn: 'উৎসে কাটা বা আদায় করা কর দিন।',
-    actionEn: 'Deposit Source Tax',
+    actionEn: 'Deposit source tax',
     actionBn: 'উৎসে কর জমা দিন',
     image: withholdingTaxIllustration,
   },
   {
     id: 'travel',
     serviceCode: 'TRAVEL_TAX',
-    headingEn: 'Travel Tax',
+    headingEn: 'Travel tax',
     headingBn: 'ভ্রমণ কর',
-    mobileHeadingEn: 'Travel Tax',
+    mobileHeadingEn: 'Travel tax',
     mobileHeadingBn: 'ভ্রমণ কর',
     descriptionEn: 'Travelling abroad? Choose the journey details and enter passenger information to check and pay the applicable travel tax.',
     descriptionBn: 'বিদেশ ভ্রমণ করছেন? ভ্রমণ ও যাত্রীর তথ্য দিয়ে প্রযোজ্য ভ্রমণ কর যাচাই করে পরিশোধ করুন।',
     mobileDescriptionEn: 'Check travel tax before departure.',
     mobileDescriptionBn: 'ভ্রমণের কর যাচাই ও পরিশোধ করুন।',
-    actionEn: 'Pay Travel Tax',
+    actionEn: 'Pay travel tax',
     actionBn: 'ভ্রমণ কর পরিশোধ',
     image: travelTaxIllustration,
   },
@@ -173,7 +173,7 @@ function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth
  * Applies to live CMS, cached publication, and unavailable-banner paths. */
 function incomeTaxHeroAction(action: string | undefined, bn: boolean): string {
   const value = action?.trim();
-  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax')) {
+  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax' || value === 'Pay income tax' || value === 'Pay Income Tax')) {
     return bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax';
   }
   return action!;
@@ -429,6 +429,10 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
           aria-label={bn ? 'পরের স্লাইড' : 'Next slide'}><ChevronRight size={18} aria-hidden="true"/></button>
       </div>
     );
+    const validHex = (value: string | null | undefined) =>
+      typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
+    const hasPalette = (slide?: BannerSlide) => Boolean(slide && validHex(slide.backgroundColor) &&
+      validHex(slide.headingColor) && validHex(slide.bodyColor) && validHex(slide.outlineColor));
     return <div className="home2-slider2" data-testid="slider2" ref={containerRef}
       onPointerEnter={onPointerEnter}
       onPointerLeave={event => { if (event.pointerType === 'mouse') setIsHovered(false); }}
@@ -438,7 +442,8 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         role="region" aria-roledescription="carousel" tabIndex={0}
         aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
         aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন।' : 'Swipe or use the arrow keys to change banner images and colors.'}
-        data-active-slide={index} data-payment-service={current?.serviceCode}
+        data-active-slide={index} data-dragging={isSwiping} data-payment-service={current?.serviceCode}
+        data-active-palette={current?.serviceCode && hasPalette(current) ? 'image' : undefined}
         data-banner-id={current?.id} data-banner-count={slides.length} data-paused={paused}
         style={slider2Theme(current)}
         onKeyDown={onKeyDown} onPointerDown={onSwipeStart} onPointerUp={onSwipeEnd}
@@ -446,6 +451,10 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         <div className="home2-slider2__artwork" aria-hidden="true">
           {slides.map((slide, i) => <div key={slide.id} className="home2-slider2__layer"
             data-testid="slider2-artwork" data-active={i === index} data-banner-id={slide.id}
+            data-banner-service={slide.serviceCode ? slide.id : 'intro'}
+            data-banner-kind={slide.serviceCode ? 'service' : 'intro'}
+            data-fixed-left="true"
+            data-banner-palette={hasPalette(slide) ? 'image' : undefined}
             data-payment-service={slide.serviceCode} style={slider2Theme(slide)}>
             <BannerPicture key={slide.id + ':' + slide.image + ':' + (slide.mobileImage || '')}
               slide={slide} visible={i === index}
@@ -455,7 +464,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         </div>
         <div className="home2-slider2__copy" data-testid="home2-hero-copy">
           <div data-testid="home2-primary-slide" className="home2-slider2__content">
-            <h1>{slides.length ? <>
+            <h1 id="public-home-title">{slides.length ? <>
               <span className="home2-slider2__desktop-copy">{heading}</span>
               <span className="home2-slider2__mobile-copy">{mobileHeading}</span>
             </> : normalizeHeading('')}</h1>

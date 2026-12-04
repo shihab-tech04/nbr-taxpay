@@ -12,7 +12,7 @@ const labels:Record<AccountActivityType,{en:string;bn:string}>={
 const routeLabels:Record<string,{en:string;bn:string}>={
   en:{en:'English',bn:'ইংরেজি'},bn:{en:'Bangla',bn:'বাংলা'},
   user_guide:{en:'User guide',bn:'ব্যবহার নির্দেশিকা'},
-  secure_workspace:{en:'Sign-in',bn:'সাইন-ইন'},
+  secure_workspace:{en:'Login',bn:'লগইন'},
   head_catalogue:{en:'Tax heads',bn:'কর খাত'},
   guest:{en:'Payment services',bn:'পেমেন্ট সেবা'},guestwh:{en:'Withholding tax',bn:'উৎসে কর'},
   travel:{en:'Travel tax',bn:'ভ্রমণ কর'},verify:{en:'Verify payment',bn:'পেমেন্ট যাচাই'},
@@ -20,14 +20,14 @@ const routeLabels:Record<string,{en:string;bn:string}>={
   taxpayer_home:{en:'Taxpayer home',bn:'করদাতা হোম'},dashboard:{en:'Dashboard',bn:'ড্যাশবোর্ড'},
   wizard:{en:'Payment form',bn:'পেমেন্ট ফর্ম'},history:{en:'Payment history',bn:'পেমেন্ট ইতিহাস'},
   payment_details:{en:'Payment details',bn:'পেমেন্টের বিবরণ'},ledger:{en:'Tax ledger',bn:'কর হিসাব'},
-  journey:{en:'Tax Journey',bn:'কর যাত্রা'},certificates:{en:'Certificates',bn:'সনদপত্র'},
+  journey:{en:'Tax journey',bn:'কর যাত্রা'},certificates:{en:'Certificates',bn:'সনদপত্র'},
   corrections:{en:'Corrections',bn:'সংশোধন'},notifications:{en:'Notifications',bn:'বিজ্ঞপ্তি'},
   payment_notifications:{en:'Payment notifications',bn:'পেমেন্ট বিজ্ঞপ্তি'},
   account_notifications:{en:'Account notifications',bn:'অ্যাকাউন্টের বিজ্ঞপ্তি'},
   account_profile:{en:'Profile',bn:'প্রোফাইল'},account_settings:{en:'Profile settings',bn:'প্রোফাইল সেটিংস'},
   manage_authorization:{en:'Manage authorization',bn:'অনুমোদন পরিচালনা'},
   beneficiaries:{en:'Beneficiaries',bn:'উপকারভোগী'},services:{en:'Services',bn:'সেবা'},
-  taxpayer_login:{en:'Taxpayer sign-in',bn:'করদাতার সাইন-ইন'},office_login:{en:'Office sign-in',bn:'অফিস সাইন-ইন'},
+  taxpayer_login:{en:'Taxpayer login',bn:'করদাতার লগইন'},office_login:{en:'Office login',bn:'অফিস লগইন'},
   ontology:{en:'Tax terms',bn:'কর বিষয়ক শব্দ'},glossary:{en:'Glossary',bn:'শব্দকোষ'},
   guidance:{en:'Tax guidance',bn:'কর নির্দেশনা'}
 };

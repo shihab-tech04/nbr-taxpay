@@ -5,7 +5,7 @@ import { formatCurrency } from '../../services/numberFormat';
 import { beneficiaryFinalTagLabel, type BeneficiaryRelation } from '../../services/beneficiaryTags';
 import { MASTER_PAYMENT_HEADS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { groupReceiptAllocations } from '../../services/receiptAllocationGroups';
-import { formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { classifySourceHeadReference, formatSourceHeadSection } from '../../data/v11SourceHeads';
 import type { ChallanReceipt, Language } from '../../types/tax';
 type GiftDetails = {doneeName:string;doneeTin:string;relationship:string;giftAmount:number;giftDate:string;description:string;remarks:string};
 interface Props {receipt:ChallanReceipt;language:Language;giftSimulationDetails?:GiftDetails;simulationServiceName?:string}
@@ -36,7 +36,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
     tax: 'কর (টাকা)', penalty: 'জরিমানা', surcharge: 'সারচার্জ', interest: 'সুদ', total: 'মোট (টাকা)', grandTotal: 'মোট অর্থ:',
     noAgentEntitlement: 'এজেন্টের স্বয়ংক্রিয় ক্রেডিট নয়; কর কর্তনগ্রহীতার অধিকার আলাদাভাবে যাচাই করতে হবে।'
   } : {
-    back: 'Back to records', print: 'Print certificate', export: 'Download', payAgain: 'Pay Again', applyCorrection: 'Apply for Correction',
+    back: 'Back to records', print: 'Print certificate', export: 'Download', payAgain: 'Pay again', applyCorrection: 'Apply for correction',
     title: 'Sohojkor — Payment details',
     challan: 'Payment reference', token: 'Token number', timestamp: 'Date and time', copy: 'Copy reference',
     payerDetails: 'Payer and taxpayer details', payer: 'Payer name', tin: 'e-TIN', year: 'Assessment year', service: 'Payment service',
@@ -107,8 +107,8 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                     {group.items.length > 1 && <div className="mt-2 text-xs font-semibold text-taxpay-dark">{labels.taxpayerSubtotal}: {formatCurrency(group.totalMinor / 100, language)}</div>}
                   </td>}
                   <td className="receipt-view__allocation-service text-slate-800">{bn ? item.paymentServiceBn : item.paymentServiceEn}{item.economicCode && (() => {
-                    const formatted = formatSourceHeadSection(item.economicCode);
-                    return <small className="receipt-view__allocation-code">{/^sec\.\s/i.test(formatted) ? formatted : `${bn ? 'অর্থনৈতিক কোড' : 'Economic code'}: ${formatted}`}</small>;
+                    const cls = classifySourceHeadReference(item.economicCode, 'economic-code');
+                    return <small className="receipt-view__allocation-code">{cls.kind === 'accounting-code' ? `${bn ? 'অর্থনৈতিক কোড' : 'Economic code'}: ${cls.formatted}` : cls.formatted}</small>;
                   })()}</td>
                   <td className="receipt-view__allocation-year">{item.assessmentYear}</td>
                   <td className="receipt-view__allocation-amount font-mono-plex font-bold text-slate-900">{formatCurrency(item.amountMinor / 100, language)}</td>
@@ -168,7 +168,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
         </div>
 
         {receipt.isSimulatedDemo && giftSimulationDetails && <section className="gift-tax-sample-receipt" data-testid="gift-tax-sample-receipt">
-          <h3 className="receipt-view__section-title">{bn ? 'দানকরের বিবরণ' : 'Gift Tax details'}</h3>
+          <h3 className="receipt-view__section-title">{bn ? 'দানকরের বিবরণ' : 'Gift tax details'}</h3>
           <dl className="gift-tax-sample-receipt__fields">
             <div><dt>{bn ? 'মাধ্যম (কলাম ২)' : 'Through (Column 2)'}</dt><dd>{giftSimulationDetails.doneeName} · {maskTinForDisplay(giftSimulationDetails.doneeTin)}</dd></div>
             <div><dt>{bn ? 'যার পক্ষে (কলাম ৩)' : 'On Behalf Of (Column 3)'}</dt><dd>{receipt.payerName} · {maskTinForDisplay(receipt.payerTin)}</dd></div>
@@ -261,7 +261,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
         </div>
 
         {receipt.travelDetails && <section className="receipt-view__breakdown" data-testid="travel-family-challan">
-          <h3 className="receipt-view__section-title">{bn ? 'যাত্রীভিত্তিক ভ্রমণ কর' : 'Passenger-wise Travel Tax'}</h3>
+          <h3 className="receipt-view__section-title">{bn ? 'যাত্রীভিত্তিক ভ্রমণ কর' : 'Passenger-wise travel tax'}</h3>
           <div className="receipt-view__table">
             <table className="receipt-view__financial-table" aria-label={bn ? 'এক চালানে সব যাত্রীর কর' : 'All passengers in one challan'}>
               <thead><tr>
@@ -276,7 +276,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                 <td>{item.age ?? item.ageBand}{typeof item.age === 'number' && item.age <= 5 && <p className="receipt-view__summary-subtitle">{bn ? 'বয়সভিত্তিক করছাড়; যাচাই সাপেক্ষে' : 'Age-based exemption; subject to verification'}</p>}</td>
                 <td>{formatCurrency(item.amount, language)}</td>
               </tr>)}</tbody>
-              <tfoot><tr><th scope="row" colSpan={3}>{bn ? 'সর্বমোট ভ্রমণ কর' : 'Combined Travel Tax'}</th>
+              <tfoot><tr><th scope="row" colSpan={3}>{bn ? 'সর্বমোট ভ্রমণ কর' : 'Combined travel tax'}</th>
                 <td>{formatCurrency(receipt.totalAmount, language)}</td></tr></tfoot>
             </table>
           </div>
@@ -284,7 +284,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
             <div><dt>{bn ? 'যাত্রার মাধ্যম' : 'Travel mode'}</dt><dd>{receipt.travelDetails.mode === 'LAND' ? (bn ? 'স্থলপথে' : 'Land') : (bn ? 'নৌপথে' : 'Water')}</dd></div>
             <div><dt>{bn ? 'যাত্রা বন্দর' : 'Departure port'}</dt><dd>{receipt.travelDetails.departurePort}</dd></div>
             <div><dt>{bn ? 'গন্তব্য ও তারিখ' : 'Destination and date'}</dt><dd>{receipt.travelDetails.destination} · {receipt.travelDetails.travelDate}</dd></div>
-            <div><dt>{bn ? 'অর্থনৈতিক কোড' : 'Economic code'}</dt><dd>{receipt.travelDetails.economicCode}</dd></div>
+            <div><dt>{bn ? 'অর্থনৈতিক কোড' : 'Economic code'}</dt><dd>{formatSourceHeadSection(receipt.travelDetails.economicCode, 'economic-code')}</dd></div>
           </dl>
           <p className="receipt-view__summary-subtitle">{bn
             ? 'এই সংরক্ষিত রেকর্ড সরকারি A-Challan ইস্যু বা ট্রেজারি নিষ্পত্তির প্রমাণ নয়।'
@@ -302,7 +302,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                 <article key={idx} className="p-3 space-y-3">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-700">{labels.headCode}</p>
-                    <p className="break-all font-mono-plex text-xs font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode)}</p>
+                    <p className="break-all font-mono-plex text-xs font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode, 'economic-code')}</p>
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold leading-snug text-slate-900">{itemName(item)}</h4>
@@ -340,7 +340,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                 {receipt.items.map((item, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/50">
                     <td className="px-3 py-2 font-mono-plex text-emerald-900 font-medium whitespace-nowrap">
-                      {formatSourceHeadSection(item.economicCode)}
+                      {formatSourceHeadSection(item.economicCode, 'economic-code')}
                     </td>
                     <td className="px-3 py-2 text-slate-800">
                       <div className="font-medium">

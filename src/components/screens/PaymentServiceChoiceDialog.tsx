@@ -41,7 +41,7 @@ type TopLevelService = 'TAX_WITH_RETURN' | 'OTHER_TAX';
 
 /** Only two services appear at entry. The original service IDs stay intact underneath. */
 export const TAXPAY_ENTRY_CHOICES = [
-  { id: 'TAX_WITH_RETURN', Icon: FileCheck2, en: 'Tax with Return', bn: 'রিটার্নসহ কর', detailEn: 'Section 173', detailBn: 'ধারা ১৭৩' },
+  { id: 'TAX_WITH_RETURN', Icon: FileCheck2, en: 'Tax with return', bn: 'রিটার্নসহ কর', detailEn: 'Section 173', detailBn: 'ধারা ১৭৩' },
   { id: 'OTHER_TAX', Icon: WalletCards, en: 'Other Tax', bn: 'অন্যান্য কর', detailEn: 'Other tax payments.', detailBn: 'অন্যান্য কর পরিশোধ।' }
 ] as const;
 
@@ -186,7 +186,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   const stages = travelJourney
     ? travelTaxModalStages(language)
     : unifiedEntry
-      ? [tr('Taxpayer Information', 'করদাতার তথ্য'), tr('Payment Head', 'কর পরিশোধের খাত'), tr('Final Preview', 'চূড়ান্ত পর্যালোচনা')]
+      ? [tr('Taxpayer information', 'করদাতার তথ্য'), tr('Payment head', 'কর পরিশোধের খাত'), tr('Final preview', 'চূড়ান্ত পর্যালোচনা')]
       : [tr('Taxpayer details', 'করদাতার তথ্য'), tr('Purpose & amount', 'খাত ও পরিমাণ'), tr('Payment channel', 'পেমেন্ট চ্যানেল'), tr('Confirmation', 'নিশ্চিতকরণ')];
   const shortStages = travelJourney
     ? [tr('Passenger', 'যাত্রী'), tr('Travel', 'ভ্রমণ'), tr('Preview', 'পর্যালোচনা')]
@@ -252,9 +252,9 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   return (
     <TaxPayModal
       title={view === 'login' || view === 'entry'
-        ? tr('Login to your sohojkor account', `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন`)
+        ? tr('Login to your sohojkor account', `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন`)
         : view === 'payment' && stage === 4
-        ? resultView !== 'result' ? tr('Payment Certificate', 'পেমেন্ট সনদ')
+        ? resultView !== 'result' ? tr('Payment certificate', 'পেমেন্ট সনদ')
           : tr('Payment result', 'পেমেন্টের ফলাফল')
         : view === 'payment' && unifiedEntry && checkoutOpen ? tr('Payment channel', 'পেমেন্ট চ্যানেল')
         : view === 'payment' && travelJourney && stage === 4 ? tr('Payment result','পেমেন্টের ফলাফল')
@@ -264,8 +264,8 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
       progress={view === 'payment' && !(unifiedEntry && (stage === 4 || checkoutOpen)) && !(travelJourney && (stage === 4 || travelCheckoutOpen)) ? {
         current: stage, total: unifiedEntry || travelJourney ? 3 : 4, label: tr('Steps', 'ধাপ'),
         subtitle: unifiedEntry
-          ? (useAccount ? tr('Signed-in Payment', 'সাইন-ইন পেমেন্ট') : tr('Walk-in Payment', 'ওয়াক-ইন পেমেন্ট'))
-          : travelJourney ? (useAccount ? tr('Signed-in Payment','সাইন-ইন পেমেন্ট') : tr('Walk-in Payment','ওয়াক-ইন পেমেন্ট'))
+          ? (useAccount ? tr('Logged-in payment', 'লগইন পেমেন্ট') : tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট'))
+          : travelJourney ? (useAccount ? tr('Logged-in payment','লগইন পেমেন্ট') : tr('Walk-in payment','ওয়াক-ইন পেমেন্ট'))
           : chosenService && payerForSelf !== null
           ? `${tr(chosenService.en, chosenService.bn)} › ${payerForSelf ? tr('My Tax Liability', 'আমার করদায়') : tr('Facilitate another taxpayer’s payment', 'অন্য করদাতার কর পরিশোধে সহায়তা করুন')}`
           : undefined } : undefined}
@@ -333,7 +333,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
             : <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} paymentEntryLabel />}
             <div className="taxpay-unified-entry__divider" aria-hidden="true"><span />{tr('OR', 'অথবা')}<span /></div>
             <button type="button" className="taxpay-unified-entry__walkin" disabled={entrySignInPending} onClick={() => beginUnifiedPayment(false)}>
-              {tr('Walk-in Payment', 'ওয়াক-ইন পেমেন্ট')} <ArrowRight size={18} aria-hidden="true" />
+              {tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট')} <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
         ) : (
@@ -375,7 +375,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
         </>}
         {view === 'entry' ? (
           showSignedInEntry
-            ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Continue using your signed-in account, or choose Walk-in Payment.', 'সাইন-ইন করা অ্যাকাউন্ট অথবা ওয়াক-ইন পেমেন্ট বেছে নিন।')}</div>
+            ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Continue using your logged-in account, or choose Walk-in payment.', 'লগইন করা অ্যাকাউন্ট অথবা ওয়াক-ইন পেমেন্ট বেছে নিন।')}</div>
             : <TaxpayerLoginDialog embedded preservePaymentJourney emailReturnTo="taxpayer_home"
                 onClose={requestClose} onValidityChange={setLoginReady}
                 onSignInPendingChange={setEntrySignInPending} onSuccess={() => beginUnifiedPayment(true)} />
@@ -403,7 +403,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
            <h3 ref={payerHeadingRef} tabIndex={-1} id="tax-service-choice-question" className="tax-service-choice__payer-focus">{tr('Whose tax liability are you settling?', 'আপনি কার করদায় পরিশোধ করছেন?')}</h3>
            <div className="tax-service-choice__grid tax-service-choice__payer-grid" role="group" aria-label={tr('Taxpayer relationship', 'করদাতার সঙ্গে সম্পর্ক')}>
              {[
-               { own: true, Icon: UserRound, en: 'My Tax Liability', bn: 'আমার করদায়', detailEn: 'Pay tax for myself.', detailBn: 'নিজের কর পরিশোধ করুন।' },
+               { own: true, Icon: UserRound, en: 'My tax liability', bn: 'আমার করদায়', detailEn: 'Pay tax for myself.', detailBn: 'নিজের কর পরিশোধ করুন।' },
                { own: false, Icon: UsersRound, en: 'Facilitate another taxpayer’s payment', bn: 'অন্য করদাতার কর পরিশোধে সহায়তা করুন', detailEn: 'Pay on behalf of another taxpayer.', detailBn: 'অন্য করদাতার পক্ষে কর পরিশোধ করুন।' }
              ].map(({ own, Icon, en, bn: bangla, detailEn, detailBn }) => (
                <button type="button" key={String(own)} aria-pressed={payerForSelf === own}
@@ -437,8 +437,8 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
                    <h3 id="tax-service-access-heading" className="tax-service-choice__entry-heading">{tr('How would you like to continue?', 'কীভাবে এগিয়ে যেতে চান?')}</h3>
                    <div className="tax-service-choice__access-options" role="group" aria-labelledby="tax-service-access-heading">
                      {[
-                       { id: 'account' as const, Icon: UserRound, en: 'Sign-in Payment', bn: 'সাইন-ইন পেমেন্ট', detailEn: 'Use your account details and records.', detailBn: 'অ্যাকাউন্টের তথ্য ও রেকর্ড ব্যবহার করুন।' },
-                       { id: 'guest' as const, Icon: WalletCards, en: 'Walk-in Payment', bn: 'ওয়াক-ইন পেমেন্ট', detailEn: 'Enter your details and make this payment.', detailBn: 'আপনার তথ্য দিয়ে এই কর পরিশোধ করুন।' },
+                       { id: 'account' as const, Icon: UserRound, en: 'Login payment', bn: 'লগইন পেমেন্ট', detailEn: 'Use your account details and records.', detailBn: 'অ্যাকাউন্টের তথ্য ও রেকর্ড ব্যবহার করুন।' },
+                       { id: 'guest' as const, Icon: WalletCards, en: 'Walk-in payment', bn: 'ওয়াক-ইন পেমেন্ট', detailEn: 'Enter your details and make this payment.', detailBn: 'আপনার তথ্য দিয়ে এই কর পরিশোধ করুন।' },
                      ].map(({ id, Icon, en, bn: bangla, detailEn, detailBn }) => (
                        <button type="button" key={id} className="tax-service-choice__access-option"
                          aria-pressed={selectedAccess === id} data-payment-access={id.toUpperCase()}

@@ -64,10 +64,10 @@ test('secure workspace email sign-in sends only a real Supabase OTP request, nev
   await page.goto('/?action=secure_workspace');
   await page.getByRole('textbox', { name: 'Email address' }).fill('test-identity@example.invalid');
   await page.getByRole('button', { name: 'Email login link', exact:true }).click();
-  await expect(page.getByRole('status').last()).toContainText('Check your email for the secure sign-in link.');
-  await expect(page.getByRole('button', {name:'Verify code and Login',exact:true})).toBeDisabled();
+  await expect(page.getByRole('status').last()).toContainText('Check your email for the secure login link.');
+  await expect(page.getByRole('button', {name:'Verify code and login',exact:true})).toBeDisabled();
   expect(sent).toBe(1);
-  await expect(page.getByText('Signed-in application user')).toHaveCount(0);
+  await expect(page.getByText('Logged-in application user')).toHaveCount(0);
 });
 
 test('secure workspace fails closed when email sign-in network request fails', async ({ page }) => {
@@ -75,8 +75,8 @@ test('secure workspace fails closed when email sign-in network request fails', a
   await page.goto('/?action=secure_workspace');
   await page.getByRole('textbox', { name: 'Email address' }).fill('offline@example.invalid');
   await page.getByRole('button', { name: 'Email login link', exact:true }).click();
-  await expect(page.getByRole('status').last()).toContainText(/sign-in|Sign-in|service unavailable/);
-  await expect(page.getByText('Signed-in application user')).toHaveCount(0);
+  await expect(page.getByRole('status').last()).toContainText(/login|Login|service unavailable/);
+  await expect(page.getByText('Logged-in application user')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Email login link', exact:true })).toBeEnabled();
 });
 
@@ -92,7 +92,7 @@ test('secure workspace starts without a presumed legal AY and remains usable on 
   expect(main!.x + main!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 2);
   await page.getByRole('button', { name: 'বাংলা' }).click();
   await expect(page.getByRole('heading', { name: 'নিরাপদ করবৃত্ত ওয়ার্কস্পেস' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'সাইন ইন লিংক পাঠান' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'লগইন লিংক পাঠান' })).toBeVisible();
 });
 
 test('legacy help URL uses the current guide and cannot offer unverified calculated payments', async ({ page }) => {

@@ -146,7 +146,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       if(stillActive()&&busyRef.current===notice.eventId){busyRef.current=null;setBusy(null);}
     }
   };
-  if(!enabled)return context==='activity'?<section className="rounded-xl border border-taxpay-border bg-white p-4" data-testid="recipient-activity-payments" aria-label={tr('Received Payments','প্রাপ্ত পেমেন্ট')}><p role="status">{tr('Received payment records are unavailable for this account.','এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।')}</p></section>:null;
+  if(!enabled)return context==='activity'?<section className="rounded-xl border border-taxpay-border bg-white p-4" data-testid="recipient-activity-payments" aria-label={tr('Received payments','প্রাপ্ত পেমেন্ট')}><p role="status">{tr('Received payment records are unavailable for this account.','এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।')}</p></section>:null;
   const current=state.owner===owner?state:{owner,status:'loading' as const,rows:[]};
   const notifications=context==='notifications';
   const projection=notifications?null:projectRecipientPaymentActivity(current.rows,assessmentYear);
@@ -278,7 +278,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       footer={<div className="flex flex-wrap justify-end gap-2"><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>setDetail(null)}>{tr('Close','বন্ধ করুন')}</button>
         {(independentState||!selected.isRead)&&<button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>void acknowledge(selected,!selected.isRead)}>{busy===selected.eventId?tr('Confirming…','নিশ্চিত করা হচ্ছে…'):selected.isRead?tr('Mark as unread','অপঠিত করুন'):tr('Mark as read','পঠিত করুন')}</button>}
         <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>{setDetail(null);openCase(selected,'CORRECTION_REVIEW');}}>{tr('Request correction','সংশোধনের অনুরোধ')}</button>
-        <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-white" onClick={()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');}}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button></div>}>
+        <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-white" onClick={()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');}}>{tr('Report payment','পেমেন্ট রিপোর্ট করুন')}</button></div>}>
       <ReceivedPaymentNoticeDetails notice={selected} language={language}/><p className="mt-3 text-sm">{tr('Payment head','পেমেন্ট খাত')}: {receivedPaymentHeadLabel(selected,language)}</p>{reportStatus(selected)}{ackError&&<p role="alert" className="text-sm text-taxpay-error">{ackError}</p>}
     </TaxPayModal>}
   </section>;

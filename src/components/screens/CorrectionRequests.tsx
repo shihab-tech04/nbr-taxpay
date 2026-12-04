@@ -292,7 +292,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   </UiButton>;
   return (
     <div className={embedded||historyOnly ? 'w-full min-w-0 space-y-4' : 'max-w-4xl mx-auto space-y-6 pb-12'}>
-      {!embedded && !historyOnly && <TaxpayerPageHeading title={tr('Tax Payment Challan Correction Requests','কর পরিশোধের চালান সংশোধনের আবেদন')}
+      {!embedded && !historyOnly && <TaxpayerPageHeading title={tr('Tax payment challan correction requests','কর পরিশোধের চালান সংশোধনের আবেদন')}
         description={tr('Request a change to the assessment year, tax circle or payment head.','করবর্ষ, সার্কেল বা কর খাত সংশোধনের আবেদন করুন।')} />}
       {!embedded && activityTabs && <TaxpayerActivityTabs />}
       {!historyOnly&&<div className={embedded ? 'w-full min-w-0' : 'bg-white border border-slate-200 rounded-xl p-6 shadow-sm'}>
@@ -316,7 +316,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         )}
 
         {/* New Correction Form */}
-        {localCorrectionRequested&&!localCorrectionSelection?<p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{tr('The selected received payment is no longer available in this demo account. Return to Received Payments and reopen it.','এই ডেমো অ্যাকাউন্টে নির্বাচিত প্রাপ্ত পেমেন্টটি আর পাওয়া যাচ্ছে না। প্রাপ্ত পেমেন্টে ফিরে গিয়ে আবার খুলুন।')}</p>
+        {localCorrectionRequested&&!localCorrectionSelection?<p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{tr('The selected received payment is no longer available in this demo account. Return to Received payments and reopen it.','এই ডেমো অ্যাকাউন্টে নির্বাচিত প্রাপ্ত পেমেন্টটি আর পাওয়া যাচ্ছে না। প্রাপ্ত পেমেন্টে ফিরে গিয়ে আবার খুলুন।')}</p>
            :serverMode&&receiptPhase==='loading'&&!selectedHistorical?<p role="status" className="text-sm">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>
            :serverMode&&receiptPhase==='error'&&!selectedHistorical&&!visibleHistorical.length?<div role="alert" className="space-y-2 text-sm"><p>{tr('Payment records could not be loaded.','পেমেন্ট রেকর্ড লোড করা যায়নি।')}</p><UiButton variant="outline" type="button" onClick={()=>setReceiptRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>
           :(visibleReceipts.length||visibleHistorical.length) ? <form id={formId} onSubmit={handleSubmit} className="space-y-3 text-sm" aria-busy={busy} data-testid="correction-request-form">
@@ -370,7 +370,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
             </label>}
             <div>
               <label htmlFor="correction-current-year" className="block font-semibold text-slate-700 mb-1">
-                {tr('Current Assessment Year','বর্তমান করবর্ষ')}
+                {tr('Current assessment year','বর্তমান করবর্ষ')}
               </label>
               <input
                 id="correction-current-year"
@@ -382,7 +382,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
 
             <div>
               <label htmlFor="correction-proposed-year" className="block font-semibold text-taxpay-dark mb-1">
-                {tr('Proposed Correct Assessment Year','প্রস্তাবিত সঠিক করবর্ষ')}
+                {tr('Proposed correct assessment year','প্রস্তাবিত সঠিক করবর্ষ')}
               </label>
               <select
                 id="correction-proposed-year"
@@ -442,9 +442,9 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                 onChange={(e) => setProposedHeadCode(e.target.value)}
                 className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm">
                 {serverMode&&<option value="">{tr("No change","পরিবর্তন নেই")}</option>}
-                {!serverMode&&currentHeadCode&&!MASTER_PAYMENT_HEADS.some(head=>head.status!=='BLOCKED'&&head.economicCode===currentHeadCode)&&<option value={currentHeadCode}>{formatSourceHeadSection(currentHeadCode)}</option>}
+                {!serverMode&&currentHeadCode&&!MASTER_PAYMENT_HEADS.some(head=>head.status!=='BLOCKED'&&head.economicCode===currentHeadCode)&&<option value={currentHeadCode}>{formatSourceHeadSection(currentHeadCode, 'source-section')}</option>}
                 {MASTER_PAYMENT_HEADS.filter(head => head.status !== 'BLOCKED').map(head => (
-                  <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode)} — {language==='bn'?head.nameBn:head.nameEn}</option>
+                  <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode, 'source-section')} — {language==='bn'?head.nameBn:head.nameEn}</option>
                 ))}
               </select>
             </div>

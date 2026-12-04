@@ -25,7 +25,7 @@ return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb
   <div className="relative mt-4"><SearchPanel c={c} onSearch={onSearch} /></div>
 </Tile><div className="home2-v2-type space-y-3"><Tile delay={140} className="px-1 pt-4 pb-1"><h2 id="features-title" className="text-[22px] leading-tight font-bold tracking-[-0.025em]">{c.section.title}</h2></Tile>
 <div className="grid grid-cols-2 gap-3"><Tile delay={180} className="col-span-2">
-<button onClick={open('pay')} className={"home2-press relative block w-full overflow-hidden bg-[#a5bce1] p-5 text-left " + surface}>
+<button data-benefit="payments" onClick={open('pay')} className={"home2-press relative block w-full overflow-hidden bg-[#a5bce1] p-5 text-left " + surface}>
  <LineArt name="wallet" accent="#cad8ef" className="absolute top-4 right-4 size-20 text-[#162d53]" />
  <div data-testid="home2-all-payments-copy" className="relative min-h-20 pr-20">
  <h3 className="relative flex items-center gap-1.5 text-[20px] leading-tight font-bold tracking-[-0.02em]">{f.all.title} <ArrowUpRight className="size-4 text-[#162d53]/50" /></h3>
@@ -34,16 +34,16 @@ return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb
  <div className="relative mt-3 flex flex-wrap gap-1.5">{f.all.chips.map(x=><span key={x} className="rounded-md bg-white/70 px-2 py-0.5 text-[11.5px] font-medium">{x}</span>)}</div>
  <ol className="relative mt-4 grid grid-cols-3 gap-1.5">{f.all.steps.map((step,i)=><li key={step} className="rounded-xl bg-white/75 p-2.5"><span className="grid size-5 place-items-center rounded-full bg-[#162d53] text-[10px] font-bold text-white">{i+1}</span><span className="mt-2 text-[11.5px] block leading-tight font-semibold">{step}</span></li>)}</ol>
  </button></Tile>
- <Tile delay={220} className="row-span-2"><button onClick={open('history')} className={"home2-press relative flex h-full w-full flex-col overflow-hidden bg-[#e3ddd4] p-4 text-left " + surface}>
+ <Tile delay={220} className="row-span-2"><button data-benefit="history" onClick={open('history')} className={"home2-press relative flex h-full w-full flex-col overflow-hidden bg-[#e3ddd4] p-4 text-left " + surface}>
  <LineArt name="receipts" accent="#cfc6b9" className="-mt-1 -ml-1 size-14 text-[#162d53]" />
 
  <h3 className="mt-2.5 text-[15px] leading-tight font-bold tracking-[-0.015em]">{f.history.title}</h3><p className="mt-1 text-[11.5px] leading-snug text-[#3e4b62]">{f.history.body}</p>
  <HistoryRecordInfo history={f.history} compact /></button></Tile>
- <MiniTile delay={260} art="certificate" title={f.certs.title} body={f.certs.short} onClick={open('certificates')} tone="bg-[#cecfeb]" accent="#b0b1dc" />
-<MiniTile delay={300} art="edit" title={f.corrections.title} body={f.corrections.short} onClick={open('corrections')} tone="bg-[#e3d2d4]" accent="#cfb5b9" />
-<MiniTile delay={340} art="repeat" title={f.again.title} body={f.again.short} onClick={open('again')} tone="bg-[#cce4eb]" accent="#acd0dc" />
-<MiniTile delay={380} art="folder" title={f.drafts.title} body={f.drafts.short} onClick={open('drafts')} tone="bg-[#d5e6d4]" accent="#bad4b9" />
- <Tile delay={420} className="col-span-2"><button onClick={open('security')} className={"home2-press relative flex w-full items-center gap-3 overflow-hidden bg-[#cad8ef] p-4 text-left " + surface}><LineArt name="shield" accent="#a5bce1" className="size-12 shrink-0 text-[#162d53]" /><div className="min-w-0 flex-1"><h3 className="text-[14.5px] leading-tight font-bold">{f.secure.title}</h3><p className="mt-0.5 text-[12px] leading-snug text-[#3e4b62]">{f.secure.body}</p></div><ChevronRight className="size-4 shrink-0 text-[#5d697e]" /></button></Tile><Tile delay={460} className="col-span-2"><div className={"relative overflow-hidden bg-[#cce4eb] p-5 " + surface}>
+ <MiniTile benefit="certificates" delay={260} art="certificate" title={f.certs.title} body={f.certs.short} onClick={open('certificates')} tone="bg-[#cecfeb]" accent="#b0b1dc" />
+<MiniTile benefit="corrections" delay={300} art="edit" title={f.corrections.title} body={f.corrections.short} onClick={open('corrections')} tone="bg-[#e3d2d4]" accent="#cfb5b9" />
+<MiniTile benefit="pay-again" delay={340} art="repeat" title={f.again.title} body={f.again.short} onClick={open('again')} tone="bg-[#cce4eb]" accent="#acd0dc" />
+<MiniTile benefit="saved-drafts" delay={380} art="folder" title={f.drafts.title} body={f.drafts.short} onClick={open('drafts')} tone="bg-[#d5e6d4]" accent="#bad4b9" />
+ <Tile delay={420} className="col-span-2"><button data-benefit="security" onClick={open('security')} className={"home2-press relative flex w-full items-center gap-3 overflow-hidden bg-[#cad8ef] p-4 text-left " + surface}><LineArt name="shield" accent="#a5bce1" className="size-12 shrink-0 text-[#162d53]" /><div className="min-w-0 flex-1"><h3 className="text-[14.5px] leading-tight font-bold">{f.secure.title}</h3><p className="mt-0.5 text-[12px] leading-snug text-[#3e4b62]">{f.secure.body}</p></div><ChevronRight className="size-4 shrink-0 text-[#5d697e]" /></button></Tile><Tile delay={460} className="col-span-2"><div className={"relative overflow-hidden bg-[#cce4eb] p-5 " + surface}>
  <LineArt name="guide" accent="#acd0dc" className="absolute top-4 right-4 size-14 text-[#162d53]" />
  <div className="relative pr-16"><h3 className="text-[16px] leading-tight font-bold tracking-[-0.015em]">{c.help.title}</h3><p className="mt-1 text-[12.5px] leading-snug text-[#3e4b62]">{c.help.body}</p></div>
  <div className="relative mt-4 grid grid-cols-2 gap-2">
@@ -55,9 +55,9 @@ return <div className="mx-auto min-h-screen w-full max-w-[430px] bg-[#f4f6fa] pb
 <footer role="contentinfo" className="flex flex-col items-center gap-2 pt-4 pb-1 text-center"><Logo /><p className="text-[11.5px] text-[#5d697e]">{c.footer.tagline} · {c.footer.copyright}</p>
 </footer></div></section>
 <nav aria-label={c.nav.home} className="home2-v2-type fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] border-t border-[#dfe5ee] bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"><div className="flex min-h-[58px] items-center justify-around"><NavItem icon={House} label={c.nav.home} active onClick={open('home')} /><NavItem icon={Wallet} label={c.payTax} onClick={open('pay')} wide /><NavItem icon={CircleHelp} label={c.nav.guideShort} onClick={open('guide')} /><NavItem icon={ShieldAlert} label={c.nav.report} onClick={open('report')} /><Home2HelpMenu c={c} onAction={onAction} triggerClass="flex min-w-14 flex-col items-center gap-1 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold text-[#5d697e]"><span className="grid h-7 w-11 place-items-center rounded-full"><MessageCircle className="size-[19px]" strokeWidth={1.8} aria-hidden /></span>{c.nav.help}</Home2HelpMenu></div></nav></div>}
-type TileProps = { art: LineArtName; title: string; body: string; onClick: () => void; tone: string; accent: string; delay: number }
-function MiniTile({art,title,body,onClick,tone,accent,delay}:TileProps){
- return <Tile delay={delay}><button onClick={onClick} className={"home2-press relative flex h-full w-full flex-col overflow-hidden p-4 text-left "+surface+" "+tone}>
+type TileProps = { benefit: string; art: LineArtName; title: string; body: string; onClick: () => void; tone: string; accent: string; delay: number }
+function MiniTile({benefit,art,title,body,onClick,tone,accent,delay}:TileProps){
+ return <Tile delay={delay}><button data-benefit={benefit} onClick={onClick} className={"home2-press relative flex h-full w-full flex-col overflow-hidden p-4 text-left "+surface+" "+tone}>
  <div className="flex items-start justify-between"><LineArt name={art} accent={accent} className="-mt-1 -ml-1 size-12 text-[#162d53]" /><ArrowUpRight className="size-4 text-[#5d697e] " /></div>
  <h3 className="mt-2.5 text-[14px] leading-tight font-bold tracking-[-0.01em]">{title}</h3><p className="mt-0.5 text-[11.5px] text-[#3e4b62]">{body}</p></button></Tile>
 }

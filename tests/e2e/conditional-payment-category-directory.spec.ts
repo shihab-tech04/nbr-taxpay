@@ -4,7 +4,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 320, height: 740 
   test('Walk-in payment keeps seven fixed categories, no history suggestions, responsive ' + viewport.width + 'px', async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/?action=landing&lang=en');
-    await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+    await page.locator('[data-benefit="payments"]').click();
     const modal = page.getByRole('dialog', { name: 'Pay Tax' });
     await modal.getByRole('button', { name: 'Walk-in Payment' }).click();
 

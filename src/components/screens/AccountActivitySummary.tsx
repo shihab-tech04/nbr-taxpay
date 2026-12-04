@@ -132,9 +132,9 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     ? new Set(completedTransactions.filter(row=>row.participantView!=='beneficiary')
         .map(row=>row.transactionId)).size : null;
   const items=[
-    {id:'completed',label:tr('Completed Payments','সম্পন্ন পেমেন্ট'),count:completedCount,route:'history' as const},
-    {id:'drafts',label:tr('Saved Drafts','সংরক্ষিত খসড়া'),count:visible.counts?.drafts??null,route:'secure_workspace' as const},
-    {id:'corrections',label:tr('Correction Requests','সংশোধনের আবেদন'),count:visible.counts?.correctionInquiries??null,route:'corrections' as const}
+    {id:'completed',label:tr('Completed payments','সম্পন্ন পেমেন্ট'),count:completedCount,route:'history' as const},
+    {id:'drafts',label:tr('Saved drafts','সংরক্ষিত খসড়া'),count:visible.counts?.drafts??null,route:'secure_workspace' as const},
+    {id:'corrections',label:tr('Correction requests','সংশোধনের আবেদন'),count:visible.counts?.correctionInquiries??null,route:'corrections' as const}
   ];
   const filteredRecentTransactions=yearTransactions.filter(transaction=>
     recentService==='all'||transaction.allocations.some(allocation=>allocation.category===recentService));
@@ -194,7 +194,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
   };
   const shortcutItems=[
     {route:'history' as const,label:tr('Payment history','পেমেন্টের ইতিহাস')},
-    {route:'journey' as const,label:tr('My Tax Journey','আমার কর যাত্রা')},
+    {route:'journey' as const,label:tr('My tax journey','আমার কর যাত্রা')},
     {route:'ledger' as const,label:tr('Tax ledger','কর লেজার')},
     {route:'certificates' as const,label:tr('Certificates & documents','সনদ ও নথি')},
     {route:'corrections' as const,label:tr('Corrections','সংশোধন')},
@@ -218,7 +218,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
         <h2 id="taxpay-owner-workflow-title" className="text-base font-semibold text-taxpay-text">
           {tr('My account activity', 'আমার অ্যাকাউন্টের কার্যক্রম')}
         </h2>
-        <p className="mt-1 text-sm font-medium text-taxpay-text">{accountName||maskedAccountEmail||tr('Signed-in application account','সাইন-ইন করা অ্যাপ অ্যাকাউন্ট')}</p>
+        <p className="mt-1 text-sm font-medium text-taxpay-text">{accountName||maskedAccountEmail||tr('Logged-in application account','লগইন করা অ্যাপ অ্যাকাউন্ট')}</p>
         <p className="text-xs text-taxpay-muted">{profileDescription}</p>
       </div>
       <div className="flex flex-wrap gap-2">

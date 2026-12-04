@@ -1067,7 +1067,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
       }}>
       {allCalculated && totalAmount === 0
         ? tr('Finish no-tax review', 'করবিহীন পর্যালোচনা শেষ করুন')
-        : tr('Make Payment','পেমেন্ট করুন')}<ArrowRight size={17} aria-hidden="true"/>
+        : tr('Make payment','পেমেন্ট করুন')}<ArrowRight size={17} aria-hidden="true"/>
     </button>
   ) : step === 2 ? (
     <button type="button" className="travel-flow__primary" disabled={!canSubmit} onClick={() => {
@@ -1144,8 +1144,8 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
         {!embedded && <h1 className="travel-flow__standalone-title">{tr('Travel tax', 'ভ্রমণ কর')}</h1>}
         {!embedded && <nav className="travel-flow__steps" aria-label={tr('Travel tax steps', 'ভ্রমণ করের ধাপ')}>
           {[
-            tr('Passenger Information','যাত্রীর তথ্য'), tr('Travel Details','ভ্রমণের তথ্য'),
-            tr('Final Preview','চূড়ান্ত পর্যালোচনা'),
+            tr('Passenger information','যাত্রীর তথ্য'), tr('Travel details','ভ্রমণের তথ্য'),
+            tr('Final preview','চূড়ান্ত পর্যালোচনা'),
           ].map((name, idx) => (
             <button key={name} type="button" disabled={idx > step || !!createdReceipt}
               className={'travel-flow__step' + (idx === step ? ' travel-flow__step--current' : '')}
@@ -1297,7 +1297,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
 
           {step === 2 && !checkoutOpen && (!createdReceipt || receiptReviewOpen) && (
             <section className="payment-review payment-review--unified-v5 travel-flow__unified-preview"
-              data-testid="travel-unified-final-preview" aria-label={tr('Final Preview','চূড়ান্ত পর্যালোচনা')}>
+              data-testid="travel-unified-final-preview" aria-label={tr('Final preview','চূড়ান্ত পর্যালোচনা')}>
               <div className="payment-review__main">
                 <PaymentReviewDetails language={language} headingId="travel-unified-review-title" testId="travel-payment-details" actions={!createdReceipt && <div className="unified-v3-review__actions">
                       <button type="button" onClick={() => stepTo(0)}><Pencil size={14} aria-hidden="true"/>
@@ -1335,7 +1335,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
                           <td>{tr('Not available','পাওয়া যায়নি')}</td>
                         </tr>
                         <tr>
-                          <th scope="row">{tr('Assessment Year','করবর্ষ')}</th>
+                          <th scope="row">{tr('Assessment year','করবর্ষ')}</th>
                           <td>{TRAVEL_TAX_YEAR}</td>
                         </tr>
                       </tbody>

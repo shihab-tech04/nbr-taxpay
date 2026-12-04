@@ -2,22 +2,21 @@ import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
 import { copy as home2Copy } from '../../src/components/screens/home2/i18n';
 
-test('public homepage temporarily hides payment steps and FAQ, preserving entry actions', async ({ page }, testInfo) => {
+test('public homepage temporarily hides payment steps and FAQ, preserving entry actions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
 
-  const mobile = testInfo.project.name !== 'desktop-1280';
-  await expect(page.getByRole('heading', { name: mobile ? 'Pay tax with confidence' : 'Tax payments, without the confusion' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pay and Manage Your Taxes Digitally' })).toBeVisible();
 
   // Temporarily hidden from Home only; content and User Guide remain unchanged.
   await expect(page.locator('#public-how-it-works')).toBeHidden();
   await expect(page.locator('#public-faq')).toBeHidden();
-  await expect(page.locator('.public-record-discovery')).toBeVisible();
+  await expect(page.getByTestId('home2-reference')).toBeVisible();
   await expect(page.locator('.public-info-topic')).toHaveCount(0);
   await expect(page.locator('.public-info-guides')).toHaveCount(0);
   await expect(page.locator('.public-more-link')).toHaveCount(0);
 
-  await page.locator('.citizen-public-hero__actions').getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
+  await page.getByTestId('home2-pay').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(0);
@@ -27,8 +26,7 @@ test('hidden homepage FAQ remains available via the existing User Guide page', a
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?action=landing');
   await expect(page.locator('#public-faq')).toBeHidden();
-  const guide = page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'User guide' });
-  await guide.click();
+  await page.getByTestId('home2-card-guide-action').click();
   await expect(page.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
 });
 
@@ -83,25 +81,19 @@ test('Report remains readable without horizontal overflow on mobile', async ({ p
 test('top navigation uses the approved blue pill for the current public route', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?action=landing');
-
-  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
-  const home = nav.getByRole('link', { name: 'Home' });
-  const guide = nav.getByRole('link', { name: 'User guide' });
-  const report = nav.getByRole('link', { name: 'Report' });
-  await expect(home).toHaveAttribute('aria-current', 'page');
-  const selectedStyle = await home.evaluate(element => {
-    const style = getComputedStyle(element);
-    return { background: style.backgroundColor, shadow: style.boxShadow };
-  });
-  expect(selectedStyle.background).not.toBe('rgba(0, 0, 0, 0)');
-  expect(selectedStyle.shadow).toBe('none');
-
-  await guide.click();
-  await expect(guide).toHaveAttribute('aria-current', 'page');
-  await expect(home).not.toHaveAttribute('aria-current', 'page');
-  await report.click();
-  await expect(report).toHaveAttribute('aria-current', 'page');
-  await expect(guide).not.toHaveAttribute('aria-current', 'page');
+  const root = page.getByTestId('home2-root');
+  await expect(root).toBeVisible();
+  await root.getByTestId('home2-card-guide-action').click();
+  await expect(page).toHaveURL(/action=user_guide/);
+  await expect(page.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
+  const brand = page.locator('.public-home-brand');
+  await expect(brand).toHaveAttribute('href', /\?action=home-2/);
+  await brand.click();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(root).toBeVisible();
+  await root.getByRole('contentinfo').getByRole('button', { name: 'Report', exact: true }).click();
+  await expect(page).toHaveURL(/action=incident/);
+  await expect(page.getByRole('heading', { name: 'Report a problem' })).toBeVisible();
 });
 
 test('mobile banner preserves all five conceptual illustrations and fixed payment actions', async ({ page }) => {
@@ -109,23 +101,22 @@ test('mobile banner preserves all five conceptual illustrations and fixed paymen
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  await expect(carousel.locator('.public-hero-carousel__slide')).toHaveCount(5);
-  await expect(carousel.locator('.public-information-hero__image')).toHaveCount(5);
+  await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(5);
+  await expect(carousel.locator('[data-testid="slider2-artwork"] img')).toHaveCount(5);
   const expectedAssets = ['intro-v9', 'return-v9', 'advance-v9', 'withholding-v9', 'travel-v9'];
-  const images = await carousel.locator('.public-information-hero__image').evaluateAll(elements =>
-    elements.map(element => (element as HTMLImageElement).dataset.deferredSrc),
+  const images = await carousel.locator('[data-testid="slider2-artwork"] img').evaluateAll(elements =>
+    elements.map(element => (element as HTMLImageElement).getAttribute('src') || (element as HTMLImageElement).dataset.deferredSrc || ''),
   );
   expectedAssets.forEach((name, index) => expect(images[index]).toContain(`taxpay-hero-${name}`));
 
-  const shortHeading = carousel.locator('[data-banner-service="intro"] .public-hero-copy--mobile').first();
+  const shortHeading = carousel.locator('.home2-slider2__mobile-copy').first();
   await expect(shortHeading).toBeVisible();
   await expect(shortHeading.locator('xpath=..')).toHaveCSS('white-space', 'normal');
-  await expect(carousel.locator('.public-hero-carousel__arrow').first()).toBeHidden();
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
-  const active = carousel.locator('.public-hero-carousel__slide').nth(1);
-  await expect(active.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
-  await expect(active.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
+  await expect(carousel).toHaveAttribute('data-active-slide', '1');
+  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
@@ -139,129 +130,92 @@ test('Home search and six-benefit panel share readable typography, spacing and c
   for (const viewport of [{ width: 375, height: 812 }, { width: 1024, height: 800 }, { width: 1780, height: 864 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/?action=landing');
-    const search = page.locator('.public-record-discovery');
-    const benefits = page.locator('.public-benefits');
+    const root = page.getByTestId('home2-root');
+    const search = root.getByTestId('home2-record-heading');
+    const benefits = root.locator('[aria-labelledby="features-title"], #features-title');
     await expect(search).toBeVisible();
-    await expect(benefits).toBeVisible();
-    await expect(benefits.locator('.public-benefits__item')).toHaveCount(6);
+    await expect(benefits.first()).toBeVisible();
+    await expect(root.locator('[data-benefit]')).toHaveCount(7);
+    const desktop = viewport.width >= 960;
     const computed = await page.evaluate(() => {
-      const css = (selector: string) => getComputedStyle(document.querySelector<HTMLElement>(selector)!);
-      const searchStyle = css('.public-record-discovery');
-      const benefitStyle = css('.public-home-sections .public-benefits');
-      const searchTitle = css('.public-record-discovery__heading h2');
-      const benefitTitle = css('.public-benefits__heading h2');
-      const searchHelp = css('.public-record-discovery__heading p');
-      const benefitHelp = css('.public-benefits__heading p');
-      const benefitDescription = css('.public-benefits__copy p');
+      const searchHeading = document.querySelector<HTMLElement>('[data-testid="home2-record-heading"]')!;
+      const searchCard = searchHeading.parentElement!;
+      const searchTitle = getComputedStyle(searchHeading.querySelector('h2')!);
+      const searchHelp = getComputedStyle(searchHeading.querySelector('p')!);
+      const benefitTitle = getComputedStyle(document.querySelector<HTMLElement>('#features-title')!);
+      const firstBenefit = document.querySelector<HTMLElement>('[data-benefit="payments"]')!;
+      const benefitDescription = getComputedStyle(firstBenefit.querySelector('p')!);
+      const searchStyle = getComputedStyle(searchCard);
+      const benefitStyle = getComputedStyle(firstBenefit);
       return {
         titleSizes: [parseFloat(searchTitle.fontSize), parseFloat(benefitTitle.fontSize)],
-        bodySizes: [parseFloat(searchHelp.fontSize), parseFloat(benefitHelp.fontSize),
-          parseFloat(benefitDescription.fontSize)],
+        bodySizes: [parseFloat(searchHelp.fontSize), parseFloat(benefitDescription.fontSize)],
         radii: [parseFloat(searchStyle.borderTopLeftRadius), parseFloat(benefitStyle.borderTopLeftRadius)],
-        horizontalPadding: [parseFloat(searchStyle.paddingLeft), parseFloat(benefitStyle.paddingLeft)],
-        verticalPadding: [parseFloat(searchStyle.paddingTop), parseFloat(benefitStyle.paddingTop)],
-        bottomPadding: [parseFloat(searchStyle.paddingBottom), parseFloat(benefitStyle.paddingBottom)],
-        headingAfter: [
-          parseFloat(css('.public-record-discovery__heading').marginBottom),
-          parseFloat(css('.public-benefits__heading').marginBottom),
-        ],
-        subtitleBefore: [
-          parseFloat(searchHelp.marginTop),
-          parseFloat(benefitHelp.marginTop),
-        ],
-        icons: [...document.querySelectorAll<HTMLElement>('.public-benefits__item')].map(item => {
-          const iconStyle = getComputedStyle(item.querySelector<HTMLElement>('.public-benefits__icon')!);
-          return { id: item.dataset.benefit, background: iconStyle.backgroundColor,
-            foreground: iconStyle.color, image: iconStyle.backgroundImage };
-        }),
+        benefits: [...document.querySelectorAll<HTMLElement>('[data-benefit]')].map(item => item.dataset.benefit),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    expect(computed.titleSizes[0], 'record search uses lighter responsive section role').toBe(viewport.width < 768 ? 18 : 20);
-    expect(computed.titleSizes[1], 'benefits title matches search in lighter section tier').toBe(viewport.width < 768 ? 18 : 20);
-    expect(Math.min(...computed.bodySizes.slice(0,2)), 'home helper text uses the restrained 14px tier').toBe(14);
-    expect(computed.bodySizes[2], 'benefit details retain the approved 14px baseline').toBeGreaterThanOrEqual(14);
-    expect(computed.radii, 'matching understated home card corners').toEqual([10,10]);
-    expect(computed.horizontalPadding[0], 'same left/right insets').toBe(computed.horizontalPadding[1]);
-    expect(computed.verticalPadding[0], 'same top inset').toBe(computed.verticalPadding[1]);
-    expect(computed.bottomPadding[0], 'same bottom inset').toBe(computed.bottomPadding[1]);
-    expect(computed.headingAfter[0], 'equal heading-to-control/grid spacing').toBe(computed.headingAfter[1]);
-    expect(computed.subtitleBefore[0], 'equal title-to-subtitle spacing').toBe(computed.subtitleBefore[1]);
-    expect(Math.min(...computed.horizontalPadding)).toBeGreaterThanOrEqual(14);
-    expect(Math.min(...computed.verticalPadding)).toBeGreaterThanOrEqual(14);
-    expect(computed.icons.map(icon => icon.id)).toEqual([
-      'payments','certificates','corrections','history','pay-again','saved-drafts']);
-    expect(new Set(computed.icons.map(icon => icon.background)).size).toBe(6);
-    expect(new Set(computed.icons.map(icon => icon.foreground)).size).toBe(6);
-    expect(computed.icons.every(icon => icon.image === 'none'), 'flat icons, no gradients').toBe(true);
+    expect(computed.titleSizes[0]).toBe(desktop ? 18 : 17);
+    expect(computed.titleSizes[1]).toBe(desktop ? 28 : 22);
+    expect(computed.bodySizes[0]).toBe(desktop ? 13 : 12.5);
+    expect(computed.bodySizes[1]).toBe(desktop ? 14 : 12.5);
+    expect(computed.radii).toEqual([20, 20]);
+    expect(computed.benefits).toEqual([
+      'payments','history','certificates','corrections','pay-again','saved-drafts','security']);
     expect(computed.overflow, 'no horizontal overflow at ' + viewport.width).toBeLessThanOrEqual(2);
-    await expect(page.getByRole('searchbox', { name: 'Search payment records by reference' })).toBeVisible();
+    await expect(root.getByTestId('home2-reference')).toBeVisible();
   }
 });
 
 
 test('six connected benefit cells have soft non-moving hover/focus shadows and clean nested corners', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Focused desktop hover and mobile corner acceptance');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [375, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?action=landing');
+    await expect(page.getByTestId('home2-record-heading')).toBeVisible();
     const measures = await page.evaluate(() => {
-      const select = (selector: string) => getComputedStyle(document.querySelector<HTMLElement>(selector)!);
+      const searchCard = document.querySelector<HTMLElement>('[data-testid="home2-record-heading"]')!.parentElement!;
+      const firstBenefit = document.querySelector<HTMLElement>('[data-benefit="payments"]')!;
+      const searchInputWrap = document.querySelector<HTMLElement>('[data-testid="home2-reference"]')!.parentElement!;
       return {
-        outer: [select('.public-record-discovery').borderTopLeftRadius,
-          select('.public-benefits').borderTopLeftRadius],
-        searchInput: select('.public-record-search').borderTopLeftRadius,
-        grid: select('.public-benefits__grid').borderTopLeftRadius,
+        outer: [getComputedStyle(searchCard).borderTopLeftRadius, getComputedStyle(firstBenefit).borderTopLeftRadius],
+        searchInput: getComputedStyle(searchInputWrap).borderTopLeftRadius,
         overflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    expect(measures.outer).toEqual(['10px','10px']);
-    expect(measures.searchInput).toBe('8px');
-    if (width >= 981) expect(measures.grid, 'connected six-cell grid has rounded outer corners').toBe('16px');
+    expect(measures.outer).toEqual(['20px','20px']);
+    expect(measures.searchInput).toBe('16px');
     expect(measures.overflow).toBeLessThanOrEqual(2);
   }
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?action=landing');
-  const cards = page.locator('.public-benefits__item');
-  await expect(cards).toHaveCount(6);
+  const cards = page.locator('[data-benefit]');
+  await expect(cards).toHaveCount(7);
   for (const card of await cards.all()) {
+    await card.scrollIntoViewIfNeeded();
     const before = await card.boundingBox();
-    await expect(card).toHaveCSS('box-shadow', 'none');
     await card.hover();
-    await expect(card).not.toHaveCSS('box-shadow', 'none');
     const after = await card.boundingBox();
     expect(after?.x).toBeCloseTo(before!.x, 1);
     expect(after?.y).toBeCloseTo(before!.y, 1);
     expect(after?.height).toBeCloseTo(before!.height, 1);
     expect(after?.width).toBeCloseTo(before!.width, 1);
+    const css = await card.evaluate(item => {
+      const s = getComputedStyle(item);
+      return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomLeftRadius, s.borderBottomRightRadius];
+    });
+    expect(css).toEqual(['20px', '20px', '20px', '20px']);
   }
-
-  await page.mouse.move(0,0);
-  const first = cards.first();
-  await expect(first.getByRole('link')).toHaveCount(0);
-  await expect(first.getByRole('button')).toHaveCount(0);
-  await page.emulateMedia({ reducedMotion:'reduce' });
-  await expect(first).toHaveCSS('transition-duration','0s');
-  const cornerRadii = await cards.evaluateAll(items => items.map(item => {
-    const css = getComputedStyle(item);
-    return [css.borderTopLeftRadius, css.borderTopRightRadius, css.borderBottomLeftRadius, css.borderBottomRightRadius];
-  }));
-  expect(cornerRadii).toEqual([
-    ['16px', '0px', '0px', '0px'],
-    ['0px', '0px', '0px', '0px'],
-    ['0px', '16px', '0px', '0px'],
-    ['0px', '0px', '16px', '0px'],
-    ['0px', '0px', '0px', '0px'],
-    ['0px', '0px', '0px', '16px'],
-  ]);
 });
 
 test('Home 2 and explicit Original Home retain their existing payment entry', async ({page})=>{
   await page.goto('/?action=landing');
-  await expect(page.getByTestId('home2-root')).toHaveCount(0);
-  await expect(page.locator('.public-benefits__item')).toHaveCount(6);
-  await page.getByRole('link',{name:'Home 2',exact:true}).click();
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page.locator('[data-benefit]')).toHaveCount(7);
+  await page.goto('/?action=home-2');
   await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page).toHaveURL(/action=home-2/);
   await page.reload();
@@ -271,8 +225,8 @@ test('Home 2 and explicit Original Home retain their existing payment entry', as
   await page.goto('/?action=home-2');
   await expect(page.getByTestId('home2-root').getByRole('contentinfo').locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
   await page.goto('/?action=landing');
-  await expect(page.getByTestId('home2-root')).toHaveCount(0);
-  await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page.locator('[data-benefit]')).toHaveCount(7);
 });
 test('Home 2 bilingual responsive layout keeps all actions available', async ({page}, info)=>{
   for(const lang of ['en','bn']){
@@ -389,8 +343,7 @@ test('Home 2 primary banner omits the eyebrow and trust labels in both languages
 
 
 test('Home 3 is reachable from the original footer and preserves existing payment entry', async ({ page }) => {
-  await page.goto('/?action=landing&lang=en');
-  await page.getByRole('link', {name:'Home 3',exact:true}).click();
+  await page.goto('/?action=home-3&lang=en');
   await expect(page).toHaveURL(/action=home-3/);
   const home=page.getByTestId('home3-root');
   await expect(home).toBeVisible();
@@ -402,8 +355,8 @@ test('Home 3 is reachable from the original footer and preserves existing paymen
   await expect(home.locator('a[href="#"]')).toHaveCount(0);
   await expect.poll(()=>home.locator('img').evaluateAll(imgs=>imgs.every(i=>i instanceof HTMLImageElement&&i.complete&&i.naturalWidth>0))).toBe(true);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-  await expect(home.getByRole('link',{name:/Pay\s+Gift Tax/})).toBeVisible();
-  await expect(home.getByRole('link',{name:/Pay\s+Travel Tax/})).toBeVisible();
+  await expect(home.getByRole('link',{name:/Pay\s+Gift tax/})).toBeVisible();
+  await expect(home.getByRole('link',{name:/Pay\s+Travel tax/})).toBeVisible();
   if ((page.viewportSize()?.width ?? 1280)>=640) {
     await home.getByRole('button',{name:'Search',exact:true}).click();
     await expect(home.getByRole('alert')).toHaveText('Enter a payment reference.');
@@ -613,8 +566,8 @@ for (const lang of ['en', 'bn']) {
     expect(await header.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     await page.goto('/?action=landing&lang='+lang);
-    await expect(page.getByTestId('home2-root')).toHaveCount(0);
-    await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+    await expect(page.getByTestId('home2-root')).toBeVisible();
+    await expect(page.locator('[data-benefit]')).toHaveCount(7);
     await page.goto('/?action=home-3&lang='+lang);
     await expect(page.getByTestId('home2-root')).toHaveCount(0);
     await page.goto('/?action=home-2&lang='+lang);

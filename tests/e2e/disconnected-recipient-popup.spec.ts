@@ -97,7 +97,7 @@ for(const language of ['en','bn'] as const){
   await expect(card).not.toContainText(formatRecipientCompletedMinor(98765n,language));
   await expect(card).not.toContainText('WS04-POPUP-INITIATED-001');
 
-  await card.getByRole('button',{name:bn?'সনদ দেখুন':'View Certificate',exact:true}).click();
+  await card.getByRole('button',{name:bn?'সনদ দেখুন':'View certificate',exact:true}).click();
   const certificate=page.getByRole('dialog').filter({has:page.getByTestId('payment-certificate-document')});
   await expect(certificate).toBeVisible();
   const certificateDocument=certificate.getByTestId('payment-certificate-document');
@@ -114,17 +114,17 @@ for(const language of ['en','bn'] as const){
   expect(pdfPath).toBeTruthy();
   expect((await readFile(pdfPath!)).subarray(0,5).toString('ascii')).toBe('%PDF-');
   await expect(certificate.getByRole('button',{name:bn?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
-  await expect(certificate.getByRole('button',{name:bn?'আবার পরিশোধ':'Pay Again',exact:true})).toHaveCount(0);
-  await expect(certificate.getByRole('button',{name:bn?'সংশোধনের আবেদন':'Apply for Correction',exact:true})).toBeVisible();
+  await expect(certificate.getByRole('button',{name:bn?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
+  await expect(certificate.getByRole('button',{name:bn?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
 
-  await certificate.getByRole('button',{name:bn?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true}).click();
+  await certificate.getByRole('button',{name:bn?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true}).click();
   await expect(page).toHaveURL(/action=corrections/);
-  const report=page.getByRole('dialog',{name:bn?'পেমেন্ট রিপোর্ট করুন':'Report Payment'});
+  const report=page.getByRole('dialog',{name:bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'});
   await expect(report).toBeVisible();
   await expect(report).toContainText(reference);
   await expect(report.locator('dt')).toHaveText(bn
     ?['পেমেন্ট রেফারেন্স নম্বর','পেমেন্টের তারিখ ও সময়','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','যার মাধ্যমে পরিশোধ করা হয়েছে']
-    :['Payment reference number','Payment date and time','Tax type','Assessment Year','Payment amount','Facilitated by']);
+    :['Payment reference number','Payment date and time','Tax type','Assessment year','Payment amount','Facilitated by']);
   await expect(report).toContainText(bn?'পেমেন্টের অবস্থা':'Payment status');
   await expect(report).toContainText(formatCurrency(123.45,language));
   await expect(report).toContainText(getDemoUser('user1')!.nameEn);
@@ -135,7 +135,7 @@ for(const language of ['en','bn'] as const){
   if(!reasonValue)throw Error('Report reason option is missing');
   await reason.selectOption(reasonValue);
   await report.getByLabel(bn?'অতিরিক্ত বিবরণ (ঐচ্ছিক)':'Additional details (optional)').fill(caseReason);
-  await report.getByRole('button',{name:bn?'রিপোর্ট জমা দিন':'Submit Report',exact:true}).click();
+  await report.getByRole('button',{name:bn?'রিপোর্ট জমা দিন':'Submit report',exact:true}).click();
   await expect(report.getByRole('status')).toContainText(bn?'স্থানীয়ভাবে জমা হয়েছে':'Submitted locally');
   const savedStore=await page.evaluate(key=>localStorage.getItem(key),storageKey);
   if(!savedStore)throw Error('Submitted report was not stored');
@@ -173,7 +173,7 @@ for(const language of ['en','bn'] as const){
   expect(storedNotice).toMatchObject({eventId:paymentId+':'+allocationId,isRead:false,acknowledgedAt:null,isDismissed:true});
   expect(storedNotice.dismissedAt).toBeTruthy();
   await expect(page.getByTestId('received-payment-card-list')).toHaveCount(0);
-  await page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true}).click();
+  await page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received payments',exact:true}).click();
   await expect(page).toHaveURL(/action=history.*activityView=received/);
   const activity=page.getByTestId('recipient-activity-payments');
   const activityRows=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')

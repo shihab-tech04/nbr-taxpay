@@ -128,8 +128,8 @@ test('Step 2 guest form groups inputs and recalculates the right-hand summary', 
   await dialog.getByRole('checkbox', { name: /I confirm each taxpayer TIN/ }).check();
   await dialog.getByRole('button', { name: /Pay ৳ 12,000/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
-  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await dialog.getByRole('button', { name:'Payment certificate' }).click();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
   expect(page.url()).toBe(originalUrl);
 });
 test('single-head return service remains intact and Other Tax selected amounts remain readable', async ({ page }, info) => {
@@ -398,7 +398,7 @@ for (const locale of ['en', 'bn'] as const) {
     const card = modal.getByTestId('other-tax-primary-taxpayer');
     await expect(card).toBeVisible();
     await expect(modal.getByTestId('other-tax-taxpayer-list')).toHaveClass(/taxpay-taxpayer-list--single/);
-    await expect(card.getByRole('heading', { name: locale === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer Information' })).toHaveCount(0);
+    await expect(card.getByRole('heading', { name: locale === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer information' })).toHaveCount(0);
     await expect(modal.locator('.taxpay-taxpayer-list__count')).toHaveCount(0);
     await expect(modal.getByRole('heading', { name: locale === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer details', exact: true })).toHaveCount(0);
     await expect(modal.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);

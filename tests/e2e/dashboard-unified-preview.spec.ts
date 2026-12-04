@@ -56,7 +56,7 @@ for(const user of ['user2','user30'] as const){
     await expect(dashboard.getByRole('heading',{name:'Payment recipients'})).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'Payment relationships'})).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'Top beneficiaries'})).toBeVisible();
-    await expect(dashboard.getByRole('heading',{name:'My Tax Journey'})).toBeVisible();
+    await expect(dashboard.getByRole('heading',{name:'My tax journey'})).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'Follow-ups'})).toBeVisible();
     await expect(dashboard.getByText('No payment relationships yet')).toBeVisible();
     await expect(dashboard.getByText('No beneficiaries to show')).toBeVisible();

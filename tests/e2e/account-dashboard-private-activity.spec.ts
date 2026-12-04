@@ -217,7 +217,7 @@ test('verified profile shows owner-scoped activity, linked scenario allocations 
   await expect(page.getByRole('button',{name:'Review payment options'})).toHaveCount(0);
   await expect(dashboard).toContainText('Private dashboard owner');
   await expect(dashboard).toContainText('linked scenario profile user2 · Meghna Trading Ltd.');
-  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Saved Drafts');
+  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Saved drafts');
   // A beneficiary-only account has received activity but no payer-owned
   // category chart. Showing one here would incorrectly claim spending.
   await expect(dashboard.getByTestId('account-payment-category-breakdown')).toHaveCount(0);
@@ -331,7 +331,7 @@ test('completed summary and amounts count only successful payer records in the s
   await page.goto('/?action=taxpayer_home');
   const dashboard=page.getByTestId('account-workflow-summary');
   const completed=dashboard.getByTestId('account-dashboard-status-summary')
-    .getByText('Completed Payments',{exact:true}).locator('..');
+    .getByText('Completed payments',{exact:true}).locator('..');
   await expect(completed.locator('p').nth(1)).toHaveText('1');
   await dashboard.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-26');
   await expect(completed.locator('p').nth(1)).toHaveText('2');
@@ -353,7 +353,7 @@ test('beneficiary-only signed-in dashboard does not present payments made by som
   const dashboard=page.getByTestId('account-workflow-summary');
   await dashboard.getByRole('combobox',{name:'Assessment year'}).selectOption('2026-27');
   const completed=dashboard.getByTestId('account-dashboard-status-summary')
-    .getByText('Completed Payments',{exact:true}).locator('..');
+    .getByText('Completed payments',{exact:true}).locator('..');
   await expect(completed.locator('p').nth(1)).toHaveText('0');
   const totals=dashboard.getByTestId('dashboard-payment-role-totals');
   await expect(totals.getByTestId('dashboard-payer-total')).toHaveText('—');
@@ -456,7 +456,7 @@ test('linked empty account shows verified no-data guidance without fictional amo
   await expect(dashboard.getByTestId('account-payment-category-breakdown')).toHaveCount(0);
   await expect(dashboard.getByTestId('account-beneficiary-spending')).toHaveCount(0);
   await expect(dashboard.getByRole('list',{name:'Recent scenario transactions'})).toHaveCount(0);
-  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Completed Payments');
+  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Completed payments');
   await expect(dashboard.getByTestId('account-dashboard-status-summary').locator('article').first())
     .toContainText('0');
   await expect(dashboard.getByText(/৳/)).toHaveCount(0);
@@ -475,7 +475,7 @@ test('recent-activity filter preserves yearly owner totals and supplies bilingua
   const filter=account.getByTestId('dashboard-recent-service-filter');
   await expect(filter).toBeVisible();
   const parentCount=account.getByTestId('account-dashboard-status-summary');
-  await expect(parentCount).toContainText('Completed Payments');
+  await expect(parentCount).toContainText('Completed payments');
   const list=account.getByTestId('dashboard-recent-activity-list');
   await expect(list.getByRole('listitem')).toHaveCount(1);
   await expect(list).toContainText('SIM-PAY-OWNER-2026');
@@ -598,7 +598,7 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   const nav=page.getByRole('navigation',{name:'Mobile primary navigation'});
   const pay=page.getByRole('button',{name:'Pay — select payment type'});
   await expect(nav).toBeVisible();
-  for(const name of ['Overview','Activity','Tax Ledger']){
+  for(const name of ['Overview','Activity','Tax ledger']){
     await expect(nav.getByRole('button',{name,exact:true})).toBeVisible();
   }
   await expect(pay).toBeVisible();
@@ -646,8 +646,8 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   await pay.click();
   const menu=page.getByRole('menu',{name:'Payment options'});
   const payTax=menu.getByRole('menuitem',{name:'Pay Income Tax'});
-  const travel=menu.getByRole('menuitem',{name:'Travel Tax'});
-  const gift=menu.getByRole('menuitem',{name:'Gift Tax'});
+  const travel=menu.getByRole('menuitem',{name:'Travel tax'});
+  const gift=menu.getByRole('menuitem',{name:'Gift tax'});
   await expect(menu.getByRole('menuitem')).toHaveCount(3);
   await expect(payTax).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -690,7 +690,7 @@ test('F-099 correction shortcuts focus the embedded register and recover to the 
   const correction=page.locator('#dashboard-correction-requests');
   await expect(correction).toBeVisible();
   const correctionCard=account.getByTestId('account-dashboard-status-summary').locator('article').nth(2);
-  await expect(correctionCard).toContainText('Correction Requests');
+  await expect(correctionCard).toContainText('Correction requests');
   await correctionCard.getByRole('button',{name:'Open records'}).click();
   await expect(correction).toBeFocused();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -823,7 +823,7 @@ test('Phase 8 logged-in main content uses available width capped at 1300px above
   // Signing in does not constrain the already approved public home.
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/?action=landing&lang=bn');
-  await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+  await expect(page.locator('[data-benefit]')).toHaveCount(7);
   await expect(page.locator('.taxpay-citizen-shell')).not.toHaveClass(/taxpay-authenticated-content/);
   await expect(page.locator('main#main-content')).toHaveClass(/public-information-main/);
 });

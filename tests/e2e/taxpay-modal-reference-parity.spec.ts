@@ -31,9 +31,9 @@ test('the approved single modal progressively reveals all three choice groups an
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(2);
   await expect(dialog.locator('[data-payment-entry]')).toHaveCount(2);
   await expect(dialog.getByRole('heading', { name: 'How would you like to continue?' })).toBeVisible();
-  await expect(dialog.locator('[data-payment-access="ACCOUNT"]')).toContainText('Sign-in Payment');
+  await expect(dialog.locator('[data-payment-access="ACCOUNT"]')).toContainText('Login payment');
   await expect(dialog.locator('[data-payment-access="ACCOUNT"]')).toContainText('Use your account details and records.');
-  await expect(dialog.locator('[data-payment-access="GUEST"]')).toContainText('Walk-in Payment');
+  await expect(dialog.locator('[data-payment-access="GUEST"]')).toContainText('Walk-in payment');
   await expect(dialog.locator('[data-payment-access="GUEST"]')).toContainText('Enter your details and make this payment.');
   await expect(next).toBeDisabled();
   await dialog.locator('[data-payment-access="GUEST"]').click();

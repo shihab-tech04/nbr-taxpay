@@ -214,18 +214,18 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
           <div className="taxpay-bento-hero__status" role="group"
             aria-label={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}>
             <button type="button" className="taxpay-summary-metric taxpay-summary-metric--completed" onClick={()=>onNavigate('history')}>
-              <span className="taxpay-summary-metric__label"><FileCheck2 aria-hidden="true"/>{tr('Completed Payments','সম্পন্ন পেমেন্ট')}</span>
+              <span className="taxpay-summary-metric__label"><FileCheck2 aria-hidden="true"/>{tr('Completed payments','সম্পন্ন পেমেন্ট')}</span>
               <strong className="tabular-nums">{valid?rows.length:'—'}</strong>
               {noPayments&&<small>{tr('No activity','কার্যক্রম নেই')}</small>}
             </button>
             <button type="button" className="taxpay-summary-metric taxpay-summary-metric--drafts" onClick={()=>setTab('drafts')}>
-              <span className="taxpay-summary-metric__label"><FilePenLine aria-hidden="true"/>{tr('Saved Drafts','সংরক্ষিত খসড়া')}</span>
+              <span className="taxpay-summary-metric__label"><FilePenLine aria-hidden="true"/>{tr('Saved drafts','সংরক্ষিত খসড়া')}</span>
               <strong className="tabular-nums">{draftCount===null?'—':draftCount}</strong>
               {draftCount===0&&<small>{tr('No drafts','কোনো খসড়া নেই')}</small>}
             </button>
             <button type="button" className="taxpay-summary-metric taxpay-summary-metric--requests"
               onClick={()=>setTab('requests')}>
-              <span className="taxpay-summary-metric__label"><ReceiptText aria-hidden="true"/>{tr('Correction Requests','সংশোধনের আবেদন')}</span>
+              <span className="taxpay-summary-metric__label"><ReceiptText aria-hidden="true"/>{tr('Correction requests','সংশোধনের আবেদন')}</span>
               <strong className="tabular-nums">{correctionCount??"—"}</strong>
               <small>{tr('View requests','আবেদন দেখুন')}</small>
             </button>
@@ -305,7 +305,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       <div className="taxpay-bento-recent">
         <section className={panel} aria-labelledby="taxpayer-recent-activity-title">
           <div className="taxpay-unified-journey-header">
-            <h2 id="taxpayer-recent-activity-title">{tr('My Tax Journey','আমার কর যাত্রা')}</h2>
+            <h2 id="taxpayer-recent-activity-title">{tr('My tax journey','আমার কর যাত্রা')}</h2>
             {rows.length>0&&<button type="button" className="taxpay-unified-text-link" onClick={()=>onNavigate('history')}>
               {tr('View all activity','সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true"/>
             </button>}

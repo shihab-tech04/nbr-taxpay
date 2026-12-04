@@ -79,7 +79,7 @@ test('signed-in own-tax payment uses the account TIN read-only and never carries
 for (const language of ['en','bn'] as const) {
   test('public Pay Tax sign-in continues without a second access chooser ('+language+')', async ({page}) => {
     await page.goto('/?action=landing&lang='+language);
-    const active=page.locator('.public-hero-carousel__slide[aria-hidden="false"]');
+    const active=page.getByTestId('home2-desktop-hero');
     await active.getByRole('button',{name:language==='bn'?'আয়কর পরিশোধ করুন':'Pay Income Tax',exact:true}).click();
     const modal=page.getByRole('dialog',{name:language==='bn'?'কর পরিশোধ':'Pay Tax',exact:true});
     await expect(modal.locator('[data-view="entry"]')).toBeVisible();
@@ -111,7 +111,7 @@ for (const language of ['en','bn'] as const) {
       ? 'সংরক্ষিত খসড়া লোড করা যায়নি' : 'Saved drafts could not be loaded');
     await draftGate.getByRole('button',{name:language==='bn'?'নতুন কর পরিশোধ শুরু করুন':'Start new Tax payment',exact:true}).click();
     await expect(modal.locator('[data-view="payment"]')).toBeVisible();
-    await expect(modal.locator('.taxpay-modal__subtitle')).toHaveText(language==='bn'?'সাইন-ইন পেমেন্ট':'Signed-in Payment');
+    await expect(modal.locator('.taxpay-modal__subtitle')).toHaveText(language==='bn'?'লগইন পেমেন্ট':'Logged-in payment');
     expect(await page.evaluate(()=> (window as unknown as {__payTaxAccessRegression:{seen:boolean}}).__payTaxAccessRegression.seen)).toBe(false);
   });
 }

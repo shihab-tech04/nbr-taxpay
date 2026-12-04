@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ChallanReceipt } from '../src/types/tax';
 import { INITIAL_RECEIPTS } from '../src/data/mockData';
-import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../src/services/paymentCertificateModel';
+import { buildPaymentCertificateModel, canViewPaymentCertificate, formatCertificateLineReferences } from '../src/services/paymentCertificateModel';
 
 const parentId = '3f3a5de8-1f5b-45a4-8a76-87c53e72c001';
 const baseReceipt: ChallanReceipt = {
@@ -325,4 +325,65 @@ test('saved payment certificate action is offered only for a completed, reconcil
   assert.equal(canViewPaymentCertificate(sample),true);
   assert.equal(canViewPaymentCertificate({...sample}),false);
   assert.equal(buildPaymentCertificateModel({...sample}),null);
+});
+
+test('certificate line references keep accounting codes distinct from catalogue source sections across desktop/mobile', () => {
+  const unmatched = buildPaymentCertificateModel(baseReceipt);
+  assert.ok(unmatched);
+  assert.deepEqual(
+    formatCertificateLineReferences(unmatched.lines[0], 'en'),
+    ['Economic code: 1-1001-0000-1201'],
+  );
+
+  const catalogueReceipt: ChallanReceipt = {
+    ...baseReceipt,
+    items: [{
+      headId: 47,
+      economicCode: '1-1141-0025-0407',
+      headNameEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+      taxAmount: 0,
+      penaltyAmount: 50,
+      surchargeAmount: 0,
+      interestAmount: 0,
+      totalAmount: 50,
+    }],
+  };
+  const model = buildPaymentCertificateModel(catalogueReceipt);
+  assert.ok(model);
+  assert.deepEqual(
+    formatCertificateLineReferences(model.lines[0], 'en'),
+    ['Section 129', 'Economic code: 1-1141-0025-0407'],
+  );
+  assert.deepEqual(
+    formatCertificateLineReferences(model.lines[0], 'bn'),
+    ['Section 129', 'অর্থনৈতিক কোড: 1-1141-0025-0407'],
+  );
+
+  // Ambiguous catalogue codes and float artifacts stored in economicCode are never promoted to "Sec." or "Economic code".
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '64' }, 'en'), ['64']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '102' }, 'en'), ['102']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '135' }, 'en'), ['135']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50A' }, 'en'), ['50A']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50.0' }, 'en'), ['50.0']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: 'SRO214' }, 'en'), ['SRO214']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '1144102' }, 'en'), ['Economic code: 1144102']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '1144102' }, 'bn'), ['অর্থনৈতিক কোড: 1144102']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: 'UNKNOWN-999' }, 'en'), ['UNKNOWN-999']);
+  assert.deepEqual(
+    formatCertificateLineReferences({ economicCode: '1-1141-0015-0201', sectionReference: '74' }, 'en'),
+    ['Sec. 74', 'Economic code: 1-1141-0015-0201'],
+  );
+
+  // Matching text alone without matching headId must never infer a sectionReference.
+  const mismatchedHeadIdReceipt: ChallanReceipt = {
+    ...catalogueReceipt,
+    items: [{ ...catalogueReceipt.items[0], headId: 99999 }],
+  };
+  const mismatchedModel = buildPaymentCertificateModel(mismatchedHeadIdReceipt);
+  assert.ok(mismatchedModel);
+  assert.equal(mismatchedModel.lines[0].sectionReference, undefined);
+  assert.deepEqual(
+    formatCertificateLineReferences(mismatchedModel.lines[0], 'en'),
+    ['Economic code: 1-1141-0025-0407'],
+  );
 });

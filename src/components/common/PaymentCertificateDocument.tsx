@@ -6,8 +6,7 @@ import { CertificateDocumentFooter } from './CertificateDocumentFooter';
 import { UnreconciledPaymentDetails } from './UnreconciledPaymentDetails';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
-import { formatSourceHeadSection } from '../../data/v11SourceHeads';
-import { buildPaymentCertificateModel, canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel } from '../../services/paymentCertificateModel';
+import { buildPaymentCertificateModel, canViewPaymentCertificate, formatCertificateLineReferences, isValidLocalSampleCertificateModel, type PaymentCertificateModel } from '../../services/paymentCertificateModel';
 import '../../styles/payment-certificate-document.css';
 
 interface Props {
@@ -75,7 +74,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
     note: 'এই সহজকর পেমেন্ট সনদটি সংরক্ষিত পেমেন্টের তথ্য নথিভুক্ত করে। এটি সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।',
     copy: 'সনদ রেফারেন্স কপি করুন',
   } : {
-    title: model.localPreview?'Sample Payment Certificate':'Payment Certificate',
+    title: model.localPreview?'Sample payment certificate':'Payment certificate',
     certificateRef: 'Certificate reference',
     paymentRef: 'Payment reference',
     paymentDate: 'Payment date',
@@ -102,7 +101,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
     foreign: 'Foreign',
     land: 'Land',
     water: 'Water',
-    note: 'This Sohojkor Payment Certificate records the linked payment. It is not a government tax-credit certificate or proof of bank or Treasury settlement.',
+    note: 'This Sohojkor payment certificate records the linked payment. It is not a government tax-credit certificate or proof of bank or Treasury settlement.',
     copy: 'Copy certificate reference',
   };
   const jurisdiction = !model.travel && model.lines.every(line => line.recipientTin === receipt.taxpayerTin)
@@ -233,10 +232,9 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
                   </td>
                   <td>
                     <span>{bn ? line.descriptionBn : line.descriptionEn}</span>
-                    {line.economicCode && (() => {
-                      const formatted = formatSourceHeadSection(line.economicCode, true);
-                      return <span className="block font-mono-plex text-xs">{/^sec\.\s/i.test(formatted) ? formatted : `${bn?'অর্থনৈতিক কোড: ':'Economic code: '}${formatted}`}</span>;
-                    })()}
+                    {formatCertificateLineReferences(line, language).map(ref => (
+                      <span key={ref} className="block font-mono-plex text-xs">{ref}</span>
+                    ))}
                   </td>
                   <td>{line.assessmentYear ?? model.travel?.travelDate ?? '—'}</td>
                   <td className="text-right font-mono-plex font-semibold">{formatCurrency(line.amountMinor / 100, language)}</td>
@@ -271,7 +269,9 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
               <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
                 <div className="col-span-2"><dt className="text-slate-700">{labels.taxHead}</dt>
                   <dd className="mt-1 break-words font-medium text-slate-900">{bn ? line.descriptionBn : line.descriptionEn}
-                    {line.economicCode && <span className="block font-mono-plex">{formatSourceHeadSection(line.economicCode, true)}</span>}
+                    {formatCertificateLineReferences(line, language).map(ref => (
+                      <span key={ref} className="block font-mono-plex">{ref}</span>
+                    ))}
                   </dd>
                 </div>
                 <div><dt className="text-slate-700">{labels.year}</dt>

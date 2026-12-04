@@ -86,7 +86,7 @@ for(const language of ['en','bn'] as const){
   const desktopMenu=rail.getByRole('button',{name:tr('Pay Tax menu','কর পরিশোধের মেনু')});
   if(await desktopMenu.isVisible())await desktopMenu.click();
   else await page.getByRole('button',{name:tr('Pay — select payment type','কর পরিশোধের ধরন নির্বাচন')}).click();
-  await page.getByRole('menuitem',{name:tr('Gift Tax','দানকর'),exact:true}).click();
+  await page.getByRole('menuitem',{name:tr('Gift tax','দানকর'),exact:true}).click();
   const gift=page.getByTestId('gift-tax-entry-form');
   await expect(gift).toBeVisible();
   const arrival=page.waitForResponse(response=>response.url().includes('/taxpay-guest-beneficiaries')&&
@@ -105,19 +105,19 @@ for(const language of ['en','bn'] as const){
   await expect(initial).toBeVisible();
   await expect(popup.getByTestId('received-payment-card')).toHaveCount(1);
   await expect(popup).toContainText('Recorded payer');
-  const viewCertificate=popup.getByRole('button',{name:tr('View Certificate','সনদ দেখুন'),exact:true});
+  const viewCertificate=popup.getByRole('button',{name:tr('View certificate','সনদ দেখুন'),exact:true});
   await expect(viewCertificate).toBeVisible();
   await viewCertificate.click();
   let certificate=page.getByRole('dialog').filter({has:page.getByTestId('payment-certificate-document')});
   await expect(certificate).toBeVisible();
-  await expect(certificate.getByTestId('payment-certificate-document')).toContainText(tr('Sample Payment Certificate','নমুনা পেমেন্ট সনদ'));
+  await expect(certificate.getByTestId('payment-certificate-document')).toContainText(tr('Sample payment certificate','নমুনা পেমেন্ট সনদ'));
   await expect(certificate.getByTestId('payment-certificate-line-row')).toHaveCount(1);
-  await expect(certificate.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true})).toBeVisible();
+  await expect(certificate.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true})).toBeVisible();
   await expect(certificate.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true})).toBeVisible();
-  await expect(certificate.getByRole('button',{name:tr('Apply for Correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
+  await expect(certificate.getByRole('button',{name:tr('Apply for correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
   const print=certificate.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true});
   await expect(print).toHaveCount(0);
-  await expect(certificate.getByRole('button',{name:tr('Pay Again','আবার পরিশোধ'),exact:true})).toHaveCount(0);
+  await expect(certificate.getByRole('button',{name:tr('Pay again','আবার পরিশোধ'),exact:true})).toHaveCount(0);
   await certificate.getByRole('button',{name:tr('Back','ফিরে যান'),exact:true}).click();
   await expect(viewCertificate).toBeFocused();
   await viewCertificate.click();
@@ -131,14 +131,14 @@ for(const language of ['en','bn'] as const){
   expect((await readFile(pdfPath!)).subarray(0,5).toString('ascii')).toBe('%PDF-');
   expect(certificateCalls).toBe(0);
   await certificate.getByRole('button',{name:tr('Back','ফিরে যান'),exact:true}).click();
-  await initial.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true});
+  await initial.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true});
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/action=corrections/);
-  const submit=dialog.getByRole('button',{name:tr('Submit Report','রিপোর্ট জমা দিন'),exact:true});
+  const submit=dialog.getByRole('button',{name:tr('Submit report','রিপোর্ট জমা দিন'),exact:true});
   await expect(submit).toBeDisabled();
-  await expect(dialog.getByRole('heading',{name:tr('Report Unknown or Unauthorized Payment','অপরিচিত বা অননুমোদিত পেমেন্ট রিপোর্ট করুন'),exact:true})).toBeVisible();
-  await expect(dialog.locator('dt')).toHaveText(bn?['পেমেন্ট রেফারেন্স নম্বর','পেমেন্টের তারিখ ও সময়','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','যার মাধ্যমে পরিশোধ করা হয়েছে']:['Payment reference number','Payment date and time','Tax type','Assessment Year','Payment amount','Facilitated by']);
+  await expect(dialog.getByRole('heading',{name:tr('Report unknown or unauthorized payment','অপরিচিত বা অননুমোদিত পেমেন্ট রিপোর্ট করুন'),exact:true})).toBeVisible();
+  await expect(dialog.locator('dt')).toHaveText(bn?['পেমেন্ট রেফারেন্স নম্বর','পেমেন্টের তারিখ ও সময়','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','যার মাধ্যমে পরিশোধ করা হয়েছে']:['Payment reference number','Payment date and time','Tax type','Assessment year','Payment amount','Facilitated by']);
   await expect(dialog.getByRole('button',{name:tr('Cancel','বাতিল করুন'),exact:true})).toBeVisible();
   const select=dialog.getByRole('combobox',{name:tr('Reason for reporting','রিপোর্টের কারণ')});
   await expect(select).toBeVisible();
@@ -169,7 +169,7 @@ for(const language of ['en','bn'] as const){
   await expect(page.getByTestId('received-payment-notice-register')).toHaveCount(0);
   await page.goto('/?action=history&lang='+language);
   await expect(page.getByTestId('recipient-activity-payments')).toHaveCount(0);
-  await page.getByRole('button',{name:tr('Received Payments','প্রাপ্ত পেমেন্ট'),exact:true}).click();
+  await page.getByRole('button',{name:tr('Received payments','প্রাপ্ত পেমেন্ট'),exact:true}).click();
   await expect(page).toHaveURL(/activityView=received/);
   const register=page.getByTestId('recipient-activity-payments');
   const firstReceived=(scope:typeof register)=>scope.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
@@ -179,7 +179,7 @@ for(const language of ['en','bn'] as const){
   await firstReceived(register).click();
   const firstDetails=page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')});
   await expect(firstDetails).toContainText('FIXTURE-5511');
-  await firstDetails.getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
+  await firstDetails.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
   await expect(dialog.getByRole('textbox')).toBeDisabled();
   await dialog.getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
@@ -190,7 +190,7 @@ for(const language of ['en','bn'] as const){
   await expect(firstReceived(activity).locator('button')).toHaveCount(0);
   await firstReceived(activity).click();
   await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Request correction','সংশোধনের অনুরোধ'),exact:true})).toBeVisible();
-  await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Report Payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
+  await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
   expect(posts).toBe(3);
   // Existing report flow above remains unchanged. Exercise the shared register

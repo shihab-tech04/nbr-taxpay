@@ -75,8 +75,8 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
   const payAgain=(payment:OwnedStoryPayment)=>{
     setReuseError('');
     if(activePreviewSession()?.profileId!==profileId){
-      setReuseError(tr('Sign in to the matching account before repeating a payment.',
-        'আগের পেমেন্ট আবার করতে সংশ্লিষ্ট অ্যাকাউন্টে সাইন ইন করুন।'));
+      setReuseError(tr('Login to the matching account before repeating a payment.',
+        'আগের পেমেন্ট আবার করতে সংশ্লিষ্ট অ্যাকাউন্টে লগইন করুন।'));
       return;
     }
     const copy=reusable.get(payment.id);
@@ -136,7 +136,7 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
           onPayAgain={reusable.has(selected.id)?()=>payAgain(selected):undefined}
           onApplyForCorrection={()=>applyForCorrection(selected)}/>
       </section>
-      :<TaxPayModal title={tr('Payment Certificate','পেমেন্ট সনদ')}
+      :<TaxPayModal title={tr('Payment certificate','পেমেন্ট সনদ')}
         service="status" className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
         <ReceiptView receipt={makeConfirmedReceipt(selected)} embedded transactionActions
           payAgainTestId="recovered-pay-again-receipt"

@@ -12,7 +12,7 @@ test('generic taxpayer preview shows the same payer receipts in dashboard and ac
   await expect(page.getByText('AC-2025-06-DEMO-REF-003').filter({visible:true}).first()).toBeVisible();
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   if (await rail.isVisible()) await rail.getByRole('button',{name:'Tax ledger',exact:true}).click();
-  else await page.getByRole('button',{name:'Tax Ledger',exact:true}).filter({visible:true}).first().click();
+  else await page.getByRole('button',{name:'Tax ledger',exact:true}).filter({visible:true}).first().click();
   await expect(page.getByRole('heading',{name:'Tax ledger'})).toBeVisible();
   await expect(page.getByTestId('event-tax-ledger')).toBeVisible();
   await expect(page.getByTestId('event-tax-ledger')).toContainText('Not verified');
@@ -27,7 +27,7 @@ test('other URL-selected fictional accounts do not inherit shared financial bala
   await expect(page.getByTestId('event-tax-ledger')).toContainText('Not verified');
   await expect(page.getByText('৳ 1,49,500')).toHaveCount(0);
   await page.goto('/?action=history&demoUser=user2');
-  await expect(page.getByRole('heading',{name:'Sign in to manage payments'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Login to manage payments'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Login',exact:true}).filter({visible:true}).first()).toBeVisible();
   await page.goto('/?action=certificates&demoUser=user2');
   await expect(page.getByRole('heading',{name:'Receipts & payment records'})).toBeVisible();
@@ -51,7 +51,7 @@ test('sample correction picker never lists another payer and does not claim offi
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   await page.getByRole('button',{name:'Open transaction history'}).click();
   await page.getByRole('navigation',{name:'Activity sections'}).getByRole('button',{name:'Issues & corrections'}).click();
-  await expect(page.getByRole('heading',{name:'Tax Payment Challan Correction Requests'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Tax payment challan correction requests'})).toBeVisible();
   const picker=page.getByLabel('Select A-Challan for Rectification *');
   await expect(picker.locator('option')).toHaveCount(3);
   await expect(picker.locator('option',{hasText:'AC-2025-09-DEMO-REF-005'})).toHaveCount(0);

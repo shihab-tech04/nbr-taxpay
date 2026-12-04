@@ -45,7 +45,7 @@ for(const language of ['en','bn'] as const){
     await expect(screen.getByText(t('For lists across devices, use your email account.',
       'সব ডিভাইসে একই তালিকা পেতে ইমেইল অ্যাকাউন্ট ব্যবহার করুন।'))).toHaveCount(0);
     await expect(screen.getByRole('button',{name:t('Sign in with email','ইমেইল দিয়ে সাইন ইন')})).toHaveCount(0);
-    await expect(screen.getByRole('button',{name:t('Login with email','ইমেইল দিয়ে সাইন ইন')})).toHaveCount(0);
+    await expect(screen.getByRole('button',{name:t('Login with email','ইমেইল দিয়ে লগইন')})).toHaveCount(0);
     await expect(screen.getByRole('heading',{level:1,name:t('Beneficiaries','উপকারভোগী')})).toBeVisible();
     await expect(screen.getByRole('heading',{level:2,name:t('Beneficiary list','উপকারভোগীর তালিকা')})).toBeVisible();
     await screen.getByRole('button',{name:t('Filter','ফিল্টার'),exact:true}).click();
@@ -453,8 +453,8 @@ for(const entry of ['row','profile','bulk'] as const){
     }else await recipient.getByRole('button',{name:'Make payment',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'Pay Tax',exact:true});
     await expect(dialog).toHaveClass(/taxpay-v5-locked/);
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer Information');
-    await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Signed-in Payment');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer information');
+    await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Logged-in payment');
     await expect(dialog.locator('[data-payer-relationship], [data-payment-entry]')).toHaveCount(0);
     const workspace=dialog.getByTestId('unified-taxpayer-workspace');
     await expect(workspace).toBeVisible();
@@ -466,9 +466,9 @@ for(const entry of ['row','profile','bulk'] as const){
       await expect(workspace.locator('.unified-taxpayer-workspace__person').filter({hasText:'Shihab'})).toHaveCount(1);
       await expect(workspace.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select Shihab'})).toBeChecked();
     }else{
-      await expect(dialog.getByRole('button',{name:'Continue to Payment Head'})).toBeEnabled();
-      await dialog.getByRole('button',{name:'Continue to Payment Head'}).click();
-      await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment Head');
+      await expect(dialog.getByRole('button',{name:'Continue to payment head'})).toBeEnabled();
+      await dialog.getByRole('button',{name:'Continue to payment head'}).click();
+      await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment head');
       await expect(dialog.getByTestId('other-tax-batch')).toBeVisible();
     }
   });

@@ -74,7 +74,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     // the restored receipt email in Final Preview, not in the legacy identity step.
     await expect(restoredModal).toHaveClass(/taxpay-v5-locked/);
     await expect(restoredModal.getByTestId('unified-account-own').getByRole('checkbox')).toBeChecked();
-    await expect(restoredModal.locator('.taxpay-modal__subtitle')).toHaveText('Signed-in Payment');
+    await expect(restoredModal.locator('.taxpay-modal__subtitle')).toHaveText('Logged-in payment');
     await restoredModal.getByRole('button',{name:'Continue to Payment Head'}).click();
     await expect(restoredModal.locator('#guest-assessment-year')).toBeVisible();
     await restoredModal.locator('#guest-tax-amount').fill('125');
@@ -373,7 +373,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     const payment = page.getByRole('dialog', { name: 'Pay Tax' });
     await expect(payment).toHaveClass(/taxpay-v5-locked/);
     await expect(payment.getByTestId('unified-account-own').getByRole('checkbox')).toBeChecked();
-    await expect(payment.locator('.taxpay-modal__subtitle')).toHaveText('Signed-in Payment');
+    await expect(payment.locator('.taxpay-modal__subtitle')).toHaveText('Logged-in payment');
     await payment.getByRole('button',{name:'Continue to Payment Head'}).click();
     await expect(payment.locator('#guest-assessment-year')).toBeVisible();
     await payment.locator('#guest-tax-amount').fill('125');

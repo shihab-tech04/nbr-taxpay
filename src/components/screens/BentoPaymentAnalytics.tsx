@@ -13,7 +13,7 @@ const SERVICE_LABELS:Record<DashboardChartService,{en:string;bn:string}>={
   ait:{en:'Advance Tax',bn:'অগ্রিম কর'},
   tds:{en:'Source Tax',bn:'উৎসে কর'},
   other:{en:'Other Tax',bn:'অন্যান্য কর'},
-  travel:{en:'Travel Tax',bn:'ভ্রমণ কর'}
+  travel:{en:'Travel tax',bn:'ভ্রমণ কর'}
 };
 const TAG_LABELS:Record<DashboardChartTag,{en:string;bn:string}>={
   family:{en:'Family',bn:'পরিবার'},

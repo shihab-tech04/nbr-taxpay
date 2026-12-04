@@ -185,12 +185,12 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const relationshipExempt = claimRequested && sampleRelationshipExemptionApplies(confirmationKey, confirmedRelationshipKey);
   const declaredRoleLabel=giftTaxDeclaredRoleLabel(declaredRole,language);
   const facilitating=declaredRole==='facilitator';
-  const contactHeading=facilitating?t('Facilitator Details','সহায়তাকারীর তথ্য'):t('Payer Details','পরিশোধকারীর তথ্য');
-  const contactNameLabel=facilitating?t('Facilitator Name','সহায়তাকারীর নাম'):t('Payer Name','পরিশোধকারীর নাম');
+  const contactHeading=facilitating?t('Facilitator details','সহায়তাকারীর তথ্য'):t('Payer details','পরিশোধকারীর তথ্য');
+  const contactNameLabel=facilitating?t('Facilitator name','সহায়তাকারীর নাম'):t('Payer name','পরিশোধকারীর নাম');
   const contactTinLabel=facilitating?t('Facilitator TIN','সহায়তাকারীর টিআইএন'):t('Payer TIN','পরিশোধকারীর টিআইএন');
-  const contactPhoneLabel=facilitating?t('Facilitator Mobile Number','সহায়তাকারীর মোবাইল নম্বর'):t('Mobile Number','মোবাইল নম্বর');
-  const contactEmailLabel=facilitating?t('Facilitator Email (optional)','সহায়তাকারীর ইমেইল (ঐচ্ছিক)'):t('Email address (optional)','ইমেইল ঠিকানা (ঐচ্ছিক)');
-  const previewContactHeading=facilitating?t('Facilitator Information','সহায়তাকারীর তথ্য'):t('Payer Information','পরিশোধকারীর তথ্য');
+  const contactPhoneLabel=facilitating?t('Facilitator mobile number','সহায়তাকারীর মোবাইল নম্বর'):t('Mobile number','মোবাইল নম্বর');
+  const contactEmailLabel=facilitating?t('Facilitator email (optional)','সহায়তাকারীর ইমেইল (ঐচ্ছিক)'):t('Email address (optional)','ইমেইল ঠিকানা (ঐচ্ছিক)');
+  const previewContactHeading=facilitating?t('Facilitator information','সহায়তাকারীর তথ্য'):t('Payer information','পরিশোধকারীর তথ্য');
   const claimStatusLabel=!claimRequested?t('Not claimed','দাবি করা হয়নি'):relationshipExempt?t('Confirmed for sample only','শুধু নমুনার জন্য নিশ্চিত'):t('Requested — not applied','দাবি করা হয়েছে — প্রযোজ্য হয়নি');
   // The single visible checkbox carries an explicit relationship declaration
   // only for an eligible exact donor/donee pair. This is still sample-only;
@@ -460,8 +460,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       return false;
     }
     if(facilitatorUnavailableBlocked){
-      setFormError(t('Authoritative linked account details are required to continue as a signed-in facilitator. Complete your linked registration profile, change the donor in Step 1, or sign out for a walk-in payment.',
-        'সাইন-ইন করা সহায়তাকারী হিসেবে এগোতে আপনার সংযুক্ত অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য প্রয়োজন। সংযুক্ত প্রোফাইল সম্পূর্ণ করুন, ধাপ ১-এ দাতা পরিবর্তন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য সাইন আউট করুন।'));
+      setFormError(t('Authoritative linked account details are required to continue as a logged-in facilitator. Complete your linked registration profile, change the donor in Step 1, or logout for a walk-in payment.',
+        'লগইন করা সহায়তাকারী হিসেবে এগোতে আপনার সংযুক্ত অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য প্রয়োজন। সংযুক্ত প্রোফাইল সম্পূর্ণ করুন, ধাপ ১-এ দাতা পরিবর্তন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য লগআউট করুন।'));
       return false;
     }
     if (payerName.trim().length < 2) {
@@ -618,7 +618,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           canSearch={/^\d{12}$/.test(tinInput[party])} omitNameField directDigitEdit submitOnEnter
           showClearButton={false} suggestedTins={[]}
           tinLabel={party === 'donor' ? t('Donor TIN', 'দাতার টিআইএন') : t('Donee TIN', 'গ্রহীতার টিআইএন')}
-          searchLabel={t('Search ', 'খুঁজুন: ') + (party === 'donor' ? t('Donor information', 'দাতার তথ্য') : t('Donee information', 'গ্রহীতার তথ্য'))}
+          searchLabel={t('Search ', 'খুঁজুন: ') + (party === 'donor' ? t('donor information', 'দাতার তথ্য') : t('donee information', 'গ্রহীতার তথ্য'))}
           inputTestId={'gift-' + party + '-tin-input'} className="unified-taxpayer-workspace__shared-lookup" />
         <div className="unified-taxpayer-workspace__result" aria-live="polite">
           {!match && !lookupError[party] && <div className="unified-taxpayer-workspace__empty">
@@ -629,13 +629,13 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           {match && <>
             <TaxpayerTinSearchResultCard language={language} tin={match.tin} name={match.name}
               testId={'gift-' + party + '-result'}
-              {...(party === 'donor' ? {onAdd: () => addParty(party), canAdd: true, addLabel: t('Add Donor', 'দাতা যোগ করুন')} : {})} />
+              {...(party === 'donor' ? {onAdd: () => addParty(party), canAdd: true, addLabel: t('Add donor', 'দাতা যোগ করুন')} : {})} />
             {party === 'donee' && <div className="gift-tax-donee-completion" data-testid="gift-donee-classification">
               <label htmlFor="gift-donee-relationship" className="gift-tax-field-label">
                 {t('Donee’s relationship to the donor', 'দাতার সঙ্গে গ্রহীতার সম্পর্ক')} *
               </label>
               <SearchableSelect id="gift-donee-relationship" required viewportPortal
-                ariaLabel={t('Donee Tag / Relationship', 'গ্রহীতার ট্যাগ / সম্পর্ক')}
+                ariaLabel={t('Donee tag / relationship', 'গ্রহীতার ট্যাগ / সম্পর্ক')}
                 value={doneeChoice} onChange={value => {setDoneeChoice(value);setDoneeOther('');setLookupError(current => ({...current,donee:''}));}}
                 options={doneeOptions} placeholder={t('Select a tag or relationship', 'ট্যাগ বা সম্পর্ক নির্বাচন করুন')}
                 searchPlaceholder={t('Search relationships', 'সম্পর্ক খুঁজুন')}
@@ -652,10 +652,10 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                     ? t('Relationship selected. Add this person to your payment.', 'সম্পর্ক নির্বাচন হয়েছে। এই ব্যক্তিকে পেমেন্টে যোগ করুন।')
                     : doneeChoice === 'others'
                       ? t('Enter the relationship above to continue.', 'এগোতে উপরে সম্পর্ক লিখুন।')
-                      : t('Select a relationship above to enable Add Donee.', 'গ্রহীতা যোগ করতে উপরে সম্পর্ক নির্বাচন করুন।')}
+                      : t('Select a relationship above to enable Add donee.', 'গ্রহীতা যোগ করতে উপরে সম্পর্ক নির্বাচন করুন।')}
                 </p>
                 <button type="button" className="gift-tax-action gift-tax-action--primary gift-tax-add-donee" disabled={!doneeClassValid}
-                  onClick={() => addParty('donee')}>{t('Add Donee', 'গ্রহীতা যোগ করুন')}<ArrowRight size={16} aria-hidden="true" /></button>
+                  onClick={() => addParty('donee')}>{t('Add donee', 'গ্রহীতা যোগ করুন')}<ArrowRight size={16} aria-hidden="true" /></button>
               </div>
             </div>}
             <p className="gift-tax-lookup-notice">
@@ -708,23 +708,23 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     footer={<div className="payment-flow-embedded__footer-actions">
       {step === 1 ? <button type="button" className="tax-service-choice__continue"
         disabled={!bothAdded} onClick={continueToDetails}>
-        {t('Continue to Gift & Tax Information', 'দান ও করের তথ্যে এগিয়ে যান')}
+        {t('Continue to gift & tax information', 'দান ও করের তথ্যে এগিয়ে যান')}
         <ArrowRight size={18} aria-hidden="true" />
       </button> : step === 2 ? <button type="button" className="tax-service-choice__continue"
         onClick={continueToPreview}>
-        {journey?.nextAfterGift==='payer'?(facilitating?t('Continue to Facilitator Details','সহায়তাকারীর তথ্যে এগিয়ে যান'):t('Continue to Payer Details','পরিশোধকারীর তথ্যে এগিয়ে যান')):t('Continue to Final Preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}
+        {journey?.nextAfterGift==='payer'?(facilitating?t('Continue to facilitator details','সহায়তাকারীর তথ্যে এগিয়ে যান'):t('Continue to payer details','পরিশোধকারীর তথ্যে এগিয়ে যান')):t('Continue to final preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}
         <ArrowRight size={18} aria-hidden="true" />
       </button> : step === 5 ? <button type="button" className="tax-service-choice__continue" disabled={facilitatorUnavailableBlocked||donorRoleIdentityMismatch} onClick={()=>{if(validatePayer()){setStep(3);setRemarksReturnToPreview(false);}}}>
-        {t('Continue to Final Preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}<ArrowRight size={18} aria-hidden="true"/>
+        {t('Continue to final preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}<ArrowRight size={18} aria-hidden="true"/>
       </button> : step === 3 ? <button type="button" className="tax-service-choice__continue"
         onClick={() => {
           if(!checkoutOpen){proceedToApprovedChannel();return;}
           void attemptSimulatedPayment();
         }} disabled={paymentBusy || (checkoutOpen && (estimatedTax??0)>0 && (!paymentChannel || !paymentMethod || !paymentAcknowledged))}
         aria-busy={paymentBusy}>
-        {estimatedTax === 0 ? (canRunGiftSimulation?t('Generate Sample Certificate','নমুনা সনদ তৈরি করুন'):t('Generate Certificate','সনদ তৈরি করুন'))
+        {estimatedTax === 0 ? (canRunGiftSimulation?t('Generate sample certificate','নমুনা সনদ তৈরি করুন'):t('Generate certificate','সনদ তৈরি করুন'))
           : checkoutOpen ? t('Confirm sample payment','নমুনা পেমেন্ট নিশ্চিত করুন')
-          : t('Make Payment','পেমেন্ট করুন')}
+          : t('Make payment','পেমেন্ট করুন')}
         <ArrowRight size={18} aria-hidden="true" />
       </button> : null}
     </div>}>
@@ -735,7 +735,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       </>,
       <SelectedIdentityRail prefix="unified-taxpayer-workspace"
         className="gift-tax-aside payment-form-summary" testId="gift-tax-identity-rail"
-        label={t('Donor & Donee in this Payment', 'এই পেমেন্টের দাতা ও গ্রহীতা')}
+        label={t('Donor & donee in this payment', 'এই পেমেন্টের দাতা ও গ্রহীতা')}
         count={selectedCount} countTestId="gift-tax-selected-count" announceCount
         emptyLabel={t('No donor or donee added', 'কোনো দাতা বা গ্রহীতা যোগ করা হয়নি')}>
         {selectedCount > 0 && <div className="gift-tax-rail-roles">
@@ -744,7 +744,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         {lastRemoved && <button type="button" className="gift-tax-undo"
           onClick={undoRemoval} data-testid="gift-tax-undo">
           {t('Undo removal of ', 'ফিরিয়ে আনুন: ')}
-          {lastRemoved.party === 'donor' ? t('Donor', 'দাতা') : t('Donee', 'গ্রহীতা')}
+          {lastRemoved.party === 'donor' ? t('donor', 'দাতা') : t('donee', 'গ্রহীতা')}
         </button>}
       </SelectedIdentityRail>
     )}
@@ -822,8 +822,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
             <button type="button" className={secondaryClass} onClick={()=>{setFormError('');setStep(1);}}>{t('Change donor in Step 1','ধাপ ১-এ দাতা পরিবর্তন করুন')}</button>
           </div>}
           {facilitatorUnavailableBlocked&&<div className="gift-tax-lookup-notice rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950 space-y-2.5" role="alert" data-testid="gift-facilitator-binding-notice">
-            <p>{t('Authoritative linked account details are unavailable for this signed-in account, so manual facilitator entry is disabled. Update your linked account registration profile, select yourself as donor in Step 1, or sign out for a walk-in payment.',
-              'এই সাইন-ইন অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য পাওয়া যায়নি, তাই নিজ হাতে অন্য সহায়তাকারীর তথ্য বসানো যাবে না। সংযুক্ত প্রোফাইলের নিবন্ধন তথ্য হালনাগাদ করুন, ধাপ ১-এ নিজের টিআইএন দাতা হিসেবে নির্বাচন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য সাইন আউট করুন।')}</p>
+            <p>{t('Authoritative linked account details are unavailable for this logged-in account, so manual facilitator entry is disabled. Update your linked account registration profile, select yourself as donor in Step 1, or logout for a walk-in payment.',
+              'এই লগইন অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য পাওয়া যায়নি, তাই নিজ হাতে অন্য সহায়তাকারীর তথ্য বসানো যাবে না। সংযুক্ত প্রোফাইলের নিবন্ধন তথ্য হালনাগাদ করুন, ধাপ ১-এ নিজের টিআইএন দাতা হিসেবে নির্বাচন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য লগআউট করুন।')}</p>
             <button type="button" className={secondaryClass} onClick={()=>{setFormError('');setStep(1);}}>{t('Change donor in Step 1','ধাপ ১-এ দাতা পরিবর্তন করুন')}</button>
           </div>}
           <PaymentPayerDetails language={language} facilitator={facilitating} title={contactHeading}
@@ -831,8 +831,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
             accountDetails={facilitatorAccountDetails ?? undefined}>
             {facilitatorUnavailableBlocked ? (
               <p className="gift-tax-lookup-notice" data-testid="gift-facilitator-unavailable-guard">
-                {t('Signed-in facilitator payments use only verified linked account identity and cannot substitute another person manually.',
-                  'সাইন-ইন অবস্থায় সহায়তাকারী হিসেবে কেবল সংযুক্ত অ্যাকাউন্টের যাচাইকৃত পরিচিতি ব্যবহৃত হয়; হাতে অন্য ব্যক্তির তথ্য বসানো অনুমোদিত নয়।')}
+                {t('Logged-in facilitator payments use only verified linked account identity and cannot substitute another person manually.',
+                  'লগইন অবস্থায় সহায়তাকারী হিসেবে কেবল সংযুক্ত অ্যাকাউন্টের যাচাইকৃত পরিচিতি ব্যবহৃত হয়; হাতে অন্য ব্যক্তির তথ্য বসানো অনুমোদিত নয়।')}
               </p>
             ) : (
               <>

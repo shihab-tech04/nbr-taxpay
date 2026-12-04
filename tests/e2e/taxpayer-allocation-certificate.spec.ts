@@ -319,7 +319,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     test.skip(info.project.name !== project, 'Run the English desktop and Bengali phone representatives.');
     const fixture = await installCertificateAccountFixture(page, accountCertificateOwner);
     await page.goto('/?action=certificates' + (language === 'bn' ? '&lang=bn' : ''));
-    const pageHeading = language === 'bn' ? 'কর ক্রেডিট সনদপত্র' : 'Tax Credit Certificates';
+    const pageHeading = language === 'bn' ? 'কর ক্রেডিট সনদপত্র' : 'Tax credit certificates';
     const receiptAction = language === 'bn' ? 'রসিদ দেখুন' : 'View receipt';
     const certificateAction = language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate';
     const downloadAction = language === 'bn' ? 'ডাউনলোড' : 'Download';
@@ -353,10 +353,10 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     await expect(receiptActions.getByRole('button')).toHaveCount(4);
     await expect(receiptActions.getByRole('button', { name: downloadAction, exact: true })).toBeVisible();
     await expect(receiptActions.getByRole('button', {
-      name: language === 'bn' ? 'আবার পরিশোধ' : 'Pay Again', exact: true
+      name: language === 'bn' ? 'আবার পরিশোধ' : 'Pay again', exact: true
     })).toBeVisible();
     await expect(receiptActions.getByRole('button', {
-      name: language === 'bn' ? 'সংশোধনের আবেদন' : 'Apply for Correction', exact: true
+      name: language === 'bn' ? 'সংশোধনের আবেদন' : 'Apply for correction', exact: true
     })).toBeVisible();
     await expect(page.getByRole('button',{name:receiptAction,exact:true})).toHaveCount(0);
     await expect(page.getByRole('button',{name:language==='bn'?'রসিদ প্রিন্ট':'Print receipt',exact:true})).toHaveCount(0);
@@ -379,7 +379,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     expect(Math.abs(geometry.labelTop-geometry.valueTop)).toBeLessThan(5);
     expect(await receiptActions.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
     await expect(certificate.getByRole('heading', {
-      name: language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment Certificate'
+      name: language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment certificate'
     })).toBeVisible();
     await expect(page.getByTestId('payment-certificate-reference')).toContainText('SK-PC-' + accountCertificateId);
     await expect(certificate).toContainText('Nusrat Jahan');
@@ -432,7 +432,7 @@ test('F-168 / US-169 opens the reconciled payment certificate directly from reco
   await documentRow.focus();
   await documentRow.press('Enter');
 
-  const document = page.getByRole('dialog', { name: 'Sohojkor Payment Certificate' });
+  const document = page.getByRole('dialog', { name: 'Sohojkor payment certificate' });
   await expect(document.getByTestId('payment-certificate-document')).toBeVisible();
   await expect(document.getByTestId('payment-certificate-reference')).toContainText('SK-PC-' + accountCertificateId);
   await expect(document.getByTestId('payment-certificate-total')).toContainText('130');

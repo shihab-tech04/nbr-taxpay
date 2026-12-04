@@ -10,13 +10,12 @@ import type { PaymentFormDraft } from './services/accountPaymentFormDrafts';
 
 // Screens
 import { PublicLanding } from './components/screens/PublicLanding';
-import { receiptReturnRoute } from './services/routeContract';
+import { receiptReturnRoute, resolveHomeShellVariant, safePrivateAuthReturnRoute } from './services/routeContract';
 import { IncidentReporting } from './components/screens/IncidentReporting';
 import { user1DemoRoutes } from './config/user1DemoRoutes';
 import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/privateRoutePolicy';
 import { validCertificateTransactionId } from './services/transactionId';
 import {readReceivedPaymentCaseIntent} from './services/receivedPaymentCaseIntent';
-import { safePrivateAuthReturnRoute } from './services/routeContract';
 
 // Keep modal-only and preview-only code out of the initial public JavaScript.
 // These components retain their existing modal UI, permissions and routes.
@@ -185,9 +184,8 @@ const MainRouter: React.FC = () => {
         return <PublicLanding key="home-2" home2 />;
       case 'landing':
       case 'taxpayer_login':
-        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />;
       case 'office_login':
-        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : routeParams.fromHome2 === true ? <PublicLanding key="home-2" home2 /> : <PublicLanding />;
+        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />;
       case 'user_guide':
       case 'guidance': // Legacy help bookmarks use the maintained user guide.
         return <PublicUserGuide />;
@@ -218,7 +216,7 @@ const MainRouter: React.FC = () => {
       case 'history':
         return <PaymentHistory activityTabs={showActivitySections} />;
       case 'payment_details':
-        return <PublicLanding key="home-2" home2 />; // Receipt content opens over the public shell.
+        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />; // Receipt content opens over the public shell.
       case 'ledger':
         return <TaxLedger />;
       case 'journey':
@@ -262,9 +260,16 @@ const MainRouter: React.FC = () => {
     }
   };
 
-  const home2Shell = currentRoute === 'home-2' || currentRoute === 'landing' || currentRoute === 'taxpayer_login' || (routeParams.fromHome3 !== true && currentRoute !== 'landing' && !loginOverlay && (receiptOverlayRoute || privateSampleGate)) || (routeParams.fromHome2 === true && loginOverlay);
-  const home3Shell = currentRoute === 'home-3' || (routeParams.fromHome3 === true && (loginOverlay || receiptOverlayRoute || privateSampleGate));
-  const alternateHomeShell = home2Shell || home3Shell;
+  const homeShell = resolveHomeShellVariant({
+    currentRoute,
+    fromHome3: routeParams.fromHome3 === true,
+    loginOverlay,
+    receiptOverlayRoute,
+    privateSampleGate,
+  });
+  const home2Shell = homeShell === 'home-2';
+  const home3Shell = homeShell === 'home-3';
+  const alternateHomeShell = homeShell !== 'none';
   return (
     <div lang={language} className={`taxpay-citizen-shell${home2Shell ? ' home2-import-shell' : home3Shell ? ' home3-import-shell' : ''} min-h-screen flex flex-col font-sans${taxpayerReference ? " taxpay-taxpayer-reference" : ""}${taxpayerReference && !privateSampleGate && (verifiedApplicationUser || previewAccount) ? " taxpay-authenticated-content" : ""}${transactionRoute ? " taxpay-taxpayer-flow" : ""}${!taxpayerReference ? " taxpay-public-mobile-shell" : ""}`}>
       {!alternateHomeShell && (publicInformationRoute ? <>
@@ -293,7 +298,7 @@ const MainRouter: React.FC = () => {
                   {language === 'bn' ? 'ইন্টারঅ্যাকটিভ ড্যাশবোর্ড দেখুন' : 'Explore interactive dashboard'}
                 </a>
                 <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 py-2 text-sm text-taxpay-primary"
-                  onClick={() => navigate('taxpayer_login')}>
+                  onClick={() => navigate('taxpayer_login', routeParams.fromHome3 === true ? { fromHome3: true } : {})}>
                   {language === 'bn' ? 'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন' : 'Use User ID (sample account)'}
                 </button>
               </nav>

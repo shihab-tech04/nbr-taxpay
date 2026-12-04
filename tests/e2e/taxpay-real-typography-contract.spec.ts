@@ -29,26 +29,23 @@ test('public homepage uses balanced lighter type roles without crowding footer i
     for (const lang of ['en','bn']) {
       await page.setViewportSize({width,height:900});
       await page.goto('/?action=landing&lang='+lang);
-      await expect(page.locator('.public-benefits__heading h2')).toBeVisible();
-      await size(page,'.public-home-nav a',14);
-      // Below 901px the desktop PublicHomeHeader is hidden; the visible mobile
-      // shell uses CitizenNavigation. Never assert a hidden desktop duplicate.
-      if (width >= 901) await size(page,'.public-home-language',14);
-      await size(page,'.public-footer__identity p',width>=1121?13:12);
-      await size(page,'.public-footer__bottom p',12);
+      const desktop = width >= 960;
+      await expect(page.locator('#features-title')).toBeVisible();
       await expect(page.getByRole('button',{name:lang==='bn'?'অন্যান্য কর':'Other Tax',exact:true})).toBeVisible();
-      await size(page,'.public-hero-carousel__travel',14);
-      await size(page,'.public-guest-actions .public-guest-action',14);
-      await size(page,'.public-benefits__heading h2',width>=768?20:18);
-      await size(page,'.public-record-discovery__heading h2',width>=768?20:18);
-      await size(page,'.public-record-discovery__heading p',14);
-      await size(page,'.public-benefits__copy h3',15);
-      await size(page,'.public-benefits__copy p',14);
-      await size(page,'.public-footer__navs a',width>=1121?14:13);
-      await size(page,'.public-hero-carousel__slide.public-information-hero .citizen-public-hero__copy h2',width>=1024?28:width>=768?26:width>=480?24:22);
-      await size(page,'.public-hero-carousel__slide.public-information-hero .citizen-public-hero__copy > p:not(.citizen-public-hero__eyebrow)',15);
-      // On phones Help is an icon-only 44px control: its label span is hidden.
-      if (width >= 901) await size(page,'.public-help-launch',14);
+      await size(page,'#public-home-title',desktop ? (width <= 1100 ? 32 : 36) : 26);
+      await size(page,'.home2-slider2__copy p',desktop ? 14.5 : 13);
+      await size(page,'[data-testid="home2-other"]',desktop ? 14.5 : 14);
+      await size(page,'[data-testid="home2-record-heading"] h2',desktop ? 18 : 17);
+      await size(page,'[data-testid="home2-record-heading"] p',desktop ? 13 : 12.5);
+      await size(page,'#features-title',desktop ? 28 : 22);
+      await size(page,'[data-benefit="payments"] h3',desktop ? 26 : 20);
+      await size(page,'[data-benefit="payments"] p',desktop ? 14 : 12.5);
+      await size(page,'[data-benefit="certificates"] h3',desktop ? 16 : 14);
+      await size(page,'footer[role="contentinfo"] p',desktop ? 12 : 11.5);
+      if (desktop) {
+        await size(page,'footer[role="contentinfo"] nav button',13);
+        await size(page,'[data-testid="home2-help-trigger"]',13.5);
+      }
       await noOverflow(page,width,lang);
     }
   }
@@ -61,7 +58,7 @@ test('real payment chooser, stage titles and form controls are readable at narro
     for(const lang of ['en','bn']){
       await page.setViewportSize({width,height:900});
       await page.goto('/?action=landing&lang='+lang);
-      await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+      await page.locator('[data-benefit="payments"]').click();
       const dialog=page.getByRole('dialog').last();
       await expect(dialog).toBeVisible();
       await size(page,'.taxpay-modal__title',20);
@@ -107,19 +104,19 @@ test('public semantic font weights stay hierarchical across EN/BN phones, tablet
     for (const lang of ['en','bn']) {
       await page.setViewportSize({width,height:900});
       await page.goto('/?action=landing&lang='+lang);
-      await expect(page.locator('.public-benefits__heading h2')).toBeVisible();
-      expect(await fontWeight(page,'.public-hero-carousel__slide.public-information-hero .citizen-public-hero__copy h2')).toBe(600);
-      expect(await fontWeight(page,'.public-benefits__heading h2')).toBe(600);
-      expect(await fontWeight(page,'.public-record-discovery__heading h2')).toBe(600);
-      expect(await fontWeight(page,'.public-benefits__copy h3')).toBe(500);
-      expect(await fontWeight(page,'.public-record-discovery__heading p')).toBe(400);
-      expect(await fontWeight(page,'.public-record-discovery__heading h2')).toBe(600);
-      expect(await fontWeight(page,'.public-benefits__copy p')).toBe(400);
-      if (width >= 901) expect(await fontWeight(page,'.public-footer__navs a')).toBe(500);
-      if (width >= 901) expect(await fontWeight(page,'.public-help-launch')).toBe(500);
-      // Desktop nav is visible at >=901px; the public mobile-shell may hide
-      // this duplicate desktop header and use its own accessible navigation.
-      if (width >= 901) expect(await fontWeight(page,'.public-home-nav a')).toBe(500);
+      const desktop = width >= 960;
+      await expect(page.locator('#features-title')).toBeVisible();
+      expect(await fontWeight(page,'#public-home-title')).toBe(700);
+      expect(await fontWeight(page,'#features-title')).toBe(700);
+      expect(await fontWeight(page,'[data-testid="home2-record-heading"] h2')).toBe(700);
+      expect(await fontWeight(page,'[data-benefit="payments"] h3')).toBe(700);
+      expect(await fontWeight(page,'[data-testid="home2-record-heading"] p')).toBe(400);
+      expect(await fontWeight(page,'[data-benefit="payments"] p')).toBe(400);
+      expect(await fontWeight(page,'[data-testid="home2-other"]')).toBe(600);
+      if (desktop) {
+        expect(await fontWeight(page,'footer[role="contentinfo"] nav button')).toBe(500);
+        expect(await fontWeight(page,'[data-testid="home2-help-trigger"]')).toBe(600);
+      }
       await noOverflow(page,width,lang);
     }
   }
@@ -151,7 +148,7 @@ test('signed-in headings and navigation retain semantic hierarchy on every viewp
   await page.goto('/?action=taxpayer_login');
   await page.locator('#taxpayer-login-user-id').fill('user1');
   await page.locator('#taxpayer-login-password').fill('user1');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();
 
   const widths = [320,375,480,768,1024,1440,1920];

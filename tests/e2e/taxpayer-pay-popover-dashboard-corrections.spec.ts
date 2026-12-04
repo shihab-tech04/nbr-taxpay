@@ -13,7 +13,7 @@ test('desktop Pay Tax is an overlay that keeps navigation positions stable and c
  await trigger.click();
  const menu=rail.getByRole('menu',{name:'Payment options'});
  await expect(menu).toBeVisible();
- await expect(menu.getByRole('menuitem')).toHaveText(['Pay Income Tax','Travel Tax','Gift Tax']);
+ await expect(menu.getByRole('menuitem')).toHaveText(['Pay Income Tax','Travel tax','Gift tax']);
  await expect(menu).toHaveCSS('position','absolute');
  const after=await overview.boundingBox();
  expect(before).not.toBeNull();
@@ -38,7 +38,7 @@ test('desktop Travel Tax is a different payment selection and outside click dism
  await page.getByRole('heading',{name:'Your tax overview'}).click();
  await expect(rail.locator('#taxpayer-pay-menu')).toHaveCount(0);
  await rail.getByRole('button',{name:'Pay Tax menu'}).click();
- await rail.getByRole('menuitem',{name:'Travel Tax',exact:true}).click();
+ await rail.getByRole('menuitem',{name:'Travel tax',exact:true}).click();
  const travel=page.getByRole('dialog',{name:'Travel tax'});
  await expect(travel).toBeVisible();
  await expect(travel.getByTestId('travel-passenger-list')).toBeVisible();
@@ -56,13 +56,13 @@ test('mobile split Pay popup keeps approved dock visible and exposes all three j
  const menu=page.getByRole('menu',{name:'Payment options'});
  await expect(menu).toBeVisible();
  await expect(menu.getByRole('menuitem',{name:'Pay Income Tax',exact:true})).toBeVisible();
- await expect(menu.getByRole('menuitem')).toHaveText(['Pay Income Tax','Travel Tax','Gift Tax']);
+ await expect(menu.getByRole('menuitem')).toHaveText(['Pay Income Tax','Travel tax','Gift tax']);
  await expect(dock).toBeVisible();
  const rect=await menu.boundingBox();
  expect(rect).not.toBeNull();
  expect(rect!.x).toBeGreaterThanOrEqual(0);
  expect(rect!.x+rect!.width).toBeLessThanOrEqual(page.viewportSize()!.width+1);
- await menu.getByRole('menuitem',{name:'Travel Tax',exact:true}).click();
+ await menu.getByRole('menuitem',{name:'Travel tax',exact:true}).click();
  const travel=page.getByRole('dialog',{name:'Travel tax'});
  await expect(travel).toBeVisible();
  await expect(travel.getByTestId('travel-passenger-list')).toBeVisible();

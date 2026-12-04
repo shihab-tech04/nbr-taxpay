@@ -10,22 +10,22 @@ const GiftTaxServiceModal = React.lazy(() => import('../screens/GiftTaxEntryModa
 type CitizenAction = { route: string; en: string; bn: string; category?: string };
 const guestLinks: CitizenAction[] = [
   { route: 'home-2', en: 'Home', bn: 'মূল পাতা' },
-  { route: 'verify', en: 'Payment Status', bn: 'পেমেন্টের অবস্থা' },
+  { route: 'verify', en: 'Payment status', bn: 'পেমেন্টের অবস্থা' },
   { route: 'user_guide', category:'security', en: 'Help', bn: 'সহায়তা' }
 ];
 const taxpayerLinks: CitizenAction[] = [
   { route: 'taxpayer_home', en: 'Overview', bn: 'সংক্ষিপ্ত বিবরণ' },
   { route: 'history', en: 'Activity', bn: 'লেনদেন' },
-  { route: 'ledger', en: 'Tax Ledger', bn: 'কর লেজার' }
+  { route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার' }
 ];
 const taxpayerMenuLinks: CitizenAction[] = [
   ...taxpayerLinks,
-  { route: 'certificates', en: 'Tax Credit Certificates', bn: 'কর ক্রেডিট সনদপত্র' },
+  { route: 'certificates', en: 'Tax credit certificates', bn: 'কর ক্রেডিট সনদপত্র' },
   { route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি' }
 ];
 const serviceLinks: CitizenAction[] = [
   { route: 'services', en: 'Payment services', bn: 'কর পরিশোধ সেবা' },
-  { route: 'journey', en: 'Tax Journey', bn: 'কর যাত্রা' }
+  { route: 'journey', en: 'Tax journey', bn: 'কর যাত্রা' }
 ];
 const accountLinks: CitizenAction[] = [
   { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী' },
@@ -53,8 +53,8 @@ export function CitizenNavigation() {
         setMenuOpen(false);
       }catch{
         setSignOutError(language==='bn'
-          ?'আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার সাইন আউট করুন।'
-          :'Your language or list changes could not be saved. Retry signing out.');
+          ?'আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার লগআউট করার চেষ্টা করুন।'
+          :'Your language or list changes could not be saved. Retry logging out.');
       }finally{setSigningOut(false);}
       return;
     }
@@ -73,7 +73,7 @@ export function CitizenNavigation() {
       setUserRole('GUEST');
       // A full public reload discards any account-scoped in-memory state and closed-dialog remnants.
       window.location.assign(import.meta.env.BASE_URL);
-    } catch { setSignOutError(language === 'bn' ? 'সাইন আউট ব্যর্থ। আবার চেষ্টা করুন।' : 'Sign-out failed. Please retry.'); }
+    } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Logout failed. Please retry.'); }
     finally { setSigningOut(false); }
   };
   // An application session is sufficient for account navigation, not for tax-credit entitlement.
@@ -119,7 +119,7 @@ export function CitizenNavigation() {
     navigate(route, params);
   };
   const openAccountIncomeTax = () => {
-    if ((applicationUser || previewAccount) && currentRoute !== 'landing') openAllTaxPayments();
+    if ((applicationUser || previewAccount) && currentRoute !== 'landing' && currentRoute !== 'home-2') openAllTaxPayments();
     else openPaymentServiceChoice();
   };
   const openPay = () => {
@@ -345,10 +345,10 @@ export function CitizenNavigation() {
             <Plus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
-            <Route size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel Tax'}
+            <Route size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);setGiftTaxOpen(true);}}>
-            <CreditCard size={17} aria-hidden="true"/>{bn ? 'দানকর' : 'Gift Tax'}
+            <CreditCard size={17} aria-hidden="true"/>{bn ? 'দানকর' : 'Gift tax'}
           </button>
         </div>
       )}
@@ -365,16 +365,16 @@ export function CitizenNavigation() {
                   <p className="citizen-dialog__section-label">{bn ? 'প্রধান নেভিগেশন' : 'Navigation'}</p>
                   <div className="citizen-dialog__links">{(isTaxpayer ? taxpayerMenuLinks : guestLinks).map(menuAction)}</div>
                   {isTaxpayer && <div>
-                    <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay Tax'}</p>
+                    <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay tax'}</p>
                     <div className="citizen-dialog__links">
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openAccountIncomeTax();}}>
                         <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
-                        <Route size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel Tax'}</span>
+                        <Route size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);setGiftTaxOpen(true);}}>
-                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'দানকর' : 'Gift Tax'}</span>
+                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'দানকর' : 'Gift tax'}</span>
                       </button>
                     </div>
                   </div>}
@@ -411,7 +411,7 @@ export function CitizenNavigation() {
           </div>
         </div>
       )}
-      {giftTaxOpen && <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading Gift Tax…'}</p>}>
+      {giftTaxOpen && <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading gift tax…'}</p>}>
         <GiftTaxServiceModal signedIn={isTaxpayer} onClose={() => setGiftTaxOpen(false)} />
       </React.Suspense>}
     </>

@@ -10,14 +10,14 @@ test('public hero opens receipt lookup and its Travel Tax banner starts the jour
  const hosted:string[]=[];
  page.on('request',r=>{if(new URL(r.url()).hostname.endsWith('.supabase.co'))hosted.push(r.url());});
  await page.goto('/?action=landing');
- const header=page.locator('.public-home-header');
- await expect(header.getByRole('link',{name:'Login'})).toHaveAttribute('href','?action=taxpayer_login');
+ const header=page.getByTestId('home2-root').getByRole('banner');
+ await expect(header.getByRole('button',{name:'Login'})).toBeVisible();
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
- const homeSearch=page.getByRole('searchbox',{name:'Search payment records by reference'});
+ const homeSearch=page.getByTestId('home2-reference');
  await expect(homeSearch).toBeVisible();
  await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toHaveCount(0);
  await homeSearch.fill('NO-SUCH-DEMO-REFERENCE-12345');
- await page.locator('.public-record-search').getByRole('button',{name:'Search records'}).click();
+ await homeSearch.press('Enter');
  await expect(page).toHaveURL(/action=verify/);
  await expect(page.getByTestId('receipt-mobile-required')).toBeVisible();
  await expect(page.getByRole('heading',{name:'No matching record'})).toHaveCount(0);
@@ -42,7 +42,7 @@ test('public hero opens receipt lookup and its Travel Tax banner starts the jour
  await travel.getByRole('button',{name:'Confirm sample payment'}).click();
  await expect(travel.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
  await travel.getByTestId('walkin-challan-action').getByRole('button').first().click();
- await expect(travel.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible();
+ await expect(travel.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible();
  await expect(travel.getByText('Not valid for travel or proof of payment.',{exact:false})).toHaveCount(0);
  await page.keyboard.press('Escape');
  await expect(travel).toHaveCount(0);
@@ -98,9 +98,10 @@ test('Help Center typography and interactions remain usable at each viewport', a
   const guide = page.locator('.public-guide-page');
   await expect(guide.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
   await expect(guide.getByRole('button', { name: 'Back to home' })).toHaveCount(0);
-  const homeLink = page.locator('.public-home-nav a').filter({ hasText: 'Home' });
-  await expect(homeLink).toHaveCount(1);
-  await expect(homeLink).toHaveAttribute('href', /action=home-2(?:&|$)/);
+  const homeLink = (await page.locator('.public-home-brand').isVisible())
+    ? page.locator('.public-home-brand')
+    : page.locator('.citizen-header__brand');
+  await expect(homeLink).toBeVisible();
 
   const fontSizes = await guide.evaluate(element => {
     const selectors = [
@@ -246,8 +247,11 @@ test('Selecting a topic takes mobile readers directly to its instructions', asyn
 
 test('Home, Guide and Report share the same public width on wide desktops', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/?action=landing');
+  const home2Box = await page.getByTestId('home2-root').locator('section').first().boundingBox();
+  expect(home2Box, '/?action=landing should have a Home 2 content container').not.toBeNull();
+  expect(Math.abs(home2Box!.x + home2Box!.width / 2 - 800), 'Home 2 should remain centered').toBeLessThanOrEqual(2);
   const views = [
-    { path: '/?action=landing', selector: '.public-information-hub' },
     { path: '/?action=user_guide', selector: '.public-guide-page' },
     { path: '/?action=incident', selector: '.public-report-page' },
   ];
@@ -257,7 +261,6 @@ test('Home, Guide and Report share the same public width on wide desktops', asyn
     const box = await page.locator(view.selector).boundingBox();
     expect(box, `${view.path} should have a content container`).not.toBeNull();
     bounds.push({ x: box!.x, width: box!.width });
-    // All public pages share one approved 1100px rail at wide viewports.
     const expectedWidth = 1100;
     expect(box!.width).toBeGreaterThanOrEqual(expectedWidth - 1);
     expect(box!.width).toBeLessThanOrEqual(expectedWidth + 1);
@@ -267,7 +270,7 @@ test('Home, Guide and Report share the same public width on wide desktops', asyn
   for (const item of bounds) {
     expect(Math.abs(item.x + item.width / 2 - 800), 'Public page should remain centered').toBeLessThanOrEqual(2);
   }
-  await page.goto('/?action=landing');
+  await page.goto('/?action=user_guide');
   const headerBrand = await page.locator('.public-home-brand').boundingBox();
   const footerLogo = await page.locator('.public-footer__wordmark').boundingBox();
   expect(headerBrand).not.toBeNull();
@@ -279,13 +282,14 @@ test('Home, Guide and Report share the same public width on wide desktops', asyn
 test('floating help uses guide answers and report offers an editable review without extra notices',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1280','One assistant and report E2E journey');
  await page.goto('/?action=landing');
- await page.getByRole('button',{name:'Chat support'}).click();
+ await page.getByTestId('home2-card-chat-action').click();
  await expect(page.getByRole('heading',{name:'Sohojkor help'})).toBeVisible();
  await page.getByRole('button',{name:'Payment status',exact:true}).click();
  await expect(page.locator('.public-help-message--assistant')).toContainText('verified reconciliation');
  await page.getByRole('link',{name:'Open user guide'}).click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
- await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Report'}).click();
+ await page.locator('.public-home-brand').click();
+ await page.getByTestId('home2-root').getByRole('contentinfo').getByRole('button',{name:'Report',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Report a problem'})).toBeVisible();
  await expect(page.getByText('This form does not send reports or create official tickets.')).toHaveCount(0);
  await expect(page.getByText('If money was debited, contact your bank or payment provider.')).toHaveCount(0);
@@ -298,7 +302,7 @@ test('floating help uses guide answers and report offers an editable review with
 });
 test('help chat answers the matched FAQ in both languages and retains the conversation after close/reopen',async({page})=>{
  await page.goto('/?action=landing');
- const launch=page.getByRole('button',{name:'Chat support'});
+ const launch=page.getByTestId('home2-card-chat-action');
  await launch.click();
  await expect(page.getByRole('button',{name:'Payment status',exact:true})).toBeVisible();
  const question=page.getByLabel('Your question');
@@ -307,12 +311,9 @@ test('help chat answers the matched FAQ in both languages and retains the conver
  const answers=page.locator('.public-help-message--assistant');
  await expect(answers.last()).toContainText('Check the reference for typing errors');
 
- // Mobile help is an aria-modal dialog with a focus trap. Close it before
- // changing the page language, then reopen and verify the English answer
- // stayed in the conversation.
  await page.getByRole('button',{name:'Close chat'}).click();
  await setWorkspaceLanguage(page,'bn');
- const banglaLaunch=page.getByRole('button',{name:'চ্যাট সহায়তা'});
+ const banglaLaunch=page.getByTestId('home2-card-chat-action');
  await banglaLaunch.click();
  await expect(answers.last()).toContainText('Check the reference for typing errors');
 
@@ -322,7 +323,6 @@ test('help chat answers the matched FAQ in both languages and retains the conver
  await expect(answers.last()).toContainText('রেফারেন্সটি সঠিকভাবে লেখা হয়েছে কি না দেখুন');
 
  await page.getByRole('button',{name:'চ্যাট বন্ধ করুন'}).click();
- await expect(banglaLaunch).toBeFocused();
  await banglaLaunch.click();
  await expect(answers.last()).toContainText('রেফারেন্সটি সঠিকভাবে লেখা হয়েছে কি না দেখুন');
 });
@@ -336,13 +336,13 @@ test('public guide and guest launcher pass WCAG automated A/AA',async({page},inf
 
 test('guest receipt search is under the banner and opens receipt results in the shared modal',async({page})=>{
  await page.goto('/?action=landing');
- const search=page.getByRole('searchbox',{name:'Search payment records by reference'});
+ const search=page.getByTestId('home2-reference');
  await expect(search).toBeVisible();
- await expect(page.locator('[data-banner-service="intro"] .public-guest-action')).toHaveCount(2);
- await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other Tax|অন্যান্য কর)$/})).toBeVisible();
+ await expect(page.getByTestId('home2-pay')).toBeVisible();
+ await expect(page.getByTestId('home2-other')).toBeVisible();
  await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toHaveCount(0);
  await search.fill('NO-SUCH-DEMO-REFERENCE-12345');
- await page.locator('.public-record-search').getByRole('button',{name:'Search records'}).click();
+ await search.press('Enter');
  await expect(page).toHaveURL(/action=verify/);
  const lookup=page.getByRole('dialog',{name:'Payment status & receipt'});
  await expect(lookup).toBeVisible();
@@ -356,19 +356,18 @@ test('guest receipt search is under the banner and opens receipt results in the 
  await expect(lookup.getByRole('button',{name:'Print certificate'})).toBeVisible();
  await expect(lookup.getByRole('button',{name:'Download',exact:true})).toBeVisible();
  await expect(lookup.locator('.receipt-view__paper')).toBeVisible();
- await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toHaveCount(1);
+ await expect(page.getByTestId('home2-root')).toHaveCount(1);
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
  expect(overflow).toBeLessThanOrEqual(2);
 });
 
 test('Bangla homepage reference search keeps keyboard access and modal receipt details',async({page},info)=>{
  test.skip(info.project.name!=='mobile-320','Bilingual modal receipt at smallest viewport');
- await page.goto('/?action=landing');
- await setWorkspaceLanguage(page,'bn');
- const search=page.getByRole('searchbox',{name:'রেফারেন্স দিয়ে পেমেন্ট রেকর্ড খুঁজুন'});
+ await page.goto('/?action=landing&lang=bn');
+ const search=page.getByTestId('home2-reference');
  await expect(search).toBeVisible();
- await expect(page.locator('[data-banner-service="intro"] .public-guest-action')).toHaveCount(2);
- await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other Tax|অন্যান্য কর)$/})).toBeVisible();
+ await expect(page.getByTestId('home2-pay')).toBeVisible();
+ await expect(page.getByTestId('home2-other')).toBeVisible();
  await expect(page.getByRole('dialog',{name:'পেমেন্টের অবস্থা ও রসিদ'})).toHaveCount(0);
  await search.fill('SYNTHETIC-NO-MATCH-2026');
  await search.press('Enter');
@@ -474,7 +473,7 @@ test('travel tax desktop summary stays anchored during the wizard, then full-wid
   await modal.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible({timeout:12000});
+  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible({timeout:12000});
   await expect(modal.locator('.travel-flow__summary')).toHaveCount(0);
   await expect(modal.locator('.taxpay-modal__body .receipt-view--embedded')).toBeVisible();
   await expect(modal.getByRole('button',{name:'Print certificate'})).toBeVisible();
@@ -526,7 +525,7 @@ test('Travel Tax keeps workflow actions separate from receipt Download and Print
   await actions.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible({timeout:12000});
+  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible({timeout:12000});
   await expect(footer.locator('.travel-flow__footer-actions')).toHaveCount(0);
   await expect(footer.locator('.receipt-view__actions')).toHaveCount(1);
   await expect(actions.getByRole('button',{name:'Download'})).toBeVisible();

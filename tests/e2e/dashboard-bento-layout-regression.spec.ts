@@ -90,12 +90,12 @@ test('public account overview never falls back to fictional totals, even when se
   await expect(analytics).toContainText('No itemized account payments');
   await expect(grid.getByTestId('dashboard-source-indicator')).not.toContainText('Example activity');
   await expect(grid.getByTestId('dashboard-correction-request-list')).toHaveCount(0);
-  await expect(grid.getByRole('button',{name:/Completed Payments/})).not.toContainText('5');
+  await expect(grid.getByRole('button',{name:/Completed payments/})).not.toContainText('5');
   await expect(analytics).not.toContainText('113,500');
-  await expect(grid.getByRole('heading',{name:'My Tax Journey'})).toBeVisible();
+  await expect(grid.getByRole('heading',{name:'My tax journey'})).toBeVisible();
   await expect(grid.getByTestId('dashboard-overview-total')).toHaveText('—');
   await expect(grid.locator('.taxpay-overview-feature__services')).toHaveCount(0);
-  await expect(grid.getByRole('button',{name:/Saved Drafts/})).toBeVisible();
+  await expect(grid.getByRole('button',{name:/Saved drafts/})).toBeVisible();
   await analytics.getByRole('button',{name:'View payment history'}).click();
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
 });

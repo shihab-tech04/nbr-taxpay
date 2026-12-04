@@ -95,7 +95,7 @@ test('Travel Tax keeps taxpayer v5 review and checkout components without a sque
   await expect(context).toHaveClass(/unified-v3-review__table--kv/);
   await expect(context.locator('tbody tr').filter({hasText:'Tax Zone'})).toContainText('Not available');
   await expect(context.locator('tbody tr').filter({hasText:'Tax Circle'})).toContainText('Not available');
-  await expect(context.locator('tbody tr').filter({hasText:'Assessment Year'})).toContainText('2026-27');
+  await expect(context.locator('tbody tr').filter({hasText:'Assessment year'})).toContainText('2026-27');
   await expect(modal.getByRole('heading', {name:'Payer Details'})).toBeVisible();
   await modal.screenshot({path: test.info().outputPath('travel-final-preview.png'),animations:'disabled'});
   const metrics = await preview.evaluate(element => {
@@ -109,7 +109,7 @@ test('Travel Tax keeps taxpayer v5 review and checkout components without a sque
   expect(metrics.overflow).toBeLessThanOrEqual(2);
   expect(metrics.width).toBeGreaterThan(metrics.modalWidth * 0.8);
   await modal.locator('#travel-mobile').fill('01712345678');
-  await modal.getByRole('button', { name: 'Make Payment', exact: true }).click();
+  await modal.getByRole('button', { name: 'Make payment', exact: true }).click();
   const checkout = modal.getByTestId('travel-payment-channel-screen');
   await expect(checkout).toBeVisible();
   await expect(checkout).toHaveClass(/payment-review--unified-v5/);
@@ -144,7 +144,7 @@ test('Travel Tax sample result uses the shared compact walk-in receipt and accou
   test.skip(!['desktop-1280', 'mobile-375', 'mobile-320'].includes(info.project.name), 'Full simulated result checked on desktop and both narrow layouts');
   const modal = await reachTravelPreview(page);
   await modal.locator('#travel-mobile').fill('01712345678');
-  await modal.getByRole('button', { name: 'Make Payment', exact: true }).click();
+  await modal.getByRole('button', { name: 'Make payment', exact: true }).click();
   await modal.getByRole('button', { name: 'Pay online' }).click();
   await modal.getByRole('button', { name: 'Mobile banking' }).click();
   await modal.getByRole('radio', { name: 'Nagad' }).check();
@@ -207,5 +207,5 @@ test('M-06 long Travel Tax final preview scrolls inside the modal with fixed hea
   expect(Math.abs(h2!.y-h!.y)).toBeLessThanOrEqual(2);
   expect(Math.abs(f2!.y-f!.y)).toBeLessThanOrEqual(2);
   await assertViewportFit(modal);
-  await expect(footer.getByRole('button',{name:'Make Payment',exact:true})).toBeVisible();
+  await expect(footer.getByRole('button',{name:'Make payment',exact:true})).toBeVisible();
 });

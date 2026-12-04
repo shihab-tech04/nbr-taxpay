@@ -4,7 +4,7 @@ import { useTaxState } from '../../services/taxState';
 import type { PublicService } from './PublicServiceModal';
 import { PublicHeroCarousel } from './PublicHeroCarousel';
 import { INITIAL_RECEIPTS } from '../../data/mockData';
-const Home2Layout = React.lazy(() => import('./Home2Layout').then(m => ({default:m.Home2Layout})));
+import { Home2Layout } from './Home2Layout';
 const Home3Layout = React.lazy(() => import('./home3/Home3Layout').then(m => ({default:m.Home3Layout})));
 
 // Only publicly shipped fictional fixtures may appear in public autocomplete.
@@ -237,7 +237,7 @@ export const PublicLanding: React.FC<{home2?: boolean; home3?: boolean}> = ({hom
         )}
       </div>
     </section>);
-  const serviceOverlays = (<>{otherTaxEntryOpen && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'সাইন ইন লোড হচ্ছে…' : 'Loading sign in…'}</p>}>
+  const serviceOverlays = (<>{otherTaxEntryOpen && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}>
       <PaymentServiceChoiceDialog unifiedEntryRequested onDismiss={() => setOtherTaxEntryOpen(false)}
         onPublicOtherTaxContinue={() => { setOtherTaxEntryOpen(false); setOpenService('other'); }} />
     </React.Suspense>}

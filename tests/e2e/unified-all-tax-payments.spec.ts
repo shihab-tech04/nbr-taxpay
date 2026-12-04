@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 async function openV5(page: import('@playwright/test').Page, language: 'en'|'bn' = 'en') {
   await page.goto(`/?action=landing&lang=${language}`);
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const modal = page.getByRole('dialog', {name:language==='bn'?'কর পরিশোধ':'Pay Tax'});
   await modal.getByRole('button',{name:language==='bn'?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
   await expect(modal.getByTestId('unified-taxpayer-workspace')).toBeVisible();
@@ -101,7 +101,7 @@ test('v5 Return checkbox composes with other taxpayer/head and written final tot
   await batch.getByTestId('other-tax-line').first().locator('select[id^="other-tax-year-"]').selectOption('2025-26');
   await batch.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount"]').fill('4000');
   await modal.getByRole('button',{name:'Continue to Final Preview'}).click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
   const review=modal.getByTestId('unified-v3-payment-details');
   await expect(review).toBeVisible();
   await expect(review.locator('tbody tr.unified-v3-review__owner')).toHaveCount(2);

@@ -625,7 +625,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     income:tr('Tax with return','রিটার্নের সঙ্গে কর'),
     ait:tr('Advance tax','অগ্রিম কর'),
     tds:tr('Source tax','উৎসে কর'),
-    other:tr('Other tax','অন্যান্য কর'),
+    other:tr('Other Tax','অন্যান্য কর'),
     travel:tr('Travel tax','ভ্রমণ কর')
   };
   const compactEmptyOverview=overviewSource==='recorded'&&!localQaScenario&&!hasItemizedAccountAllocations&&Boolean(onResumePaymentDraft);
@@ -684,9 +684,9 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
 
       </div>
       <div className="taxpay-bento-hero__status" aria-label={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}>
-        <button type="button" onClick={openOverviewPayments}><span>{tr('Completed Payments','সম্পন্ন পেমেন্ট')}</span><strong className="tabular-nums">{completedPayments}</strong></button>
-        <button type="button" onClick={openSavedDrafts}><span>{tr('Saved Drafts','সংরক্ষিত খসড়া')}</span><strong className="tabular-nums">{savedDraftCount===null?'—':savedDraftCount}</strong></button>
-        <button type="button" onClick={focusCorrectionRequests}><span>{tr('Correction Requests','সংশোধনের আবেদন')}</span><strong className="tabular-nums">{correctionRequestCount===null?'—':correctionRequestCount}</strong></button>
+        <button type="button" onClick={openOverviewPayments}><span>{tr('Completed payments','সম্পন্ন পেমেন্ট')}</span><strong className="tabular-nums">{completedPayments}</strong></button>
+        <button type="button" onClick={openSavedDrafts}><span>{tr('Saved drafts','সংরক্ষিত খসড়া')}</span><strong className="tabular-nums">{savedDraftCount===null?'—':savedDraftCount}</strong></button>
+        <button type="button" onClick={focusCorrectionRequests}><span>{tr('Correction requests','সংশোধনের আবেদন')}</span><strong className="tabular-nums">{correctionRequestCount===null?'—':correctionRequestCount}</strong></button>
       </div>
       <button type="button" className="taxpay-bento-hero__review self-end min-h-10 px-2 text-sm font-medium text-taxpay-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary" onClick={()=>navigate('corrections')}>
         {tr('Review exceptions','ব্যতিক্রম দেখুন')}<ArrowRight size={15} className="ml-2 inline" aria-hidden="true"/>
@@ -752,22 +752,22 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         </div>
         <div className="taxpay-bento-hero__status" role="group" aria-label={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}>
           <button type="button" className="taxpay-summary-metric taxpay-summary-metric--completed" onClick={openOverviewPayments}>
-            <span className="taxpay-summary-metric__label"><FileCheck2 size={17} aria-hidden="true"/>{tr('Completed Payments','সম্পন্ন পেমেন্ট')}</span>
+            <span className="taxpay-summary-metric__label"><FileCheck2 size={17} aria-hidden="true"/>{tr('Completed payments','সম্পন্ন পেমেন্ট')}</span>
             <strong className="tabular-nums">{overviewSource==='recorded'&&(sqlLoadError||sqlLoading)?'—':completedPayments}</strong>
           </button>
           <button type="button" className="taxpay-summary-metric taxpay-summary-metric--drafts" onClick={openSavedDrafts}
             aria-expanded={draftHelpVisible && !(savedDraftCount!==null && savedDraftCount>0)}>
-            <span className="taxpay-summary-metric__label"><FilePenLine size={17} aria-hidden="true"/>{tr('Saved Drafts','সংরক্ষিত খসড়া')}</span>
+            <span className="taxpay-summary-metric__label"><FilePenLine size={17} aria-hidden="true"/>{tr('Saved drafts','সংরক্ষিত খসড়া')}</span>
             <strong className="tabular-nums">{savedDraftCount===null?'—':savedDraftCount}</strong>
           </button>
           <button type="button" className="taxpay-summary-metric taxpay-summary-metric--requests" onClick={focusCorrectionRequests}>
-            <span className="taxpay-summary-metric__label"><ReceiptText size={17} aria-hidden="true"/>{tr('Correction Requests','সংশোধনের আবেদন')}</span>
+            <span className="taxpay-summary-metric__label"><ReceiptText size={17} aria-hidden="true"/>{tr('Correction requests','সংশোধনের আবেদন')}</span>
             <strong className="tabular-nums">{correctionRequestCount===null?'—':correctionRequestCount}</strong>
           </button>
         </div>
         {draftHelpVisible && !(savedDraftCount!==null && savedDraftCount>0) &&
           <p className="taxpay-summary-draft-hint" role="status">{savedDraftCount===null
-            ?tr('Draft count unavailable. Sign in or refresh to check again.','খসড়ার সংখ্যা পাওয়া যায়নি। সাইন ইন করুন অথবা রিফ্রেশ করে আবার দেখুন।')
+            ?tr('Draft count unavailable. Login or refresh to check again.','খসড়ার সংখ্যা পাওয়া যায়নি। লগইন করুন অথবা রিফ্রেশ করে আবার দেখুন।')
             :tr('No saved drafts yet. Use Save Draft during a payment to continue it later.','এখনও সংরক্ষিত খসড়া নেই। পরে চালু করতে পেমেন্টের সময় খসড়া সংরক্ষণ করুন।')}</p>}
       </section>
     <div className="taxpay-bento-tasks" aria-label={tr('Follow-ups','পরবর্তী করণীয়')}>
@@ -797,7 +797,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
           </section>}
     </div>
     <section id="dashboard-correction-requests" tabIndex={-1} className={panel+' taxpay-bento-corrections'} hidden={followupTab!=='requests'} aria-labelledby="dashboard-correction-requests-title">
-      <h2 id="dashboard-correction-requests-title" className="text-base font-semibold">{tr('Correction Requests','সংশোধনের আবেদন')}</h2>
+      <h2 id="dashboard-correction-requests-title" className="text-base font-semibold">{tr('Correction requests','সংশোধনের আবেদন')}</h2>
       {authorizedPreviewScenario&&!localQaScenario?<div className="mt-2 space-y-3">
         <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.','সব করবর্ষের সংশোধনের আবেদন।')}</p>
         {recordedCorrections.phase==='loading'?<p role="status" className="text-sm text-taxpay-muted">{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</p>
@@ -832,7 +832,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     <div className="taxpay-bento-recent">
     <section className={panel} aria-labelledby="taxpayer-recent-activity-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="taxpayer-recent-activity-title" className="text-base font-semibold">{tr('My Tax Journey','আমার কর যাত্রা')}</h2>
+        <h2 id="taxpayer-recent-activity-title" className="text-base font-semibold">{tr('My tax journey','আমার কর যাত্রা')}</h2>
         {view('history','View all activity','সব কার্যক্রম দেখুন')}
       </div>
       <p className="mt-1 text-xs text-taxpay-muted">{overviewSource==='example'
@@ -849,7 +849,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={action} onClick={()=>setSelected(item)} aria-label={tr('Details for ','বিস্তারিত: ')+item.title}>{tr('Details','বিস্তারিত')}</button>
             {item.sql?.reuse && <button type="button" className={action} onClick={()=>payAgain(item)}>
-              {tr('Pay Again','আবার পরিশোধ')}
+              {tr('Pay again','আবার পরিশোধ')}
             </button>}
           </div>
         </li>)}
@@ -970,7 +970,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     .toLocaleLowerCase().includes(documentNeedle));
   const documents=<>
     <section className={panel} data-testid="issued-tax-credit-certificates" aria-labelledby="sample-tax-credit-certificates-title">
-      <h2 id="sample-tax-credit-certificates-title" className="text-base font-semibold">{tr('Tax Credit Certificates','কর ক্রেডিট সনদপত্র')}</h2>
+      <h2 id="sample-tax-credit-certificates-title" className="text-base font-semibold">{tr('Tax credit certificates','কর ক্রেডিট সনদপত্র')}</h2>
       <p className="mt-2 text-sm text-taxpay-muted" role="status">{tr('No issuer-verified tax credit certificates are linked to this account. Payment records below are not issued tax credit certificates.', 'এই অ্যাকাউন্টে ইস্যুকারী কর্তৃপক্ষের যাচাইকৃত কর ক্রেডিট সনদপত্র নেই। নিচের পেমেন্ট রেকর্ড ইস্যুকৃত কর ক্রেডিট সনদপত্র নয়।')}</p>
     </section>
     <section className={panel+' taxpayer-records-panel taxpay-office-register-frame'} aria-labelledby="taxpayer-documents-heading">
@@ -1115,7 +1115,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       closeIconLabel={tr('Close transaction details','লেনদেনের বিস্তারিত বন্ধ করুন')}
       className="taxpayer-transaction-detail"
       hideFooter={!selected.sql&&!canApplyCorrection(selected)}
-      footer={!selected.sql&&canApplyCorrection(selected)?<button type="button" className={action} data-testid="historical-detail-apply-correction" onClick={()=>applyForCorrection(selected)}>{tr('Apply for Correction','সংশোধনের আবেদন')}</button>:<></>}
+      footer={!selected.sql&&canApplyCorrection(selected)?<button type="button" className={action} data-testid="historical-detail-apply-correction" onClick={()=>applyForCorrection(selected)}>{tr('Apply for correction','সংশোধনের আবেদন')}</button>:<></>}
     >
       {selected.sql?<section className="space-y-4">
         {/* The same transaction ID is already shown in the receipt identity fields. */}
@@ -1151,7 +1151,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     </TaxPayModal>}
     {correctionTarget && canApplyCorrection(correctionTarget) ? (
       <TaxPayModal
-        title={tr('Apply for Correction','সংশোধনের আবেদন')}
+        title={tr('Apply for correction','সংশোধনের আবেদন')}
         onClose={() => setCorrectionTarget(null)}
         closeIconLabel={tr('Close correction form','সংশোধনের ফরম বন্ধ করুন')}
         footer={<></>}

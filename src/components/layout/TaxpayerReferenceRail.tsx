@@ -15,7 +15,7 @@ const links: RailLink[] = [
   { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী', Icon: UsersRound },
   { route: 'history', en: 'Activity', bn: 'লেনদেন', Icon: Activity },
   { route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার', Icon: BookOpen },
-  { route: 'certificates', en: 'Tax Credit Certificates', bn: 'কর ক্রেডিট সনদপত্র', Icon: FileCheck2 },
+  { route: 'certificates', en: 'Tax credit certificates', bn: 'কর ক্রেডিট সনদপত্র', Icon: FileCheck2 },
   { route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি', Icon: Bell }
 ];
 
@@ -67,8 +67,8 @@ export function TaxpayerReferenceRail() {
         setSigningOut(true);
         try { await logoutPreviewAccount(); }
         catch { setSignOutError(language === 'bn'
-          ? 'আপনার ভাষা বা তালিকা সংরক্ষিত হয়নি। আবার সাইন আউট করুন।'
-          : 'Your language or list changes could not be saved. Retry signing out.'); }
+          ? 'আপনার ভাষা বা তালিকা সংরক্ষিত হয়নি। আবার লগআউট করুন।'
+          : 'Your language or list changes could not be saved. Retry logging out.'); }
         finally { setSigningOut(false); }
       } else { setUserRole('GUEST'); navigate('home-2'); }
       return;
@@ -80,7 +80,7 @@ export function TaxpayerReferenceRail() {
       setUserRole('GUEST');
       // Clear in-memory account-scoped content, just as the mobile sign-out does.
       window.location.assign(import.meta.env.BASE_URL);
-    } catch { setSignOutError(language === 'bn' ? 'সাইন আউট ব্যর্থ। আবার চেষ্টা করুন।' : 'Sign-out failed. Please retry.'); }
+    } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ। আবার চেষ্টা করুন।' : 'Logout failed. Please retry.'); }
     finally { setSigningOut(false); }
   };
   const bn = language === 'bn';
@@ -93,13 +93,13 @@ export function TaxpayerReferenceRail() {
         </button>
         {(user || sampleProfile) && currentRoute !== 'wizard' && <div className="taxpayer-reference-pay-anchor" ref={payAnchorRef}>
           <button ref={payButtonRef} type="button" className="taxpayer-reference-main-action" onClick={() => setPayMenuOpen(open => !open)}
-            aria-label={bn ? 'কর পরিশোধের মেনু' : 'Pay Tax menu'} aria-haspopup="menu" aria-expanded={payMenuOpen} aria-controls="taxpayer-pay-menu">
-            <CirclePlus size={20} aria-hidden={true} /><span>{bn ? 'কর পরিশোধ' : 'Pay Tax'}</span><ChevronDown size={16} aria-hidden={true}/>
+            aria-label={bn ? 'কর পরিশোধের মেনু' : 'Pay tax menu'} aria-haspopup="menu" aria-expanded={payMenuOpen} aria-controls="taxpayer-pay-menu">
+            <CirclePlus size={20} aria-hidden={true} /><span>{bn ? 'কর পরিশোধ' : 'Pay tax'}</span><ChevronDown size={16} aria-hidden={true}/>
           </button>
           {payMenuOpen && <div id="taxpayer-pay-menu" className="taxpayer-reference-pay-menu" role="menu" aria-label={bn ? 'কর পরিশোধের বিকল্প' : 'Payment options'}>
             <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);if (user || previewAccount) openAllTaxPayments(); else openPaymentServiceChoice();}}><CirclePlus size={17} aria-hidden={true}/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}</button>
-            <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}><Plane size={17} aria-hidden={true}/>{bn ? 'ভ্রমণ কর' : 'Travel Tax'}</button>
-            <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);setGiftTaxOpen(true);}}><Gift size={17} aria-hidden={true}/>{bn ? 'দানকর' : 'Gift Tax'}</button>
+            <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}><Plane size={17} aria-hidden={true}/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</button>
+            <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);setGiftTaxOpen(true);}}><Gift size={17} aria-hidden={true}/>{bn ? 'দানকর' : 'Gift tax'}</button>
           </div>}
         </div>}
         <nav className="taxpayer-reference-links" aria-label={bn ? 'করদাতা সেবা' : 'Taxpayer services'}>
@@ -129,7 +129,7 @@ export function TaxpayerReferenceRail() {
         {signOutError && <p role="alert">{signOutError}</p>}
       </div>
     </aside>
-    {giftTaxOpen && <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading Gift Tax…'}</p>}>
+    {giftTaxOpen && <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading gift tax…'}</p>}>
       <GiftTaxServiceModal signedIn onClose={() => {setGiftTaxOpen(false);payButtonRef.current?.focus();}} />
     </React.Suspense>}
     </>

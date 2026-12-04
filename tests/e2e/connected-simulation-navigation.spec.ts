@@ -28,7 +28,7 @@ test('Anonymous notifications never call protected SQL and offer secure sign-in'
   await route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({message:'Forbidden'})});
  });
  await page.goto('/?action=notifications&demoUser=user1');
- await expect(page.getByRole('heading',{name:'Sign in to view payment notifications'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Login to view payment notifications'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Login',exact:true})).toBeVisible();
  expect(requests).toBe(0);
  await page.getByRole('button',{name:'Login',exact:true}).click();

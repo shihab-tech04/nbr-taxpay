@@ -3,7 +3,7 @@ import {expect,test} from '@playwright/test';
 async function openTaxLedger(page: import('@playwright/test').Page) {
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   if (await rail.isVisible()) await rail.getByRole('button',{name:'Tax ledger',exact:true}).click();
-  else await page.getByRole('button',{name:'Tax Ledger',exact:true}).click();
+  else await page.getByRole('button',{name:'Tax ledger',exact:true}).click();
 }
 
 test('user1 dashboard, payment history and ledger use one coherent synthetic balance',async({page},info)=>{
@@ -28,7 +28,7 @@ test('user1 dashboard, payment history and ledger use one coherent synthetic bal
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
   await expect(page.getByTestId('taxpayer-transaction-table').locator('tbody [data-column-key="payment"]').getByText('DEMO-PAY-02',{exact:true}).first()).toBeVisible();
   await expect(page.getByTestId('taxpayer-transaction-table').locator('tbody [data-column-key="payment"]').getByText('DEMO-PAY-PEND-01',{exact:true}).first()).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Sign in to make a payment'})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Login to make a payment'})).toHaveCount(0);
   await openTaxLedger(page);
   await expect(page.getByRole('heading',{name:'Tax ledger'})).toBeVisible();
   await expect(page.locator('table').getByText('DEMO-PAY-02')).toBeVisible();

@@ -92,7 +92,7 @@ for (const language of ['en', 'bn'] as const) {
     // Final Preview retains a required receipt contact; payment methods belong
     // to the following Payment Channel screen, not the preview itself.
     await modal.locator('#travel-mobile').fill('01712345678');
-    await modal.getByRole('button', { name: /^(Make Payment|পেমেন্ট করুন)$/ }).click();
+    await modal.getByRole('button', { name: /^(Make payment|পেমেন্ট করুন)$/ }).click();
     await expect(modal.getByTestId('travel-payment-channel-screen')).toBeVisible();
     await modal.getByRole('button', { name: /Pay online|অনলাইনে পরিশোধ/ }).click();
     await modal.getByRole('button', { name: /Mobile banking|মোবাইল ব্যাংকিং/ }).click();
@@ -107,7 +107,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(modal.getByRole('tablist',{name:/Payment documents|পেমেন্টের নথি/})).toHaveCount(0);
     const certificate = modal.getByTestId('payment-certificate-document');
     await expect(certificate).toBeVisible();
-    await expect(certificate).toHaveAttribute('aria-label', /Payment Certificate|পেমেন্ট সনদ/);
+    await expect(certificate).toHaveAttribute('aria-label', /Payment certificate|পেমেন্ট সনদ/);
     await expect(certificate.getByTestId('payment-certificate-reference')).toContainText('SK-PC-' + paymentId);
     await expect(certificate).toContainText(paymentId);
     await expect(certificate).toContainText('FRIEND SECOND');

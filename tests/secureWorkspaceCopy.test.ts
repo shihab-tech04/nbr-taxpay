@@ -35,8 +35,8 @@ test('secure workspace English and Bengali copy have matching coverage', () => {
   assert.equal(getSecureWorkspaceCopy('en').workspaceTitle, 'Secure Korbritto workspace');
   assert.equal(getSecureWorkspaceCopy('en').signInHeading, 'Login with email');
   assert.equal(getSecureWorkspaceCopy('en').sendSignInLink, 'Email login link');
-  assert.equal(getSecureWorkspaceCopy('bn').signInHeading, 'ইমেইল দিয়ে সাইন ইন');
-  assert.equal(getSecureWorkspaceCopy('bn').sendSignInLink, 'সাইন ইন লিংক পাঠান');
+  assert.equal(getSecureWorkspaceCopy('bn').signInHeading, 'ইমেইল দিয়ে লগইন');
+  assert.equal(getSecureWorkspaceCopy('bn').sendSignInLink, 'লগইন লিংক পাঠান');
 });
 
 test('draft validation errors use Bengali copy while English copy remains unchanged', () => {

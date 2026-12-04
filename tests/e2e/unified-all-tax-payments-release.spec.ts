@@ -6,11 +6,11 @@ import { expect, test } from '@playwright/test';
  */
 test('unified walk-in directly replaces any TIN digit and keeps only the Continue footer CTA', async ({ page }) => {
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
   // The subtitle is flow context, not a non-clickable breadcrumb.
-  await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Walk-in Payment');
+  await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Walk-in payment');
   await expect(dialog.locator('.taxpay-modal__subtitle')).not.toContainText('›');
   const tin = dialog.getByTestId('unified-tin-input');
   const digits = dialog.getByTestId('unified-v5-tin-blocks').locator('span');
@@ -59,7 +59,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     };
     await expectFullWidthCta('Continue to Payment Head');
 
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer Information');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer information');
     await expect(dialog.locator('#guest-phone')).toHaveCount(0);
     await expect(dialog.locator('#guest-payment-remarks')).toHaveCount(0);
 
@@ -80,22 +80,22 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     if (page.viewportSize()?.width === 1280) await dialog.screenshot({path:'test-results/sohojkor-v5-candidate-stage1-desktop.png'});
     await dialog.getByRole('button', { name: 'Continue to Payment Head' }).click();
 
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment Head');
-    await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Walk-in Payment');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment head');
+    await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Walk-in payment');
     await expectFullWidthCta('Continue to Final Preview');
     // Keep the original modal header and thin progress; do not render extra visible step text.
     await expect(dialog.locator('.tax-service-choice__eyebrow')).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: 'Continue to Final Preview' })
-      .locator('.payment-flow-embedded__action-long')).toHaveText('Continue to Final Preview');
+      .locator('.payment-flow-embedded__action-long')).toHaveText('Continue to final preview');
     await expect(dialog.getByRole('button', { name: 'Continue to Final Preview' })
       .locator('.payment-flow-embedded__action-short')).toHaveText('Preview');
     await expect(dialog.locator('.payment-flow-embedded__footer-actions .tax-service-choice__cancel')).toHaveCount(0);
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > button')).toHaveCount(1);
     await dialog.locator('.taxpay-modal__back').click();
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer Information');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer information');
     await expect(dialog.getByTestId('unified-taxpayer-count')).toHaveText('2');
     await dialog.getByRole('button', { name: 'Continue to Payment Head' }).click();
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment Head');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment head');
     await expect(dialog.getByRole('progressbar', { name: 'Payment progress' })).toHaveAttribute('aria-valuemax', '3');
     await expect(dialog.locator('#guest-phone')).toHaveCount(0);
     await expect(dialog.locator('#guest-payment-remarks')).toHaveCount(0);
@@ -169,8 +169,8 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(batch.getByTestId('other-tax-line')).toHaveCount(1);
     await dialog.getByRole('button', { name: 'Continue to Final Preview' }).click();
 
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview');
-    await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Walk-in Payment');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview');
+    await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Walk-in payment');
     await expectFullWidthCta('Make Payment');
     await expect(dialog.getByTestId('payment-review')).toBeVisible();
     // Frozen v3 Step 3 uses one taxpayer-grouped payment table and working
@@ -190,12 +190,12 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(reviewTable.locator('.unified-v3-review__owner span').first()).toContainText('222*********');
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__cancel')).toHaveCount(0);
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > button')).toHaveCount(1);
-    await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__continue')).toHaveText(/Make Payment/);
+    await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__continue')).toHaveText(/Make payment/);
     await expect(dialog.getByRole('heading', { name: 'Facilitator Details' })).toBeVisible();
     await expect(dialog.getByText('Facilitator information will appear on the payment certificate.')).toBeVisible();
     await expect(dialog.getByRole('heading', { name: 'Payment remarks / Invoice reference' })).toBeVisible();
     await expect(dialog.locator('#guest-phone')).toHaveCount(1);
-    await expect(dialog.locator('label[for="guest-payer-name"]')).toContainText('Facilitator Name');
+    await expect(dialog.locator('label[for="guest-payer-name"]')).toContainText('Facilitator name');
     await expect(dialog.locator('label[for="guest-payer-tin"]')).toContainText('Facilitator TIN');
     await expect(dialog.locator('#guest-payment-remarks')).toBeVisible();
     // Payer TIN is optional: hide the redundant matched-name input until Search.
@@ -206,7 +206,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await payerLookup.getByRole('button', {name: 'Search payer TIN'}).click();
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('User 1');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Individual');
-    await expect(dialog.getByRole('group', {name: 'Facilitator Details'})).toContainText('Facilitator Name');
+    await expect(dialog.getByRole('group', {name: 'Facilitator details'})).toContainText('Facilitator name');
     await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone');
     // User 2 is a known fictional fixture, so TP-01 supplies its matching
     // demonstration jurisdiction. Unknown non-fixture TINs remain unavailable.
@@ -223,7 +223,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await dialog.locator('#guest-payment-remarks').fill('Assessment payment for sample user 2');
     await dialog.locator('.taxpay-modal__back').click();
 
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment Head');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment head');
     await expect(dialog.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount"]')).toHaveValue('3500');
     await dialog.getByRole('button', { name: 'Continue to Final Preview' }).click();
     await expect(dialog.locator('#guest-payer-name')).toHaveValue('Test Walk-in Payer');
@@ -258,7 +258,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > button')).toHaveCount(1);
     await expect(dialog.getByRole('button', { name: 'Confirm payment' })).toBeDisabled();
     await dialog.locator('.taxpay-modal__back').click();
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview');
     await expect(dialog.locator('#guest-payer-name')).toHaveValue('Test Walk-in Payer');
     await dialog.getByRole('button', { name: 'Make Payment' }).click();
     await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Payment channel');
@@ -266,7 +266,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     // No duplicate footer Back: the modal header is the only backward control.
     await expect(dialog.locator('.payment-flow-embedded__footer-actions .tax-service-choice__cancel')).toHaveCount(0);
     await dialog.locator('.taxpay-modal__back').click();
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview');
     await expect(finalPreview).toBeVisible();
     await expect(dialog.locator('#guest-phone')).toHaveValue('01712345678');
     await expect(dialog.locator('#guest-payment-remarks')).toHaveValue('Assessment payment for sample user 2');

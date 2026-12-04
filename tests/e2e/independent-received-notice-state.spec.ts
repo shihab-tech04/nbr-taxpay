@@ -55,7 +55,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  const popup=page.getByTestId('received-payment-card-list');
  await expect(popup).toBeVisible();
  if(mode==='return'){
-   await popup.getByRole('button',{name:'View Certificate',exact:true}).click();
+   await popup.getByRole('button',{name:'View certificate',exact:true}).click();
    const document=page.getByTestId('payment-certificate-document');
    await expect(document).toBeVisible();
    await expect(document).toContainText('Verified recipient fixture');
@@ -73,7 +73,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  await expect.poll(()=>listCalls).toBeGreaterThan(previous);
  await expect(popup).toHaveCount(0);
  expect(read).toBe(false);
- await page.getByRole('button',{name:'Received Payments',exact:true}).click();
+ await page.getByRole('button',{name:'Received payments',exact:true}).click();
  const register=page.getByTestId('recipient-activity-payments');
  const row=register.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
  await expect(row).toBeVisible();

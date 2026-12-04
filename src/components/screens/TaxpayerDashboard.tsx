@@ -210,7 +210,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
     </section>
     <div className="flex justify-end">
       <button className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-blue-900 underline underline-offset-2" type="button" onClick={()=>navigate('ledger')}>
-        {tr('Tax Ledger','কর লেজার')}<ArrowRight size={14} aria-hidden="true"/>
+        {tr('Tax ledger','কর লেজার')}<ArrowRight size={14} aria-hidden="true"/>
       </button>
     </div>
     {serviceShortcut}

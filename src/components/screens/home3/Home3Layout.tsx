@@ -249,8 +249,8 @@ const vMask = 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 70%, tra
 const mobileMask = 'linear-gradient(to bottom, transparent 0%, #000 18%, #000 70%, transparent 100%)'
 
 const secondaryPayments = [
-  { icon: GiftIcon, label: 'Gift Tax', labelBn:'দানকর', action:'gift' as const },
-  { icon: PlaneIcon, label: 'Travel Tax', labelBn:'ভ্রমণ কর', action:'travel' as const },
+  { icon: GiftIcon, label: 'Gift tax', labelBn:'দানকর', action:'gift' as const },
+  { icon: PlaneIcon, label: 'Travel tax', labelBn:'ভ্রমণ কর', action:'travel' as const },
 ]
 
 function Hero() {
