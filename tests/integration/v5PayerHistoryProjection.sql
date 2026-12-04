@@ -55,8 +55,13 @@ BEGIN
        OR projected->>'simulationOnly' IS DISTINCT FROM 'true'
        OR projected->'allocations' IS DISTINCT FROM jsonb_build_array(jsonb_build_object(
          'id',allocation->>'allocationId','lineNo',1,'beneficiary',c.recipient,
-         'category','ADVANCE_TAX','assessmentYear','2026-27','amountMinor',1500))
-    THEN RAISE EXCEPTION 'V5_PAYER_HISTORY_ALLOCATION_MISMATCH_%_%',c.payer,c.contract; END IF;
+         'category','ADVANCE_TAX','headId',121,'economicCode','64',
+         'assessmentYear','2026-27','amountMinor',1500))
+    THEN RAISE EXCEPTION 'V5_PAYER_HISTORY_ALLOCATION_MISMATCH_%_% expected=% actual=% stored=%',c.payer,c.contract,
+      jsonb_build_object('payer',c.payer,'totalMinor',1500,'simulationOnly',true,'allocations',jsonb_build_array(jsonb_build_object(
+        'id',allocation->>'allocationId','lineNo',1,'beneficiary',c.recipient,'category','ADVANCE_TAX',
+        'headId',121,'economicCode','64','assessmentYear','2026-27','amountMinor',1500))),
+      projected,immutable_source->'data'; END IF;
     IF EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_story1_history_page(other_hash,'payer',null,null,100))
         WHERE value->>'transactionId'=payment_id::text)
     THEN RAISE EXCEPTION 'V5_CROSS_OWNER_HISTORY_LEAK'; END IF;

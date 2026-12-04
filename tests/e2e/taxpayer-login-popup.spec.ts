@@ -122,7 +122,7 @@ test('all ten matching ID/password pairs open their own taxpayer dashboard and p
     const profile=page.getByTestId('user1-taxpayer-profile');
     await expect(page.getByRole('heading',{name:'Taxpayer profile',exact:true})).toBeVisible();
     await expect(profile).toContainText('Account: user'+id);
-    await expect(profile.locator('[data-profile-field]')).toHaveCount(22);
+    await expect(profile.locator('[data-profile-field]')).toHaveCount(24);
     // The same template, not an obsolete generic badge, belongs to all users.
     if(id!==1) await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
     await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
@@ -139,7 +139,7 @@ test('refresh keeps selected preview identity without turning URL into authentic
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user8');
   await page.getByLabel('Password',{exact:true}).fill('user8');
-  await page.getByRole('button',{name:'Login'}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.getByRole('heading',{name:'Your tax overview',exact:true})).toBeVisible();
   await page.reload();

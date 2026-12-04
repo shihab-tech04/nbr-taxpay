@@ -270,6 +270,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/combinedOtherTaxSqlAcceptance.sql
           # F-178 exact multilingual remarks + non-text rejection, transaction-rolled back.
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/v953TaxpayerRemarksAcceptance.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/newPaymentRemarksBoundary.sql
           # M04 rollback-only Return RPC exclusivity test.
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/m04ReturnExclusiveSqlAcceptance.sql
           # V5 guard: reject legacy, missing origin/version and invalid mixed payloads.
@@ -650,6 +651,16 @@ jobs:
           node tests/integration/pairedRecipientReportEdgeSql.mjs
           npm ci --prefix "$OFFICE_DIR" --no-audit --no-fund
           node tests/integration/pairedOfficeUiReadback.mjs
+          # WS04: run replacement ordinary correction contract after unchanged legacy/report and UI checks.
+          DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
+          DIRECT_OFFICE_SHA="308618306c73fd6cb07d17d473090d0159f551ec"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
+          git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
+          git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
+          test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
+          psql -X -v ON_ERROR_STOP=1 "$WS3_TAXPAYER_DB_URL" -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
+          psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
+          WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
           echo "PASS: current Work A composer matrix, original Taxpayer Edge/SQL, separate current Office SQL/API, same paired record in Office UI, retry and authorized readback"
 
 

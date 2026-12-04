@@ -318,6 +318,35 @@ begin
         raise exception 'CROSS_ACCOUNT_NOTICE_READ';
       exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
       if public.taxpay_demo_correction_notice_read(first_hash,eid) is distinct from ack then raise exception 'Notice acknowledgement replay mismatch'; end if;
+      -- Reversible read-state must persist and count only this account's existing event.
+      declare before_count bigint; n_after jsonb; result jsonb; desired boolean;
+      begin
+        before_count:=(public.taxpay_demo_correction_notices(first_hash,100,0)->>'unreadCount')::bigint;
+        foreach desired in array array[false,true,false] loop
+          result:=public.taxpay_demo_correction_notice_set_read(first_hash,eid,desired);
+          if result is distinct from jsonb_build_object('eventId',eid,'isRead',desired) then
+            raise exception 'Notice reversible acknowledgement mismatch';
+          end if;
+          n_after:=public.taxpay_demo_correction_notices(first_hash,100,0);
+          if not exists(select 1 from jsonb_array_elements(n_after->'items') e where e->>'eventId'=eid and (e->>'isRead')::boolean=desired)
+             or ((n_after->>'unreadCount')::bigint <> (before_count + (case when desired then 0 else 1 end))) then
+            raise exception 'Notice reversible persistence/count mismatch';
+          end if;
+          if public.taxpay_demo_correction_notice_set_read(first_hash,eid,desired) is distinct from result then
+            raise exception 'Notice reversible replay mismatch';
+          end if;
+          begin
+            perform public.taxpay_demo_correction_notice_set_read(other_hash,eid,desired);
+            raise exception 'CROSS_ACCOUNT_NOTICE_STATE';
+          exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
+        end loop;
+        if has_function_privilege('anon','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE')
+           or has_function_privilege('authenticated','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE')
+           or not has_function_privilege('service_role','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE') then
+          raise exception 'Reversible notice ACL mismatch';
+        end if;
+        perform public.taxpay_demo_correction_notice_read(first_hash,eid);
+      end;
     end;
     raise notice 'PASS: correction notifications for every stage, owner isolation, and durable read acknowledgement';
     raise notice 'PASS: V2 correction delivery retry, exact immutable event, officer sequence and owner readback';
@@ -352,8 +381,8 @@ begin
   begin
     cmd:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','v2','simulationOnly',true,
       'commandType','OFFICE_CORRECTION_INITIATED','requestId',c_id,'messageId',c_id,'sourcePaymentId',v_payment_id,
-      'originalReference','SIM-'||key_id::text,'taxpayerTin','1010101010101','officerUid',gen_random_uuid(),
-      'officerRole','MAKER','reason','Office found a simulated clerical error','requestedOutcome','Review the tax assessment year',
+      'originalReference','SIM-'||key_id::text,'taxpayerTin','1010101010101','officerUid','a05f8fc6-a134-4a43-9b94-54881d858783',
+      'officerRole','SUPER_ADMIN','reason','Office found a simulated clerical error','requestedOutcome','Review the tax assessment year',
       'evidenceNote','Existing recorded payment is the evidence','occurredAt',now());
     ack:=public.taxpay_demo_correction_office_initiation(cmd);
     if ack->>'stored' is distinct from 'true' or ack->>'ownerLinked' is distinct from 'true'
