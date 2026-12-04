@@ -80,7 +80,7 @@ for (const language of ['en','bn'] as const) {
   test('public Pay Tax sign-in continues without a second access chooser ('+language+')', async ({page}) => {
     await page.goto('/?action=landing&lang='+language);
     const active=page.locator('.public-hero-carousel__slide[aria-hidden="false"]');
-    await active.getByRole('button',{name:language==='bn'?'আয়কর পরিশোধ করুন':'Pay income tax',exact:true}).click();
+    await active.getByRole('button',{name:language==='bn'?'আয়কর পরিশোধ করুন':'Pay Income Tax',exact:true}).click();
     const modal=page.getByRole('dialog',{name:language==='bn'?'কর পরিশোধ':'Pay Tax',exact:true});
     await expect(modal.locator('[data-view="entry"]')).toBeVisible();
     const user=modal.locator('#taxpayer-login-user-id');

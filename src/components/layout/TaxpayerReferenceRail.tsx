@@ -97,7 +97,7 @@ export function TaxpayerReferenceRail() {
             <CirclePlus size={20} aria-hidden={true} /><span>{bn ? 'কর পরিশোধ' : 'Pay tax'}</span><ChevronDown size={16} aria-hidden={true}/>
           </button>
           {payMenuOpen && <div id="taxpayer-pay-menu" className="taxpayer-reference-pay-menu" role="menu" aria-label={bn ? 'কর পরিশোধের বিকল্প' : 'Payment options'}>
-            <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);if (user || previewAccount) openAllTaxPayments(); else openPaymentServiceChoice();}}><CirclePlus size={17} aria-hidden={true}/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}</button>
+            <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);if (user || previewAccount) openAllTaxPayments(); else openPaymentServiceChoice();}}><CirclePlus size={17} aria-hidden={true}/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}</button>
             <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}><Plane size={17} aria-hidden={true}/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</button>
             <button type="button" role="menuitem" className="taxpayer-reference-pay-option" onClick={() => {setPayMenuOpen(false);setGiftTaxOpen(true);}}><Gift size={17} aria-hidden={true}/>{bn ? 'দানকর' : 'Gift tax'}</button>
           </div>}

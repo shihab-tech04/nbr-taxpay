@@ -24,9 +24,9 @@ export async function openTaxpayerPayTax(page:Page):Promise<void>{
   const rail=page.locator('.taxpayer-reference-rail');
   if(await rail.isVisible()){
     await rail.getByRole('button',{name:'Pay Tax menu'}).click();
-    await rail.getByRole('menuitem',{name:'Pay income tax',exact:true}).click();
+    await rail.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   }else{
     await page.getByRole('button',{name:'Pay — select payment type'}).click();
-    await page.getByRole('menuitem',{name:'Pay income tax',exact:true}).click();
+    await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   }
 }

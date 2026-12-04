@@ -107,7 +107,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                     {group.items.length > 1 && <div className="mt-2 text-xs font-semibold text-taxpay-dark">{labels.taxpayerSubtotal}: {formatCurrency(group.totalMinor / 100, language)}</div>}
                   </td>}
                   <td className="receipt-view__allocation-service text-slate-800">{bn ? item.paymentServiceBn : item.paymentServiceEn}{item.economicCode && (() => {
-                    const cls = classifySourceHeadReference(item.economicCode, 'source-section');
+                    const cls = classifySourceHeadReference(item.economicCode, 'economic-code');
                     return <small className="receipt-view__allocation-code">{cls.kind === 'accounting-code' ? `${bn ? 'অর্থনৈতিক কোড' : 'Economic code'}: ${cls.formatted}` : cls.formatted}</small>;
                   })()}</td>
                   <td className="receipt-view__allocation-year">{item.assessmentYear}</td>
@@ -302,7 +302,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                 <article key={idx} className="p-3 space-y-3">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-700">{labels.headCode}</p>
-                    <p className="break-all font-mono-plex text-xs font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode, 'source-section')}</p>
+                    <p className="break-all font-mono-plex text-xs font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode, 'economic-code')}</p>
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold leading-snug text-slate-900">{itemName(item)}</h4>
@@ -340,7 +340,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                 {receipt.items.map((item, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/50">
                     <td className="px-3 py-2 font-mono-plex text-emerald-900 font-medium whitespace-nowrap">
-                      {formatSourceHeadSection(item.economicCode, 'source-section')}
+                      {formatSourceHeadSection(item.economicCode, 'economic-code')}
                     </td>
                     <td className="px-3 py-2 text-slate-800">
                       <div className="font-medium">

@@ -7,10 +7,10 @@ const en = {
   langSwitch: 'বাংলা',
   langSwitchLabel: 'Switch to Bangla',
   eyebrow: 'Income tax, simplified',
-  heroTitle: 'Pay and manage your taxes digitally',
+  heroTitle: 'Pay and Manage Your Taxes Digitally',
   heroBody: 'Choose the payment you need, see what happens next, and keep the payment reference handy when you need it.',
-  payTax: 'Pay income tax',
-  otherTax: 'Other tax',
+  payTax: 'Pay Income Tax',
+  otherTax: 'Other Tax',
   trust: ['Secure payment', 'Instant challan', 'Payment references'],
   slides: {
     cert: {

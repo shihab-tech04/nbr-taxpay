@@ -5,7 +5,7 @@ import { expect, type Page } from '@playwright/test';
 export async function openTravelTaxFromBanner(page: Page) {
   const carousel = page.locator('.public-hero-carousel');
   await expect(carousel).toBeVisible();
-  await carousel.getByRole('button', { name: /^(?:Other tax|অন্যান্য কর)$/ }).click();
+  await carousel.getByRole('button', { name: /^(?:Other Tax|অন্যান্য কর)$/ }).click();
   const access = page.locator('.taxpay-modal[data-public-service="login"]');
   await expect(access).toBeVisible();
   const signedInContinue = access.getByRole('button', { name: /^(?:Continue with your account|আপনার অ্যাকাউন্ট দিয়ে এগিয়ে যান)$/ });

@@ -112,7 +112,7 @@ test('custom CMS button labels appear visually in compact English and Bangla lay
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(banners) }));
   await page.goto('/?action=landing');
   const hero = page.locator('.public-hero-carousel__slide[data-banner-service="intro"]');
-  await expect(hero.locator('.public-hero-carousel__travel-compact')).toHaveText('Other tax');
+  await expect(hero.locator('.public-hero-carousel__travel-compact')).toHaveText('Other Tax');
   await expect(hero.locator('.public-hero-carousel__pay-compact')).toHaveText('Start tax payment');
   await setWorkspaceLanguage(page, 'bn');
   await expect(hero.locator('.public-hero-carousel__travel-compact')).toHaveText('অন্যান্য কর');
@@ -409,7 +409,7 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(frame.getByTestId('home2-other')).toHaveCount(1);
   await expect(frame.getByTestId('home2-other')).toBeVisible();
   await expect(pay).toHaveText('Start tax payment');
-  await expect(other).toHaveText('Other tax');
+  await expect(other).toHaveText('Other Tax');
   const before=await pay.boundingBox();
   const otherBefore=await other.boundingBox();
   expect(otherBefore!.x).toBeGreaterThanOrEqual(before!.x+before!.width-1);
@@ -424,7 +424,7 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(frame.getByTestId('home2-other')).toBeVisible();
   await expect(frame.getByRole('heading',{name:heading})).toBeVisible();
   await expect(pay).toHaveText('Start tax payment');
-  await expect(other).toHaveText('Other tax');
+  await expect(other).toHaveText('Other Tax');
   const after=await pay.boundingBox();
   expect(after?.x).toBeCloseTo(before!.x,0); expect(after?.y).toBeCloseTo(before!.y,0);
   const otherAfter=await other.boundingBox();
@@ -503,16 +503,16 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     rows=banners.map(row=>row.id==='intro'?{...row,action_en:'Pay Tax',action_bn:'কর পরিশোধ'}:row);
     await page.goto('/?action='+action+'&lang=en');
     const frame=page.getByRole('region',{name:'Tax payment service banners'});
-    const primary=frame.getByRole('button',{name:'Pay income tax',exact:true});
+    const primary=frame.getByRole('button',{name:'Pay Income Tax',exact:true});
     await expect(primary).toBeVisible();
-    await expect(primary).toContainText('Pay income tax');
+    await expect(primary).toContainText('Pay Income Tax');
     if(action==='home-2') {
-      await expect(frame.getByRole('button',{name:'Other tax',exact:true})).toHaveCount(1);
-      await expect(frame.getByRole('button',{name:'Other tax',exact:true})).toBeVisible();
-      await expect(page.getByTestId('home2-other')).toHaveText('Other tax');
+      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toHaveCount(1);
+      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
+      await expect(page.getByTestId('home2-other')).toHaveText('Other Tax');
       await expect(page.getByTestId('home2-other')).toBeVisible();
     } else {
-      await expect(frame.getByRole('button',{name:'Other tax',exact:true})).toBeVisible();
+      await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
     }
     await primary.click();
     const chooser=page.getByRole('dialog',{name:'Pay Tax'});
@@ -550,8 +550,8 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     if(action==='home-2')await page.getByRole('button',{name:'Switch to English',exact:true}).click();
     else await setWorkspaceLanguage(page,'en');
     await expect(primary).toBeVisible();
-    await expect(primary).toContainText('Pay income tax');
-    await expect(frame.getByRole('button',{name:'Other tax',exact:true})).toBeVisible();
+    await expect(primary).toContainText('Pay Income Tax');
+    await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
   }
 });
 
@@ -562,7 +562,7 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
   for(const lang of ['en','bn']){
     await page.goto('/?action=home-2&lang='+lang);
     const frame=page.getByTestId('slider2').getByRole('region');
-    await expect(frame.getByRole('heading',{name:lang==='en'?'Pay and manage your taxes digitally':'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন',exact:true})).toBeVisible();
+    await expect(frame.getByRole('heading',{name:lang==='en'?'Pay and Manage Your Taxes Digitally':'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন',exact:true})).toBeVisible();
     await expect(frame.getByTestId('home2-other')).toHaveCount(1);
   await expect(frame.getByTestId('home2-other')).toBeVisible();
     await expect(page.getByTestId('home2-other')).toBeVisible();

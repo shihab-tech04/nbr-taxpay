@@ -26,7 +26,7 @@ const defaultSlides = [
     descriptionBn: 'যে কর পরিশোধ করতে চান, সেই সেবাটি বেছে নিন। ধাপে ধাপে এগিয়ে পেমেন্টের তথ্য সংরক্ষণ করুন।',
     mobileDescriptionEn: 'Choose, pay and keep your record.',
     mobileDescriptionBn: 'কর দিন, পেমেন্টের তথ্য রাখুন।',
-    actionEn: 'Pay income tax',
+    actionEn: 'Pay Income Tax',
     actionBn: 'আয়কর পরিশোধ করুন',
     image: heroPaymentIllustration,
   },
@@ -173,8 +173,8 @@ function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth
  * Applies to live CMS, cached publication, and unavailable-banner paths. */
 function incomeTaxHeroAction(action: string | undefined, bn: boolean): string {
   const value = action?.trim();
-  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax' || value === 'Pay Income Tax')) {
-    return bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax';
+  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax' || value === 'Pay income tax' || value === 'Pay Income Tax')) {
+    return bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax';
   }
   return action!;
 }
@@ -455,7 +455,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         </div>
         <div className="home2-slider2__copy" data-testid="home2-hero-copy">
           <div data-testid="home2-primary-slide" className="home2-slider2__content">
-            <h1>{slides.length ? <>
+            <h1 id="public-home-title">{slides.length ? <>
               <span className="home2-slider2__desktop-copy">{heading}</span>
               <span className="home2-slider2__mobile-copy">{mobileHeading}</span>
             </> : normalizeHeading('')}</h1>
@@ -467,7 +467,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
               <button type="button" data-testid="home2-pay" className="home2-slider2__pay home2-press"
                 onClick={() => onPayTax()}><WalletCards size={18} aria-hidden="true"/>{slides.length ? action : incomeTaxHeroAction(undefined, bn)}</button>
               <button type="button" data-testid="home2-other" className="home2-slider2__other home2-press"
-                onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other tax'}</button>
+                onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
             </div>
             {!slides.length && bannerStatus === 'unavailable' && <button type="button"
               className="home2-slider2__retry" onClick={() => { setBannerStatus('loading'); setRetryNonce(n => n + 1); }}>
@@ -502,7 +502,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
             <button type="button" className="citizen-public-primary public-guest-action"
               onClick={() => onPayTax()}>{incomeTaxHeroAction(undefined, bn)}</button>
             <button type="button" className="public-guest-action"
-              onClick={onOtherTax}>{bn ? 'অন্যান্য কর' : 'Other tax'}</button>
+              onClick={onOtherTax}>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
           </div>
           {bannerStatus === 'unavailable' && <button className="public-hero-carousel__retry"
             type="button" onClick={() => {setBannerStatus('loading');setRetryNonce(n => n + 1);}}>
@@ -541,7 +541,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         role="region"
         aria-roledescription="carousel"
         aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
-        aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন। কর পরিশোধ ও অন্যান্য করের বোতাম অপরিবর্তিত থাকবে।' : 'Swipe or use the arrow keys to change banner images and colors. Pay income tax and Other tax remain available on every slide.'}
+        aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন। কর পরিশোধ ও অন্যান্য করের বোতাম অপরিবর্তিত থাকবে।' : 'Swipe or use the arrow keys to change banner images and colors. Pay Income Tax and Other Tax remain available on every slide.'}
         className="public-hero-carousel"
         data-active-slide={activeIndex}
         data-dragging={isSwiping}
@@ -620,10 +620,10 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
                       </>
                     </button>
                     <button className="public-guest-action public-hero-carousel__travel" type="button"
-                      onClick={onOtherTax} aria-label={bn ? 'অন্যান্য কর' : 'Other tax'}>
+                      onClick={onOtherTax} aria-label={bn ? 'অন্যান্য কর' : 'Other Tax'}>
                       <ReceiptText size={18} aria-hidden="true" />
-                      <span className="public-hero-carousel__travel-full">{bn ? 'অন্যান্য কর' : 'Other tax'}</span>
-                      <span className="public-hero-carousel__travel-compact" aria-hidden="true">{bn ? 'অন্যান্য কর' : 'Other tax'}</span>
+                      <span className="public-hero-carousel__travel-full">{bn ? 'অন্যান্য কর' : 'Other Tax'}</span>
+                      <span className="public-hero-carousel__travel-compact" aria-hidden="true">{bn ? 'অন্যান্য কর' : 'Other Tax'}</span>
                     </button>
                   </div>
                 </div>

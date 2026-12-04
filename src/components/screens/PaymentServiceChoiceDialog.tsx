@@ -42,7 +42,7 @@ type TopLevelService = 'TAX_WITH_RETURN' | 'OTHER_TAX';
 /** Only two services appear at entry. The original service IDs stay intact underneath. */
 export const TAXPAY_ENTRY_CHOICES = [
   { id: 'TAX_WITH_RETURN', Icon: FileCheck2, en: 'Tax with return', bn: 'রিটার্নসহ কর', detailEn: 'Section 173', detailBn: 'ধারা ১৭৩' },
-  { id: 'OTHER_TAX', Icon: WalletCards, en: 'Other tax', bn: 'অন্যান্য কর', detailEn: 'Other tax payments.', detailBn: 'অন্যান্য কর পরিশোধ।' }
+  { id: 'OTHER_TAX', Icon: WalletCards, en: 'Other Tax', bn: 'অন্যান্য কর', detailEn: 'Other tax payments.', detailBn: 'অন্যান্য কর পরিশোধ।' }
 ] as const;
 
 export function PaymentServiceChoiceDialog({ initialService = null, initialDraft = null, initialReuse = null, unifiedEntryRequested = false, onDismiss, onPublicOtherTaxContinue }: { initialService?: BannerPaymentService | null; initialDraft?: PaymentFormDraft | null; initialReuse?: PaymentReuse | null; unifiedEntryRequested?: boolean; onDismiss?: () => void; onPublicOtherTaxContinue?: () => void }) {
@@ -428,7 +428,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
                  </button>
                ))}
                {multiBeneficiaryPrefill && <p role="status" className="col-span-full rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-taxpay-dark">
-                 {tr('Multiple saved taxpayers are selected. Their payment heads and amounts will be allocated separately in Other tax.','একাধিক সংরক্ষিত করদাতা নির্বাচিত। Other Tax-এ প্রত্যেকের খাত ও পরিমাণ আলাদাভাবে নির্ধারণ করা হবে।')}
+                 {tr('Multiple saved taxpayers are selected. Their payment heads and amounts will be allocated separately in Other Tax.','একাধিক সংরক্ষিত করদাতা নির্বাচিত। Other Tax-এ প্রত্যেকের খাত ও পরিমাণ আলাদাভাবে নির্ধারণ করা হবে।')}
                </p>}
              </div>
            </div>}

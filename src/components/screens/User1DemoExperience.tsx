@@ -625,7 +625,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     income:tr('Tax with return','রিটার্নের সঙ্গে কর'),
     ait:tr('Advance tax','অগ্রিম কর'),
     tds:tr('Source tax','উৎসে কর'),
-    other:tr('Other tax','অন্যান্য কর'),
+    other:tr('Other Tax','অন্যান্য কর'),
     travel:tr('Travel tax','ভ্রমণ কর')
   };
   const compactEmptyOverview=overviewSource==='recorded'&&!localQaScenario&&!hasItemizedAccountAllocations&&Boolean(onResumePaymentDraft);

@@ -359,11 +359,12 @@ test('certificate line references keep accounting codes distinct from catalogue 
     ['Section 129', 'অর্থনৈতিক কোড: 1-1141-0025-0407'],
   );
 
-  // Ambiguous catalogue codes stored in legacy economicCode are never labeled "Economic code".
-  assert.deepEqual(formatCertificateLineReferences({ economicCode: '64' }, 'en'), ['Sec. 64']);
-  assert.deepEqual(formatCertificateLineReferences({ economicCode: '102' }, 'en'), ['Sec. 102']);
-  assert.deepEqual(formatCertificateLineReferences({ economicCode: '135' }, 'en'), ['Sec. 135']);
-  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50A' }, 'en'), ['Sec. 50A']);
+  // Ambiguous catalogue codes and float artifacts stored in economicCode are never promoted to "Sec." or "Economic code".
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '64' }, 'en'), ['64']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '102' }, 'en'), ['102']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '135' }, 'en'), ['135']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50A' }, 'en'), ['50A']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50.0' }, 'en'), ['50.0']);
   assert.deepEqual(formatCertificateLineReferences({ economicCode: 'SRO214' }, 'en'), ['SRO214']);
   assert.deepEqual(formatCertificateLineReferences({ economicCode: '1144102' }, 'en'), ['Economic code: 1144102']);
   assert.deepEqual(formatCertificateLineReferences({ economicCode: '1144102' }, 'bn'), ['অর্থনৈতিক কোড: 1144102']);
@@ -371,5 +372,18 @@ test('certificate line references keep accounting codes distinct from catalogue 
   assert.deepEqual(
     formatCertificateLineReferences({ economicCode: '1-1141-0015-0201', sectionReference: '74' }, 'en'),
     ['Sec. 74', 'Economic code: 1-1141-0015-0201'],
+  );
+
+  // Matching text alone without matching headId must never infer a sectionReference.
+  const mismatchedHeadIdReceipt: ChallanReceipt = {
+    ...catalogueReceipt,
+    items: [{ ...catalogueReceipt.items[0], headId: 99999 }],
+  };
+  const mismatchedModel = buildPaymentCertificateModel(mismatchedHeadIdReceipt);
+  assert.ok(mismatchedModel);
+  assert.equal(mismatchedModel.lines[0].sectionReference, undefined);
+  assert.deepEqual(
+    formatCertificateLineReferences(mismatchedModel.lines[0], 'en'),
+    ['Economic code: 1-1141-0025-0407'],
   );
 });

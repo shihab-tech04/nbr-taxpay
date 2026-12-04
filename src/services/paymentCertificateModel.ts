@@ -229,8 +229,17 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
       const amountMinor = allocation.amountMinor;
       if (!recipientTin || !validYear(assessmentYear) || !descriptionEn ||
           !Number.isSafeInteger(amountMinor) || amountMinor < 0) return null;
-      const ec = allocation.economicCode?.trim() || receipt.items[index]?.economicCode.trim() || undefined;
-      const matchedItem = receipt.items[index];
+      const candidateItem = receipt.items[index];
+      const itemMatchesAllocation = (item: ChallanReceipt['items'][number] | undefined) => Boolean(
+        item &&
+        toMinor(item.totalAmount) === amountMinor &&
+        item.headNameEn.trim() === descriptionEn &&
+        (allocation.economicCode === undefined || item.economicCode.trim() === allocation.economicCode.trim())
+      );
+      const matchedItem = itemMatchesAllocation(candidateItem)
+        ? candidateItem
+        : receipt.items.find(item => itemMatchesAllocation(item));
+      const ec = allocation.economicCode?.trim() || matchedItem?.economicCode.trim() || undefined;
       const masterHead = matchedItem
         ? MASTER_PAYMENT_HEADS.find(head => head.id === matchedItem.headId && head.nameEn === matchedItem.headNameEn)
         : undefined;
@@ -314,11 +323,10 @@ export function formatCertificateLineReferences(
   }
   if (line.economicCode?.trim()) {
     const codeCls = classifySourceHeadReference(line.economicCode, 'economic-code');
-    const sectionCls = classifySourceHeadReference(line.economicCode, 'source-section');
-    if (codeCls.kind === 'accounting-code' || codeCls.kind === 'numeric-artifact') {
+    if (codeCls.kind === 'accounting-code') {
       addUnique(`${bn ? 'অর্থনৈতিক কোড' : 'Economic code'}: ${codeCls.formatted}`);
-    } else if (sectionCls.kind !== 'empty') {
-      addUnique(sectionCls.formatted);
+    } else if (codeCls.kind !== 'empty') {
+      addUnique(codeCls.formatted);
     }
   }
   return refs;

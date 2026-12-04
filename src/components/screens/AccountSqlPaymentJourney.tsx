@@ -127,7 +127,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
                   {tr('TIN','টিআইএন')}: {entry.taxpayerTin||'—'} · {tr('Reference','রেফারেন্স')}: {entry.paymentId}
                 </p>
                 {entry.economicCode&&(()=>{
-                  const cls=classifySourceHeadReference(entry.economicCode,'source-section');
+                  const cls=classifySourceHeadReference(entry.economicCode,'economic-code');
                   return <p className="mt-1 text-xs text-taxpay-muted">
                     {cls.kind==='accounting-code'?`${tr('Economic code','অর্থনৈতিক কোড')}: ${cls.formatted}`:cls.formatted}
                   </p>;

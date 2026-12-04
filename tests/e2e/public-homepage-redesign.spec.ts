@@ -17,7 +17,7 @@ test('public homepage temporarily hides payment steps and FAQ, preserving entry 
   await expect(page.locator('.public-info-guides')).toHaveCount(0);
   await expect(page.locator('.public-more-link')).toHaveCount(0);
 
-  await page.locator('.citizen-public-hero__actions').getByRole('button', { name: 'Pay income tax', exact: true }).click();
+  await page.locator('.citizen-public-hero__actions').getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(0);
@@ -124,8 +124,8 @@ test('mobile banner preserves all five conceptual illustrations and fixed paymen
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
   const active = carousel.locator('.public-hero-carousel__slide').nth(1);
-  await expect(active.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
-  await expect(active.getByRole('button', { name: 'Other tax', exact: true })).toBeVisible();
+  await expect(active.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(active.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
@@ -412,7 +412,7 @@ test('Home 3 is reachable from the original footer and preserves existing paymen
     await expect(page).toHaveURL(/action=verify/);
     await page.goto('/?action=home-3&lang=en');
   }
-  await home.getByRole('link',{name:'Pay income tax',exact:true}).click();
+  await home.getByRole('link',{name:'Pay Income Tax',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
   await page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Close payment services'}).click();
   await expect(home).toBeVisible();
@@ -687,7 +687,7 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
     const hero=root.getByTestId('home2-desktop-hero');
     const actions=hero.locator('.home2-slider2__actions');
     await expect(actions.getByTestId('home2-pay')).toBeVisible();
-    await expect(actions.getByTestId('home2-other')).toHaveText(lang==='en'?'Other tax':'অন্যান্য কর');
+    await expect(actions.getByTestId('home2-other')).toHaveText(lang==='en'?'Other Tax':'অন্যান্য কর');
     await expect(card.getByTestId('home2-other')).toHaveCount(0);
     await expect(card.getByTestId('home2-card-guide-action')).toBeVisible();
     await expect(card.getByTestId('home2-card-chat-action')).toBeVisible();
@@ -738,7 +738,7 @@ test('Home 2 mobile income-tax shortcut uses approved bilingual copy and preserv
       await page.goto('/?action=home-2&lang='+lang);
       const root=page.getByTestId('home2-root');
       const nav=root.getByRole('navigation',{name:lang==='en'?'Home':'হোম',exact:true});
-      const action=nav.getByRole('button',{name:lang==='en'?'Pay income tax':'আয়কর পরিশোধ করুন',exact:true});
+      const action=nav.getByRole('button',{name:lang==='en'?'Pay Income Tax':'আয়কর পরিশোধ করুন',exact:true});
       await expect(action).toBeVisible();
       const bounds=await action.boundingBox();
       const navBounds=await nav.boundingBox();
