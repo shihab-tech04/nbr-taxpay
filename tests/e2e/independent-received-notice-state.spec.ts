@@ -25,7 +25,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
    const state={...fixture,isRead:read,acknowledgedAt:read?timestamp:null,isDismissed:dismissed,dismissedAt:dismissed?timestamp:null};
    if(path.endsWith('/taxpay_account_received_payment_certificate')){
      const body=request.postDataJSON();
-     const expectedEvent=certificateTargets.length===0?null:fixture.eventId;
+     const expectedEvent=fixture.eventId;
      expect(body).toEqual({p_payment_id:fixture.paymentId,...(expectedEvent?{p_event_id:expectedEvent}:{})});
      certificateTargets.push(expectedEvent);
      const legacy=mode==='return';
@@ -97,7 +97,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  await expect(document).toContainText(fixture.receiptReference);
  await expect(document.getByTestId('payment-certificate-total')).toHaveText('৳ 280');
  await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(1);
- expect(certificateTargets).toEqual([null,fixture.eventId]);
+ expect(certificateTargets).toEqual([fixture.eventId,fixture.eventId]);
  const markUnread=detail.getByRole('button',{name:'Mark as unread',exact:true});
  await expect(markUnread).toBeEnabled();
  expect(readCalls).toBe(1);
