@@ -59,11 +59,10 @@ test('profile and e-TIN certificate fields retain the canonical source/export fi
   const {TAXPAYER_PROFILE_LAYOUT,TAXPAYER_PROFILE_FIELD_ORDER}=await import('../src/contracts/taxpayerProfileFieldLayout');
   const {USER1_FICTIONAL_TIN_PROFILE:sample}=await import('../src/data/user1FictionalTinProfile');
   const all=TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key);
-  const uniqueAll=Array.from(new Set(all));
   const expected=Object.keys(sample).filter(k=>k!=='source'&&k!=='sourceUpdatedAt');
-  assert.equal(uniqueAll.length,24,'24 distinct source/export fields');
-  assert.equal(new Set(all).size,24,'no repeated profile, date, circle, or address field');
-  assert.deepEqual(uniqueAll.sort(),expected.sort(),'no source field omitted and no new unsupported field');
+  assert.equal(all.length, 24);
+  assert.equal(new Set(all).size, all.length);
+  assert.deepEqual([...all].sort(),expected.sort(),'no source field omitted and no new unsupported field');
   assert.deepEqual(TAXPAYER_PROFILE_LAYOUT.identity.map(([key])=>key),['taxpayerName','tin']);
   assert.deepEqual(TAXPAYER_PROFILE_LAYOUT.summary.map(([key])=>key),['tinType','taxesCircle','registeredOn','lastLoginAt']);
   assert.deepEqual(TAXPAYER_PROFILE_LAYOUT.jurisdiction.map(([key])=>key),
@@ -113,8 +112,8 @@ test('M-09 citizen display moves Tax Zone and Tax Range into summary without del
  const {TAXPAYER_PROFILE_DISPLAY_LAYOUT,TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER,TAXPAYER_PROFILE_FIELD_ORDER}=await import('../src/contracts/taxpayerProfileFieldLayout');
  assert.deepEqual(TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([key])=>key),['tinType','taxesZone','taxesRange','taxesCircle','registeredOn','lastLoginAt']);
  const visible=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([key])=>key);
- assert.equal(visible.length,24);
- assert.equal(new Set(visible).size,24);
+ assert.equal(visible.length, 24);
+ assert.equal(new Set(visible).size, visible.length);
  assert.deepEqual(TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key).filter(key=>!visible.includes(key)),[]);
- assert.equal(new Set(TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key)).size,24);
+ assert.equal(TAXPAYER_PROFILE_FIELD_ORDER.map(([key])=>key).length, 24);
 });

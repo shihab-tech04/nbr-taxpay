@@ -30,9 +30,7 @@ export const TAXPAYER_PROFILE_LAYOUT={
     ['mobileNumber',['Mobile number','মোবাইল নম্বর'],'tin_profile'],
     ['emailAddress',['Email address','ইমেইল ঠিকানা'],'tin_profile'],
     ['registeredAddress',['Registered / permanent address','নিবন্ধিত / স্থায়ী ঠিকানা'],'certificate'],
-    ['currentAddress',['Current address','বর্তমান ঠিকানা'],'certificate'],
-    ['district',['District','জেলা'],'tin_profile'],
-    ['country',['Country','দেশ'],'tin_profile']
+    ['currentAddress',['Current address','বর্তমান ঠিকানা'],'certificate']
   ],
   jurisdiction:[
     ['taxesZone',['Taxes zone','কর অঞ্চল'],'certificate'],
@@ -65,7 +63,10 @@ export const TAXPAYER_PROFILE_DISPLAY_LAYOUT={
     ['lastLoginAt',['Last account login','সর্বশেষ লগইন'],'account']
   ],
   personal:TAXPAYER_PROFILE_LAYOUT.personal,
-  contact:TAXPAYER_PROFILE_LAYOUT.contact,
+  contact: [
+    ...TAXPAYER_PROFILE_LAYOUT.contact,
+    ...TAXPAYER_PROFILE_LAYOUT.jurisdiction.slice(2),
+  ],
   certificate:TAXPAYER_PROFILE_LAYOUT.certificate,
 } as const satisfies Record<string,readonly ProfileFieldRow[]>;
 
