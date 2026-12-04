@@ -116,9 +116,15 @@ BEGIN
   DECLARE refused boolean:=false;
   BEGIN
     BEGIN PERFORM public.taxpay_demo_correction_office_decision(jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','original','simulationOnly',true,'commandType','CORRECTION_REVIEW','requestId',(original_report->>'id')::uuid,'messageId',gen_random_uuid(),'officerUid','80000000-0000-4000-8000-000000000011','officerRole','MAKER','action','MAKER_ACKNOWLEDGE','expectedReviewState','PENDING_OFFICER','reason','Received the simulated report')); EXCEPTION WHEN raise_exception THEN
-      IF SQLERRM='REPORT_REQUIRES_SUPER_ADMIN' THEN refused:=true; ELSE RAISE; END IF;
+      IF SQLERRM='INVALID_OFFICE_CORRECTION_COMMAND' THEN refused:=true; ELSE RAISE; END IF;
     END;
     IF NOT refused THEN RAISE EXCEPTION 'LEGACY_REPORT_ACTION_ACCEPTED'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM taxpay_guest_private.story_correction_requests
+        WHERE id=(original_report->>'id')::uuid AND review_state='PENDING_OFFICER'
+          AND office_sync_state='ACKNOWLEDGED' AND review_reason IS NULL)
+       OR EXISTS (SELECT 1 FROM taxpay_guest_private.story_correction_decisions
+         WHERE request_id=(original_report->>'id')::uuid)
+    THEN RAISE EXCEPTION 'REPORT_LEGACY_REJECTION_MUTATED_STATE'; END IF;
   END;
   DECLARE cmd jsonb; result jsonb; refused boolean:=false;
   BEGIN
