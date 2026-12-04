@@ -352,9 +352,19 @@ begin
   begin
     cmd:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','v2','simulationOnly',true,
       'commandType','OFFICE_CORRECTION_INITIATED','requestId',c_id,'messageId',c_id,'sourcePaymentId',v_payment_id,
-      'originalReference','SIM-'||key_id::text,'taxpayerTin','1010101010101','officerUid',gen_random_uuid(),
-      'officerRole','MAKER','reason','Office found a simulated clerical error','requestedOutcome','Review the tax assessment year',
+      'originalReference','SIM-'||key_id::text,'taxpayerTin','1010101010101','officerUid','a05f8fc6-a134-4a43-9b94-54881d858783',
+      'officerRole','SUPER_ADMIN','reason','Office found a simulated clerical error','requestedOutcome','Review the tax assessment year',
       'evidenceNote','Existing recorded payment is the evidence','occurredAt',now());
+    begin
+      perform public.taxpay_demo_correction_office_initiation(
+        cmd||jsonb_build_object('officerRole','MAKER','officerUid',gen_random_uuid()));
+      raise exception 'UNVERIFIED_MAKER_INITIATION_ACCEPTED';
+    exception when others then if sqlerrm<>'INVALID_OFFICE_INITIATION' then raise; end if; end;
+    begin
+      perform public.taxpay_demo_correction_office_initiation(
+        cmd||jsonb_build_object('officerUid',gen_random_uuid()));
+      raise exception 'FORGED_SUPER_ADMIN_INITIATION_ACCEPTED';
+    exception when others then if sqlerrm<>'INVALID_OFFICE_INITIATION' then raise; end if; end;
     ack:=public.taxpay_demo_correction_office_initiation(cmd);
     if ack->>'stored' is distinct from 'true' or ack->>'ownerLinked' is distinct from 'true'
     or ack is distinct from public.taxpay_demo_correction_office_initiation(cmd) then raise exception 'Office initiation replay failed'; end if;

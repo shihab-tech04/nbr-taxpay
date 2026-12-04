@@ -250,13 +250,13 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     const other=await otherContext.newPage();
     await login(other,otherUser);
     await setLanguage(other,'en');
-    // Phase 1 / M02: a new preview account has no issued e-TIN. Keep all 22
+    // Phase 1 / M02: a new preview account has no issued e-TIN. Keep all 24
     // approved fields in the same structure, but never invent identity values.
     // This runs at both 1280px desktop and 375px mobile against real local SQL.
     await other.goto('/?action=account_profile');
     const profilePanel=other.getByTestId('taxpayer-unified-profile-page').getByTestId('user1-taxpayer-profile');
     await expect(profilePanel).toBeVisible();
-    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(22);
+    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(24);
     await expect(profilePanel.locator('[data-profile-field="tin"]')).toContainText('Not available');
     await expect(profilePanel.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
     const profileWidth=await profilePanel.evaluate(element=>({
@@ -267,7 +267,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     expect(profileWidth.left).toBeGreaterThanOrEqual(-1);
     expect(profileWidth.right).toBeLessThanOrEqual(profileWidth.viewport+1);
     await setLanguage(other,'bn');
-    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(22);
+    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(24);
     await expect(profilePanel.locator('[data-profile-field="tin"]')).toContainText('পাওয়া যায়নি');
     await setLanguage(other,'en');
     await openBeneficiaries(other);
