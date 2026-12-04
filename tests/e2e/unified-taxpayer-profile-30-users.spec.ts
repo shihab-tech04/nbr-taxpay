@@ -19,7 +19,7 @@ async function openPreviewProfile(page:import('@playwright/test').Page,id:string
   await page.goto('/?action=account_profile');
 }
 
-test('all 30 preview accounts use the exact same approved 22-field profile template',async({page},info)=>{
+test('all 30 preview accounts use the exact same approved 24-field profile template',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Complete account parity matrix on desktop');
   test.setTimeout(180_000);
   const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
@@ -37,7 +37,7 @@ test('all 30 preview accounts use the exact same approved 22-field profile templ
       await expect(profile.getByTestId(card)).toBeVisible();
     }
     await expect(profile.getByTestId('profile-jurisdiction-card')).toHaveCount(0);
-    expect(await profile.getByTestId('user1-profile-summary').locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-profile-field')))).toEqual(['tinType','taxesCircle','taxesZone','taxesRange','registeredOn','lastLoginAt']);
+    expect(await profile.getByTestId('user1-profile-summary').locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-profile-field')))).toEqual(['tinType','taxesZone','taxesRange','taxesCircle','registeredOn','lastLoginAt']);
     const fixture=demoTaxpayerFixtureForTin(DEMO_USERS[id].tin);
     if(!fixture)throw new Error('Missing fictional profile fixture for '+id);
     await expect(profile.locator('[data-profile-field="taxesCircle"]')).toContainText(fixture.jurisdiction.taxCircle);
@@ -62,7 +62,9 @@ test('small screens and Bengali retain the identical profile grid without overfl
     await expect(template.getByRole('heading',{name:'করদাতা প্রোফাইল'})).toBeVisible();
     await expect(profile.getByText('অ্যাকাউন্ট: '+id)).toBeVisible();
     await expect(profile.locator('[data-profile-field="taxpayerName"]')).toContainText(DEMO_USERS[id].nameBn);
-    await expect(profile.locator('[data-profile-field]')).toHaveCount(22);
+    const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
+    expect(await profile.locator('[data-profile-field]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-profile-field'))),
+      'exact same approved ordered fields: '+id).toEqual(expected);
     await expect(profile.locator('[data-profile-field="taxesRange"]')).toContainText('কর রেঞ্জ');
     const fixture=demoTaxpayerFixtureForTin(DEMO_USERS[id].tin);
     if(!fixture)throw new Error('Missing fictional profile fixture for '+id);

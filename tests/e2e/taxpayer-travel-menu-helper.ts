@@ -5,7 +5,7 @@ export async function openTaxpayerTravelTax(page:Page):Promise<void>{
   const rail=page.locator('.taxpayer-reference-rail');
   if(await rail.isVisible()){
     await rail.getByRole('button',{name:'Pay Tax menu'}).click();
-    await rail.getByRole('menuitem',{name:'Travel Tax',exact:true}).click();
+    await rail.getByRole('menuitem',{name:'Travel tax',exact:true}).click();
   }else{
     // After a year-chart interaction the mobile header can compact on scroll.
     // Open whichever real menu trigger is visible, rather than clicking a hidden header.
@@ -15,7 +15,7 @@ export async function openTaxpayerTravelTax(page:Page):Promise<void>{
       await page.evaluate(() => window.scrollTo(0,0));
       await page.locator('.citizen-mobile-menu-trigger').click();
     }
-    await page.locator('#citizen-menu-dialog').getByRole('button',{name:'Travel Tax',exact:true}).click();
+    await page.locator('#citizen-menu-dialog').getByRole('button',{name:'Travel tax',exact:true}).click();
   }
 }
 
