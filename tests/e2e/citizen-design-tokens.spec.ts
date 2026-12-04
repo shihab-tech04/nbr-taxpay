@@ -16,7 +16,7 @@ test('citizen design locks the primary blue and unified public payment entry', a
   expect((await shell.evaluate(el => getComputedStyle(el).getPropertyValue('--citizen-primary').trim())).toLowerCase()).toBe('#2c5ead');
   expect(await shell.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Poppins');
   await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
-  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer Information');
+  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer information');
 });
 
 test('Bangla text uses Noto Sans Bengali in the new payer-first service flow', async ({ page }) => {

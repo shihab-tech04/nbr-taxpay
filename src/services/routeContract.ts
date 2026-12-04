@@ -23,6 +23,39 @@ export const validRoute = (value: string | null | undefined): string =>
 export const standardNavigationRoute = (value: string | null | undefined): string =>
   value === 'landing' ? 'home-2' : validRoute(value);
 
+export type HomeShellVariant = 'home-2' | 'home-3' | 'none';
+
+export interface HomeShellInput {
+  currentRoute: string;
+  fromHome3?: boolean;
+  loginOverlay?: boolean;
+  receiptOverlayRoute?: boolean;
+  privateSampleGate?: boolean;
+}
+
+/** Mutually exclusive Home 2 / Home 3 shell classifier for public and gate overlays. */
+export const resolveHomeShellVariant = ({
+  currentRoute,
+  fromHome3 = false,
+  loginOverlay = false,
+  receiptOverlayRoute = false,
+  privateSampleGate = false,
+}: HomeShellInput): HomeShellVariant => {
+  const overlaysOnHome = loginOverlay || receiptOverlayRoute || privateSampleGate;
+  if (currentRoute === 'home-3' || (fromHome3 && (currentRoute === 'landing' || overlaysOnHome))) {
+    return 'home-3';
+  }
+  if (
+    currentRoute === 'home-2' ||
+    currentRoute === 'landing' ||
+    overlaysOnHome ||
+    !registered.has(currentRoute)
+  ) {
+    return 'home-2';
+  }
+  return 'none';
+};
+
 /** Only navigation context and public synthetic fixture selectors belong in the URL. */
 const routeQueryKeys = ['category', 'initialCategory', 'draftCategory', 'categoryFilter', 'monthFilter', 'reviewStatuses', 'returnTo', 'demoReceipt', 'transactionId', 'docAction', 'trackPayment', 'correctionYear', 'activityView'] as const;
 const reviewStatuses = new Set(['PENDING', 'FAILED', 'REVERSED', 'DISPUTED', 'REQUESTED']);

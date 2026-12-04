@@ -36,7 +36,7 @@ test('public homepage uses balanced lighter type roles without crowding footer i
       if (width >= 901) await size(page,'.public-home-language',14);
       await size(page,'.public-footer__identity p',width>=1121?13:12);
       await size(page,'.public-footer__bottom p',12);
-      await expect(page.getByRole('button',{name:lang==='bn'?'অন্যান্য কর':'Other Tax',exact:true})).toBeVisible();
+      await expect(page.getByRole('button',{name:lang==='bn'?'অন্যান্য কর':'Other tax',exact:true})).toBeVisible();
       await size(page,'.public-hero-carousel__travel',14);
       await size(page,'.public-guest-actions .public-guest-action',14);
       await size(page,'.public-benefits__heading h2',width>=768?20:18);

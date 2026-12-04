@@ -44,7 +44,7 @@ const t={
  history:'My review inquiries',
  empty:'No correction inquiries for this account.',
  state:'Pending evidence — not an approved correction', focusedCase:'Opened the correction case linked from this notification.',
- focusedCaseUnavailable:'This correction case is not available to the signed-in account.',
+ focusedCaseUnavailable:'This correction case is not available to the logged-in account.',
  officeReview:'Office review status',
  officeReviewUpdated:'Last updated by Office',officeReviewRevision:'Review revision',
  officeReviewStates:{PENDING_OFFICER:'Waiting for Office review',MAKER_ACKNOWLEDGED:'Maker acknowledged',REVIEWER_VERIFIED:'Reviewer verified',APPROVER_CLOSED:'Review closed — no financial record changed',REJECTED:'Review rejected — no financial record changed'},
@@ -65,18 +65,18 @@ const t={
  saved:'অনুসন্ধান সংরক্ষিত। দাবিদার ও রসিদের মালিকানা যাচাই হয়নি; কোনো আর্থিক সংশোধন হয়নি।',
  savedHistoryFail:'অনুসন্ধান সংরক্ষিত হয়েছে, কিন্তু ব্যক্তিগত ইতিহাস নতুন করে লোড করা যায়নি। অবস্থা নিশ্চিত করতে আবার চেষ্টা করুন।',
  fail:'অনুসন্ধান সংরক্ষণ বা লোড সম্ভব নয়। আর্থিক তথ্য বদলায়নি।',
- auth:'সাইন-ইন করা অ্যাকাউন্ট ও আবেদনকারী মিলতে হবে।',
+ auth:'লগইন করা অ্যাকাউন্ট ও আবেদনকারী মিলতে হবে।',
  history:'আমার পর্যালোচনার অনুসন্ধান',
  empty:'এই অ্যাকাউন্টে কোনো অনুসন্ধান নেই।',
  state:'প্রমাণের অপেক্ষায় — অনুমোদিত সংশোধন নয়', focusedCase:'এই বিজ্ঞপ্তির সঙ্গে যুক্ত সংশোধন মামলাটি খোলা হয়েছে।',
- focusedCaseUnavailable:'এই সংশোধন মামলা সাইন-ইন করা অ্যাকাউন্টে পাওয়া যায়নি।',
+ focusedCaseUnavailable:'এই সংশোধন মামলা লগইন করা অ্যাকাউন্টে পাওয়া যায়নি।',
  officeReview:'অফিস পর্যালোচনার অবস্থা',
  officeReviewUpdated:'অফিসের সর্বশেষ হালনাগাদ',officeReviewRevision:'পর্যালোচনা সংস্করণ',
  officeReviewStates:{PENDING_OFFICER:'অফিস পর্যালোচনার অপেক্ষায়',MAKER_ACKNOWLEDGED:'মেকার গ্রহণ করেছেন',REVIEWER_VERIFIED:'রিভিউয়ার যাচাই করেছেন',APPROVER_CLOSED:'পর্যালোচনা বন্ধ — আর্থিক রেকর্ড বদলায়নি',REJECTED:'পর্যালোচনা প্রত্যাখ্যাত — আর্থিক রেকর্ড বদলায়নি'},
  statusUnavailable:'অবস্থা অনুপলব্ধ',details:'অনুরোধের বিবরণ',reasonLabel:'প্রদত্ত কারণ',outcomeLabel:'অনুরোধের ফলাফল',
  changeLabel:'যাচাই না হওয়া পরিচিতি প্রস্তাব',oldValueLabel:'পূর্বের মান (যাচাই হয়নি)',newValueLabel:'অনুরোধের মান (যাচাই হয়নি)',
  changeKinds:{ASSESSMENT_YEAR:'করবর্ষ',CIRCLE:'কর সার্কেল',PAYMENT_HEAD:'কর খাত',ATTRIBUTION:'পরিশোধের পরিচিতি'},
- loading:'ব্যক্তিগত অনুসন্ধান লোড হচ্ছে…',retry:'অনুসন্ধান আবার লোড করুন',historyRefreshed:'ব্যক্তিগত অনুসন্ধানের ইতিহাস হালনাগাদ হয়েছে।',reviewHistory:'সংশোধনের ইতিহাস',reviewHistoryUnavailable:'সংশোধনের ইতিহাস পাওয়া যাচ্ছে না। এই অনুরোধের তথ্য আবার হালনাগাদ করুন।',reviewHistoryEmpty:'এই অনুরোধের কোনো পর্যালোচনা ঘটনা নেই।',historyActor:'কর্তা',historySource:'উৎস',historyRevision:'সংস্করণ',historyState:'অবস্থা',historyReason:'অফিসের সিদ্ধান্তের কারণ',historyActions:{SUBMITTED:'অনুসন্ধান জমা হয়েছে',OFFICE_INITIATED:'অফিস থেকে সংশোধন পর্যালোচনা শুরু হয়েছে',MAKER_ACKNOWLEDGE:'মেকার গ্রহণ করেছেন',REVIEWER_VERIFY:'রিভিউয়ার যাচাই করেছেন',APPROVER_CLOSE:'অ্যাপ্রুভার বন্ধ করেছেন',REJECT:'পর্যালোচনা প্রত্যাখ্যাত'},historyActors:{TAXPAYER:'আপনি',MAKER:'অফিস মেকার',REVIEWER:'অফিস রিভিউয়ার',APPROVER:'অফিস অ্যাপ্রুভার'},historySources:{TAXPAY_SQL:'TaxPay SQL',OFFICE_SQL:'Office SQL'},notLinked:'আপনার সংযুক্ত অ্যাকাউন্টে এই রেফারেন্সের কোনো পরিশোধ পাওয়া যায়নি। রেফারেন্স যাচাই করুন অথবা যে অ্যাকাউন্টে পেমেন্টটি রয়েছে সেটিতে সাইন ইন করুন।'
+ loading:'ব্যক্তিগত অনুসন্ধান লোড হচ্ছে…',retry:'অনুসন্ধান আবার লোড করুন',historyRefreshed:'ব্যক্তিগত অনুসন্ধানের ইতিহাস হালনাগাদ হয়েছে।',reviewHistory:'সংশোধনের ইতিহাস',reviewHistoryUnavailable:'সংশোধনের ইতিহাস পাওয়া যাচ্ছে না। এই অনুরোধের তথ্য আবার হালনাগাদ করুন।',reviewHistoryEmpty:'এই অনুরোধের কোনো পর্যালোচনা ঘটনা নেই।',historyActor:'কর্তা',historySource:'উৎস',historyRevision:'সংস্করণ',historyState:'অবস্থা',historyReason:'অফিসের সিদ্ধান্তের কারণ',historyActions:{SUBMITTED:'অনুসন্ধান জমা হয়েছে',OFFICE_INITIATED:'অফিস থেকে সংশোধন পর্যালোচনা শুরু হয়েছে',MAKER_ACKNOWLEDGE:'মেকার গ্রহণ করেছেন',REVIEWER_VERIFY:'রিভিউয়ার যাচাই করেছেন',APPROVER_CLOSE:'অ্যাপ্রুভার বন্ধ করেছেন',REJECT:'পর্যালোচনা প্রত্যাখ্যাত'},historyActors:{TAXPAYER:'আপনি',MAKER:'অফিস মেকার',REVIEWER:'অফিস রিভিউয়ার',APPROVER:'অফিস অ্যাপ্রুভার'},historySources:{TAXPAY_SQL:'TaxPay SQL',OFFICE_SQL:'Office SQL'},notLinked:'আপনার সংযুক্ত অ্যাকাউন্টে এই রেফারেন্সের কোনো পরিশোধ পাওয়া যায়নি। রেফারেন্স যাচাই করুন অথবা যে অ্যাকাউন্টে পেমেন্টটি রয়েছে সেটিতে লগইন করুন।'
  }
 } as const;
 
@@ -288,7 +288,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
   className={embedded?'space-y-4':'rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5'}
   aria-label={embedded?labels.title:undefined} aria-labelledby={embedded?undefined:'inquiry-title'}>
   {!embedded&&<header className="space-y-2">
-   <h2 id="inquiry-title" className="text-xl font-semibold text-taxpay-text">{dashboard?(language==='bn'?'সংশোধনের আবেদন':'Correction Requests'):labels.title}</h2>
+   <h2 id="inquiry-title" className="text-xl font-semibold text-taxpay-text">{dashboard?(language==='bn'?'সংশোধনের আবেদন':'Correction requests'):labels.title}</h2>
    <p className="text-sm leading-6 text-taxpay-muted">{dashboard?(language==='bn'?'আপনার নিজের অ্যাকাউন্টের আবেদন, কারণ ও পর্যালোচনার অবস্থা এখানে দেখুন।':'View your account-linked requests, reasons and current review statuses here.'):labels.intro}</p>
   </header>}
   {embedded&&<p className="rounded-lg border border-taxpay-border bg-white p-3 text-sm leading-6 text-taxpay-muted">{labels.intro}</p>}

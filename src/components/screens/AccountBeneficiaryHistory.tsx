@@ -293,7 +293,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         ariaLabel={tr('Individual beneficiary payment records','প্রতিটি উপকারভোগীর পেমেন্ট রেকর্ড')}
         mobileTestId="beneficiary-payment-mobile-cards" onViewRow={setSelected}
         cells={{
-          head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode?formatSourceHeadSection(row.economicCode):undefined} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
+          head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode?formatSourceHeadSection(row.economicCode,'source-section'):undefined} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
           date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
           by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
           for:row=><TransactionPartyCell language={language} parties={[personParty(row)]}/>,
@@ -305,7 +305,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     </>}
     <TaxPayOfficeRegisterFooter shown={filtered.length} total={rows.length}
       labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
-    {selected&&<TaxPayModal title={tr('Payment Certificate','পেমেন্ট সনদ')} service="status"
+    {selected&&<TaxPayModal title={tr('Payment certificate','পেমেন্ট সনদ')} service="status"
       className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
       <ReceiptView receipt={selected.receipt} embedded transactionActions
         payAgainTestId="account-pay-again-receipt"
@@ -316,7 +316,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         <p className="w-full text-xs text-taxpay-muted">{tr('Reference','রেফারেন্স')}: {displayAccountBeneficiaryPaymentReference(selected)}{selected.batchItemIndex&&selected.batchItemCount?' · '+selected.batchItemIndex+'/'+selected.batchItemCount:''}</p>
         {canSaveBeneficiary(selected)&&<button type="button" data-testid="account-save-beneficiary-receipt"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary"
-          onClick={()=>saveBeneficiary(selected)}><UserPlus size={16} aria-hidden="true"/>{tr('Save Beneficiary','উপকারভোগী সংরক্ষণ করুন')}</button>}
+          onClick={()=>saveBeneficiary(selected)}><UserPlus size={16} aria-hidden="true"/>{tr('Save beneficiary','উপকারভোগী সংরক্ষণ করুন')}</button>}
 
       </div>
     </TaxPayModal>}

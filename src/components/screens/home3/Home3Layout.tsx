@@ -249,8 +249,8 @@ const vMask = 'linear-gradient(to bottom, transparent 0%, #000 8%, #000 70%, tra
 const mobileMask = 'linear-gradient(to bottom, transparent 0%, #000 18%, #000 70%, transparent 100%)'
 
 const secondaryPayments = [
-  { icon: GiftIcon, label: 'Gift Tax', labelBn:'দানকর', action:'gift' as const },
-  { icon: PlaneIcon, label: 'Travel Tax', labelBn:'ভ্রমণ কর', action:'travel' as const },
+  { icon: GiftIcon, label: 'Gift tax', labelBn:'দানকর', action:'gift' as const },
+  { icon: PlaneIcon, label: 'Travel tax', labelBn:'ভ্রমণ কর', action:'travel' as const },
 ]
 
 function Hero() {
@@ -278,9 +278,9 @@ function Hero() {
       <div className={`${container} relative`}>
         <div className="max-w-[560px]">
           <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-[#0b1f44] sm:text-[44px] lg:text-[54px]">
-            {bn?"ডিজিটাল পদ্ধতিতে কর":"Pay and Manage"}
+            {bn?"ডিজিটাল পদ্ধতিতে কর":"Pay and manage"}
             <br />
-            {bn?"পরিশোধ ও পরিচালনা করুন":"Your Taxes Digitally"}
+            {bn?"পরিশোধ ও পরিচালনা করুন":"your taxes digitally"}
           </h1>
           <div className="mt-4 h-1 w-14 rounded-full bg-[#0a4bb5] lg:mt-6 lg:w-16" />
           <p className="mt-4 max-w-[440px] text-[15px] leading-relaxed text-slate-700 sm:text-[18px] lg:mt-6">
@@ -301,7 +301,7 @@ function Hero() {
             className={`group flex h-14 items-center gap-4 rounded-xl bg-gradient-to-b from-[#0b52c4] to-[#063f9e] px-5 text-white shadow-[0_12px_28px_-12px_rgba(6,63,158,0.7)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-12px_rgba(6,63,158,0.8)] sm:h-[68px] sm:w-[380px] sm:px-7 ${focusRing}`}
           >
             <CardIcon className="size-7 shrink-0 sm:size-8" />
-            <span className="text-[20px] font-semibold sm:text-[24px]">{bn?"আয়কর পরিশোধ":"Pay Income Tax"}</span>
+            <span className="text-[20px] font-semibold sm:text-[24px]">{bn?"আয়কর পরিশোধ":"Pay income tax"}</span>
             <ArrowRight className="ml-auto size-6 transition group-hover:translate-x-1 sm:size-7" />
           </ActionLink>
 

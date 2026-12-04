@@ -7,14 +7,14 @@ test('approved fixed banner keeps three service destinations without inventing G
   await expect(page.locator('.public-hero-carousel-shell--box')).toHaveCount(0);
   await expect(active).toHaveAttribute('data-fixed-left', 'true');
   await expect(active.locator('.public-guest-action')).toHaveCount(2);
-  await expect(active.getByRole('button',{name:'Pay Income Tax',exact:true})).toBeVisible();
-  await expect(active.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
+  await expect(active.getByRole('button',{name:'Pay income tax',exact:true})).toBeVisible();
+  await expect(active.getByRole('button',{name:'Other tax',exact:true})).toBeVisible();
   await expect(active.locator('.public-hero-carousel__gift-link')).toHaveCount(0);
-  await active.getByRole('button',{name:'Other Tax'}).click();
+  await active.getByRole('button',{name:'Other tax'}).click();
   const otherAccess = page.locator('.taxpay-modal[data-public-service="login"]');
   await expect(otherAccess.locator('.taxpayer-login-dialog')).toBeVisible();
-  await otherAccess.getByRole('button',{name:'Walk-in Payment'}).click();
-  await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax/}).click();
+  await otherAccess.getByRole('button',{name:'Walk-in payment'}).click();
+  await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift tax/}).click();
   const gift=page.getByRole('dialog',{name:'Gift Tax'});
   await expect(gift).toBeVisible();
   const donor=gift.getByTestId('gift-donor-section');
@@ -105,7 +105,7 @@ test('walk-in head catalogue reuses compact accordion and keeps Return in the sh
 test('hero Pay Tax and All Tax Payments benefit open the same parallel chooser',async({page})=>{
   await page.goto('/?action=landing&lang=en');
   const hero=page.locator('.public-hero-carousel__slide[data-active="true"]');
-  await hero.getByRole('button',{name:'Pay Income Tax',exact:true}).click();
+  await hero.getByRole('button',{name:'Pay income tax',exact:true}).click();
   const chooser=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(chooser.getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
   await expect(chooser.locator('[data-payer-relationship]')).toHaveCount(0);

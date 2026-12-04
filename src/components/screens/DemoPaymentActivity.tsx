@@ -312,9 +312,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   // Anonymous simulator RPCs were revoked. Fail closed with an explicit sign-in
   // journey, rather than attempting a permanently rejected public transaction.
   if(!authenticatedUser&&!previewMode)return <main className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
-    <h1 className="text-2xl font-bold text-taxpay-text">{txt('Sign in to manage payments','পেমেন্ট পরিচালনা করতে সাইন ইন করুন')}</h1>
-    <p className="text-sm text-taxpay-muted">{txt('Sign in with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে সাইন ইন করুন।')}</p>
-    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Login','সাইন ইন খুলুন')}</button>
+    <h1 className="text-2xl font-bold text-taxpay-text">{txt('Login to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}</h1>
+    <p className="text-sm text-taxpay-muted">{txt('Login with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
+    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Login','লগইন')}</button>
   </main>;
   if(privateMode&&!id)return <main className="mx-auto max-w-5xl space-y-3 p-6">
     <h1 className="text-xl font-semibold text-taxpay-text">Protected payment account</h1>
@@ -370,7 +370,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         <p className="text-sm text-taxpay-muted">{txt('Enter the beneficiary, assessment year, payment category and amount. You can add multiple allocations to the same record.','সুবিধাভোগী, করবর্ষ, পেমেন্টের শ্রেণি ও পরিমাণ দিন। একই রেকর্ডে একাধিক বরাদ্দ যোগ করা যায়।')}</p>
         <div className="flex flex-wrap justify-between gap-3">
           <button type="button" onClick={()=>setPaymentStage(0)} className="min-h-11 rounded-lg border border-taxpay-border px-5 font-semibold">{txt('Back','পূর্ববর্তী')}</button>
-          <button type="button" onClick={()=>setPaymentStage(2)} className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white">{txt('Make Payment →','পেমেন্ট করুন →')}</button>
+          <button type="button" onClick={()=>setPaymentStage(2)} className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white">{txt('Make payment →','পেমেন্ট করুন →')}</button>
         </div>
       </div>}
       {paymentStage===3&&<div className="space-y-4" role="status">
@@ -526,7 +526,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         {canPayAgain(selectedPayment,id??'',view)&&<button type="button" data-testid="pay-again-details" onClick={()=>payAgain(selectedPayment)}
           className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm text-taxpay-primary">
-          {txt('Pay Again','আবার পরিশোধ')}
+          {txt('Pay again','আবার পরিশোধ')}
         </button>}
         <button type="button" onClick={()=>{const reference=selectedPayment.id;setSelectedPayment(null);navigate('corrections',{originalReference:reference});}}
           className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm text-taxpay-primary">

@@ -333,9 +333,9 @@ export function TaxpayerTinSearchResultCard({
   useEffect(() => { setRevealed(false); }, [tin]);
   const masked = maskTinForDisplay(tin);
   return <div className="taxpayer-tin-lookup__result-card unified-taxpayer-workspace__profile" data-testid={testId}
-    role="group" aria-live="polite" aria-atomic="true" aria-label={identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর বিবরণ' : 'Facilitator Details') : (bn ? 'করদাতার অনুসন্ধান ফলাফল' : 'Taxpayer search result')}>
+    role="group" aria-live="polite" aria-atomic="true" aria-label={identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর বিবরণ' : 'Facilitator details') : (bn ? 'করদাতার অনুসন্ধান ফলাফল' : 'Taxpayer search result')}>
     <dl data-testid={summaryTestId}>
-      <div><dt>{identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর নাম' : 'Facilitator Name') : (bn ? 'করদাতার নাম' : 'Taxpayer name')}</dt><dd className="unified-v5-profile-name">
+      <div><dt>{identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর নাম' : 'Facilitator name') : (bn ? 'করদাতার নাম' : 'Taxpayer name')}</dt><dd className="unified-v5-profile-name">
         <strong>{name}</strong>{classification && <span> · {classification}</span>}
       </dd></div>
       <div><dt>{bn ? 'টিআইএন' : 'TIN'}</dt><dd className="unified-taxpayer-workspace__masked">

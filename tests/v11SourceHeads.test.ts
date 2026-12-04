@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { formatSourceHeadSection, filterV11Heads, getVerifiedHeadReferences, isV11HeadReviewBlocked, V11_HEAD_GROUPS, V11_HEAD_SOURCE, V11_SOURCE_HEADS } from '../src/data/v11SourceHeads.ts';
+import { classifySourceHeadReference, formatSourceHeadSection, filterV11Heads, getVerifiedHeadReferences, isV11HeadReviewBlocked, V11_HEAD_GROUPS, V11_HEAD_SOURCE, V11_SOURCE_HEADS } from '../src/data/v11SourceHeads.ts';
 
 const baselineBytes = readFileSync(new URL('../reference/v11_original_170_heads_UNVERIFIED.json', import.meta.url));
 const baseline = JSON.parse(baselineBytes.toString('utf8'));
@@ -72,4 +72,69 @@ test('M-07 renders original section references with Sec. without changing source
   assert.equal(V11_SOURCE_HEADS.find(head=>head.id===125)?.codeEn,'74');
   assert.equal(V11_SOURCE_HEADS.find(head=>head.id===125)?.en,'Tax with return');
   assert.equal(getVerifiedHeadReferences(V11_SOURCE_HEADS[124]).verifiedAct2023Section,null);
+});
+
+test('catalogue-derived classification covers previously omitted heads and separates source-section vs economic-code context', () => {
+  const previouslyOmitted = [
+    '50', '50A', '50B', '51', '52AA(1)(1)', '52AA(1)(17)',
+    '56(1)(4)', '56(1)(28)', '57', '57A', '73A', '102', '103A',
+    '107G', '107H', '107HH', '123(1)', '124(1)', '129B', '137', '158',
+    '184C', '19F', '19G',
+  ];
+  for (const code of previouslyOmitted) {
+    const cls = classifySourceHeadReference(code, 'source-section');
+    assert.equal(cls.kind, 'source-section', code);
+    assert.equal(cls.formatted, 'Sec. ' + code, code);
+    assert.equal(cls.isCatalogued, true, code);
+    assert.equal(cls.unverifiedLegalStatus, true, code);
+  }
+
+  for (const ambiguous of ['64', '102', '135']) {
+    const asSection = classifySourceHeadReference(ambiguous, 'source-section');
+    assert.equal(asSection.kind, 'source-section');
+    assert.equal(asSection.formatted, 'Sec. ' + ambiguous);
+    assert.equal(asSection.isCatalogued, true);
+    assert.equal(asSection.unverifiedLegalStatus, true);
+
+    const asEconomic = classifySourceHeadReference(ambiguous, 'economic-code');
+    assert.equal(asEconomic.kind, 'source-section');
+    assert.equal(asEconomic.formatted, ambiguous);
+    assert.equal(asEconomic.isCatalogued, true);
+    assert.equal(asEconomic.unverifiedLegalStatus, true);
+  }
+
+  const accounting = classifySourceHeadReference('1-1141-0015-0201', 'economic-code');
+  assert.equal(accounting.kind, 'accounting-code');
+  assert.equal(accounting.formatted, '1-1141-0015-0201');
+  assert.equal(accounting.isCatalogued, false);
+  assert.equal(accounting.unverifiedLegalStatus, true);
+
+  for (const sro of ['SRO214', 'SRO215', 'এসআরও২১৪']) {
+    const cls = classifySourceHeadReference(sro, 'source-section');
+    assert.equal(cls.kind, 'sro');
+    assert.equal(cls.formatted, sro);
+    assert.equal(cls.isCatalogued, true);
+  }
+
+  for (const floatArtifact of ['50.0', '64.0', '135.0']) {
+    const cls = classifySourceHeadReference(floatArtifact, 'source-section');
+    assert.equal(cls.kind, 'numeric-artifact');
+    assert.equal(cls.formatted, floatArtifact);
+    assert.equal(cls.isCatalogued, false);
+  }
+
+  const explicit = classifySourceHeadReference('Section 74', 'source-section');
+  assert.equal(explicit.kind, 'explicit-section-label');
+  assert.equal(explicit.formatted, 'Section 74');
+  assert.equal(explicit.isCatalogued, true);
+
+  const bnExplicit = classifySourceHeadReference('ধারা ৬৪', 'source-section');
+  assert.equal(bnExplicit.kind, 'explicit-section-label');
+  assert.equal(bnExplicit.formatted, 'ধারা ৬৪');
+
+  const unknown = classifySourceHeadReference('UNKNOWN-999', 'source-section');
+  assert.equal(unknown.kind, 'unknown');
+  assert.equal(unknown.formatted, 'UNKNOWN-999');
+  assert.equal(unknown.isCatalogued, false);
+  assert.equal(unknown.unverifiedLegalStatus, true);
 });

@@ -45,7 +45,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.locator('#taxpay-demo-language').selectOption('bn');
   await page.locator('#main-content').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
-  await expect(page.getByText('আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার সাইন আউট করুন।')).toBeVisible();
+  await expect(page.getByText('আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার লগআউট করুন।')).toBeVisible();
   await expect(page).toHaveURL(/action=account_settings/);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
 
@@ -66,7 +66,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:/ভাষা/}).click();
   await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
   await expect(page.locator('.taxpayer-reference-rail-bottom').getByRole('alert'))
-    .toContainText('Retry signing out');
+    .toContainText('Retry logging out');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
   await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
@@ -85,7 +85,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.locator('.public-home-avatar-trigger').click();
   await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect(page.locator('.public-home-profile-menu').getByRole('alert'))
-    .toContainText('আবার সাইন আউট করুন');
+    .toContainText('আবার লগআউট করুন');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
   await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();

@@ -101,7 +101,7 @@ test('v5 Return checkbox composes with other taxpayer/head and written final tot
   await batch.getByTestId('other-tax-line').first().locator('select[id^="other-tax-year-"]').selectOption('2025-26');
   await batch.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount"]').fill('4000');
   await modal.getByRole('button',{name:'Continue to Final Preview'}).click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
   const review=modal.getByTestId('unified-v3-payment-details');
   await expect(review).toBeVisible();
   await expect(review.locator('tbody tr.unified-v3-review__owner')).toHaveCount(2);

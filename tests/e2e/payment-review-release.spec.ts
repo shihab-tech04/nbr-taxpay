@@ -282,8 +282,8 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   // A receipt modal blocks the page-level language control until it is closed.
   await page.getByRole('dialog', { name: 'সহজকর পেমেন্ট সনদ' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
   await page.getByRole('button', { name: 'EN' }).click();
-  await page.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sohojkor Payment Certificate' })).toBeVisible();
+  await page.getByRole('button', { name:'Payment certificate' }).click();
+  await expect(page.getByRole('dialog', { name: 'Sohojkor payment certificate' })).toBeVisible();
   await expect(page.getByText('No Treasury scroll issued')).toBeVisible();
 });
 
@@ -420,8 +420,8 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
     expect(paymentPosts).toBe(1);
     expect(paymentReadbacks).toBe(1);
   }
-  await services.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await services.getByRole('button', { name:'Payment certificate' }).click();
+  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name, 'en', true);
 
   if (info.project.name === 'mobile-320') {
@@ -431,7 +431,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   if (info.project.name === 'desktop-1280') {
     await page.screenshot({ path: 'docs/acceptance-evidence/2026-10-12/taxpayer-wizard-bn-desktop-1280.png' });
   }
-  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
 });
 
 test('Travel Tax follows approved Land/Water, multi-passenger bilingual preview and one receipt', async ({ page }, info) => {

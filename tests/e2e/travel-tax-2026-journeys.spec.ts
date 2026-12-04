@@ -414,10 +414,10 @@ test('Travel Tax: additional passengers are added in Step 1, share one receipt a
   if (await modal.locator('#travel-mobile').isVisible() && !(await modal.locator('#travel-mobile').inputValue())) await modal.locator('#travel-mobile').fill('01712345678');
   await expect(modal.locator('.travel-flow__passenger-table tbody tr')).toHaveCount(2);
   await expect(modal.locator('[data-testid="travel-preview-total"]')).toContainText('1,500');
-  if (await modal.getByRole('button',{name:/^(Make Payment|পেমেন্ট করুন)$/}).isVisible()) {
+  if (await modal.getByRole('button',{name:/^(Make payment|পেমেন্ট করুন)$/}).isVisible()) {
     const contact=modal.locator('#travel-mobile');
     if (await contact.isVisible() && !/^01\\d{9}$/.test(await contact.inputValue())) await contact.fill('01712345678');
-    await modal.getByRole('button',{name:/^(Make Payment|পেমেন্ট করুন)$/}).click();
+    await modal.getByRole('button',{name:/^(Make payment|পেমেন্ট করুন)$/}).click();
   }
   await modal.getByRole('button',{name:'Pay online'}).click();
   await modal.getByRole('button',{name:'Mobile banking'}).click();
@@ -777,10 +777,10 @@ test('Travel Tax: receipt Back returns to recorded review with all passengers an
   await fillTravelDetails(modal);
   await modal.getByRole('button',{name:'Continue to review'}).click();
   if (await modal.locator('#travel-mobile').isVisible() && !(await modal.locator('#travel-mobile').inputValue())) await modal.locator('#travel-mobile').fill('01712345678');
-  if (await modal.getByRole('button',{name:/^(Make Payment|পেমেন্ট করুন)$/}).isVisible()) {
+  if (await modal.getByRole('button',{name:/^(Make payment|পেমেন্ট করুন)$/}).isVisible()) {
     const contact=modal.locator('#travel-mobile');
     if (await contact.isVisible() && !/^01\\d{9}$/.test(await contact.inputValue())) await contact.fill('01712345678');
-    await modal.getByRole('button',{name:/^(Make Payment|পেমেন্ট করুন)$/}).click();
+    await modal.getByRole('button',{name:/^(Make payment|পেমেন্ট করুন)$/}).click();
   }
   await modal.getByRole('button',{name:'Pay online'}).click();
   await modal.getByRole('button',{name:'Mobile banking'}).click();
@@ -922,10 +922,10 @@ test('Travel Tax: Bangla journey validates, edits and shows the shared receipt w
   await expect(modal.locator('#travel-port')).toHaveValue('Benapole');
   await modal.getByRole('button', { name: 'পেমেন্ট পর্যালোচনায় যান' }).click();
   if (await modal.locator('#travel-mobile').isVisible() && !(await modal.locator('#travel-mobile').inputValue())) await modal.locator('#travel-mobile').fill('01712345678');
-  if (await modal.getByRole('button',{name:/^(Make Payment|পেমেন্ট করুন)$/}).isVisible()) {
+  if (await modal.getByRole('button',{name:/^(Make payment|পেমেন্ট করুন)$/}).isVisible()) {
     const contact=modal.locator('#travel-mobile');
     if (await contact.isVisible() && !/^01\\d{9}$/.test(await contact.inputValue())) await contact.fill('01712345678');
-    await modal.getByRole('button',{name:/^(Make Payment|পেমেন্ট করুন)$/}).click();
+    await modal.getByRole('button',{name:/^(Make payment|পেমেন্ট করুন)$/}).click();
   }
   await modal.getByRole('button', { name: 'অনলাইনে পরিশোধ', exact: true }).click();
   await modal.getByRole('button', { name: 'মোবাইল ব্যাংকিং', exact: true }).click();

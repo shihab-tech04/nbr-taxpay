@@ -1043,7 +1043,7 @@ export function Beneficiaries(){
           </div>}
         </div>
         {flow==='single'?<form id="beneficiary-single-form" className="space-y-3" onSubmit={event=>void saveSingle(event)}>
-          <TaxpayerTinLookup language={language} card heading={tr('Taxpayer Information','করদাতার তথ্য')}
+          <TaxpayerTinLookup language={language} card heading={tr('Taxpayer information','করদাতার তথ্য')}
             tinId="beneficiary-tin" nameId="beneficiary-name"
             tin={tin}
             name={searchedBeneficiaryTin === tin && lookupSampleTaxpayer(tin)

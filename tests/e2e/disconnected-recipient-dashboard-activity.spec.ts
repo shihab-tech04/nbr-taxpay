@@ -95,7 +95,7 @@ for(const language of ['en','bn'] as const){
   expect(unreadStateAfterReload?.isDismissed).toBe(true);
 
   await page.goto('/?action=history&lang='+language);
-  const receivedTab=page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true});
+  const receivedTab=page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received payments',exact:true});
   await expect(receivedTab).toBeVisible();
   await receivedTab.click();
   await expect(page).toHaveURL(/activityView=received/);

@@ -27,7 +27,7 @@ export function PaymentHeadLawInfo(props: Props) {
   const isLedger=typeof props.ledgerSection==='string';
   const headId=props.headId;
   const information=props.information;
-  const label=information?information.label:isLedger?props.ledgerSection:formatSourceHeadSection(props.sourceCode)+' — '+props.headName;
+  const label=information?information.label:isLedger?props.ledgerSection:formatSourceHeadSection(props.sourceCode,'source-section')+' — '+props.headName;
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);

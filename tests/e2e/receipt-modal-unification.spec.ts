@@ -29,7 +29,7 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.getByRole('button', { name:'Print certificate' })).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.locator('.receipt-view__notice')).toHaveCount(0);
-  await expect(modal.getByTestId('payment-certificate-document')).toContainText('Sample Payment Certificate');
+  await expect(modal.getByTestId('payment-certificate-document')).toContainText('Sample payment certificate');
   await expect(modal.getByTestId('certificate-local-preview')).toBeVisible();
   await expect(modal.getByTestId('certificate-verification')).toHaveCount(0);
   await expect(modal.locator('.receipt-view__paper')).not.toContainText('Demo receipt only');

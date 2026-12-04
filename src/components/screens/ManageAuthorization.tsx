@@ -147,7 +147,7 @@ export function ManageAuthorization() {
 
   return <section className="taxpayer-account-center taxpay-authorization" lang={language} aria-labelledby="manage-auth-title" data-testid="manage-authorization">
     <TaxpayerPageHeading id="manage-auth-title" className="taxpayer-account-heading"
-      title={tr('Manage Authorization', 'অনুমোদন পরিচালনা')}
+      title={tr('Manage authorization', 'অনুমোদন পরিচালনা')}
       description={tr('Choose who may facilitate income-tax payments for whom.', 'কে কার হয়ে আয়কর পরিশোধে সহায়তা করতে পারবেন, তা পরিচালনা করুন।')} />
     <nav className="taxpayer-account-tabs" aria-label={tr('Authorization direction', 'অনুমোদনের ধরন')}>
       <button type="button" aria-current={tab === 'outgoing' ? 'page' : undefined} onClick={() => { setTab('outgoing'); setFeedback(null); setAdding(false); }}>
@@ -163,8 +163,8 @@ export function ManageAuthorization() {
       <h2>{tr('Account authorization', 'অ্যাকাউন্ট অনুমোদন')}</h2>
       <p>{applicationUser
         ? tr('Authorization management is not available for this account yet.', 'এই অ্যাকাউন্টে এখনো অনুমোদন পরিচালনার সুবিধা নেই।')
-        : tr('Login with an eligible account to manage payment authorizations.', 'পেমেন্টের অনুমোদন পরিচালনা করতে উপযুক্ত অ্যাকাউন্ট দিয়ে সাইন ইন করুন।')}</p>
-      {!applicationUser && <button type="button" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Login', 'সাইন ইন')}</button>}
+        : tr('Login with an eligible account to manage payment authorizations.', 'পেমেন্টের অনুমোদন পরিচালনা করতে উপযুক্ত অ্যাকাউন্ট দিয়ে লগইন করুন।')}</p>
+      {!applicationUser && <button type="button" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Login', 'লগইন')}</button>}
     </section> : <section className="taxpayer-account-panel">
       <div className="taxpay-auth-heading-row">
         <div>
@@ -179,7 +179,7 @@ export function ManageAuthorization() {
       </div>
 
       {adding && tab === 'outgoing' && <form id="new-auth-form" className="taxpay-auth-add" onSubmit={e=>void sendRequest(e)}>
-        <TaxpayerTinLookup language={language} card heading={tr('Taxpayer Information','করদাতার তথ্য')}
+        <TaxpayerTinLookup language={language} card heading={tr('Taxpayer information','করদাতার তথ্য')}
           tinId="new-auth-tin" nameId="new-auth-name" tin={tin} name={matchingAuthName}
           hideNameField
           tinLabel={tr('Taxpayer account reference','করদাতার অ্যাকাউন্ট রেফারেন্স')}

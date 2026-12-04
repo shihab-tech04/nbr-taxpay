@@ -87,13 +87,13 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   const bn = language === 'bn';
   useEffect(() => { if (!embedded) window.scrollTo(0, 0); }, [embedded]);
   const labels = bn ? {print:'সনদ প্রিন্ট',export:'ডাউনলোড',payAgain:'আবার পরিশোধ',applyCorrection:'সংশোধনের আবেদন',title:'সহজকর — পেমেন্টের বিবরণ'} :
-    {print:'Print certificate',export:'Download',payAgain:'Pay Again',applyCorrection:'Apply for Correction',title:'Sohojkor — Payment details'};
+    {print:'Print certificate',export:'Download',payAgain:'Pay again',applyCorrection:'Apply for correction',title:'Sohojkor — Payment details'};
 
   // The existing shared modal owns the action footer. The receipt supplies its controls.
   const receiptActions = receivedNotificationActions ? (
     <div className="receipt-view__actions no-print flex w-full flex-wrap items-center justify-between gap-2">
       <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={receivedNotificationActions.onReport}>
-        {bn?'পেমেন্ট রিপোর্ট করুন':'Report Payment'}
+        {bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'}
       </button>
       <div className="receipt-view__action-group">
         {canViewCertificate&&<button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={downloading} onClick={downloadCertificate}>
@@ -144,7 +144,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   );
 
   if (!embedded) return (
-    <TaxPayModal title={canViewCertificate ? (bn ? 'সহজকর পেমেন্ট সনদ' : 'Sohojkor Payment Certificate') : labels.title} service="status" className="receipt-modal" footer={<></>}
+    <TaxPayModal title={canViewCertificate ? (bn ? 'সহজকর পেমেন্ট সনদ' : 'Sohojkor payment certificate') : labels.title} service="status" className="receipt-modal" footer={<></>}
       closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
       onClose={onBack ?? (() => navigate('history'))}>
       <ReceiptView receipt={receipt} embedded certificate={certificate} onBack={onBack} onNewPayment={onNewPayment}

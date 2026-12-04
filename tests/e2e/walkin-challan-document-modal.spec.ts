@@ -39,7 +39,7 @@ test('Walk-in Challan uses the one shared header and a single certificate withou
   await dialog.getByTestId('unified-tin-input').fill('222222222222');
   await dialog.getByRole('button', {name: 'Search taxpayer TIN'}).click();
   await dialog.getByRole('button', {name: 'Add taxpayer'}).click();
-  await dialog.locator('.tax-service-choice__continue').filter({hasText: 'Continue to Payment Head'}).click();
+  await dialog.locator('.tax-service-choice__continue').filter({hasText: 'Continue to payment head'}).click();
   const editor = dialog.getByTestId('other-tax-batch');
   // Reuse the approved grouped tax-head controls restored on protected Main #997.
   const group = editor.locator('[data-head-group="Advance Tax"]');
@@ -57,7 +57,7 @@ test('Walk-in Challan uses the one shared header and a single certificate withou
   await dialog.getByRole('button', {name: 'Confirm payment'}).click();
   await expect(dialog.getByTestId('walkin-challan-action')).toBeVisible({timeout: 20000});
   await dialog.getByTestId('walkin-challan-action').getByRole('button', {name: 'Payment Certificate'}).click();
-  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment Certificate');
+  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment certificate');
   await expect(dialog.getByRole('button', {name: 'Back to confirmation'})).toBeVisible();
   await expect(dialog.getByTestId('walkin-receipt-toolbar')).toHaveCount(0);
   await expect(dialog.locator('.receipt-view__paper')).toBeVisible();

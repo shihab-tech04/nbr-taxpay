@@ -122,8 +122,8 @@ for(const sample of [
         await rail.getByRole('button',{name:bn?'কর পরিশোধের মেনু':'Pay Tax menu'}).click();
       }else await page.getByRole('button',{name:bn?'কর পরিশোধের ধরন নির্বাচন':'Pay — select payment type'}).click();
       const menu=page.getByRole('menu',{name:bn?(sample.width>=1600?'কর পরিশোধের বিকল্প':'পরিশোধের ধরন'):'Payment options'});
-      await expect(menu.getByRole('menuitem')).toHaveText(bn?['আয়কর পরিশোধ করুন','ভ্রমণ কর','দানকর']:['Pay Income Tax','Travel Tax','Gift Tax']);
-      await menu.getByRole('menuitem',{name:bn?'দানকর':'Gift Tax',exact:true}).click();
+      await expect(menu.getByRole('menuitem')).toHaveText(bn?['আয়কর পরিশোধ করুন','ভ্রমণ কর','দানকর']:['Pay income tax','Travel tax','Gift tax']);
+      await menu.getByRole('menuitem',{name:bn?'দানকর':'Gift tax',exact:true}).click();
       await expect(menu).toHaveCount(0);
     }else{
     await page.goto('/?action=landing&lang='+sample.lang);
@@ -132,7 +132,7 @@ for(const sample of [
     await page.locator('.taxpay-modal[data-public-service="login"]')
       .getByRole('button',{name:bn?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
     await page.getByTestId('other-tax-chooser')
-      .getByRole('button',{name:/Gift Tax|দানকর/}).click();
+      .getByRole('button',{name:/Gift tax|দানকর/}).click();
     }
     const gift=page.getByRole('dialog',{name:bn?'দানকর':'Gift Tax'});
     await expect(gift.getByTestId('gift-tax-declared-role')).toHaveCount(0);
@@ -341,7 +341,7 @@ for(const sample of [
   await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
     if(!signedIn){
       await expect(benefits).toBeVisible();
-      await benefits.getByRole('button',{name:bn?'সাইন ইন ছাড়াই চালিয়ে যান':'Continue without Login'}).click();
+      await benefits.getByRole('button',{name:bn?'লগইন ছাড়াই চালিয়ে যান':'Continue without login'}).click();
     }
     await expect(benefits).toHaveCount(0);
     await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় ফিরুন':'Back to Final Preview'}).click();
@@ -383,7 +383,7 @@ for(const sample of [
   await expect(sampleDocument.getByTestId('certificate-verification')).toHaveCount(0);
     await expect(gift.getByTestId('gift-tax-settled-documents')).toHaveCount(0);
     await sampleDocument.getByRole('button',{name:bn?'পেমেন্টের ফলে ফিরুন':'Back to payment result'}).click();
-    await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(bn?'কোনো দানকর পরিশোধযোগ্য নয়':'No Gift Tax payable');
+    await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(bn?'কোনো দানকর পরিশোধযোগ্য নয়':'No gift tax payable');
     await expect(gift.getByTestId('walkin-challan-action')).toHaveCount(0);
     if(signedIn){
       expect(calls).toHaveLength(1);
@@ -589,7 +589,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
     await rail.getByRole('button',{name:t('Activity','লেনদেন'),exact:true}).click();
     await rail.getByRole('button',{name:t('Pay Tax menu','কর পরিশোধের মেনু')}).click();
    }else await page.getByRole('button',{name:t('Pay — select payment type','কর পরিশোধের ধরন নির্বাচন')}).click();
-   await page.getByRole('menuitem',{name:t('Gift Tax','দানকর'),exact:true}).click();
+   await page.getByRole('menuitem',{name:t('Gift tax','দানকর'),exact:true}).click();
   };
   await openGift();
   const gift=page.getByRole('dialog',{name:t('Gift Tax','দানকর')});
@@ -646,7 +646,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   await expect(sample).not.toContainText('SIM-GIFT-');expect(fixture.calls).toHaveLength(0);
   await download('zero');
   await sample.getByRole('button',{name:t('Back to payment result','পেমেন্টের ফলে ফিরুন')}).click();
-  await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(t('No Gift Tax payable','কোনো দানকর পরিশোধযোগ্য নয়'));
+  await expect(gift.getByTestId('gift-tax-payment-result')).toContainText(t('No gift tax payable','কোনো দানকর পরিশোধযোগ্য নয়'));
   await gift.getByRole('button',{name:t('Back to Final Preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}).click();
   await gift.getByRole('button',{name:t('Edit gift information','দানের তথ্য সম্পাদনা')}).click();
   await claim.uncheck();
@@ -747,7 +747,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
    await expect(review.getByTestId('gift-preview-circle')).toHaveText(selectedDonorFixture!.jurisdiction.taxCircle);
   }
   await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
-  await gift.getByRole('button',{name:t('Make Payment','পেমেন্ট করুন'),exact:true}).click();
+  await gift.getByRole('button',{name:t('Make payment','পেমেন্ট করুন'),exact:true}).click();
   await gift.getByRole('button',{name:t('Pay online','অনলাইনে পরিশোধ')}).click();
   await gift.getByRole('button',{name:t('Mobile banking','মোবাইল ব্যাংকিং')}).click();
   await gift.getByRole('radio',{name:'bKash'}).check();
@@ -793,7 +793,7 @@ for(const language of ['en','bn'] as const)for(const role of ['donor','facilitat
   const openGift=async()=>{
    await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button',{name:t('Other Tax','অন্যান্য কর')}).click();
    await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:t('Walk-in Payment','ওয়াক-ইন পেমেন্ট')}).click();
-   await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax|দানকর/}).click();
+   await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift tax|দানকর/}).click();
   };
   await page.goto('/?action=landing&lang='+language);await openGift();
   const donor=gift.getByTestId('gift-donor-section'),donee=gift.getByTestId('gift-donee-section');
@@ -833,7 +833,7 @@ for(const language of ['en','bn'] as const)for(const role of ['donor','facilitat
   await payer.locator('#gift-review-phone').fill('01712345678');
   await payer.locator('#gift-tax-final-remarks').fill('Guest Gift Tax isolated acceptance');
   await gift.getByRole('button',{name:t('Continue to Final Preview','চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}).click();
-  await gift.getByRole('button',{name:t('Make Payment','পেমেন্ট করুন'),exact:true}).click();
+  await gift.getByRole('button',{name:t('Make payment','পেমেন্ট করুন'),exact:true}).click();
   if(method==='BKASH'){
    await gift.getByRole('button',{name:t('Pay online','অনলাইনে পরিশোধ')}).click();
    await gift.getByRole('button',{name:t('Mobile banking','মোবাইল ব্যাংকিং')}).click();

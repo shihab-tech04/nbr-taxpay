@@ -11,9 +11,9 @@ test('Overview hides unverified external tax position and keeps drafts, correcti
   await expect(bento.getByRole('heading',{name:'Tax trend by year'})).toHaveCount(0);
   await expect(bento.getByRole('heading',{name:'How your tax is covered'})).toHaveCount(0);
   await expect(bento.getByTestId('dashboard-payment-analytics')).toBeVisible();
-  await expect(bento.getByRole('heading',{name:'My Tax Journey'})).toBeVisible();
-  await expect(bento.getByRole('heading',{name:'Correction Requests'})).toBeVisible();
-  await expect(bento.getByRole('button',{name:/Saved Drafts/})).toBeVisible();
+  await expect(bento.getByRole('heading',{name:'My tax journey'})).toBeVisible();
+  await expect(bento.getByRole('heading',{name:'Correction requests'})).toBeVisible();
+  await expect(bento.getByRole('button',{name:/Saved drafts/})).toBeVisible();
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
   const requests=bento.getByTestId('dashboard-correction-request-list');
   await expect(requests.locator('li')).toHaveCount(2);
@@ -211,7 +211,7 @@ test('selecting a service interactively filters beneficiary amounts without muta
   const beneficiary=analytics.getByTestId('dashboard-beneficiary-breakdown');
   const before=await beneficiary.locator('.taxpay-bento-analytics__total').textContent();
   await service.locator('[data-service="travel"]').click();
-  await expect(beneficiary).toContainText('Travel Tax');
+  await expect(beneficiary).toContainText('Travel tax');
   await expect(beneficiary).toContainText('6,500');
   expect(await beneficiary.locator('.taxpay-bento-analytics__total').textContent()).not.toBe(before);
   await service.getByRole('button',{name:'Show all payment services'}).click();

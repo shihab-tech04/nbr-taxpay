@@ -42,7 +42,7 @@ test('public hero opens receipt lookup and its Travel Tax banner starts the jour
  await travel.getByRole('button',{name:'Confirm sample payment'}).click();
  await expect(travel.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
  await travel.getByTestId('walkin-challan-action').getByRole('button').first().click();
- await expect(travel.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible();
+ await expect(travel.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible();
  await expect(travel.getByText('Not valid for travel or proof of payment.',{exact:false})).toHaveCount(0);
  await page.keyboard.press('Escape');
  await expect(travel).toHaveCount(0);
@@ -339,7 +339,7 @@ test('guest receipt search is under the banner and opens receipt results in the 
  const search=page.getByRole('searchbox',{name:'Search payment records by reference'});
  await expect(search).toBeVisible();
  await expect(page.locator('[data-banner-service="intro"] .public-guest-action')).toHaveCount(2);
- await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other Tax|অন্যান্য কর)$/})).toBeVisible();
+ await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other tax|অন্যান্য কর)$/})).toBeVisible();
  await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toHaveCount(0);
  await search.fill('NO-SUCH-DEMO-REFERENCE-12345');
  await page.locator('.public-record-search').getByRole('button',{name:'Search records'}).click();
@@ -368,7 +368,7 @@ test('Bangla homepage reference search keeps keyboard access and modal receipt d
  const search=page.getByRole('searchbox',{name:'রেফারেন্স দিয়ে পেমেন্ট রেকর্ড খুঁজুন'});
  await expect(search).toBeVisible();
  await expect(page.locator('[data-banner-service="intro"] .public-guest-action')).toHaveCount(2);
- await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other Tax|অন্যান্য কর)$/})).toBeVisible();
+ await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other tax|অন্যান্য কর)$/})).toBeVisible();
  await expect(page.getByRole('dialog',{name:'পেমেন্টের অবস্থা ও রসিদ'})).toHaveCount(0);
  await search.fill('SYNTHETIC-NO-MATCH-2026');
  await search.press('Enter');
@@ -474,7 +474,7 @@ test('travel tax desktop summary stays anchored during the wizard, then full-wid
   await modal.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible({timeout:12000});
+  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible({timeout:12000});
   await expect(modal.locator('.travel-flow__summary')).toHaveCount(0);
   await expect(modal.locator('.taxpay-modal__body .receipt-view--embedded')).toBeVisible();
   await expect(modal.getByRole('button',{name:'Print certificate'})).toBeVisible();
@@ -526,7 +526,7 @@ test('Travel Tax keeps workflow actions separate from receipt Download and Print
   await actions.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
   await modal.getByTestId('walkin-challan-action').getByRole('button').first().click();
-  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible({timeout:12000});
+  await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible({timeout:12000});
   await expect(footer.locator('.travel-flow__footer-actions')).toHaveCount(0);
   await expect(footer.locator('.receipt-view__actions')).toHaveCount(1);
   await expect(actions.getByRole('button',{name:'Download'})).toBeVisible();

@@ -26,7 +26,7 @@ test('Travel Tax settled record shares modal and has only Download/Print without
   await dialog.getByTestId('walkin-challan-action').getByRole('button').first().click();
   const receipt=dialog.locator('.taxpay-modal__body .receipt-view--embedded');
   await expect(receipt).toBeVisible({timeout:12000});
-  await expect(receipt.getByRole('heading',{name:/^(Sample )?Payment Certificate$/})).toBeVisible();
+  await expect(receipt.getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible();
   await expect(receipt).toContainText('not a government tax-credit certificate or proof of bank or Treasury settlement.');
   await expect(dialog.locator('.travel-flow,.travel-flow__summary')).toHaveCount(0);
   await expect(dialog.locator('.taxpay-modal__footer .receipt-view__actions')).toHaveCount(1);

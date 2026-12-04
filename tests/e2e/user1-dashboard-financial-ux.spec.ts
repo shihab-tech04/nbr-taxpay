@@ -32,14 +32,14 @@ test('bento analytics never display unverified tax-liability charts and separate
 test('dashboard shows the three requested counters with working destinations',async({page})=>{
   await page.goto(dashboard);
   const summary=page.getByTestId('taxpayer-overview-bento').locator('.taxpay-bento-hero__status');
-  await expect(summary.getByRole('button',{name:/Completed Payments/})).toBeVisible();
-  await expect(summary.getByRole('button',{name:/Saved Drafts/})).toBeVisible();
-  await expect(summary.getByRole('button',{name:/Correction Requests/})).toBeVisible();
-  await summary.getByRole('button',{name:/Completed Payments/}).click();
+  await expect(summary.getByRole('button',{name:/Completed payments/})).toBeVisible();
+  await expect(summary.getByRole('button',{name:/Saved drafts/})).toBeVisible();
+  await expect(summary.getByRole('button',{name:/Correction requests/})).toBeVisible();
+  await summary.getByRole('button',{name:/Completed payments/}).click();
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
   await page.goto(dashboard);
   await page.getByTestId('taxpayer-overview-bento').locator('.taxpay-bento-hero__status')
-    .getByRole('button',{name:/Correction Requests/}).click();
+    .getByRole('button',{name:/Correction requests/}).click();
   await expect(page.getByRole('heading',{name:'Your tax overview'})).toBeVisible();
   await expect(page.getByTestId('dashboard-correction-request-list').getByRole('listitem')).toHaveCount(2);
 });

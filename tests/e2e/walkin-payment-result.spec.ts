@@ -48,7 +48,7 @@ async function reachWalkInResult(page: Page, language: 'en' | 'bn') {
   await dialog.getByTestId('unified-tin-input').fill('222222222222');
   await dialog.getByRole('button', {name: language === 'bn' ? 'করদাতার টিআইএন খুঁজুন' : 'Search taxpayer TIN'}).click();
   await dialog.getByRole('button', {name: language === 'bn' ? 'করদাতা যোগ করুন' : 'Add taxpayer'}).click();
-  await dialog.locator('.tax-service-choice__continue').filter({hasText: language === 'bn' ? 'পেমেন্ট খাতে' : 'Continue to Payment Head'}).click();
+  await dialog.locator('.tax-service-choice__continue').filter({hasText: language === 'bn' ? 'পেমেন্ট খাতে' : 'Continue to payment head'}).click();
   const editor = dialog.getByTestId('other-tax-batch');
   const group = editor.locator('[data-head-group="Advance Tax"]');
   await group.locator('summary').click();
@@ -72,21 +72,21 @@ test('parallel Walk-in result offers a guest challan before optional account ben
   const dialog = await reachWalkInResult(page, 'en');
   const challan = dialog.getByTestId('walkin-challan-action');
   const offer = dialog.getByTestId('walkin-result-benefits');
-  await expect(challan.getByRole('button', {name:/^(Sample )?Payment Certificate$/})).toBeVisible();
-  await expect(offer.getByRole('heading', {name:'Get More with a Shohojkor Account'})).toBeVisible();
+  await expect(challan.getByRole('button', {name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible();
+  await expect(offer.getByRole('heading', {name:'Get more with a Sohojkor account'})).toBeVisible();
   await expect(offer.locator('li')).toHaveCount(3);
-  await expect(offer).toContainText('Payment Certificates');
+  await expect(offer).toContainText('payment certificates');
   await expect(offer).toContainText('previous payment records and challans');
   await expect(offer).toContainText('payment history');
   await expect(offer.getByRole('button', {name:'Login',exact:true})).toBeVisible();
   await expect(offer.getByRole('button', {name:'Continue without Login'})).toBeVisible();
-  await expect(dialog.getByRole('button', {name:'Payment Certificate',exact:true})).toHaveCount(1);
+  await expect(dialog.getByRole('button', {name:'Payment certificate',exact:true})).toHaveCount(1);
   await expect(dialog.getByRole('button', {name:/View receipt|Print receipt/})).toHaveCount(0);
   expect(submission()).not.toBeNull();
 
   await offer.getByRole('button', {name:'Continue without Login'}).click();
   await expect(offer).toHaveCount(0);
-  await challan.getByRole('button', {name:/^(Sample )?Payment Certificate$/}).click();
+  await challan.getByRole('button', {name:/^(?:Sample payment certificate|Payment certificate)$/}).click();
   await expect(dialog.locator('.receipt-view__paper')).toBeVisible();
   await expect(dialog.locator('.receipt-view__reference-strip')).toBeVisible();
   await expect(dialog.locator('.receipt-view__actions')).toBeVisible();

@@ -22,7 +22,7 @@ test('All Tax Payments benefit opens the approved parallel chooser', async ({ pa
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Login' })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
-  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer Information');
+  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Taxpayer information');
   await expect(dialog.getByRole('progressbar', { name: 'Payment progress' })).toHaveAttribute('aria-valuemax', '3');
   await expect(dialog.locator('#guest-payer-name')).toHaveCount(0);
   await expect(dialog.locator('#guest-phone')).toHaveCount(0);
@@ -629,11 +629,11 @@ test('existing hero Pay Tax and Travel Tax actions still open separate journeys'
   await expect(tax).toBeVisible();
   await tax.getByRole('button', { name: 'Close payment services' }).click();
 
-  await page.getByRole('button', { name: 'Other Tax', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Other tax', exact: true }).first().click();
   const otherAccess = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(otherAccess.locator('.taxpayer-login-dialog')).toBeVisible();
   await otherAccess.getByRole('button', { name: 'Walk-in Payment' }).click();
-  await page.getByTestId('other-tax-chooser').getByRole('button', {name:/Travel Tax/}).click();
+  await page.getByTestId('other-tax-chooser').getByRole('button', {name:/Travel tax/}).click();
   const travel = page.getByRole('dialog', { name: /Travel tax/i });
   await expect(travel).toBeVisible();
   await travel.getByRole('button', { name: 'Close modal' }).click();

@@ -14,7 +14,7 @@ test('Anonymous fictional payment entry requires authenticated profile before an
  await expect(page.getByRole('button',{name:'Simulate and save payment'})).toHaveCount(0);
  expect(paymentRpcCalls).toBe(0);
  await page.getByRole('button',{name:'Pay — select payment type'}).click();
- await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Pay income tax',exact:true}).click();
  await expect(page.getByRole('dialog',{name:'Pay Tax'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Simulate and save payment'})).toHaveCount(0);
  await expect(page.getByText('Simulated receipt reference:',{exact:false})).toHaveCount(0);
@@ -28,7 +28,7 @@ test('Anonymous notifications never call protected SQL and offer secure sign-in'
   await route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({message:'Forbidden'})});
  });
  await page.goto('/?action=notifications&demoUser=user1');
- await expect(page.getByRole('heading',{name:'Sign in to view payment notifications'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Login to view payment notifications'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Login',exact:true})).toBeVisible();
  expect(requests).toBe(0);
  await page.getByRole('button',{name:'Login',exact:true}).click();

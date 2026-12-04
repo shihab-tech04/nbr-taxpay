@@ -106,7 +106,7 @@ export const DashboardPaymentDrafts: React.FC<{
   // Keep the selected Follow-ups panel useful while identity loads or changes.
   // Never show a previous owner's rows, and never leave an empty tab.
   if (authLoading) return statusPanel(tr('Loading saved payment drafts…', 'সংরক্ষিত পেমেন্ট খসড়া লোড হচ্ছে…'), true);
-  if (!actor) return statusPanel(tr('Sign in to view this account’s saved drafts.', 'এই অ্যাকাউন্টের সংরক্ষিত খসড়া দেখতে সাইন ইন করুন।'));
+  if (!actor) return statusPanel(tr('Login to view this account’s saved drafts.', 'এই অ্যাকাউন্টের সংরক্ষিত খসড়া দেখতে লগইন করুন।'));
   if (!catalogOwnerMatches && catalog.status !== 'loading')
     return statusPanel(tr('Loading saved payment drafts…', 'সংরক্ষিত পেমেন্ট খসড়া লোড হচ্ছে…'), true);
 

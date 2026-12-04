@@ -67,8 +67,8 @@ export function RecordedPaymentReuseChooser({profileId,language,onReuse}:{
  const reuse=(copy:PaymentReuse)=>{
    setReuseError('');
    if(activePreviewSession()?.profileId!==profileId){
-     setReuseError(tr('Sign in to the original payer account before repeating a payment.',
-       'আবার পরিশোধের আগে মূল পরিশোধকারীর অ্যাকাউন্টে সাইন ইন করুন।'));
+     setReuseError(tr('Login to the original payer account before repeating a payment.',
+       'আবার পরিশোধের আগে মূল পরিশোধকারীর অ্যাকাউন্টে লগইন করুন।'));
      return;
    }
    onReuse();
@@ -106,7 +106,7 @@ export function RecordedPaymentReuseChooser({profileId,language,onReuse}:{
            'মূল পেমেন্টের সম্পূর্ণ বিবরণ পাওয়া যায়নি'):undefined}
          onClick={()=>copy&&reuse(copy)}
          className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary disabled:cursor-not-allowed disabled:opacity-50">
-         {tr('Pay Again','আবার পরিশোধ')}
+         {tr('Pay again','আবার পরিশোধ')}
        </button>
      </li>)}
    </ul>}

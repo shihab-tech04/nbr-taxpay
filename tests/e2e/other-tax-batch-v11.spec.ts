@@ -82,7 +82,7 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     const viewport=page.viewportSize();
     if (viewport && viewport.width>900 && !(await pay.isVisible())) await page.setViewportSize({width:900,height:viewport.height});
     await pay.click();
-    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
+    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay income tax',exact:true}).click();
     if(viewport) await page.setViewportSize(viewport);
     const dialog=page.getByRole('dialog',{name:'Pay Tax'});
     await dialog.getByRole('button',{name:'Start new Tax payment'}).click();
@@ -719,7 +719,7 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
   await expect(document).toContainText('৳ 50');
   await expect(dialog.getByRole('tablist',{name:'Payment documents'})).toHaveCount(0);
   const certificate = dialog.getByTestId('payment-certificate-document');
-  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment Certificate');
+  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment certificate');
   await expect(document.getByTestId('payment-certificate-reference'))
     .toContainText('SK-PC-00000000-0000-4000-8000-000000000102');
   await expect(certificate).toContainText('111111111111');
@@ -1188,11 +1188,11 @@ for (const other of [false,true]) {
     await batch.getByRole('checkbox',{name:/Select 68A/}).check();
     await batch.getByTestId('other-tax-line').locator('input[id^="other-tax-amount-"]').fill('700');
     await dialog.getByRole('button',{name:'Continue to Final Preview'}).click();
-    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview');
     const details=dialog.getByTestId('signed-in-facilitator-details');
-    await expect(details.locator('dt')).toHaveText(['Facilitator Name','Facilitator TIN','Mobile Number','Email Address']);
+    await expect(details.locator('dt')).toHaveText(['Facilitator name','Facilitator TIN','Mobile number','Email address']);
     await expect(details.locator('dd')).toHaveText(['Md. Arif Rahman','111'+'*'.repeat(10),'01700000001','facilitator@example.invalid']);
-    await expect(dialog.getByRole('heading',{name:'Facilitator Details'})).toBeVisible();
+    await expect(dialog.getByRole('heading',{name:'Facilitator details'})).toBeVisible();
     await expect(details.locator('input,button,textarea')).toHaveCount(0);
     await expect(dialog.locator('#guest-payer-name,#guest-payer-tin,#guest-phone,#guest-receipt-email,#guest-notice-ref,.unified-v5-payer-hint')).toHaveCount(0);
     if(other) await expect(dialog.getByTestId('unified-v3-payment-details')).toContainText('Saved Taxpayer Two');

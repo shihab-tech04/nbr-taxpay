@@ -33,7 +33,7 @@ export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:L
     <h3 className="other-tax-frequent-heading"><History size={16} aria-hidden="true"/>{bn?'বেশি ব্যবহৃত':'Frequently used'}</h3>
     <div ref={listRef} className="other-tax-category-shortcuts" data-testid="frequent-tax-categories" role="group" aria-label={bn?'বেশি ব্যবহৃত করের খাত':'Frequently used tax payment heads'}>
       {heads.map(head=>{
-        const formattedCode=formatSourceHeadSection(head.code);
+        const formattedCode=formatSourceHeadSection(head.code,'source-section');
         const secMatch=/^sec\.\s+(.+)$/i.exec(formattedCode);
         return <button type="button" key={head.id} data-frequent-head-id={head.id}
           title={head.description}

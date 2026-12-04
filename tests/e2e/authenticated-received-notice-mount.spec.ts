@@ -96,15 +96,15 @@ for (const language of ['en', 'bn'] as const) {
       await expect(card).toBeVisible();
       await expect(card).toContainText('2026-27');
       if(confirmed)await expect(card).toContainText('Recorded payer');
-      const view=card.getByRole('button',{name:bangla?'সনদ দেখুন':'View Certificate',exact:true});
-      await expect(card.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
+      const view=card.getByRole('button',{name:bangla?'সনদ দেখুন':'View certificate',exact:true});
+      await expect(card.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
       await view.click();
       const certificate=page.getByRole('dialog').filter({has:page.getByTestId(mode==='certificate'?'payment-certificate-document':'received-payment-certificate-unavailable')});
       await expect(certificate).toBeVisible();
       await expect(certificate).toContainText(fixture.receiptReference);
-      await expect(certificate.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
-      await expect(certificate.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for Correction',exact:true})).toBeVisible();
-      await expect(certificate.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay Again',exact:true})).toHaveCount(0);
+      await expect(certificate.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
+      await expect(certificate.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
+      await expect(certificate.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
       if(mode==='certificate'){
         await expect(certificate.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
         await expect(certificate.getByTestId('payment-certificate-line-row')).toHaveCount(1);
@@ -128,7 +128,7 @@ for (const language of ['en', 'bn'] as const) {
     expect([...acknowledged].sort()).toEqual(receivedFixtures.map(row=>row.eventId).sort());
     const receivedActivity=page.getByTestId('recipient-activity-payments');
     await expect(receivedActivity).toHaveCount(0);
-    const receivedTab=page.getByRole('button',{name:bangla?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true});
+    const receivedTab=page.getByRole('button',{name:bangla?'প্রাপ্ত পেমেন্ট':'Received payments',exact:true});
     await receivedTab.click();
     await expect(receivedTab).toHaveAttribute('aria-current','page');
     await expect(page).toHaveURL(/activityView=received/);
@@ -143,8 +143,8 @@ for (const language of ['en', 'bn'] as const) {
     await receivedRow.focus();
     await receivedRow.press('Enter');
     const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});
-    await expect(details.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
-    await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
+    await expect(details.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment year','Payment amount','Payment reference number','Date and time','Payment status']);
+    await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
     await details.getByRole('button',{name:bangla?'বন্ধ করুন':'Close',exact:true}).click();
   });
 }

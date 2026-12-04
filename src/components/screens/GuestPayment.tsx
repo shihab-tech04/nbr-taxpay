@@ -854,7 +854,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const previewHeadLabel = (head: typeof V11_PAYMENT_OPTIONS[number] | undefined): string => {
     if (!head) return '—';
     const name = head.id === RETURN_HEAD_ID ? (language === 'bn' ? 'রিটার্নসহ কর' : 'Tax with Return') : (language === 'bn' ? head.nameBn : head.nameEn);
-    return `${formatSourceHeadSection(head.economicCode)} — ${name}`;
+    return `${formatSourceHeadSection(head.economicCode, 'source-section')} — ${name}`;
   };
   const previewJurisdiction = (tin: string) => {
     const profile = signedInProfile?.tin === tin ? signedInProfile : null;
@@ -1239,7 +1239,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     }
     if (!amountsValid) {
       const firstInvalid = selectedHeads.find(head => parseGuestAmount(amountInputs[head.id] || '') === null);
-      setValidationError(firstInvalid ? `${copy.positiveAmount} ${formatSourceHeadSection(firstInvalid.economicCode)} — ${language === 'bn' ? firstInvalid.nameBn : firstInvalid.nameEn}` : (language === 'bn' ? 'মোট পরিমাণ অনেক বেশি।' : 'The combined payment amount is too large.'), 'taxAmount', firstInvalid?.id);
+      setValidationError(firstInvalid ? `${copy.positiveAmount} ${formatSourceHeadSection(firstInvalid.economicCode, 'source-section')} — ${language === 'bn' ? firstInvalid.nameBn : firstInvalid.nameEn}` : (language === 'bn' ? 'মোট পরিমাণ অনেক বেশি।' : 'The combined payment amount is too large.'), 'taxAmount', firstInvalid?.id);
       return;
     }
     clearValidationError();
@@ -1789,21 +1789,21 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           onBack={() => setShowReceiptDetails(false)}
           compactWalkInLayout={embedded}
           postReceiptInvitation={!unifiedFlow && embedded && completed && !officeMirrorPending && !signedInAccount && !skipPostPaymentLogin
-            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক সাইন ইন' : 'Optional Login'}>
+            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক লগইন' : 'Optional login'}>
                 <div className="walkin-postpayment-login__copy">
                   <strong>{language === 'bn' ? 'আপনার পেমেন্ট রেকর্ড পরে দেখতে চান?' : 'Want easier access to your payment history?'}</strong>
                   <p>{language === 'bn'
-                    ? 'সাইন ইন করে পেমেন্টের ইতিহাস, সংরক্ষিত চালান, উপলব্ধ রসিদ ও আগের রেকর্ড দেখতে পারবেন। এই ওয়াক-ইন রসিদ স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।'
+                    ? 'লগইন করে পেমেন্টের ইতিহাস, সংরক্ষিত চালান, উপলব্ধ রসিদ ও আগের রেকর্ড দেখতে পারবেন। এই ওয়াক-ইন রসিদ স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।'
                     : 'Login to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
                 </div>
                 <div className="walkin-postpayment-login__actions">
                   <button type="button" className="walkin-postpayment-login__signin"
                     onClick={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}>
-                    {language === 'bn' ? 'সাইন ইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" />
+                    {language === 'bn' ? 'লগইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                   <button type="button" className="walkin-postpayment-login__skip"
                     onClick={() => setSkipPostPaymentLogin(true)}>
-                    {language === 'bn' ? 'সাইন ইন ছাড়াই চালিয়ে যান' : 'Continue without Login'}
+                    {language === 'bn' ? 'লগইন ছাড়াই চালিয়ে যান' : 'Continue without login'}
                   </button>
                 </div>
               </aside> : undefined}
@@ -1911,7 +1911,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         {embedded && modalFooterTarget && createPortal(
           <PaymentJourneyFooter className="payment-flow-embedded__footer-actions"
             next={<>
-              {completed && !(unifiedFlow && !signedInAccount) && (batchAttempt ? <button type="button" className="tax-service-choice__continue" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment} <ArrowRight size={17} /></button> : <button type="button" className="tax-service-choice__continue" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment Certificate'} <ArrowRight size={17} /></button>)}
+              {completed && !(unifiedFlow && !signedInAccount) && (batchAttempt ? <button type="button" className="tax-service-choice__continue" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment} <ArrowRight size={17} /></button> : <button type="button" className="tax-service-choice__continue" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment certificate'} <ArrowRight size={17} /></button>)}
               {bankPending && <button type="button" className="tax-service-choice__continue" onClick={simulateBankSettlement}>{language === 'bn' ? 'ব্যাংক পরিশোধের ধাপে যান' : 'Continue bank payment'} <ArrowRight size={17} /></button>}
               {declined && <button type="button" className="tax-service-choice__continue" onClick={retryPayment} disabled={isProcessing}>{batchAttempt ? (language === 'bn' ? 'অপেক্ষমাণ রেকর্ডে আবার চেষ্টা' : 'Retry pending records') : syncPending ? (language === 'bn' ? 'পেমেন্ট নিশ্চিতকরণ আবার চেষ্টা' : 'Retry payment confirmation') : paymentValidationBlocked ? (batchAttemptRef.current ? (language === 'bn' ? 'তালিকা সংশোধন করে আবার চেষ্টা করুন' : 'Retry after updating the saved list') : (language === 'bn' ? 'পেমেন্টের তথ্য দেখুন' : 'Review payment details')) : (language === 'bn' ? 'অন্য পদ্ধতিতে চেষ্টা' : 'Try another method')} <ArrowRight size={17} /></button>}
             </>} />, modalFooterTarget
@@ -1938,7 +1938,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const payerReceiptFields = (<>
               {(!ownAccountTax || (!isWithholdingMode && !signedInProfile?.receiptMobile)) && <div className={`payment-identity__receipt-row${ownAccountTax ? " payment-identity__receipt-row--account" : ""}`}>
               {forSelf === false && !signedInAccount && <div>
-                <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator Name'} *</label>
+                <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator name'} *</label>
                 <input
                   id="guest-payer-name"
                   type="text"
@@ -2063,7 +2063,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       if (batchTaxpayers.length !== 1) {
         setUnifiedReturnSelectionNotice(language === 'bn'
           ? 'রিটার্নসহ করের জন্য একজন করদাতা রাখুন। প্রথম ধাপে ফিরে অতিরিক্ত করদাতা সরান।'
-          : 'Tax with Return is for one taxpayer. Go Back to Taxpayer Information and remove the additional taxpayer.');
+          : 'Tax with Return is for one taxpayer. Go back to Taxpayer information and remove the additional taxpayer.');
         return;
       }
       // The two service choices are separate. Retain Other Tax edits without
@@ -2102,7 +2102,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       <div className="tax-service-choice__grid tax-service-choice__tax-grid" role="group" aria-labelledby="unified-service-heading">
         {([
           {id:'TAX_WITH_RETURN' as const, Icon:FileText, en:'Tax with Return', bn:'রিটার্নসহ কর', descriptionEn:'Section 173', descriptionBn:'ধারা ১৭৩'},
-          {id:'OTHER_TAX_PAYMENT' as const, Icon:CreditCard, en:'Other Tax', bn:'অন্যান্য কর', descriptionEn:'Other tax payments.', descriptionBn:'অন্যান্য কর পরিশোধ।'},
+          {id:'OTHER_TAX_PAYMENT' as const, Icon:CreditCard, en:'Other tax', bn:'অন্যান্য কর', descriptionEn:'Other tax payments.', descriptionBn:'অন্যান্য কর পরিশোধ।'},
         ]).map(({id, Icon, en, bn, descriptionEn, descriptionBn}) => (
           <button type="button" key={id} data-unified-tax-service={id}
             className="tax-service-choice__card" aria-pressed={category === id}
@@ -2240,7 +2240,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                 }
                 setUnifiedReturnSelectionNotice(language === 'bn'
                   ? 'একাধিক করদাতার জন্য অন্যান্য কর নির্বাচন করা হয়েছে। রিটার্নসহ কর কেবল একজনের জন্য।'
-                  : 'Other Tax is selected for multiple taxpayers. Tax with Return is available for one taxpayer only.');
+                  : 'Other tax is selected for multiple taxpayers. Tax with Return is available for one taxpayer only.');
               }
               clearValidationError();
             }}
@@ -2622,7 +2622,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-mono-plex font-bold text-taxpay-dark">
-                            {formatSourceHeadSection(head.economicCode)}
+                            {formatSourceHeadSection(head.economicCode, 'source-section')}
                           </span>
                           <span className="font-semibold text-slate-800" lang={language === 'bn' ? 'bn' : 'en'}>
                             {language === 'bn' ? head.nameBn : head.nameEn}
@@ -2833,7 +2833,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
               <button type="button" className="payment-review__pay" onClick={unifiedFlow ? openUnifiedCheckout : handleExecutePayment} disabled={accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) || (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) || (!unifiedFlow && (!paymentChannel || !paymentMethod || !acknowledged))}>{paymentChannel === 'OTC'
                 ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')
                 : unifiedFlow
-                  ? (language === 'bn' ? 'পেমেন্ট করুন' : 'Make Payment')
+                  ? (language === 'bn' ? 'পেমেন্ট করুন' : 'Make payment')
                   : (language === 'bn' ? `${formatCurrency(totalAmount, language)} পরিশোধ করুন` : `Pay ${formatCurrency(totalAmount, language)}`)}<ArrowRight size={17} /></button>
             </div>}
           </div>
@@ -2841,7 +2841,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
         {step === 3 && unifiedFlow && unifiedCheckout && (
           <PaymentChannelScreen language={language} actions={!embedded && <div className="payment-review__standalone-actions">
                 <button type="button" className="payment-review__back" onClick={backToUnifiedPreview}>
-                  <ArrowLeft size={17}/>{language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় ফিরুন' : 'Back to Final Preview'}
+                  <ArrowLeft size={17}/>{language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় ফিরুন' : 'Back to final preview'}
                 </button>
                 <button type="button" className="payment-review__pay" onClick={handleExecutePayment}
                   disabled={batchRecoveryError || isProcessing || !paymentChannel || !paymentMethod || !acknowledged || !storyAmountSupported || (otherBatch && !batchValid)}>
@@ -2884,8 +2884,8 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
               </button>}
               {(signedInAccount || unsignedGuestDrafts) && isPaymentDraftService(category) &&
                 <div className="payment-flow-embedded__draft-actions" ref={setDraftFooterTarget} />}
-              <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to Payment Head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')} onClick={handleStep1Next} disabled={!canContinueStep1}>
-                <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to Payment Head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{language === 'bn' ? 'পরিমাণ' : 'Amount'}</span><ArrowRight size={18} aria-hidden="true" />
+              <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to payment head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')} onClick={handleStep1Next} disabled={!canContinueStep1}>
+                <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to payment head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{language === 'bn' ? 'পরিমাণ' : 'Amount'}</span><ArrowRight size={18} aria-hidden="true" />
               </button>
             </>
           ) : step === 2 ? (<>
@@ -2894,8 +2894,8 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </button>}
             {(signedInAccount || unsignedGuestDrafts) && isPaymentDraftService(category) &&
               <div className="payment-flow-embedded__draft-actions" ref={setDraftFooterTarget} />}
-            <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to Final Preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')} onClick={handleStep2Next} disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}>
-              <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to Final Preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{unifiedFlow ? (language === 'bn' ? 'পর্যালোচনা' : 'Preview') : (language === 'bn' ? 'চ্যানেল' : 'Channel')}</span><ArrowRight size={18} aria-hidden="true" />
+            <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to final preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')} onClick={handleStep2Next} disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}>
+              <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to final preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{unifiedFlow ? (language === 'bn' ? 'পর্যালোচনা' : 'Preview') : (language === 'bn' ? 'চ্যানেল' : 'Channel')}</span><ArrowRight size={18} aria-hidden="true" />
             </button>
           </>) : step === 3 ? (<>
             {!unifiedFlow && <button type="button" className="tax-service-choice__cancel"
@@ -2909,7 +2909,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                 ((!unifiedFlow || unifiedCheckout) && (!paymentChannel || !paymentMethod || !acknowledged))}
               aria-busy={isProcessing}>
               {unifiedFlow && !unifiedCheckout
-                ? <>{language === 'bn' ? 'পেমেন্ট করুন' : 'Make Payment'} <ArrowRight size={18} aria-hidden="true"/></>
+                ? <>{language === 'bn' ? 'পেমেন্ট করুন' : 'Make payment'} <ArrowRight size={18} aria-hidden="true"/></>
                 : <>{paymentChannel === 'OTC' ? <FileText size={18} aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
                   {paymentChannel === 'OTC'
                     ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')

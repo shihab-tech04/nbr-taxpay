@@ -6,7 +6,7 @@ test('public hero opens payment while standalone receipt search stays accessible
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/?action=landing');
  await expect(page.locator('[data-banner-service="intro"] .public-guest-action')).toHaveCount(2);
- await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other Tax|অন্যান্য কর)$/})).toBeVisible();
+ await expect(page.locator('[data-banner-service="intro"]').getByRole('button', {name: /^(?:Other tax|অন্যান্য কর)$/})).toBeVisible();
  await expect(page.getByRole('searchbox',{name:'Search payment records by reference'})).toBeVisible();
  await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toHaveCount(0);
  await expect(page.locator('[data-banner-service="intro"] .public-hero-carousel__image-layer[data-visible="true"] .public-information-hero__image')).toBeVisible();
@@ -16,7 +16,7 @@ test('public hero opens payment while standalone receipt search stays accessible
  if(page.viewportSize()!.width<=900) await expect(page.locator('.citizen-pay')).toBeVisible();
  if(page.viewportSize()!.width>900) await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toBeHidden();
  await expect(page.locator('#public-how-it-works')).toBeHidden();
- await page.locator('.citizen-public-hero__actions').getByRole('button',{name:'Pay Income Tax',exact:true}).click();
+ await page.locator('.citizen-public-hero__actions').getByRole('button',{name:'Pay income tax',exact:true}).click();
  const payment=page.getByRole('dialog',{name:'Pay Tax'});
  await expect(payment.getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
  await expect(payment.locator('[data-payer-relationship]')).toHaveCount(0);
@@ -100,8 +100,8 @@ test('public information header and sections fit all requested widths',async({pa
   await expect(page.locator('#public-home-title')).toBeVisible();
   await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
   const heroActions=page.locator('.public-hero-carousel__slide[data-banner-kind="intro"] .public-guest-actions').first();
-  const pay=await heroActions.getByRole('button',{name:'Pay Income Tax',exact:true}).boundingBox();
-  const travel=await heroActions.getByRole('button',{name:'Other Tax',exact:true}).boundingBox();
+  const pay=await heroActions.getByRole('button',{name:'Pay income tax',exact:true}).boundingBox();
+  const travel=await heroActions.getByRole('button',{name:'Other tax',exact:true}).boundingBox();
   const search=page.locator('.public-record-search');
   const searchBox=await search.boundingBox();
   const heroBox=await page.locator('.public-hero-carousel').boundingBox();
@@ -200,7 +200,7 @@ test('taxpayer persistent mobile navigation remains usable at six audited widths
       const menu=page.locator('.citizen-mobile-menu-trigger');
       await expect(menu).toBeVisible();
       await menu.click();
-      await expect(page.locator('#citizen-menu-dialog').getByRole('button',{name:'Travel Tax',exact:true})).toBeVisible();
+      await expect(page.locator('#citizen-menu-dialog').getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
       await page.locator('#citizen-menu-dialog').getByRole('button',{name:'Close'}).click();
     }else{
       await expect(page.getByRole('button',{name:'Pay Tax menu'})).toBeVisible();

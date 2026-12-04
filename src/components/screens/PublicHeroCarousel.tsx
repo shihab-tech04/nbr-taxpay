@@ -26,67 +26,67 @@ const defaultSlides = [
     descriptionBn: 'যে কর পরিশোধ করতে চান, সেই সেবাটি বেছে নিন। ধাপে ধাপে এগিয়ে পেমেন্টের তথ্য সংরক্ষণ করুন।',
     mobileDescriptionEn: 'Choose, pay and keep your record.',
     mobileDescriptionBn: 'কর দিন, পেমেন্টের তথ্য রাখুন।',
-    actionEn: 'Pay Income Tax',
+    actionEn: 'Pay income tax',
     actionBn: 'আয়কর পরিশোধ করুন',
     image: heroPaymentIllustration,
   },
   {
     id: 'return',
     serviceCode: 'TAX_WITH_RETURN',
-    headingEn: 'Tax with Return',
+    headingEn: 'Tax with return',
     headingBn: 'রিটার্নের সঙ্গে কর',
-    mobileHeadingEn: 'Tax with Return',
+    mobileHeadingEn: 'Tax with return',
     mobileHeadingBn: 'রিটার্নের সঙ্গে কর',
     descriptionEn: 'Filing an income tax return and still have tax to pay? Make that payment here and keep its reference with your return.',
     descriptionBn: 'রিটার্ন জমা দেওয়ার সময় কর পরিশোধ বাকি আছে? এখান থেকে সেই কর দিন এবং পেমেন্টের তথ্য রিটার্নের সঙ্গে রাখুন।',
     mobileDescriptionEn: 'Pay tax due with your return.',
     mobileDescriptionBn: 'রিটার্নের বাকি কর দিন।',
-    actionEn: 'Pay Tax with Return',
+    actionEn: 'Pay tax with return',
     actionBn: 'রিটার্নের সঙ্গে কর পরিশোধ',
     image: returnTaxIllustration,
   },
   {
     id: 'advance',
     serviceCode: 'ADVANCE_TAX',
-    headingEn: 'Advance Income Tax',
+    headingEn: 'Advance income tax',
     headingBn: 'অগ্রিম আয়কর',
-    mobileHeadingEn: 'Advance Income Tax',
+    mobileHeadingEn: 'Advance income tax',
     mobileHeadingBn: 'অগ্রিম আয়কর',
     descriptionEn: 'Making an advance income tax payment? Select the assessment year, enter the amount and review the details before paying.',
     descriptionBn: 'অগ্রিম আয়কর দিতে চান? করবর্ষ ও টাকার পরিমাণ নির্বাচন করে পরিশোধের আগে তথ্য মিলিয়ে নিন।',
     mobileDescriptionEn: 'Pay ahead for your tax year.',
     mobileDescriptionBn: 'করবর্ষ বেছে অগ্রিম কর দিন।',
-    actionEn: 'Pay Advance Income Tax',
+    actionEn: 'Pay advance income tax',
     actionBn: 'অগ্রিম আয়কর পরিশোধ',
     image: advanceTaxIllustration,
   },
   {
     id: 'withholding',
     serviceCode: 'SOURCE_TAX_DEPOSIT',
-    headingEn: 'Source Tax Deposit (TDS/TCS)',
+    headingEn: 'Source tax deposit (TDS/TCS)',
     headingBn: 'উৎসে কর জমা (টিডিএস/টিসিএস)',
-    mobileHeadingEn: 'Source Tax (TDS/TCS)',
+    mobileHeadingEn: 'Source tax (TDS/TCS)',
     mobileHeadingBn: 'উৎসে কর জমা',
     descriptionEn: 'Deducted tax from a salary or supplier bill, or collected tax on a transaction? Deposit that tax under the applicable payment category.',
     descriptionBn: 'বেতন বা সরবরাহকারীর বিল থেকে কর কেটেছেন, কিংবা কোনো লেনদেনে কর আদায় করেছেন? প্রযোজ্য খাতে সেই কর জমা দিন।',
     mobileDescriptionEn: 'Deposit tax deducted at source.',
     mobileDescriptionBn: 'উৎসে কাটা বা আদায় করা কর দিন।',
-    actionEn: 'Deposit Source Tax',
+    actionEn: 'Deposit source tax',
     actionBn: 'উৎসে কর জমা দিন',
     image: withholdingTaxIllustration,
   },
   {
     id: 'travel',
     serviceCode: 'TRAVEL_TAX',
-    headingEn: 'Travel Tax',
+    headingEn: 'Travel tax',
     headingBn: 'ভ্রমণ কর',
-    mobileHeadingEn: 'Travel Tax',
+    mobileHeadingEn: 'Travel tax',
     mobileHeadingBn: 'ভ্রমণ কর',
     descriptionEn: 'Travelling abroad? Choose the journey details and enter passenger information to check and pay the applicable travel tax.',
     descriptionBn: 'বিদেশ ভ্রমণ করছেন? ভ্রমণ ও যাত্রীর তথ্য দিয়ে প্রযোজ্য ভ্রমণ কর যাচাই করে পরিশোধ করুন।',
     mobileDescriptionEn: 'Check travel tax before departure.',
     mobileDescriptionBn: 'ভ্রমণের কর যাচাই ও পরিশোধ করুন।',
-    actionEn: 'Pay Travel Tax',
+    actionEn: 'Pay travel tax',
     actionBn: 'ভ্রমণ কর পরিশোধ',
     image: travelTaxIllustration,
   },
@@ -173,8 +173,8 @@ function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth
  * Applies to live CMS, cached publication, and unavailable-banner paths. */
 function incomeTaxHeroAction(action: string | undefined, bn: boolean): string {
   const value = action?.trim();
-  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax')) {
-    return bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax';
+  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax' || value === 'Pay Income Tax')) {
+    return bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax';
   }
   return action!;
 }
@@ -467,7 +467,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
               <button type="button" data-testid="home2-pay" className="home2-slider2__pay home2-press"
                 onClick={() => onPayTax()}><WalletCards size={18} aria-hidden="true"/>{slides.length ? action : incomeTaxHeroAction(undefined, bn)}</button>
               <button type="button" data-testid="home2-other" className="home2-slider2__other home2-press"
-                onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
+                onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other tax'}</button>
             </div>
             {!slides.length && bannerStatus === 'unavailable' && <button type="button"
               className="home2-slider2__retry" onClick={() => { setBannerStatus('loading'); setRetryNonce(n => n + 1); }}>
@@ -502,7 +502,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
             <button type="button" className="citizen-public-primary public-guest-action"
               onClick={() => onPayTax()}>{incomeTaxHeroAction(undefined, bn)}</button>
             <button type="button" className="public-guest-action"
-              onClick={onOtherTax}>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
+              onClick={onOtherTax}>{bn ? 'অন্যান্য কর' : 'Other tax'}</button>
           </div>
           {bannerStatus === 'unavailable' && <button className="public-hero-carousel__retry"
             type="button" onClick={() => {setBannerStatus('loading');setRetryNonce(n => n + 1);}}>
@@ -541,7 +541,7 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         role="region"
         aria-roledescription="carousel"
         aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
-        aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন। কর পরিশোধ ও অন্যান্য করের বোতাম অপরিবর্তিত থাকবে।' : 'Swipe or use the arrow keys to change banner images and colors. Pay Income Tax and Other Tax remain available on every slide.'}
+        aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন। কর পরিশোধ ও অন্যান্য করের বোতাম অপরিবর্তিত থাকবে।' : 'Swipe or use the arrow keys to change banner images and colors. Pay income tax and Other tax remain available on every slide.'}
         className="public-hero-carousel"
         data-active-slide={activeIndex}
         data-dragging={isSwiping}
@@ -620,10 +620,10 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
                       </>
                     </button>
                     <button className="public-guest-action public-hero-carousel__travel" type="button"
-                      onClick={onOtherTax} aria-label={bn ? 'অন্যান্য কর' : 'Other Tax'}>
+                      onClick={onOtherTax} aria-label={bn ? 'অন্যান্য কর' : 'Other tax'}>
                       <ReceiptText size={18} aria-hidden="true" />
-                      <span className="public-hero-carousel__travel-full">{bn ? 'অন্যান্য কর' : 'Other Tax'}</span>
-                      <span className="public-hero-carousel__travel-compact" aria-hidden="true">{bn ? 'অন্যান্য কর' : 'Other Tax'}</span>
+                      <span className="public-hero-carousel__travel-full">{bn ? 'অন্যান্য কর' : 'Other tax'}</span>
+                      <span className="public-hero-carousel__travel-compact" aria-hidden="true">{bn ? 'অন্যান্য কর' : 'Other tax'}</span>
                     </button>
                   </div>
                 </div>

@@ -18,7 +18,7 @@ async function verifyProgress(page: Page, bn: boolean) {
   await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
   await expect(progress.locator('li[data-progress-status="upcoming"]')).toHaveCount(2);
 
-  await payment.getByRole('button', { name: bn ? /পেমেন্ট করুন/ : /Make Payment/ }).click();
+  await payment.getByRole('button', { name: bn ? /পেমেন্ট করুন/ : /Make payment/ }).click();
   await expect(progress.locator('li[data-progress-status="complete"]')).toHaveCount(2);
   await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
   await expect(progress.locator('li[data-progress-status="upcoming"]')).toHaveCount(1);

@@ -125,7 +125,7 @@ const Field=({title,value}:{title:string;value:React.ReactNode})=><div className
   <dd className="mt-1 break-words text-sm font-medium text-taxpay-text">{value||'—'}</dd>
 </div>;
 const FactGrid=({children}:{children:React.ReactNode})=><dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>;
-const LedgerSection=({section,language}:{section:string;language:Language})=><span className="inline-flex max-w-full items-start gap-1"><span className="min-w-0 break-words">{formatSourceHeadSection(section)}</span><PaymentHeadLawInfo ledgerSection={section} language={language}/></span>;
+const LedgerSection=({section,language}:{section:string;language:Language})=><span className="inline-flex max-w-full items-start gap-1"><span className="min-w-0 break-words">{formatSourceHeadSection(section,'source-section')}</span><PaymentHeadLawInfo ledgerSection={section} language={language}/></span>;
 
 export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecycleRecord;language:Language}){
   const t=(en:string,bn:string)=>pair(en,bn,language);
@@ -349,7 +349,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     {visible.length>0&&<TaxPayTransactionGrid language={language} rows={financialPresentation&&type!=='payments'?pageRows:visible} getRowKey={e=>e.id}
       testId={financialPresentation&&type!=='payments'?'financial-ledger-table':'event-ledger-table'} ariaLabel={financialPresentation&&type!=='payments'?t('Financial tax ledger','আর্থিক কর লেজার'):t('Tax event ledger','কর ঘটনার লেজার')}
       onViewRow={setSelected} cells={{
-        head:e=><div className="space-y-1"><TransactionSummaryCell language={language} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara):''].filter(Boolean).join(' · ')}/><p className="text-xs text-taxpay-muted">{e.title}</p><p className="text-xs text-taxpay-muted break-all">{e.reference}</p></div>,
+        head:e=><div className="space-y-1"><TransactionSummaryCell language={language} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara,'source-section'):''].filter(Boolean).join(' · ')}/><p className="text-xs text-taxpay-muted">{e.title}</p><p className="text-xs text-taxpay-muted break-all">{e.reference}</p></div>,
         date:e=><div className="space-y-1"><LedgerDateTime value={e.occurredAt} language={language}/><p className="text-xs text-taxpay-muted">{e.assessmentYear||unavailable(language)}</p></div>,
         by:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).by}/>,
         for:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).for}/>,

@@ -131,7 +131,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   return (
     <div data-taxpay-register-page="true" className={bn ? 'mx-auto w-full max-w-7xl space-y-4 pb-12 font-bengali' : 'mx-auto w-full max-w-7xl space-y-4 pb-12'}>
       <TaxpayerPageHeading id="certificate-preview-title"
-        title={label('Tax Credit Certificates','কর ক্রেডিট সনদপত্র')}
+        title={label('Tax credit certificates','কর ক্রেডিট সনদপত্র')}
         description={label('View issued tax credit certificates and your separately recorded payment documents.','ইস্যুকৃত কর ক্রেডিট সনদপত্র ও পৃথকভাবে সংরক্ষিত পেমেন্ট নথি দেখুন।')}
         actions={
           <button type="button" onClick={() => setSummaryOpen(true)}
@@ -196,7 +196,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
            testId="account-certificate-payment-table" mobileTestId="account-certificate-payment-cards"
            onViewRow={row=>openDocument(row.receipt)}
            cells={{
-             head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode ? formatSourceHeadSection(row.economicCode) : undefined} reference={row.paymentId}/>,
+             head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode ? formatSourceHeadSection(row.economicCode, 'source-section') : undefined} reference={row.paymentId}/>,
              date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
              by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
              for:row=><TransactionPartyCell language={language} parties={[{name:row.beneficiaryName,tin:row.taxpayerTin}]}/>,
@@ -334,7 +334,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
         </TaxPayModal>
       )}
       {selectedReceipt&&<TaxPayModal title={canViewPaymentCertificate(selectedReceipt)
-          ? label('Sohojkor Payment Certificate','সহজকর পেমেন্ট সনদ')
+          ? label('Sohojkor payment certificate','সহজকর পেমেন্ট সনদ')
           : label('Payment details','পেমেন্টের বিবরণ')} service="status"
         className="receipt-modal" footer={<></>}
         onClose={()=>{setSelectedReceipt(null);if(receiptReturnToSummary)setSummaryOpen(true);}}>

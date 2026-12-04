@@ -57,7 +57,7 @@ export function GiftTaxPaymentResult({
   const amount='৳ '+format(input.estimatedTaxMinor/100);
   const Icon=pending?(simulatedPending?Building2:Clock3):failed?AlertCircle:CheckCircle2;
   const heading=simulatedSuccess?(signedIn ? t('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত') : t('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত'))
-    :noTax?t('No Gift Tax payable','কোনো দানকর পরিশোধযোগ্য নয়')
+    :noTax?t('No gift tax payable','কোনো দানকর পরিশোধযোগ্য নয়')
     :missingSignedReceipt?t('Payment record not verified','পেমেন্ট রেকর্ড যাচাই হয়নি')
     :syncPending?t('Payment synchronization pending','পেমেন্ট সিঙ্ক অপেক্ষমাণ')
     :simulatedPending?t('Bank payment slip ready','ব্যাংকের জন্য পরিশোধ-স্লিপ প্রস্তুত')
@@ -166,7 +166,7 @@ export function GiftTaxPaymentResult({
               {t('Check status','অবস্থা দেখুন')}
             </button>}
             {!syncPending&&!missingSignedReceipt&&<button type="button" className="payment-lifecycle__secondary" onClick={onBack}>
-              {t('Back to Final Preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
+              {t('Back to final preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
             </button>}
           </div>}
       </section>
@@ -180,7 +180,7 @@ export function GiftTaxPaymentResult({
       {simulatedSuccess&&!signedIn&&!skipAccount&&<aside className="walkin-result-benefits no-print"
         data-testid="walkin-result-benefits" aria-labelledby="gift-walkin-benefits-title">
         <h3 id="gift-walkin-benefits-title">
-          {t('Get More with a Sohojkor Account','সহজকর অ্যাকাউন্টে আরও সুবিধা')}
+          {t('Get more with a Sohojkor account','সহজকর অ্যাকাউন্টে আরও সুবিধা')}
         </h3>
         <ul>
           <li>{t('Access available payment certificates','উপলব্ধ পেমেন্ট সনদ দেখুন')}</li>
@@ -189,11 +189,11 @@ export function GiftTaxPaymentResult({
         </ul>
         <div className="walkin-result-benefits__actions">
           <button type="button" className="walkin-postpayment-login__signin" onClick={onLogin}>
-            {t('Login','সাইন ইন')}<ArrowRight size={16} aria-hidden="true"/>
+            {t('Login','লগইন')}<ArrowRight size={16} aria-hidden="true"/>
           </button>
           <button type="button" className="walkin-postpayment-login__skip"
             onClick={()=>setSkipAccount(true)}>
-            {t('Continue without Login','সাইন ইন ছাড়াই চালিয়ে যান')}
+            {t('Continue without login','লগইন ছাড়াই চালিয়ে যান')}
           </button>
         </div>
         <p>{receipt?.paymentTransactionId?t('This simulated payment is saved for your current guest session and is not automatically linked to an account.','এই নমুনা পেমেন্ট বর্তমান অতিথি সেশনে সংরক্ষিত; কোনো অ্যাকাউন্টের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।'):t('This is a browser-local Gift Tax simulation and is not automatically linked to an account.',
@@ -201,7 +201,7 @@ export function GiftTaxPaymentResult({
       </aside>}
       {simulatedSuccess&&<div className="gift-tax-result-edit no-print">
         <button type="button" className="payment-lifecycle__secondary" onClick={onBack}>
-          {t('Back to Final Preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
+          {t('Back to final preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
         </button>
       </div>}
     </div>

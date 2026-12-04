@@ -16,7 +16,7 @@ test('approved Payment Head group typography and selection survive desktop/mobil
   await expect(modal.getByTestId('unified-taxpayer-search-result')).toBeVisible();
   await modal.getByRole('button', { name: 'Add taxpayer' }).click();
   await modal.getByRole('button', { name: 'Continue to Payment Head' }).click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Payment Head');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Payment head');
 
   const editor = modal.getByTestId('other-tax-batch');
   const catalogue = editor.getByTestId('other-tax-head-catalogue');

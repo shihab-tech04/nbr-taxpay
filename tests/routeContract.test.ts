@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {test} from 'node:test';
-import {OFFICE_MANAGEMENT_ROUTE_ALIASES, ROUTES, publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, safePrivateAuthReturnRoute, standardNavigationRoute, validRoute, writeRouteContext} from '../src/services/routeContract';
+import {OFFICE_MANAGEMENT_ROUTE_ALIASES, ROUTES, publicDemoReceiptId, receiptReturnRoute, resolveHomeShellVariant, routeContextFromUrl, safePrivateAuthReturnRoute, standardNavigationRoute, validRoute, writeRouteContext} from '../src/services/routeContract';
 
 test('the TaxPay route contract matches its public and taxpayer app router', () => {
   const app = readFileSync('src/App.tsx', 'utf8');
@@ -166,4 +166,28 @@ test('received activity is a reloadable private history view and clears on navig
   assert.deepEqual(routeContextFromUrl('history',url),{});
   writeRouteContext('notifications',{activityView:'received'},url);
   assert.equal(url.has('activityView'),false);
+});
+
+test('Home 2 and Home 3 shell variants are strictly mutually exclusive across origins and overlays', () => {
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'landing' }), 'home-2');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'home-2' }), 'home-2');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'taxpayer_login', loginOverlay: true }), 'home-2');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'office_login', loginOverlay: true }), 'home-2');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'verify', receiptOverlayRoute: true }), 'home-2');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'payment_details', receiptOverlayRoute: true }), 'home-2');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'history', privateSampleGate: true }), 'home-2');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'does_not_exist' }), 'home-2');
+
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'home-3' }), 'home-3');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'landing', fromHome3: true }), 'home-3');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'taxpayer_login', fromHome3: true, loginOverlay: true }), 'home-3');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'office_login', fromHome3: true, loginOverlay: true }), 'home-3');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'verify', fromHome3: true, receiptOverlayRoute: true }), 'home-3');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'payment_details', fromHome3: true, receiptOverlayRoute: true }), 'home-3');
+  assert.equal(resolveHomeShellVariant({ currentRoute: 'history', fromHome3: true, privateSampleGate: true }), 'home-3');
+
+  for (const route of ['taxpayer_home', 'history', 'guest', 'guestwh', 'travel', 'user_guide', 'account_profile']) {
+    assert.equal(resolveHomeShellVariant({ currentRoute: route }), 'none', route);
+    assert.equal(resolveHomeShellVariant({ currentRoute: route, fromHome3: true }), 'none', route + ' fromHome3');
+  }
 });

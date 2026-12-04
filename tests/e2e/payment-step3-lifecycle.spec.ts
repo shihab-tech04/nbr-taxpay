@@ -93,7 +93,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   }
   await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
   await expect(dialog.getByTestId('certificate-record-type')).toBeVisible();
   const receiptPaper = dialog.locator('.receipt-view__paper');
   await expect(receiptPaper).toBeVisible();
@@ -118,7 +118,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   });
   expect(hierarchyIsCorrect).toBe(true);
   await expect(dialog.locator('.receipt-view__actions .receipt-view__restart')).toHaveCount(0);
-  await invitation.getByRole('button', { name: 'Continue without Login', exact: true }).click();
+  await invitation.getByRole('button', { name: 'Continue without login', exact: true }).click();
   await expect(invitation).toHaveCount(0);
   await expect(receiptPaper).toBeVisible();
   const backToConfirmation = dialog.getByRole('button', { name: 'Back to confirmation', exact: true });
@@ -126,7 +126,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   await backToConfirmation.click();
   await expect(receiptPaper).toHaveCount(0);
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name:'Payment Certificate', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name:'Payment certificate', exact: true })).toBeVisible();
   await expect(dialog.locator('.payment-form-summary')).toHaveCount(0);
   await expect(dialog.getByText('Not an official challan')).toHaveCount(0);
   await expect(dialog.getByText('Simulation only. No actual money transfer, government challan or tax credit has occurred.')).toHaveCount(0);
@@ -166,7 +166,7 @@ test('bank branch creates an unpaid challan first, then a receipt after simulate
   await dialog.locator('.payment-lifecycle__progress-detail summary').click();
   await expect(dialog.getByTestId('payment-lifecycle').getByText('Treasury settlement not verified')).toBeVisible();
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
 });
 
 test('declined online authorization issues no receipt and allows a new method', async ({ page }) => {
@@ -191,5 +191,5 @@ test('declined online authorization issues no receipt and allows a new method', 
   await dialog.getByRole('button', { name: /Pay ৳ 12,500/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(Sample )?Payment Certificate$/ })).toBeVisible();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
 });

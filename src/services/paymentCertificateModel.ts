@@ -1,5 +1,6 @@
-import type { ChallanReceipt, PaymentCategory } from '../types/tax';
+import type { ChallanReceipt, Language, PaymentCategory } from '../types/tax';
 import { CATEGORY_LABELS, MASTER_PAYMENT_HEADS } from '../data/paymentHeads';
+import { classifySourceHeadReference } from '../data/v11SourceHeads';
 import { validCertificateTransactionId } from './transactionId';
 import { INITIAL_RECEIPTS } from '../data/mockData';
 
@@ -11,6 +12,8 @@ export interface PaymentCertificateLine {
   descriptionEn: string;
   descriptionBn: string;
   economicCode?: string;
+  /** Separate source section reference when distinct from a treasury accounting code. */
+  sectionReference?: string;
   assessmentYear?: string;
   amountMinor: number;
   passportMasked?: string;
@@ -117,10 +120,15 @@ function publicSampleModel(receipt:ChallanReceipt):PaymentCertificateModel|null 
   for(const item of receipt.items){
     const amountMinor=toMinor(item.totalAmount);
     if(amountMinor===null||!item.headNameEn.trim())return null;
+    const masterHead=MASTER_PAYMENT_HEADS.find(h=>h.id===item.headId&&h.nameEn===item.headNameEn);
+    const sectionRef=masterHead?.sectionOrdinance1984?.trim();
+    const isAccounting=classifySourceHeadReference(item.economicCode,'economic-code').kind==='accounting-code';
     lines.push({recipientName:receipt.isWithholding?(receipt.deducteeName||'Synthetic demo payee'):receipt.payerName,
       recipientTin:receipt.isWithholding?receipt.deducteeTin:receipt.payerTin,
-      descriptionEn:item.headNameEn,descriptionBn:MASTER_PAYMENT_HEADS.find(h=>h.id===item.headId&&h.nameEn===item.headNameEn)?.nameBn||item.headNameEn,
-      economicCode:item.economicCode,assessmentYear:year,amountMinor});
+      descriptionEn:item.headNameEn,descriptionBn:masterHead?.nameBn||item.headNameEn,
+      economicCode:item.economicCode,
+      ...(isAccounting&&sectionRef&&sectionRef!=='—'&&sectionRef!==item.economicCode.trim()?{sectionReference:sectionRef}:{}),
+      assessmentYear:year,amountMinor});
   }
   if(!lines.length||lines.reduce((sum,line)=>sum+line.amountMinor,0)!==totalMinor)return null;
   return {contractVersion:1,paymentTransactionId:receipt.id,certificateReference:'SAMPLE-PC-'+receipt.id,
@@ -221,6 +229,13 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
       const amountMinor = allocation.amountMinor;
       if (!recipientTin || !validYear(assessmentYear) || !descriptionEn ||
           !Number.isSafeInteger(amountMinor) || amountMinor < 0) return null;
+      const ec = allocation.economicCode?.trim() || receipt.items[index]?.economicCode.trim() || undefined;
+      const matchedItem = receipt.items[index];
+      const masterHead = matchedItem
+        ? MASTER_PAYMENT_HEADS.find(head => head.id === matchedItem.headId && head.nameEn === matchedItem.headNameEn)
+        : undefined;
+      const sectionRef = masterHead?.sectionOrdinance1984?.trim();
+      const isAccounting = classifySourceHeadReference(ec, 'economic-code').kind === 'accounting-code';
       return {
         ...(typeof allocation.allocationId === 'string' && allocation.allocationId.trim()
           ? { allocationId: allocation.allocationId } : {}),
@@ -228,7 +243,8 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
         recipientTin,
         descriptionEn,
         descriptionBn,
-        economicCode: allocation.economicCode?.trim() || receipt.items[index]?.economicCode.trim() || undefined,
+        economicCode: ec,
+        ...(isAccounting && sectionRef && sectionRef !== '—' && sectionRef !== ec ? { sectionReference: sectionRef } : {}),
         assessmentYear,
         amountMinor,
       };
@@ -241,13 +257,18 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
     lines = receipt.items.map((item): PaymentCertificateLine | null => {
       const amountMinor = toMinor(item.totalAmount);
       if (amountMinor === null || !item.headNameEn.trim()) return null;
+      const masterHead = MASTER_PAYMENT_HEADS.find(head =>
+        head.id === item.headId && head.nameEn === item.headNameEn);
+      const ec = item.economicCode.trim() || undefined;
+      const sectionRef = masterHead?.sectionOrdinance1984?.trim();
+      const isAccounting = classifySourceHeadReference(ec, 'economic-code').kind === 'accounting-code';
       return {
         recipientName: receipt.taxpayerName?.trim() || (!receipt.isRepresentativePayment ? payerName : 'TIN ' + recipientTin),
         recipientTin,
         descriptionEn: item.headNameEn.trim(),
-        descriptionBn: MASTER_PAYMENT_HEADS.find(head =>
-          head.id === item.headId && head.nameEn === item.headNameEn)?.nameBn || item.headNameEn.trim(),
-        economicCode: item.economicCode.trim() || undefined,
+        descriptionBn: masterHead?.nameBn || item.headNameEn.trim(),
+        economicCode: ec,
+        ...(isAccounting && sectionRef && sectionRef !== '—' && sectionRef !== ec ? { sectionReference: sectionRef } : {}),
         assessmentYear: receipt.assessmentYear,
         amountMinor,
       };
@@ -274,6 +295,33 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
     lines,
     travel,
   };
+}
+
+/** Distinguish real accounting codes from unverified catalogue section references on certificate lines. */
+export function formatCertificateLineReferences(
+  line: Pick<PaymentCertificateLine, 'economicCode' | 'sectionReference'>,
+  language: Language,
+): string[] {
+  const bn = language === 'bn';
+  const refs: string[] = [];
+  const addUnique = (value: string) => {
+    const trimmed = value.trim();
+    if (trimmed && trimmed !== '—' && !refs.includes(trimmed)) refs.push(trimmed);
+  };
+  if (line.sectionReference?.trim()) {
+    const sectionCls = classifySourceHeadReference(line.sectionReference, 'source-section');
+    if (sectionCls.kind !== 'empty') addUnique(sectionCls.formatted);
+  }
+  if (line.economicCode?.trim()) {
+    const codeCls = classifySourceHeadReference(line.economicCode, 'economic-code');
+    const sectionCls = classifySourceHeadReference(line.economicCode, 'source-section');
+    if (codeCls.kind === 'accounting-code' || codeCls.kind === 'numeric-artifact') {
+      addUnique(`${bn ? 'অর্থনৈতিক কোড' : 'Economic code'}: ${codeCls.formatted}`);
+    } else if (sectionCls.kind !== 'empty') {
+      addUnique(sectionCls.formatted);
+    }
+  }
+  return refs;
 }
 
 /** A saved payment can offer its own Sohojkor document, never a tax-credit/settlement claim. */

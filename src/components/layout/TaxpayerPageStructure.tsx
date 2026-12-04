@@ -3,7 +3,7 @@ import { useTaxState } from '../../services/taxState';
 
 const activitySections = [
   { route: 'history', en: 'Transactions', bn: 'লেনদেনসমূহ', view: 'transactions' },
-  { route: 'history', en: 'Received Payments', bn: 'প্রাপ্ত পেমেন্ট', view: 'received' },
+  { route: 'history', en: 'Received payments', bn: 'প্রাপ্ত পেমেন্ট', view: 'received' },
   { route: 'journey', en: 'Tax journey', bn: 'কর যাত্রা' },
   { route: 'corrections', en: 'Issues & corrections', bn: 'সমস্যা ও সংশোধন' },
   { route: 'certificates', en: 'Receipts & certificates', bn: 'রসিদ ও সনদপত্র' },

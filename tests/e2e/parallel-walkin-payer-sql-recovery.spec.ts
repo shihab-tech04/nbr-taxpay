@@ -48,7 +48,7 @@ test('parallel Walk-in accepts approved 13-digit demo payer and recovers from SQ
   await dialog.getByRole('checkbox',{name:/I have checked the taxpayers/}).check();
   await dialog.getByRole('button',{name:'Confirm payment'}).click();
 
-  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview',{timeout:15000});
+  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview',{timeout:15000});
   await expect(dialog.locator('#guest-payer-tin')).toHaveValue('1111111111111');
   await expect(dialog.locator('#guest-phone')).toHaveValue('01712345678');
   await expect(payer.getByRole('alert')).toContainText('Payer name and TIN do not match');

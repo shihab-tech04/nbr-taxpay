@@ -510,7 +510,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                             aria-label={tx('Select', 'নির্বাচন করুন') + ' ' + head.codeEn + ' — ' + head.en} />
                           <span className="min-w-0 text-sm">
                             <span className="block text-taxpay-dark">
-                              <strong className="font-mono-plex">{formatSourceHeadSection(head.codeEn)}</strong> — {bn ? head.bn || head.en : head.en}
+                              <strong className="font-mono-plex">{formatSourceHeadSection(head.codeEn, 'source-section')}</strong> — {bn ? head.bn || head.en : head.en}
                             </span>
                             {head.bn && <span lang={bn ? 'en' : 'bn'} className="block text-xs text-slate-600 mt-1">
                               {bn ? head.en : head.bn}

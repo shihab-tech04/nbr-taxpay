@@ -337,7 +337,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const resumed=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(resumed.getByTestId('pay-again-reuse-notice')).toContainText(payment);
   // A compatible dashboard draft now resumes in the approved unified flow.
-  await expect(resumed.locator('.taxpay-modal__subtitle')).toHaveText('Signed-in Payment');
+  await expect(resumed.locator('.taxpay-modal__subtitle')).toHaveText('Logged-in payment');
   await expect(resumed.getByTestId('unified-account-own').getByRole('checkbox')).toBeChecked();
   await expect(resumed.getByTestId('unified-taxpayer-count')).toHaveText('1');
   const continueToAmount=resumed.getByRole('button',{name:'Continue to Payment Head'});
@@ -358,9 +358,9 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
     'Changing assessment year must retain the copied source amount').toHaveValue('100.00');
   await expect(continueToPreview,'Restored payment allocations must become valid after year selection').toBeEnabled({timeout:5000});
   await continueToPreview.click();
-  await expect(resumed.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(resumed.locator('.taxpay-modal__title')).toHaveText('Final preview');
   await expect(resumed.getByTestId('unified-v3-payment-details')).toContainText('2025-26');
-  await resumed.getByRole('button',{name:'Make Payment',exact:true}).click();
+  await resumed.getByRole('button',{name:'Make payment',exact:true}).click();
   await expect(resumed.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
   await resumed.getByRole('button',{name:'Pay online'}).click();
   await resumed.getByRole('button',{name:'Mobile banking'}).click();
@@ -468,7 +468,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(travelDialog.getByRole('tablist')).toHaveCount(0);
   const newCertificate=travelDialog.getByTestId('payment-certificate-document');
   await expect(newCertificate).toBeVisible();
-  await expect(newCertificate).toHaveAttribute('aria-label', /Payment Certificate|পেমেন্ট সনদ/);
+  await expect(newCertificate).toHaveAttribute('aria-label', /Payment certificate|পেমেন্ট সনদ/);
   await expect(newCertificate.getByTestId('payment-certificate-reference'))
     .toContainText('SK-PC-'+newTravelPayment);
   await expect(newCertificate).toContainText(newTravelPayment);

@@ -264,7 +264,7 @@ export const PaymentWizard: React.FC = () => {
           </button>
         </div>
         <TaxPayModal
-          title={bn ? 'পেমেন্ট সনদ' : 'Payment Certificate'}
+          title={bn ? 'পেমেন্ট সনদ' : 'Payment certificate'}
           service="status"
           className="receipt-modal"
           footer={<></>}
@@ -386,7 +386,7 @@ export const PaymentWizard: React.FC = () => {
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-mono-plex font-bold text-taxpay-dark">
-                            {formatSourceHeadSection(head.economicCode)}
+                            {formatSourceHeadSection(head.economicCode, 'source-section')}
                           </span>
                           <span className="font-semibold text-slate-800">
                             {bn ? head.nameBn : head.nameEn}
@@ -400,7 +400,7 @@ export const PaymentWizard: React.FC = () => {
                         </div>
                         {!bn && <div className="text-sm text-slate-500 font-bengali">{head.nameBn}</div>}
                         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                          <span>{bn ? 'মূল নথির খাত-কোড' : 'Source head code'}: <strong>{formatSourceHeadSection(head.economicCode)}</strong></span>
+                          <span>{bn ? 'মূল নথির খাত-কোড' : 'Source head code'}: <strong>{formatSourceHeadSection(head.economicCode, 'source-section')}</strong></span>
                         </div>
                         {head.rateNote && (
                           <div className="text-sm text-emerald-800 font-medium">
@@ -433,7 +433,7 @@ export const PaymentWizard: React.FC = () => {
               </button>
             </div>
             </div>
-            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode)} amount={totalAmount} />
+            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} amount={totalAmount} />
           </div>
         )}
 
@@ -448,7 +448,7 @@ export const PaymentWizard: React.FC = () => {
               </h3>
               <div data-testid="wizard-return-tax-head-inline" className="text-sm text-slate-700">
                 <strong className="font-mono-plex text-taxpay-dark">
-                  {formatSourceHeadSection(selectedHead?.economicCode)} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}
+                  {formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}
                 </strong>
                 <span className="ml-2 text-slate-600">· {t.year}: {assessmentYear}</span>
                 {selectedHead && <PaymentHeadLawInfo headId={selectedHead.id} sourceCode={selectedHead.economicCode} headName={bn ? selectedHead.nameBn : selectedHead.nameEn} language={language} />}
@@ -545,7 +545,7 @@ export const PaymentWizard: React.FC = () => {
               </button>
             </div>
             </div>
-            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode)} amount={totalAmount} breakdown={[{label:t.tax,value:taxAmount},{label:t.penalty,value:penaltyAmount},{label:t.surcharge,value:surchargeAmount},{label:t.interest,value:interestAmount}]} />
+            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} amount={totalAmount} breakdown={[{label:t.tax,value:taxAmount},{label:t.penalty,value:penaltyAmount},{label:t.surcharge,value:surchargeAmount},{label:t.interest,value:interestAmount}]} />
           </div>
         )}
 
@@ -566,11 +566,11 @@ export const PaymentWizard: React.FC = () => {
                   <strong className="font-mono-plex text-taxpay-dark break-all">{taxpayerProfile.tin}</strong>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-slate-500 block">{bn ? 'কর অঞ্চল' : 'Tax Zone'}:</span>
+                  <span className="text-slate-500 block">{bn ? 'কর অঞ্চল' : 'Tax zone'}:</span>
                   <strong className="text-slate-900 break-words" data-testid="wizard-review-zone">{taxpayerProfile.taxZone?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-slate-500 block">{bn ? 'কর সার্কেল' : 'Tax Circle'}:</span>
+                  <span className="text-slate-500 block">{bn ? 'কর সার্কেল' : 'Tax circle'}:</span>
                   <strong className="text-slate-900 break-words" data-testid="wizard-review-circle">{taxpayerProfile.taxCircle?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
               </div>
@@ -579,7 +579,7 @@ export const PaymentWizard: React.FC = () => {
                   <thead><tr><th>{t.headCode}</th><th>{t.year}</th><th>{bn ? 'পরিমাণ' : 'Amount'}</th></tr></thead>
                   <tbody>
                     <tr>
-                      <td className="break-words">{formatSourceHeadSection(selectedHead?.economicCode)} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}</td>
+                      <td className="break-words">{formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}</td>
                       <td>{assessmentYear}</td>
                       <td className="text-right tabular-nums">{formatCurrency(taxAmount, language)}</td>
                     </tr>

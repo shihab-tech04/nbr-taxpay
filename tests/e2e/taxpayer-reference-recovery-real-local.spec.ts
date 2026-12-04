@@ -108,7 +108,7 @@ test.describe('F-129 / US-050 real local Taxpayer UI → Edge → SQL recovery',
     await expect(paper).toContainText('123.45');
 
     await expect(dialog.getByRole('button', { name: 'View payment certificate' })).toHaveCount(0);
-    await expect(dialog.getByRole('heading', { name: 'Payment Certificate', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Payment certificate', exact: true })).toBeVisible();
     await expect(dialog.getByTestId('payment-certificate-reference'))
       .toContainText('SK-PC-' + fixture!.paymentId);
     await expect(dialog.getByRole('button', { name: 'View receipt' })).toHaveCount(0);

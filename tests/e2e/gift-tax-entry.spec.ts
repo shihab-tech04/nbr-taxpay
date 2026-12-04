@@ -420,7 +420,7 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
       expect((await disconnectedStore()).transactions.filter(tx=>tx.service==='GIFT_TAX')).toHaveLength(0);
       await gift.getByRole('button',{name:bn?'নমুনা সনদ তৈরি করুন':'Generate Sample Certificate'}).click();
     }else{
-      await gift.getByRole('button',{name:bn?'পেমেন্ট করুন':'Make Payment',exact:true}).click();
+      await gift.getByRole('button',{name:bn?'পেমেন্ট করুন':'Make payment',exact:true}).click();
       await gift.getByRole('button',{name:bn?'অনলাইনে পরিশোধ':'Pay online'}).click();
       await gift.getByRole('button',{name:bn?'মোবাইল ব্যাংকিং':'Mobile banking'}).click();
       await gift.getByRole('radio',{name:'bKash'}).check();
