@@ -65,11 +65,22 @@ export function getVerifiedHeadReferences(head: V11Head): Readonly<{
   });
 }
 
-/** M-07 display-only prefix for the original catalogue reference. This does not
- * establish current statutory applicability, change an ID, or modify the stored code. */
-export const formatSourceHeadSection = (code: string | undefined): string => {
+const APPROVED_STATUTORY_SECTIONS = new Set([
+  '74', '64', '68A', '68B', '63', '135', '52(1)(a)', '52(1)(b)', '52(1)(c)', '52(1)(d)',
+  '52A', '52AA', '52AAA', '52B', '52C', '52D', '52DD', '52F', '52I', '52JJ', '52K', '52M',
+  '52N', '52P', '52Q', '52R', '52T', '52U', '52V', '53', '53A', '53AA', '53B', '53BB',
+  '53BBB', '53BBBB', '53C', '53CCC', '53D(1)', '53D(2)', '53DDD', '53E(1)', '53E(2)',
+  '53E(3)', '53EE', '53F', '53FF', '53G', '53GG', '53H', '53HH', '53I', '53J', '53K',
+  '53M', '53N', '53P', '54(a)', '54(b)', '55', '56(1)(1)', '56(1)(2)', '56(1)(3)',
+  '173', '180', '82BB', '16A', '16F', '16G', '19AAAA', '19AAAAA', '19BBBBB', '19DD'
+]);
+
+export const formatSourceHeadSection = (code: string | undefined, isEconomicCode: boolean = false): string => {
   const normalized = code?.trim();
   if (!normalized || normalized === '—' || normalized === '-') return normalized || '—';
+  if (isEconomicCode) {
+    return normalized;
+  }
   if (
     /^sec\.\s*/i.test(normalized) ||
     /^section\b/i.test(normalized) ||
@@ -84,9 +95,10 @@ export const formatSourceHeadSection = (code: string | undefined): string => {
   ) {
     return normalized;
   }
-  const confirmedSectionRegex = /^(?:\d+[A-Za-z]*(?:\(.\))*)+$/;
-  if (confirmedSectionRegex.test(normalized)) {
+  const isCatalogueRef = V11_SOURCE_HEADS.some(h => h.codeEn.toLowerCase() === normalized.toLowerCase() || h.code === normalized);
+  if (isCatalogueRef || APPROVED_STATUTORY_SECTIONS.has(normalized)) {
     return 'Sec. ' + normalized;
   }
   return normalized;
 };
+
