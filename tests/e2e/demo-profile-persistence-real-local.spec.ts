@@ -80,7 +80,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
   const signOut=async(page:Page)=>{
     const rail=page.locator('.taxpayer-reference-rail-bottom');
     if(await rail.isVisible()){
-      await rail.getByRole('button',{name:/Sign out|সাইন আউট/}).click();
+      await rail.getByRole('button',{name:/Logout|লগআউট/}).click();
     }else{
       const dialog=await openMobileAccountMenu(page);
       await dialog.locator('.citizen-dialog-signout').click();
@@ -250,13 +250,13 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     const other=await otherContext.newPage();
     await login(other,otherUser);
     await setLanguage(other,'en');
-    // Phase 1 / M02: a new preview account has no issued e-TIN. Keep all 21
+    // Phase 1 / M02: a new preview account has no issued e-TIN. Keep all 22
     // approved fields in the same structure, but never invent identity values.
     // This runs at both 1280px desktop and 375px mobile against real local SQL.
     await other.goto('/?action=account_profile');
     const profilePanel=other.getByTestId('taxpayer-unified-profile-page').getByTestId('user1-taxpayer-profile');
     await expect(profilePanel).toBeVisible();
-    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(21);
+    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(22);
     await expect(profilePanel.locator('[data-profile-field="tin"]')).toContainText('Not available');
     await expect(profilePanel.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
     const profileWidth=await profilePanel.evaluate(element=>({
@@ -267,7 +267,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     expect(profileWidth.left).toBeGreaterThanOrEqual(-1);
     expect(profileWidth.right).toBeLessThanOrEqual(profileWidth.viewport+1);
     await setLanguage(other,'bn');
-    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(21);
+    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(22);
     await expect(profilePanel.locator('[data-profile-field="tin"]')).toContainText('পাওয়া যায়নি');
     await setLanguage(other,'en');
     await openBeneficiaries(other);
@@ -544,10 +544,10 @@ test('User1 historical Activity exposes all three correction entries and persist
     const workspace=page.getByTestId('user1-synthetic-workspace');
     await expect(workspace).toBeVisible();
     await expect(workspace.getByRole('combobox',{name:/Assessment year|করবর্ষ/})).toHaveValue('2023-2024');
-    const row=(reference:string)=>page.locator('.taxpayer-transaction-table tbody tr:visible,.taxpayer-transaction-mobile-record:visible').filter({hasText:reference});
+    const row=(reference:string)=>page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:reference});
     const form=()=>page.getByRole('dialog',{name:/^(Apply for Correction|সংশোধনের আবেদন)$/});
     for(const reference of ['DEMO-PAY-23-01','DEMO-AIT-23-01','DEMO-ETDS-23-01']){
-      await row(reference).getByRole('button',{name:/Details for |বিস্তারিত: /}).click();
+      await row(reference).click();
       const action=page.getByTestId('historical-detail-apply-correction');
       await expect(action).toBeVisible();
       await action.click();
@@ -560,7 +560,7 @@ test('User1 historical Activity exposes all three correction entries and persist
       await dialog.getByRole('button',{name:/Close correction form|সংশোধনের ফরম বন্ধ করুন/}).click();
       await expect(dialog).toHaveCount(0);
     }
-    await row('DEMO-PAY-23-01').getByRole('button',{name:/Details for |বিস্তারিত: /}).click();
+    await row('DEMO-PAY-23-01').click();
     await page.getByTestId('historical-detail-apply-correction').click();
     const dialog=form();
     await expect(dialog).toBeVisible();
@@ -580,9 +580,19 @@ test('User1 historical Activity exposes all three correction entries and persist
     await expect(dialog).toHaveCount(0);
     await expect(page).toHaveURL(/action=corrections/);
     const register=page.getByTestId('preview-correction-register');
-    await expect(register).toContainText(reason);
+    const verifyPersistedReason=async()=>{
+      const saved=register.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:envelope.data.id});
+      await expect(saved).toHaveCount(1);
+      await saved.click();
+      const detail=page.getByRole('dialog',{name:/^(Correction request details|সংশোধনের অনুরোধের বিস্তারিত)$/});
+      await expect(detail).toContainText(reason);
+      await expect(detail).toContainText('DEMO-PAY-23-01');
+      await page.keyboard.press('Escape');
+      await expect(detail).toHaveCount(0);
+    };
+    await verifyPersistedReason();
     await page.reload();
-    await expect(register).toContainText(reason);
+    await verifyPersistedReason();
     await expect(register).toContainText('DEMO-PAY-23-01');
     // The real persisted historical request must appear on a different-year
     // dashboard and lead back to the all-year SQL register, not sample cards.
@@ -592,9 +602,9 @@ test('User1 historical Activity exposes all three correction entries and persist
     await expect(overview.getByTestId('dashboard-recorded-corrections')).toContainText(reason);
     await overview.getByRole('button',{name:/^View requests$/}).click();
     await expect(page.getByRole('combobox',{name:/Assessment year|করবর্ষ/})).toHaveValue('all');
-    await expect(register).toContainText(reason);
+    await verifyPersistedReason();
     await page.reload();
-    await expect(register).toContainText(reason);
+    await verifyPersistedReason();
     await page.goto('/?action=account_notifications&scenarioYear=2023-2024');
     const notificationRegister=page.getByTestId('correction-notifications');
     const notice=notificationRegister.locator('li').filter({hasText:reason});

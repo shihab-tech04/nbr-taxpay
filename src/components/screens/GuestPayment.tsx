@@ -45,7 +45,9 @@ import { loadTaxpayerRegistrationProfile } from '../../services/taxpayerRegistra
 import { loadAuthenticatedRegistrationProfile } from '../../services/authenticatedRegistrationProfile';
 import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
 import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
+import { PaymentRemarksField } from '../ui/PaymentRemarksField';
 import {activePreviewSession} from '../../services/previewAccountSession';
+import {demoTaxpayerFixtureForTin} from '../../data/demoTaxpayerCatalogue';
 import { getStorySessionId, persistSimulatedPayment, type StoryPaymentInput } from '../../services/simulatedPaymentStory';
 import { prepareCombinedOtherTaxPayment, saveCombinedOtherTaxRequest, loadCombinedOtherTaxRequest, clearCombinedOtherTaxRequest, fitsCombinedAllocationCapacity, MAX_COMBINED_ALLOCATIONS } from '../../services/otherTaxCombinedPayment';
 import { clearOtherTaxBatch, confirmedBatchReceipts, loadOtherTaxBatch,
@@ -79,7 +81,7 @@ const GUEST_COPY = {
     steps: ['Taxpayer', 'Payment details', 'Review', 'Status'],
     tinPlaceholder: 'e-TIN', tinHint: 'Enter the 12-digit taxpayer identification number.',
     payerName: 'Payer Legal Name', payerNamePlaceholder: 'Your full name',
-    year: 'Assessment Year', zoneCircle: 'Taxes Zone & Circle', zone: 'Taxes Zone', circle: 'Taxes Circle',
+    year: 'Assessment Year', zoneCircle: 'Taxes Zone & Circle', zone: 'Taxes Zone', circle: 'Taxes Circle', range: 'Tax Range',
     mobile: 'Mobile number (optional)', mobilePlaceholder: 'Contact number',
     email: 'Email Address (optional)', deducteeDetails: 'Deductee (Supplier / Beneficiary) Particulars',
     deducteeTin: 'Deductee TIN', deducteeTinPlaceholder: 'Beneficiary vendor 12-digit TIN',
@@ -116,7 +118,7 @@ const GUEST_COPY = {
     steps: ['করদাতা', 'পরিশোধের বিবরণ', 'পর্যালোচনা', 'অবস্থা'],
     tinPlaceholder: 'ই-টিআইএন', tinHint: '১২ সংখ্যার করদাতা শনাক্তকরণ নম্বর লিখুন।',
     payerName: 'পরিশোধকারীর নাম', payerNamePlaceholder: 'আপনার পূর্ণ নাম',
-    year: 'করবর্ষ', zoneCircle: 'কর অঞ্চল ও সার্কেল', zone: 'কর অঞ্চল', circle: 'কর সার্কেল',
+    year: 'করবর্ষ', zoneCircle: 'কর অঞ্চল ও সার্কেল', zone: 'কর অঞ্চল', circle: 'কর সার্কেল', range: 'কর রেঞ্জ',
     mobile: 'মোবাইল নম্বর (ঐচ্ছিক)', mobilePlaceholder: 'যোগাযোগ নম্বর',
     email: 'ইমেইল ঠিকানা (ঐচ্ছিক)', deducteeDetails: 'কর কর্তনগ্রহীতা (সরবরাহকারী / সুবিধাভোগী) তথ্য',
     deducteeTin: 'কর কর্তনগ্রহীতার টিআইএন', deducteeTinPlaceholder: 'সুবিধাভোগী বিক্রেতার ১২ সংখ্যার টিআইএন',
@@ -856,8 +858,13 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   };
   const previewJurisdiction = (tin: string) => {
     const profile = signedInProfile?.tin === tin ? signedInProfile : null;
+    const fixture = profile ? null : demoTaxpayerFixtureForTin(tin);
     const unavailable = language === 'bn' ? 'পাওয়া যায়নি' : 'Not available';
-    return { zone: profile?.taxZone || unavailable, circle: profile?.taxCircle || unavailable };
+    return {
+      zone: profile?.taxZone || fixture?.jurisdiction.taxZone || unavailable,
+      circle: profile?.taxCircle || fixture?.jurisdiction.taxCircle || unavailable,
+      range: profile?.taxRange || fixture?.jurisdiction.taxRange || unavailable,
+    };
   };
   const otherTaxSummaryLineLabel = (line: OtherTaxAllocation, head = otherTaxAllocationHead(line.headId)): string => {
     const name = previewHeadLabel(head);
@@ -1232,7 +1239,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     }
     if (!amountsValid) {
       const firstInvalid = selectedHeads.find(head => parseGuestAmount(amountInputs[head.id] || '') === null);
-      setValidationError(firstInvalid ? `${copy.positiveAmount} ${firstInvalid.economicCode} — ${language === 'bn' ? firstInvalid.nameBn : firstInvalid.nameEn}` : (language === 'bn' ? 'মোট পরিমাণ অনেক বেশি।' : 'The combined payment amount is too large.'), 'taxAmount', firstInvalid?.id);
+      setValidationError(firstInvalid ? `${copy.positiveAmount} ${formatSourceHeadSection(firstInvalid.economicCode)} — ${language === 'bn' ? firstInvalid.nameBn : firstInvalid.nameEn}` : (language === 'bn' ? 'মোট পরিমাণ অনেক বেশি।' : 'The combined payment amount is too large.'), 'taxAmount', firstInvalid?.id);
       return;
     }
     clearValidationError();
@@ -1269,18 +1276,19 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       if (createdReceipt?.paymentTransactionId !== confirmed.id) addPaymentReceipt(settledReceipt);
       setAttemptReceipt(settledReceipt);
       setCreatedReceipt(settledReceipt);
-      setOfficeMirrorPending(!confirmed.mirrored);
+      const officeSyncPending=!confirmed.mirrored&&confirmed.officeSyncStatus!=='DISABLED';
+      setOfficeMirrorPending(officeSyncPending);
       if (confirmed.mirrored) setPaymentStorageWarning(false);
       pendingConfirmationRetryable.current = false;
       setPaymentValidationBlocked(false);
-      setErrorMessage(confirmed.mirrored ? '' : language === 'bn'
+      setErrorMessage(!officeSyncPending ? '' : language === 'bn'
         ? 'অফিস সমন্বয় এখনো অপেক্ষমাণ। একই অনুরোধ দিয়ে আবার চেষ্টা করুন।'
         : 'Office synchronization is still pending. Retry the same request.');
       setPaymentPhase('settled');
       // Keep the original idempotency key while Office's durable retry queue
       // is pending, so a manual retry never creates a second simulation.
-      pendingStoryRef.current = confirmed.mirrored ? null : pending;
-      if (confirmed.mirrored && pending.payload.details.combinedPayment === true) {
+      pendingStoryRef.current = officeSyncPending ? pending : null;
+      if (!officeSyncPending && pending.payload.details.combinedPayment === true) {
         try { clearCombinedOtherTaxRequest(getStorySessionId()); } catch { /* confirmed SQL record remains authoritative */ }
       }
     } catch (error) {
@@ -1786,7 +1794,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   <strong>{language === 'bn' ? 'আপনার পেমেন্ট রেকর্ড পরে দেখতে চান?' : 'Want easier access to your payment history?'}</strong>
                   <p>{language === 'bn'
                     ? 'সাইন ইন করে পেমেন্টের ইতিহাস, সংরক্ষিত চালান, উপলব্ধ রসিদ ও আগের রেকর্ড দেখতে পারবেন। এই ওয়াক-ইন রসিদ স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।'
-                    : 'Sign in to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
+                    : 'Login to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
                 </div>
                 <div className="walkin-postpayment-login__actions">
                   <button type="button" className="walkin-postpayment-login__signin"
@@ -2029,29 +2037,20 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   </>);
 
   const paymentRemarksControl = (
-    <section className={unifiedFlow ? 'unified-v5-remarks-section' : 'rounded-lg border border-taxpay-border bg-white p-3 sm:p-4'}
-      data-testid="challan-remarks-field">
-      {unifiedFlow && <h3 className="unified-v5-remarks-heading">
-        {language === 'bn' ? 'পেমেন্টের মন্তব্য / ইনভয়েস রেফারেন্স' : 'Payment Remarks / Invoice Reference'}
-        <small>{language === 'bn' ? '(ঐচ্ছিক)' : '(Optional)'}</small>
-      </h3>}
-      <div className={unifiedFlow ? 'unified-v5-remarks-body' : undefined}>
-        <label htmlFor="guest-payment-remarks"
-          className={unifiedFlow ? 'sr-only' : 'mb-2 block text-sm font-semibold text-taxpay-dark'}>
-          {copy.remarks}
-        </label>
-        <textarea id="guest-payment-remarks" rows={unifiedFlow ? 4 : 3} value={paymentRemarks}
-          aria-invalid={!isPaymentRemarksValid(paymentRemarks) || undefined}
-          aria-describedby={errorDescription('paymentRemarks','guest-payment-remarks-limit')}
-          onChange={event => { setPaymentRemarks(event.target.value); if (isFieldInvalid('paymentRemarks')) clearValidationError(); }}
-          placeholder={copy.remarksPlaceholder}
-          className="min-h-24 w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary" />
-        <p id="guest-payment-remarks-limit" className={isPaymentRemarksValid(paymentRemarks) ? 'mt-1 text-xs text-slate-600' : 'mt-1 text-xs text-rose-700'}>
-          {paymentRemarksLimitMessage(language)}
-        </p>
-        {fieldError('paymentRemarks')}
-      </div>
-    </section>
+    <PaymentRemarksField
+      id="guest-payment-remarks"
+      validationId="guest-payment-remarks-limit"
+      language={language}
+      value={paymentRemarks}
+      onChange={nextValue => {
+        setPaymentRemarks(nextValue);
+        if (isFieldInvalid('paymentRemarks')) clearValidationError();
+      }}
+      placeholder={copy.remarksPlaceholder}
+      rows={unifiedFlow ? 4 : 3}
+      variant={unifiedFlow ? 'unified' : 'card'}
+      externalError={isFieldInvalid('paymentRemarks') ? errorMessage : null}
+    />
   );
 
 
@@ -2779,6 +2778,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                           <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs break-words" data-testid="preview-taxpayer-jurisdiction">
                             <div><dt className="font-medium">{copy.zone}</dt><dd>{previewJurisdiction(person.tin).zone}</dd></div>
                             <div><dt className="font-medium">{copy.circle}</dt><dd>{previewJurisdiction(person.tin).circle}</dd></div>
+                            <div><dt className="font-medium">{copy.range}</dt><dd>{previewJurisdiction(person.tin).range}</dd></div>
                           </dl>
                         </td></tr>
                         {otherBatch ? otherTaxLines.filter(line => line.taxpayerId === person.id).map(line => (

@@ -65,22 +65,21 @@ test('one combined receipt covers multiple TINs, survives response loss, and ret
   await heads.getByTestId('other-tax-line').locator('input[id^="other-tax-amount"]').fill('35');
   const remarks='  Challan clarification for two taxpayers and two assessment years.\nবাংলা বিবরণ: একাধিক করবর্ষের পরিশোধ। <b>literal text, not markup</b>  \n';
   expect(remarks.length).toBeGreaterThan(20);
-  const remarksInput=dialog.getByLabel('Payment Remarks / Invoice Reference (Optional)');
+  const remarksInput=dialog.getByLabel('Payment remarks / Invoice reference (Optional)');
   await expect(remarksInput).not.toHaveAttribute('maxlength');
-  await expect(dialog.getByText('Maximum 450 characters')).toBeVisible();
+  await expect(dialog.getByTestId('payment-remarks-counter')).toHaveText('0/450');
   for (const length of [449,450,451]) {
     const text = '😀'.repeat(length);
     await remarksInput.fill(text);
-    await expect(remarksInput).toHaveValue(text);
-    expect(Array.from(await remarksInput.inputValue())).toHaveLength(length);
-    if (length > 450) await expect(remarksInput).toHaveAttribute('aria-invalid','true');
-    else await expect(remarksInput).not.toHaveAttribute('aria-invalid','true');
+    const expectedLength = Math.min(length, 450);
+    await expect(remarksInput).toHaveValue('😀'.repeat(expectedLength));
+    expect(Array.from(await remarksInput.inputValue())).toHaveLength(expectedLength);
+    await expect(dialog.getByTestId('payment-remarks-counter')).toHaveText(`${expectedLength}/450`);
+    if (length > 450) {
+      await expect(dialog.getByTestId('payment-remarks-validation')).toHaveCount(1);
+      await expect(dialog.getByTestId('payment-remarks-validation')).toContainText('450');
+    }
   }
-  await dialog.getByRole('button',{name:'Continue to payment channel'}).click();
-  await expect(remarksInput).toBeFocused();
-  await expect(remarksInput).toHaveValue('😀'.repeat(451));
-  await expect(dialog.getByRole('alert')).toContainText('Maximum 450 characters');
-  expect(calls).toHaveLength(0);
   await remarksInput.fill(remarks);
   await dialog.getByRole('button',{name:'Continue to payment channel'}).click();
   await expect(dialog.getByTestId('payment-review-remarks')).toContainText('Challan clarification for two taxpayers');

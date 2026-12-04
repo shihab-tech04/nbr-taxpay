@@ -193,7 +193,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__continue')).toHaveText(/Make Payment/);
     await expect(dialog.getByRole('heading', { name: 'Facilitator Details' })).toBeVisible();
     await expect(dialog.getByText('Facilitator information will appear on the payment certificate.')).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Payment Remarks / Invoice Reference' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Payment remarks / Invoice reference' })).toBeVisible();
     await expect(dialog.locator('#guest-phone')).toHaveCount(1);
     await expect(dialog.locator('label[for="guest-payer-name"]')).toContainText('Facilitator Name');
     await expect(dialog.locator('label[for="guest-payer-tin"]')).toContainText('Facilitator TIN');
@@ -208,7 +208,11 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Individual');
     await expect(dialog.getByRole('group', {name: 'Facilitator Details'})).toContainText('Facilitator Name');
     await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone');
-    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Not available');
+    // User 2 is a known fictional fixture, so TP-01 supplies its matching
+    // demonstration jurisdiction. Unknown non-fixture TINs remain unavailable.
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone 2');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('circle-2');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Range-2');
     await payerLookup.locator('#guest-payer-tin').fill('222222222222');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toHaveCount(0);
     await payerLookup.locator('#guest-payer-tin').clear();
@@ -234,16 +238,15 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     const finalPreview = dialog.getByTestId('unified-v3-payment-details');
     await expect(finalPreview).toBeVisible();
 
-    // A restored or pasted over-limit remark is kept verbatim for correction.
+    // New/edit input prevents excess characters beyond 450 Unicode code points,
+    // updates the live counter and shows exactly one aria-describedby inline message.
     const remarksInput=dialog.locator('#guest-payment-remarks');
     await remarksInput.fill('ক'.repeat(451));
-    await expect(remarksInput).toHaveValue('ক'.repeat(451));
-    await expect(remarksInput).toHaveAttribute('aria-invalid','true');
-    await dialog.getByRole('button', { name: 'Make Payment' }).click();
-    await expect(finalPreview).toBeVisible();
-    await expect(remarksInput).toBeFocused();
-    await expect(remarksInput).toHaveValue('ক'.repeat(451));
-    await expect(dialog.getByRole('alert')).toContainText('Maximum 450 characters');
+    await expect(remarksInput).toHaveValue('ক'.repeat(450));
+    await expect(dialog.getByTestId('payment-remarks-counter')).toHaveText('450/450');
+    await expect(dialog.getByTestId('payment-remarks-validation')).toHaveCount(1);
+    await expect(dialog.getByTestId('payment-remarks-validation')).toContainText('450');
+    await expect(remarksInput).toHaveAttribute('aria-describedby','guest-payment-remarks-limit');
     await remarksInput.fill('Assessment payment for sample user 2');
     // Make Payment opens a DISTINCT checkout screen, never another preview panel.
     await dialog.getByRole('button', { name: 'Make Payment' }).click();

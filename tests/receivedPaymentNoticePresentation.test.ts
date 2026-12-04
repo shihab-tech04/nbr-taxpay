@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {receivedPaymentNoticePresentation,receivedNoticeDhakaDay} from '../src/services/receivedPaymentNoticePresentation';
+import {receivedPaymentNoticePresentation,receivedNoticeDhakaDay,receivedPaymentHeadLabel,receivedPaymentAccountLabel} from '../src/services/receivedPaymentNoticePresentation';
 import type {ReceivedPaymentNotice} from '../src/services/demoReceivedPaymentNotices';
 const notice:ReceivedPaymentNotice={eventId:'event',paymentId:'00000000-0000-0000-0000-000000000001',allocationId:'allocation',recipientTin:null,serviceCode:'GIFT_TAX',headId:'unrelated-head',assessmentYear:'2026-27',amountMinor:125050,receiptReference:'REF-1',createdAt:'2026-11-25T23:30:00Z',isRead:false,payerName:'Example payer',paymentStatus:'SIMULATED_SUCCESS'};
 test('confirmed simulated success exposes recipient allocation and localized service, payer and time',()=>{
@@ -32,4 +32,11 @@ test('initiated notice has exact approved title in both languages and never impl
  assert.equal(bn.title,'আপনার পক্ষ থেকে একটি পেমেন্ট শুরু হয়েছে');
  assert.equal(bn.status,'শুরু হয়েছে (সিমুলেটেড)');
  assert.equal(en.reference,notice.receiptReference);
+});
+
+test('recipient head uses persisted compatible catalogue ID, never guesses missing or incompatible head',()=>{
+  assert.equal(receivedPaymentHeadLabel({serviceCode:'ADVANCE_TAX',headId:'121'},'en'),'Sec. 64 — Advance Tax');
+  assert.equal(receivedPaymentHeadLabel({serviceCode:'GIFT_TAX',headId:'121'},'en'),'Not available');
+  assert.equal(receivedPaymentHeadLabel({serviceCode:'ADVANCE_TAX',headId:null},'bn'),'পাওয়া যায়নি');
+  assert.equal(receivedPaymentAccountLabel('en'),'Your account');
 });

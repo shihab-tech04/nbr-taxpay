@@ -137,7 +137,8 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await owner.reload();
 
     const dashboard = owner.getByTestId('dashboard-payment-drafts');
-    const draftCard = dashboard.locator('[data-draft-id]').filter({ hasText: /travel tax|ভ্রমণ কর/i }).first();
+    const draftDetail = owner.getByRole('dialog', { name: /^(Saved payment draft|সংরক্ষিত পেমেন্ট খসড়া)$/ });
+    const draftCard = dashboard.locator('[data-draft-id]:visible').filter({ hasText: /travel tax|ভ্রমণ কর/i }).first();
     await expect(draftCard).toBeVisible();
     const draftId = await draftCard.getAttribute('data-draft-id');
     expect(draftId).toMatch(/^[0-9a-f-]{36}$/i);
@@ -148,12 +149,12 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     // User ID sign-out/sign-in cycle, not only after a refresh in one session.
     await owner.setViewportSize({ width: 1600, height: 900 });
     const signOut = owner.locator('.taxpayer-reference-rail-bottom')
-      .getByRole('button', { name: 'Sign out', exact: true });
+      .getByRole('button', { name: 'Logout', exact: true });
     await expect(signOut).toBeVisible();
     await signOut.click();
     await signIn(owner, 'user27');
     const reauthenticatedDraft = owner.getByTestId('dashboard-payment-drafts')
-      .locator('[data-draft-id="' + draftId + '"]');
+      .locator('[data-draft-id="' + draftId + '"]:visible');
     await expect(reauthenticatedDraft).toBeVisible();
     expect(savedSqlDraft('user27', draftId!, savedPassengerId)).toEqual(initialSqlDraft);
     await owner.reload();
@@ -182,11 +183,13 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await expect(owner).toHaveURL(/lang=bn/);
     await owner.setViewportSize({ width: 375, height: 812 });
     await owner.reload();
-    await expect(draftCard).toBeVisible();
+    await expect(reauthenticatedDraft).toBeVisible();
     await expect(owner.locator('.taxpay-citizen-shell')).toHaveAttribute('lang', 'bn');
 
     // Preview identity fields were redacted. Re-enter and recheck every passenger in the restored batch.
-    await draftCard.getByRole('button', { name: /Continue|চালিয়ে যান/ }).click();
+    await reauthenticatedDraft.click();
+    await expect(draftDetail).toBeVisible();
+    await draftDetail.getByRole('button', { name: 'চালিয়ে যান', exact: true }).click();
     const resumed = owner.locator('.taxpay-modal').filter({ has: owner.locator('.travel-flow') });
     const resumedFlow = resumed.locator('.travel-flow');
     await expect(resumedFlow).toHaveAttribute('data-step', '0');
@@ -222,10 +225,13 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await expect(exitPrompt).toBeVisible();
     await exitPrompt.getByRole('button', { name: 'কর পরিশোধ বাদ দিন', exact: true }).click();
     await expect(exitPrompt).toHaveCount(0);
-    const refreshedCard = dashboard.locator('[data-draft-id="' + draftId + '"]');
+    const refreshedCard = dashboard.locator('[data-draft-id="' + draftId + '"]:visible');
     await expect(refreshedCard).toBeVisible();
-    await refreshedCard.getByRole('button', { name: 'মুছুন', exact: true }).click();
-    await refreshedCard.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true }).click();
+    await refreshedCard.click();
+    await expect(draftDetail).toBeVisible();
+    await draftDetail.getByRole('button', { name: 'মুছুন', exact: true }).click();
+    await expect(draftDetail.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true })).toBeVisible();
+    await draftDetail.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true }).click();
     await expect(refreshedCard).toHaveCount(0);
     expect(readPreviewDrafts('user27').some(row => row.id === draftId)).toBe(false);
     expect(readPreviewDrafts('user27').some(row => {

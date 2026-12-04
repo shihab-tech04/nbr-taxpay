@@ -84,17 +84,18 @@ test('Travel Tax keeps taxpayer v5 review and checkout components without a sque
   await expect(preview).toBeVisible();
   await expect(preview).toHaveClass(/payment-review--unified-v5/);
   await expect(preview.locator('.unified-v3-review')).toBeVisible();
-  await expect(preview.locator('.unified-v3-review__table tbody tr')).toHaveCount(2);
+  await expect(preview.locator('.travel-flow__passenger-table tbody tr')).toHaveCount(2);
   await expect(preview.getByTestId('travel-preview-total')).toContainText('2,000');
   await expect(preview.getByTestId('travel-preview-total-in-words')).toContainText('Two Thousand');
-  await expect(preview.locator('.unified-v3-review__table tfoot')).toHaveCount(0);
+  await expect(preview.locator('.travel-flow__passenger-table tfoot')).toHaveCount(0);
   await expect(modal.locator('.travel-flow__summary')).toBeHidden();
   await expect(modal.getByTestId('travel-preview-receipt-contact')).toBeVisible();
   await expect(preview.getByTestId('travel-payment-details')).toBeVisible();
-  const context = preview.locator('.travel-flow__review--unified');
-  await expect(context.locator('div').filter({hasText:'Tax Zone'})).toContainText('Not available');
-  await expect(context.locator('div').filter({hasText:'Tax Circle'})).toContainText('Not available');
-  await expect(context.locator('div').filter({hasText:'Assessment Year'})).toContainText('2026-27');
+  const context = preview.locator('table.travel-flow__review--unified');
+  await expect(context).toHaveClass(/unified-v3-review__table--kv/);
+  await expect(context.locator('tbody tr').filter({hasText:'Tax Zone'})).toContainText('Not available');
+  await expect(context.locator('tbody tr').filter({hasText:'Tax Circle'})).toContainText('Not available');
+  await expect(context.locator('tbody tr').filter({hasText:'Assessment Year'})).toContainText('2026-27');
   await expect(modal.getByRole('heading', {name:'Payer Details'})).toBeVisible();
   await modal.screenshot({path: test.info().outputPath('travel-final-preview.png'),animations:'disabled'});
   const metrics = await preview.evaluate(element => {

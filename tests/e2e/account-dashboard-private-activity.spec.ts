@@ -290,18 +290,19 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
   await years.selectOption('2026-27');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/i}).first().click();
+  await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 65.50');
   await page.getByRole('dialog').getByRole('button',{name:'Close modal'}).click();
   await years.selectOption('2025-26');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/i}).first().click();
+  await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 34.50');
   await expect(page.getByTestId('tax-event-details')).not.toContainText('৳ 65.50');
   await expect(ledger).not.toContainText('৳ 164.50');
   await expect(ledger).not.toContainText('৳ 64.50');
-  await expect(lifecycle.locator('tbody [data-column-key="credit"]')).toHaveText('—');
-  await expect(lifecycle.locator('tbody [data-column-key="balance"]')).toHaveText('—');
+  const detail=page.getByTestId('tax-event-details');
+  await expect(detail.getByText('Credit (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('—');
+  await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('Not available');
 });
 
 test('completed summary and amounts count only successful payer records in the selected year',async({page})=>{
@@ -717,7 +718,7 @@ test('F-099 correction status-card fallback works without embedded register in E
   await expect(page).toHaveURL(/action=corrections(?:&|$)/);
 });
 
-test('F-122 signed-in Sohojkor logo returns to the private dashboard instead of public landing EN/BN',async({page})=>{
+test('F-122 revised: signed-in Sohojkor logo returns to Homepage 2, Dashboard restores private overview EN/BN',async({page})=>{
   await page.setViewportSize({width:375,height:812});
   await mockPrivateAccount(page,'user1');
   for(const language of ['en','bn'] as const){
@@ -725,6 +726,11 @@ test('F-122 signed-in Sohojkor logo returns to the private dashboard instead of 
     const brand=page.getByRole('button',{name:language==='bn'?'সহজকর মূল পাতা':'Sohojkor home'});
     await expect(brand).toBeVisible();
     await brand.click();
+    await expect(page).toHaveURL(/action=home-2(?:&|$)/);
+    const home2=page.getByTestId('home2-root');
+    await expect(home2).toBeVisible();
+    await expect(page.getByTestId('account-workflow-summary')).toHaveCount(0);
+    await home2.getByRole('banner').getByRole('button',{name:language==='bn'?'ড্যাশবোর্ড':'Dashboard',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home(?:&|$)/);
     await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
     await expect(page.getByRole('navigation',{name:language==='bn'?'মোবাইল প্রধান নেভিগেশন':'Mobile primary navigation'})).toBeVisible();
@@ -733,7 +739,7 @@ test('F-122 signed-in Sohojkor logo returns to the private dashboard instead of 
     document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
-test('F-122 signed-in public desktop wordmark opens private dashboard, preserving modifier-click target and guest-independent routing',async({page})=>{
+test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserving modifier-click target and Dashboard access',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
   await mockPrivateAccount(page,'user1');
   for(const language of ['en','bn'] as const){
@@ -742,9 +748,14 @@ test('F-122 signed-in public desktop wordmark opens private dashboard, preservin
     const brand=desktop.locator('.public-home-brand');
     await expect(brand).toBeVisible();
     const href=await brand.getAttribute('href');
-    expect(href).toContain('action=taxpayer_home');
+    expect(href).toContain('action=home-2');
     if(language==='bn')expect(href).toContain('lang=bn');
     await brand.click();
+    await expect(page).toHaveURL(/action=home-2(?:&|$)/);
+    const home2=page.getByTestId('home2-root');
+    await expect(home2).toBeVisible();
+    await expect(page.getByTestId('account-workflow-summary')).toHaveCount(0);
+    await home2.getByRole('banner').getByRole('button',{name:language==='bn'?'ড্যাশবোর্ড':'Dashboard',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home(?:&|$)/);
     await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
   }
@@ -894,8 +905,15 @@ test('WS03 TL-28 ledger delayed data, API error, network failure, retry and refr
   await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
   const life=ledger.getByTestId('event-ledger-table');
   await expect(life.locator('tbody tr')).toHaveCount(2);
-  await expect(life.locator('tbody [data-column-key="credit"]')).toHaveText(['—','—']);
-  await expect(life.locator('tbody [data-column-key="balance"]')).toHaveText(['—','—']);
+  const visibleRows=ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+  await expect(visibleRows).toHaveCount(2);
+  for(const row of await visibleRows.all()){
+    await row.click();
+    const detail=page.getByTestId('tax-event-details');
+    await expect(detail.getByText('Credit (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('—');
+    await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('Not available');
+    await page.keyboard.press('Escape');
+  }
   await expect(life).not.toContainText('৳ 64.50');
   await expect(life).not.toContainText('৳ 164.50');
   await page.goto('/?action=history');

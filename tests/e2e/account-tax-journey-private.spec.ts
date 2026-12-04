@@ -248,7 +248,7 @@ test('unbound signed-in history retains review activity and SQL-owned beneficiar
   // mobile cards; assert the actually rendered variant, not hidden table rows.
   const mobile=(page.viewportSize()?.width??1280)<768;
   const records=mobile
-    ? history.getByTestId('beneficiary-payment-mobile-cards').getByRole('listitem')
+    ? history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
     : history.getByRole('row');
   await expect(records).toHaveCount(mobile?2:3);
   await expect(history).toContainText('Beneficiary A');
@@ -329,10 +329,10 @@ for(const language of ['en','bn'] as const){
       await expect(claimedSessionIds).toEqual([guestSessionId]);
       const mobile=(page.viewportSize()?.width??1280)<768;
       const record=mobile
-        ?history.getByTestId('beneficiary-payment-mobile-cards').getByRole('listitem').filter({hasText:travelHistoryId})
+        ?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li').filter({hasText:travelHistoryId})
         :history.getByRole('row').filter({hasText:travelHistoryId});
       await expect(record).toHaveCount(1);
-      await record.getByRole('button',{name:language==='bn'?/দেখুন/:/View/}).click();
+      await record.click();
       const dialog=page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       const certificateToggle=dialog.getByRole('button',{
@@ -355,11 +355,11 @@ for(const language of ['en','bn'] as const){
       await expect(recovered).toBeVisible();
       await expect(recovered).toContainText(travelHistoryId);
       const recoveredRecord=mobile
-        ?recovered.getByTestId('beneficiary-payment-mobile-cards').getByRole('listitem')
+        ?recovered.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
           .filter({hasText:travelHistoryId})
         :recovered.getByRole('row').filter({hasText:travelHistoryId});
       await expect(recoveredRecord).toHaveCount(1);
-      await recoveredRecord.getByRole('button',{name:language==='bn'?/দেখুন/:/View/}).click();
+      await recoveredRecord.click();
       const recoveredDialog=page.getByRole('dialog');
       await expect(recoveredDialog.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/})).toHaveCount(0);
       certificate=recoveredDialog.getByTestId('payment-certificate-document');
@@ -370,10 +370,11 @@ for(const language of ['en','bn'] as const){
       // Sign out through the existing account screen, then re-enter the same owner
       // session while keeping the opaque guest session that was claimed above.
       await page.goto('/?action=account_profile&lang='+language);
-      const signOut=page.getByRole('button',{name:language==='bn'?/সাইন আউট/:/Sign out/});
+      const signOut=page.getByRole('button',{name:language==='bn'?/লগআউট/:/Logout/});
       await expect(signOut).toBeVisible();
       await signOut.click();
-      await expect(page).toHaveURL(/(?:[?&]action=landing|\/$)/);
+      await expect(page).toHaveURL(/(?:[?&]action=home-2|\/$)/);
+      await expect(page.getByTestId('home2-root')).toBeVisible();
       await expect.poll(()=>page.evaluate(()=>localStorage.getItem('sb-nbr-taxpay-test-auth-token'))).toBeNull();
 
       // A signed-out owner must not reopen the private payment register or its certificate.
@@ -396,11 +397,11 @@ for(const language of ['en','bn'] as const){
       await expect(relogged).toContainText(travelHistoryId);
       await expect(claimedSessionIds).toEqual([guestSessionId,guestSessionId,guestSessionId]);
       const restoredRecord=mobile
-        ?relogged.getByTestId('beneficiary-payment-mobile-cards').getByRole('listitem')
+        ?relogged.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
           .filter({hasText:travelHistoryId})
         :relogged.getByRole('row').filter({hasText:travelHistoryId});
       await expect(restoredRecord).toHaveCount(1);
-      await restoredRecord.getByRole('button',{name:language==='bn'?/দেখুন/:/View/}).click();
+      await restoredRecord.click();
       const restoredDialog=page.getByRole('dialog');
       await expect(restoredDialog.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/})).toHaveCount(0);
       const restoredCertificate=restoredDialog.getByTestId('payment-certificate-document');
@@ -470,8 +471,9 @@ for(const language of ['en','bn'] as const){
       const mobile=(page.viewportSize()?.width??1280)<768;
       await expect(history.getByTestId(mobile?'account-pay-again-mobile':'account-pay-again-desktop')).toHaveCount(0);
       const entry=mobile?history.getByTestId('beneficiary-payment-mobile-cards').locator('li').filter({hasText:repeatableAdvancePayment.id}):history.getByRole('row').filter({hasText:repeatableAdvancePayment.id});
-      await expect(entry.getByRole('button',{name:language==='bn'?'বিস্তারিত দেখুন':'View details',exact:true})).toBeVisible();
-      await entry.getByRole('button',{name:language==='bn'?'বিস্তারিত দেখুন':'View details',exact:true}).click();
+      await expect(entry).toBeVisible();
+      await expect(entry.locator('button')).toHaveCount(0);
+      await entry.click();
       const repeat=page.getByRole('dialog').getByTestId('account-pay-again-receipt');
       await expect(repeat).toBeEnabled();
       await repeat.click();
@@ -529,17 +531,18 @@ for(const language of ['en','bn'] as const){
     const corrections=page.getByTestId('authenticated-correction-register');
     await expect(corrections).toBeVisible();
     const table=page.getByTestId(desktop?'authenticated-correction-inquiry-table':'authenticated-correction-inquiry-cards');
-    const caseRows=desktop?table.locator('tbody tr'):table.getByRole('listitem');
+    const caseRows=desktop?table.locator('tbody tr'):table.locator(':scope > li');
     await expect(caseRows).toHaveCount(1);
     await expect(table).toContainText('SYN-OWNER-REF-001');
     await expect(table).not.toContainText('SYN-OTHER-REF-002');
     await page.goto('/?action=corrections&lang='+language);
     const allCorrections=page.getByTestId(desktop?'authenticated-correction-inquiry-table':'authenticated-correction-inquiry-cards');
-    const allCaseRows=desktop?allCorrections.locator('tbody tr'):allCorrections.getByRole('listitem');
+    const allCaseRows=desktop?allCorrections.locator('tbody tr'):allCorrections.locator(':scope > li');
     await expect(allCaseRows).toHaveCount(2);
     await expect(allCorrections).toContainText('SYN-OTHER-REF-002');
-    await allCorrections.locator('summary').first().click();
-    await expect(allCorrections).toContainText('Review supplied evidence');
+    await allCaseRows.first().click();
+    await expect(page.getByRole('dialog')).toContainText('Review supplied evidence');
+    await page.keyboard.press('Escape');
     await page.getByRole('searchbox',{name:language==='bn'?'অনুসন্ধান খুঁজুন':'Search review inquiries'})
       .fill('not-the-reference');
     await expect(allCorrections).toHaveCount(0);

@@ -57,8 +57,18 @@ test('legacy prototype code is never silently promoted into statutory crosswalk'
 
 
 test('M-07 renders original section references with Sec. without changing source catalogue',()=>{
+  assert.equal(formatSourceHeadSection('74'), 'Sec. 74');
+  assert.equal(formatSourceHeadSection('68A'), 'Sec. 68A');
+  assert.equal(formatSourceHeadSection('Sec. 74'), 'Sec. 74');
+  assert.equal(formatSourceHeadSection('1-1141-0015-0201'), '1-1141-0015-0201');
+  assert.equal(formatSourceHeadSection('50.0'), '50.0');
+  assert.equal(formatSourceHeadSection('SRO214'), 'SRO214');
+  assert.equal(formatSourceHeadSection('UNKNOWN-999'), 'UNKNOWN-999');
   for(const code of ['74','64','68A','68B','63','135','52(1)(a)']) assert.equal(formatSourceHeadSection(code),'Sec. '+code);
   assert.equal(formatSourceHeadSection(undefined),'—');
+  for(const preserved of ['Sec. 64','Section 64','ধারা ৬৪','SRO214','SRO215','এসআরও২১৪','1144102','111456','1-1141-0015-0201','SIM-GIFT-001']) {
+    assert.equal(formatSourceHeadSection(preserved),preserved);
+  }
   assert.equal(V11_SOURCE_HEADS.find(head=>head.id===125)?.codeEn,'74');
   assert.equal(V11_SOURCE_HEADS.find(head=>head.id===125)?.en,'Tax with return');
   assert.equal(getVerifiedHeadReferences(V11_SOURCE_HEADS[124]).verifiedAct2023Section,null);

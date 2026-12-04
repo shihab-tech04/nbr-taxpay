@@ -9,7 +9,7 @@ const GiftTaxServiceModal = React.lazy(() => import('../screens/GiftTaxEntryModa
 
 type CitizenAction = { route: string; en: string; bn: string; category?: string };
 const guestLinks: CitizenAction[] = [
-  { route: 'landing', en: 'Home', bn: 'মূল পাতা' },
+  { route: 'home-2', en: 'Home', bn: 'মূল পাতা' },
   { route: 'verify', en: 'Payment Status', bn: 'পেমেন্টের অবস্থা' },
   { route: 'user_guide', category:'security', en: 'Help', bn: 'সহায়তা' }
 ];
@@ -61,7 +61,7 @@ export function CitizenNavigation() {
     if (!applicationUser && !demoUser && taxpayerRoles.includes(userRole)) {
       setMenuOpen(false);
       setUserRole('GUEST');
-      navigate('landing');
+      navigate('home-2');
       return;
     }
     setSignOutError('');
@@ -87,7 +87,8 @@ export function CitizenNavigation() {
   const showNotifications = isTaxpayer;
   const notificationRoute = 'account_notifications';
   const inTransaction = transactionRoutes.has(currentRoute);
-  const home = isTaxpayer ? 'taxpayer_home' : 'landing';
+  const home = isTaxpayer ? 'taxpayer_home' : 'home-2';
+  const activeNavigationRoute = currentRoute === 'landing' ? 'home-2' : currentRoute;
   const links = isTaxpayer ? taxpayerLinks : guestLinks;
   const [scrollCompact, setCompact] = useState(false);
   // Signed-in taxpayers keep the approved mobile header, bottom dock and Pay
@@ -153,9 +154,8 @@ export function CitizenNavigation() {
     if (inTransaction && !window.confirm(bn
       ? 'আপনি কি এই পেমেন্ট ধাপ থেকে বের হবেন? এখন পর্যন্ত দেওয়া তথ্য হারিয়ে যাবে।'
       : 'Leave this payment step? The information entered so far will be lost.')) return;
-    // Keep the approved guest home route, but for a signed-in taxpayer the
-    // wordmark returns to the existing private dashboard.
-    go(home);
+    // Branding always returns to the public Homepage 2; Overview stays separate.
+    go('home-2');
   };
   useEffect(() => {
     // An identity change can occur without a route/userRole change.
@@ -237,11 +237,11 @@ export function CitizenNavigation() {
 
   const action = (item: CitizenAction) => (
     <button key={item.route+':'+(item.category??'')} type="button" onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={activeNavigationRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
       className="citizen-nav-link">{label(item)}</button>
   );
   const menuAction = (item: CitizenAction) => {
-    const Icon = item.route === 'taxpayer_home' || item.route === 'landing' ? Home
+    const Icon = item.route === 'taxpayer_home' || item.route === 'home-2' ? Home
       : item.route === 'history' ? Activity : item.route === 'ledger' ? BookOpen
       : item.route === 'verify' ? Receipt : item.route === 'services' ? CreditCard
       : item.route === 'certificates' ? FileCheck2 : item.route === 'corrections' ? RotateCcw
@@ -251,7 +251,7 @@ export function CitizenNavigation() {
       : item.route === 'head_catalogue' ? List : item.route === 'incident' ? ShieldAlert : CircleHelp;
     return <button key={item.route+':'+(item.category??'')} type="button"
       onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={activeNavigationRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
       className={item.route === 'account_settings' ? 'citizen-dialog__link citizen-dialog__desktop-only' : 'citizen-dialog__link'}>
       <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
       <span>{label(item)}</span>
@@ -300,7 +300,7 @@ export function CitizenNavigation() {
               item.route === 'verify' ? Receipt : item.route === 'history' ? Activity : CircleHelp;
             return (
               <button type="button" key={item.route} onClick={()=>go(item.route, item.category ? {category:item.category} : {})}
-                aria-current={currentRoute === item.route ? 'page' : undefined}
+                aria-current={activeNavigationRoute === item.route ? 'page' : undefined}
                 className="citizen-bottom-nav__item">
                 <Icon size={20} aria-hidden="true"/>
                 <span>{label(item)}</span>
@@ -316,7 +316,7 @@ export function CitizenNavigation() {
             aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}><Menu aria-hidden="true"/></button>
           {showNotifications && <button className="citizen-corner citizen-corner--top-right" onClick={() => go(notificationRoute)}
             aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-xs font-semibold" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
-          {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={() => go(home)}
+          {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={goHome}
             aria-label={bn ? 'মূল পাতা' : 'Home'}><Home aria-hidden="true"/></button>}
         </div>
       )}
@@ -400,10 +400,10 @@ export function CitizenNavigation() {
                   {applicationUser || previewAccount || (isTaxpayer && !demoUser) ? (
                     <button type="button" className="citizen-dialog-signout" onClick={logOut} disabled={signingOut}>
                       <LogOut size={18} aria-hidden="true" />
-                      {applicationUser || previewAccount ? (bn ? 'সাইন আউট' : 'Sign out') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
+                      {applicationUser || previewAccount ? (bn ? 'লগআউট' : 'Logout') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
                     </button>
                   ) : (
-                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'সাইন ইন' : 'Login'}</button>
+                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'লগইন' : 'Login'}</button>
                   )}
                   {signOutError && <p role="alert" className="citizen-dialog__notice">{signOutError}</p>}
                 </section>

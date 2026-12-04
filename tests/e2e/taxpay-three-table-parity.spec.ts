@@ -56,20 +56,22 @@ for(const language of ['en','bn'] as const){
         const ledgerTable=root.getByTestId('event-ledger-table');
         const viewport=root.locator('.taxpay-table-viewport').first();
         await expect(viewport).toHaveAttribute('tabindex','0');
-        await expect(root.locator('.taxpay-register-scroll-note')).toBeVisible();
-        const roles=await ledgerTable.evaluate(table=>['event','credit','balance'].map(key=>{
-          const el=table.querySelector<HTMLElement>('thead [data-column-key="'+key+'"]');
-          return el?getComputedStyle(el).position:'missing';
-        }));
-        expect(roles,'Ledger event and financial context should stay accessible').toEqual(['sticky','sticky','sticky']);
+        await expect(ledgerTable.locator('thead th')).toHaveCount(6);
+        for(const key of ['payment','date','paid-by','paid-for','status','amount']){
+          const cell=ledgerTable.locator('thead [data-column-key="'+key+'"]');
+          await cell.scrollIntoViewIfNeeded();
+          const [pane,box]=await Promise.all([viewport.boundingBox(),cell.boundingBox()]);
+          expect(pane&&box&&box.x>=pane.x-2&&box.x+box.width<=pane.x+pane.width+2).toBeTruthy();
+        }
       }
       if(view==='history'&&desktop){
-        await expect(root.getByTestId('taxpayer-transaction-table').locator('thead th')).toHaveCount(9);
-        await expect(row.locator('td')).toHaveCount(9);
+        await expect(root.getByTestId('taxpayer-transaction-table').locator('thead th')).toHaveCount(6);
+        await expect(row.locator('td')).toHaveCount(6);
       }
       if(view==='history'&&!desktop){
         await expect(root.getByTestId('taxpayer-transaction-mobile-cards')).toBeVisible();
-        await expect(row.getByRole('button',{name:/বিস্তারিত:|Details for/})).toBeVisible();
+        await expect(row.locator('button')).toHaveCount(0);
+        await expect(row).toHaveAttribute('tabindex','0');
       }
       if(view==='beneficiaries'&&desktop){
         await expect(row.locator('td')).toHaveCount(2);
@@ -245,34 +247,30 @@ for(const language of ['en','bn'] as const){
     await expect(searchField).toBeVisible();
     await expect(search).toHaveAttribute('placeholder',searchPlaceholder);
     await expect(search).toHaveAttribute('title',searchPlaceholder);
-    const expand=language==='bn'?'বরাদ্দ দেখুন':'View allocations';
     if(desktop){
       await expect(table).toBeVisible();
       await expect(table.locator('thead th')).toHaveText(language==='bn'
-        ? ['রেফারেন্স','তারিখ','প্রদানকারী','বরাদ্দ','পরিমাণ','অবস্থা','কার্যক্রম']
-        : ['Reference','Date','Payer','Allocations','Amount','Status','Actions']);
+        ? ['পেমেন্ট খাত','তারিখ ও সময় / করবর্ষ','সহায়তাকারী','যার জন্য পরিশোধ','অবস্থা','পরিমাণ (৳)']
+        : ['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
       await expect(table.locator('tbody tr')).toHaveCount(1);
       await expect(cards).toBeHidden();
-      await expect(table.locator('tbody tr details > ul')).toBeHidden();
-      await table.getByText(expand).click();
-      await expect(table.getByText('৳35.00',{exact:true})).toBeVisible();
-      await table.locator('tbody td').first().click();
     }else{
       await expect(table).toBeHidden();
       await expect(cards).toBeVisible();
       await expect(cards.locator(':scope > li')).toHaveCount(1);
-      await expect(cards.locator(':scope > li details > ul')).toBeHidden();
-      await expect(cards.getByText(language==='bn'?'মোট: ৳80.00':'Total: ৳80.00',{exact:true})).toBeVisible();
-      await cards.getByText(expand).click();
-      await expect(cards.getByText('৳35.00',{exact:true})).toBeVisible();
-      await cards.getByRole('button',{name:language==='bn'?'বিস্তারিত দেখুন':'View details'}).click();
     }
-    const allocationDetails=desktop?table.locator('tbody tr details'):cards.locator(':scope > li details');
-    await expect(allocationDetails.locator('ul > li')).toHaveCount(4);
-    for(const beneficiary of ['user2','user3','user4','user5'])
-      await expect(allocationDetails).toContainText(beneficiary);
+    const row=desktop?table.locator('tbody tr'):cards.locator(':scope > li');
+    await expect(row.locator('button')).toHaveCount(0);
+    await expect(row).toContainText('৳80.00');
+    const party=desktop?row.locator('[data-column-key="paid-for"]'):row.locator('.taxpay-mobile-table-card__field').nth(3);
+    await expect(party.getByTestId('transaction-more')).toHaveText(language==='bn'?'আরও 3 টি':'+3 more');
+    await row.click();
     const modal=page.getByRole('dialog',{name:language==='bn'?'পেমেন্টের বিবরণ':'Payment details'});
     await expect(modal).toBeVisible();
+    const allocationDetails=modal.getByRole('region',{name:language==='bn'?'বরাদ্দের পরিচয়':'Allocation identities'});
+    await expect(allocationDetails.locator('ul > li')).toHaveCount(4);
+    for(const beneficiary of ['user2','user3','user4','user5'])await expect(allocationDetails).toContainText(beneficiary);
+    await expect(allocationDetails).toContainText('৳35.00');
     await expect(modal).toContainText('EXAMPLE-USER2-1');
     await expect(modal).toContainText('user3');
     await expect(modal).toContainText('CREATED');
@@ -286,11 +284,12 @@ for(const language of ['en','bn'] as const){
       expect(searchBox&&toolbarBox&&searchBox.x>=toolbarBox.x-1&&searchBox.x+searchBox.width<=toolbarBox.x+toolbarBox.width+1,
         language+' history search field containment at '+width+'px').toBe(true);
       await expect(expandedPanel).toBeVisible();
-      const details=width<768?cards.locator(':scope > li details'):table.locator('tbody tr details');
-      const summary=details.locator('summary');
-      if(await details.getAttribute('open')===null)await summary.click();
-      await expect(details.locator('ul > li')).toHaveCount(4);
-      await expect(details).toContainText('user4');
+      const activeRow=width<768?cards.locator(':scope > li'):table.locator('tbody tr');
+      await activeRow.click();
+      const identities=page.getByRole('dialog').getByRole('region',{name:language==='bn'?'বরাদ্দের পরিচয়':'Allocation identities'});
+      await expect(identities.locator('ul > li')).toHaveCount(4);
+      await expect(identities).toContainText('user4');
+      await page.keyboard.press('Escape');
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       expect(overflow,language+' multi-allocation history overflow at '+width+'px').toBeLessThanOrEqual(2);
     }
@@ -333,19 +332,19 @@ test('Office-style record workspaces fill laptop width without hiding transactio
       expect(Math.max(...tops)-Math.min(...tops),'Beneficiary actions should fit one desktop row').toBeLessThanOrEqual(8);
     }
     if(view==='history'){
-      const table=page.locator('.taxpayer-transaction-panel table.taxpayer-transaction-table');
-      await expect(table.locator('thead th')).toHaveCount(9);
+      const table=page.getByTestId('taxpayer-transaction-table');
+      await expect(table.locator('thead th')).toHaveCount(6);
       for(const header of await table.locator('thead th').all())await expect(header).toBeVisible();
       const meta=page.locator('.taxpayer-transaction-panel .taxpayer-transaction-compact-meta').first();
-      await expect(meta).toBeHidden();
+      await expect(meta).toHaveCount(0);
       const viewport=page.locator('.taxpayer-transaction-panel .taxpay-table-viewport');
       // New payer and beneficiary columns fit inside the existing locally scrollable table.
       // Scrolling the table must not scroll the entire page or hide actions permanently.
       await viewport.evaluate(node=>{node.scrollLeft=node.scrollWidth;});
-      const action=table.locator('tbody tr').first().locator('td:last-child button');
+      const action=table.locator('tbody tr').first().locator('td:last-child');
       const [windowBox,actionBox]=await Promise.all([viewport.boundingBox(),action.boundingBox()]);
       expect(windowBox).not.toBeNull();expect(actionBox).not.toBeNull();
-      expect(actionBox!.x+actionBox!.width,'Transaction actions remain accessible by table-only scrolling')
+      expect(actionBox!.x+actionBox!.width,'Transaction amount remains accessible by table-only scrolling')
         .toBeLessThanOrEqual(windowBox!.x+windowBox!.width+2);
     }
     const horizontalOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);

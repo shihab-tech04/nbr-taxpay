@@ -12,7 +12,7 @@ import { downloadUniversalCertificate, printUniversalCertificate } from '../../s
 import '../../styles/receipt-allocation-table.css';
 import { TaxPayModal, TaxPayModalFooterTarget } from '../ui/TaxPayModal';
 import { PaymentCertificateDocument } from './PaymentCertificateDocument';
-import { canViewPaymentCertificate } from '../../services/paymentCertificateModel';
+import { canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel } from '../../services/paymentCertificateModel';
 
 interface ReceiptViewProps {
   receipt: ChallanReceipt;
@@ -37,6 +37,10 @@ interface ReceiptViewProps {
   compactWalkInLayout?: boolean;
   /** Authenticated Activity detail chrome only. Printed receipt and payment contracts are unchanged. */
   accountRecordView?: boolean;
+  /** Explicit recipient-notification context. Callers must supply an independently authorized recipient receipt. */
+  receivedNotificationActions?: {onReport:()=>void;onCorrection:()=>void};
+  /** Local recipient sample built only from the active demo profile's scoped notice allocations. */
+  certificateModelOverride?: PaymentCertificateModel;
   /** Optional post-payment invitation. Excluded from printed or downloaded receipt. */
   postReceiptInvitation?: React.ReactNode;
 }
@@ -45,11 +49,14 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   giftSimulationDetails:giftSimulationDetailsProp, simulationServiceName,
   transactionActions = false, onPayAgain, onApplyForCorrection, payAgainUnavailableReason,
   payAgainTestId = 'receipt-pay-again', suppressFooterActions = false,
-  compactWalkInLayout = false, accountRecordView = false, postReceiptInvitation }) => {
+  compactWalkInLayout = false, accountRecordView = false, postReceiptInvitation, receivedNotificationActions,
+  certificateModelOverride }) => {
   const { language, navigate } = useTaxState();
   // One document for a reconciled payment. Incomplete historical records
   // remain inspectable, but may never be exported as a payment certificate.
-  const canViewCertificate = canViewPaymentCertificate(receipt);
+  const canViewCertificate = certificateModelOverride
+    ? isValidLocalSampleCertificateModel(certificateModelOverride)
+    : canViewPaymentCertificate(receipt);
   const showReceiptTransactionActions = transactionActions;
   const paperRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
@@ -63,7 +70,8 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     setDownloading(true);
     setDownloadError(false);
     try {
-      await downloadUniversalCertificate(receipt,paperRef.current);
+      if(certificateModelOverride)await downloadUniversalCertificate(receipt,paperRef.current,certificateModelOverride);
+      else await downloadUniversalCertificate(receipt,paperRef.current);
     } catch {
       setDownloadError(true);
     } finally {
@@ -73,7 +81,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   async function printDocument(){
     if(downloading||!paperRef.current||!canViewCertificate){setDownloadError(true);return;}
     setDownloading(true);setDownloadError(false);
-    try{await printUniversalCertificate(receipt,paperRef.current);}catch{setDownloadError(true);}finally{setDownloading(false);}
+    try{await printUniversalCertificate(receipt,paperRef.current,certificateModelOverride);}catch{setDownloadError(true);}finally{setDownloading(false);}
   }
   const footerTarget = useContext(TaxPayModalFooterTarget);
   const bn = language === 'bn';
@@ -82,7 +90,22 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     {print:'Print certificate',export:'Download',payAgain:'Pay Again',applyCorrection:'Apply for Correction',title:'Sohojkor — Payment details'};
 
   // The existing shared modal owns the action footer. The receipt supplies its controls.
-  const receiptActions = (
+  const receiptActions = receivedNotificationActions ? (
+    <div className="receipt-view__actions no-print flex w-full flex-wrap items-center justify-between gap-2">
+      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={receivedNotificationActions.onReport}>
+        {bn?'পেমেন্ট রিপোর্ট করুন':'Report Payment'}
+      </button>
+      <div className="receipt-view__action-group">
+        {canViewCertificate&&<button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={downloading} onClick={downloadCertificate}>
+          <Download size={18} aria-hidden="true"/><span>{labels.export}</span>
+        </button>}
+        {/* Notification certificate footer excludes Print and Pay Again. Other certificate contexts retain their existing actions. */}
+        <button type="button" data-testid="receipt-apply-correction" className="receipt-view__action receipt-view__action--primary" onClick={receivedNotificationActions.onCorrection}>
+          <FilePenLine size={18} aria-hidden="true"/><span>{labels.applyCorrection}</span>
+        </button>
+      </div>
+    </div>
+  ) : (
     <div className={'receipt-view__actions no-print'+(showReceiptTransactionActions?' receipt-view__actions--transaction':'')}>
       {!compactWalkInLayout && !showReceiptTransactionActions && onBack && <button type="button" className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
         onClick={onBack}>{bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation'}</button>}
@@ -128,13 +151,13 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         giftSimulationDetails={giftSimulationDetailsProp} simulationServiceName={simulationServiceName}
         transactionActions={transactionActions} onPayAgain={onPayAgain}
         onApplyForCorrection={onApplyForCorrection} payAgainUnavailableReason={payAgainUnavailableReason}
-        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation}/>
+        suppressFooterActions={suppressFooterActions} payAgainTestId={payAgainTestId} accountRecordView={accountRecordView} postReceiptInvitation={postReceiptInvitation} receivedNotificationActions={receivedNotificationActions} certificateModelOverride={certificateModelOverride}/>
     </TaxPayModal>
   );
 
   return (
     <div className={`receipt-view receipt-view--embedded${compactWalkInLayout ? ' receipt-view--walkin' : ''}${accountRecordView ? ' receipt-view--account-history' : ''}${bn ? ' font-bengali' : ''}`} lang={language}>
-      {!suppressFooterActions && (canViewCertificate || transactionActions || !!onBack || !!onNewPayment) && (footerTarget ? createPortal(receiptActions, footerTarget) : receiptActions)}
+      {!suppressFooterActions && (canViewCertificate || transactionActions || !!onBack || !!onNewPayment || !!receivedNotificationActions) && (footerTarget ? createPortal(receiptActions, footerTarget) : receiptActions)}
 
       {showReceiptTransactionActions && onBack && !compactWalkInLayout && <button type="button"
         className="receipt-view__action receipt-view__action--secondary receipt-view__restart no-print"
@@ -143,7 +166,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
         {bn ? 'সনদ ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।' : 'Unable to download the certificate. Try again.'}
       </p>}
       <div ref={paperRef} className="receipt-view__paper print-card" lang={language}>
-        <PaymentCertificateDocument receipt={receipt} language={language}
+        <PaymentCertificateDocument receipt={receipt} language={language} modelOverride={certificateModelOverride}
           giftSimulationDetails={giftSimulationDetailsProp} simulationServiceName={simulationServiceName}/>
       </div>
       {postReceiptInvitation}

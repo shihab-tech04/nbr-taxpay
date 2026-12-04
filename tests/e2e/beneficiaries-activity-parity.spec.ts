@@ -379,28 +379,28 @@ test('signed-in Activity shows new payments across assessment years immediately 
   const table=page.getByTestId('taxpayer-transaction-table');
   const first=table.locator('tbody tr').first();
   await expect(year).toHaveValue('all');
-  await expect(first.locator('td:nth-child(4)')).toContainText(recent.id);
+  await expect(first.getByTestId('transaction-reference')).toContainText(recent.id);
   await expect(table.locator('tbody tr')).toHaveCount(2);
   await expect(table.getByText(/DEMO-/)).toHaveCount(0);
   // Deliver the exact invalidation event produced after an acknowledged source
   // write. Use mocked read responses only: no hosted payment mutation.
   payments=[newest,recent,old];
   await page.evaluate(()=>window.dispatchEvent(new Event('taxpay:story-payments-recovered')));
-  await expect(first.locator('td:nth-child(4)')).toContainText(newest.id);
+  await expect(first.getByTestId('transaction-reference')).toContainText(newest.id);
   await expect(first).toContainText('65.00');
   await expect(table.locator('tbody tr')).toHaveCount(3);
   // Read failure must not silently reveal fixtures or claim a legitimate empty account.
   await year.selectOption('2025-2026');
-  await expect(first.locator('td:nth-child(4)')).toContainText(old.id);
+  await expect(first.getByTestId('transaction-reference')).toContainText(old.id);
   await expect(table.getByText(newest.id,{exact:true})).toHaveCount(0);
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await page.reload();
   await expect(year).toHaveValue('2025-2026');
   await year.selectOption('all');
-  await expect(first.locator('td:nth-child(4)')).toContainText(newest.id);
+  await expect(first.getByTestId('transaction-reference')).toContainText(newest.id);
   await page.reload();
   await expect(year).toHaveValue('all');
-  await expect(first.locator('td:nth-child(4)')).toContainText(newest.id);
+  await expect(first.getByTestId('transaction-reference')).toContainText(newest.id);
   await page.setViewportSize({width:375,height:812});
   const cards=page.getByTestId('taxpayer-transaction-mobile-cards');
   await expect(cards.locator(':scope > li').first()).toContainText(newest.id);

@@ -185,6 +185,7 @@ const MainRouter: React.FC = () => {
         return <PublicLanding key="home-2" home2 />;
       case 'landing':
       case 'taxpayer_login':
+        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />;
       case 'office_login':
         return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : routeParams.fromHome2 === true ? <PublicLanding key="home-2" home2 /> : <PublicLanding />;
       case 'user_guide':
@@ -201,7 +202,7 @@ const MainRouter: React.FC = () => {
       case 'travel':
         return <TravelTax />;
       case 'verify':
-        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : routeParams.fromHome2 === true ? <PublicLanding key="home-2" home2 /> : <PublicLanding />; // Existing receipt modal.
+        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />; // Existing receipt modal.
       case 'incident':
         return <PublicReport />;
       case 'architecture':
@@ -217,7 +218,7 @@ const MainRouter: React.FC = () => {
       case 'history':
         return <PaymentHistory activityTabs={showActivitySections} />;
       case 'payment_details':
-        return <PublicLanding />; // Receipt content opens over the public shell.
+        return <PublicLanding key="home-2" home2 />; // Receipt content opens over the public shell.
       case 'ledger':
         return <TaxLedger />;
       case 'journey':
@@ -257,11 +258,11 @@ const MainRouter: React.FC = () => {
         return <GlossaryView />;
 
       default:
-        return <PublicLanding />;
+        return <PublicLanding key="home-2" home2 />;
     }
   };
 
-  const home2Shell = currentRoute === 'home-2' || (routeParams.fromHome2 === true && (loginOverlay || receiptOverlayRoute || privateSampleGate));
+  const home2Shell = currentRoute === 'home-2' || currentRoute === 'landing' || currentRoute === 'taxpayer_login' || (routeParams.fromHome3 !== true && currentRoute !== 'landing' && !loginOverlay && (receiptOverlayRoute || privateSampleGate)) || (routeParams.fromHome2 === true && loginOverlay);
   const home3Shell = currentRoute === 'home-3' || (routeParams.fromHome3 === true && (loginOverlay || receiptOverlayRoute || privateSampleGate));
   const alternateHomeShell = home2Shell || home3Shell;
   return (
@@ -277,7 +278,7 @@ const MainRouter: React.FC = () => {
             {/* A protected deep link never reveals account data to signed-out visitors.
                 Render only the approved public shell while the shared login dialog
                 handles access, recovery, and close. */}
-            {routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : routeParams.fromHome2 === true ? <PublicLanding key="home-2" home2 /> : <PublicLanding />}
+            {routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />}
             {checkingIdentity && <p role="status">
               {language === 'bn' ? 'আপনার সেশন যাচাই করা হচ্ছে…' : 'Checking your session…'}
             </p>}
@@ -312,7 +313,7 @@ const MainRouter: React.FC = () => {
       {!alternateHomeShell && (!taxpayerReference || currentRoute === 'secure_workspace') && <CitizenFooter />}
       {!alternateHomeShell && publicInformationRoute && !receiptOverlayRoute && !verifiedApplicationUser && !previewAccount && <PublicHelpChat />}
       {receiptOverlayRoute && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'রসিদ লোড হচ্ছে…' : 'Loading receipt…'}</p>}>{currentRoute === 'verify'
-        ? <PublicServiceModal service="status" onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : routeParams.fromHome2 === true ? 'home-2' : 'landing')} />
+        ? <PublicServiceModal service="status" onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')} />
         : <TaxPayModal title={language === 'bn' ? 'পেমেন্ট রসিদের বিবরণ' : 'Payment receipt details'}
             service="status" className="receipt-modal" footer={<></>}
             onClose={() => navigate(receiptReturnRoute(routeParams.returnTo))}>
@@ -322,10 +323,10 @@ const MainRouter: React.FC = () => {
       {isPaymentServiceChoiceOpen && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেমেন্ট সেবা লোড হচ্ছে…' : 'Loading payment service…'}</p>}>
         <PaymentServiceChoiceDialog initialService={paymentServiceInitialSelection} initialDraft={dashboardPaymentDraft} initialReuse={paymentReuse} unifiedEntryRequested={unifiedPaymentEntryRequested} />
       </React.Suspense>}
-      {loginOverlay && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'সাইন ইন লোড হচ্ছে…' : 'Loading sign in…'}</p>}><TaxpayerLoginDialog onClose={routeParams.fromHome3 === true ? ()=>navigate('home-3') : routeParams.fromHome2 === true ? ()=>navigate('home-2') : undefined} /></React.Suspense>}
-      {signedOutPrivateLogin && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'সাইন ইন লোড হচ্ছে…' : 'Loading sign in…'}</p>}><TaxpayerLoginDialog
+      {loginOverlay && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')} /></React.Suspense>}
+      {signedOutPrivateLogin && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog
         onSuccess={() => navigate(signInReturnRoute)}
-        onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : routeParams.fromHome2 === true ? 'home-2' : 'landing')}
+        onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')}
       /></React.Suspense>}
       {(previewAccount || (verifiedApplicationUser && import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED === 'true')) &&
         <React.Suspense fallback={null}><AuthorizationRequestPopup /></React.Suspense>}

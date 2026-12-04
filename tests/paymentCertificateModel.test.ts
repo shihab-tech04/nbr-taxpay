@@ -164,6 +164,59 @@ test('Travel Tax certificate keeps one parent and itemized passenger, route, pas
   assert.equal(model.paymentReference.includes('SIM'), false);
 });
 
+test('disconnected Travel Tax result opens its certificate only for a matching completed local token', () => {
+  const previous = process.env.VITE_SUPABASE_DISABLED;
+  process.env.VITE_SUPABASE_DISABLED = 'true';
+  const nonce = '0df47460-115d-4b25-a6d7-78d9f09a20cc';
+  const token = 'SIM-TOKEN-' + nonce;
+  const localReceipt: ChallanReceipt = {
+    ...baseReceipt,
+    id: 'rcpt-trv-' + nonce,
+    paymentTransactionId: token,
+    tokenNumber: token,
+    challanNo: 'SIM-' + nonce,
+    paymentCategory: 'TRAVEL_TAX',
+    payerName: 'SAMPLE FIRST',
+    payerTin: 'NON-TIN-PASSENGER',
+    taxpayerTin: undefined,
+    taxpayerName: undefined,
+    isRepresentativePayment: false,
+    totalAmount: 1000,
+    gatewayTransactionId: 'SIM-TXN-' + nonce,
+    travelDetails: {
+      mode: 'LAND',
+      departurePort: 'Benapole',
+      destination: 'India',
+      travelDate: '2026-11-20',
+      economicCode: '1-1111-0000-1551',
+      passengers: [{ name: 'SAMPLE FIRST', passportMasked: '••••3456', nationality: 'BD',
+        country: 'Bangladesh', ageBand: 'ADULT', age: 32, amount: 1000 }],
+    },
+    items: [{ headId: 155, economicCode: '1-1111-0000-1551',
+      headNameEn: 'Travel tax — SAMPLE FIRST', taxAmount: 1000, penaltyAmount: 0,
+      surchargeAmount: 0, interestAmount: 0, totalAmount: 1000 }],
+  };
+  try {
+    const model = buildPaymentCertificateModel(localReceipt);
+    assert.ok(model);
+    assert.equal(model.localPreview, true);
+    assert.equal(model.certificateReference, 'SAMPLE-PC-' + token);
+    assert.equal(model.lines[0].recipientName, 'SAMPLE FIRST');
+    assert.equal(model.lines[0].passportMasked, '••••3456');
+    assert.equal(canViewPaymentCertificate(localReceipt), true);
+
+    assert.equal(buildPaymentCertificateModel({ ...localReceipt,
+      paymentTransactionId: 'SIM-TOKEN-123' }), null);
+    assert.equal(buildPaymentCertificateModel({ ...localReceipt,
+      gatewayTransactionId: 'SIM-TXN-123' }), null);
+    assert.equal(buildPaymentCertificateModel({ ...localReceipt,
+      paymentTransactionId: 'another-local-reference' }), null);
+  } finally {
+    if (previous === undefined) delete process.env.VITE_SUPABASE_DISABLED;
+    else process.env.VITE_SUPABASE_DISABLED = previous;
+  }
+});
+
 
 
 test('Travel Tax certificate refuses plaintext passports and unknown nationality without leaking identity',()=>{

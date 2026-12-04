@@ -5,6 +5,7 @@ import {TAXPAYER_PROFILE_DISPLAY_LAYOUT,TAXPAYER_PROFILE_FIELD_ORDER,type Profil
 import {user1FictionalTinValue} from '../../data/user1FictionalTinProfile';
 import type {TaxpayerTinField,TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import {getDemoUser,type DemoUser,type DemoUserId} from '../../data/demoUsers';
+import {demoTaxJurisdictionForUser} from '../../data/demoTaxpayerCatalogue';
 import {useDemoSqlProfileAndServiceRecords} from '../../services/demoSqlProfiles';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
@@ -75,7 +76,10 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
     if(!owner)return null;
     if(field==='taxpayerName')return bn?(sqlAccount?.nameBn??owner.nameBn):(sqlAccount?.nameEn??owner.nameEn);
     if(field==='taxpayerStatus'||field==='tinType')return accountStatus;
-    if(field==='taxesCircle')return sqlAccount?.jurisdictionLabel??owner.taxCircle;
+    const jurisdiction=demoTaxJurisdictionForUser(owner);
+    if(field==='taxesCircle')return jurisdiction.taxCircle;
+    if(field==='taxesZone')return jurisdiction.taxZone;
+    if(field==='taxesRange')return jurisdiction.taxRange;
     return null;
   };
   const value=(field:TaxpayerTinField,lang:Language):string=>{
@@ -187,8 +191,8 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
       </div>
       {copied==='failed'&&<p className="px-5 pb-3 text-sm text-taxpay-error" role="alert">{tr(['Could not copy. Select and copy the reference manually.','কপি করা যায়নি। রেফারেন্স নির্বাচন করে কপি করুন।'])}</p>}
       {downloadError&&<p className="px-5 pb-3 text-sm text-taxpay-error" role="alert">{tr(['Download failed. Please retry.','ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'])}</p>}
-      <div data-testid="user1-profile-summary" className="grid border-t border-taxpay-border md:grid-cols-5">
-        {TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([field,label])=><div key={field} data-profile-field={field} className="min-w-0 border-b border-taxpay-border px-5 py-3 last:border-b-0 md:border-b-0 md:border-r sm:px-6 md:last:border-r-0">
+      <div data-testid="user1-profile-summary" className="grid border-t border-taxpay-border md:grid-cols-3 xl:grid-cols-6">
+        {TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([field,label])=><div key={field} data-profile-field={field} className="min-w-0 border-b border-taxpay-border px-5 py-3 last:border-b-0 md:border-r sm:px-6 md:max-xl:[&:nth-child(3n)]:border-r-0 md:[&:nth-child(n+4)]:border-b-0 xl:border-b-0 xl:last:border-r-0">
           <p className="taxpay-profile-summary-label text-taxpay-muted">{tr(label)}</p>
           <p className="taxpay-profile-summary-value mt-1 break-words text-taxpay-text">{value(field,language)}</p>
         </div>)}

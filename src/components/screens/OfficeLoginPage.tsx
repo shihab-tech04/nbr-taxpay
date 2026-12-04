@@ -121,7 +121,7 @@ function OfficeSourceLogin(){
       </form>
      </div>
     </div>
-    <div className="login-public-access"><button type="button" className="login-public-access__btn" onClick={()=>navigate('landing')}><Globe2 size={16} aria-hidden="true"/>{language==='bn'?'করবৃত্ত-এ ফিরুন':'Back to Korbritto'}</button></div>
+    <div className="login-public-access"><button type="button" className="login-public-access__btn" onClick={()=>navigate('home-2')}><Globe2 size={16} aria-hidden="true"/>{language==='bn'?'করবৃত্ত-এ ফিরুন':'Back to Korbritto'}</button></div>
     <div className="office-auth-language" role="group" aria-label="Language"><button type="button" onClick={()=>setLanguage('en')} aria-pressed={language==='en'}>EN</button><button type="button" onClick={()=>setLanguage('bn')} aria-pressed={language==='bn'}>বাংলা</button></div>
    </section>
   </div>

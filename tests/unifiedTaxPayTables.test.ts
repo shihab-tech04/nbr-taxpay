@@ -31,9 +31,9 @@ test('every record table uses the same presentation contract without deleting it
   ];
   for(const screen of recordScreens){
     const source=read('src/components/screens/'+screen+'.tsx');
-    assert.match(source,/taxpay-unified-table|TaxPayDataGrid/,screen);
+    assert.match(source,/taxpay-unified-table|TaxPayDataGrid|TaxPayTransactionGrid/,screen);
     // The column-driven tabular variant owns the viewport centrally.
-    assert.match(source,/taxpay-table-viewport|TaxPayTableViewport|<TaxPayDataGrid variant="tabular"/,screen+' needs controlled horizontal scrolling');
+    assert.match(source,/taxpay-table-viewport|TaxPayTableViewport|<TaxPayDataGrid variant="tabular"|<TaxPayTransactionGrid/,screen+' needs controlled horizontal scrolling');
   }
   const beneficiary=read('src/components/screens/Beneficiaries.tsx');
   assert.match(beneficiary,/TaxPayTablePanel/);
@@ -42,7 +42,7 @@ test('every record table uses the same presentation contract without deleting it
   assert.match(beneficiary,/Pay Tax for Others/);
   assert.match(beneficiary,/Select all/);
   const ledger=read('src/components/screens/EventBasedTaxLedger.tsx');
-  assert.match(ledger,/testId="event-ledger-table"/);
+  assert.match(ledger,/'event-ledger-table'/);
   assert.match(ledger,/taxpay-table-tabs/);
 });
 
@@ -50,8 +50,8 @@ test('mobile record cards keep the original actions and responsive contract',()=
   for(const screen of ['PaymentHistory','AccountBeneficiaryHistory','EventBasedTaxLedger',
     'TaxpayerDashboard','PaymentSearch','DemoServiceRecordsPanel','AuditTrail','OfflineEvidence']){
     const source=read('src/components/screens/'+screen+'.tsx');
-    assert.match(source,/taxpay-mobile-table-card|TaxPayMobileTableCard|renderMobileCard=/,screen);
-    assert.match(source,/md:hidden|renderMobileCard=/,screen);
+    assert.match(source,/taxpay-mobile-table-card|TaxPayMobileTableCard|renderMobileCard=|TaxPayTransactionGrid/,screen);
+    assert.match(source,/md:hidden|renderMobileCard=|TaxPayTransactionGrid/,screen);
   }
   const beneficiary=read('src/components/screens/Beneficiaries.tsx');
   assert.match(beneficiary,/beneficiary-directory__tabular-row/);
@@ -74,11 +74,11 @@ test('payer history displays and searches the original receipt and certificate r
  const history=read('src/components/screens/AccountBeneficiaryHistory.tsx');
  const references=read('src/services/accountBeneficiaryHistoryReferences.ts');
  const receipt=read('src/components/common/ReceiptView.tsx');
- for(const expression of ['accountBeneficiaryPaymentReferences(row)','displayAccountBeneficiaryPaymentReference(row)'])
+ for(const expression of ['accountBeneficiaryPaymentReferences(row)','displayAccountBeneficiaryPaymentReference(selected)'])
    assert.ok(history.includes(expression),expression);
  for(const expression of ['entry.receipt.challanNo','SK-PC-'])
    assert.ok(references.includes(expression),expression);
- for(const expression of ['canViewCertificate','downloadUniversalCertificate(receipt,paperRef.current)','printUniversalCertificate(receipt,paperRef.current)'])
+ for(const expression of ['canViewCertificate','downloadUniversalCertificate(receipt,paperRef.current)','printUniversalCertificate(receipt,paperRef.current,certificateModelOverride)'])
    assert.ok(receipt.includes(expression),expression);
 });
 
@@ -89,13 +89,14 @@ test('ledger, Activity and Beneficiaries share one column-driven data renderer w
   assert.ok(component.includes('rows.map(row=>'));
   for(const screen of ['EventBasedTaxLedger','User1DemoExperience','Beneficiaries']){
     const source=read('src/components/screens/'+screen+'.tsx');
-    assert.ok(source.includes('<TaxPayDataGrid'),screen);
-    assert.ok(source.includes('columns={['),screen);
+    assert.match(source,/<TaxPay(?:DataGrid|TransactionGrid)/,screen);
+    assert.match(source,/columns=\{\[|cells=\{\{|cells=\{transactionCells\}/,screen);
     assert.ok(source.includes('getRowKey='),screen);
   }
   const beneficiaries=read('src/components/screens/Beneficiaries.tsx');
   for(const action of ['payWith([person])','openPersonEditor(person)','requestDeletePerson(editPerson)'])assert.ok(beneficiaries.includes(action),action);
-  assert.ok(read('src/components/screens/EventBasedTaxLedger.tsx').includes('renderMobileCard='));
+  assert.match(read('src/components/screens/EventBasedTaxLedger.tsx'),/onViewRow=\{setSelected\}/);
+  assert.match(read('src/components/ui/TaxPayTransactionGrid.tsx'),/<TaxPayDataGrid variant="tabular"/);
 });
 
 test('actual signed-in payment paths use shared semantic desktop tables and complete mobile field cards',()=>{
@@ -107,7 +108,7 @@ test('actual signed-in payment paths use shared semantic desktop tables and comp
  assert.match(switcher,/AccountReviewHistory/);
  assert.match(switcher,/DemoPaymentActivity/);
  for(const [name,source] of [['owner',history],['linked',activity]] as const){
-   assert.match(source,/<TaxPayDataGrid variant="tabular"/,name);
+   assert.match(source,/<TaxPayTransactionGrid/,name);
    assert.match(source,/TaxPayTableControls/,name);
    assert.match(source,/TaxPayTableCounter/,name);
    assert.match(source,/mobileTestId=/,name);
@@ -115,7 +116,7 @@ test('actual signed-in payment paths use shared semantic desktop tables and comp
    assert.match(source,/<TaxPayOfficeRegisterToolbar/,name);
    assert.match(shared,/type="search"/,name);
  }
- assert.match(activity,/onClick=\{\(\)=>setSelectedPayment\(tx\)\}/);
+ assert.match(activity,/onViewRow=\{setSelectedPayment\}/);
  assert.match(activity,/tx\.allocations\.map/);
  assert.match(activity,/tx\.events\.map/);
  assert.match(history,/\.eq\('owner_uid',ownerUid\)/);
@@ -148,15 +149,14 @@ test('every signed-in payment history uses visible Convay column hierarchy, not 
  const bound=read('src/components/screens/DemoPaymentActivity.tsx');
  const review=read('src/components/screens/AccountReviewHistory.tsx');
  const css=read('src/styles/taxpay-unified-table.css');
- assert.match(story,/className="taxpayer-transaction-table(?: [^"]+)?"/);
- assert.match(bound,/className="taxpay-convay-signed-in-table"/);
- assert.match(review,/className="taxpay-convay-signed-in-table"/);
- for(const key of ['reference','date','payer','allocation','amount','status','actions']){
-   assert.ok(bound.includes("{key:'"+key+"'"),'Missing bound transaction column '+key);
- }
- assert.match(bound,/renderMobileCard=\{tx=>/);
+ const grid=read('src/components/ui/TaxPayTransactionGrid.tsx');
+ for(const source of [story,bound,review])assert.match(source,/<TaxPayTransactionGrid/);
+ const keys=[...grid.matchAll(/\{key:'([^']+)'/g)].map(m=>m[1]);
+ assert.deepEqual(keys,['payment','date','paid-by','paid-for','status','amount']);
+ assert.match(grid,/onViewRow=\{onViewRow\}/);
+ assert.match(grid,/className="taxpay-universal-transaction-table"/);
  assert.match(bound,/tx\.allocations\.map/);
- assert.match(bound,/setSelectedPayment\(tx\)/);
+ assert.match(bound,/onViewRow=\{setSelectedPayment\}/);
  assert.match(css,/table\.taxpay-convay-signed-in-table thead th/);
  assert.match(css,/table\.taxpay-convay-signed-in-table tbody td/);
  assert.match(css,/table\.taxpay-convay-signed-in-table tbody tr:nth-child\(even\)/);

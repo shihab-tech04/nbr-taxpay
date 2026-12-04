@@ -3,8 +3,8 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
-// These are disconnected layout checks: never write synthetic UI fixtures to
-// the hosted payment database from a browser regression.
+// These layout checks run against route-only synthetic payment responses. The
+// CI endpoint is reserved `.invalid`; no hosted payment database is contacted.
 async function mockPayment(page: import('@playwright/test').Page, expectedMinor: number | number[]) {
   await mockSubmittedPaymentSqlReadback(page);
   const expected = Array.isArray(expectedMinor) ? expectedMinor : [expectedMinor];
@@ -12,7 +12,7 @@ async function mockPayment(page: import('@playwright/test').Page, expectedMinor:
   await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     const input = route.request().postDataJSON() as { origin?: string; service?: string; amountMinor?: number };
-    expect(input.origin).toBe('QA_BROWSER');
+    expect(input.origin).toBe('TAXPAY_UI');
     expect(input.service).toBe('OTHER_TAX_PAYMENT');
     expect(input.amountMinor).toBe(expected[received.length]);
     received.push(input.amountMinor!);

@@ -8,6 +8,8 @@ import { validCertificateTransactionId } from './transactionId';
 export { validCertificateTransactionId } from './transactionId';
 import type { ChallanReceipt, PaymentCategory, PaymentLineItem, ReceiptAllocationItem } from '../types/tax';
 import {sampleTinForUserNumber} from '../data/sampleTinSuggestions';
+import {DEMO_USERS} from '../data/demoUsers';
+import {disconnectedDemoModeEnabled,disconnectedVisibleTransaction} from './disconnectedDemoStory';
 
 /** Public receipt reads are restricted to the original Taxpayer SQL owner
  * or active guest-session capability. The Office API remains officer-only. */
@@ -16,6 +18,7 @@ const serviceCodes=new Set<PaymentCategory>([
  'TAX_WITH_RETURN','ADVANCE_TAX','ASSESSED_DEMAND','PENALTY',
  'SOURCE_TAX_DEPOSIT','APPELLATE_TRIBUNAL','OTHER_TAX_PAYMENT','TRAVEL_TAX','GIFT_TAX'
 ]);
+const isPaymentCategory=(value:string):value is PaymentCategory=>serviceCodes.has(value as PaymentCategory);
 const methods=new Set<ChallanReceipt['paymentMethod']>([
  'BKASH','NAGAD','ROCKET','SONALI_E_SHEBA','A_CHALLAN_CARD',
  'BEFTN_RTGS','INTERNET_BANKING','VISA','MASTERCARD','BANK_BRANCH','SIMULATED'
@@ -396,6 +399,83 @@ async function signedInParent(transactionId:string):Promise<StoredPayment|null>{
 export async function getConfirmedReceipt(transactionId:string):Promise<ChallanReceipt>{
  if(!validCertificateTransactionId(transactionId))
    throw Error('Invalid transaction reference');
+ if(disconnectedDemoModeEnabled()){
+  const {transaction,actor}=disconnectedVisibleTransaction(transactionId);
+  if(transaction.status!=='COMPLETED'||!transaction.completedAt)
+    throw Error('Demo payment record is not complete');
+  const payerOwns=transaction.payer.kind===actor.kind&&transaction.payer.id===actor.id;
+  const source=transaction.details??{};
+  const serviceValue=stringValue(source.localServiceCode)||transaction.allocations[0]?.serviceCode||
+   (transaction.service==='GIFT_TAX'?'GIFT_TAX':transaction.service==='TRAVEL_TAX'?'TRAVEL_TAX':'OTHER_TAX_PAYMENT');
+  if(!isPaymentCategory(serviceValue))throw Error('Demo payment category is unavailable');
+  const service=serviceValue;
+  let details:Record<string,unknown>;
+  if(payerOwns){
+   details={...source,localServiceCode:service};
+  }else if(service==='GIFT_TAX'&&isRecord(source.giftDetails)&&isRecord(source.receiptSnapshot)){
+   details={...source,localServiceCode:service,payerMode:'OTHER'};
+  }else{
+   const allocations=transaction.allocations;
+   if(!allocations.length||allocations.length>200)throw Error('Recipient payment allocations unavailable');
+   const payer=transaction.payer.kind==='account'?DEMO_USERS[transaction.payer.id as keyof typeof DEMO_USERS]:null;
+   const payerName=nonblankReceiptValue(source.payerName)||(payer?.nameEn??'Guest payer');
+   const projected=allocations.map(allocation=>{
+    const tin=allocation.taxpayerTin??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.tin:null)??'';
+    const name=allocation.taxpayerName??(allocation.recipient?DEMO_USERS[allocation.recipient as keyof typeof DEMO_USERS]?.nameEn:null)??'';
+    const catalogued=V11_PAYMENT_OPTIONS.find(item=>item.id===allocation.headId&&item.economicCode===allocation.economicCode);
+    const master=allocation.headId===null?undefined:MASTER_PAYMENT_HEADS.find(item=>item.id===allocation.headId&&item.economicCode===allocation.economicCode);
+    const headNameEn=nonblankReceiptValue(catalogued?.nameEn)||nonblankReceiptValue(master?.nameEn);
+    const headNameBn=nonblankReceiptValue(catalogued?.nameBn)||nonblankReceiptValue(master?.nameBn);
+    const economicCode=nonblankReceiptValue(allocation.economicCode)||nonblankReceiptValue(catalogued?.economicCode)||nonblankReceiptValue(master?.economicCode);
+    if(!allocation.id||!Number.isSafeInteger(allocation.headId)||!validTin(tin)||!name||
+      !allocation.assessmentYear||!Number.isSafeInteger(allocation.amountMinor)||allocation.amountMinor<=0||
+      !headNameEn||!headNameBn||!economicCode)
+      throw Error('Recipient allocation is not certificate-ready');
+    const amount=allocation.amountMinor/100;
+    const line={beneficiary:allocation.recipient??'SAVED_TIN:'+tin,category:service,
+      assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,
+      taxpayerTin:tin,taxpayerName:name,headId:allocation.headId,economicCode,
+      headNameEn,headNameBn,totalAmount:amount};
+    const receiptLine={headId:allocation.headId,headNameEn,headNameBn,economicCode,
+      taxAmount:amount,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:amount};
+    const savedAllocation={allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
+      assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,
+      headId:allocation.headId,economicCode};
+    const snapshotAllocationItem={allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
+      paymentServiceEn:headNameEn,paymentServiceBn:headNameBn,
+      assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,economicCode};
+    return {allocation,line,receiptLine,savedAllocation,snapshotAllocationItem,tin,name};
+   });
+   const totalMinor=projected.reduce((sum,item)=>sum+item.allocation.amountMinor,0);
+   if(totalMinor!==transaction.totalMinor)throw Error('Recipient allocation total mismatch');
+   const years=Array.from(new Set(projected.map(item=>item.allocation.assessmentYear)));
+   const first=projected[0];
+   const completedAt=transaction.completedAt??transaction.createdAt;
+   const lines=projected.map(item=>item.line);
+   const receiptLines=projected.map(item=>item.receiptLine);
+   const savedAllocations=projected.map(item=>item.savedAllocation);
+   const snapshotAllocationItems=projected.map(item=>item.snapshotAllocationItem);
+   const taxCreditStatus=service==='SOURCE_TAX_DEPOSIT'?'NOT_APPLICABLE':'PENDING_RECONCILIATION';
+   const receiptSnapshot={
+    challanNo:transaction.reference,tokenNumber:'SIM-'+transaction.id.slice(0,12),
+    paymentCategory:service,assessmentYear:years.join(', '),payerName,payerTin:'',
+    taxpayerName:first.name,taxpayerTin:first.tin,
+    taxZone:first.allocation.zone??'—',taxCircle:first.allocation.circle??'—',
+    items:receiptLines,allocationItems:snapshotAllocationItems,totalAmount:totalMinor/100,
+    paymentMethod:transaction.method,gatewayTransactionId:'SIM-TXN-'+transaction.id,
+    treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus,isSimulatedDemo:true,
+    isRepresentativePayment:true,isWithholding:service==='SOURCE_TAX_DEPOSIT',
+    createdAt:completedAt,completedAt
+   };
+   details={localServiceCode:service,receiptReference:transaction.reference,
+    paymentMethod:transaction.method,payerName,payerTin:'',payerMode:'OTHER',
+    taxpayerName:first.name,taxpayerTin:first.tin,assessmentYear:years.join(', '),
+    taxZone:first.allocation.zone??'—',taxCircle:first.allocation.circle??'—',
+    allocationContractVersion:3,allocations:savedAllocations,lines,receiptLines,receiptSnapshot};
+  }
+  return makeConfirmedReceipt({id:transaction.id,status:'SIMULATED_SUCCESS',service,amountMinor:transaction.totalMinor,
+   createdAt:transaction.completedAt,details});
+ }
  const owner=await signedInParent(transactionId);
  if(owner)return makeConfirmedReceipt(owner);
  const sessionId=getStorySessionId();
@@ -423,6 +503,10 @@ export async function getConfirmedReceipt(transactionId:string):Promise<ChallanR
    service:data.service,amountMinor:data.amountMinor,
    details:data.details,
  },transactionId));
+}
+
+function nonblankReceiptValue(value:unknown):string{
+ return typeof value==='string'?value.trim():'';
 }
 
 /** F-129 / US-050: an authenticated owner may recover a stored original

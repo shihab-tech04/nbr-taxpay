@@ -233,7 +233,7 @@ jobs:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: 'https://dashboard-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
-        run: npx playwright test tests/e2e/dashboard-unified-preview.spec.ts --project=desktop-1280 --project=mobile-375
+        run: npx playwright test tests/e2e/dashboard-unified-preview.spec.ts tests/e2e/dashboard-payment-refresh.spec.ts --project=desktop-1280 --project=mobile-375
       - name: Verify connected User1 correction dashboard SQL response and retry contract
         env:
           VITE_SUPABASE_DISABLED: 'false'
@@ -374,7 +374,16 @@ jobs:
           VITE_SUPABASE_DISABLED: 'true'
           VITE_SUPABASE_URL: ''
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
-        run: npx playwright test tests/e2e/mobile-payment-footer-calculation.spec.ts tests/e2e/payment-ux-regression.spec.ts tests/e2e/payment-step3-lifecycle.spec.ts tests/e2e/payment-form-step2.spec.ts tests/e2e/guest-amount-boundary.spec.ts tests/e2e/unified-all-tax-payments.spec.ts tests/e2e/unified-all-tax-payments-release.spec.ts tests/e2e/walkin-payment-result.spec.ts tests/e2e/parallel-walkin-payer-sql-recovery.spec.ts tests/e2e/unified-v5-original-mobile-parity.spec.ts tests/e2e/walkin-tax-head-typography.spec.ts tests/e2e/tin-master-visual-privacy.spec.ts
+        run: npx playwright test tests/e2e/mobile-payment-footer-calculation.spec.ts tests/e2e/unified-all-tax-payments.spec.ts tests/e2e/unified-all-tax-payments-release.spec.ts tests/e2e/unified-v5-original-mobile-parity.spec.ts tests/e2e/walkin-tax-head-typography.spec.ts tests/e2e/tin-master-visual-privacy.spec.ts
+      - name: Verify route-mocked payment wizard and SQL rejection acceptance
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_SUPABASE_URL: 'https://simulation-test.invalid'
+          VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
+        run: |
+          npx playwright test tests/e2e/payment-ux-regression.spec.ts tests/e2e/payment-step3-lifecycle.spec.ts tests/e2e/payment-form-step2.spec.ts tests/e2e/guest-amount-boundary.spec.ts tests/e2e/walkin-payment-result.spec.ts tests/e2e/parallel-walkin-payer-sql-recovery.spec.ts
+          npx playwright test tests/e2e/inapp-simulation-notification.spec.ts --grep "in-app notice"
+          npx playwright test tests/e2e/taxpayer-dashboard-historical-reference.spec.ts --grep "authorized User1 with empty SQL reads" --project=desktop-1280
       - name: Preserve actual approved-v5 parity screenshots for visual comparison
         if: always()
         uses: actions/upload-artifact@v4
@@ -432,7 +441,7 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
         run: |
           node --check scripts/verify-live-gift-tax.mjs
-          npx playwright test tests/e2e/gift-tax-entry.spec.ts tests/e2e/gift-tax-ui-parity.spec.ts tests/e2e/gift-tax-payment-result.spec.ts --grep-invert 'signed in' --project=desktop-1280 --project=mobile-320 --project=mobile-375
+          npx playwright test tests/e2e/gift-tax-entry.spec.ts tests/e2e/gift-tax-ui-parity.spec.ts tests/e2e/gift-tax-payment-result.spec.ts --grep-invert 'signed in|connected guest' --project=desktop-1280 --project=mobile-320 --project=mobile-375
       - name: Preserve disconnected Gift Tax document evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -442,12 +451,12 @@ jobs:
             test-results/**/gift-tax-*-sample.pdf
             playwright-report/
           if-no-files-found: warn
-      - name: Verify capability-bound signed-in Gift Tax simulation
+      - name: Verify capability-bound signed-in and guest-session Gift Tax simulation
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: 'https://gift-tax-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
-        run: npx playwright test tests/e2e/gift-tax-payment-result.spec.ts --grep 'signed in' --project=desktop-1280 --project=mobile-320 --project=mobile-375
+        run: npx playwright test tests/e2e/gift-tax-payment-result.spec.ts --grep 'signed in|connected guest' --project=desktop-1280 --project=mobile-320 --project=mobile-375
       - name: Upload responsive citizen screenshots and Playwright evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -792,7 +801,14 @@ jobs:
           VITE_SUPABASE_DISABLED: 'true'
           VITE_SUPABASE_URL: ''
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
-        run: npx playwright test tests/e2e/payment-wizard-clarity-and-grouped-totals.spec.ts tests/e2e/amar-kor-brand.spec.ts tests/e2e/citizen-design-tokens.spec.ts tests/e2e/taxpay-real-typography-contract.spec.ts tests/e2e/public-hero-carousel.spec.ts tests/e2e/eight-point-public-payment.spec.ts tests/e2e/public-search-discovery.spec.ts tests/e2e/office-login-entry.spec.ts tests/e2e/public-financial-safety.spec.ts tests/e2e/public-backend-disabled.spec.ts tests/e2e/citizen-navigation.spec.ts tests/e2e/citizen-page-matrix.spec.ts tests/e2e/citizen-closure.spec.ts tests/e2e/citizen-keyboard-comprehensive.spec.ts tests/e2e/explore-payment-flow.spec.ts tests/e2e/taxpayer-reference-design.spec.ts tests/e2e/taxpayer-account-center.spec.ts tests/e2e/ux-writing.spec.ts tests/e2e/demo-login-scenarios.spec.ts tests/e2e/manage-authorization-desktop.spec.ts tests/e2e/taxpayer-auth-search-ux-regression.spec.ts tests/e2e/payment-review-release.spec.ts tests/e2e/payment-service-choice.spec.ts tests/e2e/pay-tax-entry-spacing.spec.ts tests/e2e/taxpay-modal-reference-parity.spec.ts tests/e2e/payment-login-resume.spec.ts tests/e2e/public-guest-guide.spec.ts tests/e2e/user1-scenario.spec.ts tests/e2e/user1-dashboard-ux-cleanup.spec.ts tests/e2e/taxpayer-dashboard-historical-reference.spec.ts tests/e2e/user1-dashboard-financial-ux.spec.ts tests/e2e/dashboard-v11-journey-month.spec.ts tests/e2e/taxpayer-transaction-rows.spec.ts tests/e2e/taxpayer-layout-1150.spec.ts tests/e2e/citizen-copy-cleanup.spec.ts tests/e2e/navigation-integrity.spec.ts tests/e2e/taxpayer-account-integrity.spec.ts tests/e2e/taxpayer-visible-entry.spec.ts tests/e2e/inapp-simulation-notification.spec.ts --shard=${{ matrix.shard }}/8
+        run: npx playwright test tests/e2e/payment-wizard-clarity-and-grouped-totals.spec.ts tests/e2e/amar-kor-brand.spec.ts tests/e2e/citizen-design-tokens.spec.ts tests/e2e/taxpay-real-typography-contract.spec.ts tests/e2e/public-hero-carousel.spec.ts tests/e2e/eight-point-public-payment.spec.ts tests/e2e/public-search-discovery.spec.ts tests/e2e/office-login-entry.spec.ts tests/e2e/public-financial-safety.spec.ts tests/e2e/public-backend-disabled.spec.ts tests/e2e/citizen-navigation.spec.ts tests/e2e/citizen-page-matrix.spec.ts tests/e2e/citizen-closure.spec.ts tests/e2e/citizen-keyboard-comprehensive.spec.ts tests/e2e/explore-payment-flow.spec.ts tests/e2e/taxpayer-reference-design.spec.ts tests/e2e/taxpayer-account-center.spec.ts tests/e2e/ux-writing.spec.ts tests/e2e/demo-login-scenarios.spec.ts tests/e2e/manage-authorization-desktop.spec.ts tests/e2e/taxpayer-auth-search-ux-regression.spec.ts tests/e2e/payment-review-release.spec.ts tests/e2e/payment-service-choice.spec.ts tests/e2e/pay-tax-entry-spacing.spec.ts tests/e2e/taxpay-modal-reference-parity.spec.ts tests/e2e/payment-login-resume.spec.ts tests/e2e/public-guest-guide.spec.ts tests/e2e/user1-scenario.spec.ts tests/e2e/user1-dashboard-ux-cleanup.spec.ts tests/e2e/taxpayer-dashboard-historical-reference.spec.ts tests/e2e/user1-dashboard-financial-ux.spec.ts tests/e2e/dashboard-v11-journey-month.spec.ts tests/e2e/taxpayer-transaction-rows.spec.ts tests/e2e/taxpayer-layout-1150.spec.ts tests/e2e/citizen-copy-cleanup.spec.ts tests/e2e/navigation-integrity.spec.ts tests/e2e/taxpayer-account-integrity.spec.ts tests/e2e/taxpayer-visible-entry.spec.ts tests/e2e/inapp-simulation-notification.spec.ts --grep-invert "authorized User1 with empty SQL reads never displays hardcoded payments or totals|other URL-selected fictional accounts do not inherit shared financial balances, receipts or correction submissions" --shard=${{ matrix.shard }}/8
+      - name: Verify empty-SQL and cross-account isolation using local-only mocked endpoints
+        if: matrix.shard == 1
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_SUPABASE_URL: 'http://127.0.0.1:4173'
+          VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-fixture-only'
+        run: npx playwright test tests/e2e/taxpayer-dashboard-historical-reference.spec.ts tests/e2e/taxpayer-account-integrity.spec.ts --grep "authorized User1 with empty SQL reads never displays hardcoded payments or totals|other URL-selected fictional accounts do not inherit shared financial balances, receipts or correction submissions" --project=desktop-1280 --project=mobile-320 --project=mobile-375
 
   reuse-reviewed-build:
     name: Reuse exact-source verified PR bundle
@@ -899,6 +915,8 @@ jobs:
             exit 1
           fi
           test "$PREFLIGHT" = success
+          MODE="$(printf '%s' "$MODE" | tr -d '[:space:]')"
+          printf 'NORMALIZED_VERIFIED_RELEASE_MODE=%q\n' "$MODE"
           case "$MODE" in
             full)
               test "$REUSED" = skipped

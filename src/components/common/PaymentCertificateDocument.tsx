@@ -6,7 +6,8 @@ import { CertificateDocumentFooter } from './CertificateDocumentFooter';
 import { UnreconciledPaymentDetails } from './UnreconciledPaymentDetails';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
-import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../../services/paymentCertificateModel';
+import { formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { buildPaymentCertificateModel, canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel } from '../../services/paymentCertificateModel';
 import '../../styles/payment-certificate-document.css';
 
 interface Props {
@@ -14,12 +15,14 @@ interface Props {
   language: Language;
   giftSimulationDetails?: React.ComponentProps<typeof UnreconciledPaymentDetails>['giftSimulationDetails'];
   simulationServiceName?: string;
+  modelOverride?:PaymentCertificateModel;
 }
 
-export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language, giftSimulationDetails, simulationServiceName }) => {
-  const model = buildPaymentCertificateModel(receipt);
+export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language, giftSimulationDetails, simulationServiceName,modelOverride }) => {
+  const model = modelOverride??buildPaymentCertificateModel(receipt);
   const bn = language === 'bn';
-  if (!model || !canViewPaymentCertificate(receipt)) return (
+  const certificateAvailable=modelOverride?isValidLocalSampleCertificateModel(modelOverride):canViewPaymentCertificate(receipt);
+  if (!model || !certificateAvailable) return (
     <article className="payment-certificate-document space-y-4" data-testid="payment-record-readonly" aria-label={bn?'পেমেন্টের বিবরণ':'Payment details'}>
       <header className="payment-certificate-document__header" data-testid="universal-certificate-header">
         <CertificateBrandHeader language={language} title={bn?'পেমেন্টের বিবরণ':'Payment details'}
@@ -230,7 +233,10 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
                   </td>
                   <td>
                     <span>{bn ? line.descriptionBn : line.descriptionEn}</span>
-                    {line.economicCode && <span className="block font-mono-plex text-xs">{bn?'অর্থনৈতিক কোড: ':'Economic code: '}{line.economicCode}</span>}
+                    {line.economicCode && (() => {
+                      const formatted = formatSourceHeadSection(line.economicCode);
+                      return <span className="block font-mono-plex text-xs">{/^sec\.\s/i.test(formatted) ? formatted : `${bn?'অর্থনৈতিক কোড: ':'Economic code: '}${formatted}`}</span>;
+                    })()}
                   </td>
                   <td>{line.assessmentYear ?? model.travel?.travelDate ?? '—'}</td>
                   <td className="text-right font-mono-plex font-semibold">{formatCurrency(line.amountMinor / 100, language)}</td>
@@ -265,7 +271,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
               <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
                 <div className="col-span-2"><dt className="text-slate-700">{labels.taxHead}</dt>
                   <dd className="mt-1 break-words font-medium text-slate-900">{bn ? line.descriptionBn : line.descriptionEn}
-                    {line.economicCode && <span className="block font-mono-plex">{line.economicCode}</span>}
+                    {line.economicCode && <span className="block font-mono-plex">{formatSourceHeadSection(line.economicCode)}</span>}
                   </dd>
                 </div>
                 <div><dt className="text-slate-700">{labels.year}</dt>

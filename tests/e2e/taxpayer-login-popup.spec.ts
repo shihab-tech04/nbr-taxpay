@@ -40,7 +40,8 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('user1-user30 selector filters, keyboard-selects, fills only QA credentials and dismisses',async({page})=>{
@@ -121,11 +122,11 @@ test('all ten matching ID/password pairs open their own taxpayer dashboard and p
     const profile=page.getByTestId('user1-taxpayer-profile');
     await expect(page.getByRole('heading',{name:'Taxpayer profile',exact:true})).toBeVisible();
     await expect(profile).toContainText('Account: user'+id);
-    await expect(profile.locator('[data-profile-field]')).toHaveCount(21);
+    await expect(profile.locator('[data-profile-field]')).toHaveCount(24);
     // The same template, not an obsolete generic badge, belongs to all users.
     if(id!==1) await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
-    await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Sign out'}).click();
-    await expect(page.locator('#public-home-title')).toBeVisible();
+    await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
+    await expect(page.getByTestId('home2-root')).toBeVisible();
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   }
   expect([...authorizationActors], 'Offline fictional login must not contact hosted consent without an issued profile capability').toEqual([]);
@@ -144,9 +145,33 @@ test('refresh keeps selected preview identity without turning URL into authentic
   await page.reload();
   await expect(page.getByRole('heading',{name:'Your tax overview',exact:true})).toBeVisible();
   await expect(page).not.toHaveURL(/demoUser=/);
-  await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Sign out'}).click();
+  await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
   await page.goto('/?action=account_profile');
-  await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
+  if(process.env.WS06_COMPILED_DEMO==='true'){
+    // Production explicitly denies private deep links after logout; the
+    // development-only guest Profile screen is not its acceptance contract.
+    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
+    await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
+    await expect(page.getByTestId('dashboard-unified-preview')).toHaveCount(0);
+    await expect(page.getByTestId('user1-taxpayer-profile')).toHaveCount(0);
+    // The approved public fictional-account chooser lists every test account;
+    // its text is not proof of an authenticated profile. Check empty fields,
+    // require the matching option only inside the public chooser, then close it.
+    const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+    const identity=login.getByLabel('User ID',{exact:true});
+    await expect(identity).toBeEmpty();
+    await expect(login.getByLabel('Password',{exact:true})).toBeEmpty();
+    const options=login.getByRole('listbox',{name:'Test accounts'});
+    await expect(options.getByRole('option')).toHaveCount(30);
+    await expect(options.locator('#taxpayer-login-account-user8')).toBeVisible();
+    await identity.press('Escape');
+    await expect(identity).toHaveAttribute('aria-expanded','false');
+    await expect(options).toHaveCount(0);
+    await expect(login).toBeVisible();
+  }else{
+    await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
+  }
   await expect(page.getByText('user8',{exact:true})).toHaveCount(0);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 });

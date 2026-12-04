@@ -16,10 +16,15 @@ export const OFFICE_MANAGEMENT_ROUTE_ALIASES = [
 const officeManagementAliases = new Set<string>(OFFICE_MANAGEMENT_ROUTE_ALIASES);
 
 export const validRoute = (value: string | null | undefined): string =>
-  value == null ? 'home-2' : value && registered.has(value) && !officeManagementAliases.has(value) ? value : 'landing';
+  value && registered.has(value) && !officeManagementAliases.has(value) ? value : 'home-2';
+
+/** Standard navigation never opens the historical Home 1 design. Its explicit
+ * review URL remains registered, without changing dashboard or contextual routes. */
+export const standardNavigationRoute = (value: string | null | undefined): string =>
+  value === 'landing' ? 'home-2' : validRoute(value);
 
 /** Only navigation context and public synthetic fixture selectors belong in the URL. */
-const routeQueryKeys = ['category', 'initialCategory', 'draftCategory', 'categoryFilter', 'monthFilter', 'reviewStatuses', 'returnTo', 'demoReceipt', 'transactionId', 'docAction', 'trackPayment', 'correctionYear'] as const;
+const routeQueryKeys = ['category', 'initialCategory', 'draftCategory', 'categoryFilter', 'monthFilter', 'reviewStatuses', 'returnTo', 'demoReceipt', 'transactionId', 'docAction', 'trackPayment', 'correctionYear', 'activityView'] as const;
 const reviewStatuses = new Set(['PENDING', 'FAILED', 'REVERSED', 'DISPUTED', 'REQUESTED']);
 const receiptReturnRoutes = new Set(['history', 'dashboard', 'taxpayer_home']);
 
@@ -65,6 +70,7 @@ export function routeContextFromUrl(route: string, search: URLSearchParams): Rec
   }
   if (route !== 'history') return {};
   const result: Record<string, unknown> = {};
+  if (search.get('activityView') === 'received') result.activityView = 'received';
   if (search.get('trackPayment') === '1') result.trackPayment = true;
   if (search.has('categoryFilter')) result.categoryFilter = search.get('categoryFilter');
   const month=search.get('monthFilter');
@@ -97,6 +103,7 @@ export function writeRouteContext(route: string, params: Record<string, any>, se
     }
   }
   if (route === 'history') {
+    if (params.activityView === 'received') search.set('activityView', 'received');
     if (params.trackPayment === true) search.set('trackPayment', '1');
     put('categoryFilter', params.categoryFilter);
     // Date-scoped history deep links carry a calendar YYYY-MM only, never a taxpayer identifier.

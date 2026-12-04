@@ -27,9 +27,11 @@ const fixtures = ['01', '02'].map((suffix, index) => {
 });
 
 for (const language of ['en', 'bn'] as const) {
- for (const confirmed of [false,true]) {
-  test(`authenticated account acknowledges older received payments in order (${language}, ${confirmed?'completed':'legacy'})`, async ({ page }) => {
+ for (const mode of ['legacy','gift','certificate'] as const) {
+  const confirmed=mode!=='legacy';
+  test(`authenticated account reviews consolidated received payments and persists explicit dismissal (${language}, ${mode})`, async ({ page }) => {
     test.skip(process.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED !== 'true', 'Requires the existing authenticated notice feature flag.');
+    test.setTimeout(90000);
     const expiresAt = Math.floor(Date.now() / 1000) + 3600;
     const tokenClaims = Buffer.from(JSON.stringify({ sub: owner.id, aud: 'authenticated', exp: expiresAt })).toString('base64url');
     await page.addInitScript(({ user, token, expiresAt }) => {
@@ -42,7 +44,7 @@ for (const language of ['en', 'bn'] as const) {
       }
     }, { user: owner, token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' + tokenClaims + '.fixture', expiresAt });
 
-    const receivedFixtures=fixtures.map(fixture=>confirmed?{...fixture,serviceCode:'GIFT_TAX',payerName:'Recorded payer',paymentStatus:'SIMULATED_SUCCESS'}:fixture);
+    const receivedFixtures=fixtures.map((fixture,index)=>confirmed?{...fixture,allocationId:'fixture-alloc-'+index,headId:'121',serviceCode:mode==='certificate'?'OTHER_TAX_PAYMENT':'GIFT_TAX',payerName:'Recorded payer',paymentStatus:'SIMULATED_SUCCESS'}:fixture);
     const acknowledged: string[] = [];
     let completedReads = 0;
     await page.route(backend + '/**', async route => {
@@ -55,18 +57,27 @@ for (const language of ['en', 'bn'] as const) {
       } });
       if (request.method() === 'OPTIONS') return respond({});
       if (path === '/auth/v1/user') return respond(owner);
+      if(path==='/rest/v1/rpc/taxpay_account_received_payment_certificate'){
+        expect(request.headers().authorization).toBe('Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+tokenClaims+'.fixture');
+        const fixture=receivedFixtures.find(row=>row.paymentId===request.postDataJSON().p_payment_id);
+        expect(fixture).toBeTruthy();
+        if(mode!=='certificate')return respond(null);
+        const index=receivedFixtures.indexOf(fixture!);
+        return respond({id:fixture!.paymentId,paymentTransactionId:fixture!.paymentId,challanNo:fixture!.receiptReference,tokenNumber:'',paymentCategory:'OTHER_TAX_PAYMENT',assessmentYear:fixture!.assessmentYear,payerName:'Recorded payer',payerTin:'',isRepresentativePayment:true,taxZone:'',taxCircle:'',isWithholding:false,items:[],allocationItems:[{allocationId:'fixture-alloc-'+index,taxpayerName:'Recipient fixture',taxpayerTin:'111111111111',paymentServiceEn:'Advance Tax',paymentServiceBn:'অগ্রিম কর',assessmentYear:fixture!.assessmentYear,amountMinor:fixture!.amountMinor,economicCode:'64'}],totalAmount:fixture!.amountMinor/100,paymentMethod:'BKASH',gatewayTransactionId:fixture!.paymentId,treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus:'PENDING_RECONCILIATION',createdAt:fixture!.createdAt,completedAt:fixture!.createdAt,isSimulatedDemo:true});
+      }
       if (path !== '/rest/v1/rpc/taxpay_account_received_payment_notices') return respond([]);
       expect(request.headers().authorization).toBe('Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' + tokenClaims + '.fixture');
       const { p_action, p_event_id, p_offset, p_limit } = request.postDataJSON();
       expect(Object.keys(request.postDataJSON()).sort()).toEqual(['p_action', 'p_event_id', 'p_limit', 'p_offset']);
       if (p_action === 'ack') {
-        expect(p_event_id).toBe(receivedFixtures[acknowledged.length]?.eventId);
+        expect(receivedFixtures.map(row=>row.eventId)).toContain(p_event_id);
+        expect(acknowledged).not.toContain(p_event_id);
         acknowledged.push(p_event_id);
         return respond({ eventId: p_event_id, isRead: true, acknowledgedAt: receiptDate });
       }
       expect(['unread','list']).toContain(p_action);
       const items = p_action==='list'?receivedFixtures.map(notice=>({...notice,isRead:acknowledged.includes(notice.eventId),acknowledgedAt:acknowledged.includes(notice.eventId)?receiptDate:null})):receivedFixtures.filter(notice => !acknowledged.includes(notice.eventId));
-      if(p_action==='unread')completedReads += 1;
+      if(p_action==='list')completedReads += 1;
       return respond({ items, total: items.length, offset: p_offset, limit: p_limit, hasMore: false });
     });
 
@@ -75,38 +86,62 @@ for (const language of ['en', 'bn'] as const) {
     const continueToNotices = page.getByRole('button', { name: bangla ? 'বিজ্ঞপ্তি দেখুন' : 'Continue to notifications' });
     if(confirmed) await expect(continueToNotices).toHaveCount(0);
     else {await expect(continueToNotices).toBeVisible();await continueToNotices.click();}
-    const popup = page.getByTestId('authenticated-received-payment-notice');
-    for (const fixture of receivedFixtures) {
-      await expect(popup).toContainText(fixture.receiptReference);
-      const dialog=page.getByRole('dialog', { name: confirmed?(bangla?'আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে':'A payment has been made on your behalf.'):(bangla ? 'প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি' : 'Received payment notice') });
-      await expect(dialog.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
-      await expect(dialog.getByRole('button',{name:bangla?'সংশোধনের অনুরোধ':'Request correction',exact:true})).toHaveCount(0);
-      await expect(popup.locator('time')).toHaveAttribute('datetime',fixture.createdAt);
-      await expect(popup.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
-      await expect(popup).toContainText(confirmed?(bangla?'সম্পন্ন (সিমুলেটেড)':'Completed (simulated)'):(bangla?'নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়':'Recorded — settlement not confirmed'));
-      if(confirmed){await expect(popup).toContainText('Recorded payer');await expect(popup).toContainText(bangla?'দানকর':'Gift Tax');}
-      const amount=popup.getByTestId('received-notice-amount');
-      const status=popup.getByTestId('received-notice-status');
-      await expect(amount).toBeVisible();
-      await expect(status).toBeVisible();
-      expect(await amount.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(20);
-      expect(await status.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
-      expect(await status.evaluate(el=>parseFloat(getComputedStyle(el).borderRadius))).toBeGreaterThanOrEqual(16);
-      if(fixture===receivedFixtures[1]&&!bangla) await dialog.getByRole('button',{name:'Close modal',exact:true}).click();
-      else await dialog.getByTestId('received-notice-close').click();
+    const popup=page.getByTestId('received-payment-card-list');
+    const dialog=page.getByRole('dialog').filter({has:popup});
+    await expect(popup.getByTestId('received-payment-card')).toHaveCount(2);
+    await expect(dialog.getByRole('heading',{level:2})).toHaveText(confirmed?(bangla?'আপনার পক্ষ থেকে ২টি পেমেন্ট করা হয়েছে।':'2 payments have been made on your behalf.'):(bangla?'প্রাপ্ত পেমেন্ট রেকর্ড ২টি':'2 received payment records'));
+    await expect(dialog.getByTestId('received-notice-close')).toHaveCount(0);
+    for(const fixture of [...receivedFixtures].reverse()){
+      const card=popup.getByTestId('received-payment-card').filter({has:page.locator('time[datetime="'+fixture.createdAt+'"]')});
+      await expect(card).toBeVisible();
+      await expect(card).toContainText('2026-27');
+      if(confirmed)await expect(card).toContainText('Recorded payer');
+      const view=card.getByRole('button',{name:bangla?'সনদ দেখুন':'View Certificate',exact:true});
+      await expect(card.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
+      await view.click();
+      const certificate=page.getByRole('dialog').filter({has:page.getByTestId(mode==='certificate'?'payment-certificate-document':'received-payment-certificate-unavailable')});
+      await expect(certificate).toBeVisible();
+      await expect(certificate).toContainText(fixture.receiptReference);
+      await expect(certificate.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();
+      await expect(certificate.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for Correction',exact:true})).toBeVisible();
+      await expect(certificate.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay Again',exact:true})).toHaveCount(0);
+      if(mode==='certificate'){
+        await expect(certificate.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
+        await expect(certificate.getByTestId('payment-certificate-line-row')).toHaveCount(1);
+        await expect(certificate.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true})).toBeVisible();
+      }else{
+        await expect(certificate.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
+        await expect(certificate.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true})).toHaveCount(0);
+        await expect(certificate.locator('dt')).toHaveCount(7);
+      }
+      await certificate.getByRole('button',{name:bangla?'ফিরে যান':'Back',exact:true}).click();
+      await expect(popup.getByTestId('received-payment-card')).toHaveCount(2);
+      await expect(view).toBeFocused();
+      expect(acknowledged).toHaveLength(0);
     }
+    await dialog.getByRole('button',{name:bangla?'বন্ধ করুন':'Close modal',exact:true}).click();
     await expect(popup).toHaveCount(0);
-    const readsBeforeReload = completedReads;
+    const readsBeforeReload=completedReads;
     await page.reload();
-    await expect.poll(() => completedReads).toBeGreaterThan(readsBeforeReload);
+    await expect.poll(()=>completedReads).toBeGreaterThan(readsBeforeReload);
     await expect(popup).toHaveCount(0);
-    expect(acknowledged).toEqual(receivedFixtures.map(fixture => fixture.eventId));
+    expect([...acknowledged].sort()).toEqual(receivedFixtures.map(row=>row.eventId).sort());
     const receivedActivity=page.getByTestId('recipient-activity-payments');
+    await expect(receivedActivity).toHaveCount(0);
+    const receivedTab=page.getByRole('button',{name:bangla?'প্রাপ্ত পেমেন্ট':'Received Payments',exact:true});
+    await receivedTab.click();
+    await expect(receivedTab).toHaveAttribute('aria-current','page');
+    await expect(page).toHaveURL(/activityView=received/);
+    await page.reload();
+    await expect(receivedTab).toHaveAttribute('aria-current','page');
     await expect(receivedActivity).toBeVisible();
     await expect(receivedActivity).toContainText(receivedFixtures[0].receiptReference);
     const summary=receivedActivity.getByTestId('recipient-completed-summary');
     await expect(summary).toContainText(confirmed?(bangla?'৫৬১':'561'):(bangla?'০':'0'));
-    await receivedActivity.getByRole('button',{name:bangla?'বিস্তারিত':'Details',exact:true}).first().click();
+    const receivedRow=receivedActivity.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
+    await expect(receivedRow).toBeVisible();
+    await receivedRow.focus();
+    await receivedRow.press('Enter');
     const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});
     await expect(details.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment Year','Payment amount','Payment reference number','Date and time','Payment status']);
     await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report Payment',exact:true})).toBeVisible();

@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
+import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
 import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
 import {DemoServiceRecordsPanel} from './DemoServiceRecordsPanel';
 import {
@@ -38,6 +39,8 @@ function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'e
       balanceAfterMinor:null,
       actor:'Not recorded',
       source:'Sohojkor payment event',
+      payerName:tx.payer,
+      taxpayerName:'beneficiary' in line&&typeof line.beneficiary==='string'?line.beneficiary:undefined,
       taxEventId:undefined,
       paymentId:tx.transactionId,
       reference:tx.id,
@@ -64,6 +67,8 @@ function paymentRecord(tx:SimulationTransaction,language:'en'|'bn'):PaymentLifec
 export const TaxLedger:React.FC=()=>{
   const {language,previewAccount}=useTaxState();
   const {user:authenticatedUser,loading:identityPending}=useAccountIdentity();
+  const profileSnapshot=usePaymentAccountProfile(authenticatedUser?.id??null,previewAccount);
+  const boundProfile=profileSnapshot.status==='ready'?profileSnapshot.profile:null;
   const [snapshot,setSnapshot]=useState<{key:string;rows:SimulationTransaction[];state:'loading'|'ready'|'error';error:string}>({
     key:'',rows:[],state:'loading',error:''
   });
@@ -130,8 +135,10 @@ export const TaxLedger:React.FC=()=>{
   const state=snapshot.key===ownerKey?snapshot:{key:ownerKey,rows:[],state:'loading' as const,error:''};
   const external=externalSnapshot.key===ownerKey+':'+language
     ?externalSnapshot:{key:'',events:[],state:'loading' as const};
-  const events=useMemo(()=>[...projectRecordedEvents(state.rows,language),...external.events],
-    [state.rows,language,external.events]);
+  const events=useMemo(()=>[...projectRecordedEvents(state.rows,language),...external.events.map(event=>
+    event.sourceCode&&event.taxpayerTin&&boundProfile?.tin===event.taxpayerTin
+      ?{...event,taxpayerName:language==='bn'?boundProfile.nameBn:boundProfile.nameEn}:event)],
+    [state.rows,language,external.events,boundProfile]);
   const exportLedger=()=>{
     if((state.state!=='ready'&&external.state!=='ready')||!events.length)return;
     const headers=['Date','Source','Dhara','Assessment year','Tax head','Event','Source status','Recorded amount (paisa)','Confirmed credit effect (paisa)','Challan','Reference','Credit evidence'];

@@ -68,6 +68,7 @@ function sqlRpc(origin,name,args,authenticatedOffice=false){
       // preview-profile submit it must not gain service-role privileges.
       demo_story1_initiate:`public.demo_story1_initiate(${sqlJson(args.p_input)})`,
       demo_story1_submit:`public.demo_story1_submit(${sqlJson(args.p_input)})`,
+      demo_story1_get:`public.demo_story1_get(${sqlText(args.p_id)}::uuid,${sqlText(args.p_session)}::uuid)`,
       taxpay_demo_story1_initiate:`public.taxpay_demo_story1_initiate(${sqlText(args.p_capability_hash)},${sqlJson(args.p_input)})`,
       taxpay_demo_story1_submit:`public.taxpay_demo_story1_submit(${sqlText(args.p_capability_hash)},${sqlJson(args.p_input)})`,
       taxpay_demo_story1_session_payments:`public.taxpay_demo_story1_session_payments(${sqlText(args.p_capability_hash)},${args.p_page}::integer,${args.p_per_page}::integer)`,
@@ -83,7 +84,7 @@ function sqlRpc(origin,name,args,authenticatedOffice=false){
   };
   const expression=definitions[databaseOrigin]?.[name];
   if(!expression)throw Error('Unexpected SQL RPC '+origin+'.'+name);
-  const role=['demo_story1_submit','demo_story1_initiate'].includes(name)?'anon'
+  const role=['demo_story1_submit','demo_story1_initiate','demo_story1_get'].includes(name)?'anon'
     :databaseOrigin==='OFFICE_SQL'&&['payment_v1_office_guarded_story_page','payment_v1_office_guarded_pay_again_lineage'].includes(name)
       ?'authenticated':'service_role';
   const claims=role==='authenticated'
@@ -622,6 +623,42 @@ try{
   assert.equal(Number(psql(officeDb,"SELECT count(*) FROM demo_payment.story_payments WHERE data->>'idempotencyKey'="+sqlText(unauthorizedGift.idempotencyKey)+";")),0);
   console.log('PASS Gift Tax: distinct facilitator payer/donor attribution, separate SQL mirror, account-scoped readback, replay and unauthorized donor rejection');
 
+
+  // Both walk-in roles and both methods use the existing anonymous RPC.
+  // No profile capability, payerId, account claim or real settlement.
+  for(const role of ['donor','facilitator'])for(const method of ['BKASH','BANK_BRANCH']){
+    const guest=structuredClone(giftPayload),gd=guest.details;
+    guest.idempotencyKey=randomUUID();guest.sessionId=randomUUID();
+    const reference='SIM-GIFT-'+guest.idempotencyKey;
+    delete gd.payerId;delete gd.receiptLines;
+    gd.lines=[giftLine];gd.payerMode=role==='donor'?'SELF':'OTHER';
+    gd.payerTin=role==='donor'?gd.taxpayerTin:'333333333333';
+    gd.payerName=role==='donor'?'Sample Donor':'Sample Facilitator';
+    gd.paymentMethod=method;gd.receiptReference=reference;
+    Object.assign(gd.receiptSnapshot,{id:reference,challanNo:reference,gatewayTransactionId:reference,
+      payerName:gd.payerName,payerTin:gd.payerTin,paymentMethod:method});
+    officeFailure.next=true;
+    const interrupted=await request('TAXPAY_SQL','/payments','POST',guest);
+    assert.equal(interrupted.status,503,role+' '+method+' guest Office interruption');
+    assert.equal(interrupted.data.error,'OFFICE_SYNC_PENDING');
+    const guestId=interrupted.data.requestId;assert.ok(guestId);
+    const ownPath='/payments/'+guestId+'?sessionId='+guest.sessionId;
+    const own=await request('TAXPAY_SQL',ownPath,'GET');
+    assert.equal(own.status,200);assert.deepEqual(own.data.data.data,guest);
+    const denied=await request('TAXPAY_SQL','/payments/'+guestId+'?sessionId='+randomUUID(),'GET');
+    assert.notEqual(denied.status,200,'A different anonymous session cannot read Gift Tax');
+    const profileDenied=await request('TAXPAY_SQL',ownPath,'GET',undefined,headers);
+    assert.notEqual(profileDenied.status,200,'A profile capability cannot read unrelated guest Gift Tax');
+    const replay=await request('TAXPAY_SQL','/payments','POST',guest);
+    assert.equal(replay.status,200);assert.equal(replay.data.id,guestId);assert.equal(replay.data.mirrored,true);
+    const query="SELECT jsonb_build_object('id',id,'data',data,'status',status,'amountMinor',amount_minor) FROM demo_payment.story_payments WHERE id="+sqlText(guestId)+"::uuid;";
+    assert.deepEqual(psql(sourceDb,query),psql(officeDb,query));
+    for(const db of [sourceDb,officeDb]){
+      assert.equal(Number(psql(db,"SELECT count(*) FROM demo_payment.story_payments WHERE id="+sqlText(guestId)+"::uuid;")),1);
+      assert.equal(Number(psql(db,"SELECT count(*) FROM demo_payment.story_notifications WHERE payment_id="+sqlText(guestId)+"::uuid;")),1);
+    }
+    console.log('PASS Gift Tax guest '+role+' '+method+': source/Office, original replay and isolation');
+  }
 
   const payAgainKey=randomUUID();
   const payAgainAllocationIds=['ws3-pay-again-allocation-2','ws3-pay-again-allocation-3'];

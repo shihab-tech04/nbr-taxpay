@@ -35,7 +35,8 @@ test('other URL-selected fictional accounts do not inherit shared financial bala
   await page.getByRole('button',{name:'Annual payment summary',exact:true}).click();
   const certificate = page.getByRole('dialog',{name:'Certificate summary'});
   await expect(certificate.locator('[data-testid="certificate-summary-document"]')).toBeVisible();
-  await expect(certificate.locator('.receipt-view__amount strong')).toContainText(/৳ 0|Unavailable/);
+  // The empty offline source is intentionally unknown, not a zero-value certificate.
+  await expect(certificate.locator('.receipt-view__amount strong')).toHaveText(/^(?:—|Unavailable)$/);
   await expect(certificate.getByText('৳ 1,49,500')).toHaveCount(0);
   await certificate.getByRole('button',{name:'Close modal'}).click();
   await page.goto('/?action=corrections&demoUser=user2');

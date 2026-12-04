@@ -2,6 +2,7 @@ import type { ChallanReceipt } from '../types/tax';
 import { MAX_COMBINED_ALLOCATIONS } from './otherTaxCombinedPayment';
 import {activePreviewSession} from './previewAccountSession';
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
+import {currentDisconnectedDemoActor,disconnectedDemoModeEnabled,disconnectedReceiptMobileDigest,disconnectedRepository,persistDisconnectedStoryPayment} from './disconnectedDemoStory';
 /** Synthetic-only persistence; browser session ID is not an authenticated account. */
 export type StoryPaymentInput = {
   idempotencyKey: string;
@@ -175,7 +176,14 @@ export function bindPreviewStoryPayer(
     }]
   }};
 }
-export async function persistSimulatedPayment(input: StoryPaymentInput): Promise<StoryPaymentAcknowledgement> {
+export async function persistSimulatedPayment(input: StoryPaymentInput,options:{claimAccount?:boolean}={}): Promise<StoryPaymentAcknowledgement> {
+  if(disconnectedDemoModeEnabled()){
+    const transaction=await persistDisconnectedStoryPayment(input);
+    try { sessionStorage.setItem('taxpay-guest-story-payment', 'true'); } catch { /* optional navigation hint only */ }
+    if(typeof window!=='undefined')window.dispatchEvent(new Event('taxpay:story-payments-recovered'));
+    return {success:true,id:transaction.id,status:'SIMULATED_SUCCESS',mirrored:false,
+      officeSyncStatus:'DISABLED',simulationOnly:true};
+  }
   const preview=activePreviewSession();
   const scoped=bindPreviewStoryPayer(input,preview);
   const response = await fetch(API + '/payments', {
@@ -233,7 +241,7 @@ export async function persistSimulatedPayment(input: StoryPaymentInput): Promise
   // History or Certificates performs the same idempotent claim again.
   // Client session presence is only an optimization: the SQL RPC independently
   // verifies auth.uid() and never trusts an arbitrary payer name or TIN.
-  try {
+  if(options.claimAccount!==false)try {
     const {supabase}=await import('./supabaseClient');
     if(supabase) {
       const {data:{session}}=await supabase.auth.getSession();
@@ -253,12 +261,23 @@ export async function persistSimulatedPayment(input: StoryPaymentInput): Promise
 }
 
 export type StoryPaymentNotice = {
-  id: number;
+  /** Hosted notices keep their numeric event ID; local demo notices use the stable transaction ID. */
+  id: number|string;
   paymentId: string;
   type: string;
   createdAt: string;
 };
 export async function getStoryNotices(): Promise<StoryPaymentNotice[]> {
+  if(disconnectedDemoModeEnabled()){
+    if(!currentDisconnectedDemoActor())return [];
+    return disconnectedRepository().payerHistory().filter(transaction=>transaction.status==='COMPLETED')
+      .map(transaction=>({
+        id:`local:${transaction.id}`,
+        paymentId:transaction.id,
+        type:'SIMULATED_PAYMENT_SUCCESS',
+        createdAt:transaction.completedAt??transaction.updatedAt,
+      }));
+  }
   const sessionId=getStorySessionId();
   const result = await fetch(API + '/notifications?sessionId=' + encodeURIComponent(sessionId),{headers:storyApiHeaders(sessionId),cache:'no-store'});
   if (!result.ok) throw new Error('Notification service unavailable');
@@ -272,6 +291,18 @@ export type StorySessionPayment={
  id:string;service:string;amountMinor:number;status:string;createdAt:string;
 };
 export async function getStorySessionPayments():Promise<StorySessionPayment[]>{
+  if(disconnectedDemoModeEnabled()){
+    if(!currentDisconnectedDemoActor())return [];
+    return disconnectedRepository().payerHistory().filter(transaction=>transaction.status==='COMPLETED')
+      .map(transaction=>({
+        id:transaction.id,
+        service:typeof transaction.details?.localServiceCode==='string'
+          ?transaction.details.localServiceCode:transaction.service,
+        amountMinor:transaction.totalMinor,
+        status:'SIMULATED_SUCCESS',
+        createdAt:transaction.completedAt??transaction.updatedAt,
+      }));
+  }
   const results:StorySessionPayment[]=[];
   const sessionId=getStorySessionId();
   const session=encodeURIComponent(sessionId);
@@ -299,10 +330,47 @@ export async function getStorySessionPayments():Promise<StorySessionPayment[]>{
  * bounded scan fetches each session-owned detail and matches the mobile and
  * reference locally. A future A-Challan lookup needs its own authorized API.
  */
+function localReceiptMatchesReference(transaction:{id:string;reference:string;details?:Record<string,unknown>},wanted:string):boolean{
+  const details=transaction.details??{};
+  const raw=details.receiptSnapshot;
+  const snapshot=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw as Record<string,unknown>:{};
+  const token=typeof snapshot.tokenNumber==='string'&&snapshot.tokenNumber.startsWith('SIM-')
+    ?snapshot.tokenNumber:null;
+  const references=[transaction.id,'SK-PC-'+transaction.id,transaction.reference,
+    details.receiptReference,details.tokenNumber,details.gatewayTransactionId,
+    snapshot.challanNo,token,snapshot.gatewayTransactionId,snapshot.paymentTransactionId];
+  return references.some(value=>typeof value==='string'&&value.trim().toUpperCase()===wanted);
+}
+
 export async function findSessionReceiptByReference(reference: string, mobile: string): Promise<ChallanReceipt | null> {
   const wanted = reference.trim().toUpperCase();
   const receiptMobile = mobile.replace(/\D/g, '');
   if (!wanted || !/^01\d{9}$/.test(receiptMobile)) return null;
+
+  if(disconnectedDemoModeEnabled()){
+    const actor=currentDisconnectedDemoActor();
+    if(!actor||actor.kind!=='guest')return null;
+    const sessionId=getStorySessionId();
+    if(actor.id!==sessionId)throw new Error('Preview session changed during receipt lookup');
+    const digest=await disconnectedReceiptMobileDigest(sessionId,receiptMobile);
+    const records=disconnectedRepository().payerHistory().filter(transaction=>
+      transaction.status==='COMPLETED'&&transaction.payer.kind==='guest'&&transaction.payer.id===sessionId);
+    if(records.length>200)throw new Error('SESSION_LOOKUP_LIMIT');
+    for(const record of records){
+      if(!localReceiptMatchesReference(record,wanted)||record.details?.receiptMobileDigest!==digest)continue;
+      const {getConfirmedReceipt}=await import('./confirmedPaymentCertificate');
+      const receipt=await getConfirmedReceipt(record.id);
+      if(receipt.paymentTransactionId!==record.id||receipt.isSimulatedDemo!==true||
+        Math.round(receipt.totalAmount*100)!==record.totalMinor||
+        receipt.paymentCategory!==record.details?.localServiceCode)
+        throw new Error('SESSION_LOOKUP_INTEGRITY');
+      const latest=currentDisconnectedDemoActor();
+      if(!latest||latest.kind!=='guest'||latest.id!==sessionId||getStorySessionId()!==sessionId)
+        throw new Error('Preview session changed during receipt lookup');
+      return receipt;
+    }
+    return null;
+  }
 
   const records = await getStorySessionPayments();
   // Never silently report NOT_FOUND when the bounded lookup cannot cover all records.
@@ -369,6 +437,31 @@ export async function findProfileReceiptByReference(
   if(!wanted||wanted.length>200)return {checked:true,receipt:null};
   if(cleanMobile && !/^01\d{9}$/.test(cleanMobile))
     return {checked:true,receipt:null};
+  if(disconnectedDemoModeEnabled()){
+    const actor=currentDisconnectedDemoActor();
+    if(!actor||actor.kind!=='account'||actor.id!==profile.profileId)
+      return {checked:true,receipt:null};
+    const records=disconnectedRepository().payerHistory().filter(transaction=>
+      transaction.status==='COMPLETED'&&transaction.payer.kind==='account'&&transaction.payer.id===profile.profileId);
+    if(records.length>200)throw new Error('SESSION_LOOKUP_LIMIT');
+    const match=records.find(transaction=>localReceiptMatchesReference(transaction,wanted));
+    if(!match)return {checked:true,receipt:null};
+    if(cleanMobile){
+      const digest=await disconnectedReceiptMobileDigest(profile.paymentSessionId,cleanMobile);
+      if(match.details?.receiptMobileDigest!==digest)return {checked:true,receipt:null};
+    }
+    const latest=activePreviewSession();
+    if(!latest||latest.capability!==profile.capability||latest.profileId!==profile.profileId||
+      latest.paymentSessionId!==profile.paymentSessionId)
+      throw new Error('Preview profile changed during receipt lookup');
+    const {getConfirmedReceipt}=await import('./confirmedPaymentCertificate');
+    const receipt=await getConfirmedReceipt(match.id);
+    if(receipt.paymentTransactionId!==match.id||receipt.isSimulatedDemo!==true||
+      Math.round(receipt.totalAmount*100)!==match.totalMinor||
+      receipt.paymentCategory!==match.details?.localServiceCode)
+      throw new Error('Original receipt and payment mismatch');
+    return {checked:true,receipt};
+  }
   const params=new URLSearchParams({reference:wanted});
   if(cleanMobile)params.set('receiptMobile',cleanMobile);
   const response=await fetch(API+'/payments/reference?'+params.toString(),{

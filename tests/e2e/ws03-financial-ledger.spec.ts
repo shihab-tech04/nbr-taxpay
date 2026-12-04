@@ -1,26 +1,34 @@
-import {expect,test} from '@playwright/test';
+import {expect,test,type Page,type Locator} from '@playwright/test';
+const field=(page:Page,label:string)=>page.getByTestId('tax-event-details').locator('dl > div').filter({has:page.getByText(label,{exact:true})}).locator('dd');
+async function openRow(row:Locator,page:Page){await row.click();await expect(page.getByTestId('tax-event-details')).toBeVisible();}
+async function closeRow(page:Page){await page.keyboard.press('Escape');await expect(page.getByTestId('tax-event-details')).toHaveCount(0);}
 
-test('WS03 seven columns, financial-only records, pagination, filters, details and null/zero',async({page})=>{
+test('WS03 six columns, financial-only records, pagination, filters, details and null/zero',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/tests/fixtures/ws03-ledger.html');
   const ledger=page.getByTestId('event-tax-ledger');
   const table=ledger.getByTestId('financial-ledger-table');
-  await expect(table.getByRole('columnheader')).toHaveText(['Date / time','Assessment year','Tax type','Tax head / section','Debit (৳)','Credit (৳)','Running balance (৳)']);
+  await expect(table.getByRole('columnheader')).toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
   await expect(table.locator('tbody tr')).toHaveCount(10);
-  await expect(table.locator('tbody tr').first().locator('[data-column-key="financialBalance"]')).toHaveText('৳ 0');
-  await expect(table.locator('tbody tr').first().locator('[data-column-key="financialDebit"]')).toHaveText('—');
-  await expect(table.locator('tbody tr').first().locator('[data-column-key="date"] > span')).toHaveCount(2);
+  await openRow(table.locator('tbody tr').first(),page);
+  await expect(field(page,'Running balance (৳)')).toHaveText('৳ 0');
+  await expect(field(page,'Debit (৳)')).toHaveText('—');
+  await expect(field(page,'Credit (৳)')).toHaveText('৳ 100');
+  await closeRow(page);
+  await expect(table.locator('tbody tr').first().locator('[data-column-key="date"] span')).toHaveCount(2);
   await expect(ledger.getByRole('button',{name:'Previous',exact:true})).toBeDisabled();
   await ledger.getByRole('button',{name:'Next',exact:true}).click();
   await expect(table.locator('tbody tr')).toHaveCount(3);
-  await expect(table.locator('tbody tr').last().locator('[data-column-key="financialBalance"]')).toHaveText('Not available');
-  await expect(table.locator('tbody tr').last().getByTestId('ledger-law-info')).toHaveCount(0);
+  await openRow(table.locator('tbody tr').last(),page);
+  await expect(field(page,'Running balance (৳)')).toHaveText('Not available');
+  await expect(page.getByTestId('tax-event-details')).toContainText('Section 64');
+  await closeRow(page);
   await expect(ledger.getByRole('button',{name:'Next',exact:true})).toBeDisabled();
   await ledger.getByRole('button',{name:'Filter',exact:true}).click();
   await ledger.getByLabel('Tax type',{exact:true}).selectOption('Income tax');
   await expect(table.locator('tbody tr')).toHaveCount(10);
   await expect(ledger.getByRole('button',{name:'Previous',exact:true})).toBeDisabled();
-  await table.getByRole('button',{name:'Tax withheld at source',exact:true}).first().click();
+  await openRow(table.locator('tbody tr').filter({hasText:'TEST-0'}).first(),page);
   await expect(page.getByTestId('tax-event-details')).toContainText('TEST-0');
   await expect(page.getByTestId('tax-event-details')).toContainText('Test source');
 });
@@ -32,8 +40,8 @@ test('WS03 EN/BN financial ledger does not horizontally overflow desktop',async(
       await page.setViewportSize({width,height:900});
       const table=page.getByTestId('financial-ledger-table');
       await expect(table).toBeVisible();
-      await expect(table.getByRole('columnheader')).toHaveCount(7);
-      const overflow=await table.evaluate(el=>el.parentElement!.scrollWidth-el.parentElement!.clientWidth);
+      await expect(table.getByRole('columnheader')).toHaveCount(6);
+      const overflow=await table.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       expect(overflow,`${lang} ledger at ${width}px`).toBeLessThanOrEqual(2);
     }
   }
@@ -64,11 +72,23 @@ test('WS03 verified law tooltip hover, keyboard and touch does not resize row',a
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/tests/fixtures/ws03-ledger.html');
   const row=page.getByTestId('financial-ledger-table').locator('tbody tr').first();
-  const button=row.getByTestId('ledger-law-info');
-  const before=await row.boundingBox();
+  await openRow(row,page);
+  const detail=page.getByTestId('tax-event-details');
+  const button=detail.getByTestId('ledger-law-info');
+  // Playwright waits for a stable hit target, but the pre-hover geometry must
+  // also be measured after the shared modal entrance animation has settled.
+  await button.scrollIntoViewIfNeeded();
+  let previous=await detail.boundingBox();
+  await expect.poll(async()=>{
+    const current=await detail.boundingBox();
+    const stable=Boolean(current&&previous&&['x','y','width','height'].every(key=>Math.abs(current[key as keyof typeof current]-previous![key as keyof typeof previous])<0.05));
+    previous=current;
+    return stable;
+  },{intervals:[100,150,250]}).toBe(true);
+  const before=await detail.boundingBox();
   await button.hover();
   await expect(page.getByRole('tooltip')).toBeVisible();
-  expect(await row.boundingBox()).toEqual(before);
+  expect(await detail.boundingBox()).toEqual(before);
   await page.mouse.move(0,0);
   await expect(page.getByRole('tooltip')).toHaveCount(0);
   await button.focus();
@@ -81,7 +101,8 @@ test('WS03 verified law tooltip hover, keyboard and touch does not resize row',a
     await mobile.goto(new URL('/tests/fixtures/ws03-ledger.html',page.url()).href);
     await expect(mobile.getByTestId('financial-ledger-table')).toBeHidden();
     const card=mobile.locator('.taxpay-mobile-table-card').first();
-    await card.getByTestId('ledger-law-info').tap();
+    await card.tap();
+    await mobile.getByTestId('tax-event-details').getByTestId('ledger-law-info').tap();
     await expect(mobile.getByRole('tooltip')).toBeVisible();
     expect(await mobile.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   } finally {await context.close();}
@@ -131,10 +152,14 @@ test('WS03 TL-09 long bilingual heads and large amounts fit populated desktop an
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),lang+' '+width+' page').toBeLessThanOrEqual(2);
       if(width>=768){
         await expect(table).toBeVisible();
-        expect(await table.evaluate(el=>el.parentElement!.scrollWidth-el.parentElement!.clientWidth),lang+' '+width+' table').toBeLessThanOrEqual(2);
+        expect(await table.evaluate(el=>el.parentElement!.clientWidth<=document.documentElement.clientWidth),lang+' '+width+' table viewport').toBeTruthy();
+        const last=table.locator('thead [data-column-key="amount"]');
+        await last.scrollIntoViewIfNeeded();
+        const [pane,box]=await Promise.all([table.locator('..').boundingBox(),last.boundingBox()]);
+        expect(pane&&box&&box.x+box.width<=pane.x+pane.width+2).toBeTruthy();
         const clipped=await table.locator('tbody td').evaluateAll(cells=>cells.filter(c=>c.scrollWidth>c.clientWidth+2).map(c=>c.textContent));
         expect(clipped,lang+' '+width+' clipped cells').toEqual([]);
-        const amounts=await table.locator('tbody [data-column-key="financialDebit"], tbody [data-column-key="financialCredit"], tbody [data-column-key="financialBalance"]').evaluateAll(cells=>cells.map(c=>getComputedStyle(c).textAlign));
+        const amounts=await table.locator('tbody [data-column-key="amount"]').evaluateAll(cells=>cells.map(c=>getComputedStyle(c).textAlign));
         expect(amounts.every(a=>a==='right'),lang+' '+width+' amounts').toBeTruthy();
       }else{
         await expect(table).toBeHidden();
@@ -148,6 +173,7 @@ test('WS03 TL-09 long bilingual heads and large amounts fit populated desktop an
 });
 
 test('WS03 TL-12 chronological sorting, equal times, filtering, pagination and refresh',async({page})=>{
+  test.setTimeout(120_000);
   const expected=[1,0,2,...Array.from({length:12},(_,i)=>i+3)];
   for(const lang of ['en','bn']){
     await page.setViewportSize({width:1440,height:900});
@@ -155,16 +181,17 @@ test('WS03 TL-12 chronological sorting, equal times, filtering, pagination and r
     const panel=page.getByTestId('event-tax-ledger'),table=panel.getByTestId('financial-ledger-table');
     await expect(table.locator('tbody tr')).toHaveCount(10);
     const words=lang==='bn'?{next:'পরের',size:'প্রতি পৃষ্ঠায় সারি',filter:'ফিল্টার',year:'করবর্ষ অনুযায়ী লেজার',payment:'পরিশোধ',clear:'সব ফিল্টার মুছুন',lifecycle:'পেমেন্টের ধাপ'}:{next:'Next',size:'Rows per page',filter:'Filter',year:'Filter ledger by year',payment:'Payments',clear:'Clear all',lifecycle:'Payment lifecycle'};
-    const ids=async()=>table.locator('tbody [data-column-key="head"]').evaluateAll(cells=>cells.map(cell=>Number(cell.querySelector('button')?.textContent?.match(/ (\d+)$/)?.[1])));
+    const ids=async()=>table.locator('tbody [data-column-key="payment"]').evaluateAll(cells=>cells.map(cell=>Number(cell.textContent?.match(/ORDER-(\d+)/)?.[1])));
+    const readBalances=async(count:number)=>{const values:string[]=[];for(let i=0;i<count;i++){await openRow(table.locator('tbody tr').nth(i),page);values.push(await field(page,lang==='bn'?'চলতি ব্যালেন্স (৳)':'Running balance (৳)').innerText());await closeRow(page);}return values;};
     expect(await ids()).toEqual(expected.slice(0,10));
-    const balances=await table.locator('tbody [data-column-key="financialBalance"]').allTextContents();
+    const balances=await readBalances(10);
     await panel.getByRole('button',{name:words.next,exact:true}).click();
     await expect(table.locator('tbody tr')).toHaveCount(5);
     expect(await ids()).toEqual(expected.slice(10));
     await panel.getByLabel(words.size).selectOption('20');
     await expect(table.locator('tbody tr')).toHaveCount(15);
     expect(await ids()).toEqual(expected);
-    expect((await table.locator('tbody [data-column-key="financialBalance"]').allTextContents()).slice(0,10)).toEqual(balances);
+    expect(await readBalances(10)).toEqual(balances);
     await panel.getByRole('button',{name:words.filter,exact:true}).click();
     await panel.getByRole('combobox',{name:words.year}).selectOption('2025-2026');
     await expect(table.locator('tbody tr')).toHaveCount(12);
@@ -176,7 +203,7 @@ test('WS03 TL-12 chronological sorting, equal times, filtering, pagination and r
     await panel.getByRole('button',{name:words.lifecycle,exact:true}).click();
     const life=panel.getByTestId('event-ledger-table');
     await expect(life.locator('tbody tr')).toHaveCount(3);
-    const titles=await life.locator('tbody [data-column-key="event"] button').allTextContents();
+    const titles=await life.locator('tbody [data-column-key="payment"]').allTextContents();
     expect(titles.map(v=>Number(v.match(/Recorded-only (\d)/)?.[1]))).toEqual([1,0,2]);
     await page.reload();
     await expect(table.locator('tbody tr')).toHaveCount(10);

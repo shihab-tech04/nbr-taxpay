@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEMO_USERS, DEMO_USER_IDS } from '../src/data/demoUsers';
 import { MASTER_PAYMENT_HEADS } from '../src/data/paymentHeads';
-import { TAXPAYER_PROFILE_FIELD_ORDER } from '../src/contracts/taxpayerProfileFieldLayout';
+import { TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER } from '../src/contracts/taxpayerProfileFieldLayout';
 import { BENEFICIARY_TAGS, BENEFICIARY_RELATIONS } from '../src/services/beneficiaryTags';
 
 /**
@@ -64,7 +64,7 @@ function createScenario(parentId: string, scenarioKind: Scenario['scenarioKind']
 }
 
 const users: User[] = DEMO_USER_IDS.map(id => DEMO_USERS[id]);
-const profileFields = TAXPAYER_PROFILE_FIELD_ORDER.map(([field]) => field);
+const profileFields = TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field]) => field);
 const profiles = users.map(user => ({
   accountId: user.id,
   fixtureScope: FIXTURE_SCOPE,

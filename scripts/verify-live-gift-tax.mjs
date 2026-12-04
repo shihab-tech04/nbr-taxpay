@@ -65,8 +65,7 @@ try{
         throw new Error('Mobile Gift Tax modal does not fill viewport: '+JSON.stringify(modalBox));
       }
       const roles=gift.getByTestId('gift-tax-declared-role');
-      await expect(roles.getByRole('radio',{name:bn?'দাতা':'Donor',exact:true})).toBeChecked();
-      await roles.getByRole('radio',{name:bn?'সহায়তাকারী':'Facilitator',exact:true}).check();
+      await expect(roles).toHaveCount(0);
       await expect(gift.getByTestId('gift-donee-section')).toHaveCount(0);
       await expect(gift.getByTestId('gift-tax-claim-exemption')).toHaveCount(0);
       const donor=gift.getByTestId('gift-donor-section');
@@ -98,6 +97,12 @@ try{
       await expect(gift.getByTestId('gift-rail-donee')).toContainText(bn?'বাবা':'Father');
       await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
       await expect(donee.getByTestId('gift-confirmed-donee')).toBeVisible();
+      for(const [party,tin] of [['donor','111*********'],['donee','222*********']]){
+        await expect(gift.getByTestId('gift-confirmed-name-'+party)).toHaveText(bn?'ই*** *':'U*** *');
+        await expect(gift.getByTestId('gift-masked-name-'+party)).toHaveText(bn?'ই*** *':'U*** *');
+        await expect(gift.getByTestId('gift-confirmed-'+party)).toContainText(tin);
+      }
+      await expect(gift.locator('.taxpay-modal__title')).toHaveText(bn?'দানকর':'Gift tax');
       // Guard against the previously observed gap between confirmed identities.
       const editor=gift.getByTestId('gift-tax-entry-form').locator('.gift-tax-main');
       await expect(editor).toHaveCSS('display','flex');
@@ -189,7 +194,7 @@ try{
       await expect(slabTotals).toBeHidden();
       await expect(details.locator('#gift-tax-description')).toHaveCount(0);
       await expect(details.locator('#gift-tax-remarks')).toHaveCount(0);
-      const nextPayer=gift.getByRole('button',{name:bn?'সহায়তাকারীর তথ্যে এগিয়ে যান':'Continue to Facilitator Details'});
+      const nextPayer=gift.getByRole('button',{name:bn?'পরিশোধকারীর তথ্যে এগিয়ে যান':'Continue to Payer Details'});
       await nextPayer.click();
       await expect(details.locator('#gift-tax-date')).toBeFocused();
       await expect(details.locator('#gift-tax-date')).toHaveAttribute('aria-invalid','true');
@@ -198,6 +203,12 @@ try{
       await nextPayer.click();
       const payer=gift.getByTestId('gift-tax-payer-stage');
       await expect(payer).toBeVisible();
+      await expect(roles.getByRole('radio',{name:bn?'দাতা':'Donor',exact:true})).toBeChecked();
+      await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('111111111111');
+      await expect(payer.locator('#gift-review-payer-tin')).toHaveAttribute('readonly','');
+      await roles.getByRole('radio',{name:bn?'সহায়তাকারী':'Facilitator',exact:true}).check();
+      await expect(payer.locator('#gift-review-payer-name')).toBeEditable();
+      await expect(payer.locator('#gift-review-payer-name')).toHaveValue('');
       await payer.locator('#gift-review-payer-name').fill('Sample Payer');
       await payer.locator('#gift-review-phone').fill('01712345678');
       await payer.locator('#gift-review-email').fill('sample@example.com');
@@ -246,8 +257,10 @@ try{
       await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'ইউজার 2':'User 2');
       await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
       await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
-      await expect(review.getByTestId('gift-preview-zone')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
-      await expect(review.getByTestId('gift-preview-circle')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
+      // The User 1 sample alias has no exact registration row, so the approved
+      // shared fictional catalogue supplies its display-only jurisdiction.
+      await expect(review.getByTestId('gift-preview-zone')).toHaveText('Taxes Zone 1');
+      await expect(review.getByTestId('gift-preview-circle')).toHaveText('circle-1');
       await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
       await expect(review.getByTestId('gift-preview-date')).toHaveText('2025-01-15');
       await expect(review.getByTestId('gift-preview-gift-amount')).toHaveText(money(2500000));
@@ -256,14 +269,20 @@ try{
       await expect(review.getByTestId('gift-preview-taxable')).toHaveText(money(2480000));
       await expect(review.getByTestId('gift-preview-payable')).toHaveText(money(272000));
       await expect(review.getByTestId('gift-tax-slab-breakdown')).toHaveCount(0);
-      await expect(review.getByRole('heading',{name:bn?'সহায়তাকারীর তথ্য':'Facilitator Details'})).toBeVisible();
+      await expect(review.getByRole('heading',{name:bn?'সহায়তাকারীর তথ্য':'Facilitator Information'})).toBeVisible();
       await expect(review.locator('input,textarea')).toHaveCount(0);
       await expect(review).toContainText('Gift Tax production UX acceptance only');
       await expect(review.locator('.gift-tax-approved-table')).not.toContainText('111111111111');
       await expect(review.locator('.unified-taxpayer-workspace__rail')).toHaveCount(0);
       await gift.getByRole('button',{name:bn?'দানের তথ্য সম্পাদনা':'Edit gift information'}).click();
       await gift.locator('#gift-tax-date').fill('2025-07-01');
+      await expect(gift.getByTestId('gift-tax-payment-summary').getByTestId('gift-details-assessment-year')).toBeVisible();
+      await expect(gift.locator('.gift-tax-main').getByTestId('gift-details-assessment-year')).toHaveCount(0);
       await gift.locator('#gift-tax-amount').fill('4520000');
+      await gift.getByRole('button',{name:bn?'সহায়তাকারীর তথ্যে এগিয়ে যান':'Continue to Facilitator Details'}).click();
+      await expect(payer).toBeVisible();
+      await expect(payer.locator('#gift-review-payer-name')).toHaveValue('Sample Payer');
+      await expect(payer.locator('#gift-tax-final-remarks')).toHaveValue('Gift Tax production UX acceptance only');
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
       await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2026-27');
       await expect(review.getByTestId('gift-preview-rates')).toHaveText(bn?'৫% / ১০% / ১৫% / ২০%':'5% / 10% / 15% / 20%');
@@ -271,6 +290,10 @@ try{
       await gift.getByRole('button',{name:bn?'দানের তথ্য সম্পাদনা':'Edit gift information'}).click();
       await gift.locator('#gift-tax-date').fill('2025-01-15');
       await gift.locator('#gift-tax-amount').fill('2500000');
+      await gift.getByRole('button',{name:bn?'সহায়তাকারীর তথ্যে এগিয়ে যান':'Continue to Facilitator Details'}).click();
+      await expect(payer).toBeVisible();
+      await expect(payer.locator('#gift-review-payer-name')).toHaveValue('Sample Payer');
+      await expect(payer.locator('#gift-tax-final-remarks')).toHaveValue('Gift Tax production UX acceptance only');
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
       await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
       await expect(review.getByTestId('gift-preview-payable')).toHaveText(money(272000));
@@ -487,47 +510,67 @@ try{
       await accountPage.getByRole('option',{name:bn?'বাবা':'Father',exact:true}).click();
       await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
     };
-    const details=async()=>{
+    const details=async(role)=>{
       await gift.getByRole('button',{name:bn?'দান ও করের তথ্যে এগিয়ে যান':'Continue to Gift & Tax Information'}).click();
       await gift.locator('#gift-tax-date').fill('2025-01-15');
       await gift.locator('#gift-tax-amount').fill('2500000');
       await gift.locator('.taxpay-modal__footer .tax-service-choice__continue').click();
       const payer=gift.getByTestId('gift-tax-payer-stage');
       const review=gift.getByTestId('gift-tax-review');
-      await expect(payer.or(review)).toBeVisible();
-      if(await payer.isVisible()){
+      await expect(payer).toBeVisible();
+      await expect(roles.getByRole('radio',{name:bn?'দাতা':'Donor',exact:true})).toBeChecked();
+      if(role==='facilitator'){
+        await expect(payer.getByTestId('gift-tax-donor-role-mismatch')).toBeVisible();
+        await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('333333333333');
+        await roles.getByRole('radio',{name:bn?'সহায়তাকারী':'Facilitator',exact:true}).check();
+        await expect(payer.getByTestId('gift-tax-donor-role-mismatch')).toHaveCount(0);
+        await expect(payer.locator('#gift-review-payer-name')).toBeEditable();
+        await expect(payer.locator('#gift-review-payer-name')).toHaveValue('');
+        await expect(payer.locator('#gift-review-phone')).toBeEditable();
+        await expect(payer.locator('#gift-review-email')).toBeEditable();
+        await payer.locator('#gift-review-payer-name').fill('Sample Facilitator');
+        await payer.locator('#gift-review-email').fill('facilitator@example.test');
+      }else{
+        await expect(payer.getByTestId('gift-tax-donor-role-mismatch')).toHaveCount(0);
         await expect(payer.locator('#gift-review-payer-tin')).toHaveValue('111111111111');
         await expect(payer.locator('#gift-review-payer-tin')).toHaveAttribute('readonly','');
         await expect(payer.locator('#gift-review-payer-name')).toHaveAttribute('readonly','');
-        const phone=payer.locator('#gift-review-phone');
-        if(!/^01[3-9]\d{8}$/.test(await phone.inputValue()))await phone.fill('01712345678');
-        await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
       }
+      const phone=payer.locator('#gift-review-phone');
+      if(!/^01[3-9]\d{8}$/.test(await phone.inputValue()))await phone.fill('01712345678');
+      await payer.locator('#gift-tax-final-remarks').fill('Hosted fictional Gift Tax role acceptance');
+      await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to Final Preview'}).click();
       await expect(review).toBeVisible();
       await expect(review.locator('input,textarea')).toHaveCount(0);
       return review;
     };
-    await expect(roles.getByRole('radio',{name:bn?'দাতা':'Donor',exact:true})).toBeChecked();
+    await expect(roles).toHaveCount(0);
     await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
     await expect(donor.locator('#gift-donor-tin')).toHaveCount(0);
     await addDonee();
-    const review=await details();
+    const review=await details('donor');
     await expect(review.getByTestId('gift-role-preview')).toHaveText(bn?'দাতা':'Donor');
     await expect(review.getByTestId('gift-preview-donor')).toContainText('111*********');
     await expect(review.getByTestId('gift-preview-payable')).toContainText(bn?'২,৭২,০০০':'2,72,000');
     await gift.getByRole('button',{name:bn?'দাতা / গ্রহীতা':'Donor / Donee',exact:true}).click();
-    await roles.getByRole('radio',{name:bn?'সহায়তাকারী':'Facilitator',exact:true}).check();
+    await expect(roles).toHaveCount(0);
+    await donor.getByRole('button',{name:bn?'পরিবর্তন করুন':'Change',exact:true}).click();
     await expect(donee).toHaveCount(0);
     await donor.locator('#gift-donor-tin').fill('333333333333');
     await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/}).click();
     await donor.getByRole('button',{name:bn?'দাতা যোগ করুন':'Add Donor'}).click();
     if(!(await donee.getByTestId('gift-confirmed-donee').count()))await addDonee();
-    const facilitated=await details();
+    const facilitated=await details('facilitator');
     await expect(facilitated.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
     await expect(facilitated.getByTestId('gift-preview-donor')).toContainText('333*********');
-    await expect(facilitated.getByTestId('gift-preview-zone')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
-    await expect(facilitated.getByTestId('gift-preview-circle')).toHaveText(bn?'যাচাই হয়নি':'Not verified');
-    await expect(facilitated.getByRole('heading',{name:bn?'সহায়তাকারীর তথ্য':'Facilitator Details'})).toBeVisible();
+    // The User 3 sample alias likewise resolves through the shared fixture catalogue.
+    await expect(facilitated.getByTestId('gift-preview-zone')).toHaveText('Taxes Zone 3');
+    await expect(facilitated.getByTestId('gift-preview-circle')).toHaveText('circle-3');
+    await expect(facilitated.getByTestId('gift-preview-donee')).toContainText('222*********');
+    await expect(facilitated.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
+    await expect(facilitated).toContainText('Sample Facilitator');
+    await expect(facilitated).toContainText('Hosted fictional Gift Tax role acceptance');
+    await expect(facilitated.getByRole('heading',{name:bn?'সহায়তাকারীর তথ্য':'Facilitator Information'})).toBeVisible();
     expect(writes,'Read-only Gift Tax role acceptance must never submit a payment').toEqual([]);
     console.log('PASS: hosted fictional signed-in donor auto identity, distinct facilitator donor, owner-bound payer and read-only preview');
   }finally{

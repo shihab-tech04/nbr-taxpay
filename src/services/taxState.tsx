@@ -17,7 +17,7 @@ import {useAccountIdentity} from './accountIdentity';
 import {readBrowserLanguage,saveBrowserLanguage,saveAccountViewPreference,validSavedLanguage} from './accountViewPreferences';
 import {recordAccountActivity} from './accountActivity';
 import {activePreviewSession,signInPreviewProfile,clearPreviewSession,savePreviewSetting,flushPreviewSettings,pendingPreviewLanguage} from './previewAccountSession';
-import { publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, validRoute, writeRouteContext } from './routeContract';
+import { publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, standardNavigationRoute, validRoute, writeRouteContext } from './routeContract';
 import { 
   DEMO_TAXPAYERS, 
   INITIAL_RECEIPTS, 
@@ -259,10 +259,10 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
   const navigate = (requestedRoute: string, params: Record<string, any> = {}) => {
     setPaymentServiceChoiceOpen(false);
-    const route = validRoute(requestedRoute);
+    const route = standardNavigationRoute(requestedRoute);
     if (route !== 'beneficiaries') setPendingBeneficiarySave(null);
     if(accountUser?.id&&route!==currentRoute&&
-       !['landing','office_login','taxpayer_login'].includes(route))
+       requestedRoute !== 'landing' && !['office_login','taxpayer_login'].includes(route))
       void recordAccountActivity(accountUser.id,'PAGE_OPENED',route).catch(()=>undefined);
     setCurrentRoute(route);
     setRouteParams(params);
@@ -271,7 +271,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     next.searchParams.set('action', route);
     writeRouteContext(route, params, next.searchParams);
     // Legacy sample deep-link state must not survive entry to real account access.
-    if (route === 'secure_workspace' || route === 'office_login' || route === 'taxpayer_login' || route === 'landing') {
+    if (route === 'secure_workspace' || route === 'office_login' || route === 'taxpayer_login' || route === 'home-2') {
       next.searchParams.delete('demoUser');
       if (legacyDemoUser) {
         setLegacyDemoUser(null);
@@ -284,7 +284,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setUserRole('GUEST');
       }
     }
-    const sampleRole = sampleJourneysEnabled && !previewAccount && sampleTaxpayerRoles.includes(userRoleRef.current) && route !== 'landing' && route !== 'office_login' && route !== 'taxpayer_login' && route !== 'secure_workspace'
+    const sampleRole = sampleJourneysEnabled && !previewAccount && sampleTaxpayerRoles.includes(userRoleRef.current) && route !== 'home-2' && route !== 'office_login' && route !== 'taxpayer_login' && route !== 'secure_workspace'
       ? {taxpaySampleRole: userRoleRef.current} : {};
     const historyEntry = {taxpayRoute: route, taxpayParams: params, ...sampleRole};
     if (next.href !== window.location.href) window.history.pushState(historyEntry, '', next);
@@ -363,7 +363,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // still being saved. A failed write keeps this session available to retry.
     if(import.meta.env?.VITE_SUPABASE_DISABLED!=='true')await flushPreviewSettings();
     clearPreviewAccount();
-    navigate('landing');
+    navigate('home-2');
   };
 
   const selectReceipt = (id: string | null) => {

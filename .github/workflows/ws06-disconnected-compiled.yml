@@ -1,0 +1,108 @@
+name: WS06 compiled disconnected demo acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ws06-disconnected-compiled.yml'
+      - 'playwright.disconnected-production.config.ts'
+      - 'src/**'
+      - 'tests/e2e/disconnected-*.spec.ts'
+      - 'tests/e2e/taxpayer-login-popup.spec.ts'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'vite.disconnected-production.config.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ws06-disconnected-compiled-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compiled-demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      GITHUB_PAGES: 'false'
+      VITE_SUPABASE_DISABLED: 'true'
+      VITE_SUPABASE_URL: ''
+      VITE_SUPABASE_PUBLISHABLE_KEY: ''
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: taxpay-pw-shell-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-v1
+      - run: npx playwright install chromium --only-shell
+      - name: Build the isolated root-origin demo (no hosted backend)
+        run: |
+          npm run build -- --config vite.disconnected-production.config.ts
+          test -s dist/index.html
+          if grep -Eq '/src/main.tsx|/nbr-taxpay/assets/' dist/index.html; then
+            echo 'FAIL: non-production or shared-origin asset path'; exit 1
+          fi
+          # The SDK can contain a bare publishable-key type prefix without key material.
+          # Reject actual publishable key content, all secret/role markers and hosted project URLs.
+          if grep -REq 'sb_secret_|service_role' dist/assets; then
+            echo 'FAIL: forbidden privileged credential marker in compiled bundle'
+            grep -REl 'sb_secret_|service_role' dist/assets || true
+            exit 1
+          fi
+          if grep -REq 'sb_publishable_[A-Za-z0-9_-]+' dist/assets; then
+            echo 'FAIL: publishable credential material in disconnected bundle'; exit 1
+          fi
+          if grep -REq 'https?://[a-z0-9]{20}\.supabase\.(co|in)' dist/assets; then
+            echo 'FAIL: hosted project endpoint in disconnected bundle'; exit 1
+          fi
+          echo 'PASS: compiled demo contains no hosted project endpoint or credential material'
+      - name: Verify compiled recipient certificate, correction and dashboard contracts
+        run: >-
+          npx playwright test --config playwright.disconnected-production.config.ts
+          disconnected-recipient-popup.spec.ts
+          disconnected-recipient-correction.spec.ts
+          disconnected-recipient-dashboard-activity.spec.ts
+          --project=desktop-1280 --project=mobile-320 --project=mobile-375 --workers=1
+      - name: Verify compiled UI login, validation and session recovery
+        env:
+          WS06_COMPILED_DEMO: 'true'
+        run: >-
+          npx playwright test --config playwright.disconnected-production.config.ts
+          taxpayer-login-popup.spec.ts
+          --grep 'refresh keeps selected preview identity|empty and mismatched passwords'
+          --project=desktop-1280 --workers=1
+      - name: Stamp tested bundle and create checksum
+        run: |
+          printf '{"sourceCommit":"%s","sourceTree":"%s","backend":"disabled","originRequirement":"isolated"}\n' "$(git rev-parse HEAD)" "$(git rev-parse 'HEAD^{tree}')" > dist/disconnected-release-provenance.json
+          tar -czf disconnected-demo-dist.tar.gz -C dist .
+          sha256sum disconnected-demo-dist.tar.gz > disconnected-demo-dist.sha256
+          sha256sum -c disconnected-demo-dist.sha256
+      - name: Retain tested static demo package (not a deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws06-disconnected-demo-tested-${{ github.sha }}
+          path: |
+            disconnected-demo-dist.tar.gz
+            disconnected-demo-dist.sha256
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain browser acceptance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws06-disconnected-compiled-evidence-${{ github.sha }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

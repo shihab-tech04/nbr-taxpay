@@ -66,7 +66,7 @@ export function GiftTaxPaymentResult({
     :officialProof?t('Payment confirmed','পেমেন্ট নিশ্চিত')
     :t('Payment not started','পেমেন্ট শুরু হয়নি');
   const resultText=simulatedSuccess
-    ?(signedIn ? t('Simulated payment recorded in Taxpayer SQL and mirrored to Office. No money, official challan or donor tax credit was created.', 'করদাতার SQL-এ নমুনা পেমেন্ট সংরক্ষিত এবং অফিসে সিঙ্ক হয়েছে। কোনো টাকা, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।') : t('Sample payment record saved in this browser; settlement is not verified. No money, official challan or donor tax credit was created.',
+    ?(receipt?.paymentTransactionId ? t('Simulated payment recorded in Taxpayer SQL and mirrored to Office. No money, official challan or donor tax credit was created.', 'করদাতার SQL-এ নমুনা পেমেন্ট সংরক্ষিত এবং অফিসে সিঙ্ক হয়েছে। কোনো টাকা, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।') : t('Sample payment record saved in this browser; settlement is not verified. No money, official challan or donor tax credit was created.',
       'এই ব্রাউজারে নমুনা পেমেন্ট রেকর্ড সংরক্ষিত; নিষ্পত্তি যাচাই হয়নি। কোনো টাকা, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।'))
     :noTax?t('This review calculates zero Gift Tax. No payment was initiated and no money was charged.',
       'এই হিসাবে দানকর শূন্য। কোনো পেমেন্ট শুরু হয়নি এবং অর্থ কাটা হয়নি।')
@@ -196,7 +196,7 @@ export function GiftTaxPaymentResult({
             {t('Continue without Login','সাইন ইন ছাড়াই চালিয়ে যান')}
           </button>
         </div>
-        <p>{t('This is a browser-local Gift Tax simulation and is not automatically linked to an account.',
+        <p>{receipt?.paymentTransactionId?t('This simulated payment is saved for your current guest session and is not automatically linked to an account.','এই নমুনা পেমেন্ট বর্তমান অতিথি সেশনে সংরক্ষিত; কোনো অ্যাকাউন্টের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।'):t('This is a browser-local Gift Tax simulation and is not automatically linked to an account.',
           'এটি ব্রাউজারে সংরক্ষিত দানকরের নমুনা; কোনো অ্যাকাউন্টের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।')}</p>
       </aside>}
       {simulatedSuccess&&<div className="gift-tax-result-edit no-print">

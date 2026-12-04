@@ -49,10 +49,10 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
           <input type="checkbox" className="shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
             checked={claimRequested} onChange={e=>onClaimChange(e.target.checked)}
             aria-controls={mode==='both'?'gift-tax-exemption-conditions':undefined}/>
-          <span>{t('Claim Exemption','অব্যাহতি দাবি করুন')}{mode==='exemption'&&canConfirm&&<small className="block text-xs">{eligibility==='full_sibling_required'?t('I declare the donee is the donor’s full sibling (sample only).','ঘোষণা করছি গ্রহীতা দাতার আপন ভাই বা বোন (শুধু নমুনা)।'):t('I declare the selected donor–donee relationship is true (sample only).','ঘোষণা করছি নির্বাচিত দাতা–গ্রহীতার সম্পর্ক সত্য (শুধু নমুনা)।')}</small>}</span>
+          <span>{t('Claim exemption','অব্যাহতি দাবি করুন')}{mode==='exemption'&&canConfirm&&<small className="block text-xs">{eligibility==='full_sibling_required'?t('I declare the donee is the donor’s full sibling (sample only).','ঘোষণা করছি গ্রহীতা দাতার আপন ভাই বা বোন (শুধু নমুনা)।'):t('I declare the selected donor–donee relationship is true (sample only).','ঘোষণা করছি নির্বাচিত দাতা–গ্রহীতার সম্পর্ক সত্য (শুধু নমুনা)।')}</small>}</span>
         </label>
         <PaymentHeadLawInfo language={language} information={{
-          label:t('Claim Exemption','অব্যাহতি দাবি করুন'),
+          label:t('Claim exemption','অব্যাহতি দাবি করুন'),
           title:t('Exemption conditions','অব্যাহতির শর্তাবলি'),
           content:<>          <span className="block mt-2 space-y-2">
             <span className="block">• {t('The donor and donee must have the qualifying relationship in section 4(1)(h): parent, child, spouse, or full brother or sister.','ধারা ৪(১)(জ) অনুযায়ী দাতা ও গ্রহীতার সম্পর্ক পিতা-মাতা, সন্তান, স্বামী-স্ত্রী অথবা আপন ভাই বা বোন হতে হবে।')}</span>

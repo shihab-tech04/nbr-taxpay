@@ -280,7 +280,7 @@ test('Existing Travel Tax banner still provides journey, passenger and payment v
   await fillTravelDetails(travel);
   await expect(travel.locator('.travel-flow__total')).toContainText('1,000');
   await travel.getByRole('button', { name: 'Continue to review' }).click();
-  await expect(travel.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(travel.locator('.taxpay-modal__title')).toHaveText('Final preview');
   await expect(travel.getByRole('button', { name: 'Make Payment' })).toBeVisible();
   await expect(travel.getByTestId('travel-payment-channel-screen')).toHaveCount(0);
   await expect(travel.getByTestId('travel-preview-receipt-contact')).toBeVisible();

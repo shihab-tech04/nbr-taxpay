@@ -24,14 +24,14 @@ test('public hero opens receipt lookup and its Travel Tax banner starts the jour
  await page.goto('/?action=landing');
  await openTravelTaxFromBanner(page);
  const travel=page.getByRole('dialog',{name:'Travel tax'});
- await expect(travel.locator('.taxpay-modal__title')).toHaveText('Passenger Information');
+ await expect(travel.locator('.taxpay-modal__title')).toHaveText('Passenger information');
  await expect(travel.locator('.public-service-dialog__notice')).toHaveCount(0);
  await expect(travel.getByText('Rates and exemptions are not verified.',{exact:false})).toHaveCount(0);
  await expect(travel.locator('.travel-flow__summary')).toBeHidden();
  await fillTravelDetails(travel);
  await expect(travel.getByRole('heading',{name:'Payment calculation'})).toBeVisible();
  await travel.getByRole('button',{name:'Continue to review'}).click();
- await expect(travel.getByRole('heading',{name:'Final Preview'})).toBeVisible();
+ await expect(travel.getByRole('heading',{name:'Final preview'})).toBeVisible();
  // Receipt contact is required in the final preview, not the passenger form.
  await travel.locator('#travel-mobile').fill('01712345678');
   await travel.getByRole('button',{name:'Make Payment'}).click();
@@ -100,7 +100,7 @@ test('Help Center typography and interactions remain usable at each viewport', a
   await expect(guide.getByRole('button', { name: 'Back to home' })).toHaveCount(0);
   const homeLink = page.locator('.public-home-nav a').filter({ hasText: 'Home' });
   await expect(homeLink).toHaveCount(1);
-  await expect(homeLink).toHaveAttribute('href', /\/$/);
+  await expect(homeLink).toHaveAttribute('href', /action=home-2(?:&|$)/);
 
   const fontSizes = await guide.evaluate(element => {
     const selectors = [
@@ -396,7 +396,7 @@ test('Travel Tax modal has a top-right close and one fixed workflow action foote
   const body=modal.locator('.taxpay-modal__body');
   const footer=modal.locator('.taxpay-modal__footer');
   const closeIcon=header.getByRole('button',{name:'Close modal'});
-  await expect(header.getByRole('heading',{name:'Passenger Information',level:2})).toBeVisible();
+  await expect(header.getByRole('heading',{name:'Passenger information',level:2})).toBeVisible();
   await expect(closeIcon).toBeVisible();
   await expect(header).toHaveCSS('border-bottom-style','solid');
   await expect(footer).toHaveCSS('border-top-style','solid');
@@ -429,7 +429,7 @@ test('travel tax uses same modal header/body/footer without changing its flow',a
   await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const modal=page.getByRole('dialog',{name:'Travel tax'});
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Passenger Information');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Passenger information');
   await expect(modal.locator('.taxpay-modal__header')).toHaveCSS('border-bottom-style','solid');
   await expect(modal.locator('.taxpay-modal__footer')).toHaveCSS('border-top-style','solid');
   await expect(modal.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow','1');
@@ -549,7 +549,7 @@ test('Travel Tax displays only two mode cards without fixed prices and calculate
   await expect(routes).not.toContainText('1,000');
   await expect(summary.locator('.travel-flow__total')).toContainText('1,000');
   await modal.getByRole('button',{name:'Continue to review'}).click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
 });
 
 test('Travel Tax Bengali passenger tabs remain accessible at 320px',async({page},info)=>{

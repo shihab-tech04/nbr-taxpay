@@ -12,6 +12,9 @@ import type {ChallanReceipt} from '../types/tax';
 
 export interface GiftTaxPaymentInput {
   donor: {tin: string; name: string};
+  /** Display-only source for the selected fictional donor's preview jurisdiction.
+   * Omitted by older recovery records; never authorizes a payment or changes SQL. */
+  donorJurisdiction?: {zone:string|null;circle:string|null;range:string|null;source:'DEMO_FIXTURE'|'REGISTRATION'|'UNAVAILABLE'};
   donee: {
     tin: string;
     name: string;

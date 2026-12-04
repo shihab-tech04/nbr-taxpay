@@ -1130,10 +1130,11 @@ test('F-063 saved beneficiaries persist across owners sessions and resist cross-
     // Sign A out in its original browser, then switch that same browser to B.
     // No stale A row may survive the session boundary.
     await ownerAPage.goto('/?action=account_profile');
-    const signOut = ownerAPage.getByRole('button', { name: /Sign out|সাইন আউট/ }).last();
+    const signOut = ownerAPage.getByRole('button', { name: /Logout|লগআউট/ }).last();
     await expect(signOut).toBeVisible();
     await signOut.click();
-    await expect(ownerAPage).toHaveURL(/(?:[?&]action=landing|\/$)/);
+    await expect(ownerAPage).toHaveURL(/(?:[?&]action=home-2|\/$)/);
+    await expect(ownerAPage.getByTestId('home2-root')).toBeVisible();
     await expect.poll(() => ownerAPage.evaluate(() => localStorage.getItem('sb-nbr-taxpay-test-auth-token'))).toBeNull();
     await expect(ownerAPage.getByText(displayName, { exact: false })).toHaveCount(0);
     const switchedBSession = await signIn(ownerB);

@@ -89,7 +89,7 @@ const I18N = {
     retry: 'Retry', markRead: 'Mark all as viewed', viewed: 'Viewed', new: 'New', draft: 'Draft saved',
     draftCaption: 'No payment made.', settingsSaved: 'Preferences saved to your application account.',
     readSaved: 'Notification viewing status saved to your account.', saveFailed: 'Could not save. Please retry.',
-    logout: 'Sign out', logoutFailed: 'Sign-out failed. Your account may still be signed in.',
+    logout: 'Logout', logoutFailed: 'Sign-out failed. Your account may still be signed in.',
     loggedOut: 'Signed out of this browser session.', accountAccess: 'Account sign-in', exitDemo: 'Exit workspace',
     english: 'English', bangla: 'বাংলা', off: 'In-app notifications are turned off in this account. You can enable them under Profile settings.',
     consent: 'Changes apply to this account only.'
@@ -116,7 +116,7 @@ const I18N = {
     retry: 'আবার চেষ্টা', markRead: 'সবগুলো দেখা হয়েছে', viewed: 'দেখা', new: 'নতুন', draft: 'খসড়া সংরক্ষিত',
     draftCaption: 'কোনো পেমেন্ট হয়নি।', settingsSaved: 'অ্যাপ অ্যাকাউন্টে পছন্দ সংরক্ষিত হয়েছে।',
     readSaved: 'অ্যাকাউন্টে বিজ্ঞপ্তি দেখার অবস্থা সংরক্ষিত হয়েছে।', saveFailed: 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।',
-    logout: 'সাইন আউট', logoutFailed: 'সাইন আউট ব্যর্থ। অ্যাকাউন্ট এখনো খোলা থাকতে পারে।',
+    logout: 'লগআউট', logoutFailed: 'সাইন আউট ব্যর্থ। অ্যাকাউন্ট এখনো খোলা থাকতে পারে।',
     loggedOut: 'এই ব্রাউজার থেকে সাইন আউট হয়েছে।', accountAccess: 'অ্যাকাউন্টে প্রবেশ', exitDemo: 'ওয়ার্কস্পেস থেকে বের হন',
     english: 'English', bangla: 'বাংলা', off: 'এই অ্যাকাউন্টে ইন-অ্যাপ বিজ্ঞপ্তি বন্ধ। প্রোফাইল সেটিংস থেকে চালু করতে পারবেন।',
     consent: 'পরিবর্তন শুধু এই অ্যাকাউন্টের জন্য।'
@@ -299,7 +299,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
       if(currentUidRef.current && !isCurrentUid(requestUid))return;
       if (!result.ok) throw new Error(result.error);
       setNoticeSnapshot(null); setUserRole('GUEST'); setFeedback({error:false,content:t.loggedOut});
-      navigate('landing');
+      navigate('home-2');
     } catch {
       if(!currentUidRef.current || isCurrentUid(requestUid))
         setFeedback({error:true,content:t.logoutFailed});
@@ -392,7 +392,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
             <div className="taxpayer-account-actions">
               {!previewAccount && <button type="button" onClick={() => navigate('taxpayer_login')}>{t.accountAccess}</button>}
               {sampleOnly && <button type="button" className="taxpayer-account-secondary" disabled={previewSigningOut} onClick={async () => {
-                if (!previewAccount) { setUserRole('GUEST'); navigate('landing'); return; }
+                if (!previewAccount) { setUserRole('GUEST'); navigate('home-2'); return; }
                 setPreviewSigningOut(true);
                 setFeedback(null);
                 try { await logoutPreviewAccount(); }
