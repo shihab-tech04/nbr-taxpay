@@ -84,7 +84,7 @@ test('history recipient prefill is cleared if the signed-in payer changes before
   await expect(history).toBeVisible();
   await history.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
   const receipt=page.getByRole('dialog',{name:'Payment Certificate'});
-  await receipt.getByRole('button',{name:'Save Beneficiary',exact:true}).click();
+  await receipt.getByRole('button',{name:'Save beneficiary',exact:true}).click();
   const entry=page.getByRole('dialog',{name:'Beneficiary entry'});
   await expect(entry.locator('#beneficiary-tin')).toHaveValue('012345678901');
 
@@ -117,7 +117,7 @@ for(const language of ['en','bn'] as const){
     await history.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
     const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
     await expect(receipt).toBeVisible();
-    const saveLabel=language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save Beneficiary';
+    const saveLabel=language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save beneficiary';
     await receipt.getByRole('button',{name:saveLabel,exact:true}).click();
 
     expect(new URL(page.url()).searchParams.has('012345678901')).toBe(false);
@@ -223,7 +223,7 @@ for(const language of ['en','bn'] as const){
       await history.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
       const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       await expect(receipt).toBeVisible();
-      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save Beneficiary',exact:true}).click();
+      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save beneficiary',exact:true}).click();
       const entry=page.getByRole('dialog',{name:language==='bn'?'উপকারভোগী যোগ':'Beneficiary entry'});
       await expect(entry.locator('#beneficiary-tin')).toHaveValue('012345678901');
       await expect(entry.locator('#beneficiary-name')).toHaveValue('Beneficiary A');
@@ -449,7 +449,7 @@ for(const language of ['en','bn'] as const){
       const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       await expect(receipt).toContainText(recipientTin);
       await expect(receipt).toContainText(selfTin);
-      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save Beneficiary',exact:true}).click();
+      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save beneficiary',exact:true}).click();
       const entry=page.getByRole('dialog',{name:language==='bn'?'উপকারভোগী যোগ':'Beneficiary entry'});
       await expect(entry.locator('#beneficiary-tin')).toHaveValue(recipientTin);
       await expect(entry.locator('#beneficiary-name')).toHaveValue(recipientId);
