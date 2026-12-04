@@ -185,6 +185,7 @@ const MainRouter: React.FC = () => {
         return <PublicLanding key="home-2" home2 />;
       case 'landing':
       case 'taxpayer_login':
+        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />;
       case 'office_login':
         return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : routeParams.fromHome2 === true ? <PublicLanding key="home-2" home2 /> : <PublicLanding />;
       case 'user_guide':

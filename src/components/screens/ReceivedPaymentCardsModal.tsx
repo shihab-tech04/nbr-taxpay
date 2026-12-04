@@ -134,8 +134,8 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,on
           <span data-testid="received-payment-card-item-count">{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(card.rows.length)}{bn?'টি কর আইটেম':card.rows.length===1?' tax item':' tax items'}</span>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-taxpay-border pt-1.5">
-          <button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={busy} onClick={()=>chooseCase(card,'report')}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button>
-          <button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy} ref={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}} onClick={()=>{triggerId.current=card.paymentId;void open(card);}}>{tr('View Certificate','সনদ দেখুন')}</button>
+          <button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={busy} onClick={()=>chooseCase(card,'report')}>{tr('Report payment','পেমেন্ট রিপোর্ট করুন')}</button>
+          <button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy} ref={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}} onClick={()=>{triggerId.current=card.paymentId;void open(card);}}>{tr('View certificate','সনদ দেখুন')}</button>
         </div>
       </article>)}
     </div>:<div ref={content}>

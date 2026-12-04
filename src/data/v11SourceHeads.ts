@@ -79,9 +79,14 @@ export const formatSourceHeadSection = (code: string | undefined): string => {
     /^এসআরও/.test(normalized) ||
     /^sim-/i.test(normalized) ||
     /^\d+(?:-\d+)+$/.test(normalized) ||
-    /^\d{6,}$/.test(normalized)
+    /^\d{6,}$/.test(normalized) ||
+    /^\d+\.\d+$/.test(normalized)
   ) {
     return normalized;
   }
-  return 'Sec. ' + normalized;
+  const confirmedSectionRegex = /^(?:\d+[A-Za-z]*(?:\(.\))*)+$/;
+  if (confirmedSectionRegex.test(normalized)) {
+    return 'Sec. ' + normalized;
+  }
+  return normalized;
 };
