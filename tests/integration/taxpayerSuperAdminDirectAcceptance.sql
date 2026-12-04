@@ -244,8 +244,8 @@ BEGIN
  SELECT inquiry_id INTO v_inquiry FROM correction_bridge_test_state;
  cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL','messageId','90000000-0000-4000-8000-000000000021','requestId',v_inquiry,'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE','idempotencyKey','90000000-0000-4000-8000-000000000031','reason','Verified correction in disposable fixture','expectedReviewState','PENDING_OFFICER','occurredAt',now());
  BEGIN
-  PERFORM public.taxpay_correction_record_office_decision(cmd||'{"officerRole":"MAKER","action":"MAKER_ACKNOWLEDGE"}');
-  RAISE EXCEPTION 'TEST_UNEXPECTED_LEGACY_ACTION';
+  PERFORM public.taxpay_correction_record_office_decision(cmd||'{"officerRole":"MAKER","action":"APPROVE"}');
+  RAISE EXCEPTION 'TEST_UNEXPECTED_ROLE_ACTION_MISMATCH';
  EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'Invalid correction review action' THEN RAISE; END IF;
  END;
  got:=public.taxpay_correction_record_office_decision(cmd);

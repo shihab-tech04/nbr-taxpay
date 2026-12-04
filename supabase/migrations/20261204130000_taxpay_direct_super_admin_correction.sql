@@ -81,7 +81,13 @@ BEGIN
       'duplicate',true,'reviewState',v_previous.next_state);
   END IF;
 
-  IF v_role IS DISTINCT FROM 'SUPER_ADMIN' OR v_action NOT IN ('APPROVE','REJECT') THEN
+  IF NOT (
+       (v_role='MAKER' AND v_action='MAKER_ACKNOWLEDGE') OR
+       (v_role='REVIEWER' AND v_action='REVIEWER_VERIFY') OR
+       (v_role='APPROVER' AND v_action='APPROVER_CLOSE') OR
+       (v_role IN ('REVIEWER','APPROVER') AND v_action='REJECT') OR
+       (v_role='SUPER_ADMIN' AND v_action IN ('APPROVE','REJECT'))
+     ) THEN
     RAISE EXCEPTION 'Invalid correction review action';
   END IF;
 
@@ -93,10 +99,39 @@ BEGIN
     RAISE EXCEPTION 'Correction review state changed';
   END IF;
 
-  IF v_old_state NOT IN ('PENDING_OFFICER','MAKER_ACKNOWLEDGED','REVIEWER_VERIFIED') THEN
-    RAISE EXCEPTION 'Correction review sequence mismatch';
+  IF v_role='SUPER_ADMIN' THEN
+    IF v_old_state NOT IN ('PENDING_OFFICER','MAKER_ACKNOWLEDGED','REVIEWER_VERIFIED') THEN
+      RAISE EXCEPTION 'Correction review sequence mismatch';
+    END IF;
+    v_new_state := CASE v_action WHEN 'APPROVE' THEN 'APPROVED' ELSE 'REJECTED' END;
+  ELSE
+    v_new_state := CASE v_action
+      WHEN 'MAKER_ACKNOWLEDGE' THEN 'MAKER_ACKNOWLEDGED'
+      WHEN 'REVIEWER_VERIFY' THEN 'REVIEWER_VERIFIED'
+      WHEN 'APPROVER_CLOSE' THEN 'APPROVER_CLOSED'
+      ELSE 'REJECTED' END;
+    IF (v_action='MAKER_ACKNOWLEDGE' AND v_old_state<>'PENDING_OFFICER') OR
+       (v_action='REVIEWER_VERIFY' AND v_old_state<>'MAKER_ACKNOWLEDGED') OR
+       (v_action='APPROVER_CLOSE' AND v_old_state<>'REVIEWER_VERIFIED') OR
+       v_old_state IN ('APPROVER_CLOSED','APPROVED','REJECTED') THEN
+      RAISE EXCEPTION 'Correction review sequence mismatch';
+    END IF;
   END IF;
-  v_new_state := CASE v_action WHEN 'APPROVE' THEN 'APPROVED' ELSE 'REJECTED' END;
+
+  IF (v_action='REVIEWER_VERIFY' AND EXISTS (
+        SELECT 1 FROM public.taxpay_correction_review_decisions d
+        WHERE d.inquiry_id=v_inquiry AND d.action_code='MAKER_ACKNOWLEDGE'
+          AND d.officer_uid=v_actor)) OR
+     (v_action='APPROVER_CLOSE' AND EXISTS (
+        SELECT 1 FROM public.taxpay_correction_review_decisions d
+        WHERE d.inquiry_id=v_inquiry
+          AND d.action_code IN ('MAKER_ACKNOWLEDGE','REVIEWER_VERIFY')
+          AND d.officer_uid=v_actor)) OR
+     (v_action IN ('APPROVE','REJECT') AND EXISTS (
+        SELECT 1 FROM public.taxpay_correction_review_decisions d
+        WHERE d.inquiry_id=v_inquiry AND d.officer_uid=v_actor)) THEN
+    RAISE EXCEPTION 'Correction reviewers must be separate officers';
+  END IF;
 
   INSERT INTO public.taxpay_correction_review_decisions(
     message_id,inquiry_id,idempotency_key,payload_fingerprint,officer_uid,
@@ -139,20 +174,42 @@ begin
    if v_prior.command is distinct from p_command then raise exception 'DEMO_CORRECTION_DECISION_CONFLICT'; end if;
    return jsonb_build_object('messageId',v_message,'stored',true,'reviewState',v_prior.resulting_state);
  end if;
- -- Historic decisions replay above. A new ordinary decision is never a report.
+ -- Reports retain their dedicated Super Admin route. Ordinary corrections keep
+ -- the existing three-officer workflow and also accept the explicit direct decision.
+ if v_row.case_kind='UNSOLICITED_PAYMENT_REPORT' then
+   raise exception 'REPORT_REQUIRES_SUPER_ADMIN';
+ end if;
  if v_row.case_kind is distinct from 'CORRECTION_REVIEW' or p_command->>'sourceProject' is distinct from 'v2' then
    raise exception 'INVALID_OFFICE_CORRECTION_COMMAND';
  end if;
- if v_role is distinct from 'SUPER_ADMIN' or v_actor is distinct from 'a05f8fc6-a134-4a43-9b94-54881d858783'::uuid or v_action not in ('APPROVE','REJECT') then
+ if v_role='SUPER_ADMIN' then
+   if v_actor is distinct from 'a05f8fc6-a134-4a43-9b94-54881d858783'::uuid
+      or v_action not in ('APPROVE','REJECT') then
+     raise exception 'INVALID_OFFICE_CORRECTION_ACTION';
+   end if;
+ elsif not coalesce(
+     (v_action='MAKER_ACKNOWLEDGE' and v_role='MAKER') or
+     (v_action='REVIEWER_VERIFY' and v_role='REVIEWER') or
+     (v_action='APPROVER_CLOSE' and v_role='APPROVER') or
+     (v_action='REJECT' and v_role in ('REVIEWER','APPROVER')),false) then
    raise exception 'INVALID_OFFICE_CORRECTION_ACTION';
  end if;
- if v_expected is distinct from v_row.review_state or v_row.review_state not in ('PENDING_OFFICER','MAKER_ACKNOWLEDGED','REVIEWER_VERIFIED') then
+ if v_expected is distinct from v_row.review_state or v_row.review_state in ('APPROVER_CLOSED','APPROVED','REJECTED') then
    raise exception 'DEMO_CORRECTION_REVIEW_SEQUENCE_MISMATCH';
  end if;
- v_next:=case when v_action='APPROVE' then 'APPROVED' else 'REJECTED' end;
+ v_next:=case
+   when v_role='SUPER_ADMIN' and v_action='APPROVE' then 'APPROVED'
+   when v_action='MAKER_ACKNOWLEDGE' and v_row.review_state='PENDING_OFFICER' then 'MAKER_ACKNOWLEDGED'
+   when v_action='REVIEWER_VERIFY' and v_row.review_state='MAKER_ACKNOWLEDGED' then 'REVIEWER_VERIFIED'
+   when v_action='APPROVER_CLOSE' and v_row.review_state='REVIEWER_VERIFIED' then 'APPROVER_CLOSED'
+   when v_action='REJECT' then 'REJECTED' end;
+ if v_next is null or exists(select 1 from taxpay_guest_private.story_correction_decisions
+     where request_id=v_request and officer_uid=v_actor) then
+   raise exception 'DEMO_CORRECTION_OFFICER_SEQUENCE_INVALID';
+ end if;
  insert into taxpay_guest_private.story_correction_decisions(message_id,request_id,officer_uid,officer_role,action,command,resulting_state)
  values(v_message,v_request,v_actor,v_role,v_action,p_command,v_next);
- update taxpay_guest_private.story_correction_requests set office_sync_state='ACKNOWLEDGED',
+update taxpay_guest_private.story_correction_requests set office_sync_state='ACKNOWLEDGED',
    office_ack_at=coalesce(office_ack_at,now()),review_state=v_next,review_updated_at=now(),review_reason=v_reason,
    applied_correction=case when v_next='APPROVED' and v_row.case_kind='CORRECTION_REVIEW'
        and v_row.payment_id is not null and v_row.office_initiation is null
