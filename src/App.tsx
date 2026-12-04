@@ -277,6 +277,7 @@ const MainRouter: React.FC = () => {
             {/* A protected deep link never reveals account data to signed-out visitors.
                 Render only the approved public shell while the shared login dialog
                 handles access, recovery, and close. */}
+            {routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />}
             {checkingIdentity && <p role="status">
               {language === 'bn' ? 'আপনার সেশন যাচাই করা হচ্ছে…' : 'Checking your session…'}
             </p>}
@@ -296,7 +297,6 @@ const MainRouter: React.FC = () => {
                 </button>
               </nav>
             )}
-            {routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />}
           </>
         ) : <>
           <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>

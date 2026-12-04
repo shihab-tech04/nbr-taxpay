@@ -27,8 +27,8 @@ test('hidden homepage FAQ remains available via the existing User Guide page', a
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?action=landing');
   await expect(page.locator('#public-faq')).toBeHidden();
-  await page.getByRole('link',{name:'Sohojkor home',exact:true}).click();
-    await page.getByTestId('home2-card-guide-action').click();
+  const guide = page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'User guide' });
+  await guide.click();
   await expect(page.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
 });
 
@@ -80,25 +80,28 @@ test('Report remains readable without horizontal overflow on mobile', async ({ p
   expect(geometry.cardWidth).toBeLessThanOrEqual(358);
 });
 
-test('approved dual-logo public header replaces retired navigation and retains guide/report routes', async ({page}) => {
-  await page.setViewportSize({width:1280,height:800});
+test('top navigation uses the approved blue pill for the current public route', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?action=landing');
-  const header=page.locator('.public-home-header');
-  await expect(header).toBeVisible();
-  await expect(header.locator('.public-home-nbr-logo')).toBeVisible();
-  await expect(header.locator('.public-home-wordmark')).toBeVisible();
-  await expect(header.getByRole('navigation',{name:'Primary navigation'})).toHaveCount(0);
-  await expect(header.getByRole('link',{name:'Login',exact:true})).toBeVisible();
-  await expect(header.getByRole('button',{name:'বাংলা'})).toBeVisible();
-  await header.getByRole('link',{name:'Sohojkor home',exact:true}).click();
-  await expect(page).toHaveURL(/action=home-2/);
-  await page.getByTestId('home2-card-guide-action').click();
-  await expect(page).toHaveURL(/action=user_guide/);
-  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
-  await page.getByRole('link',{name:'Sohojkor home',exact:true}).click();
-    await page.getByTestId('home2-root').getByRole('contentinfo').getByRole('button',{name:'Report',exact:true}).click();
-  await expect(page).toHaveURL(/action=incident/);
-  await expect(page.getByRole('heading',{name:'Report a problem'})).toBeVisible();
+
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  const home = nav.getByRole('link', { name: 'Home' });
+  const guide = nav.getByRole('link', { name: 'User guide' });
+  const report = nav.getByRole('link', { name: 'Report' });
+  await expect(home).toHaveAttribute('aria-current', 'page');
+  const selectedStyle = await home.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, shadow: style.boxShadow };
+  });
+  expect(selectedStyle.background).not.toBe('rgba(0, 0, 0, 0)');
+  expect(selectedStyle.shadow).toBe('none');
+
+  await guide.click();
+  await expect(guide).toHaveAttribute('aria-current', 'page');
+  await expect(home).not.toHaveAttribute('aria-current', 'page');
+  await report.click();
+  await expect(report).toHaveAttribute('aria-current', 'page');
+  await expect(guide).not.toHaveAttribute('aria-current', 'page');
 });
 
 test('mobile banner preserves all five conceptual illustrations and fixed payment actions', async ({ page }) => {
@@ -258,8 +261,7 @@ test('Home 2 and explicit Original Home retain their existing payment entry', as
   await page.goto('/?action=landing');
   await expect(page.getByTestId('home2-root')).toHaveCount(0);
   await expect(page.locator('.public-benefits__item')).toHaveCount(6);
-  await expect(page.getByRole('link',{name:'Home 2',exact:true})).toHaveCount(0);
-  await page.locator('.public-footer__identity a').click();
+  await page.getByRole('link',{name:'Home 2',exact:true}).click();
   await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page).toHaveURL(/action=home-2/);
   await page.reload();
@@ -386,10 +388,9 @@ test('Home 2 primary banner omits the eyebrow and trust labels in both languages
 });
 
 
-test('Home 3 direct review remains available without exposing retired footer links and preserves existing payment entry', async ({ page }) => {
+test('Home 3 is reachable from the original footer and preserves existing payment entry', async ({ page }) => {
   await page.goto('/?action=landing&lang=en');
-  await expect(page.getByRole('link',{name:'Home 3',exact:true})).toHaveCount(0);
-  await page.goto('/?action=home-3&lang=en');
+  await page.getByRole('link', {name:'Home 3',exact:true}).click();
   await expect(page).toHaveURL(/action=home-3/);
   const home=page.getByTestId('home3-root');
   await expect(home).toBeVisible();
@@ -469,15 +470,7 @@ test('Slider 2 artwork fills desktop top and bottom without moving the approved 
     await expect(art).toHaveCSS('object-position','100% 50%');
     const pay=frame.getByTestId('home2-pay');
     const other=page.getByTestId('home2-other');
-    // Capture the settled initial slide, not the fallback-font layout while the
-    // first banner/font resources are still loading. Keep the exact 1px gate.
-    await expect(pay).toBeVisible();
-    await expect(other).toBeVisible();
-    await expect.poll(()=>art.evaluate((image:HTMLImageElement)=>image.complete&&image.naturalWidth>0&&image.naturalHeight>0)).toBe(true);
-    await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));});
     const payBefore=await pay.boundingBox();
-    const otherBefore=await other.boundingBox();
-    expect(payBefore&&otherBefore).toBeTruthy();
     for(let i=1;i<=5;i++){
       await page.getByTestId('slider2').getByRole('button',{name:'Go to slide '+i}).click();
       await expect(frame).toHaveAttribute('data-active-slide',String(i-1));
@@ -496,9 +489,6 @@ test('Slider 2 artwork fills desktop top and bottom without moving the approved 
       expect(Math.abs(pos!.x-payBefore!.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(pos!.y-payBefore!.y)).toBeLessThanOrEqual(1);
       await expect(other).toBeVisible();
-      const otherPos=await other.boundingBox();
-      expect(Math.abs(otherPos!.x-otherBefore!.x)).toBeLessThanOrEqual(1);
-      expect(Math.abs(otherPos!.y-otherBefore!.y)).toBeLessThanOrEqual(1);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }

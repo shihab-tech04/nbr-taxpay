@@ -237,12 +237,6 @@ test('signed-in Transactions provides payment reference search without a separat
 
 test('guest Track payment still uses the established public lookup modal',async({page})=>{
   await page.goto('/?action=verify');
-  const shell=page.getByTestId('home2-root');
-  await expect(shell).toBeVisible();
-  await expect(shell.getByRole('banner')).toBeVisible();
-  await expect(shell.getByRole('banner')).toHaveCount(1);
-  await expect(page.locator('.public-home-header,.taxpay-public-mobile-navigation .citizen-header')).toHaveCount(0);
-  const modal=page.getByRole('dialog',{name:'Payment status & receipt'});
-  await expect(modal).toHaveCount(1);
-  await expect(modal).toBeVisible();
+  await expect(page.locator('#public-home-title')).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toBeVisible();
 });

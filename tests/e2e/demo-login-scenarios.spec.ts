@@ -35,7 +35,7 @@ for (const language of ['en','bn'] as const) {
 
    await otp.fill('111111');
    await submit.click();
-   await expect(dialog.getByRole('status')).toContainText(bn?'সাইন ইন সফল হয়েছে':'Sign-in successful.');
+   await expect(dialog.getByRole('status')).toContainText(bn?'লগইন সফল হয়েছে':'Login successful.');
    const workspace=page.getByTestId('user1-synthetic-workspace');
    await expect(workspace).toBeVisible();
    await expect(workspace).toHaveAttribute('data-dashboard-view','true');
@@ -64,7 +64,7 @@ test('all ten matching User ID and password pairs open their own account views',
    await page.getByRole('textbox',{name:'User ID'}).fill('user'+n);
    await page.getByLabel('Password',{exact:true}).fill('user'+n);
    await expect(page.getByRole('button',{name:'Login',exact:true})).toBeEnabled();
-   await page.getByRole('button',{name:'Login',exact:true}).click();
+   await page.getByTestId('taxpayer-login-submit').click();
    await expect(page).toHaveURL(/action=taxpayer_home/);
    await expect(page).not.toHaveURL(/demoUser=/);
    await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();

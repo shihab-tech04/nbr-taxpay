@@ -28,7 +28,7 @@ test('the public TaxPay login restores the approved User ID/password modal', asy
 test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',async({page})=>{
   for(const route of privateRoutes){
     await page.goto(site+'?action='+route+'&demoUser=user1');
-    await expect(page.getByTestId('home2-root')).toBeVisible();
+    await expect(page.locator('#public-home-title')).toBeVisible();
     await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
     await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
     await expect(page.getByTestId('beneficiaries-page')).toHaveCount(0);
@@ -36,7 +36,7 @@ test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',a
   }
   await page.evaluate(()=>history.replaceState({taxpayRoute:'taxpayer_home',taxpaySampleRole:'TAXPAYER_INDIVIDUAL'},'','?action=taxpayer_home'));
   await page.reload();
-  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page.locator('#public-home-title')).toBeVisible();
   await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
 });
 

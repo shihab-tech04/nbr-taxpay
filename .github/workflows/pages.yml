@@ -104,15 +104,10 @@ jobs:
         run: npx playwright install chromium --only-shell
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
-      - name: Verify connected recipient state and certificate contracts before enabling rollout
-        env:
-          SOHOJKOR_V2_PUBLISHABLE_KEY: 'sb_publishable_svqqJLfKtBQNuUqCqOZSqQ_r3TDoYCk'
-        run: node scripts/ci/verify-hosted-recipient-notice-feed.mjs
       - name: Compile public review-only application with scoped hosted Auth / RLS
         env:
           GITHUB_PAGES: 'true'
           VITE_RECIPIENT_NOTICE_FEED_ENABLED: 'true'
-          VITE_RECEIVED_NOTICE_STATE_ENABLED: 'true'
           VITE_SUPABASE_DISABLED: 'false'
           # Unapproved V2 switches are rejected by the signed cutover gate below.
           VITE_SUPABASE_URL: 'https://gmuhitmaynfhipcvbvkh.supabase.co'

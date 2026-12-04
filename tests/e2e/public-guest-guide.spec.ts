@@ -98,7 +98,7 @@ test('Help Center typography and interactions remain usable at each viewport', a
   const guide = page.locator('.public-guide-page');
   await expect(guide.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
   await expect(guide.getByRole('button', { name: 'Back to home' })).toHaveCount(0);
-  const homeLink = page.locator('.public-home-brand');
+  const homeLink = page.locator('.public-home-nav a').filter({ hasText: 'Home' });
   await expect(homeLink).toHaveCount(1);
   await expect(homeLink).toHaveAttribute('href', /action=home-2(?:&|$)/);
 
@@ -285,8 +285,7 @@ test('floating help uses guide answers and report offers an editable review with
  await expect(page.locator('.public-help-message--assistant')).toContainText('verified reconciliation');
  await page.getByRole('link',{name:'Open user guide'}).click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
- await page.getByRole('link',{name:'Sohojkor home',exact:true}).click();
-    await page.getByTestId('home2-root').getByRole('contentinfo').getByRole('button',{name:'Report',exact:true}).click();
+ await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Report'}).click();
  await expect(page.getByRole('heading',{name:'Report a problem'})).toBeVisible();
  await expect(page.getByText('This form does not send reports or create official tickets.')).toHaveCount(0);
  await expect(page.getByText('If money was debited, contact your bank or payment provider.')).toHaveCount(0);
@@ -357,9 +356,7 @@ test('guest receipt search is under the banner and opens receipt results in the 
  await expect(lookup.getByRole('button',{name:'Print certificate'})).toBeVisible();
  await expect(lookup.getByRole('button',{name:'Download',exact:true})).toBeVisible();
  await expect(lookup.locator('.receipt-view__paper')).toBeVisible();
- await expect(page.getByTestId('home2-root')).toBeVisible();
-  await expect(page.getByTestId('home2-root').getByRole('banner')).toHaveCount(1);
-  await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toHaveCount(0);
+ await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toHaveCount(1);
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
  expect(overflow).toBeLessThanOrEqual(2);
 });

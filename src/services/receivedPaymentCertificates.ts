@@ -18,19 +18,19 @@ function verifiedReceipt(value:unknown,card:ReceivedPaymentCard,authenticated=fa
   return receipt;
 }
 
-export async function loadAuthenticatedRecipientCertificate(ownerUid:string,card:ReceivedPaymentCard,eventId?:string):Promise<ChallanReceipt|null>{
+export async function loadAuthenticatedRecipientCertificate(ownerUid:string,card:ReceivedPaymentCard):Promise<ChallanReceipt|null>{
   const client=supabase;
   if(!client||!ownerUid||!validCertificateTransactionId(card.paymentId))throw Error('Invalid recipient certificate request');
   const {data:before,error:beforeError}=await client.auth.getUser();
   if(beforeError||before.user?.id!==ownerUid)throw Error('Signed-in account changed');
-  const {data,error}=await client.rpc('taxpay_account_received_payment_certificate',{p_payment_id:card.paymentId,...(eventId?{p_event_id:eventId}:{})});
+  const {data,error}=await client.rpc('taxpay_account_received_payment_certificate',{p_payment_id:card.paymentId});
   if(error)throw Error('Recipient certificate unavailable');
   const {data:after,error:afterError}=await client.auth.getUser();
   if(afterError||after.user?.id!==ownerUid)throw Error('Signed-in account changed');
   return verifiedReceipt(data,card,true);
 }
 
-export async function loadPreviewRecipientCertificate(profileId:string,card:ReceivedPaymentCard,eventId?:string):Promise<ChallanReceipt|null>{
+export async function loadPreviewRecipientCertificate(profileId:string,card:ReceivedPaymentCard):Promise<ChallanReceipt|null>{
   const session=activePreviewSession();
   if(!session||session.profileId!==profileId||!validCertificateTransactionId(card.paymentId))
     throw Error('Invalid recipient certificate request');
@@ -39,7 +39,7 @@ export async function loadPreviewRecipientCertificate(profileId:string,card:Rece
   const response=await fetch(url.replace(/\/$/,'')+'/functions/v1/taxpay-guest-beneficiaries',{
     method:'POST',cache:'no-store',
     headers:{apikey:publishableKey,'content-type':'application/json','x-taxpay-guest-capability':session.capability},
-    body:JSON.stringify({action:'received-payment-certificate',paymentId:card.paymentId,...(eventId?{eventId}:{})})
+    body:JSON.stringify({action:'received-payment-certificate',paymentId:card.paymentId})
   });
   const payload=await response.json().catch(()=>null);
   const current=activePreviewSession();

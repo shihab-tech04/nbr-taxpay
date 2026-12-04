@@ -29,9 +29,7 @@ type RpcName =
   | 'taxpay_demo_recover_story1_session'
   | 'taxpay_demo_payment_form_drafts'
   | 'taxpay_guest_payment_form_drafts'
-  | 'taxpay_demo_received_payment_notices'
-  | 'taxpay_demo_received_notice_state'
-  | 'taxpay_demo_received_payment_certificate';
+  | 'taxpay_demo_received_payment_notices';
 
 function response(value: unknown, status: number, origin: string): Response {
   return new Response(status === 204 ? null : JSON.stringify(value), {
@@ -172,29 +170,6 @@ Deno.serve(async (request: Request) => {
         throw new Error('INVALID_PREFERENCE');
       data = await rpc(client, 'taxpay_demo_profile_settings', {
         p_capability_hash, p_key: key, p_value: value,
-      });
-    } else if (action === 'received-payment-certificate') {
-      const paymentId=body.paymentId;
-      const eventId=body.eventId??null;
-      if(typeof paymentId!=='string'||!uuidPattern.test(paymentId)||
-         (eventId!==null&&(typeof eventId!=='string'||eventId.length>200||!eventId.startsWith(paymentId+':'))))
-        throw new Error('INVALID_NOTICE_REQUEST');
-      data=await rpc(client,'taxpay_demo_received_payment_certificate',{
-        p_capability_hash,p_payment_id:paymentId,p_event_id:eventId,
-      });
-    } else if (typeof action === 'string' && action.startsWith('received-notice-state-')) {
-      const noticeAction = action.slice('received-notice-state-'.length);
-      const eventId = body.eventId ?? null;
-      const offset = body.offset ?? 0;
-      const limit = body.limit ?? 100;
-      if (!['list','dismiss','mark-read','mark-unread'].includes(noticeAction) ||
-          (eventId !== null && (typeof eventId !== 'string' || !eventId || eventId.length > 200)) ||
-          typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000 ||
-          typeof limit !== 'number' || !Number.isSafeInteger(limit) || limit < 1 || limit > 100 ||
-          (noticeAction !== 'list' && !eventId))
-        throw new Error('INVALID_NOTICE_REQUEST');
-      data = await rpc(client, 'taxpay_demo_received_notice_state', {
-        p_capability_hash, p_action:noticeAction, p_event_id:eventId, p_offset:offset, p_limit:limit,
       });
     } else if (typeof action === 'string' && action.startsWith('received-notices-')) {
       const noticeAction = action.slice('received-notices-'.length);

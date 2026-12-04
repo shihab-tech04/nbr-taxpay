@@ -9,10 +9,10 @@ import {TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER} from '../src/contracts/taxpayerPro
 const render=(language:'en'|'bn',record?:typeof USER1_FICTIONAL_TIN_PROFILE|null)=>
  renderToStaticMarkup(createElement(TaxpayerTinInformation,{language,record}));
 
-test('missing authorized profile retains all 22 fields and a clear English empty state',()=>{
+test('missing authorized profile retains all 24 fields and a clear English empty state',()=>{
  const output=render('en',null);
- assert.equal(TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.length,22);
- assert.equal(output.split('Not available').length-1,22,
+ assert.equal(TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.length,24);
+ assert.equal(output.split('Not available').length-1,24,
    'Every remaining approved display field needs an unavailable value');
  assert.match(output,/Verified e-TIN data is not connected to this account/);
  assert.match(output,/role="status"/);
@@ -24,9 +24,9 @@ test('missing authorized profile retains all 22 fields and a clear English empty
  assert.doesNotMatch(output,/\b(?:undefined|null|DEMO-TIN-\d{3})\b/);
 });
 
-test('missing authorized profile retains identical 22 fields and Bengali empty state',()=>{
+test('missing authorized profile retains identical 24 fields and Bengali empty state',()=>{
  const output=render('bn',null);
- assert.equal(output.split('পাওয়া যায়নি').length-1,22);
+ assert.equal(output.split('পাওয়া যায়নি').length-1,24);
  assert.match(output,/এই অ্যাকাউন্টের জন্য যাচাইকৃত ই-টিআইএন তথ্য/);
  assert.match(output,/ই-টিআইএন ও করদাতার নিবন্ধন তথ্য/);
  assert.doesNotMatch(output,/টিআইএন নিবন্ধন ও কর অধিক্ষেত্র/);

@@ -85,7 +85,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.locator('.public-home-avatar-trigger').click();
   await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect(page.locator('.public-home-profile-menu').getByRole('alert'))
-    .toHaveText('আপনার ভাষা বা তালিকা সংরক্ষিত হয়নি। আবার লগআউট করুন।');
+    .toContainText('আবার সাইন আউট করুন');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
   await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();

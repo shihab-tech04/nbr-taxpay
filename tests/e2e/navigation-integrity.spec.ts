@@ -9,8 +9,7 @@ test('public header, user-guide topics, footer links, language and browser histo
     await page.getByRole('button',{name:'Open menu'}).click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Help'}).click();
   } else {
-    await page.getByRole('link',{name:'Sohojkor home',exact:true}).click();
-    await page.getByTestId('home2-card-guide-action').click();
+    await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'}).click();
   }
   await expect(page).toHaveURL(/action=user_guide/);
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
@@ -336,7 +335,7 @@ test('unknown destination falls back to Home without leaving an incorrect URL',a
 test('a sample taxpayer preview restores only its own browser-history entry',async({page})=>{
   await page.goto('/?action=taxpayer_home');
   await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
-  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page.locator('#public-home-title')).toBeVisible();
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   await page.reload();
@@ -344,7 +343,7 @@ test('a sample taxpayer preview restores only its own browser-history entry',asy
   // The preview is not account authentication or a transferable URL credential.
   await page.goto('/?action=ledger');
   await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
-  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page.locator('#public-home-title')).toBeVisible();
 });
 
 test('TaxPay rejects Office Management destinations at every direct route entry',async({page})=>{
@@ -378,9 +377,12 @@ test('Taxpayer receipt inspection is modal, preserves its deep link and returns 
   await page.reload();
   const modal = page.getByRole('dialog',{name:'Payment receipt details'});
   await expect(modal.locator('.receipt-view--embedded')).toContainText('AC-2025-09-DEMO-REF-001');
-  await expect(page.getByTestId('home2-root')).toBeVisible();
-  await expect(page.getByTestId('home2-root').getByRole('banner')).toBeVisible();
-  await expect(page.locator('.citizen-header,.public-home-header')).toHaveCount(0);
+  if(page.viewportSize()!.width<=900) {
+    await expect(page.locator('.citizen-header')).toBeVisible();
+    await expect(page.locator('.public-home-header')).toBeHidden();
+  } else {
+    await expect(page.locator('.public-home-header')).toBeVisible();
+  }
   await modal.getByRole('button',{name:'Close modal'}).click();
   await expect(page).toHaveURL(/action=history/);
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();

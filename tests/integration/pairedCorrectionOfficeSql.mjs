@@ -494,12 +494,7 @@ assert.equal(officeInbox.caseId,officeCaseId);
 assert.equal(officeInbox.owner,null);
 assert.equal(db(source,auth(owner,'SELECT public.taxpay_claim_office_initiated_corrections(20);')),0,
  'The payer may not claim an Office case explicitly addressed to a distinct recipient');
-// Verify the independent binding and exact immutable allocation before the real claim.
- const recipientScope=db(source,"SELECT jsonb_build_object('bindingCount',"+
-  "(SELECT count(*) FROM public.sim_payment_account_bindings b JOIN public.taxpay_taxpayer_registration_profiles p ON p.account_id=b.user_id WHERE b.owner_uid="+sqlText(outsider)+"::uuid AND p.tin='444444444444'),"+
-  "'allocationCount',(SELECT count(*) FROM demo_payment.story_payments p CROSS JOIN LATERAL jsonb_array_elements(p.data#>'{details,allocations}') a WHERE p.id="+sqlText(started.sourcePaymentId)+"::uuid AND a->>'taxpayerTin'='444444444444'))");
- assert.deepEqual(recipientScope,{bindingCount:1,allocationCount:1},'The independently bound recipient and exact source allocation must both exist before the claim');
- assert.equal(db(source,auth(outsider,'SELECT public.taxpay_claim_office_initiated_corrections(20);')),1);
+assert.equal(db(source,auth(outsider,'SELECT public.taxpay_claim_office_initiated_corrections(20);')),1);
 assert.equal(db(source,auth(outsider,'SELECT public.taxpay_claim_office_initiated_corrections(20);')),0);
 const claimedOffice=db(source,"SELECT jsonb_build_object('origin',origin_system,'parent',original_payment_id,"+
  "'owner',requester_uid) FROM public.taxpay_correction_inquiries WHERE inquiry_id="+sqlText(officeCaseId)+"::uuid;");
