@@ -38,7 +38,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 
   await page.goto('/?action=account_settings');
@@ -58,7 +58,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
 
   // The approved desktop rail must also await SQL preference confirmation.
@@ -78,7 +78,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   rejectSettingWrites=true;
   await page.locator('.public-home-language').click();

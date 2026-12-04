@@ -210,7 +210,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await page.evaluate(key=>sessionStorage.setItem('taxpay-guest-simulation-session',key),legacy);
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'}).click();
   await expect(page).toHaveURL(/action=history/);

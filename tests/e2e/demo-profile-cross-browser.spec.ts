@@ -77,7 +77,7 @@ test('same demo user restores its SQL-scoped beneficiaries, selected list, langu
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill(id);
     await page.getByLabel('Password',{exact:true}).fill(id);
-    await page.getByRole('button',{name:'Login',exact:true}).click();
+    await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=beneficiaries');
     await expect(page.getByTestId('beneficiaries-page')).toBeVisible();
