@@ -75,9 +75,12 @@ const APPROVED_STATUTORY_SECTIONS = new Set([
   '173', '180', '82BB', '16A', '16F', '16G', '19AAAA', '19AAAAA', '19BBBBB', '19DD'
 ]);
 
-export const formatSourceHeadSection = (code: string | undefined): string => {
+export const formatSourceHeadSection = (code: string | undefined, isEconomicCode: boolean = false): string => {
   const normalized = code?.trim();
   if (!normalized || normalized === '—' || normalized === '-') return normalized || '—';
+  if (isEconomicCode) {
+    return normalized;
+  }
   if (
     /^sec\.\s*/i.test(normalized) ||
     /^section\b/i.test(normalized) ||
@@ -92,7 +95,8 @@ export const formatSourceHeadSection = (code: string | undefined): string => {
   ) {
     return normalized;
   }
-  if (APPROVED_STATUTORY_SECTIONS.has(normalized)) {
+  const isCatalogueRef = V11_SOURCE_HEADS.some(h => h.codeEn.toLowerCase() === normalized.toLowerCase() || h.code === normalized);
+  if (isCatalogueRef || APPROVED_STATUTORY_SECTIONS.has(normalized)) {
     return 'Sec. ' + normalized;
   }
   return normalized;

@@ -234,7 +234,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
                   <td>
                     <span>{bn ? line.descriptionBn : line.descriptionEn}</span>
                     {line.economicCode && (() => {
-                      const formatted = formatSourceHeadSection(line.economicCode);
+                      const formatted = formatSourceHeadSection(line.economicCode, true);
                       return <span className="block font-mono-plex text-xs">{/^sec\.\s/i.test(formatted) ? formatted : `${bn?'অর্থনৈতিক কোড: ':'Economic code: '}${formatted}`}</span>;
                     })()}
                   </td>
@@ -271,7 +271,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
               <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
                 <div className="col-span-2"><dt className="text-slate-700">{labels.taxHead}</dt>
                   <dd className="mt-1 break-words font-medium text-slate-900">{bn ? line.descriptionBn : line.descriptionEn}
-                    {line.economicCode && <span className="block font-mono-plex">{formatSourceHeadSection(line.economicCode)}</span>}
+                    {line.economicCode && <span className="block font-mono-plex">{formatSourceHeadSection(line.economicCode, true)}</span>}
                   </dd>
                 </div>
                 <div><dt className="text-slate-700">{labels.year}</dt>
