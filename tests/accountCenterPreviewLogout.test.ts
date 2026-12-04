@@ -15,7 +15,7 @@ test('preview account sign-out awaits confirmed saved settings before clearing s
 test('preview sign-out does not add an email login or alter the frozen login form',()=>{
   const screen=readFileSync('src/components/screens/AccountCenter.tsx','utf8');
   const login=readFileSync('src/components/screens/TaxpayerLoginDialog.tsx','utf8');
-  assert.match(screen,/if \(!previewAccount\) \{ setUserRole\('GUEST'\); navigate\('(?:landing|home-2)'\); return; \}/);
+  assert.match(screen,/if \(!previewAccount\) \{ setUserRole\('GUEST'\); navigate\('home-2'\); return; \}/);
   assert.match(login,/id="taxpayer-login-user-id"/);
   assert.match(login,/id="taxpayer-login-password"/);
 });

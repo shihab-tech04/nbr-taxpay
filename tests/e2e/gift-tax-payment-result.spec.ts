@@ -228,13 +228,18 @@ for(const sample of [
     await expect(review.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
     await expect(review.getByTestId('gift-claim-preview')).toHaveText(bn?'দাবি করা হয়নি':'Not claimed');
     const previewMoney=(v:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
-    await expect(review.getByTestId('gift-preview-donor')).toContainText(bn?'ইউজার 1':'User 1');
+    await expect(review.getByTestId('gift-preview-donor-name')).toHaveText(bn?'ই*** *':'U*** *');
     await expect(review.getByTestId('gift-preview-donor')).toContainText('111*********');
-    await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'ইউজার 2':'User 2');
+    await expect(review.getByTestId('gift-preview-donee-name')).toHaveText(bn?'ই*** *':'U*** *');
     await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
-    await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
-    await expect(review.getByTestId('gift-preview-zone')).toHaveText(demoTaxpayerFixtureForTin('111111111111')!.jurisdiction.taxZone);
-    await expect(review.getByTestId('gift-preview-circle')).toHaveText(DEMO_USERS.user1.taxCircle);
+    await expect(review.getByTestId('gift-preview-relationship')).toHaveText(bn?'বন্ধু ও পরিবারের সদস্য · বাবা':'Friends & family members · Father');
+    // Signed-in partial registration is authoritative; guests use the known fictional donor catalogue.
+    const unavailableJurisdiction=bn?'নির্বাচিত ডেমো প্রোফাইলে নেই':'Not available in selected demo profile';
+    const donorFixture=demoTaxpayerFixtureForTin('111111111111')!;
+    const expectedZone=signedIn?unavailableJurisdiction:donorFixture.jurisdiction.taxZone;
+    const expectedCircle=signedIn?unavailableJurisdiction:donorFixture.jurisdiction.taxCircle;
+    await expect(review.getByTestId('gift-preview-zone')).toHaveText(expectedZone);
+    await expect(review.getByTestId('gift-preview-circle')).toHaveText(expectedCircle);
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
     await expect(review.getByTestId('gift-preview-date')).toHaveText('2025-01-15');
     await expect(review.getByTestId('gift-preview-gift-amount')).toHaveText(previewMoney(2500000));
@@ -250,6 +255,8 @@ for(const sample of [
     await gift.locator('#gift-tax-date').fill('2025-07-01');
     await gift.locator('#gift-tax-amount').fill('4520000');
     await returnToPreview();
+    await expect(review.getByTestId('gift-preview-zone')).toHaveText(expectedZone);
+    await expect(review.getByTestId('gift-preview-circle')).toHaveText(expectedCircle);
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2026-27');
     await expect(review.getByTestId('gift-preview-rates')).toHaveText(bn?'৫% / ১০% / ১৫% / ২০%':'5% / 10% / 15% / 20%');
     await expect(review.getByTestId('gift-preview-payable')).toHaveText(previewMoney(625000));
@@ -721,7 +728,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   await expect(review.locator('[aria-labelledby="gift-approved-payer-title"]').getByText('Distinct local Gift Tax acceptance',{exact:true})).toBeVisible();
   await expect(review.getByTestId('gift-preview-donor')).toContainText(donorTin.slice(0,3)+'*********');
   await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
-  await expect(review.getByTestId('gift-preview-donee')).toContainText(t('Father','বাবা'));
+  await expect(review.getByTestId('gift-preview-relationship')).toHaveText(t('Friends & family members · Father','বন্ধু ও পরিবারের সদস্য · বাবা'));
   await expect(review.getByTestId('gift-preview-gift-amount')).toHaveText(money(2500000));
   if(role==='facilitator'){
    await expect(review.getByRole('heading',{name:t('Facilitator Information','সহায়তাকারীর তথ্য')})).toBeVisible();

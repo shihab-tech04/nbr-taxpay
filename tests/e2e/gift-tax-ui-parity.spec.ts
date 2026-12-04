@@ -188,22 +188,31 @@ for (const sample of [
     await expect(gift.getByTestId('gift-tax-review-complete')).toBeVisible();
     await expect(gift.getByRole('button', {name: /pay now|এখনই পরিশোধ/i})).toHaveCount(0);
     if (sample.width <= 520) {
-      const rows = gift.locator('.gift-tax-approved-table tbody tr:not(.unified-v3-review__owner)');
-      await expect(rows).toHaveCount(2);
-      for (const row of await rows.all()) {
-        const cells = row.locator('td');
-        await expect(cells).toHaveCount(3);
-        const [label, date, amount] = await Promise.all([0, 1, 2].map(i => cells.nth(i).boundingBox()));
-        expect(label && date && amount, 'Gift Tax preview requires visible label, date and amount').toBeTruthy();
-        if (label && date && amount) {
-          expect(label.width).toBeGreaterThanOrEqual(160);
-          expect(date.width).toBeGreaterThanOrEqual(70);
-          expect(amount.width).toBeGreaterThanOrEqual(55);
-          expect(label.y + label.height).toBeLessThanOrEqual(date.y + 2);
-          expect(label.y + label.height).toBeLessThanOrEqual(amount.y + 2);
-          expect(date.x + date.width).toBeLessThanOrEqual(amount.x + 2);
-          expect(Math.abs(date.y - amount.y)).toBeLessThanOrEqual(2);
-        }
+      // Approved preview is now the semantic Field / Donor / Donee matrix.
+      const table=gift.locator('.gift-tax-parties-table');
+      await expect(table).toBeVisible();
+      await expect(table.locator('thead th')).toHaveText(bn?['বিবরণ','দাতা','গ্রহীতা']:['Field','Donor','Donee']);
+      const rows=table.locator('tbody tr');
+      await expect(rows).toHaveCount(4);
+      await expect(rows.locator('th[scope="row"]')).toHaveText(bn?['মাস্ককৃত নাম','মাস্ককৃত টিআইএন','কর অঞ্চল','কর সার্কেল']:['Masked name','Masked TIN','Tax zone','Tax circle']);
+      for(const row of await rows.all()){
+        await expect(row.locator('th')).toHaveCount(1);
+        await expect(row.locator('td')).toHaveCount(2);
+        const result=await row.evaluate(element=>{
+          const cells=Array.from(element.querySelectorAll('th,td'));
+          const rects=cells.map(cell=>cell.getBoundingClientRect());
+          const table=element.closest('table')!.getBoundingClientRect();
+          return {positive:rects.every(r=>r.width>0&&r.height>0),
+            ordered:rects.every((r,i)=>!i||rects[i-1].right<=r.left+2),
+            inside:rects.every(r=>r.left>=table.left-1&&r.right<=table.right+1),
+            readable:cells.every(cell=>cell.scrollWidth<=cell.clientWidth+2&&cell.scrollHeight<=cell.clientHeight+2&&Boolean(cell.textContent?.trim()))};
+        });
+        expect(result).toEqual({positive:true,ordered:true,inside:true,readable:true});
+      }
+      for(const id of ['gift-preview-donor-name','gift-preview-donee-name','gift-preview-donor','gift-preview-donee','gift-preview-zone','gift-preview-circle','gift-preview-donee-zone','gift-preview-donee-circle','gift-preview-date','gift-preview-assessment-year','gift-preview-relationship','gift-preview-gift-amount','gift-preview-payable']){
+        const field=gift.getByTestId(id);
+        await expect(field).toBeVisible();
+        await expect(field).not.toHaveText('');
       }
     }
     const overflow = await gift.locator('.taxpay-modal__body').evaluate(element => element.scrollWidth - element.clientWidth);

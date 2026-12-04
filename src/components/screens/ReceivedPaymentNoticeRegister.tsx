@@ -23,6 +23,34 @@ import {
   type StoredReceivedPaymentNotice,
 } from '../../services/demoReceivedPaymentNotices';
 
+import {ReceiptView} from '../common/ReceiptView';
+import {loadAuthenticatedRecipientCertificate,loadPreviewRecipientCertificate} from '../../services/receivedPaymentCertificates';
+import {buildReceivedPaymentSampleCertificate,type ReceivedPaymentSampleCertificate} from '../../services/receivedPaymentSampleCertificate';
+import type {ReceivedPaymentCard} from '../../services/receivedPaymentNotificationCards';
+import type {ChallanReceipt} from '../../types/tax';
+
+function RecipientRegisterCertificate({row,mode,ownerId,local,language}:{row:StoredReceivedPaymentNotice;mode:'auth'|'preview';ownerId:string;local:boolean;language:'en'|'bn'}){
+  const [result,setResult]=useState<ChallanReceipt|ReceivedPaymentSampleCertificate|null>(null);
+  const [phase,setPhase]=useState<'loading'|'ready'|'error'>('loading');
+  const [retry,setRetry]=useState(0);
+  const bn=language==='bn';
+  const card:ReceivedPaymentCard={paymentId:row.paymentId,rows:[row],unreadEventIds:[],amountMinor:BigInt(row.amountMinor),
+    payerName:row.payerName??null,serviceCodes:[row.serviceCode],assessmentYears:[row.assessmentYear],
+    createdAt:row.createdAt,completed:row.paymentStatus==='SIMULATED_SUCCESS'};
+  useEffect(()=>{
+    let active=true;setPhase('loading');setResult(null);
+    const load=async()=>local||(mode==='preview'&&row.serviceCode==='GIFT_TAX')?buildReceivedPaymentSampleCertificate(ownerId,card):
+      mode==='auth'?loadAuthenticatedRecipientCertificate(ownerId,card,row.eventId):loadPreviewRecipientCertificate(ownerId,card,row.eventId);
+    void load().then(value=>{if(active){setResult(value);setPhase('ready');}}).catch(()=>{if(active)setPhase('error');});
+    return()=>{active=false;};
+  },[row.eventId,row.paymentId,row.amountMinor,row.headId,row.assessmentYear,row.paymentStatus,row.receiptReference,mode,ownerId,local,retry]);
+  if(phase==='loading')return <p role="status">{bn?'সনদ যাচাই করা হচ্ছে…':'Verifying certificate…'}</p>;
+  if(phase==='error')return <><ReceivedPaymentNoticeDetails notice={row} language={language}/><div role="alert"><p>{bn?'সনদ যাচাই করা যায়নি।':'Could not verify the certificate.'}</p><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3" onClick={()=>setRetry(v=>v+1)}>{bn?'আবার চেষ্টা করুন':'Retry'}</button></div></>;
+  if(!result)return <><p role="status">{bn?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'}</p><ReceivedPaymentNoticeDetails notice={row} language={language}/></>;
+  const sample='receipt' in result&&'model' in result;
+  return <ReceiptView receipt={sample?result.receipt:result} certificate embedded accountRecordView certificateModelOverride={sample?result.model:undefined}/>;
+}
+
 type Snapshot={owner:string|null;status:'loading'|'ready'|'error';rows:StoredReceivedPaymentNotice[]};
 const independent=import.meta.env.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
 function readRegister(mode:'auth'|'preview',ownerId:string):Promise<StoredReceivedPaymentNotice[]>{
@@ -279,7 +307,8 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
         {(independentState||!selected.isRead)&&<button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>void acknowledge(selected,!selected.isRead)}>{busy===selected.eventId?tr('Confirming…','নিশ্চিত করা হচ্ছে…'):selected.isRead?tr('Mark as unread','অপঠিত করুন'):tr('Mark as read','পঠিত করুন')}</button>}
         <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>{setDetail(null);openCase(selected,'CORRECTION_REVIEW');}}>{tr('Request correction','সংশোধনের অনুরোধ')}</button>
         <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-white" onClick={()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');}}>{tr('Report Payment','পেমেন্ট রিপোর্ট করুন')}</button></div>}>
-      <ReceivedPaymentNoticeDetails notice={selected} language={language}/><p className="mt-3 text-sm">{tr('Payment head','পেমেন্ট খাত')}: {receivedPaymentHeadLabel(selected,language)}</p>{reportStatus(selected)}{ackError&&<p role="alert" className="text-sm text-taxpay-error">{ackError}</p>}
+      {selected.paymentStatus!=='SIMULATED_INITIATED'&&mode&&ownerId?<RecipientRegisterCertificate key={owner+':'+selected.eventId} row={selected} mode={mode} ownerId={ownerId} local={local} language={language}/>:<ReceivedPaymentNoticeDetails notice={selected} language={language}/>}
+      <p className="mt-3 text-sm">{tr('Payment head','পেমেন্ট খাত')}: {receivedPaymentHeadLabel(selected,language)}</p>{reportStatus(selected)}{ackError&&<p role="alert" className="text-sm text-taxpay-error">{ackError}</p>}
     </TaxPayModal>}
   </section>;
 }

@@ -4,16 +4,16 @@ import { setWorkspaceLanguage } from './workspace-language';
 test('approved Sohojkor branding stays consistent across public and taxpayer shells', async ({ page }) => {
   await page.goto('/?action=landing');
   await expect(page).toHaveTitle(/সহজকর \| Sohojkor/);
-  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'Sohojkor');
+  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'সহজকর — আমার করেই গড়ব স্বদেশ');
   await expect.poll(() => page.locator('.public-home-wordmark').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('.public-home-brand__copy small')).toHaveCount(0);
-  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', 'Sohojkor');
+  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', 'সহজকর — আমার করেই গড়ব স্বদেশ');
   await expect.poll(() => page.locator('.public-footer__wordmark').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
   await setWorkspaceLanguage(page, 'bn');
-  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'সহজকর');
+  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'সহজকর — আমার করেই গড়ব স্বদেশ');
   await expect(page.locator('.public-home-brand__copy small')).toHaveCount(0);
-  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', 'সহজকর');
+  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', 'সহজকর — আমার করেই গড়ব স্বদেশ');
 
   await page.goto('/?action=office_login&lang=bn');
   const bengaliDialog = page.getByRole('dialog', { name: 'আপনার সহজকর অ্যাকাউন্টে সাইন ইন করুন' });
