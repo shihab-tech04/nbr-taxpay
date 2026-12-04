@@ -652,7 +652,7 @@ jobs:
           node tests/integration/pairedOfficeUiReadback.mjs
           # WS04: run replacement ordinary correction contract after unchanged legacy/report and UI checks.
           DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
-          DIRECT_OFFICE_SHA="e8c16ffbda264429c48836f0a7713dd4a6c3daec"
+          DIRECT_OFFICE_SHA="a854a81929d1cead9f39fb3a5eb69d6fbe3eaca1"
           git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
           git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
           git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
