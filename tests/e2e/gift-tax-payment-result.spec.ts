@@ -233,8 +233,13 @@ for(const sample of [
     await expect(review.getByTestId('gift-preview-donee-name')).toHaveText(bn?'ই*** *':'U*** *');
     await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
     await expect(review.getByTestId('gift-preview-relationship')).toHaveText(bn?'বন্ধু ও পরিবারের সদস্য · বাবা':'Friends & family members · Father');
-    await expect(review.getByTestId('gift-preview-zone')).toHaveText(demoTaxpayerFixtureForTin('111111111111')!.jurisdiction.taxZone);
-    await expect(review.getByTestId('gift-preview-circle')).toHaveText(DEMO_USERS.user1.taxCircle);
+    // Signed-in partial registration is authoritative; guests use the known fictional donor catalogue.
+    const unavailableJurisdiction=bn?'নির্বাচিত ডেমো প্রোফাইলে নেই':'Not available in selected demo profile';
+    const donorFixture=demoTaxpayerFixtureForTin('111111111111')!;
+    const expectedZone=signedIn?unavailableJurisdiction:donorFixture.jurisdiction.taxZone;
+    const expectedCircle=signedIn?unavailableJurisdiction:donorFixture.jurisdiction.taxCircle;
+    await expect(review.getByTestId('gift-preview-zone')).toHaveText(expectedZone);
+    await expect(review.getByTestId('gift-preview-circle')).toHaveText(expectedCircle);
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
     await expect(review.getByTestId('gift-preview-date')).toHaveText('2025-01-15');
     await expect(review.getByTestId('gift-preview-gift-amount')).toHaveText(previewMoney(2500000));
@@ -250,6 +255,8 @@ for(const sample of [
     await gift.locator('#gift-tax-date').fill('2025-07-01');
     await gift.locator('#gift-tax-amount').fill('4520000');
     await returnToPreview();
+    await expect(review.getByTestId('gift-preview-zone')).toHaveText(expectedZone);
+    await expect(review.getByTestId('gift-preview-circle')).toHaveText(expectedCircle);
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2026-27');
     await expect(review.getByTestId('gift-preview-rates')).toHaveText(bn?'৫% / ১০% / ১৫% / ২০%':'5% / 10% / 15% / 20%');
     await expect(review.getByTestId('gift-preview-payable')).toHaveText(previewMoney(625000));
