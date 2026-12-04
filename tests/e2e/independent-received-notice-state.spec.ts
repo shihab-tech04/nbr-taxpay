@@ -70,7 +70,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
    await expect(document).toContainText(fixture.receiptReference);
    await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(1);
    await expect(document.getByTestId('payment-certificate-total')).toHaveText('৳ 280');
-   expect(certificateTargets).toEqual([null]);
+   expect(certificateTargets).toEqual([fixture.eventId]);
    await page.getByRole('dialog').filter({has:document}).getByRole('button',{name:'Back',exact:true}).click();
    await expect(popup).toBeVisible();
    expect(dismissCalls).toBe(0);
