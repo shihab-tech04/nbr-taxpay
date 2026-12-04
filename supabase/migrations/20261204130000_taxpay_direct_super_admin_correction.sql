@@ -260,7 +260,7 @@ BEGIN
     OR v_reason IS NULL OR char_length(v_reason) NOT BETWEEN 10 AND 1000
     OR v_outcome IS NULL OR char_length(v_outcome) NOT BETWEEN 10 AND 600
     OR v_note IS NULL OR char_length(btrim(v_note)) NOT BETWEEN 10 AND 2000
-    OR octet_length(v_note)>8000 OR v_role IS DISTINCT FROM 'SUPER_ADMIN' THEN
+    OR octet_length(v_note)>8000 OR v_role NOT IN ('MAKER','APPROVER','SUPER_ADMIN') THEN
   RAISE EXCEPTION 'INVALID_SIGNED_OFFICE_CORRECTION_FIELDS';
  END IF;
  BEGIN
