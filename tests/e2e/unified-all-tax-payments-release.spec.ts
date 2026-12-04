@@ -39,7 +39,7 @@ test('unified walk-in directly replaces any TIN digit and keeps only the Continu
 
 test('unified walk-in retains final payer fields, remarks, amounts and three-step progress', async ({ page }) => {
     await page.goto('/?action=landing&lang=en');
-    await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+    await page.locator('[data-benefit="payments"]').click();
     const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
     await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
     // Compare the CTA with its own footer action row rather than the viewport.

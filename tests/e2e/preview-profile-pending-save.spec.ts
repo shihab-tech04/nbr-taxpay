@@ -74,21 +74,28 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('en');
 
-  // The public header's profile menu is a third sign-out entry point.
+  // Home 2 is the approved signed-in public shell. Its language switch and
+  // dashboard entry must preserve the pending preference until sign-out retries.
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   rejectSettingWrites=true;
-  await page.locator('.public-home-language').click();
-  await page.locator('.public-home-avatar-trigger').click();
-  await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();
-  await expect(page.locator('.public-home-profile-menu').getByRole('alert'))
-    .toContainText('আবার লগআউট করুন');
+  const home2Header=page.getByRole('banner');
+  await home2Header.getByRole('button',{name:'Switch to Bangla'}).click();
+  await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
+  await home2Header.getByRole('button',{name:'ড্যাশবোর্ড',exact:true}).click();
+  await expect(page).toHaveURL(/action=taxpayer_home/);
+  await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
+  await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+  const rail=page.locator('.taxpayer-reference-rail-bottom');
+  const logout=rail.getByRole('button',{name:'লগআউট',exact:true});
+  await logout.click();
+  await expect(rail.getByRole('alert')).toContainText('আবার লগআউট করুন');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
-  await page.locator('.public-home-profile-menu').getByRole('button',{name:'লগআউট',exact:true}).click();
+  await logout.click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('bn');

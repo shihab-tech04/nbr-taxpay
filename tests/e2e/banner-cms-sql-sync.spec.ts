@@ -166,7 +166,7 @@ test('a newly published image replaces an earlier broken CMS image without a pag
     }
     await route.fulfill({ status: 200, contentType: 'image/png', body: png });
   });
-  await page.goto('/?action=landing');
+  await page.goto('/?action=landing', { waitUntil: 'domcontentloaded' });
   const image = page.locator('.public-hero-carousel__image-layer').first().locator('img');
   await oldImageRequested;
   await expect(image).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/old-broken\.jpg/);
