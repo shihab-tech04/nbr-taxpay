@@ -1197,9 +1197,43 @@ for (const other of [false,true]) {
     await expect(dialog.locator('#guest-payer-name,#guest-payer-tin,#guest-phone,#guest-receipt-email,#guest-notice-ref,.unified-v5-payer-hint')).toHaveCount(0);
     if(other) await expect(dialog.getByTestId('unified-v3-payment-details')).toContainText('Saved Taxpayer Two');
     await expect(dialog.getByTestId('unified-v5-payment-total')).toContainText('700');
-    await expect(dialog.locator('#guest-payment-remarks')).toBeEditable();
-    await expect(dialog.getByText('Maximum 450 characters')).toBeVisible();
-    await dialog.getByRole('button',{name:'Make Payment'}).click();
+    const remarks=dialog.locator('#guest-payment-remarks');
+    const counter=dialog.getByTestId('payment-remarks-counter');
+    await expect(remarks).toBeEditable();
+    await expect(counter).toHaveText('0/450');
+
+    // Count Unicode code points: 449 Bengali characters plus one supplementary-plane emoji.
+    const first449='ক'.repeat(449);
+    const limit450=first449+'😀';
+    await remarks.fill(first449);
+    await expect(remarks).toHaveValue(first449);
+    await expect(counter).toHaveText('449/450');
+    await remarks.focus();
+    await page.keyboard.insertText('😀');
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    await expect(dialog.getByTestId('payment-remarks-validation')).toHaveCount(0);
+
+    // An attempted 451st code point is rejected, retained text stays intact, and feedback is announced.
+    await page.keyboard.insertText('x');
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    const validation=dialog.getByTestId('payment-remarks-validation');
+    await expect(validation).toBeVisible();
+    await expect(validation).toHaveAttribute('role','status');
+    await expect(validation).toHaveAttribute('aria-live','polite');
+    await expect(validation).toContainText('Maximum 450 characters reached. Extra characters were not added.');
+    await expect(remarks).not.toHaveAttribute('aria-invalid','true');
+
+    // Valid Unicode input clears the transient limit message and remains eligible for payment.
+    await remarks.fill(first449);
+    await expect(counter).toHaveText('449/450');
+    await expect(validation).toHaveCount(0);
+    await remarks.focus();
+    await page.keyboard.insertText('😀');
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toHaveCount(0);
     await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
     expect(writes).toEqual([]);
   });
