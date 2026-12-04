@@ -99,6 +99,14 @@ export function TaxPayModal({
   const initialFocusSelectorRef = useRef(initialFocusSelector);
   initialFocusSelectorRef.current = initialFocusSelector;
 
+  // Every payment stage starts at its own heading and first controls.
+  // Keep the modal scroll position from the previous, taller stage from
+  // hiding the next stage's first category on small screens.
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (progress && body) body.scrollTop = 0;
+  }, [progress?.current]);
+
   // Keep background account notifications queued throughout payment, including
   // checkout/result steps which have no progress bar.
   const ownsPaymentActivity = Boolean(progress) || service === 'gift' || service === 'travel' || service === 'payment-choice' || service === 'parallel-taxpayer-draft';

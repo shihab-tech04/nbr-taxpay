@@ -284,7 +284,7 @@ test('Public homepage omits retired steps and FAQ but retains record search',asy
   await expect(page.locator('.citizen-hub-eyebrow')).toHaveCount(0);
   await expect(page.locator('#public-how-it-works, #public-faq')).toHaveCount(0);
   await expect(page.locator('.public-payment-path__steps li')).toHaveCount(0);
-  await expect(page.getByRole('searchbox',{name:'Search payment records by reference'})).toBeVisible();
+  await expect(page.getByRole('searchbox',{name:'Find a payment record'})).toBeVisible();
 });
 test('Public keyboard Tab order and skip link remain operable with hidden FAQ',async({page})=>{
   await page.goto('/?action=landing');
