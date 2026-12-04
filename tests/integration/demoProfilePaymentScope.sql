@@ -381,8 +381,8 @@ begin
   begin
     cmd:=jsonb_build_object('schemaVersion','1.0.0','origin','OFFICE_SQL','sourceProject','v2','simulationOnly',true,
       'commandType','OFFICE_CORRECTION_INITIATED','requestId',c_id,'messageId',c_id,'sourcePaymentId',v_payment_id,
-      'originalReference','SIM-'||key_id::text,'taxpayerTin','1010101010101','officerUid',gen_random_uuid(),
-      'officerRole','MAKER','reason','Office found a simulated clerical error','requestedOutcome','Review the tax assessment year',
+      'originalReference','SIM-'||key_id::text,'taxpayerTin','1010101010101','officerUid','a05f8fc6-a134-4a43-9b94-54881d858783',
+      'officerRole','SUPER_ADMIN','reason','Office found a simulated clerical error','requestedOutcome','Review the tax assessment year',
       'evidenceNote','Existing recorded payment is the evidence','occurredAt',now());
     ack:=public.taxpay_demo_correction_office_initiation(cmd);
     if ack->>'stored' is distinct from 'true' or ack->>'ownerLinked' is distinct from 'true'
