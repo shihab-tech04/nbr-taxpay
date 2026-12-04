@@ -8,7 +8,7 @@ import {test,expect} from '@playwright/test';
 test('unified v5 mobile footer has one primary action and preserves calculation placement',async({page},info)=>{
   test.skip(info.project.name!=='mobile-375' && info.project.name!=='mobile-320','Mobile original-v5 reference');
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   const walkIn=dialog.getByRole('button',{name:'Walk-in Payment'});
   const signIn=dialog.getByRole('button',{name:'Login'});

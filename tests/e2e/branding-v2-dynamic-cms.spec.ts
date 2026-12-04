@@ -20,9 +20,9 @@ test('CMS 402 retains real published visuals and does not open a retrying WebSoc
       body: JSON.stringify({ code: 'payment_required', message: 'restricted synthetic test' }) });
   });
   await page.goto('/?action=landing');
-  await expect(page.locator('.public-hero-carousel__slide')).toHaveCount(5);
-  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('src', new RegExp(publishedLogo.replaceAll('/', '\\/')));
-  await expect(page.locator('.public-hero-carousel__slide').first()).toHaveAttribute('data-banner-palette', 'image');
+  await expect(page.getByTestId('slider2-artwork')).toHaveCount(5);
+  await expect(page.getByTestId('home2-sohojkor-logo')).toHaveAttribute('src', new RegExp(publishedLogo.replaceAll('/', '\\/')));
+  await expect(page.getByTestId('home2-desktop-hero')).toHaveAttribute('data-banner-id', 'intro');
   await page.evaluate(() => { for (let i=0;i<20;i++) {
     window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('online'));
   } });
@@ -55,7 +55,7 @@ test('healthy CMS response replaces last verified snapshot with published edits'
   });
   await page.goto('/?action=landing');
   await expect(page.getByRole('heading', { name: 'Updated by Office CMS' })).toBeVisible();
-  await expect(page.locator('.public-hero-carousel__slide')).toHaveCount(5);
+  await expect(page.getByTestId('slider2-artwork')).toHaveCount(5);
   await page.evaluate(() => { for (let i=0;i<20;i++) window.dispatchEvent(new Event('focus')); });
   await page.waitForTimeout(250);
   expect(logoReads).toBeLessThanOrEqual(1);

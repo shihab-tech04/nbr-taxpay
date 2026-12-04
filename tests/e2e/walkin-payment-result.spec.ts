@@ -42,7 +42,7 @@ async function stubCompletedWalkIn(page: Page) {
 
 async function reachWalkInResult(page: Page, language: 'en' | 'bn') {
   await page.goto('/?action=landing&lang=' + language);
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', {name: language === 'bn' ? 'কর পরিশোধ' : 'Pay Tax'});
   await dialog.getByRole('button', {name: language === 'bn' ? 'লগইন ছাড়া পেমেন্ট' : 'Walk-in Payment'}).click();
   await dialog.getByTestId('unified-tin-input').fill('222222222222');

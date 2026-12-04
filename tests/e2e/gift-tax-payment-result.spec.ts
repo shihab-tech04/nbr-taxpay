@@ -127,7 +127,7 @@ for(const sample of [
       await expect(menu).toHaveCount(0);
     }else{
     await page.goto('/?action=landing&lang='+sample.lang);
-    await page.locator('.public-hero-carousel__slide[data-active="true"]')
+    await page.getByTestId('home2-desktop-hero')
       .getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
       .getByRole('button',{name:bn?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
@@ -144,12 +144,12 @@ for(const sample of [
       await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
     }else{
       await donor.locator('#gift-donor-tin').fill('111111111111');
-      await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/}).click();
+      await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/i}).click();
       await donor.getByRole('button',{name:bn?'দাতা যোগ করুন':'Add Donor'}).click();
     }
     const donee=gift.getByTestId('gift-donee-section');
     await donee.locator('#gift-donee-tin').fill('222222222222');
-    await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/}).click();
+    await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/i}).click();
     await donee.locator('#gift-donee-relationship').click();
     await page.getByRole('option',{name:bn?'বাবা':'Father'}).click();
     await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();

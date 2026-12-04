@@ -1,6 +1,31 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 /** Open the preserved service chooser from the persistent Pay action, not the unified guest hero. */
 export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
+  const rail = page.locator('.taxpayer-reference-rail');
+  if (await rail.isVisible().catch(() => false)) {
+    await rail.getByRole('button', { name: /Pay Tax menu|কর পরিশোধের মেনু/ }).click();
+    await rail.getByRole('menuitem').first().click();
+    const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
+  const home2 = page.getByTestId('home2-root');
+  await page.locator('[data-testid="home2-root"], .public-home-header, .citizen-header, .taxpayer-reference-rail').first().waitFor({ state: 'visible' }).catch(() => undefined);
+  if (await home2.isVisible().catch(() => false)) {
+    const cardGuide = home2.getByTestId('home2-card-guide-action');
+    if (await cardGuide.isVisible().catch(() => false)) {
+      await cardGuide.click();
+    } else {
+      await home2.getByTestId('home2-help-trigger').click();
+      await home2.getByTestId('home2-guide-action').click();
+    }
+    const openServices = page.getByRole('button', { name: /^(?:Open payment services|পরিশোধ সেবাসমূহ খুলুন)$/ });
+    await expect(openServices).toBeVisible();
+    await openServices.click();
+    const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
   const payAction = page.getByRole('button', { name: /^(Pay — select payment type|কর পরিশোধের ধরন নির্বাচন)$/ });
   const originalViewport = page.viewportSize();
   const restoreDesktopViewport = originalViewport !== null && originalViewport.width > 900;
@@ -15,7 +40,7 @@ export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
   if (await menu.isVisible().catch(() => false)) {
     await menu.getByRole('menuitem').first().click();
   }
-  const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/ });
+  const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
   await expect(dialog).toBeVisible();
   if (restoreDesktopViewport) await page.setViewportSize(originalViewport);
   return dialog;

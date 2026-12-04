@@ -4,7 +4,7 @@ import { useTaxState } from '../../services/taxState';
 import type { PublicService } from './PublicServiceModal';
 import { PublicHeroCarousel } from './PublicHeroCarousel';
 import { INITIAL_RECEIPTS } from '../../data/mockData';
-const Home2Layout = React.lazy(() => import('./Home2Layout').then(m => ({default:m.Home2Layout})));
+import { Home2Layout } from './Home2Layout';
 const Home3Layout = React.lazy(() => import('./home3/Home3Layout').then(m => ({default:m.Home3Layout})));
 
 // Only publicly shipped fictional fixtures may appear in public autocomplete.

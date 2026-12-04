@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  */
 test('unified walk-in directly replaces any TIN digit and keeps only the Continue footer CTA', async ({ page }) => {
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
   // The subtitle is flow context, not a non-clickable breadcrumb.

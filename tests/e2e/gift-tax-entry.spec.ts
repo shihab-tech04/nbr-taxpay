@@ -8,7 +8,7 @@ for (const locale of ['en', 'bn'] as const) {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
     const bn = locale === 'bn';
-    const hero = page.locator('.public-hero-carousel__slide[data-active="true"]');
+    const hero = page.getByTestId('home2-desktop-hero');
     await hero.getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     const entry = page.locator('.taxpay-modal[data-public-service="login"]');
     await expect(entry.locator('.taxpayer-login-dialog')).toBeVisible();
@@ -17,8 +17,8 @@ for (const locale of ['en', 'bn'] as const) {
     const chooserDialog = page.getByRole('dialog', {name: bn ? 'অন্যান্য কর পরিশোধ' : 'Other tax payments'});
     await expect(chooserDialog.locator('.taxpay-modal__footer')).toHaveCount(0);
     await expect(chooserDialog.locator('.taxpay-modal__title')).toHaveCSS('text-align', 'left');
-    await expect(chooser.getByRole('button', {name: /Travel Tax|ভ্রমণ কর/})).toBeVisible();
-    await chooser.getByRole('button', {name: /Gift Tax|দানকর/}).click();
+    await expect(chooser.getByRole('button', {name: /Travel Tax|ভ্রমণ কর/i})).toBeVisible();
+    await chooser.getByRole('button', {name: /Gift Tax|দানকর/i}).click();
 
     const gift = page.getByRole('dialog', {name: bn ? 'দানকর' : 'Gift Tax'});
     await expect(gift.getByTestId('gift-tax-entry-form')).toBeVisible();
@@ -32,7 +32,7 @@ for (const locale of ['en', 'bn'] as const) {
 
     const donor = gift.getByTestId('gift-donor-section');
     await donor.locator('#gift-donor-tin').fill('111111111111');
-    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/}).click();
+    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i}).click();
     await expect(gift.getByTestId('gift-donor-result')).toBeVisible();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await expect(gift.getByTestId('gift-added-donor').first()).toContainText('111');
@@ -46,7 +46,7 @@ for (const locale of ['en', 'bn'] as const) {
 
     const donee = gift.getByTestId('gift-donee-section');
     await donee.locator('#gift-donee-tin').fill('222222222222');
-    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/}).click();
+    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/i}).click();
     await expect(donee.getByTestId('gift-donee-next-step')).toContainText(
       bn ? 'সম্পর্ক নির্বাচন করুন' : 'Select a relationship');
     await expect(donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'})).toBeDisabled();
@@ -174,7 +174,7 @@ for (const locale of ['en', 'bn'] as const) {
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
       .getByRole('button', {name: bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment'}).click();
-    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Gift Tax|দানকর/}).click();
+    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Gift Tax|দানকর/i}).click();
     const gift = page.getByRole('dialog', {name: bn ? 'দানকর' : 'Gift Tax'});
     const donor = gift.getByTestId('gift-donor-section');
     const donee = gift.getByTestId('gift-donee-section');
@@ -379,7 +379,7 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
     await page.goto('/?action=landing&lang='+locale);
     await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:bn?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
-    await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax|দানকর/}).click();
+    await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax|দানকর/i}).click();
     const gift=page.getByRole('dialog',{name:bn?'দানকর':'Gift Tax'});
     await expect(gift.getByTestId('gift-tax-declared-role')).toHaveCount(0);
     const donor=gift.getByTestId('gift-donor-section'),donee=gift.getByTestId('gift-donee-section');

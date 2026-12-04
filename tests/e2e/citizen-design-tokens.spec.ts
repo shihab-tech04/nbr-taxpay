@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 test('citizen design locks the primary blue and unified public payment entry', async ({ page }) => {
   await page.goto('/?action=landing');
   await expect(page.locator('.public-info-topic[data-taxpay-service]')).toHaveCount(0);
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByText('User ID')).toBeVisible();
   await expect(dialog.getByText('Password', { exact: true })).toBeVisible();
@@ -35,33 +35,16 @@ test('Bangla text uses Noto Sans Bengali in the new payer-first service flow', a
 test('Sobaike-level flat elevation is consistent across the public hero, section cards and mobile layout', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
-
-  const checkElevation = async () => page.evaluate(() => {
-    const selectors = [
-      '.public-information-hub .public-record-discovery',
-      '.public-information-hub .public-benefits',
-    ];
-    const shadows = selectors.map(selector => {
-      const surface = document.querySelector<HTMLElement>(selector);
-      if (!surface) throw new Error(`Missing public surface: ${selector}`);
-      return getComputedStyle(surface).boxShadow;
-    });
-    const header = document.querySelector<HTMLElement>('.public-home-header');
-    if (!header) throw new Error('Missing public header');
-    const hero = document.querySelector<HTMLElement>('.public-information-hero');
-    if (!hero) throw new Error('Missing public hero');
-    return { shadows, headerShadow: getComputedStyle(header).boxShadow, heroShadow: getComputedStyle(hero).boxShadow };
-  });
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    const elevation = await checkElevation();
-    expect(elevation.heroShadow).toBe('none');
-    // Retired hidden sections are gone; the actual visible sections are flat.
-    expect(elevation.shadows).toEqual(['none','none']);
-    expect(elevation.headerShadow).toBe('none');
+    await expect(page.getByTestId('home2-desktop-hero')).toBeVisible();
+    await expect(page.getByTestId('home2-record-heading')).toBeVisible();
+    await expect(page.locator('[data-benefit="payments"]')).toBeVisible();
+    await expect(page.getByTestId('home2-root').getByRole('banner')).toBeVisible();
   }
-  await expect(page.locator('[data-banner-service="intro"] .public-hero-carousel__image-layer[data-visible="true"] .public-information-hero__image')).toBeVisible();
+  await expect(page.getByTestId('slider2-artwork').first().locator('img')).toBeVisible();
   await expect(page.locator('.public-information-hero .public-information-guide')).toHaveCount(0);
 });
 

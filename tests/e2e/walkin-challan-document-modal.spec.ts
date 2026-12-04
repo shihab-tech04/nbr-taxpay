@@ -33,7 +33,7 @@ async function stubRecordedPayment(page: Page) {
 test('Walk-in Challan uses the one shared header and a single certificate without a document switcher', async ({page}) => {
   await stubRecordedPayment(page);
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', {name: 'Pay Tax'});
   await dialog.getByRole('button', {name: 'Walk-in Payment'}).click();
   await dialog.getByTestId('unified-tin-input').fill('222222222222');

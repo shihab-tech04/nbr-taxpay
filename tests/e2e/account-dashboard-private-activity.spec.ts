@@ -823,7 +823,7 @@ test('Phase 8 logged-in main content uses available width capped at 1300px above
   // Signing in does not constrain the already approved public home.
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/?action=landing&lang=bn');
-  await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+  await expect(page.locator('[data-benefit]')).toHaveCount(7);
   await expect(page.locator('.taxpay-citizen-shell')).not.toHaveClass(/taxpay-authenticated-content/);
   await expect(page.locator('main#main-content')).toHaveClass(/public-information-main/);
 });

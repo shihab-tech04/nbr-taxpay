@@ -57,7 +57,7 @@ for(const locale of ['en','bn'] as const) {
     test.skip(info.project.name !== 'desktop-1280');
     await page.setViewportSize({width:375,height:812});
     await page.goto('/?action=landing&lang='+locale);
-    await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+    await page.locator('[data-benefit="payments"]').click();
     const modal=page.getByRole('dialog',{name:locale==='bn'?'কর পরিশোধ':'Pay Tax'});
     await modal.getByRole('button',{name:locale==='bn'?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
     const lookup=modal.getByTestId('shared-taxpayer-tin-lookup');

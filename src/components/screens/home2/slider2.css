@@ -91,13 +91,13 @@
 .home2-import-root .home2-slider2__arrow:hover {background:#f3f4f8;}
 .home2-import-root .home2-slider2__dots {display:flex; flex-wrap:wrap; align-items:center; justify-content:center;}
 .home2-import-root .home2-slider2__dot {
-  display:grid; place-items:center; min-width:20px; min-height:30px;
+  display:grid; place-items:center; min-width:24px; min-height:30px;
   padding:0 4px; background:transparent; border-radius:6px; cursor:pointer;
 }
 .home2-import-root .home2-slider2__dot span {display:block;width:6px;height:6px;border-radius:999px;background:#a9afc0;}
 .home2-import-root .home2-slider2__dot[aria-current=true] span {width:20px;background:#2f55a4;}
 .home2-import-root .home2-slider2 :is(button,section):focus-visible {
-  outline:2px solid #2c5ead; outline-offset:3px;
+  outline:2px solid var(--slider2-outline, #2c5ead); outline-offset:3px;
 }
 .home2-import-root .home2-slider2__frame:focus-visible {outline-offset:-3px;}
 @media (min-width:960px) and (max-width:1100px) {

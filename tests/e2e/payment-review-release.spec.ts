@@ -23,12 +23,15 @@ const expectResponsiveReceipt = async (page: import('@playwright/test').Page, pr
 };
 
 test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at approved widths', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const viewport = info.project.name;
   const maxWidth = viewport === 'mobile-320' ? 322 : viewport === 'mobile-375' ? 377 : 1282;
   const takeEvidence = async (name: string) => {
     if (viewport === 'mobile-320' || viewport === 'desktop-1280') {
       await page.evaluate(() => window.scrollTo(0, 0));
-      if (await page.locator('.public-home-header').isVisible()) {
+      if (await page.getByTestId('home2-root').isVisible()) {
+        await expect(page.getByTestId('home2-root').getByRole('banner')).toBeVisible();
+      } else if (await page.locator('.public-home-header').isVisible()) {
         await expect(page.locator('.public-home-header')).toBeVisible();
       } else {
         await expect(page.locator('.citizen-header')).not.toHaveClass(/citizen-header--hidden/);
@@ -44,10 +47,10 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
     expect(results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.flatMap(node => node.target) }))).toEqual([]);
   };
   const switchToBangla = async () => {
-    // Public header keeps its language control. Taxpayer mobile places it
-    // under Navigation, while desktop retains the header utility.
-    // Reset the scroll-aware header before using its current-viewport control.
-    // This also asserts that the expanded header returns on an upward scroll.
+    if (await page.getByTestId('home2-root').isVisible()) {
+      await page.getByTestId('home2-root').getByRole('button', { name: 'Switch to Bangla' }).click();
+      return;
+    }
     if (!(await page.locator('.public-home-header').isVisible())) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(page.locator('.citizen-header')).not.toHaveClass(/citizen-header--hidden/);
@@ -82,8 +85,7 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
   await expect(page.locator('.public-payment-path__steps li')).toHaveCount(0);
   await expect(page.locator('#public-faq')).toBeHidden();
   await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
-  if(page.viewportSize()!.width<=900) await expect(page.getByRole('button',{name:'Pay — select payment type'})).toBeVisible();
-  else await expect(page.locator('.citizen-pay')).toBeHidden();
+  await expect(page.getByTestId('home2-pay')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(maxWidth);
   await takeEvidence('public-hub-en');
   if (viewport === 'mobile-320' || viewport === 'desktop-1280') await audit();

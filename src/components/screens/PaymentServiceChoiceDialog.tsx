@@ -260,16 +260,16 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
         : view === 'payment' && travelJourney && stage === 4 ? tr('Payment result','পেমেন্টের ফলাফল')
         : view === 'payment' && travelJourney && travelCheckoutOpen ? tr('Payment channel','পেমেন্ট চ্যানেল')
         : view === 'payment' && travelJourney ? stages[Math.min(stage - 1, stages.length - 1)]
-        : view === 'payment' ? stages[Math.min(stage - 1, stages.length - 1)] : tr('Pay tax', 'কর পরিশোধ')}
+        : view === 'payment' ? stages[Math.min(stage - 1, stages.length - 1)] : tr('Pay Tax', 'কর পরিশোধ')}
       progress={view === 'payment' && !(unifiedEntry && (stage === 4 || checkoutOpen)) && !(travelJourney && (stage === 4 || travelCheckoutOpen)) ? {
         current: stage, total: unifiedEntry || travelJourney ? 3 : 4, label: tr('Steps', 'ধাপ'),
         subtitle: unifiedEntry
           ? (useAccount ? tr('Logged-in payment', 'লগইন পেমেন্ট') : tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট'))
           : travelJourney ? (useAccount ? tr('Logged-in payment','লগইন পেমেন্ট') : tr('Walk-in payment','ওয়াক-ইন পেমেন্ট'))
           : chosenService && payerForSelf !== null
-          ? `${tr(chosenService.en, chosenService.bn)} › ${payerForSelf ? tr('My tax liability', 'আমার করদায়') : tr('Facilitate another taxpayer’s payment', 'অন্য করদাতার কর পরিশোধে সহায়তা করুন')}`
+          ? `${tr(chosenService.en, chosenService.bn)} › ${payerForSelf ? tr('My Tax Liability', 'আমার করদায়') : tr('Facilitate another taxpayer’s payment', 'অন্য করদাতার কর পরিশোধে সহায়তা করুন')}`
           : undefined } : undefined}
-      ariaLabel={view === 'login' ? undefined : travelJourney && view === 'payment' ? travelTaxModalTitle(language) : tr('Pay tax', 'কর পরিশোধ')}
+      ariaLabel={view === 'login' ? undefined : travelJourney && view === 'payment' ? travelTaxModalTitle(language) : tr('Pay Tax', 'কর পরিশোধ')}
       onClose={requestClose}
       onBackdropClose={() => {
         // A backdrop click never discards draft-eligible payment data.

@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 test('approved Payment Head group typography and selection survive desktop/mobile', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const modal = page.getByRole('dialog', { name: 'Pay Tax' });
   await modal.getByRole('button', { name: 'Walk-in Payment' }).click();
 

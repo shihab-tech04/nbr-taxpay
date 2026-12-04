@@ -79,7 +79,7 @@ test('signed-in own-tax payment uses the account TIN read-only and never carries
 for (const language of ['en','bn'] as const) {
   test('public Pay Tax sign-in continues without a second access chooser ('+language+')', async ({page}) => {
     await page.goto('/?action=landing&lang='+language);
-    const active=page.locator('.public-hero-carousel__slide[aria-hidden="false"]');
+    const active=page.getByTestId('home2-desktop-hero');
     await active.getByRole('button',{name:language==='bn'?'আয়কর পরিশোধ করুন':'Pay Income Tax',exact:true}).click();
     const modal=page.getByRole('dialog',{name:language==='bn'?'কর পরিশোধ':'Pay Tax',exact:true});
     await expect(modal.locator('[data-view="entry"]')).toBeVisible();

@@ -24,10 +24,9 @@ async function switchTaxpayerToBangla(page: Page) {
 test('Original Home retains its public information hub and header Login',async({page})=>{
  await page.goto('/?action=landing');
  await expect(page.locator('#public-home-title')).toBeVisible();
- await expect(page.locator('.public-home-header__tools .public-home-login-link--desktop')).toHaveAttribute('href','?action=taxpayer_login');
- await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
- if(page.viewportSize()!.width<=900) await expect(page.locator('.citizen-pay')).toBeVisible();
- else await expect(page.locator('.citizen-pay')).toBeHidden();
+ await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'})).toBeVisible();
+ await expect(page.locator('.home2-slider2__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
+ await expect(page.getByTestId('home2-pay')).toBeVisible();
  await expect(page.locator('.office-auth')).toHaveCount(0);
  await expect(page.locator('#public-how-it-works')).toBeHidden();
 });
@@ -78,6 +77,14 @@ test('sample payment activity retains filtering and does not assert tax-credit o
 test('public mobile keeps routes in the menu and uses a top-right Help icon with floating Pay',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/?action=landing');
+ const home2Dock=page.getByTestId('home2-root').getByRole('navigation',{name:'Home'});
+ await expect(home2Dock).toBeVisible();
+ await expect(home2Dock.getByRole('button',{name:'Home'})).toBeVisible();
+ await expect(home2Dock.getByRole('button',{name:'Pay Income Tax'})).toBeVisible();
+ await expect(home2Dock.getByRole('button',{name:'Guide'})).toBeVisible();
+ await expect(home2Dock.getByRole('button',{name:'Report'})).toBeVisible();
+ await expect(page.getByTestId('home2-help-trigger')).toBeVisible();
+ await page.goto('/?action=user_guide');
  await expect(page.locator('.public-home-header')).toBeHidden();
  await expect(page.locator('.citizen-header')).toBeVisible();
  const publicDock=page.getByRole('navigation',{name:'Mobile primary navigation'});
@@ -168,8 +175,7 @@ test('home omits retired payment tutorial while keeping the full guest payment e
  await expect(page.locator('#public-how-it-works, #public-faq')).toHaveCount(0);
  await expect(page.locator('.public-payment-path__steps > li')).toHaveCount(0);
  await expect(page.locator('.public-info-topic')).toHaveCount(0);
- if(page.viewportSize()!.width<=900) await expect(page.locator('.citizen-pay')).toBeVisible();
- else await expect(page.locator('.citizen-pay')).toBeHidden();
+ await expect(page.getByTestId('home2-pay')).toBeVisible();
  await expect(page.getByRole('heading',{name:'Guest Income Tax Payment'})).toHaveCount(0);
  await page.goto('/?action=guest');
  await expect(page.getByRole('heading',{name:'Guest Income Tax Payment'})).toBeVisible();

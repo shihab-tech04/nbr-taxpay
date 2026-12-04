@@ -40,7 +40,7 @@ test('SQL-backed banners preserve image order while keeping the published intro 
   }));
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  const mobile = info.project.name !== 'desktop-1280';
+  const mobile = (page.viewportSize()?.width ?? 1280) < 960 || info.project.name !== 'desktop-1280';
   await expect(carousel.getByRole('heading', {
     name: mobile ? 'SQL mobile heading' : 'Updated SQL-controlled headline',
   })).toBeVisible();
@@ -50,13 +50,12 @@ test('SQL-backed banners preserve image order while keeping the published intro 
   for (let i = 1; i <= 4; i++) {
     await page.keyboard.press('ArrowRight');
     await expect(carousel).toHaveAttribute('data-active-slide', String(i));
-    await expect(carousel.locator('.public-hero-carousel__slide').nth(i)
+    await expect(carousel.getByTestId('slider2-artwork').nth(i)
       .locator('img')).toHaveAttribute('src', /taxpay-hero-(return|advance|withholding|travel)-v9/);
-    const active = carousel.locator('.public-hero-carousel__slide').nth(i);
-    await expect(active.getByRole('button', { name: 'Start tax payment' })).toBeVisible();
-    await expect(active.getByRole('button', { name: 'Other Tax' })).toBeVisible();
-    await expect(active.locator('.public-guest-action')).toHaveCount(2);
-    await expect(active.locator('.public-hero-carousel__gift-link')).toHaveCount(0);
+    await expect(carousel.getByRole('button', { name: 'Start tax payment' })).toBeVisible();
+    await expect(carousel.getByRole('button', { name: 'Other Tax' })).toBeVisible();
+    await expect(carousel.locator('.home2-slider2__actions button')).toHaveCount(2);
+    await expect(carousel.locator('.public-hero-carousel__gift-link')).toHaveCount(0);
     await expect(carousel.getByRole('heading', { name: mobile ? 'SQL mobile heading' : 'Updated SQL-controlled headline' })).toBeVisible();
   }
 });
@@ -91,7 +90,7 @@ test('CMS outage never resurrects unpublished bundled artwork and payment action
   const fallback = page.getByRole('region', { name: 'Tax payment service banners' });
   // Last independently verified published artwork remains visible while an
   // API outage is in progress; it is not a newly invented CMS publication.
-  await expect(fallback.locator('.public-hero-carousel__slide')).toHaveCount(5);
+  await expect(fallback.getByTestId('slider2-artwork')).toHaveCount(5);
   await expect(page.locator('.public-hero-carousel__image-layer')).toHaveCount(5);
   await expect(fallback.locator('[data-banner-service="intro"] img'))
     .toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
@@ -102,7 +101,7 @@ test('CMS outage never resurrects unpublished bundled artwork and payment action
   await advanceBrandingRefresh(page);
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
   await expect(carousel.locator('.public-hero-carousel__image-layer')).toHaveCount(5);
-  const expectedHeading = (page.viewportSize()?.width ?? 1280) <= 640
+  const expectedHeading = (page.viewportSize()?.width ?? 1280) < 960
     ? 'SQL mobile heading' : 'Updated SQL-controlled headline';
   await expect(carousel.getByRole('heading', { name: expectedHeading })).toBeVisible();
 });
@@ -111,12 +110,12 @@ test('custom CMS button labels appear visually in compact English and Bangla lay
   await page.route('**/rest/v1/taxpay_site_banners**', route =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(banners) }));
   await page.goto('/?action=landing');
-  const hero = page.locator('.public-hero-carousel__slide[data-banner-service="intro"]');
-  await expect(hero.locator('.public-hero-carousel__travel-compact')).toHaveText('Other Tax');
-  await expect(hero.locator('.public-hero-carousel__pay-compact')).toHaveText('Start tax payment');
+  const hero = page.getByTestId('home2-desktop-hero');
+  await expect(hero.getByTestId('home2-other')).toHaveText('Other Tax');
+  await expect(hero.getByTestId('home2-pay')).toHaveText('Start tax payment');
   await setWorkspaceLanguage(page, 'bn');
-  await expect(hero.locator('.public-hero-carousel__travel-compact')).toHaveText('অন্যান্য কর');
-  await expect(hero.locator('.public-hero-carousel__pay-compact')).toHaveText('কর পরিশোধ শুরু');
+  await expect(hero.getByTestId('home2-other')).toHaveText('অন্যান্য কর');
+  await expect(hero.getByTestId('home2-pay')).toHaveText('কর পরিশোধ শুরু');
 });
 
 test('broken published desktop and mobile images recover to approved category artwork', async ({ page }) => {
@@ -213,7 +212,7 @@ test('reordering published CMS banners retains the selected service, fixed copy 
     route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(rows)}));
   await page.goto('/?action=landing&lang=en');
   const carousel = page.getByRole('region', {name: 'Tax payment service banners'});
-  await expect(carousel.locator('.public-hero-carousel__slide')).toHaveCount(5);
+  await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(5);
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
@@ -226,13 +225,14 @@ test('reordering published CMS banners retains the selected service, fixed copy 
   await advanceBrandingRefresh(page);
   await expect(carousel).toHaveAttribute('data-active-slide', '4');
   await expect(carousel).toHaveAttribute('data-payment-service', 'ADVANCE_TAX');
-  const retained = carousel.locator('.public-hero-carousel__slide[data-active="true"]');
+  const retained = carousel.locator('[data-testid="slider2-artwork"][data-active="true"]');
   await expect(retained).toHaveCSS('background-color', 'rgb(239, 247, 244)');
-  await expect(retained.locator('h2')).toHaveCSS('color', 'rgb(24, 90, 67)');
-  await expect(retained.getByRole('button', {name: 'Start tax payment'})).toBeVisible();
-  await expect(retained.getByRole('button', {name: 'Other Tax'})).toBeVisible();
+  await expect(carousel).toHaveCSS('background-color', 'rgb(239, 247, 244)');
+  await expect(carousel.locator('#public-home-title')).toHaveCSS('color', 'rgb(24, 90, 67)');
+  await expect(carousel.getByRole('button', {name: 'Start tax payment'})).toBeVisible();
+  await expect(carousel.getByRole('button', {name: 'Other Tax'})).toBeVisible();
   await expect(carousel.getByRole('heading', {
-    name: page.viewportSize()!.width <= 640 ? 'SQL mobile heading' : 'Updated SQL-controlled headline',
+    name: page.viewportSize()!.width < 960 ? 'SQL mobile heading' : 'Updated SQL-controlled headline',
   })).toBeVisible();
 
   await setWorkspaceLanguage(page, 'bn');
@@ -242,12 +242,13 @@ test('reordering published CMS banners retains the selected service, fixed copy 
   const bengaliCarousel = page.getByRole('region', {name: 'কর পরিশোধের সেবা ব্যানার'});
   await expect(bengaliCarousel).toHaveAttribute('data-payment-service', 'ADVANCE_TAX');
   await expect(bengaliCarousel).toHaveAttribute('data-active-slide', '4');
-  const retainedBn = bengaliCarousel.locator('.public-hero-carousel__slide[data-active="true"]');
+  const retainedBn = bengaliCarousel.locator('[data-testid="slider2-artwork"][data-active="true"]');
   await expect(retainedBn).toHaveAttribute('data-banner-service', 'advance');
   await expect(retainedBn).toHaveCSS('background-color', 'rgb(239, 247, 244)');
-  await expect(retainedBn.locator('h2')).toHaveCSS('color', 'rgb(24, 90, 67)');
-  await expect(retainedBn.getByRole('button', {name: 'কর পরিশোধ শুরু'})).toBeVisible();
-  await expect(retainedBn.getByRole('button', {name: 'অন্যান্য কর'})).toBeVisible();
+  await expect(bengaliCarousel).toHaveCSS('background-color', 'rgb(239, 247, 244)');
+  await expect(bengaliCarousel.locator('#public-home-title')).toHaveCSS('color', 'rgb(24, 90, 67)');
+  await expect(bengaliCarousel.getByRole('button', {name: 'কর পরিশোধ শুরু'})).toBeVisible();
+  await expect(bengaliCarousel.getByRole('button', {name: 'অন্যান্য কর'})).toBeVisible();
   expect(await page.evaluate(() =>
     document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
@@ -265,14 +266,12 @@ test('unpublishing the active banner preserves available payment actions and avo
   await expect(carousel).toHaveAttribute('data-payment-service', 'TRAVEL_TAX');
   rows = banners.filter(row => row.id !== 'travel');
   await advanceBrandingRefresh(page);
-  await expect(carousel.locator('.public-hero-carousel__slide')).toHaveCount(4);
+  await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(4);
   await expect(carousel).toHaveAttribute('data-active-slide', '3');
-  await expect(carousel.locator('.public-hero-carousel__slide[data-active="true"]')
-    .getByRole('button', {name: 'Start tax payment'})).toBeVisible();
+  await expect(carousel.getByRole('button', {name: 'Start tax payment'})).toBeVisible();
   // The unpublished Travel Tax row cannot supply its custom label; the
   // approved fallback still exposes the separate Travel Tax action.
-  await expect(carousel.locator('.public-hero-carousel__slide[data-active="true"]')
-    .getByRole('button', {name: 'Other Tax'})).toBeVisible();
+  await expect(carousel.getByRole('button', {name: 'Other Tax'})).toBeVisible();
   await expect(carousel.locator('[data-banner-service="travel"]')).toHaveCount(0);
 });
 
@@ -310,8 +309,8 @@ test('published Sohojkor logo updates on version change without a 30-second poll
   await advanceBrandingRefresh(page);
   await expect(logos.first()).toHaveAttribute('src', /approved-wordmark\.svg\?v=19/);
   expect(logoReads).toBe(initialReads + 1);
-  await expect(page.locator('.public-benefits__item')).toHaveCount(6);
-  await expect(page.locator('.public-hero-carousel__slide')).toHaveCount(5);
+  await expect(page.locator('[data-benefit]')).toHaveCount(7);
+  await expect(page.getByTestId('slider2-artwork')).toHaveCount(5);
 });
 
 test('temporarily missing published logo retries after connectivity without requiring a new CMS version',async({page})=>{
@@ -328,7 +327,7 @@ test('temporarily missing published logo retries after connectivity without requ
           body:'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="36"><rect width="120" height="36" fill="#ffffff"/></svg>'})
       : route.fulfill({status:503,body:'Storage temporarily unavailable'}));
   await page.goto('/?action=landing&lang=en');
-  const logo=page.locator('.public-home-wordmark');
+  const logo=page.getByTestId('home2-sohojkor-logo');
   // Vite inlines the bundled fallback SVG as a data URI in the actual browser.
   // Validate that a real, usable fallback is rendered, not an outdated filename.
   await expect(logo).toHaveAttribute('src', /branding\/published\/sohojkor-logo-v18\.jpg/);
@@ -337,14 +336,23 @@ test('temporarily missing published logo retries after connectivity without requ
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
   await expect(logo).toHaveAttribute('src',/taxpay-branding\/logos\/recoverable\.svg\?v=18/);
   await expect.poll(()=>logo.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+  await expect(page.locator('[data-benefit]')).toHaveCount(7);
 });
 
 test('public Help uses exact maintained FAQ/guide steps, avoids one-letter false matches and keeps selected EN/BN guide topic',async({page})=>{
   await page.route('**/rest/v1/taxpay_site_banners**',route=>
     route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(banners)}));
+  const openHelpChat = async () => {
+    const cardChat = page.getByTestId('home2-card-chat-action');
+    if (await cardChat.isVisible()) {
+      await cardChat.click();
+    } else {
+      await page.getByTestId('home2-help-trigger').click();
+      await page.getByTestId('home2-chat-action').click();
+    }
+  };
   await page.goto('/?action=landing&lang=en');
-  await page.getByRole('button',{name:'Chat support'}).click();
+  await openHelpChat();
   const helpPanel=page.locator('#public-help-panel');
   const messages=helpPanel.locator('.public-help-message--assistant');
   await expect(helpPanel.getByRole('button',{name:'Payment status',exact:true})).toBeVisible();
@@ -364,7 +372,7 @@ test('public Help uses exact maintained FAQ/guide steps, avoids one-letter false
     .getByRole('button',{name:'Payment status'})).toHaveAttribute('aria-current','true');
 
   await page.goto('/?action=landing&lang=bn');
-  await page.getByRole('button',{name:'চ্যাট সহায়তা'}).click();
+  await openHelpChat();
   await expect(helpPanel.getByRole('button',{name:'পেমেন্টের অবস্থা',exact:true})).toBeVisible();
   await page.getByLabel('আপনার প্রশ্ন').fill('যাত্রী খুঁজে যোগ করুন');
   await page.getByRole('button',{name:'পাঠান'}).click();

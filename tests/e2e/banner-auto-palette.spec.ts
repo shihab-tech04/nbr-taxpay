@@ -10,16 +10,21 @@ test('image palette overrides mismatched built-in service heading as in Office p
   for(const width of [1280,390]) {
     await page.setViewportSize({width,height:820});
     await page.goto('/?action=landing');
-    const slides=page.locator('.public-hero-carousel__slide');
+    const carousel=page.getByTestId('home2-desktop-hero');
+    const slides=page.getByTestId('slider2-artwork');
     await expect(slides).toHaveCount(5);
+    await expect(slides.first()).not.toHaveAttribute('data-banner-palette','image');
     const slide=slides.nth(1);
     await expect(slide).toHaveAttribute('data-banner-palette','image');
     await expect(slide).toHaveCSS('background-color','rgb(246, 241, 252)');
-    await expect(slide.locator('h2')).toHaveCSS('color','rgb(78, 50, 123)');
-    await expect(slide.locator('.citizen-public-hero__copy > p')).toHaveCSS('color','rgb(78, 50, 123)');
-    await expect(slide.locator('.public-hero-carousel__travel')).toHaveCSS('border-color','rgb(78, 50, 123)');
-    await expect(slide.locator('.citizen-public-primary')).toHaveCSS('background-color','rgb(44, 94, 173)');
-    await expect(slides.first()).not.toHaveAttribute('data-banner-palette','image');
+    await carousel.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(carousel).toHaveAttribute('data-active-slide','1');
+    await expect(carousel).toHaveCSS('background-color','rgb(246, 241, 252)');
+    await expect(carousel.locator('#public-home-title')).toHaveCSS('color','rgb(78, 50, 123)');
+    await expect(carousel.locator('.home2-slider2__copy p')).toHaveCSS('color','rgb(78, 50, 123)');
+    await expect(carousel.getByTestId('home2-other')).toHaveCSS('border-color','rgb(78, 50, 123)');
+    await expect(carousel.getByTestId('home2-pay')).toHaveCSS('background-color','rgb(47, 85, 164)');
   }
 });
 test('main image theme colors only its background/text and outlined secondary action',async ({page})=>{
@@ -28,12 +33,13 @@ test('main image theme colors only its background/text and outlined secondary ac
     status:200,contentType:'application/json',
     body:JSON.stringify(publishedBannerRows.map((row,i)=>i===0?{...row,...palette}:row)),
   }));
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/?action=landing');
-  const slide=page.locator('.public-hero-carousel__slide').first();
-  await expect(slide).toHaveCSS('background-color','rgb(248, 247, 235)');
-  await expect(slide.locator('h1')).toHaveCSS('color','rgb(61, 69, 27)');
-  await expect(slide.locator('.public-hero-carousel__travel')).toHaveCSS('border-color','rgb(61, 69, 27)');
-  await expect(slide.locator('.citizen-public-primary')).toHaveCSS('background-color','rgb(44, 94, 173)');
+  const carousel=page.getByTestId('home2-desktop-hero');
+  await expect(carousel).toHaveCSS('background-color','rgb(248, 247, 235)');
+  await expect(carousel.locator('#public-home-title')).toHaveCSS('color','rgb(61, 69, 27)');
+  await expect(carousel.getByTestId('home2-other')).toHaveCSS('border-color','rgb(61, 69, 27)');
+  await expect(carousel.getByTestId('home2-pay')).toHaveCSS('background-color','rgb(47, 85, 164)');
 });
 
 // Every service needs its SQL-published color, not a baked-in brand token.
@@ -53,19 +59,23 @@ test('all service headings, descriptions and outlines respect different Office c
   for(const width of [1280,320]) {
     await page.setViewportSize({width,height:820});
     await page.goto('/?action=landing');
-    const slides=page.locator('.public-hero-carousel__slide');
+    const carousel=page.getByTestId('home2-desktop-hero');
+    const slides=page.getByTestId('slider2-artwork');
     await expect(slides).toHaveCount(5);
     for(let i=1;i<=4;i++) {
       const palette=colors[i-1],slide=slides.nth(i);
       const rgb=(hex:string)=>'rgb('+[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)).join(', ')+')';
+      await carousel.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(carousel).toHaveAttribute('data-active-slide',String(i));
       await expect(slide).toHaveAttribute('data-banner-palette','image');
-      await expect(slide).toHaveCSS('background-color',rgb(palette.background_color));
-      await expect(slide.locator('h2')).toHaveCSS('color',rgb(palette.heading_color));
-      await expect(slide.locator('.citizen-public-hero__copy > p')).toHaveCSS('color',rgb(palette.body_color));
-      await expect(slide.locator('.public-hero-carousel__travel')).toHaveCSS('color',rgb(palette.outline_color));
-      await expect(slide.locator('.public-hero-carousel__travel')).toHaveCSS('border-color',rgb(palette.outline_color));
-      await expect(slide.locator('.citizen-public-primary')).toHaveCSS('background-color','rgb(44, 94, 173)');
-      await expect(slide.locator('img')).toHaveCSS('object-fit','contain');
+      await expect(carousel).toHaveCSS('background-color',rgb(palette.background_color));
+      await expect(carousel.locator('#public-home-title')).toHaveCSS('color',rgb(palette.heading_color));
+      await expect(carousel.locator('.home2-slider2__copy p')).toHaveCSS('color',rgb(palette.body_color));
+      await expect(carousel.getByTestId('home2-other')).toHaveCSS('color',rgb(palette.outline_color));
+      await expect(carousel.getByTestId('home2-other')).toHaveCSS('border-color',rgb(palette.outline_color));
+      await expect(carousel.getByTestId('home2-pay')).toHaveCSS('background-color','rgb(47, 85, 164)');
+      await expect(slide.locator('img')).toHaveCSS('object-fit',width>=960?'cover':'contain');
     }
   }
 });
@@ -77,6 +87,7 @@ test('active service frame and keyboard focus use the Office outline accent', as
     status:200,contentType:'application/json',
     body:JSON.stringify(publishedBannerRows.map((row,i)=>i===1?{...row,...palette}:row)),
   }));
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/?action=landing');
   const carousel=page.getByRole('region',{name:'Tax payment service banners'});
   await carousel.focus();
@@ -84,7 +95,7 @@ test('active service frame and keyboard focus use the Office outline accent', as
   await expect(carousel).toHaveAttribute('data-active-slide','1');
   await expect(carousel).toHaveAttribute('data-active-palette','image');
   await expect(carousel).toHaveCSS('border-color','rgb(38, 93, 121)');
-  const action=carousel.locator('.public-hero-carousel__slide').nth(1).locator('.citizen-public-primary');
+  const action=carousel.getByTestId('home2-pay');
   await action.focus();
   await expect(action).toHaveCSS('outline-color','rgb(38, 93, 121)');
   await carousel.focus();

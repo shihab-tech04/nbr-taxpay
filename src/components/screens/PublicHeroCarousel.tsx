@@ -429,6 +429,10 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
           aria-label={bn ? 'পরের স্লাইড' : 'Next slide'}><ChevronRight size={18} aria-hidden="true"/></button>
       </div>
     );
+    const validHex = (value: string | null | undefined) =>
+      typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
+    const hasPalette = (slide?: BannerSlide) => Boolean(slide && validHex(slide.backgroundColor) &&
+      validHex(slide.headingColor) && validHex(slide.bodyColor) && validHex(slide.outlineColor));
     return <div className="home2-slider2" data-testid="slider2" ref={containerRef}
       onPointerEnter={onPointerEnter}
       onPointerLeave={event => { if (event.pointerType === 'mouse') setIsHovered(false); }}
@@ -438,7 +442,8 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         role="region" aria-roledescription="carousel" tabIndex={0}
         aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
         aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন।' : 'Swipe or use the arrow keys to change banner images and colors.'}
-        data-active-slide={index} data-payment-service={current?.serviceCode}
+        data-active-slide={index} data-dragging={isSwiping} data-payment-service={current?.serviceCode}
+        data-active-palette={current?.serviceCode && hasPalette(current) ? 'image' : undefined}
         data-banner-id={current?.id} data-banner-count={slides.length} data-paused={paused}
         style={slider2Theme(current)}
         onKeyDown={onKeyDown} onPointerDown={onSwipeStart} onPointerUp={onSwipeEnd}
@@ -446,6 +451,10 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         <div className="home2-slider2__artwork" aria-hidden="true">
           {slides.map((slide, i) => <div key={slide.id} className="home2-slider2__layer"
             data-testid="slider2-artwork" data-active={i === index} data-banner-id={slide.id}
+            data-banner-service={slide.serviceCode ? slide.id : 'intro'}
+            data-banner-kind={slide.serviceCode ? 'service' : 'intro'}
+            data-fixed-left="true"
+            data-banner-palette={hasPalette(slide) ? 'image' : undefined}
             data-payment-service={slide.serviceCode} style={slider2Theme(slide)}>
             <BannerPicture key={slide.id + ':' + slide.image + ':' + (slide.mobileImage || '')}
               slide={slide} visible={i === index}

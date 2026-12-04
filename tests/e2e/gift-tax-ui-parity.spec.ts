@@ -3,13 +3,13 @@ import {expect, test, type Page} from '@playwright/test';
 async function openGiftTax(page: Page, language: 'en' | 'bn') {
   const bn = language === 'bn';
   await page.goto('/?action=landing&lang=' + language);
-  await page.locator('.public-hero-carousel__slide[data-active="true"]')
+  await page.getByTestId('home2-desktop-hero')
     .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
   const access = page.locator('.taxpay-modal[data-public-service="login"]');
   await expect(access).toBeVisible();
   await access.getByRole('button', {name: bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment'}).click();
   await page.getByTestId('other-tax-chooser')
-    .getByRole('button', {name: /Gift Tax|দানকর/}).click();
+    .getByRole('button', {name: /Gift Tax|দানকর/i}).click();
   const gift = page.getByRole('dialog', {name: bn ? 'দানকর' : 'Gift Tax'});
   await expect(gift).toBeVisible();
   return gift;
@@ -88,7 +88,7 @@ for (const sample of [
     await expect(gift).toBeVisible();
     await expect(donor.locator('#gift-donor-tin')).toBeFocused();
     await donor.locator('#gift-donor-tin').fill('111111111111');
-    const searchDonor = donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/});
+    const searchDonor = donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i});
     await expect(searchDonor).toBeEnabled();
     await searchDonor.click();
     await expect(gift.getByTestId('gift-donor-result')).toBeVisible();
@@ -96,7 +96,7 @@ for (const sample of [
 
     const donee = gift.getByTestId('gift-donee-section');
     await donee.locator('#gift-donee-tin').fill('222222222222');
-    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/}).click();
+    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/i}).click();
     await donee.locator('#gift-donee-relationship').click();
     await page.getByRole('option', {name: bn ? 'বাবা' : 'Father'}).click();
     await expect(donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'})).toBeEnabled();
@@ -189,20 +189,19 @@ for (const sample of [
     await expect(gift.getByRole('button', {name: /pay now|এখনই পরিশোধ/i})).toHaveCount(0);
     if (sample.width <= 520) {
       const rows = gift.locator('.gift-tax-approved-table tbody tr:not(.unified-v3-review__owner)');
-      await expect(rows).toHaveCount(2);
+      await expect(rows).toHaveCount(4);
       for (const row of await rows.all()) {
-        const cells = row.locator('td');
+        const cells = row.locator('th, td');
         await expect(cells).toHaveCount(3);
-        const [label, date, amount] = await Promise.all([0, 1, 2].map(i => cells.nth(i).boundingBox()));
-        expect(label && date && amount, 'Gift Tax preview requires visible label, date and amount').toBeTruthy();
-        if (label && date && amount) {
-          expect(label.width).toBeGreaterThanOrEqual(160);
-          expect(date.width).toBeGreaterThanOrEqual(70);
-          expect(amount.width).toBeGreaterThanOrEqual(55);
-          expect(label.y + label.height).toBeLessThanOrEqual(date.y + 2);
-          expect(label.y + label.height).toBeLessThanOrEqual(amount.y + 2);
-          expect(date.x + date.width).toBeLessThanOrEqual(amount.x + 2);
-          expect(Math.abs(date.y - amount.y)).toBeLessThanOrEqual(2);
+        const [label, donorCell, doneeCell] = await Promise.all([0, 1, 2].map(i => cells.nth(i).boundingBox()));
+        expect(label && donorCell && doneeCell, 'Gift Tax preview requires visible field, donor and donee cells').toBeTruthy();
+        if (label && donorCell && doneeCell) {
+          expect(label.width).toBeGreaterThanOrEqual(70);
+          expect(donorCell.width).toBeGreaterThanOrEqual(70);
+          expect(doneeCell.width).toBeGreaterThanOrEqual(70);
+          expect(label.x + label.width).toBeLessThanOrEqual(donorCell.x + 2);
+          expect(donorCell.x + donorCell.width).toBeLessThanOrEqual(doneeCell.x + 2);
+          expect(Math.abs(donorCell.y - doneeCell.y)).toBeLessThanOrEqual(2);
         }
       }
     }

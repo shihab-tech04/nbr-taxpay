@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
  */
 test('parallel Walk-in accepts approved 13-digit demo payer and recovers from SQL payer rejection', async ({page}) => {
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   await dialog.getByRole('button',{name:'Walk-in Payment'}).click();
   await dialog.getByTestId('unified-tin-input').fill('222222222222');
