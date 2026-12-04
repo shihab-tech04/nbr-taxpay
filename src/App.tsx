@@ -262,7 +262,7 @@ const MainRouter: React.FC = () => {
     }
   };
 
-  const home2Shell = currentRoute === 'home-2' || (routeParams.fromHome3 !== true && currentRoute !== 'landing' && !loginOverlay && (receiptOverlayRoute || privateSampleGate)) || (routeParams.fromHome2 === true && loginOverlay);
+  const home2Shell = currentRoute === 'home-2' || currentRoute === 'landing' || currentRoute === 'taxpayer_login' || (routeParams.fromHome3 !== true && currentRoute !== 'landing' && !loginOverlay && (receiptOverlayRoute || privateSampleGate)) || (routeParams.fromHome2 === true && loginOverlay);
   const home3Shell = currentRoute === 'home-3' || (routeParams.fromHome3 === true && (loginOverlay || receiptOverlayRoute || privateSampleGate));
   const alternateHomeShell = home2Shell || home3Shell;
   return (
@@ -323,7 +323,7 @@ const MainRouter: React.FC = () => {
       {isPaymentServiceChoiceOpen && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেমেন্ট সেবা লোড হচ্ছে…' : 'Loading payment service…'}</p>}>
         <PaymentServiceChoiceDialog initialService={paymentServiceInitialSelection} initialDraft={dashboardPaymentDraft} initialReuse={paymentReuse} unifiedEntryRequested={unifiedPaymentEntryRequested} />
       </React.Suspense>}
-      {loginOverlay && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog onClose={routeParams.fromHome3 === true ? ()=>navigate('home-3') : routeParams.fromHome2 === true ? ()=>navigate('home-2') : undefined} /></React.Suspense>}
+      {loginOverlay && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')} /></React.Suspense>}
       {signedOutPrivateLogin && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog
         onSuccess={() => navigate(signInReturnRoute)}
         onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')}
