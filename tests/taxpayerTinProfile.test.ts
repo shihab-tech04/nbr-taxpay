@@ -66,7 +66,7 @@ test('profile and e-TIN certificate fields retain the canonical source/export fi
   assert.deepEqual(TAXPAYER_PROFILE_LAYOUT.identity.map(([key])=>key),['taxpayerName','tin']);
   assert.deepEqual(TAXPAYER_PROFILE_LAYOUT.summary.map(([key])=>key),['tinType','taxesCircle','registeredOn','lastLoginAt']);
   assert.deepEqual(TAXPAYER_PROFILE_LAYOUT.jurisdiction.map(([key])=>key),
-    ['taxesZone','taxesRange','district','country']);
+    ['taxesZone','taxesRange']);
   const fromCertificate=['tin','taxpayerName','taxpayerStatus','previousTin',
     'registeredAddress','currentAddress','taxesCircle','taxesZone','certificateIssuedOn',
     'certificateLastUpdatedOn','issuingOfficer','taxOfficeAddress','taxOfficePhone'];

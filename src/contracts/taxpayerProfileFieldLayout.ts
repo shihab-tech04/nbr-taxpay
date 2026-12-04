@@ -36,9 +36,7 @@ export const TAXPAYER_PROFILE_LAYOUT={
   ],
   jurisdiction:[
     ['taxesZone',['Taxes zone','কর অঞ্চল'],'certificate'],
-    ['taxesRange',['Taxes range','কর রেঞ্জ'],'tin_profile'],
-    ['district',['District','জেলা'],'tin_profile'],
-    ['country',['Country','দেশ'],'tin_profile']
+    ['taxesRange',['Taxes range','কর রেঞ্জ'],'tin_profile']
   ],
   certificate:[
     ['previousTin',['Previous TIN','পূর্ববর্তী টিআইএন'],'certificate'],
