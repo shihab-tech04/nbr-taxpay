@@ -1234,6 +1234,7 @@ for (const other of [false,true]) {
     await expect(remarks).toHaveValue(limit450);
     await expect(counter).toHaveText('450/450');
     await expect(validation).toHaveCount(0);
+    await dialog.getByRole('button',{name:'Make Payment'}).click();
     await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
     expect(writes).toEqual([]);
   });
