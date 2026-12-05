@@ -323,19 +323,44 @@ test('real owner activity paginates 121 saved events with microsecond ordering, 
       '/?action=account_profile#access_token='+encodeURIComponent(session.access_token)+
       '&refresh_token='+encodeURIComponent(session.refresh_token)+'&token_type=bearer&expires_in=3600&expires_at='+
       (session.expires_at??Math.floor(Date.now()/1000)+3600);
-    let failedOnce=false;
-    const cursorRequests:string[]=[];
+    type RetryPhase='transient'|'terminal'|'recover';
+    let retryPhase:RetryPhase='transient';
+    const transientCursorRequests:string[]=[];
+    const terminalCursorRequests:string[]=[];
+    const explicitRetryCursorRequests:string[]=[];
+    let signalAutomaticRetry!:()=>void;
+    let releaseAutomaticRetry!:()=>void;
+    const automaticRetryStarted=new Promise<void>(resolve=>{signalAutomaticRetry=resolve});
+    const automaticRetryGate=new Promise<void>(resolve=>{releaseAutomaticRetry=resolve});
+    const unavailable=()=>routeFulfillUnavailable();
+    async function routeFulfillUnavailable(){
+      return new Response('{"message":"disposable pagination retry"}',{
+        status:503,headers:{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'*'}
+      });
+    }
     await page.route(u=>u.origin===api.origin&&u.pathname==='/rest/v1/taxpay_account_activity'&&u.searchParams.has('or'),async route=>{
       const u=new URL(route.request().url());
       expect(u.searchParams.get('owner_uid')).toBe('eq.'+a.uid);
       expect(u.searchParams.get('order')).toBe('occurred_at.desc,id.desc');
       expect(u.searchParams.get('limit')).toBe('61');
-      cursorRequests.push(u.searchParams.get('or')!);
-      if(!failedOnce){
-        failedOnce=true;
+      const cursor=u.searchParams.get('or')!;
+      if(retryPhase==='transient'){
+        transientCursorRequests.push(cursor);
+        if(transientCursorRequests.length===1)
+          return route.fulfill({status:503,contentType:'application/json',body:'{"message":"disposable pagination retry"}',
+            headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
+        if(transientCursorRequests.length===2){
+          signalAutomaticRetry();
+          await automaticRetryGate;
+        }
+        return route.continue();
+      }
+      if(retryPhase==='terminal'){
+        terminalCursorRequests.push(cursor);
         return route.fulfill({status:503,contentType:'application/json',body:'{"message":"disposable pagination retry"}',
           headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
       }
+      explicitRetryCursorRequests.push(cursor);
       return route.continue();
     });
     await page.goto(url(a.session));
@@ -346,18 +371,37 @@ test('real owner activity paginates 121 saved events with microsecond ordering, 
     await expect(rows).toHaveCount(60);
     const first=await visibleIds();
     await panel.getByRole('button',{name:'Show older activity'}).click();
-    await expect(panel.getByRole('alert')).toHaveText('Could not load older activity.');
+    await automaticRetryStarted;
+    await expect(rows).toHaveCount(60);
     expect(await visibleIds()).toEqual(first);
-    await panel.getByRole('button',{name:'Retry',exact:true}).click();
+    releaseAutomaticRetry();
     await expect(rows).toHaveCount(120);
-    expect(cursorRequests.length).toBeGreaterThanOrEqual(2);
-    expect(cursorRequests[0]).toEqual(cursorRequests[1]);
-    expect(cursorRequests[0]).toContain('occurred_at.lt.');
-    expect(cursorRequests[0]).toContain('id.lt.');
+    expect(transientCursorRequests).toHaveLength(2);
+    expect(transientCursorRequests[0]).toEqual(transientCursorRequests[1]);
+    expect(transientCursorRequests[0]).toContain('occurred_at.lt.');
+    expect(transientCursorRequests[0]).toContain('id.lt.');
+    expect((await visibleIds()).slice(0,60)).toEqual(first);
+
+    retryPhase='terminal';
+    const first120=await visibleIds();
     await panel.getByRole('button',{name:'Show older activity'}).click();
+    await expect(panel.getByRole('alert')).toHaveText('Could not load older activity.',{timeout:30000});
+    expect(await visibleIds()).toEqual(first120);
+    expect(terminalCursorRequests).toHaveLength(4);
+    expect(new Set(terminalCursorRequests).size).toBe(1);
+    expect(terminalCursorRequests[0]).toContain('occurred_at.lt.');
+    expect(terminalCursorRequests[0]).toContain('id.lt.');
+
+    retryPhase='recover';
+    await panel.getByRole('button',{name:'Retry',exact:true}).click();
+    await expect(rows).toHaveCount(121);
+    expect(explicitRetryCursorRequests).toHaveLength(1);
+    expect(explicitRetryCursorRequests[0]).toEqual(terminalCursorRequests[0]);
     await expect(panel.getByRole('button',{name:'Show older activity'})).toHaveCount(0);
     await expect.poll(async()=>(await visibleIds()).filter(id=>seedIds.has(id))).toEqual(expected);
     const all=await visibleIds();
+    expect(all).toHaveLength(121);
+    expect(all).toEqual(expected);
     expect(new Set(all).size).toBe(all.length);
     await page.reload();
     await expect(rows).toHaveCount(60);
