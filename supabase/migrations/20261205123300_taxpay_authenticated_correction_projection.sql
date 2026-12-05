@@ -21,6 +21,7 @@ ALTER TABLE public.taxpay_correction_inquiries ADD CONSTRAINT taxpay_auth_applie
      WHEN 'CIRCLE' THEN applied_correction->>'circle'
      WHEN 'PAYMENT_HEAD' THEN applied_correction->>'headCode' END = btrim(new_value)) IS TRUE
  ));
+REVOKE INSERT(applied_correction), UPDATE(applied_correction) ON public.taxpay_correction_inquiries FROM PUBLIC,anon,authenticated;
 COMMENT ON COLUMN public.taxpay_correction_inquiries.applied_correction IS
  'Owner-readable source-verified approved correction overlay. Original payment, evidence flags and decision history remain unchanged.';
 
@@ -68,6 +69,11 @@ BEGIN
   RAISE EXCEPTION 'CORRECTION_ORIGINAL_PAYMENT_NOT_LINKED';
  END IF;
  v_snapshot:=coalesce(v_details->'receiptSnapshot','{}'::jsonb);
+ IF jsonb_typeof(v_snapshot->'allocationItems')='array' AND jsonb_array_length(v_snapshot->'allocationItems')>0 THEN
+  SELECT count(*) INTO v_count FROM jsonb_array_elements(v_snapshot->'allocationItems') e
+   WHERE e->>'allocationId'=(p_row).target_allocation_id;
+  IF v_count<>1 THEN RAISE EXCEPTION 'CORRECTION_TARGET_ALLOCATION_INVALID'; END IF;
+ END IF;
  v_item:=v_snapshot->'allocationItems'->v_index;
  v_lines:=v_details->'lines';
  IF v_item IS NOT NULL AND v_item->>'allocationId' IS DISTINCT FROM (p_row).target_allocation_id THEN

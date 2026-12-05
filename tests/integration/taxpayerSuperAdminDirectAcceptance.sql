@@ -446,65 +446,6 @@ BEGIN
 END;
 $typed_initiation$;
 RESET ROLE;
--- SQL-06: real owner, immutable source and exact target allocation; three fields,
--- stale old value and historical ambiguous proposals. All are rollback-only.
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','80000000-0000-4000-8000-000000000001',true);
-INSERT INTO public.taxpay_correction_inquiries
- (requester_uid,original_reference,target_allocation_id,reason,requested_outcome,change_kind,old_value,new_value)
-SELECT '80000000-0000-4000-8000-000000000001'::uuid,'SYN-REF-003','ws3-parent-owner-line',
- 'G02 exact projection '||kind,'Verify the original source allocation',kind,old_value,new_value
-FROM (VALUES ('ASSESSMENT_YEAR','2025-2026','2026-2027'),
- ('CIRCLE','Circle A','Circle B'),('PAYMENT_HEAD','HEAD-A','HEAD-C'),
- ('CIRCLE','Stale circle','Circle C')) q(kind,old_value,new_value);
-RESET ROLE;
-DO $auth_projection$
-DECLARE i record; cmd jsonb; got jsonb; replay jsonb; projected jsonb; v_message uuid;
-BEGIN
- IF has_column_privilege('authenticated','public.taxpay_correction_inquiries','applied_correction','INSERT')
-   OR has_column_privilege('authenticated','public.taxpay_correction_inquiries','applied_correction','UPDATE')
-   OR has_function_privilege('authenticated','payment_sync.authenticated_verified_correction_projection(uuid,uuid,uuid,text)','EXECUTE')
-   OR has_function_privilege('anon','payment_sync.authenticated_verified_correction_projection(uuid,uuid,uuid,text)','EXECUTE')
-   THEN RAISE EXCEPTION 'Authenticated correction projection grants broadened'; END IF;
- FOR i IN SELECT * FROM public.taxpay_correction_inquiries WHERE reason LIKE 'G02 exact projection %' LOOP
-   v_message:=gen_random_uuid();
-   cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL',
-    'messageId',v_message,'requestId',i.inquiry_id,'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783',
-    'officerRole','SUPER_ADMIN','action','APPROVE','idempotencyKey',v_message,
-    'reason','Verify exact source values in disposable acceptance','expectedReviewState','PENDING_OFFICER','occurredAt',now());
-   got:=public.taxpay_correction_record_office_decision(cmd);replay:=public.taxpay_correction_record_office_decision(cmd);
-   SELECT applied_correction INTO projected FROM public.taxpay_correction_inquiries WHERE inquiry_id=i.inquiry_id;
-   IF got->>'reviewState' IS DISTINCT FROM 'APPROVED' OR replay->>'duplicate' IS DISTINCT FROM 'true'
-    OR (SELECT count(*) FROM public.taxpay_correction_review_decisions WHERE inquiry_id=i.inquiry_id)<>1
-    THEN RAISE EXCEPTION 'Authenticated source projection decision/replay failed'; END IF;
-   IF i.old_value='Stale circle' THEN
-     IF projected IS NOT NULL THEN RAISE EXCEPTION 'Stale proposal manufactured a projection'; END IF;
-   ELSIF projected IS DISTINCT FROM jsonb_build_object(
-      'paymentId',i.original_payment_id,'allocationIndex',0,'allocationId','ws3-parent-owner-line',
-      'assessmentYear',CASE WHEN i.change_kind='ASSESSMENT_YEAR' THEN i.new_value ELSE '2025-2026' END,
-      'circle',CASE WHEN i.change_kind='CIRCLE' THEN i.new_value ELSE 'Circle A' END,
-      'headCode',CASE WHEN i.change_kind='PAYMENT_HEAD' THEN i.new_value ELSE 'HEAD-A' END,
-      'sourceProject','original','decisionMessageId',v_message)
-    THEN RAISE EXCEPTION 'Authenticated exact allocation projection mismatch: %',i.change_kind; END IF;
- END LOOP;
- IF (SELECT count(*) FROM public.taxpay_correction_inquiries WHERE reason LIKE 'G02 exact projection %' AND applied_correction IS NOT NULL)<>3
-    OR EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state) AND applied_correction IS NOT NULL)
-    THEN RAISE EXCEPTION 'Authenticated projection coverage/rejection failed'; END IF;
-END;
-$auth_projection$;
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','80000000-0000-4000-8000-000000000002',true);
-DO $projection_outsider$ BEGIN
- IF EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE reason LIKE 'G02 exact projection %') THEN
-   RAISE EXCEPTION 'Outsider read authenticated correction projection'; END IF;
-END; $projection_outsider$;
-SELECT set_config('request.jwt.claim.sub','80000000-0000-4000-8000-000000000001',true);
-DO $projection_owner$ BEGIN
- IF (SELECT count(*) FROM public.taxpay_correction_inquiries WHERE reason LIKE 'G02 exact projection %' AND applied_correction IS NOT NULL)<>3 THEN
-   RAISE EXCEPTION 'Owner projection readback missing'; END IF;
- RAISE NOTICE 'G02_AUTHENTICATED_VERIFIED_PROJECTION_PASS';
-END; $projection_owner$;
-RESET ROLE;
 DO $verify$
 DECLARE x record; n bigint; d text; v_inquiry uuid;
 BEGIN
@@ -572,6 +513,12 @@ BEGIN
   WHERE c.expected_error IS NULL AND i.applied_correction->>'assessmentYear'=c.expected_year
   AND i.applied_correction->>'circle'=c.expected_circle AND i.applied_correction->>'headCode'=c.expected_head)<>3 THEN
   RAISE EXCEPTION 'Owner did not see three exact applied projections'; END IF;
+ IF has_function_privilege('authenticated','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  OR has_function_privilege('anon','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  OR has_function_privilege('service_role','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  THEN RAISE EXCEPTION 'Projection helper exposed outside authorized receiver'; END IF;
+ IF EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state)
+   AND applied_correction IS NOT NULL) THEN RAISE EXCEPTION 'Ambiguous historical proposal manufactured an applied projection'; END IF;
  IF has_column_privilege('authenticated','public.taxpay_correction_inquiries','applied_correction','INSERT')
   OR has_column_privilege('authenticated','public.taxpay_correction_inquiries','applied_correction','UPDATE')
   OR has_column_privilege('anon','public.taxpay_correction_inquiries','applied_correction','SELECT') THEN
