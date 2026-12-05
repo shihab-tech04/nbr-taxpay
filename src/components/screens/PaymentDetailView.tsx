@@ -55,9 +55,9 @@ export const PaymentDetailView: React.FC<{embedded?:boolean}> = ({embedded=false
   const allowedPreviewReceipts = taxpayerPreviewReceipts(receipts, taxpayerProfile.tin, userRole, demoUser, Boolean(authenticatedUser));
   const availableReceipt = officerContext || !isPublicFixture || allowedPreviewReceipts.some(receipt => receipt.id === selectedReceipt?.id)
     ? selectedReceipt : null;
-  const backLabel = returnTo === 'payment_search' ? 'Back to Payment Search' :
-    returnTo === 'taxpayer_360' ? 'Back to Taxpayer 360' :
-    returnTo === 'dashboard' || returnTo === 'taxpayer_home' ? 'Back to Dashboard' : 'Back to Payment History';
+  const backLabel = returnTo === 'payment_search' ? 'Back to payment search' :
+    returnTo === 'taxpayer_360' ? 'Back to taxpayer 360' :
+    returnTo === 'dashboard' || returnTo === 'taxpayer_home' ? 'Back to dashboard' : 'Back to payment history';
 
   if(validCertificateTransactionId(confirmedId))
     return <SyncedCertificate transactionId={confirmedId} docAction={routeParams.docAction} embedded={embedded}/>;
@@ -66,7 +66,7 @@ export const PaymentDetailView: React.FC<{embedded?:boolean}> = ({embedded=false
     return (
       <div className="max-w-xl mx-auto my-12 p-8 bg-white rounded-xl border border-slate-200 text-center space-y-4">
         <AlertCircle className="w-10 h-10 text-amber-600 mx-auto" />
-        <h2 className="font-serif-fraunces text-xl font-bold text-slate-800">No Challan Selected</h2>
+        <h2 className="font-serif-fraunces text-xl font-bold text-slate-800">No challan selected</h2>
         <p className="text-xs text-slate-500">
           Select a payment record from the originating list to inspect its details.
         </p>

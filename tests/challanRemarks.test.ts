@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   applyPaymentRemarksInput,
   clampPaymentRemarksToLimit,
@@ -121,3 +122,32 @@ test('M-03 Bengali IME composition commits complete conjuncts safely at Unicode 
   assert.equal(paymentRemarksLength(fit.value), 450);
   assert.equal(fit.prevented, false);
 });
+
+test('Group 22 removes obsolete NBR Notice inputs while retaining PaymentRemarksField and verifiedReference recovery', () => {
+  const remarksField = readFileSync('src/components/ui/PaymentRemarksField.tsx', 'utf8');
+  assert.match(remarksField, /onCompositionStart=\{handleCompositionStart\}/);
+  assert.match(remarksField, /onCompositionEnd=\{handleCompositionEnd\}/);
+  assert.match(remarksField, /data-testid="payment-remarks-counter"/);
+  assert.match(remarksField, /justify-between/);
+  assert.match(remarksField, /text-right/);
+
+  const guestPayment = readFileSync('src/components/screens/GuestPayment.tsx', 'utf8');
+  assert.doesNotMatch(guestPayment, /NBR Notice|Notice Reference<\/label>/i);
+  assert.match(guestPayment, /<PaymentRemarksField\b/);
+  assert.match(guestPayment, /findRestoredV11GuestNotice/);
+  assert.match(guestPayment, /verifiedReference/);
+
+  const wizard = readFileSync('src/components/screens/PaymentWizard.tsx', 'utf8');
+  assert.doesNotMatch(wizard, /NBR Notice|Notice Reference<\/label>/i);
+  assert.match(wizard, /<PaymentRemarksField\b/);
+
+  const gift = readFileSync('src/components/screens/GiftTaxEntryModal.tsx', 'utf8');
+  assert.doesNotMatch(gift, /NBR Notice|Notice Reference<\/label>/i);
+  assert.match(gift, /<PaymentRemarksField\b/);
+
+  const otherBatch = readFileSync('src/components/screens/OtherTaxBatchComposer.tsx', 'utf8');
+  assert.doesNotMatch(otherBatch, /NBR Notice|Notice Reference<\/label>/i);
+  assert.match(otherBatch, /\{remarks\}/);
+});
+
+

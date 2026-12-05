@@ -138,3 +138,30 @@ test('catalogue-derived classification covers previously omitted heads and separ
   assert.equal(unknown.isCatalogued, false);
   assert.equal(unknown.unverifiedLegalStatus, true);
 });
+
+test('Group 24 distinguishes identical raw strings across source-section and economic-code and preserves unknown values', () => {
+  for (const code of ['74', '68A', '50', '50A', '51', '57', '52AA(1)(1)']) {
+    const asSource = classifySourceHeadReference(code, 'source-section');
+    assert.equal(asSource.kind, 'source-section', code);
+    assert.equal(asSource.formatted, 'Sec. ' + code, code);
+    assert.equal(asSource.isCatalogued, true, code);
+
+    const asEconomic = classifySourceHeadReference(code, 'economic-code');
+    assert.equal(asEconomic.kind, 'source-section', code);
+    assert.equal(asEconomic.formatted, code, code);
+    assert.equal(asEconomic.isCatalogued, true, code);
+  }
+
+  for (const invalidOrUnknown of ['99999', '123ABC']) {
+    const asSource = classifySourceHeadReference(invalidOrUnknown, 'source-section');
+    assert.equal(asSource.kind, 'unknown', invalidOrUnknown);
+    assert.equal(asSource.formatted, invalidOrUnknown, invalidOrUnknown);
+    assert.equal(asSource.isCatalogued, false, invalidOrUnknown);
+
+    const asEconomic = classifySourceHeadReference(invalidOrUnknown, 'economic-code');
+    assert.equal(asEconomic.kind, 'unknown', invalidOrUnknown);
+    assert.equal(asEconomic.formatted, invalidOrUnknown, invalidOrUnknown);
+    assert.equal(asEconomic.isCatalogued, false, invalidOrUnknown);
+  }
+});
+

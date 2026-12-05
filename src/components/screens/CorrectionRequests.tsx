@@ -443,9 +443,9 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                 onChange={(e) => setProposedHeadCode(e.target.value)}
                 className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm">
                 {serverMode&&<option value="">{tr("No change","পরিবর্তন নেই")}</option>}
-                {!serverMode&&currentHeadCode&&!MASTER_PAYMENT_HEADS.some(head=>head.status!=='BLOCKED'&&head.economicCode===currentHeadCode)&&<option value={currentHeadCode}>{formatSourceHeadSection(currentHeadCode, 'source-section')}</option>}
+                {!serverMode&&currentHeadCode&&!MASTER_PAYMENT_HEADS.some(head=>head.status!=='BLOCKED'&&head.economicCode===currentHeadCode)&&<option value={currentHeadCode}>{formatSourceHeadSection(currentHeadCode, 'economic-code')}</option>}
                 {MASTER_PAYMENT_HEADS.filter(head => head.status !== 'BLOCKED').map(head => (
-                  <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode, 'source-section')} — {language==='bn'?head.nameBn:head.nameEn}</option>
+                  <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode, 'economic-code')} — {language==='bn'?head.nameBn:head.nameEn}</option>
                 ))}
               </select>
             </div>

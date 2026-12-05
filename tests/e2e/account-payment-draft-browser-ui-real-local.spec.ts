@@ -390,7 +390,12 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     // Compare the card's dimensions, not its scroll-relative screen coordinate.
     expect(Math.abs(layoutUnderModal!.width - layoutBefore!.width)).toBeLessThanOrEqual(2);
     expect(Math.abs(layoutUnderModal!.height - layoutBefore!.height)).toBeLessThanOrEqual(2);
-    await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
+    // The underlying Overview remains visually mounted, but an open modal
+    // intentionally removes it from the accessibility tree and keyboard flow.
+    const summaryUnderModal = workspace.getByRole('heading', { name: 'Payment and request summary', includeHidden: true });
+    await expect(summaryUnderModal).toBeVisible();
+    await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toHaveCount(0);
+    expect(await workspace.evaluate(el => Boolean(el.closest('[inert][aria-hidden="true"]')))).toBe(true);
     await payment.getByRole('button', { name: 'Close payment services' }).click();
     // A resumed, draft-eligible payment must not be silently dismissed.
     const exitPrompt = payment.getByRole('alertdialog');
@@ -398,6 +403,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await exitPrompt.getByRole('button', { name: 'Save Draft', exact: true }).click();
     // The modal closes only after the local SQL update and readback succeed.
     await expect(payment).toHaveCount(0);
+    await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
     await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
 
     // Opening Pay Tax from the sidebar must also keep both the sidebar and

@@ -386,4 +386,74 @@ test('certificate line references keep accounting codes distinct from catalogue 
     formatCertificateLineReferences(mismatchedModel.lines[0], 'en'),
     ['Economic code: 1-1141-0025-0407'],
   );
+
+  // Unknown numeric/alphanumeric codes and SROs stored in economicCode are preserved without inventing Sec.
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '99999' }, 'en'), ['99999']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '123ABC' }, 'en'), ['123ABC']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '74' }, 'en'), ['74']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50' }, 'en'), ['50']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '51' }, 'en'), ['51']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '57' }, 'en'), ['57']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '52AA(1)(1)' }, 'en'), ['52AA(1)(1)']);
 });
+
+test('combined certificate never infers sectionReference from text-only or non-unique allocation matches', () => {
+  const combinedReceipt: ChallanReceipt = {
+    ...baseReceipt,
+    paymentCategory: 'OTHER_TAX_PAYMENT',
+    assessmentYear: '2026-27',
+    totalAmount: 100,
+    items: [
+      {
+        headId: 47,
+        economicCode: '1-1141-0025-0407',
+        headNameEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        taxAmount: 50, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 50,
+      },
+      {
+        headId: 47,
+        economicCode: '1-1141-0025-0407',
+        headNameEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        taxAmount: 50, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 50,
+      },
+    ],
+    allocationItems: [
+      {
+        taxpayerName: 'Recipient One',
+        taxpayerTin: '2222222222222',
+        paymentServiceEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        paymentServiceBn: 'বিধিবদ্ধ নোটিশ অমান্যের জরিমানা',
+        assessmentYear: '2026-27',
+        amountMinor: 5000,
+        economicCode: '1-1141-0025-0407',
+      },
+      {
+        taxpayerName: 'Recipient Two',
+        taxpayerTin: '3333333333333',
+        paymentServiceEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        paymentServiceBn: 'বিধিবদ্ধ নোটিশ অমান্যের জরিমানা',
+        assessmentYear: '2026-27',
+        amountMinor: 5000,
+        economicCode: '1-1141-0025-0407',
+      },
+    ],
+  };
+  const model = buildPaymentCertificateModel(combinedReceipt);
+  assert.ok(model);
+  assert.equal(model.lines[0].sectionReference, 'Section 129');
+  assert.equal(model.lines[1].sectionReference, 'Section 129');
+
+  // If items[0] fails exact headId validation, it never inherits sectionReference from matching text alone.
+  const wrongHeadReceipt: ChallanReceipt = {
+    ...combinedReceipt,
+    items: [
+      { ...combinedReceipt.items[0], headId: 99999 },
+      combinedReceipt.items[1],
+    ],
+  };
+  const wrongHeadModel = buildPaymentCertificateModel(wrongHeadReceipt);
+  assert.ok(wrongHeadModel);
+  assert.equal(wrongHeadModel.lines[0].sectionReference, undefined);
+  assert.equal(wrongHeadModel.lines[1].sectionReference, 'Section 129');
+});
+

@@ -590,7 +590,7 @@ export const PaymentWizard: React.FC = () => {
                 </TaxPayUnifiedTable>
               </div>
               {note !== '' && <div className="min-w-0">
-                <span className="text-slate-500 block">{bn ? 'পেমেন্টের মন্তব্য' : 'Payment Remarks'}:</span>
+                <span className="text-slate-500 block">{bn ? 'পেমেন্টের মন্তব্য' : 'Payment remarks'}:</span>
                 <p className="whitespace-pre-wrap break-words" data-testid="wizard-review-remarks">{note}</p>
               </div>}
 

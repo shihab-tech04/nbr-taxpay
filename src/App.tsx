@@ -321,7 +321,7 @@ const MainRouter: React.FC = () => {
         ? <PublicServiceModal service="status" onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')} />
         : <TaxPayModal title={language === 'bn' ? 'পেমেন্ট রসিদের বিবরণ' : 'Payment receipt details'}
             service="status" className="receipt-modal" footer={<></>}
-            onClose={() => navigate(receiptReturnRoute(routeParams.returnTo))}>
+            onClose={() => navigate(routeParams.returnTo || taxpayerSession ? receiptReturnRoute(routeParams.returnTo) : (routeParams.fromHome3 === true ? 'home-3' : 'home-2'))}>
             <PaymentDetailView embedded />
           </TaxPayModal>}</React.Suspense>}
       {isParityModalOpen && <React.Suspense fallback={null}><ParityRegisterModal /></React.Suspense>}
