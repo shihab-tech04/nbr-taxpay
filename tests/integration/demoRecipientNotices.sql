@@ -12,6 +12,8 @@ DECLARE
   payment_id uuid; before_data jsonb; certificate2 jsonb; certificate3 jsonb;
   before_outbox bigint; before_payment_count bigint;
   before_story_notices bigint; denied boolean;
+  g04_key uuid; g04_id uuid; g04_payload jsonb; g04_line jsonb; g04_alloc jsonb; g04_item jsonb;
+  g04_group jsonb; g04_selected jsonb; g04_other jsonb; g04_before jsonb; g04_event text; g04_event_other text;
   invalid_case text; bad_payload jsonb; v_bad_key uuid;
 BEGIN
   IF has_function_privilege('anon',
@@ -253,6 +255,81 @@ BEGIN
   RESET ROLE;
   PERFORM set_config('request.jwt.claim.sub','',true);
     RAISE NOTICE 'M01_AUTH_M02_STATUS_M03_STATE_REAL_RPC_CHAIN_PASS';
+  -- G04: two allocations for one verified recipient, one for a different
+  -- recipient, exact one-minor-unit addition. The whole synthetic fixture
+  -- rolls back with Z0101 below; no production payments or identities.
+  g04_key:=gen_random_uuid();
+  g04_payload:=jsonb_set(payload,'{idempotencyKey}',to_jsonb(g04_key::text));
+  g04_payload:=jsonb_set(g04_payload,'{amountMinor}','5001'::jsonb);
+  g04_payload:=jsonb_set(g04_payload,'{details,allocationCount}','3'::jsonb);
+  g04_payload:=jsonb_set(g04_payload,'{details,totalAmount}','50.01'::jsonb);
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptReference}',to_jsonb('SIM-'||g04_key::text));
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptSnapshot,challanNo}',to_jsonb('SIM-'||g04_key::text));
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptSnapshot,totalAmount}','50.01'::jsonb);
+  g04_payload:=jsonb_set(g04_payload,'{details,allocations,0,allocationId}','"g04-first"'::jsonb);
+  g04_payload:=jsonb_set(g04_payload,'{details,allocations,1,allocationId}','"g04-other"'::jsonb);
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptSnapshot,allocationItems,0,allocationId}','"g04-first"'::jsonb);
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptSnapshot,allocationItems,1,allocationId}','"g04-other"'::jsonb);
+  g04_line:=(lines->1)||jsonb_build_object('taxAmount',0.01,'totalAmount',0.01);
+  g04_alloc:=(allocations->1)||jsonb_build_object('allocationId','g04-last','taxpayerTin','222222222222',
+    'taxpayerName','WS3 recipient 2','amountMinor',1);
+  g04_item:=(snapshot#>'{allocationItems,1}')||jsonb_build_object('allocationId','g04-last',
+    'taxpayerTin','222222222222','amountMinor',1);
+  g04_payload:=jsonb_set(g04_payload,'{details,lines}',lines||jsonb_build_array(g04_line));
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptLines}',lines||jsonb_build_array(g04_line));
+  g04_payload:=jsonb_set(g04_payload,'{details,allocations}',(g04_payload#>'{details,allocations}')||jsonb_build_array(g04_alloc));
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptSnapshot,items}',lines||jsonb_build_array(g04_line));
+  g04_payload:=jsonb_set(g04_payload,'{details,receiptSnapshot,allocationItems}',
+    (g04_payload#>'{details,receiptSnapshot,allocationItems}')||jsonb_build_array(g04_item));
+  g04_id:=(public.taxpay_demo_story1_submit(payer_hash,g04_payload)->>'id')::uuid;
+  SELECT data INTO STRICT g04_before FROM demo_payment.story_payments WHERE id=g04_id;
+  g04_event:=g04_id::text||':allocation:3';
+  g04_event_other:=g04_id::text||':allocation:2';
+  g04_group:=public.taxpay_demo_received_payment_certificate(recipient2_hash,g04_id);
+  g04_selected:=public.taxpay_demo_received_payment_certificate(recipient2_hash,g04_id,g04_event);
+  g04_other:=public.taxpay_demo_received_payment_certificate(recipient3_hash,g04_id);
+  IF g04_group IS NULL OR g04_selected IS NULL OR g04_other IS NULL
+     OR (g04_group->>'totalAmount')::numeric IS DISTINCT FROM 15.01::numeric
+     OR (g04_selected->>'totalAmount')::numeric IS DISTINCT FROM 0.01::numeric
+     OR (g04_other->>'totalAmount')::numeric IS DISTINCT FROM 35::numeric
+     OR g04_group->>'paymentTransactionId' IS DISTINCT FROM g04_id::text
+     OR g04_group->>'challanNo' IS DISTINCT FROM 'SIM-'||g04_key::text
+     OR jsonb_array_length(g04_group->'items') IS DISTINCT FROM 2
+     OR jsonb_array_length(g04_group->'allocationItems') IS DISTINCT FROM 2
+     OR g04_group#>>'{allocationItems,0,allocationId}' IS DISTINCT FROM 'g04-first'
+     OR g04_group#>>'{allocationItems,1,allocationId}' IS DISTINCT FROM 'g04-last'
+     OR g04_group#>>'{allocationItems,1,amountMinor}' IS DISTINCT FROM '1'
+     OR g04_group#>>'{allocationItems,1,taxpayerTin}' IS DISTINCT FROM '222222222222'
+     OR g04_group#>>'{allocationItems,1,assessmentYear}' IS DISTINCT FROM '2025-26'
+     OR g04_group#>>'{items,1,economicCode}' IS DISTINCT FROM '135'
+     OR g04_group#>>'{items,1,headId}' IS DISTINCT FROM '145'
+     OR g04_selected#>>'{allocationItems,0,allocationId}' IS DISTINCT FROM 'g04-last'
+     OR g04_other#>>'{allocationItems,0,allocationId}' IS DISTINCT FROM 'g04-other'
+     OR g04_group->>'taxCreditStatus' IS DISTINCT FROM 'PENDING_RECONCILIATION'
+  THEN RAISE EXCEPTION 'G04_GROUPED_CERTIFICATE_PRECISION_OR_SOURCE_SCOPE_FAILED'; END IF;
+  BEGIN
+    PERFORM public.taxpay_demo_received_payment_certificate(recipient2_hash,g04_id,g04_event_other);
+    RAISE EXCEPTION 'G04_GROUPED_CROSS_OWNER_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000011',true);
+  SET LOCAL ROLE authenticated;
+  IF public.taxpay_account_received_payment_certificate(g04_id) IS DISTINCT FROM g04_group
+     OR public.taxpay_account_received_payment_certificate(g04_id,g04_event) IS DISTINCT FROM g04_selected
+  THEN RAISE EXCEPTION 'G04_GROUPED_AUTH_CERTIFICATE_SCOPE_MISMATCH'; END IF;
+  BEGIN
+    PERFORM public.taxpay_account_received_payment_certificate(g04_id,g04_event_other);
+    RAISE EXCEPTION 'G04_GROUPED_AUTH_CROSS_OWNER_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000012',true);
+  BEGIN
+    PERFORM public.taxpay_account_received_payment_certificate(g04_id);
+    RAISE EXCEPTION 'G04_GROUPED_AUTH_OUTSIDER_ACCEPTED';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claim.sub','',true);
+  IF (SELECT data FROM demo_payment.story_payments WHERE id=g04_id) IS DISTINCT FROM g04_before
+  THEN RAISE EXCEPTION 'G04_CERTIFICATE_CHANGED_IMMUTABLE_SOURCE'; END IF;
+  RAISE NOTICE 'G04_GROUPED_AUTH_CERTIFICATE_PASS';
     RAISE EXCEPTION USING ERRCODE='Z0101', MESSAGE='M01_CERTIFICATE_FIXTURE_ROLLBACK';
   EXCEPTION WHEN SQLSTATE 'Z0101' THEN
     IF SQLERRM<>'M01_CERTIFICATE_FIXTURE_ROLLBACK' THEN RAISE; END IF;
@@ -260,6 +337,11 @@ BEGIN
   IF EXISTS(SELECT 1 FROM auth.users WHERE id IN ('81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000012'))
     OR EXISTS(SELECT 1 FROM public.sim_payment_account_bindings WHERE owner_uid IN ('81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000012'))
   THEN RAISE EXCEPTION 'M01_CERTIFICATE_FIXTURE_LEAK'; END IF;
+  IF g04_id IS NULL OR EXISTS(SELECT 1 FROM demo_payment.story_payments WHERE id=g04_id)
+     OR EXISTS(SELECT 1 FROM demo_payment.story_notifications WHERE payment_id=g04_id)
+     OR EXISTS(SELECT 1 FROM demo_payment.mirror_outbox WHERE entity_id=g04_id)
+  THEN RAISE EXCEPTION 'G04_GROUPED_CERTIFICATE_FIXTURE_LEAK'; END IF;
+  RAISE NOTICE 'G04_GROUPED_CERTIFICATE_ROLLBACK_PASS';
   RAISE NOTICE 'M01_AUTH_CERTIFICATE_FIXTURE_ISOLATION_PASS';
   -- Independent state must retain the legacy ACK timestamp and keep old
   -- dismissed welcome items dismissed even after Mark as unread.
