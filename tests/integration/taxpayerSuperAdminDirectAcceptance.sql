@@ -446,6 +446,7 @@ BEGIN
 END;
 $typed_initiation$;
 RESET ROLE;
+\ir taxpayerAuthenticatedTypedOfficeInitiation.sql
 DO $verify$
 DECLARE x record; n bigint; d text; v_inquiry uuid;
 BEGIN

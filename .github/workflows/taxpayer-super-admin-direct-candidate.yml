@@ -8,6 +8,8 @@ on:
       - 'tests/integration/taxpayerCorrectionConcurrentReplay.mjs'
       - 'supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql'
       - 'supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql'
+      - 'supabase/migrations/20261205124500_taxpay_authenticated_typed_office_initiation.sql'
+      - 'tests/integration/taxpayerAuthenticatedTypedOfficeInitiation.sql'
       - 'scripts/ci/verify-correction-migration-lifecycle.sh'
       - '.github/workflows/taxpayer-super-admin-direct-candidate.yml'
 permissions:
