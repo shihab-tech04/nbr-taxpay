@@ -77,6 +77,24 @@ function loadGateway(lane,configuredUrl=sourceUrls[lane]){
  assert.equal(typeof handler,'function');return handler;
 }
 const gateways={original:loadGateway('original'),v2:loadGateway('v2')};
+
+// Paired Edge/Office acceptance runs only against the two loopback databases
+// validated above. Normalize provenance in disposable fixture rows so this
+// test exercises the strict 24-field + source metadata contract without
+// changing production profile data or weakening the Office adapter.
+const REGISTRATION_FIXTURE_SOURCE_UPDATED_AT='2026-12-05T00:00:00.000Z';
+function seedRegistrationFixtures(lane){
+ const query=`WITH updated AS (
+  UPDATE public.taxpay_taxpayer_registration_profiles
+  SET profile=jsonb_set(
+    jsonb_set(profile,'{source}',to_jsonb(${literal('SYNTHETIC')}::text),true),
+    '{sourceUpdatedAt}',to_jsonb(${literal(REGISTRATION_FIXTURE_SOURCE_UPDATED_AT)}::text),true)
+  RETURNING 1
+ ) SELECT count(*) FROM updated`;
+ const count=Number(execFileSync('psql',['-X','-qAt','-v','ON_ERROR_STOP=1',databases[lane],'-c',query],{encoding:'utf8'}).trim());
+ assert.ok(Number.isSafeInteger(count)&&count>0,`Expected disposable registration fixture rows for ${lane}`);
+}
+for(const lane of ['original','v2'])seedRegistrationFixtures(lane);
 const request=(lane,bearer=token,query='',requestOrigin=origin)=>new Request(sourceUrls[lane]+'/functions/v1/taxpay-office-registration-profiles'+query,{headers:{origin:requestOrigin,...(bearer?{Authorization:'Bearer '+bearer}:{})}});
 const data={};
 for(const lane of ['original','v2']){
@@ -98,6 +116,8 @@ for(const lane of ['original','v2']){
  for(const row of data[lane].profiles){
   assert.equal(row.tin,row.profile.tin);
   assert.equal(Object.keys(row.profile).length,26);
+  assert.equal(row.profile.source,'SYNTHETIC');
+  assert.equal(row.profile.sourceUpdatedAt,REGISTRATION_FIXTURE_SOURCE_UPDATED_AT);
  }
  const filtered=await gateways[lane](request(lane,token,'?tin='+data[lane].profiles[0].tin));
  assert.equal(filtered.status,200);
