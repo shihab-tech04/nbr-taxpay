@@ -332,12 +332,6 @@ test('real owner activity paginates 121 saved events with microsecond ordering, 
     let releaseAutomaticRetry!:()=>void;
     const automaticRetryStarted=new Promise<void>(resolve=>{signalAutomaticRetry=resolve});
     const automaticRetryGate=new Promise<void>(resolve=>{releaseAutomaticRetry=resolve});
-    const unavailable=()=>routeFulfillUnavailable();
-    async function routeFulfillUnavailable(){
-      return new Response('{"message":"disposable pagination retry"}',{
-        status:503,headers:{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'*'}
-      });
-    }
     await page.route(u=>u.origin===api.origin&&u.pathname==='/rest/v1/taxpay_account_activity'&&u.searchParams.has('or'),async route=>{
       const u=new URL(route.request().url());
       expect(u.searchParams.get('owner_uid')).toBe('eq.'+a.uid);
