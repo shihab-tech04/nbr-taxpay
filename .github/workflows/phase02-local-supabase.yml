@@ -741,6 +741,9 @@ jobs:
           test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
           psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
           WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          # Recover signed source-provenance acceptance from #1069; use the exact paired Office source above.
+          WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" node tests/integration/ws3StoryMirrorProofHttp.mjs
+          WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS3_TEST_TAXPAY_SOURCE=v2 node tests/integration/ws3StoryMirrorProofHttp.mjs
           echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 
