@@ -36,7 +36,10 @@ export function isVerifiedSqlOwnerReceipt(
   receipt.paymentTransactionId===proof.paymentTransactionId);
 }
 
+import {verifiedCorrectionAttributions} from '../contracts/correctionAttributionReadback';
+
 interface StoredPayment {
+ correctionAttributions?:unknown;
  id:string;service:string;amountMinor:number;status:string;createdAt:string;
  details?:Record<string,unknown>;
 }
@@ -239,6 +242,16 @@ function reusableAccountingLines(
 }
 /** Validate snapshot against immutable database transaction identity and amount. */
 export function makeConfirmedReceipt(tx:StoredPayment):ChallanReceipt{
+ const receipt=makeOriginalConfirmedReceipt(tx);
+ // Never trust correction metadata embedded in an immutable user-supplied
+ // receipt snapshot. Only the separately returned scoped server read model.
+ delete receipt.correctionAttributions;
+ const verified=verifiedCorrectionAttributions(tx.correctionAttributions,receipt,true);
+ if(verified!==undefined)receipt.correctionAttributions=verified;
+ return receipt;
+}
+
+function makeOriginalConfirmedReceipt(tx:StoredPayment):ChallanReceipt{
  if(!validCertificateTransactionId(tx.id)||tx.status!=='SIMULATED_SUCCESS'||
     !serviceCodes.has(tx.service as PaymentCategory)||!Number.isSafeInteger(tx.amountMinor)||tx.amountMinor<=0)
    throw new Error('Payment record cannot be certified');
@@ -354,7 +367,7 @@ function checkedParent(value:unknown,transactionId:string):StoredPayment{
    value.amountMinor<=0||!isRecord(value.details))
    throw Error('Invalid Taxpayer payment record');
  return {id:transactionId,service:value.service,amountMinor:value.amountMinor,
-   status:value.status,createdAt:value.createdAt,details:value.details};
+   status:value.status,createdAt:value.createdAt,details:value.details,correctionAttributions:value.correctionAttributions};
 }
 
 /** Existing Taxpayer Auth RPC projects only this owner’s claimed payments.
@@ -501,7 +514,7 @@ export async function getConfirmedReceipt(transactionId:string):Promise<ChallanR
  return makeConfirmedReceipt(checkedParent({
    id:row.id,status:row.status,createdAt:row.createdAt,
    service:data.service,amountMinor:data.amountMinor,
-   details:data.details,
+   details:data.details,correctionAttributions:row.correctionAttributions,
  },transactionId));
 }
 

@@ -37,6 +37,7 @@ export type OwnedStoryPayment = {
   status: string;
   createdAt: string;
   details: Record<string, unknown>;
+  correctionAttributions?:unknown;
 };
 export type BeneficiaryPaymentEntry = {
   key: string;
@@ -82,7 +83,7 @@ export async function getDetailedStorySessionPayments(): Promise<OwnedStoryPayme
         encodeURIComponent(record.id) + '?sessionId=' + session, { headers:storyApiHeaders(getStorySessionId()),cache: 'no-store' });
       if (!response.ok) throw new Error('Session payment history unavailable');
       const envelope = await response.json() as { success?: boolean; simulationOnly?: boolean;
-        data?: { id?: string; status?: string; data?: unknown; createdAt?: string } };
+        data?: { id?: string; status?: string; data?: unknown; createdAt?: string; correctionAttributions?:unknown } };
       const original = envelope.data?.data;
       if (envelope.success !== true || envelope.simulationOnly !== true ||
           envelope.data?.id !== record.id || !isRecord(original) ||
@@ -90,7 +91,7 @@ export async function getDetailedStorySessionPayments(): Promise<OwnedStoryPayme
           envelope.data?.status !== record.status || !isRecord(original.details)) {
         throw new Error('Session payment details did not match SQL history');
       }
-      result.push(verifiedPayment({ ...record, details: original.details }));
+      result.push(verifiedPayment({ ...record, details: original.details, correctionAttributions:envelope.data?.correctionAttributions }));
     }
   }));
   return result.sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt));
