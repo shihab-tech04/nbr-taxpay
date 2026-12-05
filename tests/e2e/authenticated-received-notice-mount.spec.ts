@@ -179,7 +179,7 @@ for (const language of ['en', 'bn'] as const) {
       await expect(document.getByTestId('certificate-record-type')).toBeVisible();
       await expect(document).toContainText(bangla?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued');
       await expect(document).toContainText(bangla?'সরকারি কর-ক্রেডিট সনদ':'not a government tax-credit certificate');
-      await expect(details.getByRole('button',{name:bangla?'সংশোধনের অনুরোধ':'Request correction',exact:true})).toBeVisible();
+      await expect(details.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
       await expect(details.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
       const download=details.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true});
       await expect(download).toBeEnabled();
@@ -225,7 +225,7 @@ for (const language of ['en', 'bn'] as const) {
       await expect(details.getByRole('status').filter({hasText:bangla?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'})).toBeVisible();
     }
     await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
-    await details.getByRole('button',{name:bangla?'বন্ধ করুন':'Close',exact:true}).click();
+    await details.getByRole('button',{name:bangla?'বন্ধ করুন':'Close modal',exact:true}).click();
   });
 }
 }

@@ -282,8 +282,8 @@ export function CitizenNavigation() {
                 {isTaxpayer && <button type="button" className="citizen-nav-link" onClick={() => setMenuOpen(true)}>{bn ? 'আরও' : 'More'}</button>}
               </nav>
               <div className="citizen-header__utilities">
-                {showNotifications && <button type="button" className="citizen-header__notification" onClick={() => go(notificationRoute)}
-                  aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={23} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-xs font-semibold" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
+                {showNotifications && <button type="button" className="citizen-header__notification gap-0.5 leading-none" onClick={() => go(notificationRoute)}
+                  aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={20} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-sm font-semibold leading-none" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
                 <button type="button" className="citizen-language citizen-desktop-control" onClick={() => setLanguage(bn ? 'en' : 'bn')}
                   title={bn ? 'Switch to English' : 'বাংলায় দেখুন'}><Globe2 size={16} aria-hidden="true"/>{bn ? 'EN' : 'বাংলা'}</button>
                 <button type="button" className="citizen-menu-open citizen-desktop-control" onClick={() => setMenuOpen(true)}
@@ -314,8 +314,8 @@ export function CitizenNavigation() {
         <div className="citizen-corners" aria-label={bn ? 'সংক্ষিপ্ত নেভিগেশন' : 'Compact navigation'}>
           <button className="citizen-corner citizen-corner--top-left" onClick={() => setMenuOpen(true)}
             aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}><Menu aria-hidden="true"/></button>
-          {showNotifications && <button className="citizen-corner citizen-corner--top-right" onClick={() => go(notificationRoute)}
-            aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-xs font-semibold" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
+          {showNotifications && <button className="citizen-corner citizen-corner--top-right gap-0.5 px-2 leading-none" onClick={() => go(notificationRoute)}
+            aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={20} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-sm font-semibold leading-none" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
           {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={goHome}
             aria-label={bn ? 'মূল পাতা' : 'Home'}><Home aria-hidden="true"/></button>}
         </div>

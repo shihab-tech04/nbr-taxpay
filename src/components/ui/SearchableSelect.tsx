@@ -179,7 +179,7 @@ export function SearchableSelect({
         {filtered.map((option,index)=>{
           const groupStart=!!option.group&&(index===0||option.group!==filtered[index-1].group);
           return <React.Fragment key={option.value}>
-            {groupStart&&<li role="presentation" className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-taxpay-primary">{option.group}</li>}
+            {groupStart&&<li role="presentation" className="px-3 pb-1 pt-3 text-sm font-semibold uppercase tracking-wide text-taxpay-primary">{option.group}</li>}
             <li id={id+'-option-'+index} role="option" data-option-value={option.value} aria-selected={value===option.value}
               aria-disabled={option.disabled||undefined}
               className={'flex min-h-10 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition-colors '+
@@ -190,7 +190,7 @@ export function SearchableSelect({
               onClick={()=>select(option)}>
               <span className="min-w-0">
                 <span className="block break-words">{option.label}</span>
-                {option.secondary&&<span className="block text-xs text-taxpay-muted">{option.secondary}</span>}
+                {option.secondary&&<span className="block text-sm text-taxpay-muted">{option.secondary}</span>}
               </span>
               {value===option.value&&<Check size={16} className="shrink-0" aria-hidden="true"/>}
             </li>

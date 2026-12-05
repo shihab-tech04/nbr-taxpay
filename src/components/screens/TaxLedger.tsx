@@ -182,7 +182,7 @@ export const TaxLedger:React.FC=()=>{
           className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-dark">{t('Retry','আবার চেষ্টা করুন')}</button>}
       </div>}
       <EventBasedTaxLedger key={ownerKey} events={events} language={language} onOpenPayment={openPayment} showExternalSources financialPresentation/>
-      <p className="text-xs text-taxpay-muted">{t('Sohojkor and imported external records are kept by their original source. An official liability, settlement or tax credit requires independently verified postings.',
+      <p className="text-sm text-taxpay-muted">{t('Sohojkor and imported external records are kept by their original source. An official liability, settlement or tax credit requires independently verified postings.',
         'সহজকর ও বহিরাগত রেকর্ড মূল উৎস অনুযায়ী পৃথক রাখা হয়। সরকারি দায়, নিষ্পত্তি বা কর ক্রেডিটের জন্য স্বতন্ত্রভাবে যাচাইকৃত পোস্টিং প্রয়োজন।')}</p>
     </>}
     {previewAccount&&<DemoServiceRecordsPanel userId={previewAccount.id} language={language}/>}

@@ -2,13 +2,14 @@ import {matchesReceivedPaymentRegisterStatus,receivedPaymentRegisterStatusOption
 import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState,listDisconnectedRecipientCases} from '../../services/disconnectedRecipientNotices';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useContext,useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Download} from 'lucide-react';
 import {buildReceivedPaymentRegisterCsv} from '../../services/accountBeneficiaryHistoryCsv';
 import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayActiveFilterChips,TaxPayTablePagination} from '../ui/TaxPayDataTable';
 import {receivedPaymentNoticePresentation,receivedPaymentHeadLabel,receivedPaymentAccountLabel} from '../../services/receivedPaymentNoticePresentation';
 import {projectRecipientPaymentActivity,formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
-import {TaxPayModal} from '../ui/TaxPayModal';
+import {TaxPayModal,TaxPayModalFooterTarget} from '../ui/TaxPayModal';
 import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
 import {useTaxState} from '../../services/taxState';
@@ -23,16 +24,17 @@ import {
   type StoredReceivedPaymentNotice,
 } from '../../services/demoReceivedPaymentNotices';
 
-import {ReceiptView} from '../common/ReceiptView';
+import {ReceiptView,ReceivedRegisterActionRow,type ReceivedRegisterActionsConfig} from '../common/ReceiptView';
 import {loadAuthenticatedRecipientCertificate,loadPreviewRecipientCertificate} from '../../services/receivedPaymentCertificates';
 import {buildReceivedPaymentSampleCertificate,type ReceivedPaymentSampleCertificate} from '../../services/receivedPaymentSampleCertificate';
 import type {ReceivedPaymentCard} from '../../services/receivedPaymentNotificationCards';
 import type {ChallanReceipt} from '../../types/tax';
 
-function RecipientRegisterCertificate({row,mode,ownerId,local,language}:{row:StoredReceivedPaymentNotice;mode:'auth'|'preview';ownerId:string;local:boolean;language:'en'|'bn'}){
+function RecipientRegisterCertificate({row,mode,ownerId,local,language,registerActions}:{row:StoredReceivedPaymentNotice;mode:'auth'|'preview';ownerId:string;local:boolean;language:'en'|'bn';registerActions:ReceivedRegisterActionsConfig}){
   const [result,setResult]=useState<ChallanReceipt|ReceivedPaymentSampleCertificate|null>(null);
   const [phase,setPhase]=useState<'loading'|'ready'|'error'>('loading');
   const [retry,setRetry]=useState(0);
+  const footerTarget=useContext(TaxPayModalFooterTarget);
   const bn=language==='bn';
   const card:ReceivedPaymentCard={paymentId:row.paymentId,rows:[row],unreadEventIds:[],amountMinor:BigInt(row.amountMinor),
     payerName:row.payerName??null,serviceCodes:[row.serviceCode],assessmentYears:[row.assessmentYear],
@@ -44,11 +46,12 @@ function RecipientRegisterCertificate({row,mode,ownerId,local,language}:{row:Sto
     void load().then(value=>{if(active){setResult(value);setPhase('ready');}}).catch(()=>{if(active)setPhase('error');});
     return()=>{active=false;};
   },[row.eventId,row.paymentId,row.amountMinor,row.headId,row.assessmentYear,row.paymentStatus,row.receiptReference,mode,ownerId,local,retry]);
-  if(phase==='loading')return <p role="status">{bn?'সনদ যাচাই করা হচ্ছে…':'Verifying certificate…'}</p>;
-  if(phase==='error')return <><ReceivedPaymentNoticeDetails notice={row} language={language}/><div role="alert"><p>{bn?'সনদ যাচাই করা যায়নি।':'Could not verify the certificate.'}</p><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3" onClick={()=>setRetry(v=>v+1)}>{bn?'আবার চেষ্টা করুন':'Retry'}</button></div></>;
-  if(!result)return <><p role="status">{bn?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'}</p><ReceivedPaymentNoticeDetails notice={row} language={language}/></>;
+  const fallbackFooter=footerTarget?createPortal(<ReceivedRegisterActionRow actions={registerActions} language={language}/>,footerTarget):null;
+  if(phase==='loading')return <><p role="status">{bn?'সনদ যাচাই করা হচ্ছে…':'Verifying certificate…'}</p>{fallbackFooter}</>;
+  if(phase==='error')return <><ReceivedPaymentNoticeDetails notice={row} language={language}/><div role="alert"><p>{bn?'সনদ যাচাই করা যায়নি।':'Could not verify the certificate.'}</p><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3" onClick={()=>setRetry(v=>v+1)}>{bn?'আবার চেষ্টা করুন':'Retry'}</button></div>{fallbackFooter}</>;
+  if(!result)return <><p role="status">{bn?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'}</p><ReceivedPaymentNoticeDetails notice={row} language={language}/>{fallbackFooter}</>;
   const sample='receipt' in result&&'model' in result;
-  return <ReceiptView receipt={sample?result.receipt:result} certificate embedded accountRecordView certificateModelOverride={sample?result.model:undefined}/>;
+  return <ReceiptView receipt={sample?result.receipt:result} certificate embedded accountRecordView certificateModelOverride={sample?result.model:undefined} receivedRegisterActions={registerActions}/>;
 }
 
 type Snapshot={owner:string|null;status:'loading'|'ready'|'error';rows:StoredReceivedPaymentNotice[]};
@@ -128,11 +131,13 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     const refresh=()=>void load();
     window.addEventListener('online',refresh);
     window.addEventListener('focus',refresh);
+    window.addEventListener('taxpay:received-notices-changed',refresh);
     const timer=window.setInterval(refresh,7000);
     return()=>{
       active=false;loadRevisionRef.current++;window.clearInterval(timer);
       window.removeEventListener('online',refresh);
       window.removeEventListener('focus',refresh);
+      window.removeEventListener('taxpay:received-notices-changed',refresh);
     };
   },[ownerId,owner,mode,revision,enabled,local]);
 
@@ -215,6 +220,18 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       window.setTimeout(()=>URL.revokeObjectURL(url),0);
     }catch{setExportError(tr('Export could not be prepared. Try again.','রপ্তানি তৈরি করা যায়নি। আবার চেষ্টা করুন।'));}
   };
+  const registerActions:ReceivedRegisterActionsConfig|null=selected?{
+    readToggle:(independentState||!selected.isRead)?{
+      label:busy===selected.eventId?tr('Confirming…','নিশ্চিত করা হচ্ছে…'):selected.isRead?tr('Mark as unread','অপঠিত করুন'):tr('Mark as read','পঠিত করুন'),
+      isRead:selected.isRead,
+      disabled:busy!==null,
+      onToggle:()=>void acknowledge(selected,!selected.isRead),
+    }:undefined,
+    disabled:busy!==null,
+    onReport:()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');},
+    onCorrection:()=>{setDetail(null);openCase(selected,'CORRECTION_REVIEW');},
+  }:null;
+  const loadSelectedCertificate=Boolean(selected&&selected.paymentStatus!=='SIMULATED_INITIATED'&&mode&&ownerId);
   return <section className="taxpayer-records-panel rounded-xl border border-taxpay-border bg-white p-4 sm:p-6"
     data-testid={context==='notifications'?'received-payment-notice-register':context==='dashboard'?'recipient-dashboard-payments':'recipient-activity-payments'}
     aria-label={heading}>
@@ -278,7 +295,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
         ?<div className="mt-3 space-y-2" role="alert">
           <p>{notifications?tr('Could not verify received notices.','প্রাপ্ত বিজ্ঞপ্তি যাচাই করা যায়নি।'):tr('Could not verify received payments.','প্রাপ্ত পেমেন্ট যাচাই করা যায়নি।')}</p>
           <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3"
-            onClick={()=>setRevision(v=>v+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>
+            onClick={()=>{setRevision(v=>v+1);window.dispatchEvent(new Event('taxpay:received-notices-changed'));}}>{tr('Retry','আবার চেষ্টা করুন')}</button>
         </div>
         :rows.length===0
           ?<TaxPayTableState>{tr('No received payments recorded.','এখনো প্রাপ্ত পেমেন্ট নেই।')}</TaxPayTableState>
@@ -291,10 +308,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             getRowClassName={row=>row.isRead?'hover:bg-taxpay-light':'taxpay-transaction-unread hover:bg-taxpay-light'}
             cells={{
               head:row=><div data-testid="recipient-payment-head"><TransactionSummaryCell language={language} values={[receivedPaymentHeadLabel(row,language)]} secondary={receivedPaymentNoticePresentation(row,language).category} reference={row.receiptReference??row.paymentId}/></div>,
-              date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{receivedPaymentNoticePresentation(row,language).dateTime}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
+              date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{receivedPaymentNoticePresentation(row,language).dateTime}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
               by:row=><TransactionPartyCell language={language} parties={row.payerName?[{name:row.payerName}]:[]}/>,
               for:row=><TransactionPartyCell language={language} parties={[{name:boundProfile&&row.recipientTin===boundProfile.tin?(bn?boundProfile.nameBn:boundProfile.nameEn):receivedPaymentAccountLabel(language),tin:row.recipientTin}]}/>,
-              status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className="inline-flex max-w-full rounded-full border border-taxpay-border px-2 py-1 text-xs font-medium text-taxpay-text" data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-xs text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,
+              status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className="inline-flex max-w-full rounded-full border border-taxpay-border px-2.5 py-1 text-sm font-medium text-taxpay-text" data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-sm text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,
               amount:row=><p className="font-semibold whitespace-nowrap">{receivedPaymentNoticePresentation(row,language).amount}</p>
             }}/>}
 
@@ -302,12 +319,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       onPageChange={setPage} alwaysShow pageSizes={[10,25,50]} onPerPageChange={size=>{setPerPage(size);setPage(1);}}
       rowsPerPageLabel={tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')}
       labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>}
-    {selected&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}
-      footer={<div className="flex flex-wrap justify-end gap-2"><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>setDetail(null)}>{tr('Close','বন্ধ করুন')}</button>
-        {(independentState||!selected.isRead)&&<button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>void acknowledge(selected,!selected.isRead)}>{busy===selected.eventId?tr('Confirming…','নিশ্চিত করা হচ্ছে…'):selected.isRead?tr('Mark as unread','অপঠিত করুন'):tr('Mark as read','পঠিত করুন')}</button>}
-        <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg border border-taxpay-border px-4" onClick={()=>{setDetail(null);openCase(selected,'CORRECTION_REVIEW');}}>{tr('Request correction','সংশোধনের অনুরোধ')}</button>
-        <button type="button" disabled={busy!==null} className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-white" onClick={()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');}}>{tr('Report payment','পেমেন্ট রিপোর্ট করুন')}</button></div>}>
-      {selected.paymentStatus!=='SIMULATED_INITIATED'&&mode&&ownerId?<RecipientRegisterCertificate key={owner+':'+selected.eventId} row={selected} mode={mode} ownerId={ownerId} local={local} language={language}/>:<ReceivedPaymentNoticeDetails notice={selected} language={language}/>}
+    {selected&&registerActions&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}
+      closeIconLabel={tr('Close modal','বন্ধ করুন')}
+      footer={loadSelectedCertificate?<span className="sr-only"/>:<ReceivedRegisterActionRow actions={registerActions} language={language}/>}>
+      {loadSelectedCertificate&&mode&&ownerId?<RecipientRegisterCertificate key={owner+':'+selected.eventId} row={selected} mode={mode} ownerId={ownerId} local={local} language={language} registerActions={registerActions}/>:<ReceivedPaymentNoticeDetails notice={selected} language={language}/>}
       <p className="mt-3 text-sm">{tr('Payment head','পেমেন্ট খাত')}: {receivedPaymentHeadLabel(selected,language)}</p>{reportStatus(selected)}{ackError&&<p role="alert" className="text-sm text-taxpay-error">{ackError}</p>}
     </TaxPayModal>}
   </section>;

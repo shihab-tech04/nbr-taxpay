@@ -171,7 +171,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
           <h3 className="receipt-view__section-title">{bn ? 'দানকরের বিবরণ' : 'Gift tax details'}</h3>
           <dl className="gift-tax-sample-receipt__fields">
             <div><dt>{bn ? 'মাধ্যম (কলাম ২)' : 'Through (Column 2)'}</dt><dd>{giftSimulationDetails.doneeName} · {maskTinForDisplay(giftSimulationDetails.doneeTin)}</dd></div>
-            <div><dt>{bn ? 'যার পক্ষে (কলাম ৩)' : 'On Behalf Of (Column 3)'}</dt><dd>{receipt.payerName} · {maskTinForDisplay(receipt.payerTin)}</dd></div>
+            <div><dt>{bn ? 'যার পক্ষে (কলাম ৩)' : 'On behalf of (Column 3)'}</dt><dd>{receipt.payerName} · {maskTinForDisplay(receipt.payerTin)}</dd></div>
             <div><dt>{bn ? 'সম্পর্ক' : 'Relationship'}</dt><dd>{giftSimulationDetails.relationship}</dd></div>
             <div><dt>{bn ? 'দানের পরিমাণ' : 'Gift amount'}</dt><dd>{formatCurrency(giftSimulationDetails.giftAmount,language)}</dd></div>
             <div><dt>{bn ? 'দানের তারিখ' : 'Gift date'}</dt><dd>{giftSimulationDetails.giftDate}</dd></div>

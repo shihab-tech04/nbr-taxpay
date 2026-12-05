@@ -69,7 +69,7 @@ export function AuthorizationRequestPopup(){
     try{
       queueReceivedPaymentCaseIntent(row,caseKind);
       setReceivedError('');
-      if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(actor),disconnectedRecipientMode()))navigate('corrections');
+      if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(authenticatedUser),disconnectedRecipientMode()))navigate('corrections');
       else navigate('secure_workspace',{returnTo:'corrections'});
     }catch{setReceivedError(bn?'অনুরোধের তথ্য প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।':'Could not prepare the request. Please retry.');}
   };
@@ -98,10 +98,21 @@ export function AuthorizationRequestPopup(){
   }
   if(!visibleIncoming&&visibleReceived){
     return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards} certificateAudience="preview"
-      busy={feed.busy} externalError={receivedError||feed.error}
+      busy={feed.busy} externalError={receivedError||feed.error||(feed.stale?feed.retrievalError:'')}
+      onRetryExternal={feed.stale?feed.retry:undefined}
       onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>(disconnectedRecipientMode()||card.serviceCodes.every(service=>service==='GIFT_TAX'))?Promise.resolve(buildReceivedPaymentSampleCertificate(actor,card)):loadPreviewRecipientCertificate(actor,card)}
       onReport={row=>openReceivedCase(row,'UNSOLICITED_PAYMENT_REPORT')}
       onCorrection={row=>openReceivedCase(row,'CORRECTION_REVIEW')}/>;
+  }
+  if(!visibleIncoming&&feed.retrievalFailed&&currentRoute!=='corrections'){
+    return <div role="status" aria-live="polite" data-testid="received-payment-feed-error"
+      className="fixed top-20 right-4 left-4 z-40 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-text shadow-md">
+      <span>{feed.retrievalError}</span>
+      <button type="button" onClick={feed.retry}
+        className="receipt-view__action receipt-view__action--secondary min-h-11 rounded-lg border border-taxpay-border bg-white px-3 py-1.5 text-sm font-semibold text-taxpay-primary">
+        {bn?'আবার চেষ্টা করুন':'Retry'}
+      </button>
+    </div>;
   }
   if(!visibleIncoming)return null;
   const requester=DEMO_USERS[visibleIncoming.payerId];
@@ -146,7 +157,7 @@ export function AuthorizationRequestPopup(){
           ?(bn?'নতুন কোড এসেছে। আগের কোড বাতিল হয়েছে। সর্বশেষ কোডটি অনুরোধকারীকে দিন।':'New code received. The previous code is invalid. Share this latest code with the requester.')
           :(bn?'অনুরোধ গ্রহণ করা হয়েছে। এই কোডটি অনুরোধকারীকে দিন।':'Request accepted. Share this code with the requester.')}</p>
         <p className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-center font-mono text-3xl font-bold tracking-[0.3em] text-blue-900">{displayedCode}</p>
-        <p className="text-xs text-slate-600">{bn?'কোডটি ১৫ মিনিট কার্যকর। অনুরোধকারী কোড লিখলে অনুমোদন সম্পূর্ণ হবে।':'This four-digit code expires in 15 minutes. Authorization completes when the requester enters it.'}</p>
+        <p className="text-sm text-slate-600">{bn?'কোডটি ১৫ মিনিট কার্যকর। অনুরোধকারী কোড লিখলে অনুমোদন সম্পূর্ণ হবে।':'This four-digit code expires in 15 minutes. Authorization completes when the requester enters it.'}</p>
       </div>:<div className="mt-4 space-y-4">
         <p className="text-sm leading-6 text-slate-700"><strong>{bn?requester.nameBn:requester.nameEn}</strong> ({requester.id}) {bn?'আপনার টিআইএনের কর পরিশোধের অনুমতি চাইছেন।':'wants permission to make tax payments for your TIN.'}</p>
         <p className="text-sm text-slate-600">{bn?'TIN:':'TIN:'} {DEMO_USERS[actor].tin}</p>

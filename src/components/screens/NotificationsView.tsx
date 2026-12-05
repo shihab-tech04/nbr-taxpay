@@ -292,7 +292,7 @@ export const NotificationsView:React.FC=()=>{
            {key:'status',header:label('Status','অবস্থা'),renderCell:p=><div className="text-sm text-taxpay-muted">
              <p>{p.state==='SIMULATED'
              ?label('Recorded','সংরক্ষিত'):String(p.state).replaceAll('_',' ').toLowerCase()}</p>
-             <time dateTime={p.createdAt} className="block text-xs">
+             <time dateTime={p.createdAt} className="block text-sm">
                {new Date(p.createdAt).toLocaleDateString(bn?'bn-BD':'en-GB',{dateStyle:'medium'})}
              </time>
            </div>}

@@ -108,7 +108,7 @@ export function TaxpayerReferenceRail() {
             <button key={route} type="button" aria-current={(currentRoute === route || (route === 'taxpayer_home' && currentRoute === 'dashboard') || (route === 'history' && activityRoutes.has(currentRoute))) ? 'page' : undefined}
               onClick={() => navigate(route)}>
               <Icon size={20} aria-hidden={true} />
-              <span>{bn ? bnLabel : en}</span>{route==='account_notifications'&&Boolean(correctionNotices.unreadCount)&&<span aria-label={bn?'অপঠিত সংশোধনের বিজ্ঞপ্তি':'Unread correction notifications'} className="text-xs font-semibold">{correctionNotices.unreadCount}</span>}
+              <span>{bn ? bnLabel : en}</span>{route==='account_notifications'&&Boolean(correctionNotices.unreadCount)&&<span aria-label={bn?'অপঠিত সংশোধনের বিজ্ঞপ্তি':'Unread correction notifications'} className="ml-auto text-sm font-semibold tabular-nums">{correctionNotices.unreadCount}</span>}
             </button>
           ))}
         </nav>

@@ -30,3 +30,20 @@ test('only acknowledged approved ordinary correction exposes exact source values
   }
   assert.throws(()=>validateAppliedPreviewCorrection({...row,appliedCorrection:{...applied,sourceProject:'unknown'}}),/Invalid applied correction/);
 });
+
+test('authenticated CorrectionInquiries and AccountCenter map direct Super Admin approval alongside historical stages',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const inquiries=readFileSync('src/components/screens/CorrectionInquiries.tsx','utf8');
+  assert.match(inquiries,/APPROVED:'Review approved — no financial record changed'/);
+  assert.match(inquiries,/APPROVED:'পর্যালোচনা অনুমোদিত — আর্থিক রেকর্ড বদলায়নি'/);
+  assert.match(inquiries,/APPROVE:'Review approved'/);
+  assert.match(inquiries,/APPROVE:'পর্যালোচনা অনুমোদিত'/);
+  assert.match(inquiries,/SUPER_ADMIN:'Office Super Admin'/);
+  assert.match(inquiries,/SUPER_ADMIN:'অফিস সুপার অ্যাডমিন'/);
+
+  const accountCenter=readFileSync('src/components/screens/AccountCenter.tsx','utf8');
+  assert.match(accountCenter,/correctionApproved:\s*'Correction request approved'/);
+  assert.match(accountCenter,/correctionApproved:\s*'সংশোধনের অনুরোধ অনুমোদিত হয়েছে'/);
+  assert.match(accountCenter,/CORRECTION_APPROVED:\s*t\.correctionApproved/);
+});
+

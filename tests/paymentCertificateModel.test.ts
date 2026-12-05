@@ -472,6 +472,7 @@ test('certificate preserves exact paisa and rejects invalid parent or line amoun
     assert.equal(canViewPaymentCertificate(withAmounts(invalid, invalid)), false);
   }
 });
+
 test('Travel Tax certificate exposes 2026-27 assessment year on parent-linked and disconnected previews without altering passenger line travel dates', () => {
   const linkedTravel: ChallanReceipt = {
     ...baseReceipt,

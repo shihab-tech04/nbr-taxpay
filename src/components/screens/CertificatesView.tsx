@@ -197,7 +197,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
            onViewRow={row=>openDocument(row.receipt)}
            cells={{
              head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode ? formatSourceHeadSection(row.economicCode, 'economic-code') : undefined} reference={row.paymentId}/>,
-             date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
+             date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
              by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
              for:row=><TransactionPartyCell language={language} parties={[{name:row.beneficiaryName,tin:row.taxpayerTin}]}/>,
              status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,
@@ -213,19 +213,20 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
           onClose={() => setSummaryOpen(false)}
           closeIconLabel={label('Close modal', 'বন্ধ করুন')}
           footer={
-            <div className="receipt-view__actions no-print">
+            <div className="receipt-view__actions receipt-view__actions--unified no-print">
               <div className="receipt-view__action-group">
-                <button type="button" className="receipt-view__action receipt-view__action--secondary"
+                <button type="button" title={label('Download', 'ডাউনলোড')}
+                  className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
                   disabled={!summaryReady}
                   onClick={() => downloadDisplayedCertificateSummary(selectedPreview)}>
                   <Download size={18} aria-hidden="true" />
-                  {label('Download', 'ডাউনলোড')}
+                  <span className="receipt-view__action-label">{label('Download', 'ডাউনলোড')}</span>
                 </button>
                 <button type="button" className="receipt-view__action receipt-view__action--primary"
                   disabled={!summaryReady}
                   onClick={() => window.print()}>
                   <Printer size={18} aria-hidden="true" />
-                  {label('Print summary', 'সারসংক্ষেপ প্রিন্ট')}
+                  <span>{label('Print summary', 'সারসংক্ষেপ প্রিন্ট')}</span>
                 </button>
               </div>
             </div>
@@ -286,9 +287,9 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                       {scopedPayments.map(row => (
                         <article key={row.key} className="p-3">
                           <p className="font-semibold">{row.beneficiaryName}</p>
-                          <p className="break-all font-mono-plex text-xs">{row.taxpayerTin || '—'}</p>
+                          <p className="break-all font-mono-plex text-sm">{row.taxpayerTin || '—'}</p>
                           <p className="mt-1 text-sm">{row.paymentHead} · {row.assessmentYear}</p>
-                          <p className="mt-1 break-all font-mono-plex text-xs">{row.paymentId}</p>
+                          <p className="mt-1 break-all font-mono-plex text-sm">{row.paymentId}</p>
                           <p className="mt-2 text-sm font-bold">{formatCurrency(row.amountMinor / 100, language)}</p>
                           <div className="mt-2 flex flex-wrap gap-2">
                             <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"

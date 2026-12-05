@@ -299,25 +299,43 @@ describe('sub-overlay detection & focus trap resolution', () => {
 });
 
 describe('Group 26 & 28 modal, card, and notification certificate footer contracts', () => {
-  it('keeps ReceivedPaymentCardsModal top-close-only on card list with Dhaka timestamp, item count, and Report/View certificate buttons', () => {
+  it('keeps ReceivedPaymentCardsModal top-close-only on card list with Dhaka timestamp, item count, and right-aligned Report/View certificate buttons', () => {
     const modalSource = readFileSync('src/components/screens/ReceivedPaymentCardsModal.tsx', 'utf8');
     assert.match(modalSource, /hideFooter=\{caseTarget\?false:!active\|\|\(!receipt&&!unavailable\)\}/);
     assert.match(modalSource, /timeZone:\s*'Asia\/Dhaka'/);
     assert.match(modalSource, /data-testid="received-payment-card-item-count"/);
+    assert.match(modalSource, /received-payment-card__actions[^\n]*justify-end/);
     assert.match(modalSource, /receipt-view__action--secondary[^>]*onClick=\{\(\)=>chooseCase\(card,'report'\)\}/);
     assert.match(modalSource, /receipt-view__action--primary[^\n]*void open\(card\)/);
     assert.match(modalSource, /triggers\.current\.get\(triggerId\.current\)\?\.focus\(\{preventScroll:true\}\)/);
   });
 
-  it('keeps notification certificate footer (Report left, Download + Apply right) distinct from ordinary Print/Download footer', () => {
+  it('keeps notification certificate footer unified right-aligned (Report + Download secondary left of Apply primary) and register detail modal single-owner', () => {
     const receiptView = readFileSync('src/components/common/ReceiptView.tsx', 'utf8');
     assert.match(receiptView, /receivedNotificationActions\s*\?\s*\(/);
+    assert.match(receiptView, /receipt-view__actions--unified receipt-view__actions--notification/);
     assert.match(receiptView, /receivedNotificationActions\.onReport/);
     assert.match(receiptView, /receivedNotificationActions\.onCorrection/);
+    assert.match(receiptView, /ReceivedRegisterActionRow/);
     assert.match(receiptView, /onClick=\{printDocument\}/);
+
+    const registerSource = readFileSync('src/components/screens/ReceivedPaymentNoticeRegister.tsx', 'utf8');
+    assert.match(registerSource, /ReceivedRegisterActionRow/);
+    assert.doesNotMatch(registerSource, /Request correction/);
+
+    const reportSource = readFileSync('src/components/screens/PreviewReceivedPaymentReport.tsx', 'utf8');
+    assert.match(reportSource, /receipt-view__actions receipt-view__actions--unified/);
+    assert.match(reportSource, /receipt-view__action--icon-mobile/);
+
+    const correctionSource = readFileSync('src/components/screens/CorrectionRequests.tsx', 'utf8');
+    assert.match(correctionSource, /receipt-view__actions receipt-view__actions--unified/);
+
+    const certificatesSource = readFileSync('src/components/screens/CertificatesView.tsx', 'utf8');
+    assert.match(certificatesSource, /receipt-view__actions receipt-view__actions--unified no-print/);
+    assert.match(certificatesSource, /receipt-view__action--icon-mobile/);
   });
 
-  it('maintains portal, keyboard, scroll-lock, safe-area, 320-430px wrapping, and print modal rules', () => {
+  it('maintains portal, keyboard, scroll-lock, safe-area, mobile icon-only secondary footer actions, >= 14px footer font sizes, and print modal rules', () => {
     const modal = readFileSync('src/components/ui/TaxPayModal.tsx', 'utf8');
     assert.match(modal, /createPortal\(/);
     assert.match(modal, /sharedModalStack\.register\(modalId\)/);
@@ -327,9 +345,14 @@ describe('Group 26 & 28 modal, card, and notification certificate footer contrac
 
     const css = readFileSync('src/styles/taxpay-citizen.css', 'utf8');
     assert.match(css, /\.taxpay-modal\.received-payment-cards-modal/);
+    assert.match(css, /\.receipt-view__actions--unified/);
+    assert.match(css, /\.receipt-view__action--icon-mobile/);
     assert.match(css, /@media\s*\(max-width:\s*430px\)/);
     assert.match(css, /env\(safe-area-inset-bottom\)/);
     assert.match(css, /@media\s+print\s*\{[\s\S]*receipt-view__actions\s*\{\s*display:\s*none!important\s*\}/);
+    assert.doesNotMatch(css, /\.receipt-view__actions--(?:unified|register)[^{]*\{[^}]*font-size:\s*(?:12|13)px/);
   });
 });
+
+
 
