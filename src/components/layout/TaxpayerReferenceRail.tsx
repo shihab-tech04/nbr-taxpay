@@ -3,6 +3,7 @@ import React from 'react';
 import { Activity, Bell, BookOpen, ChevronDown, CirclePlus, CircleUserRound, FileCheck2, Gift, Home, LogOut, Plane, UsersRound } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
+import { canonicalHomeUrl } from '../../services/routeContract';
 import { SiteLogo } from './SiteLogo';
 import { taxpayerBrandName } from '../../config/brand';
 
@@ -79,7 +80,7 @@ export function TaxpayerReferenceRail() {
       if (!result.ok) throw new Error(result.error);
       setUserRole('GUEST');
       // Clear in-memory account-scoped content, just as the mobile sign-out does.
-      window.location.assign(import.meta.env.BASE_URL);
+      window.location.assign(canonicalHomeUrl(import.meta.env.BASE_URL, language));
     } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ। আবার চেষ্টা করুন।' : 'Logout failed. Please retry.'); }
     finally { setSigningOut(false); }
   };

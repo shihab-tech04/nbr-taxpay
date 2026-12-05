@@ -342,44 +342,36 @@ test('Home 2 primary banner omits the eyebrow and trust labels in both languages
 });
 
 
-test('Home 3 is reachable from the original footer and preserves existing payment entry', async ({ page }) => {
+test('retired Home 3 URL normalizes to canonical Home 2 and preserves payment entry', async ({ page }) => {
   await page.goto('/?action=home-3&lang=en');
-  await expect(page).toHaveURL(/action=home-3/);
-  const home=page.getByTestId('home3-root');
-  await expect(home).toBeVisible();
-  await expect(home.getByRole('heading',{name:/Pay and Manage\s*Your Taxes Digitally/i})).toBeVisible();
-  await expect(home.getByText('Find your payment record',{exact:true}).filter({visible:true})).toBeVisible();
-  await expect(home.getByRole('heading',{name:'Payment history',exact:true})).toBeVisible();
-  await expect(home.getByRole('heading',{name:'Tax certificates',exact:true})).toBeVisible();
-  await expect(home.getByRole('heading',{name:'Corrections & requests',exact:true})).toBeVisible();
-  await expect(home.locator('a[href="#"]')).toHaveCount(0);
-  await expect.poll(()=>home.locator('img').evaluateAll(imgs=>imgs.every(i=>i instanceof HTMLImageElement&&i.complete&&i.naturalWidth>0))).toBe(true);
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-  await expect(home.getByRole('link',{name:/Pay\s+Gift tax/})).toBeVisible();
-  await expect(home.getByRole('link',{name:/Pay\s+Travel tax/})).toBeVisible();
-  if ((page.viewportSize()?.width ?? 1280)>=640) {
-    await home.getByRole('button',{name:'Search',exact:true}).click();
-    await expect(home.getByRole('alert')).toHaveText('Enter a payment reference.');
-  } else {
-    await home.getByRole('link',{name:/Find your payment record/}).click();
-    await expect(page).toHaveURL(/action=verify/);
-    await page.goto('/?action=home-3&lang=en');
-  }
-  await home.getByRole('link',{name:'Pay Income Tax',exact:true}).click();
-  await expect(page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
-  await page.getByRole('dialog',{name:'Pay Tax'}).getByRole('button',{name:'Close payment services'}).click();
-  await expect(home).toBeVisible();
-  await home.getByRole('link',{name:'National Board of Revenue home',exact:true}).click();
   await expect(page).toHaveURL(/action=home-2/);
-  await expect(page.getByTestId('home2-root')).toBeVisible();
+  const home = page.getByTestId('home2-root');
+  await expect(home).toHaveCount(1);
+  await expect(home).toBeVisible();
+  await expect(home).toHaveAttribute('lang', 'en');
+  await expect(page.locator('[data-testid="home3-root"], .home3-layout, .home3-import-shell')).toHaveCount(0);
+  await expect(home.getByRole('heading', {name: /Pay and Manage\s*Your Taxes Digitally/i})).toBeVisible();
+  await expect(home.getByTestId('home2-reference')).toBeVisible();
+  await expect(home.locator('a[href="#"]')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  await home.getByTestId('home2-pay').click();
+  await expect(page.getByRole('dialog', {name: 'Pay Tax'}).getByRole('button', {name: 'Walk-in Payment'})).toBeVisible();
+  await page.getByRole('dialog', {name: 'Pay Tax'}).getByRole('button', {name: 'Close payment services'}).click();
+  await expect(home).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
 });
-test('Home 3 direct URL and Bengali translation retain the separate Home 2 route', async ({page})=>{
+test('retired Home 3 Bengali URL normalizes to canonical Home 2 while preserving Bengali locale', async ({page}) => {
   await page.goto('/?action=home-3&lang=bn');
-  await expect(page.getByTestId('home3-root').getByRole('heading',{name:/ডিজিটাল পদ্ধতিতে কর/})).toBeVisible();
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-  await page.getByTestId('home3-root').getByRole('link',{name:'Home 2',exact:true}).click();
-  await expect(page.getByTestId('home2-root')).toBeVisible();
-  await expect(page.getByTestId('home2-root').getByRole('contentinfo').getByRole('link',{name:'Home 3',exact:true})).toHaveCount(0);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page).toHaveURL(/lang=bn/);
+  const home = page.getByTestId('home2-root');
+  await expect(home).toHaveCount(1);
+  await expect(home).toBeVisible();
+  await expect(home).toHaveAttribute('lang', 'bn');
+  await expect(page.locator('[data-testid="home3-root"], .home3-layout, .home3-import-shell')).toHaveCount(0);
+  await expect(home.getByRole('heading', {level: 1})).toContainText('ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন');
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  await expect(home.getByRole('contentinfo').getByRole('link', {name: 'Home 3', exact: true})).toHaveCount(0);
 });
 
 test('Home 2 uses one section heading, a quiet dashboard button and white payment search card', async ({page})=>{
@@ -566,10 +558,13 @@ for (const lang of ['en', 'bn']) {
     expect(await header.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     await page.goto('/?action=landing&lang='+lang);
+    await expect(page).toHaveURL(/action=home-2/);
     await expect(page.getByTestId('home2-root')).toBeVisible();
     await expect(page.locator('[data-benefit]')).toHaveCount(7);
     await page.goto('/?action=home-3&lang='+lang);
-    await expect(page.getByTestId('home2-root')).toHaveCount(0);
+    await expect(page).toHaveURL(/action=home-2/);
+    await expect(page.getByTestId('home2-root')).toBeVisible();
+    await expect(page.locator('[data-testid="home3-root"], .home3-layout')).toHaveCount(0);
     await page.goto('/?action=home-2&lang='+lang);
     await expect(root).toBeVisible();
     await page.screenshot({path: 'test-results/screenshots/ws01-header-'+lang+'-'+(page.viewportSize()?.width??0)+'.png', animations:'disabled'});

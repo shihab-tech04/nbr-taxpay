@@ -169,7 +169,7 @@ export const Header: React.FC = () => {
             <div className="flex items-center gap-1">
               <button 
                 onClick={() => navigate('home-2')}
-                className={navItemClass(currentRoute === 'home-2' || currentRoute === 'landing')}
+                className={navItemClass(currentRoute === 'home-2')}
               >
                 {t.navPublicHome}
               </button>

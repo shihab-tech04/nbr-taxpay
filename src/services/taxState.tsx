@@ -17,7 +17,7 @@ import {useAccountIdentity} from './accountIdentity';
 import {readBrowserLanguage,saveBrowserLanguage,saveAccountViewPreference,validSavedLanguage} from './accountViewPreferences';
 import {recordAccountActivity} from './accountActivity';
 import {activePreviewSession,signInPreviewProfile,clearPreviewSession,savePreviewSetting,flushPreviewSettings,pendingPreviewLanguage} from './previewAccountSession';
-import { publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, standardNavigationRoute, validRoute, writeRouteContext } from './routeContract';
+import { normalizeRouteLocation, publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, sanitizeHistoryState, sanitizeRouteParams, standardNavigationRoute, validRoute, writeRouteContext } from './routeContract';
 import { 
   DEMO_TAXPAYERS, 
   INITIAL_RECEIPTS, 
@@ -166,6 +166,26 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useLayoutEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+  useLayoutEffect(() => {
+    // Normalize root, missing, empty, invalid, legacy home, and Office alias URLs
+    // in place, and sanitize stale history.state even when the URL is already canonical.
+    const normalized = normalizeRouteLocation(window.location.pathname, window.location.search, window.location.hash);
+    const effectiveSearch = new URLSearchParams(
+      normalized.nextUrl ? new URL(normalized.nextUrl, window.location.origin).search : window.location.search
+    );
+    const rawParams = window.history.state?.taxpayRoute === normalized.route
+      ? (window.history.state.taxpayParams ?? routeContextFromUrl(normalized.route, effectiveSearch))
+      : routeContextFromUrl(normalized.route, effectiveSearch);
+    const sanitized = sanitizeHistoryState(window.history.state, normalized.route, rawParams, {
+      dropSampleRole: Boolean(normalized.nextUrl),
+    });
+    if (!normalized.nextUrl && !sanitized.changed) return;
+    window.history.replaceState(
+      sanitized.state,
+      '',
+      normalized.nextUrl ?? `${window.location.pathname}${window.location.search}${window.location.hash}`
+    );
+  }, []);
   const [previewAccount, setPreviewAccount] = useState<DemoUser | null>(storedPreviewAccount);
   const [legacyDemoUser, setLegacyDemoUser] = useState<DemoUser | null>(() => permittedDemoUser(new URLSearchParams(window.location.search).get('demoUser')));
   const demoUser = previewAccount ?? legacyDemoUser;
@@ -260,16 +280,17 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const navigate = (requestedRoute: string, params: Record<string, any> = {}) => {
     setPaymentServiceChoiceOpen(false);
     const route = standardNavigationRoute(requestedRoute);
+    const cleanParams = sanitizeRouteParams(params);
     if (route !== 'beneficiaries') setPendingBeneficiarySave(null);
     if(accountUser?.id&&route!==currentRoute&&
-       requestedRoute !== 'landing' && !['office_login','taxpayer_login'].includes(route))
+       !['office_login','taxpayer_login'].includes(route))
       void recordAccountActivity(accountUser.id,'PAGE_OPENED',route).catch(()=>undefined);
     setCurrentRoute(route);
-    setRouteParams(params);
+    setRouteParams(cleanParams);
     // Keep the UI route in browser history without exposing payment form details in a URL.
     const next = new URL(window.location.href);
     next.searchParams.set('action', route);
-    writeRouteContext(route, params, next.searchParams);
+    writeRouteContext(route, cleanParams, next.searchParams);
     // Legacy sample deep-link state must not survive entry to real account access.
     if (route === 'secure_workspace' || route === 'office_login' || route === 'taxpayer_login' || route === 'home-2') {
       next.searchParams.delete('demoUser');
@@ -286,7 +307,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     const sampleRole = sampleJourneysEnabled && !previewAccount && sampleTaxpayerRoles.includes(userRoleRef.current) && route !== 'home-2' && route !== 'office_login' && route !== 'taxpayer_login' && route !== 'secure_workspace'
       ? {taxpaySampleRole: userRoleRef.current} : {};
-    const historyEntry = {taxpayRoute: route, taxpayParams: params, ...sampleRole};
+    const historyEntry = {taxpayRoute: route, taxpayParams: cleanParams, ...sampleRole};
     if (next.href !== window.location.href) window.history.pushState(historyEntry, '', next);
     else if (window.history.state?.taxpayRoute !== route || window.history.state?.taxpaySampleRole !== sampleRole.taxpaySampleRole)
       window.history.replaceState(historyEntry, '', next);
@@ -305,18 +326,32 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
-      const search = new URLSearchParams(window.location.search);
-      const route = validRoute(search.get('action'));
+      const normalized = normalizeRouteLocation(window.location.pathname, window.location.search, window.location.hash);
+      const search = new URLSearchParams(
+        normalized.nextUrl ? new URL(normalized.nextUrl, window.location.origin).search : window.location.search
+      );
+      const route = normalized.route;
+      const restoredParams = event.state?.taxpayRoute === route
+        ? sanitizeRouteParams(event.state.taxpayParams ?? routeContextFromUrl(route, search))
+        : routeContextFromUrl(route, search);
+      const sanitized = sanitizeHistoryState(event.state, route, restoredParams, {
+        dropSampleRole: Boolean(normalized.nextUrl),
+      });
+      if (normalized.nextUrl || sanitized.changed) {
+        window.history.replaceState(
+          sanitized.state,
+          '',
+          normalized.nextUrl ?? `${window.location.pathname}${window.location.search}${window.location.hash}`
+        );
+      }
       setCurrentRoute(route);
-      setRouteParams(event.state?.taxpayRoute === route
-        ? event.state.taxpayParams ?? routeContextFromUrl(route, search)
-        : routeContextFromUrl(route, search));
+      setRouteParams(restoredParams);
       setLanguage(search.get('lang') === 'bn' ? 'bn' : 'en');
       const previousDemo = permittedDemoUser(search.get('demoUser'));
       const leavingDemo = Boolean(demoUserRef.current && !previousDemo);
       demoUserRef.current = previousDemo;
       setLegacyDemoUser(previousDemo);
-      const restoredSampleRole = sampleJourneysEnabled ? historySampleRole(route, event.state) : null;
+      const restoredSampleRole = sampleJourneysEnabled ? historySampleRole(route, sanitized.state) : null;
       if (previewAccount) setUserRole(previewAccount.role);
       else if (previousDemo) setUserRole(previousDemo.role);
       else if (restoredSampleRole) setUserRole(restoredSampleRole);

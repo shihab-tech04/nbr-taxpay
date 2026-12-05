@@ -1333,41 +1333,6 @@
 .public-footer__navs a:hover,.public-footer__navs button:hover{text-decoration:underline;color:var(--citizen-primary-dark);}
 .public-footer__bottom{flex:0 0 auto;display:flex;align-items:center;min-height:32px;padding-left:clamp(.7rem,1.5vw,1.25rem);border-left:1px solid var(--citizen-border);}
 .public-footer__bottom p{margin:0;font-size:var(--taxpay-type-micro);color:var(--citizen-muted);line-height:1.5;white-space:nowrap;}
-/* Public Home only: keep the 1100px approved page width, but let footer
-   navigation wrap instead of overflowing or touching the identity. */
-@media (min-width: 1121px) {
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__inner {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 16px;
-    row-gap: 8px;
-  }
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__identity {
-    gap: .5rem;
-  }
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__identity img.public-footer__wordmark {
-    width: 96px;
-  }
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__identity p {
-    max-width: 180px;
-    white-space: normal;
-    overflow-wrap: normal;
-  }
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__navs {
-    min-width: 0;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    gap: 6px 10px;
-  }
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__navs a,
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__navs button {
-    padding-inline: 0;
-  }
-  .taxpay-citizen-shell:has(.public-home-sections) .public-footer__bottom {
-    padding-left: 10px;
-  }
-}
 @media(max-width:980px){
  .public-footer__inner{flex-wrap:wrap;justify-content:center;gap:.35rem 1rem;}
  .public-footer__navs{justify-content:flex-end;}
@@ -1382,6 +1347,9 @@
  .public-footer__identity p {max-width:130px;}
  .public-footer__navs {gap:0 .2rem;flex-wrap:nowrap;}
  .public-footer__bottom {padding-left:.25rem;}
+}
+@media(min-width:981px) {
+ .public-footer__inner {padding-block:.6rem;}
 }
 .public-help-widget{position:fixed;right:calc(1.1rem + env(safe-area-inset-right));bottom:calc(1.1rem + env(safe-area-inset-bottom));z-index:85;display:flex;align-items:flex-end;flex-direction:column;gap:.55rem;}
 .public-help-launch{display:inline-flex;align-items:center;gap:.45rem;min-height:52px;border-radius:999px;background:var(--citizen-primary);color:white;padding:.75rem 1rem;box-shadow:var(--taxpay-shadow-raised);font-size:.79rem;font-weight:800;}

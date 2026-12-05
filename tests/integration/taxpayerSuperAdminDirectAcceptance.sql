@@ -48,7 +48,7 @@ END;
 $correction_privileges$;
 
 CREATE TEMP TABLE correction_bridge_test_state(
-  inquiry_id uuid NOT NULL,event_id uuid,claim_token uuid
+  inquiry_id uuid NOT NULL,event_id uuid,claim_token uuid,rejection_inquiry_id uuid
 ) ON COMMIT DROP;
 GRANT SELECT,INSERT,UPDATE ON correction_bridge_test_state TO authenticated,service_role;
 
@@ -174,7 +174,7 @@ WITH inserted AS (
      'CIRCLE','Circle A','Circle B')
   RETURNING inquiry_id
 )
-INSERT INTO correction_bridge_test_state SELECT inquiry_id FROM inserted;
+INSERT INTO correction_bridge_test_state(inquiry_id) SELECT inquiry_id FROM inserted;
 
 DO $owner_initial$
 DECLARE v_count integer; v_state text; v_revision integer; v_parent uuid; v_kind text;
@@ -191,6 +191,27 @@ BEGIN
   END IF;
 END;
 $owner_initial$;
+
+-- The standalone concurrency harness invokes this explicitly after the full
+-- rollback-only suite has passed. Commit only the isolated synthetic fixture.
+\if :{?g02_replay_fixture}
+RESET ROLE;
+SELECT inquiry_id AS g02_inquiry FROM correction_bridge_test_state \gset
+COMMIT;
+\echo G02_REPLAY_INQUIRY=:g02_inquiry
+\quit
+\endif
+
+WITH inserted AS (
+  INSERT INTO public.taxpay_correction_inquiries
+    (requester_uid,original_reference,target_allocation_id,reason,requested_outcome,change_kind,old_value,new_value)
+  VALUES
+    ('80000000-0000-4000-8000-000000000001','SYN-REF-003','ws3-parent-owner-line',
+     'Separate disposable assessment year request','Verify this assessment year proposal',
+     'ASSESSMENT_YEAR','2025-2026','2026-2027')
+  RETURNING inquiry_id
+)
+UPDATE correction_bridge_test_state SET rejection_inquiry_id=(SELECT inquiry_id FROM inserted);
 
 SELECT set_config('request.jwt.claim.sub','80000000-0000-4000-8000-000000000002',true);
 DO $outsider_parent$
@@ -256,6 +277,18 @@ BEGIN
   RAISE EXCEPTION 'TEST_UNEXPECTED_CONFLICTING_REPLAY';
  EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'Conflicting correction review replay' THEN RAISE; END IF;
  END;
+ BEGIN
+  PERFORM public.taxpay_correction_record_office_decision(cmd||'{"messageId":"90000000-0000-4000-8000-000000000061","idempotencyKey":"90000000-0000-4000-8000-000000000061","action":"REJECT"}');
+  RAISE EXCEPTION 'TEST_UNEXPECTED_STALE_REVIEW';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'Correction review state changed' THEN RAISE; END IF;
+ END;
+ cmd:=cmd||jsonb_build_object('requestId',(SELECT rejection_inquiry_id FROM correction_bridge_test_state),
+  'messageId','90000000-0000-4000-8000-000000000062','idempotencyKey','90000000-0000-4000-8000-000000000062',
+  'action','REJECT','reason','Assessment year change rejected after verification');
+ got:=public.taxpay_correction_record_office_decision(cmd);
+ replay:=public.taxpay_correction_record_office_decision(cmd);
+ IF got->>'reviewState' IS DISTINCT FROM 'REJECTED' OR replay->>'duplicate' IS DISTINCT FROM 'true'
+   OR replay->>'reviewState' IS DISTINCT FROM 'REJECTED' THEN RAISE EXCEPTION 'Authenticated rejection replay failed'; END IF;
  FOR x IN SELECT * FROM (VALUES
  ('90000000-0000-4000-8000-000000000001'::uuid,'90000000-0000-4000-8000-000000000022'::uuid,'APPROVE','APPROVED'),
  ('90000000-0000-4000-8000-000000000002'::uuid,'90000000-0000-4000-8000-000000000023'::uuid,'REJECT','REJECTED'),
@@ -315,6 +348,13 @@ BEGIN
  IF (SELECT count(*) FROM public.taxpay_correction_review_decisions WHERE inquiry_id=v_inquiry)<>1 OR
     (SELECT office_review_state FROM public.taxpay_correction_inquiries WHERE inquiry_id=v_inquiry) IS DISTINCT FROM 'APPROVED' THEN RAISE EXCEPTION 'Authenticated direct decision persistence failed'; END IF;
  IF (SELECT count(*) FROM public.taxpay_in_app_notifications WHERE correction_inquiry_id=v_inquiry AND message_code='CORRECTION_APPROVED')<>1 THEN RAISE EXCEPTION 'Approval notice missing or duplicated'; END IF;
+ IF (SELECT count(*) FROM public.taxpay_correction_review_decisions
+     WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state))<>1
+    OR NOT EXISTS(SELECT 1 FROM public.taxpay_correction_review_decisions
+     WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state)
+       AND next_state='REJECTED' AND action_code='REJECT'
+       AND reason='Assessment year change rejected after verification') THEN
+  RAISE EXCEPTION 'Authenticated rejection reason missing or duplicated'; END IF;
  IF (SELECT count(*) FROM taxpay_guest_private.story_correction_decisions WHERE request_id IN ('90000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002'))<>2 THEN RAISE EXCEPTION 'Simulation decision replay duplicated'; END IF;
  IF (SELECT count(*) FROM taxpay_guest_private.story_correction_notice_events WHERE request_id IN ('90000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002') AND code IN ('APPROVED','REJECTED'))<>2 THEN RAISE EXCEPTION 'Simulation decision notice missing'; END IF;
  IF NOT EXISTS(
@@ -354,6 +394,11 @@ DO $owner_readback$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state) AND office_review_state='APPROVED') THEN RAISE EXCEPTION 'Owner did not see direct approval'; END IF;
  IF NOT EXISTS(SELECT 1 FROM public.taxpay_in_app_notifications WHERE correction_inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state) AND message_code='CORRECTION_APPROVED') THEN RAISE EXCEPTION 'Owner did not see approval notice'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.taxpay_correction_my_history(50)
+    WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state)
+      AND action_code='REJECT' AND next_state='REJECTED'
+      AND reason='Assessment year change rejected after verification') THEN
+  RAISE EXCEPTION 'Owner did not receive persistent rejection reason'; END IF;
 END;
 $owner_readback$;
 ROLLBACK;

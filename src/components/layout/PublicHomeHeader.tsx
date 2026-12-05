@@ -3,6 +3,7 @@ import { ArrowRight, Bell, Globe2, LayoutDashboard, LogOut, Settings2, UserRound
 import nbrArtwork from '../../assets/nbr-original-ws01.png';
 import { useTaxState } from '../../services/taxState';
 import { signOutApplicationAccount, useAccountIdentity } from '../../services/accountIdentity';
+import { canonicalHomeUrl } from '../../services/routeContract';
 import { SiteLogo } from './SiteLogo';
 
 const ACCOUNT_ACCESS_ROUTE = 'taxpayer_login';
@@ -18,6 +19,7 @@ export function PublicHomeHeader() {
   const profileRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const bn = language==='bn';
+  const homeHref = canonicalHomeUrl(import.meta.env.BASE_URL, language);
   useEffect(()=>{setProfileOpen(false);},[currentRoute]);
   useEffect(()=>{
     if(!profileOpen) return;
@@ -50,7 +52,7 @@ export function PublicHomeHeader() {
       const result=await signOutApplicationAccount();
       if(!result.ok) throw new Error(result.error);
       setUserRole('GUEST');
-      window.location.assign(import.meta.env.BASE_URL);
+      window.location.assign(homeHref);
     } catch {
       setSignOutError(bn?'লগআউট ব্যর্থ। আবার চেষ্টা করুন।':'Logout failed. Please retry.');
     } finally {setSigningOut(false);}
@@ -65,7 +67,7 @@ export function PublicHomeHeader() {
   return <header className="public-home-header">
     <a className="public-home-skip-link" href="#main-content">{bn?'মূল কনটেন্টে যান':'Skip to main content'} <ArrowRight size={16} aria-hidden="true"/></a>
     <div className="public-home-header__inner">
-      <a href={import.meta.env.BASE_URL + '?action=home-2'+(bn?'&lang=bn':'')}
+      <a href={homeHref}
         aria-label={bn?'সহজকর মূল পাতা':'Sohojkor home'}
         className="public-home-brand" onClick={event=>{
         if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
@@ -78,8 +80,8 @@ export function PublicHomeHeader() {
         </span>
       </a>
       <nav className="public-home-nav" aria-label={bn ? 'প্রধান নেভিগেশন' : 'Primary navigation'}>
-        <a href={import.meta.env.BASE_URL + '?action=home-2' + (bn ? '&lang=bn' : '')}
-          aria-current={currentRoute === 'home-2' || currentRoute === 'landing' ? 'page' : undefined}
+        <a href={homeHref}
+          aria-current={currentRoute === 'home-2' ? 'page' : undefined}
           onClick={event => {
             if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();

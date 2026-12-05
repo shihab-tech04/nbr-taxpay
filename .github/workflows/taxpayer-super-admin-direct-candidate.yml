@@ -5,6 +5,8 @@ on:
     paths:
       - 'tests/integration/taxpayerSuperAdminDirectCandidate.sql'
       - 'tests/integration/taxpayerSuperAdminDirectAcceptance.sql'
+      - 'tests/integration/taxpayerCorrectionConcurrentReplay.mjs'
+      - 'supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql'
       - '.github/workflows/taxpayer-super-admin-direct-candidate.yml'
 permissions:
   contents: read
@@ -33,6 +35,7 @@ jobs:
           pg_isready
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
+          G02_DISPOSABLE_SQL=1 node tests/integration/taxpayerCorrectionConcurrentReplay.mjs
       - name: Remove only the disposable local project
         if: always()
         run: supabase stop --no-backup

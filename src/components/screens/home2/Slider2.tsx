@@ -7,6 +7,6 @@ import './slider2.css';
 export function Slider2({language,onAction,paused=false}: {
   language:'en'|'bn'; onAction:(action:Home2Action)=>void; paused?:boolean;
 }) {
-  return <PublicHeroCarousel variant="home2" language={language}
+  return <PublicHeroCarousel language={language}
     onPayTax={()=>onAction('pay')} onOtherTax={()=>onAction('other')} paused={paused}/>;
 }

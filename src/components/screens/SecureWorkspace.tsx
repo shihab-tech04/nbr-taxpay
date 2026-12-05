@@ -364,6 +364,7 @@ export const SecureWorkspace: React.FC = () => {
       setEditingDraftId(null); setDraft(initial);
       draftBeforeEditing.current = null;
       showMessage('signedOut');
+      navigate('home-2');
     } catch {
       if(!currentAuthUserId.current || currentAuthUserId.current===requestUid)
         showMessage('signOutUnavailable');

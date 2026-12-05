@@ -19,11 +19,11 @@ export const ROUTE_PARITY_REGISTER: RouteParityEntry[] = [
   {
     id: '1',
     category: 'Public',
-    nameEn: 'Public Landing / Home Portal',
+    nameEn: 'Public Home Portal',
     nameBn: 'পাবলিক হোম পোর্টাল',
-    actionKey: 'landing',
+    actionKey: 'home-2',
     status: 'PASS',
-    notes: 'Public landing with payment category shortcuts, quick challan lookup, and statistics.'
+    notes: 'Canonical public homepage with payment category shortcuts, quick challan lookup, and CMS banner.'
   },
   {
     id: '2',

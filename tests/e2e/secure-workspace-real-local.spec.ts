@@ -145,7 +145,8 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   expect(await afterDelete.json()).toEqual([]);
 
   await otherTab.getByRole('button', { name: 'Logout' }).click();
-  await expect(otherTab.getByRole('heading', { name: 'Login with email', exact:true })).toBeVisible();
+  await expect(otherTab).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await expect(otherTab.getByTestId('home2-root')).toBeVisible();
   await expect(otherTab.getByText('SYNTHETIC-OWNER-A-PERSISTENCE')).toHaveCount(0);
   // Mobile profile menu must execute actual local Auth sign-out, not a demo role switch.
   await pageB.goto('/?action=account_profile');

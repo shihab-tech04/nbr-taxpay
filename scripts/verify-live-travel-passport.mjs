@@ -19,7 +19,7 @@ try {
     // Keep this browser check independent from remote CMS storage bytes.
     await page.route('https://eyqhoavnitkrajvyqvxn.supabase.co/storage/v1/object/public/**', route => route.abort('blockedbyclient'));
     const url = new URL(base);
-    url.searchParams.set('action', 'landing');
+    url.searchParams.set('action', 'home-2');
     await page.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 45_000 });
     // PR #985 routes Home > Other Tax through the approved sign-in/walk-in
     // access modal. Keep that journey intact. Enter the separate Travel Tax

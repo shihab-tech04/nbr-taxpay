@@ -17,7 +17,7 @@ test('public hero opens payment while standalone receipt search stays accessible
  await expect(payment.getByRole('button',{name:'Walk-in Payment'})).toBeVisible();
  await expect(payment.locator('[data-payer-relationship]')).toHaveCount(0);
  await payment.getByRole('button',{name:'Walk-in Payment'}).click();
- await expect(page).toHaveURL(/action=landing/);
+ await expect(page).toHaveURL(/action=home-2/);
  await expect(payment.getByRole('progressbar',{name:'Payment progress'})).toHaveAttribute('aria-valuemax','3');
  await expect(payment.getByTestId('unified-tin-input')).toBeVisible();
 });

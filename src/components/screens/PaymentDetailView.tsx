@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useTaxState } from '../../services/taxState';
 import { ReceiptView } from '../common/ReceiptView';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
-import { receiptReturnRoute } from '../../services/routeContract';
+import { receiptModalCloseRoute } from '../../services/routeContract';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import { INITIAL_RECEIPTS } from '../../data/mockData';
@@ -12,7 +12,7 @@ import type { ChallanReceipt } from '../../types/tax';
 import { getConfirmedReceipt, validCertificateTransactionId } from '../../services/confirmedPaymentCertificate';
 import { downloadUniversalCertificate, printUniversalCertificate } from '../../services/universalCertificateExport';
 
-function SyncedCertificate({transactionId,docAction,embedded=false}:{transactionId:string;docAction?:string;embedded?:boolean}){
+function SyncedCertificate({transactionId,docAction,embedded=false,onClose}:{transactionId:string;docAction?:string;embedded?:boolean;onClose:()=>void}){
   const [receipt,setReceipt]=useState<ChallanReceipt|null>(null);
   const [error,setError]=useState('');
   const [actionError,setActionError]=useState('');
@@ -40,27 +40,31 @@ function SyncedCertificate({transactionId,docAction,embedded=false}:{transaction
   if(!receipt)return <main className="mx-auto max-w-3xl p-6" role="status">Loading payment certificate…</main>;
   return <div className="mx-auto max-w-5xl pb-4">
     {actionError&&<p role="alert">{actionError}</p>}
-    <ReceiptView receipt={receipt} embedded={embedded} certificate onBack={()=>window.close()}/>
+    <ReceiptView receipt={receipt} embedded={embedded} certificate onBack={onClose}/>
   </div>;
 }
 
 
-export const PaymentDetailView: React.FC<{embedded?:boolean}> = ({embedded=false}) => {
-  const { selectedReceipt, receipts, taxpayerProfile, userRole, demoUser, routeParams, navigate } = useTaxState();
+export const PaymentDetailView: React.FC<{embedded?:boolean;onClose?:()=>void}> = ({embedded=false,onClose}) => {
+  const { selectedReceipt, receipts, taxpayerProfile, userRole, demoUser, previewAccount, language, routeParams, navigate } = useTaxState();
   const confirmedId=routeParams.transactionId;
   const { user: authenticatedUser } = useAccountIdentity();
-  const returnTo = receiptReturnRoute(routeParams.returnTo);
-  const officerContext = returnTo === 'payment_search' || returnTo === 'taxpayer_360';
+  const hasTaxpayerSession = Boolean(authenticatedUser || previewAccount || demoUser ||
+    (import.meta.env.DEV && ['TAXPAYER_INDIVIDUAL', 'TAXPAYER_CORPORATE', 'WITHHOLDING_AGENT'].includes(userRole)));
+  const returnTo = receiptModalCloseRoute(routeParams.returnTo, hasTaxpayerSession);
+  const closeView = () => {
+    if (onClose) onClose();
+    else navigate(returnTo);
+  };
   const isPublicFixture = selectedReceipt && INITIAL_RECEIPTS.some(receipt => receipt.id === selectedReceipt.id);
   const allowedPreviewReceipts = taxpayerPreviewReceipts(receipts, taxpayerProfile.tin, userRole, demoUser, Boolean(authenticatedUser));
-  const availableReceipt = officerContext || !isPublicFixture || allowedPreviewReceipts.some(receipt => receipt.id === selectedReceipt?.id)
+  const availableReceipt = !isPublicFixture || allowedPreviewReceipts.some(receipt => receipt.id === selectedReceipt?.id)
     ? selectedReceipt : null;
-  const backLabel = returnTo === 'payment_search' ? 'Back to payment search' :
-    returnTo === 'taxpayer_360' ? 'Back to taxpayer 360' :
+  const backLabel = returnTo === 'home-2' ? (language === 'bn' ? 'মূল পাতায় ফিরুন' : 'Back to home') :
     returnTo === 'dashboard' || returnTo === 'taxpayer_home' ? 'Back to dashboard' : 'Back to payment history';
 
   if(validCertificateTransactionId(confirmedId))
-    return <SyncedCertificate transactionId={confirmedId} docAction={routeParams.docAction} embedded={embedded}/>;
+    return <SyncedCertificate transactionId={confirmedId} docAction={routeParams.docAction} embedded={embedded} onClose={closeView}/>;
 
   if (!availableReceipt) {
     return (
@@ -71,7 +75,7 @@ export const PaymentDetailView: React.FC<{embedded?:boolean}> = ({embedded=false
           Select a payment record from the originating list to inspect its details.
         </p>
         <button
-          onClick={() => navigate(returnTo)}
+          onClick={closeView}
           className="px-4 py-2 bg-emerald-900 text-amber-300 font-bold rounded-lg text-xs cursor-pointer inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -83,7 +87,7 @@ export const PaymentDetailView: React.FC<{embedded?:boolean}> = ({embedded=false
 
   return (
     <div className="pb-12">
-      <ReceiptView receipt={availableReceipt} embedded={embedded} onBack={() => navigate(returnTo)} />
+      <ReceiptView receipt={availableReceipt} embedded={embedded} onBack={closeView} />
     </div>
   );
 };

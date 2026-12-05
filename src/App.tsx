@@ -10,7 +10,7 @@ import type { PaymentFormDraft } from './services/accountPaymentFormDrafts';
 
 // Screens
 import { PublicLanding } from './components/screens/PublicLanding';
-import { receiptReturnRoute, resolveHomeShellVariant, safePrivateAuthReturnRoute } from './services/routeContract';
+import { receiptModalCloseRoute, resolveHomeShellVariant, safePrivateAuthReturnRoute } from './services/routeContract';
 import { IncidentReporting } from './components/screens/IncidentReporting';
 import { user1DemoRoutes } from './config/user1DemoRoutes';
 import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/privateRoutePolicy';
@@ -131,7 +131,7 @@ const MainRouter: React.FC = () => {
     (sampleJourneysEnabled && ['TAXPAYER_INDIVIDUAL','TAXPAYER_CORPORATE','WITHHOLDING_AGENT'].includes(userRole)));
   // The public guide retains the same public navigation for guests and signed-in visitors.
   const taxpayerSupportRoute = false; // Receipt status is now a public modal, not a taxpayer-page shell.
-  const publicInformationRoute = receiptOverlayRoute || ['landing','home-2','home-3','incident'].includes(currentRoute) ||
+  const publicInformationRoute = receiptOverlayRoute || ['home-2','incident'].includes(currentRoute) ||
     (['user_guide','guidance'].includes(currentRoute) && !taxpayerSupportRoute) ||
     loginOverlay || privateSampleGate;
   // A guest draft deep link retains its existing responsive shell and sign-in gate.
@@ -139,15 +139,6 @@ const MainRouter: React.FC = () => {
   const taxpayerReference = !receiptOverlayRoute && ((privateTaxpayerRoute && !privateSampleGate) || taxpayerSupportRoute ||
     currentRoute === 'secure_workspace');
   const showActivitySections = taxpayerSession && !privateSampleGate && activityRoutes.has(currentRoute);
-
-  // Listen to browser URL search params for direct action links (?action=...)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const action = params.get('action');
-    if (action && action !== currentRoute) {
-      navigate(action);
-    }
-  }, []);
 
   // A browser-only preview identity and a real Supabase account cannot coexist.
   useEffect(() => {
@@ -178,14 +169,10 @@ const MainRouter: React.FC = () => {
     }
     switch (currentRoute) {
       // Public Screens
-      case 'home-3':
-        return <PublicLanding key="home-3" home3 />;
       case 'home-2':
-        return <PublicLanding key="home-2" home2 />;
-      case 'landing':
       case 'taxpayer_login':
       case 'office_login':
-        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />;
+        return <PublicLanding />;
       case 'user_guide':
       case 'guidance': // Legacy help bookmarks use the maintained user guide.
         return <PublicUserGuide />;
@@ -200,7 +187,7 @@ const MainRouter: React.FC = () => {
       case 'travel':
         return <TravelTax />;
       case 'verify':
-        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />; // Existing receipt modal.
+        return <PublicLanding />; // Existing receipt modal.
       case 'incident':
         return <PublicReport />;
       case 'architecture':
@@ -216,7 +203,7 @@ const MainRouter: React.FC = () => {
       case 'history':
         return <PaymentHistory activityTabs={showActivitySections} />;
       case 'payment_details':
-        return routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />; // Receipt content opens over the public shell.
+        return <PublicLanding />; // Receipt content opens over the public shell.
       case 'ledger':
         return <TaxLedger />;
       case 'journey':
@@ -256,23 +243,20 @@ const MainRouter: React.FC = () => {
         return <GlossaryView />;
 
       default:
-        return <PublicLanding key="home-2" home2 />;
+        return <PublicLanding />;
     }
   };
 
   const homeShell = resolveHomeShellVariant({
     currentRoute,
-    fromHome3: routeParams.fromHome3 === true,
     loginOverlay,
     receiptOverlayRoute,
     privateSampleGate,
   });
   const home2Shell = homeShell === 'home-2';
-  const home3Shell = homeShell === 'home-3';
-  const alternateHomeShell = homeShell !== 'none';
   return (
-    <div lang={language} className={`taxpay-citizen-shell${home2Shell ? ' home2-import-shell' : home3Shell ? ' home3-import-shell' : ''} min-h-screen flex flex-col font-sans${taxpayerReference ? " taxpay-taxpayer-reference" : ""}${taxpayerReference && !privateSampleGate && (verifiedApplicationUser || previewAccount) ? " taxpay-authenticated-content" : ""}${transactionRoute ? " taxpay-taxpayer-flow" : ""}${!taxpayerReference ? " taxpay-public-mobile-shell" : ""}`}>
-      {!alternateHomeShell && (publicInformationRoute ? <>
+    <div lang={language} className={`taxpay-citizen-shell${home2Shell ? ' home2-import-shell' : ''} min-h-screen flex flex-col font-sans${taxpayerReference ? " taxpay-taxpayer-reference" : ""}${taxpayerReference && !privateSampleGate && (verifiedApplicationUser || previewAccount) ? " taxpay-authenticated-content" : ""}${transactionRoute ? " taxpay-taxpayer-flow" : ""}${!taxpayerReference ? " taxpay-public-mobile-shell" : ""}`}>
+      {!home2Shell && (publicInformationRoute ? <>
         <div className="taxpay-public-desktop-navigation"><PublicHomeHeader /></div>
         <div className="taxpay-public-mobile-navigation"><CitizenNavigation /></div>
       </> : <CitizenNavigation />)}
@@ -297,12 +281,12 @@ const MainRouter: React.FC = () => {
                   {language === 'bn' ? 'ইন্টারঅ্যাকটিভ ড্যাশবোর্ড দেখুন' : 'Explore interactive dashboard'}
                 </a>
                 <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 py-2 text-sm text-taxpay-primary"
-                  onClick={() => navigate('taxpayer_login', routeParams.fromHome3 === true ? { fromHome3: true } : {})}>
+                  onClick={() => navigate('taxpayer_login')}>
                   {language === 'bn' ? 'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন' : 'Use User ID (sample account)'}
                 </button>
               </nav>
             )}
-            {routeParams.fromHome3 === true ? <PublicLanding key="home-3" home3 /> : <PublicLanding key="home-2" home2 />}
+            <PublicLanding />
           </>
         ) : <>
           <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
@@ -315,23 +299,23 @@ const MainRouter: React.FC = () => {
           </React.Suspense>
         </>}
       </main>
-      {!alternateHomeShell && (!taxpayerReference || currentRoute === 'secure_workspace') && <CitizenFooter />}
-      {!alternateHomeShell && publicInformationRoute && !receiptOverlayRoute && !verifiedApplicationUser && !previewAccount && <PublicHelpChat />}
+      {!home2Shell && (!taxpayerReference || currentRoute === 'secure_workspace') && <CitizenFooter />}
+      {!home2Shell && publicInformationRoute && !receiptOverlayRoute && !verifiedApplicationUser && !previewAccount && <PublicHelpChat />}
       {receiptOverlayRoute && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'রসিদ লোড হচ্ছে…' : 'Loading receipt…'}</p>}>{currentRoute === 'verify'
-        ? <PublicServiceModal service="status" onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')} />
+        ? <PublicServiceModal service="status" onClose={() => navigate('home-2')} />
         : <TaxPayModal title={language === 'bn' ? 'পেমেন্ট রসিদের বিবরণ' : 'Payment receipt details'}
             service="status" className="receipt-modal" footer={<></>}
-            onClose={() => navigate(routeParams.returnTo || taxpayerSession ? receiptReturnRoute(routeParams.returnTo) : (routeParams.fromHome3 === true ? 'home-3' : 'home-2'))}>
-            <PaymentDetailView embedded />
+            onClose={() => navigate(receiptModalCloseRoute(routeParams.returnTo, taxpayerSession))}>
+            <PaymentDetailView embedded onClose={() => navigate(receiptModalCloseRoute(routeParams.returnTo, taxpayerSession))} />
           </TaxPayModal>}</React.Suspense>}
       {isParityModalOpen && <React.Suspense fallback={null}><ParityRegisterModal /></React.Suspense>}
       {isPaymentServiceChoiceOpen && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেমেন্ট সেবা লোড হচ্ছে…' : 'Loading payment service…'}</p>}>
         <PaymentServiceChoiceDialog initialService={paymentServiceInitialSelection} initialDraft={dashboardPaymentDraft} initialReuse={paymentReuse} unifiedEntryRequested={unifiedPaymentEntryRequested} />
       </React.Suspense>}
-      {loginOverlay && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')} /></React.Suspense>}
+      {loginOverlay && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog onClose={() => navigate('home-2')} /></React.Suspense>}
       {signedOutPrivateLogin && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog
         onSuccess={() => navigate(signInReturnRoute)}
-        onClose={() => navigate(routeParams.fromHome3 === true ? 'home-3' : 'home-2')}
+        onClose={() => navigate('home-2')}
       /></React.Suspense>}
       {(previewAccount || (verifiedApplicationUser && import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED === 'true')) &&
         <React.Suspense fallback={null}><AuthorizationRequestPopup /></React.Suspense>}
