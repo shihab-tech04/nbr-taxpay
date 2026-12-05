@@ -753,6 +753,15 @@ jobs:
           test "$(git -C "$PROVENANCE_OFFICE_DIR" rev-parse HEAD)" = "$PROVENANCE_OFFICE_SHA"
           WS3_OFFICE_SOURCE="$PROVENANCE_OFFICE_DIR" node tests/integration/ws3StoryMirrorProofHttp.mjs
           WS3_OFFICE_SOURCE="$PROVENANCE_OFFICE_DIR" WS3_TEST_TAXPAY_SOURCE=v2 node tests/integration/ws3StoryMirrorProofHttp.mjs
+          # Pair the actual registration gateway and Office adapter against the
+          # two independently initialized disposable Taxpayer databases.
+          REGISTRATION_OFFICE_DIR="$RUNNER_TEMP/ws06-registration-office"
+          REGISTRATION_OFFICE_SHA="3e2039459d9c6f3f344409b6878ff241176fa0a1"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$REGISTRATION_OFFICE_DIR"
+          git -C "$REGISTRATION_OFFICE_DIR" fetch --depth 1 origin "$REGISTRATION_OFFICE_SHA"
+          git -C "$REGISTRATION_OFFICE_DIR" checkout --detach "$REGISTRATION_OFFICE_SHA"
+          test "$(git -C "$REGISTRATION_OFFICE_DIR" rev-parse HEAD)" = "$REGISTRATION_OFFICE_SHA"
+          WS06_REGISTRATION_OFFICE_SOURCE="$REGISTRATION_OFFICE_DIR" node tests/integration/pairedOfficeRegistrationEdgeSql.mjs
           echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 
