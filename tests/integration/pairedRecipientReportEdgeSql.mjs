@@ -36,7 +36,7 @@ const clusterIds=databases.map(db=>sql(db,"SELECT to_jsonb(system_identifier::te
 assert.ok(clusterIds.every(id=>typeof id==='string'&&id.length>0));
 assert.equal(new Set(clusterIds).size,3,'Independent PostgreSQL system identifiers required, not two aliases for one source');
 console.log('PASS three independently initialized PostgreSQL clusters: active Taxpayer, original Taxpayer, Office');
-const signed=(command,origin)=>{const commandText=JSON.stringify(command);return {mode:'ingest',commandText,signature:createHmac('sha256',Buffer.from(keys[origin],'hex')).update(commandText).digest('hex')};};
+const signCommand=(command,origin)=>{const commandText=JSON.stringify(command);return {mode:'ingest',commandText,signature:createHmac('sha256',Buffer.from(keys[origin],'hex')).update(commandText).digest('hex')};};
 function rpc(origin,name,a={}){
  const source={
   payment_v1_internal_bridge_config:'public.payment_v1_internal_bridge_config()',
@@ -223,7 +223,7 @@ if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original',
  const exactCommand=JSON.parse(cmd.body.commandText);
  assert.equal(createHmac('sha256',Buffer.from(keys[origin],'hex')).update(cmd.body.commandText).digest('hex'),cmd.body.signature);
  const commandReplay=await call(origin,'source',sourcePath+'/office-decision',cmd.body);assert.equal(commandReplay.status,200);assert.equal(commandReplay.data.reviewState,expected);
- const conflicting=await call(origin,'source',sourcePath+'/office-decision',signed({...exactCommand,reason:'Conflicting replay of existing report'},origin));
+ const conflicting=await call(origin,'source',sourcePath+'/office-decision',signCommand({...exactCommand,reason:'Conflicting replay of existing report'},origin));
  assert.equal(conflicting.status,409,'A correctly signed conflicting replay must be rejected');
  assert.equal(sql(officeDb,"SELECT to_jsonb(delivery_state) FROM payment_sync.control_outbox WHERE message_id="+u(exactCommand.messageId)),'ACKNOWLEDGED');
  const read=await call(origin,'source',sourcePath+'?limit=100&offset=0',undefined,recipient.capability);
@@ -236,7 +236,7 @@ if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original',
  assert.deepEqual(sql(laneDb,'SELECT to_jsonb(i) FROM demo_payment.story_payment_initiations i WHERE id='+u(staged.id)),stageBefore);
  const wrongSource=await call(origin==='original'?'v2':'original','source',sourcePath+'/office-decision',cmd.body);
  assert.ok([401,403].includes(wrongSource.status));
- const wrongSourceValidSignature=await call(otherOrigin,'source',sourcePath+'/office-decision',signed(exactCommand,otherOrigin));
+ const wrongSourceValidSignature=await call(otherOrigin,'source',sourcePath+'/office-decision',signCommand(exactCommand,otherOrigin));
  assert.equal(wrongSourceValidSignature.status,403,'Even a valid destination signature cannot change the signed source');
  assert.equal(sql(otherDb,'SELECT count(*) FROM taxpay_guest_private.story_correction_requests WHERE id='+u(id)),0,'Wrong source must have no persisted case');
  assert.equal(sql(officeDb,'SELECT to_jsonb(review_state) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),expected);
@@ -266,10 +266,10 @@ if(directMode){
   const crossSource=await call('original','source',sourcePath+'/office-decision',command.body);
   assert.ok([401,403].includes(crossSource.status));
   assert.equal(createHmac('sha256',Buffer.from(keys.v2,'hex')).update(command.body.commandText).digest('hex'),command.body.signature);
-  const wrongSourceValidSignature=await call('original','source',sourcePath+'/office-decision',signed(envelope,'original'));
+  const wrongSourceValidSignature=await call('original','source',sourcePath+'/office-decision',signCommand(envelope,'original'));
   assert.equal(wrongSourceValidSignature.status,403);
   assert.equal(sql(originalDb,'SELECT count(*) FROM taxpay_guest_private.story_correction_requests WHERE id='+u(id)),0,'Direct corrections must not persist in the original source');
-  const conflicting=await call('v2','source',sourcePath+'/office-decision',signed({...envelope,reason:'Conflicting direct command replay'},'v2'));
+  const conflicting=await call('v2','source',sourcePath+'/office-decision',signCommand({...envelope,reason:'Conflicting direct command replay'},'v2'));
   assert.equal(conflicting.status,409,'A correctly signed conflicting direct replay must be rejected');
   assert.equal(sql(officeDb,"SELECT to_jsonb(delivery_state) FROM payment_sync.control_outbox WHERE message_id="+u(envelope.messageId)),'ACKNOWLEDGED');
   return {envelope,replayed:replay.data};
