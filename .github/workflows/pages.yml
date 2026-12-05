@@ -75,6 +75,8 @@ jobs:
   compile:
     name: Compile, typecheck, domain and production bundle
     needs: preflight
+    outputs:
+      published_manifest: ${{ steps.published-manifest.outputs.manifest }}
     if: (github.event_name != 'pull_request' || github.event.pull_request.draft != true || github.event.pull_request.base.ref != 'main' || startsWith(github.head_ref, 'ws5/')) && (needs.preflight.outputs.mode != 'reuse')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -157,6 +159,17 @@ jobs:
           echo 'PASS: public Pages build has approved publishable-only review endpoint; no privileged key shipped'
       - name: Verify actual production bundle blocks unauthenticated taxpayer/sample routes
         run: npx playwright test --config playwright.production.config.ts
+      - name: Capture exact Pages HTML and referenced asset digests
+        id: published-manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          mapfile -t assets < <(grep -oE '/nbr-taxpay/assets/[A-Za-z0-9_.-]+\.(js|css)' index.html | sed 's|^/nbr-taxpay/||' | sort -u)
+          test "${#assets[@]}" -gt 0
+          printf '%s\n' "${assets[@]}" | grep -qE '\.js$'
+          manifest=$(sha256sum index.html "${assets[@]}" | base64 -w0)
+          printf 'manifest=%s\n' "$manifest" >> "$GITHUB_OUTPUT"
       - name: Stamp reviewed PR bundle provenance
         if: github.event_name == 'pull_request'
         env:
@@ -403,6 +416,12 @@ jobs:
           VITE_SUPABASE_URL: 'https://simulation-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
         run: npx playwright test tests/e2e/office-mirror-retry.spec.ts --project=desktop-1280 --project=mobile-375
+      - name: Verify Package 03–04 payment forms, preview modal and travel rules acceptance
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_SUPABASE_URL: 'https://simulation-test.invalid'
+          VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
+        run: npx playwright test tests/e2e/package03-payment-forms-acceptance.spec.ts tests/e2e/package04-payment-preview-and-travel.spec.ts --project=desktop-1280 --project=mobile-375
   payment-progress-e2e:
     name: Payment progress and v11 input acceptance
     needs: preflight
@@ -756,6 +775,22 @@ jobs:
           VITE_SUPABASE_URL: 'https://nbr-taxpay-test.invalid'
           VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
         run: npx playwright test tests/e2e/secure-workspace-draft-resume.spec.ts tests/e2e/secure-workspace-session-isolation.spec.ts tests/e2e/secure-workspace-locale.spec.ts tests/e2e/secure-workspace-correction-retry.spec.ts tests/e2e/taxpay-login-real-auth.spec.ts tests/e2e/account-dashboard-private-activity.spec.ts tests/e2e/account-tax-journey-private.spec.ts
+      - name: Verify Package 05 recipient notifications, certificates and unified footers (independent state)
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_RECIPIENT_NOTICE_FEED_ENABLED: 'true'
+          VITE_RECEIVED_NOTICE_STATE_ENABLED: 'true'
+          VITE_SUPABASE_URL: 'https://nbr-taxpay-test.invalid'
+          VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
+        run: npx playwright test tests/e2e/package05-notifications-certificates-footers.spec.ts --project=desktop-1280 --project=mobile-375
+      - name: Verify Package 05 recipient notifications, certificates and unified footers (legacy ACK flag fallback)
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_RECIPIENT_NOTICE_FEED_ENABLED: 'true'
+          VITE_RECEIVED_NOTICE_STATE_ENABLED: 'false'
+          VITE_SUPABASE_URL: 'https://nbr-taxpay-test.invalid'
+          VITE_SUPABASE_PUBLISHABLE_KEY: 'synthetic-public-test-key'
+        run: npx playwright test tests/e2e/package05-notifications-certificates-footers.spec.ts --project=desktop-1280 --project=mobile-375
       - name: Verify F-125 representative-volume history and beneficiary search
         env:
           VITE_SUPABASE_DISABLED: 'false'
@@ -818,6 +853,8 @@ jobs:
   reuse-reviewed-build:
     name: Reuse exact-source verified PR bundle
     needs: preflight
+    outputs:
+      published_manifest: ${{ steps.published-manifest.outputs.manifest }}
     if: (github.event_name != 'pull_request' || github.event.pull_request.draft != true || github.event.pull_request.base.ref != 'main' || startsWith(github.head_ref, 'ws5/')) && (needs.preflight.outputs.mode == 'reuse')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -862,6 +899,17 @@ jobs:
           echo 'PASS: reviewed artifact safety and exact tree verified'
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
+      - name: Capture exact Pages HTML and referenced asset digests
+        id: published-manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          mapfile -t assets < <(grep -oE '/nbr-taxpay/assets/[A-Za-z0-9_.-]+\.(js|css)' index.html | sed 's|^/nbr-taxpay/||' | sort -u)
+          test "${#assets[@]}" -gt 0
+          printf '%s\n' "${assets[@]}" | grep -qE '\.js$'
+          manifest=$(sha256sum index.html "${assets[@]}" | base64 -w0)
+          printf 'manifest=%s\n' "$manifest" >> "$GITHUB_OUTPUT"
       - name: Upload exact-source reviewed Pages bundle
         uses: actions/upload-pages-artifact@v5
         with:
@@ -964,7 +1012,7 @@ jobs:
   deploy:
     name: Publish verified static build
     if: always() && needs.verification-gate.result == 'success' && needs.main-sql-gate.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    needs: [verification-gate, main-sql-gate]
+    needs: [verification-gate, main-sql-gate, compile, reuse-reviewed-build]
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -1040,6 +1088,47 @@ jobs:
             sleep 10
           done
           echo "FAIL: public Pages HTML could not be verified" >&2
+          exit 1
+
+      - name: Verify exact published HTML and entry assets against tested build
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_MANIFEST: ${{ needs.compile.outputs.published_manifest || needs.reuse-reviewed-build.outputs.published_manifest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PAGE_URL" = 'https://shihab-tech04.github.io/nbr-taxpay/' || test "$PAGE_URL" = 'https://shihab-tech04.github.io/nbr-taxpay'
+          test -n "$EXPECTED_MANIFEST"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          printf '%s' "$EXPECTED_MANIFEST" | base64 -d > "$work/manifest"
+          test -s "$work/manifest"
+          if grep -vE '^[a-f0-9]{64}  (index\.html|assets/[A-Za-z0-9_.-]+\.(js|css))$' "$work/manifest"; then
+            echo 'FAIL: invalid release manifest' >&2
+            exit 1
+          fi
+          grep -qE '  index\.html$' "$work/manifest"
+          grep -qE '  assets/[^/]+\.js$' "$work/manifest"
+          mkdir "$work/assets"
+          cd "$work"
+          for attempt in {1..6}; do
+            complete=true
+            while read -r digest path; do
+              target="$path"
+              if [ "$path" = index.html ]; then target=''; fi
+              if ! curl --fail --silent --show-error --compressed --max-time 20 -H 'Cache-Control: no-cache' "${PAGE_URL%/}/$target" -o "$path"; then
+                complete=false
+                break
+              fi
+            done < manifest
+            if [ "$complete" = true ] && sha256sum --strict -c manifest; then
+              echo "PASS: deployed HTML and referenced entry assets match exact tested bundle for $GITHUB_SHA"
+              exit 0
+            fi
+            echo "Published bundle not yet matched (attempt $attempt of 6)"
+            sleep 10
+          done
+          echo 'FAIL: served bundle differs from accepted build' >&2
           exit 1
 
       - name: Check out source for deployed signed-out browser verification

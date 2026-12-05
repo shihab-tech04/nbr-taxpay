@@ -329,7 +329,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
             date:r=><time className="text-sm" dateTime={r.created_at}>{Number.isFinite(Date.parse(r.created_at))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.created_at)):labels.statusUnavailable}</time>,
             by:()=> <TransactionPartyCell language={language} parties={[]}/>,
             for:()=> <TransactionPartyCell language={language} parties={[]}/>,
-            status:r=><div aria-live="polite"><p className="font-semibold">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p><p className="text-xs text-taxpay-muted">{r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p></div>,
+            status:r=><div aria-live="polite"><p className="font-semibold">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p><p className="text-sm text-taxpay-muted">{r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p></div>,
             amount:()=> <span className="text-taxpay-muted">—</span>
           }}/>}
         {viewed&&<TaxPayModal title={language==='bn'?'সংশোধনের অনুরোধের বিস্তারিত':'Correction request details'} onClose={()=>setViewedInquiry(null)} hideFooter>

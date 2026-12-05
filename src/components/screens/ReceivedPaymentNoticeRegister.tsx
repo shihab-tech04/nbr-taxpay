@@ -308,10 +308,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             getRowClassName={row=>row.isRead?'hover:bg-taxpay-light':'taxpay-transaction-unread hover:bg-taxpay-light'}
             cells={{
               head:row=><div data-testid="recipient-payment-head"><TransactionSummaryCell language={language} values={[receivedPaymentHeadLabel(row,language)]} secondary={receivedPaymentNoticePresentation(row,language).category} reference={row.receiptReference??row.paymentId}/></div>,
-              date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{receivedPaymentNoticePresentation(row,language).dateTime}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
+              date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{receivedPaymentNoticePresentation(row,language).dateTime}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
               by:row=><TransactionPartyCell language={language} parties={row.payerName?[{name:row.payerName}]:[]}/>,
               for:row=><TransactionPartyCell language={language} parties={[{name:boundProfile&&row.recipientTin===boundProfile.tin?(bn?boundProfile.nameBn:boundProfile.nameEn):receivedPaymentAccountLabel(language),tin:row.recipientTin}]}/>,
-              status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className="inline-flex max-w-full rounded-full border border-taxpay-border px-2 py-1 text-xs font-medium text-taxpay-text" data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-xs text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,
+              status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className="inline-flex max-w-full rounded-full border border-taxpay-border px-2.5 py-1 text-sm font-medium text-taxpay-text" data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-sm text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,
               amount:row=><p className="font-semibold whitespace-nowrap">{receivedPaymentNoticePresentation(row,language).amount}</p>
             }}/>}
 

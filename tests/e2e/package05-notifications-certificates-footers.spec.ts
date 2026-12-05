@@ -68,7 +68,12 @@ function buildMultiCardFixture() {
   return items;
 }
 
-async function assertUnifiedHorizontalFooter(footerRow: Locator, expectedCount: number, isMobile: boolean) {
+async function assertUnifiedHorizontalFooter(
+  footerRow: Locator,
+  expectedCount: number,
+  isMobile: boolean,
+  expectedPrimaryCount: 0 | 1 = 1
+) {
   await expect(footerRow).toBeVisible();
   const buttons = footerRow.locator('button:visible');
   await expect(buttons).toHaveCount(expectedCount);
@@ -92,6 +97,7 @@ async function assertUnifiedHorizontalFooter(footerRow: Locator, expectedCount: 
         fontSize: parseFloat(bStyle.fontSize),
         isPrimary: b.classList.contains('receipt-view__action--primary'),
         isIconMobile: b.classList.contains('receipt-view__action--icon-mobile'),
+        ariaLabel: b.getAttribute('aria-label') || '',
         title: b.getAttribute('title') || '',
         text: (b.textContent || '').trim(),
       };
@@ -101,6 +107,7 @@ async function assertUnifiedHorizontalFooter(footerRow: Locator, expectedCount: 
       justifyContent: style.justifyContent,
       scrollWidth: row.scrollWidth,
       clientWidth: row.clientWidth,
+      docOverflow: document.documentElement.scrollWidth - window.innerWidth,
       rowLeft: rowRect.left,
       rowRight: rowRect.right,
       viewportWidth: window.innerWidth,
@@ -112,11 +119,11 @@ async function assertUnifiedHorizontalFooter(footerRow: Locator, expectedCount: 
   expect(metrics.flexWrap).toBe('nowrap');
   expect(metrics.justifyContent).toBe('flex-end');
   expect(metrics.scrollWidth - metrics.clientWidth).toBeLessThanOrEqual(2);
+  expect(metrics.docOverflow).toBeLessThanOrEqual(1);
 
-  // At most one primary action, always rightmost
   const primaries = metrics.rects.filter(r => r.isPrimary);
-  expect(primaries.length).toBeLessThanOrEqual(1);
-  if (primaries.length === 1) {
+  expect(primaries.length).toBe(expectedPrimaryCount);
+  if (expectedPrimaryCount === 1) {
     expect(metrics.rects[metrics.rects.length - 1].isPrimary).toBe(true);
   }
 
@@ -129,13 +136,12 @@ async function assertUnifiedHorizontalFooter(footerRow: Locator, expectedCount: 
     expect(r.right).toBeLessThanOrEqual(metrics.viewportWidth + 1.5);
     expect(r.right).toBeLessThanOrEqual(metrics.rowRight + 1.5);
     if (isMobile && r.isIconMobile) {
-      // Icon-only secondary button on mobile has localized tooltip and ~44px width
       expect(r.title.length).toBeGreaterThan(0);
+      expect(r.ariaLabel.length).toBeGreaterThan(0);
       expect(r.width).toBeLessThanOrEqual(48);
     }
     if (i > 0) {
       const prev = metrics.rects[i - 1];
-      // Single horizontal non-wrapping row: all buttons share vertical alignment and strictly increase left-to-right with ~4-8px gap
       expect(Math.abs(r.top - prev.top)).toBeLessThan(12);
       const gap = r.left - prev.right;
       expect(gap).toBeGreaterThanOrEqual(isMobile ? 3.5 : 5.5);
@@ -145,7 +151,7 @@ async function assertUnifiedHorizontalFooter(footerRow: Locator, expectedCount: 
 }
 
 for (const language of ['en', 'bn'] as const) {
-  test(`Package 05 (F01–F06 & Unified Responsive Footer): feed failure/retry, right-aligned card actions, notification certificate, multi-allocation picker Continue & submission, unavailable certificate, single register detail footer, and ordinary certificate modal (${language})`, async ({
+  test(`Package 05 (F01–F06 & Unified Responsive Footer): feed failure/retry, right-aligned card actions, notification certificate PDF, multi-allocation picker & report retry idempotency, unavailable certificate, single register detail footer + independent read toggle & correction handoff (${language})`, async ({
     page,
   }, info) => {
     test.skip(
@@ -167,7 +173,13 @@ for (const language of ['en', 'bn'] as const) {
     };
 
     let failFeed = true;
-    const notices = buildMultiCardFixture();
+    let failFirstReportPost = true;
+    const reportRequestKeys: string[] = [];
+    const notices = buildMultiCardFixture().map(item => ({
+      ...item,
+      isDismissed: false,
+      dismissedAt: null as string | null,
+    }));
     const savedReports: Array<Record<string, unknown>> = [];
 
     await page.addInitScript(s => {
@@ -206,6 +218,57 @@ for (const language of ['en', 'bn'] as const) {
           hasMore: false,
         });
       }
+      if (input.action === 'received-notice-state-list') {
+        if (failFeed) {
+          return route.fulfill({ status: 503, json: { success: false } });
+        }
+        return send({
+          items: notices,
+          total: notices.length,
+          offset: 0,
+          limit: 100,
+          hasMore: false,
+        });
+      }
+      if (input.action === 'received-notice-state-dismiss') {
+        const target = notices.find(n => n.eventId === input.eventId);
+        if (!target) return route.fulfill({ status: 404, json: { success: false } });
+        target.isDismissed = true;
+        target.dismissedAt = createdAt;
+        return send({
+          eventId: target.eventId,
+          isRead: target.isRead,
+          acknowledgedAt: target.acknowledgedAt,
+          isDismissed: target.isDismissed,
+          dismissedAt: target.dismissedAt,
+        });
+      }
+      if (input.action === 'received-notice-state-mark-read') {
+        const target = notices.find(n => n.eventId === input.eventId);
+        if (!target) return route.fulfill({ status: 404, json: { success: false } });
+        target.isRead = true;
+        target.acknowledgedAt = createdAt;
+        return send({
+          eventId: target.eventId,
+          isRead: target.isRead,
+          acknowledgedAt: target.acknowledgedAt,
+          isDismissed: target.isDismissed,
+          dismissedAt: target.dismissedAt,
+        });
+      }
+      if (input.action === 'received-notice-state-mark-unread') {
+        const target = notices.find(n => n.eventId === input.eventId);
+        if (!target) return route.fulfill({ status: 404, json: { success: false } });
+        target.isRead = false;
+        target.acknowledgedAt = null;
+        return send({
+          eventId: target.eventId,
+          isRead: target.isRead,
+          acknowledgedAt: target.acknowledgedAt,
+          isDismissed: target.isDismissed,
+          dismissedAt: target.dismissedAt,
+        });
+      }
       if (['lists', 'people', 'payment-draft-list'].includes(String(input.action))) return send([]);
       if (input.action === 'open') return send({ active: true });
       return route.fulfill({ status: 404, json: { success: false } });
@@ -221,6 +284,11 @@ for (const language of ['en', 'bn'] as const) {
       if (url.pathname.endsWith('/corrections')) {
         if (route.request().method() === 'POST') {
           const body = route.request().postDataJSON() as Record<string, unknown>;
+          reportRequestKeys.push(String(body.requestKey || ''));
+          if (failFirstReportPost) {
+            failFirstReportPost = false;
+            return route.fulfill({ status: 503, json: { success: false, error: 'Temporary outage' } });
+          }
           const eventId = String(body.eventId || '');
           const matchedNotice = notices.find(n => n.eventId === eventId);
           const created = {
@@ -303,21 +371,34 @@ for (const language of ['en', 'bn'] as const) {
     expect(cardActionMetrics.rightAligned).toBe(true);
     expect(cardActionMetrics.minFontSize).toBeGreaterThanOrEqual(14);
 
-    // On desktop (1280x800), verify at least 4 cards are visible within the modal body viewport without scrolling
+    // On desktop, verify >= 4 cards fit in viewport without scrolling at 1280x800 and 1440x900
     if (!isMobile) {
-      const visibleCardCount = await cardsModal.locator('.taxpay-modal__body').evaluate(body => {
-        const bodyRect = body.getBoundingClientRect();
-        const cardEls = Array.from(body.querySelectorAll('[data-testid="received-payment-card"]'));
-        return cardEls.filter(el => {
-          const r = el.getBoundingClientRect();
-          return r.top >= bodyRect.top - 2 && r.bottom <= bodyRect.bottom + 24;
-        }).length;
-      });
-      expect(visibleCardCount).toBeGreaterThanOrEqual(4);
+      const originalDesktop = page.viewportSize() ?? { width: 1280, height: 800 };
+      for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
+        await page.setViewportSize(vp);
+        const visibleCardCount = await cardsModal.locator('.taxpay-modal__body').evaluate(body => {
+          const bodyRect = body.getBoundingClientRect();
+          const cardEls = Array.from(body.querySelectorAll('[data-testid="received-payment-card"]'));
+          return cardEls.filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.top >= bodyRect.top - 2 && r.bottom <= bodyRect.bottom + 24;
+          }).length;
+        });
+        expect(visibleCardCount).toBeGreaterThanOrEqual(4);
+      }
+      await page.setViewportSize(originalDesktop);
+    } else {
+      const originalMobile = page.viewportSize() ?? { width: 390, height: 844 };
+      for (const vp of [{ width: 320, height: 720 }, { width: 375, height: 667 }, { width: 390, height: 844 }, { width: 430, height: 932 }]) {
+        await page.setViewportSize(vp);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+      }
+      await page.setViewportSize(originalMobile);
     }
 
     // 3. F02: Open notification certificate on Card 1 -> unified horizontal footer (contract count = 3):
-    // Report payment + Download secondary left of Apply for correction primary; no Print or Pay again.
+    // Report payment + Download secondary left of Apply for correction primary; no Print or Pay again; real PDF download.
     await firstCard.getByRole('button', { name: tr('View certificate', 'সনদ দেখুন'), exact: true }).click();
     const certDialog = page.getByRole('dialog').filter({ has: page.getByTestId('payment-certificate-document') });
     await expect(certDialog).toBeVisible();
@@ -325,7 +406,19 @@ for (const language of ['en', 'bn'] as const) {
     await expect(certDialog.getByRole('button', { name: tr('Pay again', 'আবার পরিশোধ'), exact: true })).toHaveCount(0);
 
     const certFooterRow = certDialog.locator('.taxpay-modal__footer .receipt-view__actions--notification');
-    await assertUnifiedHorizontalFooter(certFooterRow, 3, isMobile);
+    await assertUnifiedHorizontalFooter(certFooterRow, 3, isMobile, 1);
+
+    // Download yields a real PDF file starting with %PDF-
+    const downloadPromise = page.waitForEvent('download');
+    await certFooterRow.getByRole('button', { name: tr('Download', 'ডাউনলোড'), exact: true }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.pdf$/i);
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+    const pdfBytes = Buffer.concat(chunks);
+    expect(pdfBytes.subarray(0, 5).toString('utf8')).toBe('%PDF-');
+    expect(pdfBytes.length).toBeGreaterThan(1000);
 
     // Return to card list via Back button and verify focus returns to Card 1 View certificate
     await certDialog.getByRole('button', { name: tr('Back', 'ফিরে যান'), exact: true }).click();
@@ -337,7 +430,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(picker).toBeVisible();
     const pickerDialog = page.getByRole('dialog').filter({ has: picker });
     const pickerFooterRow = pickerDialog.locator('.taxpay-modal__footer .receipt-view__actions--unified');
-    await assertUnifiedHorizontalFooter(pickerFooterRow, 2, isMobile);
+    await assertUnifiedHorizontalFooter(pickerFooterRow, 2, isMobile, 1);
     const continueBtn = pickerFooterRow.getByRole('button', { name: tr('Continue', 'চালিয়ে যান'), exact: true });
     await expect(continueBtn).toBeDisabled();
     await picker.locator('input[type="radio"]').first().check();
@@ -354,10 +447,10 @@ for (const language of ['en', 'bn'] as const) {
     const unavailableDialog = page.getByRole('dialog').filter({ has: unavailableView });
     await expect(unavailableDialog.getByRole('button', { name: tr('Download', 'ডাউনলোড'), exact: true })).toHaveCount(0);
     const unavailableFooterRow = unavailableDialog.locator('.taxpay-modal__footer .receipt-view__actions--unified');
-    await assertUnifiedHorizontalFooter(unavailableFooterRow, 2, isMobile);
+    await assertUnifiedHorizontalFooter(unavailableFooterRow, 2, isMobile, 1);
     await unavailableDialog.getByRole('button', { name: tr('Back', 'ফিরে যান'), exact: true }).click();
 
-    // 6. F04 + F06: Multi-allocation picker Continue -> Report payment modal -> actual report submission
+    // 6. F04 + F06: Multi-allocation picker Continue -> Report payment modal -> 503 failure & single-key retry idempotency -> ACKNOWLEDGED submission
     await firstCard.getByRole('button', { name: tr('Report payment', 'পেমেন্ট রিপোর্ট করুন'), exact: true }).click();
     await expect(picker).toBeVisible();
     await picker.locator('input[type="radio"]').nth(1).check();
@@ -367,17 +460,47 @@ for (const language of ['en', 'bn'] as const) {
     await expect(reportDialog).toBeVisible();
     await expect(reportDialog).toContainText('2025-26');
     const reportFooterRow = reportDialog.locator('.taxpay-modal__footer .receipt-view__actions--unified');
-    await assertUnifiedHorizontalFooter(reportFooterRow, 2, isMobile);
+    await assertUnifiedHorizontalFooter(reportFooterRow, 2, isMobile, 1);
 
     await reportDialog.getByRole('combobox').selectOption({ index: 1 });
-    await reportFooterRow.getByRole('button', { name: tr('Submit report', 'রিপোর্ট জমা দিন'), exact: true }).click();
+    await reportDialog.locator('textarea').fill('Unauthorized allocation under verification');
+    const submitReportBtn = reportFooterRow.getByRole('button', { name: tr('Submit report', 'রিপোর্ট জমা দিন'), exact: true });
+    await submitReportBtn.click();
+    await expect(reportDialog.getByRole('alert')).toContainText(
+      tr('Report could not be confirmed.', 'রিপোর্ট নিশ্চিত করা যায়নি।')
+    );
+    expect(reportRequestKeys.length).toBe(1);
+    expect(savedReports.length).toBe(0);
+
+    // Retry reuses the exact same idempotency requestKey without duplicating the report
+    await submitReportBtn.click();
     await expect(reportDialog).toContainText('00000000-0000-4000-8000-000000009911');
-    // After ACKNOWLEDGED report submission, only Close remains in the unified footer (contract count = 1)
-    await assertUnifiedHorizontalFooter(reportFooterRow, 1, isMobile);
+    expect(reportRequestKeys.length).toBe(2);
+    expect(reportRequestKeys[1]).toBe(reportRequestKeys[0]);
+    expect(savedReports.length).toBe(1);
+
+    // After ACKNOWLEDGED report submission, only Close remains in the unified footer (contract count = 1, 0 primary)
+    await assertUnifiedHorizontalFooter(reportFooterRow, 1, isMobile, 0);
     await reportFooterRow.getByRole('button', { name: tr('Close', 'বন্ধ করুন'), exact: true }).click();
     await expect(reportDialog).toHaveCount(0);
 
-    // 7. F03: ReceivedPaymentNoticeRegister Payment details modal -> single footer owner, independent contract count (5 with readToggle, 4 in legacy ACK mode), and 320px viewport check on mobile
+    // 6b. AuthorizationRequestPopup Apply for correction -> multi-allocation picker -> Continue routes connected preview accounts via secure_workspace?returnTo=corrections
+    await firstCard.getByRole('button', { name: tr('View certificate', 'সনদ দেখুন'), exact: true }).click();
+    await expect(certDialog).toBeVisible();
+    await certFooterRow.getByRole('button', { name: tr('Apply for correction', 'সংশোধনের আবেদন'), exact: true }).click();
+    await expect(picker).toBeVisible();
+    await picker.locator('input[type="radio"]').first().check();
+    await pickerFooterRow.getByRole('button', { name: tr('Continue', 'চালিয়ে যান'), exact: true }).click();
+    await expect(page).toHaveURL(/action=secure_workspace/);
+    await expect(page).toHaveURL(/returnTo=corrections/);
+
+    // Re-establish preview session after testing the real Auth boundary before Step 7 register checks
+    await page.evaluate(s => {
+      sessionStorage.setItem('taxpay-taxpayer-preview-user', s.profileId);
+      sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify(s));
+    }, settings);
+
+    // 7. F03: ReceivedPaymentNoticeRegister Payment details modal -> single footer owner, independent contract count (5 with readToggle, 4 in legacy ACK mode), print check, read toggle + reload persistence, and Apply for correction handoff
     await page.goto(`/?action=history&activityView=received&lang=${language}`);
     const reopenedCardsModal = page.getByRole('dialog').filter({ has: page.getByTestId('received-payment-card-list') });
     await expect(reopenedCardsModal).toBeVisible();
@@ -396,18 +519,27 @@ for (const language of ['en', 'bn'] as const) {
     await expect(detailModal).toBeVisible();
     await expect(detailModal.getByTestId('payment-certificate-document')).toBeVisible();
 
-    // Verify strictly ONE action row inside the modal footer and zero redundant footer Close button
     await expect(detailModal.locator('.taxpay-modal__footer .receipt-view__actions')).toHaveCount(1);
     await expect(detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Close', 'বন্ধ করুন'), exact: true })).toHaveCount(0);
 
     const registerFooterRow = detailModal.locator('.taxpay-modal__footer .receipt-view__actions--register');
     const expectedEligibleRegisterButtons = independentReadState ? 5 : 4;
-    await assertUnifiedHorizontalFooter(registerFooterRow, expectedEligibleRegisterButtons, isMobile);
+    if (independentReadState) {
+      await expect(
+        registerFooterRow.getByRole('button', { name: tr('Mark as unread', 'অপঠিত করুন'), exact: true })
+      ).toBeEnabled();
+    }
+    await assertUnifiedHorizontalFooter(registerFooterRow, expectedEligibleRegisterButtons, isMobile, 1);
 
     if (isMobile) {
       const originalViewport = page.viewportSize() ?? { width: 390, height: 844 };
       await page.setViewportSize({ width: 320, height: 720 });
-      await assertUnifiedHorizontalFooter(registerFooterRow, expectedEligibleRegisterButtons, true);
+      await assertUnifiedHorizontalFooter(registerFooterRow, expectedEligibleRegisterButtons, true, 1);
+      await page.setViewportSize(originalViewport);
+    } else {
+      const originalViewport = page.viewportSize() ?? { width: 1280, height: 800 };
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await assertUnifiedHorizontalFooter(registerFooterRow, expectedEligibleRegisterButtons, true, 1);
       await page.setViewportSize(originalViewport);
     }
 
@@ -424,8 +556,63 @@ for (const language of ['en', 'bn'] as const) {
       registerFooterRow.getByRole('button', { name: tr('Apply for correction', 'সংশোধনের আবেদন'), exact: true })
     ).toBeVisible();
 
-    await detailModal.getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
+    // Verify Print certificate builds print iframe with certificate image pages and invokes print()
+    await page.evaluate(() => {
+      const w = window as unknown as { __printCalls?: number; __printImages?: number };
+      w.__printCalls = 0;
+      w.__printImages = 0;
+      const obs = new MutationObserver(mutations => {
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            if (node instanceof HTMLIFrameElement && node.title === 'Payment certificate print') {
+              node.addEventListener('load', () => {
+                const win = node.contentWindow;
+                if (win) {
+                  w.__printImages = node.contentDocument?.images.length ?? 0;
+                  win.print = () => {
+                    w.__printCalls = (w.__printCalls ?? 0) + 1;
+                    win.dispatchEvent(new Event('afterprint'));
+                  };
+                }
+              });
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true });
+    });
+    await registerFooterRow.getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
+    await expect
+      .poll(async () => page.evaluate(() => (window as unknown as { __printCalls?: number }).__printCalls ?? 0))
+      .toBe(1);
+    const printImages = await page.evaluate(() => (window as unknown as { __printImages?: number }).__printImages ?? 0);
+    expect(printImages).toBeGreaterThanOrEqual(1);
+
+    // Independent read/unread toggle persists across page reload without re-opening dismissed popup
+    if (independentReadState) {
+      await registerFooterRow.getByRole('button', { name: tr('Mark as unread', 'অপঠিত করুন'), exact: true }).click();
+      await expect(
+        registerFooterRow.getByRole('button', { name: tr('Mark as read', 'পঠিত করুন'), exact: true })
+      ).toBeEnabled();
+      await detailModal.getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
+      await expect(detailModal).toHaveCount(0);
+
+      await page.reload();
+      await expect(register).toBeVisible();
+      // Dismissed popup must not reappear after reload even though one allocation was marked unread
+      await expect(page.getByRole('dialog').filter({ has: page.getByTestId('received-payment-card-list') })).toHaveCount(0);
+      await giftRow.click();
+      await expect(detailModal).toBeVisible();
+      await expect(
+        registerFooterRow.getByRole('button', { name: tr('Mark as unread', 'অপঠিত করুন'), exact: true })
+      ).toBeEnabled();
+    }
+
+    // Apply for correction on connected preview routes to secure_workspace?returnTo=corrections (never skips auth)
+    await registerFooterRow.getByRole('button', { name: tr('Apply for correction', 'সংশোধনের আবেদন'), exact: true }).click();
     await expect(detailModal).toHaveCount(0);
+    await expect(page).toHaveURL(/action=secure_workspace/);
+    await expect(page).toHaveURL(/returnTo=corrections/);
 
     // 8. Ordinary ReceiptView context (public payment status verification modal) shares the unified one-row horizontal footer
     await page.goto(`/?action=verify&lang=${language}`);
@@ -439,7 +626,7 @@ for (const language of ['en', 'bn'] as const) {
       .click();
     await expect(verifyModal.getByTestId('payment-certificate-document')).toBeVisible();
     const verifyFooterRow = verifyModal.locator('.taxpay-modal__footer .receipt-view__actions--unified');
-    await assertUnifiedHorizontalFooter(verifyFooterRow, 3, isMobile);
+    await assertUnifiedHorizontalFooter(verifyFooterRow, 3, isMobile, 0);
     await verifyModal.getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
   });
 }

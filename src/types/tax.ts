@@ -111,6 +111,8 @@ export interface ReceiptAllocationItem {
 }
 
 export interface ChallanReceipt {
+  /** Separately verified, nonfinancial SQL correction attribution; original receipt remains immutable. */
+  correctionAttributions?: import('../contracts/correctionAttributionReadback').CorrectionAttribution[];
   id: string;
   taxEventId?: string;
   paymentTransactionId?: string;

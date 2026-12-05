@@ -457,6 +457,22 @@ test('combined certificate never infers sectionReference from text-only or non-u
   assert.equal(wrongHeadModel.lines[1].sectionReference, 'Section 129');
 });
 
+test('certificate preserves exact paisa and rejects invalid parent or line amounts', () => {
+  const withAmounts = (parent: number, line: number): ChallanReceipt => ({
+    ...baseReceipt,
+    totalAmount: parent,
+    items: [{ ...baseReceipt.items[0], totalAmount: line, penaltyAmount: line }],
+  });
+  for (const [amount, minor] of [[50.01, 5001], [0.29, 29], [90071992547409.9, 9007199254740990]]) {
+    assert.equal(buildPaymentCertificateModel(withAmounts(amount, amount))?.totalMinor, minor);
+  }
+  for (const invalid of [50.001, 50.00000001, 1e-8, 90071992547410, -1, NaN, Infinity, '50' as unknown as number]) {
+    assert.equal(buildPaymentCertificateModel(withAmounts(invalid, 50)), null);
+    assert.equal(buildPaymentCertificateModel(withAmounts(50, invalid)), null);
+    assert.equal(canViewPaymentCertificate(withAmounts(invalid, invalid)), false);
+  }
+});
+
 test('Travel Tax certificate exposes 2026-27 assessment year on parent-linked and disconnected previews without altering passenger line travel dates', () => {
   const linkedTravel: ChallanReceipt = {
     ...baseReceipt,
