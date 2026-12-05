@@ -16,16 +16,13 @@ create table if not exists public.taxpay_public_issue_reports (
 );
 alter table public.taxpay_public_issue_reports enable row level security;
 revoke all on public.taxpay_public_issue_reports from public,anon,authenticated;
-grant select on public.taxpay_public_issue_reports to authenticated;
-grant update(status,review_note,updated_at,reviewed_by) on public.taxpay_public_issue_reports to authenticated;
+grant select(id,reference,category,details,status,review_note,submitted_at,updated_at) on public.taxpay_public_issue_reports to authenticated;
+-- Reviews are mediated by the verified Office bridge; no direct browser writes.
 grant select,insert,update on public.taxpay_public_issue_reports to service_role;
 create policy taxpay_public_issue_verified_admin_read
   on public.taxpay_public_issue_reports for select to authenticated
   using ((select public.taxpay_is_verified_portal_admin()));
-create policy taxpay_public_issue_verified_admin_update
-  on public.taxpay_public_issue_reports for update to authenticated
-  using ((select public.taxpay_is_verified_portal_admin()))
-  with check ((select public.taxpay_is_verified_portal_admin()));
+-- The Office identity is verified by the existing server-side CMS bridge.
 -- Narrow service-role function: server-derived source hash, atomic quota,
 -- safe idempotent retries, and no public read of a ticket's private details.
 create or replace function public.taxpay_record_public_issue(
@@ -48,7 +45,7 @@ begin
  select * into v_report from public.taxpay_public_issue_reports
    where submission_key=p_submission_key;
  if found then
-   if v_report.source_hash is distinct from p_source_hash then
+   if v_report.source_hash is distinct from p_source_hash or v_report.category is distinct from p_category or v_report.details is distinct from v_details then
      raise exception 'Submission key collision.' using errcode='22023';
    end if;
    return jsonb_build_object('reference',v_report.reference,'status',v_report.status);
@@ -67,3 +64,53 @@ revoke all on function public.taxpay_record_public_issue(text,text,uuid,text) fr
 grant execute on function public.taxpay_record_public_issue(text,text,uuid,text) to service_role;
 comment on table public.taxpay_public_issue_reports is
  'Nonfinancial service report, not proof of payment, ACS settlement, Treasury credit or official NBR receipt.';
+
+-- Immutable review history, written atomically with the report by the server.
+create table public.taxpay_public_issue_review_history (
+  id bigint generated always as identity primary key,
+  report_id uuid not null references public.taxpay_public_issue_reports(id),
+  previous_status text not null,
+  next_status text not null,
+  review_note text,
+  reviewed_by uuid not null,
+  reviewed_at timestamptz not null
+);
+alter table public.taxpay_public_issue_review_history enable row level security;
+revoke all on public.taxpay_public_issue_review_history from public,anon,authenticated;
+grant select,insert on public.taxpay_public_issue_review_history to service_role;
+grant usage,select on sequence public.taxpay_public_issue_review_history_id_seq to service_role;
+
+create function public.taxpay_review_public_issue(
+  p_id uuid,p_expected_updated_at timestamptz,p_status text,p_note text,p_office_uid uuid
+) returns jsonb language plpgsql security invoker set search_path=''
+as $$
+declare
+  v_prior public.taxpay_public_issue_reports%rowtype;
+  v_next public.taxpay_public_issue_reports%rowtype;
+begin
+  if current_user <> 'service_role' then
+    raise exception 'Server mediation required.' using errcode='42501';
+  end if;
+  if p_id is null or p_expected_updated_at is null or p_office_uid is null
+    or p_status is null or p_status not in ('received','in_review','resolved','closed')
+    or char_length(coalesce(p_note,'')) > 500 then
+    raise exception 'Invalid review.' using errcode='22023';
+  end if;
+  select * into v_prior from public.taxpay_public_issue_reports where id=p_id for update;
+  if not found or v_prior.updated_at is distinct from p_expected_updated_at then
+    raise exception 'Report changed in another session.' using errcode='40001';
+  end if;
+  update public.taxpay_public_issue_reports
+    set status=p_status,review_note=nullif(btrim(p_note),''),
+      reviewed_by=p_office_uid,
+      updated_at=greatest(clock_timestamp(),v_prior.updated_at+interval '1 microsecond')
+    where id=p_id returning * into v_next;
+  insert into public.taxpay_public_issue_review_history
+    (report_id,previous_status,next_status,review_note,reviewed_by,reviewed_at)
+    values(v_next.id,v_prior.status,v_next.status,v_next.review_note,p_office_uid,v_next.updated_at);
+  return jsonb_build_object('id',v_next.id,'category',v_next.category,'details',v_next.details,
+    'status',v_next.status,'review_note',v_next.review_note,'submitted_at',v_next.submitted_at,'updated_at',v_next.updated_at);
+end;
+$$;
+revoke all on function public.taxpay_review_public_issue(uuid,timestamptz,text,text,uuid) from public,anon,authenticated;
+grant execute on function public.taxpay_review_public_issue(uuid,timestamptz,text,text,uuid) to service_role;

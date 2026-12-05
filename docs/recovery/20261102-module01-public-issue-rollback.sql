@@ -14,7 +14,9 @@ begin
 end;
 $$;
 drop function public.taxpay_record_public_issue(text,text,uuid,text);
+drop function public.taxpay_review_public_issue(uuid,timestamptz,text,text,uuid);
+drop table public.taxpay_public_issue_review_history;
 drop table public.taxpay_public_issue_reports;
 commit;
 -- Additive migration touches no existing payment, credit, banner, auth, or
--- taxpayer table. This rollback only removes the two introduced objects.
+-- taxpayer table. This rollback only removes the introduced support objects.

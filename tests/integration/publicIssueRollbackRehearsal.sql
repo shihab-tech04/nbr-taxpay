@@ -9,6 +9,8 @@ begin
 end;
 $$;
 drop function public.taxpay_record_public_issue(text,text,uuid,text);
+drop function public.taxpay_review_public_issue(uuid,timestamptz,text,text,uuid);
+drop table public.taxpay_public_issue_review_history;
 drop table public.taxpay_public_issue_reports;
 do $$
 begin

@@ -152,6 +152,27 @@ Deno.serve(async(req:Request)=>{
     const body=await req.formData();
     const action=str(body.get('action'));
     if(action==='status') return response({authorized:true,officeUid},200,origin);
+    if(action==='list-public-reports') {
+      const {data,error}=await db.from('taxpay_public_issue_reports')
+        .select('id,category,details,status,review_note,submitted_at,updated_at')
+        .order('submitted_at',{ascending:false}).limit(200);
+      if(error) throw error;
+      return response({reports:data||[]},200,origin);
+    }
+    if(action==='review-public-report') {
+      const id=str(body.get('reportId')),expected=str(body.get('expectedUpdatedAt'));
+      const status=str(body.get('status')),note=str(body.get('note'));
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ||
+         !expected || !Number.isFinite(Date.parse(expected)) ||
+         !['received','in_review','resolved','closed'].includes(status) || note.length>500)
+        fail('Invalid report review');
+      const {data,error}=await db.rpc('taxpay_review_public_issue',{
+        p_id:id,p_expected_updated_at:expected,p_status:status,p_note:note,p_office_uid:officeUid,
+      });
+      if(error) {if(error.code==='40001') fail('This report changed in another session. Refresh before retrying.',409);throw error;}
+      if(!data || data.id!==id || data.status!==status) fail('Report review read-back failed',502);
+      return response({report:data},200,origin);
+    }
     if(action==='list-banners') {
       const {data,error}=await db.from('taxpay_site_banners').select('*').order('sort_order').order('id');
       if(error) throw error;

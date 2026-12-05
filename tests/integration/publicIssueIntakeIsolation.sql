@@ -47,4 +47,40 @@ begin
   end if;
 end;
 $$;
+-- Check private columns, server-only review and durable optimistic history.
+do $
+begin
+  if has_column_privilege('authenticated','public.taxpay_public_issue_reports','source_hash','SELECT')
+    or has_column_privilege('authenticated','public.taxpay_public_issue_reports','submission_key','SELECT')
+    or has_column_privilege('authenticated','public.taxpay_public_issue_reports','status','UPDATE')
+    or has_table_privilege('authenticated','public.taxpay_public_issue_review_history','SELECT')
+    or has_function_privilege('authenticated','public.taxpay_review_public_issue(uuid,timestamptz,text,text,uuid)','EXECUTE')
+    or has_function_privilege('anon','public.taxpay_review_public_issue(uuid,timestamptz,text,text,uuid)','EXECUTE') then
+    raise exception 'Review access unsafe';
+  end if;
+end;
+$;
+set local role service_role;
+do $
+declare v_id uuid; v_old timestamptz; v_result jsonb;
+begin
+  select id,updated_at into v_id,v_old from public.taxpay_public_issue_reports;
+  v_result:=public.taxpay_review_public_issue(v_id,v_old,'in_review','Checking',
+    '22222222-2222-4222-8222-222222222222'::uuid);
+  if v_result->>'status'<>'in_review' or v_result ? 'source_hash' or v_result ? 'submission_key' then
+    raise exception 'Review response invalid';
+  end if;
+  begin
+    perform public.taxpay_review_public_issue(v_id,v_old,'closed','Stale',
+      '22222222-2222-4222-8222-222222222222'::uuid);
+    raise exception 'Stale review accepted';
+  exception when serialization_failure then null;
+  end;
+  if (select count(*) from public.taxpay_public_issue_review_history where report_id=v_id
+      and previous_status='received' and next_status='in_review')<>1 then
+    raise exception 'Review history not persisted exactly once';
+  end if;
+end;
+$;
+reset role;
 rollback;
