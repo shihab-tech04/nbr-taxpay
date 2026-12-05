@@ -91,12 +91,29 @@ const isSroCode = (value: string): boolean =>
 const isExplicitSectionLabel = (value: string): boolean =>
   /^sec\.\s*/i.test(value) || /^section\b/i.test(value) || /^ধারা(?:\s|$|-)/.test(value);
 
-const extractExplicitSectionCode = (value: string): string =>
-  value
-    .replace(/^sec\.\s*/i, '')
-    .replace(/^section\s+/i, '')
-    .replace(/^ধারা(?:\s+|-)?/, '')
-    .trim();
+const extractExplicitSectionCode = (value: string): string => {
+  let rest = value.trim();
+  for (let i = 0; i < 4; i++) {
+    const next = rest
+      .replace(/^sec\.\s*/i, '')
+      .replace(/^section\s+/i, '')
+      .replace(/^ধারা(?:\s+|-)?/, '')
+      .trim();
+    if (next === rest) break;
+    rest = next;
+  }
+  return rest.replace(/\s+/g, ' ');
+};
+
+const normalizeExplicitSectionLabel = (raw: string, inner: string): string => {
+  if (!inner) return raw.replace(/\s+/g, ' ').trim();
+  if (/^ধারা/.test(raw)) return 'ধারা ' + inner;
+  if (/^section\b/i.test(raw)) return 'Section ' + inner;
+  return 'Sec. ' + inner;
+};
+
+const toAsciiDigits = (value: string): string =>
+  value.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09e6));
 
 const CATALOGUE_SOURCE_CODE_BY_LOWER = new Map<string, string>();
 const CATALOGUE_SRO_CODE_BY_LOWER = new Map<string, string>();
@@ -139,15 +156,19 @@ export function classifySourceHeadReference(
 
   if (isExplicitSectionLabel(raw)) {
     const inner = extractExplicitSectionCode(raw);
+    const matchedEn = inner ? CATALOGUE_SOURCE_CODE_BY_LOWER.get(inner.toLowerCase()) : undefined;
+    const asciiInner = inner ? toAsciiDigits(inner) : '';
     const isCatalogued = Boolean(
       inner &&
-        (CATALOGUE_SOURCE_CODE_BY_LOWER.has(inner.toLowerCase()) ||
-          CATALOGUE_SOURCE_CODE_BN.has(inner)),
+        (matchedEn ||
+          CATALOGUE_SOURCE_CODE_BN.has(inner) ||
+          (asciiInner !== inner && CATALOGUE_SOURCE_CODE_BY_LOWER.has(asciiInner.toLowerCase()))),
     );
+    const normalizedInner = matchedEn ?? inner;
     return {
       kind: 'explicit-section-label',
       raw,
-      formatted: raw,
+      formatted: normalizeExplicitSectionLabel(raw, normalizedInner),
       isCatalogued,
       unverifiedLegalStatus: true,
     };

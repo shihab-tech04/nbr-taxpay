@@ -76,9 +76,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const [registration,setRegistration]=useState<{owner:string;status:'loading'|'ready'|'unavailable';profile:TaxpayerTinProfile|null}|null>(null);
   const lastOwner=useRef<string|null>(null);
   useEffect(()=>{
-    if(identityLoading||!signedIn)return;
+    if(identityLoading)return;
     if(lastOwner.current&&lastOwner.current!==ownerKey){onClose();return;}
-    if(ownerKey)lastOwner.current=ownerKey;
+    if(signedIn&&ownerKey)lastOwner.current=ownerKey;
   },[ownerKey,identityLoading,signedIn,onClose]);
   useEffect(()=>{
     if(!ownerKey){setRegistration(null);return;}
@@ -497,7 +497,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if (payerTin && !/^\d{12,13}$/.test(payerTin)) {
       setPayerError('tin');document.getElementById('gift-review-payer-tin')?.focus();return false;
     }
-    if(!remarksValid){setFormError(t('Remarks may contain at most 450 characters.','মন্তব্য সর্বোচ্চ ৪৫০ অক্ষর হতে পারে।'));document.getElementById('gift-tax-final-remarks')?.focus();return false;}
+    if(!remarksValid){setPayerError(null);setFormError('');document.getElementById('gift-tax-final-remarks')?.focus();return false;}
     if(!payerFieldsValid){setFormError(t('Review the payer details before continuing.','এগিয়ে যাওয়ার আগে পরিশোধকারীর তথ্য যাচাই করুন।'));return false;}
     setPayerError(null);setFormError('');return true;
   };
@@ -547,6 +547,12 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       ...(taxMinor>0?{declaredRole,payer:{name:payerName.trim(),phone:receiptPhone,email:receiptEmail.trim(),noticeReference:'',tin:payerTin}}:{}),
     };
     setPaymentInput(nextInput);
+    if(taxMinor>0 && !remarksValid) {
+      setFormError('');
+      setCheckoutOpen(false);
+      setStep(5);
+      return;
+    }
     if(taxMinor>0 && (!payerFieldsValid || !paymentChannel || !paymentMethod || !paymentAcknowledged)) {
       setFormError(t('Choose a payment channel and confirm the simulation details.', 'পেমেন্ট মাধ্যম বেছে নিয়ে সিমুলেশনের তথ্য নিশ্চিত করুন।'));
       setCheckoutOpen(true);return;
@@ -649,6 +655,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           {lookupError[party] && <p className="unified-taxpayer-workspace__error" role="alert">{lookupError[party]}</p>}
           {match && <>
             <TaxpayerTinSearchResultCard language={language} tin={match.tin} name={match.name}
+              classification={demoTaxpayerCardClassificationLabel(match.tin, language)}
               testId={'gift-' + party + '-result'}
               {...(party === 'donor' ? {onAdd: () => addParty(party), canAdd: true, addLabel: t('Add donor', 'দাতা যোগ করুন')} : {})} />
             {party === 'donee' && <div className="gift-tax-donee-completion" data-testid="gift-donee-classification">

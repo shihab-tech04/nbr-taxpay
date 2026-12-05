@@ -11,6 +11,17 @@ export function resolveFrequentTooltipHeadId(focused:number|null,hovered:number|
   return source==='hover'?(hovered??focused):(focused??hovered);
 }
 
+export function formatFrequentHeadLastUsed(lastUsedAt: string, language: Language): string | null {
+  if (typeof lastUsedAt !== 'string' || !lastUsedAt.trim()) return null;
+  const timestamp = Date.parse(lastUsedAt);
+  if (!Number.isFinite(timestamp)) return null;
+  return new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'Asia/Dhaka',
+  }).format(new Date(timestamp));
+}
+
 /** Display-only owner-history shortcuts. Existing onOpen retains original editor focus and never selects a head. */
 export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:Language;heads:readonly Head[];onOpen:(id:number)=>void}){
   const bn=language==='bn';
@@ -21,7 +32,6 @@ export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:L
   const [tooltipSource,setTooltipSource]=useState<FrequentTooltipSource>('focus');
   const activeId=resolveFrequentTooltipHeadId(focused,hovered,tooltipSource);
   const active=heads.find(head=>head.id===activeId);
-  const formatDate=new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{day:'numeric',month:'short',timeZone:'Asia/Dhaka'});
   const moveFocus=(current:HTMLButtonElement,step:number|'home'|'end')=>{
     const buttons=Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>('button')??[]);
     const index=buttons.indexOf(current);
@@ -35,6 +45,7 @@ export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:L
       {heads.map(head=>{
         const formattedCode=formatSourceHeadSection(head.code,'source-section');
         const secMatch=/^sec\.\s+(.+)$/i.exec(formattedCode);
+        const formattedLastUsed=formatFrequentHeadLastUsed(head.lastUsedAt,language);
         return <button type="button" key={head.id} data-frequent-head-id={head.id}
           title={head.description}
           aria-describedby={active?.id===head.id?tooltipId:undefined}
@@ -50,7 +61,7 @@ export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:L
           }}
           onClick={()=>onOpen(head.id)}>
           <span className="other-tax-frequent-head__code">{secMatch?<><small>Sec.</small><span>{secMatch[1]}</span></>:<span>{formattedCode}</span>}</span>
-          <span className="other-tax-frequent-head__copy"><span>{head.description}</span><small>{bn?'শেষ: ':'Last: '}{formatDate.format(new Date(head.lastUsedAt))}</small></span>
+          <span className="other-tax-frequent-head__copy"><span>{head.description}</span>{formattedLastUsed&&<small>{bn?'শেষ: ':'Last: '}{formattedLastUsed}</small>}</span>
           <ChevronRight size={15} aria-hidden="true"/>
         </button>;
       })}

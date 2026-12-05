@@ -165,3 +165,32 @@ test('Group 24 distinguishes identical raw strings across source-section and eco
   }
 });
 
+test('Group 24 normalizes explicit Sec./Section/ধারা labels without double-prefixing while preserving raw evidence and caller contexts', () => {
+  const cases: ReadonlyArray<readonly [string, string, boolean]> = [
+    ['Sec.74', 'Sec. 74', true],
+    ['Sec.  68A', 'Sec. 68A', true],
+    ['sec. 68a', 'Sec. 68A', true],
+    ['Sec. Sec. 74', 'Sec. 74', true],
+    ['Section  64', 'Section 64', true],
+    ['Section 52(1)(a)', 'Section 52(1)(a)', true],
+    ['ধারা  ৬৪', 'ধারা ৬৪', true],
+    ['Sec. 99999', 'Sec. 99999', false],
+  ];
+  for (const [input, expected, expectedCatalogued] of cases) {
+    const cls = classifySourceHeadReference(input, 'source-section');
+    assert.equal(cls.kind, 'explicit-section-label', input);
+    assert.equal(cls.raw, input.trim(), input);
+    assert.equal(cls.formatted, expected, input);
+    assert.equal(cls.isCatalogued, expectedCatalogued, input);
+    assert.equal(formatSourceHeadSection(input, 'source-section'), expected, input);
+  }
+
+  // Caller-level verification: CertificatesView summary table formats economicCode in economic-code context.
+  const certificates = readFileSync('src/components/screens/CertificatesView.tsx', 'utf8');
+  assert.doesNotMatch(certificates, /<small className="block">\{row\.economicCode\}<\/small>/);
+  assert.match(certificates, /formatSourceHeadSection\(row\.economicCode,\s*'economic-code'\)/);
+
+  // Gift Tax Donor & Donee lookup cards surface automatic taxpayer classification (Group 31).
+  const giftModal = readFileSync('src/components/screens/GiftTaxEntryModal.tsx', 'utf8');
+  assert.match(giftModal, /classification=\{demoTaxpayerCardClassificationLabel\(match\.tin,\s*language\)\}/);
+});

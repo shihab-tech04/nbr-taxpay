@@ -148,6 +148,39 @@ test('Group 22 removes obsolete NBR Notice inputs while retaining PaymentRemarks
   const otherBatch = readFileSync('src/components/screens/OtherTaxBatchComposer.tsx', 'utf8');
   assert.doesNotMatch(otherBatch, /NBR Notice|Notice Reference<\/label>/i);
   assert.match(otherBatch, /\{remarks\}/);
+
+  // PaymentRemarksField clears transient prevented state on external value changes (draft restore / Pay Again / switch).
+  assert.match(remarksField, /lastCommittedValueRef/);
+  // PaymentWizard and GiftTaxEntryModal avoid duplicate alert banners when remarks exceed 450 characters.
+  assert.match(wizard, /paymentRemarks:\s*note\s*\|\|\s*undefined/);
+  assert.doesNotMatch(gift, /Remarks may contain at most 450 characters/);
+});
+
+test('Group 22 boundary values: 0, 1, whitespace/newlines, combining marks, emoji and 16,000-byte UTF-8 safeguard', () => {
+  assert.equal(paymentRemarksLength(''), 0);
+  assert.equal(paymentRemarksCounter('', 'en'), '0/450');
+  assert.equal(paymentRemarksCounter('', 'bn'), '০/৪৫০');
+  assert.equal(isPaymentRemarksValid(' '), true);
+  assert.equal(paymentRemarksLength('a'), 1);
+
+  const multiline = 'Line 1\nLine 2\r\n\tবাংলা মন্তব্য 😀';
+  assert.equal(isPaymentRemarksValid(multiline), true);
+  assert.equal(applyPaymentRemarksInput('', multiline).value, multiline);
+
+  // Combining mark sequence: 'e' + U+0301 counts as 2 Unicode code points (matches PostgreSQL char_length()).
+  const combining = 'e\u0301'.repeat(225);
+  assert.equal(paymentRemarksLength(combining), 450);
+  assert.equal(isPaymentRemarksValid(combining), true);
+  const combiningOverflow = applyPaymentRemarksInput(combining, combining + '\u0301');
+  assert.equal(combiningOverflow.value, combining);
+  assert.equal(combiningOverflow.prevented, true);
+
+  // 16,000-byte UTF-8 safeguard rejects oversized historical payloads with an explicit byte error.
+  const hugeHistorical = '😀'.repeat(4001);
+  assert.equal(paymentRemarksUtf8Bytes(hugeHistorical) > MAX_PAYMENT_REMARKS_UTF8_BYTES, true);
+  assert.equal(isPaymentRemarksValid(hugeHistorical), false);
+  assert.match(paymentRemarksValidationMessage(hugeHistorical, 'en') ?? '', /16,000/);
+  assert.match(paymentRemarksValidationMessage(hugeHistorical, 'bn') ?? '', /১৬,০০০/);
 });
 
 

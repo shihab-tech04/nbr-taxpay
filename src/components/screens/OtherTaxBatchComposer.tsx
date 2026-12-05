@@ -110,6 +110,13 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
       : previewAccount?.id && activeSession?.profileId === previewAccount.id
         ? paymentDraftOwnerScope({kind:'preview',profileId:previewAccount.id}) : '';
   const [categoryHistory, setCategoryHistory] = useState<CategoryHistory>({ status: 'signed-out', ownerKey: '', heads: [] });
+  const [historyReloadCount, setHistoryReloadCount] = useState(0);
+  useEffect(() => {
+    if (!allowMixedReturn || !showFrequentCategories || !ownerKey) return;
+    const handleHistoryRefresh = () => setHistoryReloadCount(count => count + 1);
+    window.addEventListener('taxpay:story-payments-recovered', handleHistoryRefresh);
+    return () => window.removeEventListener('taxpay:story-payments-recovered', handleHistoryRefresh);
+  }, [allowMixedReturn, showFrequentCategories, ownerKey]);
   useEffect(() => {
     // Even a signed-in user who intentionally selected Walk-in must not
     // request account history or see personalized categories here.
@@ -155,7 +162,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
     }).catch(() => { if (current) setCategoryHistory({ status: 'unavailable', ownerKey, heads: [] }); });
     return () => { current = false; };
   }, [allowMixedReturn, showFrequentCategories, ownerKey, previewAccount?.id, user?.id,
-      disconnectedDemoMode, disconnectedPreviewId, disconnectedSessionIdentity]);
+      disconnectedDemoMode, disconnectedPreviewId, disconnectedSessionIdentity, historyReloadCount]);
   const [query, setQuery] = useState('');
   // The existing head editor is the category list. Do not add a second directory
   // or hide the approved checkbox/year/amount controls behind View heads.
@@ -435,17 +442,32 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
               </div>
             </div>
             {allowMixedReturn && !search && showFrequentCategories && categoryHistory.ownerKey === ownerKey &&
+              categoryHistory.status === 'loading' && (
+                <section className="other-tax-category-shortcut-section" data-testid="frequent-category-loading">
+                  <h3 className="other-tax-frequent-heading"><History size={16} aria-hidden="true"/>{tx('Frequently used','বেশি ব্যবহৃত')}</h3>
+                  <p role="status" className="other-tax-frequent-loading">
+                    {tx('Loading frequently used heads…', 'বেশি ব্যবহৃত খাত লোড হচ্ছে…')}
+                  </p>
+                </section>
+              )}
+            {allowMixedReturn && !search && showFrequentCategories && categoryHistory.ownerKey === ownerKey &&
               categoryHistory.status === 'ready' && frequentHeads.length > 0 && (
-                <FrequentPaymentHeadShortcuts language={language} heads={frequentHeads} onOpen={openFrequentHead} />
+                <FrequentPaymentHeadShortcuts key={ownerKey} language={language} heads={frequentHeads} onOpen={openFrequentHead} />
               )}
             {allowMixedReturn && !search && showFrequentCategories && categoryHistory.ownerKey === ownerKey &&
               categoryHistory.status === 'unavailable' && (
                 <section className="other-tax-category-shortcut-section" data-testid="frequent-category-unavailable">
                   <h3 className="other-tax-frequent-heading"><History size={16} aria-hidden="true"/>{tx('Frequently used','বেশি ব্যবহৃত')}</h3>
-                  <p role="status" className="other-tax-frequent-unavailable">
-                    {tx('Payment history is temporarily unavailable, so frequently used heads cannot be displayed.',
-                      'পেমেন্টের ইতিহাস সাময়িকভাবে পাওয়া যাচ্ছে না, তাই বেশি ব্যবহৃত খাত দেখানো যাচ্ছে না।')}
-                  </p>
+                  <div className="other-tax-frequent-unavailable-row">
+                    <p role="status" className="other-tax-frequent-unavailable">
+                      {tx('Payment history is temporarily unavailable, so frequently used heads cannot be displayed.',
+                        'পেমেন্টের ইতিহাস সাময়িকভাবে পাওয়া যাচ্ছে না, তাই বেশি ব্যবহৃত খাত দেখানো যাচ্ছে না।')}
+                    </p>
+                    <button type="button" className="other-tax-frequent-retry" data-testid="frequent-category-retry"
+                      onClick={() => setHistoryReloadCount(count => count + 1)}>
+                      {tx('Retry', 'আবার চেষ্টা করুন')}
+                    </button>
+                  </div>
                 </section>
               )}
              {allowMixedReturn && <h3 className="unified-v5-row-heading unified-v5-tax-head-heading">{tx('Tax head','করের খাত')}</h3>}

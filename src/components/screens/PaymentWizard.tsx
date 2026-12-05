@@ -12,7 +12,7 @@ import { useTaxState } from '../../services/taxState';
 import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
 import { formatSourceHeadSection } from '../../data/v11SourceHeads';
-import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
+import { isPaymentRemarksValid } from '../../services/challanRemarks';
 import { PaymentRemarksField } from '../ui/PaymentRemarksField';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { PaymentCategory, ChallanReceipt, PaymentLineItem } from '../../types/tax';
@@ -156,7 +156,7 @@ export const PaymentWizard: React.FC = () => {
 
   const rejectInvalidRemarks = () => {
     if (remarksValid) return false;
-    setErrorMessage(paymentRemarksLimitMessage(language));
+    setErrorMessage('');
     document.getElementById('wizard-payment-reference')?.focus();
     return true;
   };
@@ -203,6 +203,7 @@ export const PaymentWizard: React.FC = () => {
         taxZone: taxpayerProfile.taxZone,
         taxCircle: taxpayerProfile.taxCircle,
         isWithholding: category === 'SOURCE_TAX_DEPOSIT',
+        paymentRemarks: note || undefined,
         items: [lineItem],
         totalAmount,
         paymentMethod,
@@ -223,7 +224,9 @@ export const PaymentWizard: React.FC = () => {
             details:{payerName:taxpayerProfile.nameEn,taxpayerTin:taxpayerProfile.tin,
               assessmentYear,taxZone:taxpayerProfile.taxZone,taxCircle:taxpayerProfile.taxCircle,
               paymentMethod,paymentChannel:'NOW',receiptReference:newReceipt.challanNo,
-              lines:[lineItem],note,receiptSnapshot:newReceipt},
+              lines:[lineItem],note,
+              ...(newReceipt.paymentRemarks ? { paymentRemarks: newReceipt.paymentRemarks, challanRemarks: newReceipt.paymentRemarks } : {}),
+              receiptSnapshot:newReceipt},
           });
           receipt={...newReceipt,paymentTransactionId:ack.id};
         }
