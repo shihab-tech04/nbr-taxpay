@@ -325,12 +325,17 @@ describe('Group 26 & 28 modal, card, and notification certificate footer contrac
 
     const reportSource = readFileSync('src/components/screens/PreviewReceivedPaymentReport.tsx', 'utf8');
     assert.match(reportSource, /receipt-view__actions receipt-view__actions--unified/);
+    assert.match(reportSource, /receipt-view__action--icon-mobile/);
 
     const correctionSource = readFileSync('src/components/screens/CorrectionRequests.tsx', 'utf8');
     assert.match(correctionSource, /receipt-view__actions receipt-view__actions--unified/);
+
+    const certificatesSource = readFileSync('src/components/screens/CertificatesView.tsx', 'utf8');
+    assert.match(certificatesSource, /receipt-view__actions receipt-view__actions--unified no-print/);
+    assert.match(certificatesSource, /receipt-view__action--icon-mobile/);
   });
 
-  it('maintains portal, keyboard, scroll-lock, safe-area, mobile icon-only secondary footer actions, and print modal rules', () => {
+  it('maintains portal, keyboard, scroll-lock, safe-area, mobile icon-only secondary footer actions, >= 14px footer font sizes, and print modal rules', () => {
     const modal = readFileSync('src/components/ui/TaxPayModal.tsx', 'utf8');
     assert.match(modal, /createPortal\(/);
     assert.match(modal, /sharedModalStack\.register\(modalId\)/);
@@ -345,7 +350,9 @@ describe('Group 26 & 28 modal, card, and notification certificate footer contrac
     assert.match(css, /@media\s*\(max-width:\s*430px\)/);
     assert.match(css, /env\(safe-area-inset-bottom\)/);
     assert.match(css, /@media\s+print\s*\{[\s\S]*receipt-view__actions\s*\{\s*display:\s*none!important\s*\}/);
+    assert.doesNotMatch(css, /\.receipt-view__actions--(?:unified|register)[^{]*\{[^}]*font-size:\s*(?:12|13)px/);
   });
 });
+
 
 

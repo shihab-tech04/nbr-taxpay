@@ -2560,10 +2560,15 @@
 .taxpay-citizen-shell .taxpay-modal .receipt-view__action--secondary{background:var(--citizen-surface);color:var(--citizen-primary-dark);border:1px solid var(--citizen-border)}
 .taxpay-citizen-shell .taxpay-modal .receipt-view__action--secondary:hover{background:var(--citizen-primary-light)}
 .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;width:100%;min-width:0}
-.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action{flex:0 0 auto;min-height:44px;min-width:0;padding:.55rem .95rem;white-space:nowrap}
-.taxpay-citizen-shell .taxpay-modal:has(.receipt-view__actions--register){width:min(100%,820px);max-width:820px}
+.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action-group{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:inherit;margin:0;width:auto;flex:0 1 auto;min-width:0}
+.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action{flex:0 0 auto;min-height:44px;min-width:0;padding:.55rem .95rem;font-size:14px;white-space:nowrap}
+.taxpay-citizen-shell .taxpay-modal:has(.receipt-view__actions--register){width:min(100%,840px);max-width:840px}
 .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register{gap:6px}
-.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action{min-width:0;gap:.35rem;padding:.45rem .65rem;font-size:13px}
+.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action{min-width:0;gap:.35rem;padding:.45rem .6rem;font-size:14px}
+@media(max-width:860px){
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action--icon-mobile{flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action--icon-mobile .receipt-view__action-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}
 .receipt-modal .receipt-lookup__form{max-width:100%;gap:1rem}
 .receipt-modal .receipt-lookup__found,.receipt-modal .receipt-lookup--embedded .receipt-lookup__found{margin:0}
 .receipt-modal .receipt-lookup__back{display:none}
@@ -2589,16 +2594,16 @@
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;width:100%;min-width:0}
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action--icon-mobile{flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action--icon-mobile .receipt-view__action-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
- .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action--primary{flex:0 1 auto;width:auto;min-width:0;min-height:44px;padding:.45rem .75rem;font-size:13px;line-height:1.2;white-space:normal;text-align:center;overflow-wrap:break-word}
- .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action--secondary:not(.receipt-view__action--icon-mobile){flex:0 1 auto;width:auto;min-width:0;min-height:44px;padding:.45rem .75rem;font-size:13px;line-height:1.2;white-space:nowrap;text-align:center}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action--primary{flex:0 1 auto;width:auto;min-width:0;min-height:44px;padding:.4rem .65rem;font-size:14px;line-height:1.2;white-space:normal;text-align:center;overflow-wrap:break-word}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action--secondary:not(.receipt-view__action--icon-mobile){flex:0 1 auto;width:auto;min-width:0;min-height:44px;padding:.4rem .65rem;font-size:14px;line-height:1.2;white-space:nowrap;text-align:center}
 }
 @media(max-width:430px){
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions:not(.receipt-view__actions--unified):has(> button) > .receipt-view__action{flex:1 1 100%;width:100%}
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions:not(.receipt-view__actions--unified) .receipt-view__action-group{flex:0 0 100%;width:100%;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions:not(.receipt-view__actions--unified) .receipt-view__action{width:100%;font-size:14px;padding:.55rem .35rem;white-space:normal;text-align:center;overflow-wrap:anywhere}
- .taxpay-citizen-shell .taxpay-modal:has(.receipt-view__actions--unified) .taxpay-modal__footer{padding-inline:8px}
+ .taxpay-citizen-shell .taxpay-modal:has(.receipt-view__actions--unified) .taxpay-modal__footer{padding-inline:6px}
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified{gap:4px}
- .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action--primary{padding:.35rem .5rem;font-size:12px;gap:.25rem}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action--primary{padding:.25rem .45rem;font-size:14px;line-height:1.15;gap:.25rem}
  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action--primary svg{display:none}
 }
 @media print{
@@ -2649,10 +2654,10 @@
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
   flex: 0 0 auto;
-  min-height: 34px;
+  min-height: 36px;
   min-width: 0;
   padding: 0.25rem 0.75rem;
-  font-size: 0.8125rem;
+  font-size: 14px;
   white-space: nowrap;
 }
 @media (max-width: 650px) {
@@ -2669,7 +2674,7 @@
     width: auto;
     min-height: 44px;
     padding: 0.4rem 0.65rem;
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
     text-align: center;
   }
@@ -2737,7 +2742,7 @@
   display: block;
   flex: 1 1 auto;
 }
-.taxpay-citizen-shell .taxpay-modal .receipt-view__actions > .receipt-view__restart {
+.taxpay-citizen-shell .taxpay-modal .receipt-view__actions:not(.receipt-view__actions--unified) > .receipt-view__restart {
   margin-right: auto;
   flex: 0 0 auto;
 }
@@ -2750,16 +2755,16 @@
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded) .taxpay-modal__body {
     padding: 1rem;
   }
-  .taxpay-citizen-shell .taxpay-modal:has(> .taxpay-modal__body > .receipt-view--embedded) .receipt-view__actions:has(.receipt-view__restart) {
+  .taxpay-citizen-shell .taxpay-modal:has(> .taxpay-modal__body > .receipt-view--embedded) .receipt-view__actions:not(.receipt-view__actions--unified):has(.receipt-view__restart) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: .5rem;
     width: 100%;
   }
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions > .receipt-view__restart {
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions:not(.receipt-view__actions--unified) > .receipt-view__restart {
     justify-self: start;
   }
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions:has(.receipt-view__restart) .receipt-view__action-group {
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions:not(.receipt-view__actions--unified):has(.receipt-view__restart) .receipt-view__action-group {
     width: 100%;
     margin-left: 0;
   }
@@ -2770,7 +2775,7 @@
    width to desktop width during the same payment journey. */
 @media (min-width: 651px) {
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__actions:has(.receipt-view__restart) {
+    .receipt-view__actions:not(.receipt-view__actions--unified):has(.receipt-view__restart) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -2779,7 +2784,7 @@
     min-width: 0;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__actions > .receipt-view__restart {
+    .receipt-view__actions:not(.receipt-view__actions--unified) > .receipt-view__restart {
     grid-column: 1;
     justify-self: start;
     min-width: 0;
@@ -2787,7 +2792,7 @@
     box-sizing: border-box;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__actions .receipt-view__action-group {
+    .receipt-view__actions:not(.receipt-view__actions--unified) .receipt-view__action-group {
     grid-column: 2;
     display: grid;
     grid-template-columns: repeat(2, max-content);
@@ -2797,7 +2802,7 @@
     margin: 0;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__action-group > .receipt-view__action {
+    .receipt-view__actions:not(.receipt-view__actions--unified) .receipt-view__action-group > .receipt-view__action {
     box-sizing: border-box;
     width: auto;
     min-width: 118px;
@@ -2809,7 +2814,7 @@
    full-width action buttons so padding/borders cannot overlap adjacent cells. */
 @media (max-width: 650px) {
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__actions:has(.receipt-view__restart) {
+    .receipt-view__actions:not(.receipt-view__actions--unified):has(.receipt-view__restart) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
@@ -2818,7 +2823,7 @@
     width: 100%;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__actions > .receipt-view__restart {
+    .receipt-view__actions:not(.receipt-view__actions--unified) > .receipt-view__restart {
     grid-column: 1;
     grid-row: 1;
     box-sizing: border-box;
@@ -2828,7 +2833,7 @@
     min-width: 0;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__actions .receipt-view__action-group {
+    .receipt-view__actions:not(.receipt-view__actions--unified) .receipt-view__action-group {
     grid-column: 1;
     grid-row: 2;
     display: grid;
@@ -2841,7 +2846,7 @@
     margin: 0;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded)
-    .receipt-view__action-group > .receipt-view__action {
+    .receipt-view__actions:not(.receipt-view__actions--unified) .receipt-view__action-group > .receipt-view__action {
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
@@ -3247,33 +3252,33 @@
 
 /* Account-owned payment certificates keep document and transaction actions
    together in one responsive footer. */
-.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action-group{
+.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified) .receipt-view__action-group{
   display:grid;grid-template-columns:repeat(4,minmax(0,max-content));align-items:stretch;gap:.65rem;
   width:auto;max-width:100%;margin-left:auto;
 }
-.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action{
+.taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified) .receipt-view__action{
   min-width:0;box-sizing:border-box;white-space:normal;text-align:center;
 }
 .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action:disabled{
   cursor:not-allowed;opacity:.5;
 }
 @media(max-width:650px){
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction,
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action-group{
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified),
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified) .receipt-view__action-group{
     width:100%;min-width:0;flex:1 1 100%;margin:0;
   }
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action-group{
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified) .receipt-view__action-group{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
   }
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action{
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified) .receipt-view__action{
     width:100%;min-height:44px;padding:8px 4px;white-space:normal;overflow-wrap:anywhere;
   }
 }
 @media(max-width:390px){
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action-group{
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified) .receipt-view__action-group{
     grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
   }
-  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction .receipt-view__action:last-child:nth-child(odd){
+  .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--transaction:not(.receipt-view__actions--unified) .receipt-view__action:last-child:nth-child(odd){
     grid-column:1/-1;
   }
 }
@@ -3728,3 +3733,6 @@
     width:100%;max-width:100%;max-height:calc(100dvh - 12px - env(safe-area-inset-top));
   }
 }
+
+.taxpay-citizen-shell [data-testid="received-payment-feed-error"]{position:fixed;top:72px;left:12px;right:12px;z-index:1100;max-width:42rem;margin-inline:auto;background:var(--citizen-surface,#fff)}
+

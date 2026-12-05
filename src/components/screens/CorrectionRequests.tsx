@@ -303,7 +303,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               <span className="break-all">{serverMode?tr('Request recorded:','আবেদন নথিভুক্ত:'):tr('Request saved locally:','স্থানীয় খসড়া সংরক্ষিত:')} {submittedTicket}</span>
             </div>
-            <p className="text-xs text-emerald-700">
+            <p className="text-sm text-emerald-700">
               {serverMode?tr('Request recorded. Check the register for Office delivery and review status. No payment amount or ledger changed.','আবেদন নথিভুক্ত। অফিসে প্রেরণ ও পর্যালোচনার অবস্থা তালিকায় দেখুন। পরিশোধের পরিমাণ বা লেজার পরিবর্তিত হয়নি।'):tr('Not submitted to NBR or an official review queue.','এনবিআর বা অফিসের পর্যালোচনায় জমা হয়নি।')}
             </p>
             {embedded&&onViewRequests&&<UiButton variant="outline" onClick={onViewRequests}>{tr('View correction requests','সংশোধনের আবেদন দেখুন')}</UiButton>}
@@ -502,7 +502,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
             testId="preview-correction-table" mobileTestId="preview-correction-cards" onViewRow={c=>setViewedCase({owner:recordOwner,id:c.id})}
             cells={{
               head:c=>{return <TransactionSummaryCell language={language} values={[c.currentHeadCode||tr('Correction request','সংশোধনের আবেদন')]} secondary={c.ticketNo} reference={c.challanNo}/>;},
-              date:c=><div className="space-y-1"><time dateTime={c.requestDate}>{c.requestDate&&Number.isFinite(Date.parse(c.requestDate))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(c.requestDate)):tr('Not recorded','তথ্য নেই')}</time><p className="text-xs text-taxpay-muted">{c.currentAssessmentYear}</p></div>,
+              date:c=><div className="space-y-1"><time dateTime={c.requestDate}>{c.requestDate&&Number.isFinite(Date.parse(c.requestDate))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(c.requestDate)):tr('Not recorded','তথ্য নেই')}</time><p className="text-sm text-taxpay-muted">{c.currentAssessmentYear}</p></div>,
               by:c=>{const receipt=caseReceipt(c);return <TransactionPartyCell language={language} parties={receipt?.payerName?[{name:receipt.payerName,tin:receipt.payerTin}]:[]}/>;},
               for:c=>{const receipt=caseReceipt(c);const allocation=receipt?.allocationItems?.find(a=>c.targetAllocationId&&a.allocationId===c.targetAllocationId)??(receipt?.allocationItems?.length===1?receipt.allocationItems[0]:undefined);return <TransactionPartyCell language={language} parties={allocation?[{name:allocation.taxpayerName,tin:allocation.taxpayerTin}]:receipt?.taxpayerName&&!receipt.allocationItems?.length?[{name:receipt.taxpayerName,tin:receipt.taxpayerTin}]:[]}/>;},
               status:c=><p className="font-semibold">{caseStatusLabel(c)}</p>,
@@ -519,7 +519,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
               [tr('Requested outcome','প্রত্যাশিত ফলাফল'),viewed.requestedOutcome],
               [tr('Evidence note','প্রমাণের বিবরণ'),viewed.evidenceNote],
               [tr('Review note','পর্যালোচনার মন্তব্য'),viewed.approverRemarks]
-            ].filter(([,value])=>Boolean(value)).map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-xs text-taxpay-muted">{label}</dt><dd className="mt-1 text-sm">{value}</dd></div>)}</dl>
+            ].filter(([,value])=>Boolean(value)).map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-sm text-taxpay-muted">{label}</dt><dd className="mt-1 text-sm">{value}</dd></div>)}</dl>
             {viewed.appliedCorrection&&<section data-testid="approved-correction-projection" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
               <h3 className="font-semibold">{tr('Approved correction details','অনুমোদিত সংশোধনের বিবরণ')}</h3>
               <dl className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -527,7 +527,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                   [tr('Assessment year','করবর্ষ'),viewed.appliedCorrection.assessmentYear||'—'],
                   [tr('Circle','সার্কেল'),viewed.appliedCorrection.circle||'—'],
                   [tr('Payment head','কর খাত'),viewed.appliedCorrection.headCode||'—']
-                ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-xs text-taxpay-muted">{label}</dt><dd className="mt-1 text-sm">{value}</dd></div>)}
+                ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-sm text-taxpay-muted">{label}</dt><dd className="mt-1 text-sm">{value}</dd></div>)}
               </dl>
             </section>}
             {viewed.initiatedBy==='OFFICE'&&<p className="mt-3 font-semibold">{tr('Initiated by Office','অফিস থেকে শুরু হয়েছে')}</p>}
