@@ -323,6 +323,40 @@ INSERT INTO taxpay_guest_private.story_correction_requests(
  current_year,proposed_year,current_circle,proposed_circle,current_head,proposed_head,reason,case_kind,recipient_event_id)
 VALUES ('90000000-0000-4000-8000-000000000005','user30','80000000-0000-4000-8000-000000000041','90000000-0000-4000-8000-000000000015',0,'ws3-parent-owner-line','SYN-REF-003',
  '2025-2026','2025-2026','Circle A','Circle A','HEAD-A','HEAD-A','Disposable nonfinancial report approval','UNSOLICITED_PAYMENT_REPORT','80000000-0000-4000-8000-000000000041:ws3-parent-owner-line');
+-- The existing G04 normalization must not drop a newly approved invalid AY.
+INSERT INTO taxpay_guest_private.story_correction_requests(
+ id,demo_id,payment_id,request_key,allocation_index,allocation_id,original_reference,
+ current_year,proposed_year,current_circle,proposed_circle,current_head,proposed_head,reason)
+VALUES ('90000000-0000-4000-8000-000000000099','user30','80000000-0000-4000-8000-000000000041','90000000-0000-4000-8000-000000000098',0,'ws3-parent-owner-line','SYN-REF-003',
+ '2025-2026','2026-2030','Circle A','Circle A','HEAD-A','HEAD-A','Disposable nonconsecutive year proposal');
+SET LOCAL ROLE service_role;
+DO $g02_invalid_preview_year$
+DECLARE cmd jsonb;
+BEGIN
+ cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL',
+ 'messageId','90000000-0000-4000-8000-000000000097','requestId','90000000-0000-4000-8000-000000000099',
+ 'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE',
+ 'idempotencyKey','90000000-0000-4000-8000-000000000097','reason','Verify the invalid year is not applied',
+ 'expectedReviewState','PENDING_OFFICER','occurredAt',now(),'sourceProject','v2','simulationOnly',true,'caseKind','CORRECTION_REVIEW');
+ BEGIN
+  PERFORM public.taxpay_demo_correction_office_decision(cmd);
+  RAISE EXCEPTION 'TEST_UNEXPECTED_NONCONSECUTIVE_YEAR';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'INVALID_CORRECTION_REQUEST' THEN RAISE; END IF; END;
+END;
+$g02_invalid_preview_year$;
+RESET ROLE;
+DO $g02_invalid_preview_atomic$
+BEGIN
+ IF NOT EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_requests
+ WHERE id='90000000-0000-4000-8000-000000000099' AND review_state='PENDING_OFFICER' AND applied_correction IS NULL)
+ OR EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_decisions
+ WHERE request_id='90000000-0000-4000-8000-000000000099')
+ OR EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_notice_events
+ WHERE request_id='90000000-0000-4000-8000-000000000099' AND code='APPROVED')
+ THEN RAISE EXCEPTION 'Invalid preview AY changed decision, projection or notice'; END IF;
+ RAISE NOTICE 'G02_PREVIEW_NONCONSECUTIVE_AY_ATOMIC_REJECT_PASS';
+END;
+$g02_invalid_preview_atomic$;
 SET LOCAL ROLE service_role;
 DO $direct$
 DECLARE cmd jsonb; got jsonb; replay jsonb; v_inquiry uuid; x record;
