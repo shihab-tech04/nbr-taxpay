@@ -3488,6 +3488,46 @@
   border:0;border-bottom:1px solid var(--citizen-border);
   border-radius:0;margin:0;padding:0;
 }
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .unified-v3-review,
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .payment-review__payer {
+  padding:0;overflow:hidden;
+}
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .payment-review__section-title {
+  display:flex;justify-content:space-between;align-items:center;gap:10px 12px;flex-wrap:wrap;
+  min-height:48px;margin:0;padding:10px 13px;background:#fafbfc;border-bottom:1px solid #e2e7ec;
+}
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .payment-review__section-title h2 {
+  margin:0;color:#17243c;font-size:14px;font-weight:700;
+}
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .unified-v3-review__actions {
+  display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:flex-end;align-items:center;
+}
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .unified-v3-review__actions button {
+  display:inline-flex;align-items:center;gap:5px;min-height:28px;
+  padding:4px 0;border:0;border-radius:6px;background:transparent;
+  color:#2059ab;font:inherit;font-size:12.5px;font-weight:600;
+  cursor:pointer;white-space:nowrap;text-decoration:none;
+}
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .unified-v3-review__actions button:hover {
+  text-decoration:underline;text-underline-offset:2px;
+}
+.taxpay-citizen-shell .travel-flow[data-step="2"]
+.travel-flow__unified-preview .unified-v3-review__actions button:focus-visible {
+  outline:2px solid #2c5ead;outline-offset:2px;
+}
+@media (max-width:650px) {
+  .taxpay-citizen-shell .travel-flow[data-step="2"]
+  .travel-flow__unified-preview .unified-v3-review__actions {
+    justify-content:flex-start;
+  }
+}
 .taxpay-citizen-shell .travel-flow__unified-preview .unified-v3-review__table-wrap {overflow-x:auto;max-width:100%;}
 .taxpay-citizen-shell .travel-flow__unified-preview .travel-flow__passenger-table {min-width:530px;table-layout:auto;}
 .taxpay-citizen-shell .travel-flow__unified-contact .payment-identity__fields {display:block;min-width:0;}
@@ -3540,6 +3580,7 @@
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) {
   display:flex;flex-direction:column;
   height:auto;min-height:0;max-height:min(92dvh,830px,calc(100dvh - 24px));overflow:hidden;
+  transition:none;
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) > :is(.taxpay-modal__header,.taxpay-modal__progress,.taxpay-modal__footer) {
   flex:0 0 auto;
@@ -3577,7 +3618,10 @@
 }
 @media (max-width:650px) {
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) {
-    height:auto;max-height:calc(100dvh - 12px - env(safe-area-inset-top));min-height:0;
+    height:auto;max-height:calc(100dvh - 12px - env(safe-area-inset-top));min-height:0;transition:none;
+  }
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) > .taxpay-modal__body {
+    flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow[data-step="2"] :is(.travel-flow__unified-preview,.travel-flow__unified-checkout) {
     padding:14px 12px 18px;
@@ -3588,7 +3632,23 @@
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary > summary {
     display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;list-style:none;cursor:pointer;
   }
-  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary dl {max-height:100px;overflow-y:auto;}
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary::details-content {
+    transition:none;
+  }
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary dl {
+    max-height:none;overflow:visible;padding:0 10px 6px;
+  }
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary dl div {
+    padding:4px 0;font-size:12px;line-height:1.35;
+  }
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary dl > div:has(> dd[data-testid="travel-mobile-total-in-words"]),
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary dl > div:nth-child(4) {
+    flex-direction:column;align-items:stretch;gap:2px;
+  }
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary dl > div:has(> dd[data-testid="travel-mobile-total-in-words"]) dd,
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary dl > div:nth-child(4) dd {
+    max-width:100%;text-align:left;
+  }
 }
 /* Travel's combined document title is distinct from the generic result header.
    Keep it visible in the compact shared reader without changing other receipts. */
