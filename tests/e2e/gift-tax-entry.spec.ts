@@ -6,7 +6,7 @@ import {assertGiftSamplePdf,assertGiftSamplePrint} from './giftTaxSampleDocument
 for (const locale of ['en', 'bn'] as const) {
   test('Other Tax routes to Gift Tax payer-role journey in ' + locale, async ({page}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
-    await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
+    await page.goto(locale === 'bn' ? '/?action=home-2&lang=bn' : '/?action=home-2&lang=en');
     const bn = locale === 'bn';
     const hero = page.getByTestId('home2-desktop-hero');
     await hero.getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
@@ -163,12 +163,12 @@ for (const locale of ['en', 'bn'] as const) {
 
     await hero.getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await entry.getByRole('button', {name: bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment'}).click();
-    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Travel Tax|ভ্রমণ কর/}).click();
+    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Travel tax|ভ্রমণ কর/i}).click();
     await expect(page.getByRole('dialog', {name: bn ? /ভ্রমণ কর/ : /Travel tax/i})).toBeVisible();
   });
 
   test('Gift Tax does not accept missing or duplicated identities in ' + locale, async ({page}) => {
-    await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
+    await page.goto(locale === 'bn' ? '/?action=home-3&lang=bn' : '/?action=home-3&lang=en');
     const bn = locale === 'bn';
     await page.locator('.public-hero-carousel__slide[data-active="true"]')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
@@ -220,7 +220,7 @@ for (const locale of ['en', 'bn'] as const) {
 
 
 test('Gift Tax Others needs a description and close uses the shared walk-in confirmation', async ({page}) => {
-  await page.goto('/?action=landing&lang=en');
+  await page.goto('/?action=home-3&lang=en');
   await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button', {name:'Other Tax'}).click();
   await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button', {name:'Walk-in Payment'}).click();
   await page.getByTestId('other-tax-chooser').getByRole('button', {name:'Gift Tax'}).click();
@@ -253,7 +253,7 @@ test('Gift Tax Others needs a description and close uses the shared walk-in conf
 for (const language of ['en', 'bn'] as const) {
   test('Gift Tax edit/Cancel/Undo never silently drops a selected identity (' + language + ')', async ({page}) => {
     const bn = language === 'bn';
-    await page.goto('/?action=landing&lang=' + language);
+    await page.goto('/?action=home-3&lang=' + language);
     await page.locator('.public-hero-carousel__slide[data-active="true"]')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
@@ -299,7 +299,7 @@ for (const language of ['en', 'bn'] as const) {
 
   test('Gift Tax date errors and relationship popup keyboard are accessible (' + language + ')', async ({page}) => {
     const bn = language === 'bn';
-    await page.goto('/?action=landing&lang=' + language);
+    await page.goto('/?action=home-3&lang=' + language);
     await page.locator('.public-hero-carousel__slide[data-active="true"]')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
@@ -376,7 +376,7 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
       await route.continue();
     });
     await page.emulateMedia({reducedMotion:'reduce'});
-    await page.goto('/?action=landing&lang='+locale);
+    await page.goto('/?action=home-3&lang='+locale);
     await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:bn?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
     await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax|দানকর/i}).click();

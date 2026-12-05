@@ -53,7 +53,7 @@ test('Travel Tax dialog keeps keyboard entry, close, and trigger focus return wh
   await access.getByRole('button', { name: 'Walk-in Payment' }).click();
   const chooser = page.getByRole('dialog', { name: 'Other tax payments' });
   await expect(chooser).toBeVisible();
-  await chooser.getByRole('button', {name:/Travel Tax/}).click();
+  await chooser.getByRole('button', {name:/Travel tax/i}).click();
   const dialog = page.getByRole('dialog', { name: 'Travel tax' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Close modal' })).toBeFocused();

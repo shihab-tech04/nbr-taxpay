@@ -126,7 +126,7 @@ for(const sample of [
       await menu.getByRole('menuitem',{name:bn?'দানকর':'Gift tax',exact:true}).click();
       await expect(menu).toHaveCount(0);
     }else{
-    await page.goto('/?action=landing&lang='+sample.lang);
+    await page.goto('/?action=home-2&lang='+sample.lang);
     await page.getByTestId('home2-desktop-hero')
       .getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
@@ -228,11 +228,11 @@ for(const sample of [
     await expect(review.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');
     await expect(review.getByTestId('gift-claim-preview')).toHaveText(bn?'দাবি করা হয়নি':'Not claimed');
     const previewMoney=(v:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
-    await expect(review.getByTestId('gift-preview-donor')).toContainText(bn?'ইউজার 1':'User 1');
+    await expect(review.getByTestId('gift-preview-donor-name')).toHaveText(bn?'ই*** *':'U*** *');
     await expect(review.getByTestId('gift-preview-donor')).toContainText('111*********');
-    await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'ইউজার 2':'User 2');
+    await expect(review.getByTestId('gift-preview-donee-name')).toHaveText(bn?'ই*** *':'U*** *');
     await expect(review.getByTestId('gift-preview-donee')).toContainText('222*********');
-    await expect(review.getByTestId('gift-preview-donee')).toContainText(bn?'বাবা':'Father');
+    await expect(review.getByTestId('gift-preview-relationship')).toHaveText(bn?'বাবা':'Father');
     await expect(review.getByTestId('gift-preview-zone')).toHaveText(demoTaxpayerFixtureForTin('111111111111')!.jurisdiction.taxZone);
     await expect(review.getByTestId('gift-preview-circle')).toHaveText(DEMO_USERS.user1.taxCircle);
     await expect(review.getByTestId('gift-preview-assessment-year')).toHaveText('2025-26');
@@ -421,7 +421,7 @@ for(const sample of [
 
 test('Gift Tax relationship popup escapes modal, flips above footer, and preserves keyboard selection',async({page})=>{
   await page.setViewportSize({width:1280,height:780});
-  await page.goto('/?action=landing&lang=en');
+  await page.goto('/?action=home-3&lang=en');
   await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button',{name:'Other Tax'}).click();
   await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:'Walk-in Payment'}).click();
   await page.getByTestId('other-tax-chooser').getByRole('button',{name:'Gift Tax'}).click();
@@ -449,7 +449,7 @@ test('Gift Tax relationship popup escapes modal, flips above footer, and preserv
 
 test('Gift Tax bank branch simulation completes with the approved result, then zero-tax recovery',async({page})=>{
   await page.setViewportSize({width:1280,height:850});
-  await page.goto('/?action=landing&lang=en');
+  await page.goto('/?action=home-3&lang=en');
   await page.locator('.public-hero-carousel__slide[data-active="true"]')
     .getByRole('button',{name:'Other Tax'}).click();
   await page.locator('.taxpay-modal[data-public-service="login"]')
@@ -795,7 +795,7 @@ for(const language of ['en','bn'] as const)for(const role of ['donor','facilitat
    await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:t('Walk-in Payment','ওয়াক-ইন পেমেন্ট')}).click();
    await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift tax|দানকর/}).click();
   };
-  await page.goto('/?action=landing&lang='+language);await openGift();
+  await page.goto('/?action=home-3&lang='+language);await openGift();
   const donor=gift.getByTestId('gift-donor-section'),donee=gift.getByTestId('gift-donee-section');
   await expect(gift.getByTestId('gift-tax-declared-role')).toHaveCount(0);
   await donor.locator('#gift-donor-tin').fill('111111111111');

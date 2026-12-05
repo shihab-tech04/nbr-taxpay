@@ -4,7 +4,7 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 import { openTravelTaxFromBanner } from './public-travel-tax-entry';
 
 test('public header, user-guide topics, footer links, language and browser history reach their intended destinations', async ({page}) => {
-  await page.goto('/?action=landing');
+  await page.goto('/?action=home-3');
   if(page.viewportSize()!.width<=900){
     await page.getByRole('button',{name:'Open menu'}).click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Help'}).click();
@@ -48,7 +48,7 @@ test('public header, user-guide topics, footer links, language and browser histo
 });
 
 test('public footer utility links open their actual destinations without copying the top navigation', async ({page}) => {
-  await page.goto('/?action=landing&lang=en');
+  await page.goto('/?action=home-3&lang=en');
   const footer = page.getByRole('contentinfo',{name:'Sohojkor footer'});
   const revealMobileFooterLinks = async () => {
     if(page.viewportSize()!.width<=900){
@@ -71,7 +71,7 @@ test('public footer utility links open their actual destinations without copying
 
 test('public payment and receipt actions reach their dedicated flows', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/?action=landing');
+  await page.goto('/?action=home-3');
   const search=page.getByRole('searchbox',{name:'Search payment records by reference'});
   await expect(search).toBeVisible();
   await search.fill('NO-SUCH-REFERENCE-98765');
@@ -79,15 +79,15 @@ test('public payment and receipt actions reach their dedicated flows', async ({p
   await expect(page).toHaveURL(/action=verify/);
   await expect(page.getByRole('dialog',{name:/Payment status & receipt/}).getByLabel('Challan, token or transaction reference')).toHaveValue('NO-SUCH-REFERENCE-98765');
   await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toBeVisible();
-  await page.goto('/?action=landing');
+  await page.goto('/?action=home-3');
   await openLegacyTaxServiceChoice(page);
   const services=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(services).toBeVisible();
   await enterTaxPayService(services, 'TAX_WITH_RETURN');
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-3/);
   await expect(services.locator('.taxpay-modal__step-count')).toHaveText('1/4 Steps');
   await expect(services.locator('.payment-form-section')).toHaveCount(1);
-  await page.goto('/?action=landing');
+  await page.goto('/?action=home-3');
   await openTravelTaxFromBanner(page);
   await expect(page.getByRole('dialog',{name:/Travel tax/})).toBeVisible();
   await page.getByRole('dialog').getByRole('button',{name:'Close modal'}).click();
@@ -378,8 +378,7 @@ test('Taxpayer receipt inspection is modal, preserves its deep link and returns 
   const modal = page.getByRole('dialog',{name:'Payment receipt details'});
   await expect(modal.locator('.receipt-view--embedded')).toContainText('AC-2025-09-DEMO-REF-001');
   if(page.viewportSize()!.width<=900) {
-    await expect(page.locator('.citizen-header')).toBeVisible();
-    await expect(page.locator('.public-home-header')).toBeHidden();
+    await expect(page.getByTestId('home2-root')).toBeVisible();
   } else {
     await expect(page.locator('.public-home-header')).toBeVisible();
   }
