@@ -80,6 +80,9 @@ jobs:
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify correction projection parsing and localization
+        run: node --import tsx --test tests/previewCorrectionDirectStatus.test.ts
+
       - name: Prepare direct PostgreSQL client
         run: |
           if ! command -v psql >/dev/null 2>&1; then
@@ -265,11 +268,13 @@ jobs:
           # The ordered migration is applied by isolated Supabase startup; verify it before
           # exercising real capability-scoped reads/writes in rollback-only acceptance.
           test "$(psql -X -Atqc "select count(*) from supabase_migrations.schema_migrations where version='20261201125000'")" = 1
-          psql -X -v ON_ERROR_STOP=1 -f tests/integration/v5PayerHistoryProjection.sql
+          psql -X -At -v ON_ERROR_STOP=1 -f tests/integration/v5PayerHistoryProjection.sql | tee "$RUNNER_TEMP/m02-payer-ranking.txt"
+          node --experimental-strip-types tests/integration/v5PayerHistoryRanking.mjs "$RUNNER_TEMP/m02-payer-ranking.txt"
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/demoProfilePaymentScope.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/combinedOtherTaxSqlAcceptance.sql
           # F-178 exact multilingual remarks + non-text rejection, transaction-rolled back.
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/v953TaxpayerRemarksAcceptance.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/newPaymentRemarksBoundary.sql
           # M04 rollback-only Return RPC exclusivity test.
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/m04ReturnExclusiveSqlAcceptance.sql
           # V5 guard: reject legacy, missing origin/version and invalid mixed payloads.
@@ -286,6 +291,11 @@ jobs:
         run: |
           export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/correctionOfficeReadback.sql
+          # These rollback-only direct-correction checks reuse the historical
+          # fixture IDs. Run before the later paired test commits that fixture
+          # for live Office readback; no existing rows are cleared or overwritten.
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
 
       - name: Verify atomic mirror outbox, service-only claims, ACK and outage retry
         run: |
@@ -650,7 +660,16 @@ jobs:
           node tests/integration/pairedRecipientReportEdgeSql.mjs
           npm ci --prefix "$OFFICE_DIR" --no-audit --no-fund
           node tests/integration/pairedOfficeUiReadback.mjs
-          echo "PASS: current Work A composer matrix, original Taxpayer Edge/SQL, separate current Office SQL/API, same paired record in Office UI, retry and authorized readback"
+          # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
+          DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
+          DIRECT_OFFICE_SHA="308618306c73fd6cb07d17d473090d0159f551ec"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
+          git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
+          git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
+          test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
+          psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
+          WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 
       - name: Verify capability-bound guest reference recovery via real local Edge

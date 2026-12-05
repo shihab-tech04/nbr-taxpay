@@ -291,7 +291,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     <div className="mt-4">
       <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={row=>row.key}
         ariaLabel={tr('Individual beneficiary payment records','প্রতিটি উপকারভোগীর পেমেন্ট রেকর্ড')}
-        mobileTestId="beneficiary-payment-mobile-cards" onViewRow={row=>setSelected(row)}
+        mobileTestId="beneficiary-payment-mobile-cards" onViewRow={setSelected}
         cells={{
           head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode?formatSourceHeadSection(row.economicCode,'economic-code'):undefined} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
           date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,

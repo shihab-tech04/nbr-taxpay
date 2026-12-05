@@ -986,7 +986,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       filters={documentSearch.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+documentSearch.trim(),onRemove:()=>setDocumentSearch('')}]:[]}/>
     {documentRecords.length?<div className="mt-4">
       <TaxPayTransactionGrid language={language} rows={documentRecords} getRowKey={x=>x.id}
-        ariaLabel={tr('Payment records and supporting references','পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স')} testId="user1-document-table" mobileTestId="user1-document-cards" onViewRow={item=>setSelected(item)}
+        ariaLabel={tr('Payment records and supporting references','পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স')} testId="user1-document-table" mobileTestId="user1-document-cards" onViewRow={setSelected}
         cells={{...transactionCells,head:item=><><TransactionSummaryCell language={language} values={transactionHeads(item).length?transactionHeads(item):[item.title]} secondary={item.typeLabel??tr(...labels[item.kind])} reference={item.ref}/>{item.challan&&item.challan!==item.ref&&<p className="text-xs text-taxpay-muted break-all">{item.challan}</p>}</>}}/>
     </div>:sqlLoading?<p role="status" className="taxpay-table-state mt-4">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>:sqlLoadError?<div role="alert" className="taxpay-table-state mt-4">{tr('Recorded payments could not be verified.','সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')} <button type="button" className={action} onClick={retryRecordedPayments}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>:<p role="status" className="taxpay-table-state mt-4">{documentSearch?tr('No payment records match this search.','এই অনুসন্ধানে কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।'):tr('No recorded payment references for this assessment year.','এই করবর্ষে কোনো পেমেন্ট রেফারেন্স নেই।')}</p>}
     <TaxPayOfficeRegisterFooter shown={documentRecords.length} total={allDocumentRecords.length}
@@ -1030,7 +1030,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         ]}/>
       {correctionRecords.length?<div className="mt-4">
         <TaxPayTransactionGrid language={language} rows={correctionRecords} getRowKey={x=>x.id}
-        ariaLabel={tr('Correction and exception cases','সংশোধন ও ব্যতিক্রমের তালিকা')} testId="user1-correction-table" mobileTestId="user1-correction-cards" onViewRow={item=>setSelected(item)}
+        ariaLabel={tr('Correction and exception cases','সংশোধন ও ব্যতিক্রমের তালিকা')} testId="user1-correction-table" mobileTestId="user1-correction-cards" onViewRow={setSelected}
         cells={transactionCells}/>
       </div>:<p role="status" className="taxpay-table-state mt-4">{caseSearch||caseStatus!=='all'?tr('No cases match the selected filters.','নির্বাচিত ফিল্টারে কোনো বিষয় পাওয়া যায়নি।'):showIllustrativeRecords?tr('No unresolved or disputed records for this assessment year.','এই করবর্ষে কোনো অমীমাংসিত বা বিরোধপূর্ণ রেকর্ড নেই।'):tr('Correction register status unavailable.','সংশোধন রেজিস্টারের অবস্থা পাওয়া যাচ্ছে না।')}</p>}
       <TaxPayOfficeRegisterFooter shown={correctionRecords.length} total={allCorrectionRecords.length}

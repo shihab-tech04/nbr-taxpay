@@ -1,8 +1,9 @@
 import {expect, test} from '@playwright/test';
+import {openPublicInformationFromDefaultHome} from './public-default-shell';
 
 test('guest mobile uses the approved signed-in navigation geometry without exposing account features', async ({page}) => {
   await page.setViewportSize({width:375,height:812});
-  await page.goto('/?action=user_guide');
+  await openPublicInformationFromDefaultHome(page);
   const header=page.locator('.taxpay-public-mobile-navigation .citizen-header');
   await expect(header).toBeVisible();
   await expect(page.locator('.public-home-header')).toBeHidden();
@@ -79,7 +80,7 @@ test('guest mobile uses the approved signed-in navigation geometry without expos
 
 test('mobile guest shell shares signed-in compact-on-scroll behavior, without duplicate Pay controls',async ({page})=>{
   await page.setViewportSize({width:375,height:812});
-  await page.goto('/?action=user_guide');
+  await openPublicInformationFromDefaultHome(page);
   const header=page.locator('.taxpay-public-mobile-navigation .citizen-header');
   const corners=page.locator('.taxpay-public-mobile-navigation .citizen-corners');
   // Wait for the mounted header's scroll listener before triggering a large
@@ -114,7 +115,7 @@ test('mobile guest shell shares signed-in compact-on-scroll behavior, without du
 
 test('public mobile footer stays compact and the floating Pay action remains reachable',async({page})=>{
   await page.setViewportSize({width:375,height:812});
-  await page.goto('/?action=user_guide');
+  await openPublicInformationFromDefaultHome(page);
   // The public shell uses web fonts and a CMS hero. Let the final font metrics
   // settle before measuring the footer, then re-scroll after any resulting
   // document-height change. The geometry limits below remain unchanged.
@@ -205,7 +206,7 @@ test('426px scrolled mobile footer is one compact white row above the floating P
   // Resizing the desktop context to 426px is not equivalent to a mobile context.
   test.skip(!testInfo.project.name.startsWith('mobile-'),'Mobile footer geometry requires a mobile browser project');
   await page.setViewportSize({width:426,height:882});
-  await page.goto('/?action=user_guide&lang=en');
+  await openPublicInformationFromDefaultHome(page);
   const corners=page.locator('.taxpay-public-mobile-navigation .citizen-corners');
   const header=page.locator('.taxpay-public-mobile-navigation .citizen-header');
   const footer=page.locator('.public-footer');
@@ -265,7 +266,7 @@ test('426px scrolled mobile footer is one compact white row above the floating P
 
 test('320px Bengali public footer remains one row with accessible links',async({page})=>{
   await page.setViewportSize({width:320,height:700});
-  await page.goto('/?action=user_guide&lang=bn');
+  await openPublicInformationFromDefaultHome(page,'bn');
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   const footer=page.locator('.public-footer');
   const more=footer.locator('.public-footer__mobile-more > summary');
@@ -291,7 +292,7 @@ test('320px Bengali public footer remains one row with accessible links',async({
 
 test('mobile Pay Tax sheet stays bottom-fixed and grows with each existing choice',async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  await page.goto('/?action=user_guide');
+  await openPublicInformationFromDefaultHome(page);
   await page.getByRole('button',{name:'Pay — select payment type'}).click();
   const choice=page.getByRole('dialog',{name:'Pay Tax'});
   const bottom=async()=>{
@@ -325,7 +326,7 @@ test('mobile Pay Tax sheet stays bottom-fixed and grows with each existing choic
 
 test('mobile Help bottom sheet closes by Escape and backdrop without changing navigation',async({page})=>{
   await page.setViewportSize({width:375,height:812});
-  await page.goto('/?action=user_guide');
+  await openPublicInformationFromDefaultHome(page);
   const dock=page.getByRole('navigation',{name:'Mobile primary navigation'});
   await expect(dock).toBeVisible();
   const help=page.getByRole('button',{name:'Chat support'});
@@ -348,12 +349,19 @@ test('mobile Help bottom sheet closes by Escape and backdrop without changing na
 
 test('public desktop header is unchanged, with no mobile navigation duplication',async ({page})=>{
   await page.setViewportSize({width:1280,height:800});
-  await page.goto('/?action=user_guide');
+  await openPublicInformationFromDefaultHome(page);
   await expect(page.locator('.public-home-header')).toBeVisible();
   const desktopFooter=page.locator('.public-footer');
   await expect(desktopFooter.locator('.public-footer__mobile-actions')).toBeHidden();
   await expect(desktopFooter.getByRole('navigation',{name:'Footer navigation'})).toBeVisible();
-  await expect(page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
+  const header=page.locator('.public-home-header');
+  // The shared information header retains its new Home and User guide links;
+  // the default Home2 header remains independently checked by the helper.
+  await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home'})).toBeVisible();
+  await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
+  await expect(header.getByRole('link',{name:'Sohojkor home'})).toBeVisible();
+  await expect(header.getByRole('link',{name:'Login'})).toBeVisible();
+  await expect(header.getByRole('button',{name:'বাংলা'})).toBeVisible();
   await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toBeHidden();
   await expect(page.getByRole('navigation',{name:'Mobile primary navigation'})).toBeHidden();
   await expect(page.getByRole('button',{name:'Pay — select payment type'})).toBeHidden();

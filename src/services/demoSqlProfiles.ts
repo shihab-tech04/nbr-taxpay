@@ -116,7 +116,7 @@ const parseRecord = (raw: unknown, requestedId: DemoUserId): DemoSqlServiceRecor
     amountMinor,
     state: raw.record_state,
     participantRole: raw.participant_role,
-    relatedUserId: (raw.related_user_id as DemoUserId) ?? null,
+    relatedUserId: raw.related_user_id ?? null,
     recordedAt,
     simulationOnly: true,
   };

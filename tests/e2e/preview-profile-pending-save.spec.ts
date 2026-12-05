@@ -87,8 +87,10 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
   await home2Header.getByRole('button',{name:'ড্যাশবোর্ড',exact:true}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
-  await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
-  await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+  // A signed-in preview must enter its own dashboard directly, not the
+  // unsigned local review workspace; assert the account remains bound.
+  await expect(page.getByRole('heading',{name:'আপনার করের সারসংক্ষেপ',level:1,exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   const rail=page.locator('.taxpayer-reference-rail-bottom');
   const logout=rail.getByRole('button',{name:'লগআউট',exact:true});
   await logout.click();

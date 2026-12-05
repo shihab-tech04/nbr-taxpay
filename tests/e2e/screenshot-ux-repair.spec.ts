@@ -204,7 +204,12 @@ test('mobile bento retains separate travel tax and opens its approved payment mo
 
 test('mobile public Help entry clears the footer identity area',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile footer geometry');
-  await page.goto('/?action=user_guide');
+  await page.goto('/?action=landing');
+  const home2=page.getByTestId('home2-root');
+  await expect(home2).toBeVisible();
+  await expect(home2.getByTestId('home2-help-trigger')).toBeVisible();
+  await home2.getByTestId('home2-card-guide-action').click();
+  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(page.locator('.public-footer__identity')).toBeVisible();
   const help=await page.locator('.public-help-launch').boundingBox();

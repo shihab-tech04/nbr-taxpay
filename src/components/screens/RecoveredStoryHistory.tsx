@@ -116,7 +116,7 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
         onClick={()=>setRevision(v=>v+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>
     </div>:rows.length>0?<TaxPayTransactionGrid language={language} rows={rows} getRowKey={p=>p.id}
       ariaLabel={tr('Earlier payments','আগের পেমেন্ট')} testId="recovered-story-payments"
-      mobileTestId="recovered-story-payment-cards" onViewRow={p=>setSelected(p)}
+      mobileTestId="recovered-story-payment-cards" onViewRow={setSelected}
       cells={{
         head:p=>{const receipt=receiptFor(p);return <TransactionSummaryCell language={language} values={[...new Set(receipt?.allocationItems?.length?receipt.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):receipt?.items.map(a=>a.headNameEn)||[p.service.replaceAll('_',' ')])]} secondary={recordedActivityCategoryLabel(p.service,language)} reference={p.id}/>;},
         date:p=>{const receipt=receiptFor(p);return <div className="space-y-1"><time dateTime={p.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(p.createdAt))}</time><TransactionSummaryCell language={language} values={[...new Set(receipt?.allocationItems?.length?receipt.allocationItems.map(a=>a.assessmentYear):receipt&&receipt.paymentCategory!=='TRAVEL_TAX'?[receipt.assessmentYear]:[])]}/></div>;},

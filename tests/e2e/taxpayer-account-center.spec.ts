@@ -1,5 +1,6 @@
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
+import {openPublicInformationFromDefaultHome} from './public-default-shell';
 
 test('sample taxpayer can navigate a fictional profile and personal settings without impersonating a login',async({page},info)=>{
   test.skip(info.project.name!=='mobile-375','One end-to-end responsive sample journey');
@@ -83,16 +84,15 @@ test('a signed-in account returning to public home sees notification and profile
   await expect(home2).toBeVisible();
   await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
   await expect(home2.getByRole('banner').getByRole('button',{name:'Login',exact:true})).toHaveCount(0);
-  // Preserve explicit legacy review and the shared public account controls.
-  await page.goto('/?action=landing');
+  // Home2 intentionally shows Dashboard; the shared public information
+  // header retains the signed-in account tools.
+  await openPublicInformationFromDefaultHome(page);
   const header=page.locator('.public-home-header');
   await expect(header.getByRole('link',{name:'Login'})).toHaveCount(0);
   await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
   await expect(header.getByRole('button',{name:'Profile menu'})).toBeVisible();
-  const guideLink=header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'});
-  await expect(guideLink).toBeVisible();
-  await guideLink.click();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
+  await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
   await header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home'}).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
@@ -106,7 +106,7 @@ test('a signed-in account returning to public home sees notification and profile
   await profileMenu.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Taxpayer profile',level:1,exact:true})).toBeVisible();
 
-  await page.goto('/?action=landing');
+  await openPublicInformationFromDefaultHome(page);
   await header.getByRole('button',{name:'Profile menu'}).click();
   await profileMenu.getByRole('button',{name:'Logout'}).click();
   await expect(page).toHaveURL(/action=home-2/);
@@ -131,7 +131,7 @@ test('signed-in public mobile uses the existing private-style header, shared she
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   for(const width of [320,360,375,390]) {
     await page.setViewportSize({width,height:812});
-    await page.goto('/?action=landing');
+    await openPublicInformationFromDefaultHome(page);
     const header=page.locator('.taxpay-public-mobile-navigation .citizen-header');
     await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
     await expect(header.getByRole('button',{name:'Sohojkor home'})).toBeVisible();

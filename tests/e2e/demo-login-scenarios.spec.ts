@@ -35,7 +35,7 @@ for (const language of ['en','bn'] as const) {
 
    await otp.fill('111111');
    await submit.click();
-   await expect(dialog.getByRole('status')).toContainText(bn?'লগইন সফল হয়েছে':'Login successful.');
+   await expect(dialog.getByRole('status')).toContainText(bn?'লগইন সফল হয়েছে':'Login successful.');
    const workspace=page.getByTestId('user1-synthetic-workspace');
    await expect(workspace).toBeVisible();
    await expect(workspace).toHaveAttribute('data-dashboard-view','true');

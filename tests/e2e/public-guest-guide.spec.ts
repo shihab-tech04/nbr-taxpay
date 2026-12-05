@@ -100,7 +100,7 @@ test('Help Center typography and interactions remain usable at each viewport', a
   await expect(guide.getByRole('button', { name: 'Back to home' })).toHaveCount(0);
   const homeLink = (await page.locator('.public-home-brand').isVisible())
     ? page.locator('.public-home-brand')
-    : page.locator('.citizen-header__brand');
+    : page.locator('.taxpay-public-mobile-navigation .citizen-brand');
   await expect(homeLink).toBeVisible();
 
   const fontSizes = await guide.evaluate(element => {

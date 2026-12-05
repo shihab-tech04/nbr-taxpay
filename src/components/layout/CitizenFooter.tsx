@@ -27,8 +27,8 @@ export function CitizenFooter(){
   if(isPublic) return <footer className="public-footer no-print" aria-label={bn?'সহজকর ফুটার':'Sohojkor footer'}>
     <div className="public-footer__inner">
       <div className="public-footer__identity">
-        <a href={homeHref} onClick={goHome} className="block min-w-0"><SiteLogo className="public-footer__wordmark" alt={bn ? 'সহজকর' : 'Sohojkor'}/></a>
-        <p className="taxpay-type-micro">{bn?'আয়কর পরিশোধের তথ্য':'Income tax payment information'}</p>
+        <a href={homeHref} onClick={goHome} className="block min-w-0"><SiteLogo className="public-footer__wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/></a>
+        <p>{bn?'আয়কর পরিশোধের তথ্য':'Income tax payment information'}</p>
       </div>
       <nav className="public-footer__navs" aria-label={bn?'ফুটার নেভিগেশন':'Footer navigation'}>
         {publicFooterLinks()}
@@ -42,7 +42,7 @@ export function CitizenFooter(){
         </details>
       </div>
       <div className="public-footer__bottom">
-        <p className="taxpay-type-micro">{bn?'© ২০২৬ সহজকর':'© 2026 Sohojkor'}</p>
+        <p>{bn?'© ২০২৬ সহজকর':'© 2026 Sohojkor'}</p>
       </div>
     </div>
   </footer>;
@@ -55,7 +55,7 @@ export function CitizenFooter(){
   return <footer className={`citizen-footer no-print ${(currentRoute==='landing'||currentRoute==='home-2')?'citizen-footer--public':''}`} aria-label={bn?'সহজকর সহায়তা ও তথ্য':'Sohojkor support and information'}>
     <div className="citizen-footer__inner">
       <div className="citizen-footer__intro">
-        <div><a href={homeHref} onClick={goHome} className="block min-w-0"><SiteLogo className="citizen-footer__wordmark" alt={bn ? 'সহজকর' : 'Sohojkor'}/></a><p>{(currentRoute==='landing'||currentRoute==='home-2') ? (bn?'আয়কর পরিশোধের তথ্য':'Income tax payment information') : (bn?'কর পরিশোধ ওয়ার্কস্পেস':'Tax payment workspace')}</p></div>
+        <div><a href={homeHref} onClick={goHome} className="block min-w-0"><SiteLogo className="citizen-footer__wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/></a><p>{(currentRoute==='landing'||currentRoute==='home-2') ? (bn?'আয়কর পরিশোধের তথ্য':'Income tax payment information') : (bn?'কর পরিশোধ ওয়ার্কস্পেস':'Tax payment workspace')}</p></div>
       </div>
       <nav className="citizen-footer__links" aria-label={bn?'সহায়তা লিংক':'Support links'}>
         {links.filter(item=>!signedIn || item.route!=='user_guide').map(item=><button key={item.route} type="button" onClick={()=>navigate(item.route)}>

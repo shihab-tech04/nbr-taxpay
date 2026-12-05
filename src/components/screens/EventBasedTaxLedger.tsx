@@ -348,7 +348,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     {visible.length===0&&<p role="status" className="taxpay-table-state p-6 text-sm text-taxpay-muted">{financialPresentation&&type!=='payments'?t('No confirmed financial postings match the selected filters. Recorded payment activity remains available in Payment lifecycle.','নির্বাচিত ফিল্টারে নিশ্চিত আর্থিক পোস্টিং নেই। পেমেন্টের ধাপসমূহে নথিভুক্ত কার্যক্রম দেখা যাবে।'):t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</p>}
     {visible.length>0&&<TaxPayTransactionGrid language={language} rows={financialPresentation&&type!=='payments'?pageRows:visible} getRowKey={e=>e.id}
       testId={financialPresentation&&type!=='payments'?'financial-ledger-table':'event-ledger-table'} ariaLabel={financialPresentation&&type!=='payments'?t('Financial tax ledger','আর্থিক কর লেজার'):t('Tax event ledger','কর ঘটনার লেজার')}
-      onViewRow={row=>setSelected(row)} cells={{
+      onViewRow={setSelected} cells={{
         head:e=><div className="space-y-1"><TransactionSummaryCell language={language} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara,'source-section'):''].filter(Boolean).join(' · ')}/><p className="text-xs text-taxpay-muted">{e.title}</p><p className="text-xs text-taxpay-muted break-all">{e.reference}</p></div>,
         date:e=><div className="space-y-1"><LedgerDateTime value={e.occurredAt} language={language}/><p className="text-xs text-taxpay-muted">{e.assessmentYear||unavailable(language)}</p></div>,
         by:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).by}/>,

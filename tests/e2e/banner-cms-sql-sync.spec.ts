@@ -491,11 +491,12 @@ test('Slider 2 pauses during the existing Other Tax modal', async ({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.route('**/rest/v1/taxpay_site_banners**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(banners)}));
   await page.goto('/?action=home-2&lang=en');
-  const frame=page.getByTestId('slider2').getByRole('region');
+  const frame=page.getByTestId('slider2').getByRole('region',{includeHidden:true});
   await expect(frame.getByTestId('home2-pay')).toHaveText('Start tax payment');
   await expect(frame).toHaveAttribute('data-paused','false');
   await page.getByTestId('home2-other').click();
   await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByTestId('slider2').getByRole('region')).toHaveCount(0);
   await expect(frame).toHaveAttribute('data-paused','true');
   const index=await frame.getAttribute('data-active-slide');
   await page.clock.fastForward(17000);
