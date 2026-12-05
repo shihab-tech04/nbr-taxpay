@@ -36,7 +36,7 @@ begin
  if current_user <> 'service_role' then
    raise exception 'Server mediation required.' using errcode='42501';
  end if;
- if p_submission_key is null or p_category not in ('payment','reference','security')
+ if p_submission_key is null or p_category is null or p_category not in ('payment','reference','security')
     or v_details is null or char_length(v_details) not between 10 and 500
     or p_source_hash is null or p_source_hash !~ '^[a-f0-9]{64}$' then
    raise exception 'Invalid support submission.' using errcode='22023';

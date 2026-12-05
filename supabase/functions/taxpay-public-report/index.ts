@@ -34,12 +34,17 @@ Deno.serve(async request=>{
  const fingerprintKey=dedicatedPepper&&dedicatedPepper.length>=32?dedicatedPepper:key;
  if(!url||!key||!fingerprintKey||fingerprintKey.length<32)
    return respond(origin,{error:'Reporting temporarily unavailable.'},503);
- let body:Record<string,unknown>;
- try {body=await request.json();}catch{return respond(origin,{error:'Invalid request.'},400);}
+ let parsed:unknown;
+ try {parsed=await request.json();}catch{return respond(origin,{error:'Invalid request.'},400);}
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))
+   return respond(origin,{error:'Invalid request.'},400);
+ const body=parsed as Record<string,unknown>;
+ if(body.action!==undefined&&body.action!=='submit'&&body.action!=='status')
+   return respond(origin,{error:'Invalid request.'},400);
  const category=body.category;
  const details=typeof body.details==='string'?body.details.trim():'';
  const submissionKey=body.submissionKey;
- if(body.action!=='status' && (!['payment','reference','security'].includes(String(category))
+ if(body.action!=='status' && ((typeof category!=='string'||!['payment','reference','security'].includes(category))
     ||details.length<10||details.length>500||typeof submissionKey!=='string'
     ||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionKey)))
    return respond(origin,{error:'Check the issue details and retry.'},400);
@@ -67,6 +72,7 @@ Deno.serve(async request=>{
  });
  if(error){
    if(error.code==='P0001') return respond(origin,{error:'Too many reports. Retry later.'},429);
+   if(error.code==='22023') return respond(origin,{error:'Check the issue details and retry.'},400);
    return respond(origin,{error:'Report not sent. Please retry.'},503);
  }
  return respond(origin,{reference:data.reference,status:data.status},201);
