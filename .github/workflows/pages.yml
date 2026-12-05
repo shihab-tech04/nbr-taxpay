@@ -75,6 +75,8 @@ jobs:
   compile:
     name: Compile, typecheck, domain and production bundle
     needs: preflight
+    outputs:
+      published_manifest: ${{ steps.published-manifest.outputs.manifest }}
     if: (github.event_name != 'pull_request' || github.event.pull_request.draft != true || github.event.pull_request.base.ref != 'main' || startsWith(github.head_ref, 'ws5/')) && (needs.preflight.outputs.mode != 'reuse')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -157,6 +159,17 @@ jobs:
           echo 'PASS: public Pages build has approved publishable-only review endpoint; no privileged key shipped'
       - name: Verify actual production bundle blocks unauthenticated taxpayer/sample routes
         run: npx playwright test --config playwright.production.config.ts
+      - name: Capture exact Pages HTML and referenced asset digests
+        id: published-manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          mapfile -t assets < <(grep -oE '/nbr-taxpay/assets/[A-Za-z0-9_.-]+\.(js|css)' index.html | sed 's|^/nbr-taxpay/||' | sort -u)
+          test "${#assets[@]}" -gt 0
+          printf '%s\n' "${assets[@]}" | grep -qE '\.js$'
+          manifest=$(sha256sum index.html "${assets[@]}" | base64 -w0)
+          printf 'manifest=%s\n' "$manifest" >> "$GITHUB_OUTPUT"
       - name: Stamp reviewed PR bundle provenance
         if: github.event_name == 'pull_request'
         env:
@@ -832,6 +845,8 @@ jobs:
   reuse-reviewed-build:
     name: Reuse exact-source verified PR bundle
     needs: preflight
+    outputs:
+      published_manifest: ${{ steps.published-manifest.outputs.manifest }}
     if: (github.event_name != 'pull_request' || github.event.pull_request.draft != true || github.event.pull_request.base.ref != 'main' || startsWith(github.head_ref, 'ws5/')) && (needs.preflight.outputs.mode == 'reuse')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -876,6 +891,17 @@ jobs:
           echo 'PASS: reviewed artifact safety and exact tree verified'
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
+      - name: Capture exact Pages HTML and referenced asset digests
+        id: published-manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          mapfile -t assets < <(grep -oE '/nbr-taxpay/assets/[A-Za-z0-9_.-]+\.(js|css)' index.html | sed 's|^/nbr-taxpay/||' | sort -u)
+          test "${#assets[@]}" -gt 0
+          printf '%s\n' "${assets[@]}" | grep -qE '\.js$'
+          manifest=$(sha256sum index.html "${assets[@]}" | base64 -w0)
+          printf 'manifest=%s\n' "$manifest" >> "$GITHUB_OUTPUT"
       - name: Upload exact-source reviewed Pages bundle
         uses: actions/upload-pages-artifact@v5
         with:
@@ -978,7 +1004,7 @@ jobs:
   deploy:
     name: Publish verified static build
     if: always() && needs.verification-gate.result == 'success' && needs.main-sql-gate.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    needs: [verification-gate, main-sql-gate]
+    needs: [verification-gate, main-sql-gate, compile, reuse-reviewed-build]
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -1054,6 +1080,47 @@ jobs:
             sleep 10
           done
           echo "FAIL: public Pages HTML could not be verified" >&2
+          exit 1
+
+      - name: Verify exact published HTML and entry assets against tested build
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_MANIFEST: ${{ needs.compile.outputs.published_manifest || needs.reuse-reviewed-build.outputs.published_manifest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PAGE_URL" = 'https://shihab-tech04.github.io/nbr-taxpay/' || test "$PAGE_URL" = 'https://shihab-tech04.github.io/nbr-taxpay'
+          test -n "$EXPECTED_MANIFEST"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          printf '%s' "$EXPECTED_MANIFEST" | base64 -d > "$work/manifest"
+          test -s "$work/manifest"
+          if grep -vE '^[a-f0-9]{64}  (index\.html|assets/[A-Za-z0-9_.-]+\.(js|css))$' "$work/manifest"; then
+            echo 'FAIL: invalid release manifest' >&2
+            exit 1
+          fi
+          grep -qE '  index\.html$' "$work/manifest"
+          grep -qE '  assets/[^/]+\.js$' "$work/manifest"
+          mkdir "$work/assets"
+          cd "$work"
+          for attempt in {1..6}; do
+            complete=true
+            while read -r digest path; do
+              target="$path"
+              if [ "$path" = index.html ]; then target=''; fi
+              if ! curl --fail --silent --show-error --compressed --max-time 20 -H 'Cache-Control: no-cache' "${PAGE_URL%/}/$target" -o "$path"; then
+                complete=false
+                break
+              fi
+            done < manifest
+            if [ "$complete" = true ] && sha256sum --strict -c manifest; then
+              echo "PASS: deployed HTML and referenced entry assets match exact tested bundle for $GITHUB_SHA"
+              exit 0
+            fi
+            echo "Published bundle not yet matched (attempt $attempt of 6)"
+            sleep 10
+          done
+          echo 'FAIL: served bundle differs from accepted build' >&2
           exit 1
 
       - name: Check out source for deployed signed-out browser verification
