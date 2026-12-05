@@ -338,6 +338,28 @@ BEGIN
    IF SQLERRM NOT IN ('INVALID_OFFICE_CORRECTION_ALLOCATION','OFFICE_CORRECTION_STALE_VALUES','CORRECTION_NO_CHANGE','OFFICE_INITIATION_CONFLICT','INVALID_OFFICE_INITIATION') THEN RAISE; END IF;
   END;
  END LOOP;
+ -- Independently change circle and tax head, preserving exact source and other fields.
+ FOR bad IN SELECT * FROM (VALUES
+   (jsonb_build_object('id','90000000-0000-4000-8000-000000000084','field','proposedCircle','value','Circle B')),
+   (jsonb_build_object('id','90000000-0000-4000-8000-000000000085','field','proposedHeadCode','value','HEAD-B'))
+ ) q(value) LOOP
+  cmd:=jsonb_set(cmd,'{typedCorrection,proposedAY}','"2025-2026"'::jsonb);
+  cmd:=jsonb_set(cmd,'{typedCorrection,proposedCircle}','"Circle A"'::jsonb);
+  cmd:=jsonb_set(cmd,'{typedCorrection,proposedHeadCode}','"HEAD-A"'::jsonb);
+  cmd:=jsonb_set(cmd,ARRAY['typedCorrection',bad->>'field'],bad->'value')
+     || jsonb_build_object('messageId',bad->>'id','requestId',bad->>'id');
+  got:=public.taxpay_demo_correction_office_initiation(cmd);
+  again:=public.taxpay_demo_correction_office_initiation(cmd);
+  IF got IS DISTINCT FROM again OR got->>'reviewState' IS DISTINCT FROM 'APPROVED'
+    OR got#>>'{appliedCorrection,assessmentYear}' IS DISTINCT FROM '2025-2026'
+    OR got#>>'{appliedCorrection,paymentId}' IS DISTINCT FROM '90000000-0000-4000-8000-000000000082'
+    OR got#>>'{appliedCorrection,allocationId}' IS DISTINCT FROM 'typed-owner-line'
+    OR got#>>'{appliedCorrection,decisionMessageId}' IS DISTINCT FROM bad->>'id'
+    OR got#>>'{appliedCorrection,circle}' IS DISTINCT FROM cmd#>>'{typedCorrection,proposedCircle}'
+    OR got#>>'{appliedCorrection,headCode}' IS DISTINCT FROM cmd#>>'{typedCorrection,proposedHeadCode}'
+    THEN RAISE EXCEPTION 'Independent typed correction projection/replay mismatch: %',bad->>'field'; END IF;
+ END LOOP;
+ RAISE NOTICE 'SQL09_SQL10_SQL11_TYPED_PREVIEW_FIELD_REPLAY_PASS';
 END;
 $typed_initiation$;
 RESET ROLE;

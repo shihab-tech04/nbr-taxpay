@@ -351,6 +351,24 @@ begin
             raise exception 'CROSS_ACCOUNT_NOTICE_STATE';
           exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
         end loop;
+        -- Invalid inputs must fail without altering the complete owner read model.
+        n_after:=public.taxpay_demo_correction_notices(first_hash,100,0);
+        begin
+          perform public.taxpay_demo_correction_notice_set_read(first_hash,eid,null);
+          raise exception 'NULL_NOTICE_STATE_ACCEPTED';
+        exception when others then if sqlerrm<>'INVALID_CORRECTION_NOTICE_STATE' then raise; end if; end;
+        begin
+          perform public.taxpay_demo_correction_notice_set_read(first_hash,null,true);
+          raise exception 'NULL_NOTICE_ID_ACCEPTED';
+        exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
+        begin
+          perform public.taxpay_demo_correction_notice_set_read('invalid',eid,true);
+          raise exception 'INVALID_NOTICE_CAPABILITY_ACCEPTED';
+        exception when others then if sqlerrm<>'INVALID_PROFILE_CAPABILITY' then raise; end if; end;
+        if public.taxpay_demo_correction_notices(first_hash,100,0) is distinct from n_after then
+          raise exception 'Rejected notice mutations changed owner state';
+        end if;
+        raise notice 'SQL01_NOTICE_INVALID_INPUT_AND_IMMUTABILITY_PASS';
         if has_function_privilege('anon','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE')
            or has_function_privilege('authenticated','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE')
            or not has_function_privilege('service_role','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE') then
