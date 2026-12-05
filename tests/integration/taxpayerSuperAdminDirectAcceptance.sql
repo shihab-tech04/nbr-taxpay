@@ -461,11 +461,14 @@ BEGIN
  again:=public.taxpay_demo_correction_office_initiation(cmd);
  IF got IS DISTINCT FROM again OR got->>'reviewState' IS DISTINCT FROM 'APPROVED'
    OR got#>>'{appliedCorrection,assessmentYear}' IS DISTINCT FROM '2026-2027' THEN RAISE EXCEPTION 'Typed Office source readback/replay mismatch'; END IF;
+ BEGIN
+  PERFORM public.taxpay_demo_correction_office_initiation(jsonb_set(cmd,'{typedCorrection,proposedAY}','"2026-2030"'::jsonb));
+  RAISE EXCEPTION 'TEST_UNEXPECTED_TYPED_NONCONSECUTIVE_YEAR';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'INVALID_OFFICE_TYPED_CORRECTION' THEN RAISE; END IF; END;
  FOR bad IN SELECT * FROM (VALUES
    (jsonb_set(cmd,'{typedCorrection,allocationId}','"wrong"'::jsonb)),
    (jsonb_set(cmd,'{typedCorrection,currentAY}','"2024-2025"'::jsonb)),
    (jsonb_set(cmd,'{typedCorrection,proposedAY}','"2025-26"'::jsonb)),
-   (jsonb_set(cmd,'{typedCorrection,proposedAY}','"2026-2030"'::jsonb)),
    (jsonb_set(cmd,'{typedCorrection,proposedAY}','"2027-2028"'::jsonb)),
    (cmd||'{"sourceProject":"original"}'::jsonb),
    (cmd||'{"officerRole":"MAKER"}'::jsonb)
