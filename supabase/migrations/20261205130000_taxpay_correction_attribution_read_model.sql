@@ -152,6 +152,7 @@ REVOKE ALL ON FUNCTION taxpay_guest_private.g04_correction_attributions(uuid,jso
 -- Guard every replacement and retain function owner, ACL and security metadata.
 DO $routes$
 DECLARE v_sig text; v_old text; v_new text; v_sql text; v_next text; v_oid regprocedure; v_before jsonb; v_after jsonb;
+ v_match_old text; v_match_new text; v_alt_old text; v_alt_new text; v_match_count integer;
 BEGIN
  FOR v_sig,v_old,v_new IN SELECT * FROM (VALUES
  ('taxpay_guest_private.recipient_certificate_projection(text,jsonb)',
@@ -184,12 +185,31 @@ BEGIN
  ) r(sig,old_text,new_text)
  LOOP
   v_oid:=v_sig::regprocedure; v_sql:=pg_get_functiondef(v_oid);
-  IF length(v_sql)-length(replace(v_sql,v_old,''))<>length(v_old) THEN
+  v_match_count := (length(v_sql)-length(replace(v_sql,v_old,'')))/length(v_old);
+  IF v_match_count = 1 THEN
+    v_match_old := v_old; v_match_new := v_new;
+  ELSIF v_sig = 'public.taxpay_demo_story1_history_page(text,text,timestamptz,uuid,integer)'
+        AND v_match_count = 0 THEN
+    -- Only this known hosted function has a verified historical blank line.
+    -- Require exactly one transformation point in each guard before deriving
+    -- the matching two-newline source and destination anchors.
+    IF length(v_old)-length(replace(v_old,chr(10)||'    from (',''))<>length(chr(10)||'    from (')
+       OR length(v_new)-length(replace(v_new,chr(10)||'    from (',''))<>length(chr(10)||'    from (') THEN
+      RAISE EXCEPTION 'G04_READ_MODEL_BASELINE_MISMATCH: %',v_sig;
+    END IF;
+    v_alt_old := replace(v_old,chr(10)||'    from (',chr(10)||chr(10)||'    from (');
+    v_alt_new := replace(v_new,chr(10)||'    from (',chr(10)||chr(10)||'    from (');
+    v_match_count := (length(v_sql)-length(replace(v_sql,v_alt_old,'')))/length(v_alt_old);
+    IF v_match_count <> 1 THEN
+      RAISE EXCEPTION 'G04_READ_MODEL_BASELINE_MISMATCH: %',v_sig;
+    END IF;
+    v_match_old := v_alt_old; v_match_new := v_alt_new;
+  ELSE
     RAISE EXCEPTION 'G04_READ_MODEL_BASELINE_MISMATCH: %',v_sig;
   END IF;
   SELECT jsonb_build_object('owner',proowner,'acl',proacl::text,'security',prosecdef,'volatility',provolatile,'config',proconfig)
     INTO v_before FROM pg_proc WHERE oid=v_oid;
-  v_next:=replace(v_sql,v_old,v_new); EXECUTE v_next;
+  v_next:=replace(v_sql,v_match_old,v_match_new); EXECUTE v_next;
   SELECT jsonb_build_object('owner',proowner,'acl',proacl::text,'security',prosecdef,'volatility',provolatile,'config',proconfig)
     INTO v_after FROM pg_proc WHERE oid=v_oid;
   IF v_before IS DISTINCT FROM v_after OR pg_get_functiondef(v_oid) IS DISTINCT FROM v_next THEN
