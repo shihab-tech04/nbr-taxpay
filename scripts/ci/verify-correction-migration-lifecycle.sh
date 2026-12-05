@@ -42,7 +42,7 @@ SELECT jsonb_build_array(n.nspname,p.proname,pg_get_function_identity_arguments(
  CASE WHEN p.oid='public.taxpay_demo_story1_history_page(text,text,timestamptz,uuid,integer)'::regprocedure
       THEN replace(pg_get_functiondef(p.oid),
         'order by p.created_at desc,p.id desc)'||chr(10)||chr(10)||'    from (',
-        'order by p.created_at desc,p.id desc)'||chr(10)||'    from ('))
+        'order by p.created_at desc,p.id desc)'||chr(10)||'    from (')
       ELSE pg_get_functiondef(p.oid) END)::text
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
 WHERE (n.nspname,p.proname) IN (
