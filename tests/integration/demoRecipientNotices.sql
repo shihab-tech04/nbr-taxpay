@@ -14,6 +14,7 @@ DECLARE
   before_story_notices bigint; denied boolean;
   g04_key uuid; g04_id uuid; g04_payload jsonb; g04_line jsonb; g04_alloc jsonb; g04_item jsonb;
   g04_group jsonb; g04_selected jsonb; g04_other jsonb; g04_before jsonb; g04_event text; g04_event_other text;
+  g04_case jsonb; g04_command jsonb; g04_corrected jsonb; g04_readback jsonb; g04_msg uuid; g04_credit_count bigint;
   invalid_case text; bad_payload jsonb; v_bad_key uuid;
 BEGIN
   IF has_function_privilege('anon',
@@ -330,6 +331,56 @@ BEGIN
   IF (SELECT data FROM demo_payment.story_payments WHERE id=g04_id) IS DISTINCT FROM g04_before
   THEN RAISE EXCEPTION 'G04_CERTIFICATE_CHANGED_IMMUTABLE_SOURCE'; END IF;
   RAISE NOTICE 'G04_GROUPED_AUTH_CERTIFICATE_PASS';
+
+  -- G04 corrected certificate and ledger readback through existing authorized
+  -- RPCs; use the real demo intake and signed-service receiver, never fabricate
+  -- an applied correction. Retain immutable source and financial evidence.
+  SELECT count(*) INTO g04_credit_count FROM public.taxpay_external_credit_postings;
+  g04_case:=public.taxpay_demo_correction_save(payer_hash,g04_id,gen_random_uuid(),
+    jsonb_build_object('allocationIndex',2,'allocationId','g04-last','proposedAY','2026-27',
+      'proposedCircle','Circle B','proposedHeadCode','64','reason','Disposable G04 exact attribution correction'));
+  g04_msg:=gen_random_uuid();
+  g04_command:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL',
+    'messageId',g04_msg,'requestId',g04_case->>'id','officerUid','a05f8fc6-a134-4a43-9b94-54881d858783',
+    'officerRole','SUPER_ADMIN','action','APPROVE','idempotencyKey',g04_msg,'reason','Verified exact disposable allocation',
+    'expectedReviewState','PENDING_OFFICER','occurredAt',now(),'sourceProject','v2','simulationOnly',true,'caseKind','CORRECTION_REVIEW');
+  IF public.taxpay_demo_received_payment_certificate(recipient2_hash,g04_id) IS DISTINCT FROM g04_group
+  THEN RAISE EXCEPTION 'G04_PENDING_CORRECTION_CHANGED_CERTIFICATE'; END IF;
+  SET LOCAL ROLE service_role;
+  IF public.taxpay_demo_correction_office_decision(g04_command)->>'reviewState' IS DISTINCT FROM 'APPROVED'
+     OR public.taxpay_demo_correction_office_decision(g04_command)->>'reviewState' IS DISTINCT FROM 'APPROVED'
+  THEN RAISE EXCEPTION 'G04_CORRECTION_DECISION_FAILED'; END IF;
+  RESET ROLE;
+  g04_corrected:=public.taxpay_demo_received_payment_certificate(recipient2_hash,g04_id);
+  IF g04_corrected-'correctionAttributions' IS DISTINCT FROM g04_group
+    OR jsonb_array_length(g04_corrected->'correctionAttributions') IS DISTINCT FROM 1
+    OR g04_corrected#>>'{correctionAttributions,0,allocationId}' IS DISTINCT FROM 'g04-last'
+    OR g04_corrected#>>'{correctionAttributions,0,amountMinor}' IS DISTINCT FROM '1'
+    OR g04_corrected#>>'{correctionAttributions,0,originalAttribution,assessmentYear}' IS DISTINCT FROM '2025-26'
+    OR g04_corrected#>>'{correctionAttributions,0,correctedAttribution,assessmentYear}' IS DISTINCT FROM '2026-27'
+    OR g04_corrected#>>'{correctionAttributions,0,correctedAttribution,circle}' IS DISTINCT FROM 'Circle B'
+    OR g04_corrected#>>'{correctionAttributions,0,correctedAttribution,headCode}' IS DISTINCT FROM '64'
+    OR g04_corrected#>>'{correctionAttributions,0,decisions,0,decisionMessageId}' IS DISTINCT FROM g04_msg::text
+    OR g04_corrected#>'{correctionAttributions,0,financialEffectMinor}' IS DISTINCT FROM 'null'::jsonb
+    OR public.taxpay_demo_received_payment_certificate(recipient3_hash,g04_id) IS DISTINCT FROM g04_other
+  THEN RAISE EXCEPTION 'G04_CORRECTED_CERTIFICATE_SCOPE_OR_PROVENANCE_FAILED'; END IF;
+  g04_readback:=public.taxpay_demo_story1_reference_payment(payer_hash,'SIM-'||g04_key::text);
+  IF g04_readback->'correctionAttributions' IS DISTINCT FROM g04_corrected->'correctionAttributions'
+     OR public.taxpay_demo_story1_session_payment(payer_hash,g04_id)->'correctionAttributions'
+        IS DISTINCT FROM g04_corrected->'correctionAttributions'
+     OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(public.taxpay_demo_story1_history_page(payer_hash,'payer')) x
+       WHERE x->>'transactionId'=g04_id::text AND x->'correctionAttributions'=g04_corrected->'correctionAttributions')
+     OR (SELECT count(*) FROM public.taxpay_external_credit_postings)<>g04_credit_count
+     OR (SELECT data FROM demo_payment.story_payments WHERE id=g04_id) IS DISTINCT FROM g04_before
+  THEN RAISE EXCEPTION 'G04_CORRECTED_LEDGER_READBACK_OR_IMMUTABILITY_FAILED'; END IF;
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000011',true);
+  SET LOCAL ROLE authenticated;
+  IF public.taxpay_account_received_payment_certificate(g04_id) IS DISTINCT FROM g04_corrected
+  THEN RAISE EXCEPTION 'G04_CORRECTED_AUTH_CERTIFICATE_SCOPE_MISMATCH'; END IF;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claim.sub','',true);
+  RAISE NOTICE 'G04_CORRECTED_CERTIFICATE_LEDGER_READBACK_PASS';
+
     RAISE EXCEPTION USING ERRCODE='Z0101', MESSAGE='M01_CERTIFICATE_FIXTURE_ROLLBACK';
   EXCEPTION WHEN SQLSTATE 'Z0101' THEN
     IF SQLERRM<>'M01_CERTIFICATE_FIXTURE_ROLLBACK' THEN RAISE; END IF;
