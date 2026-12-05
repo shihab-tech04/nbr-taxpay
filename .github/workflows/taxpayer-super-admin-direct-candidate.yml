@@ -10,6 +10,7 @@ on:
       - 'supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql'
       - 'supabase/migrations/20261205124500_taxpay_authenticated_typed_office_initiation.sql'
       - 'supabase/migrations/20261205125000_taxpay_authenticated_correction_intake_replay.sql'
+      - 'supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql'
       - 'tests/integration/taxpayerAuthenticatedTypedOfficeInitiation.sql'
       - 'scripts/ci/verify-correction-migration-lifecycle.sh'
       - '.github/workflows/taxpayer-super-admin-direct-candidate.yml'

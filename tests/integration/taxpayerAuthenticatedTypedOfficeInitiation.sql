@@ -58,6 +58,7 @@ BEGIN
   (jsonb_set(c,'{typedCorrection,allocationIndex}','1'::jsonb),'INVALID_OFFICE_CORRECTION_ALLOCATION'),
   (jsonb_set(c,'{typedCorrection,currentCircle}','"stale"'::jsonb),'OFFICE_CORRECTION_STALE_VALUES'),
   (jsonb_set(c,'{typedCorrection,proposedAY}','"bad year"'::jsonb),'INVALID_OFFICE_TYPED_CORRECTION'),
+  (jsonb_set(c,'{typedCorrection,proposedAY}','"2026-2030"'::jsonb),'INVALID_OFFICE_TYPED_CORRECTION'),
   (jsonb_set(c,'{typedCorrection}',c->'typedCorrection'||'{"proposedAY":"2025-26","proposedCircle":"Circle A","proposedHeadCode":"HEAD-A"}'::jsonb),'CORRECTION_NO_CHANGE')
  ) q(command,err) LOOP
   BEGIN

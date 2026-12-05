@@ -253,6 +253,7 @@ WITH inserted AS (
   ('Head','PAYMENT_HEAD','HEAD-A','HEAD-B'),
   ('Stale','CIRCLE','Wrong Circle','Circle C'),
   ('Invalid year','ASSESSMENT_YEAR','2025-2026','invalid'),
+  ('Nonconsecutive year','ASSESSMENT_YEAR','2025-2026','2026-2030'),
   ('Equivalent year','ASSESSMENT_YEAR','2025-2026','2025-26')
  ) q(label,kind,old_value,new_value)
  RETURNING inquiry_id,reason
@@ -260,6 +261,7 @@ WITH inserted AS (
 INSERT INTO g02_projection_cases SELECT inquiry_id,substring(reason from length('Disposable exact projection: ')+1),
  CASE reason WHEN 'Disposable exact projection: Stale' THEN 'CORRECTION_STALE_VALUES'
  WHEN 'Disposable exact projection: Invalid year' THEN 'INVALID_CORRECTION_REQUEST'
+ WHEN 'Disposable exact projection: Nonconsecutive year' THEN 'INVALID_CORRECTION_REQUEST'
  WHEN 'Disposable exact projection: Equivalent year' THEN 'CORRECTION_NO_CHANGE' END,
  CASE WHEN reason='Disposable exact projection: AY' THEN '2026-2027' ELSE '2025-2026' END,
  CASE WHEN reason='Disposable exact projection: Circle' THEN 'Circle B' ELSE 'Circle A' END,
@@ -429,6 +431,7 @@ BEGIN
    (jsonb_set(cmd,'{typedCorrection,allocationId}','"wrong"'::jsonb)),
    (jsonb_set(cmd,'{typedCorrection,currentAY}','"2024-2025"'::jsonb)),
    (jsonb_set(cmd,'{typedCorrection,proposedAY}','"2025-26"'::jsonb)),
+   (jsonb_set(cmd,'{typedCorrection,proposedAY}','"2026-2030"'::jsonb)),
    (jsonb_set(cmd,'{typedCorrection,proposedAY}','"2027-2028"'::jsonb)),
    (cmd||'{"sourceProject":"original"}'::jsonb),
    (cmd||'{"officerRole":"MAKER"}'::jsonb)
