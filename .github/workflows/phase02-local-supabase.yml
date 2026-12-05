@@ -744,6 +744,15 @@ jobs:
           # Recover signed source-provenance acceptance from #1069; use the exact paired Office source above.
           WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" node tests/integration/ws3StoryMirrorProofHttp.mjs
           WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS3_TEST_TAXPAY_SOURCE=v2 node tests/integration/ws3StoryMirrorProofHttp.mjs
+          # Also exercise the actual recovered Office provenance receiver, preserving baseline compatibility.
+          PROVENANCE_OFFICE_DIR="$RUNNER_TEMP/ws06-provenance-office"
+          PROVENANCE_OFFICE_SHA="f2ae3a9dfd606f94d81f77ff7851284f865b21c2"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$PROVENANCE_OFFICE_DIR"
+          git -C "$PROVENANCE_OFFICE_DIR" fetch --depth 1 origin "$PROVENANCE_OFFICE_SHA"
+          git -C "$PROVENANCE_OFFICE_DIR" checkout --detach "$PROVENANCE_OFFICE_SHA"
+          test "$(git -C "$PROVENANCE_OFFICE_DIR" rev-parse HEAD)" = "$PROVENANCE_OFFICE_SHA"
+          WS3_OFFICE_SOURCE="$PROVENANCE_OFFICE_DIR" node tests/integration/ws3StoryMirrorProofHttp.mjs
+          WS3_OFFICE_SOURCE="$PROVENANCE_OFFICE_DIR" WS3_TEST_TAXPAY_SOURCE=v2 node tests/integration/ws3StoryMirrorProofHttp.mjs
           echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 
