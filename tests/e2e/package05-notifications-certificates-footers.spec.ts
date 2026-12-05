@@ -279,7 +279,20 @@ for (const language of ['en', 'bn'] as const) {
       const send = (data: unknown) =>
         route.fulfill({ json: { success: true, simulationOnly: true, data } });
       if (url.pathname.endsWith('/corrections/notices')) {
-        return send({ items: [], unreadCount: 0 });
+        return send({
+          items: [
+            {
+              eventId: 'corr-notice-1',
+              requestId: '00000000-0000-4000-8000-00000000c101',
+              code: 'SUBMITTED',
+              reference: 'REF-7001',
+              detail: null,
+              isRead: false,
+              createdAt,
+            },
+          ],
+          unreadCount: 3,
+        });
       }
       if (url.pathname.endsWith('/corrections')) {
         if (route.request().method() === 'POST') {
@@ -340,10 +353,21 @@ for (const language of ['en', 'bn'] as const) {
 
     // 2. F01: ReceivedPaymentCardsModal opens with 5 compact cards, no bottom Close button,
     // and right-aligned card actions (Report payment secondary left of View certificate primary, fontSize >= 14).
+    // Also verify correction-notice unread badge stays >= 14px and scoped to correctionNotices (3, never card count 5).
     const cardList = page.getByTestId('received-payment-card-list');
     await expect(cardList).toBeVisible();
     const cards = cardList.getByTestId('received-payment-card');
     await expect(cards).toHaveCount(5);
+    const bellBadge = isMobile
+      ? page.locator('.citizen-header__notification span')
+      : page.locator('.taxpayer-reference-links button').nth(5).locator('span').last();
+    await expect(bellBadge).toHaveText('3');
+    const bellBadgeFont = await bellBadge.evaluate(el => parseFloat(window.getComputedStyle(el).fontSize));
+    expect(bellBadgeFont).toBeGreaterThanOrEqual(14);
+    if (isMobile) {
+      const bellOverflow = await page.locator('.citizen-header__notification').evaluate(el => el.scrollWidth - el.clientWidth);
+      expect(bellOverflow).toBeLessThanOrEqual(2);
+    }
 
     const cardsModal = page.getByRole('dialog').filter({ has: cardList });
     await expect(cardsModal.locator('.taxpay-modal__footer')).toHaveCount(0);
@@ -419,6 +443,9 @@ for (const language of ['en', 'bn'] as const) {
     const pdfBytes = Buffer.concat(chunks);
     expect(pdfBytes.subarray(0, 5).toString('utf8')).toBe('%PDF-');
     expect(pdfBytes.length).toBeGreaterThan(1000);
+    const pdfText = pdfBytes.toString('latin1');
+    const mediaBoxes = pdfText.match(/\/MediaBox\s*\[[^\]]+\]/g) ?? [];
+    expect(mediaBoxes.some(box => /\[\s*0\s+0\s+595\.2[78]\d*\s+841\.8[89]\d*\s*\]/.test(box))).toBe(true);
 
     // Return to card list via Back button and verify focus returns to Card 1 View certificate
     await certDialog.getByRole('button', { name: tr('Back', 'ফিরে যান'), exact: true }).click();
@@ -484,15 +511,25 @@ for (const language of ['en', 'bn'] as const) {
     await reportFooterRow.getByRole('button', { name: tr('Close', 'বন্ধ করুন'), exact: true }).click();
     await expect(reportDialog).toHaveCount(0);
 
-    // 6b. AuthorizationRequestPopup Apply for correction -> multi-allocation picker -> Continue routes connected preview accounts via secure_workspace?returnTo=corrections
+    // 6b. AuthorizationRequestPopup Apply for correction -> multi-allocation picker -> Continue routes connected preview accounts via secure_workspace?returnTo=corrections with exact targetAllocationId queued
     await firstCard.getByRole('button', { name: tr('View certificate', 'সনদ দেখুন'), exact: true }).click();
     await expect(certDialog).toBeVisible();
     await certFooterRow.getByRole('button', { name: tr('Apply for correction', 'সংশোধনের আবেদন'), exact: true }).click();
     await expect(picker).toBeVisible();
-    await picker.locator('input[type="radio"]').first().check();
+    await picker.locator('input[type="radio"]').nth(1).check();
     await pickerFooterRow.getByRole('button', { name: tr('Continue', 'চালিয়ে যান'), exact: true }).click();
     await expect(page).toHaveURL(/action=secure_workspace/);
     await expect(page).toHaveURL(/returnTo=corrections/);
+    const queuedIntent = await page.evaluate(() => {
+      const raw = sessionStorage.getItem('sohojkor.received-payment-case-intent.v1');
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(queuedIntent).toMatchObject({
+      eventId: '00000000-0000-4000-8000-000000007001:allocation:2',
+      originalReference: 'REF-7001',
+      targetAllocationId: 'alloc-7001-2',
+      caseKind: 'CORRECTION_REVIEW',
+    });
 
     // Re-establish preview session after testing the real Auth boundary before Step 7 register checks
     await page.evaluate(s => {
@@ -556,15 +593,17 @@ for (const language of ['en', 'bn'] as const) {
       registerFooterRow.getByRole('button', { name: tr('Apply for correction', 'সংশোধনের আবেদন'), exact: true })
     ).toBeVisible();
 
-    // Verify Print certificate builds print iframe with certificate image pages and invokes print()
+    // Verify Print certificate builds print iframe with A4 portrait rule + certificate image pages and invokes print()
     await page.evaluate(() => {
-      const w = window as unknown as { __printCalls?: number; __printImages?: number };
+      const w = window as unknown as { __printCalls?: number; __printImages?: number; __printSrcdoc?: string };
       w.__printCalls = 0;
       w.__printImages = 0;
+      w.__printSrcdoc = '';
       const obs = new MutationObserver(mutations => {
         for (const m of mutations) {
           for (const node of m.addedNodes) {
             if (node instanceof HTMLIFrameElement && node.title === 'Payment certificate print') {
+              w.__printSrcdoc = node.srcdoc || '';
               node.addEventListener('load', () => {
                 const win = node.contentWindow;
                 if (win) {
@@ -585,8 +624,12 @@ for (const language of ['en', 'bn'] as const) {
     await expect
       .poll(async () => page.evaluate(() => (window as unknown as { __printCalls?: number }).__printCalls ?? 0))
       .toBe(1);
-    const printImages = await page.evaluate(() => (window as unknown as { __printImages?: number }).__printImages ?? 0);
-    expect(printImages).toBeGreaterThanOrEqual(1);
+    const printResult = await page.evaluate(() => {
+      const w = window as unknown as { __printImages?: number; __printSrcdoc?: string };
+      return { images: w.__printImages ?? 0, srcdoc: w.__printSrcdoc ?? '' };
+    });
+    expect(printResult.images).toBeGreaterThanOrEqual(1);
+    expect(printResult.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
 
     // Independent read/unread toggle persists across page reload without re-opening dismissed popup
     if (independentReadState) {
@@ -628,6 +671,309 @@ for (const language of ['en', 'bn'] as const) {
     const verifyFooterRow = verifyModal.locator('.taxpay-modal__footer .receipt-view__actions--unified');
     await assertUnifiedHorizontalFooter(verifyFooterRow, 3, isMobile, 0);
     await verifyModal.getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
+  });
+
+  test(`Package 05 Multi-page (>1 page) A4 PDF & Print pagination (${language})`, async ({ page }) => {
+    test.skip(process.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED !== 'true', 'Requires recipient notice feed flag.');
+    test.slow();
+    const bn = language === 'bn';
+    const tr = (en: string, bangla: string) => (bn ? bangla : en);
+    const payMulti = '00000000-0000-4000-8000-000000007015';
+    const multiAllocations = Array.from({ length: 16 }, (_, idx) => ({
+      eventId: `${payMulti}:allocation:${idx + 11}`,
+      paymentId: payMulti,
+      allocationId: `alloc-7015-${idx + 11}`,
+      recipientTin: null,
+      serviceCode: 'GIFT_TAX',
+      headId: 'GIFT',
+      assessmentYear: idx % 2 === 0 ? '2026-27' : '2025-26',
+      amountMinor: 10000 + idx * 500,
+      receiptReference: 'REF-7015',
+      createdAt: '2026-11-26T10:30:00Z',
+      payerName: 'Farhana Rahman',
+      paymentStatus: 'SIMULATED_SUCCESS',
+      isRead: false,
+      acknowledgedAt: null,
+      isDismissed: false,
+      dismissedAt: null,
+    }));
+    const settings = { profileId: 'user2', capability, paymentSessionId, language, selectedListId: null };
+    await page.addInitScript(s => {
+      if (!sessionStorage.getItem('pkg05-multipage-init')) {
+        sessionStorage.setItem('pkg05-multipage-init', '1');
+        sessionStorage.setItem('taxpay-taxpayer-preview-user', s.profileId);
+        sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify(s));
+      }
+    }, settings);
+    await page.route('**/auth/v1/user', route => route.fulfill({ status: 401, json: {} }));
+    await page.route('**/functions/v1/taxpay-guest-beneficiaries', async route => {
+      const input = route.request().postDataJSON() as Record<string, unknown>;
+      const send = (data: unknown) => route.fulfill({ json: { success: true, data } });
+      if (input.action === 'demo-settings' || input.action === 'demo-login') return send(settings);
+      if (['received-notices-list', 'received-notices-unread', 'received-notice-state-list'].includes(String(input.action))) {
+        return send({ items: multiAllocations, total: multiAllocations.length, offset: 0, limit: 100, hasMore: false });
+      }
+      if (input.action === 'received-notice-state-dismiss') {
+        const target = multiAllocations.find(n => n.eventId === input.eventId);
+        if (!target) return route.fulfill({ status: 404, json: { success: false } });
+        target.isDismissed = true;
+        target.dismissedAt = '2026-11-26T10:35:00Z';
+        return send({
+          eventId: target.eventId,
+          isRead: target.isRead,
+          acknowledgedAt: target.acknowledgedAt,
+          isDismissed: target.isDismissed,
+          dismissedAt: target.dismissedAt,
+        });
+      }
+      if (['lists', 'people', 'payment-draft-list'].includes(String(input.action))) return send([]);
+      if (input.action === 'open') return send({ active: true });
+      return send(null);
+    });
+    await page.route('**/functions/v1/demo-story1-taxpay/**', async route => {
+      const url = new URL(route.request().url());
+      const send = (data: unknown) => route.fulfill({ json: { success: true, simulationOnly: true, data } });
+      if (url.pathname.endsWith('/corrections/notices')) return send({ items: [], unreadCount: 0 });
+      return send([]);
+    });
+
+    await page.goto(`/?action=history&activityView=received&lang=${language}`);
+    const cardList = page.getByTestId('received-payment-card-list');
+    await expect(cardList).toBeVisible();
+    const firstCard = cardList.getByTestId('received-payment-card').first();
+    await firstCard.getByRole('button', { name: tr('View certificate', 'সনদ দেখুন'), exact: true }).click();
+    const certDialog = page.getByRole('dialog').filter({ has: page.getByTestId('payment-certificate-document') });
+    await expect(certDialog).toBeVisible();
+
+    const downloadPromise = page.waitForEvent('download');
+    await certDialog.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Download', 'ডাউনলোড'), exact: true }).click();
+    const download = await downloadPromise;
+    const chunks: Buffer[] = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(Buffer.from(chunk));
+    const pdfText = Buffer.concat(chunks).toString('latin1');
+    expect(pdfText.slice(0, 5)).toBe('%PDF-');
+    const mediaBoxes = pdfText.match(/\/MediaBox\s*\[[^\]]+\]/g) ?? [];
+    expect(mediaBoxes.length).toBeGreaterThanOrEqual(2);
+    expect(mediaBoxes.every(box => /\[\s*0\s+0\s+595\.2[78]\d*\s+841\.8[89]\d*\s*\]/.test(box))).toBe(true);
+    const pageCounts = Array.from(pdfText.matchAll(/\/Count\s+(\d+)/g), m => Number(m[1]));
+    expect(Math.max(0, ...pageCounts)).toBeGreaterThanOrEqual(2);
+
+    await certDialog.getByRole('button', { name: tr('Back', 'ফিরে যান'), exact: true }).click();
+    await page.getByRole('dialog').filter({ has: cardList }).getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
+    const row = page.getByTestId('recipient-activity-payments')
+      .locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
+      .first();
+    await row.click();
+    const detailModal = page.getByRole('dialog', { name: tr('Payment details', 'পেমেন্টের বিস্তারিত') });
+    await expect(detailModal).toBeVisible();
+
+    await page.evaluate(() => {
+      const w = window as unknown as { __multiPrintCalls?: number; __multiPrintImages?: number; __multiPrintSrcdoc?: string };
+      w.__multiPrintCalls = 0;
+      w.__multiPrintImages = 0;
+      w.__multiPrintSrcdoc = '';
+      const obs = new MutationObserver(mutations => {
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            if (node instanceof HTMLIFrameElement && node.title === 'Payment certificate print') {
+              w.__multiPrintSrcdoc = node.srcdoc || '';
+              node.addEventListener('load', () => {
+                const win = node.contentWindow;
+                if (win) {
+                  w.__multiPrintImages = node.contentDocument?.images.length ?? 0;
+                  win.print = () => {
+                    w.__multiPrintCalls = (w.__multiPrintCalls ?? 0) + 1;
+                    win.dispatchEvent(new Event('afterprint'));
+                  };
+                }
+              });
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true });
+    });
+    await detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
+    await expect.poll(async () => page.evaluate(() => (window as unknown as { __multiPrintCalls?: number }).__multiPrintCalls ?? 0)).toBe(1);
+    const multiPrint = await page.evaluate(() => {
+      const w = window as unknown as { __multiPrintImages?: number; __multiPrintSrcdoc?: string };
+      return { images: w.__multiPrintImages ?? 0, srcdoc: w.__multiPrintSrcdoc ?? '' };
+    });
+    expect(multiPrint.images).toBeGreaterThanOrEqual(2);
+    expect(multiPrint.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
+  });
+
+  test(`Signed-in CorrectionInquiries full lifecycle: allocation handoff, error mapping, attribution change, persistence & office decision timeline (${language})`, async ({ page }) => {
+    const supabaseUrl = process.env.VITE_SUPABASE_URL;
+    test.skip(process.env.VITE_SUPABASE_DISABLED === 'true' || !supabaseUrl, 'Requires Supabase URL config');
+    const storageKey = `sb-${new URL(supabaseUrl!).hostname.split('.')[0]}-auth-token`;
+    const bn = language === 'bn';
+    const tr = (en: string, bangla: string) => (bn ? bangla : en);
+    const owner = {
+      id: '00000000-0000-4000-8000-00000000a001',
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: 'correction-owner@example.invalid',
+      app_metadata: { provider: 'email' },
+      user_metadata: {},
+      created_at: '2026-01-01T00:00:00Z',
+    };
+    const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+    const tokenClaims = Buffer.from(JSON.stringify({ sub: owner.id, aud: 'authenticated', exp: expiresAt })).toString('base64url');
+    const accessToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${tokenClaims}.fixture`;
+    const savedRows: Array<Record<string, unknown>> = [];
+    let submitAttempt = 0;
+
+    await page.addInitScript(({ storageKey, owner, accessToken, expiresAt }) => {
+      localStorage.setItem(storageKey, JSON.stringify({
+        access_token: accessToken,
+        refresh_token: 'fixture-refresh',
+        expires_at: expiresAt,
+        user: owner,
+      }));
+      if (!sessionStorage.getItem('pkg05-auth-corr-init')) {
+        sessionStorage.setItem('pkg05-auth-corr-init', '1');
+        sessionStorage.setItem('sohojkor.received-payment-case-intent.v1', JSON.stringify({
+          eventId: '00000000-0000-4000-8000-000000007001:allocation:2',
+          originalReference: 'REF-7001',
+          targetAllocationId: 'alloc-7001-2',
+          caseKind: 'CORRECTION_REVIEW',
+          createdAt: Date.now(),
+        }));
+      }
+    }, { storageKey, owner, accessToken, expiresAt });
+
+    await page.route(`${supabaseUrl}/**`, async route => {
+      const req = route.request();
+      const url = new URL(req.url());
+      const corsHeaders = {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': 'authorization, apikey, content-type, prefer, x-client-info',
+        'access-control-allow-methods': 'GET, POST, OPTIONS',
+      };
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: corsHeaders });
+      if (url.pathname === '/auth/v1/user') return route.fulfill({ json: owner, headers: corsHeaders });
+      if (url.pathname === '/rest/v1/rpc/taxpay_claim_office_initiated_corrections') return route.fulfill({ json: 0, headers: corsHeaders });
+      if (url.pathname === '/rest/v1/rpc/taxpay_account_received_payment_notices') return route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 100, hasMore: false }, headers: corsHeaders });
+      if (url.pathname === '/rest/v1/taxpay_correction_inquiries') {
+        if (req.method() === 'POST') {
+          submitAttempt += 1;
+          if (submitAttempt === 1) {
+            return route.fulfill({ status: 400, json: { message: 'CORRECTION_ORIGINAL_PAYMENT_NOT_LINKED' }, headers: corsHeaders });
+          }
+          if (submitAttempt === 2) {
+            return route.fulfill({ status: 503, json: { message: 'Service temporarily unavailable' }, headers: corsHeaders });
+          }
+          const payload = req.postDataJSON() as Record<string, unknown>;
+          expect(payload.target_allocation_id).toBe('alloc-7001-2');
+          expect(payload.change_kind).toBe('ASSESSMENT_YEAR');
+          expect(payload.old_value).toBe('2025-26');
+          expect(payload.new_value).toBe('2024-25');
+          const createdRow = {
+            inquiry_id: '00000000-0000-4000-8000-00000000c901',
+            original_reference: payload.original_reference,
+            case_kind: payload.case_kind ?? 'CORRECTION_REVIEW',
+            evidence_state: 'PENDING_EVIDENCE',
+            created_at: '2026-11-26T11:00:00Z',
+            reason: payload.reason,
+            requested_outcome: payload.requested_outcome,
+            evidence_note: payload.evidence_note ?? null,
+            change_kind: payload.change_kind ?? null,
+            old_value: payload.old_value ?? null,
+            new_value: payload.new_value ?? null,
+            office_review_state: 'APPROVED',
+            office_review_revision: 2,
+            office_review_updated_at: '2026-11-27T09:00:00Z',
+            origin_system: 'TAXPAY_SQL',
+          };
+          savedRows.push(createdRow);
+          return route.fulfill({ status: 201, json: [createdRow], headers: corsHeaders });
+        }
+        return route.fulfill({ json: savedRows, headers: corsHeaders });
+      }
+      if (url.pathname === '/rest/v1/rpc/taxpay_correction_my_history') {
+        return route.fulfill({
+          json: savedRows.length ? [
+            {
+              inquiry_id: '00000000-0000-4000-8000-00000000c901',
+              event_id: '00000000-0000-4000-8000-00000000e001',
+              event_kind: 'TAXPAYER_SUBMISSION',
+              revision: 1,
+              action_code: 'SUBMITTED',
+              actor_role: 'TAXPAYER',
+              source_system: 'TAXPAY_SQL',
+              previous_state: null,
+              next_state: 'PENDING_OFFICER',
+              reason: '',
+              occurred_at: '2026-11-26T11:00:00Z',
+            },
+            {
+              inquiry_id: '00000000-0000-4000-8000-00000000c901',
+              event_id: '00000000-0000-4000-8000-00000000e002',
+              event_kind: 'OFFICE_DECISION',
+              revision: 2,
+              action_code: 'APPROVE',
+              actor_role: 'APPROVER',
+              source_system: 'OFFICE_SQL',
+              previous_state: 'REVIEWER_VERIFIED',
+              next_state: 'APPROVED',
+              reason: 'Verified against challan archive',
+              occurred_at: '2026-11-27T09:00:00Z',
+            },
+          ] : [],
+          headers: corsHeaders,
+        });
+      }
+      return route.fulfill({ json: [], headers: corsHeaders });
+    });
+
+    await page.goto(`/?action=corrections&lang=${language}`);
+    await expect(page.getByTestId('received-payment-case-handoff')).toBeVisible();
+    await expect(page.getByTestId('correction-original-reference')).toHaveValue('REF-7001');
+
+    const textareas = page.locator('form textarea');
+    await textareas.nth(0).fill('Assessment year recorded against wrong return period.');
+    await textareas.nth(1).fill('Update assessment year attribution from 2025-26 to 2024-25.');
+    await page.locator('form select').nth(1).selectOption('ASSESSMENT_YEAR');
+    const changeInputs = page.locator('form input:not([data-testid="correction-original-reference"])');
+    await changeInputs.nth(0).fill('2025-26');
+    await changeInputs.nth(1).fill('2024-25');
+
+    const submitBtn = page.getByRole('button', {
+      name: tr('Save evidence-pending inquiry', 'প্রমাণের অপেক্ষায় থাকা অনুসন্ধান সংরক্ষণ করুন'),
+    });
+    const statusBanner = page.locator('form ~ [role="status"][aria-live="polite"]');
+    await submitBtn.click();
+    await expect(statusBanner).toContainText(
+      tr(
+        'No payment in your linked account matches this reference.',
+        'আপনার সংযুক্ত অ্যাকাউন্টে এই রেফারেন্সের কোনো পরিশোধ পাওয়া যায়নি।'
+      )
+    );
+
+    await submitBtn.click();
+    await expect(statusBanner).toContainText(
+      tr('Unable to save or load inquiry.', 'অনুসন্ধান সংরক্ষণ বা লোড সম্ভব নয়।')
+    );
+
+    await submitBtn.click();
+    await expect(statusBanner).toContainText(
+      tr('Inquiry saved.', 'অনুসন্ধান সংরক্ষিত।')
+    );
+
+    await page.reload();
+    const row = page.getByTestId('authenticated-correction-register')
+      .locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
+      .filter({ hasText: 'REF-7001' })
+      .first();
+    await expect(row).toBeVisible();
+    await row.click();
+
+    const historyEvents = page.getByTestId('correction-history-events');
+    await expect(historyEvents).toBeVisible();
+    await expect(historyEvents).toContainText(tr('Inquiry submitted', 'অনুসন্ধান জমা হয়েছে'));
+    await expect(historyEvents).toContainText(tr('Review approved', 'পর্যালোচনা অনুমোদিত'));
+    await expect(historyEvents).toContainText('Verified against challan archive');
   });
 }
 

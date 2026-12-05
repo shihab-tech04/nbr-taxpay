@@ -64,7 +64,7 @@ test('small screens and Bengali retain the identical profile grid without overfl
   test.skip(!['mobile-320','mobile-375'].includes(info.project.name),'320/375 mobile layouts');
   test.setTimeout(90_000);
   const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
-  for(const id of ['user1','user2','user15','user30'] as const){
+  for(const id of ['user1','user2','user15','user21','user28','user30'] as const){
     await openPreviewProfile(page,id,'bn');
     const template=page.getByTestId('taxpayer-unified-profile-page');
     const profile=template.getByTestId('user1-taxpayer-profile');
@@ -84,5 +84,18 @@ test('small screens and Bengali retain the identical profile grid without overfl
     await expect(profile).not.toContainText(/টিআইএন নিবন্ধন|নিবন্ধন কার্ড/);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),
       'no horizontal overflow: '+id).toBeLessThanOrEqual(2);
+  }
+});
+
+test('unsupported preview profile IDs fail closed without rendering user1 profile',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-1280','Verify boundary once on desktop');
+  for(const badId of ['user0','user31']){
+    await page.goto('/?action=landing');
+    await page.evaluate(id=>{
+      sessionStorage.setItem('taxpay-taxpayer-preview-user',id);
+    },badId);
+    await page.goto('/?action=account_profile');
+    await expect(page.getByTestId('taxpayer-unified-profile-page')).toHaveCount(0);
+    await expect(page.getByTestId('user1-taxpayer-profile')).toHaveCount(0);
   }
 });

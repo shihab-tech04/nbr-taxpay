@@ -23,7 +23,7 @@ export function SuggestedAmountInfo({ suggestion, language, controlId }: {
         <Info aria-hidden="true" size={17} />
       </button>
       {open && <span id={descriptionId} role="note"
-        className="absolute left-0 top-full z-30 mt-1 block w-64 max-w-[min(80vw,20rem)] rounded-lg border border-slate-200 bg-white p-3 text-left text-xs font-normal leading-relaxed text-slate-700 shadow-lg">
+        className="absolute left-0 top-full z-30 mt-1 block w-64 max-w-[min(80vw,20rem)] rounded-lg border border-slate-200 bg-white p-3 text-left text-sm font-normal leading-relaxed text-slate-700 shadow-lg">
         {bn
           ? `৳ ${suggestion.amount} পরিমাণটি User1-এর পূর্বনির্ধারিত উদাহরণ (${suggestion.id}) থেকে স্বয়ংক্রিয়ভাবে এসেছে; করবর্ষ ${suggestion.assessmentYear}। এটি এনবিআর যাচাইকৃত দাবি নয়। পরিশোধের আগে পরিমাণ মিলিয়ে প্রয়োজনে পরিবর্তন করুন।`
           : `৳ ${suggestion.amount} was filled from User1's predefined example ${suggestion.id} for assessment year ${suggestion.assessmentYear}. This is not an NBR-verified liability. Check and edit the amount before continuing.`}

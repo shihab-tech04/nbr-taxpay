@@ -110,7 +110,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
           aria-label={tr('Illustrative liability covered','উদাহরণে করদায়ের সমন্বয়')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={coverage}>
           <div className="h-full bg-taxpay-primary" style={{width:coverage+'%'}}/>
         </div>}
-        <p className="text-xs text-taxpay-muted">{exampleMode
+        <p className="text-sm text-taxpay-muted">{exampleMode
           ?tr('Example only — no tax credit has been assigned to this account.','শুধু উদাহরণ — এই অ্যাকাউন্টে কোনো কর ক্রেডিট যোগ করা হয়নি।')
           :tr('No verified assessment or posted tax credits are linked to this account for this year.','এই করবর্ষের যাচাইকৃত কর নির্ধারণ বা নথিভুক্ত কর ক্রেডিট এই অ্যাকাউন্টে যুক্ত নেই।')}</p>
       </section>
@@ -135,7 +135,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
           <h2 className="text-base font-semibold text-taxpay-text">{tr('By tax year','করবর্ষ অনুযায়ী')}</h2>
           <p className="mt-1 text-sm text-taxpay-muted">{tr('Select a year to update the summary and recent activity. Unverified amounts remain blank.','করবর্ষ নির্বাচন করলে সারসংক্ষেপ ও সাম্প্রতিক কার্যক্রম হালনাগাদ হবে। যাচাই হয়নি এমন পরিমাণ ফাঁকা থাকবে।')}</p>
         </div>
-        <span className="text-xs text-taxpay-muted">{exampleMode?tr('Example figures only','শুধু উদাহরণের পরিমাণ'):tr('Tax balances not verified yet','কর ব্যালেন্স এখনও যাচাই হয়নি')}</span>
+        <span className="text-sm text-taxpay-muted">{exampleMode?tr('Example figures only','শুধু উদাহরণের পরিমাণ'):tr('Tax balances not verified yet','কর ব্যালেন্স এখনও যাচাই হয়নি')}</span>
       </div>
       <div className="taxpay-table-viewport mt-3" role="region" aria-label={tr('Tax-year table scroll area','করবর্ষের তালিকা স্ক্রল')} tabIndex={0}>
         <TaxPayUnifiedTable className="taxpay-unified-table min-w-[660px] w-full text-left text-sm">
@@ -185,7 +185,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
       </section>
       <section className={panel} aria-label={tr('Tax summary for this year','এই করবর্ষের সারসংক্ষেপ')}>
         <h2 className="text-base font-semibold text-taxpay-text">{tr('Tax summary for this year','এই করবর্ষের সারসংক্ষেপ')}</h2>
-        <p className="mt-1 text-xs text-taxpay-muted">{tr('Assessment year','করবর্ষ')}: {year}</p>
+        <p className="mt-1 text-sm text-taxpay-muted">{tr('Assessment year','করবর্ষ')}: {year}</p>
         <dl className="mt-3 space-y-0 text-sm">{rows.map(item=><div key={item.en} className="flex items-center justify-between gap-3 border-b border-taxpay-border py-3">
           <dt className="text-taxpay-muted">{tr(item.en,item.bn)}</dt><dd className="font-semibold tabular-nums">{money(sample
             ?[sample.liability,sample.tds+sample.ait,sample.direct,sample.applied,sample.remaining,sample.travel][rows.indexOf(item)]

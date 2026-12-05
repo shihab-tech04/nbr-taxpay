@@ -136,7 +136,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
     },
   ];
   const renderState = (record: DemoSqlServiceRecord) => (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${stateStyles[record.state]}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-1 text-sm font-medium ${stateStyles[record.state]}`}>
       {label(stateLabels[record.state])}
     </span>
   );
@@ -161,14 +161,14 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
               {(bn ? profile.nameBn : profile.nameEn) && <p className="mt-1 text-sm font-semibold text-taxpay-dark">{bn ? profile.nameBn : profile.nameEn}</p>}
               {(bn ? profile.focusBn : profile.focusEn) && <p className="mt-1 text-sm text-taxpay-muted">{bn ? profile.focusBn : profile.focusEn}</p>}
               {(profile.tinStub || profile.jurisdictionLabel) && (
-                <p className="mt-1 text-xs text-taxpay-muted">
+                <p className="mt-1 text-sm text-taxpay-muted">
                   {[profile.tinStub, profile.jurisdictionLabel].filter(Boolean).join(' · ')}
                 </p>
               )}
             </>
           )}
         </div>
-        <span className="rounded-full border border-taxpay-border bg-taxpay-light px-3 py-1 text-xs font-medium text-taxpay-primary">
+        <span className="rounded-full border border-taxpay-border bg-taxpay-light px-3 py-1 text-sm font-medium text-taxpay-primary">
           {userId}
         </span>
       </header>
@@ -194,9 +194,9 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label={tr('Service activity summary', 'সেবা কার্যক্রমের সারসংক্ষেপ')}>
             {summaryCards.map(card => (
               <article className="min-w-0 rounded-xl border border-taxpay-border bg-slate-50 p-3 sm:p-4" key={card.key}>
-                <h3 className="text-xs font-medium text-taxpay-muted">{card.title}</h3>
+                <h3 className="text-sm font-medium text-taxpay-muted">{card.title}</h3>
                 <p className="mt-2 break-words text-lg font-semibold tabular-nums text-taxpay-text sm:text-xl">{card.value}</p>
-                <p className="mt-1 text-xs leading-5 text-taxpay-muted">{card.detail}</p>
+                <p className="mt-1 text-sm leading-5 text-taxpay-muted">{card.detail}</p>
               </article>
             ))}
           </div>
@@ -292,7 +292,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                   }}
                   cells={{
                     head:record=><TransactionSummaryCell language={language} values={[label(serviceLabels[record.serviceCode])]} secondary={record.recordId}/>,
-                    date:record=><div><time dateTime={record.recordedAt}>{renderDate(record.recordedAt)}</time><p className="text-xs text-taxpay-muted">{record.assessmentYear??tr('Not applicable','প্রযোজ্য নয়')}</p></div>,
+                    date:record=><div><time dateTime={record.recordedAt}>{renderDate(record.recordedAt)}</time><p className="text-sm text-taxpay-muted">{record.assessmentYear??tr('Not applicable','প্রযোজ্য নয়')}</p></div>,
                     by:record=><TransactionPartyCell language={language} parties={record.participantRole==='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
                     for:record=><TransactionPartyCell language={language} parties={record.participantRole!=='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
                     status:record=>renderState(record),
