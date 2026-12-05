@@ -714,6 +714,13 @@ for (const language of ['en', 'bn'] as const) {
       if (['received-notices-list', 'received-notices-unread', 'received-notice-state-list'].includes(String(input.action))) {
         return send({ items: multiAllocations, total: multiAllocations.length, offset: 0, limit: 100, hasMore: false });
       }
+      if (input.action === 'received-notices-ack') {
+        const target = multiAllocations.find(n => n.eventId === input.eventId);
+        if (!target) return route.fulfill({ status: 404, json: { success: false } });
+        target.isRead = true;
+        target.acknowledgedAt = '2026-11-26T10:35:00Z';
+        return send({ eventId: target.eventId, isRead: target.isRead, acknowledgedAt: target.acknowledgedAt });
+      }
       if (input.action === 'received-notice-state-dismiss') {
         const target = multiAllocations.find(n => n.eventId === input.eventId);
         if (!target) return route.fulfill({ status: 404, json: { success: false } });
@@ -763,6 +770,7 @@ for (const language of ['en', 'bn'] as const) {
 
     await certDialog.getByRole('button', { name: tr('Back', 'ফিরে যান'), exact: true }).click();
     await page.getByRole('dialog').filter({ has: cardList }).getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
+    await expect(cardList).toBeHidden();
     const row = page.getByTestId('recipient-activity-payments')
       .locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
       .first();
