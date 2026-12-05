@@ -161,6 +161,26 @@ Deno.serve(async(req)=>{
    if(ordinary&&source!=='v2')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
    const {data,error}=await admin.rpc(direct&&!ordinary?'taxpay_demo_original_report_decide':initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
    if(error)return respond({error:'CORRECTION_DECISION_NOT_ACCEPTED'},409);
+   // A direct approval may commit a nonfinancial applied projection. Return
+   // the persisted value, not a reconstruction of the signed proposal. A
+   // lost readback stays retryable through the existing idempotent receiver.
+   if(ordinary&&command.action==='APPROVE'&&data?.stored===true&&data.reviewState==='APPROVED'){
+    const {data:approved,error:readError}=await admin.rpc('taxpay_demo_correction_get',{p_id:command.requestId});
+    if(readError||!approved||approved.id!==command.requestId||approved.caseKind!=='CORRECTION_REVIEW'||
+       approved.reviewState!=='APPROVED'||data.messageId!==command.messageId)
+      return respond({error:'CORRECTION_APPLIED_READBACK_UNAVAILABLE'},503);
+    const applied=approved.appliedCorrection;
+    if(applied!=null){
+     if(applied.decisionMessageId!==command.messageId||applied.sourceProject!==source||
+        applied.paymentId!==approved.paymentId||applied.allocationId!==approved.allocationId||
+        applied.allocationIndex!==approved.allocationIndex||applied.assessmentYear!==approved.proposedAY||
+        applied.circle!==approved.proposedCircle||applied.headCode!==approved.proposedHeadCode)
+       return respond({error:'CORRECTION_APPLIED_READBACK_MISMATCH'},503);
+     return respond({...data,appliedCorrection:applied});
+    }
+    // Historical approvals without a source-verified projection retain
+    // their existing state-only result; never invent an applied revision.
+   }
    if(initiation&&data?.stored===true)try{await deliverCorrections(url,admin,command.requestId);}catch{/* existing durable reconciler retries */}
    return respond(data);
   }

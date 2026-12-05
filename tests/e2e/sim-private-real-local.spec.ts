@@ -256,7 +256,7 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  await ackStarted;
  // Auth changes while the A request is in flight and its SQL reply withheld.
  await race.page.locator('.citizen-mobile-menu-trigger').click();
- const afterSignoutUrl=new URL('/',race.page.url()).href;
+ const afterSignoutUrl=new URL('/?action=home-2',race.page.url()).href;
  await race.page.locator('.citizen-dialog-signout').click();
  await race.page.waitForURL(afterSignoutUrl,{waitUntil:'load',timeout:15000});
  await race.page.goto('/?action=notifications#access_token='+encodeURIComponent(payer.session.access_token)+

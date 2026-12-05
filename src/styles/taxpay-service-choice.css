@@ -1412,7 +1412,7 @@
   .taxpay-modal:has(.payment-review) .payment-flow-embedded__mobile-summary-details :is(.payment-form-summary__rows, .payment-form-summary__breakdown, .payment-form-summary__help, .payment-form-summary__taxpayers) {
     display: none;
   }
-  .payment-flow-embedded__mobile-summary-details .payment-form-summary__heading {
+  .taxpay-modal:has(.payment-review) .payment-flow-embedded__mobile-summary-details .payment-form-summary__heading {
     display: none;
   }
   .payment-flow-embedded__mobile-summary-details .payment-form-summary {
