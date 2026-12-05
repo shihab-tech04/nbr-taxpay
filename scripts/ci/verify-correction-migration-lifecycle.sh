@@ -154,10 +154,16 @@ BEGIN
   IF v_mode = 'variant' THEN
     v_replacement := ') order by p.created_at desc,p.id desc)'||chr(10)||chr(10)||'    from (';
     v_definition := replace(v_definition,v_anchor,v_replacement);
+  ELSIF v_mode = 'crlf' THEN
+    v_definition := replace(v_definition,v_anchor,replace(v_anchor,chr(10),chr(13)||chr(10)));
   ELSIF v_mode = 'unknown' THEN
     v_replacement := ') order by p.created_at desc,p.id desc)'||chr(10)||chr(10)||chr(10)||'    from (';
     v_definition := replace(v_definition,v_anchor,v_replacement);
-  ELSIF v_mode = 'ambiguous' THEN
+  ELSIF v_mode IN ('ambiguous','mixed_crlf','duplicate_crlf') THEN
+    IF v_mode='duplicate_crlf' THEN
+      v_definition:=replace(v_definition,v_anchor,replace(v_anchor,chr(10),chr(13)||chr(10)));
+    END IF;
+    IF v_mode IN ('mixed_crlf','duplicate_crlf') THEN v_anchor:=replace(v_anchor,chr(10),chr(13)||chr(10)); END IF;
     v_definition := rtrim(v_definition,chr(10)||chr(13)||chr(9)||' ');
     IF right(v_definition,length('$function$')) IS DISTINCT FROM '$function$' THEN
       RAISE EXCEPTION 'SQL26 fixture could not find function delimiter';
@@ -208,6 +214,33 @@ assert_g04_guard_rejects() {
 assert_g04_guard_rejects unknown UNKNOWN_BASELINE
 assert_g04_guard_rejects ambiguous AMBIGUOUS_BASELINE
 
+assert_g04_guard_rejects mixed_crlf MIXED_CRLF_BASELINE
+assert_g04_guard_rejects duplicate_crlf DUPLICATE_CRLF_BASELINE
+make_g04_history_fixture crlf
+snapshot_g04_routes "$work/g04-crlf-before.json"
+# Exercise the actual migration and inspect its result in an isolated transaction.
+g04_migration=supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql
+test "$(tail -n 1 "$g04_migration")" = 'COMMIT;'
+{
+  sed '$d' "$g04_migration"
+  cat <<'SQL'
+DO $check$
+DECLARE b text:=pg_get_functiondef('public.taxpay_demo_story1_history_page(text,text,timestamptz,uuid,integer)'::regprocedure);
+BEGIN
+  IF strpos(b,'g04_correction_attributions(p.id,NULL) ELSE ''{}''::jsonb END'||chr(13)||chr(10)
+    ||'    order by p.created_at desc,p.id desc)'||chr(13)||chr(10)||'    from (')=0 THEN
+    RAISE EXCEPTION 'SQL26 CRLF destination missing';
+  END IF;
+END;
+$check$;
+ROLLBACK;
+SQL
+} | psql -X -v ON_ERROR_STOP=1
+snapshot_g04_routes "$work/g04-crlf-after.json"
+cmp "$work/g04-crlf-before.json" "$work/g04-crlf-after.json"
+test "$(psql -X -Atqc "SELECT to_regprocedure('taxpay_guest_private.g04_ay(text)') IS NULL")" = t
+psql -X -v ON_ERROR_STOP=1 -f "$g04_history_original"
+echo 'G04_READ_MODEL_CRLF_UPGRADE_ROLLBACK_PASS'
 make_g04_history_fixture variant
 g04_metadata() {
   psql -X -Atqc "SELECT jsonb_build_array(proowner,proacl::text,prosecdef,provolatile,proconfig)::text
