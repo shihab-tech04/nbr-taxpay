@@ -40,6 +40,8 @@ export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:L
   const trackId=useId();
   const viewportRef=useRef<HTMLDivElement>(null);
   const listRef=useRef<HTMLDivElement>(null);
+  // Layout-driven hover changes during track animation must not undo Escape.
+  const tooltipDismissed=useRef(false);
   const [viewportWidth,setViewportWidth]=useState(0);
   const [requestedOffset,setRequestedOffset]=useState(0);
   const [hovered,setHovered]=useState<number|null>(null);
@@ -116,11 +118,13 @@ export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:L
               title={head.description}
               aria-label={head.description+(formattedLastUsed?(bn?' · শেষ: ':' · Last: ')+formattedLastUsed:'')}
               aria-describedby={active?.id===head.id?tooltipId:undefined}
-              onMouseEnter={()=>{setHovered(head.id);setTooltipSource('hover')}} onMouseLeave={()=>{setHovered(null);setTooltipSource('focus')}}
-              onFocus={()=>{setFocused(head.id);setTooltipSource('focus');reveal(index);}}
+              onMouseEnter={()=>{if(!tooltipDismissed.current){setHovered(head.id);setTooltipSource('hover')}}}
+              onMouseMove={event=>{if(tooltipDismissed.current&&(event.movementX!==0||event.movementY!==0)){tooltipDismissed.current=false;setHovered(head.id);setTooltipSource('hover');}}}
+              onMouseLeave={()=>{setHovered(null);setTooltipSource('focus')}}
+              onFocus={()=>{tooltipDismissed.current=false;setFocused(head.id);setTooltipSource('focus');reveal(index);}}
               onBlur={()=>setFocused(null)}
               onKeyDown={event=>{
-                if(event.key==='Escape'){event.stopPropagation();setFocused(null);setHovered(null);setTooltipSource('focus');return;}
+                if(event.key==='Escape'){event.stopPropagation();tooltipDismissed.current=true;setFocused(null);setHovered(null);setTooltipSource('focus');return;}
                 if(event.key==='ArrowRight'){event.preventDefault();moveFocus(event.currentTarget,1);}
                 else if(event.key==='ArrowLeft'){event.preventDefault();moveFocus(event.currentTarget,-1);}
                 else if(event.key==='Home'){event.preventDefault();moveFocus(event.currentTarget,'home');}
