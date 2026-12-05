@@ -1,6 +1,7 @@
 import type { ChallanReceipt, Language, PaymentCategory } from '../types/tax';
 import { CATEGORY_LABELS, MASTER_PAYMENT_HEADS } from '../data/paymentHeads';
 import { classifySourceHeadReference } from '../data/v11SourceHeads';
+import { parseGuestMinorUnits } from './guestAmount';
 import { validCertificateTransactionId } from './transactionId';
 import { INITIAL_RECEIPTS } from '../data/mockData';
 
@@ -73,8 +74,9 @@ const validTin = (value: string | undefined): value is string =>
 
 const toMinor = (amount: number): number | null => {
   if (!Number.isFinite(amount) || amount < 0) return null;
-  const minor = Math.round(amount * 100);
-  return Number.isSafeInteger(minor) ? minor : null;
+  if (amount === 0) return 0;
+  const minor = parseGuestMinorUnits(String(amount));
+  return minor === null ? null : Number(minor);
 };
 
 const validYear = (value: string) => {

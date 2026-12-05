@@ -97,3 +97,60 @@ BEGIN
   RAISE NOTICE 'PASS fixed-snapshot import rejected without writes';
 END $test$;
 ROLLBACK;
+
+-- G04 / SQL-20: disposable fixtures only. Prove exact minor-unit credit,
+-- rollback immutability and owner-scoped posting total reconciliation.
+SET ROLE service_role;
+DO $g04$
+DECLARE
+  source_before jsonb;
+  source_after jsonb;
+  postings_before jsonb;
+  postings_after jsonb;
+BEGIN
+  IF has_any_column_privilege(current_user,'public.taxpay_external_payment_records','UPDATE')
+     OR has_table_privilege(current_user,'public.taxpay_external_payment_records','DELETE')
+     OR has_any_column_privilege(current_user,'public.taxpay_external_credit_postings','UPDATE')
+     OR has_table_privilege(current_user,'public.taxpay_external_credit_postings','DELETE')
+  THEN RAISE EXCEPTION 'G04 immutable evidence write privilege drift'; END IF;
+  SELECT jsonb_agg(to_jsonb(p) ORDER BY p.id) INTO source_before FROM public.taxpay_external_payment_records p;
+  SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id) INTO postings_before FROM public.taxpay_external_credit_postings c;
+  IF EXISTS(SELECT 1 FROM public.taxpay_external_credit_postings WHERE payment_record_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')
+     OR (SELECT sum(credited_amount_minor) FROM public.taxpay_external_credit_postings) IS DISTINCT FROM 12500::numeric
+  THEN RAISE EXCEPTION 'G04 recorded-only allocation or confirmed total drift'; END IF;
+  BEGIN
+    INSERT INTO public.taxpay_external_credit_postings(payment_record_id,owner_uid,official_credit_reference,official_credit_source,credited_amount_minor,credited_at,verification_evidence_ref)
+    VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','11111111-1111-4111-8111-111111111111','LOCAL-G04-ONE-MINOR','LOCAL-TEST',1,now(),'local-only');
+    IF (SELECT sum(credited_amount_minor) FROM public.taxpay_external_credit_postings WHERE payment_record_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3') IS DISTINCT FROM 1::numeric
+       OR (SELECT sum(credited_amount_minor) FROM public.taxpay_external_credit_postings) IS DISTINCT FROM 12501::numeric
+    THEN RAISE EXCEPTION 'G04 exact minor-unit posting failed'; END IF;
+    RAISE EXCEPTION USING ERRCODE='Z0401', MESSAGE='G04 deliberate disposable rollback';
+  EXCEPTION WHEN SQLSTATE 'Z0401' THEN
+    IF SQLERRM<>'G04 deliberate disposable rollback' THEN RAISE; END IF;
+  END;
+  SELECT jsonb_agg(to_jsonb(p) ORDER BY p.id) INTO source_after FROM public.taxpay_external_payment_records p;
+  SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id) INTO postings_after FROM public.taxpay_external_credit_postings c;
+  IF source_after IS DISTINCT FROM source_before OR postings_after IS DISTINCT FROM postings_before
+  THEN RAISE EXCEPTION 'G04 rollback changed immutable source or postings'; END IF;
+  RAISE NOTICE 'G04_EXACT_MINOR_RECORDED_ONLY_ROLLBACK_IMMUTABILITY_PASS';
+END $g04$;
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+DO $g04$
+DECLARE full_total numeric; first_page numeric; second_page numeric;
+BEGIN
+  SELECT sum(credited_amount_minor) INTO full_total FROM public.taxpay_external_credit_postings;
+  SELECT sum(credited_amount_minor) INTO first_page FROM
+    (SELECT credited_amount_minor FROM public.taxpay_external_credit_postings ORDER BY id LIMIT 1 OFFSET 0) q;
+  SELECT sum(credited_amount_minor) INTO second_page FROM
+    (SELECT credited_amount_minor FROM public.taxpay_external_credit_postings ORDER BY id LIMIT 1 OFFSET 1) q;
+  IF full_total IS DISTINCT FROM 10000::numeric
+     OR (first_page + second_page) IS DISTINCT FROM full_total
+     OR (SELECT sum(credited_amount_minor) FROM public.taxpay_external_credit_postings WHERE payment_record_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1') IS DISTINCT FROM full_total
+     OR EXISTS(SELECT 1 FROM public.taxpay_external_credit_postings WHERE payment_record_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2')
+     OR EXISTS(SELECT 1 FROM public.taxpay_external_credit_postings WHERE payment_record_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')
+  THEN RAISE EXCEPTION 'G04 owner-scoped credit totals or pagination drift'; END IF;
+  RAISE NOTICE 'G04_OWNER_SCOPED_POSTING_TOTAL_PAGE_RECONCILIATION_PASS';
+END $g04$;
+RESET ROLE;
