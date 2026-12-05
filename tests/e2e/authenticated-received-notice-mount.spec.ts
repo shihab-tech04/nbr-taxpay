@@ -47,6 +47,7 @@ for (const language of ['en', 'bn'] as const) {
 
     const receivedFixtures=fixtures.map((fixture,index)=>confirmed?{...fixture,allocationId:'fixture-alloc-'+index,headId:'121',serviceCode:mode==='certificate'?'OTHER_TAX_PAYMENT':'GIFT_TAX',payerName:'Recorded payer',paymentStatus:'SIMULATED_SUCCESS'}:fixture);
     const acknowledged: string[] = [];
+    const certificateReads: {paymentId:string;eventId:string}[] = [];
     let completedReads = 0;
     await page.route(backend + '/**', async route => {
       const request = route.request();
@@ -63,6 +64,7 @@ for (const language of ['en', 'bn'] as const) {
         const fixture=receivedFixtures.find(row=>row.paymentId===request.postDataJSON().p_payment_id);
         expect(fixture).toBeTruthy();
         expect(request.postDataJSON().p_event_id).toBe(fixture!.eventId);
+        certificateReads.push({paymentId:fixture!.paymentId,eventId:request.postDataJSON().p_event_id});
         if(mode!=='certificate')return respond(null);
         const index=receivedFixtures.indexOf(fixture!);
         return respond({id:fixture!.paymentId,paymentTransactionId:fixture!.paymentId,challanNo:fixture!.receiptReference,tokenNumber:'',paymentCategory:'OTHER_TAX_PAYMENT',assessmentYear:fixture!.assessmentYear,payerName:'Recorded payer',payerTin:'',isRepresentativePayment:true,taxZone:'',taxCircle:'',isWithholding:false,items:[],allocationItems:[{allocationId:'fixture-alloc-'+index,taxpayerName:'Recipient fixture',taxpayerTin:'111111111111',paymentServiceEn:'Advance Tax',paymentServiceBn:'অগ্রিম কর',assessmentYear:fixture!.assessmentYear,amountMinor:fixture!.amountMinor,economicCode:'64'}],totalAmount:fixture!.amountMinor/100,paymentMethod:'BKASH',gatewayTransactionId:fixture!.paymentId,treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus:'PENDING_RECONCILIATION',createdAt:fixture!.createdAt,completedAt:fixture!.createdAt,isSimulatedDemo:true});
@@ -100,6 +102,7 @@ for (const language of ['en', 'bn'] as const) {
       if(confirmed)await expect(card).toContainText('Recorded payer');
       const view=card.getByRole('button',{name:bangla?'সনদ দেখুন':'View certificate',exact:true});
       await expect(card.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
+      const readsBeforeView=certificateReads.length;
       await view.click();
       const certificate=page.getByRole('dialog').filter({has:page.getByTestId(mode==='certificate'?'payment-certificate-document':'received-payment-certificate-unavailable')});
       await expect(certificate).toBeVisible();
@@ -108,6 +111,9 @@ for (const language of ['en', 'bn'] as const) {
       await expect(certificate.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
       await expect(certificate.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
       if(mode==='certificate'){
+        // A single event card must request exactly that server-backed event,
+        // with no accidental grouped or other-card certificate fetch.
+        expect(certificateReads.slice(readsBeforeView)).toEqual([{paymentId:fixture.paymentId,eventId:fixture.eventId}]);
         await expect(certificate.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
         await expect(certificate.getByTestId('payment-certificate-line-row')).toHaveCount(1);
         await expect(certificate.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true})).toBeVisible();

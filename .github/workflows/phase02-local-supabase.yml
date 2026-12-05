@@ -291,6 +291,11 @@ jobs:
         run: |
           export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/correctionOfficeReadback.sql
+          # These rollback-only direct-correction checks reuse the historical
+          # fixture IDs. Run before the later paired test commits that fixture
+          # for live Office readback; no existing rows are cleared or overwritten.
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
 
       - name: Verify atomic mirror outbox, service-only claims, ACK and outage retry
         run: |
@@ -662,8 +667,6 @@ jobs:
           git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
           git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
           test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
-          psql -X -v ON_ERROR_STOP=1 "$WS3_TAXPAYER_DB_URL" -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
-          psql -X -v ON_ERROR_STOP=1 "$WS3_TAXPAYER_DB_URL" -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
           psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
           WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
           echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"

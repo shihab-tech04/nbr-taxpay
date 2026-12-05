@@ -1,19 +1,22 @@
 import { expect, test } from '@playwright/test';
 import { setWorkspaceLanguage } from './workspace-language';
+import {openPublicInformationFromDefaultHome} from './public-default-shell';
+
+const approvedLogoAlt='সহজকর — আমার করেই গড়ব স্বদেশ';
 
 test('approved Sohojkor branding stays consistent across public and taxpayer shells', async ({ page }) => {
-  await page.goto('/?action=home-3');
+  await openPublicInformationFromDefaultHome(page);
   await expect(page).toHaveTitle(/সহজকর \| Sohojkor/);
-  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'Sohojkor');
+  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', approvedLogoAlt);
   await expect.poll(() => page.locator('.public-home-wordmark').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('.public-home-brand__copy small')).toHaveCount(0);
-  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', 'Sohojkor');
+  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', approvedLogoAlt);
   await expect.poll(() => page.locator('.public-footer__wordmark').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
   await setWorkspaceLanguage(page, 'bn');
-  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'সহজকর');
+  await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', approvedLogoAlt);
   await expect(page.locator('.public-home-brand__copy small')).toHaveCount(0);
-  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', 'সহজকর');
+  await expect(page.locator('.public-footer__wordmark')).toHaveAttribute('alt', approvedLogoAlt);
 
   await page.goto('/?action=office_login&lang=bn');
   const bengaliDialog = page.getByRole('dialog', { name: 'আপনার সহজকর অ্যাকাউন্টে লগইন করুন' });
@@ -36,7 +39,7 @@ test('approved Sohojkor branding stays consistent across public and taxpayer she
 
 test('last published Sohojkor logo remains approved across desktop and mobile', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/?action=home-3');
+  await openPublicInformationFromDefaultHome(page);
   const logo = page.locator('.public-home-wordmark');
   await expect(logo).toHaveAttribute('src', /\/branding\/published\/sohojkor-logo-v18\.jpg/);
   await expect(logo).toHaveCSS('width', '123px');
@@ -50,7 +53,7 @@ test('last published Sohojkor logo remains approved across desktop and mobile', 
 test('flat wordmark footer stays readable without horizontal overflow', async ({ page }) => {
   for (const width of [320, 375, 768, 1280]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto('/?action=home-3&lang=bn');
+    await openPublicInformationFromDefaultHome(page,'bn');
     const footer = page.getByRole('contentinfo', { name: 'সহজকর ফুটার' });
     await expect(footer.locator('.public-footer__wordmark')).toBeVisible();
     if(width<=900) {
@@ -67,7 +70,7 @@ test('flat wordmark footer stays readable without horizontal overflow', async ({
 
 test('public footer is a single compact row on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/?action=home-3&lang=en');
+  await openPublicInformationFromDefaultHome(page);
   const footer = page.getByRole('contentinfo', { name: 'Sohojkor footer' });
   const positions = await footer.locator('.public-footer__identity, .public-footer__navs, .public-footer__bottom').evaluateAll(
     elements => elements.map(element => element.getBoundingClientRect().top)

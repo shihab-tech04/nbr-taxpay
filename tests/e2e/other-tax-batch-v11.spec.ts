@@ -1240,6 +1240,16 @@ for (const other of [false,true]) {
     await expect(validation).toHaveCount(0);
     await dialog.getByRole('button',{name:'Make Payment'}).click();
     await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
+    // The payment-method Back action must retain the validated multilingual
+    // remarks, selected owner and amount, without issuing any payment write.
+    await dialog.getByRole('button',{name:'Back',exact:true}).click();
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toHaveCount(0);
+    await expect(dialog.getByTestId('unified-v5-payment-total')).toContainText('700');
+    if(other) await expect(dialog.getByTestId('unified-v3-payment-details')).toContainText('Saved Taxpayer Two');
+    await dialog.getByRole('button',{name:'Make Payment'}).click();
+    await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
     expect(writes).toEqual([]);
   });
 }
