@@ -338,7 +338,7 @@ BEGIN
     OR EXISTS(SELECT 1 FROM public.sim_payment_account_bindings WHERE owner_uid IN ('81000000-0000-4000-8000-000000000011','81000000-0000-4000-8000-000000000012'))
   THEN RAISE EXCEPTION 'M01_CERTIFICATE_FIXTURE_LEAK'; END IF;
   IF g04_id IS NULL OR EXISTS(SELECT 1 FROM demo_payment.story_payments WHERE id=g04_id)
-     OR EXISTS(SELECT 1 FROM demo_payment.story_notifications WHERE payment_id=g04_id)
+     OR EXISTS(SELECT 1 FROM demo_payment.story_notifications n WHERE n.payment_id=g04_id)
      OR EXISTS(SELECT 1 FROM demo_payment.mirror_outbox WHERE entity_id=g04_id)
   THEN RAISE EXCEPTION 'G04_GROUPED_CERTIFICATE_FIXTURE_LEAK'; END IF;
   RAISE NOTICE 'G04_GROUPED_CERTIFICATE_ROLLBACK_PASS';
