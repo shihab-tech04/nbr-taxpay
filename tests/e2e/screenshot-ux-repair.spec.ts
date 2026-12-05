@@ -204,7 +204,7 @@ test('mobile bento retains separate travel tax and opens its approved payment mo
 
 test('mobile public Help entry clears the footer identity area',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile footer geometry');
-  await page.goto('/?action=home-3');
+  await page.goto('/?action=user_guide');
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(page.locator('.public-footer__identity')).toBeVisible();
   const help=await page.locator('.public-help-launch').boundingBox();

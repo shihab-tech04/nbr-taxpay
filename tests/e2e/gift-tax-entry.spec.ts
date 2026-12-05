@@ -168,7 +168,7 @@ for (const locale of ['en', 'bn'] as const) {
   });
 
   test('Gift Tax does not accept missing or duplicated identities in ' + locale, async ({page}) => {
-    await page.goto(locale === 'bn' ? '/?action=home-3&lang=bn' : '/?action=home-3&lang=en');
+    await page.goto(locale === 'bn' ? '/?action=home-2&lang=bn' : '/?action=home-2&lang=en');
     const bn = locale === 'bn';
     await page.getByTestId('home2-root')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();

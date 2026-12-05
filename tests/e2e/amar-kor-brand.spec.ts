@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { setWorkspaceLanguage } from './workspace-language';
 
 test('approved Sohojkor branding stays consistent across public and taxpayer shells', async ({ page }) => {
-  await page.goto('/?action=home-3');
+  await page.goto('/?action=user_guide');
   await expect(page).toHaveTitle(/সহজকর \| Sohojkor/);
   await expect(page.locator('.public-home-wordmark')).toHaveAttribute('alt', 'Sohojkor');
   await expect.poll(() => page.locator('.public-home-wordmark').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
@@ -36,7 +36,7 @@ test('approved Sohojkor branding stays consistent across public and taxpayer she
 
 test('last published Sohojkor logo remains approved across desktop and mobile', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/?action=home-3');
+  await page.goto('/?action=user_guide');
   const logo = page.locator('.public-home-wordmark');
   await expect(logo).toHaveAttribute('src', /\/branding\/published\/sohojkor-logo-v18\.jpg/);
   await expect(logo).toHaveCSS('width', '123px');
@@ -50,7 +50,7 @@ test('last published Sohojkor logo remains approved across desktop and mobile', 
 test('flat wordmark footer stays readable without horizontal overflow', async ({ page }) => {
   for (const width of [320, 375, 768, 1280]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto('/?action=home-3&lang=bn');
+    await page.goto('/?action=user_guide&lang=bn');
     const footer = page.getByRole('contentinfo', { name: 'সহজকর ফুটার' });
     await expect(footer.locator('.public-footer__wordmark')).toBeVisible();
     if(width<=900) {
@@ -67,7 +67,7 @@ test('flat wordmark footer stays readable without horizontal overflow', async ({
 
 test('public footer is a single compact row on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/?action=home-3&lang=en');
+  await page.goto('/?action=user_guide&lang=en');
   const footer = page.getByRole('contentinfo', { name: 'Sohojkor footer' });
   const positions = await footer.locator('.public-footer__identity, .public-footer__navs, .public-footer__bottom').evaluateAll(
     elements => elements.map(element => element.getBoundingClientRect().top)
