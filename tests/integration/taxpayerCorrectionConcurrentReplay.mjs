@@ -82,3 +82,39 @@ try {
   first.child.kill();
   second?.child.kill();
 }
+
+/** G02 SQL-03: reuse the existing committed disposable fixture from above.
+ * Two actual authenticated INSERT transactions contend on the exact request
+ * payload. Verify one inquiry and one outbox, then allow a distinct request.
+ */
+const intakeUid='80000000-0000-4000-8000-000000000001';
+const intakeReason='G02 exact concurrent ordinary intake replay';
+const beginIntake="BEGIN; SET LOCAL statement_timeout='25s'; SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub','"+intakeUid+"',true);";
+const intake=(value)=>"INSERT INTO public.taxpay_correction_inquiries(requester_uid,original_reference,target_allocation_id,reason,requested_outcome,change_kind,old_value,new_value) VALUES('"+intakeUid+"','SYN-REF-003','ws3-parent-owner-line','"+intakeReason+"','Verify the exact ordinary correction allocation','CIRCLE','Circle A','"+value+"') RETURNING inquiry_id;";
+const countIntake=()=>query("SELECT count(*) FROM public.taxpay_correction_inquiries WHERE requester_uid='"+intakeUid+"' AND reason='"+intakeReason+"'");
+const countOutbox=()=>query("SELECT count(*) FROM payment_sync.correction_outbox o JOIN public.taxpay_correction_inquiries q USING(inquiry_id) WHERE q.requester_uid='"+intakeUid+"' AND q.reason='"+intakeReason+"'");
+const intakeFirst=session('g02-intake-holder');
+let intakeSecond;
+try {
+ intakeFirst.child.stdin.write(beginIntake+"\n"+intake('Circle D')+"\n\\echo G02_INTAKE_HELD\n");
+ await until(()=>intakeFirst.output().includes('G02_INTAKE_HELD'),'first intake never acquired its transaction lock');
+ intakeSecond=session('g02-intake-waiter');
+ intakeSecond.child.stdin.end(beginIntake+"\n"+intake('Circle D')+"\nCOMMIT;\n");
+ await until(()=>query("SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE application_name='g02-intake-waiter' AND wait_event_type='Lock' AND cardinality(pg_blocking_pids(pid))>0)")==='t',
+   'identical intake did not contend on its actual transaction lock');
+ intakeFirst.child.stdin.end("COMMIT;\n");
+ const [a,b]=await Promise.all([intakeFirst.done,intakeSecond.done]);
+ assert.equal(a.code,0,a.stderr);assert.equal(b.code,0,b.stderr);
+ assert.equal(countIntake(),'1','concurrent retry created another ordinary inquiry');
+ assert.equal(countOutbox(),'1','concurrent retry created another outbox event');
+ query(beginIntake+intake('Circle D')+'COMMIT;');
+ assert.equal(countIntake(),'1','sequential retry created a duplicate');
+ assert.equal(countOutbox(),'1');
+ query(beginIntake+intake('Circle E')+'COMMIT;');
+ assert.equal(countIntake(),'2','different proposed value was silently suppressed');
+ assert.equal(countOutbox(),'2');
+ console.log('G02_AUTH_CONCURRENT_INTAKE_REPLAY_PASS: two authenticated sessions, one inquiry/outbox per exact payload, distinct proposal retained');
+} finally {
+ intakeFirst.child.kill();
+ intakeSecond?.child.kill();
+}
