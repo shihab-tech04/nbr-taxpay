@@ -44,10 +44,10 @@ try{
       await page.route('https://eyqhoavnitkrajvyqvxn.supabase.co/storage/v1/object/public/**',
         route=>route.abort('blockedbyclient'));
       const url=new URL(base);
-      url.searchParams.set('action','landing');
+      url.searchParams.set('action','home-2');
       url.searchParams.set('lang',sample.lang);
       await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:45000});
-      const hero=page.locator('.public-hero-carousel__slide[data-active="true"]');
+      const hero=page.getByTestId('home2-desktop-hero');
       await hero.getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
       const access=page.locator('.taxpay-modal[data-public-service="login"]');
       await expect(access).toBeVisible({timeout:20000});

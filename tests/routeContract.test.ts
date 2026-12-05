@@ -6,12 +6,15 @@ import {
   CANONICAL_HOME_ROUTE,
   OFFICE_MANAGEMENT_ROUTE_ALIASES,
   ROUTES,
+  canonicalHomeUrl,
   normalizeRouteLocation,
   publicDemoReceiptId,
+  receiptModalCloseRoute,
   receiptReturnRoute,
   resolveHomeShellVariant,
   routeContextFromUrl,
   safePrivateAuthReturnRoute,
+  sanitizeHistoryState,
   sanitizeRouteParams,
   standardNavigationRoute,
   validRoute,
@@ -90,6 +93,44 @@ test('standard home navigation and URL normalization resolve all retired/missing
     returnTo: 'history',
     category: 'security',
   });
+
+  // Canonical home URL builder preserves deployment base path and language.
+  assert.equal(canonicalHomeUrl('/', 'en'), '/?action=home-2');
+  assert.equal(canonicalHomeUrl('/', 'bn'), '/?action=home-2&lang=bn');
+  assert.equal(canonicalHomeUrl('/nbr-taxpay/', 'en'), '/nbr-taxpay/?action=home-2');
+  assert.equal(canonicalHomeUrl('/nbr-taxpay/', 'bn'), '/nbr-taxpay/?action=home-2&lang=bn');
+
+  // History-state sanitization cleans stale taxpayRoute/taxpayParams/taxpaySampleRole even on canonical URLs.
+  const poisonedHome = sanitizeHistoryState(
+    {taxpayRoute: 'home-3', taxpayParams: {fromHome3: true}, taxpaySampleRole: 'TAXPAYER_INDIVIDUAL', fromHome3: true, customKey: 'keep'},
+    'home-2',
+    {fromHome3: true}
+  );
+  assert.equal(poisonedHome.changed, true);
+  assert.deepEqual(poisonedHome.state, {customKey: 'keep', taxpayRoute: 'home-2', taxpayParams: {}});
+
+  const alreadyCleanHome = sanitizeHistoryState({taxpayRoute: 'home-2', taxpayParams: {}}, 'home-2', {});
+  assert.equal(alreadyCleanHome.changed, false);
+  assert.deepEqual(alreadyCleanHome.state, {taxpayRoute: 'home-2', taxpayParams: {}});
+
+  // Valid non-home sample route preserves taxpaySampleRole when not redirected, but drops it on legacy redirect.
+  const preservedSample = sanitizeHistoryState(
+    {taxpayRoute: 'history', taxpayParams: {}, taxpaySampleRole: 'TAXPAYER_INDIVIDUAL'},
+    'history',
+    {},
+    {dropSampleRole: false}
+  );
+  assert.equal(preservedSample.changed, false);
+  assert.equal(preservedSample.state.taxpaySampleRole, 'TAXPAYER_INDIVIDUAL');
+
+  const droppedOnRedirect = sanitizeHistoryState(
+    {taxpayRoute: 'landing', taxpayParams: {fromHome2: true}, taxpaySampleRole: 'TAXPAYER_INDIVIDUAL'},
+    'history',
+    {},
+    {dropSampleRole: true}
+  );
+  assert.equal(droppedOnRedirect.changed, true);
+  assert.equal('taxpaySampleRole' in droppedOnRedirect.state, false);
 });
 
 test('published route-to-component index covers every registered screen with an existing file', () => {
@@ -160,6 +201,25 @@ test('receipt origin remains a safe, reloadable list route and cannot become an 
   assert.deepEqual(routeContextFromUrl('payment_details', search), {returnTo: 'history'});
   writeRouteContext('user_guide', {category: 'travel'}, search);
   assert.equal(search.has('returnTo'), false);
+
+  // Direct public confirmed receipt without explicit returnTo must NOT synthesize returnTo=history.
+  const directTxId = 'fd718297-1e32-421c-a951-987f4e92a991';
+  const directSearch = new URLSearchParams(`action=payment_details&transactionId=${directTxId}`);
+  assert.deepEqual(routeContextFromUrl('payment_details', directSearch), {transactionId: directTxId});
+  const writeDirect = new URLSearchParams('action=payment_details');
+  writeRouteContext('payment_details', {transactionId: directTxId}, writeDirect);
+  assert.equal(writeDirect.has('returnTo'), false);
+  assert.equal(writeDirect.get('transactionId'), directTxId);
+
+  // Modal close route: guest always closes to canonical home-2; signed-in user returns to allowed private origin.
+  assert.equal(receiptModalCloseRoute(undefined, false), 'home-2');
+  assert.equal(receiptModalCloseRoute('history', false), 'home-2');
+  assert.equal(receiptModalCloseRoute('https://unsafe.example', false), 'home-2');
+  assert.equal(receiptModalCloseRoute(undefined, true), 'history');
+  assert.equal(receiptModalCloseRoute('history', true), 'history');
+  assert.equal(receiptModalCloseRoute('dashboard', true), 'dashboard');
+  assert.equal(receiptModalCloseRoute('taxpayer_home', true), 'taxpayer_home');
+  assert.equal(receiptModalCloseRoute('https://unsafe.example', true), 'history');
 });
 
 test('public synthetic receipt deep links restore only known fixtures and never private record identifiers', () => {
@@ -261,7 +321,7 @@ test('permanent Group 03 single-homepage lock: Home1 and Home3 implementations a
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.doesNotMatch(app, /case\s+'(?:landing|home-1|home-3)'|home3Shell|home3-import-shell|fromHome3/);
   assert.match(app, /currentRoute\s*===\s*'verify'\s*\?\s*<PublicServiceModal[^>]*onClose=\{\(\)\s*=>\s*navigate\('home-2'\)\}/);
-  assert.match(app, /onClose=\{\(\)\s*=>\s*navigate\(routeParams\.returnTo\s*\|\|\s*taxpayerSession\s*\?\s*receiptReturnRoute\(routeParams\.returnTo\)\s*:\s*'home-2'\)\}/);
+  assert.match(app, /onClose=\{\(\)\s*=>\s*navigate\(receiptModalCloseRoute\(routeParams\.returnTo,\s*taxpayerSession\)\)\}/);
   assert.match(app, /loginOverlay[\s\S]*<TaxpayerLoginDialog[^>]*onClose=\{\(\)\s*=>\s*navigate\('home-2'\)\}/);
 
   const receiptLookup = readFileSync('src/components/screens/ReceiptLookup.tsx', 'utf8');

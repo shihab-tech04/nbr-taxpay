@@ -25,6 +25,10 @@ export const validRoute = (value: string | null | undefined): string =>
 /** Standard navigation always resolves through the canonical single-homepage contract. */
 export const standardNavigationRoute = (value: string | null | undefined): string => validRoute(value);
 
+/** Build a canonical Home 2 URL while preserving deployment base path and language. */
+export const canonicalHomeUrl = (baseUrl: string, language: 'en' | 'bn'): string =>
+  `${baseUrl}?action=${CANONICAL_HOME_ROUTE}${language === 'bn' ? '&lang=bn' : ''}`;
+
 /** Strip obsolete homepage-origin flags so old history states can never revive retired home contexts. */
 export function sanitizeRouteParams<T extends Record<string, any>>(params?: T | null): Record<string, any> {
   if (!params || typeof params !== 'object') return {};
@@ -34,6 +38,49 @@ export function sanitizeRouteParams<T extends Record<string, any>>(params?: T | 
     cleaned[key] = value;
   }
   return cleaned;
+}
+
+export interface SanitizedHistoryStateResult {
+  state: Record<string, unknown>;
+  changed: boolean;
+}
+
+/**
+ * Sanitize browser history.state for a normalized route so stale retired-home flags,
+ * mismatched taxpayRoute entries, or stale taxpaySampleRole keys cannot survive on
+ * already-canonical URLs or legacy-route redirects.
+ */
+export function sanitizeHistoryState(
+  rawState: unknown,
+  route: string,
+  params: Record<string, unknown>,
+  options: { dropSampleRole?: boolean } = {}
+): SanitizedHistoryStateResult {
+  const source = rawState && typeof rawState === 'object' && !Array.isArray(rawState)
+    ? (rawState as Record<string, unknown>)
+    : {};
+  const cleanedParams = sanitizeRouteParams(params);
+  const dropSampleRole = Boolean(options.dropSampleRole) || route === CANONICAL_HOME_ROUTE;
+  const next: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (key === 'taxpayRoute' || key === 'taxpayParams' || key === 'fromHome3' || key === 'fromHome2') continue;
+    if (key === 'taxpaySampleRole' && dropSampleRole) continue;
+    next[key] = value;
+  }
+  next.taxpayRoute = route;
+  next.taxpayParams = cleanedParams;
+
+  const sourceParams = source.taxpayParams && typeof source.taxpayParams === 'object' && !Array.isArray(source.taxpayParams)
+    ? (source.taxpayParams as Record<string, unknown>)
+    : null;
+  const changed =
+    source.taxpayRoute !== route ||
+    'fromHome3' in source ||
+    'fromHome2' in source ||
+    ('taxpaySampleRole' in source && !('taxpaySampleRole' in next)) ||
+    JSON.stringify(sourceParams) !== JSON.stringify(cleanedParams);
+
+  return { state: next, changed };
 }
 
 /**
@@ -109,6 +156,14 @@ export const publicDemoReceiptId = (value: unknown): string | null =>
 export const receiptReturnRoute = (value: unknown): string =>
   typeof value === 'string' && receiptReturnRoutes.has(value) ? value : 'history';
 
+/**
+ * Close destination for payment_details receipt modal/views.
+ * Signed-in taxpayers return to their allowed private origin (defaulting safely to history);
+ * guests viewing direct public receipts return to canonical home-2 instead of private history.
+ */
+export const receiptModalCloseRoute = (returnTo: unknown, taxpayerSession: boolean): string =>
+  taxpayerSession ? receiptReturnRoute(returnTo) : CANONICAL_HOME_ROUTE;
+
 export function routeContextFromUrl(route: string, search: URLSearchParams): Record<string, unknown> {
   if (route === 'user_guide' && search.has('category')) return {category: search.get('category')};
   if ((route === 'guest' || route === 'wizard') && search.has('initialCategory'))
@@ -126,7 +181,9 @@ export function routeContextFromUrl(route: string, search: URLSearchParams): Rec
     const transactionId=search.get('transactionId');
     const validId=typeof transactionId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(transactionId);
     const docAction=search.get('docAction');
-    return {returnTo:receiptReturnRoute(search.get('returnTo')),
+    const hasExplicitReturn = search.has('returnTo');
+    return {
+      ...(hasExplicitReturn?{returnTo:receiptReturnRoute(search.get('returnTo'))}:{}),
       ...(demoReceipt?{demoReceipt}:{}),
       ...(validId?{transactionId}:{}),
       ...(validId&&(docAction==='print'||docAction==='download')?{docAction}:{})};
@@ -156,7 +213,9 @@ export function writeRouteContext(route: string, params: Record<string, any>, se
     if (returnTo) search.set('returnTo', returnTo);
   }
   if (route === 'payment_details') {
-    put('returnTo', receiptReturnRoute(params.returnTo));
+    if (params.returnTo !== undefined && params.returnTo !== null && params.returnTo !== '') {
+      put('returnTo', receiptReturnRoute(params.returnTo));
+    }
     const demoReceipt = publicDemoReceiptId(params.demoReceipt);
     if (demoReceipt) put('demoReceipt', demoReceipt);
     if(typeof params.transactionId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.transactionId)){

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Activity, Bell, BookOpen, CircleHelp, CreditCard, FileCheck2, Globe2, Home, List, LogOut, Menu, Plus, Receipt, RotateCcw, Route, Settings2, ShieldAlert, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
+import { canonicalHomeUrl } from '../../services/routeContract';
 import { UserRole } from '../../types/tax';
 import { SiteLogo } from './SiteLogo';
 const GiftTaxServiceModal = React.lazy(() => import('../screens/GiftTaxEntryModal').then(module => ({default: module.GiftTaxEntryModal})));
@@ -72,7 +73,7 @@ export function CitizenNavigation() {
       setMenuOpen(false);
       setUserRole('GUEST');
       // A full public reload discards any account-scoped in-memory state and closed-dialog remnants.
-      window.location.assign(`${import.meta.env.BASE_URL}?action=home-2${language === 'bn' ? '&lang=bn' : ''}`);
+      window.location.assign(canonicalHomeUrl(import.meta.env.BASE_URL, language));
     } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Logout failed. Please retry.'); }
     finally { setSigningOut(false); }
   };

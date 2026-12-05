@@ -3,7 +3,7 @@ import {ArrowUpRight, ChevronDown} from 'lucide-react';
 import { SiteLogo } from './SiteLogo';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
-import { taxpayerBrandName } from '../../config/brand';
+import { canonicalHomeUrl } from '../../services/routeContract';
 
 /** Citizen-only footer. The existing Officer Footer remains unchanged. */
 export function CitizenFooter(){
@@ -12,7 +12,7 @@ export function CitizenFooter(){
   const bn=language==='bn';
   const signedIn=Boolean(user || previewAccount);
   const home='home-2';
-  const homeHref=`?action=home-2${bn?'&lang=bn':''}`;
+  const homeHref=canonicalHomeUrl(import.meta.env.BASE_URL, language);
   const goHome=(event:React.MouseEvent<HTMLAnchorElement>)=>{
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault();navigate(home);

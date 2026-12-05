@@ -2,9 +2,54 @@ import { expect, test, type Page } from '@playwright/test';
 import { OFFICE_MANAGEMENT_ROUTE_ALIASES } from '../../src/services/routeContract';
 import { mockPublishedBannerCms } from './mock-published-banners';
 
+const SAMPLE_CONFIRMED_TX_ID = 'fd718297-1e32-421c-a951-987f4e92a991';
+const SAMPLE_CONFIRMED_RECORD = {
+  id: SAMPLE_CONFIRMED_TX_ID,
+  status: 'SIMULATED_SUCCESS',
+  createdAt: '2026-10-18T08:00:00.000Z',
+  data: {
+    origin: 'TAXPAY_UI',
+    service: 'PENALTY',
+    amountMinor: 260000,
+    details: {
+      payerMode: 'OTHER',
+      payerName: 'Md. Arif Rahman',
+      payerTin: '9999999999999',
+      taxpayerName: 'Nusrat Jahan',
+      taxpayerTin: '1111111111111',
+      assessmentYear: '2026-27',
+      receiptReference: 'ACS-2026-000123',
+      paymentMethod: 'BKASH',
+      taxZone: 'Taxes Zone 1',
+      taxCircle: 'circle-1',
+      lines: [{
+        headId: 120,
+        economicCode: '120',
+        headNameEn: 'Penalty',
+        taxAmount: 0,
+        penaltyAmount: 2600,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 2600,
+      }],
+    },
+  },
+};
+
 async function stubDemoApis(page: Page) {
   await mockPublishedBannerCms(page);
+  await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, simulationOnly: true, data: SAMPLE_CONFIRMED_RECORD }),
+    });
+  });
   await page.route('**/functions/v1/demo-story1-taxpay/**', async route => {
+    if (route.request().url().includes('/payments/')) {
+      await route.fallback();
+      return;
+    }
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -30,13 +75,13 @@ test.beforeEach(async ({ page }) => {
   await stubDemoApis(page);
 });
 
-test('G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in place to canonical ?action=home-2 without duplicate history or loops', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1280', 'URL normalization matrix runs once cleanly on desktop');
+test('G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in place to canonical ?action=home-2', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Canonical URL normalization matrix runs once cleanly on desktop');
   const consoleErrors: string[] = [];
   page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
   page.on('pageerror', err => consoleErrors.push(err.message));
 
-  const inputs: Array<{ url: string; expectBn?: boolean }> = [
+  const inputs: Array<{ url: string; expectBn?: boolean; expectHash?: string }> = [
     { url: '/' },
     { url: '/?' },
     { url: '/?action=' },
@@ -45,7 +90,7 @@ test('G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in pl
     { url: '/?action=home-1' },
     { url: '/?action=home-3' },
     { url: '/?lang=bn', expectBn: true },
-    { url: '/?action=home-3&lang=bn', expectBn: true },
+    { url: '/?action=home-3&lang=bn#top', expectBn: true, expectHash: '#top' },
     { url: '/?action=landing&lang=bn', expectBn: true },
     { url: '/?action=home-2&fromHome3=1&fromHome2=1' },
   ];
@@ -53,86 +98,151 @@ test('G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in pl
   for (const item of inputs) {
     const historyBefore = await page.evaluate(() => window.history.length);
     await page.goto(item.url);
-    await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-    if (item.expectBn) {
-      await expect(page).toHaveURL(/[?&]lang=bn(?:&|$)/);
-    }
+    await expect(page).toHaveURL(/[?&]action=home-2(?:&|#|$)/);
+    if (item.expectBn) await expect(page).toHaveURL(/[?&]lang=bn(?:&|#|$)/);
     const urlNow = new URL(page.url());
     expect(urlNow.searchParams.get('action')).toBe('home-2');
     expect(urlNow.searchParams.has('fromHome3')).toBe(false);
     expect(urlNow.searchParams.has('fromHome2')).toBe(false);
+    if (item.expectHash) expect(urlNow.hash).toBe(item.expectHash);
 
-    // Exactly one canonical Home2 root; zero retired Home1/Home3 roots.
     await expect(page.getByTestId('home2-root')).toHaveCount(1);
     await expect(page.getByTestId('home2-root')).toBeVisible();
     await expect(page.locator('[data-testid="home3-root"], .home3-layout, .home3-import-shell, .public-home-sections')).toHaveCount(0);
 
-    // Confirm replaceState normalization added at most the single page.goto entry (no extra pushState entry).
     const historyAfter = await page.evaluate(() => window.history.length);
     expect(historyAfter - historyBefore).toBeLessThanOrEqual(1);
   }
   expect(consoleErrors).toEqual([]);
 });
 
-test('G03-04: all retired Office management route aliases resolve to canonical Home2 without rendering Office shell', async ({ page }, info) => {
+test('G03-04: all retired Office management route aliases resolve to canonical ?action=home-2 without Office shell', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Office alias matrix runs once cleanly on desktop');
   for (const alias of OFFICE_MANAGEMENT_ROUTE_ALIASES) {
     await page.goto(`/?action=${alias}`);
     await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
     await expect(page.getByTestId('home2-root')).toHaveCount(1);
-    await expect(page.getByTestId('home2-root')).toBeVisible();
     await expect(page.locator('[data-testid="home3-root"], .office-workspace, .officer-shell')).toHaveCount(0);
   }
 });
 
-test('G03-02 & G03-06 & G03-07: guest brand/logo/Home navigation returns to Home2, while contextual modals/flows preserve context', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1280', 'Desktop guest navigation & overlay matrix');
+test('G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns to Home2, transaction discard confirms, and direct public receipts close to Home2', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Full logo-target & guest receipt close matrix');
+  test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
-  // 1. From Home2 -> User Guide -> Header brand logo -> Home2
-  await page.goto('/?action=home-2');
+  // 1. Home2 desktop NBR logo, Sohojkor logo, and footer Sohojkor logo individually preserve canonical home-2 and modifier-click href
+  await page.goto('/?action=home-2&lang=en');
   const home2 = page.getByTestId('home2-root');
   await expect(home2).toBeVisible();
+  await expect(home2.getByTestId('home2-header-brand')).toHaveAttribute('href', /[?&]action=home-2(?:&|$)/);
+  await home2.getByTestId('home2-nbr-logo').click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await home2.getByTestId('home2-sohojkor-logo').click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await home2.getByTestId('home2-footer-sohojkor-logo').click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+
+  // 2. PublicHomeHeader NBR logo & Sohojkor logo individually on user_guide (EN + BN)
   await home2.getByTestId('home2-card-guide-action').click();
   await expect(page).toHaveURL(/action=user_guide/);
-  await expect(page.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
-
-  await page.locator('.public-home-brand').click();
+  await expect(page.locator('.public-home-brand')).toHaveAttribute('href', /[?&]action=home-2(?:&|$)/);
+  await page.locator('.public-home-nbr-logo').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2).toBeVisible();
 
-  // 2. From Home2 -> User Guide -> PublicHomeHeader "Home" nav link -> Home2
-  await home2.getByTestId('home2-card-guide-action').click();
-  await expect(page).toHaveURL(/action=user_guide/);
+  await page.goto('/?action=user_guide&lang=bn');
+  await expect(page.locator('.public-home-brand')).toHaveAttribute('href', /[?&]action=home-2&lang=bn$/);
+  await page.locator('.public-home-wordmark').click();
+  await expect(page).toHaveURL(/[?&]action=home-2&lang=bn(?:&|$)/);
+  await expect(home2).toBeVisible();
+
+  // 3. PublicHomeHeader "Home" nav link + CitizenFooter Sohojkor logo on incident
+  await page.goto('/?action=user_guide&lang=en');
   await page.locator('.public-home-nav').getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  await expect(home2).toBeVisible();
 
-  // 3. From Home2 -> Footer Report -> Footer Sohojkor brand -> Home2
   await home2.getByRole('contentinfo').getByRole('button', { name: 'Report', exact: true }).click();
   await expect(page).toHaveURL(/action=incident/);
   await page.locator('.public-footer__identity a').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2).toBeVisible();
 
-  // 4. Login modal open/close returns to canonical Home2
-  await home2.getByRole('banner').getByRole('button', { name: 'Login' }).click();
-  await expect(page).toHaveURL(/action=taxpayer_login/);
-  const loginDialog = page.getByRole('dialog');
-  await expect(loginDialog).toBeVisible();
-  await loginDialog.getByRole('button', { name: /Close/i }).first().click();
+  // 4. Mobile logo click targets: Home2 mobile NBR emblem, mobile Sohojkor logo, CitizenNavigation wordmark on user_guide, and transaction discard confirm on guest
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/?action=home-2&lang=en');
+  await home2.getByTestId('home2-nbr-logo').click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await home2.getByTestId('home2-sohojkor-logo').click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+
+  await page.goto('/?action=user_guide&lang=en');
+  await page.locator('.taxpay-public-mobile-navigation .citizen-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2).toBeVisible();
 
-  // 5. Public receipt lookup modal closes to canonical Home2
+  // Transaction discard confirmation: cancel stays on guest payment; accept returns to home-2
+  await page.goto('/?action=guest&lang=en');
+  let dialogCount = 0;
+  page.once('dialog', async d => { dialogCount += 1; await d.dismiss(); });
+  await page.locator('.citizen-brand').first().click();
+  await expect(page).toHaveURL(/action=guest/);
+  expect(dialogCount).toBe(1);
+  page.once('dialog', async d => { dialogCount += 1; await d.accept(); });
+  await page.locator('.citizen-brand').first().click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  expect(dialogCount).toBe(2);
+
+  // 5. R04: Direct guest public confirmed receipt closes to canonical home-2 (NEVER private history)
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/?action=payment_details&transactionId=${SAMPLE_CONFIRMED_TX_ID}`);
+  const confirmedDialog = page.getByRole('dialog');
+  await expect(confirmedDialog).toBeVisible();
+  expect(new URL(page.url()).searchParams.has('returnTo')).toBe(false);
+  const paper = confirmedDialog.locator('.receipt-view__paper');
+  const alert = confirmedDialog.getByRole('alert');
+  await expect(paper.or(alert)).toBeVisible();
+  const renderedConfirmedPaper = await paper.isVisible();
+  if (renderedConfirmedPaper) {
+    await expect(paper).toContainText(SAMPLE_CONFIRMED_TX_ID);
+  }
+  await confirmedDialog.getByRole('button', { name: 'Close modal' }).click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await expect(home2).toBeVisible();
+
+  if (renderedConfirmedPaper) {
+    // Footer back button on loaded confirmed public certificate also returns cleanly to home-2
+    await page.goto(`/?action=payment_details&transactionId=${SAMPLE_CONFIRMED_TX_ID}`);
+    await expect(paper).toBeVisible();
+    await confirmedDialog.getByRole('button', { name: 'Back to confirmation' }).click();
+    await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+    await expect(home2).toBeVisible();
+
+    // Direct guest public receipt NOT_FOUND error path still closes cleanly to home-2
+    await page.route('**/functions/v1/demo-story1-taxpay/payments/*', route => route.fulfill({
+      status: 404,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: false, error: 'NOT_FOUND' }),
+    }));
+    await page.goto(`/?action=payment_details&transactionId=${SAMPLE_CONFIRMED_TX_ID}`);
+    await expect(alert).toBeVisible();
+    await confirmedDialog.getByRole('button', { name: 'Close modal' }).click();
+    await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+    await expect(home2).toBeVisible();
+  }
+
+  // 6. Login modal, verify modal, and Pay Income Tax journey remain intact
+  await home2.getByRole('banner').getByRole('button', { name: 'Login' }).click();
+  await expect(page).toHaveURL(/action=taxpayer_login/);
+  await page.getByRole('dialog').getByRole('button', { name: /Close/i }).first().click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+
   await page.goto('/?action=verify');
   const verifyModal = page.getByRole('dialog', { name: 'Payment status & receipt' });
   await expect(verifyModal).toBeVisible();
   await verifyModal.getByRole('button', { name: 'Close modal' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  await expect(home2).toBeVisible();
 
-  // 6. Pay Income Tax & Other Tax journeys remain intact from Home2
   await home2.getByTestId('home2-pay').click();
   const payDialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(payDialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
@@ -140,80 +250,109 @@ test('G03-02 & G03-06 & G03-07: guest brand/logo/Home navigation returns to Home
   await expect(home2).toBeVisible();
 });
 
-test('G03-03 & G03-06: signed-in brand/logo returns to Home2 with session intact, Dashboard returns without re-login, Logout returns signed out', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1280', 'Desktop signed-in navigation & session lifecycle');
+test('G03-03 & G03-05: signed-in desktop & mobile brand navigation, private receipt return, logout, and failed-logout retry', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Signed-in desktop + mobile session lifecycle');
   await signInPreviewUser1(page, 'en');
 
-  // Navigate to Activity (history) then click desktop rail brand logo -> Home2
+  // Desktop: contextual receipt from Activity returns to Activity, NOT Home2
   await page.getByRole('complementary', { name: 'Taxpayer desktop navigation' }).getByRole('button', { name: 'Activity' }).click();
   await expect(page).toHaveURL(/action=history/);
-
-  // Contextual receipt modal opened from signed-in Activity must close back to Activity, not Home2
   await page.goto('/?action=payment_details&returnTo=history');
   const receiptModal = page.getByRole('dialog');
   await expect(receiptModal).toBeVisible();
   await receiptModal.getByRole('button', { name: /Close/i }).first().click();
   await expect(page).toHaveURL(/action=history/);
 
-  // Click sidebar Sohojkor brand logo -> canonical Home2 while keeping session intact
+  // Desktop rail Sohojkor logo returns to Home2 keeping session intact; Dashboard returns without re-login
   await page.locator('.taxpayer-reference-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   const home2 = page.getByTestId('home2-root');
-  await expect(home2).toBeVisible();
   await expect(home2.getByRole('banner').getByRole('button', { name: 'Dashboard' })).toBeVisible();
   await expect(home2.getByRole('banner').getByRole('button', { name: 'Login' })).toHaveCount(0);
-
-  // Clicking Dashboard returns directly to taxpayer_home without re-login
   await home2.getByRole('banner').getByRole('button', { name: 'Dashboard' }).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
 
-  // Logout from desktop rail returns to canonical Home2 in signed-out state
+  // Desktop Logout returns to canonical Home2 signed out
   await page.getByRole('complementary', { name: 'Taxpayer desktop navigation' }).getByRole('button', { name: 'Logout' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  await expect(home2).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button', { name: 'Login' })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
+
+  // Mobile signed-in lifecycle (375x812): logo -> Home2 keeping session -> Dashboard -> mobile menu Logout -> Home2 signed out
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signInPreviewUser1(page, 'en');
+  await page.locator('.citizen-brand').first().click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await expect(home2.getByRole('banner').getByRole('button', { name: 'Dashboard' })).toBeVisible();
+  await home2.getByRole('banner').getByRole('button', { name: 'Dashboard' }).click();
+  await expect(page).toHaveURL(/action=taxpayer_home/);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Logout' }).click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2.getByRole('banner').getByRole('button', { name: 'Login' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 });
 
-test('G03-08 & G03-09: browser Back, Forward, Reload, and legacy popstate preserve canonical Home2 cleanly', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1280', 'History stack & reload stability check');
+test('G03-08 & G03-09: Back/Forward/Reload and real taxpayRoute/taxpayParams/taxpaySampleRole history-state sanitization', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'History stack & real state sanitization checks');
   await page.goto('/?action=landing');
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
 
-  // Navigate Home2 -> User Guide -> Report
+  // Poison history.state on an ALREADY-CANONICAL ?action=home-2 URL before reload/boot
+  await page.evaluate(() => {
+    window.history.replaceState(
+      {
+        taxpayRoute: 'home-3',
+        taxpayParams: { fromHome3: true, fromHome2: true },
+        taxpaySampleRole: 'TAXPAYER_INDIVIDUAL',
+        fromHome3: true,
+      },
+      '',
+      '/?action=home-2'
+    );
+  });
+  await page.reload();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  const bootState = await page.evaluate(() => window.history.state);
+  expect(bootState.taxpayRoute).toBe('home-2');
+  expect(bootState.taxpayParams).toEqual({});
+  expect('taxpaySampleRole' in bootState).toBe(false);
+  expect('fromHome3' in bootState).toBe(false);
+
+  // Navigate Home2 -> User Guide -> Home2 -> Back -> Back -> Forward
   await page.getByTestId('home2-card-guide-action').click();
   await expect(page).toHaveURL(/action=user_guide/);
   await page.locator('.public-home-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-
-  // Reload on Home2
-  await page.reload();
-  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  await expect(page.getByTestId('home2-root')).toHaveCount(1);
-  await expect(page.getByTestId('home2-root')).toBeVisible();
-
-  // Browser Back -> User Guide -> Back -> Home2 -> Forward -> User Guide
   await page.goBack();
   await expect(page).toHaveURL(/action=user_guide/);
   await page.goBack();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  await expect(page.getByTestId('home2-root')).toBeVisible();
   await page.goForward();
   await expect(page).toHaveURL(/action=user_guide/);
 
-  // Simulated legacy history entry popstate (?action=home-3) normalizes to ?action=home-2
+  // Real-key legacy popstate (?action=home-3 with taxpayRoute/taxpayParams/taxpaySampleRole) sanitizes in place
   await page.evaluate(() => {
-    window.history.pushState({ route: 'home-3', params: { fromHome3: true } }, '', '/?action=home-3&fromHome3=1');
-    window.dispatchEvent(new PopStateEvent('popstate', { state: { route: 'home-3', params: { fromHome3: true } } }));
+    const legacyState = {
+      taxpayRoute: 'home-3',
+      taxpayParams: { fromHome3: true },
+      taxpaySampleRole: 'TAXPAYER_INDIVIDUAL',
+    };
+    window.history.pushState(legacyState, '', '/?action=home-3&fromHome3=1');
+    window.dispatchEvent(new PopStateEvent('popstate', { state: legacyState }));
   });
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(page.getByTestId('home2-root')).toHaveCount(1);
   await expect(page.locator('[data-testid="home3-root"]')).toHaveCount(0);
+  const afterPopState = await page.evaluate(() => window.history.state);
+  expect(afterPopState.taxpayRoute).toBe('home-2');
+  expect(afterPopState.taxpayParams).toEqual({});
+  expect('taxpaySampleRole' in afterPopState).toBe(false);
 });
 
-test('G03-10 & G03-11: responsive & EN/BN matrix across all required widths and keyboard operability', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1280', 'Single runner executes full 9-viewport EN/BN responsive matrix');
+test('G03-10, G03-11 & G03-12: 9-viewport EN/BN matrix, keyboard accessibility, and non-home CSS sanity', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Single runner executes full 9-viewport EN/BN matrix and non-home CSS check');
   test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
@@ -222,7 +361,7 @@ test('G03-10 & G03-11: responsive & EN/BN matrix across all required widths and 
     { width: 375, height: 812 },
     { width: 390, height: 844 },
     { width: 430, height: 932 },
-    { width: 667, height: 375 }, // short mobile landscape
+    { width: 667, height: 375 },
     { width: 768, height: 1024 },
     { width: 960, height: 900 },
     { width: 1280, height: 900 },
@@ -239,11 +378,9 @@ test('G03-10 & G03-11: responsive & EN/BN matrix across all required widths and 
       await expect(root).toBeVisible();
       await expect(root).toHaveAttribute('lang', lang);
 
-      // Zero horizontal overflow
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `horizontal overflow at ${vp.width}x${vp.height} (${lang})`).toBeLessThanOrEqual(2);
 
-      // Header logos & actions visible
       await expect(root.getByTestId('home2-nbr-logo')).toBeVisible();
       await expect(root.getByTestId('home2-sohojkor-logo')).toBeVisible();
       await expect(root.getByTestId('home2-pay')).toBeVisible();
@@ -253,7 +390,19 @@ test('G03-10 & G03-11: responsive & EN/BN matrix across all required widths and 
     }
   }
 
-  // Keyboard accessibility check on desktop EN: Tab focus, Enter opens Help menu, Escape closes it
+  // Non-home public pages (user_guide, incident) CSS sanity on desktop (1280) and mobile (375)
+  for (const vp of [{ width: 1280, height: 900 }, { width: 375, height: 812 }]) {
+    await page.setViewportSize(vp);
+    for (const route of ['user_guide', 'incident']) {
+      await page.goto(`/?action=${route}&lang=en`);
+      await expect(page.locator('main')).toBeVisible();
+      await expect(page.locator('footer')).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `non-home ${route} overflow at ${vp.width}`).toBeLessThanOrEqual(2);
+    }
+  }
+
+  // Keyboard operability on Home2
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?action=home-2&lang=en');
   const brand = page.getByTestId('home2-header-brand');

@@ -10,7 +10,7 @@ import type { PaymentFormDraft } from './services/accountPaymentFormDrafts';
 
 // Screens
 import { PublicLanding } from './components/screens/PublicLanding';
-import { receiptReturnRoute, resolveHomeShellVariant, safePrivateAuthReturnRoute } from './services/routeContract';
+import { receiptModalCloseRoute, resolveHomeShellVariant, safePrivateAuthReturnRoute } from './services/routeContract';
 import { IncidentReporting } from './components/screens/IncidentReporting';
 import { user1DemoRoutes } from './config/user1DemoRoutes';
 import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/privateRoutePolicy';
@@ -305,8 +305,8 @@ const MainRouter: React.FC = () => {
         ? <PublicServiceModal service="status" onClose={() => navigate('home-2')} />
         : <TaxPayModal title={language === 'bn' ? 'পেমেন্ট রসিদের বিবরণ' : 'Payment receipt details'}
             service="status" className="receipt-modal" footer={<></>}
-            onClose={() => navigate(routeParams.returnTo || taxpayerSession ? receiptReturnRoute(routeParams.returnTo) : 'home-2')}>
-            <PaymentDetailView embedded />
+            onClose={() => navigate(receiptModalCloseRoute(routeParams.returnTo, taxpayerSession))}>
+            <PaymentDetailView embedded onClose={() => navigate(receiptModalCloseRoute(routeParams.returnTo, taxpayerSession))} />
           </TaxPayModal>}</React.Suspense>}
       {isParityModalOpen && <React.Suspense fallback={null}><ParityRegisterModal /></React.Suspense>}
       {isPaymentServiceChoiceOpen && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেমেন্ট সেবা লোড হচ্ছে…' : 'Loading payment service…'}</p>}>

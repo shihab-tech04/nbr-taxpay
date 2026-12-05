@@ -19,9 +19,9 @@ try {
       // financial records, or require a synthetic account's authorization.
       await page.route('https://eyqhoavnitkrajvyqvxn.supabase.co/storage/v1/object/public/**',
         route=>route.abort('blockedbyclient'));
-      const u=new URL(base);u.searchParams.set('action','landing');u.searchParams.set('lang',locale);
+      const u=new URL(base);u.searchParams.set('action','home-2');u.searchParams.set('lang',locale);
       await page.goto(u.toString(),{waitUntil:'domcontentloaded',timeout:45000});
-      await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+      await page.locator('[data-benefit="payments"]').click();
       const modal=page.getByRole('dialog',{name:locale==='bn'?'কর পরিশোধ':'Pay Tax'});
       await expect(modal).toBeVisible({timeout:20000});
       await modal.getByRole('button',{name:locale==='bn'?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();

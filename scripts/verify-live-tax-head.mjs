@@ -42,11 +42,11 @@ try {
     try {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const url = new URL(base);
-      url.searchParams.set('action', 'landing');
+      url.searchParams.set('action', 'home-2');
       url.searchParams.set('lang', sample.lang);
       await page.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 45000 });
       // The exact supported public v5 entry. Never bypass TIN lookup.
-      await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+      await page.locator('[data-benefit="payments"]').click();
       const login = page.locator('.taxpay-modal[data-public-service="login"]');
       await expect(login).toBeVisible({ timeout: 20000 });
       await login.getByRole('button', {

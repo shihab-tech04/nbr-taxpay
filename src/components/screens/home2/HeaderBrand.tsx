@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { useTaxState } from '../../../services/taxState'
+import { canonicalHomeUrl } from '../../../services/routeContract'
 import { SiteLogo } from '../../layout/SiteLogo'
 import nbrArtwork from '../../../assets/nbr-original-ws01.png'
 
 export function Home2BrandLink({children,className,testId}:{children:ReactNode;className:string;testId?:string}) {
   const {language,navigate}=useTaxState()
-  return <a data-testid={testId} className={className} href={`?action=home-2${language==='bn'?'&lang=bn':''}`} aria-label={language==='bn'?'সহজকর মূল পাতা':'Sohojkor home'} onClick={event=>{
+  return <a data-testid={testId} className={className} href={canonicalHomeUrl(import.meta.env.BASE_URL, language)} aria-label={language==='bn'?'সহজকর মূল পাতা':'Sohojkor home'} onClick={event=>{
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault();navigate('home-2');
   }}>{children}</a>

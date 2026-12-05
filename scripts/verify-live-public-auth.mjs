@@ -125,7 +125,7 @@ try {
     if (isMobile && process.env.GITHUB_EVENT_NAME !== 'pull_request') {
       const publicMobile = await openBudgetSafePage({ viewport, isMobile, hasTouch: true });
       const mobileUrl = new URL(base);
-      mobileUrl.searchParams.set('action','landing');
+      mobileUrl.searchParams.set('action','user_guide');
       await publicMobile.goto(mobileUrl.toString(), {waitUntil:'domcontentloaded',timeout:45_000});
       const mobileNav = publicMobile.locator('.taxpay-public-mobile-navigation');
       const menu = mobileNav.getByRole('button',{name:'Open menu'});
@@ -139,7 +139,7 @@ try {
       // and the floating Pay now action (the previous removal was unrequested).
       const publicDock=publicMobile.getByRole('navigation',{name:'Mobile primary navigation'});
       await expect(publicDock).toBeVisible();
-      for(const item of ['Home','Payment Status','Help'])
+      for(const item of [/^Home$/i,/^Payment status$/i,/^Help$/i])
         await expect(publicDock.getByRole('button',{name:item})).toBeVisible();
       await expect(publicDock.locator('.citizen-bottom-nav__item')).toHaveCount(3);
       const helpButton = publicMobile.getByRole('button',{name:'Chat support'});
@@ -149,7 +149,7 @@ try {
       await expect(payButton).toHaveClass(/citizen-pay--guest-floating/);
       await menu.click();
       const mobileMenu = publicMobile.getByRole('dialog',{name:'Services & menu'});
-      await expect(mobileMenu.getByRole('button',{name:'Payment Status'})).toBeVisible();
+      await expect(mobileMenu.getByRole('button',{name:/^Payment status$/i})).toBeVisible();
       await expect(mobileMenu.getByRole('button',{name:'Help'})).toBeVisible();
       await expect(mobileMenu.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
       await publicMobile.keyboard.press('Escape');

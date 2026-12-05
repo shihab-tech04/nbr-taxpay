@@ -188,8 +188,8 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   await expect(page.getByText('PRIVATE-OWNER-A-DRAFT')).toBeVisible();
   await page.locator('#main-content').getByRole('button', { name: 'Logout' }).click();
-  await expect(page.getByRole('heading', { name: 'Login with email', exact:true })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'Logged out.' })).toBeVisible();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);
   await expect(page.getByText('SYN-A-REF-100001')).toHaveCount(0);
   expect(logoutScopes).toEqual(['local', 'local']);
