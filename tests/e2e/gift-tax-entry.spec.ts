@@ -461,3 +461,101 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
     expect(financialRequests,'walk-in result must not attempt remote financial mutation').toEqual([]);
   });
 }
+
+test('Group 14: logged-out facilitator TIN lookup feedback, validation errors, and donor removal hygiene', async ({page}) => {
+  await page.goto('/?action=home-2&lang=en');
+  await page.getByTestId('home2-root').getByRole('button', {name: 'Other Tax'}).click();
+  await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button', {name: 'Walk-in Payment'}).click();
+  await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Gift Tax/i}).click();
+  const gift = page.getByRole('dialog', {name: 'Gift Tax'});
+
+  // Step 1: Donor User 1, Donee User 2 (Father)
+  const donor = gift.getByTestId('gift-donor-section');
+  await donor.locator('#gift-donor-tin').fill('111111111111');
+  await donor.getByRole('button', {name: /Search Donor/i}).click();
+  await donor.getByRole('button', {name: 'Add Donor'}).click();
+  const donee = gift.getByTestId('gift-donee-section');
+  await donee.locator('#gift-donee-tin').fill('222222222222');
+  await donee.getByRole('button', {name: /Search Donee/i}).click();
+  await donee.locator('#gift-donee-relationship').click();
+  await page.getByRole('option', {name: 'Father'}).click();
+  await donee.getByRole('button', {name: 'Add Donee'}).click();
+  await gift.getByRole('button', {name: 'Continue to Gift & Tax Information'}).click();
+
+  // Step 2: Positive tax -> Step 5 (Payer details)
+  await gift.locator('#gift-tax-date').fill('2025-07-01');
+  await gift.locator('#gift-tax-amount').fill('2500000');
+  await gift.getByRole('button', {name: 'Continue to Payer Details'}).click();
+  const payer = gift.getByTestId('gift-tax-payer-stage');
+  await expect(payer).toBeVisible();
+
+  // Switch to Facilitator (logged out): manual fields editable, optional TIN search renders visible feedback
+  await payer.getByTestId('gift-tax-declared-role').getByRole('radio', {name: 'Facilitator', exact: true}).check();
+  await expect(payer.locator('#gift-review-payer-name')).toBeEditable();
+  await payer.locator('#gift-review-payer-name').fill('Custom Facilitator');
+
+  // Invalid phone, invalid email, invalid short TIN show clear validation errors
+  await payer.locator('#gift-review-phone').fill('01234');
+  await gift.getByRole('button', {name: 'Continue to Final Preview'}).click();
+  await expect(payer).toContainText('Enter a valid Bangladeshi mobile number.');
+
+  await payer.locator('#gift-review-phone').fill('01712345678');
+  await payer.locator('#gift-review-email').fill('invalid-email');
+  await gift.getByRole('button', {name: 'Continue to Final Preview'}).click();
+  await expect(payer).toContainText('Enter a valid email or leave blank.');
+
+  await payer.locator('#gift-review-email').fill('facilitator@example.test');
+  await payer.locator('#gift-review-payer-tin').fill('12345');
+  await gift.getByRole('button', {name: 'Continue to Final Preview'}).click();
+  await expect(payer).toContainText('Use 12 or 13 digits, or leave blank.');
+
+  // Optional facilitator TIN search: unmatched shows status, matched shows card without overwriting manual name
+  await payer.locator('#gift-review-payer-tin').fill('987654321098');
+  await payer.getByRole('button', {name: 'Search facilitator TIN'}).click();
+  await expect(payer.getByTestId('gift-facilitator-tin-not-found')).toBeVisible();
+  await expect(payer.getByTestId('gift-facilitator-tin-result')).toHaveCount(0);
+
+  await payer.locator('#gift-review-payer-tin').fill('333333333333');
+  await payer.getByRole('button', {name: 'Search facilitator TIN'}).click();
+  const tinResult = payer.getByTestId('gift-facilitator-tin-result');
+  await expect(tinResult).toBeVisible();
+  await expect(tinResult).toContainText('User 3');
+  await expect(tinResult).toContainText('333*********');
+  await expect(payer.locator('#gift-review-payer-name')).toHaveValue('Custom Facilitator');
+
+  // Continue to Final Preview verifies Facilitator information heading and masked TIN
+  await gift.getByRole('button', {name: 'Continue to Final Preview'}).click();
+  const review = gift.getByTestId('gift-tax-review');
+  await expect(review).toBeVisible();
+  await expect(review).toContainText('Facilitator information');
+  await expect(review).toContainText('Custom Facilitator');
+  await expect(review).toContainText('333*********');
+
+  // Positive -> Zero tax -> Positive transition skips Step 5 for zero and preserves clean flow
+  await review.getByRole('button', {name: 'Edit gift information'}).click();
+  await gift.locator('#gift-tax-amount').fill('15000');
+  await gift.getByRole('button', {name: 'Continue to Final Preview'}).click();
+  await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
+  await expect(gift.getByTestId('gift-role-preview')).toHaveCount(0);
+
+  // Back to Step 1 as Donor: remove donor clears stale donor phone/email draft
+  await gift.getByTestId('gift-tax-review').getByRole('button', {name: 'Edit gift information'}).click();
+  await gift.locator('#gift-tax-amount').fill('2500000');
+  await gift.getByRole('button', {name: 'Continue to Facilitator Details'}).click();
+  await payer.getByTestId('gift-tax-declared-role').getByRole('radio', {name: 'Donor', exact: true}).check();
+  await payer.locator('#gift-review-phone').fill('01812345678');
+  await gift.getByRole('button', {name: 'Back to previous Gift Tax screen'}).click();
+  await gift.getByRole('button', {name: 'Back to previous Gift Tax screen'}).click();
+  await gift.getByRole('button', {name: 'Remove Donor', exact: true}).click();
+  await donor.locator('#gift-donor-tin').fill('333333333333');
+  await donor.getByRole('button', {name: /Search Donor/i}).click();
+  await donor.getByRole('button', {name: 'Add Donor'}).click();
+  await donee.locator('#gift-donee-relationship').click();
+  await page.getByRole('option', {name: 'Father'}).click();
+  await donee.getByRole('button', {name: 'Add Donee'}).click();
+  await gift.getByRole('button', {name: 'Continue to Gift & Tax Information'}).click();
+  await gift.getByRole('button', {name: 'Continue to Payer Details'}).click();
+  await expect(payer.locator('#gift-review-payer-name')).toHaveValue('User 3');
+  await expect(payer.locator('#gift-review-phone')).toHaveValue('');
+});
+

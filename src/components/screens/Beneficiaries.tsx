@@ -15,7 +15,7 @@ import {useAccountIdentity} from '../../services/accountIdentity';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {TaxpayerTinLookup,TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';
-import {demoIncomeTaxTypeForTin} from '../../services/demoIncomeTaxType';
+import {demoTaxpayerCardClassificationLabel} from '../../services/demoIncomeTaxType';
 import {lookupSampleTaxpayer} from '../../services/sampleTaxpayerLookup';
 import {SAMPLE_TIN_SUGGESTIONS} from '../../data/sampleTinSuggestions';
 import {UiButton,UiInput} from '../ui/Controls';
@@ -1065,8 +1065,7 @@ export function Beneficiaries(){
               ? (bn ? reviewedBeneficiaryMatch.nameBn : reviewedBeneficiaryMatch.nameEn)
               : name.trim() || tr('Not provided','দেওয়া হয়নি')}
             classification={reviewedBeneficiaryMatch
-              ? demoIncomeTaxTypeForTin(tin) === 'COMPANY' ? tr('Company','কোম্পানি')
-                : demoIncomeTaxTypeForTin(tin) === 'NON_COMPANY' ? tr('Individual','ব্যক্তি') : undefined
+              ? demoTaxpayerCardClassificationLabel(tin, language)
               : undefined}
             testId="searched-taxpayer-card" summaryTestId="searched-taxpayer-summary"
           />}

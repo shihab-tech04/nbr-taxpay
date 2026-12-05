@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEMO_USERS } from '../src/data/demoUsers';
 import { sampleTinForUserNumber } from '../src/data/sampleTinSuggestions';
-import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel } from '../src/services/demoIncomeTaxType';
+import {
+  demoIncomeTaxTypeForTin,
+  demoTaxpayerCardClassificationLabel,
+  incomeTaxEntityTypeLabel,
+  resolveUnifiedIncomeTaxType,
+  taxpayerCardClassificationLabel,
+} from '../src/services/demoIncomeTaxType';
 import { demoTaxpayerFixtureForTin } from '../src/data/demoTaxpayerCatalogue';
 
 test('fictional User 2 and User 3 assignments are preserved independently of their roles', () => {
@@ -58,3 +64,34 @@ test('TIN length or digits alone never determine legal entity classification', (
   assert.equal(demoIncomeTaxTypeForTin('123456789012'), null);
   assert.equal(demoIncomeTaxTypeForTin('1234567890123'), null);
 });
+
+test('shared card classification helper handles EN/BN and never misclassifies null or unknown TINs as Individual', () => {
+  assert.equal(taxpayerCardClassificationLabel('COMPANY', 'en'), 'Company');
+  assert.equal(taxpayerCardClassificationLabel('NON_COMPANY', 'en'), 'Individual');
+  assert.equal(taxpayerCardClassificationLabel('COMPANY', 'bn'), 'কোম্পানি');
+  assert.equal(taxpayerCardClassificationLabel('NON_COMPANY', 'bn'), 'ব্যক্তি');
+  assert.equal(taxpayerCardClassificationLabel(null, 'en'), undefined);
+  assert.equal(taxpayerCardClassificationLabel(undefined, 'bn'), undefined);
+
+  assert.equal(demoTaxpayerCardClassificationLabel(sampleTinForUserNumber(21)!, 'en'), 'Individual');
+  assert.equal(demoTaxpayerCardClassificationLabel(sampleTinForUserNumber(28)!, 'en'), 'Company');
+  assert.equal(demoTaxpayerCardClassificationLabel(sampleTinForUserNumber(21)!, 'bn'), 'ব্যক্তি');
+  assert.equal(demoTaxpayerCardClassificationLabel(sampleTinForUserNumber(28)!, 'bn'), 'কোম্পানি');
+  assert.equal(demoTaxpayerCardClassificationLabel('123456789012', 'en'), undefined);
+});
+
+test('resolveUnifiedIncomeTaxType recomputes on taxpayer switch and corrects stale drafts while allowing unmapped legacy fallback', () => {
+  const user21Tin = sampleTinForUserNumber(21)!;
+  const user28Tin = sampleTinForUserNumber(28)!;
+
+  // Switching from Account 21 (NON_COMPANY) to Account 28 (COMPANY) always overrides stale value.
+  assert.equal(resolveUnifiedIncomeTaxType(user28Tin, demoIncomeTaxTypeForTin, 'NON_COMPANY'), 'COMPANY');
+  // Switching from Account 28 (COMPANY) to Account 21 (NON_COMPANY) always overrides stale value.
+  assert.equal(resolveUnifiedIncomeTaxType(user21Tin, demoIncomeTaxTypeForTin, 'COMPANY'), 'NON_COMPANY');
+  // Switching to an unknown/unverified TIN without legacy fallback returns null (never inherits prior taxpayer).
+  assert.equal(resolveUnifiedIncomeTaxType('123456789012', demoIncomeTaxTypeForTin), null);
+  assert.equal(resolveUnifiedIncomeTaxType('', demoIncomeTaxTypeForTin), null);
+  // Approved legacy draft recovery preserves saved classification only when TIN has no catalogue assignment.
+  assert.equal(resolveUnifiedIncomeTaxType('123456789012', demoIncomeTaxTypeForTin, 'NON_COMPANY'), 'NON_COMPANY');
+});
+

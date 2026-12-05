@@ -172,3 +172,103 @@ export function deriveGiftTaxPayerPresentation(
     facilitatorBindingUnavailable: false,
   };
 }
+
+export interface GiftTaxPayerLabels {
+  heading: string;
+  previewHeading: string;
+  nameLabel: string;
+  tinLabel: string;
+  phoneLabel: string;
+  emailLabel: string;
+  previewEmailLabel: string;
+  searchLabel: string;
+  continueLabel: string;
+}
+
+export function giftTaxPayerLabels(
+  declaredRole: GiftTaxDeclaredRole,
+  language: 'en' | 'bn',
+): GiftTaxPayerLabels {
+  const bn = language === 'bn';
+  if (declaredRole === 'facilitator') {
+    return bn
+      ? {
+          heading: 'সহায়তাকারীর তথ্য',
+          previewHeading: 'সহায়তাকারীর তথ্য',
+          nameLabel: 'সহায়তাকারীর নাম',
+          tinLabel: 'সহায়তাকারীর টিআইএন',
+          phoneLabel: 'সহায়তাকারীর মোবাইল নম্বর',
+          emailLabel: 'সহায়তাকারীর ইমেইল (ঐচ্ছিক)',
+          previewEmailLabel: 'সহায়তাকারীর ইমেইল',
+          searchLabel: 'সহায়তাকারীর টিআইএন খুঁজুন',
+          continueLabel: 'সহায়তাকারীর তথ্যে এগিয়ে যান',
+        }
+      : {
+          heading: 'Facilitator details',
+          previewHeading: 'Facilitator information',
+          nameLabel: 'Facilitator name',
+          tinLabel: 'Facilitator TIN',
+          phoneLabel: 'Facilitator mobile number',
+          emailLabel: 'Facilitator email (optional)',
+          previewEmailLabel: 'Facilitator email',
+          searchLabel: 'Search facilitator TIN',
+          continueLabel: 'Continue to facilitator details',
+        };
+  }
+  return bn
+    ? {
+        heading: 'পরিশোধকারীর তথ্য',
+        previewHeading: 'পরিশোধকারীর তথ্য',
+        nameLabel: 'পরিশোধকারীর নাম',
+        tinLabel: 'পরিশোধকারীর টিআইএন',
+        phoneLabel: 'মোবাইল নম্বর',
+        emailLabel: 'ইমেইল ঠিকানা (ঐচ্ছিক)',
+        previewEmailLabel: 'ইমেইল ঠিকানা',
+        searchLabel: 'পরিশোধকারীর টিআইএন খুঁজুন',
+        continueLabel: 'পরিশোধকারীর তথ্যে এগিয়ে যান',
+      }
+    : {
+        heading: 'Payer details',
+        previewHeading: 'Payer information',
+        nameLabel: 'Payer name',
+        tinLabel: 'Payer TIN',
+        phoneLabel: 'Mobile number',
+        emailLabel: 'Email address (optional)',
+        previewEmailLabel: 'Email address',
+        searchLabel: 'Search payer TIN',
+        continueLabel: 'Continue to payer details',
+      };
+}
+
+export interface GiftTaxPayerDraftValues {
+  payerName: string;
+  payerTin: string;
+  receiptPhone: string;
+  receiptEmail: string;
+}
+
+/**
+ * Reconciles Step 5 payer/facilitator draft fields against the derived presentation.
+ * Clears stale contact fields when identity binding is unavailable or mismatched,
+ * syncs authoritative/retrieved read-only values, and preserves user-editable fields.
+ */
+export function syncGiftTaxPayerDraft(
+  current: GiftTaxPayerDraftValues,
+  presentation: GiftTaxPayerPresentation,
+): GiftTaxPayerDraftValues {
+  if (presentation.facilitatorBindingUnavailable || presentation.donorRoleIdentityMismatch) {
+    return {
+      payerName: presentation.suggestedName,
+      payerTin: presentation.suggestedTin,
+      receiptPhone: presentation.suggestedPhone,
+      receiptEmail: presentation.suggestedEmail,
+    };
+  }
+  return {
+    payerName: presentation.suggestedName || (presentation.readOnlyName ? '' : current.payerName),
+    payerTin: presentation.suggestedTin || (presentation.readOnlyTin ? '' : current.payerTin),
+    receiptPhone: presentation.suggestedPhone || (presentation.readOnlyPhone ? '' : current.receiptPhone),
+    receiptEmail: presentation.suggestedEmail || (presentation.readOnlyEmail ? '' : current.receiptEmail),
+  };
+}
+

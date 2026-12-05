@@ -12,7 +12,7 @@ import type { ChallanReceipt } from '../../types/tax';
 import { getConfirmedReceipt, validCertificateTransactionId } from '../../services/confirmedPaymentCertificate';
 import { downloadUniversalCertificate, printUniversalCertificate } from '../../services/universalCertificateExport';
 
-function SyncedCertificate({transactionId,docAction,embedded=false,onClose}:{transactionId:string;docAction?:string;embedded?:boolean;onClose:()=>void}){
+function SyncedCertificate({transactionId,docAction,embedded=false,backLabel,onClose}:{transactionId:string;docAction?:string;embedded?:boolean;backLabel?:string;onClose:()=>void}){
   const [receipt,setReceipt]=useState<ChallanReceipt|null>(null);
   const [error,setError]=useState('');
   const [actionError,setActionError]=useState('');
@@ -40,7 +40,7 @@ function SyncedCertificate({transactionId,docAction,embedded=false,onClose}:{tra
   if(!receipt)return <main className="mx-auto max-w-3xl p-6" role="status">Loading payment certificate…</main>;
   return <div className="mx-auto max-w-5xl pb-4">
     {actionError&&<p role="alert">{actionError}</p>}
-    <ReceiptView receipt={receipt} embedded={embedded} certificate onBack={onClose}/>
+    <ReceiptView receipt={receipt} embedded={embedded} certificate onBack={onClose} backLabel={backLabel}/>
   </div>;
 }
 
@@ -61,10 +61,12 @@ export const PaymentDetailView: React.FC<{embedded?:boolean;onClose?:()=>void}> 
   const availableReceipt = !isPublicFixture || allowedPreviewReceipts.some(receipt => receipt.id === selectedReceipt?.id)
     ? selectedReceipt : null;
   const backLabel = returnTo === 'home-2' ? (language === 'bn' ? 'মূল পাতায় ফিরুন' : 'Back to home') :
-    returnTo === 'dashboard' || returnTo === 'taxpayer_home' ? 'Back to dashboard' : 'Back to payment history';
+    returnTo === 'dashboard' || returnTo === 'taxpayer_home'
+      ? (language === 'bn' ? 'ড্যাশবোর্ডে ফিরুন' : 'Back to dashboard')
+      : (language === 'bn' ? 'পেমেন্ট ইতিহাসে ফিরুন' : 'Back to payment history');
 
   if(validCertificateTransactionId(confirmedId))
-    return <SyncedCertificate transactionId={confirmedId} docAction={routeParams.docAction} embedded={embedded} onClose={closeView}/>;
+    return <SyncedCertificate transactionId={confirmedId} docAction={routeParams.docAction} embedded={embedded} backLabel={backLabel} onClose={closeView}/>;
 
   if (!availableReceipt) {
     return (
@@ -87,7 +89,7 @@ export const PaymentDetailView: React.FC<{embedded?:boolean;onClose?:()=>void}> 
 
   return (
     <div className="pb-12">
-      <ReceiptView receipt={availableReceipt} embedded={embedded} onBack={closeView} />
+      <ReceiptView receipt={availableReceipt} embedded={embedded} onBack={closeView} backLabel={backLabel} />
     </div>
   );
 };

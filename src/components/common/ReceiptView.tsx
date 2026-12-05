@@ -45,7 +45,7 @@ interface ReceiptViewProps {
   postReceiptInvitation?: React.ReactNode;
 }
 
-export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embedded = false, onNewPayment, certificate = false,
+export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embedded = false, backLabel, onNewPayment, certificate = false,
   giftSimulationDetails:giftSimulationDetailsProp, simulationServiceName,
   transactionActions = false, onPayAgain, onApplyForCorrection, payAgainUnavailableReason,
   payAgainTestId = 'receipt-pay-again', suppressFooterActions = false,
@@ -85,6 +85,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   }
   const footerTarget = useContext(TaxPayModalFooterTarget);
   const bn = language === 'bn';
+  const resolvedBackLabel = backLabel ?? (bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation');
   useEffect(() => { if (!embedded) window.scrollTo(0, 0); }, [embedded]);
   const labels = bn ? {print:'সনদ প্রিন্ট',export:'ডাউনলোড',payAgain:'আবার পরিশোধ',applyCorrection:'সংশোধনের আবেদন',title:'সহজকর — পেমেন্টের বিবরণ'} :
     {print:'Print certificate',export:'Download',payAgain:'Pay again',applyCorrection:'Apply for correction',title:'Sohojkor — Payment details'};
@@ -108,7 +109,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   ) : (
     <div className={'receipt-view__actions no-print'+(showReceiptTransactionActions?' receipt-view__actions--transaction':'')}>
       {!compactWalkInLayout && !showReceiptTransactionActions && onBack && <button type="button" className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
-        onClick={onBack}>{bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation'}</button>}
+        onClick={onBack}>{resolvedBackLabel}</button>}
       {!showReceiptTransactionActions && onNewPayment && <button type="button"
         className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
         onClick={onNewPayment}>{bn ? 'নতুন পেমেন্ট' : 'New payment'}</button>}
@@ -147,7 +148,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
     <TaxPayModal title={canViewCertificate ? (bn ? 'সহজকর পেমেন্ট সনদ' : 'Sohojkor payment certificate') : labels.title} service="status" className="receipt-modal" footer={<></>}
       closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
       onClose={onBack ?? (() => navigate('history'))}>
-      <ReceiptView receipt={receipt} embedded certificate={certificate} onBack={onBack} onNewPayment={onNewPayment}
+      <ReceiptView receipt={receipt} embedded certificate={certificate} onBack={onBack} backLabel={backLabel} onNewPayment={onNewPayment}
         giftSimulationDetails={giftSimulationDetailsProp} simulationServiceName={simulationServiceName}
         transactionActions={transactionActions} onPayAgain={onPayAgain}
         onApplyForCorrection={onApplyForCorrection} payAgainUnavailableReason={payAgainUnavailableReason}
@@ -161,7 +162,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
 
       {showReceiptTransactionActions && onBack && !compactWalkInLayout && <button type="button"
         className="receipt-view__action receipt-view__action--secondary receipt-view__restart no-print"
-        onClick={onBack}>{bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation'}</button>}
+        onClick={onBack}>{resolvedBackLabel}</button>}
       {downloadError && <p role="alert" className="no-print">
         {bn ? 'সনদ ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।' : 'Unable to download the certificate. Try again.'}
       </p>}

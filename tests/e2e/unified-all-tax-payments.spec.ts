@@ -186,3 +186,76 @@ test('v5 withholding-role sample classifications remain localized in Bangla', as
   await expect(second.getByRole('button', {name:'করদাতা যোগ করুন'})).toBeEnabled();
   await expect(modal.getByRole('combobox', {name:/আয়করের ধরন/})).toHaveCount(0);
 });
+
+test('Group 31: signed-in Accounts 21 and 28 show automatic read-only classification on own card and mixed preview without dropdowns', async ({page}, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs full desktop + 320px responsive check once');
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.addInitScript(() => {
+    localStorage.setItem('korbritto.demo-login-otp.v1:user21', 'complete');
+    localStorage.setItem('korbritto.demo-login-otp.v1:user28', 'complete');
+  });
+
+  // Sign in as User 21 (Withholding Agent role, NON_COMPANY -> Individual)
+  await page.goto('/?action=taxpayer_login&lang=en');
+  const login = page.getByRole('dialog');
+  await expect(login).toBeVisible();
+  await login.locator('#taxpayer-login-user-id').fill('user21');
+  await login.locator('#taxpayer-login-password').fill('user21');
+  await login.getByTestId('taxpayer-login-submit').click();
+  await expect(page).toHaveURL(/action=(?:taxpayer_home|dashboard)/);
+
+  const openSignedInPayTax = async () => {
+    await page.getByRole('complementary', {name: 'Taxpayer desktop navigation'}).getByRole('button', {name: 'Pay Tax'}).click();
+    await page.getByRole('menuitem', {name: 'Pay Income Tax'}).click();
+    const dialog = page.getByRole('dialog', {name: 'Pay Tax'});
+    const startNew = dialog.getByRole('button', {name: 'Start new Tax payment'});
+    const workspace = dialog.getByTestId('unified-taxpayer-workspace');
+    await Promise.race([
+      workspace.waitFor({state: 'visible', timeout: 8000}).catch(() => undefined),
+      startNew.waitFor({state: 'visible', timeout: 8000}).catch(() => undefined),
+    ]);
+    if (await startNew.isVisible()) await startNew.click();
+    await expect(workspace).toBeVisible();
+    return dialog;
+  };
+
+  // Open Unified Pay Tax -> My taxpayer information card displays Individual (read-only, no dropdown)
+  const modal = await openSignedInPayTax();
+  const ownCard = modal.getByTestId('unified-account-own');
+  await expect(ownCard).toContainText('Individual');
+  await expect(ownCard).not.toContainText('Company');
+  await expect(modal.getByRole('combobox', {name: /income tax type/i})).toHaveCount(0);
+
+  // Select own card (Account 21: Individual) and search Account 28 (Company)
+  await ownCard.getByRole('checkbox').check();
+  await expect(modal.getByTestId('unified-taxpayer-count')).toHaveText('1');
+  await expect(modal.getByRole('complementary', {name: 'Taxpayers in this payment'})).toContainText('Individual');
+  await modal.getByTestId('unified-tin-input').fill('909000000028');
+  await modal.getByRole('button', {name: 'Search taxpayer TIN'}).click();
+  const searched28 = modal.getByTestId('unified-taxpayer-search-result');
+  await expect(searched28).toContainText('Taxpayer Account 28');
+  await expect(searched28).toContainText('Company');
+  await expect(searched28).not.toContainText('Individual');
+
+  // Verify 320px mobile width has no horizontal overflow on Step 1
+  await page.setViewportSize({width: 320, height: 640});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
+
+  // Switch to User 28 (Withholding Agent role, COMPANY -> Company) and verify own card reads Company
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('/?action=taxpayer_login&lang=en');
+  await expect(login).toBeVisible();
+  await login.locator('#taxpayer-login-user-id').fill('user28');
+  await login.locator('#taxpayer-login-password').fill('user28');
+  await login.getByTestId('taxpayer-login-submit').click();
+  await expect(page).toHaveURL(/action=(?:taxpayer_home|dashboard)/);
+  const modal28 = await openSignedInPayTax();
+  const ownCard28 = modal28.getByTestId('unified-account-own');
+  await expect(ownCard28).toContainText('Company');
+  await expect(ownCard28).not.toContainText('Individual');
+  await ownCard28.getByRole('checkbox').check();
+  await expect(modal28.getByRole('complementary', {name: 'Taxpayers in this payment'})).toContainText('Company');
+  await expect(modal28.getByRole('combobox', {name: /income tax type/i})).toHaveCount(0);
+});
+

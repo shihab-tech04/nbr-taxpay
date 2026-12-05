@@ -374,3 +374,17 @@ test('EN and BN Login and Logout labels stay aligned across public headers, navi
   assert.match(accountCenter, /logout:\s*'Logout'/);
   assert.match(accountCenter, /logout:\s*'লগআউট'/);
 });
+
+test('standalone TravelTax and PaymentDetailView pass truthful destination back labels to ReceiptView', () => {
+  const receiptView = readFileSync('src/components/common/ReceiptView.tsx', 'utf8');
+  assert.match(receiptView, /const resolvedBackLabel = backLabel \?\? \(bn \? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation'\);/);
+  assert.match(receiptView, /backLabel=\{backLabel\}/);
+
+  const travelTax = readFileSync('src/components/screens/TravelTax.tsx', 'utf8');
+  assert.match(travelTax, /onBack=\{\(\)\s*=>\s*navigate\('home-2'\)\}\s*\n\s*backLabel=\{tr\('Back to home', 'মূল পাতায় ফিরুন'\)\}/);
+
+  const paymentDetailView = readFileSync('src/components/screens/PaymentDetailView.tsx', 'utf8');
+  assert.match(paymentDetailView, /<ReceiptView receipt=\{receipt\} embedded=\{embedded\} certificate onBack=\{onClose\} backLabel=\{backLabel\}\/>/);
+  assert.match(paymentDetailView, /<ReceiptView receipt=\{availableReceipt\} embedded=\{embedded\} onBack=\{closeView\} backLabel=\{backLabel\} \/>/);
+});
+

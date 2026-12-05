@@ -1457,6 +1457,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
           {step === 3 && createdReceipt && !bankSlipPending && !embedded && <>
             {officeStatusNotice}
             <ReceiptView receipt={createdReceipt} embedded onBack={() => navigate('home-2')}
+              backLabel={tr('Back to home', 'মূল পাতায় ফিরুন')}
               transactionActions={ownedReceiptActions}
               onPayAgain={receiptReuse?()=>startPaymentReuse(receiptReuse!):undefined}
               onApplyForCorrection={applyReceiptCorrection}/>
