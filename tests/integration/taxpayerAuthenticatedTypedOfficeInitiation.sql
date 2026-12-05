@@ -1,5 +1,26 @@
 -- Included inside the existing G02 rollback-only financial snapshot fixture.
 RESET ROLE;
+-- The existing walk-in fixture has a verified payment-owner link, but the
+-- canonical registration SQL seeds only user1. Model the separate real
+-- registration/TIN-account relationship explicitly in this disposable fixture.
+INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
+VALUES ('user30','909000000030',
+ jsonb_build_object('tin','909000000030','taxpayerName','Taxpayer Account 30')
+ || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
+  'source','sourceUpdatedAt','taxpayerStatus','tinType','tinSubtype','registeredOn',
+  'userType','localTaxpayer','previousTin','taxesCircle','taxesZone','taxesRange',
+  'district','country','registeredAddress','currentAddress','mobileNumber','emailAddress',
+  'certificateIssuedOn','certificateLastUpdatedOn','issuingOfficer','taxOfficeAddress',
+  'taxOfficePhone','lastLoginAt']) AS fields(field)))
+ON CONFLICT(account_id) DO NOTHING;
+DO $typed_fixture_binding$
+BEGIN
+ IF (SELECT count(*) FROM public.sim_payment_account_bindings b
+   JOIN public.taxpay_taxpayer_registration_profiles r ON r.account_id=b.user_id
+   WHERE r.tin='909000000030' AND b.owner_uid='80000000-0000-4000-8000-000000000001'::uuid)<>1
+ THEN RAISE EXCEPTION 'Disposable typed fixture must have the exact registered owner binding'; END IF;
+END;
+$typed_fixture_binding$;
 CREATE TEMP TABLE g02_typed_office_fixture(case_id uuid PRIMARY KEY,command jsonb,expected jsonb) ON COMMIT DROP;
 GRANT SELECT ON g02_typed_office_fixture TO authenticated,service_role;
 INSERT INTO g02_typed_office_fixture
