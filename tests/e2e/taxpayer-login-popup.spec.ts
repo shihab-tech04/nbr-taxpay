@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials stay signed out', async ({page}) => {
   await page.goto('/?action=landing');
-  await expect(page.locator('#public-home-title')).toBeVisible();
-  await page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'}).click();
+  const home2=page.getByTestId('home2-root');
+  await expect(home2).toBeVisible();
+  await home2.getByRole('banner').getByRole('button',{name:'Login',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveClass(/taxpay-modal/);

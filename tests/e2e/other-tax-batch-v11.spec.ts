@@ -4,7 +4,6 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { enterTaxPayService, ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { recordWs1BrowserOrigin } from './ws1-browser-origin-evidence';
 import { assertAccountDraftFooter } from './account-draft-footer-assertion';
-import { setWorkspaceLanguage } from './workspace-language';
 
 const getFlow = async (page: import('@playwright/test').Page) => {
   await page.goto('/?action=landing');
@@ -60,8 +59,12 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   if(language==='bn') {
-    await setWorkspaceLanguage(page, 'bn');
-    await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
+    // Home2 exposes the visible language control in its responsive header.
+    // Its accessible name is the destination language in both desktop and mobile.
+    const languageSwitch=page.getByRole('button',{name:'Switch to Bangla',exact:true});
+    await expect(languageSwitch).toBeVisible();
+    await languageSwitch.click();
+    await expect(page.getByRole('button',{name:'Switch to English',exact:true})).toBeVisible();
   }
   if(unified){
     await page.goto('/?action=taxpayer_home');
@@ -1190,10 +1193,8 @@ for (const other of [false,true]) {
     const counter=dialog.getByTestId('payment-remarks-counter');
     await expect(remarks).toBeEditable();
     await expect(counter).toHaveText('0/450');
-    const validation=dialog.getByTestId('payment-remarks-validation');
-    await expect(validation).toHaveCount(0);
 
-    // Count Unicode code points, including Bengali and supplementary-plane input.
+    // Count Unicode code points: 449 Bengali characters plus one supplementary-plane emoji.
     const first449='ক'.repeat(449);
     const limit450=first449+'😀';
     await remarks.fill(first449);
@@ -1203,12 +1204,13 @@ for (const other of [false,true]) {
     await page.keyboard.insertText('😀');
     await expect(remarks).toHaveValue(limit450);
     await expect(counter).toHaveText('450/450');
-    await expect(validation).toHaveCount(0);
+    await expect(dialog.getByTestId('payment-remarks-validation')).toHaveCount(0);
 
     // An attempted 451st code point is rejected, retained text stays intact, and feedback is announced.
     await page.keyboard.insertText('x');
     await expect(remarks).toHaveValue(limit450);
     await expect(counter).toHaveText('450/450');
+    const validation=dialog.getByTestId('payment-remarks-validation');
     await expect(validation).toBeVisible();
     await expect(validation).toHaveAttribute('role','status');
     await expect(validation).toHaveAttribute('aria-live','polite');

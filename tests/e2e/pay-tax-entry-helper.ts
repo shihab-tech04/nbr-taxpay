@@ -3,8 +3,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
   const rail = page.locator('.taxpayer-reference-rail');
   if (await rail.isVisible().catch(() => false)) {
-    await rail.getByRole('button', { name: /Pay Tax menu|কর পরিশোধের মেনু/ }).click();
-    await rail.getByRole('menuitem').first().click();
+    await rail.getByRole('button', { name: /Pay Tax menu|কর পরিশোধের মেনু/i }).click();
+    await rail.getByRole('menuitem', { name: /^(?:Pay Income Tax|আয়কর পরিশোধ করুন)$/ }).click();
     const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
     await expect(dialog).toBeVisible();
     return dialog;
@@ -12,7 +12,16 @@ export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
   const home2 = page.getByTestId('home2-root');
   await page.locator('[data-testid="home2-root"], .public-home-header, .citizen-header, .taxpayer-reference-rail').first().waitFor({ state: 'visible' }).catch(() => undefined);
   if (await home2.isVisible().catch(() => false)) {
-    await home2.getByTestId('home2-pay').click();
+    const cardGuide = home2.getByTestId('home2-card-guide-action');
+    if (await cardGuide.isVisible().catch(() => false)) {
+      await cardGuide.click();
+    } else {
+      await home2.getByTestId('home2-help-trigger').click();
+      await home2.getByTestId('home2-guide-action').click();
+    }
+    const openServices = page.getByRole('button', { name: /^(?:Open payment services|পরিশোধ সেবাসমূহ খুলুন)$/ });
+    await expect(openServices).toBeVisible();
+    await openServices.click();
     const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
     await expect(dialog).toBeVisible();
     return dialog;
@@ -29,7 +38,7 @@ export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
   await payAction.click();
   const menu = page.getByRole('menu', { name: /Payment options|পরিশোধের ধরন/ });
   if (await menu.isVisible().catch(() => false)) {
-    await menu.getByRole('menuitem').first().click();
+    await menu.getByRole('menuitem', { name: /^(?:Pay Income Tax|আয়কর পরিশোধ করুন)$/ }).click();
   }
   const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
   await expect(dialog).toBeVisible();
