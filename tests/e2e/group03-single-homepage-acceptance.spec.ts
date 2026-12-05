@@ -211,10 +211,10 @@ test('G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns t
   await expect(home2).toBeVisible();
 
   if (renderedConfirmedPaper) {
-    // Footer back button on loaded confirmed public certificate also returns cleanly to home-2
+    // Footer back button on loaded confirmed public certificate uses truthful Back to home label and returns cleanly to home-2
     await page.goto(`/?action=payment_details&transactionId=${SAMPLE_CONFIRMED_TX_ID}`);
     await expect(paper).toBeVisible();
-    await confirmedDialog.getByRole('button', { name: 'Back to confirmation' }).click();
+    await confirmedDialog.getByRole('button', { name: 'Back to home', exact: true }).click();
     await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
     await expect(home2).toBeVisible();
 
@@ -230,6 +230,37 @@ test('G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns t
     await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
     await expect(home2).toBeVisible();
   }
+
+  // 5b. Standalone TravelTax receipt back action displays Back to home (not Back to confirmation) and returns to home-2
+  await page.goto('/?action=travel&lang=en');
+  const travelMain = page.locator('main');
+  await expect(travelMain.getByRole('heading', { name: 'Travel tax', level: 1 })).toBeVisible();
+  await travelMain.locator('#travel-passport-first').fill('TEST123456');
+  await travelMain.locator('#travel-lookup-first').click();
+  await travelMain.getByRole('button', { name: 'Add passenger', exact: true }).click();
+  await travelMain.getByRole('button', { name: 'Continue to travel details' }).click();
+  await travelMain.locator('#travel-port').selectOption('Benapole');
+  await travelMain.locator('#travel-destination').fill('India');
+  await travelMain.locator('#travel-departure-date').fill(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  await travelMain.getByRole('button', { name: 'Continue to review' }).click();
+  if (await travelMain.locator('#travel-mobile').isVisible()) {
+    await travelMain.locator('#travel-mobile').fill('01712345678');
+  }
+  if (await travelMain.getByRole('button', { name: 'Make payment', exact: true }).isVisible()) {
+    await travelMain.getByRole('button', { name: 'Make payment', exact: true }).click();
+  }
+  await travelMain.getByRole('button', { name: 'Pay online' }).click();
+  await travelMain.getByRole('button', { name: 'Mobile banking' }).click();
+  await travelMain.getByRole('radio', { name: 'Nagad' }).check();
+  await travelMain.getByLabel(/I confirm the travel information/).check();
+  await travelMain.getByRole('button', { name: 'Confirm sample payment' }).click();
+  await expect(travelMain.locator('.receipt-view__paper')).toBeVisible({ timeout: 15000 });
+  const standaloneBackBtn = travelMain.getByRole('button', { name: 'Back to home', exact: true });
+  await expect(standaloneBackBtn).toBeVisible();
+  await expect(travelMain.getByRole('button', { name: 'Back to confirmation', exact: true })).toHaveCount(0);
+  await standaloneBackBtn.click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await expect(home2).toBeVisible();
 
   // 6. Login modal, verify modal, and Pay Income Tax journey remain intact
   await home2.getByRole('banner').getByRole('button', { name: 'Login' }).click();

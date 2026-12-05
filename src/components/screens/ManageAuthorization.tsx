@@ -6,7 +6,7 @@ import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
-import { demoIncomeTaxTypeForTin } from '../../services/demoIncomeTaxType';
+import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import {
   AuthorizationSyncError, getHostedAuthorizations, performHostedAuthorization,
   retryHostedAuthorizationSync, userIdForHostedTin, type HostedAuthorization,
@@ -190,8 +190,7 @@ export function ManageAuthorization() {
           onSearch={()=>setSearchedAuthTin(tin)}
           status={matchingAuthName ? <TaxpayerTinSearchResultCard key={tin} language={language}
               tin={tin} name={matchingAuthName} testId="searched-taxpayer-card"
-              classification={demoIncomeTaxTypeForTin(tin) === 'COMPANY' ? tr('Company','কোম্পানি')
-                : demoIncomeTaxTypeForTin(tin) === 'NON_COMPANY' ? tr('Individual','ব্যক্তি') : undefined}
+              classification={demoTaxpayerCardClassificationLabel(tin, language)}
             /> : searchedAuthTin === tin && tin.length===13 && !matchedAuthUser
             ? <p className="text-sm text-red-700" role="status">{tr('No eligible taxpayer account matches this reference.','এই রেফারেন্সের সঙ্গে কোনো উপযুক্ত করদাতার অ্যাকাউন্ট মেলেনি।')}</p> : undefined} />
         <div className="taxpay-auth-add__actions">

@@ -3,7 +3,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {ChevronDown, ChevronRight} from 'lucide-react';
 import {UiButton} from '../ui/Controls';
 import {TaxpayerTinLookup,TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';
-import {demoIncomeTaxTypeForTin} from '../../services/demoIncomeTaxType';
+import {demoTaxpayerCardClassificationLabel} from '../../services/demoIncomeTaxType';
 import {SAMPLE_TIN_SUGGESTIONS} from '../../data/sampleTinSuggestions';
 import {lookupSampleTaxpayer} from '../../services/sampleTaxpayerLookup';
 import {useAccountIdentity} from '../../services/accountIdentity';
@@ -229,7 +229,12 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
     </div>}
     {!loading&&!checkingIdentity&&!error&&selectedFallback&&<div className="rounded-lg border border-taxpay-border bg-white p-3" data-testid="one-time-tin-selection">
         <p className="font-semibold text-taxpay-text">{tr('One-time taxpayer','একবারের জন্য নির্বাচিত করদাতা')}</p>
-        <p className="mt-1 text-sm font-medium text-taxpay-text">{selectedFallback.name}</p>
+        <p className="mt-1 text-sm font-medium text-taxpay-text">
+          {selectedFallback.name}
+          {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language) && (
+            <span className="font-normal text-taxpay-muted"> · {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language)}</span>
+          )}
+        </p>
         <p className="text-sm text-slate-600">{maskTinForDisplay(selectedFallback.tin)}</p>
         <p className="mt-1 text-xs text-slate-600">{tr('Not saved to your beneficiary lists. This does not grant access to private records.','আপনার উপকারভোগীর তালিকায় সংরক্ষিত নয়। এতে ব্যক্তিগত রেকর্ড দেখার অনুমতি মেলে না।')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -257,9 +262,7 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
           fallbackResult?<TaxpayerTinSearchResultCard key={fallbackTin} language={language}
             tin={fallbackTin} name={bn ? fallbackResult.nameBn : fallbackResult.nameEn}
             testId="searched-taxpayer-card"
-            classification={demoIncomeTaxTypeForTin(fallbackTin) === 'COMPANY'
-              ? tr('Company','কোম্পানি') : demoIncomeTaxTypeForTin(fallbackTin) === 'NON_COMPANY'
-                ? tr('Individual','ব্যক্তি') : undefined}
+            classification={demoTaxpayerCardClassificationLabel(fallbackTin, language)}
           />
             :<p className="text-xs text-red-700" role="alert">{tr('No sample profile found. Check the TIN and try again.','কোনো নমুনা প্রোফাইল পাওয়া যায়নি। টিআইএন যাচাই করে আবার চেষ্টা করুন।')}</p>:null}
         helper={<p className="text-xs text-slate-600">{tr('Suggestions and matches are sample profiles, not official NBR records. They do not prove identity or grant access to private history.','প্রস্তাবনা ও মিলগুলো নমুনা প্রোফাইল, NBR-এর সরকারি রেকর্ড নয়। এগুলো পরিচয় প্রমাণ করে না বা ব্যক্তিগত ইতিহাস দেখার অনুমতি দেয় না।')}</p>} />
@@ -313,13 +316,14 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
               {filtered.length===0?<p className="p-3 text-sm text-slate-600">{tr('This list is empty. Add beneficiaries from Manage beneficiaries.','এই তালিকা খালি। উপকারভোগী পরিচালনা থেকে সদস্য যোগ করুন।')}</p>:
                 filtered.map(person=>{
                   const finalTag=beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label);
+                  const personClass=demoTaxpayerCardClassificationLabel(person.tin,language);
                   return <label key={person.id} className="flex min-h-14 cursor-pointer items-center gap-3 bg-white px-3 py-2 hover:bg-taxpay-light">
                     <input type={allowMultiple?'checkbox':'radio'} name={allowMultiple?undefined:'payment-beneficiary'} className="h-4 w-4 shrink-0 accent-taxpay-primary"
                       checked={selectedTins.includes(person.tin)} onChange={()=>change(person)}
                       aria-label={tr('Select '+names(person),'নির্বাচন করুন '+names(person))}/>
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-sm font-semibold text-taxpay-text">
-                        {names(person)}{finalTag&&<span className="font-normal text-taxpay-muted"> · {finalTag}</span>}
+                        {names(person)}{finalTag&&<span className="font-normal text-taxpay-muted"> · {finalTag}</span>}{personClass&&<span className="font-normal text-taxpay-muted"> · {personClass}</span>}
                       </span>
                       <span className="block break-all text-xs text-slate-600">{maskTinForDisplay(person.tin)}</span>
                     </span>

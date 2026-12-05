@@ -59,7 +59,7 @@ import { SignedInTaxpayerCard } from './SignedInPaymentEnhancements';
 import { SuggestedAmountInfo } from '../ui/SuggestedAmountInfo';
 import { paymentAmountSuggestionFor, type SuggestedAmountGroup } from '../../services/paymentAmountSuggestions';
 import { loadBeneficiaries } from '../../services/beneficiaries';
-import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel } from '../../services/demoIncomeTaxType';
+import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel, resolveUnifiedIncomeTaxType, taxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import { userIdForHostedTin } from '../../services/hostedDemoAuthorizations';
 import { isSupportedBeneficiaryTin } from '../../services/taxpayerTinValidation';
 import { normalizeRestoredWalkInPayerTin } from '../../services/walkInPayerTinDraft';
@@ -530,7 +530,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (saved.forSelf !== null && typeof saved.forSelf !== 'boolean')
       throw new Error('Saved payer relationship is invalid.');
     setForSelf(saved.forSelf === null ? null : saved.forSelf as boolean);
-    setTin(stringField('tin')); setPayerName(stringField('payerName'));
+    const restoredTin = stringField('tin');
+    setTin(restoredTin); setPayerName(stringField('payerName'));
     // Drafts and Pay Again may re-enter through a legacy modal even when saved
     // in the 13-digit parallel journey. Preserve the full stored identifier;
     // each journey still enforces its own payer lookup/validation on submission.
@@ -542,8 +543,14 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     setNoticeReference(stringField('noticeReference'));
     setVerifiedReference(null);
     setPaymentRemarks(stringField('paymentRemarks'));
-    setIncomeTaxType(saved.incomeTaxType === 'COMPANY' || saved.incomeTaxType === 'NON_COMPANY'
-      ? saved.incomeTaxType : null);
+    const savedIncomeTaxType = saved.incomeTaxType === 'COMPANY' || saved.incomeTaxType === 'NON_COMPANY'
+      ? saved.incomeTaxType : null;
+    const restoredClassificationTin = saved.forSelf === true && ownProfile?.tin
+      ? ownProfile.tin
+      : restoredTin;
+    setIncomeTaxType(unifiedFlow
+      ? resolveUnifiedIncomeTaxType(restoredClassificationTin, entityTypeForTin, savedIncomeTaxType)
+      : savedIncomeTaxType);
     const heads = Array.isArray(saved.selectedHeadIds)
       ? saved.selectedHeadIds.filter((id): id is number => typeof id === 'number' && Number.isSafeInteger(id)) : [];
     setSelectedHeadIds(heads);
@@ -950,10 +957,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         : sampleTaxpayer ? <TaxpayerTinSearchResultCard key={taxpayerTin} language={language}
             tin={taxpayerTin} name={language === 'bn' ? sampleTaxpayer.nameBn : sampleTaxpayer.nameEn}
             testId="searched-taxpayer-card"
-            classification={entityTypeForTin(taxpayerTin) === 'COMPANY'
-              ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-              : entityTypeForTin(taxpayerTin) === 'NON_COMPANY'
-                ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+            classification={taxpayerCardClassificationLabel(entityTypeForTin(taxpayerTin), language)}
           />
         : <p>{language === 'bn' ? 'টিআইএন তথ্য পাওয়া যায়নি।' : 'TIN information not found.'}</p>}
     </div>
@@ -998,6 +1002,10 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     setAdditionalTaxpayers(next.slice(1));
     setOneTimeTaxpayer(null);
     if(activeOneTimeRecipient&&!next.some(p=>p.tin===activeOneTimeRecipient.tin))setOneTimeRecipient(null);
+    if(unifiedFlow&&category==='TAX_WITH_RETURN'){
+      const nextPrimaryTin=self?ownTin:next[0]?.tin??'';
+      setIncomeTaxType(resolveUnifiedIncomeTaxType(nextPrimaryTin,entityTypeForTin));
+    }
     setOtherTaxLines(remap);setUnifiedOtherTaxParkedLines(remap);setConfirmedOtherTaxTins({});
     clearValidationError();
   };
@@ -1170,12 +1178,11 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         setBeneficiaryChecking(false);
       }
     }
-    // The unified Return editor normally derives the tax type when switching
-    // services. A resumed Return starts with that service already selected.
-    // Retain a saved choice; only fill a missing value from the current profile.
-    if (unifiedAccountSelection && category === 'TAX_WITH_RETURN' && !incomeTaxType) {
-      const type = entityTypeForTin(taxpayerTin);
-      if (type) setIncomeTaxType(type);
+    // Recompute automatic entity type from the currently selected TIN so switching
+    // taxpayers or resuming a stale draft never carries over an outdated classification.
+    if (unifiedFlow && category === 'TAX_WITH_RETURN') {
+      const resolvedType = resolveUnifiedIncomeTaxType(taxpayerTin, entityTypeForTin, incomeTaxType);
+      if (resolvedType !== incomeTaxType) setIncomeTaxType(resolvedType);
     }
     setStep(2);
   };
@@ -2020,10 +2027,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   key={walkInPayerTin} identityRole="facilitator" testId={unifiedFlow ? 'unified-v5-payer-result' : 'walkin-payer-search-result'}
                   language={language} tin={walkInPayerTin}
                   name={language === 'bn' ? walkInPayerLookup.nameBn : walkInPayerLookup.nameEn}
-                  classification={entityTypeForTin(walkInPayerTin) === 'COMPANY'
-                    ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                    : entityTypeForTin(walkInPayerTin) === 'NON_COMPANY'
-                      ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+                  classification={taxpayerCardClassificationLabel(entityTypeForTin(walkInPayerTin), language)}
                 />}
                 {walkInPayerLookup?.tin === walkInPayerTin && !confirmedWalkInPayer &&
                   <button type="button" className="min-h-11 rounded-lg border border-taxpay-primary px-4 py-2 text-sm text-taxpay-primary"
@@ -2227,6 +2231,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               setTin(newTin); setOtherTaxpayerName(newName);
               setLastSearchedTin(newTin);
               setConfirmedOtherTaxTins(current => ({ ...current, primary: newTin }));
+              if (category === 'TAX_WITH_RETURN') {
+                setIncomeTaxType(resolveUnifiedIncomeTaxType(newTin, entityTypeForTin));
+              }
               clearValidationError();
             }}
             onAddAdditional={person => {
@@ -2260,6 +2267,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   .map(line => line.taxpayerId === promote?.id ? { ...line, taxpayerId: 'primary' } : line));
                 setUnifiedOtherTaxParkedLines(current => current.filter(line => line.taxpayerId !== 'primary')
                   .map(line => line.taxpayerId === promote?.id ? { ...line, taxpayerId: 'primary' } : line));
+                if (category === 'TAX_WITH_RETURN') {
+                  setIncomeTaxType(resolveUnifiedIncomeTaxType(promote?.tin, entityTypeForTin));
+                }
               } else {
                 setAdditionalTaxpayers(current => current.filter(person => person.id !== id));
                 setConfirmedOtherTaxTins(current => {const next = {...current}; delete next[id]; return next;});
@@ -2371,10 +2381,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
               {oneTimeTaxpayer ? <div className="space-y-3" data-testid="confirmed-one-time-taxpayer">
                 <TaxpayerTinSearchResultCard key={oneTimeTaxpayer.tin} language={language}
                   tin={oneTimeTaxpayer.tin} name={oneTimeTaxpayer.name}
-                  classification={entityTypeForTin(oneTimeTaxpayer.tin) === 'COMPANY'
-                    ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                    : entityTypeForTin(oneTimeTaxpayer.tin) === 'NON_COMPANY'
-                      ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+                  classification={taxpayerCardClassificationLabel(entityTypeForTin(oneTimeTaxpayer.tin), language)}
                 />
                 <button type="button" className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-dark"
                   onClick={() => {
@@ -2408,10 +2415,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                   key={oneTimeTinDraft} testId="one-time-taxpayer-preview"
                   language={language} tin={oneTimeTinDraft}
                   name={language === 'bn' ? oneTimeSearchMatch.nameBn : oneTimeSearchMatch.nameEn}
-                  classification={entityTypeForTin(oneTimeTinDraft) === 'COMPANY'
-                    ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                    : entityTypeForTin(oneTimeTinDraft) === 'NON_COMPANY'
-                      ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+                  classification={taxpayerCardClassificationLabel(entityTypeForTin(oneTimeTinDraft), language)}
                   canAdd={Boolean(availableSavedTins && paymentOwnerId && !oneTimeLookupError &&
                     oneTimeSearchMatch.tin === oneTimeTinDraft && !beneficiaryChecking &&
                     !availableSavedTins.includes(oneTimeTinDraft) &&
@@ -2769,11 +2773,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                     <tbody>{batchTaxpayers.filter(person => Boolean(person.tin)).map(person => (
                       <React.Fragment key={person.id}>
                         <tr className="unified-v3-review__owner"><td colSpan={3}>
-                          <strong>{person.name || otherTaxpayerName} · {entityTypeForTin(person.tin) === 'COMPANY'
-                            ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                            : entityTypeForTin(person.tin) === 'NON_COMPANY'
-                              ? (language === 'bn' ? 'ব্যক্তি' : 'Individual')
-                              : (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}</strong>
+                          <strong>{person.name || otherTaxpayerName} · {taxpayerCardClassificationLabel(entityTypeForTin(person.tin), language) ?? (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}</strong>
                           <span>{person.tin.slice(0,3) + '*'.repeat(Math.max(0, person.tin.length - 3))}</span>
                           <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs break-words" data-testid="preview-taxpayer-jurisdiction">
                             <div><dt className="font-medium">{copy.zone}</dt><dd>{previewJurisdiction(person.tin).zone}</dd></div>

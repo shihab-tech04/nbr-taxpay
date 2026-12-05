@@ -23,3 +23,25 @@ test('unified payment cannot override profile classification or restore override
   assert.match(payment, /const entityTypeForTin = demoIncomeTaxTypeForTin;/);
   assert.match(payment, /batchTaxpayers\.some\(person => !entityTypeForTin\(person\.tin\)\)/);
 });
+
+test('all taxpayer card consumers share the single classification label helper without duplicated inline ternaries', () => {
+  const consumers = [
+    '../src/components/screens/UnifiedTaxpayerWorkspace.tsx',
+    '../src/components/screens/GuestPayment.tsx',
+    '../src/components/screens/OtherTaxTaxpayerList.tsx',
+    '../src/components/screens/SavedBeneficiaryPicker.tsx',
+    '../src/components/screens/ParallelTaxpayerDraftDialog.tsx',
+    '../src/components/screens/Beneficiaries.tsx',
+    '../src/components/screens/ManageAuthorization.tsx',
+  ];
+  for (const rel of consumers) {
+    const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
+    assert.match(src, /taxpayerCardClassificationLabel|demoTaxpayerCardClassificationLabel/, rel + ' must use shared classification label helper');
+    assert.doesNotMatch(src, /=== 'COMPANY'\s*\?[\s\S]{0,60}(?:Company|কোম্পানি)/, rel + ' must not duplicate inline COMPANY/NON_COMPANY label ternaries');
+  }
+  const workspace = readFileSync(new URL('../src/components/screens/UnifiedTaxpayerWorkspace.tsx', import.meta.url), 'utf8');
+  assert.match(workspace, /ownClassificationLabel/);
+  assert.doesNotMatch(workspace, /\{account&&!personType&&/);
+  assert.match(workspace, /\{!personType&&/);
+});
+

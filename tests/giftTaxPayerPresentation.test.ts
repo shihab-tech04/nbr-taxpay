@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveGiftTaxPayerPresentation } from '../src/services/giftTaxPayerPresentation.ts';
+import {
+  deriveGiftTaxPayerPresentation,
+  giftTaxPayerLabels,
+  syncGiftTaxPayerDraft,
+} from '../src/services/giftTaxPayerPresentation.ts';
 import type { TaxpayerTinProfile } from '../src/contracts/taxpayerTinProfile.ts';
 
 const verifiedUser1Profile: TaxpayerTinProfile = {
@@ -170,3 +174,88 @@ test('logged-out facilitator uses empty manual fields', () => {
   assert.equal(result.readOnlyPhone, false);
   assert.equal(result.readOnlyEmail, false);
 });
+
+test('giftTaxPayerLabels returns distinct donor and facilitator labels in EN and BN', () => {
+  const enDonor = giftTaxPayerLabels('donor', 'en');
+  const enFac = giftTaxPayerLabels('facilitator', 'en');
+  const bnFac = giftTaxPayerLabels('facilitator', 'bn');
+
+  assert.equal(enDonor.heading, 'Payer details');
+  assert.equal(enDonor.previewHeading, 'Payer information');
+  assert.equal(enDonor.continueLabel, 'Continue to payer details');
+  assert.equal(enFac.heading, 'Facilitator details');
+  assert.equal(enFac.previewHeading, 'Facilitator information');
+  assert.equal(enFac.continueLabel, 'Continue to facilitator details');
+  assert.equal(enFac.searchLabel, 'Search facilitator TIN');
+  assert.equal(bnFac.heading, 'সহায়তাকারীর তথ্য');
+  assert.equal(bnFac.searchLabel, 'সহায়তাকারীর টিআইএন খুঁজুন');
+});
+
+test('syncGiftTaxPayerDraft clears stale contact values on mismatch or unavailable facilitator binding while preserving editable inputs', () => {
+  const staleDraft = {
+    payerName: 'User 1',
+    payerTin: '111111111111',
+    receiptPhone: '01712345678',
+    receiptEmail: 'owner@example.test',
+  };
+
+  // Mismatched signed-in donor: never retain signed-in user's phone/email on a different donor.
+  const mismatchPresentation = deriveGiftTaxPayerPresentation({
+    signedIn: true,
+    declaredRole: 'donor',
+    selectedDonor: { tin: '333333333333', name: 'User 3' },
+    ownTin: '111111111111',
+    ownPayerName: 'User 1',
+    verifiedProfile: verifiedUser1Profile,
+  });
+  assert.deepEqual(syncGiftTaxPayerDraft(staleDraft, mismatchPresentation), {
+    payerName: 'User 3',
+    payerTin: '333333333333',
+    receiptPhone: '',
+    receiptEmail: '',
+  });
+
+  // Logged-in facilitator without authoritative binding: wipe all stale values.
+  const unavailablePresentation = deriveGiftTaxPayerPresentation({
+    signedIn: true,
+    declaredRole: 'facilitator',
+    selectedDonor: { tin: '333333333333', name: 'User 3' },
+    ownTin: '111111111111',
+    ownPayerName: 'User 1',
+    verifiedProfile: null,
+  });
+  assert.deepEqual(syncGiftTaxPayerDraft(staleDraft, unavailablePresentation), {
+    payerName: '',
+    payerTin: '',
+    receiptPhone: '',
+    receiptEmail: '',
+  });
+
+  // Logged-out facilitator preserves manual edits.
+  const manualFacilitator = deriveGiftTaxPayerPresentation({
+    signedIn: false,
+    declaredRole: 'facilitator',
+    selectedDonor: { tin: '111111111111', name: 'User 1' },
+    ownTin: null,
+    ownPayerName: '',
+    verifiedProfile: null,
+  });
+  assert.deepEqual(
+    syncGiftTaxPayerDraft(
+      {
+        payerName: 'Manual Facilitator',
+        payerTin: '333333333333',
+        receiptPhone: '01812345678',
+        receiptEmail: 'fac@example.test',
+      },
+      manualFacilitator,
+    ),
+    {
+      payerName: 'Manual Facilitator',
+      payerTin: '333333333333',
+      receiptPhone: '01812345678',
+      receiptEmail: 'fac@example.test',
+    },
+  );
+});
+
