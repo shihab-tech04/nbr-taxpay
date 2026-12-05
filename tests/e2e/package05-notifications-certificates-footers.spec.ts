@@ -854,8 +854,11 @@ for (const language of ['en', 'bn'] as const) {
       const receipt=printPage.locator('.receipt-view');
       await expect(receipt.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+publicId);
       await expect(receipt.getByTestId('payment-certificate-line-row')).toHaveCount(items.length);
+      const printDialog=printPage.getByRole('dialog').filter({has:printPage.getByTestId('payment-certificate-document')});
+      const printFooter=printDialog.locator('.taxpay-modal__footer');
+      await expect(printFooter.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true})).toBeVisible();
       const pdfPromise=printPage.waitForEvent('download');
-      await receipt.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true}).click();
+      await printFooter.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true}).click();
       const pdf=await pdfPromise;
       const publicChunks:Buffer[]=[];
       for await(const chunk of await pdf.createReadStream())publicChunks.push(Buffer.from(chunk));
@@ -867,7 +870,7 @@ for (const language of ['en', 'bn'] as const) {
       const publicCounts=Array.from(publicPdf.matchAll(/\/Count\s+(\d+)/g),m=>Number(m[1]));
       expect(Math.max(0,...publicCounts)).toBe(publicBoxes.length);
       await installPrintProbe(printPage);
-      await receipt.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true}).click();
+      await printFooter.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true}).click();
       await expect.poll(()=>printPage.evaluate(()=>(window as unknown as {__multiPrintCalls?:number}).__multiPrintCalls??0)).toBe(1);
       const publicPrint=await printPage.evaluate(()=>{
         const w=window as unknown as {__multiPrintImages?:number;__multiPrintSrcdoc?:string};
