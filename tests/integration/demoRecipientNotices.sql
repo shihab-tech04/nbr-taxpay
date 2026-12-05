@@ -15,6 +15,7 @@ DECLARE
   g04_key uuid; g04_id uuid; g04_payload jsonb; g04_line jsonb; g04_alloc jsonb; g04_item jsonb;
   g04_group jsonb; g04_selected jsonb; g04_other jsonb; g04_before jsonb; g04_event text; g04_event_other text;
   g04_case jsonb; g04_command jsonb; g04_corrected jsonb; g04_readback jsonb; g04_msg uuid; g04_credit_count bigint;
+  g04_typed jsonb; g04_typed_id uuid; g04_claimed jsonb; g04_typed_before jsonb;
   invalid_case text; bad_payload jsonb; v_bad_key uuid;
 BEGIN
   IF has_function_privilege('anon',
@@ -380,6 +381,60 @@ BEGIN
   RESET ROLE;
   PERFORM set_config('request.jwt.claim.sub','',true);
   RAISE NOTICE 'G04_CORRECTED_CERTIFICATE_LEDGER_READBACK_PASS';
+
+  -- Typed Office cases become applied only after a real bound recipient
+  -- claims the validated source allocation. The synthetic config and claim
+  -- are within the same disposable rollback fixture; dispatch stays disabled.
+  CREATE TABLE IF NOT EXISTS payment_sync.bridge_config (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),self_url text NOT NULL,
+    peer_url text NOT NULL,dispatch_token text NOT NULL,signing_key text NOT NULL,
+    enabled boolean NOT NULL DEFAULT false,updated_at timestamptz NOT NULL DEFAULT now()
+  );
+  ALTER TABLE payment_sync.bridge_config ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON payment_sync.bridge_config FROM PUBLIC,anon,authenticated;
+  INSERT INTO payment_sync.bridge_config(singleton,self_url,peer_url,dispatch_token,signing_key,enabled)
+   VALUES(true,'https://gmuhitmaynfhipcvbvkh.supabase.co/functions/v1/payment-sync-bridge',
+   'https://ihbtabrvmyiwikqqbhrf.supabase.co/functions/v1/payment-sync-bridge',repeat('a',64),repeat('b',64),false)
+   ON CONFLICT(singleton) DO UPDATE SET self_url=excluded.self_url,enabled=false;
+  g04_typed_id:=gen_random_uuid();
+  g04_typed:=jsonb_build_object('schemaVersion','1.0.0','commandType','OFFICE_CORRECTION_INITIATED','origin','OFFICE_SQL',
+   'messageId',g04_typed_id,'requestId',g04_typed_id,'sourcePaymentId',g04_id,
+   'originalReference','SIM-'||g04_key::text,'taxpayerTin','222222222222',
+   'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN',
+   'reason','Verified exact typed attribution request','requestedOutcome','Correct first allocation assessment year',
+   'evidenceNote','Disposable verified original payment evidence','occurredAt',now(),'sourceProject','v2','simulationOnly',true,
+   'typedCorrection',jsonb_build_object('allocationIndex',0,'allocationId','g04-first','currentAY','2026-27',
+   'currentCircle','','currentHeadCode','64','proposedAY','2027-28','proposedCircle','','proposedHeadCode','64'));
+  SET LOCAL ROLE service_role;
+  g04_typed_before:=public.taxpay_correction_receive_office_initiation(g04_typed);
+  IF g04_typed_before->>'ownerLinked' IS DISTINCT FROM 'false'
+    OR g04_typed_before ? 'appliedCorrection' THEN RAISE EXCEPTION 'G04_UNCLAIMED_TYPED_CORRECTION_APPLIED'; END IF;
+  RESET ROLE;
+  IF public.taxpay_demo_received_payment_certificate(recipient2_hash,g04_id) IS DISTINCT FROM g04_corrected
+  THEN RAISE EXCEPTION 'G04_UNCLAIMED_OFFICE_CHANGED_CERTIFICATE'; END IF;
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000012',true);
+  SET LOCAL ROLE authenticated;
+  IF public.taxpay_claim_office_initiated_corrections()<>0 THEN RAISE EXCEPTION 'G04_OUTSIDER_CLAIMED_TYPED_CORRECTION'; END IF;
+  PERFORM set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000011',true);
+  IF public.taxpay_claim_office_initiated_corrections()<>1 OR public.taxpay_claim_office_initiated_corrections()<>0
+  THEN RAISE EXCEPTION 'G04_TYPED_OWNER_CLAIM_OR_REPLAY_FAILED'; END IF;
+  g04_claimed:=public.taxpay_account_received_payment_certificate(g04_id);
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claim.sub','',true);
+  IF g04_claimed-'correctionAttributions' IS DISTINCT FROM g04_group
+     OR jsonb_array_length(g04_claimed->'correctionAttributions') IS DISTINCT FROM 2
+     OR g04_claimed#>>'{correctionAttributions,0,allocationId}' IS DISTINCT FROM 'g04-first'
+     OR g04_claimed#>>'{correctionAttributions,0,correctedAttribution,assessmentYear}' IS DISTINCT FROM '2027-28'
+     OR g04_claimed#>>'{correctionAttributions,0,decisions,0,decisionMessageId}' IS DISTINCT FROM g04_typed_id::text
+     OR g04_claimed#>'{correctionAttributions,1}' IS DISTINCT FROM g04_corrected#>'{correctionAttributions,0}'
+     OR public.taxpay_demo_received_payment_certificate(recipient3_hash,g04_id) IS DISTINCT FROM g04_other
+     OR public.taxpay_demo_story1_reference_payment(payer_hash,'SIM-'||g04_key::text)->'correctionAttributions'
+        IS DISTINCT FROM g04_claimed->'correctionAttributions'
+     OR (SELECT count(*) FROM public.taxpay_external_credit_postings)<>g04_credit_count
+     OR (SELECT data FROM demo_payment.story_payments WHERE id=g04_id) IS DISTINCT FROM g04_before
+  THEN RAISE EXCEPTION 'G04_TYPED_CORRECTED_SCOPE_OR_FINANCE_FAILED'; END IF;
+  RAISE NOTICE 'G04_TYPED_OFFICE_CLAIM_CORRECTED_READBACK_PASS';
+
 
     RAISE EXCEPTION USING ERRCODE='Z0101', MESSAGE='M01_CERTIFICATE_FIXTURE_ROLLBACK';
   EXCEPTION WHEN SQLSTATE 'Z0101' THEN

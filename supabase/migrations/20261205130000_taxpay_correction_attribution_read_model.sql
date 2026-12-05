@@ -73,6 +73,30 @@ BEGIN
      AND (CASE i.change_kind WHEN 'ASSESSMENT_YEAR' THEN taxpay_guest_private.g04_ay(i.old_value)=base_year
           WHEN 'CIRCLE' THEN i.old_value=base_circle WHEN 'PAYMENT_HEAD' THEN i.old_value=base_head ELSE false END)
    UNION ALL
+   SELECT i.inquiry_id, i.applied_correction, inbox.occurred_at,
+    (CASE WHEN taxpay_guest_private.g04_ay(i.office_typed_correction->>'proposedAY') IS DISTINCT FROM base_year
+      THEN jsonb_build_object('assessmentYear',taxpay_guest_private.g04_ay(i.office_typed_correction->>'proposedAY')) ELSE '{}'::jsonb END)
+    || (CASE WHEN i.office_typed_correction->>'proposedCircle' IS DISTINCT FROM base_circle
+      THEN jsonb_build_object('circle',i.office_typed_correction->>'proposedCircle') ELSE '{}'::jsonb END)
+    || (CASE WHEN i.office_typed_correction->>'proposedHeadCode' IS DISTINCT FROM base_head
+      THEN jsonb_build_object('headCode',i.office_typed_correction->>'proposedHeadCode') ELSE '{}'::jsonb END)
+   FROM public.taxpay_correction_inquiries i
+   JOIN payment_sync.office_initiated_correction_inbox inbox ON inbox.case_id=i.inquiry_id
+      AND inbox.source_payment_id=p_payment AND inbox.claimed_by=i.requester_uid
+      AND inbox.officer_role='SUPER_ADMIN' AND inbox.validated_projection=i.applied_correction
+      AND inbox.typed_command->'typedCorrection'=i.office_typed_correction
+   WHERE i.original_payment_id=p_payment AND i.target_allocation_id=aid
+     AND i.case_kind='CORRECTION_REVIEW' AND i.origin_system='OFFICE_SQL' AND i.office_review_state='APPROVED'
+     AND i.applied_correction->>'paymentId'=p_payment::text
+     AND i.applied_correction->>'allocationId'=aid AND i.applied_correction->'allocationIndex'=to_jsonb(idx)
+     AND i.applied_correction->>'sourceProject'='v2'
+     AND i.applied_correction->>'decisionMessageId'=i.inquiry_id::text
+     AND i.original_reference IN (ref,p_payment::text,s->>'challanNo')
+     AND inbox.taxpayer_tin=a->>'taxpayerTin'
+     AND taxpay_guest_private.g04_ay(i.office_typed_correction->>'currentAY')=base_year
+     AND i.office_typed_correction->>'currentCircle'=base_circle
+     AND i.office_typed_correction->>'currentHeadCode'=base_head
+   UNION ALL
    SELECT q.id, q.applied_correction, coalesce(v.recorded_at,q.review_updated_at),
     (CASE WHEN taxpay_guest_private.g04_ay(q.proposed_year) IS DISTINCT FROM base_year
        THEN jsonb_build_object('assessmentYear',taxpay_guest_private.g04_ay(q.proposed_year)) ELSE '{}'::jsonb END)
