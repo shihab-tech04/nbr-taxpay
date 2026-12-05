@@ -449,6 +449,12 @@ RESET ROLE;
 DO $verify$
 DECLARE x record; n bigint; d text; v_inquiry uuid;
 BEGIN
+ -- Resolve private function identity from the privileged fixture role; the
+ -- authenticated role intentionally lacks USAGE on payment_sync.
+ IF has_function_privilege('authenticated','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  OR has_function_privilege('anon','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  OR has_function_privilege('service_role','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  THEN RAISE EXCEPTION 'Projection helper exposed outside authorized receiver'; END IF;
  SELECT inquiry_id INTO v_inquiry FROM correction_bridge_test_state;
  IF (SELECT count(*) FROM public.taxpay_correction_review_decisions WHERE inquiry_id=v_inquiry)<>1 OR
     (SELECT office_review_state FROM public.taxpay_correction_inquiries WHERE inquiry_id=v_inquiry) IS DISTINCT FROM 'APPROVED' THEN RAISE EXCEPTION 'Authenticated direct decision persistence failed'; END IF;
@@ -513,10 +519,6 @@ BEGIN
   WHERE c.expected_error IS NULL AND i.applied_correction->>'assessmentYear'=c.expected_year
   AND i.applied_correction->>'circle'=c.expected_circle AND i.applied_correction->>'headCode'=c.expected_head)<>3 THEN
   RAISE EXCEPTION 'Owner did not see three exact applied projections'; END IF;
- IF has_function_privilege('authenticated','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
-  OR has_function_privilege('anon','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
-  OR has_function_privilege('service_role','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
-  THEN RAISE EXCEPTION 'Projection helper exposed outside authorized receiver'; END IF;
  IF EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state)
    AND applied_correction IS NOT NULL) THEN RAISE EXCEPTION 'Ambiguous historical proposal manufactured an applied projection'; END IF;
  IF has_column_privilege('authenticated','public.taxpay_correction_inquiries','applied_correction','INSERT')
