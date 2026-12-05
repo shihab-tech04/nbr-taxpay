@@ -18,7 +18,7 @@ async function openProfile(page:import('@playwright/test').Page,language:'en'|'b
   await page.goto('/?action=account_profile&lang='+language);
 }
 
-test('no registration row preserves 22-field identity while hiding repetitive empty values',async({page})=>{
+test('no registration row preserves 24-field identity while hiding repetitive empty values',async({page})=>{
   await page.route('**/functions/v1/taxpay-guest-beneficiaries',async route=>{
     const request=route.request().postDataJSON() as {action?:string};
     if(request?.action==='demo-registration'){
