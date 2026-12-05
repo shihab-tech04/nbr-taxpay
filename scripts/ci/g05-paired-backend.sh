@@ -121,11 +121,61 @@ export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
 node tests/integration/pairedRecipientReportEdgeSql.mjs
 # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
 DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
-DIRECT_OFFICE_SHA="308618306c73fd6cb07d17d473090d0159f551ec"
+DIRECT_OFFICE_SHA="f2ae3a9dfd606f94d81f77ff7851284f865b21c2"
 git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
 git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
 git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
 test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
-psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
-WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+# Preserve historical Main/V7/R10 checks, then exercise the entire pinned
+# integrated Office migration set in a fresh database within the disposable
+# Office cluster. The two Taxpayer clusters remain separately initialized.
+CLEAN_OFFICE_DB_URL="postgresql://postgres:postgres@127.0.0.1:${OFFICE_PORT}/ws03_integrated"
+psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -c 'CREATE DATABASE ws03_integrated TEMPLATE template0'
+psql -X -v ON_ERROR_STOP=1 "$CLEAN_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeMigrationAuthPrerequisite.sql"
+mapfile -t integrated_migrations < <(find "$DIRECT_OFFICE_DIR/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print | LC_ALL=C sort)
+test "${#integrated_migrations[@]}" -gt 0
+for m in "${integrated_migrations[@]}"; do
+  psql -X -v ON_ERROR_STOP=1 "$CLEAN_OFFICE_DB_URL" -f "$m" >/dev/null
+done
+echo "PASS: exact consolidated Office clean install, ${#integrated_migrations[@]} migrations"
+psql -X -v ON_ERROR_STOP=1 "$CLEAN_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeStoryPaymentProvenance.sql"
+# Prove the historical paired DB has identical shared migration source.
+# The exact two candidate additions are tested on its existing synthetic
+# payment/correction history. Any other migration delta fails closed.
+for m in "$OFFICE_DIR"/supabase/migrations/*.sql; do
+  cmp "$m" "$DIRECT_OFFICE_DIR/supabase/migrations/${m##*/}"
+done
+for m in 20261125205132_office_recipient_immediate_dual_source.sql 20261130031001_office_original_report_super_admin.sql 20261130050001_office_active_taxpayer_report_super_admin.sql; do
+  test -f "$OFFICE_DIR/supabase/migrations/$m"
+done
+additions=()
+for m in "${integrated_migrations[@]}"; do
+  if [[ ! -f "$OFFICE_DIR/supabase/migrations/${m##*/}" ]]; then
+    additions+=("${m##*/}")
+  fi
+done
+test "${additions[*]}" = '20261120122000_office_story1_payment_provenance.sql 20261204130000_office_direct_super_admin_correction.sql'
+for m in "${additions[@]}"; do
+  psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/supabase/migrations/$m"
+done
+# Compare key runtime functions and authorization metadata across clean and
+# upgraded Office. No broad normalization or omission of overloaded RPCs.
+for lane in clean upgraded; do
+  url="$CLEAN_OFFICE_DB_URL"
+  [[ "$lane" = clean ]] || url="$WS3_OFFICE_DB_URL"
+  psql -X -v ON_ERROR_STOP=1 -At "$url" > "$RUNNER_TEMP/ws03-office-$lane.catalog" <<'SQL'
+SELECT jsonb_build_array(p.oid::regprocedure::text,pg_get_userbyid(p.proowner),p.proacl::text,p.prosecdef,p.provolatile,p.proconfig,pg_get_functiondef(p.oid))::text
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+WHERE n.nspname='public' AND p.proname IN ('demo_story1_mirror','demo_story1_office_payment_page','payment_v1_original_report_action','payment_v1_correction_officer_action','payment_v1_office_initiate_correction','payment_v1_internal_ack_typed_office_correction','payment_v1_correction_queue_page')
+ORDER BY p.oid::regprocedure::text;
+SQL
+  for name in demo_story1_mirror demo_story1_office_payment_page payment_v1_original_report_action payment_v1_correction_officer_action payment_v1_office_initiate_correction payment_v1_internal_ack_typed_office_correction payment_v1_correction_queue_page; do
+    grep -F "$name(" "$RUNNER_TEMP/ws03-office-$lane.catalog" >/dev/null
+  done
+done
+cmp "$RUNNER_TEMP/ws03-office-clean.catalog" "$RUNNER_TEMP/ws03-office-upgraded.catalog"
+echo "PASS: consolidated Office clean/upgrade runtime contract parity"
+echo "Exact integrated pair: Taxpayer $(git rev-parse HEAD) Office $(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)"
+WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 WS03_COMBINED_RELEASE=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+echo "PASS: exact integrated Office migration inventory and both-source reports plus direct correction on final contract"
 echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"

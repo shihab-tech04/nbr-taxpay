@@ -68,6 +68,9 @@ function rpc(origin,name,a={}){
  return sql(origin==='office'?officeDb:sourceDbFor(origin),'BEGIN; SET LOCAL ROLE service_role; SELECT '+expression+'; COMMIT;');
 }
 const directMode=process.env.WS04_DIRECT_CORRECTIONS==='1';
+const combinedMode=process.env.WS03_COMBINED_RELEASE==='1';
+assert.ok(!combinedMode||directMode,'Combined release must exercise the installed direct contract');
+const reportMode=!directMode||combinedMode;
 const captured=[],decisions=[],handlers={};let outage=null,commandOutage=null;
 async function routedFetch(input,init){
  const url=new URL(typeof input==='string'?input:input.url);
@@ -132,8 +135,8 @@ sql(originalDb,'BEGIN;'+originalSettings+originalBridge+
 const keyConfig=sql(originalDb,'SELECT public.payment_v1_internal_bridge_config();');
 const officeConfig=sql(officeDb,'SELECT public.payment_v1_internal_bridge_config();');
 assert.equal(keyConfig.signingKey,keys.original);assert.equal(officeConfig.signingKey,keys.original);
-const profiles={v2:{payer,recipient,outsider},original:directMode?null:{payer:profile('user1',originalDb),recipient:profile('user2',originalDb),outsider:profile('user3',originalDb)}};
-if(!directMode){
+const profiles={v2:{payer,recipient,outsider},original:!reportMode?null:{payer:profile('user1',originalDb),recipient:profile('user2',originalDb),outsider:profile('user3',originalDb)}};
+if(reportMode){
  assert.ok(Object.values(profiles.original).every(p=>p.capability),'Original fixture must authenticate independently');
  // Recreate the exact existing paired payment's saved-recipient fixture in
  // the independent original cluster via the normal capability-bound RPCs.
@@ -174,7 +177,7 @@ const commandRoundTrip=async(id,messageId,origin)=>{
  return attempts[1];
 };
 sql(officeDb,"INSERT INTO auth.users(id,email,email_confirmed_at,is_anonymous) VALUES("+u(admin)+",'shihabshajib01@gmail.com',now(),false) ON CONFLICT(id) DO UPDATE SET email_confirmed_at=excluded.email_confirmed_at,is_anonymous=false; SELECT true;");
-if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','APPROVE'],['v2','REJECT']]){
+if(reportMode)for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','APPROVE'],['v2','REJECT']]){
  const laneDb=sourceDbFor(origin),otherOrigin=origin==='original'?'v2':'original',otherDb=sourceDbFor(otherOrigin);
  const {payer,recipient,outsider}=profiles[origin];
  const beforeSource=fingerprint(laneDb),beforeOther=fingerprint(otherDb),beforeOffice=fingerprint(officeDb);
@@ -210,7 +213,12 @@ if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original',
  const act=(uid,name,verb,key)=>sql(officeDb,"BEGIN; SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub',"+t(uid)+",true); SELECT public."+name+"("+u(id)+","+t(verb)+",'Received disposable recipient report',"+u(key)+"); COMMIT;");
  {
   assert.throws(()=>act(maker,'payment_v1_original_report_action',action,randomUUID()),/Verified Super Admin required/);
-  assert.throws(()=>act(maker,'payment_v1_correction_officer_action','MAKER_ACKNOWLEDGE',randomUUID()),/Payment reports require verified Super Admin review/);
+  if(combinedMode){
+   assert.throws(()=>act(maker,'payment_v1_correction_officer_action','MAKER_ACKNOWLEDGE',randomUUID()),/Verified Office Super Admin required/);
+   assert.throws(()=>act(admin,'payment_v1_correction_officer_action','APPROVE',randomUUID()),/Payment reports require verified Super Admin report review/);
+  }else{
+   assert.throws(()=>act(maker,'payment_v1_correction_officer_action','MAKER_ACKNOWLEDGE',randomUUID()),/Payment reports require verified Super Admin review/);
+  }
  }
  const queued=act(actor,rpcName,action,requestKey);
  const replayed=act(actor,rpcName,action,requestKey);
