@@ -266,3 +266,109 @@ test('real account restores its own language and selected beneficiary list in a 
 
   await second.close();
 });
+
+// Exercise the real PostgREST keyset transport and rendered older-activity recovery,
+// not only the pure page parser. All fixture rows belong to disposable test Auth.
+test('real owner activity paginates 121 saved events with microsecond ordering, retry and account isolation',async({browser})=>{
+  test.setTimeout(120_000);
+  const raw=process.env.TAXPAY_LOCAL_SUPABASE_URL;
+  const key=process.env.TAXPAY_LOCAL_SUPABASE_ANON_KEY;
+  if(!raw||!key)throw Error('Disposable Supabase credentials required.');
+  const api=new URL(raw);
+  if(api.protocol!=='http:'||!['localhost','127.0.0.1','[::1]'].includes(api.hostname))
+    throw Error('Refusing a non-loopback activity test.');
+  async function signUp(){
+    const response=await fetch(new URL('/auth/v1/signup',api.origin),{
+      method:'POST',headers:{apikey:key!,'content-type':'application/json'},
+      body:JSON.stringify({email:'activity-'+randomUUID()+'@example.invalid',password:randomBytes(32).toString('base64url')})
+    });
+    expect(response.status).toBe(200);
+    const body=await response.json();
+    const session=body.session??body;
+    expect(session.access_token).toBeTruthy();
+    const user=await fetch(new URL('/auth/v1/user',api.origin),{
+      headers:{apikey:key!,Authorization:'Bearer '+session.access_token}
+    });
+    expect(user.status).toBe(200);
+    return {session,uid:(await user.json()).id as string};
+  }
+  const a=await signUp(),b=await signUp();
+  const headers=(token:string)=>({apikey:key!,Authorization:'Bearer '+token});
+  const seeded=Array.from({length:121},(_,i)=>({
+    id:randomUUID(),owner_uid:a.uid,event_type:'PAGE_OPENED',route:'dashboard',
+    occurred_at:i<61?'2026-01-02T10:00:00.123456+00:00':'2026-01-02T10:00:00.123455+00:00'
+  }));
+  const write=await fetch(new URL('/rest/v1/taxpay_account_activity',api.origin),{
+    method:'POST',headers:{...headers(a.session.access_token),'content-type':'application/json',Prefer:'return=representation'},
+    body:JSON.stringify(seeded)
+  });
+  expect(write.status).toBe(201);
+  expect((await write.json()).length).toBe(121);
+  const seedIds=new Set(seeded.map(row=>row.id));
+  const sql=await fetch(new URL('/rest/v1/taxpay_account_activity?select=id,occurred_at&order=occurred_at.desc,id.desc',api.origin),{
+    headers:headers(a.session.access_token)
+  });
+  expect(sql.status).toBe(200);
+  const expected=(await sql.json() as {id:string}[]).map(row=>row.id);
+  expect(expected.length).toBe(121);
+  const foreign=await fetch(new URL('/rest/v1/taxpay_account_activity?select=id&owner_uid=eq.'+a.uid,api.origin),{
+    headers:headers(b.session.access_token)
+  });
+  expect(foreign.status).toBe(200);
+  expect(await foreign.json()).toEqual([]);
+  const ctx=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:375,height:812}});
+  try{
+    const page=await ctx.newPage();
+    const url=(session:{access_token:string;refresh_token:string;expires_at?:number})=>
+      '/?action=account_profile#access_token='+encodeURIComponent(session.access_token)+
+      '&refresh_token='+encodeURIComponent(session.refresh_token)+'&token_type=bearer&expires_in=3600&expires_at='+
+      (session.expires_at??Math.floor(Date.now()/1000)+3600);
+    let failedOnce=false;
+    const cursorRequests:string[]=[];
+    await page.route(u=>u.origin===api.origin&&u.pathname==='/rest/v1/taxpay_account_activity'&&u.searchParams.has('or'),async route=>{
+      const u=new URL(route.request().url());
+      expect(u.searchParams.get('owner_uid')).toBe('eq.'+a.uid);
+      expect(u.searchParams.get('order')).toBe('occurred_at.desc,id.desc');
+      expect(u.searchParams.get('limit')).toBe('61');
+      cursorRequests.push(u.searchParams.get('or')!);
+      if(!failedOnce){
+        failedOnce=true;
+        return route.fulfill({status:503,contentType:'application/json',body:'{"message":"disposable pagination retry"}',
+          headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
+      }
+      return route.continue();
+    });
+    await page.goto(url(a.session));
+    const panel=page.locator('[aria-labelledby="account-recent-activity"]');
+    await expect(panel.getByRole('heading',{name:'My recent activity'})).toBeVisible({timeout:15000});
+    const rows=panel.locator('[data-activity-id]');
+    const visibleIds=()=>rows.evaluateAll(items=>items.map(item=>item.getAttribute('data-activity-id')!));
+    await expect(rows).toHaveCount(60);
+    const first=await visibleIds();
+    await panel.getByRole('button',{name:'Show older activity'}).click();
+    await expect(panel.getByRole('alert')).toHaveText('Could not load older activity.');
+    expect(await visibleIds()).toEqual(first);
+    await panel.getByRole('button',{name:'Retry',exact:true}).click();
+    await expect(rows).toHaveCount(120);
+    expect(cursorRequests.length).toBeGreaterThanOrEqual(2);
+    expect(cursorRequests[0]).toEqual(cursorRequests[1]);
+    expect(cursorRequests[0]).toContain('occurred_at.lt.');
+    expect(cursorRequests[0]).toContain('id.lt.');
+    await panel.getByRole('button',{name:'Show older activity'}).click();
+    await expect(panel.getByRole('button',{name:'Show older activity'})).toHaveCount(0);
+    await expect.poll(async()=>(await visibleIds()).filter(id=>seedIds.has(id))).toEqual(expected);
+    const all=await visibleIds();
+    expect(new Set(all).size).toBe(all.length);
+    await page.reload();
+    await expect(rows).toHaveCount(60);
+    await page.locator('.citizen-mobile-menu-trigger').click();
+    await page.locator('.citizen-dialog-signout').click();
+    await page.waitForURL(u=>u.searchParams.get('action')==='home-2',{waitUntil:'load',timeout:15000});
+    await page.goto(url(b.session));
+    await expect(panel.getByRole('heading',{name:'My recent activity'})).toBeVisible({timeout:15000});
+    await expect(panel.getByRole('button',{name:'Show older activity'})).toHaveCount(0);
+    expect((await visibleIds()).filter(id=>seedIds.has(id))).toEqual([]);
+  }finally{
+    await ctx.close();
+  }
+});

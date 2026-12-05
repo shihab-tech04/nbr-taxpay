@@ -93,7 +93,7 @@ export function AccountRecentActivity({ownerUid,language}:{ownerUid:string;langu
         :current.rows.length===0
           ?<p role="status">{bn?'এখনো কোনো সংরক্ষিত কার্যক্রম নেই।':'No saved activity yet.'}</p>
           :<ul className="space-y-2" aria-label={bn?'সাম্প্রতিক কার্যক্রম':'Recent account activity'}>
-              {current.rows.map(row=><li key={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm">
+              {current.rows.map(row=><li key={row.id} data-activity-id={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm">
                 <span>{labels[row.event_type][language]}{row.route?' · '+routeName(row.route):''}</span>
                 <time dateTime={row.occurred_at}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
                   {dateStyle:'medium',timeStyle:'short'}).format(new Date(row.occurred_at))}</time>

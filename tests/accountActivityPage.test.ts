@@ -30,3 +30,14 @@ test('owner mismatch, duplicate, repeated cursor, invalid timestamp and unexpect
  assert.throws(()=>buildActivityPage([row(2)],owner,{occurredAt:stamp,id:row(2).id},safe));
  assert.deepEqual(buildActivityPage([],owner,null,safe),{rows:[],nextCursor:null});
 });
+
+test('cursor rejects newer or unordered pages, including sub-millisecond differences and equivalent offsets',()=>{
+ const newer={...row(1),occurred_at:'2026-12-05T14:00:00.123457+00:00'};
+ const older={...row(9),occurred_at:'2026-12-05T20:00:00.123455+06:00'};
+ const same={...row(1),occurred_at:'2026-12-05T20:00:00.123456+06:00'};
+ const cursor={occurredAt:stamp,id:row(2).id};
+ assert.throws(()=>buildActivityPage([newer],owner,cursor,safe));
+ assert.throws(()=>buildActivityPage([row(1),row(2)],owner,null,safe));
+ assert.throws(()=>buildActivityPage([older,same],owner,cursor,safe));
+ assert.deepEqual(buildActivityPage([same,older],owner,cursor,safe).rows,[same,older]);
+});

@@ -50,7 +50,7 @@ export async function recordAccountActivity(
   const key=`${ownerUid}:${eventType}:${route??''}`;
   const now=Date.now();
   const last=recentEvents.get(key);
-  if(last!==undefined&&now-last<900)return;
+  if(last!==undefined&&now-last<900){await currentOwner(ownerUid);return;}
   const pending=pendingEvents.get(key);
   if(pending){await pending;await currentOwner(ownerUid);return;}
   const write=async()=>{
