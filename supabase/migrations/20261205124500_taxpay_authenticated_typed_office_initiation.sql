@@ -434,7 +434,7 @@ $function$;
 -- Route an authenticated source through that existing RPC only after the
 -- preview ownership check fails and a real account binding exists.
 CREATE OR REPLACE FUNCTION public.taxpay_demo_correction_office_initiation(p_command jsonb)
-returns jsonb language plpgsql security definer set search_path='' as $
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare v_id uuid; v_payment_id uuid; v_actor uuid; v_role text; v_reference text; v_tin text;
  v_reason text; v_outcome text; v_evidence text; v_p demo_payment.story_payments%rowtype;
  v_demo text; v_matches integer; v_details jsonb; v_snapshot jsonb; v_alloc jsonb; v_alloc_index integer;
@@ -453,7 +453,7 @@ begin
  v_reason:=btrim(p_command->>'reason');v_outcome:=btrim(p_command->>'requestedOutcome');v_evidence:=p_command->>'evidenceNote';
  if v_id is null or v_id::text is distinct from p_command->>'messageId' or v_payment_id is null or v_actor is null
  or v_role is distinct from 'SUPER_ADMIN' or v_actor is distinct from 'a05f8fc6-a134-4a43-9b94-54881d858783'::uuid or v_reference is null or length(v_reference) not between 6 and 80
- or v_tin is null or v_tin !~ '^[0-9]{12,13}
+ or v_tin is null or v_tin !~ '^[0-9]{12,13}$'
  or v_reason is null or length(v_reason) not between 10 and 1000
  or v_outcome is null or length(v_outcome) not between 10 and 600 or v_evidence is null
  or length(btrim(v_evidence)) not between 10 and 2000 or octet_length(v_evidence)>8000 then raise exception 'INVALID_OFFICE_INITIATION'; end if;
@@ -574,7 +574,7 @@ begin
  then raise exception 'OFFICE_INITIATION_CONFLICT'; end if;
  return jsonb_build_object('messageId',v_id,'stored',true,'ownerLinked',true);
 end;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.taxpay_demo_correction_office_initiation(jsonb) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.taxpay_demo_correction_office_initiation(jsonb) TO service_role;
