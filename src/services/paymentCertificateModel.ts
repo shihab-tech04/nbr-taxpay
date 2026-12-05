@@ -293,7 +293,14 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
 
   const lineTotal = lines.reduce((sum, line) => sum + line.amountMinor, 0);
   if (!Number.isSafeInteger(lineTotal) || lineTotal !== totalMinor) return null;
-  const assessmentYears = [...new Set(lines.map(line => line.assessmentYear).filter((year): year is string => !!year))];
+  const lineAssessmentYears = [...new Set(lines.map(line => line.assessmentYear).filter((year): year is string => !!year))];
+  const receiptYear = receipt.assessmentYear?.trim() ?? '';
+  const assessmentYears =
+    lineAssessmentYears.length > 0
+      ? lineAssessmentYears
+      : receipt.paymentCategory === 'TRAVEL_TAX' && validYear(receiptYear)
+        ? [receiptYear]
+        : [];
   return {
     contractVersion: 1,
     paymentTransactionId: parentId,

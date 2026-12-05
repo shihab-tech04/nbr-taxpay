@@ -6,7 +6,8 @@ import {
   ArrowLeft, 
   CheckCircle, 
   AlertCircle, 
-  Lock
+  Lock,
+  Pencil
 } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
@@ -22,6 +23,7 @@ import { TaxPayModal } from '../ui/TaxPayModal';
 import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import { DemoPaymentActivity } from './DemoPaymentActivity';
 import { PaymentFormSection, PaymentLiveSummary } from '../ui/PaymentFormLayout';
+import { PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal } from '../ui/UnifiedPaymentStages';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {getStorySessionId,persistSimulatedPayment} from '../../services/simulatedPaymentStory';
 
@@ -554,111 +556,146 @@ export const PaymentWizard: React.FC = () => {
 
         {/* STEP 3 */}
         {step === 3 && (
-          <div className="space-y-6">
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3 text-sm">
-              <h3 className="font-serif-fraunces font-bold text-base text-slate-900 border-b border-slate-200 pb-2">
-                {t.review}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="wizard-review-taxpayer">
-                <div className="min-w-0">
-                  <span className="text-slate-500 block">{t.payer}:</span>
-                  <strong className="text-slate-900 break-words">{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</strong>
-                </div>
-                <div className="min-w-0">
-                  <span className="text-slate-500 block">{t.tin}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark break-all">{taxpayerProfile.tin}</strong>
-                </div>
-                <div className="min-w-0">
-                  <span className="text-slate-500 block">{bn ? 'কর অঞ্চল' : 'Tax zone'}:</span>
-                  <strong className="text-slate-900 break-words" data-testid="wizard-review-zone">{taxpayerProfile.taxZone?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
-                </div>
-                <div className="min-w-0">
-                  <span className="text-slate-500 block">{bn ? 'কর সার্কেল' : 'Tax circle'}:</span>
-                  <strong className="text-slate-900 break-words" data-testid="wizard-review-circle">{taxpayerProfile.taxCircle?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
-                </div>
-              </div>
-              <div className="unified-v3-review__table-wrap overflow-x-auto">
-                <TaxPayUnifiedTable className="unified-v3-review__table" data-testid="wizard-review-payment-table" aria-label={t.review}>
-                  <thead><tr><th>{t.headCode}</th><th>{t.year}</th><th>{bn ? 'পরিমাণ' : 'Amount'}</th></tr></thead>
-                  <tbody>
-                    <tr>
-                      <td className="break-words">{formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}</td>
-                      <td>{assessmentYear}</td>
-                      <td className="text-right tabular-nums">{formatCurrency(taxAmount, language)}</td>
-                    </tr>
-                    {([ [t.penalty, penaltyAmount], [t.surcharge, surchargeAmount], [t.interest, interestAmount] ] as const).filter(([,amount])=>amount>0).map(([label,amount])=>(
-                      <tr key={label}><td>{label}</td><td>{assessmentYear}</td><td className="text-right tabular-nums">{formatCurrency(amount,language)}</td></tr>
-                    ))}
-                  </tbody>
-                </TaxPayUnifiedTable>
-              </div>
-              {note !== '' && <div className="min-w-0">
-                <span className="text-slate-500 block">{bn ? 'পেমেন্টের মন্তব্য' : 'Payment remarks'}:</span>
-                <p className="whitespace-pre-wrap break-words" data-testid="wizard-review-remarks">{note}</p>
-              </div>}
-
-              <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-                <span className="font-bold text-sm text-slate-800">{t.remittance}:</span>
-                <span className="font-mono-plex font-bold text-xl text-taxpay-dark">
-                  {formatCurrency(totalAmount, language)}
-                </span>
-              </div>
-            </div>
-
-            {/* Gateway choices */}
-            <div className="space-y-2">
-              <label className="block text-sm font-bold uppercase tracking-wider text-slate-700">
-                {t.channel}
-              </label>
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2" role="group" aria-label={t.channel}>
-                {[
-                  { id: 'BKASH', label: 'bKash MFS' },
-                  { id: 'NAGAD', label: 'Nagad MFS' },
-                  { id: 'ROCKET', label: 'Rocket DBBL' },
-                  { id: 'SONALI_E_SHEBA', label: 'Sonali Bank' },
-                  { id: 'A_CHALLAN_CARD', label: 'Cards' },
-                  { id: 'BEFTN_RTGS', label: 'BEFTN Bank' }
-                ].map(gw => (
-                  <button
-                    key={gw.id}
-                    type="button"
-                    onClick={() => setPaymentMethod(gw.id as any)}
-                    aria-pressed={paymentMethod === gw.id}
-                    className={`min-h-11 p-2.5 rounded-lg border text-sm font-semibold cursor-pointer text-center ${
-                      paymentMethod === gw.id
-                        ? 'bg-taxpay-primary text-white border-taxpay-primary'
-                        : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {gw.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex justify-between pt-3">
-              <button
-                disabled={isProcessing}
-                onClick={() => setStep(2)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5"
+          <div className="payment-review payment-review--unified-v5 payment-wizard-review space-y-6" data-testid="payment-wizard-review">
+            <div className="payment-review__main">
+              <PaymentReviewDetails
+                language={language}
+                headingId="wizard-review-heading"
+                testId="wizard-review-payment-details"
+                actions={
+                  <div className="unified-v3-review__actions">
+                    <button type="button" aria-label={bn ? 'করদাতার তথ্য সম্পাদনা' : 'Edit taxpayer details'} onClick={() => setStep(1)}>
+                      <Pencil size={14} aria-hidden="true" />
+                      {bn ? 'করদাতা ও খাত' : 'Category & head'}
+                    </button>
+                    <button type="button" aria-label={bn ? 'পরিমাণ সম্পাদনা' : 'Edit amounts'} onClick={() => setStep(2)}>
+                      <Pencil size={14} aria-hidden="true" />
+                      {bn ? 'পরিমাণ ও মন্তব্য' : 'Amounts & remarks'}
+                    </button>
+                  </div>
+                }
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>{t.back}</span>
-              </button>
-              <button
-                disabled={isProcessing}
-                onClick={handleExecutePayment}
-                className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-taxpay-dark font-bold rounded-lg text-sm sm:text-sm flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <span>{t.running}</span>
-                ) : (
-                  <>
-                    <CreditCard className="w-4 h-4 text-taxpay-dark" />
-                    <span>{t.runSimulation} · {formatCurrency(totalAmount, language)}</span>
-                  </>
+                <div className="unified-v3-review__table-wrap overflow-x-auto">
+                  <TaxPayUnifiedTable className="unified-v3-review__table payment-wizard-review__table" data-testid="wizard-review-payment-table" aria-label={t.review}>
+                    <thead><tr><th>{t.headCode}</th><th>{t.year}</th><th>{bn ? 'পরিমাণ' : 'Amount'}</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td className="break-words">{formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}</td>
+                        <td>{assessmentYear}</td>
+                        <td className="text-right tabular-nums">{formatCurrency(taxAmount, language)}</td>
+                      </tr>
+                      {([ [t.penalty, penaltyAmount], [t.surcharge, surchargeAmount], [t.interest, interestAmount] ] as const).filter(([,amount])=>amount>0).map(([label,amount])=>(
+                        <tr key={label}><td>{label}</td><td>{assessmentYear}</td><td className="text-right tabular-nums">{formatCurrency(amount,language)}</td></tr>
+                      ))}
+                    </tbody>
+                  </TaxPayUnifiedTable>
+                </div>
+                {note !== '' && (
+                  <div className="payment-wizard-review__remarks min-w-0">
+                    <span className="payment-wizard-review__remarks-label">{bn ? 'পেমেন্টের মন্তব্য' : 'Payment remarks'}:</span>
+                    <p className="whitespace-pre-wrap break-words" data-testid="wizard-review-remarks">{note}</p>
+                  </div>
                 )}
-              </button>
+                <PaymentReviewTotal
+                  language={language}
+                  label={t.remittance}
+                  amount={totalAmount}
+                  formatted={formatCurrency(totalAmount, language)}
+                  testId="wizard-review-total"
+                  wordsTestId="wizard-review-total-in-words"
+                />
+              </PaymentReviewDetails>
+
+              <PaymentPayerDetails
+                language={language}
+                hideHint
+                headingId="wizard-review-payer-heading"
+                testId="wizard-review-taxpayer"
+                className="payment-wizard-review__payer"
+                actions={
+                  <div className="unified-v3-review__actions">
+                    <button type="button" aria-label={bn ? 'করদাতার বিবরণ সম্পাদনা' : 'Edit payer details'} onClick={() => setStep(1)}>
+                      <Pencil size={14} aria-hidden="true" />
+                      {bn ? 'সম্পাদনা' : 'Edit'}
+                    </button>
+                  </div>
+                }
+              >
+                <dl className="payment-review__rows">
+                  <div>
+                    <dt>{t.payer}</dt>
+                    <dd>{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.tin}</dt>
+                    <dd className="font-mono-plex text-taxpay-dark break-all">{taxpayerProfile.tin}</dd>
+                  </div>
+                  <div>
+                    <dt>{bn ? 'কর অঞ্চল' : 'Tax zone'}</dt>
+                    <dd data-testid="wizard-review-zone">{taxpayerProfile.taxZone?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</dd>
+                  </div>
+                  <div>
+                    <dt>{bn ? 'কর সার্কেল' : 'Tax circle'}</dt>
+                    <dd data-testid="wizard-review-circle">{taxpayerProfile.taxCircle?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</dd>
+                  </div>
+                </dl>
+              </PaymentPayerDetails>
+
+              {/* Gateway choices */}
+              <section className="payment-review__panel payment-wizard-review__channel space-y-3">
+                <label className="block text-sm font-bold uppercase tracking-wider text-slate-700">
+                  {t.channel}
+                </label>
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2" role="group" aria-label={t.channel}>
+                  {[
+                    { id: 'BKASH', label: 'bKash MFS' },
+                    { id: 'NAGAD', label: 'Nagad MFS' },
+                    { id: 'ROCKET', label: 'Rocket DBBL' },
+                    { id: 'SONALI_E_SHEBA', label: 'Sonali Bank' },
+                    { id: 'A_CHALLAN_CARD', label: 'Cards' },
+                    { id: 'BEFTN_RTGS', label: 'BEFTN Bank' }
+                  ].map(gw => (
+                    <button
+                      key={gw.id}
+                      type="button"
+                      onClick={() => setPaymentMethod(gw.id as any)}
+                      aria-pressed={paymentMethod === gw.id}
+                      className={`min-h-11 p-2.5 rounded-lg border text-sm font-semibold cursor-pointer text-center ${
+                        paymentMethod === gw.id
+                          ? 'bg-taxpay-primary text-white border-taxpay-primary'
+                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {gw.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <div className="flex flex-wrap justify-between gap-2 pt-1">
+                <button
+                  disabled={isProcessing}
+                  onClick={() => setStep(2)}
+                  className="min-h-11 px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>{t.back}</span>
+                </button>
+                <button
+                  disabled={isProcessing}
+                  onClick={handleExecutePayment}
+                  className="min-h-11 px-6 py-3 bg-amber-400 hover:bg-amber-300 text-taxpay-dark font-bold rounded-lg text-sm sm:text-sm flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                >
+                  {isProcessing ? (
+                    <span>{t.running}</span>
+                  ) : (
+                    <>
+                      <CreditCard className="w-4 h-4 text-taxpay-dark" />
+                      <span>{t.runSimulation} · {formatCurrency(totalAmount, language)}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         )}
