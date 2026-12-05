@@ -71,7 +71,7 @@ const directMode=process.env.WS04_DIRECT_CORRECTIONS==='1';
 const combinedMode=process.env.WS03_COMBINED_RELEASE==='1';
 assert.ok(!combinedMode||directMode,'Combined release must exercise the installed direct contract');
 const reportMode=!directMode||combinedMode;
-const captured=[],decisions=[],handlers={};let outage=null,commandOutage=null;
+const captured=[],decisions=[],ordinaryResponses=[],handlers={};let outage=null,commandOutage=null;
 async function routedFetch(input,init){
  const url=new URL(typeof input==='string'?input:input.url);
  const origin=Object.keys(hosts).find(k=>hosts[k]===url.hostname);
@@ -89,7 +89,13 @@ async function routedFetch(input,init){
   }
  }else throw Error('Unexpected report transport '+path);
  const handler=handlers[origin+'|'+(origin==='office'?'sync':'source')];
- return handler(new Request('http://127.0.0.1'+path+url.search,init));
+ const result=await handler(new Request('http://127.0.0.1'+path+url.search,init));
+ if(origin!=='office'&&path==='/demo-story1-taxpay/corrections/office-decision'&&result.ok){
+  const command=JSON.parse(body.commandText);
+  if(command.caseKind==='CORRECTION_REVIEW'&&command.commandType==='CORRECTION_REVIEW'&&command.officerRole==='SUPER_ADMIN')
+   ordinaryResponses.push({messageId:command.messageId,data:await result.clone().json()});
+ }
+ return result;
 }
 function load(file,origin){
  let handler=null;const cache=new Map();
@@ -328,10 +334,19 @@ if(directMode){
   assert.equal(signed.replayed.reviewState,expected);
   const read=(await readCases(payer)).find(x=>x.id===id);
   assert.ok(read);assert.equal(read.reviewState,expected);assert.equal(read.reviewReason,reason);
-  if(action==='APPROVE')assert.deepEqual(read.appliedCorrection,{paymentId:payment.id,allocationIndex:0,
-   allocationId:input.allocationId,assessmentYear:year,circle:retry.data.data.proposedCircle,
-   headCode:retry.data.data.proposedHeadCode,sourceProject:'v2',decisionMessageId:queued.messageId});
-  else assert.equal(read.appliedCorrection,null);
+  const initialResponses=ordinaryResponses.filter(r=>r.messageId===queued.messageId);
+  assert.equal(initialResponses.length,1,'Exactly one successful direct decision response after simulated outage');
+  assert.deepEqual(initialResponses[0].data,signed.replayed,'Initial and replayed signed decision readback must be identical');
+  if(action==='APPROVE'){
+   const applied={paymentId:payment.id,allocationIndex:0,
+    allocationId:input.allocationId,assessmentYear:year,circle:retry.data.data.proposedCircle,
+    headCode:retry.data.data.proposedHeadCode,sourceProject:'v2',decisionMessageId:queued.messageId};
+   assert.deepEqual(read.appliedCorrection,applied);
+   assert.deepEqual(signed.replayed.appliedCorrection,applied,'Signed response must carry exact persisted applied projection');
+  }else{
+   assert.equal(read.appliedCorrection,null);
+   assert.equal(signed.replayed.appliedCorrection,undefined,'Rejection must not claim an applied revision');
+  }
   assert.equal(sql(officeDb,'SELECT to_jsonb(review_state) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),expected);
   assert.equal((await readNotices(payer)).filter(x=>x.requestId===id&&x.code===expected).length,1);
   assert.equal((await readCases(outsider)).some(x=>x.id===id),false);
