@@ -274,7 +274,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if(suggestedPayerTin)setPayerTin(suggestedPayerTin);
     if(suggestedPayerPhone)setReceiptPhone(suggestedPayerPhone);
     if(suggestedPayerEmail)setReceiptEmail(suggestedPayerEmail);
-  },[recovered,profileLoading,step,suggestedPayerName,suggestedPayerTin,suggestedPayerPhone,suggestedPayerEmail]);
+  },[recovered,profileLoading,step,declaredRole,suggestedPayerName,suggestedPayerTin,suggestedPayerPhone,suggestedPayerEmail]);
   const facilitatorUnavailableBlocked=Boolean(facilitating&&signedIn&&facilitatorBindingUnavailable);
   const payerFieldsValid=remarksValid&&!profileLoading&&!donorRoleIdentityMismatch&&!facilitatorUnavailableBlocked&&
     (!payerProfileBound||((!suggestedPayerName||payerName===suggestedPayerName)&&

@@ -157,7 +157,7 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   });
 
   await page.goto('/?action=secure_workspace');
-  await expect(page.getByRole('heading', { name: 'Signed-in application user' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   // A real application session must receive account destinations, not the Guest menu.
   const appNavigation = page.locator('.citizen-header__links');
   await expect(appNavigation.getByRole('button',{name:'Activity',includeHidden:true})).toHaveCount(1);

@@ -80,8 +80,8 @@ test('Step 2 guest form groups inputs and recalculates the right-hand summary', 
   await mockPayment(page, 1200000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
-  const originalUrl = page.url();
   await openLegacyTaxServiceChoice(page);
+  const originalUrl = page.url();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');
   const summary = dialog.locator('.payment-form-summary');

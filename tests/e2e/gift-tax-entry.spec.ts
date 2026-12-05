@@ -8,7 +8,7 @@ for (const locale of ['en', 'bn'] as const) {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
     const bn = locale === 'bn';
-    const hero = page.getByTestId('home2-desktop-hero');
+    const hero = page.getByTestId('home2-root');
     await hero.getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     const entry = page.locator('.taxpay-modal[data-public-service="login"]');
     await expect(entry.locator('.taxpayer-login-dialog')).toBeVisible();
@@ -163,14 +163,14 @@ for (const locale of ['en', 'bn'] as const) {
 
     await hero.getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await entry.getByRole('button', {name: bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment'}).click();
-    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Travel Tax|ভ্রমণ কর/}).click();
+    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Travel Tax|ভ্রমণ কর/i}).click();
     await expect(page.getByRole('dialog', {name: bn ? /ভ্রমণ কর/ : /Travel tax/i})).toBeVisible();
   });
 
   test('Gift Tax does not accept missing or duplicated identities in ' + locale, async ({page}) => {
     await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
     const bn = locale === 'bn';
-    await page.locator('.public-hero-carousel__slide[data-active="true"]')
+    await page.getByTestId('home2-root')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
       .getByRole('button', {name: bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment'}).click();
@@ -179,10 +179,10 @@ for (const locale of ['en', 'bn'] as const) {
     const donor = gift.getByTestId('gift-donor-section');
     const donee = gift.getByTestId('gift-donee-section');
     await donor.locator('#gift-donor-tin').fill('111111111111');
-    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/}).click();
+    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i}).click();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await donee.locator('#gift-donee-tin').fill('111111111111');
-    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/}).click();
+    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/i}).click();
     await donee.locator('#gift-donee-relationship').click();
     await page.getByRole('option', {name: bn ? 'বাবা' : 'Father'}).click();
     await expect(donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'})).toBeEnabled();
@@ -196,7 +196,7 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(gift.getByTestId('gift-tax-undo')).toBeVisible();
     await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('0');
     await expect(nextDetails).toBeDisabled();
-    const search = donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/});
+    const search = donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i});
     await donor.locator('#gift-donor-tin').fill('123');
     await expect(search).toBeDisabled();
     await donor.locator('#gift-donor-tin').fill('123456789012');
@@ -209,7 +209,7 @@ for (const locale of ['en', 'bn'] as const) {
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await expect(gift.getByTestId('gift-tax-undo')).toHaveCount(0);
     await donee.locator('#gift-donee-tin').fill('111111111111');
-    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/}).click();
+    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/i}).click();
     await donee.locator('#gift-donee-relationship').click();
     await page.getByRole('option', {name: bn ? 'বাবা' : 'Father'}).click();
     await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
@@ -221,17 +221,17 @@ for (const locale of ['en', 'bn'] as const) {
 
 test('Gift Tax Others needs a description and close uses the shared walk-in confirmation', async ({page}) => {
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button', {name:'Other Tax'}).click();
+  await page.getByTestId('home2-root').getByRole('button', {name:'Other Tax'}).click();
   await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button', {name:'Walk-in Payment'}).click();
-  await page.getByTestId('other-tax-chooser').getByRole('button', {name:'Gift Tax'}).click();
+  await page.getByTestId('other-tax-chooser').getByRole('button', {name:/Gift Tax/i}).click();
   const gift = page.getByRole('dialog', {name:'Gift Tax'});
   const donor=gift.getByTestId('gift-donor-section');
   await donor.locator('#gift-donor-tin').fill('111111111111');
-  await donor.getByRole('button',{name:/Search Donor/}).click();
+  await donor.getByRole('button',{name:/Search Donor/i}).click();
   await donor.getByRole('button',{name:'Add Donor'}).click();
   const donee = gift.getByTestId('gift-donee-section');
   await donee.locator('#gift-donee-tin').fill('222222222222');
-  await donee.getByRole('button', {name:/Search Donee/}).click();
+  await donee.getByRole('button', {name:/Search Donee/i}).click();
   await donee.locator('#gift-donee-relationship').click();
   await page.getByRole('option', {name:/Others — specify/}).click();
   await expect(donee.getByRole('button', {name:'Add Donee'})).toBeDisabled();
@@ -254,16 +254,16 @@ for (const language of ['en', 'bn'] as const) {
   test('Gift Tax edit/Cancel/Undo never silently drops a selected identity (' + language + ')', async ({page}) => {
     const bn = language === 'bn';
     await page.goto('/?action=landing&lang=' + language);
-    await page.locator('.public-hero-carousel__slide[data-active="true"]')
+    await page.getByTestId('home2-root')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
       .getByRole('button', {name: bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment'}).click();
-    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Gift Tax|দানকর/}).click();
+    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Gift Tax|দানকর/i}).click();
     const gift = page.getByRole('dialog', {name: bn ? 'দানকর' : 'Gift Tax'});
     const donor = gift.getByTestId('gift-donor-section');
     const rail = gift.getByTestId('gift-tax-identity-rail');
     await donor.locator('#gift-donor-tin').fill('111111111111');
-    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/}).click();
+    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i}).click();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('1');
     await expect(rail.getByTestId('gift-added-donor').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
@@ -282,7 +282,7 @@ for (const language of ['en', 'bn'] as const) {
 
     await donor.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
     await donor.locator('#gift-donor-tin').fill('333333333333');
-    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/}).click();
+    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i}).click();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await expect(rail.getByTestId('gift-added-donor').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
     await expect(rail.getByTestId('gift-added-donor')).toContainText('333*********');
@@ -300,11 +300,11 @@ for (const language of ['en', 'bn'] as const) {
   test('Gift Tax date errors and relationship popup keyboard are accessible (' + language + ')', async ({page}) => {
     const bn = language === 'bn';
     await page.goto('/?action=landing&lang=' + language);
-    await page.locator('.public-hero-carousel__slide[data-active="true"]')
+    await page.getByTestId('home2-root')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]')
       .getByRole('button', {name: bn ? 'ওয়াক-ইন পেমেন্ট' : 'Walk-in Payment'}).click();
-    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Gift Tax|দানকর/}).click();
+    await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Gift Tax|দানকর/i}).click();
     const gift = page.getByRole('dialog', {name: bn ? 'দানকর' : 'Gift Tax'});
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-label',
       bn ? 'পেমেন্টের অগ্রগতি' : 'Payment progress');
@@ -312,11 +312,11 @@ for (const language of ['en', 'bn'] as const) {
       bn ? '৩ ধাপের ১ নম্বর ধাপ' : 'Step 1 of 3');
     const donor = gift.getByTestId('gift-donor-section');
     await donor.locator('#gift-donor-tin').fill('111111111111');
-    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/}).click();
+    await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i}).click();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     const donee = gift.getByTestId('gift-donee-section');
     await donee.locator('#gift-donee-tin').fill('222222222222');
-    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/}).click();
+    await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/i}).click();
     const chooser = donee.locator('#gift-donee-relationship');
     await chooser.click();
     await page.getByRole('option', {name: bn ? 'বাবা' : 'Father'}).click();
@@ -377,17 +377,17 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
     });
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto('/?action=landing&lang='+locale);
-    await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
+    await page.getByTestId('home2-root').getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
     await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:bn?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
     await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax|দানকর/i}).click();
     const gift=page.getByRole('dialog',{name:bn?'দানকর':'Gift Tax'});
     await expect(gift.getByTestId('gift-tax-declared-role')).toHaveCount(0);
     const donor=gift.getByTestId('gift-donor-section'),donee=gift.getByTestId('gift-donee-section');
     await donor.locator('#gift-donor-tin').fill('111111111111');
-    await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/}).click();
+    await donor.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donor/i}).click();
     await donor.getByRole('button',{name:bn?'দাতা যোগ করুন':'Add Donor'}).click();
     await donee.locator('#gift-donee-tin').fill('222222222222');
-    await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/}).click();
+    await donee.getByRole('button',{name:bn?/খুঁজুন:/:/Search Donee/i}).click();
     await donee.locator('#gift-donee-relationship').click();
     await page.getByRole('option',{name:bn?'বাবা':'Father',exact:true}).click();
     await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add Donee'}).click();
@@ -439,9 +439,9 @@ for (const locale of ['en','bn'] as const) for (const zero of [true,false]) {
       const paymentReference=await result.locator('.payment-lifecycle__reference-value').innerText();
       await gift.getByRole('button',{name:bn?'নমুনা সনদ দেখুন':'View sample certificate'}).click();
       await page.reload({waitUntil:'domcontentloaded'});
-      await page.locator('.public-hero-carousel__slide[data-active="true"]').getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
+      await page.getByTestId('home2-root').getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
       await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:bn?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
-      await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax|দানকর/}).click();
+      await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax|দানকর/i}).click();
       const recoveredResult=page.getByTestId('gift-tax-payment-result');
       await expect(recoveredResult).toContainText(bn?'পেমেন্ট রেকর্ড সংরক্ষিত':'Payment record saved');
       await expect(recoveredResult.locator('.payment-lifecycle__reference-value')).toHaveText(paymentReference);

@@ -4,6 +4,7 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { enterTaxPayService, ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { recordWs1BrowserOrigin } from './ws1-browser-origin-evidence';
 import { assertAccountDraftFooter } from './account-draft-footer-assertion';
+import { setWorkspaceLanguage } from './workspace-language';
 
 const getFlow = async (page: import('@playwright/test').Page) => {
   await page.goto('/?action=landing');
@@ -59,20 +60,8 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   if(language==='bn') {
-    // Signed-in desktop uses the header language button; the approved mobile
-    // navigation places the same setting inside Open menu > Language.
-    const mobileMenu=page.getByRole('button',{name:'Open menu'});
-    if(await mobileMenu.isVisible()) {
-      await mobileMenu.click();
-      const menu=page.locator('#citizen-menu-dialog');
-      await menu.getByRole('button',{name:'বাংলা',exact:true}).click();
-      await expect(menu.getByRole('button',{name:'English',exact:true})).toBeVisible();
-      await menu.getByRole('button',{name:'বন্ধ করুন'}).click();
-      await expect(menu).toHaveCount(0);
-    } else {
-      await page.getByRole('button',{name:'বাংলা',exact:true}).click();
-      await expect(page.getByRole('button',{name:'Switch to English'})).toBeVisible();
-    }
+    await setWorkspaceLanguage(page, 'bn');
+    await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
   }
   if(unified){
     await page.goto('/?action=taxpayer_home');
@@ -1198,7 +1187,7 @@ for (const other of [false,true]) {
     if(other) await expect(dialog.getByTestId('unified-v3-payment-details')).toContainText('Saved Taxpayer Two');
     await expect(dialog.getByTestId('unified-v5-payment-total')).toContainText('700');
     await expect(dialog.locator('#guest-payment-remarks')).toBeEditable();
-    await expect(dialog.getByText('Maximum 450 characters')).toBeVisible();
+    await expect(dialog.getByTestId('payment-remarks-counter')).toHaveText('0/450');
     await dialog.getByRole('button',{name:'Make Payment'}).click();
     await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
     expect(writes).toEqual([]);

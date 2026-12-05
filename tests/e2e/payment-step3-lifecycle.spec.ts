@@ -24,8 +24,8 @@ async function openReview(page: Page, category = 'Tax with Return') {
     });
   });
   await page.goto('/?action=landing');
-  const initialUrl = page.url();
   await openLegacyTaxServiceChoice(page);
+  const initialUrl = page.url();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await dialog.locator('[data-payer-relationship="SELF"]').click();
   if (category === 'Tax with Return') {

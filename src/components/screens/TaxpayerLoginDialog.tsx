@@ -283,7 +283,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
             onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to login'}</button>}
         </div>}
         {step==='success'&&<p className="text-sm font-semibold text-emerald-800" role="status" aria-live="polite">
-          {bn?'লগইন সফল হয়েছে। আপনার অ্যাকাউন্ট খোলা হচ্ছে…':'Login successful. Opening your account…'}
+          {bn?'লগইন সফল হয়েছে। আপনার অ্যাকাউন্ট খোলা হচ্ছে…':'Login successful. Opening your account…'}
         </p>}
         {error && <p id="taxpayer-login-error" className="taxpayer-login-error" role="alert">
           {error === 'already_signed_in'

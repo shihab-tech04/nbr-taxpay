@@ -8,7 +8,7 @@ import { expect, type Page } from '@playwright/test';
  */
 export async function setWorkspaceLanguage(page: Page, language: 'en' | 'bn') {
   const home2 = page.getByTestId('home2-root');
-  await page.locator('[data-testid="home2-root"], .public-home-header, .citizen-header, .taxpayer-reference-rail').first().waitFor({ state: 'visible' });
+  await page.locator('[data-testid="home2-root"]:visible, .public-home-header:visible, .citizen-header:visible, .taxpayer-reference-rail:visible').first().waitFor({ state: 'visible' });
   if (await home2.isVisible()) {
     if (await home2.getAttribute('lang') !== language) await home2.getByRole('banner').getByRole('button', { name: language === 'bn' ? 'Switch to Bangla' : 'Switch to English', exact: true }).click();
     await expect(home2).toHaveAttribute('lang', language);
