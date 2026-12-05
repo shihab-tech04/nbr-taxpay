@@ -17,21 +17,19 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
   const [helpRequest,setHelpRequest]=useState(0);
   const helpTrigger=useRef<HTMLElement|null>(null);
   const onAction=(action:Home2Action)=>{
-    const origin={fromHome2:true};
     switch(action){
       case 'home': navigate('home-2'); break;
-      case 'original': navigate('home-2'); break;
       case 'pay': openAllTaxPayments(); break;
       case 'other': onOtherTax(); break;
-      case 'login': navigate(signedIn?'taxpayer_home':'taxpayer_login',origin); break;
+      case 'login': navigate(signedIn?'taxpayer_home':'taxpayer_login'); break;
       case 'guide': navigate('user_guide'); break;
       case 'report': navigate('incident'); break;
       case 'help': helpTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setHelpRequest(n=>n+1);break;
-      case 'certificates': navigate(signedIn?'certificates':'verify',origin);break;
-      case 'history': case 'again': navigate('history',origin);break;
-      case 'drafts': navigate('taxpayer_home',origin);break;
-      case 'corrections': navigate('corrections',origin);break;
-      case 'status': navigate('verify',origin);break;
+      case 'certificates': navigate(signedIn?'certificates':'verify');break;
+      case 'history': case 'again': navigate('history');break;
+      case 'drafts': navigate('taxpayer_home');break;
+      case 'corrections': navigate('corrections');break;
+      case 'status': navigate('verify');break;
       case 'receipts': navigate('user_guide',{category:'records'});break;
       case 'security': navigate('user_guide',{category:'security'});break;
       case 'nbr': window.open('https://nbr.gov.bd/','_blank','noopener,noreferrer');break;

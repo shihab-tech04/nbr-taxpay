@@ -116,27 +116,28 @@ test('receipt modal has exactly one action footer and a readable reference on ea
   await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
-test('Home3 review context opens receipt lookup modal over Home3 and closes back to Home3', async ({ page }) => {
+test('retired Home3 URL normalizes to canonical Home2, opens receipt lookup modal over Home2 and closes to home-2', async ({ page }) => {
   await page.goto('/?action=home-3');
-  const home3 = page.getByTestId('home3-root');
-  await expect(home3).toHaveCount(1);
-  await expect(home3).toBeVisible();
-  await expect(page.getByTestId('home2-root')).toHaveCount(0);
-  await home3.getByRole('link', { name: /Tax certificates/ }).click();
-  await expect(page).toHaveURL(/action=verify/);
+  await expect(page).toHaveURL(/action=home-2/);
+  const home2 = page.getByTestId('home2-root');
+  await expect(home2).toHaveCount(1);
+  await expect(home2).toBeVisible();
+  await expect(page.locator('[data-testid="home3-root"], .home3-layout, .home3-import-shell')).toHaveCount(0);
+  await page.goto('/?action=verify');
   const modal = page.getByRole('dialog', { name: 'Payment status & receipt' });
   await expect(modal).toBeVisible();
-  await expect(home3).toHaveCount(1);
-  await expect(home3).toBeVisible();
-  await expect(page.getByTestId('home2-root')).toHaveCount(0);
+  await expect(home2).toHaveCount(1);
+  await expect(home2).toBeVisible();
+  await expect(page.locator('[data-testid="home3-root"], .home3-layout, .home3-import-shell')).toHaveCount(0);
   await expect(page.locator('.public-home-header, .taxpay-public-mobile-navigation .citizen-header')).toHaveCount(0);
   const mainContent = page.locator('main#main-content');
   await expect(mainContent).toHaveAttribute('aria-hidden', 'true');
   await expect.poll(() => mainContent.evaluate(el => (el as HTMLElement).inert)).toBe(true);
   await modal.getByRole('button', { name: 'Close modal' }).click();
-  await expect(page).toHaveURL(/action=home-3/);
-  await expect(home3).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(home2).toBeVisible();
   await expect(mainContent).not.toHaveAttribute('aria-hidden', 'true');
   await expect.poll(() => mainContent.evaluate(el => (el as HTMLElement).inert)).toBe(false);
 });
+
 

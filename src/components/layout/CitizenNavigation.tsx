@@ -72,7 +72,7 @@ export function CitizenNavigation() {
       setMenuOpen(false);
       setUserRole('GUEST');
       // A full public reload discards any account-scoped in-memory state and closed-dialog remnants.
-      window.location.assign(import.meta.env.BASE_URL);
+      window.location.assign(`${import.meta.env.BASE_URL}?action=home-2${language === 'bn' ? '&lang=bn' : ''}`);
     } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Logout failed. Please retry.'); }
     finally { setSigningOut(false); }
   };
@@ -88,7 +88,6 @@ export function CitizenNavigation() {
   const notificationRoute = 'account_notifications';
   const inTransaction = transactionRoutes.has(currentRoute);
   const home = isTaxpayer ? 'taxpayer_home' : 'home-2';
-  const activeNavigationRoute = currentRoute === 'landing' ? 'home-2' : currentRoute;
   const links = isTaxpayer ? taxpayerLinks : guestLinks;
   const [scrollCompact, setCompact] = useState(false);
   // Signed-in taxpayers keep the approved mobile header, bottom dock and Pay
@@ -119,7 +118,7 @@ export function CitizenNavigation() {
     navigate(route, params);
   };
   const openAccountIncomeTax = () => {
-    if ((applicationUser || previewAccount) && currentRoute !== 'landing' && currentRoute !== 'home-2') openAllTaxPayments();
+    if ((applicationUser || previewAccount) && currentRoute !== 'home-2') openAllTaxPayments();
     else openPaymentServiceChoice();
   };
   const openPay = () => {
@@ -237,7 +236,7 @@ export function CitizenNavigation() {
 
   const action = (item: CitizenAction) => (
     <button key={item.route+':'+(item.category??'')} type="button" onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={activeNavigationRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
       className="citizen-nav-link">{label(item)}</button>
   );
   const menuAction = (item: CitizenAction) => {
@@ -251,7 +250,7 @@ export function CitizenNavigation() {
       : item.route === 'head_catalogue' ? List : item.route === 'incident' ? ShieldAlert : CircleHelp;
     return <button key={item.route+':'+(item.category??'')} type="button"
       onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={activeNavigationRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
       className={item.route === 'account_settings' ? 'citizen-dialog__link citizen-dialog__desktop-only' : 'citizen-dialog__link'}>
       <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
       <span>{label(item)}</span>
@@ -300,7 +299,7 @@ export function CitizenNavigation() {
               item.route === 'verify' ? Receipt : item.route === 'history' ? Activity : CircleHelp;
             return (
               <button type="button" key={item.route} onClick={()=>go(item.route, item.category ? {category:item.category} : {})}
-                aria-current={activeNavigationRoute === item.route ? 'page' : undefined}
+                aria-current={currentRoute === item.route ? 'page' : undefined}
                 className="citizen-bottom-nav__item">
                 <Icon size={20} aria-hidden="true"/>
                 <span>{label(item)}</span>

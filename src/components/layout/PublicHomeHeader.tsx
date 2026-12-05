@@ -50,7 +50,7 @@ export function PublicHomeHeader() {
       const result=await signOutApplicationAccount();
       if(!result.ok) throw new Error(result.error);
       setUserRole('GUEST');
-      window.location.assign(import.meta.env.BASE_URL);
+      window.location.assign(`${import.meta.env.BASE_URL}?action=home-2${bn ? '&lang=bn' : ''}`);
     } catch {
       setSignOutError(bn?'লগআউট ব্যর্থ। আবার চেষ্টা করুন।':'Logout failed. Please retry.');
     } finally {setSigningOut(false);}
@@ -79,7 +79,7 @@ export function PublicHomeHeader() {
       </a>
       <nav className="public-home-nav" aria-label={bn ? 'প্রধান নেভিগেশন' : 'Primary navigation'}>
         <a href={import.meta.env.BASE_URL + '?action=home-2' + (bn ? '&lang=bn' : '')}
-          aria-current={currentRoute === 'home-2' || currentRoute === 'landing' ? 'page' : undefined}
+          aria-current={currentRoute === 'home-2' ? 'page' : undefined}
           onClick={event => {
             if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();

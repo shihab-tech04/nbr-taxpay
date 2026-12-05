@@ -4,7 +4,7 @@ import type { Copy } from './i18n'
 import { SiteLogo } from '../../layout/SiteLogo'
 import { Home2BrandLink } from './HeaderBrand'
 
-export type Home2Action = 'home' | 'original' | 'pay' | 'other' | 'login' | 'guide' | 'report' | 'help' | 'history' | 'certificates' | 'corrections' | 'again' | 'drafts' | 'status' | 'receipts' | 'security' | 'nbr'
+export type Home2Action = 'home' | 'pay' | 'other' | 'login' | 'guide' | 'report' | 'help' | 'history' | 'certificates' | 'corrections' | 'again' | 'drafts' | 'status' | 'receipts' | 'security' | 'nbr'
 
 export type ViewProps = {
   c: Copy

@@ -1,6 +1,9 @@
+/** Single canonical homepage route for Taxpayer V1. */
+export const CANONICAL_HOME_ROUTE = 'home-2' as const;
+
 /** Registered app destinations. An unknown ?action= must never masquerade as a valid screen. */
 export const ROUTES = [
-  'landing', 'home-2', 'home-3', 'user_guide', 'secure_workspace', 'head_catalogue', 'guest', 'guestwh',
+  CANONICAL_HOME_ROUTE, 'user_guide', 'secure_workspace', 'head_catalogue', 'guest', 'guestwh',
   'travel', 'verify', 'incident', 'architecture', 'taxpayer_home', 'dashboard',
   'wizard', 'history', 'payment_details', 'ledger', 'journey', 'certificates',
   'corrections', 'notifications', 'payment_notifications', 'account_notifications', 'account_profile',
@@ -15,43 +18,70 @@ export const OFFICE_MANAGEMENT_ROUTE_ALIASES = [
 ] as const;
 const officeManagementAliases = new Set<string>(OFFICE_MANAGEMENT_ROUTE_ALIASES);
 
+/** Resolve any missing, empty, invalid, retired homepage, or Office alias to canonical home-2. */
 export const validRoute = (value: string | null | undefined): string =>
-  value && registered.has(value) && !officeManagementAliases.has(value) ? value : 'home-2';
+  value && registered.has(value) && !officeManagementAliases.has(value) ? value : CANONICAL_HOME_ROUTE;
 
-/** Standard navigation never opens the historical Home 1 design. Its explicit
- * review URL remains registered, without changing dashboard or contextual routes. */
-export const standardNavigationRoute = (value: string | null | undefined): string =>
-  value === 'landing' ? 'home-2' : validRoute(value);
+/** Standard navigation always resolves through the canonical single-homepage contract. */
+export const standardNavigationRoute = (value: string | null | undefined): string => validRoute(value);
 
-export type HomeShellVariant = 'home-2' | 'home-3' | 'none';
+/** Strip obsolete homepage-origin flags so old history states can never revive retired home contexts. */
+export function sanitizeRouteParams<T extends Record<string, any>>(params?: T | null): Record<string, any> {
+  if (!params || typeof params !== 'object') return {};
+  const cleaned: Record<string, any> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (key === 'fromHome3' || key === 'fromHome2') continue;
+    cleaned[key] = value;
+  }
+  return cleaned;
+}
+
+/**
+ * Normalize direct or legacy URLs to their canonical ?action= target via replaceState
+ * without dropping valid language/context params or auth callback hashes.
+ * Returns nextUrl = null when the URL is already canonical (no duplicate history / no loop).
+ */
+export function normalizeRouteLocation(
+  pathname: string,
+  searchString: string,
+  hash = ''
+): { route: string; nextUrl: string | null } {
+  const search = new URLSearchParams(searchString);
+  const rawAction = search.get('action');
+  const route = validRoute(rawAction);
+  const hadLegacyFlags = search.has('fromHome3') || search.has('fromHome2');
+  if (hadLegacyFlags) {
+    search.delete('fromHome3');
+    search.delete('fromHome2');
+  }
+  if (rawAction === route && !hadLegacyFlags) return { route, nextUrl: null };
+  search.set('action', route);
+  return { route, nextUrl: `${pathname}?${search.toString()}${hash}` };
+}
+
+export type HomeShellVariant = 'home-2' | 'none';
 
 export interface HomeShellInput {
   currentRoute: string;
-  fromHome3?: boolean;
   loginOverlay?: boolean;
   receiptOverlayRoute?: boolean;
   privateSampleGate?: boolean;
 }
 
-/** Mutually exclusive Home 2 / Home 3 shell classifier for public and gate overlays. */
+/** Single-homepage shell classifier for Home 2 and overlays rendered over Home 2. */
 export const resolveHomeShellVariant = ({
   currentRoute,
-  fromHome3 = false,
   loginOverlay = false,
   receiptOverlayRoute = false,
   privateSampleGate = false,
 }: HomeShellInput): HomeShellVariant => {
   const overlaysOnHome = loginOverlay || receiptOverlayRoute || privateSampleGate;
-  if (currentRoute === 'home-3' || (fromHome3 && (currentRoute === 'landing' || overlaysOnHome))) {
-    return 'home-3';
-  }
   if (
-    currentRoute === 'home-2' ||
-    currentRoute === 'landing' ||
+    currentRoute === CANONICAL_HOME_ROUTE ||
     overlaysOnHome ||
     !registered.has(currentRoute)
   ) {
-    return 'home-2';
+    return CANONICAL_HOME_ROUTE;
   }
   return 'none';
 };

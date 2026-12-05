@@ -17,7 +17,7 @@ export function CitizenFooter(){
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault();navigate(home);
   };
-  const isPublic=['landing','home-2','home-3','user_guide','guidance','incident','verify','payment_details'].includes(currentRoute);
+  const isPublic=['home-2','user_guide','guidance','incident','verify','payment_details'].includes(currentRoute);
   const publicFooterLinks = () => <>
     <button onClick={()=>navigate('verify')} type="button">{bn?'পেমেন্টের অবস্থা ও রসিদ':'Payment status & receipt'}</button>
     <button onClick={()=>navigate('user_guide',{category:'records'})} type="button">{bn?'রসিদ ও সংশোধন':'Receipts & corrections'}</button>
@@ -52,10 +52,10 @@ export function CitizenFooter(){
     {route:'user_guide',en:'Help',bn:'সহায়তা'},
     {route:'incident',en:'Report a security concern',bn:'নিরাপত্তা সমস্যা জানান'},
   ];
-  return <footer className={`citizen-footer no-print ${(currentRoute==='landing'||currentRoute==='home-2')?'citizen-footer--public':''}`} aria-label={bn?'সহজকর সহায়তা ও তথ্য':'Sohojkor support and information'}>
+  return <footer className={`citizen-footer no-print ${currentRoute==='home-2'?'citizen-footer--public':''}`} aria-label={bn?'সহজকর সহায়তা ও তথ্য':'Sohojkor support and information'}>
     <div className="citizen-footer__inner">
       <div className="citizen-footer__intro">
-        <div><a href={homeHref} onClick={goHome} className="block min-w-0"><SiteLogo className="citizen-footer__wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/></a><p>{(currentRoute==='landing'||currentRoute==='home-2') ? (bn?'আয়কর পরিশোধের তথ্য':'Income tax payment information') : (bn?'কর পরিশোধ ওয়ার্কস্পেস':'Tax payment workspace')}</p></div>
+        <div><a href={homeHref} onClick={goHome} className="block min-w-0"><SiteLogo className="citizen-footer__wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/></a><p>{currentRoute==='home-2' ? (bn?'আয়কর পরিশোধের তথ্য':'Income tax payment information') : (bn?'কর পরিশোধ ওয়ার্কস্পেস':'Tax payment workspace')}</p></div>
       </div>
       <nav className="citizen-footer__links" aria-label={bn?'সহায়তা লিংক':'Support links'}>
         {links.filter(item=>!signedIn || item.route!=='user_guide').map(item=><button key={item.route} type="button" onClick={()=>navigate(item.route)}>

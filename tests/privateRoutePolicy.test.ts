@@ -31,6 +31,7 @@ test('local sample review remains testable, while authorized accounts may enter 
     assert.equal(requiresTaxpayerSignIn(route, false, false, true, 'GUEST'), false,
       `${route} retains the local signed-out empty state`);
   }
+  assert.equal(requiresTaxpayerSignIn('home-2', false, false, false, 'GUEST'), false);
   assert.equal(requiresTaxpayerSignIn('landing', false, false, false, 'GUEST'), false);
   assert.equal(requiresTaxpayerSignIn('secure_workspace', false, false, false, 'GUEST'), false);
   assert.equal(requiresTaxpayerSignIn('payment_details', true, false, false, 'GUEST'), false);
