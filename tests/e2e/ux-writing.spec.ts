@@ -89,6 +89,35 @@ test('public information copy is concise and bilingual while preserving payment 
 });
 
 
-// Banner-dependent browser checks use explicitly published CMS rows;
+ // Banner-dependent browser checks use explicitly published CMS rows;
 // unavailable CMS must not revive unpublished bundled artwork.
 test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });
+
+test('portaled SearchableSelect options, ledger filters and legal tooltips maintain >= 14px readability',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-1280','Verify typography contract on desktop');
+  await page.goto('/?action=guest&lang=en');
+  await page.getByTestId('payment-head-law-info').first().click();
+  const lawTooltip=page.getByTestId('payment-head-law-tooltip');
+  await expect(lawTooltip).toBeVisible();
+  expect(await lawTooltip.evaluate(el=>parseFloat(window.getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
+  await page.keyboard.press('Escape');
+
+  await page.goto('/?action=home-2&lang=en');
+  await page.getByTestId('home2-root').getByRole('button',{name:'Other Tax'}).click();
+  await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:'Walk-in Payment'}).click();
+  await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax/i}).click();
+  const giftDialog=page.getByRole('dialog',{name:/Gift Tax/i});
+  await expect(giftDialog).toBeVisible();
+  await giftDialog.getByRole('button',{name:'Taxpayer category'}).click();
+  const portalPopup=page.locator('[data-searchable-popup-id]');
+  await expect(portalPopup).toBeVisible();
+  const minPortalFont=await portalPopup.locator('li').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
+  expect(minPortalFont).toBeGreaterThanOrEqual(14);
+
+  await page.goto('/?action=ledger&demoUser=user1&lang=en');
+  const ledger=page.getByTestId('event-tax-ledger');
+  await expect(ledger).toBeVisible();
+  await expect(ledger.locator('table thead th')).toHaveCount(6);
+  const filterTabFont=await ledger.locator('.taxpay-table-tabs button').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
+  expect(filterTabFont).toBeGreaterThanOrEqual(14);
+});

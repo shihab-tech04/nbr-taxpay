@@ -1033,7 +1033,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                     <td>{selectedNameMask(added.donee?.name??'')}</td>
                   </tr>
                   <tr>
-                    <th scope="row">{t('On Behalf Of','যার পক্ষে')}</th>
+                    <th scope="row">{t('On behalf of','যার পক্ষে')}</th>
                     <td>{selectedNameMask(added.donor?.name??'')}</td>
                   </tr>
                 </tbody>

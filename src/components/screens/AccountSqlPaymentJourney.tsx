@@ -80,7 +80,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
         </select>
       </label>}
     </header>
-    <p className="mt-3 text-xs text-taxpay-muted" role="note">
+    <p className="mt-3 text-sm text-taxpay-muted" role="note">
       {tr('These recorded transactions also appear in Office by taxpayer TIN. A recorded payment does not establish Treasury settlement or recognized tax credit.',
         'নথিভুক্ত লেনদেনগুলো করদাতার টিআইএন অনুযায়ী অফিসেও দেখা যায়। নথিভুক্ত পেমেন্ট মানেই ট্রেজারি নিষ্পত্তি বা স্বীকৃত কর ক্রেডিট নয়।')}
     </p>
@@ -104,7 +104,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
         <ol aria-label={tr('Recorded payment events','নথিভুক্ত পেমেন্টের ঘটনা')} className="space-y-0">
           {entries.map(entry=><li key={entry.key}
             className="grid grid-cols-[56px_minmax(0,1fr)] gap-2 sm:grid-cols-[135px_minmax(0,1fr)] sm:gap-3">
-            <time dateTime={entry.occurredAt} className="break-words pt-1 text-right text-xs text-taxpay-muted">
+            <time dateTime={entry.occurredAt} className="break-words pt-1 text-right text-sm text-taxpay-muted">
               {formatDate(entry.occurredAt)}
             </time>
             <div className="relative min-w-0 border-l-2 border-taxpay-border pb-5 pl-3 sm:pl-5">
@@ -115,20 +115,20 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
                     <h4 className="break-words text-sm font-semibold text-taxpay-text">
                       {entry.beneficiaryName} · {money(entry.amountMinor)}
                     </h4>
-                    <p className="mt-1 break-words text-xs text-taxpay-muted">
+                    <p className="mt-1 break-words text-sm text-taxpay-muted">
                       {entry.paymentHead} · {tr('AY','করবর্ষ')} {entry.assessmentYear}
                     </p>
                   </div>
-                  <span className="rounded-md border border-taxpay-border bg-white px-2 py-1 text-xs text-taxpay-primary">
+                  <span className="rounded-md border border-taxpay-border bg-white px-2 py-1 text-sm text-taxpay-primary">
                     {tr('Recorded','নথিভুক্ত')}
                   </span>
                 </div>
-                <p className="mt-2 break-all text-xs text-taxpay-muted">
+                <p className="mt-2 break-all text-sm text-taxpay-muted">
                   {tr('TIN','টিআইএন')}: {entry.taxpayerTin||'—'} · {tr('Reference','রেফারেন্স')}: {entry.paymentId}
                 </p>
                 {entry.economicCode&&(()=>{
                   const cls=classifySourceHeadReference(entry.economicCode,'economic-code');
-                  return <p className="mt-1 text-xs text-taxpay-muted">
+                  return <p className="mt-1 text-sm text-taxpay-muted">
                     {cls.kind==='accounting-code'?`${tr('Economic code','অর্থনৈতিক কোড')}: ${cls.formatted}`:cls.formatted}
                   </p>;
                 })()}

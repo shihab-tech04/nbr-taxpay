@@ -149,7 +149,7 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(gift.getByTestId('gift-tax-review')).toContainText(bn ? 'বাবা' : 'Father');
     await expect(gift.getByRole('button', {name: bn ? 'দানের তথ্য সম্পাদনা' : 'Edit gift information'})).toBeVisible();
     await expect(gift.getByTestId('gift-tax-review')).toContainText(bn ? 'মাধ্যম' : 'Through');
-    await expect(gift.getByTestId('gift-tax-review')).toContainText(bn ? 'যার পক্ষে' : 'On Behalf Of');
+    await expect(gift.getByTestId('gift-tax-review')).toContainText(bn ? 'যার পক্ষে' : 'On behalf of');
     await expect(gift.getByTestId('gift-tax-review-complete')).toContainText(bn ? 'কোনো টাকা কাটা হয়নি' : 'No money was charged');
     await expect(page.locator('.receipt-view')).toHaveCount(0);
     await gift.getByRole('button', {name: bn ? 'পর্যালোচনা বন্ধ করুন' : 'Close preview'}).click();

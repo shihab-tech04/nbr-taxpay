@@ -73,12 +73,12 @@ export const PaymentDetailView: React.FC<{embedded?:boolean;onClose?:()=>void}> 
       <div className="max-w-xl mx-auto my-12 p-8 bg-white rounded-xl border border-slate-200 text-center space-y-4">
         <AlertCircle className="w-10 h-10 text-amber-600 mx-auto" />
         <h2 className="font-serif-fraunces text-xl font-bold text-slate-800">No challan selected</h2>
-        <p className="text-xs text-slate-500">
+        <p className="text-sm text-slate-500">
           Select a payment record from the originating list to inspect its details.
         </p>
         <button
           onClick={closeView}
-          className="px-4 py-2 bg-emerald-900 text-amber-300 font-bold rounded-lg text-xs cursor-pointer inline-flex items-center gap-1.5"
+          className="min-h-11 px-4 py-2 bg-emerald-900 text-amber-300 font-bold rounded-lg text-sm cursor-pointer inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{backLabel}</span>

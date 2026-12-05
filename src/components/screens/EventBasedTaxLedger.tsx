@@ -121,7 +121,7 @@ const LedgerDateTime=({value,language}:{value:string;language:Language})=>{
 const pair=(en:string,bn:string,language:Language)=>language==='bn'?bn:en;
 const unavailable=(language:Language)=>pair('Not available','পাওয়া যায়নি',language);
 const Field=({title,value}:{title:string;value:React.ReactNode})=><div className="min-w-0">
-  <dt className="text-xs text-taxpay-muted">{title}</dt>
+  <dt className="text-sm text-taxpay-muted">{title}</dt>
   <dd className="mt-1 break-words text-sm font-medium text-taxpay-text">{value||'—'}</dd>
 </div>;
 const FactGrid=({children}:{children:React.ReactNode})=><dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>;
@@ -146,7 +146,7 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
   return <div className="space-y-4 text-taxpay-text" data-testid="payment-lifecycle-details">
     <section className="rounded-xl border border-taxpay-border bg-white p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div><p className="text-xs text-taxpay-muted">{t('Payment record','পেমেন্ট রেকর্ড')}</p>
+        <div><p className="text-sm text-taxpay-muted">{t('Payment record','পেমেন্ট রেকর্ড')}</p>
           <h2 className="mt-1 break-all text-base font-semibold">{record.reference}</h2></div>
         <strong className="text-xl tabular-nums">{money(record.amountMinor,language)}</strong>
       </div>
@@ -157,15 +157,15 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
         <Field title={t('Challan / receipt no.','চালান / রসিদ নম্বর')} value={record.challanNo||unavailable(language)}/>
       </FactGrid>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-taxpay-muted">{t('Financial receipt status','আর্থিক রসিদের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.financialReceiptStatus)}</p></div>
-        <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-taxpay-muted">{t('Tax-credit status','কর ক্রেডিটের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.taxCreditStatus)}</p></div>
+        <div className="rounded-lg bg-slate-50 p-3"><p className="text-sm text-taxpay-muted">{t('Financial receipt status','আর্থিক রসিদের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.financialReceiptStatus)}</p></div>
+        <div className="rounded-lg bg-slate-50 p-3"><p className="text-sm text-taxpay-muted">{t('Tax-credit status','কর ক্রেডিটের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.taxCreditStatus)}</p></div>
       </div>
     </section>
     <section className="rounded-xl border border-taxpay-border bg-white p-4">
       <h3 className="mb-3 text-sm font-semibold">{t('Payer & taxpayer','পরিশোধকারী ও করদাতা')}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-taxpay-border p-3"><p className="text-xs text-taxpay-muted">{t('Payer','পরিশোধকারী')}</p><p className="mt-1 font-semibold">{record.payerName||unavailable(language)}</p><p className="break-all text-xs text-taxpay-muted">{t('TIN','টিআইএন')}: {record.payerTin||'—'}</p></div>
-        <div className="rounded-lg border border-taxpay-border p-3"><p className="text-xs text-taxpay-muted">{t('Taxpayer','করদাতা')}</p><p className="mt-1 font-semibold">{record.taxpayerName||unavailable(language)}</p><p className="break-all text-xs text-taxpay-muted">{t('TIN','টিআইএন')}: {record.taxpayerTin||'—'}</p></div>
+        <div className="rounded-lg border border-taxpay-border p-3"><p className="text-sm text-taxpay-muted">{t('Payer','পরিশোধকারী')}</p><p className="mt-1 font-semibold">{record.payerName||unavailable(language)}</p><p className="break-all text-sm text-taxpay-muted">{t('TIN','টিআইএন')}: {record.payerTin||'—'}</p></div>
+        <div className="rounded-lg border border-taxpay-border p-3"><p className="text-sm text-taxpay-muted">{t('Taxpayer','করদাতা')}</p><p className="mt-1 font-semibold">{record.taxpayerName||unavailable(language)}</p><p className="break-all text-sm text-taxpay-muted">{t('TIN','টিআইএন')}: {record.taxpayerTin||'—'}</p></div>
       </div>
       <FactGrid>
         <Field title={t('Assessment year','করবর্ষ')} value={record.assessmentYear}/>
@@ -188,16 +188,16 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
       <section className="rounded-xl border border-taxpay-border bg-white p-4">
         <h3 className="mb-3 text-sm font-semibold">{t('Payment lifecycle','পেমেন্টের ধাপসমূহ')}</h3>
         <ol className="space-y-3">{record.events.length?record.events.map(e=><li key={e.id} className="border-l-2 border-taxpay-primary py-1 pl-3 text-sm">
-          <p className="font-semibold">{e.title}</p><p className="text-xs text-taxpay-muted">{dateTime(e.occurredAt,language)}</p>
-          {e.note&&<p className="mt-1 whitespace-pre-wrap break-words text-xs text-taxpay-muted">{e.note}</p>}
+          <p className="font-semibold">{e.title}</p><p className="text-sm text-taxpay-muted">{dateTime(e.occurredAt,language)}</p>
+          {e.note&&<p className="mt-1 whitespace-pre-wrap break-words text-sm text-taxpay-muted">{e.note}</p>}
         </li>):<li className="text-sm text-taxpay-muted">{t('No lifecycle events recorded.','কোনো পেমেন্ট ধাপ পাওয়া যায়নি।')}</li>}</ol>
       </section>
       <section className="rounded-xl border border-taxpay-border bg-white p-4">
         <h3 className="mb-3 text-sm font-semibold">{t('Activity history','কার্যক্রমের ইতিহাস')}</h3>
         {record.events.length?<ol className="space-y-3">{record.events.map(e=><li key={e.id} className="text-sm">
           <p className="font-medium">{e.title}</p>
-          <p className="text-xs text-taxpay-muted">{e.actor||t('Actor unavailable','কার্যকারী অনুপস্থিত')} · {e.source||record.source||t('Source unavailable','উৎস পাওয়া যায়নি')}</p>
-          <p className="text-xs text-taxpay-muted">{dateTime(e.occurredAt,language)}</p>
+          <p className="text-sm text-taxpay-muted">{e.actor||t('Actor unavailable','কার্যকারী অনুপস্থিত')} · {e.source||record.source||t('Source unavailable','উৎস পাওয়া যায়নি')}</p>
+          <p className="text-sm text-taxpay-muted">{dateTime(e.occurredAt,language)}</p>
         </li>)}</ol>:<p className="text-sm text-taxpay-muted">{t('No recorded history.','কোনো ইতিহাস নেই।')}</p>}
       </section>
     </div>
@@ -274,11 +274,11 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     {simulationPresentation&&<p role="note" data-testid="simulation-ledger-notice" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — fictional User1 scenario postings and balances. Not official NBR liabilities, credits, challans or account transactions.','শুধু সিমুলেশন — কাল্পনিক User1-এর পোস্টিং ও ব্যালেন্স। সরকারি এনবিআর দায়, ক্রেডিট, চালান বা অ্যাকাউন্ট লেনদেন নয়।')}</p>}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-sm text-taxpay-muted">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
-        <p className="mt-1 text-xs text-taxpay-muted">{t('A payment record alone does not confirm a tax credit.','শুধু পেমেন্ট রেকর্ড থাকলেই কর ক্রেডিট নিশ্চিত হয় না।')}</p></div>
+        <p className="mt-1 text-sm text-taxpay-muted">{t('A payment record alone does not confirm a tax credit.','শুধু পেমেন্ট রেকর্ড থাকলেই কর ক্রেডিট নিশ্চিত হয় না।')}</p></div>
       <div className="rounded-xl border border-taxpay-border bg-white p-3 text-right">
-        <p className="text-xs text-taxpay-muted">{simulationPresentation?t('Simulated balance for selected year','নির্বাচিত করবর্ষের সিমুলেশন ব্যালেন্স'):showRecordedScenarioBalance?t('Calculated balance for selected year','নির্বাচিত করবর্ষের হিসাবকৃত ব্যালেন্স'):t('Balance after eligible entries','যোগ্য এন্ট্রির পর ব্যালেন্স')}</p>
+        <p className="text-sm text-taxpay-muted">{simulationPresentation?t('Simulated balance for selected year','নির্বাচিত করবর্ষের সিমুলেশন ব্যালেন্স'):showRecordedScenarioBalance?t('Calculated balance for selected year','নির্বাচিত করবর্ষের হিসাবকৃত ব্যালেন্স'):t('Balance after eligible entries','যোগ্য এন্ট্রির পর ব্যালেন্স')}</p>
         <p className="mt-1 text-xl font-semibold tabular-nums">{balance===null?t('Not verified','যাচাই হয়নি'):money(balance,language)}</p>
-        <p className="text-xs text-taxpay-muted">{visible.length} {t('events','ঘটনা')}</p>
+        <p className="text-sm text-taxpay-muted">{visible.length} {t('events','ঘটনা')}</p>
       </div>
     </div>
     <div className="taxpay-office-register-frame">
@@ -292,13 +292,13 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     <TaxPayTableControls className="taxpay-table-toolbar taxpay-table-filters">
       <nav className="taxpay-table-tabs flex max-w-full gap-2 overflow-x-auto" aria-label={t('Event categories','ঘটনার শ্রেণি')}>
         {availableFilters.map(({key,label})=><button type="button" key={key} aria-pressed={type===key} onClick={()=>setType(key)}
-          className={'min-h-10 shrink-0 rounded-full border px-3 text-xs font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
+          className={'min-h-10 shrink-0 rounded-full border px-3 text-sm font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
           {label}
         </button>)}
       </nav>
     </TaxPayTableControls>
     <TaxPayOfficeRegisterFilters open={ledgerFiltersExpanded}>
-      <label className="flex items-center gap-2 text-xs text-taxpay-muted">
+      <label className="flex items-center gap-2 text-sm text-taxpay-muted">
         {t('Assessment year','করবর্ষ')}
         <select aria-label={t('Filter ledger by year','করবর্ষ অনুযায়ী লেজার')}
           value={currentYear} onChange={e=>onYearChange?onYearChange(e.target.value):setSelectedYear(e.target.value)}
@@ -307,7 +307,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
           {allYears.map(y=><option key={y} value={y}>{y}</option>)}
         </select>
       </label>
-      {showExternalSources&&<label className="flex items-center gap-2 text-xs text-taxpay-muted">
+      {showExternalSources&&<label className="flex items-center gap-2 text-sm text-taxpay-muted">
         {t('Payment source','পেমেন্টের উৎস')}
         <select aria-label={t('Filter ledger by payment source','পেমেন্টের উৎস অনুযায়ী লেজার')}
           value={sourceFilter} onChange={e=>setSourceFilter(e.target.value)}
@@ -320,15 +320,15 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       {financialPresentation&&<>
         {[[t('Tax type','করের ধরন'),taxTypeFilter,setTaxTypeFilter,taxTypes],[t('Tax head','কর খাত'),headFilter,setHeadFilter,taxHeads]].map(([label,value,setValue,options])=>{
           const change=setValue as (value:string)=>void;
-          return <label key={label as string} className="flex items-center gap-2 text-xs text-taxpay-muted">{label as string}
+          return <label key={label as string} className="flex items-center gap-2 text-sm text-taxpay-muted">{label as string}
             <select aria-label={label as string} value={value as string} onChange={e=>change(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
               <option value="all">{t('All','সব')}</option>
               {(options as string[]).map(option=><option key={option} value={option}>{option}</option>)}
             </select></label>;
         })}
-        <label className="flex items-center gap-2 text-xs text-taxpay-muted">{t('From date','শুরুর তারিখ')}
+        <label className="flex items-center gap-2 text-sm text-taxpay-muted">{t('From date','শুরুর তারিখ')}
           <input type="date" aria-label={t('From date','শুরুর তারিখ')} value={fromDate} max={toDate||undefined} onChange={e=>setFromDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
-        <label className="flex items-center gap-2 text-xs text-taxpay-muted">{t('To date','শেষ তারিখ')}
+        <label className="flex items-center gap-2 text-sm text-taxpay-muted">{t('To date','শেষ তারিখ')}
           <input type="date" aria-label={t('To date','শেষ তারিখ')} value={toDate} min={fromDate||undefined} onChange={e=>setToDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
       </>}
     </TaxPayOfficeRegisterFilters>
@@ -349,12 +349,12 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     {visible.length>0&&<TaxPayTransactionGrid language={language} rows={financialPresentation&&type!=='payments'?pageRows:visible} getRowKey={e=>e.id}
       testId={financialPresentation&&type!=='payments'?'financial-ledger-table':'event-ledger-table'} ariaLabel={financialPresentation&&type!=='payments'?t('Financial tax ledger','আর্থিক কর লেজার'):t('Tax event ledger','কর ঘটনার লেজার')}
       onViewRow={setSelected} cells={{
-        head:e=><div className="space-y-1"><TransactionSummaryCell language={language} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara,'source-section'):''].filter(Boolean).join(' · ')}/><p className="text-xs text-taxpay-muted">{e.title}</p><p className="text-xs text-taxpay-muted break-all">{e.reference}</p></div>,
-        date:e=><div className="space-y-1"><LedgerDateTime value={e.occurredAt} language={language}/><p className="text-xs text-taxpay-muted">{e.assessmentYear||unavailable(language)}</p></div>,
+        head:e=><div className="space-y-1"><TransactionSummaryCell language={language} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara,'source-section'):''].filter(Boolean).join(' · ')}/><p className="text-sm text-taxpay-muted">{e.title}</p><p className="text-sm text-taxpay-muted break-all">{e.reference}</p></div>,
+        date:e=><div className="space-y-1"><LedgerDateTime value={e.occurredAt} language={language}/><p className="text-sm text-taxpay-muted">{e.assessmentYear||unavailable(language)}</p></div>,
         by:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).by}/>,
         for:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).for}/>,
-        status:e=><div className="space-y-1"><p>{simulationPresentation&&e.status==='SCENARIO_POSTED'?t('Simulated posting','সিমুলেশন পোস্টিং'):e.status||unavailable(language)}</p>{e.creditEvidenceStatus&&<p className="text-xs text-taxpay-muted">{e.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official posting','স্বতন্ত্র সরকারি পোস্টিং'):t('Credit not verified','ক্রেডিট যাচাই হয়নি')}</p>}</div>,
-        amount:e=><div className="space-y-1"><p className="font-semibold tabular-nums">{e.effectMinor!==null?money(Math.abs(e.effectMinor),language):e.amountMinor!==null?money(e.amountMinor,language):'—'}</p>{e.effectMinor!==null&&e.effectMinor!==0&&<p className="text-xs text-taxpay-muted">{e.effectMinor>0?t('Debit','ডেবিট'):t('Credit','ক্রেডিট')}</p>}</div>
+        status:e=><div className="space-y-1"><p>{simulationPresentation&&e.status==='SCENARIO_POSTED'?t('Simulated posting','সিমুলেশন পোস্টিং'):e.status||unavailable(language)}</p>{e.creditEvidenceStatus&&<p className="text-sm text-taxpay-muted">{e.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official posting','স্বতন্ত্র সরকারি পোস্টিং'):t('Credit not verified','ক্রেডিট যাচাই হয়নি')}</p>}</div>,
+        amount:e=><div className="space-y-1"><p className="font-semibold tabular-nums">{e.effectMinor!==null?money(Math.abs(e.effectMinor),language):e.amountMinor!==null?money(e.amountMinor,language):'—'}</p>{e.effectMinor!==null&&e.effectMinor!==0&&<p className="text-sm text-taxpay-muted">{e.effectMinor>0?t('Debit','ডেবিট'):t('Credit','ক্রেডিট')}</p>}</div>
       }}/>}
     </TaxPayTablePanel>
     {financialPresentation&&type!=='payments'?<>
@@ -368,7 +368,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     {selected&&<TaxPayModal title={selected.title} onClose={()=>setSelected(null)} hideFooter className="taxpayer-transaction-detail">
       <section className="space-y-4 p-1" data-testid="tax-event-details">
         {(selected.simulationOnly&&simulationPresentation||showRecordedScenarioBalance)&&<p role="note" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — no official financial effect.','শুধু সিমুলেশন — কোনো সরকারি আর্থিক প্রভাব নেই।')}</p>}
-        <div className="flex items-center gap-2 text-xs text-taxpay-muted"><Clock3 size={16}/>{dateTime(selected.occurredAt,language)}</div>
+        <div className="flex items-center gap-2 text-sm text-taxpay-muted"><Clock3 size={16}/>{dateTime(selected.occurredAt,language)}</div>
         <p className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm">{t('Ledger events retain their recorded source; corrections must be added as linked events.','লেজারের মূল ঘটনাটি অপরিবর্তিত থাকে; সংশোধন নতুন সংযুক্ত ঘটনা হিসেবে যোগ হয়।')}</p>
         <FactGrid>
           <Field title={t('Ledger entry ID','লেজার এন্ট্রি আইডি')} value={selected.id}/>

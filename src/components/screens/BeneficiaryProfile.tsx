@@ -219,11 +219,11 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-medium text-taxpay-text">{row.paymentHead}</p>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-taxpay-muted">
+                    <p className="mt-1 flex items-center gap-1 text-sm text-taxpay-muted">
                       <CalendarDays size={14} aria-hidden="true"/><time dateTime={row.createdAt}>{date(row.createdAt)}</time> · {paymentStatus(row.status,bn)}
                     </p>
-                    <p className="mt-1 text-xs text-taxpay-muted">{tr('Assessment year','করবর্ষ')}: {row.assessmentYear}</p>
-                    <p className="mt-1 break-all text-xs text-taxpay-muted">
+                    <p className="mt-1 text-sm text-taxpay-muted">{tr('Assessment year','করবর্ষ')}: {row.assessmentYear}</p>
+                    <p className="mt-1 break-all text-sm text-taxpay-muted">
                       {tr('Reference','রেফারেন্স')}: {row.reference}
                     </p>
                   </div>
