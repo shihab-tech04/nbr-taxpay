@@ -472,3 +472,62 @@ test('certificate preserves exact paisa and rejects invalid parent or line amoun
     assert.equal(canViewPaymentCertificate(withAmounts(invalid, invalid)), false);
   }
 });
+test('Travel Tax certificate exposes 2026-27 assessment year on parent-linked and disconnected previews without altering passenger line travel dates', () => {
+  const linkedTravel: ChallanReceipt = {
+    ...baseReceipt,
+    paymentCategory: 'TRAVEL_TAX',
+    challanNo: 'TRV-2026-0001',
+    payerName: 'SAMPLE FIRST',
+    payerTin: 'NON-TIN-PASSENGER',
+    taxpayerTin: undefined,
+    taxpayerName: undefined,
+    isRepresentativePayment: false,
+    assessmentYear: '2026-27',
+    totalAmount: 1000,
+    items: [
+      { headId: 155, economicCode: '1144102', headNameEn: 'Travel tax — SAMPLE FIRST', taxAmount: 1000, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 1000 },
+    ],
+    travelDetails: {
+      mode: 'LAND',
+      departurePort: 'Benapole',
+      destination: 'India',
+      travelDate: '2026-11-20',
+      economicCode: '1144102',
+      passengers: [
+        { name: 'SAMPLE FIRST', passportMasked: '••••3456', nationality: 'BD', country: 'Bangladesh', ageBand: 'ADULT', age: 32, amount: 1000 },
+      ],
+    },
+  };
+  const linkedModel = buildPaymentCertificateModel(linkedTravel);
+  assert.ok(linkedModel);
+  assert.deepEqual(linkedModel.assessmentYears, ['2026-27']);
+  assert.equal(linkedModel.lines[0].assessmentYear, undefined);
+  assert.equal(linkedModel.travel?.travelDate, '2026-11-20');
+
+  const previous = process.env.VITE_SUPABASE_DISABLED;
+  process.env.VITE_SUPABASE_DISABLED = 'true';
+  try {
+    const nonce = '1df47460-115d-4b25-a6d7-78d9f09a20dd';
+    const token = 'SIM-TOKEN-' + nonce;
+    const localTravel: ChallanReceipt = {
+      ...linkedTravel,
+      id: 'rcpt-trv-' + nonce,
+      paymentTransactionId: token,
+      tokenNumber: token,
+      challanNo: 'SIM-' + nonce,
+      gatewayTransactionId: 'SIM-TXN-' + nonce,
+    };
+    const localModel = buildPaymentCertificateModel(localTravel);
+    assert.ok(localModel);
+    assert.deepEqual(localModel.assessmentYears, ['2026-27']);
+    assert.equal(localModel.lines[0].assessmentYear, undefined);
+
+    const blankYearModel = buildPaymentCertificateModel({ ...linkedTravel, assessmentYear: '' });
+    assert.ok(blankYearModel);
+    assert.deepEqual(blankYearModel.assessmentYears, []);
+  } finally {
+    if (previous === undefined) delete process.env.VITE_SUPABASE_DISABLED;
+    else process.env.VITE_SUPABASE_DISABLED = previous;
+  }
+});
+

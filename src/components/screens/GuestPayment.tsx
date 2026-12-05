@@ -2773,7 +2773,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                     <tbody>{batchTaxpayers.filter(person => Boolean(person.tin)).map(person => (
                       <React.Fragment key={person.id}>
                         <tr className="unified-v3-review__owner"><td colSpan={3}>
-                          <strong>{person.name || otherTaxpayerName} · {taxpayerCardClassificationLabel(entityTypeForTin(person.tin), language) ?? (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}</strong>
+                          <strong>{[person.name || otherTaxpayerName, taxpayerCardClassificationLabel(entityTypeForTin(person.tin), language) ?? (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')].filter(Boolean).join(' · ')}</strong>
                           <span>{person.tin.slice(0,3) + '*'.repeat(Math.max(0, person.tin.length - 3))}</span>
                           <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs break-words" data-testid="preview-taxpayer-jurisdiction">
                             <div><dt className="font-medium">{copy.zone}</dt><dd>{previewJurisdiction(person.tin).zone}</dd></div>

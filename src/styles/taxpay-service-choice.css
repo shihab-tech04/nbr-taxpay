@@ -1364,12 +1364,12 @@
   }
   .payment-flow-embedded__mobile-summary-total {
     min-width: 0;
-    max-width: 45%;
+    max-width: none;
+    white-space: nowrap;
     font-size: 15px;
     font-weight: 700;
     color: var(--citizen-primary-dark);
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
     text-align: end;
   }
   .payment-flow-embedded__mobile-summary-chevron {
@@ -1384,6 +1384,9 @@
     outline: 3px solid var(--citizen-primary);
     outline-offset: -3px;
   }
+  .payment-flow-embedded__mobile-summary:not([open]) > .payment-flow-embedded__mobile-summary-details {
+    display: none;
+  }
   .payment-flow-embedded__mobile-summary-details {
     max-height: min(34dvh, 300px);
     overflow-y: auto;
@@ -1391,13 +1394,39 @@
     border-top: 1px solid var(--citizen-border);
     background: var(--citizen-surface);
   }
+  .taxpay-modal:has(.payment-review) .payment-flow-embedded__mobile-summary-details {
+    max-height: none;
+    overflow: visible;
+  }
+  .taxpay-modal:has(.payment-review) .payment-flow-embedded__mobile-summary-details .payment-form-summary {
+    padding-block: 6px 8px;
+  }
+  .taxpay-modal:has(.payment-review) .payment-flow-embedded__mobile-summary-details .payment-form-summary__eyebrow {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .taxpay-modal:has(.payment-review) .payment-flow-embedded__mobile-summary-details .payment-form-summary__amount-words {
+    padding-inline: 12px;
+    margin-bottom: 0;
+  }
+  .taxpay-modal:has(.payment-review) .payment-flow-embedded__mobile-summary-details :is(.payment-form-summary__rows, .payment-form-summary__breakdown, .payment-form-summary__help, .payment-form-summary__taxpayers) {
+    display: none;
+  }
+  .payment-flow-embedded__mobile-summary-details .payment-form-summary__heading {
+    display: none;
+  }
   .payment-flow-embedded__mobile-summary-details .payment-form-summary {
     position: static;
     top: auto;
+    max-height: none;
+    overflow: visible;
     margin: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
+  }
+  .payment-flow-embedded__mobile-summary-details .payment-form-summary__scroll-content {
+    overflow: visible;
   }
   .payment-flow-embedded__mobile-summary-details .payment-form-summary__rows,
   .payment-flow-embedded__mobile-summary-details .payment-form-summary__breakdown,
@@ -2207,8 +2236,8 @@
     font-size: 16px;
   }
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__mobile-summary dl {
-    max-height: 112px;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
     margin: 0;
     padding: 0 12px 8px;
   }

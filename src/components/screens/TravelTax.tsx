@@ -1512,7 +1512,32 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
               <div><dt>{tr('Passengers','যাত্রী')}</dt><dd>{passengers.length}</dd></div>
               <div><dt>{tr('Mode','মাধ্যম')}</dt><dd>{mode === 'LAND' ? tr('Land','স্থল') : tr('Water','নৌ')}</dd></div>
               <div><dt>{tr('Status', 'অবস্থা')}</dt><dd>{allCalculated ? tr('Ready for review', 'পর্যালোচনার জন্য প্রস্তুত') : tr('Incomplete', 'অসম্পূর্ণ')}</dd></div>
-              <div><dt>{tr('Age-based calculation','বয়সভিত্তিক হিসাব')}</dt><dd>{assessments.map(({passenger,assessment}) => (passenger.name || tr('Passenger','যাত্রী')) + ': ' + (assessment ? ageExplanation(assessment.age) : tr('Pending','অপেক্ষমাণ'))).join(' · ')}</dd></div>
+              <div><dt>{tr('Age-based calculation','বয়সভিত্তিক হিসাব')}</dt><dd>{(() => {
+                if (assessments.length > 2) {
+                  const counts = { ADULT: 0, CHILD: 0, UNDER5: 0, PENDING: 0 };
+                  assessments.forEach(({ assessment }) => {
+                    if (!assessment) counts.PENDING += 1;
+                    else counts[assessment.ageBand] += 1;
+                  });
+                  const parts: string[] = [];
+                  if (counts.ADULT > 0) parts.push(`${counts.ADULT} ${tr('Full rate', 'পূর্ণ হার')}`);
+                  if (counts.CHILD > 0) parts.push(`${counts.CHILD} ${tr('Half rate (50%)', 'অর্ধেক হার (৫০%)')}`);
+                  if (counts.UNDER5 > 0) parts.push(`${counts.UNDER5} ${tr('Exempt (≤5)', 'অব্যাহতিপ্রাপ্ত (≤৫)')}`);
+                  if (counts.PENDING > 0) parts.push(`${counts.PENDING} ${tr('Pending', 'অপেক্ষমাণ')}`);
+                  return parts.join(' · ');
+                }
+                return assessments.map(({passenger,assessment}) => {
+                  const name = passenger.name || tr('Passenger','যাত্রী');
+                  if (!assessment) return `${name}: ${tr('Pending','অপেক্ষমাণ')}`;
+                  if (assessments.length === 1) return `${name}: ${ageExplanation(assessment.age)}`;
+                  const bandLabel = assessment.ageBand === 'UNDER5'
+                    ? tr('Exempt (≤5)','অব্যাহতিপ্রাপ্ত (≤৫)')
+                    : assessment.ageBand === 'CHILD'
+                      ? tr('Half rate (50%)','অর্ধেক হার (৫০%)')
+                      : tr('Full rate','পূর্ণ হার');
+                  return `${name} (${assessment.age} · ${bandLabel})`;
+                }).join(' · ');
+              })()}</dd></div>
               <div><dt>{tr('Total in words','কথায়')}</dt><dd data-testid="travel-mobile-total-in-words">{amountWords || '—'}</dd></div>
             </dl>
           </details>}
