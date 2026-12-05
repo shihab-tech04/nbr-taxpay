@@ -40,8 +40,9 @@ catalog() {
 SELECT jsonb_build_array(n.nspname,p.proname,pg_get_function_identity_arguments(p.oid),
  pg_get_userbyid(p.proowner),p.proacl::text,
  CASE WHEN p.oid='public.taxpay_demo_story1_history_page(text,text,timestamptz,uuid,integer)'::regprocedure
-      THEN regexp_replace(pg_get_functiondef(p.oid),
-        '(order by p[.]created_at desc,p[.]id desc[)])\\n\\n(    from [(])', E'\\\\1\\n\\\\2')
+      THEN replace(pg_get_functiondef(p.oid),
+        'order by p.created_at desc,p.id desc)'||chr(10)||chr(10)||'    from (',
+        'order by p.created_at desc,p.id desc)'||chr(10)||'    from ('))
       ELSE pg_get_functiondef(p.oid) END)::text
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
 WHERE (n.nspname,p.proname) IN (
@@ -158,75 +159,12 @@ BEGIN
     v_definition := replace(v_definition,v_anchor,v_replacement);
   ELSIF v_mode = 'ambiguous' THEN
     v_definition := rtrim(v_definition);
-    IF right(v_definition,length('$function
-catalog > "$work/upgraded.catalog"
-cmp "$work/clean.catalog" "$work/upgraded.catalog"
-fingerprint > "$work/after.data"
-cmp "$work/before.data" "$work/after.data"
-# The forward migration may add columns, but must never invent a historic applied change.
-test "$(psql -X -Atqc 'SELECT count(*) FROM public.taxpay_correction_inquiries WHERE applied_correction IS NOT NULL OR office_typed_correction IS NOT NULL')" = 0
-test "$(psql -X -Atqc 'SELECT count(*) FROM payment_sync.office_initiated_correction_inbox WHERE typed_command IS NOT NULL OR validated_projection IS NOT NULL')" = 0
-# Replaying migration up must be a no-op, preserving exact installed state.
-supabase migration up --local
-inventory
-catalog > "$work/replayed.catalog"
-cmp "$work/upgraded.catalog" "$work/replayed.catalog"
-fingerprint > "$work/replayed.data"
-cmp "$work/after.data" "$work/replayed.data"
-echo "SQL27_PREDECESSOR_UPGRADE_REPLAY_PASS predecessor=$predecessor tested_tree=$head"
-)) IS DISTINCT FROM '$function
-catalog > "$work/upgraded.catalog"
-cmp "$work/clean.catalog" "$work/upgraded.catalog"
-fingerprint > "$work/after.data"
-cmp "$work/before.data" "$work/after.data"
-# The forward migration may add columns, but must never invent a historic applied change.
-test "$(psql -X -Atqc 'SELECT count(*) FROM public.taxpay_correction_inquiries WHERE applied_correction IS NOT NULL OR office_typed_correction IS NOT NULL')" = 0
-test "$(psql -X -Atqc 'SELECT count(*) FROM payment_sync.office_initiated_correction_inbox WHERE typed_command IS NOT NULL OR validated_projection IS NOT NULL')" = 0
-# Replaying migration up must be a no-op, preserving exact installed state.
-supabase migration up --local
-inventory
-catalog > "$work/replayed.catalog"
-cmp "$work/upgraded.catalog" "$work/replayed.catalog"
-fingerprint > "$work/replayed.data"
-cmp "$work/after.data" "$work/replayed.data"
-echo "SQL27_PREDECESSOR_UPGRADE_REPLAY_PASS predecessor=$predecessor tested_tree=$head"
- THEN
+    IF right(v_definition,length('$function$')) IS DISTINCT FROM '$function$' THEN
       RAISE EXCEPTION 'SQL26 fixture could not find function delimiter';
     END IF;
-    v_definition := left(v_definition,length(v_definition)-length('$function
-catalog > "$work/upgraded.catalog"
-cmp "$work/clean.catalog" "$work/upgraded.catalog"
-fingerprint > "$work/after.data"
-cmp "$work/before.data" "$work/after.data"
-# The forward migration may add columns, but must never invent a historic applied change.
-test "$(psql -X -Atqc 'SELECT count(*) FROM public.taxpay_correction_inquiries WHERE applied_correction IS NOT NULL OR office_typed_correction IS NOT NULL')" = 0
-test "$(psql -X -Atqc 'SELECT count(*) FROM payment_sync.office_initiated_correction_inbox WHERE typed_command IS NOT NULL OR validated_projection IS NOT NULL')" = 0
-# Replaying migration up must be a no-op, preserving exact installed state.
-supabase migration up --local
-inventory
-catalog > "$work/replayed.catalog"
-cmp "$work/upgraded.catalog" "$work/replayed.catalog"
-fingerprint > "$work/replayed.data"
-cmp "$work/after.data" "$work/replayed.data"
-echo "SQL27_PREDECESSOR_UPGRADE_REPLAY_PASS predecessor=$predecessor tested_tree=$head"
-))
-      || E'\n/* SQL26 ambiguous-anchor fixture\n' || v_anchor || E'\n*/\n$function
-catalog > "$work/upgraded.catalog"
-cmp "$work/clean.catalog" "$work/upgraded.catalog"
-fingerprint > "$work/after.data"
-cmp "$work/before.data" "$work/after.data"
-# The forward migration may add columns, but must never invent a historic applied change.
-test "$(psql -X -Atqc 'SELECT count(*) FROM public.taxpay_correction_inquiries WHERE applied_correction IS NOT NULL OR office_typed_correction IS NOT NULL')" = 0
-test "$(psql -X -Atqc 'SELECT count(*) FROM payment_sync.office_initiated_correction_inbox WHERE typed_command IS NOT NULL OR validated_projection IS NOT NULL')" = 0
-# Replaying migration up must be a no-op, preserving exact installed state.
-supabase migration up --local
-inventory
-catalog > "$work/replayed.catalog"
-cmp "$work/upgraded.catalog" "$work/replayed.catalog"
-fingerprint > "$work/replayed.data"
-cmp "$work/after.data" "$work/replayed.data"
-echo "SQL27_PREDECESSOR_UPGRADE_REPLAY_PASS predecessor=$predecessor tested_tree=$head"
-;
+    v_definition := left(v_definition,length(v_definition)-length('$function$'))
+      || chr(10)||'/* SQL26 ambiguous-anchor fixture'
+      || chr(10)||v_anchor||chr(10)||'*/'||chr(10)||'$function$';
   ELSE
     RAISE EXCEPTION 'Unsupported SQL26 fixture mode';
   END IF;
@@ -240,7 +178,7 @@ snapshot_g04_routes() {
   psql -X -v ON_ERROR_STOP=1 -At > "$destination" <<'SQL'
 SELECT string_agg(jsonb_build_array(p.oid::regprocedure::text,p.proowner,p.proacl::text,
   p.prosecdef,p.provolatile,p.proconfig,pg_get_functiondef(p.oid))::text,
-  E'\n' ORDER BY p.oid::regprocedure::text)
+  chr(10) ORDER BY p.oid::regprocedure::text)
 FROM pg_proc p
 WHERE p.oid=ANY(ARRAY[
  'taxpay_guest_private.recipient_certificate_projection(text,jsonb)'::regprocedure,
