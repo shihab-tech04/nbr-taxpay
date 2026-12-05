@@ -48,7 +48,7 @@ begin
 end;
 $$;
 -- Check private columns, server-only review and durable optimistic history.
-do $
+do $$
 begin
   if has_column_privilege('authenticated','public.taxpay_public_issue_reports','source_hash','SELECT')
     or has_column_privilege('authenticated','public.taxpay_public_issue_reports','submission_key','SELECT')
@@ -59,9 +59,9 @@ begin
     raise exception 'Review access unsafe';
   end if;
 end;
-$;
+$$;
 set local role service_role;
-do $
+do $$
 declare v_id uuid; v_old timestamptz; v_result jsonb;
 begin
   select id,updated_at into v_id,v_old from public.taxpay_public_issue_reports;
@@ -81,6 +81,6 @@ begin
     raise exception 'Review history not persisted exactly once';
   end if;
 end;
-$;
+$$;
 reset role;
 rollback;
