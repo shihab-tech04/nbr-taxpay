@@ -80,6 +80,8 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
+  await expect(page).toHaveURL(/action=taxpayer_home/);
+  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   await page.goto('/?action=landing');
   rejectSettingWrites=true;
   const home2Header=page.getByRole('banner');

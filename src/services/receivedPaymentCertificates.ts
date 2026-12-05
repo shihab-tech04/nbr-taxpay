@@ -6,6 +6,7 @@ import {assertRecipientCertificateScope} from './receivedPaymentCertificateScope
 import type {ReceivedPaymentCard} from './receivedPaymentNotificationCards';
 import type {ChallanReceipt} from '../types/tax';
 import {canViewPaymentCertificate} from './paymentCertificateModel';
+import {verifiedCorrectionAttributions} from '../contracts/correctionAttributionReadback';
 
 function verifiedReceipt(value:unknown,card:ReceivedPaymentCard,authenticated=false):ChallanReceipt|null {
   // null means a verified eligible notice has no reconciled certificate.
@@ -15,7 +16,8 @@ function verifiedReceipt(value:unknown,card:ReceivedPaymentCard,authenticated=fa
   const receipt=value as ChallanReceipt;
   assertRecipientCertificateScope(card,receipt,authenticated);
   if(!canViewPaymentCertificate(receipt))throw Error('Recipient certificate is not verified');
-  return receipt;
+  const verified=verifiedCorrectionAttributions(receipt.correctionAttributions,receipt);
+  return verified===undefined?receipt:{...receipt,correctionAttributions:verified};
 }
 
 export async function loadAuthenticatedRecipientCertificate(ownerUid:string,card:ReceivedPaymentCard,eventId?:string):Promise<ChallanReceipt|null>{

@@ -319,9 +319,11 @@ begin
       exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
       if public.taxpay_demo_correction_notice_read(first_hash,eid) is distinct from ack then raise exception 'Notice acknowledgement replay mismatch'; end if;
       -- Reversible read-state must persist and count only this account's existing event.
-      declare before_count bigint; n_after jsonb; result jsonb; desired boolean;
+      declare before_count bigint; n_after jsonb; result jsonb; desired boolean; events_before jsonb; events_after jsonb;
       begin
         before_count:=(public.taxpay_demo_correction_notices(first_hash,100,0)->>'unreadCount')::bigint;
+        select jsonb_agg(e-'isRead' order by e->>'eventId') into events_before
+          from jsonb_array_elements(public.taxpay_demo_correction_notices(first_hash,100,0)->'items') e;
         foreach desired in array array[false,true,false] loop
           result:=public.taxpay_demo_correction_notice_set_read(first_hash,eid,desired);
           if result is distinct from jsonb_build_object('eventId',eid,'isRead',desired) then
@@ -336,10 +338,37 @@ begin
             raise exception 'Notice reversible replay mismatch';
           end if;
           begin
+            perform public.taxpay_demo_correction_notice_set_read(first_hash,'unknown:'||eid,desired);
+            raise exception 'UNKNOWN_NOTICE_STATE_ACCEPTED';
+          exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
+          select jsonb_agg(e-'isRead' order by e->>'eventId') into events_after
+            from jsonb_array_elements(public.taxpay_demo_correction_notices(first_hash,100,0)->'items') e;
+          if events_after is distinct from events_before then
+            raise exception 'Notice state mutation changed historical event contents';
+          end if;
+          begin
             perform public.taxpay_demo_correction_notice_set_read(other_hash,eid,desired);
             raise exception 'CROSS_ACCOUNT_NOTICE_STATE';
           exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
         end loop;
+        -- Invalid inputs must fail without altering the complete owner read model.
+        n_after:=public.taxpay_demo_correction_notices(first_hash,100,0);
+        begin
+          perform public.taxpay_demo_correction_notice_set_read(first_hash,eid,null);
+          raise exception 'NULL_NOTICE_STATE_ACCEPTED';
+        exception when others then if sqlerrm<>'INVALID_CORRECTION_NOTICE_STATE' then raise; end if; end;
+        begin
+          perform public.taxpay_demo_correction_notice_set_read(first_hash,null,true);
+          raise exception 'NULL_NOTICE_ID_ACCEPTED';
+        exception when others then if sqlerrm<>'CORRECTION_NOTICE_NOT_FOUND' then raise; end if; end;
+        begin
+          perform public.taxpay_demo_correction_notice_set_read('invalid',eid,true);
+          raise exception 'INVALID_NOTICE_CAPABILITY_ACCEPTED';
+        exception when others then if sqlerrm<>'INVALID_PROFILE_CAPABILITY' then raise; end if; end;
+        if public.taxpay_demo_correction_notices(first_hash,100,0) is distinct from n_after then
+          raise exception 'Rejected notice mutations changed owner state';
+        end if;
+        raise notice 'SQL01_NOTICE_INVALID_INPUT_AND_IMMUTABILITY_PASS';
         if has_function_privilege('anon','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE')
            or has_function_privilege('authenticated','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE')
            or not has_function_privilege('service_role','public.taxpay_demo_correction_notice_set_read(text,text,boolean)','EXECUTE') then

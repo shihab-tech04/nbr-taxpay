@@ -142,7 +142,9 @@ test('real account restores its own language and selected beneficiary list in a 
   // Sign out immediately after selecting Bangla. The owner preference must
   // finish saving before the session is revoked: no waiting for SQL here.
   await page.locator('.citizen-mobile-menu-trigger').click();
-  const signedOutUrl=new URL('/',page.url()).href;
+  // The approved Home2 route is the single logout destination. The chosen
+  // Bengali preference must survive sign-out; keep the exact URL assertion.
+  const signedOutUrl=new URL('/?action=home-2&lang=bn',page.url()).href;
   await page.locator('.citizen-dialog-signout').click();
   await page.waitForURL(signedOutUrl,{waitUntil:'load',timeout:15000});
   // F-017-T03/T04: successful local Auth sign-out clears persisted credentials
@@ -227,7 +229,7 @@ test('real account restores its own language and selected beneficiary list in a 
   // Repeat the account switch in the SAME 375px browser context. Separate-context
   // isolation remains above; this also catches stale client state after sign-out.
   await again.locator('.citizen-mobile-menu-trigger').click();
-  const ownerASignedOutUrl=new URL('/',again.url()).href;
+  const ownerASignedOutUrl=new URL('/?action=home-2&lang=bn',again.url()).href;
   await again.locator('.citizen-dialog-signout').click();
   await again.waitForURL(ownerASignedOutUrl,{waitUntil:'load',timeout:15000});
   await again.goto(url(b.session));
