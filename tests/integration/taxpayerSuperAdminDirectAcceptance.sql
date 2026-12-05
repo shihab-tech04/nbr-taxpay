@@ -143,6 +143,25 @@ VALUES ('user31','444444444444',
       'taxOfficePhone','lastLoginAt']) AS fields(field))
 ) ON CONFLICT(account_id) DO NOTHING;
 
+-- Typed Office claims require the exact existing registration/TIN binding,
+-- not only the walk-in alias used to prove payer ownership. Seed that real
+-- registration relation in this rollback-only synthetic fixture.
+INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
+VALUES ('user30','909000000030',
+ jsonb_build_object('tin','909000000030','taxpayerName','WS3 payer 30')
+ || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
+     'source','sourceUpdatedAt','taxpayerStatus','tinType','tinSubtype',
+     'registeredOn','userType','localTaxpayer','previousTin','taxesCircle',
+     'taxesZone','taxesRange','district','country','registeredAddress',
+     'currentAddress','mobileNumber','emailAddress','certificateIssuedOn',
+     'certificateLastUpdatedOn','issuingOfficer','taxOfficeAddress',
+     'taxOfficePhone','lastLoginAt']) AS fields(field))
+) ON CONFLICT(account_id) DO NOTHING;
+DO $typed_owner_fixture$ BEGIN
+ IF NOT EXISTS(SELECT 1 FROM public.taxpay_taxpayer_registration_profiles WHERE account_id='user30' AND tin='909000000030')
+ THEN RAISE EXCEPTION 'Typed owner fixture lacks exact registered source TIN'; END IF;
+END; $typed_owner_fixture$;
+
 INSERT INTO public.sim_payment_account_bindings(user_id,owner_uid,assigned_by)
 VALUES ('user30','80000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000001')
 ON CONFLICT (user_id) DO UPDATE SET
