@@ -577,7 +577,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Two independent local databases; never link or write hosted SQL.
+          # Three independent local clusters; never link or write hosted SQL.
           OFFICE_DIR="$RUNNER_TEMP/ws3-office-verified"
           # Pair Taxpayer acceptance with the currently protected, deployed
           # Office Main. Record its immutable SHA for this run so its current
@@ -605,7 +605,15 @@ jobs:
           docker run --rm -d --name "$OFFICE_CONTAINER" \
             -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres \
             -p 127.0.0.1::5432 postgres:17
-          trap 'docker stop "$OFFICE_CONTAINER" >/dev/null 2>&1 || true' EXIT
+          ORIGINAL_SOURCE_DIR=""
+          cleanup_paired_databases() {
+            if [ -n "$ORIGINAL_SOURCE_DIR" ] && [ -d "$ORIGINAL_SOURCE_DIR" ]; then
+              (cd "$ORIGINAL_SOURCE_DIR" && supabase stop --no-backup) >/dev/null 2>&1 || true
+              git worktree remove --force "$ORIGINAL_SOURCE_DIR" >/dev/null 2>&1 || true
+            fi
+            docker stop "$OFFICE_CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup_paired_databases EXIT
           OFFICE_PORT="$(docker port "$OFFICE_CONTAINER" 5432/tcp | sed -n 's/^127\.0\.0\.1://p')"
           [[ "$OFFICE_PORT" =~ ^[0-9]+$ ]] && test "$OFFICE_PORT" -ne "$TAXPAY_LOCAL_DB_PORT"
           export WS3_TAXPAYER_DB_URL="$TAXPAY_LOCAL_PG_DSN"
@@ -682,6 +690,22 @@ jobs:
           else
             psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$R10_OFFICE_DIR/$R10_ACTIVE_SQL"
           fi
+          # Initialize a second Taxpayer cluster using the same exact checked-out
+          # migrations and existing synthetic seed. Do not share a DB or ports.
+          ORIGINAL_SOURCE_DIR="$RUNNER_TEMP/g05-original-taxpayer-source"
+          git worktree add --detach "$ORIGINAL_SOURCE_DIR" HEAD
+          test "$(git -C "$ORIGINAL_SOURCE_DIR" rev-parse HEAD)" = "$(git rev-parse HEAD)"
+          (
+            cd "$ORIGINAL_SOURCE_DIR"
+            python3 -c 'from pathlib import Path; import os,runpy; runpy.run_path("scripts/ci/isolate-local-supabase.py")["prepare"](Path("supabase/config.toml"),os.environ["GITHUB_RUN_ID"],os.environ["GITHUB_RUN_ATTEMPT"]+"05")'
+            supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+          )
+          ORIGINAL_PORT="$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["db"]["port"])' "$ORIGINAL_SOURCE_DIR/supabase/config.toml")"
+          [[ "$ORIGINAL_PORT" =~ ^[0-9]+$ ]]
+          test "$ORIGINAL_PORT" -ne "$TAXPAY_LOCAL_DB_PORT"
+          test "$ORIGINAL_PORT" -ne "$OFFICE_PORT"
+          export WS3_ORIGINAL_TAXPAYER_DB_URL="postgresql://postgres:postgres@127.0.0.1:$ORIGINAL_PORT/postgres"
+          pg_isready -h 127.0.0.1 -p "$ORIGINAL_PORT" -U postgres -d postgres
           export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
           node tests/integration/pairedRecipientReportEdgeSql.mjs
           npm ci --prefix "$OFFICE_DIR" --no-audit --no-fund
