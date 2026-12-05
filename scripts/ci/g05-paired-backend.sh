@@ -121,7 +121,7 @@ export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
 node tests/integration/pairedRecipientReportEdgeSql.mjs
 # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
 DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
-DIRECT_OFFICE_SHA="f2ae3a9dfd606f94d81f77ff7851284f865b21c2"
+DIRECT_OFFICE_SHA="ad2d1530f1b75e5b0ac0ee1834f929d7b0ff7a2f"
 git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
 git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
 git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
@@ -166,10 +166,10 @@ for lane in clean upgraded; do
   psql -X -v ON_ERROR_STOP=1 -At "$url" > "$RUNNER_TEMP/ws03-office-$lane.catalog" <<'SQL'
 SELECT jsonb_build_array(p.oid::regprocedure::text,pg_get_userbyid(p.proowner),p.proacl::text,p.prosecdef,p.provolatile,p.proconfig,pg_get_functiondef(p.oid))::text
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-WHERE n.nspname='public' AND p.proname IN ('demo_story1_mirror','demo_story1_office_payment_page','payment_v1_original_report_action','payment_v1_correction_officer_action','payment_v1_office_initiate_correction','payment_v1_internal_ack_typed_office_correction','payment_v1_correction_queue_page')
+WHERE n.nspname='public' AND p.proname IN ('demo_story1_mirror','demo_story1_office_payment_page','payment_v1_original_report_action','payment_v1_correction_officer_action','payment_v1_office_initiate_correction','payment_v1_internal_ack_typed_office_correction','payment_v1_internal_ack_direct_correction','payment_v1_correction_queue_page')
 ORDER BY p.oid::regprocedure::text;
 SQL
-  for name in demo_story1_mirror demo_story1_office_payment_page payment_v1_original_report_action payment_v1_correction_officer_action payment_v1_office_initiate_correction payment_v1_internal_ack_typed_office_correction payment_v1_correction_queue_page; do
+  for name in demo_story1_mirror demo_story1_office_payment_page payment_v1_original_report_action payment_v1_correction_officer_action payment_v1_office_initiate_correction payment_v1_internal_ack_typed_office_correction payment_v1_internal_ack_direct_correction payment_v1_correction_queue_page; do
     grep -F "$name(" "$RUNNER_TEMP/ws03-office-$lane.catalog" >/dev/null
   done
 done

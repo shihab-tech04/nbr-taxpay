@@ -59,6 +59,7 @@ function rpc(origin,name,a={}){
   payment_v1_internal_ingest_demo_correction:'public.payment_v1_internal_ingest_demo_correction('+j(a.p_event)+')',
   payment_v1_demo_correction_route:"coalesce(to_jsonb(public.payment_v1_demo_correction_route("+u(a.p_id)+")),'null'::jsonb)",
   payment_v1_internal_claim_commands:'public.payment_v1_internal_claim_commands('+Number(a.p_limit)+')',
+  payment_v1_internal_ack_direct_correction:'public.payment_v1_internal_ack_direct_correction('+u(a.p_message_id)+','+u(a.p_claim_token)+','+j(a.p_applied_correction)+')',
   payment_v1_internal_ack_typed_office_correction:'public.payment_v1_internal_ack_typed_office_correction('+u(a.p_message_id)+','+u(a.p_claim_token)+','+j(a.p_applied_correction)+')',
   payment_v1_internal_ack_command:'public.payment_v1_internal_ack_command('+u(a.p_message_id)+','+u(a.p_claim_token)+','+a.p_success+','+(a.p_error===null?'NULL':t(a.p_error))+')',
   payment_v1_internal_ack_correction_command:'public.payment_v1_internal_ack_correction_command('+u(a.p_message_id)+','+u(a.p_claim_token)+','+a.p_success+','+(a.p_review_state===null?'NULL':t(a.p_review_state))+','+(a.p_error===null?'NULL':t(a.p_error))+')',
@@ -343,9 +344,11 @@ if(directMode){
     headCode:retry.data.data.proposedHeadCode,sourceProject:'v2',decisionMessageId:queued.messageId};
    assert.deepEqual(read.appliedCorrection,applied);
    assert.deepEqual(signed.replayed.appliedCorrection,applied,'Signed response must carry exact persisted applied projection');
+   assert.deepEqual(sql(officeDb,'SELECT source_applied_correction FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),applied,'Office must persist exact source-confirmed applied correction');
   }else{
    assert.equal(read.appliedCorrection,null);
    assert.equal(signed.replayed.appliedCorrection,undefined,'Rejection must not claim an applied revision');
+   assert.equal(sql(officeDb,'SELECT source_applied_correction FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),null,'Office rejection must not persist an applied correction');
   }
   assert.equal(sql(officeDb,'SELECT to_jsonb(review_state) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),expected);
   assert.equal((await readNotices(payer)).filter(x=>x.requestId===id&&x.code===expected).length,1);
