@@ -95,29 +95,51 @@ test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });
 
 test('portaled SearchableSelect options, ledger filters and legal tooltips maintain >= 14px readability',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Verify typography contract on desktop');
-  await page.goto('/?action=guest&lang=en');
-  await page.getByTestId('payment-head-law-info').first().click();
+  await page.goto('/?action=landing&lang=en',{waitUntil:'domcontentloaded'});
+  await page.locator('[data-benefit="payments"]').click();
+  const payTax=page.getByRole('dialog',{name:'Pay Tax'});
+  await payTax.getByRole('button',{name:'Walk-in Payment'}).click();
+  await payTax.getByTestId('unified-tin-input').fill('222222222222');
+  await payTax.getByRole('button',{name:'Search taxpayer TIN'}).click();
+  await payTax.getByRole('button',{name:'Add taxpayer'}).click();
+  await payTax.getByRole('button',{name:'Continue to Payment Head'}).click();
+  const returnHeads=payTax.getByTestId('unified-v5-return-group');
+  await returnHeads.locator('summary').click();
+  await returnHeads.getByTestId('payment-head-law-info').focus();
   const lawTooltip=page.getByTestId('payment-head-law-tooltip');
   await expect(lawTooltip).toBeVisible();
   expect(await lawTooltip.evaluate(el=>parseFloat(window.getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
   await page.keyboard.press('Escape');
 
-  await page.goto('/?action=home-2&lang=en');
+  await page.goto('/?action=home-2&lang=en',{waitUntil:'domcontentloaded'});
   await page.getByTestId('home2-root').getByRole('button',{name:'Other Tax'}).click();
   await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:'Walk-in Payment'}).click();
   await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax/i}).click();
   const giftDialog=page.getByRole('dialog',{name:/Gift Tax/i});
   await expect(giftDialog).toBeVisible();
-  await giftDialog.getByRole('button',{name:'Taxpayer category'}).click();
+  const donor=giftDialog.getByTestId('gift-donor-section');
+  await donor.locator('#gift-donor-tin').fill('111111111111');
+  await donor.getByRole('button',{name:/Search donor/i}).click();
+  await donor.getByRole('button',{name:/Add donor/i}).click();
+  const donee=giftDialog.getByTestId('gift-donee-section');
+  await donee.locator('#gift-donee-tin').fill('222222222222');
+  await donee.getByRole('button',{name:/Search donee/i}).click();
+  await donee.locator('#gift-donee-relationship').click();
   const portalPopup=page.locator('[data-searchable-popup-id]');
   await expect(portalPopup).toBeVisible();
-  const minPortalFont=await portalPopup.locator('li').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
+  const options=portalPopup.getByRole('option');
+  await expect(options.first()).toBeVisible();
+  const minPortalFont=await options.evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
   expect(minPortalFont).toBeGreaterThanOrEqual(14);
 
-  await page.goto('/?action=ledger&demoUser=user1&lang=en');
+  // Render the existing test-only confirmed postings to exercise the ledger
+  // table and its filters without relying on an account's financial records.
+  await page.goto('/tests/fixtures/ws03-ledger.html?lang=en',{waitUntil:'domcontentloaded'});
   const ledger=page.getByTestId('event-tax-ledger');
   await expect(ledger).toBeVisible();
-  await expect(ledger.locator('table thead th')).toHaveCount(6);
-  const filterTabFont=await ledger.locator('.taxpay-table-tabs button').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
+  await expect(ledger.getByTestId('financial-ledger-table').getByRole('columnheader')).toHaveCount(6);
+  const filterTabs=ledger.getByRole('navigation',{name:'Event categories'}).getByRole('button');
+  await expect(filterTabs.first()).toBeVisible();
+  const filterTabFont=await filterTabs.evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
   expect(filterTabFont).toBeGreaterThanOrEqual(14);
 });

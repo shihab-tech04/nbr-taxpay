@@ -698,6 +698,7 @@ for (const language of ['en', 'bn'] as const) {
       dismissedAt: null,
     }));
     const settings = { profileId: 'user2', capability, paymentSessionId, language, selectedListId: null };
+    let showReceivedNotices = true;
     await page.addInitScript(s => {
       if (!sessionStorage.getItem('pkg05-multipage-init')) {
         sessionStorage.setItem('pkg05-multipage-init', '1');
@@ -711,7 +712,8 @@ for (const language of ['en', 'bn'] as const) {
       const send = (data: unknown) => route.fulfill({ json: { success: true, data } });
       if (input.action === 'demo-settings' || input.action === 'demo-login') return send(settings);
       if (['received-notices-list', 'received-notices-unread', 'received-notice-state-list'].includes(String(input.action))) {
-        return send({ items: multiAllocations, total: multiAllocations.length, offset: 0, limit: 100, hasMore: false });
+        const items = showReceivedNotices ? multiAllocations : [];
+        return send({ items, total: items.length, offset: 0, limit: 100, hasMore: false });
       }
       if (input.action === 'received-notice-state-dismiss') {
         const target = multiAllocations.find(n => n.eventId === input.eventId);
@@ -758,14 +760,28 @@ for (const language of ['en', 'bn'] as const) {
     const pageCounts = Array.from(pdfText.matchAll(/\/Count\s+(\d+)/g), m => Number(m[1]));
     expect(Math.max(0, ...pageCounts)).toBeGreaterThanOrEqual(2);
 
-    await certDialog.getByRole('button', { name: tr('Back', 'ফিরে যান'), exact: true }).click();
-    await page.getByRole('dialog').filter({ has: cardList }).getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
-    const row = page.getByTestId('recipient-activity-payments')
-      .locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
-      .first();
-    await row.click();
-    const detailModal = page.getByRole('dialog', { name: tr('Payment details', 'পেমেন্টের বিস্তারিত') });
-    await expect(detailModal).toBeVisible();
+    // A received-register row intentionally prints just its selected allocation.
+    // Exercise multi-page printing on the payer's complete payment certificate.
+    await page.route(url=>url.pathname.endsWith('/demo-story1-taxpay/payments/'+payMulti),route=>route.fulfill({
+      json:{success:true,simulationOnly:true,data:{
+        id:payMulti,status:'SIMULATED_SUCCESS',createdAt:'2026-11-26T10:30:00Z',
+        data:{origin:'TAXPAY_UI',service:'OTHER_TAX_PAYMENT',
+          amountMinor:multiAllocations.reduce((total,item)=>total+item.amountMinor,0),
+          details:{payerName:'Farhana Rahman',payerTin:'2222222222222',payerMode:'OTHER',
+            receiptReference:'REF-7015',paymentMethod:'BKASH',
+            lines:multiAllocations.map((item,index)=>({
+              beneficiary:'Recipient '+(index+1),taxpayerTin:String(1000000000000+index),
+              category:'PENALTY',assessmentYear:item.assessmentYear,amountMinor:item.amountMinor,
+            })),
+          },
+        },
+      }},
+    }));
+    showReceivedNotices = false;
+    await page.goto('/?action=payment_details&transactionId='+payMulti+'&lang='+language);
+    const fullCertificate=page.getByTestId('payment-certificate-document');
+    await expect(fullCertificate).toBeVisible();
+    await expect(fullCertificate.getByTestId('payment-certificate-line-row')).toHaveCount(multiAllocations.length);
 
     await page.evaluate(() => {
       const w = window as unknown as { __multiPrintCalls?: number; __multiPrintImages?: number; __multiPrintSrcdoc?: string };
@@ -793,7 +809,7 @@ for (const language of ['en', 'bn'] as const) {
       });
       obs.observe(document.body, { childList: true });
     });
-    await detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
+    await page.getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
     await expect.poll(async () => page.evaluate(() => (window as unknown as { __multiPrintCalls?: number }).__multiPrintCalls ?? 0)).toBe(1);
     const multiPrint = await page.evaluate(() => {
       const w = window as unknown as { __multiPrintImages?: number; __multiPrintSrcdoc?: string };
