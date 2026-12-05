@@ -3,7 +3,7 @@ name: TaxPay Phase 02 - disposable Auth, RLS and draft persistence
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
+    branches: [main, recovery/v1-integration-closure-20261204]
   push:
     branches: [main]
   workflow_dispatch:
