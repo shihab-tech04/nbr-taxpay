@@ -50,12 +50,15 @@ export function PaymentRemarksField({
   const [compositionDraft, setCompositionDraft] = useState<string | null>(null);
   const composingRef = useRef(false);
   const preComposeValueRef = useRef(value);
+  const lastCommittedValueRef = useRef(value);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Clear transient hint when cleared and discard stale composition draft when parent updates externally.
+  // Clear transient limit notice when cleared or replaced externally (draft restore,
+  // Pay Again, account switch) and discard stale composition draft when parent updates.
   useEffect(() => {
-    if (value === '') {
+    if (value === '' || value !== lastCommittedValueRef.current) {
       setPrevented(false);
+      lastCommittedValueRef.current = value;
     }
     if (!composingRef.current) {
       setCompositionDraft(null);
@@ -80,6 +83,7 @@ export function PaymentRemarksField({
     rawNext: string,
   ) => {
     const result = applyPaymentRemarksInput(previousValue, rawNext);
+    lastCommittedValueRef.current = result.value;
     setPrevented(result.prevented);
     if (result.value !== rawNext) {
       // Explicitly synchronize the DOM textarea when clamped back to the same React

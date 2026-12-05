@@ -314,7 +314,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                             <tr key={row.key}>
                               <td className="break-all font-mono-plex">{row.paymentId}</td>
                               <td><strong>{row.beneficiaryName}</strong><small className="block break-all">{row.taxpayerTin||'—'}</small></td>
-                              <td>{row.paymentHead}{row.economicCode&&<small className="block">{row.economicCode}</small>}</td>
+                              <td>{row.paymentHead}{row.economicCode&&<small className="block">{formatSourceHeadSection(row.economicCode, 'economic-code')}</small>}</td>
                               <td>{row.assessmentYear}</td>
                               <td className="text-right font-mono-plex">{formatCurrency(row.amountMinor / 100, language)}</td>
                               <td><div className="flex flex-wrap gap-2">
