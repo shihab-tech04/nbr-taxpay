@@ -68,7 +68,7 @@ function rpc(origin,name,a={}){
  return sql(origin==='office'?officeDb:sourceDbFor(origin),'BEGIN; SET LOCAL ROLE service_role; SELECT '+expression+'; COMMIT;');
 }
 const directMode=process.env.WS04_DIRECT_CORRECTIONS==='1';
-const captured=[],decisions=[],handlers={};let outage=null;
+const captured=[],decisions=[],handlers={};let outage=null,commandOutage=null;
 async function routedFetch(input,init){
  const url=new URL(typeof input==='string'?input:input.url);
  const origin=Object.keys(hosts).find(k=>hosts[k]===url.hostname);
@@ -80,6 +80,10 @@ async function routedFetch(input,init){
   if(outage===JSON.parse(body.eventText).sourceProject){outage=null;return new Response(JSON.stringify({error:'disposable outage'}),{status:503,headers:{'Content-Type':'application/json'}});}
  }else if(path==='/demo-story1-taxpay/corrections/office-decision'){
   assert.notEqual(origin,'office');decisions.push({origin,body});
+  if(commandOutage===JSON.parse(body.commandText).requestId){
+   commandOutage=null;
+   return new Response(JSON.stringify({error:'disposable command outage'}),{status:503,headers:{'Content-Type':'application/json'}});
+  }
  }else throw Error('Unexpected report transport '+path);
  const handler=handlers[origin+'|'+(origin==='office'?'sync':'source')];
  return handler(new Request('http://127.0.0.1'+path+url.search,init));
@@ -129,13 +133,46 @@ const keyConfig=sql(originalDb,'SELECT public.payment_v1_internal_bridge_config(
 const officeConfig=sql(officeDb,'SELECT public.payment_v1_internal_bridge_config();');
 assert.equal(keyConfig.signingKey,keys.original);assert.equal(officeConfig.signingKey,keys.original);
 const profiles={v2:{payer,recipient,outsider},original:directMode?null:{payer:profile('user1',originalDb),recipient:profile('user2',originalDb),outsider:profile('user3',originalDb)}};
-if(!directMode)assert.ok(Object.values(profiles.original).every(p=>p.capability),'Original fixture must authenticate independently');
+if(!directMode){
+ assert.ok(Object.values(profiles.original).every(p=>p.capability),'Original fixture must authenticate independently');
+ // Recreate the exact existing paired payment's saved-recipient fixture in
+ // the independent original cluster via the normal capability-bound RPCs.
+ const hash=capHash(profiles.original.payer.capability);
+ const list=sql(originalDb,'SELECT public.taxpay_guest_beneficiary_create_list('+t(hash)+','+t('WS3 Edge SQL '+randomUUID())+');');
+ assert.ok(list?.id);
+ const beneficiaries=[{tin:'222222222222',display_name:'WS3 recipient 2',tag:'clients'},{tin:'333333333333',display_name:'WS3 recipient 3',tag:'clients'}];
+ assert.equal(sql(originalDb,'SELECT public.taxpay_guest_beneficiary_add('+t(hash)+','+u(list.id)+','+j(beneficiaries)+');'),2);
+}
 for(const db of [sourceDb,officeDb])sql(db,'INSERT INTO payment_sync.demo_correction_bridge_key(singleton,signing_key) VALUES(true,'+t(keys.v2)+') ON CONFLICT(singleton) DO UPDATE SET signing_key=excluded.signing_key; SELECT true;');
 for(const origin of ['original','v2'])handlers[origin+'|source']=load(resolve('supabase/functions/demo-story1-taxpay/index.ts'),origin);
 handlers['office|sync']=load(resolve(officeRoot,'supabase/functions/payment-sync-bridge/index.ts'),'office');
 handlers['office|command']=load(resolve(officeRoot,'supabase/functions/payment-command-bridge/index.ts'),'office');
 const sourcePath='/demo-story1-taxpay/corrections';
 const fingerprint=db=>sql(db,"SELECT jsonb_build_object('count',count(*),'digest',md5(string_agg(to_jsonb(p)::text,'|' ORDER BY id))) FROM demo_payment.story_payments p;");
+const sourceSync=(db,id)=>sql(db,"SELECT jsonb_build_object('state',office_sync_state,'attempts',sync_attempts,'backoff',sync_next_at>now(),'released',sync_claim_token IS NULL,'acked',office_ack_at IS NOT NULL) FROM taxpay_guest_private.story_correction_requests WHERE id="+u(id));
+const commandState=id=>sql(officeDb,"SELECT jsonb_build_object('state',delivery_state,'attempts',attempts,'backoff',next_attempt_at>now(),'released',claim_token IS NULL) FROM payment_sync.control_outbox WHERE message_id="+u(id));
+const decisionState=(db,id)=>sql(db,"SELECT to_jsonb(review_state) FROM taxpay_guest_private.story_correction_requests WHERE id="+u(id));
+const commandRoundTrip=async(id,messageId,origin)=>{
+ const db=sourceDbFor(origin),previous=decisionState(db,id);
+ commandOutage=id;
+ const failed=await call('office','command','/payment-command-bridge',{mode:'dispatch',token:officeConfig.dispatchToken});
+ assert.equal(failed.status,200);
+ assert.equal(commandOutage,null,'The target command must actually encounter the simulated outage');
+ const first=commandState(messageId);
+ assert.deepEqual(first,{state:'FAILED',attempts:1,backoff:true,released:true});
+ assert.equal(decisionState(db,id),previous,'The unavailable source cannot acquire a decision');
+ const capturedBefore=decisions.filter(x=>JSON.parse(x.body.commandText).requestId===id);
+ assert.equal(capturedBefore.length,1);
+ sql(officeDb,"UPDATE payment_sync.control_outbox SET next_attempt_at=now()-interval '1 second' WHERE message_id="+u(messageId)+"; SELECT true;");
+ const retry=await call('office','command','/payment-command-bridge',{mode:'dispatch',token:officeConfig.dispatchToken});
+ assert.equal(retry.status,200);
+ const attempts=decisions.filter(x=>JSON.parse(x.body.commandText).requestId===id);
+ assert.equal(attempts.length,2);
+ assert.deepEqual(attempts[0],attempts[1],'Command bytes and signature must survive retries');
+ const after=commandState(messageId);
+ assert.equal(after.state,'ACKNOWLEDGED');assert.equal(after.attempts,2);assert.equal(after.released,true);
+ return attempts[1];
+};
 sql(officeDb,"INSERT INTO auth.users(id,email,email_confirmed_at,is_anonymous) VALUES("+u(admin)+",'shihabshajib01@gmail.com',now(),false) ON CONFLICT(id) DO UPDATE SET email_confirmed_at=excluded.email_confirmed_at,is_anonymous=false; SELECT true;");
 if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original','REJECT'],['v2','APPROVE'],['v2','REJECT']]){
  const laneDb=sourceDbFor(origin),otherOrigin=origin==='original'?'v2':'original',otherDb=sourceDbFor(otherOrigin);
@@ -146,15 +183,21 @@ if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original',
  payload.details.receiptReference='SIM-'+key;payload.details.receiptSnapshot.challanNo='SIM-'+key;
  const staged=sql(laneDb,'SELECT public.taxpay_demo_story1_initiate('+t(capHash(payer.capability))+','+j(payload)+');');
  assert.equal(staged.status,'SIMULATED_INITIATED');
+ const stageBefore=sql(laneDb,'SELECT to_jsonb(i) FROM demo_payment.story_payment_initiations i WHERE id='+u(staged.id));
+ assert.ok(stageBefore);
  const eventId=staged.id+':allocation:1',input={caseKind:'UNSOLICITED_PAYMENT_REPORT',eventId,requestKey:randomUUID(),reason:'Disposable v7 recipient reported unfamiliar initiated payment'};
  const wrong=await call(origin,'source',sourcePath,input,outsider.capability);assert.equal(wrong.status,403);
  outage=origin;const failed=await call(origin,'source',sourcePath,input,recipient.capability);
  assert.equal(failed.status,200);assert.equal(failed.data.data.paymentCompleted,false);assert.equal(failed.data.data.officeSyncState,'PENDING');
  const report=failed.data.data,id=report.id;
+ assert.deepEqual(sourceSync(laneDb,id),{state:'PENDING',attempts:1,backoff:true,released:true,acked:false});
+ assert.equal(sql(laneDb,'SELECT to_jsonb(demo_id) FROM taxpay_guest_private.story_correction_requests WHERE id='+u(id)),'user2');
  assert.equal(sql(officeDb,'SELECT count(*) FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),0);
  sql(laneDb,'UPDATE taxpay_guest_private.story_correction_requests SET sync_next_at=now() WHERE id='+u(id)+'; SELECT true;');
  const retried=await call(origin,'source',sourcePath,{...input,requestKey:randomUUID()},recipient.capability);
  assert.equal(retried.status,200);assert.equal(retried.data.data.id,id);assert.equal(retried.data.data.officeSyncState,'ACKNOWLEDGED');assert.equal(retried.data.data.paymentCompleted,false);
+ const sourceAfter=sourceSync(laneDb,id);
+ assert.equal(sourceAfter.attempts,2);assert.equal(sourceAfter.acked,true);assert.equal(sourceAfter.released,true);
  const events=captured.filter(x=>JSON.parse(x.eventText).requestId===id);assert.equal(events.length,2);assert.equal(events[0].eventText,events[1].eventText);
  const event=JSON.parse(events[1].eventText);
  assert.equal(event.sourceProject,origin);assert.equal(event.payload.recipientEventId,eventId);assert.equal(event.payload.recipientInitiation.state,'SIMULATED_INITIATED');assert.equal(event.payload.targetAllocationId,payload.details.allocations[0].allocationId);
@@ -174,9 +217,7 @@ if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original',
  assert.equal(replayed.messageId,queued.messageId);assert.equal(replayed.replayed,true);
  const expected=action==='APPROVE'?'APPROVED':action==='REJECT'?'REJECTED':'MAKER_ACKNOWLEDGED';
  assert.equal(queued.queued,true);
- const dispatched=await call('office','command','/payment-command-bridge',{mode:'dispatch',token:officeConfig.dispatchToken});
- assert.equal(dispatched.status,200);
- const cmd=decisions.find(x=>JSON.parse(x.body.commandText).requestId===id);
+ const cmd=await commandRoundTrip(id,queued.messageId,origin);
  assert.equal(cmd?.origin,origin);assert.equal(JSON.parse(cmd.body.commandText).sourceProject,origin);
  assert.equal(JSON.parse(cmd.body.commandText).officerRole,'SUPER_ADMIN');assert.equal(JSON.parse(cmd.body.commandText).action,action);
  const exactCommand=JSON.parse(cmd.body.commandText);
@@ -189,7 +230,10 @@ if(!directMode)for(const [origin,action] of [['original','APPROVE'],['original',
  const current=read.data.data.find(x=>x.id===id);
  assert.equal(current.reviewState,expected);assert.equal(current.paymentCompleted,false);
  const notices=await call(origin,'source',sourcePath+'/notices?limit=100&offset=0',undefined,recipient.capability);
- assert.ok(notices.data.data.items.some(x=>x.requestId===id&&x.code==='REPORT_'+expected));
+ assert.equal(notices.data.data.items.filter(x=>x.requestId===id&&x.code==='REPORT_'+expected).length,1);
+ const outsiderRead=await call(origin,'source',sourcePath+'?limit=100&offset=0',undefined,outsider.capability);
+ assert.equal(outsiderRead.status,200);assert.equal(outsiderRead.data.data.some(x=>x.id===id),false);
+ assert.deepEqual(sql(laneDb,'SELECT to_jsonb(i) FROM demo_payment.story_payment_initiations i WHERE id='+u(staged.id)),stageBefore);
  const wrongSource=await call(origin==='original'?'v2':'original','source',sourcePath+'/office-decision',cmd.body);
  assert.ok([401,403].includes(wrongSource.status));
  const wrongSourceValidSignature=await call(otherOrigin,'source',sourcePath+'/office-decision',signed(exactCommand,otherOrigin));
@@ -211,10 +255,8 @@ if(directMode){
  const officeAction=(uid,expression)=>sql(officeDb,"BEGIN; SET LOCAL ROLE authenticated; SELECT set_config('request.jwt.claim.sub',"+t(uid)+",true); SELECT "+expression+"; COMMIT;");
  const readCases=async(p)=>{const r=await call('v2','source',sourcePath+'?limit=100&offset=0',undefined,p.capability);assert.equal(r.status,200);assert.ok(Array.isArray(r.data.data));return r.data.data;};
  const readNotices=async(p)=>{const r=await call('v2','source',sourcePath+'/notices?limit=100&offset=0',undefined,p.capability);assert.equal(r.status,200);return r.data.data.items;};
- const dispatch=async(id)=>{
-  const result=await call('office','command','/payment-command-bridge',{mode:'dispatch',token:officeConfig.dispatchToken});
-  assert.equal(result.status,200);
-  const command=decisions.find(x=>JSON.parse(x.body.commandText).requestId===id);
+ const dispatch=async(id,messageId=id)=>{
+  const command=await commandRoundTrip(id,messageId,'v2');
   assert.ok(command,'Office must actually dispatch the signed command');
   assert.equal(command.origin,'v2');
   const envelope=JSON.parse(command.body.commandText);
@@ -244,13 +286,26 @@ if(directMode){
   const id=first.data.data.id;
   assert.equal(first.data.data.caseKind,'CORRECTION_REVIEW');
   assert.equal(first.data.data.officeSyncState,'PENDING');
+  assert.deepEqual(sourceSync(sourceDb,id),{state:'PENDING',attempts:1,backoff:true,released:true,acked:false});
+  assert.equal(sql(sourceDb,'SELECT to_jsonb(demo_id) FROM taxpay_guest_private.story_correction_requests WHERE id='+u(id)),'user1');
   sql(sourceDb,"UPDATE taxpay_guest_private.story_correction_requests SET sync_next_at=now() WHERE id="+u(id)+"; SELECT true;");
   const retry=await call('v2','source',sourcePath,input,payer.capability);
   assert.equal(retry.status,200);assert.equal(retry.data.data.id,id);assert.equal(retry.data.data.officeSyncState,'ACKNOWLEDGED');
+  const sourceAfter=sourceSync(sourceDb,id);
+  assert.equal(sourceAfter.attempts,2);assert.equal(sourceAfter.acked,true);assert.equal(sourceAfter.released,true);
   const events=captured.filter(x=>JSON.parse(x.eventText).requestId===id);
   assert.equal(events.length,2);assert.equal(events[0].eventText,events[1].eventText);
   const event=JSON.parse(events[1].eventText);
   assert.equal(event.sourceProject,'v2');
+  assert.equal(event.payload.originalPaymentId,payment.id);
+  assert.equal(event.payload.originalReference,snapshot.challanNo||details.receiptReference);
+  assert.equal(event.payload.targetAllocationId,input.allocationId);
+  assert.equal(event.payload.correctionChanges.proposedAY,year);
+  assert.equal(event.payload.correctionChanges.currentAY,retry.data.data.currentAY);
+  assert.equal(event.payload.mayChangeFinancialRecords,false);
+  assert.equal(createHmac('sha256',Buffer.from(keys.v2,'hex')).update(events[1].eventText).digest('hex'),events[1].signature);
+  assert.deepEqual(sql(officeDb,'SELECT inquiry_payload FROM payment_sync.correction_mirrors WHERE inquiry_id='+u(id)),event.payload);
+  assert.equal(sql(officeDb,'SELECT to_jsonb(source_project) FROM payment_sync.demo_correction_sources WHERE inquiry_id='+u(id)),'v2');
   const queue=officeAction(admin,'public.payment_v1_correction_queue_page(200,NULL,NULL)');
   const item=queue.items.find(x=>x.requestId===id);
   assert.ok(item,'Verified Super Admin sees exact ordinary request');
@@ -260,7 +315,7 @@ if(directMode){
   assert.throws(()=>officeAction(maker,decisionCall),/Verified Office Super Admin required/);
   const queued=officeAction(admin,decisionCall),repeated=officeAction(admin,decisionCall);
   assert.equal(queued.queued,true);assert.equal(repeated.messageId,queued.messageId);assert.equal(repeated.replayed,true);
-  const signed=await dispatch(id),expected=action==='APPROVE'?'APPROVED':'REJECTED';
+  const signed=await dispatch(id,queued.messageId),expected=action==='APPROVE'?'APPROVED':'REJECTED';
   assert.equal(signed.envelope.caseKind,'CORRECTION_REVIEW');assert.equal(signed.envelope.action,action);
   assert.equal(signed.replayed.reviewState,expected);
   const read=(await readCases(payer)).find(x=>x.id===id);
@@ -301,4 +356,5 @@ if(directMode){
  assert.equal((await readNotices(recipient)).some(x=>x.requestId===id),false);
  assert.deepEqual(fingerprint(sourceDb),originalSource);assert.deepEqual(fingerprint(originalDb),historicalSource);assert.deepEqual(fingerprint(officeDb),originalOffice);
  console.log('PASS direct typed Office initiation via actual Edge/SQL: exact allocation, persisted source projection, typed Office acknowledgement, owner notification, replay, account isolation and immutable financial parents');
+ console.log('PASS G05 SQL-21–25: independent source routing, both-end ACK/readback, both-direction outages/backoff, exact signed replay, unchanged financial parents and owner-bound notices');
 }
