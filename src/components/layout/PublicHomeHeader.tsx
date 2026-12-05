@@ -74,7 +74,7 @@ export function PublicHomeHeader() {
         <img src={nbrArtwork} alt="National Board of Revenue, Bangladesh — জাতীয় রাজস্ব বোর্ড, বাংলাদেশ" width={793} height={157} className="public-home-nbr-logo" />
         <span className="public-home-brand__divider" aria-hidden="true" />
         <span className="public-home-brand__copy">
-          <SiteLogo className="public-home-wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/>
+          <SiteLogo className="public-home-wordmark" alt={bn ? 'সহজকর' : 'Sohojkor'}/>
         </span>
       </a>
       <nav className="public-home-nav" aria-label={bn ? 'প্রধান নেভিগেশন' : 'Primary navigation'}>

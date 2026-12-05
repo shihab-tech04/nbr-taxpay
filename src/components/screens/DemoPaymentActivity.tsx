@@ -494,7 +494,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
        visibleRows.length===0?<TaxPayTableState>{txt('No transactions match your filters.','ফিল্টারে কোনো লেনদেন নেই।')}</TaxPayTableState>:
        <TaxPayTransactionGrid language={language} rows={visibleRows} getRowKey={tx=>tx.transactionId}
          ariaLabel={txt('Transactions','লেনদেন')} testId="signed-in-payment-activity-table"
-         mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
+         mobileTestId="signed-in-payment-activity-cards" onViewRow={tx=>setSelectedPayment(tx)}
          cells={{
            head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]} reference={tx.id}/>,
            date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{Number.isFinite(Date.parse(tx.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(tx.createdAt)):txt('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,

@@ -256,7 +256,7 @@ export function TaxPayModal({
       }
 
       if (event.key !== 'Tab' || !dialogRef.current) return;
-      const active = document.activeElement as FocusableElementLike | null;
+      const active = document.activeElement as unknown as FocusableElementLike | null;
       if (isFocusInExternalModalPopup(active)) return;
 
       const candidates = getModalFocusableElements(dialogRef.current);
