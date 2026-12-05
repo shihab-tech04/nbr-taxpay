@@ -50,6 +50,22 @@ export function applyFeedLoadFailure(prev:ReceivedPaymentFeedSnapshot|null,key:s
   };
 }
 
+export function retranslateFeedSnapshot(prev:ReceivedPaymentFeedSnapshot|null,language:'en'|'bn'):ReceivedPaymentFeedSnapshot|null{
+  if(!prev)return null;
+  const bn=language==='bn';
+  if(prev.status==='error'){
+    return {...prev,retrievalError:bn?'প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি লোড করা যায়নি।':'Could not load received payment notices.'};
+  }
+  if(prev.status==='ready'&&prev.stale){
+    return {...prev,retrievalError:bn?'প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি হালনাগাদ করা যায়নি।':'Could not refresh received payment notices.'};
+  }
+  return prev;
+}
+
+export function resolveRenderedDismissalEvents(cards:readonly ReceivedPaymentCard[],shownUnread:readonly string[]):string[]{
+  return visibleUnreadAcknowledgements([...cards],shownUnread);
+}
+
 // Explicit rollout gate: enable only with the corresponding SQL and Edge
 // version. Once enabled, never fall back to legacy ACK on a failed request.
 const independent=import.meta.env?.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
@@ -74,6 +90,7 @@ const ack=async(kind:Kind,owner:string,event:string)=>{
 export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:boolean,language:'en'|'bn'){
  const key=enabled&&owner?kind+':'+owner:'';
  const keyRef=useRef(key);keyRef.current=key;
+ const langRef=useRef(language);langRef.current=language;
  const epoch=useRef(0);
  const lock=useRef<object|null>(null);
  const [snapshot,setSnapshot]=useState<ReceivedPaymentFeedSnapshot|null>(null);
@@ -82,6 +99,10 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
  const [retryCount,setRetryCount]=useState(0);
  const current=snapshot?.key===key?snapshot:createInitialFeedSnapshot(key);
  const cards=current.status==='ready'?current.cards:[];
+ useEffect(()=>{
+  setSnapshot(prev=>retranslateFeedSnapshot(prev,language));
+  setError(prev=>prev?(language==='bn'?'বিজ্ঞপ্তি বন্ধ করা যায়নি। আবার চেষ্টা করুন।':'Could not confirm dismissal. Please retry.'):'');
+ },[language]);
  useEffect(()=>{
   epoch.current++;lock.current=null;setBusy(false);setError('');
   setSnapshot(prev=>prev?.key===key?prev:createInitialFeedSnapshot(key));
@@ -97,7 +118,7 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
       setSnapshot(applyFeedLoadSuccess(key,next));
    }catch{
     if(alive&&keyRef.current===key&&revision===epoch.current&&!lock.current)
-      setSnapshot(prev=>applyFeedLoadFailure(prev?.key===key?prev:null,key,language));
+      setSnapshot(prev=>applyFeedLoadFailure(prev?.key===key?prev:null,key,langRef.current));
    }
   };
   void refresh();
@@ -115,15 +136,14 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
    window.removeEventListener('taxpay:received-notices-changed',onChanged);
    document.removeEventListener('visibilitychange',onVisible);
   };
- },[key,kind,owner,language,retryCount]);
+ },[key,kind,owner,retryCount]);
  const retry=()=>{
-  if(!key)return;
+  if(!key||lock.current)return;
   setRetryCount(c=>c+1);
-  window.dispatchEvent(new Event('taxpay:received-notices-changed'));
  };
  const dismiss=async(shown:readonly string[])=>{
   if(!key||!owner||lock.current||!cards.length)return;
-  const events=visibleUnreadAcknowledgements(cards,shown);
+  const events=resolveRenderedDismissalEvents(cards,shown);
   if(!events.length)return;
   const operation={};lock.current=operation;epoch.current++;
   setBusy(true);setError('');
@@ -142,7 +162,7 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
     setError('');
    }
   }catch{
-   if(stillActive())setError(language==='bn'?'বিজ্ঞপ্তি বন্ধ করা যায়নি। আবার চেষ্টা করুন।':'Could not confirm dismissal. Please retry.');
+   if(stillActive())setError(langRef.current==='bn'?'বিজ্ঞপ্তি বন্ধ করা যায়নি। আবার চেষ্টা করুন।':'Could not confirm dismissal. Please retry.');
   }finally{
    if(stillActive()){lock.current=null;setBusy(false);}
   }

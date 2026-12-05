@@ -1,6 +1,8 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ArrowLeft,
+  Plus,
   Printer,
   Download,
   RotateCcw,
@@ -206,30 +208,30 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
       language={language}
     />
   ) : (
-    <div className={'receipt-view__actions no-print'+(showReceiptTransactionActions?' receipt-view__actions--transaction':'')}>
-      {!compactWalkInLayout && !showReceiptTransactionActions && onBack && <button type="button" className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
-        onClick={onBack}>{resolvedBackLabel}</button>}
-      {!showReceiptTransactionActions && onNewPayment && <button type="button"
-        className="receipt-view__action receipt-view__action--secondary receipt-view__restart"
-        onClick={onNewPayment}>{bn ? 'নতুন পেমেন্ট' : 'New payment'}</button>}
+    <div className={'receipt-view__actions receipt-view__actions--unified no-print'+(showReceiptTransactionActions?' receipt-view__actions--transaction':'')}>
+      {!compactWalkInLayout && !showReceiptTransactionActions && onBack && <button type="button" title={resolvedBackLabel} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile receipt-view__restart"
+        onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /><span className="receipt-view__action-label">{resolvedBackLabel}</span></button>}
+      {!showReceiptTransactionActions && onNewPayment && <button type="button" title={bn ? 'নতুন পেমেন্ট' : 'New payment'}
+        className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile receipt-view__restart"
+        onClick={onNewPayment}><Plus size={18} aria-hidden="true" /><span className="receipt-view__action-label">{bn ? 'নতুন পেমেন্ট' : 'New payment'}</span></button>}
       <div className="receipt-view__action-group">
         {canViewCertificate && <>
-          <button type="button" className="receipt-view__action receipt-view__action--secondary"
+          <button type="button" title={labels.export} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
             disabled={downloading} onClick={downloadCertificate}>
-            <Download size={18} aria-hidden="true" /><span>{labels.export}</span>
+            <Download size={18} aria-hidden="true" /><span className="receipt-view__action-label">{labels.export}</span>
           </button>
-          <button type="button" className="receipt-view__action receipt-view__action--secondary"
+          <button type="button" title={labels.print} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
             disabled={downloading} onClick={printDocument}>
-            <Printer size={18} aria-hidden="true"/><span>{labels.print}</span>
+            <Printer size={18} aria-hidden="true"/><span className="receipt-view__action-label">{labels.print}</span>
           </button>
         </>}
         {showReceiptTransactionActions ? <>
           <button type="button" data-testid={payAgainTestId} data-receipt-action="pay-again"
-            className="receipt-view__action receipt-view__action--secondary"
+            className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
             disabled={!onPayAgain} title={!onPayAgain ? (payAgainUnavailableReason ??
-              (bn?'মূল পেমেন্টের সম্পূর্ণ তথ্য পাওয়া যায়নি':'The complete original payment is unavailable')):undefined}
+              (bn?'মূল পেমেন্টের সম্পূর্ণ তথ্য পাওয়া যায়নি':'The complete original payment is unavailable')):labels.payAgain}
             onClick={onPayAgain}>
-            <RotateCcw size={18} aria-hidden="true"/><span>{labels.payAgain}</span>
+            <RotateCcw size={18} aria-hidden="true"/><span className="receipt-view__action-label">{labels.payAgain}</span>
           </button>
           <button type="button" data-testid="receipt-apply-correction"
             className="receipt-view__action receipt-view__action--primary"

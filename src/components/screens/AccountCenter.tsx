@@ -83,7 +83,7 @@ const I18N = {
     reviewInfo: 'Officer requested additional information', reviewClosed: 'Officer completed the review',
     correctionOfficeInitiated: 'Office initiated correction review',
     correctionMakerAcknowledged: 'Correction request acknowledged', correctionReviewerVerified: 'Correction review verified',
-    correctionApproverClosed: 'Correction review closed', correctionRejected: 'Correction request rejected',
+    correctionApproverClosed: 'Correction review closed', correctionApproved: 'Correction request approved', correctionRejected: 'Correction request rejected',
     noNotices: 'No stored draft activity for this account.', noDemoNotices: 'No notifications yet.',
     load: 'Loading private activity…', loadError: 'Could not load notifications. Try again.',
     retry: 'Retry', markRead: 'Mark all as viewed', viewed: 'Viewed', new: 'New', draft: 'Draft saved',
@@ -110,7 +110,7 @@ const I18N = {
     reviewInfo: 'কর্মকর্তা অতিরিক্ত তথ্য চেয়েছেন', reviewClosed: 'কর্মকর্তা পর্যালোচনা শেষ করেছেন',
     correctionOfficeInitiated: 'অফিস থেকে সংশোধন পর্যালোচনা শুরু হয়েছে',
     correctionMakerAcknowledged: 'সংশোধনের অনুরোধ গ্রহণ করা হয়েছে', correctionReviewerVerified: 'সংশোধন পর্যালোচনা যাচাই হয়েছে',
-    correctionApproverClosed: 'সংশোধন পর্যালোচনা শেষ হয়েছে', correctionRejected: 'সংশোধনের অনুরোধ প্রত্যাখ্যান করা হয়েছে',
+    correctionApproverClosed: 'সংশোধন পর্যালোচনা শেষ হয়েছে', correctionApproved: 'সংশোধনের অনুরোধ অনুমোদিত হয়েছে', correctionRejected: 'সংশোধনের অনুরোধ প্রত্যাখ্যান করা হয়েছে',
     noNotices: 'এই অ্যাকাউন্টে সংরক্ষিত ড্রাফটের কার্যক্রম নেই।', noDemoNotices: 'এখনো কোনো বিজ্ঞপ্তি নেই।',
     load: 'ব্যক্তিগত কার্যক্রম লোড হচ্ছে…', loadError: 'বিজ্ঞপ্তি লোড করা যায়নি। আবার চেষ্টা করুন।',
     retry: 'আবার চেষ্টা', markRead: 'সবগুলো দেখা হয়েছে', viewed: 'দেখা', new: 'নতুন', draft: 'খসড়া সংরক্ষিত',
@@ -473,6 +473,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                               CORRECTION_MAKER_ACKNOWLEDGED:t.correctionMakerAcknowledged,
                               CORRECTION_REVIEWER_VERIFIED:t.correctionReviewerVerified,
                               CORRECTION_APPROVER_CLOSED:t.correctionApproverClosed,
+                              CORRECTION_APPROVED:t.correctionApproved,
                               CORRECTION_REJECTED:t.correctionRejected
                             } as Record<string,string>)[item.message_code]??t.reviewLabel}</p>},
                             {key:'reference',header:language==='bn'?'রেফারেন্স':'Reference',renderCell:item=>{

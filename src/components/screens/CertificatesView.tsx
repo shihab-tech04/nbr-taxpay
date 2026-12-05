@@ -213,19 +213,20 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
           onClose={() => setSummaryOpen(false)}
           closeIconLabel={label('Close modal', 'বন্ধ করুন')}
           footer={
-            <div className="receipt-view__actions no-print">
+            <div className="receipt-view__actions receipt-view__actions--unified no-print">
               <div className="receipt-view__action-group">
-                <button type="button" className="receipt-view__action receipt-view__action--secondary"
+                <button type="button" title={label('Download', 'ডাউনলোড')}
+                  className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
                   disabled={!summaryReady}
                   onClick={() => downloadDisplayedCertificateSummary(selectedPreview)}>
                   <Download size={18} aria-hidden="true" />
-                  {label('Download', 'ডাউনলোড')}
+                  <span className="receipt-view__action-label">{label('Download', 'ডাউনলোড')}</span>
                 </button>
                 <button type="button" className="receipt-view__action receipt-view__action--primary"
                   disabled={!summaryReady}
                   onClick={() => window.print()}>
                   <Printer size={18} aria-hidden="true" />
-                  {label('Print summary', 'সারসংক্ষেপ প্রিন্ট')}
+                  <span>{label('Print summary', 'সারসংক্ষেপ প্রিন্ট')}</span>
                 </button>
               </div>
             </div>
