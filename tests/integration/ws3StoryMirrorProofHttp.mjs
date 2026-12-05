@@ -17,6 +17,7 @@ const secret='ws3-isolated-service-key-with-no-hosted-access';
 const isV2=process.env.WS3_TEST_TAXPAY_SOURCE==='v2';
 const testDispatchToken='isolated-demo-mirror-dispatch-token';
 const store=new Map(),keys=new Map(),office=new Map();
+const initiations=new Map();
 const authorizationSource=new Map(),authorizationOffice=new Map();
 // Disposable capabilities bind the requested actor to the same SHA-256 lookup
 // that the real hardened Edge endpoint performs. No hosted credentials.
@@ -43,13 +44,38 @@ function dataAccess(origin,name,args={},credential){
    authorizationSnapshotReads++;
    return authorizationSource.get(args.p_request)??null;
   }
+  // Match the reserved-ID lifecycle in 20261125193915: completed replay
+  // wins, then an exact staged replay, then a new initiation. No Office
+  // mirror or completed record is created by initiation alone.
+  if(name==='demo_story1_initiate'){
+   const p=JSON.parse(JSON.stringify(args.p_input));
+   assert.match(p.idempotencyKey,/^[0-9a-f-]{36}$/i);
+   assert.match(p.sessionId,/^[0-9a-f-]{36}$/i);
+   assert.equal(p.origin,'TAXPAY_UI');
+   assert.ok(Number.isSafeInteger(p.amountMinor)&&p.amountMinor>0);
+   const previous=keys.get(p.idempotencyKey);
+   const prior=previous?store.get(previous):initiations.get(p.idempotencyKey);
+   if(prior){
+    if(prior.sessionId!==p.sessionId||canonicalRecord(prior.data)!==canonicalRecord(p))
+     throw Error('IDEMPOTENCY_CONFLICT');
+    return {id:prior.id,status:prior.status,replayed:true,createdAt:prior.createdAt};
+   }
+   const row={id:randomUUID(),sessionId:p.sessionId,data:structuredClone(p),
+    status:'SIMULATED_INITIATED',createdAt:new Date().toISOString()};
+   initiations.set(p.idempotencyKey,row);
+   return {id:row.id,status:row.status,replayed:false,createdAt:row.createdAt};
+  }
   if(name==='demo_story1_submit'){
-   const p=args.p_input,previous=keys.get(p.idempotencyKey);
+   const p=JSON.parse(JSON.stringify(args.p_input)),previous=keys.get(p.idempotencyKey);
    if(previous){
     assert.deepEqual(store.get(previous).data,p,'Retry must keep exact source payload');
     return {id:previous,replayed:true};
    }
-   const id=randomUUID();
+   const reserved=initiations.get(p.idempotencyKey);
+   if(p.origin==='TAXPAY_UI'&&!reserved)throw Error('INITIATION_REQUIRED_BY_EDGE_CONTRACT');
+   if(reserved&&(reserved.sessionId!==p.sessionId||canonicalRecord(reserved.data)!==canonicalRecord(p)))
+    throw Error('IDEMPOTENCY_CONFLICT');
+   const id=reserved?.id??randomUUID();
    store.set(id,{id,sessionId:p.sessionId,data:structuredClone({...p,origin:'TAXPAY_UI'}),
     status:'SIMULATED_SUCCESS',createdAt:new Date().toISOString()});
    keys.set(p.idempotencyKey,id);
@@ -224,6 +250,17 @@ try{
  assert.equal(first.status,503);assert.equal(first.data.error,'OFFICE_SYNC_PENDING');
  assert.equal(store.size,1);assert.equal(office.size,0);
  const sourceId=[...store.keys()][0];
+ assert.equal(first.data.requestId,sourceId);
+ assert.equal(initiations.size,1);
+ assert.equal(initiations.get(payerKey).id,sourceId);
+ assert.equal(initiations.get(payerKey).status,'SIMULATED_INITIATED');
+ // A conflicting request must fail before any new completed parent/mirror.
+ for(const conflict of [{...payload,sessionId:randomUUID()},{...payload,amountMinor:5001}]){
+  const rejected=await post('TAXPAY_SQL','/demo-story1-taxpay/payments',conflict);
+  assert.equal(rejected.status,400);
+  assert.equal(rejected.data.error,'SUBMISSION_FAILED');
+  assert.equal(store.size,1);assert.equal(office.size,0);assert.equal(initiations.size,1);
+ }
  const deniedMissing=await post('OFFICE_SQL','/demo-story1-office/mirror',{id:sourceId,sessionId:payerSession});
  assert.equal(deniedMissing.status,403);
  assert.equal(deniedMissing.data.error,'MIRROR_PROOF_REQUIRED');
@@ -249,7 +286,7 @@ try{
  assert.ok(sourceReads>=2,'Office did not fetch the source with the signed proof');
  const again=await post('TAXPAY_SQL','/demo-story1-taxpay/payments',payload);
  assert.equal(again.status,200);assert.equal(again.data.id,sourceId);
- assert.equal(store.size,1);assert.equal(office.size,1);
+ assert.equal(store.size,1);assert.equal(office.size,1);assert.equal(initiations.size,1);
 
  // Pay Again is a NEW submitted SQL parent with its own idempotency key,
  // original parent retained as read-only provenance; the prefilled draft alone
@@ -269,6 +306,7 @@ try{
  assert.equal(submittedAgain.status,200);
  const newParentId=submittedAgain.data.id;
  assert.notEqual(newParentId,sourceId);
+ assert.equal(initiations.get(repeatKey).id,newParentId);
  assert.equal(office.get(newParentId).data.details.sourcePaymentId,sourceId);
  await assertSourceProvenance(newParentId,sourceId);
  assert.equal(office.get(newParentId).data.details.receiptReference,'SIM-'+repeatKey);
@@ -300,7 +338,8 @@ try{
  assert.equal(JSON.stringify(mirrored).includes('PASSPORT-UNMASKED'),false);
  const replay=await post('TAXPAY_SQL','/demo-story1-taxpay/payments',travel);
  assert.equal(replay.status,200);assert.equal(replay.data.id,submitted.data.id);
- assert.equal(office.size,3);assert.equal(store.size,3);
+ assert.equal(office.size,3);assert.equal(store.size,3);assert.equal(initiations.size,3);
+ assert.equal(initiations.get(travelKey).id,submitted.data.id);
  // Authorization-mirror proof is separate from payment proof. The real source
  // Edge and Office Edge handlers must both reject forged, expired or missing
  // evidence before accessing a privileged SQL snapshot. This test is isolated.
