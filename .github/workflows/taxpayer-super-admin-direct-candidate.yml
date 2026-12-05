@@ -8,13 +8,14 @@ on:
       - 'tests/integration/taxpayerCorrectionConcurrentReplay.mjs'
       - 'supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql'
       - 'supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql'
+      - 'scripts/ci/verify-correction-migration-lifecycle.sh'
       - '.github/workflows/taxpayer-super-admin-direct-candidate.yml'
 permissions:
   contents: read
 jobs:
   direct-taxpayer-receiver:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
@@ -27,6 +28,11 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/isolate-local-supabase.py
           supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Verify ordered clean install and predecessor upgrade (SQL-27)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci/verify-correction-migration-lifecycle.sh
       - name: Run new direct receiver contract on local source only
         run: |
           set -euo pipefail
