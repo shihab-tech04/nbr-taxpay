@@ -245,7 +245,7 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
         {searchResult && searchResult !== 'NOT_FOUND' && (
           <div className="receipt-lookup__found">
             <p className="sr-only" role="status">
-              {t('Receipt details loaded.', 'রসিদের তথ্য দেখানো হয়েছে।')}
+              {t('Payment details loaded.', 'পেমেন্টের তথ্য দেখানো হয়েছে।')}
             </p>
             <ReceiptView receipt={searchResult} embedded={embedded} certificate={certificateResult}
               transactionActions={Boolean(verifiedOwnerReceipt)}
@@ -253,7 +253,7 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
                 resetLookup();
                 setSearchedReference('');
                 // Close the public status modal before opening the approved Pay Tax flow.
-                if (embedded) navigate('landing');
+                if (embedded) navigate('home-2');
                 startPaymentReuse(repeatCopy);
               } : undefined}
               onApplyForCorrection={verifiedOwnerReceipt ? () => navigate('corrections',{

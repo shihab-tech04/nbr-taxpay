@@ -11,10 +11,15 @@ import {
 import { useTaxState } from '../../services/taxState';
 import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
+import { formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { isPaymentRemarksValid } from '../../services/challanRemarks';
+import { PaymentRemarksField } from '../ui/PaymentRemarksField';
+import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { PaymentCategory, ChallanReceipt, PaymentLineItem } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
 import { ReceiptView } from '../common/ReceiptView';
 import { TaxPayModal } from '../ui/TaxPayModal';
+import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import { DemoPaymentActivity } from './DemoPaymentActivity';
 import { PaymentFormSection, PaymentLiveSummary } from '../ui/PaymentFormLayout';
 import {useAccountIdentity} from '../../services/accountIdentity';
@@ -28,7 +33,7 @@ const COPY = {
     blocked: 'Unavailable for review', unverified: 'Under review', act: 'Act reference', legacy: 'Legacy reference', note: 'Note',
     continueAmounts: 'Continue to amounts', continueReview: 'Continue to review', back: 'Back',
     selectedHead: 'Selected head', amountBreakdown: 'Payment amount breakdown (৳)', tax: 'Tax amount (৳)', penalty: 'Penalty (৳)', surcharge: 'Surcharge (৳)', interest: 'Interest (৳)',
-    reference: 'Payment reference or assessment note (optional)', referencePlaceholder: 'e.g. Self-assessment return deposit', total: 'Total payable amount',
+    reference: 'Challan remarks (optional)', referencePlaceholder: 'e.g. Self-assessment return deposit', total: 'Total payable amount',
     payer: 'Payer', tin: 'e-TIN', headCode: 'Head code', remittance: 'Total amount', channel: 'Payment method',
     runSimulation: 'Continue payment', running: 'Processing payment…',
     complete: 'Payment record ready.', receipt: 'Payment reference:', newPayment: 'Start another payment',
@@ -42,7 +47,7 @@ const COPY = {
     blocked: 'পর্যালোচনা চলায় অনুপলব্ধ', unverified: 'পর্যালোচনাধীন', act: 'আইনের ধারা', legacy: 'পুরোনো রেফারেন্স', note: 'নোট',
     continueAmounts: 'পরিমাণে এগিয়ে যান', continueReview: 'পর্যালোচনায় এগিয়ে যান', back: 'ফিরে যান',
     selectedHead: 'নির্বাচিত খাত', amountBreakdown: 'পরিশোধের পরিমাণের বিবরণ (টাকা)', tax: 'কর (৳)', penalty: 'জরিমানা (৳)', surcharge: 'সারচার্জ (৳)', interest: 'সুদ (৳)',
-    reference: 'পেমেন্ট রেফারেন্স বা কর নির্ধারণের নোট (ঐচ্ছিক)', referencePlaceholder: 'যেমন, স্বনির্ধারণী রিটার্ন জমা', total: 'মোট প্রদেয় অর্থ',
+    reference: 'চালানের মন্তব্য (ঐচ্ছিক)', referencePlaceholder: 'যেমন, স্বনির্ধারণী রিটার্ন জমা', total: 'মোট প্রদেয় অর্থ',
     payer: 'করদাতা', tin: 'ই-টিআইএন', headCode: 'খাতের কোড', remittance: 'মোট অর্থ', channel: 'পেমেন্ট মাধ্যম',
     runSimulation: 'পেমেন্টে এগিয়ে যান', running: 'পেমেন্ট প্রক্রিয়াধীন…',
     complete: 'পেমেন্ট রেকর্ড প্রস্তুত।', receipt: 'পেমেন্ট রেফারেন্স:', newPayment: 'আরেকটি পেমেন্ট শুরু করুন',
@@ -86,17 +91,6 @@ export const PaymentWizard: React.FC = () => {
     </div>
   );
 
-  // Avoid presenting the old Ordinance payment-head code as a current Income Tax Act section.
-  // The correct current-law section depends on filing facts, not AY alone.
-  const returnLawLabel = bn
-    ? '১৭৪ — রিটার্নের সাথে কর (বিলম্বিত রিটার্ন)'
-    : '174 — Tax with return (late filing)';
-  // Display reference only. Section 173 governs on-time return payment.
-  // Filing-date applicability and the late-return calculation are not inferred from this screen.
-  const returnLawNote = bn
-    ? 'সময়মতো রিটার্নের ক্ষেত্রে ধারা ১৭৩ প্রযোজ্য; প্রযোজ্যতা যাচাই ছাড়া ধারা ১৭৪ প্রয়োগ করবেন না।'
-    : 'Section 173 applies to on-time returns; section 174 applies to late returns. Filing-date applicability is not determined here.';
-
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Initial category from params if any
@@ -115,6 +109,7 @@ export const PaymentWizard: React.FC = () => {
   const [surchargeAmount, setSurchargeAmount] = useState<number>(0);
   const [interestAmount, setInterestAmount] = useState<number>(0);
   const [note, setNote] = useState('');
+  const remarksValid = isPaymentRemarksValid(note);
 
   // Gateway
   const [paymentMethod, setPaymentMethod] = useState<'BKASH' | 'NAGAD' | 'ROCKET' | 'SONALI_E_SHEBA' | 'A_CHALLAN_CARD' | 'BEFTN_RTGS'>('BKASH');
@@ -159,7 +154,15 @@ export const PaymentWizard: React.FC = () => {
     setStep(2);
   };
 
+  const rejectInvalidRemarks = () => {
+    if (remarksValid) return false;
+    setErrorMessage('');
+    document.getElementById('wizard-payment-reference')?.focus();
+    return true;
+  };
+
   const handleStep2Next = () => {
+    if (rejectInvalidRemarks()) return;
     if (totalAmount <= 0) {
       setErrorMessage(t.positive);
       return;
@@ -169,6 +172,7 @@ export const PaymentWizard: React.FC = () => {
   };
 
   const handleExecutePayment = () => {
+    if (rejectInvalidRemarks()) { setStep(2); return; }
     setIsProcessing(true);
     setErrorMessage('');
 
@@ -199,6 +203,7 @@ export const PaymentWizard: React.FC = () => {
         taxZone: taxpayerProfile.taxZone,
         taxCircle: taxpayerProfile.taxCircle,
         isWithholding: category === 'SOURCE_TAX_DEPOSIT',
+        paymentRemarks: note || undefined,
         items: [lineItem],
         totalAmount,
         paymentMethod,
@@ -219,7 +224,9 @@ export const PaymentWizard: React.FC = () => {
             details:{payerName:taxpayerProfile.nameEn,taxpayerTin:taxpayerProfile.tin,
               assessmentYear,taxZone:taxpayerProfile.taxZone,taxCircle:taxpayerProfile.taxCircle,
               paymentMethod,paymentChannel:'NOW',receiptReference:newReceipt.challanNo,
-              lines:[lineItem],note,receiptSnapshot:newReceipt},
+              lines:[lineItem],note,
+              ...(newReceipt.paymentRemarks ? { paymentRemarks: newReceipt.paymentRemarks, challanRemarks: newReceipt.paymentRemarks } : {}),
+              receiptSnapshot:newReceipt},
           });
           receipt={...newReceipt,paymentTransactionId:ack.id};
         }
@@ -260,7 +267,7 @@ export const PaymentWizard: React.FC = () => {
           </button>
         </div>
         <TaxPayModal
-          title={bn ? 'পেমেন্ট রসিদের বিবরণ' : 'Payment receipt details'}
+          title={bn ? 'পেমেন্ট সনদ' : 'Payment certificate'}
           service="status"
           className="receipt-modal"
           footer={<></>}
@@ -382,7 +389,7 @@ export const PaymentWizard: React.FC = () => {
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-mono-plex font-bold text-taxpay-dark">
-                            {category === 'TAX_WITH_RETURN' ? (bn ? 'ধারা ১৭৩ / ১৭৪' : 's.173 / s.174') : head.economicCode}
+                            {formatSourceHeadSection(head.economicCode, 'source-section')}
                           </span>
                           <span className="font-semibold text-slate-800">
                             {bn ? head.nameBn : head.nameEn}
@@ -396,7 +403,7 @@ export const PaymentWizard: React.FC = () => {
                         </div>
                         {!bn && <div className="text-sm text-slate-500 font-bengali">{head.nameBn}</div>}
                         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                          <span>{category === 'TAX_WITH_RETURN' ? (bn ? 'প্রযোজ্য ধারা' : 'Applicable section') : (bn ? 'মূল নথির খাত-কোড' : 'Source head code')}: <strong>{category === 'TAX_WITH_RETURN' ? '173 / 174' : head.economicCode}</strong></span>
+                          <span>{bn ? 'মূল নথির খাত-কোড' : 'Source head code'}: <strong>{formatSourceHeadSection(head.economicCode, 'source-section')}</strong></span>
                         </div>
                         {head.rateNote && (
                           <div className="text-sm text-emerald-800 font-medium">
@@ -429,7 +436,7 @@ export const PaymentWizard: React.FC = () => {
               </button>
             </div>
             </div>
-            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : selectedHead?.economicCode} amount={totalAmount} />
+            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} amount={totalAmount} />
           </div>
         )}
 
@@ -437,17 +444,17 @@ export const PaymentWizard: React.FC = () => {
         {step === 2 && (
           <div className="payment-form-layout">
             <div className="payment-form-layout__sections">
-            <PaymentFormSection number={3} title={bn ? 'পরিশোধের পরিমাণ' : 'Tax amount & reference'}>
+            <PaymentFormSection number={3} title={bn ? 'পরিশোধের পরিমাণ ও মন্তব্য' : 'Tax amount & remarks'}>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
               <h3 className="font-bold text-sm uppercase tracking-wider text-taxpay-dark">
                 {t.amountBreakdown}
               </h3>
               <div data-testid="wizard-return-tax-head-inline" className="text-sm text-slate-700">
                 <strong className="font-mono-plex text-taxpay-dark">
-                  {category === 'TAX_WITH_RETURN' ? returnLawLabel : `${selectedHead?.economicCode} — ${bn ? selectedHead?.nameBn : selectedHead?.nameEn}`}
+                  {formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}
                 </strong>
                 <span className="ml-2 text-slate-600">· {t.year}: {assessmentYear}</span>
-                {category === 'TAX_WITH_RETURN' && <p className="mt-1 text-xs text-slate-600">{returnLawNote}</p>}
+                {selectedHead && <PaymentHeadLawInfo headId={selectedHead.id} sourceCode={selectedHead.economicCode} headName={bn ? selectedHead.nameBn : selectedHead.nameEn} language={language} />}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-sm">
                 <div>
@@ -502,19 +509,16 @@ export const PaymentWizard: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="wizard-payment-reference" className="block text-slate-600 text-sm font-medium mb-1">
-                  {t.reference}
-                </label>
-                <input
-                  id="wizard-payment-reference"
-                  type="text"
-                  placeholder={t.referencePlaceholder}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm rounded border border-slate-300"
-                />
-              </div>
+              <PaymentRemarksField
+                id="wizard-payment-reference"
+                validationId="wizard-payment-remarks-limit"
+                language={language}
+                value={note}
+                onChange={nextValue => { setNote(nextValue); setErrorMessage(''); }}
+                placeholder={t.referencePlaceholder}
+                rows={3}
+                variant="inline"
+              />
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                 <span className="font-bold text-sm text-slate-800">
@@ -544,7 +548,7 @@ export const PaymentWizard: React.FC = () => {
               </button>
             </div>
             </div>
-            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : selectedHead?.economicCode} amount={totalAmount} breakdown={[{label:t.tax,value:taxAmount},{label:t.penalty,value:penaltyAmount},{label:t.surcharge,value:surchargeAmount},{label:t.interest,value:interestAmount}]} />
+            <PaymentLiveSummary language={language} category={bn ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en} categoryCode={category} tin={taxpayerProfile.tin} year={assessmentYear} head={category === 'TAX_WITH_RETURN' ? undefined : formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} amount={totalAmount} breakdown={[{label:t.tax,value:taxAmount},{label:t.penalty,value:penaltyAmount},{label:t.surcharge,value:surchargeAmount},{label:t.interest,value:interestAmount}]} />
           </div>
         )}
 
@@ -555,24 +559,43 @@ export const PaymentWizard: React.FC = () => {
               <h3 className="font-serif-fraunces font-bold text-base text-slate-900 border-b border-slate-200 pb-2">
                 {t.review}
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-testid="wizard-review-taxpayer">
+                <div className="min-w-0">
                   <span className="text-slate-500 block">{t.payer}:</span>
-                  <strong className="text-slate-900">{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</strong>
+                  <strong className="text-slate-900 break-words">{bn ? taxpayerProfile.nameBn : taxpayerProfile.nameEn}</strong>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <span className="text-slate-500 block">{t.tin}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark">{taxpayerProfile.tin}</strong>
+                  <strong className="font-mono-plex text-taxpay-dark break-all">{taxpayerProfile.tin}</strong>
                 </div>
-                <div>
-                  <span className="text-slate-500 block">{t.year}:</span>
-                  <strong className="text-slate-900">{assessmentYear}</strong>
+                <div className="min-w-0">
+                  <span className="text-slate-500 block">{bn ? 'কর অঞ্চল' : 'Tax zone'}:</span>
+                  <strong className="text-slate-900 break-words" data-testid="wizard-review-zone">{taxpayerProfile.taxZone?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
-                <div>
-                  <span className="text-slate-500 block">{t.headCode}:</span>
-                  <strong className="font-mono-plex text-taxpay-dark">{category === 'TAX_WITH_RETURN' ? returnLawLabel : selectedHead?.economicCode}</strong>
+                <div className="min-w-0">
+                  <span className="text-slate-500 block">{bn ? 'কর সার্কেল' : 'Tax circle'}:</span>
+                  <strong className="text-slate-900 break-words" data-testid="wizard-review-circle">{taxpayerProfile.taxCircle?.trim() || (bn ? 'পাওয়া যায়নি' : 'Not available')}</strong>
                 </div>
               </div>
+              <div className="unified-v3-review__table-wrap overflow-x-auto">
+                <TaxPayUnifiedTable className="unified-v3-review__table" data-testid="wizard-review-payment-table" aria-label={t.review}>
+                  <thead><tr><th>{t.headCode}</th><th>{t.year}</th><th>{bn ? 'পরিমাণ' : 'Amount'}</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td className="break-words">{formatSourceHeadSection(selectedHead?.economicCode, 'source-section')} — {bn ? selectedHead?.nameBn : selectedHead?.nameEn}</td>
+                      <td>{assessmentYear}</td>
+                      <td className="text-right tabular-nums">{formatCurrency(taxAmount, language)}</td>
+                    </tr>
+                    {([ [t.penalty, penaltyAmount], [t.surcharge, surchargeAmount], [t.interest, interestAmount] ] as const).filter(([,amount])=>amount>0).map(([label,amount])=>(
+                      <tr key={label}><td>{label}</td><td>{assessmentYear}</td><td className="text-right tabular-nums">{formatCurrency(amount,language)}</td></tr>
+                    ))}
+                  </tbody>
+                </TaxPayUnifiedTable>
+              </div>
+              {note !== '' && <div className="min-w-0">
+                <span className="text-slate-500 block">{bn ? 'পেমেন্টের মন্তব্য' : 'Payment remarks'}:</span>
+                <p className="whitespace-pre-wrap break-words" data-testid="wizard-review-remarks">{note}</p>
+              </div>}
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                 <span className="font-bold text-sm text-slate-800">{t.remittance}:</span>

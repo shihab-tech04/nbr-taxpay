@@ -3,10 +3,10 @@ import { enterTaxPayService, ensureNewPaymentEntry, openLegacyTaxServiceChoice }
 
 test('an already signed-in taxpayer starts payment without a second login prompt', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
 
   // Sign-in lands in the taxpayer dashboard; the payment service chooser is on Home.
@@ -25,15 +25,15 @@ test('an already signed-in taxpayer starts payment without a second login prompt
 
   await expect(payment.locator('.taxpay-modal__step-count')).toHaveText('1/4 Steps');
   await expect(payment.getByText('Continuing with your account')).toHaveCount(0);
-  await expect(page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Login to your sohojkor account' })).toHaveCount(0);
 });
 
 test('signed-in own-tax payment uses the account TIN read-only and never carries it into someone else’s tax', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -47,8 +47,8 @@ test('signed-in own-tax payment uses the account TIN read-only and never carries
   await expect(card).toContainText('2222222222222');
   await expect(card).toContainText('01700000002');
   await expect(payment.locator('#guest-tin, #guest-phone, #guest-taxpayer-name')).toHaveCount(0);
-  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(1);
-  await expect(payment.locator('#guest-notice-ref')).toBeEditable();
+  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(0);
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
   await payment.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(payment.locator('.taxpay-modal__step-count')).toHaveText('2/4 Steps');
 
@@ -72,3 +72,46 @@ test('signed-in own-tax payment uses the account TIN read-only and never carries
   await expect(payment.locator('#signed-in-account-taxpayer-card')).toContainText('2222222222222');
   await expect(payment.locator('#guest-tin')).toHaveCount(0);
 });
+
+// Actual public hero login must not unmount its pending continuation when the
+// account identity changes. Keep the approved start/resume choice, not a second
+// sign-in/walk-in chooser. No hosted mutations: existing isolated browser suite.
+for (const language of ['en','bn'] as const) {
+  test('public Pay Tax sign-in continues without a second access chooser ('+language+')', async ({page}) => {
+    await page.goto('/?action=landing&lang='+language);
+    const active=page.getByTestId('home2-desktop-hero');
+    await active.getByRole('button',{name:language==='bn'?'আয়কর পরিশোধ করুন':'Pay Income Tax',exact:true}).click();
+    const modal=page.getByRole('dialog',{name:language==='bn'?'কর পরিশোধ':'Pay Tax',exact:true});
+    await expect(modal.locator('[data-view="entry"]')).toBeVisible();
+    const user=modal.locator('#taxpayer-login-user-id');
+    const password=modal.locator('#taxpayer-login-password');
+    await user.fill('user2');
+    await password.fill('incorrect');
+    await modal.getByTestId('taxpayer-login-submit').click();
+    await expect(modal.getByRole('alert')).toBeVisible();
+    await expect(modal.locator('[data-view="entry"]')).toBeVisible();
+    await password.fill('user2');
+    await page.evaluate(()=>{
+      const state={seen:false};
+      Object.assign(window,{__payTaxAccessRegression:state});
+      const check=()=>{if(document.querySelector('.taxpay-unified-entry__signed-in'))state.seen=true;};
+      new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+      check();
+    });
+    await modal.getByTestId('taxpayer-login-submit').click();
+    await expect(modal.locator('[data-view="payer"]')).toBeVisible({timeout:15000});
+    await expect(modal.locator('.taxpay-unified-entry__signed-in')).toHaveCount(0);
+    await expect(modal.locator('.taxpay-unified-entry__walkin')).toHaveCount(0);
+    await expect(modal.getByTestId('account-draft-entry')).toBeVisible();
+    // This suite explicitly disables Supabase; preview login does not issue a
+    // server capability in that mode. The existing fail-closed draft recovery
+    // must offer Start new without fabricating a successful catalog read.
+    const draftGate=modal.getByTestId('account-draft-entry');
+    await expect(draftGate.getByRole('alert')).toContainText(language==='bn'
+      ? 'সংরক্ষিত খসড়া লোড করা যায়নি' : 'Saved drafts could not be loaded');
+    await draftGate.getByRole('button',{name:language==='bn'?'নতুন কর পরিশোধ শুরু করুন':'Start new Tax payment',exact:true}).click();
+    await expect(modal.locator('[data-view="payment"]')).toBeVisible();
+    await expect(modal.locator('.taxpay-modal__subtitle')).toHaveText(language==='bn'?'লগইন পেমেন্ট':'Logged-in payment');
+    expect(await page.evaluate(()=> (window as unknown as {__payTaxAccessRegression:{seen:boolean}}).__payTaxAccessRegression.seen)).toBe(false);
+  });
+}

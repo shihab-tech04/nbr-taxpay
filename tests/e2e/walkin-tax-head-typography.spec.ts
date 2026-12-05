@@ -1,3 +1,4 @@
+import { expectTaxHeadSpacing } from './payment-head-spacing-assertion';
 import { expect, test } from '@playwright/test';
 
 /** Use the same supported walk-in journey as the frozen v5 acceptance tests.
@@ -5,7 +6,7 @@ import { expect, test } from '@playwright/test';
 test('approved Payment Head group typography and selection survive desktop/mobile', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const modal = page.getByRole('dialog', { name: 'Pay Tax' });
   await modal.getByRole('button', { name: 'Walk-in Payment' }).click();
 
@@ -15,7 +16,7 @@ test('approved Payment Head group typography and selection survive desktop/mobil
   await expect(modal.getByTestId('unified-taxpayer-search-result')).toBeVisible();
   await modal.getByRole('button', { name: 'Add taxpayer' }).click();
   await modal.getByRole('button', { name: 'Continue to Payment Head' }).click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Payment Head');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Payment head');
 
   const editor = modal.getByTestId('other-tax-batch');
   const catalogue = editor.getByTestId('other-tax-head-catalogue');
@@ -36,6 +37,7 @@ test('approved Payment Head group typography and selection survive desktop/mobil
       await expect(section).toHaveCSS('font-weight', '600');
     }
     await expect(editor.locator('.unified-v5-tax-head-heading')).toBeVisible();
+    await expectTaxHeadSpacing(editor);
     await expect(advanceTax).toHaveCSS('border-radius', '8px');
     await modal.screenshot({ path: `test-results/sohojkor-v5-candidate-tax-head-${width}.png`, animations: 'disabled' });
     await expect(status).toHaveCSS('font-size', '14px');
@@ -52,8 +54,38 @@ test('approved Payment Head group typography and selection survive desktop/mobil
     await advanceTax.locator('summary').click();
   }
 
+  await expect(catalogue.getByTestId('payment-head-law-info')).toHaveCount(170);
+  for (const [id,state,needle] of [
+    [56,'reference-verified','Section 99'],
+    [58,'historical-only','1 July 2026'],
+    [138,'historical-only','1 July 2022'],
+    [152,'historical-only','2022–23'],
+    [5,'unverified','Owner review required'],
+    [150,'unverified','Owner review required'],
+  ] as const){
+    const row=catalogue.locator('[data-head-row="'+id+'"]');
+    const group=row.locator('xpath=ancestor::details[1]');
+    if((await group.getAttribute('open'))===null)await group.locator('summary').click();
+    const info=row.getByTestId('payment-head-law-info');
+    await info.scrollIntoViewIfNeeded();
+    // Exercise actual keyboard focus after scrolling to the selected head.
+    await info.focus();
+    await expect(info).toBeFocused();
+    const tip=page.getByTestId('payment-head-law-tooltip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveAttribute('data-law-status',state);
+    await expect(tip).toHaveAttribute('data-law-crosswalk','unverified');
+    await expect(tip).toContainText(needle);
+    await expect(row.getByRole('checkbox')).not.toBeChecked();
+    if(id===5||id===150)await expect(row.getByRole('checkbox')).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(tip).toHaveCount(0);
+    await group.locator('summary').click();
+  }
+
   await page.setViewportSize({ width: 320, height: 900 });
   await returnGroup.locator('summary').click();
+  await expect(returnGroup.locator('[data-head-row="125"] > label')).not.toContainText(/Section 17[34]|Can be combined with other tax heads|ধারা ১৭[৩৪]|অন্যান্য কর খাতের সঙ্গে পরিশোধ করা যায়/);
   await returnGroup.getByTestId('unified-v5-return-checkbox').check();
   await expect(returnGroup.locator('.other-tax-category-trigger__selected')).toContainText('1 selected');
   const allocation = returnGroup.getByTestId('other-tax-line');

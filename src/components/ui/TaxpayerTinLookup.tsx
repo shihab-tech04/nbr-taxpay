@@ -307,6 +307,7 @@ export function TaxpayerTinLookup({
  * This card never copies a TIN or authorizes access to private records.
  */
 export interface TaxpayerTinSearchResultCardProps {
+  identityRole?: 'taxpayer' | 'facilitator';
   language: 'en' | 'bn';
   tin: string;
   name: string;
@@ -325,16 +326,16 @@ export interface TaxpayerTinSearchResultCardProps {
 
 export function TaxpayerTinSearchResultCard({
   language, tin, name, classification, duplicateMessage, classificationError, onAdd, canAdd = false, testId,
-  summaryTestId, addButtonTestId, addLabel, disabledAddLabel,
+  summaryTestId, addButtonTestId, addLabel, disabledAddLabel, identityRole = 'taxpayer',
 }: TaxpayerTinSearchResultCardProps) {
   const bn = language === 'bn';
   const [revealed, setRevealed] = useState(false);
   useEffect(() => { setRevealed(false); }, [tin]);
   const masked = maskTinForDisplay(tin);
   return <div className="taxpayer-tin-lookup__result-card unified-taxpayer-workspace__profile" data-testid={testId}
-    role="group" aria-live="polite" aria-atomic="true" aria-label={bn ? 'করদাতার অনুসন্ধান ফলাফল' : 'Taxpayer search result'}>
+    role="group" aria-live="polite" aria-atomic="true" aria-label={identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর বিবরণ' : 'Facilitator details') : (bn ? 'করদাতার অনুসন্ধান ফলাফল' : 'Taxpayer search result')}>
     <dl data-testid={summaryTestId}>
-      <div><dt>{bn ? 'করদাতার নাম' : 'Taxpayer name'}</dt><dd className="unified-v5-profile-name">
+      <div><dt>{identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর নাম' : 'Facilitator name') : (bn ? 'করদাতার নাম' : 'Taxpayer name')}</dt><dd className="unified-v5-profile-name">
         <strong>{name}</strong>{classification && <span> · {classification}</span>}
       </dd></div>
       <div><dt>{bn ? 'টিআইএন' : 'TIN'}</dt><dd className="unified-taxpayer-workspace__masked">

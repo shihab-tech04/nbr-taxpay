@@ -41,7 +41,8 @@ test('Public and Taxpayer retain Government Blue tokens; legacy Office URL retur
   expect(taxpayerTheme.toLowerCase()).toBe(guestTheme.toLowerCase());
   expect(await taxpayer.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Noto Sans');
   await page.goto('/?action=officer_home');
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.locator('.taxpay-citizen-shell')).toBeVisible();
   await expect(page.locator('.taxpay-taxpayer-reference')).toHaveCount(0);
   await expect(page.locator('header.bg-emerald-950')).toHaveCount(0);
@@ -175,8 +176,8 @@ test('taxpayer mobile header and Services menu keep desktop surface and readable
     await expect(nav.getByText('Support',{exact:true})).toHaveCount(0);
     const items = nav.locator('.citizen-dialog__link:visible');
     await expect(items).toHaveCount(10);
-    await expect(nav.getByRole('button',{name:'Travel Tax',exact:true})).toBeVisible();
-    await expect(nav.getByRole('button',{name:'Gift Tax',exact:true})).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Gift tax',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Tax Credit Certificates'})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Correction Requests'})).toHaveCount(0);
     const styles = await items.evaluateAll(buttons => buttons.map(button => {
@@ -237,10 +238,12 @@ test('taxpayer ledger table and mobile labels follow the EN/BN selector',async({
   await openSampleTaxpayer(page);
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   await rail.getByRole('button',{name:'Tax ledger'}).click();
-  await expect(page.getByRole('columnheader',{name:'Description / tax head'})).toBeVisible();
+  await page.goto('/?action=ledger&demoUser=user1&qaScenario=1&scenarioYear=2025-2026');
+  const financialTable=page.getByTestId('event-ledger-table');
+  await expect(financialTable).toBeVisible();
+  await expect(financialTable.getByRole('columnheader')).toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
   await rail.getByRole('button',{name:'বাংলা'}).click();
-  await expect(page.getByRole('columnheader',{name:'বিবরণ / কর খাত'})).toBeVisible();
-  await expect(page.getByRole('columnheader',{name:'ডেবিট (দায়)'})).toBeVisible();
+  await expect(financialTable.getByRole('columnheader')).toHaveText(['পেমেন্ট খাত','তারিখ ও সময় / করবর্ষ','সহায়তাকারী','যার জন্য পরিশোধ','অবস্থা','পরিমাণ (৳)']);
 });
 
 test('Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls', async ({page}) => {
@@ -281,7 +284,7 @@ test('Public homepage omits retired steps and FAQ but retains record search',asy
   await expect(page.locator('.citizen-hub-eyebrow')).toHaveCount(0);
   await expect(page.locator('#public-how-it-works, #public-faq')).toHaveCount(0);
   await expect(page.locator('.public-payment-path__steps li')).toHaveCount(0);
-  await expect(page.getByRole('searchbox',{name:'Search payment records by reference'})).toBeVisible();
+  await expect(page.getByRole('searchbox',{name:'Find a payment record'})).toBeVisible();
 });
 test('Public keyboard Tab order and skip link remain operable with hidden FAQ',async({page})=>{
   await page.goto('/?action=landing');

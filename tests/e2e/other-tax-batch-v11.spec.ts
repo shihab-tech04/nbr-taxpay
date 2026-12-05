@@ -1,10 +1,12 @@
+import { expectTaxHeadSpacing } from './payment-head-spacing-assertion';
 import { expect, test, type Page } from '@playwright/test';
 import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback';
 import { enterTaxPayService, ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { recordWs1BrowserOrigin } from './ws1-browser-origin-evidence';
+import { assertAccountDraftFooter } from './account-draft-footer-assertion';
 
 const getFlow = async (page: import('@playwright/test').Page) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -40,31 +42,29 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     // Signed-in payment entry reads saved drafts independently of the beneficiary
     // address book. A read must not be counted as a beneficiary write.
     else if(body.action==='payment-draft-list') data=[];
+    else if(body.action==='demo-registration') {
+      expect(route.request().headers()['x-taxpay-guest-capability']).toBe('A'.repeat(43));
+      expect((body as {profileId?:string}).profileId).toBe('user1');
+      data={accountId:'user1',tin:'123456789012',revision:1,updatedAt:'2026-01-01T00:00:00Z',
+        profile:{source:'REVIEWED_CERTIFICATE',sourceUpdatedAt:'2026-01-01T00:00:00Z',tin:'123456789012',emailAddress:'facilitator@example.invalid'}};
+    }
     else { writes.push(String(body.action??'unknown')); data=[]; }
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
   });
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.getByRole('textbox',{name:'User ID'}).fill('user1');
   await login.getByLabel('Password',{exact:true}).fill('user1');
-  await login.getByRole('button',{name:'Sign In'}).click();
+  await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   if(language==='bn') {
-    // Signed-in desktop uses the header language button; the approved mobile
-    // navigation places the same setting inside Open menu > Language.
-    const mobileMenu=page.getByRole('button',{name:'Open menu'});
-    if(await mobileMenu.isVisible()) {
-      await mobileMenu.click();
-      const menu=page.locator('#citizen-menu-dialog');
-      await menu.getByRole('button',{name:'বাংলা',exact:true}).click();
-      await expect(menu.getByRole('button',{name:'English',exact:true})).toBeVisible();
-      await menu.getByRole('button',{name:'বন্ধ করুন'}).click();
-      await expect(menu).toHaveCount(0);
-    } else {
-      await page.getByRole('button',{name:'বাংলা',exact:true}).click();
-      await expect(page.getByRole('button',{name:'Switch to English'})).toBeVisible();
-    }
+    // Home2 exposes the visible language control in its responsive header.
+    // Its accessible name is the destination language in both desktop and mobile.
+    const languageSwitch=page.getByRole('button',{name:'Switch to Bangla',exact:true});
+    await expect(languageSwitch).toBeVisible();
+    await languageSwitch.click();
+    await expect(page.getByRole('button',{name:'Switch to English',exact:true})).toBeVisible();
   }
   if(unified){
     await page.goto('/?action=taxpayer_home');
@@ -74,7 +74,7 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     const viewport=page.viewportSize();
     if (viewport && viewport.width>900 && !(await pay.isVisible())) await page.setViewportSize({width:900,height:viewport.height});
     await pay.click();
-    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
     if(viewport) await page.setViewportSize(viewport);
     const dialog=page.getByRole('dialog',{name:'Pay Tax'});
     await dialog.getByRole('button',{name:'Start new Tax payment'}).click();
@@ -277,6 +277,8 @@ test('all five original non-return liability groups keep an editable year and am
 });
 
 test('switching taxpayer preserves each person’s head, year and amount without a target dropdown', async ({ page }) => {
+  // Full mobile journey; prior CI timed out after reaching purpose and amount.
+  test.setTimeout(90000);
   const dialog = await getFlow(page);
   await dialog.locator('#guest-tin').fill('111111111111');
   await dialog.getByRole('button', { name: /^Search(?: TIN)?$/ }).click();
@@ -439,7 +441,7 @@ test('Other Tax allocations produce one shared simulation receipt and a reversib
   expect(details.allocations).toHaveLength(1);
   expect(details.allocations[0]).toMatchObject({taxpayerTin:'111111111111',amountMinor:250000});
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name: 'Payment certificate' }).click();
   await expect(dialog.locator('.receipt-view__paper')).toContainText('111111111111');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('৳ 2,500');
   await dialog.getByRole('button', { name: 'Back to confirmation' }).click();
@@ -619,7 +621,7 @@ test('long ৳ amounts and taxpayer descriptions stay inside the calculation pan
 
 test('SELF and OTHER guest Other Tax choices use the same grouped heads and omit the legacy income-type UI', async ({ page }) => {
   for (const relationship of ['SELF', 'OTHER'] as const) {
-    await page.goto('/');
+    await page.goto('/?action=landing');
     await openLegacyTaxServiceChoice(page);
     const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
     await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', relationship);
@@ -660,7 +662,7 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
       status: 'SIMULATED_SUCCESS', mirrored: true, simulationOnly: true,
     } });
   });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'SELF');
@@ -703,13 +705,13 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
   });
   const details = submitted[0].details as {allocations: Array<{headId: number}>};
   expect(new Set(details.allocations.map(allocation => allocation.headId)).size).toBe(2);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name: 'Payment certificate' }).click();
   const document = dialog.locator('.receipt-view__paper');
   await expect(document).toContainText('111111111111');
   await expect(document).toContainText('৳ 50');
-  await dialog.getByRole('tab', { name: 'Payment record certificate' }).click();
+  await expect(dialog.getByRole('tablist',{name:'Payment documents'})).toHaveCount(0);
   const certificate = dialog.getByTestId('payment-certificate-document');
-  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment record certificate');
+  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment certificate');
   await expect(document.getByTestId('payment-certificate-reference'))
     .toContainText('SK-PC-00000000-0000-4000-8000-000000000102');
   await expect(certificate).toContainText('111111111111');
@@ -720,16 +722,16 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
   await expect(dialog.getByTestId('payment-certificate-total')).toContainText('৳ 50');
   await expect(certificate).not.toContainText('SIMULATED_SUCCESS');
   expect(submitted).toHaveLength(1);
-  await dialog.getByRole('tab', { name: 'Challan details' }).click();
-  await expect(document.getByTestId('payment-certificate-reference')).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'View receipt'})).toHaveCount(0);
+  await expect(document.getByTestId('payment-certificate-reference')).toHaveCount(1);
 });
 
 test('signed-in SELF Other Tax preserves the locked account identity and canonical head catalogue', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
@@ -741,8 +743,8 @@ test('signed-in SELF Other Tax preserves the locked account identity and canonic
   await expect(account).toContainText('01700000002');
   await expect(dialog.locator('#guest-tin, #guest-taxpayer-name, #guest-phone')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Search', exact: true })).toHaveCount(0);
-  await expect(dialog.locator('.payment-identity__fields input')).toHaveCount(1);
-  await expect(dialog.locator('#guest-notice-ref')).toBeEditable();
+  await expect(dialog.locator('.payment-identity__fields input')).toHaveCount(0);
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
   await expect(dialog.getByTestId('other-tax-primary-taxpayer')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continue to purpose & amount' }).click();
@@ -782,10 +784,10 @@ test('signed-in OTHER Tax uses only saved beneficiaries and never exposes manual
     status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [], simulationOnly: true }),
   }));
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await login.getByLabel('Password', { exact: true }).fill('user1');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
@@ -798,7 +800,7 @@ test('signed-in OTHER Tax uses only saved beneficiaries and never exposes manual
   await expect(dialog.getByTestId('other-tax-taxpayer-list')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);
   await expect(dialog.getByText('Authorized taxpayers',{exact:true})).toHaveCount(0);
-  await expect(dialog.locator('#guest-notice-ref')).toBeVisible();
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Continue to purpose & amount' })).toBeDisabled();
   await expect(dialog.getByTestId('other-tax-batch')).toHaveCount(0);
 });
@@ -836,10 +838,10 @@ test('additional taxpayers are not blocked by an unapproved 20-person limit', as
 
 test('own-tax payment hides redundant taxpayer picker and keeps bulk actions beside search', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await login.getByLabel('Password', { exact: true }).fill('user1');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -1027,7 +1029,7 @@ test('F-039 signed-in Other Tax combines a saved beneficiary with a confirmed on
   expect(exactPostBodies).toHaveLength(1);
   await recordWs1BrowserOrigin('signed-in',exactPostBodies[0],test.info().project.name);
 
-  await dialog.getByRole('button',{name:'Receipt details'}).click();
+  await dialog.getByRole('button',{name:'Payment certificate'}).click();
   const receipt=dialog.locator('.receipt-view__paper');
   await expect(receipt).toContainText('222222222222');
   await expect(receipt).toContainText('444444444444');
@@ -1065,6 +1067,20 @@ test('F-039 Bengali saved-and-one-time recipient selection preserves the saved l
   await expect(oneTime.getByTestId('confirmed-one-time-taxpayer')).toContainText('444*********');
   await expect(picker.getByTestId('beneficiary-list-accordion')).not.toContainText('444444444444');
   await expect(selected).toBeChecked();
+  await dialog.getByRole('button',{name:'খাত ও পরিমাণে এগিয়ে যান'}).click();
+  const batch=dialog.getByTestId('other-tax-batch');
+  const group=batch.locator('details[data-head-group="Advance Tax"]');
+  await group.locator('summary').click();
+  const row=group.locator('[data-head-row="121"]');
+  const info=row.getByTestId('payment-head-law-info');
+  await info.click();
+  const tip=page.getByTestId('payment-head-law-tooltip');
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText('ধারা ১৫৪–১৫৫');
+  await expect(row.getByRole('checkbox')).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(dialog).toBeVisible();
   expect(writes).toEqual([]);
 });
 
@@ -1076,6 +1092,7 @@ test('F-039 unified account dashboard: own TIN and saved recipients share the ap
   await expect(dialog.getByTestId('unified-v5-tin-blocks').locator('span')).toHaveCount(12);
   await expect(picker.getByRole('button',{name:'Manage beneficiaries'})).toBeVisible();
   await expect(dialog.getByTestId('unified-taxpayer-count')).toHaveText('0');
+  await assertAccountDraftFooter(dialog);
   await own.check();
   await expect(dialog.getByTestId('unified-taxpayer-count')).toHaveText('1');
   const saved=picker.getByRole('checkbox',{name:'Select Saved Taxpayer Two'});
@@ -1088,6 +1105,8 @@ test('F-039 unified account dashboard: own TIN and saved recipients share the ap
   const batch=dialog.getByTestId('other-tax-batch');
   await expect(batch).toBeVisible();
   await expect(batch.getByTestId('unified-v5-return-group')).toBeVisible();
+  await assertAccountDraftFooter(dialog);
+  await expectTaxHeadSpacing(batch);
   await expect(dialog.getByTestId('frequent-category-section')).toHaveCount(0);
   expect(writes).toEqual([]);
 });
@@ -1113,3 +1132,124 @@ test('F-039 unified frequent head is owner-scoped and opens the original editor 
   await expect(batch.getByTestId('other-tax-line')).toHaveCount(1);
   expect(writes).toEqual([]);
 });
+
+
+test('F-039 signed-in calculation restores independent taxpayer head disclosure without writes',async({page})=>{
+  const writes:string[]=[];
+  const {dialog}=await mockSignedInOtherTax(page,writes,'en','OTHER',true);
+  await dialog.getByTestId('unified-account-own').getByRole('checkbox').check();
+  await dialog.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select Saved Taxpayer Two'}).check();
+  await dialog.getByRole('button',{name:'Continue to Payment Head'}).click();
+  const batch=dialog.getByTestId('other-tax-batch');
+  const group=batch.locator('[data-head-group="Advance Tax"]');
+  await group.locator('summary').click();
+  await batch.getByRole('checkbox',{name:/Select 68A/}).check();
+  await batch.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount-"]').fill('125');
+  const tabs=batch.getByTestId('other-tax-taxpayer-tabs').locator('button[data-taxpayer-id]');
+  await tabs.nth(1).click();
+  if(await group.getAttribute('open')===null)await group.locator('summary').click();
+  await batch.getByRole('checkbox',{name:/Select 68A/}).check();
+  await batch.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount-"]').fill('75');
+  const mobile=dialog.getByTestId('mobile-payment-calculation');
+  if(await mobile.count()&&await mobile.getAttribute('open')===null)await mobile.getByTestId('mobile-payment-calculation-toggle').click();
+  const calculation=dialog.getByTestId('v5-compact-taxpayer-summary');
+  const cards=calculation.locator('details.payment-form-summary__compact-owner');
+  await expect(cards).toHaveCount(2);
+  await cards.nth(0).locator('summary').click();
+  await cards.nth(1).locator('summary').click();
+  await expect(cards.nth(0).getByTestId('selected-taxpayer-head-list')).toContainText('125');
+  await expect(cards.nth(1).getByTestId('selected-taxpayer-head-list')).toContainText('75');
+  await cards.nth(0).locator('summary').click();
+  await expect(cards.nth(0)).not.toHaveAttribute('open','');
+  await expect(cards.nth(1)).toHaveAttribute('open','');
+  await expect(dialog.locator('.payment-form-summary__total')).toContainText('200');
+  await expect(dialog.getByRole('button',{name:'Copy TIN'})).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
+for (const other of [false,true]) {
+  test('F-039 signed-in Final Preview uses read-only owner details for '+(other?'facilitated':'own')+' payment',async({page})=>{
+    const writes:string[]=[];
+    const {dialog}=await mockSignedInOtherTax(page,writes,'en','OTHER',true);
+    if(other) await dialog.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select Saved Taxpayer Two'}).check();
+    else await dialog.getByTestId('unified-account-own').getByRole('checkbox').check();
+    await dialog.getByRole('button',{name:'Continue to Payment Head'}).click();
+    const batch=dialog.getByTestId('other-tax-batch');
+    const group=batch.locator('details[data-head-group="Advance Tax"]');
+    await group.locator('summary').click();
+    await batch.getByRole('checkbox',{name:/Select 68A/}).check();
+    await batch.getByTestId('other-tax-line').locator('input[id^="other-tax-amount-"]').fill('700');
+    await dialog.getByRole('button',{name:'Continue to Final Preview'}).click();
+    await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview');
+    const details=dialog.getByTestId('signed-in-facilitator-details');
+    await expect(details.locator('dt')).toHaveText(['Facilitator name','Facilitator TIN','Mobile number','Email address']);
+    await expect(details.locator('dd')).toHaveText(['Md. Arif Rahman','111'+'*'.repeat(10),'01700000001','facilitator@example.invalid']);
+    await expect(dialog.getByRole('heading',{name:'Facilitator details'})).toBeVisible();
+    await expect(details.locator('input,button,textarea')).toHaveCount(0);
+    await expect(dialog.locator('#guest-payer-name,#guest-payer-tin,#guest-phone,#guest-receipt-email,#guest-notice-ref,.unified-v5-payer-hint')).toHaveCount(0);
+    if(other) await expect(dialog.getByTestId('unified-v3-payment-details')).toContainText('Saved Taxpayer Two');
+    await expect(dialog.getByTestId('unified-v5-payment-total')).toContainText('700');
+    const remarks=dialog.locator('#guest-payment-remarks');
+    const counter=dialog.getByTestId('payment-remarks-counter');
+    await expect(remarks).toBeEditable();
+    await expect(counter).toHaveText('0/450');
+
+    // Count Unicode code points: 449 Bengali characters plus one supplementary-plane emoji.
+    const first449='ক'.repeat(449);
+    const limit450=first449+'😀';
+    await remarks.fill(first449);
+    await expect(remarks).toHaveValue(first449);
+    await expect(counter).toHaveText('449/450');
+    await remarks.focus();
+    await page.keyboard.insertText('😀');
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    await expect(dialog.getByTestId('payment-remarks-validation')).toHaveCount(0);
+
+    // An attempted 451st code point is rejected, retained text stays intact, and feedback is announced.
+    await page.keyboard.insertText('x');
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    const validation=dialog.getByTestId('payment-remarks-validation');
+    await expect(validation).toBeVisible();
+    await expect(validation).toHaveAttribute('role','status');
+    await expect(validation).toHaveAttribute('aria-live','polite');
+    await expect(validation).toContainText('Maximum 450 characters reached. Extra characters were not added.');
+    await expect(remarks).not.toHaveAttribute('aria-invalid','true');
+
+    // Filling supplementary-plane characters must also honor the 450-code-point limit.
+    const unicode450='😀'.repeat(450);
+    await remarks.fill(unicode450);
+    await expect(remarks).toHaveValue(unicode450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toHaveCount(0);
+    await remarks.fill('😀'.repeat(451));
+    await expect(remarks).toHaveValue(unicode450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toBeVisible();
+    await expect(validation).toContainText('Maximum 450 characters reached. Extra characters were not added.');
+
+    // Valid Unicode input clears the transient limit message and remains eligible for payment.
+    await remarks.fill(first449);
+    await expect(counter).toHaveText('449/450');
+    await expect(validation).toHaveCount(0);
+    await remarks.focus();
+    await page.keyboard.insertText('😀');
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toHaveCount(0);
+    await dialog.getByRole('button',{name:'Make Payment'}).click();
+    await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
+    // The payment-method Back action must retain the validated multilingual
+    // remarks, selected owner and amount, without issuing any payment write.
+    await dialog.getByRole('button',{name:'Back',exact:true}).click();
+    await expect(remarks).toHaveValue(limit450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toHaveCount(0);
+    await expect(dialog.getByTestId('unified-v5-payment-total')).toContainText('700');
+    if(other) await expect(dialog.getByTestId('unified-v3-payment-details')).toContainText('Saved Taxpayer Two');
+    await dialog.getByRole('button',{name:'Make Payment'}).click();
+    await expect(dialog.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+}

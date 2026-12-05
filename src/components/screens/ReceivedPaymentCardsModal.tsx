@@ -1,0 +1,150 @@
+import {useLayoutEffect,useRef,useState,useEffect} from 'react';
+import {TaxPayModal} from '../ui/TaxPayModal';
+import {ReceiptView} from '../common/ReceiptView';
+import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
+import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
+import {formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
+import {canViewPaymentCertificate,isValidLocalSampleCertificateModel,type PaymentCertificateModel} from '../../services/paymentCertificateModel';
+import type {ReceivedPaymentCard} from '../../services/receivedPaymentNotificationCards';
+import type {ChallanReceipt} from '../../types/tax';
+import type {StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
+import {assertRecipientCertificateScope} from '../../services/receivedPaymentCertificateScope';
+import {assertReceivedPaymentSampleCertificateScope,type ReceivedPaymentSampleCertificate} from '../../services/receivedPaymentSampleCertificate';
+import {receivedPaymentNoticePresentation} from '../../services/receivedPaymentNoticePresentation';
+import {V11_PAYMENT_OPTIONS} from '../../data/v11PaymentOptions';
+import {formatSourceHeadSection} from '../../data/v11SourceHeads';
+
+type Props={
+  language:'en'|'bn';
+  cards:readonly ReceivedPaymentCard[];
+  certificateAudience:'auth'|'preview';
+  onDismiss:(shown:readonly string[])=>void;
+  busy?:boolean;
+  externalError?:string;
+  /** Authenticated results must be server-authorized. Preview samples are built
+   * locally only from the current capability-scoped notice rows. */
+  loadRecipientCertificate:(card:ReceivedPaymentCard)=>Promise<ChallanReceipt|ReceivedPaymentSampleCertificate|null>;
+  onReport:(row:StoredReceivedPaymentNotice)=>void;
+  onCorrection:(row:StoredReceivedPaymentNotice)=>void;
+};
+
+/** Shared list-to-certificate UI. Mount with an owner-specific key, using the
+ * complete scoped feed and the existing authorized report/correction handlers.
+ * No account/SQL access or notice acknowledgement is invented by this view. */
+export function ReceivedPaymentCardsModal({language,cards,certificateAudience,onDismiss,loadRecipientCertificate,onReport,onCorrection,busy=false,externalError=''}:Props){
+  const bn=language==='bn';
+  const tr=(en:string,translated:string)=>bn?translated:en;
+  const [active,setActive]=useState<ReceivedPaymentCard|null>(null);
+  const [receipt,setReceipt]=useState<ChallanReceipt|null>(null);
+  const [certificateModel,setCertificateModel]=useState<PaymentCertificateModel|null>(null);
+  const [loading,setLoading]=useState(false);
+  const [unavailable,setUnavailable]=useState(false);
+  const [error,setError]=useState('');
+  const [caseTarget,setCaseTarget]=useState<{card:ReceivedPaymentCard;kind:'report'|'correction'}|null>(null);
+  const [caseEventId,setCaseEventId]=useState('');
+  const dispatchCase=(row:StoredReceivedPaymentNotice,kind:'report'|'correction')=>{
+    if(busy)return;
+    if(kind==='report')onReport(row);else onCorrection(row);
+  };
+  const caseHead=(row:StoredReceivedPaymentNotice)=>{
+    const head=row.headId&&/^\d+$/.test(row.headId)?V11_PAYMENT_OPTIONS.find(option=>String(option.id)===row.headId):undefined;
+    return head&&(head.category===row.serviceCode||row.serviceCode==='OTHER_TAX_PAYMENT')
+      ?formatSourceHeadSection(head.economicCode,'source-section')+' — '+(bn?head.nameBn:head.nameEn)
+      :tr('Payment head unavailable','পেমেন্ট খাত পাওয়া যায়নি')+' · '+recordedActivityCategoryLabel(row.serviceCode,language);
+  };
+  const chooseCase=(card:ReceivedPaymentCard,kind:'report'|'correction')=>{
+    if(!active)scroll.current=list.current?.closest<HTMLElement>('.taxpay-modal__body')?.scrollTop??scroll.current;
+    if(card.rows.length===1){dispatchCase(card.rows[0],kind);return;}
+    setCaseEventId('');setCaseTarget({card,kind});
+  };
+  const shownUnread=useRef<readonly string[]>([]);
+  useLayoutEffect(()=>{
+    if(!active&&!caseTarget)shownUnread.current=cards.flatMap(card=>card.unreadEventIds);
+  },[cards,active,caseTarget]);
+  const request=useRef(0);
+  const list=useRef<HTMLDivElement>(null);
+  const content=useRef<HTMLDivElement>(null);
+  const scroll=useRef(0);
+  const triggerId=useRef<string|null>(null);
+  const triggers=useRef(new Map<string,HTMLButtonElement>());
+  useEffect(()=>()=>{request.current++;},[]);
+  useLayoutEffect(()=>{
+    const body=(active?content.current:list.current)?.closest<HTMLElement>('.taxpay-modal__body');
+    if(body)body.scrollTop=active?0:scroll.current;
+    if(!active&&triggerId.current)triggers.current.get(triggerId.current)?.focus({preventScroll:true});
+  },[active,caseTarget]);
+  const back=()=>{
+    request.current++;setActive(null);setReceipt(null);setCertificateModel(null);setLoading(false);setUnavailable(false);setError('');
+  };
+  const open=async(card:ReceivedPaymentCard)=>{
+    if(busy)return;
+    const revision=++request.current;
+    scroll.current=list.current?.closest<HTMLElement>('.taxpay-modal__body')?.scrollTop??scroll.current;
+    setActive(card);setReceipt(null);setCertificateModel(null);setLoading(true);setUnavailable(false);setError('');
+    try{
+      const loaded=await loadRecipientCertificate(card);
+      if(loaded===null){if(revision===request.current)setUnavailable(true);return;}
+      const sample='receipt' in loaded&&'model' in loaded;
+      const next=sample?loaded.receipt:loaded;
+      if(sample){
+        assertReceivedPaymentSampleCertificateScope(loaded.profileId,card,loaded);
+        if(!isValidLocalSampleCertificateModel(loaded.model))throw Error('Invalid sample certificate model');
+      }else{
+        // A receipt for a different parent or payer-wide total is never shown.
+        // Authenticated resolvers still enforce recipient authorization server-side.
+        assertRecipientCertificateScope(card,next,certificateAudience==='auth');
+        if(!canViewPaymentCertificate(next))throw Error('Recipient certificate is not verified');
+      }
+      if(revision===request.current){setReceipt(next);setCertificateModel(sample?loaded.model:null);}
+    }catch{
+      if(revision===request.current)setError(tr('The certificate could not be verified. Please retry.','সনদ যাচাই করা যায়নি। আবার চেষ্টা করুন।'));
+    }finally{if(revision===request.current)setLoading(false);}
+  };
+  if(!cards.length&&!active)return null;
+  const count=new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(cards.length);
+  const title=cards.every(card=>card.completed)
+    ?cards.length===1?tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')
+      :tr(count+' payments have been made on your behalf.','আপনার পক্ষ থেকে '+count+'টি পেমেন্ট করা হয়েছে।')
+    :cards.length===1&&cards[0].rows.every(row=>row.paymentStatus==='SIMULATED_INITIATED')?tr('A payment has been initiated on your behalf','আপনার পক্ষ থেকে একটি পেমেন্ট শুরু হয়েছে')
+      :tr(count+(cards.length===1?' received payment record':' received payment records'),'প্রাপ্ত পেমেন্ট রেকর্ড '+count+'টি');
+  const category=(card:ReceivedPaymentCard)=>card.serviceCodes.map(service=>recordedActivityCategoryLabel(service,language)).join(', ');
+  return <TaxPayModal title={caseTarget?tr(caseTarget.kind==='report'?'Report payment':'Apply for correction',caseTarget.kind==='report'?'পেমেন্ট রিপোর্ট করুন':'সংশোধনের আবেদন'):active?category(active):title} className={active&&receipt&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal received-payment-cards-modal'}
+    onClose={()=>{if(!busy){const shown=shownUnread.current;onDismiss(shown);setCaseTarget(null);back();}}} onBack={caseTarget?()=>setCaseTarget(null):active?back:undefined} backLabel={tr('Back','ফিরে যান')}
+    closeIconLabel={tr('Close modal','বন্ধ করুন')} hideFooter={caseTarget?false:!active||(!receipt&&!unavailable)} footer={caseTarget?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>setCaseTarget(null)}>{tr('Cancel','বাতিল করুন')}</button><button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy||!caseEventId} onClick={()=>{const row=caseTarget.card.rows.find(row=>row.eventId===caseEventId);if(row)dispatchCase(row,caseTarget.kind);}}>{tr('Continue','চালিয়ে যান')}</button></div>:unavailable&&active?<div className="flex w-full flex-wrap items-center justify-between gap-2"><button type="button" disabled={busy} className="receipt-view__action receipt-view__action--secondary" onClick={()=>chooseCase(active,'report')}>{tr('Report payment','পেমেন্ট রিপোর্ট করুন')}</button><button type="button" disabled={busy} className="receipt-view__action receipt-view__action--primary" onClick={()=>chooseCase(active,'correction')}>{tr('Apply for correction','সংশোধনের আবেদন')}</button></div>:<></>}>
+    {externalError&&<p role="alert" className="text-sm text-taxpay-error">{externalError}</p>}
+    {busy&&<p role="status">{tr('Confirming dismissal…','নিশ্চিত করা হচ্ছে…')}</p>}
+     {caseTarget?<fieldset className="space-y-3" data-testid="received-payment-case-target"><legend className="mb-3 font-semibold">{tr('Select the payment item for this request','এই অনুরোধের জন্য পেমেন্ট আইটেম নির্বাচন করুন')}</legend>{caseTarget.card.rows.map(row=><label key={row.eventId} data-recipient-event-id={row.eventId} className="flex cursor-pointer items-start gap-3 rounded-lg border border-taxpay-border p-3"><input type="radio" name="received-payment-case-target" checked={caseEventId===row.eventId} onChange={()=>setCaseEventId(row.eventId)}/><span className="min-w-0 flex-1 space-y-1 text-sm"><span className="block font-medium">{caseHead(row)}</span><span className="block">{row.assessmentYear} · {receivedPaymentNoticePresentation(row,language).amount}</span></span></label>)}</fieldset>:!active?<div ref={list} className="grid gap-2" data-testid="received-payment-card-list">
+      <div className="space-y-0.5">
+        <p className="text-sm text-taxpay-muted">{tr('Review your received payments below.','নিচে আপনার প্রাপ্ত পেমেন্ট দেখুন।')}</p>
+        <p className="text-xs text-taxpay-muted">{tr('Recorded payments do not confirm Treasury settlement or tax credit.','নথিভুক্ত পেমেন্ট ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত করে না।')}</p>
+      </div>
+      {cards.map(card=><article key={card.paymentId} className="flex flex-col gap-1 rounded-xl border border-taxpay-border p-2.5 sm:px-3 sm:py-2" data-testid="received-payment-card" data-payment-id={card.paymentId}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-sm font-semibold leading-snug text-taxpay-text sm:text-[15px]">{category(card)}</h3>
+          <strong className="text-base tabular-nums leading-snug text-taxpay-primary">{formatRecipientCompletedMinor(card.amountMinor,language)}</strong>
+        </div>
+        <dl className="grid grid-cols-1 gap-1 text-sm sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-4 sm:gap-y-0.5">
+          <div className="sm:flex sm:items-baseline sm:gap-1.5"><dt className="text-taxpay-muted">{tr('Facilitated by','যার মাধ্যমে পরিশোধ করা হয়েছে')}</dt>
+            <dd className="break-words font-medium">{card.payerName??tr('Not available','পাওয়া যায়নি')}</dd></div>
+          {card.assessmentYears.length>0&&<div className="sm:flex sm:items-baseline sm:gap-1.5"><dt className="text-taxpay-muted">{tr('Assessment year','করবর্ষ')}</dt><dd>{card.assessmentYears.join(', ')}</dd></div>}
+        </dl>
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-taxpay-muted">
+          <time dateTime={card.createdAt}>{new Date(card.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>
+          {!card.completed&&<span>{tr('Recorded — settlement not confirmed','নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়')}</span>}
+          <span data-testid="received-payment-card-item-count">{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(card.rows.length)}{bn?'টি কর আইটেম':card.rows.length===1?' tax item':' tax items'}</span>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-taxpay-border pt-1.5">
+          <button type="button" className="receipt-view__action receipt-view__action--secondary" disabled={busy} onClick={()=>chooseCase(card,'report')}>{tr('Report payment','পেমেন্ট রিপোর্ট করুন')}</button>
+          <button type="button" className="receipt-view__action receipt-view__action--primary" disabled={busy} ref={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}} onClick={()=>{triggerId.current=card.paymentId;void open(card);}}>{tr('View certificate','সনদ দেখুন')}</button>
+        </div>
+      </article>)}
+    </div>:<div ref={content}>
+      {loading&&<p role="status">{tr('Verifying certificate…','সনদ যাচাই করা হচ্ছে…')}</p>}
+      {error&&<div role="alert" className="space-y-3"><p>{error}</p><button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={()=>void open(active)}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>}
+      {unavailable&&<div className="space-y-3" data-testid="received-payment-certificate-unavailable"><p role="status">{tr('A certificate is not available for this recorded payment. Review the verified payment details below.','এই নথিভুক্ত পেমেন্টের সনদ পাওয়া যাচ্ছে না। যাচাইকৃত পেমেন্টের বিবরণ দেখুন।')}</p>{active.rows.map(row=><div key={row.eventId} data-recipient-event-id={row.eventId} className="rounded-lg border border-taxpay-border p-3"><ReceivedPaymentNoticeDetails notice={row} language={language}/></div>)}</div>}
+      {receipt&&!caseTarget&&<ReceiptView receipt={receipt} embedded certificate accountRecordView
+        certificateModelOverride={certificateModel??undefined}
+        receivedNotificationActions={{onReport:()=>chooseCase(active,'report'),onCorrection:()=>chooseCase(active,'correction')}}/>}
+    </div>}
+  </TaxPayModal>;
+}

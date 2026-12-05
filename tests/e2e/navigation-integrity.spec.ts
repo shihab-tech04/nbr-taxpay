@@ -2,9 +2,10 @@ import { setWorkspaceLanguage } from './workspace-language';
 import {expect, test} from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { openTravelTaxFromBanner } from './public-travel-tax-entry';
+import {openPublicInformationFromDefaultHome} from './public-default-shell';
 
 test('public header, user-guide topics, footer links, language and browser history reach their intended destinations', async ({page}) => {
-  await page.goto('/?action=landing');
+  await openPublicInformationFromDefaultHome(page);
   if(page.viewportSize()!.width<=900){
     await page.getByRole('button',{name:'Open menu'}).click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Help'}).click();
@@ -48,7 +49,7 @@ test('public header, user-guide topics, footer links, language and browser histo
 });
 
 test('public footer utility links open their actual destinations without copying the top navigation', async ({page}) => {
-  await page.goto('/?action=landing&lang=en');
+  await openPublicInformationFromDefaultHome(page);
   const footer = page.getByRole('contentinfo',{name:'Sohojkor footer'});
   const revealMobileFooterLinks = async () => {
     if(page.viewportSize()!.width<=900){
@@ -72,7 +73,8 @@ test('public footer utility links open their actual destinations without copying
 test('public payment and receipt actions reach their dedicated flows', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/?action=landing');
-  const search=page.getByRole('searchbox',{name:'Search payment records by reference'});
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  const search=page.getByTestId('home2-root').getByRole('searchbox',{name:'Find a payment record'});
   await expect(search).toBeVisible();
   await search.fill('NO-SUCH-REFERENCE-98765');
   await search.press('Enter');
@@ -84,7 +86,7 @@ test('public payment and receipt actions reach their dedicated flows', async ({p
   const services=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(services).toBeVisible();
   await enterTaxPayService(services, 'TAX_WITH_RETURN');
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=user_guide/);
   await expect(services.locator('.taxpay-modal__step-count')).toHaveText('1/4 Steps');
   await expect(services.locator('.payment-form-section')).toHaveCount(1);
   await page.goto('/?action=landing');
@@ -101,7 +103,8 @@ test('public payment and receipt actions reach their dedicated flows', async ({p
   await expect(page).toHaveURL(/action=verify/);
   await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
   await receiptDialog.getByRole('button',{name:'Close modal'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('legacy tracking links retain the sample Transactions workspace without separate lookup', async ({page}) => {
@@ -201,7 +204,7 @@ test('taxpayer desktop rail keeps compact primary navigation and its menu routes
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   const pay=rail.getByRole('button',{name:'Pay Tax menu'});
   await expect(pay).toBeVisible();
-  await expect(pay).toContainText('Pay Tax');
+  await expect(pay).toContainText('Pay tax');
   await expect(page.locator('.citizen-pay')).toBeHidden();
   await expect(rail.getByRole('button',{name:'Overview',exact:true})).toHaveCSS('font-size','16px');
   await expect(rail.getByRole('button',{name:'Overview',exact:true})).toHaveCSS('min-height','44px');
@@ -230,7 +233,7 @@ test('taxpayer desktop rail keeps compact primary navigation and its menu routes
   await expect(rail.getByRole('button',{name:'Payment services',exact:true})).toHaveCount(0);
   await expect(rail.getByRole('button',{name:'Payment guide',exact:true})).toHaveCount(0);
   await pay.click();
-  await rail.getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+  await rail.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'Pay Tax'})).toBeVisible();
 });
 
@@ -241,16 +244,19 @@ test('desktop sidebar Pay Tax action opens service choice then the embedded paym
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   await rail.getByRole('button',{name:'Pay Tax menu'}).click();
-   await rail.getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+   await rail.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   const services=page.getByRole('dialog',{name:'Pay Tax'});
   await enterTaxPayService(services, 'TAX_WITH_RETURN');
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(services.locator('.payment-form-section')).toHaveCount(1);
   await expect(services.locator('.taxpay-modal__step-count')).toHaveText('1/4 Steps');
-  await expect(rail).toBeVisible();
+  // The rail remains mounted underneath the modal, not focusable in it.
+  const backgroundRail=page.locator('.taxpayer-reference-rail');
+  await expect(backgroundRail).toBeVisible();
+  await expect(rail).toHaveCount(0);
   // The existing sidebar Pay action stays mounted beneath the modal.
   // Its global floating duplicate remains hidden by the approved desktop CSS.
-  await expect(rail.locator('.taxpayer-reference-main-action')).toBeVisible();
+  await expect(backgroundRail.locator('.taxpayer-reference-main-action')).toBeVisible();
   await expect(page.locator('.citizen-pay')).toBeHidden();
 });
 
@@ -278,7 +284,7 @@ test('taxpayer mobile menu and payment action link to the correct routes in both
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Tax Ledger'}).click();
   await expect(page).toHaveURL(/action=ledger/);
   await page.getByRole('button',{name:'Pay — select payment type'}).click();
-  await page.getByRole('menuitem',{name:'Pay Tax',exact:true}).click();
+  await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   const services=page.getByRole('dialog',{name:'Pay Tax'});
   await enterTaxPayService(services, 'TAX_WITH_RETURN');
   // Payment services remain reachable through the Pay action without adding duplicate menu items.
@@ -298,15 +304,15 @@ test('taxpayer mobile menu matches the compact desktop destinations and keeps ex
   await page.goto('/?action=taxpayer_home');
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   const destinations=[
-    ['Overview','taxpayer_home'],['Activity','history'],['Tax Ledger','ledger'],
+    ['Overview','taxpayer_home'],['Activity','history'],['Tax ledger','ledger'],
     ['Notifications','account_notifications'],['Profile','account_profile']
   ] as const;
   for(const [label,route] of destinations){
     await page.getByRole('button',{name:'Open menu'}).first().click();
     const dialog=page.getByRole('dialog',{name:'Services & menu'});
     await expect(dialog.locator('.citizen-dialog__link:visible')).toHaveCount(10);
-    await expect(dialog.getByRole('button',{name:'Travel Tax',exact:true})).toBeVisible();
-    await expect(dialog.getByRole('button',{name:'Gift Tax',exact:true})).toBeVisible();
+    await expect(dialog.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
+    await expect(dialog.getByRole('button',{name:'Gift tax',exact:true})).toBeVisible();
     await expect(dialog.getByRole('button',{name:'Tax Credit Certificates'})).toBeVisible();
     await expect(dialog.getByRole('button',{name:'Correction Requests'})).toHaveCount(0);
     await expect(dialog.getByRole('button',{name:'Beneficiaries'})).toBeVisible();
@@ -321,13 +327,14 @@ test('taxpayer mobile menu matches the compact desktop destinations and keeps ex
   const dialog=page.getByRole('dialog',{name:'Services & menu'});
   await expect(dialog.locator('.citizen-dialog__account button').last()).toHaveText('Exit workspace');
   await dialog.getByRole('button',{name:'Exit workspace'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('unknown destination falls back to Home without leaving an incorrect URL',async({page})=>{
   await page.goto('/?action=missing_destination');
-  await expect(page.locator('#public-home-title')).toBeVisible();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
 });
 
 test('a sample taxpayer preview restores only its own browser-history entry',async({page})=>{
@@ -349,8 +356,8 @@ test('TaxPay rejects Office Management destinations at every direct route entry'
     'incident_investigation','offline_evidence','audit_trail','intelligence','monitoring'];
   for(const route of routes){
     await page.goto('/?action='+route);
-    await expect(page).toHaveURL(/action=landing(?:&|$)/);
-    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page).toHaveURL(/action=home-2(?:&|$)/);
+    await expect(page.getByTestId('home2-root')).toBeVisible();
     await expect(page.locator('header.bg-emerald-950')).toHaveCount(0);
     await expect(page.getByRole('heading',{name:'Officer review inbox'})).toHaveCount(0);
   }
@@ -365,22 +372,17 @@ test('Taxpayer receipt inspection is modal, preserves its deep link and returns 
   await expect(page).toHaveURL(/action=history/);
   if(page.viewportSize()!.width >= 1440){
     await expect(page.getByRole('complementary',{name:'Taxpayer desktop navigation'})).toBeVisible();
-    await page.getByRole('button',{name:'View',exact:true}).first().click();
-  } else {
-    await page.getByRole('button',{name:'View details'}).first().click();
   }
+  const row=page.locator('tr[data-clickable-row="true"]:visible,.taxpay-mobile-table-card[role="button"]:visible').first();
+  await expect(row).toBeVisible();
+  await row.click();
   await expect(page).toHaveURL(/action=payment_details&returnTo=history/);
   await expect(page.getByRole('dialog',{name:'Payment receipt details'}).locator('.receipt-view--embedded')).toBeVisible();
   await expect(page).toHaveURL(/demoReceipt=rcpt-101/);
   await page.reload();
   const modal = page.getByRole('dialog',{name:'Payment receipt details'});
   await expect(modal.locator('.receipt-view--embedded')).toContainText('AC-2025-09-DEMO-REF-001');
-  if(page.viewportSize()!.width<=900) {
-    await expect(page.locator('.citizen-header')).toBeVisible();
-    await expect(page.locator('.public-home-header')).toBeHidden();
-  } else {
-    await expect(page.locator('.public-home-header')).toBeVisible();
-  }
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await modal.getByRole('button',{name:'Close modal'}).click();
   await expect(page).toHaveURL(/action=history/);
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();

@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {AccountCenter} from './AccountCenter';
+import {PreviewCorrectionNotifications} from './PreviewCorrectionNotifications';
 import { SessionPaymentNotifications } from './SessionPaymentNotifications';
-import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import {getStoryNotices,getStorySessionPayments} from '../../services/simulatedPaymentStory';
 import {formatSimulatedAmount,getDemoStoryPaymentHistory} from '../../services/simulatedPaymentsApi';
 import {reconcileDemoSimulationActivity,type DemoSimulationActivity} from '../../services/demoSimulationActivity';
@@ -298,16 +298,16 @@ export const NotificationsView:React.FC=()=>{
            </div>}
          ]}/>}
     </section>
-    <ReceivedPaymentNoticeRegister profileId={previewAccount.id} language={language}/>
+    <PreviewCorrectionNotifications/>
     <SessionPaymentNotifications language={language}/>
   </main>;
   // Keep the existing pre-payment account entry; successful guest payments
   // use their own session-scoped SQL notification feed without logging in.
   const hasGuestPayment=guestNotices.length>0 || (()=>{try{return sessionStorage.getItem('taxpay-guest-story-payment')==='true';}catch{return false;}})();
   if(!authenticatedUser&&!hasGuestPayment)return <main className="mx-auto max-w-4xl space-y-3 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
-    <h1 className="text-2xl font-bold text-taxpay-text">{label('Sign in to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে সাইন ইন করুন')}</h1>
-    <p className="text-sm text-taxpay-muted">{label('Sign in with your assigned account to view notifications.','বিজ্ঞপ্তি দেখতে নির্ধারিত অ্যাকাউন্টে সাইন ইন করুন।')}</p>
-    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{label('Open sign-in','সাইন ইন খুলুন')}</button>
+    <h1 className="text-2xl font-bold text-taxpay-text">{label('Login to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে লগইন করুন')}</h1>
+    <p className="text-sm text-taxpay-muted">{label('Login with your assigned account to view notifications.','বিজ্ঞপ্তি দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
+    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{label('Login','লগইন')}</button>
   </main>;
   if(!authenticatedUser)return <main className="mx-auto max-w-4xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}/>
@@ -329,19 +329,11 @@ export const NotificationsView:React.FC=()=>{
   // authenticated owner-only SQL query, so never block that private inbox.
   if(privateMode&&!id){
     if(!bindingReady)return <main className="mx-auto max-w-4xl p-6"><h1 className="text-xl font-semibold">Protected notifications</h1><p role="status">{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</p></main>;
-    return <React.Fragment>
-      <AccountCenter page="notifications"/>
-      {authenticatedUser&&import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED==='true'&&
-        <div className="mx-auto max-w-4xl pb-12" lang={language}>
-          <ReceivedPaymentNoticeRegister authOwnerUid={authenticatedUser.id} language={language}/>
-        </div>}
-    </React.Fragment>;
+    return <AccountCenter page="notifications"/>;
   }
   if(!id)return <AccountCenter page="notifications"/>;
   return <main className="mx-auto max-w-4xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}/>
-    {authenticatedUser&&import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED==='true'&&
-      <ReceivedPaymentNoticeRegister authOwnerUid={authenticatedUser.id} language={language}/>}
     <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-live="polite">
       {loading||noticeOwner!==id?<p role="status">{label('Loading…','লোড হচ্ছে…')}</p>:error?<p role="alert">{error}</p>:
         !privateNotices.length?<p className="text-taxpay-muted">{label('No notifications yet.','এখনো কোনো বিজ্ঞপ্তি নেই।')}</p>:

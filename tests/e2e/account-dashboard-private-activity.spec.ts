@@ -67,6 +67,11 @@ async function mockPrivateAccount(page:Page,profile:'user1'|'user2'|null,display
       expect(ownerFromToken()).toBe(owner.id);
       return json(currentOwner);
     }
+    if(url.pathname==='/rest/v1/rpc/taxpay_claim_office_initiated_corrections'&&request.method()==='POST'){
+      expect(ownerFromToken()).toBe(owner.id);
+      expect(request.postDataJSON()).toEqual({p_limit:20});
+      return json(0);
+    }
     if(url.pathname==='/rest/v1/rpc/sim_my_taxpayer_profile'&&request.method()==='POST'){
       expect(ownerFromToken()).toBe(owner.id);
       return profile?json(profile):json({code:'42501',message:'No approved synthetic profile binding'},403);
@@ -212,7 +217,7 @@ test('verified profile shows owner-scoped activity, linked scenario allocations 
   await expect(page.getByRole('button',{name:'Review payment options'})).toHaveCount(0);
   await expect(dashboard).toContainText('Private dashboard owner');
   await expect(dashboard).toContainText('linked scenario profile user2 · Meghna Trading Ltd.');
-  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Saved Drafts');
+  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Saved drafts');
   // A beneficiary-only account has received activity but no payer-owned
   // category chart. Showing one here would incorrectly claim spending.
   await expect(dashboard.getByTestId('account-payment-category-breakdown')).toHaveCount(0);
@@ -275,19 +280,29 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   await page.goto('/?action=ledger');
   const ledger=page.getByTestId('event-tax-ledger');
   await expect(ledger).toBeVisible();
+  const financial=ledger.getByTestId('financial-ledger-table');
+  await expect(financial.locator('tbody tr')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Simulation only',exact:true})).toHaveCount(0);
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  const lifecycle=ledger.getByTestId('event-ledger-table');
+  await expect(lifecycle).toHaveCount(1);
   await ledger.getByRole('button',{name:'Filter',exact:true}).click();
   const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
   await years.selectOption('2026-27');
-  await expect(ledger.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/}).first().click();
+  await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
+  await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 65.50');
   await page.getByRole('dialog').getByRole('button',{name:'Close modal'}).click();
   await years.selectOption('2025-26');
-  await expect(ledger.locator('tbody tr')).toHaveCount(1);
-  await ledger.getByRole('button',{name:/Payment record present/}).first().click();
+  await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
+  await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 34.50');
   await expect(page.getByTestId('tax-event-details')).not.toContainText('৳ 65.50');
   await expect(ledger).not.toContainText('৳ 164.50');
+  await expect(ledger).not.toContainText('৳ 64.50');
+  const detail=page.getByTestId('tax-event-details');
+  await expect(detail.getByText('Credit (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('—');
+  await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('Not available');
 });
 
 test('completed summary and amounts count only successful payer records in the selected year',async({page})=>{
@@ -316,7 +331,7 @@ test('completed summary and amounts count only successful payer records in the s
   await page.goto('/?action=taxpayer_home');
   const dashboard=page.getByTestId('account-workflow-summary');
   const completed=dashboard.getByTestId('account-dashboard-status-summary')
-    .getByText('Completed Payments',{exact:true}).locator('..');
+    .getByText('Completed payments',{exact:true}).locator('..');
   await expect(completed.locator('p').nth(1)).toHaveText('1');
   await dashboard.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-26');
   await expect(completed.locator('p').nth(1)).toHaveText('2');
@@ -338,7 +353,7 @@ test('beneficiary-only signed-in dashboard does not present payments made by som
   const dashboard=page.getByTestId('account-workflow-summary');
   await dashboard.getByRole('combobox',{name:'Assessment year'}).selectOption('2026-27');
   const completed=dashboard.getByTestId('account-dashboard-status-summary')
-    .getByText('Completed Payments',{exact:true}).locator('..');
+    .getByText('Completed payments',{exact:true}).locator('..');
   await expect(completed.locator('p').nth(1)).toHaveText('0');
   const totals=dashboard.getByTestId('dashboard-payment-role-totals');
   await expect(totals.getByTestId('dashboard-payer-total')).toHaveText('—');
@@ -441,7 +456,7 @@ test('linked empty account shows verified no-data guidance without fictional amo
   await expect(dashboard.getByTestId('account-payment-category-breakdown')).toHaveCount(0);
   await expect(dashboard.getByTestId('account-beneficiary-spending')).toHaveCount(0);
   await expect(dashboard.getByRole('list',{name:'Recent scenario transactions'})).toHaveCount(0);
-  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Completed Payments');
+  await expect(dashboard.getByTestId('account-dashboard-status-summary')).toContainText('Completed payments');
   await expect(dashboard.getByTestId('account-dashboard-status-summary').locator('article').first())
     .toContainText('0');
   await expect(dashboard.getByText(/৳/)).toHaveCount(0);
@@ -460,7 +475,7 @@ test('recent-activity filter preserves yearly owner totals and supplies bilingua
   const filter=account.getByTestId('dashboard-recent-service-filter');
   await expect(filter).toBeVisible();
   const parentCount=account.getByTestId('account-dashboard-status-summary');
-  await expect(parentCount).toContainText('Completed Payments');
+  await expect(parentCount).toContainText('Completed payments');
   const list=account.getByTestId('dashboard-recent-activity-list');
   await expect(list.getByRole('listitem')).toHaveCount(1);
   await expect(list).toContainText('SIM-PAY-OWNER-2026');
@@ -583,7 +598,7 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   const nav=page.getByRole('navigation',{name:'Mobile primary navigation'});
   const pay=page.getByRole('button',{name:'Pay — select payment type'});
   await expect(nav).toBeVisible();
-  for(const name of ['Overview','Activity','Tax Ledger']){
+  for(const name of ['Overview','Activity','Tax ledger']){
     await expect(nav.getByRole('button',{name,exact:true})).toBeVisible();
   }
   await expect(pay).toBeVisible();
@@ -630,9 +645,9 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   const pay=page.getByRole('button',{name:'Pay — select payment type'});
   await pay.click();
   const menu=page.getByRole('menu',{name:'Payment options'});
-  const payTax=menu.getByRole('menuitem',{name:'Pay Tax'});
-  const travel=menu.getByRole('menuitem',{name:'Travel Tax'});
-  const gift=menu.getByRole('menuitem',{name:'Gift Tax'});
+  const payTax=menu.getByRole('menuitem',{name:'Pay Income Tax'});
+  const travel=menu.getByRole('menuitem',{name:'Travel tax'});
+  const gift=menu.getByRole('menuitem',{name:'Gift tax'});
   await expect(menu.getByRole('menuitem')).toHaveCount(3);
   await expect(payTax).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -655,7 +670,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   const banglaPay=page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন'});
   await banglaPay.click();
   const banglaMenu=page.getByRole('menu',{name:'পরিশোধের ধরন'});
-  await expect(banglaMenu.getByRole('menuitem',{name:'কর পরিশোধ'})).toBeFocused();
+  await expect(banglaMenu.getByRole('menuitem',{name:'আয়কর পরিশোধ করুন'})).toBeFocused();
   await expect(banglaMenu.getByRole('menuitem')).toHaveCount(3);
   await page.keyboard.press('ArrowDown');
   await expect(banglaMenu.getByRole('menuitem',{name:'ভ্রমণ কর'})).toBeFocused();
@@ -675,7 +690,7 @@ test('F-099 correction shortcuts focus the embedded register and recover to the 
   const correction=page.locator('#dashboard-correction-requests');
   await expect(correction).toBeVisible();
   const correctionCard=account.getByTestId('account-dashboard-status-summary').locator('article').nth(2);
-  await expect(correctionCard).toContainText('Correction Requests');
+  await expect(correctionCard).toContainText('Correction requests');
   await correctionCard.getByRole('button',{name:'Open records'}).click();
   await expect(correction).toBeFocused();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -703,7 +718,7 @@ test('F-099 correction status-card fallback works without embedded register in E
   await expect(page).toHaveURL(/action=corrections(?:&|$)/);
 });
 
-test('F-122 signed-in Sohojkor logo returns to the private dashboard instead of public landing EN/BN',async({page})=>{
+test('F-122 revised: signed-in Sohojkor logo returns to Homepage 2, Dashboard restores private overview EN/BN',async({page})=>{
   await page.setViewportSize({width:375,height:812});
   await mockPrivateAccount(page,'user1');
   for(const language of ['en','bn'] as const){
@@ -711,6 +726,11 @@ test('F-122 signed-in Sohojkor logo returns to the private dashboard instead of 
     const brand=page.getByRole('button',{name:language==='bn'?'সহজকর মূল পাতা':'Sohojkor home'});
     await expect(brand).toBeVisible();
     await brand.click();
+    await expect(page).toHaveURL(/action=home-2(?:&|$)/);
+    const home2=page.getByTestId('home2-root');
+    await expect(home2).toBeVisible();
+    await expect(page.getByTestId('account-workflow-summary')).toHaveCount(0);
+    await home2.getByRole('banner').getByRole('button',{name:language==='bn'?'ড্যাশবোর্ড':'Dashboard',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home(?:&|$)/);
     await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
     await expect(page.getByRole('navigation',{name:language==='bn'?'মোবাইল প্রধান নেভিগেশন':'Mobile primary navigation'})).toBeVisible();
@@ -719,18 +739,23 @@ test('F-122 signed-in Sohojkor logo returns to the private dashboard instead of 
     document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
-test('F-122 signed-in public desktop wordmark opens private dashboard, preserving modifier-click target and guest-independent routing',async({page})=>{
+test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserving modifier-click target and Dashboard access',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
   await mockPrivateAccount(page,'user1');
   for(const language of ['en','bn'] as const){
-    await page.goto('/?action=landing&lang='+language);
+    await page.goto('/?action=user_guide&lang='+language);
     const desktop=page.locator('.taxpay-public-desktop-navigation');
     const brand=desktop.locator('.public-home-brand');
     await expect(brand).toBeVisible();
     const href=await brand.getAttribute('href');
-    expect(href).toContain('action=taxpayer_home');
+    expect(href).toContain('action=home-2');
     if(language==='bn')expect(href).toContain('lang=bn');
     await brand.click();
+    await expect(page).toHaveURL(/action=home-2(?:&|$)/);
+    const home2=page.getByTestId('home2-root');
+    await expect(home2).toBeVisible();
+    await expect(page.getByTestId('account-workflow-summary')).toHaveCount(0);
+    await home2.getByRole('banner').getByRole('button',{name:language==='bn'?'ড্যাশবোর্ড':'Dashboard',exact:true}).click();
     await expect(page).toHaveURL(/action=taxpayer_home(?:&|$)/);
     await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
   }
@@ -798,7 +823,7 @@ test('Phase 8 logged-in main content uses available width capped at 1300px above
   // Signing in does not constrain the already approved public home.
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/?action=landing&lang=bn');
-  await expect(page.locator('.public-benefits__item')).toHaveCount(6);
+  await expect(page.locator('[data-benefit]')).toHaveCount(7);
   await expect(page.locator('.taxpay-citizen-shell')).not.toHaveClass(/taxpay-authenticated-content/);
   await expect(page.locator('main#main-content')).toHaveClass(/public-information-main/);
 });
@@ -832,4 +857,71 @@ test('malformed successful SQL history is an explicit retry error, not an invent
   await expect(activity.getByRole('button',{name:'Retry'})).toBeVisible();
   await expect(activity.getByText('No transactions yet.')).toHaveCount(0);
   await expect(page.getByTestId('history-route-recovery')).toHaveCount(0);
+});
+
+test('WS03 TL-28 ledger delayed data, API error, network failure, retry and refresh remain fail closed',async({page})=>{
+  // Existing disposable private-account transport only. Never contact hosted services.
+  test.setTimeout(90_000);
+  await mockPrivateAccount(page,'user2');
+  let mode:'delay'|'api-error'|'network-error'|'ready'='delay';
+  let release!:()=>void;
+  const hold=new Promise<void>(resolve=>{release=resolve});
+  await page.route(supabaseUrl+'/rest/v1/rpc/sim_my_payment_history',async route=>{
+    if(mode==='delay')await hold;
+    if(mode==='api-error')return route.fulfill({status:503,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({message:'Controlled test-only history failure'})});
+    if(mode==='network-error')return route.abort('failed');
+    return route.fallback();
+  });
+  await page.goto('/?action=ledger',{waitUntil:'domcontentloaded'});
+  await expect(page.getByText('Loading recorded events…',{exact:true})).toBeVisible();
+  await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
+  mode='api-error';release();
+  const error=page.getByRole('alert').filter({hasText:'Unable to verify this account’s event history.'});
+  await expect(error).toBeVisible();
+  await expect(page.getByRole('button',{name:'Export ledger data'})).toBeDisabled();
+  await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
+  // The previous error can still be rendered immediately after clicking Retry.
+  // Hold the new requests until the loading state is actually committed.
+  let releaseNetwork!:()=>void;
+  const networkHold=new Promise<void>(resolve=>{releaseNetwork=resolve});
+  let networkFailures=0;
+  await page.route(supabaseUrl+'/rest/v1/rpc/sim_my_payment_history',async route=>{
+    if(mode!=='network-error')return route.fallback();
+    await networkHold;
+    networkFailures++;
+    return route.abort('failed');
+  });
+  mode='network-error';await error.getByRole('button',{name:'Retry',exact:true}).click();
+  await expect(page.getByText('Loading recorded events…',{exact:true})).toBeVisible();
+  await expect(error).toHaveCount(0);
+  releaseNetwork();
+  await expect.poll(()=>networkFailures).toBeGreaterThanOrEqual(2);
+  await expect(error).toBeVisible();
+  await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
+  mode='ready';await error.getByRole('button',{name:'Retry',exact:true}).click();
+  const ledger=page.getByTestId('event-tax-ledger');
+  await expect(ledger).toBeVisible();
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  const life=ledger.getByTestId('event-ledger-table');
+  await expect(life.locator('tbody tr')).toHaveCount(2);
+  const visibleRows=ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+  await expect(visibleRows).toHaveCount(2);
+  for(const row of await visibleRows.all()){
+    await row.click();
+    const detail=page.getByTestId('tax-event-details');
+    await expect(detail.getByText('Credit (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('—');
+    await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('Not available');
+    await page.keyboard.press('Escape');
+  }
+  await expect(life).not.toContainText('৳ 64.50');
+  await expect(life).not.toContainText('৳ 164.50');
+  await page.goto('/?action=history');
+  await expect(page.getByTestId('signed-in-payment-activity')).toBeVisible();
+  await page.goto('/?action=ledger');
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
+  await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
+  await expect(life.locator('tbody tr')).toHaveCount(2);
 });

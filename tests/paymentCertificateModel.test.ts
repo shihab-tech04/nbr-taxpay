@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ChallanReceipt } from '../src/types/tax';
-import { buildPaymentCertificateModel, canViewPaymentCertificate } from '../src/services/paymentCertificateModel';
+import { INITIAL_RECEIPTS } from '../src/data/mockData';
+import { buildPaymentCertificateModel, canViewPaymentCertificate, formatCertificateLineReferences } from '../src/services/paymentCertificateModel';
 
 const parentId = '3f3a5de8-1f5b-45a4-8a76-87c53e72c001';
 const baseReceipt: ChallanReceipt = {
@@ -163,6 +164,59 @@ test('Travel Tax certificate keeps one parent and itemized passenger, route, pas
   assert.equal(model.paymentReference.includes('SIM'), false);
 });
 
+test('disconnected Travel Tax result opens its certificate only for a matching completed local token', () => {
+  const previous = process.env.VITE_SUPABASE_DISABLED;
+  process.env.VITE_SUPABASE_DISABLED = 'true';
+  const nonce = '0df47460-115d-4b25-a6d7-78d9f09a20cc';
+  const token = 'SIM-TOKEN-' + nonce;
+  const localReceipt: ChallanReceipt = {
+    ...baseReceipt,
+    id: 'rcpt-trv-' + nonce,
+    paymentTransactionId: token,
+    tokenNumber: token,
+    challanNo: 'SIM-' + nonce,
+    paymentCategory: 'TRAVEL_TAX',
+    payerName: 'SAMPLE FIRST',
+    payerTin: 'NON-TIN-PASSENGER',
+    taxpayerTin: undefined,
+    taxpayerName: undefined,
+    isRepresentativePayment: false,
+    totalAmount: 1000,
+    gatewayTransactionId: 'SIM-TXN-' + nonce,
+    travelDetails: {
+      mode: 'LAND',
+      departurePort: 'Benapole',
+      destination: 'India',
+      travelDate: '2026-11-20',
+      economicCode: '1-1111-0000-1551',
+      passengers: [{ name: 'SAMPLE FIRST', passportMasked: '••••3456', nationality: 'BD',
+        country: 'Bangladesh', ageBand: 'ADULT', age: 32, amount: 1000 }],
+    },
+    items: [{ headId: 155, economicCode: '1-1111-0000-1551',
+      headNameEn: 'Travel tax — SAMPLE FIRST', taxAmount: 1000, penaltyAmount: 0,
+      surchargeAmount: 0, interestAmount: 0, totalAmount: 1000 }],
+  };
+  try {
+    const model = buildPaymentCertificateModel(localReceipt);
+    assert.ok(model);
+    assert.equal(model.localPreview, true);
+    assert.equal(model.certificateReference, 'SAMPLE-PC-' + token);
+    assert.equal(model.lines[0].recipientName, 'SAMPLE FIRST');
+    assert.equal(model.lines[0].passportMasked, '••••3456');
+    assert.equal(canViewPaymentCertificate(localReceipt), true);
+
+    assert.equal(buildPaymentCertificateModel({ ...localReceipt,
+      paymentTransactionId: 'SIM-TOKEN-123' }), null);
+    assert.equal(buildPaymentCertificateModel({ ...localReceipt,
+      gatewayTransactionId: 'SIM-TXN-123' }), null);
+    assert.equal(buildPaymentCertificateModel({ ...localReceipt,
+      paymentTransactionId: 'another-local-reference' }), null);
+  } finally {
+    if (previous === undefined) delete process.env.VITE_SUPABASE_DISABLED;
+    else process.env.VITE_SUPABASE_DISABLED = previous;
+  }
+});
+
 
 
 test('Travel Tax certificate refuses plaintext passports and unknown nationality without leaking identity',()=>{
@@ -260,6 +314,148 @@ test('saved payment certificate action is offered only for a completed, reconcil
   assert.equal(canViewPaymentCertificate({ ...baseReceipt, totalAmount: 49 }), false);
 });
 
+ test('public example certificates preserve fictional amounts without granting server verification or accepting copied sample identities', () => {
+  const sample=INITIAL_RECEIPTS[0];
+  const model=buildPaymentCertificateModel(sample);
+  assert.ok(model);
+  assert.equal(model.localPreview,true);
+  assert.equal(model.certificateReference,'SAMPLE-PC-'+sample.id);
+  assert.equal(model.paymentReference,sample.challanNo);
+  assert.equal(model.totalMinor,Math.round(sample.totalAmount*100));
+  assert.equal(canViewPaymentCertificate(sample),true);
+  assert.equal(canViewPaymentCertificate({...sample}),false);
+  assert.equal(buildPaymentCertificateModel({...sample}),null);
+});
+
+test('certificate line references keep accounting codes distinct from catalogue source sections across desktop/mobile', () => {
+  const unmatched = buildPaymentCertificateModel(baseReceipt);
+  assert.ok(unmatched);
+  assert.deepEqual(
+    formatCertificateLineReferences(unmatched.lines[0], 'en'),
+    ['Economic code: 1-1001-0000-1201'],
+  );
+
+  const catalogueReceipt: ChallanReceipt = {
+    ...baseReceipt,
+    items: [{
+      headId: 47,
+      economicCode: '1-1141-0025-0407',
+      headNameEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+      taxAmount: 0,
+      penaltyAmount: 50,
+      surchargeAmount: 0,
+      interestAmount: 0,
+      totalAmount: 50,
+    }],
+  };
+  const model = buildPaymentCertificateModel(catalogueReceipt);
+  assert.ok(model);
+  assert.deepEqual(
+    formatCertificateLineReferences(model.lines[0], 'en'),
+    ['Section 129', 'Economic code: 1-1141-0025-0407'],
+  );
+  assert.deepEqual(
+    formatCertificateLineReferences(model.lines[0], 'bn'),
+    ['Section 129', 'অর্থনৈতিক কোড: 1-1141-0025-0407'],
+  );
+
+  // Ambiguous catalogue codes and float artifacts stored in economicCode are never promoted to "Sec." or "Economic code".
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '64' }, 'en'), ['64']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '102' }, 'en'), ['102']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '135' }, 'en'), ['135']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50A' }, 'en'), ['50A']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50.0' }, 'en'), ['50.0']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: 'SRO214' }, 'en'), ['SRO214']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '1144102' }, 'en'), ['Economic code: 1144102']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '1144102' }, 'bn'), ['অর্থনৈতিক কোড: 1144102']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: 'UNKNOWN-999' }, 'en'), ['UNKNOWN-999']);
+  assert.deepEqual(
+    formatCertificateLineReferences({ economicCode: '1-1141-0015-0201', sectionReference: '74' }, 'en'),
+    ['Sec. 74', 'Economic code: 1-1141-0015-0201'],
+  );
+
+  // Matching text alone without matching headId must never infer a sectionReference.
+  const mismatchedHeadIdReceipt: ChallanReceipt = {
+    ...catalogueReceipt,
+    items: [{ ...catalogueReceipt.items[0], headId: 99999 }],
+  };
+  const mismatchedModel = buildPaymentCertificateModel(mismatchedHeadIdReceipt);
+  assert.ok(mismatchedModel);
+  assert.equal(mismatchedModel.lines[0].sectionReference, undefined);
+  assert.deepEqual(
+    formatCertificateLineReferences(mismatchedModel.lines[0], 'en'),
+    ['Economic code: 1-1141-0025-0407'],
+  );
+
+  // Unknown numeric/alphanumeric codes and SROs stored in economicCode are preserved without inventing Sec.
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '99999' }, 'en'), ['99999']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '123ABC' }, 'en'), ['123ABC']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '74' }, 'en'), ['74']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '50' }, 'en'), ['50']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '51' }, 'en'), ['51']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '57' }, 'en'), ['57']);
+  assert.deepEqual(formatCertificateLineReferences({ economicCode: '52AA(1)(1)' }, 'en'), ['52AA(1)(1)']);
+});
+
+test('combined certificate never infers sectionReference from text-only or non-unique allocation matches', () => {
+  const combinedReceipt: ChallanReceipt = {
+    ...baseReceipt,
+    paymentCategory: 'OTHER_TAX_PAYMENT',
+    assessmentYear: '2026-27',
+    totalAmount: 100,
+    items: [
+      {
+        headId: 47,
+        economicCode: '1-1141-0025-0407',
+        headNameEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        taxAmount: 50, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 50,
+      },
+      {
+        headId: 47,
+        economicCode: '1-1141-0025-0407',
+        headNameEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        taxAmount: 50, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 50,
+      },
+    ],
+    allocationItems: [
+      {
+        taxpayerName: 'Recipient One',
+        taxpayerTin: '2222222222222',
+        paymentServiceEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        paymentServiceBn: 'বিধিবদ্ধ নোটিশ অমান্যের জরিমানা',
+        assessmentYear: '2026-27',
+        amountMinor: 5000,
+        economicCode: '1-1141-0025-0407',
+      },
+      {
+        taxpayerName: 'Recipient Two',
+        taxpayerTin: '3333333333333',
+        paymentServiceEn: 'Penalty for Non-Compliance with Statutory Notice (Section 270)',
+        paymentServiceBn: 'বিধিবদ্ধ নোটিশ অমান্যের জরিমানা',
+        assessmentYear: '2026-27',
+        amountMinor: 5000,
+        economicCode: '1-1141-0025-0407',
+      },
+    ],
+  };
+  const model = buildPaymentCertificateModel(combinedReceipt);
+  assert.ok(model);
+  assert.equal(model.lines[0].sectionReference, 'Section 129');
+  assert.equal(model.lines[1].sectionReference, 'Section 129');
+
+  // If items[0] fails exact headId validation, it never inherits sectionReference from matching text alone.
+  const wrongHeadReceipt: ChallanReceipt = {
+    ...combinedReceipt,
+    items: [
+      { ...combinedReceipt.items[0], headId: 99999 },
+      combinedReceipt.items[1],
+    ],
+  };
+  const wrongHeadModel = buildPaymentCertificateModel(wrongHeadReceipt);
+  assert.ok(wrongHeadModel);
+  assert.equal(wrongHeadModel.lines[0].sectionReference, undefined);
+  assert.equal(wrongHeadModel.lines[1].sectionReference, 'Section 129');
+});
 
 test('certificate rejects fractional-paisa parent or line amounts without rounding saved facts', () => {
   const withAmount = (amount: number): ChallanReceipt => ({ ...baseReceipt,

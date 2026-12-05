@@ -3,8 +3,8 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
-// These are disconnected layout checks: never write synthetic UI fixtures to
-// the hosted payment database from a browser regression.
+// These layout checks run against route-only synthetic payment responses. The
+// CI endpoint is reserved `.invalid`; no hosted payment database is contacted.
 async function mockPayment(page: import('@playwright/test').Page, expectedMinor: number | number[]) {
   await mockSubmittedPaymentSqlReadback(page);
   const expected = Array.isArray(expectedMinor) ? expectedMinor : [expectedMinor];
@@ -12,7 +12,7 @@ async function mockPayment(page: import('@playwright/test').Page, expectedMinor:
   await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     const input = route.request().postDataJSON() as { origin?: string; service?: string; amountMinor?: number };
-    expect(input.origin).toBe('QA_BROWSER');
+    expect(input.origin).toBe('TAXPAY_UI');
     expect(input.service).toBe('OTHER_TAX_PAYMENT');
     expect(input.amountMinor).toBe(expected[received.length]);
     received.push(input.amountMinor!);
@@ -27,7 +27,7 @@ async function mockPayment(page: import('@playwright/test').Page, expectedMinor:
 test('mobile service gate and four payment steps remain compact and usable', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop-1280', 'Mobile regression at 320px and 375px');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   const footer = dialog.locator('.taxpay-modal__footer');
@@ -79,9 +79,9 @@ test('Step 2 guest form groups inputs and recalculates the right-hand summary', 
   test.skip(info.project.name !== 'desktop-1280', 'Two-column geometry on desktop');
   await mockPayment(page, 1200000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const originalUrl = page.url();
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
+  const originalUrl = page.url();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');
   const summary = dialog.locator('.payment-form-summary');
@@ -128,13 +128,13 @@ test('Step 2 guest form groups inputs and recalculates the right-hand summary', 
   await dialog.getByRole('checkbox', { name: /I confirm each taxpayer TIN/ }).check();
   await dialog.getByRole('button', { name: /Pay ৳ 12,000/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(dialog.getByRole('heading', { name: 'Challan details' })).toBeVisible();
+  await dialog.getByRole('button', { name:'Payment certificate' }).click();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
   expect(page.url()).toBe(originalUrl);
 });
 test('single-head return service remains intact and Other Tax selected amounts remain readable', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Desktop amount layout');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'TAX_WITH_RETURN', 'OTHER');
@@ -144,7 +144,7 @@ test('single-head return service remains intact and Other Tax selected amounts r
   await dialog.locator('#guest-phone').fill('01712345678');
   await dialog.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(dialog.locator('#guest-tax-amount')).toBeVisible();
-  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   await dialog.locator('#guest-tax-amount').fill('1000');
   await expect(dialog.locator('.payment-form-summary__total')).toContainText('1,000');
   await dialog.locator('.taxpay-modal__back').click();
@@ -174,7 +174,7 @@ test('single-head return service remains intact and Other Tax selected amounts r
 });
 test('four and five selected Other Tax heads remain readable and avoid horizontal overflow on desktop and mobile', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');
@@ -199,7 +199,7 @@ test('four and five selected Other Tax heads remain readable and avoid horizonta
 test('multiple Other Tax heads retain their amounts inside ONE combined payment and receipt', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Financial allocation and receipt regression');
   const submitted = await mockPayment(page, 150000);
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');
@@ -232,7 +232,7 @@ test('multiple Other Tax heads retain their amounts inside ONE combined payment 
   expect(submitted, 'the payment must be submitted only once').toEqual([150000]);
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Back',exact:true})).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name:'Payment Certificate' }).click();
   await expect(dialog.locator('.receipt-view__amount strong')).toHaveText('৳ 1,500');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('1,200');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('300');
@@ -241,25 +241,30 @@ test('multiple Other Tax heads retain their amounts inside ONE combined payment 
   const receiptPaper = dialog.locator('.receipt-view__paper');
   const partyDetails = receiptPaper.locator('.receipt-view__parties');
   const detailRow = partyDetails.locator('.receipt-view__detail').first();
-  await expect(detailRow).toHaveCSS('padding-top', '8px');
+  await expect(detailRow).toHaveCSS('padding-top', '4px');
   const partyBounds = await partyDetails.boundingBox();
   const referenceBounds = await receiptPaper.locator('.receipt-view__reference-strip').boundingBox();
   expect(partyBounds).not.toBeNull();
   expect(referenceBounds).not.toBeNull();
   expect(partyBounds!.y).toBeGreaterThanOrEqual(referenceBounds!.y + referenceBounds!.height - 1);
   expect(await dialog.locator('.taxpay-modal__body').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  const allocationTable = dialog.getByTestId('receipt-allocation-table');
-  const allocationCards = dialog.getByTestId('receipt-allocation-mobile');
+  const allocationTable = dialog.getByTestId('payment-certificate-allocation-table');
+  await expect(allocationTable.locator('thead th')).toHaveCount(4);
   await expect(allocationTable.locator('tbody tr')).toHaveCount(2);
-  await expect(allocationCards.locator('article')).toHaveCount(1);
-  await expect(allocationCards.locator('article').first().getByTestId('receipt-taxpayer-head-row')).toHaveCount(2);
-  await expect(allocationCards.locator('article').first()).toContainText('Taxpayer subtotal');
-  expect((await allocationTable.isVisible()) || (await allocationCards.isVisible()),
-    'at least one responsive allocation view must be visible').toBe(true);
+  await expect(allocationTable.locator('tbody tr').nth(0)).toContainText('1,200');
+  await expect(allocationTable.locator('tbody tr').nth(1)).toContainText('300');
+  await expect(allocationTable.locator('tfoot')).toContainText('1,500');
+  for (const amount of await allocationTable.locator('tbody tr td:last-child').all())
+    await expect(amount).toHaveCSS('text-align','right');
+  const narrow=page.viewportSize()!.width<=650;
+  await expect(dialog.getByTestId('payment-certificate-mobile-lines')).toHaveCount(1);
+  if(narrow)await expect(dialog.getByTestId('payment-certificate-line-card')).toHaveCount(2);
+  else await expect(allocationTable).toBeVisible();
+  expect(await dialog.locator('.taxpay-modal__body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
 });
 test('mobile return payment uses one fixed head and focuses inline validation errors', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile-375', 'Focused mobile payment validation');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(payment, 'TAX_WITH_RETURN');
@@ -275,9 +280,9 @@ test('mobile return payment uses one fixed head and focuses inline validation er
   await continueButton.click();
   await expect(payment.locator('.payment-head-single')).toHaveCount(0);
   await expect(payment.locator('.payment-form-section').last()).toContainText('Enter the amount from your return');
-  await expect(payment.locator('.payment-form-section').last()).toContainText('See the payment summary for the applicable sections');
-  await expect(payment.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
-  await expect(payment.locator('.payment-form-summary__rows')).not.toContainText('74 —');
+  await expect(payment.locator('.payment-form-section').last()).toContainText('See the legal information for the applicable sections');
+  await expect(payment.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
+  await expect(payment.locator('.payment-form-summary__rows')).not.toContainText('Section 174');
   await expect(payment.locator('#guest-head-search')).toHaveCount(0);
 
   await payment.getByRole('button', { name: 'Continue to payment channel' }).click();
@@ -330,7 +335,7 @@ test('Travel tax calculates age-dependent estimates only after identity and trav
 test('Other Tax allows different years for the same head, bulk actions and anchored calculation links', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Desktop pinned rail acceptance');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT');
@@ -393,7 +398,7 @@ for (const locale of ['en', 'bn'] as const) {
     const card = modal.getByTestId('other-tax-primary-taxpayer');
     await expect(card).toBeVisible();
     await expect(modal.getByTestId('other-tax-taxpayer-list')).toHaveClass(/taxpay-taxpayer-list--single/);
-    await expect(card.getByRole('heading', { name: locale === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer Information' })).toHaveCount(0);
+    await expect(card.getByRole('heading', { name: locale === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer information' })).toHaveCount(0);
     await expect(modal.locator('.taxpay-taxpayer-list__count')).toHaveCount(0);
     await expect(modal.getByRole('heading', { name: locale === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer details', exact: true })).toHaveCount(0);
     await expect(modal.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);
@@ -406,12 +411,14 @@ for (const locale of ['en', 'bn'] as const) {
       const name = section.querySelector('#other-tax-primary-name')!.getBoundingClientRect();
       const tin = section.querySelector('#guest-tin')!.getBoundingClientRect();
       const phone = section.querySelector('#guest-phone')!.getBoundingClientRect();
-      const reference = section.querySelector('#guest-notice-ref')!.getBoundingClientRect();
-      return { tinBeforeName: tin.bottom < name.top, nameBeforeReceipt: name.bottom < phone.top, sameReceiptRow: Math.abs(phone.top - reference.top) < 12 };
+      const email = section.querySelector('#guest-receipt-email')!.getBoundingClientRect();
+      return { tinBeforeName: tin.bottom < name.top, nameBeforeReceipt: name.bottom < phone.top, emailBelowPhone: email.top >= phone.bottom, alignedReceiptFields: Math.abs(phone.left-email.left)<3 && Math.abs(phone.width-email.width)<3 };
     });
     expect(geometry.tinBeforeName).toBe(true);
     expect(geometry.nameBeforeReceipt).toBe(true);
-    if (page.viewportSize()!.width > 650) expect(geometry.sameReceiptRow).toBe(true);
+    await expect(modal.locator('#guest-notice-ref')).toHaveCount(0);
+    expect(geometry.emailBelowPhone).toBe(true);
+    if (page.viewportSize()!.width > 650) expect(geometry.alignedReceiptFields).toBe(true);
 
     await card.locator('#guest-tin').fill('111111111111');
     await card.getByRole('button', { name: locale === 'bn' ? 'খুঁজুন' : 'Search', exact: true }).click();

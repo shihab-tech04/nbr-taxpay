@@ -4,7 +4,7 @@ import { Search, Trash2 } from 'lucide-react';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
-import { demoIncomeTaxTypeForTin } from '../../services/demoIncomeTaxType';
+import { demoIncomeTaxTypeForTin, taxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import type { OtherTaxAllocation, OtherTaxTaxpayer } from './OtherTaxBatchComposer';
 import '../../styles/taxpay-unified-v3.css';
 
@@ -24,7 +24,7 @@ interface Props {
   onAddAdditional: (person: OtherTaxTaxpayer) => void;
   onRemove: (id: string) => void;
   error?: string;
-  account?: { own:{tin:string;name:string}|null; selected:OtherTaxTaxpayer[]; onToggleOwn:()=>void; savedBeneficiaries:React.ReactNode; canAdd:(tin:string)=>boolean; onAdd:(tin:string,name:string)=>void; classification:(tin:string)=>'COMPANY'|'NON_COMPANY'|null; onClassification:(tin:string,type:'COMPANY'|'NON_COMPANY')=>void; };
+  account?: { own:{tin:string;name:string}|null; selected:OtherTaxTaxpayer[]; onToggleOwn:()=>void; savedBeneficiaries:React.ReactNode; canAdd:(tin:string)=>boolean; onAdd:(tin:string,name:string)=>void; classification:(tin:string)=>'COMPANY'|'NON_COMPANY'|null; };
 }
 
 const mask = maskTinForDisplay;
@@ -48,8 +48,9 @@ export function UnifiedTaxpayerWorkspace({
   const validTin = /^\d{12}$/.test(draftTin);
   const supportedProfile = Boolean(searched && classification && /^\d{12}$/.test(draftTin));
   const canAdd = supportedProfile && !duplicate && (!account || account.canAdd(draftTin));
-  const identityType = (kind: string | null) =>
-    kind === 'COMPANY' ? tx('Company', 'কোম্পানি') : tx('Individual', 'ব্যক্তি');
+  const ownClassificationLabel = account?.own
+    ? taxpayerCardClassificationLabel(account.classification(account.own.tin), language)
+    : undefined;
   const add = () => {
     if (!searched || !canAdd) return;
     const name = bn ? searched.nameBn : searched.nameEn;
@@ -70,7 +71,7 @@ export function UnifiedTaxpayerWorkspace({
               if(self && allocations.some(line=>line.taxpayerId===self.id)) setPendingRemoval(self.id);
               else account.onToggleOwn();
             }} />
-          <span><strong>{account.own.name}</strong><small>{mask(account.own.tin)}</small></span>
+          <span><strong>{account.own.name}{ownClassificationLabel && <span> · {ownClassificationLabel}</span>}</strong><small>{mask(account.own.tin)}</small></span>
         </label> : <p role="status">{tx('Linked taxpayer profile is unavailable.', 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি।')}</p>}
       </section>}
       <h2 className="unified-taxpayer-workspace__heading">{account ? tx('Add other taxpayers', 'অন্যান্য করদাতা যোগ করুন') : tx('Add taxpayer', 'করদাতা যোগ করুন')}</h2>
@@ -95,7 +96,7 @@ export function UnifiedTaxpayerWorkspace({
         {searched && <TaxpayerTinSearchResultCard
           key={searched.tin} language={language} tin={searched.tin}
           name={bn ? searched.nameBn : searched.nameEn}
-          classification={classification ? identityType(classification) : undefined}
+          classification={taxpayerCardClassificationLabel(classification, language)}
           duplicateMessage={duplicate ? tx('Taxpayer already added.', 'করদাতা ইতিমধ্যে যোগ করা হয়েছে।') : undefined}
           classificationError={!classification
             ? tx('Income tax type is not confirmed for this sample profile.', 'এই নমুনা প্রোফাইলে আয়করের ধরন নিশ্চিত নয়।')
@@ -118,15 +119,16 @@ export function UnifiedTaxpayerWorkspace({
           const count = allocations.filter(line=>line.taxpayerId===person.id).length;
           const confirming = pendingRemoval === person.id;
           const personType=account?account.classification(person.tin):demoIncomeTaxTypeForTin(person.tin);
+          const personTypeLabel=taxpayerCardClassificationLabel(personType,language);
           return <div key={person.id} className="unified-taxpayer-workspace__person">
             <div className="unified-taxpayer-workspace__person-main">
               <span className="unified-taxpayer-workspace__avatar" aria-hidden="true">{index+1}</span>
-              <div className="unified-taxpayer-workspace__person-copy"><strong>{person.name}{personType && <span> · {identityType(personType)}</span>}</strong><small>{mask(person.tin)}</small></div>
+              <div className="unified-taxpayer-workspace__person-copy"><strong>{person.name}{personTypeLabel && <span> · {personTypeLabel}</span>}</strong><small>{mask(person.tin)}</small></div>
               <button className="unified-taxpayer-workspace__remove" aria-label={tx('Remove ', 'সরান ') + person.name}
                 title={tx('Remove taxpayer', 'করদাতা সরান')} type="button"
                 onClick={()=>count ? setPendingRemoval(person.id):onRemove(person.id)}><Trash2 size={17}/></button>
             </div>
-            {account&&!personType&&<label className="unified-taxpayer-workspace__person-copy">{tx('Income tax type','আয়করের ধরন')}<select aria-label={tx('Income tax type for ','আয়করের ধরন ')+person.name} value="" onChange={event=>{const value=event.target.value;if(value==='COMPANY'||value==='NON_COMPANY')account.onClassification(person.tin,value);}}><option value="" disabled>{tx('Select income tax type','আয়করের ধরন নির্বাচন করুন')}</option><option value="NON_COMPANY">{tx('Individual','ব্যক্তি')}</option><option value="COMPANY">{tx('Company','কোম্পানি')}</option></select></label>}
+            {!personType&&<p role="status" className="unified-taxpayer-workspace__error">{tx('Taxpayer type unverified. Remove this taxpayer to continue.', 'করদাতার ধরন যাচাই করা যায়নি। এগোতে এই করদাতাকে সরান।')}</p>}
             {confirming && <div className="unified-taxpayer-workspace__confirm" role="alert">
               <span>{tx('This also removes the taxpayer’s assigned payment heads. Continue?', 'এই করদাতার নির্বাচিত খাতও বাদ যাবে। এগোবেন?')}</span>
               <button type="button" onClick={()=>{onRemove(person.id);setPendingRemoval(null);}}>{tx('Remove', 'সরান')}</button>

@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 
 const signIn = async (page: import('@playwright/test').Page, userId: string) => {
   await page.goto('/?action=taxpayer_login');
-  const dialog = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await dialog.getByRole('textbox', { name: 'User ID' }).fill(userId);
   await dialog.getByLabel('Password', { exact: true }).fill(userId);
-  await dialog.getByRole('button', { name: 'Sign In' }).click();
+  await dialog.getByRole('button', { name: 'Login' }).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 };
 
@@ -21,7 +21,7 @@ test('user6 sees stored advance-tax installments and matching SQL profile', asyn
   await signIn(page, 'user6');
   const panel = page.getByTestId('demo-sql-service-panel');
   await expect(panel).toHaveAttribute('data-scenario-user', 'user6');
-  await expect(panel.getByText('Advance-tax Taxpayer 06')).toBeVisible();
+  await expect(panel.locator('header').getByText('Advance-tax Taxpayer 06', { exact: true })).toBeVisible();
   await expect(panel.getByRole('table').getByText('SAMPLE-SRV-017')).toBeVisible();
   await expect(panel.getByRole('table').getByText('SAMPLE-SRV-018')).toBeVisible();
   await expect(panel.getByText('SAMPLE-SRV-023')).toHaveCount(0);
@@ -37,7 +37,7 @@ test('user6 sees stored advance-tax installments and matching SQL profile', asyn
   await expect(profile.locator('[data-profile-field="tin"]')).toContainText('Not available');
   await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
   await expect(profile.locator('[data-profile-field]')).toHaveCount(24);
-  await expect(profile.getByTestId('profile-jurisdiction-card')).toBeVisible();
+  await expect(profile.getByTestId('profile-jurisdiction-card')).toHaveCount(0);
   await expect(profile).not.toContainText('6666666666666');
 });
 

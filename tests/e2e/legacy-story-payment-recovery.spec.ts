@@ -71,6 +71,10 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
         return;
       }
       recovered=true;data={recovered:1};
+    }else if(action==='demo-registration'){
+      expect(body.profileId).toBe('user1');
+      expect(route.request().headers()['x-taxpay-guest-capability']).toBe(cap);
+      data=null;
     }else if(action==='lists'||action==='people')data=[];
     else if(action==='payment-draft-list')data=savedPaymentDraft?[savedPaymentDraft]:[];
     else if(action==='payment-draft-create'||action==='payment-draft-update'){
@@ -113,6 +117,10 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
       success:true,simulationOnly:true,data:rows
     })});
+  });
+  await page.route('**/functions/v1/demo-story1-taxpay/corrections**',route=>{
+    if(route.request().method()!=='GET')throw Error('The geometry check must not submit a correction');
+    return route.fulfill({status:200,contentType:'application/json',body:'{"success":true,"simulationOnly":true,"data":[]}'});
   });
   await page.route('**/functions/v1/demo-story1-taxpay/authorizations?*',route=>
     route.fulfill({status:200,contentType:'application/json',body:'{"success":true,"data":[],"simulationOnly":true}'}));
@@ -202,7 +210,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await page.evaluate(key=>sessionStorage.setItem('taxpay-guest-simulation-session',key),legacy);
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'}).click();
   await expect(page).toHaveURL(/action=history/);
@@ -267,24 +275,40 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   expect(reread.body?.data?.items?.some((row:{id:string})=>row.id===payment)).toBe(true);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-guest-simulation-session'))).toBeNull();
   await expect(page.getByRole('button',{name:'Restore earlier payments'})).toHaveCount(0);
-  // Pay Again is attached only to each SQL-recorded transaction, not to the
-  // search/filter/export toolbar and never to synthetic DEMO-* example rows.
+  // Pay Again belongs exclusively to the owned SQL receipt details, never
+  // the row actions, toolbar or synthetic example records.
   await expect(page.getByTestId('user1-pay-again-entry')).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'Pay Again'})).toHaveCount(0);
   const register=page.getByTestId('taxpayer-transaction-table');
   const paid=register.getByRole('row').filter({hasText:payment});
   await expect(paid).toBeVisible({timeout:15000});
-  await expect(paid.getByTestId('recorded-pay-again')).toBeEnabled();
+  await expect(paid.getByTestId('recorded-pay-again')).toHaveCount(0);
+  await expect(paid.locator('td[data-column-key="actions"] button')).toHaveCount(0);
   const illustrative=register.getByRole('row').filter({hasText:'DEMO-PAY-PEND-01'});
   await expect(illustrative).toHaveCount(0);
-  // Each payment also exposes the repeat action within its own Details modal.
-  await paid.getByRole('button',{name:'Details for Other Tax Payment'}).click();
+  // Each eligible payment exposes repeat exclusively in its Details modal.
+  await paid.click();
   const detail=page.getByRole('dialog',{name:'Other Tax Payment'});
   await expect(detail).toBeVisible();
   const receiptFooter=detail.locator('.taxpay-modal__footer .receipt-view__action-group');
-  await expect(receiptFooter.getByRole('button')).toHaveCount(3);
+  await expect(receiptFooter.getByRole('button')).toHaveCount(4);
   await expect(receiptFooter.getByRole('button',{name:'Download'})).toBeVisible();
   await expect(receiptFooter.getByRole('button',{name:'Apply for Correction'})).toBeEnabled();
+  // Contextual correction is a form-only shared modal; the register belongs
+  // to the correction page. No save or payment write in this geometry check.
+  await receiptFooter.getByRole('button',{name:'Apply for Correction'}).click();
+  const correction=page.getByRole('dialog',{name:'Apply for Correction'});
+  await expect(correction.getByTestId('correction-request-form')).toBeVisible();
+  await expect(correction.getByTestId('preview-correction-register')).toHaveCount(0);
+  const save=correction.locator('.taxpay-modal__footer').getByRole('button',{name:'Submit correction request'});
+  await expect(save).toBeVisible();
+  await expect(save).toHaveCSS('color','rgb(255, 255, 255)');
+  expect(await save.evaluate((el:HTMLButtonElement)=>el.form?.getAttribute('data-testid'))).toBe('correction-request-form');
+  await expect(correction.locator('.taxpay-modal__body').getByRole('button',{name:'Submit correction request'})).toHaveCount(0);
+  await correction.getByRole('button',{name:'Close correction form'}).click();
+  await expect(correction).toHaveCount(0);
+  await paid.click();
+  await expect(detail).toBeVisible();
   await expect(detail.getByTestId('recorded-pay-again-detail')).toBeEnabled();
   await detail.getByTestId('recorded-pay-again-detail').click();
   const cloned=page.getByRole('dialog',{name:'Pay Tax'});
@@ -306,32 +330,48 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const draftsTab=page.getByTestId('user1-synthetic-workspace').locator('.taxpay-bento-tasks__tabs').getByRole('button',{name:/^Drafts/});
   await draftsTab.click();
   await expect(draftsTab).toHaveAttribute('aria-pressed','true');
-  const savedDraftCard=page.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="'+draftId+'"]');
+  const savedDraftCard=page.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="'+draftId+'"]:visible');
   await expect(savedDraftCard).toBeVisible();
-  await savedDraftCard.getByRole('button',{name:'Continue'}).click();
+  await savedDraftCard.click();
+  await page.getByRole('dialog',{name:'Saved payment draft'}).getByRole('button',{name:'Continue'}).click();
   const resumed=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(resumed.getByTestId('pay-again-reuse-notice')).toContainText(payment);
-  const continueToAmount=resumed.getByRole('button',{name:'Continue to purpose & amount'});
+  // A compatible dashboard draft now resumes in the approved unified flow.
+  await expect(resumed.locator('.taxpay-modal__subtitle')).toHaveText('Logged-in payment');
+  await expect(resumed.getByTestId('unified-account-own').getByRole('checkbox')).toBeChecked();
+  await expect(resumed.getByTestId('unified-taxpayer-count')).toHaveText('1');
+  const continueToAmount=resumed.getByRole('button',{name:'Continue to Payment Head'});
   await expect(continueToAmount,'Pay Again draft must restore a valid owner and beneficiary state').toBeEnabled({timeout:5000});
   await continueToAmount.click();
-  const continueToChannel=resumed.getByRole('button',{name:'Continue to payment channel'});
-  const resumedAllocation=resumed.getByTestId('other-tax-line').first();
+  const continueToPreview=resumed.getByRole('button',{name:'Continue to Final Preview'});
+  const group=resumed.getByTestId('other-tax-head-catalogue').locator('details[data-head-group="Others"]');
+  if (!(await group.evaluate(el=>el.hasAttribute('open')))) await group.locator('summary').click();
+  const resumedAllocation=resumed.getByTestId('other-tax-line');
+  await expect(resumedAllocation).toHaveCount(1);
+  await expect(resumedAllocation).toHaveAttribute('data-head-id','1');
   await expect(resumedAllocation.locator('select')).toHaveValue('2025-26');
   await expect(resumedAllocation.locator('input[type="text"]')).toHaveValue('100.00');
-  await expect(continueToChannel,'A supported recorded assessment year must remain valid after draft resume').toBeEnabled({timeout:5000});
-  await resumed.getByTestId('other-tax-head-catalogue')
-    .locator('details[data-head-group="Others"] > summary').click();
+  await expect(continueToPreview,'A supported recorded assessment year must remain valid after draft resume').toBeEnabled({timeout:5000});
   await resumedAllocation.locator('select').selectOption('2026-27');
   await resumedAllocation.locator('select').selectOption('2025-26');
   await expect(resumedAllocation.locator('input[type="text"]'),
     'Changing assessment year must retain the copied source amount').toHaveValue('100.00');
-  await expect(continueToChannel,'Restored payment allocations must become valid after year selection').toBeEnabled({timeout:5000});
-  await continueToChannel.click();
+  await expect(continueToPreview,'Restored payment allocations must become valid after year selection').toBeEnabled({timeout:5000});
+  await continueToPreview.click();
+  await expect(resumed.locator('.taxpay-modal__title')).toHaveText('Final preview');
+  await expect(resumed.getByTestId('unified-v3-payment-details')).toContainText('2025-26');
+  await resumed.getByRole('button',{name:'Make payment',exact:true}).click();
+  await expect(resumed.getByTestId('unified-v5-payment-channel-screen')).toBeVisible();
   await resumed.getByRole('button',{name:'Pay online'}).click();
   await resumed.getByRole('button',{name:'Mobile banking'}).click();
   await resumed.getByRole('radio',{name:'bKash'}).check();
-  await resumed.getByRole('checkbox',{name:/I confirm each taxpayer TIN/}).check();
-  await resumed.getByRole('button',{name:/^Pay/}).last().click();
+  const confirm=resumed.getByRole('button',{name:'Confirm payment',exact:true});
+  await expect(confirm).toBeDisabled();
+  const acknowledgement=resumed.getByRole('checkbox',{name:'I have checked the taxpayers, payment heads, assessment years and total amount.'});
+  await expect(acknowledgement).toBeVisible();
+  await acknowledgement.check();
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
   await expect(resumed.getByRole('heading',{name:'Payment record saved'})).toBeVisible({timeout:12000});
   expect(paymentSubmissions).toHaveLength(1);
   const payAgainSubmission=paymentSubmissions[0];
@@ -345,13 +385,20 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const reg=page.getByTestId('taxpayer-transaction-table');
   const original=reg.getByRole('row').filter({hasText:older});
   const forbidden=reg.getByRole('row').filter({hasText:mixed});
-  await expect(original.getByTestId('recorded-pay-again')).toBeEnabled({timeout:15000});
-  await expect(forbidden.getByTestId('recorded-pay-again')).toBeDisabled();
+  await expect(original).toBeVisible({timeout:15000});
   // The fallback display receipt for older multi-line rows is not an input
   // snapshot: head IDs in the old catalogue cannot silently become new heads.
   const unverified=reg.getByRole('row').filter({hasText:unsnapshottedMulti});
-  await expect(unverified.getByTestId('recorded-pay-again')).toBeDisabled();
-  await original.getByTestId('recorded-pay-again').click();
+  for(const denied of [forbidden,unverified]){
+    await expect(denied.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+    await denied.click();
+    const receipt=page.getByRole('dialog');
+    await expect(receipt.getByTestId('recorded-pay-again-detail')).toBeDisabled();
+    await receipt.locator('.taxpay-modal__close').click();
+  }
+  await expect(original.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+  await original.click();
+  await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const legacyCopy=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(legacyCopy.getByTestId('pay-again-reuse-notice')).toContainText(older);
   await expect(legacyCopy.getByTestId('pay-again-legacy-note')).toContainText('25000.00');
@@ -371,8 +418,10 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const travelRegister=page.getByTestId('taxpayer-transaction-table');
   const travelRow=travelRegister.getByRole('row').filter({hasText:travelPayment});
   await expect(travelRow).toBeVisible({timeout:15000});
-  await expect(travelRow.getByTestId('recorded-pay-again')).toBeEnabled();
-  await travelRow.getByTestId('recorded-pay-again').click();
+  await expect(travelRow.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+  await travelRow.click();
+  await expect(page.getByRole('dialog').getByTestId('recorded-pay-again-detail')).toBeEnabled();
+  await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const interruptedTravelDialog=page.getByRole('dialog',{name:'Travel tax'});
   await expect(page.getByTestId('travel-pay-again-notice')).toContainText(travelPayment);
   const interruptedPassport=interruptedTravelDialog.locator('input[id^="travel-passport-"]').first();
@@ -389,7 +438,8 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   const reopenedTravelRow=page.getByTestId('taxpayer-transaction-table')
     .getByRole('row').filter({hasText:travelPayment});
   await expect(reopenedTravelRow).toBeVisible({timeout:15000});
-  await reopenedTravelRow.getByTestId('recorded-pay-again').click();
+  await reopenedTravelRow.click();
+  await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const travelDialog=page.getByRole('dialog',{name:'Travel tax'});
   await expect(page.getByTestId('travel-pay-again-notice')).toContainText(travelPayment);
   await expect(travelDialog.locator('input[id^="travel-passport-"]').first()).toHaveValue('');
@@ -413,29 +463,48 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await travelDialog.getByLabel(/I confirm the travel information/).check();
   await travelDialog.getByRole('button',{name:'Confirm sample payment'}).click();
   await expect(travelDialog.getByTestId('travel-payment-result')).toBeVisible({timeout:15000});
-  await travelDialog.getByRole('button',{name:'Receipt details',exact:true}).click();
+  await travelDialog.getByRole('button',{name:'Payment certificate',exact:true}).click();
   await expect(travelDialog.locator('.receipt-view__paper')).toBeVisible({timeout:15000});
-  const certificateButton=travelDialog.getByRole('tab',{name:/Payment record certificate|পেমেন্ট রেকর্ড সনদ/});
-  await expect(certificateButton).toBeVisible();
-  await certificateButton.click();
+  await expect(travelDialog.getByRole('tablist')).toHaveCount(0);
   const newCertificate=travelDialog.getByTestId('payment-certificate-document');
   await expect(newCertificate).toBeVisible();
-  await expect(newCertificate).toHaveAttribute('aria-label', /Payment Certificate|পেমেন্ট সনদ/);
+  await expect(newCertificate).toHaveAttribute('aria-label', /Payment certificate|পেমেন্ট সনদ/);
   await expect(newCertificate.getByTestId('payment-certificate-reference'))
     .toContainText('SK-PC-'+newTravelPayment);
   await expect(newCertificate).toContainText(newTravelPayment);
   await expect(newCertificate).toContainText('SAMPLE BANGLADESHI PASSENGER');
   await expect(newCertificate).toContainText('••••3456');
   await expect(newCertificate).not.toContainText('SK-PC-'+travelPayment);
+  // The universal certificate prints its isolated A4 pages, not the account.
   await page.evaluate(() => {
-    const browser = window as Window & { __sohojkorPrintCalls?: number };
+    const browser = window as Window & { __sohojkorPrintCalls?: number; __sohojkorPrintedPages?: {width:number;height:number;loaded:boolean}[] };
     browser.__sohojkorPrintCalls = 0;
+    browser.__sohojkorPrintedPages = [];
     browser.print = () => { browser.__sohojkorPrintCalls = (browser.__sohojkorPrintCalls ?? 0) + 1; };
+    const observer = new MutationObserver(records=>{
+      for(const record of records)for(const node of record.addedNodes){
+        if(!(node instanceof HTMLIFrameElement)||node.title!=='Payment certificate print')continue;
+        node.addEventListener('load',()=>{
+          const target=node.contentWindow;
+          if(!target)return;
+          target.print=()=>{
+            browser.__sohojkorPrintedPages=Array.from(node.contentDocument?.images??[]).map(img=>({
+              width:img.naturalWidth,height:img.naturalHeight,loaded:img.complete&&img.naturalWidth>0
+            }));
+            target.dispatchEvent(new Event('afterprint'));
+          };
+        },{once:true});
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body,{childList:true});
   });
   await travelDialog.getByRole('button',{name:'Print certificate'}).click();
-  await expect.poll(() => page.evaluate(
-    () => (window as Window & { __sohojkorPrintCalls?: number }).__sohojkorPrintCalls,
-  )).toBe(1);
+  await expect.poll(()=>page.evaluate(()=>(window as Window & {__sohojkorPrintedPages?:unknown[]}).__sohojkorPrintedPages?.length??0)).toBeGreaterThan(0);
+  const printed=await page.evaluate(()=>(window as Window & {__sohojkorPrintedPages?:{width:number;height:number;loaded:boolean}[]}).__sohojkorPrintedPages!);
+  for(const p of printed){expect(p.loaded).toBe(true);expect(p.width).toBeGreaterThan(0);expect(p.height/p.width).toBeLessThanOrEqual(273/186);}
+  expect(await page.evaluate(()=>(window as Window & {__sohojkorPrintCalls?:number}).__sohojkorPrintCalls)).toBe(0);
+  await expect(page.locator('iframe[title="Payment certificate print"]')).toHaveCount(0);
   const [certificatePdf] = await Promise.all([
     page.waitForEvent('download'),
     travelDialog.getByRole('button',{name:'Download'}).click(),

@@ -40,6 +40,52 @@ function officeMirrorSource(url:string):'original'|'v2'{
 }
 const office="https://ihbtabrvmyiwikqqbhrf.supabase.co/functions/v1/demo-story1-office/mirror";
 const officeAuthorization="https://ihbtabrvmyiwikqqbhrf.supabase.co/functions/v1/demo-story1-office/authorization/mirror";
+const v2Origin='https://gmuhitmaynfhipcvbvkh.supabase.co';
+const correctionOfficeEndpoint='https://ihbtabrvmyiwikqqbhrf.supabase.co/functions/v1/payment-sync-bridge';
+const originalOrigin='https://eyqhoavnitkrajvyqvxn.supabase.co';
+async function correctionKey(url:string,admin:ReturnType<typeof serviceClient>){
+ const origin=new URL(url).origin;
+ let secret:unknown;
+ if(origin===v2Origin){
+  const {data,error}=await admin.rpc('payment_v1_demo_correction_key');
+  if(error)return null;secret=data;
+ }else if(origin===originalOrigin){
+  // Reuse only the already enabled original↔Office HMAC contract.
+  const {data,error}=await admin.rpc('payment_v1_internal_bridge_config');
+  if(error||data?.enabled!==true||data.origin!=='TAXPAY_SQL'||data.selfUrl!==originalOrigin+'/functions/v1/payment-sync-bridge'||data.peerUrl!==correctionOfficeEndpoint)return null;
+  secret=data.signingKey;
+ }else return null;
+ if(typeof secret!=='string'||!/^[0-9a-f]{64}$/.test(secret))return null;
+ return crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g)!,s=>parseInt(s,16)),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+}
+async function deliverCorrections(url:string,admin:ReturnType<typeof serviceClient>,id:string|null=null){
+ const origin=new URL(url).origin;
+ if(origin!==v2Origin&&origin!==originalOrigin)return {claimed:0,acknowledged:0,failed:0};
+ const source=origin===v2Origin?'v2':'original';
+ const key=await correctionKey(url,admin);
+ if(!key)return {claimed:0,acknowledged:0,failed:0};
+ const {data,error}=await admin.rpc(source==='v2'?'taxpay_demo_correction_claim':'taxpay_demo_original_report_claim',{p_limit:id?1:20,p_id:id});
+ if(error||!Array.isArray(data))throw Error('CORRECTION_CLAIM_FAILED');
+ let acknowledged=0,failed=0;
+ for(let offset=0;offset<data.length;offset+=5){
+  await Promise.all(data.slice(offset,offset+5).map(async item=>{
+   let okay=false;
+   try{
+    if(item.event?.sourceProject!==source||source==='original'&&item.event?.payload?.caseKind!=='UNSOLICITED_PAYMENT_REPORT')throw Error('CORRECTION_SOURCE_MISMATCH');
+    const eventText=JSON.stringify(item.event);
+    const signature=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(eventText))),x=>x.toString(16).padStart(2,'0')).join('');
+    const response=await fetch(correctionOfficeEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({mode:'ingestDemoCorrection',eventText,signature}),signal:AbortSignal.timeout(10000)});
+    const result=await response.json();
+    okay=response.ok&&result?.stored===true&&result.eventId===item.event.eventId&&result.requestId===item.event.requestId;
+   }catch{/* A durable pending request is retried by reconciliation. */}
+   const ack=await admin.rpc('taxpay_demo_correction_ack',{p_id:item.event.requestId,p_claim_token:item.claimToken,p_success:okay});
+   if(ack.error||ack.data!==true)throw Error('CORRECTION_ACK_FAILED');
+   if(okay)acknowledged++;else failed++;
+  }));
+ }
+ return {claimed:data.length,acknowledged,failed};
+}
 async function mirrorAuthorization(id:string,sourceUrl:string){
  const proof=await createOfficeAuthorizationProof(serviceCredential(),id);
  const res=await fetch(officeAuthorization,{method:"POST",headers:{"Content-Type":"application/json",
@@ -90,6 +136,98 @@ Deno.serve(async(req)=>{
  if(!key||!url)return respond({success:false,error:"BACKEND_UNAVAILABLE"},503);
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  try{
+  if(path==='/corrections/office-decision'&&req.method==='POST'){
+   const origin=new URL(url).origin;
+   if(origin!==v2Origin&&origin!==originalOrigin)return respond({error:'INVALID_CORRECTION_ROUTE'},403);
+   const source=origin===v2Origin?'v2':'original';
+   const raw=await req.text();
+   if(raw.length>24000)return respond({error:'INVALID_CORRECTION_COMMAND'},400);
+   let input:Record<string,unknown>;
+   try{input=JSON.parse(raw);}catch{return respond({error:'INVALID_CORRECTION_COMMAND'},400);}
+   if(input?.mode!=='ingest'||typeof input.commandText!=='string'||typeof input.signature!=='string'||
+      !/^[0-9a-f]{64}$/.test(input.signature))return respond({error:'INVALID_CORRECTION_COMMAND'},400);
+   const admin=serviceClient(url),secret=await correctionKey(url,admin);
+   if(!secret||!await crypto.subtle.verify('HMAC',secret,Uint8Array.from(input.signature.match(/../g)!,s=>parseInt(s,16)),encoder.encode(input.commandText)))
+     return respond({error:'UNAUTHORIZED_CORRECTION_COMMAND'},401);
+   const command=JSON.parse(input.commandText);
+   if(command?.sourceProject!==source||source==='original'&&command?.commandType!=='CORRECTION_REVIEW')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
+   const initiation=command?.commandType==='OFFICE_CORRECTION_INITIATED';
+   const direct=command?.commandType==='CORRECTION_REVIEW'&&command?.officerRole==='SUPER_ADMIN';
+   // Legacy report envelopes omit caseKind. New ordinary corrections are
+   // source-bound by their signed discriminator and can target only V2.
+   if(command?.caseKind!==undefined&&!['CORRECTION_REVIEW','UNSOLICITED_PAYMENT_REPORT'].includes(command.caseKind))
+     return respond({error:'INVALID_CORRECTION_CASE_KIND'},400);
+   const ordinary=direct&&command.caseKind==='CORRECTION_REVIEW';
+   if(ordinary&&source!=='v2')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
+   const {data,error}=await admin.rpc(direct&&!ordinary?'taxpay_demo_original_report_decide':initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
+   if(error)return respond({error:'CORRECTION_DECISION_NOT_ACCEPTED'},409);
+   if(initiation&&data?.stored===true)try{await deliverCorrections(url,admin,command.requestId);}catch{/* existing durable reconciler retries */}
+   return respond(data);
+  }
+  if(path==="/corrections/notices"&&(req.method==="GET"||req.method==="POST")){
+   const p_capability_hash=await capabilityHash(req);
+   if(!p_capability_hash)return respond({success:false,error:"PROFILE_CAPABILITY_REQUIRED"},401);
+   const admin=serviceClient(url);
+   if(req.method==="GET"){
+    const p_limit=Number(u.searchParams.get("limit")??"100"),p_offset=Number(u.searchParams.get("offset")??"0");
+    if(!Number.isSafeInteger(p_limit)||p_limit<1||p_limit>100||!Number.isSafeInteger(p_offset)||p_offset<0||p_offset>1000000)return respond({success:false,error:"INVALID_NOTICE_PAGE"},400);
+    const {data,error}=await admin.rpc("taxpay_demo_correction_notices",{p_capability_hash,p_limit,p_offset});
+    return error?respond({success:false,error:"CORRECTION_NOTICES_UNAVAILABLE"},503):respond({success:true,data,simulationOnly:true});
+   }
+   const raw=await req.text();
+   if(raw.length>1000)return respond({success:false,error:"INVALID_NOTICE"},400);
+   let input;try{input=JSON.parse(raw);}catch{return respond({success:false,error:"INVALID_NOTICE"},400);}
+   if(typeof input?.eventId!=="string"||!/^(submitted|office|decision):[0-9a-f-]{36}$/i.test(input.eventId))return respond({success:false,error:"INVALID_NOTICE"},400);
+   if(input.isRead!==undefined&&typeof input.isRead!=="boolean")return respond({success:false,error:"INVALID_NOTICE_STATE"},400);
+   const {data,error}=input.isRead===undefined
+     ?await admin.rpc("taxpay_demo_correction_notice_read",{p_capability_hash,p_event_id:input.eventId})
+     :await admin.rpc("taxpay_demo_correction_notice_set_read",{p_capability_hash,p_event_id:input.eventId,p_is_read:input.isRead});
+   return error?respond({success:false,error:"CORRECTION_NOTICE_NOT_AVAILABLE"},403):respond({success:true,data,simulationOnly:true});
+  }
+  if(path==="/corrections"&&(req.method==="GET"||req.method==="POST")){
+   const p_capability_hash=await capabilityHash(req);
+   if(!p_capability_hash)return respond({success:false,error:"PROFILE_CAPABILITY_REQUIRED"},401);
+   const admin=serviceClient(url);
+   if(req.method==="GET"){
+    const p_limit=Number(u.searchParams.get("limit")??"100");
+    const p_offset=Number(u.searchParams.get("offset")??"0");
+    if(!Number.isSafeInteger(p_limit)||p_limit<1||p_limit>100||!Number.isSafeInteger(p_offset)||p_offset<0||p_offset>1000000)
+     return respond({success:false,error:"INVALID_CORRECTION_PAGE"},400);
+    const {data,error}=await admin.rpc("taxpay_demo_correction_list",{p_capability_hash,p_limit,p_offset});
+    if(error)return respond({success:false,error:"CORRECTION_HISTORY_UNAVAILABLE"},503);
+    return respond({success:true,data,simulationOnly:true});
+   }
+   const raw=await req.text();
+   if(raw.length>12000)return respond({success:false,error:"INVALID_CORRECTION_REQUEST"},400);
+   let input:Record<string,unknown>;
+   try{input=JSON.parse(raw);}catch{return respond({success:false,error:"INVALID_CORRECTION_REQUEST"},400);}
+   if(!input||typeof input!=="object"||Array.isArray(input)||typeof input.requestKey!=="string"||!uuid.test(input.requestKey))
+    return respond({success:false,error:"INVALID_CORRECTION_REQUEST"},400);
+   const report=input.caseKind==='UNSOLICITED_PAYMENT_REPORT';
+   if(report&&(typeof input.eventId!=='string'||typeof input.reason!=='string'))return respond({success:false,error:'INVALID_CORRECTION_REQUEST'},400);
+   const historical=input.paymentId===null&&typeof input.historicalReference==="string"&&/^DEMO-[A-Z0-9-]{3,70}$/.test(input.historicalReference);
+   if(!report&&!historical&&(typeof input.paymentId!=="string"||!uuid.test(input.paymentId)||input.historicalReference!==undefined))
+    return respond({success:false,error:"INVALID_CORRECTION_REQUEST"},400);
+   const {data,error}=report?await admin.rpc('taxpay_demo_received_payment_report_save',{p_capability_hash,p_event_id:input.eventId,p_request_key:input.requestKey,p_reason:input.reason}):historical
+     ?await admin.rpc("taxpay_demo_historical_correction_save",{p_capability_hash,p_reference:input.historicalReference,p_request_key:input.requestKey,p_input:input})
+     :await admin.rpc("taxpay_demo_correction_save",{p_capability_hash,p_payment_id:input.paymentId,p_request_key:input.requestKey,p_input:input});
+   if(error){
+    const code=error.message??"";
+    if(/INVALID_CORRECTION|CORRECTION_NO_CHANGE/.test(code))return respond({success:false,error:"INVALID_CORRECTION_REQUEST"},400);
+    if(/CORRECTION_REQUEST_CONFLICT/.test(code))return respond({success:false,error:"CORRECTION_REQUEST_CONFLICT"},409);
+    if(/NOT_FOUND|INVALID_DEMO_PROFILE|INVALID_PROFILE_CAPABILITY|GUEST_SESSION_UNAVAILABLE|CORRECTION_PAYMENT_UNAVAILABLE/.test(code))
+     return respond({success:false,error:"CORRECTION_PAYMENT_UNAVAILABLE"},403);
+    return respond({success:false,error:"CORRECTION_SAVE_UNAVAILABLE"},503);
+   }
+   // The local request is already durable. Attempt only its exact Office
+   // delivery, and report pending rather than pretending an ACK on failure.
+   try{
+    await deliverCorrections(url,admin,data.id);
+    const refreshed=await admin.rpc('taxpay_demo_correction_get',{p_id:data.id});
+    if(!refreshed.error&&refreshed.data?.id===data.id)return respond({success:true,data:refreshed.data,simulationOnly:true});
+   }catch{/* the scheduled reconciler retries the immutable event */}
+   return respond({success:true,data,simulationOnly:true});
+  }
   if(req.method==="GET"&&path==="/profile-history"){
    const p_capability_hash=await capabilityHash(req);
    if(!p_capability_hash)return respond({success:false,error:"PROFILE_CAPABILITY_REQUIRED"},401);
@@ -134,7 +272,11 @@ Deno.serve(async(req)=>{
     }
    }
    if(!authorized)return respond({success:false,error:"SERVICE_ROLE_REQUIRED"},401);
-   try{return respond({success:true,data:await reconcileMirrors(url,serviceKey)});}
+   try{
+    const mirrors=await reconcileMirrors(url,serviceKey);
+    const corrections=await deliverCorrections(url,serviceClient(url)).catch(()=>({claimed:0,acknowledged:0,failed:1}));
+    return respond({success:true,data:{...mirrors,corrections}});
+   }
    catch(e){console.error("Story1 reconciliation",e);return respond({success:false,error:"MIRROR_RECONCILIATION_FAILED"},503);}
   }
   if(req.method==="GET"&&path==="/authorizations"){
@@ -199,7 +341,14 @@ Deno.serve(async(req)=>{
     if(!acceptPaymentRequestSize(raw.length,body))return respond({success:false,error:"PAYLOAD_TOO_LARGE"},400);
     const p_capability_hash=await capabilityHash(req);
     const client=p_capability_hash?serviceClient(url):db;
-    const {data,error}=p_capability_hash
+    const initiated=body?.origin==='TAXPAY_UI'
+      ?(p_capability_hash
+        ?await client.rpc('taxpay_demo_story1_initiate',{p_capability_hash,p_input:body})
+        :await client.rpc('demo_story1_initiate',{p_input:body}))
+      :null;
+    // Stage and completion are separate SQL transactions. A lost connection
+    // leaves a durable initiated event; the same key resumes without replay.
+    const {data,error}=initiated?.error?initiated:p_capability_hash
       ?await client.rpc("taxpay_demo_story1_submit",{p_capability_hash,p_input:body})
       :await client.rpc("demo_story1_submit",{p_input:body});
     if(error){
@@ -210,6 +359,8 @@ Deno.serve(async(req)=>{
         return respond({success:false,error:"PROFILE_CAPABILITY_REQUIRED"},403);
       // Expose only these non-sensitive, permanent field-validation codes.
       // Never echo raw Postgres errors, payer names, TINs or SQL diagnostics.
+      if(error.message?.includes("CHALLAN_REMARKS_TOO_LONG"))
+        return respond({success:false,error:"CHALLAN_REMARKS_TOO_LONG",retryable:false},422);
       const payerRejections=["INVALID_WALKIN_PAYER_TIN","UNMATCHED_WALKIN_PAYER_TIN","UNCONFIRMED_WALKIN_PAYER"] as const;
       const payerReject=payerRejections.find(code=>error.message?.includes(code));
       if(payerReject)return respond({success:false,error:payerReject,retryable:false},422);

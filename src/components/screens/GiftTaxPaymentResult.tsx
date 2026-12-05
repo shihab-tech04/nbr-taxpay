@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {AlertCircle, ArrowRight, Building2, CheckCircle2, Clock3, FileText} from 'lucide-react';
-import {ReceiptView} from '../common/ReceiptView';
-import type {ChallanReceipt} from '../../types/tax';
+import {resolveGiftTaxReceipt,giftTaxSampleDocumentKind} from '../../services/giftTaxSampleReceipt';
+import {GiftTaxSampleDocument} from './GiftTaxSampleDocument';
 import {maskTinForDisplay} from '../../services/tinDisplay';
 import type {GiftTaxPaymentInput, GiftTaxPaymentOutcome} from '../../services/giftTaxPaymentGateway';
 import {validatedGiftTaxSettlement} from '../../services/giftTaxPaymentGateway';
@@ -35,26 +35,30 @@ export function GiftTaxPaymentResult({
 }: Props) {
   const bn=language==='bn';
   const t=(en:string,bd:string)=>bn?bd:en;
-  const [showReceipt,setShowReceipt]=useState(false);
+  const [showSampleDocument,setShowSampleDocument]=useState(outcome.kind==='SIMULATED_NO_TAX');
   const [skipAccount,setSkipAccount]=useState(false);
   const relation=input.donee.relationship&&BENEFICIARY_RELATIONS.some(value=>value===input.donee.relationship)
     ?input.donee.relationship as BeneficiaryRelation:null;
   const relationship=beneficiaryFinalTagLabel(input.donee.tag,relation,language,input.donee.otherLabel)
     ??input.donee.otherLabel??input.donee.relationship??'—';
   const officialProof=validatedGiftTaxSettlement(outcome,input);
-  const simulatedSuccess=outcome.kind==='SIMULATED_SUCCESS';
+  const receipt=resolveGiftTaxReceipt(input,outcome,signedIn);
+  const sampleDocumentKind=giftTaxSampleDocumentKind(input,outcome,receipt);
+  const missingSignedReceipt=signedIn&&outcome.kind==='SIMULATED_SUCCESS'&&!receipt;
+  const simulatedSuccess=outcome.kind==='SIMULATED_SUCCESS'&&!!receipt;
   const noTax=outcome.kind==='SIMULATED_NO_TAX';
   const simulatedPending=outcome.kind==='SIMULATED_PENDING';
   const failed=outcome.kind==='FAILED'||outcome.kind==='SIMULATED_FAILED';
   const syncPending=outcome.kind==='SIMULATED_SYNC_PENDING';
-  const pending=outcome.kind==='PENDING'||simulatedPending||syncPending;
+  const pending=outcome.kind==='PENDING'||simulatedPending||syncPending||missingSignedReceipt;
   const completed=Boolean(officialProof)||simulatedSuccess||noTax;
   const reference='reference' in outcome ? outcome.reference : officialProof?.paymentReference;
   const format=(value:number)=>new Intl.NumberFormat(bn?'bn-BD':'en-IN',{maximumFractionDigits:2}).format(value);
   const amount='৳ '+format(input.estimatedTaxMinor/100);
   const Icon=pending?(simulatedPending?Building2:Clock3):failed?AlertCircle:CheckCircle2;
   const heading=simulatedSuccess?(signedIn ? t('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত') : t('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত'))
-    :noTax?t('No Gift Tax payable','কোনো দানকর পরিশোধযোগ্য নয়')
+    :noTax?t('No gift tax payable','কোনো দানকর পরিশোধযোগ্য নয়')
+    :missingSignedReceipt?t('Payment record not verified','পেমেন্ট রেকর্ড যাচাই হয়নি')
     :syncPending?t('Payment synchronization pending','পেমেন্ট সিঙ্ক অপেক্ষমাণ')
     :simulatedPending?t('Bank payment slip ready','ব্যাংকের জন্য পরিশোধ-স্লিপ প্রস্তুত')
     :pending?t('Payment pending','পেমেন্ট অপেক্ষমাণ')
@@ -62,10 +66,11 @@ export function GiftTaxPaymentResult({
     :officialProof?t('Payment confirmed','পেমেন্ট নিশ্চিত')
     :t('Payment not started','পেমেন্ট শুরু হয়নি');
   const resultText=simulatedSuccess
-    ?(signedIn ? t('Simulated payment recorded in Taxpayer SQL and mirrored to Office. No money, official challan or donor tax credit was created.', 'করদাতার SQL-এ নমুনা পেমেন্ট সংরক্ষিত এবং অফিসে সিঙ্ক হয়েছে। কোনো টাকা, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।') : t('Sample payment record saved in this browser; settlement is not verified. No money, official challan or donor tax credit was created.',
+    ?(receipt?.paymentTransactionId ? t('Simulated payment recorded in Taxpayer SQL and mirrored to Office. No money, official challan or donor tax credit was created.', 'করদাতার SQL-এ নমুনা পেমেন্ট সংরক্ষিত এবং অফিসে সিঙ্ক হয়েছে। কোনো টাকা, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।') : t('Sample payment record saved in this browser; settlement is not verified. No money, official challan or donor tax credit was created.',
       'এই ব্রাউজারে নমুনা পেমেন্ট রেকর্ড সংরক্ষিত; নিষ্পত্তি যাচাই হয়নি। কোনো টাকা, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।'))
     :noTax?t('This review calculates zero Gift Tax. No payment was initiated and no money was charged.',
       'এই হিসাবে দানকর শূন্য। কোনো পেমেন্ট শুরু হয়নি এবং অর্থ কাটা হয়নি।')
+    :missingSignedReceipt?t('The saved receipt could not be verified. Close this result and check Activity before making another payment.','সংরক্ষিত রসিদ যাচাই করা যায়নি। ফলাফল বন্ধ করে নতুন পেমেন্টের আগে কার্যক্রম দেখুন।')
     :syncPending?t('The original transaction is not yet fully verified. Retry synchronization with the same reference; do not submit another payment.','মূল লেনদেনের সিঙ্ক যাচাই হয়নি। একই রেফারেন্সে আবার চেষ্টা করুন; নতুন পেমেন্ট করবেন না।')
     :simulatedPending?t('This is not tax paid yet. Only a sample bank payment slip was created; bank settlement and donor credit remain unverified.',
       'এখনও কর পরিশোধ হয়নি। শুধু নমুনা ব্যাংক-স্লিপ তৈরি হয়েছে; ব্যাংক নিষ্পত্তি ও দাতার কর ক্রেডিট যাচাই হয়নি।')
@@ -75,38 +80,12 @@ export function GiftTaxPaymentResult({
       'স্বতন্ত্রভাবে যাচাইকৃত নিষ্পত্তি ও দাতার কর ক্রেডিটসহ পেমেন্ট নিশ্চিত হয়েছে।')
     :t('No Gift Tax settlement has been initiated. No money or official document was created.',
       'দানকরের কোনো নিষ্পত্তি শুরু হয়নি। অর্থ বা সরকারি নথি তৈরি হয়নি।');
-  const receipt:ChallanReceipt|null=simulatedSuccess&&outcome.kind==='SIMULATED_SUCCESS'?(outcome.receipt??{
-    id:outcome.reference,challanNo:outcome.reference,tokenNumber:'SIMULATION',
-    paymentCategory:'OTHER_TAX_PAYMENT',assessmentYear:'—',
-    payerName:input.payer?.name||input.donor.name,payerTin:input.payer?.tin||input.donor.tin,
-    taxpayerName:input.donor.name,taxpayerTin:input.donor.tin,
-    receiptMobile:input.payer?.phone,receiptEmail:input.payer?.email,
-    noticeReference:input.payer?.noticeReference,
-    paymentRemarks:input.remarks,isRepresentativePayment:false,
-    taxZone:t('Not verified','যাচাই হয়নি'),taxCircle:t('Not verified','যাচাই হয়নি'),
-    isWithholding:false,items:[{headId:0,economicCode:'SIM-GIFT',
-      headNameEn:'Gift Tax — simulated only',taxAmount:input.estimatedTaxMinor/100,
-      penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:input.estimatedTaxMinor/100}],
-    totalAmount:input.estimatedTaxMinor/100,paymentMethod:outcome.method,
-    gatewayTransactionId:outcome.reference,treasuryStatus:'INITIATED',
-    taxCreditStatus:'NOT_APPLICABLE',createdAt:outcome.createdAt,isSimulatedDemo:true,
-  }):null;
 
-  if(showReceipt&&receipt) return <div className="gift-tax-simulation-receipt" data-testid="gift-tax-simulation-receipt">
-    <p role="note" className="gift-tax-sample-warning">
-      {t('SIMULATION ONLY — not an official challan or tax-credit certificate.',
-        'শুধু সিমুলেশন — এটি সরকারি চালান বা কর ক্রেডিট সনদ নয়।')}
-    </p>
-    <ReceiptView receipt={receipt} embedded compactWalkInLayout
-      simulationServiceName={t('Gift Tax (simulation)','দানকর (সিমুলেশন)')}
-      giftSimulationDetails={{doneeName:input.donee.name,doneeTin:input.donee.tin,
-        relationship,giftAmount:input.giftAmountMinor/100,
-        giftDate:input.giftDate,description:input.description,remarks:input.remarks}}
-      onBack={()=>setShowReceipt(false)}/>
-    <button type="button" className="payment-lifecycle__secondary" onClick={()=>setShowReceipt(false)}>
-      {t('Back to payment result','পেমেন্টের ফলে ফিরুন')}
-    </button>
-  </div>;
+
+  if(showSampleDocument&&sampleDocumentKind)return <GiftTaxSampleDocument
+    language={language} input={input} kind={sampleDocumentKind} relationship={relationship}
+    sampleReference={sampleDocumentKind==='payment-review'?receipt?.challanNo:undefined}
+    onBack={()=>setShowSampleDocument(false)}/>;
 
   const stages=simulatedSuccess?[
     t('Sample payment request started','নমুনা পেমেন্ট অনুরোধ শুরু হয়েছে'),
@@ -116,6 +95,7 @@ export function GiftTaxPaymentResult({
     t('Treasury settlement not verified','ট্রেজারি নিষ্পত্তি যাচাই হয়নি'),
     t('Donor credit not posted','দাতার কর ক্রেডিট পোস্ট হয়নি'),
   ]:noTax?[t('Gift Tax reviewed — no payment due','দানকর পর্যালোচিত — পরিশোধ প্রযোজ্য নয়')]
+    :missingSignedReceipt?[t('Waiting for verified receipt','যাচাইকৃত রসিদের অপেক্ষায়')]
     :syncPending?[t('Simulation submission prepared','নমুনা পেমেন্ট প্রস্তুত'),t('Waiting for Taxpayer SQL and Office readback','করদাতা SQL এবং অফিস যাচাইয়ের অপেক্ষায়')]
     :pending?[t('Sample bank payment slip prepared','নমুনা ব্যাংক পরিশোধ স্লিপ প্রস্তুত'),
       t('Waiting for sample bank confirmation','নমুনা ব্যাংক নিশ্চিতকরণের অপেক্ষায়')]
@@ -185,22 +165,22 @@ export function GiftTaxPaymentResult({
               className="payment-lifecycle__secondary" onClick={onRefresh} disabled={busy}>
               {t('Check status','অবস্থা দেখুন')}
             </button>}
-            {!syncPending&&<button type="button" className="payment-lifecycle__secondary" onClick={onBack}>
-              {t('Back to Final Preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
+            {!syncPending&&!missingSignedReceipt&&<button type="button" className="payment-lifecycle__secondary" onClick={onBack}>
+              {t('Back to final preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
             </button>}
           </div>}
       </section>
-      {receipt&&<div className="walkin-result-challan no-print" data-testid="walkin-challan-action">
-        <button type="button" className="payment-lifecycle__primary" onClick={()=>setShowReceipt(true)}>
+      {sampleDocumentKind&&<div className="walkin-result-challan no-print" data-testid="gift-tax-sample-certificate-action">
+        <button type="button" className="payment-lifecycle__secondary" onClick={()=>setShowSampleDocument(true)}>
           <FileText size={17} aria-hidden="true"/>
-          {t('Sample Challan Details','নমুনা চালানের বিবরণ')}
+          {t('View sample certificate','নমুনা সনদ দেখুন')}
           <ArrowRight size={17} aria-hidden="true"/>
         </button>
       </div>}
       {simulatedSuccess&&!signedIn&&!skipAccount&&<aside className="walkin-result-benefits no-print"
         data-testid="walkin-result-benefits" aria-labelledby="gift-walkin-benefits-title">
         <h3 id="gift-walkin-benefits-title">
-          {t('Get More with a Sohojkor Account','সহজকর অ্যাকাউন্টে আরও সুবিধা')}
+          {t('Get more with a Sohojkor account','সহজকর অ্যাকাউন্টে আরও সুবিধা')}
         </h3>
         <ul>
           <li>{t('Access available payment certificates','উপলব্ধ পেমেন্ট সনদ দেখুন')}</li>
@@ -209,19 +189,19 @@ export function GiftTaxPaymentResult({
         </ul>
         <div className="walkin-result-benefits__actions">
           <button type="button" className="walkin-postpayment-login__signin" onClick={onLogin}>
-            {t('Log In','সাইন ইন')}<ArrowRight size={16} aria-hidden="true"/>
+            {t('Login','লগইন')}<ArrowRight size={16} aria-hidden="true"/>
           </button>
           <button type="button" className="walkin-postpayment-login__skip"
             onClick={()=>setSkipAccount(true)}>
-            {t('Continue without Login','সাইন ইন ছাড়াই চালিয়ে যান')}
+            {t('Continue without login','লগইন ছাড়াই চালিয়ে যান')}
           </button>
         </div>
-        <p>{t('This is a browser-local Gift Tax simulation and is not automatically linked to an account.',
+        <p>{receipt?.paymentTransactionId?t('This simulated payment is saved for your current guest session and is not automatically linked to an account.','এই নমুনা পেমেন্ট বর্তমান অতিথি সেশনে সংরক্ষিত; কোনো অ্যাকাউন্টের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।'):t('This is a browser-local Gift Tax simulation and is not automatically linked to an account.',
           'এটি ব্রাউজারে সংরক্ষিত দানকরের নমুনা; কোনো অ্যাকাউন্টের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।')}</p>
       </aside>}
       {simulatedSuccess&&<div className="gift-tax-result-edit no-print">
         <button type="button" className="payment-lifecycle__secondary" onClick={onBack}>
-          {t('Back to Final Preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
+          {t('Back to final preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
         </button>
       </div>}
     </div>

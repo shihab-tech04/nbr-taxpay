@@ -23,12 +23,15 @@ type RpcName =
   | 'taxpay_guest_beneficiary_remove'
   | 'taxpay_guest_beneficiary_rename_list'
   | 'taxpay_guest_beneficiary_delete_list'
+  | 'taxpay_guest_beneficiary_transfer_group'
   | 'taxpay_demo_profile_login'
   | 'taxpay_demo_profile_settings'
   | 'taxpay_demo_recover_story1_session'
   | 'taxpay_demo_payment_form_drafts'
   | 'taxpay_guest_payment_form_drafts'
-  | 'taxpay_demo_received_payment_notices';
+  | 'taxpay_demo_received_payment_notices'
+  | 'taxpay_demo_received_notice_state'
+  | 'taxpay_demo_received_payment_certificate';
 
 function response(value: unknown, status: number, origin: string): Response {
   return new Response(status === 204 ? null : JSON.stringify(value), {
@@ -56,6 +59,8 @@ function publicError(error: unknown): { status: number; code: string } {
     return { status: 400, code: message.split(':')[0] };
   if (/LEGACY_SESSION_ALREADY_LINKED/.test(message)) return { status: 409, code: 'LEGACY_SESSION_ALREADY_LINKED' };
   if (/GUEST_SESSION_UNAVAILABLE/.test(message)) return { status: 410, code: 'GUEST_SESSION_UNAVAILABLE' };
+  if (/BENEFICIARY_GROUP_LIMIT/.test(message)) return { status: 409, code: 'BENEFICIARY_GROUP_LIMIT' };
+  if (/BENEFICIARY_GROUP_NOT_EMPTY/.test(message)) return { status: 409, code: 'BENEFICIARY_GROUP_NOT_EMPTY' };
   if (/BENEFICIARY_ALREADY_IN_LIST/.test(message)) return { status: 409, code: 'BENEFICIARY_ALREADY_IN_LIST' };
   if (/INVALID_DRAFT_PAYLOAD|INVALID_DRAFT_ACTION/.test(message))
     return { status: 400, code: message.split(':')[0] };
@@ -168,6 +173,29 @@ Deno.serve(async (request: Request) => {
       data = await rpc(client, 'taxpay_demo_profile_settings', {
         p_capability_hash, p_key: key, p_value: value,
       });
+    } else if (action === 'received-payment-certificate') {
+      const paymentId=body.paymentId;
+      const eventId=body.eventId??null;
+      if(typeof paymentId!=='string'||!uuidPattern.test(paymentId)||
+         (eventId!==null&&(typeof eventId!=='string'||eventId.length>200||!eventId.startsWith(paymentId+':'))))
+        throw new Error('INVALID_NOTICE_REQUEST');
+      data=await rpc(client,'taxpay_demo_received_payment_certificate',{
+        p_capability_hash,p_payment_id:paymentId,p_event_id:eventId,
+      });
+    } else if (typeof action === 'string' && action.startsWith('received-notice-state-')) {
+      const noticeAction = action.slice('received-notice-state-'.length);
+      const eventId = body.eventId ?? null;
+      const offset = body.offset ?? 0;
+      const limit = body.limit ?? 100;
+      if (!['list','dismiss','mark-read','mark-unread'].includes(noticeAction) ||
+          (eventId !== null && (typeof eventId !== 'string' || !eventId || eventId.length > 200)) ||
+          typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000 ||
+          typeof limit !== 'number' || !Number.isSafeInteger(limit) || limit < 1 || limit > 100 ||
+          (noticeAction !== 'list' && !eventId))
+        throw new Error('INVALID_NOTICE_REQUEST');
+      data = await rpc(client, 'taxpay_demo_received_notice_state', {
+        p_capability_hash, p_action:noticeAction, p_event_id:eventId, p_offset:offset, p_limit:limit,
+      });
     } else if (typeof action === 'string' && action.startsWith('received-notices-')) {
       const noticeAction = action.slice('received-notices-'.length);
       if (!['list', 'unread', 'ack'].includes(noticeAction))
@@ -245,6 +273,11 @@ Deno.serve(async (request: Request) => {
       data = await rpc(client, 'taxpay_guest_beneficiary_rename_list', {
         p_capability_hash, p_list_id: body.id,
         p_name: validateName(body.name, 80, 'INVALID_LIST_NAME'),
+      });
+    } else if (action === 'transfer-group') {
+      if (!uuidPattern.test(String(body.id ?? '')) || !uuidPattern.test(String(body.targetListId ?? ''))) throw new Error('NOT_FOUND');
+      data = await rpc(client, 'taxpay_guest_beneficiary_transfer_group', {
+        p_capability_hash, p_source_id: body.id, p_target_id: body.targetListId,
       });
     } else if (action === 'delete-list') {
       if (!uuidPattern.test(String(body.id ?? ''))) throw new Error('NOT_FOUND');

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
-import { demoIncomeTaxTypeForTin } from '../../services/demoIncomeTaxType';
+import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { SAMPLE_TIN_SUGGESTIONS } from '../../data/sampleTinSuggestions';
 import type { OtherTaxTaxpayer, OtherTaxAllocation } from './OtherTaxBatchComposer';
@@ -85,11 +85,7 @@ export function OtherTaxTaxpayerList({
     const match = lookupSampleTaxpayer(tin);
     return match ? (bn ? match.nameBn : match.nameEn) : name || (bn ? 'দেওয়া হয়নি' : 'Not provided');
   };
-  const classificationForTin = (tin: string) => {
-    const type = demoIncomeTaxTypeForTin(tin);
-    return type === 'COMPANY' ? (bn ? 'কোম্পানি' : 'Company')
-      : type === 'NON_COMPANY' ? (bn ? 'ব্যক্তি' : 'Individual') : undefined;
-  };
+  const classificationForTin = (tin: string) => demoTaxpayerCardClassificationLabel(tin, language);
   const identityCard = (id: string, tin: string, name: string, isConfirmed: boolean) =>
     <TaxpayerTinSearchResultCard key={id + ':' + tin} language={language} tin={tin}
       name={displayNameForTin(tin, name)} classification={classificationForTin(tin)}

@@ -75,7 +75,7 @@ export const HeadCatalogue: React.FC = () => {
 
   return (
     <section aria-labelledby="source-heads-title" className="space-y-5 pb-12">
-      <button type="button" onClick={() => navigate('landing')}
+      <button type="button" onClick={() => navigate('home-2')}
         className="min-h-11 inline-flex items-center gap-2 rounded-md px-3 text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
         <ArrowLeft aria-hidden="true" className="w-4 h-4" />{t.back}
       </button>

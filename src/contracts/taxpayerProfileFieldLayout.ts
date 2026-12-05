@@ -50,3 +50,25 @@ export const TAXPAYER_PROFILE_LAYOUT={
 
 export const TAXPAYER_PROFILE_FIELD_ORDER:readonly ProfileFieldRow[]=
   (Object.values(TAXPAYER_PROFILE_LAYOUT) as readonly (readonly ProfileFieldRow[])[]).flatMap(rows=>rows);
+
+/** Citizen presentation layout: 24 approved fields with top summary order: TIN type, Tax zone, Tax range, Tax circle, Registered since, Last account login. */
+export const TAXPAYER_PROFILE_DISPLAY_LAYOUT={
+  identity:TAXPAYER_PROFILE_LAYOUT.identity,
+  summary:[
+    ['tinType',['TIN type','টিআইএন ধরন'],'tin_profile'],
+    ['taxesZone',['Tax Zone','কর অঞ্চল'],'certificate'],
+    ['taxesRange',['Tax Range','কর রেঞ্জ'],'tin_profile'],
+    ['taxesCircle',['Taxes circle','কর সার্কেল'],'certificate'],
+    ['registeredOn',['Registered since','নিবন্ধিত হওয়ার তারিখ'],'tin_profile'],
+    ['lastLoginAt',['Last account login','সর্বশেষ লগইন'],'account']
+  ],
+  personal:TAXPAYER_PROFILE_LAYOUT.personal,
+  contact: [
+    ...TAXPAYER_PROFILE_LAYOUT.contact,
+    ...TAXPAYER_PROFILE_LAYOUT.jurisdiction.slice(2),
+  ],
+  certificate:TAXPAYER_PROFILE_LAYOUT.certificate,
+} as const satisfies Record<string,readonly ProfileFieldRow[]>;
+
+export const TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER:readonly ProfileFieldRow[]=
+  (Object.values(TAXPAYER_PROFILE_DISPLAY_LAYOUT) as readonly (readonly ProfileFieldRow[])[]).flatMap(rows=>rows);

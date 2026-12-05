@@ -4,7 +4,7 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 import { recordWs1BrowserOrigin } from './ws1-browser-origin-evidence';
 
 async function openOtherTax(page: Page) {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   const dialog = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
   return dialog;
@@ -65,13 +65,21 @@ test('one combined receipt covers multiple TINs, survives response loss, and ret
   await heads.getByTestId('other-tax-line').locator('input[id^="other-tax-amount"]').fill('35');
   const remarks='  Challan clarification for two taxpayers and two assessment years.\nবাংলা বিবরণ: একাধিক করবর্ষের পরিশোধ। <b>literal text, not markup</b>  \n';
   expect(remarks.length).toBeGreaterThan(20);
-  const remarksInput=dialog.getByLabel('Payment Remarks / Invoice Reference (Optional)');
+  const remarksInput=dialog.getByLabel('Payment remarks / Invoice reference (Optional)');
   await expect(remarksInput).not.toHaveAttribute('maxlength');
-  await expect(dialog.getByText('Maximum 4,000 characters')).toBeVisible();
-  const maximumRemarks = '😀'.repeat(4000);
-  await remarksInput.fill(maximumRemarks + '😀');
-  await expect(remarksInput).toHaveValue(maximumRemarks);
-  expect(Array.from(await remarksInput.inputValue())).toHaveLength(4000);
+  await expect(dialog.getByTestId('payment-remarks-counter')).toHaveText('0/450');
+  for (const length of [449,450,451]) {
+    const text = '😀'.repeat(length);
+    await remarksInput.fill(text);
+    const expectedLength = Math.min(length, 450);
+    await expect(remarksInput).toHaveValue('😀'.repeat(expectedLength));
+    expect(Array.from(await remarksInput.inputValue())).toHaveLength(expectedLength);
+    await expect(dialog.getByTestId('payment-remarks-counter')).toHaveText(`${expectedLength}/450`);
+    if (length > 450) {
+      await expect(dialog.getByTestId('payment-remarks-validation')).toHaveCount(1);
+      await expect(dialog.getByTestId('payment-remarks-validation')).toContainText('450');
+    }
+  }
   await remarksInput.fill(remarks);
   await dialog.getByRole('button',{name:'Continue to payment channel'}).click();
   await expect(dialog.getByTestId('payment-review-remarks')).toContainText('Challan clarification for two taxpayers');
@@ -123,7 +131,7 @@ test('one combined receipt covers multiple TINs, survives response loss, and ret
     [v.taxpayerTin,v.assessmentYear,v.amountMinor])).toEqual([
       ['111111111111','2026-27',1500],['222222222222','2025-26',3500]]);
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
-  await dialog.getByRole('button',{name:'Receipt details'}).click();
+  await dialog.getByRole('button',{name:'Payment certificate'}).click();
   const receipt=dialog.locator('.receipt-view__paper');
   await expect(receipt).toContainText('111111111111');
   await expect(receipt).toContainText('222222222222');
@@ -132,21 +140,21 @@ test('one combined receipt covers multiple TINs, survives response loss, and ret
   expect(await receipt.getByTestId('receipt-payment-remarks').locator('p').textContent()).toBe(remarks);
   await expect(receipt.getByTestId('receipt-payment-remarks').locator('b')).toHaveCount(0);
   await expect(receipt).toContainText('৳ 50');
-  await dialog.getByRole('tab',{name:'Payment record certificate'}).click();
-  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment record certificate');
+  await expect(dialog.getByRole('tablist',{name:'Payment documents'})).toHaveCount(0);
+  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment certificate');
   await expect(receipt.getByTestId('payment-certificate-reference'))
     .toContainText('SK-PC-00000000-0000-4000-8000-000000000201');
   await expect(receipt).toContainText('111111111111');
   await expect(receipt).toContainText('222222222222');
   await expect(receipt).toContainText('2025-26');
   await expect(receipt).toContainText('৳ 50');
-  await dialog.getByRole('tab',{name:'Challan details'}).click();
-  await expect(receipt.getByTestId('payment-certificate-reference')).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'View receipt'})).toHaveCount(0);
+  await expect(receipt.getByTestId('payment-certificate-reference')).toHaveCount(1);
   await expect(dialog.locator('.receipt-view__actions')).toBeVisible();
   await expect(dialog.getByRole('button',{name:'Back',exact:true})).toHaveCount(0);
   await dialog.getByRole('button',{name:'Back to confirmation'}).click();
   await expect(dialog.getByRole('heading',{name:'Payment record saved'})).toBeVisible();
-  await dialog.getByRole('button',{name:'Receipt details'}).click();
+  await dialog.getByRole('button',{name:'Payment certificate'}).click();
   await expect(dialog.locator('.receipt-view__paper')).toContainText('222222222222');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
 });
@@ -188,7 +196,7 @@ test('a bank-branch request remains pending across reload until continued', asyn
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
   expect(calls[0].details.combinedPayment).toBe(true);
   expect(calls[0].details.allocations).toHaveLength(1);
-  await dialog.getByRole('button',{name:'Receipt details'}).click();
+  await dialog.getByRole('button',{name:'Payment certificate'}).click();
   await expect(dialog.locator('.receipt-view__paper')).toContainText('৳ 25');
 });
 
@@ -257,7 +265,7 @@ test('source-tax and demand heads combine across beneficiaries into one exact re
     .toEqual([['111111111111','2026-27'],['222222222222','2025-26']]);
   expect(exactPostBodies).toHaveLength(1);
   await recordWs1BrowserOrigin('guest',exactPostBodies[0],test.info().project.name);
-  await dialog.getByRole('button',{name:'Receipt details'}).click();
+  await dialog.getByRole('button',{name:'Payment certificate'}).click();
   const receipt=dialog.locator('.receipt-view__paper');
   await expect(receipt).toContainText('Deduction from Salary');
   await expect(receipt).toContainText('Tax on notice of demand');

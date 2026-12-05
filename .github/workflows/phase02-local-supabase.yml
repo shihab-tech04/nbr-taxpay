@@ -2,7 +2,7 @@ name: TaxPay Phase 02 - disposable Auth, RLS and draft persistence
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
   push:
     branches: [main]
@@ -14,7 +14,7 @@ permissions:
 concurrency:
   # Superseded PR checks may be replaced; never interrupt an in-progress
   # production-branch security check when another commit lands on main.
-  group: taxpay-phase02-${{ github.workflow }}-${{ github.ref }}
+  group: taxpay-phase02-${{ github.workflow }}-${{ github.ref }}${{ (github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.event.pull_request.base.ref == 'main' && !startsWith(github.head_ref, 'ws5/')) && '-draft' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -44,9 +44,10 @@ jobs:
           test "$(git -C "$OFFICE_CURRENT_DIR" rev-parse HEAD)" = "$OFFICE_CURRENT_SHA"
           cmp -s src/contracts/paymentSimulationContract.ts "$OFFICE_CURRENT_DIR/src/app/contracts/paymentSimulationContract.ts"
           OFFICE_REPO="https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git"
-          # Check the existing WS3 Office #270 branch, not a stale historical bridge.
-          OFFICE_BRIDGE_REF="ws3/v95-correction-payment-parent-20261112"
-          OFFICE_BRIDGE_SHA="d04de641f0dbca6138e02cb41c2e89d78449b8b3"
+          # Match the accepted Office-originated correction bridge contract.
+          # Current Office Main (including V2 routing) is separately exercised below.
+          OFFICE_BRIDGE_REF="main"
+          OFFICE_BRIDGE_SHA="b5f5e8f95f952bb191c03f9d9e3caa804d565a11"
           OFFICE_BRIDGE_DIR="$RUNNER_TEMP/office-matching-bridge"
           git clone --depth 1 --branch "$OFFICE_BRIDGE_REF" "$OFFICE_REPO" "$OFFICE_BRIDGE_DIR"
           git -C "$OFFICE_BRIDGE_DIR" fetch --depth 1 origin "$OFFICE_BRIDGE_SHA"
@@ -79,6 +80,9 @@ jobs:
       - name: Install application dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify correction projection parsing and localization
+        run: node --import tsx --test tests/previewCorrectionDirectStatus.test.ts
+
       - name: Prepare direct PostgreSQL client
         run: |
           if ! command -v psql >/dev/null 2>&1; then
@@ -90,9 +94,11 @@ jobs:
         with:
           version: latest
 
-      - name: Isolate disposable Supabase project identity and mail HTTP port
+      - name: Isolate disposable Supabase project identity and host ports
         run: |
           python3 scripts/ci/isolate-local-supabase.test.py
+          node --test tests/integration/localSupabaseEndpoints.test.mjs
+          cp supabase/config.toml "$RUNNER_TEMP/taxpay-original-supabase.toml"
           python3 scripts/ci/isolate-local-supabase.py
 
       - name: Remove stale local TaxPay containers before starting
@@ -101,7 +107,20 @@ jobs:
       - name: Start isolated disposable Supabase (no cloud link)
         run: |
           # Intentionally no `supabase link`, project reference, hosted credentials or db push.
-          supabase start -x studio,imgproxy,realtime,storage-api,logflare,vector,supavisor,postgres-meta
+          # A listener can appear after ephemeral port selection. Retry only a
+          # confirmed bind collision, with fresh ports and this project's own cleanup.
+          for attempt in 1 2 3; do
+            if supabase start -x studio,imgproxy,realtime,storage-api,logflare,vector,supavisor,postgres-meta > "$RUNNER_TEMP/taxpay-supabase-start.log" 2>&1; then
+              cat "$RUNNER_TEMP/taxpay-supabase-start.log"
+              exit 0
+            fi
+            cat "$RUNNER_TEMP/taxpay-supabase-start.log"
+            if [ "$attempt" = 3 ] || ! grep -Eiq 'address already in use|port is already allocated|failed to bind' "$RUNNER_TEMP/taxpay-supabase-start.log"; then exit 1; fi
+            supabase stop --no-backup
+            cp "$RUNNER_TEMP/taxpay-original-supabase.toml" supabase/config.toml
+            python3 scripts/ci/isolate-local-supabase.py
+          done
+          exit 1
 
       - name: Export only local synthetic API and SQL endpoints
         shell: bash
@@ -116,6 +135,9 @@ jobs:
           grep -q '^TAXPAY_LOCAL_SUPABASE_ANON_KEY=' "$GITHUB_ENV"
           grep -q '^TAXPAY_LOCAL_PG_DSN=' "$GITHUB_ENV"
           echo "TAXPAY_LOCAL_RECOVERY_FILE=$RUNNER_TEMP/taxpay-restart-$GITHUB_RUN_ID.json" >> "$GITHUB_ENV"
+
+      - name: Verify disposable status matches allocated loopback ports
+        run: node --input-type=module -e "import {localSupabaseEndpoints} from './tests/integration/localSupabaseEndpoints.mjs'; localSupabaseEndpoints()"
 
       - name: Serve local Edge Functions for real-browser acceptance
         shell: bash
@@ -132,7 +154,7 @@ jobs:
               --header 'Content-Type: application/json' \
               --header 'Origin: http://127.0.0.1:4173' \
               --data '{"action":"open"}' \
-              http://127.0.0.1:54321/functions/v1/taxpay-guest-beneficiaries 2>/dev/null || true)
+              "${TAXPAY_LOCAL_SUPABASE_URL%/}/functions/v1/taxpay-guest-beneficiaries" 2>/dev/null || true)
             if [ "$code" = 400 ] && grep -q '"code":"INVALID_CAPABILITY"' "$RUNNER_TEMP/guest-beneficiaries-probe.json"; then
               echo "PASS: local guest beneficiary Edge Function rejects missing capabilities before database access"
               exit 0
@@ -145,7 +167,7 @@ jobs:
             --header 'Content-Type: application/json' \
             --header 'Origin: http://127.0.0.1:4173' \
             --data '{"action":"open"}' \
-            http://127.0.0.1:54321/functions/v1/taxpay-guest-beneficiaries 2>&1 || true)
+            "${TAXPAY_LOCAL_SUPABASE_URL%/}/functions/v1/taxpay-guest-beneficiaries" 2>&1 || true)
           echo "Final guest-function response:"
           echo "$code"
           echo "Guest Edge Function startup log:"
@@ -158,7 +180,7 @@ jobs:
         run: |
           set -euo pipefail
           node -e "const u=new URL(process.env.TAXPAY_LOCAL_PG_DSN); if(!['localhost','127.0.0.1','[::1]'].includes(u.hostname))process.exit(1)"
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           expected_migrations="$(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l | tr -d '[:space:]')"
           applied_migrations="$(psql -X -Atqc 'select count(*) from supabase_migrations.schema_migrations')"
           test "$applied_migrations" = "$expected_migrations"
@@ -179,28 +201,55 @@ jobs:
 
       - name: Verify capability-scoped guest beneficiary storage and owner isolation
         run: |
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/guestBeneficiaryIsolation.sql
 
       - name: Verify nonempty per-User-ID profile persistence, saved list, language and isolation
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/previewProfileNonemptyPersistence.sql
 
       - name: Verify account-scoped payment form drafts, readback, optimistic conflicts and cross-account isolation
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/accountPaymentFormDraftIsolation.sql
 
       - name: Verify unsigned guest form drafts using disposable SQL and real local Edge
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/guestPaymentFormDraftIsolation.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/demoRecipientNotices.sql
+          # Clean install already applied the ordered migration. Verify it before
+          # restoring the exact predecessor definitions for an upgrade rehearsal.
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientLifecycleReportCandidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientImmediatePreviousDefinitions.sql
+          psql -X -v ON_ERROR_STOP=1 -c "drop function public.taxpay_demo_original_report_claim(integer,uuid)"
+          # Capture the exact source definitions and ACLs before candidate installation.
+          for name in 'taxpay_guest_private.story_correction_event(taxpay_guest_private.story_correction_requests)' 'public.taxpay_demo_correction_claim(integer,uuid)' 'public.taxpay_demo_correction_office_decision(jsonb)'; do
+            psql -X -At -v ON_ERROR_STOP=1 -c "select pg_get_functiondef('$name'::regprocedure)" >> "$RUNNER_TEMP/v7-source-restore.sql"
+            echo ';' >> "$RUNNER_TEMP/v7-source-restore.sql"
+            psql -X -At -v ON_ERROR_STOP=1 -c "select proowner,proacl::text from pg_proc where oid='$name'::regprocedure" >> "$RUNNER_TEMP/v7-source-before-acl.txt"
+          done
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261125205131_recipient_immediate_dual_source.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130050000_active_taxpayer_report_super_admin.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientLifecycleReportCandidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/v7-source-restore.sql"
+          psql -X -v ON_ERROR_STOP=1 -c "drop function public.taxpay_demo_original_report_claim(integer,uuid)"
+          for name in 'taxpay_guest_private.story_correction_event(taxpay_guest_private.story_correction_requests)' 'public.taxpay_demo_correction_claim(integer,uuid)' 'public.taxpay_demo_correction_office_decision(jsonb)'; do
+            psql -X -At -v ON_ERROR_STOP=1 -c "select pg_get_functiondef('$name'::regprocedure)" >> "$RUNNER_TEMP/v7-source-after.sql"
+            echo ';' >> "$RUNNER_TEMP/v7-source-after.sql"
+            psql -X -At -v ON_ERROR_STOP=1 -c "select proowner,proacl::text from pg_proc where oid='$name'::regprocedure" >> "$RUNNER_TEMP/v7-source-after-acl.txt"
+          done
+          cmp "$RUNNER_TEMP/v7-source-restore.sql" "$RUNNER_TEMP/v7-source-after.sql"
+          cmp "$RUNNER_TEMP/v7-source-before-acl.txt" "$RUNNER_TEMP/v7-source-after-acl.txt"
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261125205131_recipient_immediate_dual_source.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130050000_active_taxpayer_report_super_admin.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/recipientLifecycleReportCandidate.sql
+          echo "PASS exact v7 source definition/ACL rollback and reapply"
           node tests/integration/guestPaymentFormDraftEdge.mjs
 
 
@@ -208,18 +257,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/legacyStoryPaymentRecovery.sql
 
       - name: Verify capability-scoped demo payment read and write paths
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          # The ordered migration is applied by isolated Supabase startup; verify it before
+          # exercising real capability-scoped reads/writes in rollback-only acceptance.
+          test "$(psql -X -Atqc "select count(*) from supabase_migrations.schema_migrations where version='20261201125000'")" = 1
+          psql -X -At -v ON_ERROR_STOP=1 -f tests/integration/v5PayerHistoryProjection.sql | tee "$RUNNER_TEMP/m02-payer-ranking.txt"
+          node --experimental-strip-types tests/integration/v5PayerHistoryRanking.mjs "$RUNNER_TEMP/m02-payer-ranking.txt"
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/demoProfilePaymentScope.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/combinedOtherTaxSqlAcceptance.sql
           # F-178 exact multilingual remarks + non-text rejection, transaction-rolled back.
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/v953TaxpayerRemarksAcceptance.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/newPaymentRemarksBoundary.sql
           # M04 rollback-only Return RPC exclusivity test.
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/m04ReturnExclusiveSqlAcceptance.sql
           # V5 guard: reject legacy, missing origin/version and invalid mixed payloads.
@@ -234,33 +289,38 @@ jobs:
           node tests/integration/demoAuthorizationEdgeCapability.mjs
       - name: Verify TaxPay correction intake, Office review state transitions and owner readback
         run: |
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/correctionOfficeReadback.sql
+          # These rollback-only direct-correction checks reuse the historical
+          # fixture IDs. Run before the later paired test commits that fixture
+          # for live Office readback; no existing rows are cleared or overwritten.
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
 
       - name: Verify atomic mirror outbox, service-only claims, ACK and outage retry
         run: |
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/story1MirrorOutbox.sql
 
       - name: Verify all ten SQL personas and eight publicly read-only simulated tax services
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/verifySyntheticServiceProfiles.sql
 
       - name: Verify primary administrator identity requires email confirmation (rollback only)
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/verifiedPrimaryAdmin.sql
 
       - name: Rehearse verified-admin-only CMS policies on isolated PostgreSQL
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f docs/security/taxpay-cms-anonymous-write-lockdown-20261024.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/cmsVerifiedAdminAccess.sql
 
@@ -268,19 +328,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/localSyntheticSeedGraph.sql
 
       - name: Verify atomic multi-beneficiary synthetic payment API, RLS and rollback
         shell: bash
         run: |
           set -euo pipefail
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/simulatedPaymentAcceptance.sql
 
       - name: Verify new synthetic officer review DDL is installed
         run: |
-          export PGHOST=127.0.0.1 PGPORT=54322 PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
           test "$(psql -X -Atqc "select to_regclass('public.sim_payment_officer_decisions') is not null")" = t
           test "$(psql -X -Atqc "select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='sim_payment_officer_action'")" = 1
 
@@ -515,18 +575,21 @@ jobs:
           export WS3_F137_MATRIX_FIXTURE="$WS3_F137_MATRIX_FIXTURE_OUT"
           export WS3_OFFICE_UI_FIXTURE_OUT="$RUNNER_TEMP/ws3-office-ui-paired-payment.json"
           node tests/integration/f137CombinationMatrix.mjs
-          docker run --rm -d --name ws3-office-sql-pg17 \
+          OFFICE_CONTAINER="ws3-office-sql-pg17-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker run --rm -d --name "$OFFICE_CONTAINER" \
             -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres \
-            -p 127.0.0.1:55433:5432 postgres:17
-          trap 'docker stop ws3-office-sql-pg17 >/dev/null 2>&1 || true' EXIT
-          export WS3_TAXPAYER_DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
-          export WS3_OFFICE_DB_URL="postgresql://postgres:postgres@127.0.0.1:55433/postgres"
+            -p 127.0.0.1::5432 postgres:17
+          trap 'docker stop "$OFFICE_CONTAINER" >/dev/null 2>&1 || true' EXIT
+          OFFICE_PORT="$(docker port "$OFFICE_CONTAINER" 5432/tcp | sed -n 's/^127\.0\.0\.1://p')"
+          [[ "$OFFICE_PORT" =~ ^[0-9]+$ ]] && test "$OFFICE_PORT" -ne "$TAXPAY_LOCAL_DB_PORT"
+          export WS3_TAXPAYER_DB_URL="$TAXPAY_LOCAL_PG_DSN"
+          export WS3_OFFICE_DB_URL="postgresql://postgres:postgres@127.0.0.1:${OFFICE_PORT}/postgres"
           export WS3_OFFICE_SOURCE="$OFFICE_DIR"
           for attempt in $(seq 1 35); do
-            if pg_isready -h 127.0.0.1 -p 55433 -U postgres -d postgres; then break; fi
+            if pg_isready -h 127.0.0.1 -p "$OFFICE_PORT" -U postgres -d postgres; then break; fi
             sleep 2
           done
-          pg_isready -h 127.0.0.1 -p 55433 -U postgres -d postgres
+          pg_isready -h 127.0.0.1 -p "$OFFICE_PORT" -U postgres -d postgres
           psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -c \
             "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;"
           psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f \
@@ -543,9 +606,70 @@ jobs:
           npm ci --prefix "$WS1_DIR" --no-audit --no-fund
           export WS3_BROWSER_ORIGIN_ACCEPTANCE=true
           node tests/integration/pairedTaxpayerOfficeEdgeSql.mjs
+          # Preserve the exact current-Main tests above, then pair v7 with the
+          # separately accepted Office draft source and its candidate SQL.
+          V7_OFFICE_DIR="$RUNNER_TEMP/ws5-v7-office-candidate"
+          V7_OFFICE_SHA="8269d993aac2e59116b85e18b86a5fe5b80e5736"
+          git clone --depth 1 --branch ws5/recipient-report-immediate-intake-v7-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$V7_OFFICE_DIR"
+          git -C "$V7_OFFICE_DIR" fetch --depth 1 origin "$V7_OFFICE_SHA"
+          git -C "$V7_OFFICE_DIR" checkout --detach "$V7_OFFICE_SHA"
+          test "$(git -C "$V7_OFFICE_DIR" rev-parse HEAD)" = "$V7_OFFICE_SHA"
+          # When Office has released first, its ordered migration is already
+          # installed above. Prove exact identity rather than reapplying it.
+          if [ -f "$OFFICE_DIR/supabase/migrations/20261125205132_office_recipient_immediate_dual_source.sql" ]; then
+            cmp "$OFFICE_DIR/supabase/migrations/20261125205132_office_recipient_immediate_dual_source.sql" "$V7_OFFICE_DIR/supabase/migrations/20261125205132_office_recipient_immediate_dual_source.sql"
+          else
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$V7_OFFICE_DIR/supabase/migrations/20261125205132_office_recipient_immediate_dual_source.sql"
+          fi
+          # R10 is paired against the immutable original-report-only Office candidate.
+          # Keep the previous V7 intake provenance checks above.
+          R10_OFFICE_DIR="$RUNNER_TEMP/r10-office-candidate"
+          R10_OFFICE_SHA="e2ebbceb4a5f56e96743937243fa053cc6ce23fa"
+          git clone --depth 1 --branch fix/r10-active-taxpayer-report-routing https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$R10_OFFICE_DIR"
+          git -C "$R10_OFFICE_DIR" fetch --depth 1 origin "$R10_OFFICE_SHA"
+          git -C "$R10_OFFICE_DIR" checkout --detach "$R10_OFFICE_SHA"
+          test "$(git -C "$R10_OFFICE_DIR" rev-parse HEAD)" = "$R10_OFFICE_SHA"
+          R10_SQL=supabase/migrations/20261130031001_office_original_report_super_admin.sql
+          if [ -f "$OFFICE_DIR/$R10_SQL" ]; then
+            cmp "$OFFICE_DIR/$R10_SQL" "$R10_OFFICE_DIR/$R10_SQL"
+          else
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -c 'alter table auth.users add column if not exists email_confirmed_at timestamptz, add column if not exists deleted_at timestamptz, add column if not exists is_anonymous boolean not null default false, add column if not exists banned_until timestamptz'
+            # The historical paired fixtures predate hosted officer decision checks.
+            # Restore the exact pre-R10 checks on disposable SQL only; never skip a migration constraint.
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" <<'SQL'
+            DO $fixture$
+            BEGIN
+              IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='payment_sync.officer_decisions'::regclass AND conname='officer_decisions_action_code_check') THEN
+                ALTER TABLE payment_sync.officer_decisions ADD CONSTRAINT officer_decisions_action_code_check CHECK(action_code IN ('MAKER_ACKNOWLEDGE','REVIEWER_VERIFY','APPROVER_CLOSE','REJECT'));
+              END IF;
+              IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='payment_sync.officer_decisions'::regclass AND conname='officer_decisions_officer_role_check') THEN
+                ALTER TABLE payment_sync.officer_decisions ADD CONSTRAINT officer_decisions_officer_role_check CHECK(officer_role IN ('MAKER','REVIEWER','APPROVER'));
+              END IF;
+            END;
+            $fixture$;
+          SQL
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$R10_OFFICE_DIR/$R10_SQL"
+          fi
+          R10_ACTIVE_SQL=supabase/migrations/20261130050001_office_active_taxpayer_report_super_admin.sql
+          if [ -f "$OFFICE_DIR/$R10_ACTIVE_SQL" ]; then
+            cmp "$OFFICE_DIR/$R10_ACTIVE_SQL" "$R10_OFFICE_DIR/$R10_ACTIVE_SQL"
+          else
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$R10_OFFICE_DIR/$R10_ACTIVE_SQL"
+          fi
+          export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
+          node tests/integration/pairedRecipientReportEdgeSql.mjs
           npm ci --prefix "$OFFICE_DIR" --no-audit --no-fund
           node tests/integration/pairedOfficeUiReadback.mjs
-          echo "PASS: current Work A composer matrix, original Taxpayer Edge/SQL, separate current Office SQL/API, same paired record in Office UI, retry and authorized readback"
+          # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
+          DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
+          DIRECT_OFFICE_SHA="308618306c73fd6cb07d17d473090d0159f551ec"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
+          git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
+          git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
+          test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
+          psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
+          WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 
       - name: Verify capability-bound guest reference recovery via real local Edge
@@ -556,7 +680,7 @@ jobs:
           set -euo pipefail
           # Prior database restart can stop the disposable Edge worker. Reuse
           # the live local worker when possible, otherwise restart it locally.
-          endpoint="http://127.0.0.1:54321/functions/v1/demo-story1-taxpay/payments/reference?reference=WS3-PROBE"
+          endpoint="${TAXPAY_LOCAL_SUPABASE_URL%/}/functions/v1/demo-story1-taxpay/payments/reference?reference=WS3-PROBE"
           code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 \
             --header "apikey: $TAXPAY_LOCAL_SUPABASE_ANON_KEY" "$endpoint" || true)"
           if [ "$code" != "401" ]; then

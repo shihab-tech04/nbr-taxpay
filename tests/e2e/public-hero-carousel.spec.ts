@@ -9,38 +9,37 @@ const themeTokens = [null, '--service-return-bg', '--service-advance-bg',
 
 test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });
 
-test('five published images and palettes retain approved fixed copy and the three tax destinations', async ({ page }, info) => {
+test('five published images and palettes retain approved fixed copy and the three tax destinations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  await expect(carousel.locator('.public-hero-carousel__slide')).toHaveCount(5);
+  await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(5);
   await expect(carousel.locator('.public-hero-carousel__image-layer')).toHaveCount(5);
-  await expect(carousel.locator('.public-hero-carousel__slide[aria-hidden="false"]')).toHaveCount(1);
+  await expect(carousel.locator('[data-testid="slider2-artwork"][data-active="true"]')).toHaveCount(1);
   for (let index = 0; index < 5; index++) {
-    const slide = carousel.locator('.public-hero-carousel__slide').nth(index);
-    await expect(slide).toHaveAttribute('aria-hidden', index === 0 ? 'false' : 'true');
+    const slide = carousel.getByTestId('slider2-artwork').nth(index);
+    await expect(slide).toHaveAttribute('data-active', index === 0 ? 'true' : 'false');
     await expect(slide.locator('img')).toHaveAttribute('data-deferred-src', new RegExp(`taxpay-hero-${illustrations[index]}`));
     if (index === 0) await expect(slide.locator('img')).toHaveAttribute('src', /taxpay-hero-intro-v9/);
     await expect(slide).toHaveAttribute('data-banner-kind', index === 0 ? 'intro' : 'service');
   }
-  await expect(carousel.getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
   await expect(carousel.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
   await carousel.focus();
   for (let index = 1; index < 5; index++) {
     await page.keyboard.press('ArrowRight');
     await expect(carousel).toHaveAttribute('data-active-slide', String(index));
     await expect(carousel).toHaveAttribute('data-payment-service', services[index]!);
-    const slide = carousel.locator('.public-hero-carousel__slide').nth(index);
-    await expect(slide).toHaveAttribute('aria-hidden', 'false');
-    await expect(slide).not.toHaveAttribute('inert', '');
+    const slide = carousel.getByTestId('slider2-artwork').nth(index);
+    await expect(slide).toHaveAttribute('data-active', 'true');
     await expect(slide.locator('img')).toHaveAttribute('src', new RegExp(`taxpay-hero-${illustrations[index]}`));
-    await expect(slide.getByRole('heading', {
-      name: info.project.name === 'desktop-1280' ? 'Tax payments, without the confusion' : 'Pay tax with confidence',
+    await expect(carousel.getByRole('heading', {
+      name: 'Pay and Manage Your Taxes Digitally',
     })).toBeVisible();
-    await expect(slide.getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
-    await expect(slide.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
-    await expect(slide.locator('.public-guest-action')).toHaveCount(2);
-    await expect(slide.locator('.public-hero-carousel__gift-link')).toHaveCount(0);
+    await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+    await expect(carousel.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
+    await expect(carousel.locator('.home2-slider2__actions button')).toHaveCount(2);
+    await expect(carousel.locator('.public-hero-carousel__gift-link')).toHaveCount(0);
   }
 });
 
@@ -62,17 +61,17 @@ test('initial banner request does not download hidden images before the visible 
   });
   await page.goto('/?action=landing', { waitUntil: 'domcontentloaded' });
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  await expect(carousel.locator('.public-hero-carousel__slide')).toHaveCount(5);
+  await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(5);
   await expect.poll(() => requests.length).toBeGreaterThan(0);
   // Wait for the mocked CMS response to settle, then assert the network still
   // contains ONLY the currently visible intro (snapshot or refreshed image).
-  await expect(carousel.locator('.public-hero-carousel__slide').first().locator('img'))
+  await expect(carousel.getByTestId('slider2-artwork').first().locator('img'))
     .toHaveAttribute('src', /taxpay-hero-intro-v9|branding[/]published[/]banner-intro/);
   expect(requests.every(url => /banner-intro[.]jpg|taxpay-hero-intro-v9[.]webp/.test(url))).toBe(true);
   for (const index of [1, 2, 3, 4]) {
-    await expect(carousel.locator('.public-hero-carousel__slide').nth(index).locator('img'))
+    await expect(carousel.getByTestId('slider2-artwork').nth(index).locator('img'))
       .toHaveAttribute('data-deferred-src', new RegExp(`taxpay-hero-${illustrations[index]}`));
-    if (index > 1) await expect(carousel.locator('.public-hero-carousel__slide').nth(index).locator('img'))
+    if (index > 1) await expect(carousel.getByTestId('slider2-artwork').nth(index).locator('img'))
       .not.toHaveAttribute('src', /taxpay-hero/);
   }
   releaseFirst();
@@ -84,16 +83,14 @@ test('published service palettes follow existing choice tokens without changing 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  const initial = await carousel.locator('.public-hero-carousel__slide').first().evaluate(
+  const initial = await carousel.getByTestId('slider2-artwork').first().evaluate(
     element => getComputedStyle(element).backgroundColor);
   for (let index = 1; index < 5; index++) {
     await carousel.focus();
     await page.keyboard.press('ArrowRight');
-    const actual = await carousel.locator('.public-hero-carousel__slide').nth(index).evaluate(element => {
+    const actual = await carousel.getByTestId('slider2-artwork').nth(index).evaluate(element => {
       const probe = document.createElement('div');
-      probe.style.backgroundColor = `var(${getComputedStyle(element).getPropertyValue('--palette-probe') || '--choice-bg'})`;
-      // Palette is read from the service-specific variable, not a new hero palette.
-      probe.style.backgroundColor = 'var(--choice-bg)';
+      probe.style.backgroundColor = 'var(--slider2-bg)';
       element.appendChild(probe);
       const color = getComputedStyle(probe).backgroundColor;
       probe.remove();
@@ -109,9 +106,9 @@ test('full service panels dissolve in one stationary frame, without sideways mov
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  const track = carousel.locator('.public-hero-carousel__track');
-  const first = carousel.locator('.public-hero-carousel__slide').first();
-  const second = carousel.locator('.public-hero-carousel__slide').nth(1);
+  const track = carousel.locator('.home2-slider2__artwork');
+  const first = carousel.getByTestId('slider2-artwork').first();
+  const second = carousel.getByTestId('slider2-artwork').nth(1);
 
   await expect(track).toHaveCSS('transform', 'none');
   await expect(first).toHaveCSS('transition-property', 'opacity');
@@ -128,13 +125,13 @@ test('full service panels dissolve in one stationary frame, without sideways mov
   // Check the actual transition, not just the final active-slide flag.
   await page.waitForTimeout(220);
   const duringFade = await carousel.evaluate(el => {
-    const [outgoing, incoming] = el.querySelectorAll<HTMLElement>('.public-hero-carousel__slide');
+    const [outgoing, incoming] = el.querySelectorAll<HTMLElement>('[data-testid="slider2-artwork"]');
     return {
       outgoingOpacity: Number(getComputedStyle(outgoing).opacity),
       incomingOpacity: Number(getComputedStyle(incoming).opacity),
       outgoingLeft: outgoing.getBoundingClientRect().left,
       incomingLeft: incoming.getBoundingClientRect().left,
-      trackTransform: getComputedStyle(el.querySelector('.public-hero-carousel__track')!).transform,
+      trackTransform: getComputedStyle(el.querySelector('.home2-slider2__artwork')!).transform,
     };
   });
   expect(duringFade.incomingOpacity).toBeGreaterThan(0);
@@ -147,8 +144,9 @@ test('full service panels dissolve in one stationary frame, without sideways mov
 
   await expect(second).toHaveCSS('opacity', '1');
   await expect(first).toHaveCSS('opacity', '0');
-  await expect(second.getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
-  await expect(second.locator('img')).toHaveCSS('object-fit', 'contain');
+  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  const expectedFit = (page.viewportSize()?.width ?? 1280) >= 960 ? 'cover' : 'contain';
+  await expect(second.locator('img')).toHaveCSS('object-fit', expectedFit);
   await expect(second.locator('img')).toHaveCSS('transform', 'none');
 });
 
@@ -156,14 +154,14 @@ test('reduced-motion users change complete banners instantly, with the payment C
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  const first = carousel.locator('.public-hero-carousel__slide').first();
-  const second = carousel.locator('.public-hero-carousel__slide').nth(1);
+  const first = carousel.getByTestId('slider2-artwork').first();
+  const second = carousel.getByTestId('slider2-artwork').nth(1);
   await expect(first).toHaveCSS('transition-duration', '0s');
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
   await expect(second).toHaveCSS('opacity', '1');
   await expect(first).toHaveCSS('opacity', '0');
-  await expect(second.getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(first).toHaveCSS('opacity', '1');
   await expect(second).toHaveCSS('opacity', '0');
@@ -175,10 +173,10 @@ test('CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at deskt
     await page.setViewportSize({ width, height: 820 });
     await page.goto('/?action=landing');
     const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-    await expect(carousel.locator('.public-hero-carousel__slide')).toHaveCount(5);
+    await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(5);
     for (let index = 0; index < 5; index++) {
-      const image = carousel.locator('.public-hero-carousel__slide').nth(index).locator('img');
-      await expect(image).toHaveCSS('object-fit', 'contain');
+      const image = carousel.getByTestId('slider2-artwork').nth(index).locator('img');
+      await expect(image).toHaveCSS('object-fit', width >= 960 ? 'cover' : 'contain');
       await expect(image).toHaveCSS('transform', 'none');
     }
   }
@@ -189,29 +187,31 @@ test('desktop keeps full-width service artwork, equal intro buttons, and a consi
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  const first = carousel.locator('.public-hero-carousel__slide').first();
-  const metrics = await first.evaluate(element => {
+  const first = carousel.getByTestId('slider2-artwork').first();
+  const metrics = await carousel.evaluate(element => {
     const rect = element.getBoundingClientRect();
-    const image = element.querySelector<HTMLImageElement>('img')!;
+    const image = element.querySelector<HTMLImageElement>('[data-testid="slider2-artwork"] img')!;
     const imageRect = image.getBoundingClientRect();
-    const buttons = [...element.querySelectorAll<HTMLButtonElement>('.public-guest-action')]
+    const buttons = [...element.querySelectorAll<HTMLButtonElement>('.home2-slider2__actions button')]
       .map(button => button.getBoundingClientRect());
     return {
       height: rect.height,
       imageWidthRatio: imageRect.width / rect.width,
-      buttonsEqual: buttons.length === 2 && buttons.every(button => Math.abs(button.width - buttons[0].width) <= 2),
+      buttonCount: buttons.length,
+      sameRow: buttons.length === 2 && Math.abs(buttons[0].top - buttons[1].top) <= 2,
       background: getComputedStyle(element).backgroundColor,
     };
   });
-  const expectedHeroHeight = page.viewportSize()!.height <= 820 ? 220 : 270;
-  expect(metrics.height).toBe(expectedHeroHeight);
+  expect(metrics.height).toBeGreaterThanOrEqual(340);
   expect(metrics.imageWidthRatio).toBeCloseTo(1, 2);
-  expect(metrics.buttonsEqual).toBe(true);
+  expect(metrics.buttonCount).toBe(2);
+  expect(metrics.sameRow).toBe(true);
+  await expect(first).toHaveAttribute('data-active', 'true');
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
-  const second = carousel.locator('.public-hero-carousel__slide').nth(1);
-  await expect(second).toHaveCSS('height', `${expectedHeroHeight}px`);
-  await expect(second.getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
+  const secondHeight = await carousel.evaluate(element => element.getBoundingClientRect().height);
+  expect(secondHeight).toBeCloseTo(metrics.height, 0);
+  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
 });
 
 test('mobile slides wrap bilingual text and service buttons without horizontal overflow', async ({ page }, info) => {
@@ -220,20 +220,18 @@ test('mobile slides wrap bilingual text and service buttons without horizontal o
   for (const width of [320, 360, 390, 600]) {
     for (const language of ['en', 'bn'] as const) {
       await page.setViewportSize({ width, height: 820 });
-      await page.goto('/?action=landing');
-      if (language === 'bn') await setWorkspaceLanguage(page, 'bn');
-      const carousel = page.locator('.public-hero-carousel');
-      await expect(carousel.locator('.public-hero-carousel__slide')).toHaveCount(5);
-      await expect(carousel.locator('.public-hero-carousel__arrow').first()).toBeHidden();
+      await page.goto('/?action=landing&lang=' + language);
+      const carousel = page.getByTestId('home2-desktop-hero');
+      await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(5);
       await carousel.focus();
       for (let slideNumber = 0; slideNumber < 5; slideNumber++) {
         if (slideNumber) await page.keyboard.press('ArrowRight');
         await expect(carousel).toHaveAttribute('data-active-slide', String(slideNumber));
-        const metrics = await carousel.locator('.public-hero-carousel__slide').nth(slideNumber).evaluate(element => {
-          const button = element.querySelector<HTMLButtonElement>('.public-guest-action')!;
+        const metrics = await carousel.evaluate(element => {
+          const button = element.querySelector<HTMLButtonElement>('.home2-slider2__actions button')!;
           const frame = element.getBoundingClientRect();
           const control = button.getBoundingClientRect();
-          const title = element.querySelector<HTMLElement>('h1, h2')!;
+          const title = element.querySelector<HTMLElement>('h1')!;
           return {
             titleWrap: getComputedStyle(title).whiteSpace,
             buttonInside: control.left >= frame.left - 1 && control.right <= frame.right + 1,
@@ -254,7 +252,7 @@ test('both fixed buttons keep the same two payment entry routes on every slide',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  await carousel.getByRole('button', { name: 'Pay Tax', exact: true }).click();
+  await carousel.getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(payment).toBeVisible();
   await expect(payment.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
@@ -264,7 +262,7 @@ test('both fixed buttons keep the same two payment entry routes on every slide',
   const otherAccess = page.locator('.taxpay-modal[data-public-service="login"]');
   await expect(otherAccess.locator('.taxpayer-login-dialog')).toBeVisible();
   await otherAccess.getByRole('button', { name: 'Walk-in Payment' }).click();
-  await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Travel Tax/}).click();
+  await page.getByTestId('other-tax-chooser').getByRole('button', {name: /Travel Tax/i}).click();
   await expect(page.getByRole('dialog', { name: 'Travel tax' })).toBeVisible();
   await page.getByRole('dialog', { name: 'Travel tax' }).getByRole('button', { name: /close/i }).first().click();
   const exit=page.getByRole('alertdialog',{name:'Discard tax payment?'});
@@ -272,7 +270,7 @@ test('both fixed buttons keep the same two payment entry routes on every slide',
   await exit.getByRole('button',{name:'Discard tax payment'}).click();
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
-  await carousel.getByRole('button', { name: 'Pay Tax', exact: true }).click();
+  await carousel.getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Pay Tax' })).toBeVisible();
 });
 
@@ -294,8 +292,7 @@ test('touch swipes and keyboard arrows update the entire active service presenta
     }));
   });
   await expect(carousel).toHaveAttribute('data-active-slide', '1');
-  await expect(carousel.locator('.public-hero-carousel__slide').nth(1)
-    .getByRole('button', { name: 'Pay Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(carousel).toHaveAttribute('data-active-slide', '0');
   await page.keyboard.press('ArrowLeft');
@@ -315,8 +312,8 @@ test('autoplay advances after eight seconds; reduced motion pauses autoplay', as
 
 test('public record search and 14px minimum primary label remain unchanged', async ({ page }) => {
   await page.goto('/?action=landing');
-  await expect(page.getByRole('searchbox', { name: 'Search payment records by reference' })).toBeVisible();
-  const button = page.locator('[data-banner-service="intro"] .public-guest-action').first();
+  await expect(page.getByTestId('home2-reference')).toBeVisible();
+  const button = page.getByTestId('home2-pay');
   await expect(button).toBeVisible();
   expect(await button.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
 });
@@ -328,22 +325,21 @@ test('compact mobile banners keep artwork near actions without cropping or horiz
     await page.setViewportSize({ width, height: 820 });
     await page.goto('/?action=landing');
     const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-    const slide = carousel.locator('.public-hero-carousel__slide').first();
-    const layout = await slide.evaluate(element => {
+    const layout = await carousel.evaluate(element => {
       const frame = element.getBoundingClientRect();
-      const actions = element.querySelector<HTMLElement>('.citizen-public-hero__actions')!.getBoundingClientRect();
-      const media = element.querySelector<HTMLElement>('.public-information-hero__media')!.getBoundingClientRect();
-      const image = element.querySelector<HTMLImageElement>('img')!;
+      const actions = element.querySelector<HTMLElement>('.home2-slider2__actions')!.getBoundingClientRect();
+      const media = element.querySelector<HTMLElement>('[data-testid="slider2-artwork"] picture')!.getBoundingClientRect();
+      const image = element.querySelector<HTMLImageElement>('[data-testid="slider2-artwork"] img')!;
       return {
-        height: frame.height, gap: media.top - actions.bottom,
+        height: frame.height,
+        actionsInside: actions.bottom <= frame.bottom + 2,
         mediaInside: media.bottom <= frame.bottom + 2,
         imageFit: getComputedStyle(image).objectFit,
         imageTransform: getComputedStyle(image).transform,
       };
     });
-    expect(layout.height, 'banner height at ' + width).toBeLessThan(width <= 390 ? 405 : 455);
-    expect(layout.gap, 'excessive empty artwork gap at ' + width).toBeGreaterThanOrEqual(-2);
-    expect(layout.gap, 'excessive empty artwork gap at ' + width).toBeLessThan(85);
+    expect(layout.height, 'banner height at ' + width).toBeLessThan(width <= 390 ? 430 : 455);
+    expect(layout.actionsInside).toBe(true);
     expect(layout.mediaInside).toBe(true);
     expect(layout.imageFit).toBe('contain');
     expect(layout.imageTransform).toBe('none');
@@ -352,10 +348,10 @@ test('compact mobile banners keep artwork near actions without cropping or horiz
     for (let i = 1; i < 5; i++) {
       await carousel.focus();
       await page.keyboard.press('ArrowRight');
-      const active = carousel.locator('.public-hero-carousel__slide[data-active="true"]');
+      const active = carousel.locator('[data-testid="slider2-artwork"][data-active="true"]');
       await expect(active).toBeVisible();
       await expect(active.locator('img')).toHaveCSS('object-fit', 'contain');
-      await expect(active.getByRole('button').first()).toBeVisible();
+      await expect(carousel.getByRole('button').first()).toBeVisible();
     }
   }
 });

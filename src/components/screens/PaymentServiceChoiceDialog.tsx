@@ -15,12 +15,14 @@ import { TravelTax } from './TravelTax';
 import {travelTaxModalTitle,travelTaxModalStages} from './travelTaxModalContract';
 import { TaxpayerLoginDialog, TaxpayerLoginFooter } from './TaxpayerLoginDialog';
 import { useAccountIdentity } from '../../services/accountIdentity';
+import { activePreviewSession } from '../../services/previewAccountSession';
 import {recordAccountActivity} from '../../services/accountActivity';
 import { resolvePaymentServiceAccess } from '../../services/paymentServiceAccessPolicy';
 import type {PaymentReuse} from '../../services/paymentReuse';
 import { PaymentDraftEntryGate } from './PaymentDraftEntryGate';
 import { paymentDraftOwnerScope, type PaymentFormDraft, type PaymentDraftActor } from '../../services/accountPaymentFormDrafts';
 import { taxpayerBrandName } from '../../config/brand';
+import { useUnifiedDraftEditor } from '../../services/paymentDraftEditor';
 
 /** The seven income-tax categories and separate travel-tax service in the NBR v11 HTML. */
 export const PAYMENT_SERVICE_CHOICES = [
@@ -39,7 +41,7 @@ type TopLevelService = 'TAX_WITH_RETURN' | 'OTHER_TAX';
 
 /** Only two services appear at entry. The original service IDs stay intact underneath. */
 export const TAXPAY_ENTRY_CHOICES = [
-  { id: 'TAX_WITH_RETURN', Icon: FileCheck2, en: 'Tax with Return', bn: 'রিটার্নসহ কর', detailEn: 'Section 173', detailBn: 'ধারা ১৭৩' },
+  { id: 'TAX_WITH_RETURN', Icon: FileCheck2, en: 'Tax with return', bn: 'রিটার্নসহ কর', detailEn: 'Section 173', detailBn: 'ধারা ১৭৩' },
   { id: 'OTHER_TAX', Icon: WalletCards, en: 'Other Tax', bn: 'অন্যান্য কর', detailEn: 'Other tax payments.', detailBn: 'অন্যান্য কর পরিশোধ।' }
 ] as const;
 
@@ -52,28 +54,43 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   const parallelEntry = Boolean(paymentBeneficiaryPrefill?.parallelSource && paymentBeneficiaryPrefill.parallelAllocations?.length);
   // A Travel Tax shortcut enters the existing passenger journey directly.
   const directTravelEntry = initialService === 'TRAVEL_TAX' && !initialDraft && !initialReuse;
+  // A saved-beneficiary shortcut starts the same signed-in Taxpayer Information
+  // workspace as Pay Tax. A prefill is a selection, not proof of ownership:
+  // GuestPayment still loads the current owner's saved TINs and validates them.
+  // Do not reinterpret parallel allocations, guest shortcuts or stored drafts.
+  const beneficiaryAccountEntry = Boolean(paymentBeneficiaryPrefill?.tin &&
+    !paymentBeneficiaryPrefill.parallelSource && !initialService && !initialDraft && !initialReuse &&
+    (verifiedUser || (previewAccount && activePreviewSession()?.profileId === previewAccount.id)));
   const [payerForSelf, setPayerForSelf] = useState<boolean | null>(initialDraft ? (initialDraft.service === 'TRAVEL_TAX' ? true : initialDraft.form_payload.forSelf as boolean) : initialReuse ? initialReuse.formPayload.forSelf as boolean : paymentBeneficiaryPrefill ? (paymentBeneficiaryPrefill.parallelSource ? Boolean(paymentBeneficiaryPrefill.parallelForSelf) : false) : null);
   const [topLevel, setTopLevel] = useState<TopLevelService | null>(initialDraft ? (initialDraft.service === 'TAX_WITH_RETURN' ? 'TAX_WITH_RETURN' : 'OTHER_TAX') : initialReuse ? (initialReuse.service === 'TAX_WITH_RETURN' ? 'TAX_WITH_RETURN' : 'OTHER_TAX') : paymentBeneficiaryPrefill ? 'OTHER_TAX' : initialService ? (initialService === 'TAX_WITH_RETURN' ? 'TAX_WITH_RETURN' : 'OTHER_TAX') : unifiedEntryRequested ? 'OTHER_TAX' : null);
   // Other Tax is one entry choice. No follow-up subtype selection is collected here.
   const selected: ServiceId | null = topLevel === 'TAX_WITH_RETURN' ? 'TAX_WITH_RETURN' : topLevel === 'OTHER_TAX' ? (initialService && initialService !== 'TAX_WITH_RETURN' ? initialService : 'OTHER_TAX_PAYMENT') : null;
-  // Only the new Home "All Tax Payments" entry uses the consolidated three-step flow.
-  // Existing drafts, Pay Again, Travel Tax and legacy payment routes retain their stages.
+  // Modern Home and signed-in saved-beneficiary entries use the shared
+  // consolidated workspace. Compatible saved drafts resume in that same editor.
+  // Dedicated and explicitly legacy routes remain intact.
   const genericAccountEntry = Boolean(unifiedEntryRequested && (verifiedUser||previewAccount)&&!initialService&&!initialDraft&&!initialReuse&&!paymentBeneficiaryPrefill&&!onPublicOtherTaxContinue);
   const publicUnifiedEntry = unifiedEntryRequested && !initialService && !initialDraft && !initialReuse && !parallelEntry;
   const initialUnifiedAccount = initialDraft?.form_payload.unifiedFlowVersion===5 || initialReuse?.formPayload.unifiedFlowVersion===5;
   const [view, setView] = useState<'entry' | 'payer' | 'login' | 'payment'>(
-    initialDraft || initialReuse || directTravelEntry || parallelEntry ? 'payment' : publicUnifiedEntry && !genericAccountEntry ? 'entry' : 'payer');
+    initialDraft || initialReuse || directTravelEntry || parallelEntry || beneficiaryAccountEntry ? 'payment' : publicUnifiedEntry && !genericAccountEntry ? 'entry' : 'payer');
   const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
   const [travelCheckoutOpen, setTravelCheckoutOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [useAccount, setUseAccount] = useState(Boolean(initialDraft || initialReuse || (parallelEntry && (verifiedUser || previewAccount))));
+  const [useAccount, setUseAccount] = useState(Boolean(initialDraft || initialReuse || beneficiaryAccountEntry || (parallelEntry && (verifiedUser || previewAccount))));
   const [entryAccess, setEntryAccess] = useState<'guest' | 'account' | null>(null);
   // An existing signed-in session must always use the account journey.
   // Only signed-out users need to choose between account sign-in and walk-in.
   const alreadySignedIn = Boolean(verifiedUser || previewAccount);
+  // A successful embedded login changes previewAccount before its continuation
+  // runs. Keep the form mounted until that continuation completes; replacing it
+  // with the signed-in chooser would cancel the child's success timer.
+  const [entrySignInPending, setEntrySignInPending] = useState(false);
+  const showSignedInEntry = alreadySignedIn && !entrySignInPending;
   const selectedAccess = alreadySignedIn ? 'account' : (entryAccess ?? (paymentBeneficiaryPrefill ? 'guest' : null));
   const [draftToResume, setDraftToResume] = useState<PaymentFormDraft | null>(initialDraft);
-  const unifiedEntry = draftToResume ? draftToResume.service==='OTHER_TAX_PAYMENT' && draftToResume.form_payload.unifiedFlowVersion===5 : initialReuse ? initialReuse.service==='OTHER_TAX_PAYMENT'&&initialUnifiedAccount : publicUnifiedEntry||genericAccountEntry||initialUnifiedAccount;
+  const unifiedEntry = draftToResume
+    ? useUnifiedDraftEditor(draftToResume, Boolean(initialDraft || genericAccountEntry))
+    : initialReuse ? initialReuse.service==='OTHER_TAX_PAYMENT'&&initialUnifiedAccount : beneficiaryAccountEntry||publicUnifiedEntry||genericAccountEntry||initialUnifiedAccount;
   // All signed-out Walk-in payment journeys share the ONE two-action exit;
   // account-owned payments retain the separate Save Draft policy.
   const isWalkInPayment = view === 'payment' && !useAccount && !alreadySignedIn;
@@ -169,7 +186,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   const stages = travelJourney
     ? travelTaxModalStages(language)
     : unifiedEntry
-      ? [tr('Taxpayer Information', 'করদাতার তথ্য'), tr('Payment Head', 'কর পরিশোধের খাত'), tr('Final Preview', 'চূড়ান্ত পর্যালোচনা')]
+      ? [tr('Taxpayer information', 'করদাতার তথ্য'), tr('Payment head', 'কর পরিশোধের খাত'), tr('Final preview', 'চূড়ান্ত পর্যালোচনা')]
       : [tr('Taxpayer details', 'করদাতার তথ্য'), tr('Purpose & amount', 'খাত ও পরিমাণ'), tr('Payment channel', 'পেমেন্ট চ্যানেল'), tr('Confirmation', 'নিশ্চিতকরণ')];
   const shortStages = travelJourney
     ? [tr('Passenger', 'যাত্রী'), tr('Travel', 'ভ্রমণ'), tr('Preview', 'পর্যালোচনা')]
@@ -235,10 +252,9 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   return (
     <TaxPayModal
       title={view === 'login' || view === 'entry'
-        ? tr(`Sign In To Your ${taxpayerBrandName(language)} Account`, `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন`)
+        ? tr('Login to your sohojkor account', `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন`)
         : view === 'payment' && stage === 4
-        ? resultView === 'certificate' ? tr('Payment record certificate', 'পেমেন্ট রেকর্ড সনদ')
-          : resultView === 'receipt' ? tr('Challan details', 'চালানের বিবরণ')
+        ? resultView !== 'result' ? tr('Payment certificate', 'পেমেন্ট সনদ')
           : tr('Payment result', 'পেমেন্টের ফলাফল')
         : view === 'payment' && unifiedEntry && checkoutOpen ? tr('Payment channel', 'পেমেন্ট চ্যানেল')
         : view === 'payment' && travelJourney && stage === 4 ? tr('Payment result','পেমেন্টের ফলাফল')
@@ -248,8 +264,8 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
       progress={view === 'payment' && !(unifiedEntry && (stage === 4 || checkoutOpen)) && !(travelJourney && (stage === 4 || travelCheckoutOpen)) ? {
         current: stage, total: unifiedEntry || travelJourney ? 3 : 4, label: tr('Steps', 'ধাপ'),
         subtitle: unifiedEntry
-          ? (useAccount ? tr('Signed-in Payment', 'সাইন-ইন পেমেন্ট') : tr('Walk-in Payment', 'ওয়াক-ইন পেমেন্ট'))
-          : travelJourney ? (useAccount ? tr('Signed-in Payment','সাইন-ইন পেমেন্ট') : tr('Walk-in Payment','ওয়াক-ইন পেমেন্ট'))
+          ? (useAccount ? tr('Logged-in payment', 'লগইন পেমেন্ট') : tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট'))
+          : travelJourney ? (useAccount ? tr('Logged-in payment','লগইন পেমেন্ট') : tr('Walk-in payment','ওয়াক-ইন পেমেন্ট'))
           : chosenService && payerForSelf !== null
           ? `${tr(chosenService.en, chosenService.bn)} › ${payerForSelf ? tr('My Tax Liability', 'আমার করদায়') : tr('Facilitate another taxpayer’s payment', 'অন্য করদাতার কর পরিশোধে সহায়তা করুন')}`
           : undefined } : undefined}
@@ -303,8 +319,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
         if (back && !back.disabled) back.click();
         else if (stage === 1) (directTravelEntry ? requestClose() : returnToService());
       } : undefined}
-      backLabel={resultView === 'certificate' && stage === 4 ? tr('Back to receipt', 'রসিদে ফিরুন')
-        : resultView === 'receipt' && stage === 4 ? tr('Back to confirmation', 'পেমেন্টের ফলাফলে ফিরুন')
+      backLabel={resultView !== 'result' && stage === 4 ? tr('Back to confirmation', 'পেমেন্টের ফলাফলে ফিরুন')
         : tr('Back', 'ফিরুন')}
       hideFooter={view === 'payer' && draftEntryBlocking}
       service={view === 'login' || view === 'entry' ? 'login' : view === 'payment' && effectiveSelected === 'TRAVEL_TAX' ? 'travel' : 'payment-choice'}
@@ -313,12 +328,12 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
         ? <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} />
         : view === 'entry' ? (
           <div className="taxpay-unified-entry__actions">
-            {alreadySignedIn ? <button type="button" className="tax-service-choice__continue"
+            {showSignedInEntry ? <button type="button" className="tax-service-choice__continue"
               onClick={() => beginUnifiedPayment(true)}>{tr('Continue with your account', 'আপনার অ্যাকাউন্ট দিয়ে এগিয়ে যান')} <ArrowRight size={18} /></button>
             : <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} paymentEntryLabel />}
             <div className="taxpay-unified-entry__divider" aria-hidden="true"><span />{tr('OR', 'অথবা')}<span /></div>
-            <button type="button" className="taxpay-unified-entry__walkin" onClick={() => beginUnifiedPayment(false)}>
-              {tr('Walk-in Payment', 'ওয়াক-ইন পেমেন্ট')} <ArrowRight size={18} aria-hidden="true" />
+            <button type="button" className="taxpay-unified-entry__walkin" disabled={entrySignInPending} onClick={() => beginUnifiedPayment(false)}>
+              {tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট')} <ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
         ) : (
@@ -359,10 +374,11 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
           </ol>
         </>}
         {view === 'entry' ? (
-          alreadySignedIn
-            ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Continue using your signed-in account, or choose Walk-in Payment.', 'সাইন-ইন করা অ্যাকাউন্ট অথবা ওয়াক-ইন পেমেন্ট বেছে নিন।')}</div>
+          showSignedInEntry
+            ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Continue using your logged-in account, or choose Walk-in payment.', 'লগইন করা অ্যাকাউন্ট অথবা ওয়াক-ইন পেমেন্ট বেছে নিন।')}</div>
             : <TaxpayerLoginDialog embedded preservePaymentJourney emailReturnTo="taxpayer_home"
-                onClose={requestClose} onValidityChange={setLoginReady} onSuccess={() => beginUnifiedPayment(true)} />
+                onClose={requestClose} onValidityChange={setLoginReady}
+                onSignInPendingChange={setEntrySignInPending} onSuccess={() => beginUnifiedPayment(true)} />
         ) : view === 'payer' ? <PaymentDraftEntryGate
            actor={draftActor} ownerKey={draftOwnerKey}
            mode={draftEntryMode} onModeChange={changeDraftEntryMode} alwaysShowStart={genericAccountEntry}
@@ -387,7 +403,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
            <h3 ref={payerHeadingRef} tabIndex={-1} id="tax-service-choice-question" className="tax-service-choice__payer-focus">{tr('Whose tax liability are you settling?', 'আপনি কার করদায় পরিশোধ করছেন?')}</h3>
            <div className="tax-service-choice__grid tax-service-choice__payer-grid" role="group" aria-label={tr('Taxpayer relationship', 'করদাতার সঙ্গে সম্পর্ক')}>
              {[
-               { own: true, Icon: UserRound, en: 'My Tax Liability', bn: 'আমার করদায়', detailEn: 'Pay tax for myself.', detailBn: 'নিজের কর পরিশোধ করুন।' },
+               { own: true, Icon: UserRound, en: 'My tax liability', bn: 'আমার করদায়', detailEn: 'Pay tax for myself.', detailBn: 'নিজের কর পরিশোধ করুন।' },
                { own: false, Icon: UsersRound, en: 'Facilitate another taxpayer’s payment', bn: 'অন্য করদাতার কর পরিশোধে সহায়তা করুন', detailEn: 'Pay on behalf of another taxpayer.', detailBn: 'অন্য করদাতার পক্ষে কর পরিশোধ করুন।' }
              ].map(({ own, Icon, en, bn: bangla, detailEn, detailBn }) => (
                <button type="button" key={String(own)} aria-pressed={payerForSelf === own}
@@ -421,8 +437,8 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
                    <h3 id="tax-service-access-heading" className="tax-service-choice__entry-heading">{tr('How would you like to continue?', 'কীভাবে এগিয়ে যেতে চান?')}</h3>
                    <div className="tax-service-choice__access-options" role="group" aria-labelledby="tax-service-access-heading">
                      {[
-                       { id: 'account' as const, Icon: UserRound, en: 'Sign-in Payment', bn: 'সাইন-ইন পেমেন্ট', detailEn: 'Use your account details and records.', detailBn: 'অ্যাকাউন্টের তথ্য ও রেকর্ড ব্যবহার করুন।' },
-                       { id: 'guest' as const, Icon: WalletCards, en: 'Walk-in Payment', bn: 'ওয়াক-ইন পেমেন্ট', detailEn: 'Enter your details and make this payment.', detailBn: 'আপনার তথ্য দিয়ে এই কর পরিশোধ করুন।' },
+                       { id: 'account' as const, Icon: UserRound, en: 'Login payment', bn: 'লগইন পেমেন্ট', detailEn: 'Use your account details and records.', detailBn: 'অ্যাকাউন্টের তথ্য ও রেকর্ড ব্যবহার করুন।' },
+                       { id: 'guest' as const, Icon: WalletCards, en: 'Walk-in payment', bn: 'ওয়াক-ইন পেমেন্ট', detailEn: 'Enter your details and make this payment.', detailBn: 'আপনার তথ্য দিয়ে এই কর পরিশোধ করুন।' },
                      ].map(({ id, Icon, en, bn: bangla, detailEn, detailBn }) => (
                        <button type="button" key={id} className="tax-service-choice__access-option"
                          aria-pressed={selectedAccess === id} data-payment-access={id.toUpperCase()}

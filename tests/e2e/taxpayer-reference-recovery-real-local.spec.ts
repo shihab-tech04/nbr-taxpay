@@ -107,11 +107,11 @@ test.describe('F-129 / US-050 real local Taxpayer UI → Edge → SQL recovery',
     await expect(paper).toContainText(fixture!.reference);
     await expect(paper).toContainText('123.45');
 
-    await dialog.getByRole('button', { name: 'View payment certificate' }).click();
-    await expect(dialog.getByRole('heading', { name: 'Payment Certificate', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'View payment certificate' })).toHaveCount(0);
+    await expect(dialog.getByRole('heading', { name: 'Payment certificate', exact: true })).toBeVisible();
     await expect(dialog.getByTestId('payment-certificate-reference'))
       .toContainText('SK-PC-' + fixture!.paymentId);
-    await dialog.getByRole('button', { name: 'View receipt' }).click();
+    await expect(dialog.getByRole('button', { name: 'View receipt' })).toHaveCount(0);
 
     // SessionStorage retains the server-issued profile capability across reload.
     // A second GET must recover the same SQL parent; lookup itself is read-only.

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-async function openV5(page: import('@playwright/test').Page) {
-  await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
-  const modal = page.getByRole('dialog', {name:'Pay Tax'});
-  await modal.getByRole('button',{name:'Walk-in Payment'}).click();
+async function openV5(page: import('@playwright/test').Page, language: 'en'|'bn' = 'en') {
+  await page.goto(`/?action=landing&lang=${language}`);
+  await page.locator('[data-benefit="payments"]').click();
+  const modal = page.getByRole('dialog', {name:language==='bn'?'কর পরিশোধ':'Pay Tax'});
+  await modal.getByRole('button',{name:language==='bn'?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
   await expect(modal.getByTestId('unified-taxpayer-workspace')).toBeVisible();
   return modal;
 }
@@ -67,6 +67,7 @@ test('v5 Return checkbox composes with other taxpayer/head and written final tot
   await returnGroup.locator('summary').click();
   const checkbox = returnGroup.getByTestId('unified-v5-return-checkbox');
   await expect(checkbox).toBeVisible();
+  await expect(returnGroup.locator('[data-head-row="125"] > label')).not.toContainText(/Section 17[34]|Can be combined with other tax heads|ধারা ১৭[৩৪]|অন্যান্য কর খাতের সঙ্গে পরিশোধ করা যায়/);
   await checkbox.check();
   // Return is inside the SAME catalogue and uses exactly the same line editor,
   // not a separate custom card above the Tax head section.
@@ -97,12 +98,25 @@ test('v5 Return checkbox composes with other taxpayer/head and written final tot
   expect(leftAlignment[1]).not.toBeNull();
   expect(Math.abs(leftAlignment[0]!.x - leftAlignment[1]!.x)).toBeLessThan(13);
   await catalogCheck.check();
+  await batch.getByTestId('other-tax-line').first().locator('select[id^="other-tax-year-"]').selectOption('2025-26');
   await batch.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount"]').fill('4000');
   await modal.getByRole('button',{name:'Continue to Final Preview'}).click();
-  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
   const review=modal.getByTestId('unified-v3-payment-details');
   await expect(review).toBeVisible();
   await expect(review.locator('tbody tr.unified-v3-review__owner')).toHaveCount(2);
+  const jurisdictionRows=review.getByTestId('preview-taxpayer-jurisdiction');
+  await expect(jurisdictionRows).toHaveCount(2);
+  await expect(jurisdictionRows.nth(0)).toContainText('Taxes Zone 2');
+  await expect(jurisdictionRows.nth(0)).toContainText('circle-2');
+  await expect(jurisdictionRows.nth(0)).toContainText('Range-2');
+  await expect(jurisdictionRows.nth(1)).toContainText('Taxes Zone 3');
+  await expect(jurisdictionRows.nth(1)).toContainText('circle-3');
+  await expect(jurisdictionRows.nth(1)).toContainText('Range-3');
+  const yearCells=review.locator('tbody tr:not(.unified-v3-review__owner) td[data-year-prefix]');
+  const yearLabels=await yearCells.evaluateAll(nodes=>nodes.map(node=>(node.getAttribute('data-year-prefix')||'')+node.textContent?.trim()));
+  expect(yearLabels).toContain('AY 2026-27');
+  expect(yearLabels).toContain('AY 2025-26');
   await expect(review).toContainText('Tax with Return');
   await expect(review).toContainText(/advance tax/i);
   const total=modal.getByTestId('unified-v5-payment-total');
@@ -128,3 +142,120 @@ test('v5 390px mobile stacks taxpayer rail without page overflow', async ({page}
   expect(mobile.overflow).toBe(false);
   expect(mobile.rightTop).toBeGreaterThanOrEqual((mobile.leftBottom??0)-2);
 });
+
+test('v5 withholding-role sample profiles use their explicit read-only classifications', async ({page}) => {
+  const modal = await openV5(page);
+  await modal.getByTestId('unified-tin-input').fill('909000000021');
+  await modal.getByRole('button', {name:'Search taxpayer TIN'}).click();
+  const first = modal.getByTestId('unified-taxpayer-search-result');
+  await expect(first).toContainText('Taxpayer Account 21');
+  await expect(first.locator('.unified-v5-profile-name')).toContainText('Individual');
+  await expect(first).not.toContainText('Income tax type is not confirmed for this sample profile.');
+  await expect(first.getByRole('button', {name:'Add taxpayer'})).toBeEnabled();
+  await first.getByRole('button', {name:'Add taxpayer'}).click();
+
+  await modal.getByTestId('unified-tin-input').fill('909000000028');
+  await modal.getByRole('button', {name:'Search taxpayer TIN'}).click();
+  const second = modal.getByTestId('unified-taxpayer-search-result');
+  await expect(second).toContainText('Taxpayer Account 28');
+  await expect(second.locator('.unified-v5-profile-name')).toContainText('Company');
+  await expect(second).not.toContainText('Income tax type is not confirmed for this sample profile.');
+  await expect(second.getByRole('button', {name:'Add taxpayer'})).toBeEnabled();
+  await second.getByRole('button', {name:'Add taxpayer'}).click();
+
+  await expect(modal.getByRole('combobox', {name:/income tax type/i})).toHaveCount(0);
+  await expect(modal.getByTestId('unified-taxpayer-count')).toHaveText('2');
+  await expect(modal.getByTestId('unified-taxpayer-workspace')).toContainText('Individual');
+  await expect(modal.getByTestId('unified-taxpayer-workspace')).toContainText('Company');
+  await expect(modal.getByRole('button', {name:'Continue to Payment Head'})).toBeEnabled();
+});
+
+test('v5 withholding-role sample classifications remain localized in Bangla', async ({page}) => {
+  const modal = await openV5(page, 'bn');
+  await modal.getByTestId('unified-tin-input').fill('909000000021');
+  await modal.getByRole('button', {name:'করদাতার টিআইএন অনুসন্ধান'}).click();
+  const first = modal.getByTestId('unified-taxpayer-search-result');
+  await expect(first.locator('.unified-v5-profile-name')).toContainText('ব্যক্তি');
+  await expect(first.getByRole('button', {name:'করদাতা যোগ করুন'})).toBeEnabled();
+  await first.getByRole('button', {name:'করদাতা যোগ করুন'}).click();
+
+  await modal.getByTestId('unified-tin-input').fill('909000000028');
+  await modal.getByRole('button', {name:'করদাতার টিআইএন অনুসন্ধান'}).click();
+  const second = modal.getByTestId('unified-taxpayer-search-result');
+  await expect(second.locator('.unified-v5-profile-name')).toContainText('কোম্পানি');
+  await expect(second.getByRole('button', {name:'করদাতা যোগ করুন'})).toBeEnabled();
+  await expect(modal.getByRole('combobox', {name:/আয়করের ধরন/})).toHaveCount(0);
+});
+
+test('Group 31: signed-in Accounts 21 and 28 show automatic read-only classification on own card and mixed preview without dropdowns', async ({page}, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs full desktop + 320px responsive check once');
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.addInitScript(() => {
+    localStorage.setItem('korbritto.demo-login-otp.v1:user21', 'complete');
+    localStorage.setItem('korbritto.demo-login-otp.v1:user28', 'complete');
+  });
+
+  // Sign in as User 21 (Withholding Agent role, NON_COMPANY -> Individual)
+  await page.goto('/?action=taxpayer_login&lang=en');
+  const login = page.getByRole('dialog');
+  await expect(login).toBeVisible();
+  await login.locator('#taxpayer-login-user-id').fill('user21');
+  await login.locator('#taxpayer-login-password').fill('user21');
+  await login.getByTestId('taxpayer-login-submit').click();
+  await expect(page).toHaveURL(/action=(?:taxpayer_home|dashboard)/);
+
+  const openSignedInPayTax = async () => {
+    await page.getByRole('complementary', {name: 'Taxpayer desktop navigation'}).getByRole('button', {name: 'Pay Tax'}).click();
+    await page.getByRole('menuitem', {name: 'Pay Income Tax'}).click();
+    const dialog = page.getByRole('dialog', {name: 'Pay Tax'});
+    const startNew = dialog.getByRole('button', {name: 'Start new Tax payment'});
+    const workspace = dialog.getByTestId('unified-taxpayer-workspace');
+    await Promise.race([
+      workspace.waitFor({state: 'visible', timeout: 8000}).catch(() => undefined),
+      startNew.waitFor({state: 'visible', timeout: 8000}).catch(() => undefined),
+    ]);
+    if (await startNew.isVisible()) await startNew.click();
+    await expect(workspace).toBeVisible();
+    return dialog;
+  };
+
+  // Open Unified Pay Tax -> My taxpayer information card displays Individual (read-only, no dropdown)
+  const modal = await openSignedInPayTax();
+  const ownCard = modal.getByTestId('unified-account-own');
+  await expect(ownCard).toContainText('Individual');
+  await expect(ownCard).not.toContainText('Company');
+  await expect(modal.getByRole('combobox', {name: /income tax type/i})).toHaveCount(0);
+
+  // Select own card (Account 21: Individual) and search Account 28 (Company)
+  await ownCard.getByRole('checkbox').check();
+  await expect(modal.getByTestId('unified-taxpayer-count')).toHaveText('1');
+  await expect(modal.getByRole('complementary', {name: 'Taxpayers in this payment'})).toContainText('Individual');
+  await modal.getByTestId('unified-tin-input').fill('909000000028');
+  await modal.getByRole('button', {name: 'Search taxpayer TIN'}).click();
+  const searched28 = modal.getByTestId('unified-taxpayer-search-result');
+  await expect(searched28).toContainText('Taxpayer Account 28');
+  await expect(searched28).toContainText('Company');
+  await expect(searched28).not.toContainText('Individual');
+
+  // Verify 320px mobile width has no horizontal overflow on Step 1
+  await page.setViewportSize({width: 320, height: 640});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
+
+  // Switch to User 28 (Withholding Agent role, COMPANY -> Company) and verify own card reads Company
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('/?action=taxpayer_login&lang=en');
+  await expect(login).toBeVisible();
+  await login.locator('#taxpayer-login-user-id').fill('user28');
+  await login.locator('#taxpayer-login-password').fill('user28');
+  await login.getByTestId('taxpayer-login-submit').click();
+  await expect(page).toHaveURL(/action=(?:taxpayer_home|dashboard)/);
+  const modal28 = await openSignedInPayTax();
+  const ownCard28 = modal28.getByTestId('unified-account-own');
+  await expect(ownCard28).toContainText('Company');
+  await expect(ownCard28).not.toContainText('Individual');
+  await ownCard28.getByRole('checkbox').check();
+  await expect(modal28.getByRole('complementary', {name: 'Taxpayers in this payment'})).toContainText('Company');
+  await expect(modal28.getByRole('combobox', {name: /income tax type/i})).toHaveCount(0);
+});
+

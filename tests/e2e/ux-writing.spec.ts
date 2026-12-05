@@ -75,14 +75,14 @@ test('tax journey has no fabricated completed legal obligations, dates or Treasu
 
 test('public information copy is concise and bilingual while preserving payment safety',async({page},info)=>{
  test.skip(info.project.name!=='mobile-320','One bilingual content runner');
- await page.goto('/');
- await expect(page.getByRole('heading',{name:'Pay tax with confidence'})).toBeVisible();
+ await page.goto('/?action=landing');
+ const home2=page.getByTestId('home2-root');
+ await expect(home2).toBeVisible();
+ await expect(home2.getByRole('heading',{name:'Pay and Manage Your Taxes Digitally'})).toBeVisible();
  await expect(page.locator('footer').getByText('No government payments or challans are issued here.')).toHaveCount(0);
  await expect(page.getByText('Prototype status')).toHaveCount(0);
- await page.getByRole('button', { name: 'Open menu' }).click();
- await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'বাংলা', exact: true }).click();
- await page.keyboard.press('Escape');
- await expect(page.getByRole('heading',{name:'কর পরিশোধ সহজ করুন'})).toBeVisible();
+ await home2.getByRole('banner').getByRole('button',{name:'Switch to Bangla'}).click();
+ await expect(home2.getByRole('heading',{name:'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন'})).toBeVisible();
  await page.goto('/?action=travel');
  await expect(page.getByRole('heading',{name:'Travel tax'})).toBeVisible();
  await expect(page.getByText(/Rates and exemptions are not verified/)).toHaveCount(0);

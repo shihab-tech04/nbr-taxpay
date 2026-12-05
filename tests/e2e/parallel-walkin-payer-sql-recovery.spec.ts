@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
  */
 test('parallel Walk-in accepts approved 13-digit demo payer and recovers from SQL payer rejection', async ({page}) => {
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   await dialog.getByRole('button',{name:'Walk-in Payment'}).click();
   await dialog.getByTestId('unified-tin-input').fill('222222222222');
@@ -48,7 +48,7 @@ test('parallel Walk-in accepts approved 13-digit demo payer and recovers from SQ
   await dialog.getByRole('checkbox',{name:/I have checked the taxpayers/}).check();
   await dialog.getByRole('button',{name:'Confirm payment'}).click();
 
-  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final Preview',{timeout:15000});
+  await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview',{timeout:15000});
   await expect(dialog.locator('#guest-payer-tin')).toHaveValue('1111111111111');
   await expect(dialog.locator('#guest-phone')).toHaveValue('01712345678');
   await expect(payer.getByRole('alert')).toContainText('Payer name and TIN do not match');

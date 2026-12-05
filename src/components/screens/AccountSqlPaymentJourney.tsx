@@ -5,6 +5,7 @@ import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
 import {useTaxState} from '../../services/taxState';
 import {reuseRecordedPayment} from '../../services/paymentReuse';
+import {classifySourceHeadReference} from '../../data/v11SourceHeads';
 
 type LoadState = {uid:string|null;phase:'loading'|'ready'|'error';events:AccountSqlJourneyEvent[]};
 
@@ -125,9 +126,12 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
                 <p className="mt-2 break-all text-xs text-taxpay-muted">
                   {tr('TIN','টিআইএন')}: {entry.taxpayerTin||'—'} · {tr('Reference','রেফারেন্স')}: {entry.paymentId}
                 </p>
-                {entry.economicCode&&<p className="mt-1 text-xs text-taxpay-muted">
-                  {tr('Economic code','অর্থনৈতিক কোড')}: {entry.economicCode}
-                </p>}
+                {entry.economicCode&&(()=>{
+                  const cls=classifySourceHeadReference(entry.economicCode,'economic-code');
+                  return <p className="mt-1 text-xs text-taxpay-muted">
+                    {cls.kind==='accounting-code'?`${tr('Economic code','অর্থনৈতিক কোড')}: ${cls.formatted}`:cls.formatted}
+                  </p>;
+                })()}
                 <button type="button"
                   className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
                   onClick={()=>setSelected(entry)}>
@@ -139,7 +143,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
         </ol>
       </section>)}
     </div>}
-    {selected&&<TaxPayModal title={tr('Payment receipt','পেমেন্ট রসিদ')} service="status"
+    {selected&&<TaxPayModal title={tr('Payment certificate','পেমেন্ট সনদ')} service="status"
       className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
       <ReceiptView receipt={selected.receipt} embedded transactionActions
         onPayAgain={selectedReuse?()=>{setSelected(null);startPaymentReuse(selectedReuse);}:undefined}

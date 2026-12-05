@@ -20,27 +20,32 @@ test('Public skip link and FAQ disclosure work with keyboard alone', async ({ pa
   await expect(faq).not.toHaveAttribute('open');
 });
 
-test('Public mobile shared menu traps focus, closes with Escape, and restores trigger', async ({ page }) => {
+test('Home 2 mobile Help menu supports keyboard entry and restores focus after Escape', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/?action=landing');
-  const trigger = page.getByRole('button', { name: 'Open menu' });
+  const trigger = page.getByTestId('home2-help-trigger');
   await trigger.focus();
   await page.keyboard.press('Enter');
-  const sheet = page.getByRole('dialog', { name: 'Services & menu' });
-  await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole('button', { name: 'Close' })).toBeFocused();
-  await expect(sheet.getByRole('button', { name: 'Help' })).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const guide = page.getByTestId('home2-guide-action');
+  const chat = page.getByTestId('home2-chat-action');
+  await expect(guide).toBeVisible();
+  await expect(chat).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(guide).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(chat).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toBeFocused();
 });
 
 test('Travel Tax dialog keeps keyboard entry, close, and trigger focus return while receipt lookup is full page', async ({ page }) => {
   await page.goto('/?action=landing');
-  const search = page.getByRole('searchbox', { name: 'Search payment records by reference' });
+  const search = page.getByTestId('home2-reference');
   await expect(search).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Payment status & receipt' })).toHaveCount(0);
-  const open = page.locator('[data-banner-service="intro"]').getByRole('button', { name: 'Other Tax' });
+  const open = page.getByTestId('home2-other');
   await open.focus();
   await page.keyboard.press('Enter');
   const access = page.locator('.taxpay-modal[data-public-service="login"]');
@@ -48,7 +53,7 @@ test('Travel Tax dialog keeps keyboard entry, close, and trigger focus return wh
   await access.getByRole('button', { name: 'Walk-in Payment' }).click();
   const chooser = page.getByRole('dialog', { name: 'Other tax payments' });
   await expect(chooser).toBeVisible();
-  await chooser.getByRole('button', {name:/Travel Tax/}).click();
+  await chooser.getByRole('button', {name:/Travel tax/i}).click();
   const dialog = page.getByRole('dialog', { name: 'Travel tax' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Close modal' })).toBeFocused();

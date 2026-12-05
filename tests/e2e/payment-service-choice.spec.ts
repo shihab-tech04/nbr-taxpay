@@ -9,7 +9,7 @@ async function choosePayer(dialog: Locator, mode: 'SELF' | 'OTHER' = 'SELF') {
 }
 
 test('Service selector preserves geometry and uses icon, text and radio cues for selection', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const chooser = page.getByRole('dialog', { name: 'Pay Tax' });
   const cards = chooser.locator('[data-payer-relationship]');
@@ -109,7 +109,7 @@ test('Service selector preserves geometry and uses icon, text and radio cues for
 
 test('the approved three decisions progressively appear in one modal and retain choices', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   const next = dialog.getByRole('button', { name: 'Continue', exact: true });
@@ -142,7 +142,7 @@ test('the approved three decisions progressively appear in one modal and retain 
 });
 
 test('Every selected payment service has readable title, description and icon contrast', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const cards = page.getByRole('dialog', { name: 'Pay Tax' }).locator('[data-payer-relationship]');
 
@@ -178,7 +178,7 @@ test('Every selected payment service has readable title, description and icon co
 
 
 test('Other Tax proceeds directly without an additional payment-type selector', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await choosePayer(dialog, 'OTHER');
@@ -204,7 +204,7 @@ test('Other Tax proceeds directly without an additional payment-type selector', 
 });
 
 test('Tax with Return still proceeds with its unchanged service ID', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await choosePayer(dialog, 'SELF');
@@ -218,7 +218,7 @@ test('Tax with Return still proceeds with its unchanged service ID', async ({ pa
 });
 
 test('returning from payment preserves the three choices and the removed subtype stays absent', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await choosePayer(dialog, 'SELF');
@@ -233,14 +233,14 @@ test('returning from payment preserves the three choices and the removed subtype
 });
 
 test('account selection preserves payer and tax choices through the shared login and Back', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await dialog.locator('[data-payer-relationship="SELF"]').click();
   await dialog.locator('[data-payment-entry="TAX_WITH_RETURN"]').click();
   await dialog.locator('[data-payment-access="ACCOUNT"]').click();
   await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(login.locator('.taxpay-modal__back')).toBeVisible();
   await login.locator('.taxpay-modal__back').click();
   await expect(dialog.locator('[data-payer-relationship="SELF"]')).toHaveAttribute('aria-pressed', 'true');
@@ -249,7 +249,7 @@ test('account selection preserves payer and tax choices through the shared login
 });
 
 test('Other Tax keeps the v11 guest reference and four payment stages', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await choosePayer(dialog, 'SELF');
@@ -264,7 +264,7 @@ test('Other Tax keeps the v11 guest reference and four payment stages', async ({
 });
 
 test('Travel Tax remains separately accessible from its existing public banner', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const travel = page.getByRole('dialog', { name: 'Travel tax' });
   await expect(travel).toBeVisible();
@@ -274,13 +274,13 @@ test('Travel Tax remains separately accessible from its existing public banner',
 });
 
 test('Existing Travel Tax banner still provides journey, passenger and payment validation', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const travel = page.getByRole('dialog', { name: 'Travel tax' });
   await fillTravelDetails(travel);
   await expect(travel.locator('.travel-flow__total')).toContainText('1,000');
   await travel.getByRole('button', { name: 'Continue to review' }).click();
-  await expect(travel.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+  await expect(travel.locator('.taxpay-modal__title')).toHaveText('Final preview');
   await expect(travel.getByRole('button', { name: 'Make Payment' })).toBeVisible();
   await expect(travel.getByTestId('travel-payment-channel-screen')).toHaveCount(0);
   await expect(travel.getByTestId('travel-preview-receipt-contact')).toBeVisible();
@@ -289,7 +289,7 @@ test('Existing Travel Tax banner still provides journey, passenger and payment v
 });
 
 test('Declined Travel Tax payment never issues a receipt', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openTravelTaxFromBanner(page);
   const travel = page.getByRole('dialog', { name: 'Travel tax' });
   await fillTravelDetails(travel);

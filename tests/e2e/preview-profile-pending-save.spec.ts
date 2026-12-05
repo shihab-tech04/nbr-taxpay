@@ -38,55 +38,67 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 
   await page.goto('/?action=account_settings');
   await page.locator('#taxpay-demo-language').selectOption('bn');
-  await page.locator('#main-content').getByRole('button',{name:'সাইন আউট',exact:true}).click();
+  await page.locator('#main-content').getByRole('button',{name:'লগআউট',exact:true}).click();
   await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
-  await expect(page.getByText('আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার সাইন আউট করুন।')).toBeVisible();
+  await expect(page.getByText('আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার লগআউট করুন।')).toBeVisible();
   await expect(page).toHaveURL(/action=account_settings/);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
 
   rejectSettingWrites=false;
-  await page.locator('#main-content').getByRole('button',{name:'সাইন আউট',exact:true}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await page.locator('#main-content').getByRole('button',{name:'লগআউট',exact:true}).click();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   expect(persistedLanguage).toBe('bn');
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
 
   // The approved desktop rail must also await SQL preference confirmation.
   rejectSettingWrites=true;
   await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:/ভাষা/}).click();
-  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Sign out',exact:true}).click();
+  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
   await expect(page.locator('.taxpayer-reference-rail-bottom').getByRole('alert'))
-    .toContainText('Retry signing out');
+    .toContainText('Retry logging out');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
-  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Sign out',exact:true}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('en');
 
-  // The public header's profile menu is a third sign-out entry point.
+  // Home 2 is the approved signed-in public shell. Its language switch and
+  // dashboard entry must preserve the pending preference until sign-out retries.
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user9');
   await page.getByLabel('Password',{exact:true}).fill('user9');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   rejectSettingWrites=true;
-  await page.locator('.public-home-language').click();
-  await page.locator('.public-home-avatar-trigger').click();
-  await page.locator('.public-home-profile-menu').getByRole('button',{name:'সাইন আউট',exact:true}).click();
-  await expect(page.locator('.public-home-profile-menu').getByRole('alert'))
-    .toContainText('আবার সাইন আউট করুন');
+  const home2Header=page.getByRole('banner');
+  await home2Header.getByRole('button',{name:'Switch to Bangla'}).click();
+  await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
+  await home2Header.getByRole('button',{name:'ড্যাশবোর্ড',exact:true}).click();
+  await expect(page).toHaveURL(/action=taxpayer_home/);
+  // A signed-in preview must enter its own dashboard directly, not the
+  // unsigned local review workspace; assert the account remains bound.
+  await expect(page.getByRole('heading',{name:'আপনার করের সারসংক্ষেপ',level:1,exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
+  const rail=page.locator('.taxpayer-reference-rail-bottom');
+  const logout=rail.getByRole('button',{name:'লগআউট',exact:true});
+  await logout.click();
+  await expect(rail.getByRole('alert')).toContainText('আবার লগআউট করুন');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
-  await page.locator('.public-home-profile-menu').getByRole('button',{name:'সাইন আউট',exact:true}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await logout.click();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('bn');
 });

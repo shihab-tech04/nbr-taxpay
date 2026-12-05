@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('payment stepper has connected numbered states and shows completed progression', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'TAX_WITH_RETURN');
@@ -20,7 +20,7 @@ test('payment stepper has connected numbered states and shows completed progress
 });
 
 test('guest Other Tax shows one collapsible calculation group per beneficiary and exact subtotal', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -82,7 +82,7 @@ test('account taxpayer data is flat and recommendations do not claim liabilities
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await page.getByRole('textbox', { name: 'Password' }).fill('user1');
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -93,8 +93,8 @@ test('account taxpayer data is flat and recommendations do not claim liabilities
   await expect(accountCard).toContainText('Md. Arif Rahman');
   await expect(accountCard).toContainText('1111111111111');
   await expect(dialog.locator('#guest-tin, #guest-taxpayer-name, #guest-phone')).toHaveCount(0);
-  await expect(dialog.locator('#guest-notice-ref')).toBeEditable();
-  await expect(dialog.locator('.payment-identity__fields input')).toHaveCount(1);
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
+  await expect(dialog.locator('.payment-identity__fields input')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(dialog.getByText('Based on this taxpayer’s recorded demo activity.')).toHaveCount(0);
 });
@@ -135,7 +135,7 @@ test('account beneficiary lists keep selection separate from taxpayer consent', 
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByRole('textbox',{name:'Password'}).fill('user1');
-  await page.getByRole('button',{name:'Sign In'}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   let dialog=page.getByRole('dialog',{name:'Pay Tax'});

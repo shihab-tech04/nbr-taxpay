@@ -330,6 +330,31 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
     setError('');
     setAcknowledged(false);
   };
+  // Keep the edit-cancel action clear of the fixed modal footer on short viewports.
+  // The footer otherwise covers the lower part of the passenger editor after it expands.
+  const revealPassengerEditCancel = (passengerId: string) => {
+    requestAnimationFrame(() => {
+      const card = Array.from(document.querySelectorAll<HTMLElement>('[data-passenger-id]'))
+        .find(element => element.getAttribute('data-passenger-id') === passengerId);
+      if (!card) return;
+      const transitions = card.getAnimations({subtree: true})
+        .filter(animation => animation.playState === 'running');
+      void Promise.all(transitions.map(animation =>
+        animation.finished.catch(() => undefined))).then(() => {
+        const action = card.querySelector<HTMLElement>('.travel-flow__edit');
+        const main = action?.closest<HTMLElement>('.travel-flow__main');
+        const body = action?.closest<HTMLElement>('.taxpay-modal__body');
+        const scroller = main && getComputedStyle(main).overflowY === 'auto' ? main : body;
+        if (!action || !scroller || !action.isConnected) return;
+        const footer = action.closest('.taxpay-modal')?.querySelector('.taxpay-modal__footer');
+        const visibleBottom = Math.min(scroller.getBoundingClientRect().bottom,
+          footer?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY);
+        const requiredScroll = action.getBoundingClientRect().bottom - visibleBottom + 16;
+        if (requiredScroll > 0) scroller.scrollTop += requiredScroll;
+      });
+    });
+  };
+
   const beginPassengerEdit = (person: TravelPassenger) => {
     // If the user edits another card, discard the unfinished previous edit
     // and return that passenger to its last confirmed record.
@@ -343,6 +368,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
     setConfirmedPassengerIds(ids => ids.filter(id => id !== person.id));
     setEditingPassengerId(person.id); setPassengerIssue(null); setError('');
     setAcknowledged(false);
+    revealPassengerEditCancel(person.id);
   };
   const cancelPassengerEdit = () => {
     if (!editBackup) return;
@@ -427,7 +453,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
     const back = () => {
       if (createdReceipt) {
         if (!bankSlipPending && !receiptReviewOpen && resultDocument !== 'result') {
-          setResultDocument(resultDocument === 'certificate' ? 'receipt' : 'result'); return;
+          setResultDocument('result'); return;
         }
         stepTo(receiptReviewOpen ? 3 : 2);
         return;
@@ -1051,8 +1077,8 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
       {tr('Confirm sample bank settlement', 'নমুনা ব্যাংক নিষ্পত্তি নিশ্চিত করুন')}
     </button>
   ) : createdReceipt && receiptReviewOpen ? (
-    <button type="button" className="travel-flow__primary" onClick={() => { setResultDocument('receipt'); stepTo(3); }}>
-      {tr('View combined challan', 'সম্মিলিত চালান দেখুন')}<ArrowRight size={17} aria-hidden="true"/>
+    <button type="button" className="travel-flow__primary" onClick={() => { setResultDocument('certificate'); stepTo(3); }}>
+      {tr('View payment certificate', 'পেমেন্ট সনদ দেখুন')}<ArrowRight size={17} aria-hidden="true"/>
     </button>
   ) : createdReceipt ? null : step === 2 && !checkoutOpen ? (
     <button type="button" className="travel-flow__primary" disabled={!allCalculated}
@@ -1067,7 +1093,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
       }}>
       {allCalculated && totalAmount === 0
         ? tr('Finish no-tax review', 'করবিহীন পর্যালোচনা শেষ করুন')
-        : tr('Make Payment','পেমেন্ট করুন')}<ArrowRight size={17} aria-hidden="true"/>
+        : tr('Make payment','পেমেন্ট করুন')}<ArrowRight size={17} aria-hidden="true"/>
     </button>
   ) : step === 2 ? (
     <button type="button" className="travel-flow__primary" disabled={!canSubmit} onClick={() => {
@@ -1120,19 +1146,18 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
           <p>{tr('Payment record saved; settlement is not verified.','পেমেন্ট রেকর্ড সংরক্ষিত হয়েছে; নিষ্পত্তি যাচাই হয়নি।')}</p>
         </div>
         {officeStatusNotice}
-        {!authenticatedUser && !previewAccount && <WalkInChallanAction language={language} onOpen={() => setResultDocument('receipt')}/>}
+        {!authenticatedUser && !previewAccount && <WalkInChallanAction language={language} onOpen={() => setResultDocument('certificate')}/>}
         {!authenticatedUser && !previewAccount && !skipPostPaymentLogin && <WalkInResultBenefits language={language}
           onSignIn={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}
           onSkip={() => setSkipPostPaymentLogin(true)}/>}
       </PaymentConfirmationLayout>
       {(authenticatedUser || previewAccount) && modalFooterTarget && createPortal(
-        <PaymentJourneyFooter className="payment-flow-embedded__footer-actions" next={<button type="button" className="tax-service-choice__continue" onClick={() => setResultDocument('receipt')}>{tr('Receipt details','রসিদের বিবরণ')} <ArrowRight size={17}/></button>}/>, modalFooterTarget)}
+        <PaymentJourneyFooter className="payment-flow-embedded__footer-actions" next={<button type="button" className="tax-service-choice__continue" onClick={() => setResultDocument('certificate')}>{tr('Payment certificate','পেমেন্ট সনদ')} <ArrowRight size={17}/></button>}/>, modalFooterTarget)}
     </div>;
     return <div className="payment-receipt-details payment-flow-embedded payment-flow-embedded--receipt" lang={language}>
       <button data-testid="travel-receipt-back" type="button" className="sr-only"
         onClick={() => setResultDocument('result')}>{tr('Return to payment result', 'পেমেন্টের ফলাফলে ফিরুন')}</button>
       <ReceiptView receipt={createdReceipt} embedded compactWalkInLayout transactionActions={ownedReceiptActions}
-        activeDocument={resultDocument} onDocumentChange={setResultDocument}
         onPayAgain={receiptReuse?()=>startPaymentReuse(receiptReuse!):undefined}
         onApplyForCorrection={applyReceiptCorrection}/>
     </div>;
@@ -1145,8 +1170,8 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
         {!embedded && <h1 className="travel-flow__standalone-title">{tr('Travel tax', 'ভ্রমণ কর')}</h1>}
         {!embedded && <nav className="travel-flow__steps" aria-label={tr('Travel tax steps', 'ভ্রমণ করের ধাপ')}>
           {[
-            tr('Passenger Information','যাত্রীর তথ্য'), tr('Travel Details','ভ্রমণের তথ্য'),
-            tr('Final Preview','চূড়ান্ত পর্যালোচনা'),
+            tr('Passenger information','যাত্রীর তথ্য'), tr('Travel details','ভ্রমণের তথ্য'),
+            tr('Final preview','চূড়ান্ত পর্যালোচনা'),
           ].map((name, idx) => (
             <button key={name} type="button" disabled={idx > step || !!createdReceipt}
               className={'travel-flow__step' + (idx === step ? ' travel-flow__step--current' : '')}
@@ -1298,7 +1323,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
 
           {step === 2 && !checkoutOpen && (!createdReceipt || receiptReviewOpen) && (
             <section className="payment-review payment-review--unified-v5 travel-flow__unified-preview"
-              data-testid="travel-unified-final-preview" aria-label={tr('Final Preview','চূড়ান্ত পর্যালোচনা')}>
+              data-testid="travel-unified-final-preview" aria-label={tr('Final preview','চূড়ান্ত পর্যালোচনা')}>
               <div className="payment-review__main">
                 <PaymentReviewDetails language={language} headingId="travel-unified-review-title" testId="travel-payment-details" actions={!createdReceipt && <div className="unified-v3-review__actions">
                       <button type="button" onClick={() => stepTo(0)}><Pencil size={14} aria-hidden="true"/>
@@ -1306,11 +1331,42 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
                       <button type="button" onClick={() => stepTo(1)}><Pencil size={14} aria-hidden="true"/>
                         {tr('Edit travel details','ভ্রমণের তথ্য সম্পাদনা')}</button>
                     </div>}>
-                  <dl className="travel-flow__review travel-flow__review--unified">
-                    <div><dt>{tr('Travel','ভ্রমণ')}</dt><dd>{mode === 'LAND' ? tr('By land','স্থলপথে') : tr('By water','নৌপথে')}</dd></div>
-                    <div><dt>{tr('Departure port','যাত্রা বন্দর')}</dt><dd>{selectedPort}</dd></div>
-                    <div><dt>{tr('Destination / date','গন্তব্য / তারিখ')}</dt><dd>{destination} / {travelDate}</dd></div>
-                  </dl>
+                  <div className="unified-v3-review__table-wrap">
+                    <TaxPayUnifiedTable
+                      className="unified-v3-review__table unified-v3-review__table--kv travel-flow__review travel-flow__review--unified"
+                      aria-label={tr('Travel details','ভ্রমণের বিবরণ')}
+                    >
+                      <thead><tr>
+                        <th scope="col" colSpan={2}>{tr('Travel details','ভ্রমণের বিবরণ')}</th>
+                      </tr></thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">{tr('Travel','ভ্রমণ')}</th>
+                          <td>{mode === 'LAND' ? tr('By land','স্থলপথে') : tr('By water','নৌপথে')}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{tr('Departure port','যাত্রা বন্দর')}</th>
+                          <td>{selectedPort}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{tr('Destination / date','গন্তব্য / তারিখ')}</th>
+                          <td>{destination} / {travelDate}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{tr('Tax Zone','কর অঞ্চল')}</th>
+                          <td>{tr('Not available','পাওয়া যায়নি')}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{tr('Tax Circle','কর সার্কেল')}</th>
+                          <td>{tr('Not available','পাওয়া যায়নি')}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">{tr('Assessment year','করবর্ষ')}</th>
+                          <td>{TRAVEL_TAX_YEAR}</td>
+                        </tr>
+                      </tbody>
+                    </TaxPayUnifiedTable>
+                  </div>
                   <div className="unified-v3-review__table-wrap travel-flow__table-wrap taxpay-table-viewport">
                     <TaxPayUnifiedTable className="unified-v3-review__table travel-flow__passenger-table taxpay-unified-table"
                       aria-label={tr('Passenger-wise travel tax amounts','যাত্রীভিত্তিক ভ্রমণ কর')}>
@@ -1320,11 +1376,21 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
                         <th scope="col">{tr('Age','বয়স')}</th>
                         <th scope="col" className="text-right">{tr('Tax','কর')}</th>
                       </tr></thead>
-                      <tbody>{passengers.map(item => <tr key={item.id}>
-                        <td>{item.name}</td><td>{maskPassport(item.passport)}</td>
-                        <td>{assessTravelPassenger(item, unitRate, travelDate)?.age ?? '—'}</td>
-                        <td className="text-right tabular-nums"><TravelCurrency amount={assessTravelPassenger(item, unitRate, travelDate)?.amount ?? 0} language={language}/></td>
-                      </tr>)}</tbody>
+                      <tbody>{passengers.map(item => {
+                        const assessment = assessTravelPassenger(item, unitRate, travelDate);
+                        const rateNote = assessment
+                          ? assessment.ageBand === 'UNDER5'
+                            ? tr('Exempt (≤5)', 'অব্যাহতিপ্রাপ্ত (≤৫)')
+                            : assessment.ageBand === 'CHILD'
+                              ? tr('Half rate (50%)', 'অর্ধেক হার (৫০%)')
+                              : tr('Full rate', 'পূর্ণ হার')
+                          : null;
+                        return <tr key={item.id}>
+                          <td>{item.name}</td><td>{maskPassport(item.passport)}</td>
+                          <td>{assessment ? `${assessment.age} · ${rateNote}` : '—'}</td>
+                          <td className="text-right tabular-nums"><TravelCurrency amount={assessment?.amount ?? 0} language={language}/></td>
+                        </tr>;
+                      })}</tbody>
                     </TaxPayUnifiedTable>
                   </div>
                   <PaymentReviewTotal language={language} amount={totalAmount} formatted={<TravelCurrency amount={totalAmount} language={language}/>} testId="travel-preview-total" wordsTestId="travel-preview-total-in-words"/>
@@ -1390,7 +1456,8 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
 
           {step === 3 && createdReceipt && !bankSlipPending && !embedded && <>
             {officeStatusNotice}
-            <ReceiptView receipt={createdReceipt} embedded onBack={() => navigate('landing')}
+            <ReceiptView receipt={createdReceipt} embedded onBack={() => navigate('home-2')}
+              backLabel={tr('Back to home', 'মূল পাতায় ফিরুন')}
               transactionActions={ownedReceiptActions}
               onPayAgain={receiptReuse?()=>startPaymentReuse(receiptReuse!):undefined}
               onApplyForCorrection={applyReceiptCorrection}/>

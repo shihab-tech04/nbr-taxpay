@@ -36,6 +36,7 @@ test('owner can recover a failed private inquiry history load without duplicatin
     created_at: '2026-01-01T00:00:00.000Z',
     reason: 'Synthetic request for review.',
     requested_outcome: 'Please review this synthetic sample.',
+    evidence_note: 'বাংলা supporting evidence for the original payment',
     change_kind: 'ASSESSMENT_YEAR',
     old_value: '2024-25',
     new_value: '2025-26',
@@ -78,6 +79,10 @@ test('owner can recover a failed private inquiry history load without duplicatin
 
     if (request.method() === 'OPTIONS') return json({}, 200);
     if (url.pathname === '/auth/v1/user' && request.method() === 'GET') return json(authUser);
+    if (url.pathname === '/rest/v1/rpc/taxpay_claim_office_initiated_corrections' && request.method() === 'POST') {
+      expect(request.postDataJSON()).toEqual({p_limit:20});
+      return json(0);
+    }
     if (url.pathname === '/rest/v1/rpc/taxpay_claim_story1_session' && request.method() === 'POST') {
       sessionClaimCalls++;
       expect(request.postDataJSON()).toMatchObject({ p_session_id: expect.any(String) });
@@ -140,6 +145,7 @@ test('owner can recover a failed private inquiry history load without duplicatin
   await page.getByLabel('Original payment reference (must match your linked payment history)').fill('SYN-REF-123456');
   await page.getByLabel('Reason for requesting a correction review').fill('Synthetic request for review.');
   await page.getByLabel('What outcome are you requesting?').fill('Please review this synthetic sample.');
+  await page.getByTestId('correction-supporting-evidence').fill('বাংলা supporting evidence for the original payment');
   await page.getByLabel('Proposed attribution field (optional)').selectOption('ASSESSMENT_YEAR');
   await page.getByLabel('Original value (user supplied)').fill('2024-25');
   await page.getByLabel('Requested value (unverified)').fill('2025-26');
@@ -155,6 +161,7 @@ test('owner can recover a failed private inquiry history load without duplicatin
     original_reference: 'SYN-REF-123456',
     reason: 'Synthetic request for review.',
     requested_outcome: 'Please review this synthetic sample.',
+    evidence_note: 'বাংলা supporting evidence for the original payment',
     change_kind: 'ASSESSMENT_YEAR',
     old_value: '2024-25',
     new_value: '2025-26',
@@ -164,17 +171,21 @@ test('owner can recover a failed private inquiry history load without duplicatin
   expect(inquiryReads).toBeGreaterThan(failedReadCount + 1);
   allowPostSaveHistoryRetry = true;
   await history.getByRole('button', { name: 'Retry loading inquiries' }).click();
-  await expect(history.getByText('SYN-REF-123456 — Pending evidence — not an approved correction').filter({visible:true}).filter({visible:true})).toBeVisible();
+  const savedRow=history.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'SYN-REF-123456'});
+  await expect(savedRow).toHaveCount(1);
+  await expect(savedRow).toContainText('Pending evidence — not an approved correction');
   expect(postSaveHistorySuccesses).toBeGreaterThan(0);
   expect(insertCount).toBe(1);
   await expect(history.getByRole('button', { name: 'Retry loading inquiries' })).toHaveCount(0);
-  await history.locator('summary:visible').click();
-  await expect(history.getByText('Reason provided: Synthetic request for review.').filter({visible:true})).toBeVisible();
-  await expect(history.getByText('Requested outcome: Please review this synthetic sample.').filter({visible:true})).toBeVisible();
-  await expect(history.getByText('Unverified attribution proposal: Assessment year').filter({visible:true})).toBeVisible();
-  await expect(history.getByText('Previous value (unverified): 2024-25').filter({visible:true})).toBeVisible();
-  await expect(history.getByText('Requested value (unverified): 2025-26').filter({visible:true})).toBeVisible();
-  const correctionEvents = history.getByTestId('correction-history-events').getByRole('listitem');
+  await savedRow.click();
+  const detail=page.getByRole('dialog',{name:'Correction request details'});
+  await expect(detail).toBeVisible();
+  await expect(detail.getByText('Reason provided: Synthetic request for review.').filter({visible:true})).toBeVisible();
+  await expect(detail.getByText('Requested outcome: Please review this synthetic sample.').filter({visible:true})).toBeVisible();
+  await expect(detail.getByText('Unverified attribution proposal: Assessment year').filter({visible:true})).toBeVisible();
+  await expect(detail.getByText('Previous value (unverified): 2024-25').filter({visible:true})).toBeVisible();
+  await expect(detail.getByText('Requested value (unverified): 2025-26').filter({visible:true})).toBeVisible();
+  const correctionEvents = detail.getByTestId('correction-history-events').getByRole('listitem');
   await expect(correctionEvents).toHaveCount(2);
   await expect(correctionEvents.nth(0)).toContainText('Inquiry submitted');
   await expect(correctionEvents.nth(0)).toContainText('TaxPay SQL');
@@ -184,6 +195,9 @@ test('owner can recover a failed private inquiry history load without duplicatin
   await expect(correctionEvents.nth(1)).toContainText('Synthetic Office decision reason.');
   expect(historyReads).toBeGreaterThan(0);
 
+  await page.keyboard.press('Escape');
+  await expect(detail).toHaveCount(0);
+
   // Restore the expanded navigation before exercising its language action at 320px.
   // Preserve the real adaptive scroll behavior; never force-click a hidden control.
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -191,19 +205,25 @@ test('owner can recover a failed private inquiry history load without duplicatin
   await setWorkspaceLanguage(page, 'bn');
   await expect(page.getByRole('heading',{name:'মূল রেফারেন্স পর্যালোচনার অনুরোধ'})).toHaveClass(/text-taxpay-text/);
   const historyBn = page.getByRole('region', { name: 'আমার পর্যালোচনার অনুসন্ধান' });
-  await expect(historyBn.locator('summary:visible')).toHaveText('অনুরোধের বিবরণ');
-  const historyPanelBn = historyBn.locator('details[open]').getByTestId('correction-history-panel');
+  const rowBn=historyBn.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'SYN-REF-123456'});
+  await expect(rowBn).toHaveCount(1);
+  await rowBn.click();
+  const detailBn=page.getByRole('dialog',{name:'সংশোধনের অনুরোধের বিস্তারিত'});
+  const historyPanelBn = detailBn.getByTestId('correction-history-panel');
   await expect(historyPanelBn).toContainText('সংশোধনের ইতিহাস');
   await expect(historyPanelBn.getByTestId('correction-history-events')).toContainText('অফিস মেকার');
-  await expect(historyBn.getByText('প্রদত্ত কারণ: Synthetic request for review.').filter({visible:true})).toBeVisible();
-  await expect(historyBn.getByText('অনুরোধের ফলাফল: Please review this synthetic sample.').filter({visible:true})).toBeVisible();
-  await expect(historyBn.getByText('যাচাই না হওয়া পরিচিতি প্রস্তাব: করবর্ষ').filter({visible:true})).toBeVisible();
+  await expect(detailBn.getByText('প্রদত্ত কারণ: Synthetic request for review.').filter({visible:true})).toBeVisible();
+  await expect(detailBn.getByText('অনুরোধের ফলাফল: Please review this synthetic sample.').filter({visible:true})).toBeVisible();
+  await expect(detailBn.getByText('যাচাই না হওয়া পরিচিতি প্রস্তাব: করবর্ষ').filter({visible:true})).toBeVisible();
 
   const dimensions = await page.evaluate(() => ({
     client: document.documentElement.clientWidth,
     scroll: document.documentElement.scrollWidth,
   }));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
+
+  await page.keyboard.press('Escape');
+  await expect(detailBn).toHaveCount(0);
 
   // F-094: Bengali unsolicited payment reporting uses the new stored type.
   await page.getByTestId('correction-case-type').selectOption('UNSOLICITED_PAYMENT_REPORT');

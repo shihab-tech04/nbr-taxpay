@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
+import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
 import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
 import {DemoServiceRecordsPanel} from './DemoServiceRecordsPanel';
 import {
@@ -10,6 +11,8 @@ import {
 import {EventBasedTaxLedger,PaymentLifecycleDetails,type TaxAccountEvent,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {escapeLedgerCsvCell,loadExternalLedgerEvents} from '../../services/externalLedgerRecords';
+import {taxTypeFromRecordedCategory} from '../../services/ledgerRecordedTaxType';
+import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 
 function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'en'|'bn'):TaxAccountEvent[]{
   return rows.flatMap(tx=>{
@@ -28,13 +31,16 @@ function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'e
       code:event.action,
       title:event.action.replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase()),
       assessmentYear:line.assessmentYear,
-      component:simulationCategoryLabels[line.category as keyof typeof simulationCategoryLabels]?.[language]||line.category,
+      component:recordedActivityCategoryLabel(line.category,language),
+      taxType:taxTypeFromRecordedCategory(line.category,language),
       amountMinor:line.amountMinor,
       // Recording a payment event never establishes a tax liability or credit.
       effectMinor:null,
       balanceAfterMinor:null,
       actor:'Not recorded',
       source:'Sohojkor payment event',
+      payerName:tx.payer,
+      taxpayerName:'beneficiary' in line&&typeof line.beneficiary==='string'?line.beneficiary:undefined,
       taxEventId:undefined,
       paymentId:tx.transactionId,
       reference:tx.id,
@@ -61,6 +67,8 @@ function paymentRecord(tx:SimulationTransaction,language:'en'|'bn'):PaymentLifec
 export const TaxLedger:React.FC=()=>{
   const {language,previewAccount}=useTaxState();
   const {user:authenticatedUser,loading:identityPending}=useAccountIdentity();
+  const profileSnapshot=usePaymentAccountProfile(authenticatedUser?.id??null,previewAccount);
+  const boundProfile=profileSnapshot.status==='ready'?profileSnapshot.profile:null;
   const [snapshot,setSnapshot]=useState<{key:string;rows:SimulationTransaction[];state:'loading'|'ready'|'error';error:string}>({
     key:'',rows:[],state:'loading',error:''
   });
@@ -127,8 +135,10 @@ export const TaxLedger:React.FC=()=>{
   const state=snapshot.key===ownerKey?snapshot:{key:ownerKey,rows:[],state:'loading' as const,error:''};
   const external=externalSnapshot.key===ownerKey+':'+language
     ?externalSnapshot:{key:'',events:[],state:'loading' as const};
-  const events=useMemo(()=>[...projectRecordedEvents(state.rows,language),...external.events],
-    [state.rows,language,external.events]);
+  const events=useMemo(()=>[...projectRecordedEvents(state.rows,language),...external.events.map(event=>
+    event.sourceCode&&event.taxpayerTin&&boundProfile?.tin===event.taxpayerTin
+      ?{...event,taxpayerName:language==='bn'?boundProfile.nameBn:boundProfile.nameEn}:event)],
+    [state.rows,language,external.events,boundProfile]);
   const exportLedger=()=>{
     if((state.state!=='ready'&&external.state!=='ready')||!events.length)return;
     const headers=['Date','Source','Dhara','Assessment year','Tax head','Event','Source status','Recorded amount (paisa)','Confirmed credit effect (paisa)','Challan','Reference','Credit evidence'];
@@ -171,7 +181,7 @@ export const TaxLedger:React.FC=()=>{
         {external.state==='error'&&<button type="button" onClick={()=>setRevision(i=>i+1)}
           className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-dark">{t('Retry','আবার চেষ্টা করুন')}</button>}
       </div>}
-      <EventBasedTaxLedger events={events} language={language} onOpenPayment={openPayment} showExternalSources/>
+      <EventBasedTaxLedger key={ownerKey} events={events} language={language} onOpenPayment={openPayment} showExternalSources financialPresentation/>
       <p className="text-xs text-taxpay-muted">{t('Sohojkor and imported external records are kept by their original source. An official liability, settlement or tax credit requires independently verified postings.',
         'সহজকর ও বহিরাগত রেকর্ড মূল উৎস অনুযায়ী পৃথক রাখা হয়। সরকারি দায়, নিষ্পত্তি বা কর ক্রেডিটের জন্য স্বতন্ত্রভাবে যাচাইকৃত পোস্টিং প্রয়োজন।')}</p>
     </>}

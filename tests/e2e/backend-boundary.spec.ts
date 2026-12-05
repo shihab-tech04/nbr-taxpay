@@ -48,7 +48,7 @@ test('anonymous browser key cannot select or insert personal drafts', async ({ r
 test('secure workspace shows actual sign-in, never a fake signed-in state', async ({ page }) => {
   await page.goto('/?action=secure_workspace');
   await expect(page.getByRole('heading', { name:'Secure Korbritto workspace' })).toBeVisible();
-  await expect(page.getByRole('heading', { name:'Sign in with email' })).toBeVisible();
+  await expect(page.getByRole('heading', { name:'Login with email',exact:true })).toBeVisible();
   await expect(page.getByRole('heading',{name:'Dedicated database is not configured yet'})).toHaveCount(0);
   await expect(page.getByRole('textbox',{name:'Email address'})).toBeVisible();
 });
@@ -63,20 +63,21 @@ test('secure workspace email sign-in sends only a real Supabase OTP request, nev
   });
   await page.goto('/?action=secure_workspace');
   await page.getByRole('textbox', { name: 'Email address' }).fill('test-identity@example.invalid');
-  await page.getByRole('button', { name: 'Email sign-in link' }).click();
-  await expect(page.getByRole('status').last()).toContainText('Check your email for the secure sign-in link.');
+  await page.getByRole('button', { name: 'Email login link', exact:true }).click();
+  await expect(page.getByRole('status').last()).toContainText('Check your email for the secure login link.');
+  await expect(page.getByRole('button', {name:'Verify code and login',exact:true})).toBeDisabled();
   expect(sent).toBe(1);
-  await expect(page.getByText('Signed-in application user')).toHaveCount(0);
+  await expect(page.getByText('Logged-in application user')).toHaveCount(0);
 });
 
 test('secure workspace fails closed when email sign-in network request fails', async ({ page }) => {
   await page.route('**/auth/v1/otp**', route => route.abort('failed'));
   await page.goto('/?action=secure_workspace');
   await page.getByRole('textbox', { name: 'Email address' }).fill('offline@example.invalid');
-  await page.getByRole('button', { name: 'Email sign-in link' }).click();
-  await expect(page.getByRole('status').last()).toContainText(/sign-in|Sign-in|service unavailable/);
-  await expect(page.getByText('Signed-in application user')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Email sign-in link' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Email login link', exact:true }).click();
+  await expect(page.getByRole('status').last()).toContainText(/login|Login|service unavailable/);
+  await expect(page.getByText('Logged-in application user')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Email login link', exact:true })).toBeEnabled();
 });
 
 test('secure workspace starts without a presumed legal AY and remains usable on narrow screens', async ({ page }) => {
@@ -91,7 +92,7 @@ test('secure workspace starts without a presumed legal AY and remains usable on 
   expect(main!.x + main!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 2);
   await page.getByRole('button', { name: 'বাংলা' }).click();
   await expect(page.getByRole('heading', { name: 'নিরাপদ করবৃত্ত ওয়ার্কস্পেস' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'সাইন ইন লিংক পাঠান' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'লগইন লিংক পাঠান' })).toBeVisible();
 });
 
 test('legacy help URL uses the current guide and cannot offer unverified calculated payments', async ({ page }) => {
@@ -152,7 +153,7 @@ test('COR-001 anonymous cannot read, submit or mutate evidence-pending correctio
 
 test('COR-001 unauthenticated route never offers correction request as an approved financial service', async ({ page }) => {
   await page.goto('/?action=secure_workspace');
-  await expect(page.getByRole('heading',{name:'Sign in with email'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Login with email',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Request a review of an original reference'})).toHaveCount(0);
 });
 

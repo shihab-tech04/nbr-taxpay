@@ -3,7 +3,7 @@ import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 async function beginGuestPayment(page: Page, service: string) {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(2);
@@ -87,8 +87,8 @@ test('online method categories reveal only relevant providers and reset the prev
   await dialog.getByRole('radio', { name: /Person other than company/ }).check();
   await expect(dialog.locator('.payment-head-single')).toHaveCount(0);
   await expect(dialog.locator('.payment-form-section').last()).not.toContainText('Selected payment head');
-  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the payment summary for the applicable sections');
-  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the legal information for the applicable sections');
+  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   // On mobile, expand the sticky footer to inspect the exact return-law context.
   const disclosure = dialog.getByTestId('mobile-payment-calculation');
   if (await disclosure.count()) {
@@ -116,14 +116,14 @@ test('online method categories reveal only relevant providers and reset the prev
   await dialog.getByRole('button', { name: /Pay ৳ 25,000/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
   await expect(dialog.locator('.payment-form-summary')).toHaveCount(0);
-  await expect(dialog.getByRole('heading', { name: 'Receipt details' })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(dialog.getByRole('heading', { name: 'Challan details' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name:'Payment certificate' })).toHaveCount(0);
+  await dialog.getByRole('button', { name:'Payment certificate' }).click();
+  await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
   await dialog.getByRole('button', { name: 'Back to confirmation' }).click();
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name:'Payment certificate' }).click();
   await expect(dialog.getByRole('button', { name: 'Download' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Print receipt' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name:'Print certificate' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close payment services' }).click();
   await expect(dialog).toHaveCount(0);
 });
@@ -140,8 +140,8 @@ test('payment wizard stays within the viewport at phone widths', async ({ page }
   await dialog.getByRole('radio', { name: /Person other than company/ }).check();
   await expect(dialog.locator('.payment-head-single')).toHaveCount(0);
   await expect(dialog.locator('.payment-form-section').last()).not.toContainText('Selected payment head');
-  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the payment summary for the applicable sections');
-  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(dialog.locator('.payment-form-section').last()).toContainText('See the legal information for the applicable sections');
+  await expect(dialog.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   // On mobile, expand the sticky footer to inspect the exact return-law context.
   const disclosure = dialog.getByTestId('mobile-payment-calculation');
   if (await disclosure.count()) {
@@ -196,7 +196,7 @@ test('desktop Other Tax taxpayer details stay scrollable above the fixed footer'
   test.skip(info.project.name !== 'desktop-1280', 'Desktop scrolling regression');
   // Same 1225 x 777 desktop height as the reported clipped taxpayer modal.
   await page.setViewportSize({ width: 1225, height: 777 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -229,7 +229,7 @@ test('desktop Other Tax taxpayer details stay scrollable above the fixed footer'
 test('desktop My Tax Liability calculation rail fills the taxpayer column without trapping scroll', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Desktop calculation-rail regression');
   await page.setViewportSize({ width: 1225, height: 777 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(dialog, 'OTHER_TAX_PAYMENT', 'SELF');

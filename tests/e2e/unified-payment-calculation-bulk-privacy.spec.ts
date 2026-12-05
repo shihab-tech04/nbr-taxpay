@@ -4,7 +4,7 @@ test('parallel v5 calculation preserves 167 selected heads, groups and Profile-o
   test.skip(info.project.name!=='desktop-1280','Two-column 1280px calculation acceptance');
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog=page.getByRole('dialog',{name:'Pay Tax'});
   await dialog.getByRole('button',{name:'Walk-in Payment'}).click();
   for(const tin of ['111111111111','222222222222']){
@@ -13,7 +13,7 @@ test('parallel v5 calculation preserves 167 selected heads, groups and Profile-o
     await expect(dialog.getByTestId('unified-taxpayer-search-result')).toBeVisible();
     await dialog.getByRole('button',{name:'Add taxpayer'}).click();
   }
-  await dialog.getByRole('button',{name:'Continue to purpose & amount'}).click();
+  await dialog.getByRole('button',{name:'Continue to payment head'}).click();
   const batch=dialog.getByTestId('other-tax-batch');
   const menu=batch.getByTestId('other-tax-selection-menu');
   await menu.locator('summary').click();

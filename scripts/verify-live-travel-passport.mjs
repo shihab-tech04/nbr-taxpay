@@ -19,7 +19,7 @@ try {
     // Keep this browser check independent from remote CMS storage bytes.
     await page.route('https://eyqhoavnitkrajvyqvxn.supabase.co/storage/v1/object/public/**', route => route.abort('blockedbyclient'));
     const url = new URL(base);
-    url.searchParams.set('action', 'landing');
+    url.searchParams.set('action', 'home-2');
     await page.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 45_000 });
     // PR #985 routes Home > Other Tax through the approved sign-in/walk-in
     // access modal. Keep that journey intact. Enter the separate Travel Tax
@@ -38,7 +38,7 @@ try {
     await expect(modal).toBeVisible();
     // Approved parallel Travel Tax journey (PR #955): passenger first, travel
     // details second, final preview third, checkout a separate subsequent view.
-    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Passenger Information');
+    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Passenger information');
     if (!mobile) {
       const expectedWidth = Math.min(1160, viewport.width - 32);
       await expect.poll(async () => {
@@ -171,7 +171,7 @@ try {
 
     await continueToTravel.click();
     await expect(modal.getByRole('button', {name:'Save Draft', exact:true})).toHaveCount(0);
-    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Travel Details');
+    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Travel details');
     await expect(modal.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '2');
     const modes = modal.locator('#travel-tax-route-results');
     await expect(modes.locator('input[type=radio]')).toHaveCount(2);
@@ -183,7 +183,7 @@ try {
     await modal.locator('#travel-departure-date').fill(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' })
       .format(new Date(Date.now() + 86_400_000)));
     await modal.getByRole('button', { name: 'Continue to review' }).click();
-    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
     await expect(modal.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '3');
     await expect(modal.locator('.travel-flow__passenger-table tbody tr')).toHaveCount(1);
     const contact = modal.getByTestId('travel-preview-receipt-contact');
@@ -200,7 +200,7 @@ try {
     await modal.getByRole('button', { name: 'Make Payment' }).click();
     await expect(modal.getByTestId('travel-payment-channel-screen')).toBeVisible();
     await modal.getByRole('button', { name: 'Back', exact: true }).click();
-    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final Preview');
+    await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
     await expect(modal.locator('#travel-mobile')).toHaveValue('01712345678');
     await modal.getByRole('button', { name: 'Edit travel details' }).click();
     await expect(modal.locator('#travel-port')).toHaveValue('Benapole');

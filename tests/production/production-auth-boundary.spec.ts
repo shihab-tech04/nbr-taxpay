@@ -13,15 +13,15 @@ const privateRoutes = ['taxpayer_home', 'dashboard', 'history', 'ledger', 'accou
 
 test('the public TaxPay login restores the approved User ID/password modal', async ({ page }) => {
   await page.goto(site + '?action=taxpayer_login');
-  const dialog = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('User ID',{exact:true})).toBeVisible();
   await expect(dialog.getByLabel('Password',{exact:true})).toBeVisible();
   await expect(dialog.getByRole('textbox',{name:'Email address'})).toHaveCount(0);
-  await expect(dialog.getByRole('button',{name:'Sign In',exact:true})).toBeDisabled();
+  await expect(dialog.getByRole('button',{name:'Login',exact:true})).toBeDisabled();
   await dialog.getByLabel('User ID',{exact:true}).fill('invalid-user');
   await dialog.getByLabel('Password',{exact:true}).fill('invalid-password');
-  await dialog.getByRole('button',{name:'Sign In',exact:true}).click();
+  await dialog.getByRole('button',{name:'Login',exact:true}).click();
   await expect(dialog.getByRole('alert')).toContainText('Incorrect User ID or password');
 });
 
@@ -30,22 +30,33 @@ test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',a
     await page.goto(site+'?action='+route+'&demoUser=user1');
     await expect(page.locator('#public-home-title')).toBeVisible();
     await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
-    await expect(page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'})).toBeVisible();
+    await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
     await expect(page.getByTestId('beneficiaries-page')).toHaveCount(0);
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
   }
   await page.evaluate(()=>history.replaceState({taxpayRoute:'taxpayer_home',taxpaySampleRole:'TAXPAYER_INDIVIDUAL'},'','?action=taxpayer_home'));
   await page.reload();
   await expect(page.locator('#public-home-title')).toBeVisible();
-  await expect(page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
 });
 
 test('User ID login continues into the taxpayer workspace and survives refresh',async({page})=>{
+  // The activated recipient modal correctly blocks unrelated background clicks.
+  // Isolate only the unread overlay in this beneficiary/auth journey; all
+  // login, capability, list, navigation and beneficiary checks remain real.
+  // Separate enabled-feature browser and published recipient smoke exercise
+  // the actual notice and report journey without changing hosted read state.
+  await page.route('**/functions/v1/taxpay-guest-beneficiaries',async route=>{
+    let input;try{input=route.request().method()==='POST'?route.request().postDataJSON():null;}catch{}
+    if(input?.action==='received-notices-unread')
+      return route.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
+    return route.fallback();
+  });
   await page.goto(site+'?action=taxpayer_login');
-  const dialog=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+  const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await dialog.getByLabel('User ID',{exact:true}).fill('user1');
   await dialog.getByLabel('Password',{exact:true}).fill('user1');
-  await dialog.getByRole('button',{name:'Sign In',exact:true}).click();
+  await dialog.getByRole('button',{name:'Login',exact:true}).click();
   const demoOtp=dialog.getByTestId('demo-otp-input');
   await expect(demoOtp).toBeVisible();
   await demoOtp.fill('111111');
@@ -58,14 +69,27 @@ test('User ID login continues into the taxpayer workspace and survives refresh',
   })).toBeVisible();
   await page.goto(site+'?action=beneficiaries');
   await expect(page.getByTestId('beneficiaries-page')).toBeVisible();
-  await expect(page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'})).toHaveCount(0);
-  // Production regression: page visibility alone is insufficient. Both approved
-  // beneficiary entry points must open their existing dialogs; cancel makes no write.
-  await page.getByRole('button',{name:/^(?:Create list|তালিকা তৈরি)$/}).click();
+  await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toHaveCount(0);
+  // Wait for the actual saved-list readback, then enforce the approved cap.
+  // Below-cap dialog coverage is also exercised by disposable owner tests.
+  const capacity=page.getByTestId('beneficiary-group-capacity');
+  await expect(capacity).toBeVisible();
+  const capacityText=(await capacity.innerText()).replace(/[০-৯]/g,d=>String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+  const count=capacityText.match(/^(\d+)\/5(?:\s|$)/);
+  expect(count,'Loaded group count must be present').not.toBeNull();
+  const createButton=page.getByRole('button',{name:/^(?:Create list|তালিকা তৈরি)$/});
   const createList=page.getByRole('dialog',{name:/^(?:Create list|তালিকা তৈরি)$/});
-  await expect(createList).toBeVisible();
-  await createList.getByRole('button',{name:/^(?:Cancel|বাতিল)$/}).click();
-  await expect(createList).toHaveCount(0);
+  if(Number(count![1])>=5){
+    await expect(createButton).toBeDisabled();
+    await expect(capacity).toContainText(/Maximum five saved groups|সর্বোচ্চ পাঁচটি সংরক্ষিত গ্রুপ/);
+    await expect(createList).toHaveCount(0);
+  }else{
+    await expect(createButton).toBeEnabled();
+    await createButton.click();
+    await expect(createList).toBeVisible();
+    await createList.getByRole('button',{name:/^(?:Cancel|বাতিল)$/}).click();
+    await expect(createList).toHaveCount(0);
+  }
   await page.getByRole('button',{name:/^(?:Add beneficiary|উপকারভোগী যোগ)$/}).click();
   const beneficiaryEntry=page.getByRole('dialog',{name:/^(?:Beneficiary entry|উপকারভোগী যোগ)$/});
   await expect(beneficiaryEntry).toBeVisible();

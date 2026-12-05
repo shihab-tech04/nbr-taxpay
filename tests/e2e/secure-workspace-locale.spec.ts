@@ -18,14 +18,14 @@ test('secure workspace sign-in copy stays localized and fits the viewport', asyn
   await setWorkspaceLanguage(page, 'bn');
   await expect(workspace).toHaveAttribute('lang', 'bn');
   await expect(page.getByRole('heading', { name: 'নিরাপদ করবৃত্ত ওয়ার্কস্পেস' })).toBeVisible();
-  await expect(page.getByText('ইমেইলে সাইন-ইন লিংক পাঠানো হবে।')).toBeVisible();
+  await expect(page.getByText('ইমেইলে লগইন লিংক পাঠানো হবে।')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'ইমেইল ঠিকানা' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'সাইন ইন লিংক পাঠান' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Signed-in application user' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'লগইন লিংক পাঠান' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toHaveCount(0);
 
   await page.getByRole('textbox', { name: 'ইমেইল ঠিকানা' }).fill('taxpay-locale@example.invalid');
-  await page.getByRole('button', { name: 'সাইন ইন লিংক পাঠান' }).click();
-  await expect(page.getByRole('status').last()).toContainText('নিরাপদ সাইন-ইন লিংকের জন্য আপনার ইমেইল দেখুন।');
+  await page.getByRole('button', { name: 'লগইন লিংক পাঠান' }).click();
+  await expect(page.getByRole('status').last()).toContainText('নিরাপদ লগইন লিংকের জন্য আপনার ইমেইল দেখুন।');
   expect(otpRequests).toBe(1);
 
   if (await page.evaluate(() => window.innerWidth <= 900)) {
@@ -35,15 +35,15 @@ test('secure workspace sign-in copy stays localized and fits the viewport', asyn
     await expect(compactMenu).toBeVisible();
     await compactMenu.click();
     await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'English',exact:true}).click();
-    await expect(page.getByRole('status').last()).toContainText('Check your email for the secure sign-in link.');
+    await expect(page.getByRole('status').last()).toContainText('Check your email for the secure login link.');
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা',exact:true}).click();
     await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
   } else {
     await setWorkspaceLanguage(page, 'en');
-    await expect(page.getByRole('status').last()).toContainText('Check your email for the secure sign-in link.');
+    await expect(page.getByRole('status').last()).toContainText('Check your email for the secure login link.');
     await setWorkspaceLanguage(page, 'bn');
   }
-  await expect(page.getByRole('status').last()).toContainText('নিরাপদ সাইন-ইন লিংকের জন্য আপনার ইমেইল দেখুন।');
+  await expect(page.getByRole('status').last()).toContainText('নিরাপদ লগইন লিংকের জন্য আপনার ইমেইল দেখুন।');
 
   const width = await page.evaluate(() => {
     const client = document.documentElement.clientWidth;
@@ -85,7 +85,7 @@ test('sign-in and localized workspace remain usable at all six Phase 02 widths',
       await expect(email).toHaveAttribute('type', 'email');
       await email.focus();
       await expect(email).toBeFocused();
-      const send = page.getByRole('button', { name: mode === 'bn' ? 'সাইন ইন লিংক পাঠান' : 'Email sign-in link' });
+      const send = page.getByRole('button', { name: mode === 'bn' ? 'লগইন লিংক পাঠান' : 'Email login link' });
       await expect(send).toBeVisible();
       const bounds = await page.evaluate(() => ({
         client: document.documentElement.clientWidth,

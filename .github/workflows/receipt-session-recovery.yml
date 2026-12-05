@@ -2,11 +2,16 @@ name: TaxPay receipt session recovery acceptance
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'src/components/screens/ReceiptLookup.tsx'
       - 'src/services/simulatedPaymentStory.ts'
+      - 'src/services/disconnectedDemoStory.ts'
+      - 'src/services/disconnectedDemoRepository.ts'
+      - 'src/services/confirmedPaymentCertificate.ts'
+      - 'tests/disconnectedDemoStory.test.ts'
+      - 'tests/e2e/disconnected-demo-fixtures.ts'
       - 'tests/e2e/receipt-session-recovery.spec.ts'
       - 'tests/e2e/receipt-modal-unification.spec.ts'
       - 'tests/e2e/inapp-simulation-notification.spec.ts'
@@ -18,6 +23,11 @@ on:
     paths:
       - 'src/components/screens/ReceiptLookup.tsx'
       - 'src/services/simulatedPaymentStory.ts'
+      - 'src/services/disconnectedDemoStory.ts'
+      - 'src/services/disconnectedDemoRepository.ts'
+      - 'src/services/confirmedPaymentCertificate.ts'
+      - 'tests/disconnectedDemoStory.test.ts'
+      - 'tests/e2e/disconnected-demo-fixtures.ts'
       - 'tests/e2e/receipt-session-recovery.spec.ts'
       - 'tests/e2e/receipt-modal-unification.spec.ts'
       - 'tests/e2e/inapp-simulation-notification.spec.ts'
@@ -30,7 +40,7 @@ permissions:
 
 # Replace only obsolete same-PR checks; Main and manual runs stay independent.
 concurrency:
-  group: taxpay-receipt-session-${{ github.event.pull_request.number || github.run_id }}
+  group: taxpay-receipt-session-${{ github.event.pull_request.number || github.run_id }}${{ (github.event_name == 'pull_request' && github.event.pull_request.draft == true && github.event.pull_request.base.ref == 'main' && !startsWith(github.head_ref, 'ws5/')) && '-draft' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -53,12 +63,18 @@ jobs:
           npm run test:domain
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Verify receipt recovery and fail-closed errors at mobile and desktop widths
+      - name: Verify capability/session-owned receipt recovery against intercepted synthetic API responses
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_SUPABASE_URL: ''
+          VITE_SUPABASE_PUBLISHABLE_KEY: ''
+        run: npx playwright test tests/e2e/receipt-session-recovery.spec.ts
+      - name: Verify disconnected receipt presentation, guest guidance, payment and notice journeys
         env:
           VITE_SUPABASE_DISABLED: 'true'
           VITE_SUPABASE_URL: ''
           VITE_SUPABASE_PUBLISHABLE_KEY: ''
-        run: npx playwright test tests/e2e/receipt-session-recovery.spec.ts tests/e2e/receipt-modal-unification.spec.ts tests/e2e/public-guest-guide.spec.ts tests/e2e/payment-review-release.spec.ts tests/e2e/inapp-simulation-notification.spec.ts
+        run: npx playwright test tests/e2e/receipt-modal-unification.spec.ts tests/e2e/public-guest-guide.spec.ts tests/e2e/payment-review-release.spec.ts tests/e2e/inapp-simulation-notification.spec.ts
       - name: Upload failure evidence
         if: failure()
         uses: actions/upload-artifact@v4

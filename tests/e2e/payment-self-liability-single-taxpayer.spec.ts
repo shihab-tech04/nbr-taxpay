@@ -40,10 +40,10 @@ test('walk-in self shows NBR disclaimer only after sample TIN search', async ({ 
 
 test('signed-in self has no saved beneficiary or additional taxpayer controls', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await login.getByLabel('Password', { exact: true }).fill('user1');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing&lang=en');
   const payment = await openLegacyTaxServiceChoice(page);
   await enterTaxPayService(payment, 'OTHER_TAX', 'SELF');

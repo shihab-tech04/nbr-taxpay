@@ -192,7 +192,7 @@ export const SecureWorkspace: React.FC = () => {
       }
       const {data:resolved,error:identityError}=await supabase.auth.getUser();
       if(identityError||!sameAuthenticatedOwner(resolved.user?.id,data.user.id)){
-        setEmailCodeMessage(bn?'সাইন-ইন যাচাই করা যায়নি। আবার চেষ্টা করুন।':'Could not confirm your sign-in. Please retry.');
+        setEmailCodeMessage(bn?'লগইন যাচাই করা যায়নি। আবার চেষ্টা করুন।':'Could not confirm your login. Please retry.');
         return;
       }
       setEmailCode('');setCodeRequestSent(false);setEmailCodeMessage('');setMessage(null);
@@ -364,6 +364,7 @@ export const SecureWorkspace: React.FC = () => {
       setEditingDraftId(null); setDraft(initial);
       draftBeforeEditing.current = null;
       showMessage('signedOut');
+      navigate('home-2');
     } catch {
       if(!currentAuthUserId.current || currentAuthUserId.current===requestUid)
         showMessage('signOutUnavailable');
@@ -383,7 +384,7 @@ export const SecureWorkspace: React.FC = () => {
         <article className="bg-amber-50 border border-amber-200 rounded-xl p-6">
           <h2 className="text-lg font-bold text-amber-900">{copy.databaseUnavailableTitle}</h2>
           <p className="text-sm mt-2 text-amber-900">{copy.databaseUnavailableBody}</p>
-          <button type="button" onClick={() => navigate('landing')}
+          <button type="button" onClick={() => navigate('home-2')}
             className="mt-4 min-h-11 rounded-lg border border-amber-700 px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100">
             {bn ? 'জনসাধারণের সেবায় ফিরুন' : 'Back to public services'}
           </button>
@@ -408,7 +409,7 @@ export const SecureWorkspace: React.FC = () => {
           </div>
           {codeRequestSent && <section className="border-t border-taxpay-border pt-4 space-y-3" aria-label={bn?'ইমেইলের একবারের কোড':'Email one-time code'}>
             <p className="text-sm text-taxpay-muted">
-              {bn?'ইমেইলে ৬ সংখ্যার যাচাইকরণ কোড পেলে সেটি লিখুন। শুধু সাইন-ইন লিংক পেলে লিংকটিও ব্যবহার করতে পারবেন।':'If your email contains a six-digit verification code, enter it below. If you received a sign-in link instead, that link still works.'}
+              {bn?'ইমেইলে ৬ সংখ্যার যাচাইকরণ কোড পেলে সেটি লিখুন। শুধু লগইন লিংক পেলে লিংকটিও ব্যবহার করতে পারবেন।':'If your email contains a six-digit verification code, enter it below. If you received a login link instead, that link still works.'}
             </p>
             <label htmlFor="taxpay-auth-email-code" className="block text-sm font-semibold">
               {bn?'ইমেইল যাচাইকরণ কোড':'Email verification code'}
@@ -421,7 +422,7 @@ export const SecureWorkspace: React.FC = () => {
             {emailCodeMessage&&<p role="alert" className="text-sm text-taxpay-error">{emailCodeMessage}</p>}
             <UiButton type="button" onClick={()=>void verifyEmailCode()}
               disabled={busy||!isCompleteEmailOneTimeCode(emailCode)}>
-              {busy?(bn?'যাচাই হচ্ছে…':'Verifying…'):(bn?'কোড যাচাই ও সাইন ইন':'Verify code and sign in')}
+              {busy?(bn?'যাচাই হচ্ছে…':'Verifying…'):(bn?'কোড যাচাই ও লগইন':'Verify code and login')}
             </UiButton>
           </section>}
         </form>

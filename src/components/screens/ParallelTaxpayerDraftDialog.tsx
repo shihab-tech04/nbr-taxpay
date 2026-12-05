@@ -15,7 +15,7 @@ import { fitsCombinedAllocationCapacity } from '../../services/otherTaxCombinedP
 import { OtherTaxBatchComposer, otherTaxAllocationHead, otherTaxAllocationTotal,
   isOtherTaxHeadEligible, OTHER_TAX_YEARS, type OtherTaxTaxpayer, type OtherTaxAllocation } from './OtherTaxBatchComposer';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
-import { demoIncomeTaxTypeForTin } from '../../services/demoIncomeTaxType';
+import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import { TaxPayModal } from '../ui/TaxPayModal';
 
 type DraftTaxpayer = NonNullable<ReturnType<typeof lookupSampleTaxpayer>>;
@@ -281,10 +281,7 @@ export function ParallelTaxpayerDraftDialog({ onClose }: { onClose: () => void }
               {result && <TaxpayerTinSearchResultCard key={result.tin} language={language}
                 testId="parallel-taxpayer-search-result" addButtonTestId="parallel-add-taxpayer"
                 tin={result.tin} name={bn ? result.nameBn : result.nameEn}
-                classification={demoIncomeTaxTypeForTin(result.tin) === 'COMPANY'
-                  ? t('Company','কোম্পানি')
-                  : demoIncomeTaxTypeForTin(result.tin) === 'NON_COMPANY'
-                    ? t('Individual','ব্যক্তি') : undefined}
+                classification={demoTaxpayerCardClassificationLabel(result.tin, language)}
                 onAdd={addTaxpayer} canAdd={!alreadyAdded && selectedCount < MAX_TAXPAYERS}
                 addLabel={t('Add taxpayer','করদাতা যোগ করুন')}
                 disabledAddLabel={alreadyAdded ? t('Already added','আগেই যোগ করা হয়েছে') : undefined}

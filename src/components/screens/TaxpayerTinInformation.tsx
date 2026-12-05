@@ -1,6 +1,6 @@
 import React from 'react';
 import {MaskedProfileValue,sensitiveProfileKind} from '../ui/MaskedProfileValue';
-import {TAXPAYER_PROFILE_LAYOUT,type ProfileFieldLabel} from '../../contracts/taxpayerProfileFieldLayout';
+import {TAXPAYER_PROFILE_DISPLAY_LAYOUT,type ProfileFieldLabel} from '../../contracts/taxpayerProfileFieldLayout';
 import {isWellFormedTinProfile,type TaxpayerTinProfile,type TaxpayerTinField} from '../../contracts/taxpayerTinProfile';
 
 type Props={
@@ -10,7 +10,7 @@ type Props={
   accountDetails?:React.ReactNode;
 };
 
-/** Shared approved 24-field layout for both preview and authenticated accounts.
+/** Shared approved citizen layout for both preview and authenticated accounts.
  * Missing owner-authorized registration values are never reconstructed from a typed TIN,
  * another account's preview record, or an unrelated PDF.
  */
@@ -60,11 +60,11 @@ export function TaxpayerTinInformation({language,record,accountDetails}:Props){
         </p>}
       </div>
       <dl className="border-t border-taxpay-border px-5 sm:px-6">
-        {TAXPAYER_PROFILE_LAYOUT.identity.map(fieldRow)}
+        {TAXPAYER_PROFILE_DISPLAY_LAYOUT.identity.map(fieldRow)}
       </dl>
-      <dl data-testid="authenticated-profile-summary" className="grid border-t border-taxpay-border sm:grid-cols-4">
-        {TAXPAYER_PROFILE_LAYOUT.summary.map(([field,label])=><div key={field}
-          data-profile-field={field} className="min-w-0 border-b border-taxpay-border px-5 py-3 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0">
+      <dl data-testid="authenticated-profile-summary" className="grid border-t border-taxpay-border md:grid-cols-3 xl:grid-cols-6">
+        {TAXPAYER_PROFILE_DISPLAY_LAYOUT.summary.map(([field,label])=><div key={field}
+          data-profile-field={field} className="min-w-0 border-b border-taxpay-border px-5 py-3 last:border-b-0 md:border-r sm:px-6 md:max-xl:[&:nth-child(3n)]:border-r-0 md:[&:nth-child(n+4)]:border-b-0 xl:border-b-0 xl:last:border-r-0">
           <dt className="taxpay-profile-summary-label text-taxpay-muted">{tr(label)}</dt>
           <dd className="taxpay-profile-summary-value mt-1 break-words text-taxpay-text">{value(field)}</dd>
         </div>)}
@@ -74,16 +74,13 @@ export function TaxpayerTinInformation({language,record,accountDetails}:Props){
     </div>
     <div data-testid="authenticated-profile-detail-columns" className="grid items-stretch gap-4 lg:grid-cols-2">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-        {panel(['Personal information','ব্যক্তিগত তথ্য'],TAXPAYER_PROFILE_LAYOUT.personal)}
-      </div>
-      <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-        {panel(['Contact and addresses','যোগাযোগ ও ঠিকানা'],TAXPAYER_PROFILE_LAYOUT.contact)}
+        {panel(['Personal information','ব্যক্তিগত তথ্য'],TAXPAYER_PROFILE_DISPLAY_LAYOUT.personal)}
       </div>
       <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-        {panel(['TIN registration and jurisdiction','টিআইএন নিবন্ধন ও কর অধিক্ষেত্র'],TAXPAYER_PROFILE_LAYOUT.jurisdiction)}
+        {panel(['Contact and addresses','যোগাযোগ ও ঠিকানা'],TAXPAYER_PROFILE_DISPLAY_LAYOUT.contact)}
       </div>
-      <div className="min-w-0 lg:col-start-2 lg:row-start-2">
-        {panel(['Certificate details','সনদের তথ্য'],TAXPAYER_PROFILE_LAYOUT.certificate)}
+      <div className="min-w-0 lg:col-span-2">
+        {panel(['Certificate details','সনদের তথ্য'],TAXPAYER_PROFILE_DISPLAY_LAYOUT.certificate)}
       </div>
     </div>
   </section>;

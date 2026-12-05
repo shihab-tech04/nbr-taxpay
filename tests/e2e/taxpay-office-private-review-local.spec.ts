@@ -53,7 +53,7 @@ test('general authenticated taxpayer private draft to officer decisions to owner
   return {page,context};
  }
  const ownerUI=await enter(payer,'http://127.0.0.1:4173/?action=secure_workspace');
- await expect(ownerUI.page.getByRole('heading',{name:'Signed-in application user'})).toBeVisible({timeout:16000});
+ await expect(ownerUI.page.getByRole('heading',{name:'Logged-in application user'})).toBeVisible({timeout:16000});
  const draftForm=ownerUI.page.locator('.taxpayer-reference-secure form').filter({has:ownerUI.page.getByRole('heading',{name:'Save a private planning draft'})});
  await draftForm.getByLabel('Assessment-year label (not verified)').fill('2026-27');
  await draftForm.getByLabel('Proposed amount (৳)').fill('134.75');
@@ -100,7 +100,7 @@ test('general authenticated taxpayer private draft to officer decisions to owner
   console.log('PRIVATE_CROSSAPP E2 PASS: '+stage.role+' action via original Office UI and SQL');
  }
  await ownerUI.page.reload();
- await expect(ownerUI.page.getByRole('heading',{name:'Signed-in application user'})).toBeVisible({timeout:17000});
+ await expect(ownerUI.page.getByRole('heading',{name:'Logged-in application user'})).toBeVisible({timeout:17000});
  const reviewAfter=ownerUI.page.getByRole('region',{name:'Shared review requests'});
  await expect(reviewAfter.getByText('Review closed')).toBeVisible({timeout:18000});
  await expect(reviewAfter.getByText('Officer completed the review')).toBeVisible({timeout:18000});

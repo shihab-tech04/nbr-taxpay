@@ -1,5 +1,6 @@
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
+import {openPublicInformationFromDefaultHome} from './public-default-shell';
 
 test('sample taxpayer can navigate a fictional profile and personal settings without impersonating a login',async({page},info)=>{
   test.skip(info.project.name!=='mobile-375','One end-to-end responsive sample journey');
@@ -9,7 +10,7 @@ test('sample taxpayer can navigate a fictional profile and personal settings wit
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Profile',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
   await expect(page.getByText('Account details')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Sign out'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Logout'})).toHaveCount(0);
   await page.getByRole('navigation',{name:'Account pages'}).getByRole('button',{name:'Profile settings'}).click();
   await expect(page.getByRole('combobox',{name:'Interface language'})).toBeVisible();
   await page.getByRole('combobox',{name:'Interface language'}).selectOption('bn');
@@ -18,22 +19,23 @@ test('sample taxpayer can navigate a fictional profile and personal settings wit
   await expect(page.getByText('এখনো কোনো বিজ্ঞপ্তি নেই।')).toBeVisible();
   await expect(page.getByText(/Demand Notice|Statutory Alerts|Advance Tax 2nd Quarter/)).toHaveCount(0);
   await page.getByRole('button',{name:'ওয়ার্কস্পেস থেকে বের হন'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.locator('.taxpay-taxpayer-reference')).toHaveCount(0);
 });
 
 test('profile and notification routes protect private data; legacy Office links return to public TaxPay',async({page})=>{
   await page.goto('/?action=account_notifications');
   await expect(page.getByRole('heading',{name:'Notifications'})).toBeVisible();
-  await expect(page.getByText('Sign-in is currently unavailable.')).toBeVisible();
+  await expect(page.getByText('Login is currently unavailable.')).toBeVisible();
   await expect(page.getByText('No notifications yet.')).toBeVisible();
   await expect(page.getByText(/Demand Notice DN-|৳ 47,400|Inspecting Joint Commissioner/)).toHaveCount(0);
   await page.goto('/?action=account_settings');
   await expect(page.getByRole('heading',{name:'Profile settings'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Save preferences'})).toHaveCount(0);
   await page.goto('/?action=officer_home');
-  await expect(page).toHaveURL(/action=landing/);
-  await expect(page.locator('#public-home-title')).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.locator('.taxpay-taxpayer-reference')).toHaveCount(0);
   await expect(page.locator('.taxpayer-account-center')).toHaveCount(0);
 });
@@ -55,14 +57,17 @@ test('desktop taxpayer rail keeps profile and language above its final sign-out 
   await expect(page.getByRole('heading',{name:'Notifications',exact:true})).toBeVisible();
   await expect(page.getByText('No notifications yet.')).toBeVisible();
   await rail.locator('.taxpayer-reference-brand').click();
-  await expect(page.getByRole('heading',{name:'Tax payments, without the confusion'})).toBeVisible();
+  const home2=page.getByTestId('home2-root');
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(home2).toBeVisible();
   // An exploratory sample role is not a signed-in account.
-  await expect(page.locator('.public-home-header').getByRole('link',{name:'Login'})).toBeVisible();
-  await expect(page.locator('.public-home-header').getByRole('button',{name:'Profile menu'})).toHaveCount(0);
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Login',exact:true})).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Profile menu'})).toHaveCount(0);
   await page.goBack();
   await expect(page.getByRole('heading',{name:'Notifications',exact:true})).toBeVisible();
   await rail.getByRole('button',{name:'Exit workspace'}).click();
-  await expect(page.locator('#public-home-title')).toBeVisible();
+  await expect(page.getByTestId('home2-root')).toBeVisible();
 });
 
 test('a signed-in account returning to public home sees notification and profile controls, then signs out',async({page},info)=>{
@@ -71,32 +76,44 @@ test('a signed-in account returning to public home sees notification and profile
   await page.goto('/?action=taxpayer_login');
   await page.getByLabel('User ID').fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('dialog').getByRole('button',{name:'Sign In'}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   await page.locator('.taxpayer-reference-brand').click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  const home2=page.getByTestId('home2-root');
+  await expect(home2).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Login',exact:true})).toHaveCount(0);
+  // Home2 intentionally shows Dashboard; the shared public information
+  // header retains the signed-in account tools.
+  await openPublicInformationFromDefaultHome(page);
   const header=page.locator('.public-home-header');
   await expect(header.getByRole('link',{name:'Login'})).toHaveCount(0);
   await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
   await expect(header.getByRole('button',{name:'Profile menu'})).toBeVisible();
-  const guideLink=header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'});
-  await expect(guideLink).toBeVisible();
-  await guideLink.click();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
+  await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
   await header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home'}).click();
-  await expect(page.getByRole('button',{name:'Help'})).toHaveCount(0);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
+  await home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+  await page.goto('/?action=user_guide');
   await header.getByRole('button',{name:'Profile menu'}).click();
   const profileMenu=header.getByRole('navigation',{name:'Profile menu'});
   await expect(profileMenu.getByRole('button')).toHaveCount(4);
-  await expect(profileMenu.getByRole('button').last()).toHaveText('Sign out');
+  await expect(profileMenu.getByRole('button').last()).toHaveText('Logout');
   await profileMenu.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Taxpayer profile',level:1,exact:true})).toBeVisible();
 
-  await page.goto('/?action=landing');
+  await openPublicInformationFromDefaultHome(page);
   await header.getByRole('button',{name:'Profile menu'}).click();
-  await profileMenu.getByRole('button',{name:'Sign out'}).click();
-  await expect(header.getByRole('link',{name:'Login'})).toBeVisible();
-  await expect(header.getByRole('button',{name:'Profile menu'})).toHaveCount(0);
+  await profileMenu.getByRole('button',{name:'Logout'}).click();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Login',exact:true})).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Profile menu'})).toHaveCount(0);
+  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 });
 
 test('signed-in public mobile uses the existing private-style header, shared sheet and account actions',async({page},info)=>{
@@ -104,20 +121,24 @@ test('signed-in public mobile uses the existing private-style header, shared she
   await page.goto('/?action=taxpayer_login');
   await page.getByLabel('User ID').fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('dialog').getByRole('button',{name:'Sign In'}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await page.locator('.citizen-brand').click();
+  await expect(page).toHaveURL(/action=home-2/);
+  const home2=page.getByTestId('home2-root');
+  await expect(home2).toBeVisible();
+  await home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   for(const width of [320,360,375,390]) {
     await page.setViewportSize({width,height:812});
-    await page.goto('/?action=landing');
+    await openPublicInformationFromDefaultHome(page);
     const header=page.locator('.taxpay-public-mobile-navigation .citizen-header');
     await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
     await expect(header.getByRole('button',{name:'Sohojkor home'})).toBeVisible();
     await header.getByRole('button',{name:'Open menu'}).click();
     const menu=page.getByRole('dialog',{name:'Services & menu'});
     await expect(menu.getByRole('button',{name:'Beneficiaries'})).toBeVisible();
-    await expect(menu.getByRole('button',{name:'Sign out'})).toBeVisible();
+    await expect(menu.getByRole('button',{name:'Logout'})).toBeVisible();
     await menu.getByRole('button',{name:'Close'}).click();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     expect(overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
@@ -125,9 +146,10 @@ test('signed-in public mobile uses the existing private-style header, shared she
   await page.getByRole('button',{name:'Open menu'}).click();
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
   const bnSheet=page.getByRole('dialog',{name:'সেবা ও মেনু'});
-  await expect(bnSheet.getByRole('button',{name:'সাইন আউট'})).toBeVisible();
-  await bnSheet.getByRole('button',{name:'সাইন আউট'}).click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(bnSheet.getByRole('button',{name:'লগআউট'})).toBeVisible();
+  await bnSheet.getByRole('button',{name:'লগআউট'}).click();
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.locator('.taxpay-taxpayer-reference')).toHaveCount(0);
 });
 test('account UI retains no horizontal overflow at six mobile and desktop widths',async({page},info)=>{
@@ -152,17 +174,18 @@ test('mobile Services & menu sign-out is readable and actually ends the preview 
   await page.goto('/?action=taxpayer_login');
   await page.getByLabel('User ID').fill('user1');
   await page.getByLabel('Password', { exact: true }).fill('user1');
-  await page.getByRole('dialog').getByRole('button', { name: 'Sign In' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Login' }).click();
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
   await page.getByRole('button', { name: 'Open menu' }).click();
   const sheet = page.getByRole('dialog', { name: 'Services & menu' });
   const logout = sheet.locator('.citizen-dialog-signout');
-  await expect(logout).toHaveText('Sign out');
+  await expect(logout).toHaveText('Logout');
   await expect(logout).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(logout.locator('svg')).toBeVisible();
   await expect(logout).toBeEnabled();
   await logout.click();
-  await expect(page).toHaveURL(/action=landing/);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(sheet).toHaveCount(0);
   await expect.poll(() => page.evaluate(() =>
     sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();

@@ -1,6 +1,11 @@
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
+// PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
+const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
+  ? /^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Login to your sohojkor account';
+const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
+
 const pageUrl = process.env.TAXPAY_LIVE_URL;
 if (!pageUrl) throw new Error('TAXPAY_LIVE_URL is required');
 const base = new URL(pageUrl);
@@ -34,7 +39,7 @@ try {
     await page.goto(url.toString(), {waitUntil:'domcontentloaded',timeout:45_000});
     await expect(page.locator('#public-home-title')).toBeVisible({timeout:30_000});
     await expect(page.getByRole('heading',{name:'Private taxpayer workspace'})).toHaveCount(0);
-    const dialog=page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'});
+    const dialog=page.getByRole('dialog',{name: hostedLoginTitle});
     await expect(dialog).toBeVisible({timeout:30_000});
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
@@ -49,7 +54,7 @@ try {
       await expect(dialog.getByRole('textbox',{name:'Email address'})).toHaveCount(0);
       await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
       await dialog.getByLabel('Password',{exact:true}).fill('user1');
-      await dialog.getByRole('button',{name:'Sign In',exact:true}).click();
+      await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).click();
       // The approved first-sign-in OTP checkpoint must complete before
       // verifying the private dashboard route; never bypass the login flow.
       const demoOtp = dialog.getByTestId('demo-otp-input');
@@ -68,7 +73,7 @@ try {
         await expect(page).toHaveURL(/action=taxpayer_home/,{timeout:30_000});
       } catch(error) {
         const messages=await dialog.getByRole('alert').allTextContents().catch(()=>[]);
-        const buttonDisabled=await dialog.getByRole('button',{name:'Sign In',exact:true}).isDisabled().catch(()=>false);
+        const buttonDisabled=await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).isDisabled().catch(()=>false);
         await page.screenshot({path:'test-results/live-auth-login-failure-'+name+'.png',fullPage:true}).catch(()=>{});
         throw new Error('Live '+name+' sign-in did not complete: '+JSON.stringify({
           url:page.url(),messages,buttonDisabled
@@ -110,7 +115,7 @@ try {
       await expect(page.getByTestId('beneficiaries-page')).toBeVisible();
       await page.reload();
       await expect(page.getByTestId('beneficiaries-page')).toBeVisible();
-      await expect(page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'})).toHaveCount(0);
+      await expect(page.getByRole('dialog',{name: hostedLoginTitle})).toHaveCount(0);
       await page.screenshot({path:'test-results/live-auth-restored-'+name+'.png',fullPage:true});
     }
     await page.close();
@@ -120,7 +125,7 @@ try {
     if (isMobile && process.env.GITHUB_EVENT_NAME !== 'pull_request') {
       const publicMobile = await openBudgetSafePage({ viewport, isMobile, hasTouch: true });
       const mobileUrl = new URL(base);
-      mobileUrl.searchParams.set('action','landing');
+      mobileUrl.searchParams.set('action','user_guide');
       await publicMobile.goto(mobileUrl.toString(), {waitUntil:'domcontentloaded',timeout:45_000});
       const mobileNav = publicMobile.locator('.taxpay-public-mobile-navigation');
       const menu = mobileNav.getByRole('button',{name:'Open menu'});
@@ -134,7 +139,7 @@ try {
       // and the floating Pay now action (the previous removal was unrequested).
       const publicDock=publicMobile.getByRole('navigation',{name:'Mobile primary navigation'});
       await expect(publicDock).toBeVisible();
-      for(const item of ['Home','Payment Status','Help'])
+      for(const item of [/^Home$/i,/^Payment status$/i,/^Help$/i])
         await expect(publicDock.getByRole('button',{name:item})).toBeVisible();
       await expect(publicDock.locator('.citizen-bottom-nav__item')).toHaveCount(3);
       const helpButton = publicMobile.getByRole('button',{name:'Chat support'});
@@ -144,7 +149,7 @@ try {
       await expect(payButton).toHaveClass(/citizen-pay--guest-floating/);
       await menu.click();
       const mobileMenu = publicMobile.getByRole('dialog',{name:'Services & menu'});
-      await expect(mobileMenu.getByRole('button',{name:'Payment Status'})).toBeVisible();
+      await expect(mobileMenu.getByRole('button',{name:/^Payment status$/i})).toBeVisible();
       await expect(mobileMenu.getByRole('button',{name:'Help'})).toBeVisible();
       await expect(mobileMenu.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
       await publicMobile.keyboard.press('Escape');

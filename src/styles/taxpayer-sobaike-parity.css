@@ -576,11 +576,13 @@
   }
   .taxpay-citizen-shell.taxpay-public-mobile-shell .citizen-bottom-nav__item {
     min-height:52px;
-    padding:4px;
+    padding:4px 2px;
     border-radius:12px;
     color:var(--color-taxpay-muted);
-    font-size:12px;
-    line-height:16px;
+    font-size:11.5px;
+    line-height:15px;
+    overflow-wrap:normal;
+    word-break:keep-all;
   }
   .taxpay-citizen-shell.taxpay-public-mobile-shell .citizen-bottom-nav__item[aria-current="page"] {
     background:var(--color-taxpay-surface);

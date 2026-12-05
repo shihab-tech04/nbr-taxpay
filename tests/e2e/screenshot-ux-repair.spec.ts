@@ -3,15 +3,17 @@ import { fillTravelDetails } from './travel-tax-test-helper';
 import { openTravelTaxFromBanner } from './public-travel-tax-entry';
 import {expect,test,type Page} from '@playwright/test';
 import {openTaxpayerTravelTax} from './taxpayer-travel-menu-helper';
+import {blockDisconnectedFunctions,seedDisconnectedAuthorizations} from './disconnected-demo-fixtures';
+import type {DemoAuthorization} from '../../src/services/demoAuthorizations';
 
-async function enterUser1(page:Page){
-  await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
+async function enterUser1(page:Page,disconnected=false){
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
     status:200,contentType:'application/json',body:'{"success":true,"data":[]}'
   }));
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 }
 
@@ -20,7 +22,7 @@ test('mobile transaction details use a contained sheet with a visible close cont
   await mockActivitySql(page);
   await enterUser1(page);
   await page.goto('/?action=history&qaScenario=1&scenarioYear=2025-2026');
-  await page.locator('.taxpayer-transaction-row__action:visible').first().click();
+  await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
   const dialog=page.locator('.taxpayer-transaction-detail');
   await expect(dialog).toHaveClass(/taxpay-modal/);
   await expect(dialog.getByRole('button',{name:'Close transaction details'})).toBeVisible();
@@ -73,14 +75,17 @@ test('mobile SQL event ledger preserves readable entries without inventing balan
   await expect(ledger).toBeVisible();
   await expect(page.getByText('No ledger records are available for this account yet.')).toHaveCount(0);
   await expect(ledger.getByTestId('event-ledger-table')).toBeHidden();
-  const entry=ledger.getByRole('listitem').first();
+  const entry=ledger.locator('li.taxpay-mobile-table-card[role="button"]').first();
   await expect(entry).toBeVisible();
-  await expect(entry.getByRole('button')).toBeVisible();
+  await expect(entry).toHaveAttribute('role','button');
+  await expect(entry.locator('button')).toHaveCount(0);
   await expect(ledger.getByText('Calculated balance for selected year')).toBeVisible();
-  await expect(entry.getByText('Not verified',{exact:true})).toBeVisible();
-  await entry.getByRole('button').click();
+  await entry.click();
   const detail=page.getByTestId('tax-event-details');
   await expect(detail).toContainText('Ledger entry ID');
+  await expect(detail.getByText('Running balance (৳)',{exact:true}).locator('..').locator('dd')).toHaveText('৳ 25,000');
+  await expect(detail.getByText('Effect on balance',{exact:true}).locator('..').locator('dd')).toHaveText('None confirmed');
+  await expect(detail).toContainText('Simulation only — no official financial effect.');
   await expect(detail).toContainText('Source system');
   await expect(detail).toContainText('Effect on balance');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -88,10 +93,12 @@ test('mobile SQL event ledger preserves readable entries without inventing balan
 
 test('authorization input and compact delete confirmation remain within mobile viewport',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile authorization reflow');
-  const row={id:'9e13df95-85ec-4548-8363-467a6d6e95f0',payerId:'user1',taxpayerId:'user3',
-    status:'REVOKED',requestedAt:Date.now()-300000,codeExpiresAt:Date.now()+300000,consentCode:null,
+  const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
+  const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
+  const row:DemoAuthorization={id:'9e13df95-85ec-4548-8363-467a6d6e95f0',payerId:'user1',taxpayerId:'user3',
+    status:'REVOKED',requestedAt:Date.now()-300000,codeExpiresAt:Date.now()+300000,consentCode:'0000',
     confirmedAt:null,activeUntil:null,attempts:0,revokedAt:Date.now()-100000,codeResends:0,codeSentAt:null};
-  await enterUser1(page);
+  await enterUser1(page,disconnected);
   // This geometry test stubs the authorization endpoint. Supply its matching
   // fictional session token locally; the separate real-Edge SQL test proves
   // fabricated capabilities cannot authorize a hosted account.
@@ -103,10 +110,13 @@ test('authorization input and compact delete confirmation remain within mobile v
       language:'en',selectedListId:null
     }));
   });
-  await page.unroute('**/functions/v1/demo-story1-taxpay/authorizations?actor=*');
-  await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
-    status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[row]})
-  }));
+  if(disconnected)await seedDisconnectedAuthorizations(page,[row]);
+  else{
+    await page.unroute('**/functions/v1/demo-story1-taxpay/authorizations?actor=*');
+    await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
+      status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[row]})
+    }));
+  }
   await page.goto('/?action=manage_authorization');
   const auth=page.getByTestId('manage-authorization');
   await auth.getByRole('button',{name:'Add'}).click();
@@ -123,11 +133,12 @@ test('authorization input and compact delete confirmation remain within mobile v
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await cancel.click();
   await expect(confirm).toHaveCount(0);
+  expect(noRemote()).toBe(0);
 });
 
 test('mobile Travel Tax keeps the total and Continue in separate contained regions',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile payment journey geometry');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   // Use the existing tested public Travel Tax entry without the removed subtype picker.
   await openTravelTaxFromBanner(page);
   const dialog=page.getByRole('dialog',{name:'Travel tax'});
@@ -158,7 +169,7 @@ test('mobile Travel Tax keeps the total and Continue in separate contained regio
 
 test('desktop Travel Tax keeps long journey descriptions readable in the calculation panel',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Desktop long-label layout');
-  await page.goto('/');
+  await page.goto('/?action=landing');
   // Use the existing tested public Travel Tax entry without the removed subtype picker.
   await openTravelTaxFromBanner(page);
   const dialog=page.getByRole('dialog',{name:'Travel tax'});
@@ -193,7 +204,12 @@ test('mobile bento retains separate travel tax and opens its approved payment mo
 
 test('mobile public Help entry clears the footer identity area',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile footer geometry');
-  await page.goto('/');
+  await page.goto('/?action=landing');
+  const home2=page.getByTestId('home2-root');
+  await expect(home2).toBeVisible();
+  await expect(home2.getByTestId('home2-help-trigger')).toBeVisible();
+  await home2.getByTestId('home2-card-guide-action').click();
+  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(page.locator('.public-footer__identity')).toBeVisible();
   const help=await page.locator('.public-help-launch').boundingBox();
@@ -215,7 +231,7 @@ test('signed-in Transactions provides payment reference search without a separat
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2023-2024');
   await page.getByRole('searchbox',{name:'Search transaction reference'}).fill(reference);
   await expect(page.locator('[data-testid="taxpayer-transaction-table"] tbody tr')).toHaveCount(1);
-  await page.locator('.taxpayer-transaction-row__action:visible').first().click();
+  await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
   await expect(page.locator('.taxpayer-transaction-detail')).toBeVisible();
   await page.getByRole('button',{name:'Close transaction details'}).click();
   await page.reload();

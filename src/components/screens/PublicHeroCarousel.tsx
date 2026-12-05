@@ -26,67 +26,67 @@ const defaultSlides = [
     descriptionBn: 'যে কর পরিশোধ করতে চান, সেই সেবাটি বেছে নিন। ধাপে ধাপে এগিয়ে পেমেন্টের তথ্য সংরক্ষণ করুন।',
     mobileDescriptionEn: 'Choose, pay and keep your record.',
     mobileDescriptionBn: 'কর দিন, পেমেন্টের তথ্য রাখুন।',
-    actionEn: 'Pay Tax',
-    actionBn: 'কর পরিশোধ',
+    actionEn: 'Pay Income Tax',
+    actionBn: 'আয়কর পরিশোধ করুন',
     image: heroPaymentIllustration,
   },
   {
     id: 'return',
     serviceCode: 'TAX_WITH_RETURN',
-    headingEn: 'Tax with Return',
+    headingEn: 'Tax with return',
     headingBn: 'রিটার্নের সঙ্গে কর',
-    mobileHeadingEn: 'Tax with Return',
+    mobileHeadingEn: 'Tax with return',
     mobileHeadingBn: 'রিটার্নের সঙ্গে কর',
     descriptionEn: 'Filing an income tax return and still have tax to pay? Make that payment here and keep its reference with your return.',
     descriptionBn: 'রিটার্ন জমা দেওয়ার সময় কর পরিশোধ বাকি আছে? এখান থেকে সেই কর দিন এবং পেমেন্টের তথ্য রিটার্নের সঙ্গে রাখুন।',
     mobileDescriptionEn: 'Pay tax due with your return.',
     mobileDescriptionBn: 'রিটার্নের বাকি কর দিন।',
-    actionEn: 'Pay Tax with Return',
+    actionEn: 'Pay tax with return',
     actionBn: 'রিটার্নের সঙ্গে কর পরিশোধ',
     image: returnTaxIllustration,
   },
   {
     id: 'advance',
     serviceCode: 'ADVANCE_TAX',
-    headingEn: 'Advance Income Tax',
+    headingEn: 'Advance income tax',
     headingBn: 'অগ্রিম আয়কর',
-    mobileHeadingEn: 'Advance Income Tax',
+    mobileHeadingEn: 'Advance income tax',
     mobileHeadingBn: 'অগ্রিম আয়কর',
     descriptionEn: 'Making an advance income tax payment? Select the assessment year, enter the amount and review the details before paying.',
     descriptionBn: 'অগ্রিম আয়কর দিতে চান? করবর্ষ ও টাকার পরিমাণ নির্বাচন করে পরিশোধের আগে তথ্য মিলিয়ে নিন।',
     mobileDescriptionEn: 'Pay ahead for your tax year.',
     mobileDescriptionBn: 'করবর্ষ বেছে অগ্রিম কর দিন।',
-    actionEn: 'Pay Advance Income Tax',
+    actionEn: 'Pay advance income tax',
     actionBn: 'অগ্রিম আয়কর পরিশোধ',
     image: advanceTaxIllustration,
   },
   {
     id: 'withholding',
     serviceCode: 'SOURCE_TAX_DEPOSIT',
-    headingEn: 'Source Tax Deposit (TDS/TCS)',
+    headingEn: 'Source tax deposit (TDS/TCS)',
     headingBn: 'উৎসে কর জমা (টিডিএস/টিসিএস)',
-    mobileHeadingEn: 'Source Tax (TDS/TCS)',
+    mobileHeadingEn: 'Source tax (TDS/TCS)',
     mobileHeadingBn: 'উৎসে কর জমা',
     descriptionEn: 'Deducted tax from a salary or supplier bill, or collected tax on a transaction? Deposit that tax under the applicable payment category.',
     descriptionBn: 'বেতন বা সরবরাহকারীর বিল থেকে কর কেটেছেন, কিংবা কোনো লেনদেনে কর আদায় করেছেন? প্রযোজ্য খাতে সেই কর জমা দিন।',
     mobileDescriptionEn: 'Deposit tax deducted at source.',
     mobileDescriptionBn: 'উৎসে কাটা বা আদায় করা কর দিন।',
-    actionEn: 'Deposit Source Tax',
+    actionEn: 'Deposit source tax',
     actionBn: 'উৎসে কর জমা দিন',
     image: withholdingTaxIllustration,
   },
   {
     id: 'travel',
     serviceCode: 'TRAVEL_TAX',
-    headingEn: 'Travel Tax',
+    headingEn: 'Travel tax',
     headingBn: 'ভ্রমণ কর',
-    mobileHeadingEn: 'Travel Tax',
+    mobileHeadingEn: 'Travel tax',
     mobileHeadingBn: 'ভ্রমণ কর',
     descriptionEn: 'Travelling abroad? Choose the journey details and enter passenger information to check and pay the applicable travel tax.',
     descriptionBn: 'বিদেশ ভ্রমণ করছেন? ভ্রমণ ও যাত্রীর তথ্য দিয়ে প্রযোজ্য ভ্রমণ কর যাচাই করে পরিশোধ করুন।',
     mobileDescriptionEn: 'Check travel tax before departure.',
     mobileDescriptionBn: 'ভ্রমণের কর যাচাই ও পরিশোধ করুন।',
-    actionEn: 'Pay Travel Tax',
+    actionEn: 'Pay travel tax',
     actionBn: 'ভ্রমণ কর পরিশোধ',
     image: travelTaxIllustration,
   },
@@ -131,8 +131,8 @@ const publishedBackup: BannerSlide[] = fallbackSlides.map(slide => {
 
 
 /** Keep the approved v9 media and layout even if a published Storage object is missing. */
-function BannerPicture({ slide, visible, preload, onVisibleReady }: {
-  slide: BannerSlide; visible: boolean; preload: boolean; onVisibleReady: () => void;
+function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth = 640 }: {
+  slide: BannerSlide; visible: boolean; preload: boolean; onVisibleReady: () => void; mobileMaxWidth?: number;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   // Never give the browser a URL for unpublished/inactive artwork at startup.
@@ -158,7 +158,7 @@ function BannerPicture({ slide, visible, preload, onVisibleReady }: {
     (value.serviceCode || null) === (slide.serviceCode || null))?.image || heroPaymentIllustration;
   const resolvedImage = imageFailed ? fallbackImage : slide.image;
   return <picture className="public-hero-carousel__image-layer" data-visible={visible}>
-    {!imageFailed && slide.mobileImage && <source media="(max-width: 640px)"
+    {!imageFailed && slide.mobileImage && <source media={"(max-width: " + mobileMaxWidth + "px)"}
       srcSet={shouldRequest ? slide.mobileImage : undefined} />}
     <img className="public-information-hero__image public-hero-carousel__service-image"
       src={shouldRequest ? resolvedImage : undefined} data-deferred-src={resolvedImage}
@@ -169,9 +169,14 @@ function BannerPicture({ slide, visible, preload, onVisibleReady }: {
   </picture>;
 }
 
-/** Keep the already-approved small-screen shortcuts only for the original action labels. */
-function compactAction(actual: string, original: string, compact: string): string {
-  return actual === original ? compact : actual;
+/** Normalize only the retired default introductory CTA, not custom CMS copy.
+ * Applies to live CMS, cached publication, and unavailable-banner paths. */
+function incomeTaxHeroAction(action: string | undefined, bn: boolean): string {
+  const value = action?.trim();
+  if (!value || (bn ? value === 'কর পরিশোধ' || value === 'কর দিন' : value === 'Pay Tax' || value === 'Pay income tax' || value === 'Pay Income Tax')) {
+    return bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax';
+  }
+  return action!;
 }
 
 function publicBannerImage(path: string | null, fallback: string): string {
@@ -213,6 +218,26 @@ async function fetchPublishedBanners(): Promise<BannerSlide[]> {
       bodyColor: row.body_color, outlineColor: row.outline_color,
     };
   });
+}
+
+
+/** Slider 2 shares the published banner contract and controller. When a legacy
+ * row has no complete image palette, use the existing CMS preview service colors. */
+const slider2FallbackThemes: Record<string, readonly [string, string, string, string]> = {
+  intro: ['#EAF2FF', '#172033', '#5F6B7A', '#2C5EAD'],
+  TAX_WITH_RETURN: ['#EEF4FF', '#214887', '#4D6486', '#315DAA'],
+  ADVANCE_TAX: ['#FFF6EC', '#80420D', '#765334', '#A65B19'],
+  SOURCE_TAX_DEPOSIT: ['#F6F1FC', '#4E327B', '#5A4673', '#6D4BA8'],
+  TRAVEL_TAX: ['#ECF8FC', '#07516B', '#316078', '#0C6D8D'],
+};
+function slider2Theme(slide?: BannerSlide): React.CSSProperties {
+  const values = [slide?.backgroundColor, slide?.headingColor, slide?.bodyColor, slide?.outlineColor];
+  const [background, heading, body, outline] = values.every(value =>
+    typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value))
+    ? values as string[]
+    : slider2FallbackThemes[slide?.serviceCode || 'intro'] || slider2FallbackThemes.intro;
+  return { '--slider2-bg': background, '--slider2-heading': heading,
+    '--slider2-body': body, '--slider2-outline': outline } as React.CSSProperties;
 }
 
 type PublicHeroCarouselProps = {
@@ -318,7 +343,11 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
 
   useEffect(() => {
     if (paused || prefersReducedMotion || isHovered || hasFocus || isSwiping || !isDocumentVisible) return;
-    const timer = window.setTimeout(goNext, AUTOPLAY_INTERVAL_MS);
+    // A media preference change can arrive before React processes its change event.
+    // Recheck the browser preference at execution time to prevent a queued rotation.
+    const timer = window.setTimeout(() => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) goNext();
+    }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearTimeout(timer);
   }, [activeIndex, goNext, hasFocus, isDocumentVisible, isHovered, isSwiping, paused, prefersReducedMotion]);
 
@@ -366,178 +395,96 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
     setIsSwiping(false);
   };
 
-  if (!slides.length) {
-    // An unverified client fallback must never override SQL publish status.
-    // Preserve functional payment entrypoints without showing any banner image.
-    return <div className="public-hero-carousel-shell  public-hero-carousel--offline">
-      <section className="public-hero-carousel" role="region"
-        aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
-        tabIndex={0}>
-        <article className="citizen-public-hero public-information-hero public-hero-carousel__slide public-hero-carousel__fixed"
-          data-banner-service="intro" data-banner-kind="intro">
-        <div className="citizen-public-hero__copy">
-          
-          <h1 id="public-home-title">{bn ? 'কর পরিশোধ' : 'Tax payments'}</h1>
-          <p role="status">{bannerStatus === 'loading'
-            ? (bn ? 'ব্যানার লোড হচ্ছে…' : 'Loading banner information…')
-            : (bn ? 'ব্যানারের তথ্য পাওয়া যাচ্ছে না। কর পরিশোধ সেবা চালু আছে।' : 'Banner information is temporarily unavailable. Payment services are still accessible.')}</p>
-          <div className="citizen-public-hero__actions public-guest-actions">
-            <button type="button" className="citizen-public-primary public-guest-action"
-              onClick={() => onPayTax()}>{bn ? 'কর পরিশোধ' : 'Pay Tax'}</button>
-            <button type="button" className="public-guest-action"
-              onClick={onOtherTax}>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
-          </div>
-          {bannerStatus === 'unavailable' && <button className="public-hero-carousel__retry"
-            type="button" onClick={() => {setBannerStatus('loading');setRetryNonce(n => n + 1);}}>
-            {bn ? 'আবার চেষ্টা করুন' : 'Retry banner loading'}
-          </button>}
-        </div>
-        </article>
-      </section>
-    </div>;
-  }
-  // Keep the approved two primary payment buttons and canonical introductory copy stationary.
-  // SQL still controls each published slide's artwork, ordering, and image palette.
-  const fixedBanner = slides.find(slide => !slide.serviceCode) ?? fallbackSlides[0];
-  // The carousel border follows the currently published service theme,
-  // while the global brand controls and the main Pay Tax CTA remain fixed.
-  const activeSlide = slides[activeIndex];
-  const activeOutline = activeSlide.serviceCode && [
-    activeSlide.backgroundColor, activeSlide.headingColor,
-    activeSlide.bodyColor, activeSlide.outlineColor,
-  ].every(value => typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value))
-    ? activeSlide.outlineColor : null;
 
-  return (
-    <div
-      ref={containerRef}
-      className="public-hero-carousel-shell "
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={event => { if (event.pointerType === 'mouse') setIsHovered(false); }}
-      onFocusCapture={() => setHasFocus(true)}
-      onBlurCapture={event => {
-        if (!containerRef.current?.contains(event.relatedTarget as Node | null)) setHasFocus(false);
-      }}
-    >
-      <section
-        ref={carouselRef}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
-        aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন। কর পরিশোধ ও অন্যান্য করের বোতাম অপরিবর্তিত থাকবে।' : 'Swipe or use the arrow keys to change banner images and colors. Pay Tax and Other Tax remain available on every slide.'}
-        className="public-hero-carousel"
-        data-active-slide={activeIndex}
-        data-dragging={isSwiping}
-        data-payment-service={slides[activeIndex].serviceCode}
-        data-active-palette={activeOutline ? 'image' : undefined}
-        style={activeOutline ? { borderColor: activeOutline } : undefined}
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onPointerDown={onSwipeStart}
-        onPointerUp={onSwipeEnd}
-        onPointerCancel={cancelSwipe}
-        onLostPointerCapture={cancelSwipe}
-      >
-        <div className="public-hero-carousel__track" aria-live="off">
-          {slides.map((slide, index) => {
-            const isActive = index === activeIndex;
-            const intro = !slide.serviceCode;
-            const heading = bn ? fixedBanner.headingBn : fixedBanner.headingEn;
-            const mobileHeading = bn ? fixedBanner.mobileHeadingBn : fixedBanner.mobileHeadingEn;
-            const action = bn ? fixedBanner.actionBn : fixedBanner.actionEn;
-            // NULL palette preserves the existing approved service tokens.
-            const validHex = (value: string | null | undefined) =>
-              typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
-            const hasPalette = validHex(slide.backgroundColor) && validHex(slide.headingColor) &&
-              validHex(slide.bodyColor) && validHex(slide.outlineColor);
-            const paletteStyle = hasPalette ? {
-              '--banner-bg': slide.backgroundColor,
-              '--banner-heading': slide.headingColor,
-              '--banner-body': slide.bodyColor,
-              '--banner-outline': slide.outlineColor,
-            } as React.CSSProperties : undefined;
-            return (
-              <article
-                key={slide.id}
-                className="citizen-public-hero public-information-hero public-hero-carousel__slide"
-                data-banner-service={intro ? 'intro' : slide.id}
-                data-banner-kind={intro ? 'intro' : 'service'}
-                data-fixed-left="true"
-                data-active={isActive}
-                data-payment-service={slide.serviceCode}
-                data-banner-palette={hasPalette ? 'image' : undefined}
-                style={paletteStyle}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={bn ? `ব্যানার ${index + 1} / ${slides.length}` : `Slide ${index + 1} of ${slides.length}`}
-                aria-hidden={!isActive}
-                inert={!isActive}
-              >
-                <div className="citizen-public-hero__copy">
-                  
-                  {intro ? (
-                    <h1 id="public-home-title">
-                      <span className="public-hero-copy--desktop">{heading}</span>
-                      <span className="public-hero-copy--mobile">{mobileHeading}</span>
-                    </h1>
-                  ) : (
-                    <h2>
-                      <span className="public-hero-copy--desktop">{heading}</span>
-                      <span className="public-hero-copy--mobile">{mobileHeading}</span>
-                    </h2>
-                  )}
-                  <p>
-                    <span className="public-hero-copy--desktop">{bn ? fixedBanner.descriptionBn : fixedBanner.descriptionEn}</span>
-                    <span className="public-hero-copy--mobile">{bn ? fixedBanner.mobileDescriptionBn : fixedBanner.mobileDescriptionEn}</span>
-                  </p>
-                  <div className="citizen-public-hero__actions public-guest-actions">
-                    <button className="citizen-public-primary public-guest-action" type="button"
-                      onClick={() => onPayTax()}
-                      aria-label={action}>
-                      <WalletCards size={18} aria-hidden="true" />
-                      <>
-                          <span className="public-hero-carousel__pay-full">{action}</span>
-                          <span className="public-hero-carousel__pay-compact" aria-hidden="true">
-                            {bn ? compactAction(action, fallbackSlides[0].actionBn, 'কর দিন')
-                              : compactAction(action, fallbackSlides[0].actionEn, 'Pay Tax')}
-                          </span>
-                      </>
-                    </button>
-                    <button className="public-guest-action public-hero-carousel__travel" type="button"
-                      onClick={onOtherTax} aria-label={bn ? 'অন্যান্য কর' : 'Other Tax'}>
-                      <ReceiptText size={18} aria-hidden="true" />
-                      <span className="public-hero-carousel__travel-full">{bn ? 'অন্যান্য কর' : 'Other Tax'}</span>
-                      <span className="public-hero-carousel__travel-compact" aria-hidden="true">{bn ? 'অন্যান্য কর' : 'Other Tax'}</span>
-                    </button>
-                  </div>
-                </div>
-                <div className="public-information-hero__media public-hero-carousel__media--illustrated" aria-hidden="true">
-                  <BannerPicture key={`${slide.id}:${slide.image}:${slide.mobileImage || ''}`}
-                    slide={slide} visible={isActive}
-                    preload={visibleImageReady && index === (activeIndex + 1) % slides.length}
-                    onVisibleReady={() => setVisibleImageReady(true)} />
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-      {slides.length > 1 && <div className="public-hero-carousel__controls" role="group"
-        aria-label={bn ? 'ব্যানার পরিবর্তন করুন' : 'Banner navigation'}>
-        <button type="button" className="public-hero-carousel__arrow public-hero-carousel__arrow--previous"
-          onClick={goPrevious} aria-label={bn ? 'আগের ব্যানার' : 'Previous banner'}>
-          <ChevronLeft size={21} aria-hidden="true" />
-        </button>
-        <button type="button" className="public-hero-carousel__arrow public-hero-carousel__arrow--next"
-          onClick={goNext} aria-label={bn ? 'পরের ব্যানার' : 'Next banner'}>
-          <ChevronRight size={21} aria-hidden="true" />
-        </button>
-      </div>}
-      <span className="sr-only" role="status" aria-live="polite">
-        {bn
-          ? `ব্যানার ${activeIndex + 1} / ${slides.length}: ${slides[activeIndex].headingBn}`
-          : `Banner ${activeIndex + 1} of ${slides.length}: ${slides[activeIndex].headingEn}`}
-      </span>
+  // Canonical Home 2 CMS hero carousel sharing live published CMS reads,
+  // image recovery, autoplay, and pointer/keyboard navigation.
+  const index = Math.min(activeIndex, Math.max(0, slides.length - 1));
+  const current = slides[index];
+  const fixed = slides.find(slide => !slide.serviceCode) ?? fallbackSlides[0];
+  // Home 2's approved introductory title replaces only retired default copy.
+  // Preserve deliberately published custom CMS headings.
+  const normalizeHeading = (value: string) =>
+    !value?.trim() || (bn
+      ? ['কর পরিশোধে আর বিভ্রান্তি নয়।', 'কর পরিশোধ সহজ করুন', 'কর পরিশোধ'].includes(value.trim())
+      : ['Tax payments, without the confusion', 'Pay tax with confidence', 'Tax payments'].includes(value.trim()))
+      ? (bn ? 'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন' : 'Pay and Manage Your Taxes Digitally') : value;
+  const heading = normalizeHeading(bn ? fixed.headingBn : fixed.headingEn);
+  const mobileHeading = normalizeHeading(bn ? fixed.mobileHeadingBn : fixed.mobileHeadingEn);
+  const action = incomeTaxHeroAction(bn ? fixed.actionBn : fixed.actionEn, bn);
+  const controls = slides.length > 1 && (
+    <div className="home2-slider2__controls" role="group"
+      aria-label={bn ? 'ব্যানার পরিবর্তন করুন' : 'Banner navigation'}>
+      <button type="button" className="home2-slider2__arrow home2-press" onClick={goPrevious}
+        aria-label={bn ? 'আগের স্লাইড' : 'Previous slide'}><ChevronLeft size={18} aria-hidden="true"/></button>
+      <div className="home2-slider2__dots">
+        {slides.map((slide, i) => <button type="button" key={slide.id}
+          className="home2-slider2__dot" aria-current={i === index}
+          aria-label={bn ? 'স্লাইড ' + (i + 1) : 'Go to slide ' + (i + 1)}
+          onClick={() => setActiveIndex(i)}><span aria-hidden="true"/></button>)}
+      </div>
+      <button type="button" className="home2-slider2__arrow home2-press" onClick={goNext}
+        aria-label={bn ? 'পরের স্লাইড' : 'Next slide'}><ChevronRight size={18} aria-hidden="true"/></button>
     </div>
   );
+  const validHex = (value: string | null | undefined) =>
+    typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
+  const hasPalette = (slide?: BannerSlide) => Boolean(slide && validHex(slide.backgroundColor) &&
+    validHex(slide.headingColor) && validHex(slide.bodyColor) && validHex(slide.outlineColor));
+  return <div className="home2-slider2" data-testid="slider2" ref={containerRef}
+    onPointerEnter={onPointerEnter}
+    onPointerLeave={event => { if (event.pointerType === 'mouse') setIsHovered(false); }}
+    onFocusCapture={() => setHasFocus(true)}
+    onBlurCapture={event => { if (!containerRef.current?.contains(event.relatedTarget as Node | null)) setHasFocus(false); }}>
+    <section ref={carouselRef} className="home2-slider2__frame" data-testid="home2-desktop-hero"
+      role="region" aria-roledescription="carousel" tabIndex={0}
+      aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
+      aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন।' : 'Swipe or use the arrow keys to change banner images and colors.'}
+      data-active-slide={index} data-dragging={isSwiping} data-payment-service={current?.serviceCode}
+      data-active-palette={current?.serviceCode && hasPalette(current) ? 'image' : undefined}
+      data-banner-id={current?.id} data-banner-count={slides.length} data-paused={paused}
+      style={slider2Theme(current)}
+      onKeyDown={onKeyDown} onPointerDown={onSwipeStart} onPointerUp={onSwipeEnd}
+      onPointerCancel={cancelSwipe} onLostPointerCapture={cancelSwipe}>
+      <div className="home2-slider2__artwork" aria-hidden="true">
+        {slides.map((slide, i) => <div key={slide.id} className="home2-slider2__layer"
+          data-testid="slider2-artwork" data-active={i === index} data-banner-id={slide.id}
+          data-banner-service={slide.serviceCode ? slide.id : 'intro'}
+          data-banner-kind={slide.serviceCode ? 'service' : 'intro'}
+          data-fixed-left="true"
+          data-banner-palette={hasPalette(slide) ? 'image' : undefined}
+          data-payment-service={slide.serviceCode} style={slider2Theme(slide)}>
+          <BannerPicture key={slide.id + ':' + slide.image + ':' + (slide.mobileImage || '')}
+            slide={slide} visible={i === index}
+            preload={visibleImageReady && i === (index + 1) % slides.length}
+            mobileMaxWidth={959} onVisibleReady={() => setVisibleImageReady(true)}/>
+        </div>)}
+      </div>
+      <div className="home2-slider2__copy" data-testid="home2-hero-copy">
+        <div data-testid="home2-primary-slide" className="home2-slider2__content">
+          <h1 id="public-home-title">{slides.length ? <>
+            <span className="home2-slider2__desktop-copy">{heading}</span>
+            <span className="home2-slider2__mobile-copy">{mobileHeading}</span>
+          </> : normalizeHeading('')}</h1>
+          <p>{slides.length ? <>
+            <span className="home2-slider2__desktop-copy">{bn ? fixed.descriptionBn : fixed.descriptionEn}</span>
+            <span className="home2-slider2__mobile-copy">{bn ? fixed.mobileDescriptionBn : fixed.mobileDescriptionEn}</span>
+          </> : (bn ? 'ব্যানারের তথ্য পাওয়া যাচ্ছে না। কর পরিশোধ সেবা চালু আছে।' : 'Banner information is temporarily unavailable. Payment services are still accessible.')}</p>
+          <div className="home2-slider2__actions">
+            <button type="button" data-testid="home2-pay" className="home2-slider2__pay home2-press"
+              onClick={() => onPayTax()}><WalletCards size={18} aria-hidden="true"/>{slides.length ? action : incomeTaxHeroAction(undefined, bn)}</button>
+            <button type="button" data-testid="home2-other" className="home2-slider2__other home2-press"
+              onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
+          </div>
+          {!slides.length && bannerStatus === 'unavailable' && <button type="button"
+            className="home2-slider2__retry" onClick={() => { setBannerStatus('loading'); setRetryNonce(n => n + 1); }}>
+            {bn ? 'আবার চেষ্টা করুন' : 'Retry banner loading'}</button>}
+        </div>
+      </div>
+    </section>
+    {controls}
+    {slides.length > 0 && <span className="sr-only" role="status" aria-live="polite">
+      {bn ? 'ব্যানার ' + (index + 1) + ' / ' + slides.length + ': ' + current.headingBn
+        : 'Banner ' + (index + 1) + ' of ' + slides.length + ': ' + current.headingEn}
+    </span>}
+  </div>;
 };

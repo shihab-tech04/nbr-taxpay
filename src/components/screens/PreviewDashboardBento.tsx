@@ -1,14 +1,18 @@
+import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, CircleHelp, FileCheck2, FilePenLine, ReceiptText, Users, WalletCards} from 'lucide-react';
 import {ASSESSMENT_YEARS} from '../../data/mockData';
 import {getDemoStoryPaymentHistory} from '../../services/simulatedPaymentsApi';
+import {createPaymentHistoryRefresh} from '../../services/paymentHistoryRefresh';
 import type {SimulationAllocation, SimulationTransaction, SimulationUser} from '../../contracts/paymentSimulationContract';
 import {loadBeneficiaries, type Beneficiary} from '../../services/beneficiaries';
 import {paymentTagGroupForTin, paymentTagGroupLabels, type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
+import {maskTinForDisplay} from '../../services/tinDisplay';
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
 import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
 import {DashboardPaymentDrafts} from './DashboardPaymentDrafts';
+import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
 import {DemoServiceRecordsPanel} from './DemoServiceRecordsPanel';
 import type {DemoUserId} from '../../data/demoUsers';
 import type {PaymentFormDraft} from '../../services/accountPaymentFormDrafts';
@@ -59,6 +63,8 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
   const [year,setYear]=useState('2026-2027');
   const [tab,setTab]=useState<'drafts'|'requests'>('drafts');
   const [draftCount,setDraftCount]=useState<number|null>(null);
+  const correctionRegister=usePreviewCorrectionRegister(profileId);
+  const correctionCount=correctionRegister.count;
   const [snapshot,setSnapshot]=useState<LoadState>({owner:null,phase:'loading',transactions:[],people:[]});
   // Preserve the existing cross-browser Continue Draft journey: once saved drafts
   // load, show their cards without requiring a hidden tab to be opened first.
@@ -66,22 +72,34 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     if(draftCount!==null&&draftCount>0)setTab('drafts');
   },[draftCount]);
   useEffect(()=>{
-    let active=true;
     setSnapshot({owner:profileId,phase:'loading',transactions:[],people:[]});
     setDraftCount(null);
-    // Only the current signed-in preview capability can read this payer's history.
-    void Promise.all([
-      getDemoStoryPaymentHistory(profileId,'payer'),
-      loadBeneficiaries(null).catch(()=>({people:[] as Beneficiary[]}))
-    ]).then(([transactions,result])=>{
-      if(!active)return;
-      if(transactions.some(t=>t.payer!==profileId||t.simulationOnly!==true))
-        throw Error('Dashboard owner mismatch');
-      setSnapshot({owner:profileId,phase:'ready',transactions,people:result.people});
-    }).catch(()=>{
-      if(active)setSnapshot({owner:profileId,phase:'error',transactions:[],people:[]});
-    });
-    return()=>{active=false;};
+    // Use the same serialized, owner-scoped refresh as Activity. A confirmed
+    // payment can finish in a modal while this dashboard remains mounted.
+    // Discard superseded reads, never inject local receipts, and never show
+    // another profile's transactions when the session changes.
+    const queue=createPaymentHistoryRefresh(
+      async()=>{
+        const [transactions,result]=await Promise.all([
+          getDemoStoryPaymentHistory(profileId,'payer'),
+          loadBeneficiaries(null).catch(()=>({people:[] as Beneficiary[]}))
+        ]);
+        if(transactions.some(t=>t.payer!==profileId||t.simulationOnly!==true))
+          throw Error('Dashboard owner mismatch');
+        return {transactions,people:result.people};
+      },
+      ({transactions,people})=>setSnapshot({owner:profileId,phase:'ready',transactions,people}),
+      ()=>setSnapshot({owner:profileId,phase:'error',transactions:[],people:[]})
+    );
+    window.addEventListener('taxpay:story-payments-recovered',queue.refresh);
+    queue.refresh();
+    // Match Activity's fallback for delayed SQL indexing or cross-tab payments.
+    const timer=window.setInterval(queue.poll,7000);
+    return()=>{
+      queue.dispose();
+      window.removeEventListener('taxpay:story-payments-recovered',queue.refresh);
+      window.clearInterval(timer);
+    };
   },[profileId]);
   const visible=snapshot.owner===profileId?snapshot:{owner:profileId,phase:'loading' as const,transactions:[],people:[]};
   const valid=visible.phase==='ready';
@@ -106,7 +124,8 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     for(const item of row.allocations){
       if(item.beneficiary===profileId)continue;
       const number=/^user(\d+)$/.exec(item.beneficiary);
-      const tin=number?sampleTinForUserNumber(Number(number[1])):null;
+      const savedTin=/^SAVED_TIN:([0-9]{12,13})$/.exec(item.beneficiary);
+      const tin=number?sampleTinForUserNumber(Number(number[1])):savedTin?.[1]??null;
       const tag=paymentTagGroupForTin(tin??undefined,visible.people);
       const prior=recipientMap.get(item.beneficiary)??{total:0n,count:0,tag};
       recipientMap.set(item.beneficiary,{total:prior.total+BigInt(item.amountMinor),
@@ -195,19 +214,19 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
           <div className="taxpay-bento-hero__status" role="group"
             aria-label={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}>
             <button type="button" className="taxpay-summary-metric taxpay-summary-metric--completed" onClick={()=>onNavigate('history')}>
-              <span className="taxpay-summary-metric__label"><FileCheck2 aria-hidden="true"/>{tr('Completed Payments','সম্পন্ন পেমেন্ট')}</span>
+              <span className="taxpay-summary-metric__label"><FileCheck2 aria-hidden="true"/>{tr('Completed payments','সম্পন্ন পেমেন্ট')}</span>
               <strong className="tabular-nums">{valid?rows.length:'—'}</strong>
               {noPayments&&<small>{tr('No activity','কার্যক্রম নেই')}</small>}
             </button>
             <button type="button" className="taxpay-summary-metric taxpay-summary-metric--drafts" onClick={()=>setTab('drafts')}>
-              <span className="taxpay-summary-metric__label"><FilePenLine aria-hidden="true"/>{tr('Saved Drafts','সংরক্ষিত খসড়া')}</span>
+              <span className="taxpay-summary-metric__label"><FilePenLine aria-hidden="true"/>{tr('Saved drafts','সংরক্ষিত খসড়া')}</span>
               <strong className="tabular-nums">{draftCount===null?'—':draftCount}</strong>
               {draftCount===0&&<small>{tr('No drafts','কোনো খসড়া নেই')}</small>}
             </button>
             <button type="button" className="taxpay-summary-metric taxpay-summary-metric--requests"
               onClick={()=>setTab('requests')}>
-              <span className="taxpay-summary-metric__label"><ReceiptText aria-hidden="true"/>{tr('Correction Requests','সংশোধনের আবেদন')}</span>
-              <strong className="tabular-nums">—</strong>
+              <span className="taxpay-summary-metric__label"><ReceiptText aria-hidden="true"/>{tr('Correction requests','সংশোধনের আবেদন')}</span>
+              <strong className="tabular-nums">{correctionCount??"—"}</strong>
               <small>{tr('View requests','আবেদন দেখুন')}</small>
             </button>
           </div>
@@ -221,7 +240,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
                   {tr('Drafts','খসড়া')} <span>{draftCount===null?'—':draftCount}</span>
                 </button>
                 <button type="button" aria-pressed={tab==='requests'} onClick={()=>setTab('requests')}>
-                  {tr('Requests','আবেদন')} <span>—</span>
+                  {tr('Requests','আবেদন')} <span>{correctionCount??'—'}</span>
                 </button>
               </div>
             </div>
@@ -232,8 +251,12 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
                 detail={tr('Start a payment and save it to continue later.','পেমেন্ট শুরু করে পরে চালিয়ে যাওয়ার জন্য সংরক্ষণ করুন।')}/>}
             </div>
             {tab==='requests'&&<div className="taxpay-unified-followups__empty">
-              <EmptyIllustration icon="request" title={tr('Check correction requests','সংশোধনের আবেদন দেখুন')}
-                detail={tr('Open your requests to review their current status.','আবেদনগুলোর বর্তমান অবস্থা দেখতে আবেদন বিভাগে যান।')}/>
+              <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.','সব করবর্ষের সংশোধনের আবেদন।')}</p>
+              {correctionRegister.phase==='loading'?<p role="status" className="text-sm text-taxpay-muted">{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</p>
+                :correctionRegister.phase==='error'?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction request history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><button type="button" className="taxpay-unified-text-link" onClick={correctionRegister.retry}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>
+                :correctionRegister.rows.length?<ul data-testid="dashboard-recorded-corrections" className="w-full space-y-2">{correctionRegister.rows.slice(0,3).map(request=><li key={request.id} className="rounded-lg border border-taxpay-border p-3 min-w-0"><p className="break-all text-sm font-semibold">{request.originalReference}</p><p className="text-sm">{previewCorrectionStatus(request,language)} · {request.currentAY} → {request.proposedAY}</p><p className="break-words text-sm">{request.reason}</p></li>)}</ul>
+                :<EmptyIllustration icon="request" title={tr('No correction requests yet','এখনো কোনো সংশোধনের আবেদন নেই')}
+                  detail={tr('Open your requests to review their current status.','আবেদনগুলোর বর্তমান অবস্থা দেখতে আবেদন বিভাগে যান।')}/>} 
               <button type="button" className="taxpay-unified-text-link" onClick={()=>onNavigate('corrections')}>
                 {tr('View requests','আবেদন দেখুন')} <ArrowRight size={15} aria-hidden="true"/>
               </button>
@@ -266,7 +289,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
             <h3 id="taxpay-unified-top-title">{tr('Top beneficiaries','শীর্ষ উপকারভোগী')}</h3>
             {recipients.length?<ol className="taxpay-unified-ranked">
               {recipients.slice(0,5).map(([recipient,info],index)=><li key={recipient}>
-                <div><span>{index+1}. {tr('Taxpayer Account ','করদাতা অ্যাকাউন্ট ')}{recipient.replace(/^user/,'')}</span>
+                <div><span>{index+1}. {recipient.startsWith('SAVED_TIN:')?tr('Taxpayer TIN ','করদাতার টিআইএন ')+maskTinForDisplay(recipient.slice('SAVED_TIN:'.length)):tr('Taxpayer Account ','করদাতা অ্যাকাউন্ট ')+recipient.replace(/^user/,'')}</span>
                   <strong>{money(info.total,language)}</strong></div>
                 <p>{paymentTagGroupLabels[info.tag][language]} · {info.count} {tr('payments','পেমেন্ট')}</p>
                 <div className="taxpay-unified-progress"><span style={{width:recipients[0][1].total>0n?Number(info.total*100n/recipients[0][1].total)+'%':'0%'}}/></div>
@@ -282,7 +305,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       <div className="taxpay-bento-recent">
         <section className={panel} aria-labelledby="taxpayer-recent-activity-title">
           <div className="taxpay-unified-journey-header">
-            <h2 id="taxpayer-recent-activity-title">{tr('My Tax Journey','আমার কর যাত্রা')}</h2>
+            <h2 id="taxpayer-recent-activity-title">{tr('My tax journey','আমার কর যাত্রা')}</h2>
             {rows.length>0&&<button type="button" className="taxpay-unified-text-link" onClick={()=>onNavigate('history')}>
               {tr('View all activity','সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true"/>
             </button>}
@@ -307,5 +330,6 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     <section className="taxpay-unified-source-records" aria-label={tr('Account service records','অ্যাকাউন্ট সেবার রেকর্ড')}>
       <DemoServiceRecordsPanel userId={demoUserId} language={language}/>
     </section>
+    <ReceivedPaymentNoticeRegister profileId={profileId} language={language} context="dashboard" assessmentYear={year}/>
   </div>;
 };

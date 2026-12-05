@@ -1,7 +1,7 @@
 name: Sohojkor live Tax Head acceptance
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'scripts/verify-live-tax-head.mjs'
@@ -34,10 +34,27 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install Playwright Chromium
         run: npx playwright install chromium --only-shell
+      # A pull request has not been deployed. Check the existing live baseline
+      # with its own verifier; the candidate's new assertions run in Pages E2E
+      # before merge and against the real deployment after the Main workflow.
+      - name: Check out PR base live verifier
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .live-baseline
+          persist-credentials: false
       - name: Verify REAL deployed seven-category Payment Head, read-only
         env:
           TAXPAY_LIVE_URL: https://shihab-tech04.github.io/nbr-taxpay/
-        run: node scripts/verify-live-tax-head.mjs
+          IS_PR_BASELINE: ${{ github.event_name == 'pull_request' }}
+        run: |
+          if [ "$IS_PR_BASELINE" = true ]; then
+            echo 'PR baseline only — candidate R06 checked by Pages browser tests; hosted R06 required after deployment.'
+            node .live-baseline/scripts/verify-live-tax-head.mjs
+          else
+            node scripts/verify-live-tax-head.mjs
+          fi
       - name: Preserve acceptance and failure screenshots
         if: always()
         uses: actions/upload-artifact@v4

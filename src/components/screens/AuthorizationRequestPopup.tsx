@@ -1,14 +1,18 @@
+import {usePaymentModalActive} from '../../services/paymentModalActivity';
+import {disconnectedRecipientMode} from '../../services/disconnectedRecipientNotices';
 import React,{useEffect,useState} from 'react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {AuthenticatedReceivedPaymentPopup} from './AuthenticatedReceivedPaymentPopup';
 import {DEMO_USERS} from '../../data/demoUsers';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
-import {queueReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
+import {queueReceivedPaymentCaseIntent,shouldOpenReceivedPaymentCaseDirectly} from '../../services/receivedPaymentCaseIntent';
 import type {CorrectionCaseKind} from '../../services/correctionInquiryValidation';
-import {formatCurrency} from '../../services/numberFormat';
-import {unreadReceivedPaymentNotices,acknowledgeReceivedPaymentNotice,type ReceivedPaymentNotice}
-  from '../../services/demoReceivedPaymentNotices';
+import type {StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
+import {useReceivedPaymentCardFeed} from '../../services/useReceivedPaymentCardFeed';
+import {loadPreviewRecipientCertificate} from '../../services/receivedPaymentCertificates';
+import {buildReceivedPaymentSampleCertificate} from '../../services/receivedPaymentSampleCertificate';
+import {ReceivedPaymentCardsModal} from './ReceivedPaymentCardsModal';
 import {
   getHostedAuthorizations,performHostedAuthorization,type HostedAuthorization
 } from '../../services/hostedDemoAuthorizations';
@@ -17,6 +21,7 @@ import {
 export function AuthorizationRequestPopup(){
   const {previewAccount,language,navigate,currentRoute}=useTaxState();
   const {user:authenticatedUser}=useAccountIdentity();
+  const paymentModalActive=usePaymentModalActive();
   // A real Supabase Auth session must take precedence over any stale preview
   // session so recipient notices never mix two identities.
   const actor=authenticatedUser?undefined:previewAccount?.id;
@@ -26,15 +31,12 @@ export function AuthorizationRequestPopup(){
   const [code,setCode]=useState<string|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const [received,setReceived]=useState<ReceivedPaymentNotice|null>(null);
-  const [receivedOwner,setReceivedOwner]=useState<string|null>(null);
-  const [dismissedReceived,setDismissedReceived]=useState<string[]>([]);
-  const [receivedBusy,setReceivedBusy]=useState(false);
+  const feed=useReceivedPaymentCardFeed('preview',actor??null,(disconnectedRecipientMode()||import.meta.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED==='true'),language);
   const [receivedError,setReceivedError]=useState('');
   const [welcomeOwner,setWelcomeOwner]=useState<string|null>(null);
   useEffect(()=>{
     setIncoming(null);setDismissed([]);setCode(null);setError('');
-    setReceived(null);setReceivedOwner(null);setDismissedReceived([]);setReceivedError('');setReceivedBusy(false);
+    setReceivedError('');
   },[actor]);
   useEffect(()=>{
     try{setWelcomeOwner(actor&&window.sessionStorage.getItem('sohojkor.preview-first-login-welcome.v1')===actor?actor:null);}
@@ -59,74 +61,26 @@ export function AuthorizationRequestPopup(){
     void poll();const timer=window.setInterval(()=>void poll(),5000);
     return()=>{active=false;window.clearInterval(timer);};
   },[actor,dismissed,code]);
-  // The canonical WS3 feed determines the recipient on the server. Keep the
-  // oldest unread notice first and acknowledge only after an explicit action.
-  useEffect(()=>{
-    // WS3 #408 is not merged yet. Opt in only with the verified capability RPC;
-    // older preview/browser mocks must retain their existing behavior.
-    if(!actor || import.meta.env.VITE_RECIPIENT_NOTICE_FEED_ENABLED !== 'true')return;
-    let active=true;
-    const refresh=async()=>{
-      try{
-        const notices=await unreadReceivedPaymentNotices(actor);
-        if(active&&!receivedBusy){
-          setReceivedOwner(actor);
-          setReceived(notices.find(item=>!dismissedReceived.includes(item.eventId))??null);
-        }
-      }catch{
-        // A missing WS3 API does not bypass login or disturb authorization UI.
-        // Keep the last verified notice for explicit retry.
-      }
-    };
-    void refresh();
-    const timer=window.setInterval(()=>void refresh(),5000);
-    return()=>{active=false;window.clearInterval(timer);};
-  },[actor,dismissedReceived,receivedBusy]);
-
-  // Guard synchronously during a profile switch, before the reset effect runs.
-  // A recipient who opened the correction/report form must not be covered by
-  // the same unread notice modal while entering the request.
-  const visibleReceived=receivedOwner===actor&&currentRoute!=='corrections'?received:null;
+  // Preserve the unrelated authorization request's priority and account scope.
+  const visibleReceived=currentRoute!=='corrections'?feed.cards[0]?.rows[0]??null:null;
   const visibleIncoming=incoming?.taxpayerId===actor?incoming:null;
-  const dismissReceived=()=>{
-    if(!visibleReceived||receivedBusy)return;
-    setDismissedReceived(previous=>[...previous,visibleReceived.eventId]);
-    setReceived(null);setReceivedError('');
-  };
-  // This carries only an untrusted, short-lived form draft. The linked SQL
-  // inquiry independently verifies the real Auth UID and payment allocation.
-  const openReceivedCase=(caseKind:CorrectionCaseKind)=>{
-    if(!visibleReceived||receivedBusy)return;
+  const openReceivedCase=(row:StoredReceivedPaymentNotice,caseKind:CorrectionCaseKind)=>{
+    if(!actor||feed.busy||!feed.cards.some(card=>card.rows.some(current=>current.eventId===row.eventId&&current.allocationId===row.allocationId)))return;
     try{
-      queueReceivedPaymentCaseIntent(visibleReceived,caseKind);
+      queueReceivedPaymentCaseIntent(row,caseKind);
       setReceivedError('');
-      if(authenticatedUser)navigate('corrections');
+      if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(actor),disconnectedRecipientMode()))navigate('corrections');
       else navigate('secure_workspace',{returnTo:'corrections'});
-    }catch{
-      setReceivedError(bn?'অনুরোধের তথ্য প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।':'Could not prepare the request. Please retry.');
-    }
-  };
-  const acknowledgeReceived=async()=>{
-    if(!actor||!visibleReceived||receivedBusy)return;
-    const eventId=visibleReceived.eventId;
-    setReceivedBusy(true);setReceivedError('');
-    try{
-      await acknowledgeReceivedPaymentNotice(actor,eventId);
-      const remaining=await unreadReceivedPaymentNotices(actor);
-      if(remaining.some(item=>item.eventId===eventId))
-        throw new Error('Notice acknowledgement has not been confirmed.');
-      setReceivedOwner(actor);
-      setReceived(remaining.find(item=>!dismissedReceived.includes(item.eventId))??null);
-    }catch(cause){
-      setReceivedError(cause instanceof Error?cause.message:'Could not confirm notice read state.');
-    }finally{setReceivedBusy(false);}
+    }catch{setReceivedError(bn?'অনুরোধের তথ্য প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।':'Could not prepare the request. Please retry.');}
   };
 
-  if(!actor)return <AuthenticatedReceivedPaymentPopup/>;
+  if(!actor)return <AuthenticatedReceivedPaymentPopup deferPresentation={paymentModalActive}/>;
+  // Continue owner-scoped polling; never acknowledge or dismiss unseen arrivals.
+  if(paymentModalActive)return null;
   // A first-login flag alone must not open a modal: check verified unread
   // payment notices or pending authorization requests for this account.
   if(welcomeOwner===actor&&currentRoute!=='taxpayer_login'&&
-    (visibleReceived!==null||visibleIncoming!==null)){
+    (visibleIncoming!==null||(visibleReceived!==null&&visibleReceived.paymentStatus===undefined))){
     const continueAfterWelcome=()=>{
       try{window.sessionStorage.removeItem('sohojkor.preview-first-login-welcome.v1');}
       catch{/* Preview welcome is cosmetic, not a security control. */}
@@ -138,49 +92,16 @@ export function AuthorizationRequestPopup(){
       footer={<button type="button" className="tax-service-choice__continue taxpayer-welcome__action"
         onClick={continueAfterWelcome}>{bn?'বিজ্ঞপ্তি দেখুন':'Continue to notifications'}</button>}>
       <p className="mt-4 text-sm leading-6 text-taxpay-text" role="status" data-testid="first-login-welcome">
-        {bn?'আপনার অ্যাকাউন্টে নতুন বিজ্ঞপ্তি আছে। সেগুলো একে একে দেখুন।':'You have unread account notifications. Review them one at a time.'}
+        {bn?'আপনার অ্যাকাউন্টে নতুন বিজ্ঞপ্তি আছে। সেগুলো দেখুন।':'You have unread account notifications. Review your notifications.'}
       </p>
     </TaxPayModal>;
   }
   if(!visibleIncoming&&visibleReceived){
-    const money=formatCurrency(visibleReceived.amountMinor/100,language);
-    return <TaxPayModal
-      title={bn?'প্রাপ্ত কর পরিশোধের বিজ্ঞপ্তি':'Received tax payment notice'}
-      onClose={dismissReceived}
-      closeIconLabel={bn?'বন্ধ করুন':'Close modal'}
-      className="taxpayer-authorization-modal"
-      footer={<div className="tax-service-choice__actions flex flex-wrap gap-2">
-        <button type="button" disabled={receivedBusy} className="taxpay-modal__footer-close"
-          onClick={dismissReceived}>{bn?'পরে দেখব':'Dismiss for now'}</button>
-        <button type="button" disabled={receivedBusy} className="taxpay-modal__footer-close"
-          onClick={()=>openReceivedCase('CORRECTION_REVIEW')}>
-          {bn?'সংশোধনের অনুরোধ':'Request correction'}
-        </button>
-        <button type="button" disabled={receivedBusy} className="taxpay-modal__footer-close"
-          onClick={()=>openReceivedCase('UNSOLICITED_PAYMENT_REPORT')}>
-          {bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'}
-        </button>
-        <button type="button" disabled={receivedBusy}
-          className="tax-service-choice__continue" onClick={()=>void acknowledgeReceived()}>
-          {receivedBusy?(bn?'নিশ্চিত করা হচ্ছে…':'Confirming…'):(bn?'পড়েছি, পরেরটি দেখুন':'Acknowledge and continue')}
-        </button>
-      </div>}
-    >
-      <div className="mt-4 space-y-3" data-testid="received-payment-notice">
-        <p className="text-sm leading-6 text-taxpay-text">
-          {bn?'আপনার করদাতা প্রোফাইলের জন্য একটি পরিশোধ রেকর্ড হয়েছে।':'A payment has been recorded for your taxpayer profile.'}
-        </p>
-        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-          <div><dt>{bn?'পরিমাণ':'Amount'}</dt><dd className="font-semibold">{money}</dd></div>
-          <div><dt>{bn?'করবর্ষ':'Assessment year'}</dt><dd>{visibleReceived.assessmentYear}</dd></div>
-          <div><dt>{bn?'খাত':'Payment head'}</dt><dd>{visibleReceived.headId??'—'}</dd></div>
-          <div><dt>{bn?'রেফারেন্স':'Reference'}</dt><dd className="break-all">{visibleReceived.receiptReference??visibleReceived.paymentId}</dd></div>
-        </dl>
-        <p className="text-xs text-taxpay-muted">{bn?'এটি নথিভুক্ত পেমেন্টের তথ্য; সরকারি নিষ্পত্তির প্রমাণ নয়।':'This is a recorded payment, not confirmation of government settlement.'}</p>
-        <p className="text-xs text-taxpay-muted">{bn?'সংশোধন বা রিপোর্ট জমা দিতে যাচাইকৃত অ্যাকাউন্টে সাইন ইন করতে হবে।':'Submitting a correction or report requires a verified account sign-in.'}</p>
-        {receivedError&&<p role="alert" className="text-sm text-taxpay-error">{receivedError}</p>}
-      </div>
-    </TaxPayModal>;
+    return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards} certificateAudience="preview"
+      busy={feed.busy} externalError={receivedError||feed.error}
+      onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>(disconnectedRecipientMode()||card.serviceCodes.every(service=>service==='GIFT_TAX'))?Promise.resolve(buildReceivedPaymentSampleCertificate(actor,card)):loadPreviewRecipientCertificate(actor,card)}
+      onReport={row=>openReceivedCase(row,'UNSOLICITED_PAYMENT_REPORT')}
+      onCorrection={row=>openReceivedCase(row,'CORRECTION_REVIEW')}/>;
   }
   if(!visibleIncoming)return null;
   const requester=DEMO_USERS[visibleIncoming.payerId];

@@ -1,5 +1,9 @@
+import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayModal} from '../ui/TaxPayModal';
+import {draftSummary} from '../../services/transactionDraftSummary';
+import {formatCurrency} from '../../services/numberFormat';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, FileText, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowRight, FileText, RefreshCw } from 'lucide-react';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
@@ -51,6 +55,7 @@ export const DashboardPaymentDrafts: React.FC<{
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [viewedDraft,setViewedDraft]=useState<{owner:string;generation:number;id:string}|null>(null);
   const bn = language === 'bn';
   const tr = (en: string, bangla: string) => bn ? bangla : en;
 
@@ -101,7 +106,7 @@ export const DashboardPaymentDrafts: React.FC<{
   // Keep the selected Follow-ups panel useful while identity loads or changes.
   // Never show a previous owner's rows, and never leave an empty tab.
   if (authLoading) return statusPanel(tr('Loading saved payment drafts…', 'সংরক্ষিত পেমেন্ট খসড়া লোড হচ্ছে…'), true);
-  if (!actor) return statusPanel(tr('Sign in to view this account’s saved drafts.', 'এই অ্যাকাউন্টের সংরক্ষিত খসড়া দেখতে সাইন ইন করুন।'));
+  if (!actor) return statusPanel(tr('Login to view this account’s saved drafts.', 'এই অ্যাকাউন্টের সংরক্ষিত খসড়া দেখতে লগইন করুন।'));
   if (!catalogOwnerMatches && catalog.status !== 'loading')
     return statusPanel(tr('Loading saved payment drafts…', 'সংরক্ষিত পেমেন্ট খসড়া লোড হচ্ছে…'), true);
 
@@ -126,7 +131,7 @@ export const DashboardPaymentDrafts: React.FC<{
       if (!sameOwner()) return;
       if (!current) throw new Error(tr('This draft is no longer available. Refresh your drafts.', 'এই খসড়াটি আর পাওয়া যাচ্ছে না। খসড়াগুলো নতুন করে লোড করুন।'));
       assertResumablePaymentDraft(current, language);
-      if (sameOwner()) onResume(current);
+      if (sameOwner()) {setViewedDraft(null);onResume(current);}
     } catch (reason) {
       if (sameOwner()) setError(reason instanceof Error ? reason.message : tr('Draft could not be opened.', 'খসড়া খোলা যায়নি।'));
     } finally { if (sameOwner()) setBusyId(null); }
@@ -143,7 +148,7 @@ export const DashboardPaymentDrafts: React.FC<{
       setCatalog(previous => previous.ownerKey === ownerKey && previous.generation === requestGeneration
         ? { ...previous, rows: previous.rows.filter(item => item.id !== draft.id) }
         : previous);
-      setPendingDelete(null);
+      setPendingDelete(null);setViewedDraft(null);
     } catch (reason) {
       if (sameOwner()) {
         setError(reason instanceof Error ? reason.message : tr('Draft could not be deleted.', 'খসড়া মুছে ফেলা যায়নি।'));
@@ -153,6 +158,8 @@ export const DashboardPaymentDrafts: React.FC<{
   };
 
   const loading = !catalogOwnerMatches || catalog.status === 'loading';
+  const viewed=catalogOwnerMatches&&viewedDraft?.owner===ownerKey&&viewedDraft.generation===requestGeneration?catalog.rows.find(row=>row.id===viewedDraft.id):undefined;
+  const draftDate=(value:string)=>Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(value)):tr('Not recorded','তথ্য নেই');
 
   return <section id="dashboard-payment-drafts" tabIndex={-1} data-testid="dashboard-payment-drafts" aria-labelledby="dashboard-payment-drafts-title"
     className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
@@ -181,61 +188,42 @@ export const DashboardPaymentDrafts: React.FC<{
         className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light">
         {tr('Start a payment','পেমেন্ট শুরু করুন')} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true"/>
       </button>}
-    </div> : <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="list">
-      {catalog.rows.map((draft,index) => {
-        const updatedAt = new Date(draft.updated_at);
-        const updated = Number.isNaN(updatedAt.getTime()) ? draft.updated_at
-          : new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-BD', {
-              dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka',
-            }).format(updatedAt);
-        const payer = draft.service === 'TRAVEL_TAX'
-          ? tr('Travel tax', 'ভ্রমণ কর')
-          : draft.form_payload.forSelf === true ? tr('My Tax Liability', 'আমার করদায়')
-            : tr('Another taxpayer', 'অন্য করদাতা');
-        const savedText = (key: string) => typeof draft.form_payload[key] === 'string'
-          ? String(draft.form_payload[key]).trim() : '';
-        const name = draft.form_payload.forSelf === false ? savedText('otherTaxpayerName') : '';
-        const tinDigits = draft.form_payload.forSelf === false ? savedText('tin').replace(/\D/g,'') : '';
-        const payerIdentity = name || (tinDigits.length >= 4
-          ? tr('TIN ending ', 'টিআইএন শেষ ') + tinDigits.slice(-4) : '');
-        const assessmentYear = savedText('assessmentYear');
-        const details = [payer, payerIdentity, assessmentYear
-          ? tr('Assessment year ', 'করবর্ষ ') + assessmentYear : ''].filter(Boolean).join(' · ');
-        return <article role="listitem" key={draft.id} data-draft-id={draft.id}
-          className="flex min-w-0 flex-col rounded-xl border border-taxpay-border p-4">
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-semibold text-taxpay-text">{CATEGORY_LABELS[draft.service]?.[language] ?? draft.service}</h3>
-            <span className="text-xs font-medium text-taxpay-muted" aria-label={tr('Draft ','খসড়া ')+(index+1)+' / '+catalog.rows.length}>
-              {tr('Draft ','খসড়া ')}{index+1} / {catalog.rows.length}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-taxpay-muted">{details}</p>
-          <p className="mt-2 text-xs text-taxpay-muted">
-            {tr('Last saved:', 'সর্বশেষ সংরক্ষণ:')} <time dateTime={draft.updated_at}>{updated}</time>
-          </p>
-          <div className="mt-auto flex flex-wrap gap-2 pt-4">
-            <button type="button" disabled={Boolean(busyId)} onClick={() => void resume(draft)}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-taxpay-primary bg-white px-4 text-sm font-semibold text-taxpay-primary transition-colors hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary">
-              {busyId === draft.id ? tr('Opening…', 'খোলা হচ্ছে…') : tr('Continue', 'চালিয়ে যান')}
-              {busyId !== draft.id && <ArrowRight size={16} aria-hidden="true" />}
-            </button>
-            {pendingDelete === draft.id ? <>
-              <button type="button" disabled={Boolean(busyId)} onClick={() => void remove(draft)}
-                className="min-h-11 rounded-lg border border-taxpay-error px-3 text-sm font-medium text-taxpay-error">
-                {tr('Confirm delete', 'মুছে ফেলা নিশ্চিত করুন')}
-              </button>
-              <button type="button" disabled={Boolean(busyId)} onClick={() => setPendingDelete(null)}
-                className="min-h-11 rounded-lg px-3 text-sm font-medium text-taxpay-text">
-                {tr('Cancel', 'বাতিল')}
-              </button>
-            </> : <button type="button" disabled={Boolean(busyId)} onClick={() => void remove(draft)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-text hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
-              <Trash2 size={16} aria-hidden="true" />{tr('Delete', 'মুছুন')}
-            </button>}
-          </div>
-        </article>;
-      })}
+    </div> : <div className="mt-4">
+      <TaxPayTransactionGrid language={language} rows={catalog.rows} getRowKey={draft=>draft.id}
+        ariaLabel={tr('Saved payment drafts','সংরক্ষিত পেমেন্ট খসড়া')} testId="dashboard-draft-table" mobileTestId="dashboard-draft-cards"
+        onViewRow={draft=>{if(!busyId&&sameOwner()){setPendingDelete(null);setViewedDraft({owner:ownerKey,generation:requestGeneration,id:draft.id});}}}
+        cells={{
+          head:draft=><div data-draft-id={draft.id}><TransactionSummaryCell language={language} values={draftSummary(draft,language).heads}/></div>,
+          date:draft=><div className="space-y-1"><time dateTime={draft.updated_at}>{draftDate(draft.updated_at)}</time><TransactionSummaryCell language={language} values={draftSummary(draft,language).years}/></div>,
+          by:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).payer}/>,
+          for:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).recipients}/>,
+          status:()=> <p className="font-medium text-taxpay-muted">{tr('Draft','খসড়া')}</p>,
+          amount:draft=><div><p className="font-semibold tabular-nums">{draftSummary(draft,language).amountMinor===null?'—':formatCurrency(Number(draftSummary(draft,language).amountMinor)/100,language)}</p><p className="text-xs text-taxpay-muted">{tr('Not paid','পরিশোধ নয়')}</p></div>
+        }}/>
     </div>}
+    {viewed&&<TaxPayModal title={tr('Saved payment draft','সংরক্ষিত পেমেন্ট খসড়া')}
+      onClose={()=>{if(!busyId){setViewedDraft(null);setPendingDelete(null);}}}
+      footer={<div className="flex flex-wrap justify-end gap-2">
+        <button type="button" disabled={Boolean(busyId)} onClick={()=>void resume(viewed)}
+          className="min-h-11 rounded-lg border border-taxpay-primary px-4 font-semibold text-taxpay-primary">
+          {busyId===viewed.id?tr('Opening…','খোলা হচ্ছে…'):tr('Continue','চালিয়ে যান')}
+        </button>
+        {pendingDelete===viewed.id?<><button type="button" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
+          className="min-h-11 rounded-lg border border-taxpay-error px-3 font-medium text-taxpay-error">{tr('Confirm delete','মুছে ফেলা নিশ্চিত করুন')}</button>
+          <button type="button" disabled={Boolean(busyId)} onClick={()=>setPendingDelete(null)} className="min-h-11 rounded-lg px-3">{tr('Cancel','বাতিল')}</button></>:<button type="button" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
+          className="min-h-11 rounded-lg border border-taxpay-border px-3">{tr('Delete','মুছুন')}</button>}
+      </div>}>
+      <div className="space-y-3">
+        <h3 className="font-semibold">{CATEGORY_LABELS[viewed.service]?.[language]??viewed.service}</h3>
+        <p className="text-sm text-taxpay-muted">{tr('Last saved:','সর্বশেষ সংরক্ষণ:')} {draftDate(viewed.updated_at)}</p>
+        <p className="text-sm">{tr('Payment heads','পেমেন্ট খাত')}: {draftSummary(viewed,language).heads.join(' · ')}</p>
+        <p className="text-sm">{tr('Assessment year','করবর্ষ')}: {draftSummary(viewed,language).years.join(' · ')||'—'}</p>
+        <p className="text-sm font-medium">{tr('Facilitated for','যার জন্য পরিশোধ')}</p>
+        {draftSummary(viewed,language).recipients.map((party,index)=><TransactionPartyCell key={index} language={language} parties={[party]}/>)}
+        <p className="text-sm text-taxpay-muted">{tr('Saved draft only — no payment or settlement has been confirmed.','শুধু সংরক্ষিত খসড়া — পরিশোধ বা নিষ্পত্তি নিশ্চিত হয়নি।')}</p>
+        {error&&<p role="alert" className="text-sm text-taxpay-error">{error}</p>}
+      </div>
+    </TaxPayModal>}
     {error && <p role="alert" className="mt-3 text-sm text-taxpay-error">{error}</p>}
   </section>;
 };

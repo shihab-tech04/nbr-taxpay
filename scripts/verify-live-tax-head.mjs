@@ -42,11 +42,11 @@ try {
     try {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const url = new URL(base);
-      url.searchParams.set('action', 'landing');
+      url.searchParams.set('action', 'home-2');
       url.searchParams.set('lang', sample.lang);
       await page.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 45000 });
       // The exact supported public v5 entry. Never bypass TIN lookup.
-      await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+      await page.locator('[data-benefit="payments"]').click();
       const login = page.locator('.taxpay-modal[data-public-service="login"]');
       await expect(login).toBeVisible({ timeout: 20000 });
       await login.getByRole('button', {
@@ -102,11 +102,60 @@ try {
         path: 'test-results/live-tax-head-open-' + sample.name + '.png',
         animations: 'disabled',
       });
+      const advanceRow = advance.locator('[data-head-row="121"]');
+      const info = advanceRow.getByTestId('payment-head-law-info');
+      const tooltip = page.getByTestId('payment-head-law-tooltip');
+      await info.scrollIntoViewIfNeeded();
+      if (mobile) await info.tap(); else await info.hover();
+      await expect(tooltip).toBeVisible();
+      await expect(tooltip).toHaveAttribute('data-law-crosswalk','unverified');
+      await expect(tooltip).toContainText(bn ? '১৫৪–১৫৫' : '154–155');
+      const tipBox = await tooltip.boundingBox();
+      if (!tipBox || tipBox.x < 0 || tipBox.y < 0 || tipBox.x + tipBox.width > sample.width + 1 || tipBox.y + tipBox.height > sample.height + 1) throw new Error('Legal tooltip clipped: ' + JSON.stringify(tipBox));
+      await expect(advanceRow.getByRole('checkbox')).not.toBeChecked();
+      await page.screenshot({path:'test-results/live-tax-head-law-'+sample.name+'.png',animations:'disabled'});
+      await page.keyboard.press('Escape');
+      await expect(tooltip).toHaveCount(0);
+      await expect(editor).toBeVisible();
+      console.log('PASS: deployed R08 law tooltip '+sample.name+' — verified related provision, unverified crosswalk, no selection or clipping');
       await advanceSummary.click();
+
+      // Verify newly sourced, historical and restricted information on the actual published catalogue.
+      await expect(catalogue.getByTestId('payment-head-law-info')).toHaveCount(170);
+      for (const [id, state, needle] of [
+        [56, 'reference-verified', bn ? '৯৯' : 'Section 99'],
+        [58, 'historical-only', bn ? '১ জুলাই ২০২৬' : '1 July 2026'],
+        [138, 'historical-only', bn ? '১ জুলাই ২০২২' : '1 July 2022'],
+        [152, 'historical-only', bn ? '২০২২–২৩' : '2022–23'],
+        [5, 'unverified', bn ? 'মালিকের পর্যালোচনা প্রয়োজন' : 'Owner review required'],
+        [150, 'unverified', bn ? 'মালিকের পর্যালোচনা প্রয়োজন' : 'Owner review required'],
+      ]) {
+        const row = catalogue.locator('[data-head-row="'+id+'"]');
+        const group = row.locator('xpath=ancestor::details[1]');
+        const summary = group.locator('summary');
+        if ((await group.getAttribute('open')) === null) await summary.click();
+        const button = row.getByTestId('payment-head-law-info');
+        await button.scrollIntoViewIfNeeded();
+        if (mobile) await button.tap(); else await button.focus();
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip).toHaveAttribute('data-law-status', state);
+        await expect(tooltip).toHaveAttribute('data-law-crosswalk','unverified');
+        await expect(tooltip).toContainText(needle);
+        if (id===5 || id===150) await expect(row.getByRole('checkbox')).toBeDisabled();
+        await expect(row.getByRole('checkbox')).not.toBeChecked();
+        const bounds = await tooltip.boundingBox();
+        if(!bounds || bounds.x<0 || bounds.y<0 || bounds.x+bounds.width>sample.width+1 || bounds.y+bounds.height>sample.height+1) throw Error('R08 tooltip clipped for '+id);
+        await page.keyboard.press('Escape');
+        await expect(tooltip).toHaveCount(0);
+        await summary.click();
+      }
+      console.log('PASS: deployed R08 all 170 information controls, sampled current, historical and restricted references '+sample.name);
 
       const returnGroup = catalogue.locator('[data-head-group="Tax with Return"]');
       await returnGroup.locator('summary').click();
+      await expect(returnGroup.locator('[data-head-row="125"] > label')).not.toContainText(/Section 17[34]|Can be combined with other tax heads|ধারা ১৭[৩৪]|অন্যান্য কর খাতের সঙ্গে পরিশোধ করা যায়/);
       await returnGroup.getByTestId('unified-v5-return-checkbox').check();
+      console.log('PASS: deployed R06 redundant Tax with Return text absent; checkbox retained '+sample.name);
       await expect(returnGroup.locator('.other-tax-category-trigger__selected'))
         .toContainText(bn ? '1' : '1 selected');
       const allocation = returnGroup.getByTestId('other-tax-line');

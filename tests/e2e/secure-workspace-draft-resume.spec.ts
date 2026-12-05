@@ -83,9 +83,9 @@ test('authenticated owner resumes and updates a private draft in Bengali without
   });
 
   await page.goto('/?action=secure_workspace');
-  await expect(page.getByRole('heading', { name: 'Signed-in application user' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   await setWorkspaceLanguage(page, 'bn');
-  await expect(page.getByRole('heading', { name: 'সাইন-ইন করা অ্যাপ ব্যবহারকারী' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'লগইন করা অ্যাপ ব্যবহারকারী' })).toBeVisible();
   await page.getByLabel('নির্ধারণ বছরের লেবেল (যাচাই করা হয়নি)').fill('2030-31');
   await page.getByLabel('প্রস্তাবিত পরিমাণ (৳)').fill('400.00');
   await page.getByLabel('ব্যক্তিগত নোট (ঐচ্ছিক)').fill('Synthetic unsaved draft to preserve');

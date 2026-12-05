@@ -60,7 +60,7 @@ for (const language of ['en', 'bn'] as const) {
       });
     });
 
-    await page.goto('/');
+    await page.goto('/?action=landing');
     if (language === 'bn') await setWorkspaceLanguage(page, language);
     await openTravelTaxFromBanner(page);
     const modal = page.getByRole('dialog', { name: /Travel tax|ভ্রমণ কর/ });
@@ -92,7 +92,7 @@ for (const language of ['en', 'bn'] as const) {
     // Final Preview retains a required receipt contact; payment methods belong
     // to the following Payment Channel screen, not the preview itself.
     await modal.locator('#travel-mobile').fill('01712345678');
-    await modal.getByRole('button', { name: /^(Make Payment|পেমেন্ট করুন)$/ }).click();
+    await modal.getByRole('button', { name: /^(Make payment|পেমেন্ট করুন)$/ }).click();
     await expect(modal.getByTestId('travel-payment-channel-screen')).toBeVisible();
     await modal.getByRole('button', { name: /Pay online|অনলাইনে পরিশোধ/ }).click();
     await modal.getByRole('button', { name: /Mobile banking|মোবাইল ব্যাংকিং/ }).click();
@@ -104,19 +104,12 @@ for (const language of ['en', 'bn'] as const) {
 
     const receiptPaper = modal.locator('.receipt-view__paper');
     await expect(receiptPaper).toBeVisible();
-    const receipt = modal.getByTestId('travel-family-challan');
-    await expect(receipt.locator('tbody tr')).toHaveCount(2);
-    await expect(receipt).toContainText(totalText);
-    const firstPassenger = (await receipt.locator('tbody tr').first().locator('td').first().innerText()).trim();
-    await expect(modal.getByRole('tab', { name: /Payment record certificate|পেমেন্ট রেকর্ড সনদ/ })).toBeVisible();
-    await modal.getByRole('tab', { name: /Payment record certificate|পেমেন্ট রেকর্ড সনদ/ }).click();
-
+    await expect(modal.getByRole('tablist',{name:/Payment documents|পেমেন্টের নথি/})).toHaveCount(0);
     const certificate = modal.getByTestId('payment-certificate-document');
     await expect(certificate).toBeVisible();
-    await expect(certificate).toHaveAttribute('aria-label', /Payment Certificate|পেমেন্ট সনদ/);
+    await expect(certificate).toHaveAttribute('aria-label', /Payment certificate|পেমেন্ট সনদ/);
     await expect(certificate.getByTestId('payment-certificate-reference')).toContainText('SK-PC-' + paymentId);
     await expect(certificate).toContainText(paymentId);
-    await expect(certificate).toContainText(firstPassenger);
     await expect(certificate).toContainText('FRIEND SECOND');
     await expect(certificate).toContainText('••••4321');
     await expect(certificate).toContainText('Benapole');
@@ -132,12 +125,8 @@ for (const language of ['en', 'bn'] as const) {
     await expect(certificate).not.toContainText('SIMULATED_SUCCESS');
     await expect(certificate).not.toContainText('TREASURY_SCROLLED');
     await expect(certificate).not.toContainText('SIM-TOKEN');
-    await expect(receipt).toHaveCount(0);
-    await modal.getByRole('tab', { name: /Challan details|চালানের বিবরণ/ }).click();
-    await expect(modal.getByTestId('travel-family-challan')).toBeVisible();
-    await modal.getByRole('tab', { name: /Payment record certificate|পেমেন্ট রেকর্ড সনদ/ }).click();
-    await expect(modal.getByTestId('payment-certificate-document')).toBeVisible();
-
+    await expect(modal.getByTestId('travel-family-challan')).toHaveCount(0);
+    await expect(modal.getByRole('button',{name:/View receipt|Print receipt/})).toHaveCount(0);
     const download = page.waitForEvent('download', { timeout: 20000 });
     await modal.getByRole('button', { name: /Download|ডাউনলোড/ }).click();
     const result = await download;
@@ -171,9 +160,8 @@ for (const language of ['en', 'bn'] as const) {
     await lookup.getByRole('textbox',{name:/Receipt mobile number|রসিদের মোবাইল নম্বর/})
       .fill(originalSnapshot!.receiptMobile!);
     await lookup.getByRole('button',{name:/Search records|রেকর্ড খুঁজুন/}).click();
-    await expect(lookup.getByTestId('travel-family-challan').locator('tbody tr')).toHaveCount(2);
-    await expect(lookup.getByTestId('travel-family-challan')).toContainText('FRIEND SECOND');
-    await lookup.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/}).click();
+    await expect(lookup.getByTestId('payment-certificate-line-row')).toHaveCount(2);
+    await expect(lookup.getByRole('button',{name:/View payment certificate|পেমেন্ট সনদ দেখুন/})).toHaveCount(0);
     await expect(lookup.getByTestId('payment-certificate-reference'))
       .toContainText('SK-PC-'+paymentId);
     await expect(lookup.getByTestId('payment-certificate-document'))

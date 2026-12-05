@@ -3,10 +3,10 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 
 test('already signed-in user2 pays own tax with prefilled locked account identity', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
 
   await page.goto('/?action=landing');
@@ -41,9 +41,8 @@ test('already signed-in user2 pays own tax with prefilled locked account identit
   await expect(payment.getByRole('button', { name: 'Search', exact: true })).toHaveCount(0);
   await expect(payment.getByTestId('other-tax-primary-taxpayer')).toHaveCount(0);
   await expect(payment.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);
-  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(1);
-  await expect(payment.locator('#guest-notice-ref')).toBeEditable();
-  await payment.locator('#guest-notice-ref').fill('PN-2026-000392');
+  await expect(payment.locator('.payment-identity__fields input')).toHaveCount(0);
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
 
   await payment.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   await expect(payment.locator('.taxpay-modal__step-count')).toHaveText('2/4 Steps');
@@ -53,7 +52,7 @@ test('changing from own tax to another taxpayer shows saved beneficiary lists wi
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await page.getByLabel('Password', { exact: true }).fill('user1');
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -69,7 +68,7 @@ test('changing from own tax to another taxpayer shows saved beneficiary lists wi
   await expect(payment.getByTestId('saved-beneficiary-picker').getByRole('button', {name:'Manage beneficiaries'})).toBeVisible();
   await expect(payment.locator('#guest-tin, #guest-taxpayer-name, #guest-payer-name')).toHaveCount(0);
   await expect(payment.getByRole('button',{name:'Add another taxpayer'})).toHaveCount(0);
-  await expect(payment.locator('#guest-notice-ref')).toBeEditable();
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
   await payment.locator('.taxpay-modal__back').click();
   await payment.locator('[data-payer-relationship="SELF"]').click();
   await expect(payment.locator('[data-payment-entry="TAX_WITH_RETURN"]')).toHaveAttribute('aria-pressed', 'true');
@@ -82,7 +81,7 @@ test('own Other Tax keeps the account taxpayer without saved beneficiary control
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await page.getByLabel('Password', { exact: true }).fill('user1');
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
@@ -108,10 +107,10 @@ test('standalone payment form also recognizes an existing account session', asyn
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox', { name: 'User ID' }).fill('user3');
   await page.getByLabel('Password', { exact: true }).fill('user3');
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=guest');
   await page.getByRole('radio', { name: 'My tax liability' }).check();
   await expect(page.locator('#signed-in-account-taxpayer-card')).toContainText('3333333333333');
   await expect(page.locator('#guest-tin, #guest-phone')).toHaveCount(0);
-  await expect(page.locator('#guest-notice-ref')).toBeEditable();
+  await expect(page.locator('#guest-notice-ref')).toHaveCount(0);
 });

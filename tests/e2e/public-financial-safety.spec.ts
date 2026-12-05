@@ -6,9 +6,8 @@ test('public page does not claim real payment processing or grant account roles'
  await expect(page.locator('#public-home-title')).toBeVisible();
  await expect(page.getByText('No government payments or challans are issued here.')).toHaveCount(0);
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
- if(page.viewportSize()!.width<=900) await expect(page.getByRole('button',{name:'Pay — select payment type'})).toBeVisible();
- else await expect(page.locator('.citizen-pay')).toBeHidden();
- await expect(page.locator('.public-home-header__tools .public-home-login-link--desktop')).toHaveAttribute('href','?action=taxpayer_login');
+ await expect(page.locator('[data-benefit="payments"]')).toBeVisible();
+ await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'})).toBeVisible();
  await expect(page.locator('#public-faq')).toBeHidden();
  await setWorkspaceLanguage(page,'bn');
  await expect(page.locator('#public-home-title')).toBeVisible();
@@ -35,7 +34,7 @@ test('travel tax simulation cannot be presented as a real immigration challan',a
 
 test('public mobile shared navigation keeps public information, EN/BN, and accessible controls',async({page},info)=>{
  test.skip(info.project.name==='desktop-1280','Mobile navigation only');
- await page.goto('/?action=landing');
+ await page.goto('/?action=user_guide');
  const header=page.locator('.taxpay-public-mobile-navigation .citizen-header');
  const home=header.getByRole('button',{name:'Sohojkor home'});
  await expect(home).toBeVisible();
@@ -49,7 +48,7 @@ test('public mobile shared navigation keeps public information, EN/BN, and acces
  await menu.click();
  const sheet=page.getByRole('dialog',{name:'Services & menu'});
  await expect(sheet.getByRole('button',{name:'Help'})).toBeVisible();
- await expect(sheet.getByRole('button',{name:'Sign in'})).toBeVisible();
+ await expect(sheet.getByRole('button',{name:'Login'})).toBeVisible();
  await page.keyboard.press('Escape');
  await expect(sheet).toHaveCount(0);
  await expect(menu).toBeFocused();

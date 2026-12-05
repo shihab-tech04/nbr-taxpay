@@ -35,16 +35,19 @@ import { PaymentJourneyFooter } from '../ui/PaymentJourneyFooter';
 import { TaxPayModalFooterTarget } from '../ui/TaxPayModal';
 import { parseGuestAmount, parseGuestMinorUnits, sumGuestAmounts, sumGuestMinorUnits, normalizeGuestAmountInput } from '../../services/guestAmount';
 import { paymentAmountRowColumns } from '../../services/paymentAmountLayout';
-import { resolvePaymentServiceAccess } from '../../services/paymentServiceAccessPolicy';
-import { findV11GuestNotice, type V11GuestNotice } from '../../services/v11GuestInput';
+import { findRestoredV11GuestNotice, type V11GuestNotice } from '../../services/v11GuestInput';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { AccountPaymentDraftControls } from '../ui/AccountPaymentDraftControls';
 import { deletePaymentFormDraft, isPaymentDraftService, type PaymentFormDraft, type PaymentDraftActor } from '../../services/accountPaymentFormDrafts';
 import { isOptionalReceiptEmailValid, normaliseReceiptEmail } from '../../services/receiptEmail';
 import { usePaymentAccountProfile } from '../../services/paymentAccountProfile';
+import { loadTaxpayerRegistrationProfile } from '../../services/taxpayerRegistrationProfile';
+import { loadAuthenticatedRegistrationProfile } from '../../services/authenticatedRegistrationProfile';
 import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
-import { limitChallanRemarks } from '../../services/challanRemarks';
+import { isPaymentRemarksValid, paymentRemarksLimitMessage } from '../../services/challanRemarks';
+import { PaymentRemarksField } from '../ui/PaymentRemarksField';
 import {activePreviewSession} from '../../services/previewAccountSession';
+import {demoTaxpayerFixtureForTin} from '../../data/demoTaxpayerCatalogue';
 import { getStorySessionId, persistSimulatedPayment, type StoryPaymentInput } from '../../services/simulatedPaymentStory';
 import { prepareCombinedOtherTaxPayment, saveCombinedOtherTaxRequest, loadCombinedOtherTaxRequest, clearCombinedOtherTaxRequest, fitsCombinedAllocationCapacity, MAX_COMBINED_ALLOCATIONS } from '../../services/otherTaxCombinedPayment';
 import { clearOtherTaxBatch, confirmedBatchReceipts, loadOtherTaxBatch,
@@ -56,44 +59,46 @@ import { SignedInTaxpayerCard } from './SignedInPaymentEnhancements';
 import { SuggestedAmountInfo } from '../ui/SuggestedAmountInfo';
 import { paymentAmountSuggestionFor, type SuggestedAmountGroup } from '../../services/paymentAmountSuggestions';
 import { loadBeneficiaries } from '../../services/beneficiaries';
-import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel, type IncomeTaxEntityType } from '../../services/demoIncomeTaxType';
+import { demoIncomeTaxTypeForTin, incomeTaxEntityTypeLabel, resolveUnifiedIncomeTaxType, taxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import { userIdForHostedTin } from '../../services/hostedDemoAuthorizations';
 import { isSupportedBeneficiaryTin } from '../../services/taxpayerTinValidation';
 import { normalizeRestoredWalkInPayerTin } from '../../services/walkInPayerTinDraft';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { resolvePaymentPartyIdentity } from '../../services/paymentPartyIdentity';
 import { RETURN_HEAD_ID, RETURN_YEARS, returnOnlyIssue, assertReturnDraftExclusive } from '../../services/taxWithReturnContract';
-import { V11_SOURCE_HEADS } from '../../data/v11SourceHeads';
+import { V11_SOURCE_HEADS, formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
+import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import type { DemoUserId } from '../../data/demoUsers';
 import { OtherTaxBatchComposer, otherTaxAllocationTotal, otherTaxAllocationHead, isOtherTaxHeadEligible, OTHER_TAX_YEARS, type OtherTaxTaxpayer, type OtherTaxAllocation } from './OtherTaxBatchComposer';
 
 const GUEST_COPY = {
   en: {
-    withholdingMode: 'Withholding Agent Mode', publicPortal: 'Public Guest Portal',
+    withholdingMode: 'Withholding agent mode', publicPortal: 'Public guest portal',
     sourceTaxTitle: 'Source Tax Deposit (TDS / TCS)', paymentTitle: 'Guest Income Tax Payment',
     intro: 'Enter the details to prepare your payment.',
     selectedPurpose: 'Selected purpose', underReview: 'Under review', stepOf: (step: number) => `Step ${step} of 4`,
     steps: ['Taxpayer', 'Payment details', 'Review', 'Status'],
     tinPlaceholder: 'e-TIN', tinHint: 'Enter the 12-digit taxpayer identification number.',
-    payerName: 'Payer Legal Name', payerNamePlaceholder: 'Your full name',
-    year: 'Assessment Year', zoneCircle: 'Taxes Zone & Circle', zone: 'Taxes Zone', circle: 'Taxes Circle',
+    payerName: 'Payer legal name', payerNamePlaceholder: 'Your full name',
+    year: 'Assessment year', zoneCircle: 'Taxes zone & circle', zone: 'Taxes Zone', circle: 'Taxes circle', range: 'Tax range',
     mobile: 'Mobile number (optional)', mobilePlaceholder: 'Contact number',
-    email: 'Email Address (optional)', deducteeDetails: 'Deductee (Supplier / Beneficiary) Particulars',
+    email: 'Email address (optional)', deducteeDetails: 'Deductee (supplier / beneficiary) particulars',
     deducteeTin: 'Deductee TIN', deducteeTinPlaceholder: 'Beneficiary vendor 12-digit TIN',
-    deducteeName: 'Deductee Entity Name', deducteeNamePlaceholder: 'Beneficiary supplier / contractor name',
+    deducteeName: 'Deductee entity name', deducteeNamePlaceholder: 'Beneficiary supplier / contractor name',
     legalNote: 'Withholding credits require deductee ownership and reconciliation.',
     representativeCheck: 'I am an authorized legal representative paying on behalf of this taxpayer',
-    representativeName: 'Representative Name', representativeNamePlaceholder: 'Lawyer / CA / authorized relative',
+    representativeName: 'Representative name', representativeNamePlaceholder: 'Lawyer / CA / authorized relative',
     representativeTin: 'Representative TIN', representativeTinPlaceholder: 'Representative 12-digit TIN',
-    continueHead: 'Continue to Payment Head', category: 'Payment Category',
-    selectHead: (count: number) => `Select Master Payment Head (${count} available in category)`,
+    continueHead: 'Continue to Payment Head', category: 'Payment category',
+    selectHead: (count: number) => `Select master payment head (${count} available in category)`,
     searchHead: 'Search by payment head or code…', blocked: 'Unavailable', act: 'Act', legacy: 'Legacy', note: 'Note',
-    amountBreakdown: 'Payment Amount Breakdown (৳)', taxAmount: 'Tax Amount (৳)', penalty: 'Penalty (৳)',
-    surcharge: 'Surcharge (৳)', interest: 'Interest (৳)', remarks: 'Payment Remarks / Invoice Reference (Optional)',
-    remarksPlaceholder: 'e.g. Assessment order #190 / Salary withholding month Oct 2026', total: 'Total Payable Amount:',
-    draft: 'Plan as a private draft', continueReview: 'Continue to Review', back: 'Back', backToHead: 'Back to Payment Head',
-    reviewTitle: 'Payment summary', payer: 'Payer Name', jurisdiction: 'Jurisdiction',
-    headTitle: 'Payment Head', unspecified: 'Unspecified', grandTotal: 'Total Amount (৳)',
+    amountBreakdown: 'Payment amount breakdown (৳)', taxAmount: 'Tax amount (৳)', penalty: 'Penalty (৳)',
+    surcharge: 'Surcharge (৳)', interest: 'Interest (৳)', remarks: 'Payment remarks / Invoice reference (Optional)',
+    remarksPlaceholder: 'e.g. Assessment order #190 / Salary withholding month Oct 2026', total: 'Total payable amount:',
+    draft: 'Plan as a private draft', continueReview: 'Continue to Review', back: 'Back', backToHead: 'Back to payment head',
+    reviewTitle: 'Payment summary', payer: 'Payer name', jurisdiction: 'Jurisdiction',
+    headTitle: 'Payment head', unspecified: 'Unspecified', grandTotal: 'Total amount (৳)',
     channel: 'Payment method', noFee: 'No fee', directTreasury: 'Treasury route',
     govSwitch: 'Payment gateway',
     anotherPayment: 'Start another payment',
@@ -113,7 +118,7 @@ const GUEST_COPY = {
     steps: ['করদাতা', 'পরিশোধের বিবরণ', 'পর্যালোচনা', 'অবস্থা'],
     tinPlaceholder: 'ই-টিআইএন', tinHint: '১২ সংখ্যার করদাতা শনাক্তকরণ নম্বর লিখুন।',
     payerName: 'পরিশোধকারীর নাম', payerNamePlaceholder: 'আপনার পূর্ণ নাম',
-    year: 'করবর্ষ', zoneCircle: 'কর অঞ্চল ও সার্কেল', zone: 'কর অঞ্চল', circle: 'কর সার্কেল',
+    year: 'করবর্ষ', zoneCircle: 'কর অঞ্চল ও সার্কেল', zone: 'কর অঞ্চল', circle: 'কর সার্কেল', range: 'কর রেঞ্জ',
     mobile: 'মোবাইল নম্বর (ঐচ্ছিক)', mobilePlaceholder: 'যোগাযোগ নম্বর',
     email: 'ইমেইল ঠিকানা (ঐচ্ছিক)', deducteeDetails: 'কর কর্তনগ্রহীতা (সরবরাহকারী / সুবিধাভোগী) তথ্য',
     deducteeTin: 'কর কর্তনগ্রহীতার টিআইএন', deducteeTinPlaceholder: 'সুবিধাভোগী বিক্রেতার ১২ সংখ্যার টিআইএন',
@@ -144,7 +149,7 @@ const GUEST_COPY = {
   },
 } as const;
 
-type GuestErrorField = 'payerChoice' | 'tin' | 'payerName' | 'payerTin' | 'phone' | 'email' | 'noticeReference' | 'incomeTaxType' | 'headId' | 'assessmentYear' | 'taxAmount';
+type GuestErrorField = 'payerChoice' | 'tin' | 'payerName' | 'payerTin' | 'phone' | 'email' | 'paymentRemarks' | 'incomeTaxType' | 'headId' | 'assessmentYear' | 'taxAmount';
 const ERROR_ID = 'guest-payment-error';
 
 type LifecycleStage = 'INITIATED' | 'AUTHORIZED' | 'ACS_REFERENCE_CREATED' | 'PROCESSING' | 'TREASURY_SETTLED' | 'NBR_LEDGER_POSTED' | 'CREDITED' | 'FAILED';
@@ -309,6 +314,33 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const paymentOwnerId=authenticatedUser?.id??previewAccount?.id??null;
   const activeOneTimeRecipient=paymentOwnerId&&oneTimeRecipient?.ownerId===paymentOwnerId?oneTimeRecipient:null;
   const signedInProfile = signedInAccount ? accountTaxpayer.profile : null;
+  // The signed-in preview uses the owner-bound payment identity.
+  // Optional registration contact is never inferred from an Auth login alias.
+  const lockedAccountPreview = unifiedFlow && signedInAccount;
+  const contactOwner = lockedAccountPreview && signedInProfile && step === 3 ? paymentOwnerId : null;
+  const previewContactId = !authenticatedUser && previewAccount && activePreviewSession()?.profileId === previewAccount.id
+    ? previewAccount.id : null;
+  const [accountContact, setAccountContact] = useState<{owner:string; email:string} | null>(null);
+  useEffect(() => {
+    if (!contactOwner) { setAccountContact(null); return; }
+    let active = true;
+    setAccountContact(null);
+    const read = authenticatedUser?.id
+      ? loadAuthenticatedRegistrationProfile(authenticatedUser.id)
+      : previewContactId ? loadTaxpayerRegistrationProfile(previewContactId).then(row => row?.profile ?? null)
+        : Promise.resolve(null);
+    void read.then(profile => {
+      const email = profile?.emailAddress?.trim() ?? '';
+      if (active) setAccountContact({owner:contactOwner,email:isOptionalReceiptEmailValid(email) ? email : ''});
+    }).catch(() => { if (active) setAccountContact({owner:contactOwner,email:''}); });
+    return () => { active = false; };
+  }, [contactOwner, authenticatedUser?.id, previewContactId]);
+  const accountEmail = contactOwner && accountContact?.owner === contactOwner ? accountContact.email : '';
+  const accountContactPending = Boolean(contactOwner && accountContact?.owner !== contactOwner);
+  // Previously saved receipt contact is payment-specific, not account identity.
+  // Keep it separately visible and preserve the original draft payload.
+  const restoredPaymentEmail = lockedAccountPreview && receiptEmail.trim() ? receiptEmail.trim() : '';
+  const effectiveReceiptEmail = lockedAccountPreview ? restoredPaymentEmail || accountEmail : receiptEmail;
   const ownProfile = ownAccountTax ? signedInProfile : null;
   const accountName = ownProfile ? language === 'bn' ? ownProfile.nameBn : ownProfile.nameEn : '';
   const signedInPayerName = signedInProfile ? language === 'bn' ? signedInProfile.nameBn : signedInProfile.nameEn : '';
@@ -339,7 +371,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const [verifiedReference, setVerifiedReference] = useState<V11GuestNotice | null>(null);
   const tinAttempts = useRef<number[]>([]);
   const [incomeTaxType, setIncomeTaxType] = useState<'NON_COMPANY' | 'COMPANY' | null>(null);
-  const [taxpayerEntityOverrides, setTaxpayerEntityOverrides] = useState<Record<string, IncomeTaxEntityType>>({});
   const [unifiedReturnSelectionNotice, setUnifiedReturnSelectionNotice] = useState('');
   // Park the alternative Other Tax allocations while Return is active. They are
   // not part of the exclusive Return payload and can be restored on switching back.
@@ -371,8 +402,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   ];
   const batchTaxpayers: OtherTaxTaxpayer[] = forSelf === false && oneTimeTaxpayer
     ? [...savedBatchTaxpayers, oneTimeTaxpayer] : savedBatchTaxpayers;
-  const entityTypeForTin = (value: string): IncomeTaxEntityType | null =>
-    taxpayerEntityOverrides[value] ?? demoIncomeTaxTypeForTin(value);
+  const entityTypeForTin = demoIncomeTaxTypeForTin;
   // A confirmed one-time recipient may occupy the primary slot when no saved
   // beneficiary was selected. Never silently save or duplicate that recipient.
   const primaryOneTimeRecipient: OtherTaxTaxpayer | null =
@@ -426,11 +456,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (forSelf === false && !signedInAccount && effectivePayerName.trim().length < 2) return false;
     if (otherBatch && forSelf === false && !signedInAccount && walkInPayerTin &&
       (!(unifiedFlow ? /^\d{12,13}$/ : /^\d{12}$/).test(walkInPayerTin) || !confirmedWalkInPayer)) return false;
-    const reference = noticeReference.trim();
-    if (reference && /^\d{12}$/.test(taxpayerTin) && !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection) {
-      const matched = findV11GuestNotice(taxpayerTin, reference);
-      if (!matched || matched.category !== category) return false;
-    }
     }
     return true;
   })();
@@ -471,7 +496,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const batchRecoveryChecked = useRef(false);
   const [batchRecoveryError, setBatchRecoveryError] = useState(false);
   const [showReceiptDetails, setShowReceiptDetails] = useState(false);
-  const [receiptDocument, setReceiptDocument] = useState<'receipt' | 'certificate'>('receipt');
   const [selectedWalkInReceipt, setSelectedWalkInReceipt] = useState<ChallanReceipt | null>(null);
   const [skipPostPaymentLogin, setSkipPostPaymentLogin] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -484,7 +508,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   // gateway status and payment authorizations must be re-established on resume.
   const snapshotAccountDraft = (): Record<string, unknown> => ({
     schemaVersion: 1, category, step: Math.min(step, 2),
-    ...(unifiedAccountSelection ? {unifiedFlowVersion:5, taxpayerEntityOverrides} : {}),
+    ...(unifiedAccountSelection ? {unifiedFlowVersion:5} : {}),
     forSelf, tin, payerName, walkInPayerTin, otherTaxpayerName, additionalTaxpayers, oneTimeTaxpayer,
     otherTaxLines, phone, receiptEmail, assessmentYear, noticeReference, paymentRemarks,
     incomeTaxType, selectedHeadIds, amountInputs, sourcePaymentId, sourceAllocationIds,
@@ -506,7 +530,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (saved.forSelf !== null && typeof saved.forSelf !== 'boolean')
       throw new Error('Saved payer relationship is invalid.');
     setForSelf(saved.forSelf === null ? null : saved.forSelf as boolean);
-    setTin(stringField('tin')); setPayerName(stringField('payerName'));
+    const restoredTin = stringField('tin');
+    setTin(restoredTin); setPayerName(stringField('payerName'));
     // Drafts and Pay Again may re-enter through a legacy modal even when saved
     // in the 13-digit parallel journey. Preserve the full stored identifier;
     // each journey still enforces its own payer lookup/validation on submission.
@@ -514,10 +539,18 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     setWalkInPayerLookup(null); setWalkInPayerConfirmed(false); setWalkInPayerSearchedTin('');
     setOtherTaxpayerName(stringField('otherTaxpayerName')); setPhone(stringField('phone'));
     setReceiptEmail(stringField('receiptEmail')); setAssessmentYear(stringField('assessmentYear') || (initialReuse ? '' : '2026-27'));
+    // Preserve the original draft data; a hidden obsolete field must never block payment.
     setNoticeReference(stringField('noticeReference'));
+    setVerifiedReference(null);
     setPaymentRemarks(stringField('paymentRemarks'));
-    setIncomeTaxType(saved.incomeTaxType === 'COMPANY' || saved.incomeTaxType === 'NON_COMPANY'
-      ? saved.incomeTaxType : null);
+    const savedIncomeTaxType = saved.incomeTaxType === 'COMPANY' || saved.incomeTaxType === 'NON_COMPANY'
+      ? saved.incomeTaxType : null;
+    const restoredClassificationTin = saved.forSelf === true && ownProfile?.tin
+      ? ownProfile.tin
+      : restoredTin;
+    setIncomeTaxType(unifiedFlow
+      ? resolveUnifiedIncomeTaxType(restoredClassificationTin, entityTypeForTin, savedIncomeTaxType)
+      : savedIncomeTaxType);
     const heads = Array.isArray(saved.selectedHeadIds)
       ? saved.selectedHeadIds.filter((id): id is number => typeof id === 'number' && Number.isSafeInteger(id)) : [];
     setSelectedHeadIds(heads);
@@ -564,10 +597,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       if (savedOneTime && typeof savedOneTime.tin === 'string' && typeof savedOneTime.name === 'string' && typeof savedOneTime.id === 'string') {
         setAdditionalTaxpayers(previous => previous.some(p=>p.tin===savedOneTime.tin) ? previous : [...previous,{tin:savedOneTime.tin!,name:savedOneTime.name!,id:savedOneTime.id!}]);
       }
-    }
-    if (unifiedAccountSelection) {
-      const overrides=saved.taxpayerEntityOverrides;
-      setTaxpayerEntityOverrides(overrides && typeof overrides==='object' && !Array.isArray(overrides) ? Object.fromEntries(Object.entries(overrides).filter(([key,value])=>/^\d{12,13}$/.test(key)&&(value==='COMPANY'||value==='NON_COMPANY'))) as Record<string,IncomeTaxEntityType> : {});
     }
     setStep(unifiedAccountSelection ? 1 : saved.step === 2 ? 2 : 1);
   };
@@ -706,8 +735,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   }, [embedded, onStageChange, step]);
   useEffect(() => {
     if (embedded && step === 4) onResultViewChange?.(
-      !showReceiptDetails ? 'result' : receiptDocument);
-  }, [embedded, onResultViewChange, step, showReceiptDetails, receiptDocument]);
+      !showReceiptDetails ? 'result' : 'certificate');
+  }, [embedded, onResultViewChange, step, showReceiptDetails]);
 
   // The action is in a persistent footer; direct attention to the invalid input,
   // even when the user has scrolled well past it.
@@ -715,7 +744,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (!errorField || !errorMessage) return;
     const id: Record<GuestErrorField, string> = {
       payerChoice: 'guest-payer-self', tin: invalidBatchTaxpayerId && invalidBatchTaxpayerId !== 'primary' ? `other-tax-tin-${invalidBatchTaxpayerId}` : 'guest-tin', payerName: 'guest-payer-name', payerTin: 'guest-payer-tin', phone: 'guest-phone', email: 'guest-receipt-email',
-      noticeReference: 'guest-notice-ref', incomeTaxType: 'guest-income-type-NON_COMPANY',
+      paymentRemarks: 'guest-payment-remarks', incomeTaxType: 'guest-income-type-NON_COMPANY',
       headId: 'guest-head-static', assessmentYear: 'guest-assessment-year', taxAmount: errorHeadId && selectedHeadIds.length > 0 && selectedHeadIds[0] !== errorHeadId ? `guest-tax-amount-${errorHeadId}` : 'guest-tax-amount'
     };
     const control = document.getElementById(id[errorField]) ||
@@ -829,10 +858,24 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     ? otherTaxLines.map(line => line.amount)
     : selectedHeads.map(head => amountRawForHead(head.id)));
   const storyAmountSupported = storyAmountMinor !== null && storyAmountMinor > 0n && storyAmountMinor <= MAX_STORY_AMOUNT_MINOR;
-  const requiresNBRReference = resolvePaymentServiceAccess(category, 'MAKE_PAYMENT').requiresNBRReference;
+  const previewHeadLabel = (head: typeof V11_PAYMENT_OPTIONS[number] | undefined): string => {
+    if (!head) return '—';
+    const name = head.id === RETURN_HEAD_ID ? (language === 'bn' ? 'রিটার্নসহ কর' : 'Tax with Return') : (language === 'bn' ? head.nameBn : head.nameEn);
+    return `${formatSourceHeadSection(head.economicCode, 'source-section')} — ${name}`;
+  };
+  const previewJurisdiction = (tin: string) => {
+    const profile = signedInProfile?.tin === tin ? signedInProfile : null;
+    const fixture = profile ? null : demoTaxpayerFixtureForTin(tin);
+    const unavailable = language === 'bn' ? 'পাওয়া যায়নি' : 'Not available';
+    return {
+      zone: profile?.taxZone || fixture?.jurisdiction.taxZone || unavailable,
+      circle: profile?.taxCircle || fixture?.jurisdiction.taxCircle || unavailable,
+      range: profile?.taxRange || fixture?.jurisdiction.taxRange || unavailable,
+    };
+  };
   const otherTaxSummaryLineLabel = (line: OtherTaxAllocation, head = otherTaxAllocationHead(line.headId)): string => {
-    const name = language === 'bn' ? head?.nameBn : head?.nameEn;
-    if (!unifiedFlow) return `${head?.economicCode || ''} — ${name}`;
+    const name = previewHeadLabel(head);
+    if (!unifiedFlow) return name;
     const person = batchTaxpayers.find(taxpayer => taxpayer.id === line.taxpayerId);
     const entityType = person ? entityTypeForTin(person.tin) : null;
     if (entityType !== 'COMPANY') return name || '';
@@ -897,20 +940,12 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     })} /> : <PaymentLiveSummary language={language} hideService={embedded} compactTaxpayerView={unifiedFlow}
     category={language === 'bn' ? CATEGORY_LABELS[category]?.bn : CATEGORY_LABELS[category]?.en}
     categoryCode={category} tin={taxpayerTin} year={assessmentYear}
-    head={category === 'TAX_WITH_RETURN'
-      // The legacy v11 "74" is a historical label, not the current-law section.
-      // Applicability cannot be inferred from assessment year alone: on-time §173, late §174.
-      ? (language === 'bn'
-        ? 'রিটার্নসহ কর — সময়মতো দাখিল: ধারা ১৭৩; বিলম্বিত দাখিল: ধারা ১৭৪'
-        : 'Tax with Return — Section 173 (on-time) / 174 (late filing)')
-      : selectedHeads.length === 1
-        ? `${selectedHead?.economicCode} — ${language === 'bn' ? selectedHead?.nameBn : selectedHead?.nameEn}`
-        : undefined}
+    head={selectedHeads.length === 1 ? previewHeadLabel(selectedHead) : undefined}
     amount={summedAmount}
     breakdown={step >= 3 ? [
-      ...(selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: `${head.economicCode} — ${language === 'bn' ? head.nameBn : head.nameEn}`, value: parseGuestAmount(amountRawForHead(head.id)) })) : [{ label: language === 'bn' ? 'পরিশোধের পরিমাণ' : 'Payment amount', value: totalAmount }]),
+      ...(selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: previewHeadLabel(head), value: parseGuestAmount(amountRawForHead(head.id)) })) : [{ label: language === 'bn' ? 'পরিশোধের পরিমাণ' : 'Payment amount', value: totalAmount }]),
       { label: language === 'bn' ? 'সার্ভিস চার্জ' : 'Service charge', value: 0 }
-    ] : selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: `${head.economicCode} — ${language === 'bn' ? head.nameBn : head.nameEn}`, value: parseGuestAmount(amountRawForHead(head.id)) })) : undefined} />;
+    ] : selectedHeads.length > 1 ? selectedHeads.map(head => ({ label: previewHeadLabel(head), value: parseGuestAmount(amountRawForHead(head.id)) })) : undefined} />;
   const inlinePaymentCalculation = embedded && mobilePaymentFooter && (!unifiedFlow || step === 2) ? null : paymentCalculation;
   const mobileSummaryTotal = otherBatch
     ? (step === 1 ? (unifiedFlow ? 0 : null) : unifiedFlow ? v5EnteredAmountTotal : batchAmount)
@@ -922,10 +957,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         : sampleTaxpayer ? <TaxpayerTinSearchResultCard key={taxpayerTin} language={language}
             tin={taxpayerTin} name={language === 'bn' ? sampleTaxpayer.nameBn : sampleTaxpayer.nameEn}
             testId="searched-taxpayer-card"
-            classification={entityTypeForTin(taxpayerTin) === 'COMPANY'
-              ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-              : entityTypeForTin(taxpayerTin) === 'NON_COMPANY'
-                ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+            classification={taxpayerCardClassificationLabel(entityTypeForTin(taxpayerTin), language)}
           />
         : <p>{language === 'bn' ? 'টিআইএন তথ্য পাওয়া যায়নি।' : 'TIN information not found.'}</p>}
     </div>
@@ -970,6 +1002,10 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     setAdditionalTaxpayers(next.slice(1));
     setOneTimeTaxpayer(null);
     if(activeOneTimeRecipient&&!next.some(p=>p.tin===activeOneTimeRecipient.tin))setOneTimeRecipient(null);
+    if(unifiedFlow&&category==='TAX_WITH_RETURN'){
+      const nextPrimaryTin=self?ownTin:next[0]?.tin??'';
+      setIncomeTaxType(resolveUnifiedIncomeTaxType(nextPrimaryTin,entityTypeForTin));
+    }
     setOtherTaxLines(remap);setUnifiedOtherTaxParkedLines(remap);setConfirmedOtherTaxTins({});
     clearValidationError();
   };
@@ -1013,7 +1049,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     }
     if (otherBatch) {
       if (unifiedFlow && batchTaxpayers.some(person => !entityTypeForTin(person.tin))) {
-        setValidationError(language === 'bn' ? 'প্রত্যেক করদাতার আয়করের ধরন নির্বাচন করুন।' : 'Select an income tax type for each taxpayer.', 'incomeTaxType');
+        setValidationError(language === 'bn' ? 'এক বা একাধিক করদাতার ধরন যাচাই করা যায়নি। এগোতে তাঁদের সরান।' : 'One or more taxpayer types are unverified. Remove those taxpayers to continue.', 'incomeTaxType');
         return false;
       }
       const seenTins = new Set<string>();
@@ -1068,19 +1104,12 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       setValidationError(language === 'bn' ? 'সঠিক ইমেইল ঠিকানা দিন অথবা খালি রাখুন।' : 'Enter a valid email address or leave it blank.', 'email');
       return false;
     }
-    // Preserve the existing optional sample-reference behavior for the older
-    // 12-digit v11 fixture tests. New 13-digit simulated payer profiles do not
-    // require a reference lookup or an authenticated account.
-    const reference = noticeReference.trim();
-    const shouldMatchSample = !!reference && /^\d{12}$/.test(taxpayerTin) && !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection;
-    const matched = shouldMatchSample ? findV11GuestNotice(taxpayerTin, reference) : null;
-    if (shouldMatchSample && (!matched || matched.category !== category)) {
-      setValidationError(language === 'bn' ? 'এই তথ্য নিশ্চিত করা যায়নি। টিআইএন ও রেফারেন্স মিলিয়ে দেখুন।' : 'We could not confirm these details. Check the TIN and reference.', 'noticeReference');
-      return false;
-    }
+    // Only recover a pre-existing, exactly matched legacy sample reference.
+    // New payments need no notice input and unmatched archived text cannot gate entry.
+    const matched = !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection
+      ? findRestoredV11GuestNotice(taxpayerTin, noticeReference, category) : null;
     setVerifiedReference(matched);
     if (matched) {
-      setNoticeReference(matched.reference);
       setAssessmentYear(matched.assessmentYear);
       setSelectedHeadIds(matched.defaultHeadId ? [matched.defaultHeadId] : []);
       setAmountInputs({});
@@ -1149,10 +1178,23 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         setBeneficiaryChecking(false);
       }
     }
+    // Recompute automatic entity type from the currently selected TIN so switching
+    // taxpayers or resuming a stale draft never carries over an outdated classification.
+    if (unifiedFlow && category === 'TAX_WITH_RETURN') {
+      const resolvedType = resolveUnifiedIncomeTaxType(taxpayerTin, entityTypeForTin, incomeTaxType);
+      if (resolvedType !== incomeTaxType) setIncomeTaxType(resolvedType);
+    }
     setStep(2);
   };
 
+  const validatePaymentRemarks = (): boolean => {
+    if (isPaymentRemarksValid(paymentRemarks)) return true;
+    setValidationError(paymentRemarksLimitMessage(language), 'paymentRemarks');
+    return false;
+  };
+
   const handleStep2Next = () => {
+    if (!unifiedFlow && !validatePaymentRemarks()) return;
     if (blockInvalidReturn()) return;
     if (otherBatch) {
       const invalid = otherTaxLines.find(line =>
@@ -1204,7 +1246,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     }
     if (!amountsValid) {
       const firstInvalid = selectedHeads.find(head => parseGuestAmount(amountInputs[head.id] || '') === null);
-      setValidationError(firstInvalid ? `${copy.positiveAmount} ${firstInvalid.economicCode} — ${language === 'bn' ? firstInvalid.nameBn : firstInvalid.nameEn}` : (language === 'bn' ? 'মোট পরিমাণ অনেক বেশি।' : 'The combined payment amount is too large.'), 'taxAmount', firstInvalid?.id);
+      setValidationError(firstInvalid ? `${copy.positiveAmount} ${formatSourceHeadSection(firstInvalid.economicCode, 'source-section')} — ${language === 'bn' ? firstInvalid.nameBn : firstInvalid.nameEn}` : (language === 'bn' ? 'মোট পরিমাণ অনেক বেশি।' : 'The combined payment amount is too large.'), 'taxAmount', firstInvalid?.id);
       return;
     }
     clearValidationError();
@@ -1241,18 +1283,19 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       if (createdReceipt?.paymentTransactionId !== confirmed.id) addPaymentReceipt(settledReceipt);
       setAttemptReceipt(settledReceipt);
       setCreatedReceipt(settledReceipt);
-      setOfficeMirrorPending(!confirmed.mirrored);
+      const officeSyncPending=!confirmed.mirrored&&confirmed.officeSyncStatus!=='DISABLED';
+      setOfficeMirrorPending(officeSyncPending);
       if (confirmed.mirrored) setPaymentStorageWarning(false);
       pendingConfirmationRetryable.current = false;
       setPaymentValidationBlocked(false);
-      setErrorMessage(confirmed.mirrored ? '' : language === 'bn'
+      setErrorMessage(!officeSyncPending ? '' : language === 'bn'
         ? 'অফিস সমন্বয় এখনো অপেক্ষমাণ। একই অনুরোধ দিয়ে আবার চেষ্টা করুন।'
         : 'Office synchronization is still pending. Retry the same request.');
       setPaymentPhase('settled');
       // Keep the original idempotency key while Office's durable retry queue
       // is pending, so a manual retry never creates a second simulation.
-      pendingStoryRef.current = confirmed.mirrored ? null : pending;
-      if (confirmed.mirrored && pending.payload.details.combinedPayment === true) {
+      pendingStoryRef.current = officeSyncPending ? pending : null;
+      if (!officeSyncPending && pending.payload.details.combinedPayment === true) {
         try { clearCombinedOtherTaxRequest(getStorySessionId()); } catch { /* confirmed SQL record remains authoritative */ }
       }
     } catch (error) {
@@ -1376,6 +1419,12 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   };
 
   const validateFinalPayerDetails = (): boolean => {
+    if (!validatePaymentRemarks() || accountContactPending) return false;
+    if (lockedAccountPreview && !signedInProfile) {
+      setValidationError(language === 'bn' ? 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি।' : 'Linked taxpayer profile is unavailable.', 'tin');
+      setStep(1);
+      return false;
+    }
     if (!/^01\d{9}$/.test(receiptPhone)) {
       setValidationError(language === 'bn'
         ? 'রসিদের জন্য ১১ সংখ্যার মোবাইল নম্বর দিন।'
@@ -1386,7 +1435,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       setValidationError(copy.requiredPayer, 'payerName');
       return false;
     }
-    if (!isOptionalReceiptEmailValid(receiptEmail)) {
+    if (!isOptionalReceiptEmailValid(effectiveReceiptEmail)) {
       setValidationError(language === 'bn' ? 'সঠিক ইমেইল ঠিকানা দিন অথবা খালি রাখুন।'
         : 'Enter a valid email address or leave it blank.', 'email');
       return false;
@@ -1397,16 +1446,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         ? 'পরিশোধকারীর টিআইএন খুঁজে নিশ্চিত করুন, অথবা খালি রাখুন।'
         : 'Search and confirm the payer TIN, or leave it blank.', 'payerTin');
       return false;
-    }
-    const ref = noticeReference.trim();
-    if (ref && /^\d{12}$/.test(taxpayerTin) && !isWithholdingMode && !ownAccountTax && !signedInBeneficiarySelection) {
-      const matched = findV11GuestNotice(taxpayerTin, ref);
-      if (!matched || matched.category !== category) {
-        setValidationError(language === 'bn'
-          ? 'টিআইএন ও পেমেন্ট রেফারেন্স মিলিয়ে দেখুন।'
-          : 'Check the taxpayer TIN and payment reference.', 'noticeReference');
-        return false;
-      }
     }
     clearValidationError();
     return true;
@@ -1420,6 +1459,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       setStep(1);
       return;
     }
+    if (!unifiedFlow && !validatePaymentRemarks()) { setStep(2); return; }
     if (unifiedFlow && !validateFinalPayerDetails()) { setUnifiedCheckout(false); onCheckoutChange?.(false); return; }
     if (blockInvalidReturn()) { setUnifiedCheckout(false); onCheckoutChange?.(false); setStep(exclusiveReturnIssue === 'year' ? 2 : 1); return; }
     if (batchRecoveryError || isProcessing || !acknowledged || !paymentChannel || !paymentMethod ||
@@ -1439,6 +1479,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       const attemptId = crypto.randomUUID();
       const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
 
+      const paymentNoticeReference = verifiedReference?.tin === taxpayerTin && verifiedReference.category === category
+        ? verifiedReference.reference : '';
       const lineItems: PaymentLineItem[] = otherBatch ? otherTaxLines.map(line => {
         const head = line.headId === RETURN_HEAD_ID && unifiedFlow
           ? V11_PAYMENT_OPTIONS.find(option => option.id === RETURN_HEAD_ID)
@@ -1465,7 +1507,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           surchargeAmount: 0,
           interestAmount: 0,
           totalAmount: amount,
-          note: [noticeReference && `NBR reference: ${noticeReference.trim()}`, !isWithholdingMode && `Income tax type: ${incomeTaxType}`].filter(Boolean).join(' · ') || undefined
+          note: [paymentNoticeReference && `NBR reference: ${paymentNoticeReference}`, !isWithholdingMode && `Income tax type: ${incomeTaxType}`].filter(Boolean).join(' · ') || undefined
         };
       });
 
@@ -1495,8 +1537,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         taxpayerTin,
         taxpayerName: paymentParty.taxpayerName,
         receiptMobile: receiptPhone,
-        receiptEmail: normaliseReceiptEmail(receiptEmail),
-        noticeReference: noticeReference.trim() || undefined,
+        receiptEmail: normaliseReceiptEmail(effectiveReceiptEmail),
+        noticeReference: paymentNoticeReference || undefined,
         paymentRemarks: paymentRemarks || undefined,
         isRepresentativePayment: forSelf !== true,
         representativeTin: undefined,
@@ -1536,8 +1578,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
             ...(newReceipt.taxpayerName ? { taxpayerName: newReceipt.taxpayerName } : {}),
             taxZone, taxCircle,
             receiptMobile: receiptPhone,
-            receiptEmail: normaliseReceiptEmail(receiptEmail),
-            noticeReference,
+            receiptEmail: normaliseReceiptEmail(effectiveReceiptEmail),
+            noticeReference: paymentNoticeReference,
             ...(newReceipt.paymentRemarks ? { paymentRemarks: newReceipt.paymentRemarks } : {}),
             ...(newReceipt.paymentRemarks ? { challanRemarks: newReceipt.paymentRemarks } : {}),
             incomeTaxType,
@@ -1640,8 +1682,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     const back = () => {
       if (step === 4) {
         if (!showReceiptDetails) return;
-        if (receiptDocument === 'certificate') setReceiptDocument('receipt');
-        else setShowReceiptDetails(false);
+        setShowReceiptDetails(false);
         return;
       }
       if (isProcessing) return;
@@ -1653,7 +1694,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     registerHeaderBack(back);
     return () => registerHeaderBack(null);
   }, [unifiedFlow, registerHeaderBack, step, unifiedCheckout, isProcessing,
-      showReceiptDetails, receiptDocument, onBackToService, onCheckoutChange, clearValidationError]);
+      showReceiptDetails, onBackToService, onCheckoutChange, clearValidationError]);
 
   const retryPayment = () => {
     if (paymentPhase === 'failed' && batchAttemptRef.current?.phase === 'READY') {
@@ -1752,25 +1793,24 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (showReceiptDetails && createdReceipt) return (
       <div lang={language} className={`payment-receipt-details ${embedded ? 'payment-flow-embedded payment-flow-embedded--receipt' : ''}`}>
         <ReceiptView receipt={selectedWalkInReceipt ?? createdReceipt} embedded={embedded}
-          onBack={() => { setReceiptDocument('receipt'); setShowReceiptDetails(false); }}
-          compactWalkInLayout={embedded} activeDocument={receiptDocument}
-          onDocumentChange={setReceiptDocument}
+          onBack={() => setShowReceiptDetails(false)}
+          compactWalkInLayout={embedded}
           postReceiptInvitation={!unifiedFlow && embedded && completed && !officeMirrorPending && !signedInAccount && !skipPostPaymentLogin
-            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক সাইন ইন' : 'Optional sign in'}>
+            ? <aside className="walkin-postpayment-login no-print" data-testid="walkin-postpayment-login" aria-label={language === 'bn' ? 'ঐচ্ছিক লগইন' : 'Optional login'}>
                 <div className="walkin-postpayment-login__copy">
                   <strong>{language === 'bn' ? 'আপনার পেমেন্ট রেকর্ড পরে দেখতে চান?' : 'Want easier access to your payment history?'}</strong>
                   <p>{language === 'bn'
-                    ? 'সাইন ইন করে পেমেন্টের ইতিহাস, সংরক্ষিত চালান, উপলব্ধ রসিদ ও আগের রেকর্ড দেখতে পারবেন। এই ওয়াক-ইন রসিদ স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।'
-                    : 'Sign in to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
+                    ? 'লগইন করে পেমেন্টের ইতিহাস, সংরক্ষিত চালান, উপলব্ধ রসিদ ও আগের রেকর্ড দেখতে পারবেন। এই ওয়াক-ইন রসিদ স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।'
+                    : 'Login to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
                 </div>
                 <div className="walkin-postpayment-login__actions">
                   <button type="button" className="walkin-postpayment-login__signin"
                     onClick={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}>
-                    {language === 'bn' ? 'সাইন ইন' : 'Sign in'} <ArrowRight size={16} aria-hidden="true" />
+                    {language === 'bn' ? 'লগইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                   <button type="button" className="walkin-postpayment-login__skip"
                     onClick={() => setSkipPostPaymentLogin(true)}>
-                    {language === 'bn' ? 'সাইন ইন ছাড়াই চালিয়ে যান' : 'Continue without signing in'}
+                    {language === 'bn' ? 'লগইন ছাড়াই চালিয়ে যান' : 'Continue without login'}
                   </button>
                 </div>
               </aside> : undefined}
@@ -1827,9 +1867,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   <p className="text-sm">{itemReceipt ? (language === 'bn' ? 'রেকর্ড সংরক্ষিত' : 'Record saved') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}</p>
                   {itemReceipt && <button type="button" className="payment-lifecycle__secondary mt-2 inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary"
                     aria-label={language === 'bn' ? `${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameBn || head?.nameEn}, ${item.receipt.assessmentYear}-এর রসিদ দেখুন`
-                      : `View receipt for ${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameEn}, ${item.receipt.assessmentYear}`}
+                      : `View payment certificate for ${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameEn}, ${item.receipt.assessmentYear}`}
                     onClick={() => { setCreatedReceipt(itemReceipt); setShowReceiptDetails(true); }}>
-                    {language === 'bn' ? 'রসিদ দেখুন' : 'View receipt'}
+                    {language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate'}
                   </button>}
                 </li>;
               })}
@@ -1859,7 +1899,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               const pending=pendingStoryRef.current;
               if(pending){setIsProcessing(true);void confirmSimulatedPayment(pending.receipt);}
             }}>{language === 'bn' ? 'অফিস সমন্বয় আবার চেষ্টা' : 'Retry Office synchronization'}</button>}
-            {completed && !embedded && (batchAttempt ? <button type="button" className="payment-lifecycle__primary" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment}</button> : <button type="button" className="payment-lifecycle__primary" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'রসিদের বিবরণ দেখুন' : 'View receipt details'} <ArrowRight size={17} /></button>)}
+            {completed && !embedded && (batchAttempt ? <button type="button" className="payment-lifecycle__primary" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment}</button> : <button type="button" className="payment-lifecycle__primary" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate'} <ArrowRight size={17} /></button>)}
           </div>
           {unifiedFlow && embedded && completed && !signedInAccount && createdReceipt && (
             <WalkInChallanAction language={language} onOpen={() => { setSelectedWalkInReceipt(createdReceipt); setShowReceiptDetails(true); }}>
@@ -1878,7 +1918,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         {embedded && modalFooterTarget && createPortal(
           <PaymentJourneyFooter className="payment-flow-embedded__footer-actions"
             next={<>
-              {completed && !(unifiedFlow && !signedInAccount) && (batchAttempt ? <button type="button" className="tax-service-choice__continue" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment} <ArrowRight size={17} /></button> : <button type="button" className="tax-service-choice__continue" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'রসিদের বিবরণ' : 'Receipt details'} <ArrowRight size={17} /></button>)}
+              {completed && !(unifiedFlow && !signedInAccount) && (batchAttempt ? <button type="button" className="tax-service-choice__continue" onClick={startAnotherBatch} disabled={officeMirrorPending}>{copy.anotherPayment} <ArrowRight size={17} /></button> : <button type="button" className="tax-service-choice__continue" onClick={() => setShowReceiptDetails(true)}>{language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment certificate'} <ArrowRight size={17} /></button>)}
               {bankPending && <button type="button" className="tax-service-choice__continue" onClick={simulateBankSettlement}>{language === 'bn' ? 'ব্যাংক পরিশোধের ধাপে যান' : 'Continue bank payment'} <ArrowRight size={17} /></button>}
               {declined && <button type="button" className="tax-service-choice__continue" onClick={retryPayment} disabled={isProcessing}>{batchAttempt ? (language === 'bn' ? 'অপেক্ষমাণ রেকর্ডে আবার চেষ্টা' : 'Retry pending records') : syncPending ? (language === 'bn' ? 'পেমেন্ট নিশ্চিতকরণ আবার চেষ্টা' : 'Retry payment confirmation') : paymentValidationBlocked ? (batchAttemptRef.current ? (language === 'bn' ? 'তালিকা সংশোধন করে আবার চেষ্টা করুন' : 'Retry after updating the saved list') : (language === 'bn' ? 'পেমেন্টের তথ্য দেখুন' : 'Review payment details')) : (language === 'bn' ? 'অন্য পদ্ধতিতে চেষ্টা' : 'Try another method')} <ArrowRight size={17} /></button>}
             </>} />, modalFooterTarget
@@ -1888,7 +1928,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   }
 
   const receiptEmailControl = (
-    <div className={forSelf === true ? 'payment-identity__email-field--full' : undefined}>
+    <div className="payment-identity__email-field--full">
       <label htmlFor="guest-receipt-email" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'ইমেইল ঠিকানা (ঐচ্ছিক)' : 'Email address (optional)'}</label>
       <input id="guest-receipt-email" type="email" inputMode="email" autoComplete="email"
         placeholder="name@example.com" maxLength={254} value={receiptEmail}
@@ -1903,9 +1943,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   // The same validated fields render in the original Step 1 or, for the
   // consolidated Home journey, in Step 3. No duplicate payer implementation.
   const payerReceiptFields = (<>
-              {(!ownAccountTax || !isWithholdingMode) && <div className={`payment-identity__receipt-row${ownAccountTax ? " payment-identity__receipt-row--account" : ""}`}>
+              {(!ownAccountTax || (!isWithholdingMode && !signedInProfile?.receiptMobile)) && <div className={`payment-identity__receipt-row${ownAccountTax ? " payment-identity__receipt-row--account" : ""}`}>
               {forSelf === false && !signedInAccount && <div>
-                <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{otherBatch ? (language === 'bn' ? 'আপনার নাম (পরিশোধকারী)' : 'Your name (payer)') : (language === 'bn' ? 'আপনার নাম (পরিশোধকারী)' : 'Your name (payer)')} *</label>
+                <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator name'} *</label>
                 <input
                   id="guest-payer-name"
                   type="text"
@@ -1922,8 +1962,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               </div>}
 
 
-                {(!signedInAccount || !signedInProfile?.receiptMobile) && <div>
-                <label htmlFor="guest-phone" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'রসিদের জন্য মোবাইল নম্বর' : 'Mobile number for receipt'} *</label>
+                {(!signedInAccount || !signedInProfile?.receiptMobile) && <div className={forSelf === true || signedInAccount ? 'col-span-full' : undefined}>
+                <label htmlFor="guest-phone" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'পেমেন্ট সার্টিফিকেটের জন্য মোবাইল নম্বর' : 'Mobile number for certificate'} *</label>
                 <input
                   id="guest-phone"
                   type="tel"
@@ -1942,13 +1982,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
 
 
               {!ownAccountTax && forSelf !== true && receiptEmailControl}
-              {!isWithholdingMode && <div>
-                <label htmlFor="guest-notice-ref" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'NBR নোটিশ বা পেমেন্ট রেফারেন্স' : 'NBR notice or payment reference'} {requiresNBRReference ? '*' : (language === 'bn' ? '(ঐচ্ছিক)' : '(optional)')}</label>
-                <input id="guest-notice-ref" type="text" value={noticeReference} onChange={event => { clearReferenceSelection(); setNoticeReference(event.target.value); }} required={requiresNBRReference}
-                  aria-invalid={isFieldInvalid('noticeReference') || undefined} aria-describedby={errorDescription('noticeReference')}
-                  placeholder="PN-2026-000392" className="min-h-11 w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
-                {fieldError('noticeReference')}
-                </div>}
               {!ownAccountTax && forSelf === true && receiptEmailControl}
               </div>}
               {otherBatch && forSelf === false && !signedInAccount && <div data-testid="walkin-payer-tin">
@@ -1958,8 +1991,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   tin={walkInPayerTin}
                   name={walkInPayerLookup?.tin === walkInPayerTin
                     ? (language === 'bn' ? walkInPayerLookup.nameBn : walkInPayerLookup.nameEn) : ''}
-                  tinLabel={language === 'bn' ? 'পরিশোধকারীর নিজের টিআইএন (ঐচ্ছিক)' : 'Payer TIN (optional)'}
-                  nameLabel={language === 'bn' ? 'মিলে যাওয়া পরিশোধকারীর নাম' : 'Matched payer name'}
+                  tinLabel={language === 'bn' ? 'সহায়তাকারীর টিআইএন (ঐচ্ছিক)' : 'Facilitator TIN (optional)'}
+                  nameLabel={language === 'bn' ? 'মিলে যাওয়া সহায়তাকারীর নাম' : 'Matched facilitator name'}
                   hideNameField={unifiedFlow || walkInPayerLookup?.tin === walkInPayerTin}
                   omitNameField={unifiedFlow}
                   searchLabel={language === 'bn' ? 'পরিশোধকারীর টিআইএন খুঁজুন' : 'Search payer TIN'}
@@ -1991,13 +2024,10 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   error={fieldError('payerTin')}
                 />
                 {walkInPayerLookup?.tin === walkInPayerTin && <TaxpayerTinSearchResultCard
-                  key={walkInPayerTin} testId={unifiedFlow ? 'unified-v5-payer-result' : 'walkin-payer-search-result'}
+                  key={walkInPayerTin} identityRole="facilitator" testId={unifiedFlow ? 'unified-v5-payer-result' : 'walkin-payer-search-result'}
                   language={language} tin={walkInPayerTin}
                   name={language === 'bn' ? walkInPayerLookup.nameBn : walkInPayerLookup.nameEn}
-                  classification={entityTypeForTin(walkInPayerTin) === 'COMPANY'
-                    ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                    : entityTypeForTin(walkInPayerTin) === 'NON_COMPANY'
-                      ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+                  classification={taxpayerCardClassificationLabel(entityTypeForTin(walkInPayerTin), language)}
                 />}
                 {walkInPayerLookup?.tin === walkInPayerTin && !confirmedWalkInPayer &&
                   <button type="button" className="min-h-11 rounded-lg border border-taxpay-primary px-4 py-2 text-sm text-taxpay-primary"
@@ -2011,27 +2041,20 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   </>);
 
   const paymentRemarksControl = (
-    <section className={unifiedFlow ? 'unified-v5-remarks-section' : 'rounded-lg border border-taxpay-border bg-white p-3 sm:p-4'}
-      data-testid="challan-remarks-field">
-      {unifiedFlow && <h3 className="unified-v5-remarks-heading">
-        {language === 'bn' ? 'পেমেন্টের মন্তব্য / ইনভয়েস রেফারেন্স' : 'Payment Remarks / Invoice Reference'}
-        <small>{language === 'bn' ? '(ঐচ্ছিক)' : '(Optional)'}</small>
-      </h3>}
-      <div className={unifiedFlow ? 'unified-v5-remarks-body' : undefined}>
-        <label htmlFor="guest-payment-remarks"
-          className={unifiedFlow ? 'sr-only' : 'mb-2 block text-sm font-semibold text-taxpay-dark'}>
-          {copy.remarks}
-        </label>
-        <textarea id="guest-payment-remarks" rows={unifiedFlow ? 4 : 3} value={paymentRemarks}
-          aria-describedby="guest-payment-remarks-limit"
-          onChange={event => setPaymentRemarks(limitChallanRemarks(event.target.value))}
-          placeholder={copy.remarksPlaceholder}
-          className="min-h-24 w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary" />
-        <p id="guest-payment-remarks-limit" className="mt-1 text-xs text-slate-600">
-          {language === 'bn' ? 'সর্বোচ্চ ৪,০০০ অক্ষর' : 'Maximum 4,000 characters'}
-        </p>
-      </div>
-    </section>
+    <PaymentRemarksField
+      id="guest-payment-remarks"
+      validationId="guest-payment-remarks-limit"
+      language={language}
+      value={paymentRemarks}
+      onChange={nextValue => {
+        setPaymentRemarks(nextValue);
+        if (isFieldInvalid('paymentRemarks')) clearValidationError();
+      }}
+      placeholder={copy.remarksPlaceholder}
+      rows={unifiedFlow ? 4 : 3}
+      variant={unifiedFlow ? 'unified' : 'card'}
+      externalError={isFieldInvalid('paymentRemarks') ? errorMessage : null}
+    />
   );
 
 
@@ -2044,7 +2067,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       if (batchTaxpayers.length !== 1) {
         setUnifiedReturnSelectionNotice(language === 'bn'
           ? 'রিটার্নসহ করের জন্য একজন করদাতা রাখুন। প্রথম ধাপে ফিরে অতিরিক্ত করদাতা সরান।'
-          : 'Tax with Return is for one taxpayer. Go Back to Taxpayer Information and remove the additional taxpayer.');
+          : 'Tax with Return is for one taxpayer. Go back to Taxpayer information and remove the additional taxpayer.');
         return;
       }
       // The two service choices are separate. Retain Other Tax edits without
@@ -2181,7 +2204,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               },
               canAdd:canAddAccountRecipient,onAdd:addAccountRecipient,
               classification:entityTypeForTin,
-              onClassification:(value,type)=>setTaxpayerEntityOverrides(previous=>({...previous,[value]:type})),
               savedBeneficiaries:<SavedBeneficiaryPicker key={beneficiaryRefreshKey} language={language} allowMultiple
                 selectedTins={selectedAccountRecipients.filter(p=>p.tin!==signedInProfile?.tin).map(p=>p.tin)}
                 onAvailableTins={setAvailableSavedTins} onManage={onManageBeneficiaries}
@@ -2209,6 +2231,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
               setTin(newTin); setOtherTaxpayerName(newName);
               setLastSearchedTin(newTin);
               setConfirmedOtherTaxTins(current => ({ ...current, primary: newTin }));
+              if (category === 'TAX_WITH_RETURN') {
+                setIncomeTaxType(resolveUnifiedIncomeTaxType(newTin, entityTypeForTin));
+              }
               clearValidationError();
             }}
             onAddAdditional={person => {
@@ -2222,7 +2247,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                 }
                 setUnifiedReturnSelectionNotice(language === 'bn'
                   ? 'একাধিক করদাতার জন্য অন্যান্য কর নির্বাচন করা হয়েছে। রিটার্নসহ কর কেবল একজনের জন্য।'
-                  : 'Other Tax is selected for multiple taxpayers. Tax with Return is available for one taxpayer only.');
+                  : 'Other tax is selected for multiple taxpayers. Tax with Return is available for one taxpayer only.');
               }
               clearValidationError();
             }}
@@ -2242,6 +2267,9 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   .map(line => line.taxpayerId === promote?.id ? { ...line, taxpayerId: 'primary' } : line));
                 setUnifiedOtherTaxParkedLines(current => current.filter(line => line.taxpayerId !== 'primary')
                   .map(line => line.taxpayerId === promote?.id ? { ...line, taxpayerId: 'primary' } : line));
+                if (category === 'TAX_WITH_RETURN') {
+                  setIncomeTaxType(resolveUnifiedIncomeTaxType(promote?.tin, entityTypeForTin));
+                }
               } else {
                 setAdditionalTaxpayers(current => current.filter(person => person.id !== id));
                 setConfirmedOtherTaxTins(current => {const next = {...current}; delete next[id]; return next;});
@@ -2267,7 +2295,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                 {fieldError('payerChoice')}
               </fieldset>
             </PaymentFormSection> : null}
-            {forSelf !== null && !(unifiedFlow && otherBatch && !signedInAccount && forSelf === false) && <PaymentFormSection number={2} staticView={embedded} hideHeading={ownAccountTax} title={simpleOwnOtherTax ? (language === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer information') : signedInAccount && forSelf === false ? (language === 'bn' ? 'উপকারভোগী নির্বাচন' : 'Choose beneficiaries') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্টের তথ্য' : 'Account details') : otherBatch ? (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer details') : (language === 'bn' ? 'করদাতার পরিচয়' : 'Taxpayer identification')} description={simpleOwnOtherTax ? '' : signedInAccount && forSelf === false ? (language === 'bn' ? 'সংরক্ষিত তালিকা থেকে উপকারভোগী নির্বাচন করুন' : 'Select beneficiaries from your saved lists') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্ট থেকে আপনার করদাতার তথ্য দেখানো হচ্ছে' : 'Your taxpayer information is filled from your signed-in account') : otherBatch ? '' : (language === 'bn' ? 'করদাতার টিআইএন ও ঐচ্ছিক রেফারেন্স' : 'Taxpayer TIN and optional NBR reference')}>
+            {forSelf !== null && !(unifiedFlow && otherBatch && !signedInAccount && forSelf === false) && <PaymentFormSection number={2} staticView={embedded} hideHeading={ownAccountTax} title={simpleOwnOtherTax ? (language === 'bn' ? 'করদাতার তথ্য' : 'Taxpayer information') : signedInAccount && forSelf === false ? (language === 'bn' ? 'উপকারভোগী নির্বাচন' : 'Choose beneficiaries') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্টের তথ্য' : 'Account details') : otherBatch ? (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer details') : (language === 'bn' ? 'করদাতার পরিচয়' : 'Taxpayer identification')} description={simpleOwnOtherTax ? '' : signedInAccount && forSelf === false ? (language === 'bn' ? 'সংরক্ষিত তালিকা থেকে উপকারভোগী নির্বাচন করুন' : 'Select beneficiaries from your saved lists') : ownAccountTax ? (language === 'bn' ? 'অ্যাকাউন্ট থেকে আপনার করদাতার তথ্য দেখানো হচ্ছে' : 'Your taxpayer information is filled from your signed-in account') : otherBatch ? '' : (language === 'bn' ? 'করদাতার টিআইএন' : 'Taxpayer TIN')}>
             
             {signedInBeneficiarySelection && <SavedBeneficiaryPicker key={beneficiaryRefreshKey} language={language} allowMultiple={otherBatch}
               selectedTins={(otherBatch ? batchTaxpayers : batchTaxpayers.slice(0,1)).map(person=>person.tin).filter(Boolean)}
@@ -2353,10 +2381,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
               {oneTimeTaxpayer ? <div className="space-y-3" data-testid="confirmed-one-time-taxpayer">
                 <TaxpayerTinSearchResultCard key={oneTimeTaxpayer.tin} language={language}
                   tin={oneTimeTaxpayer.tin} name={oneTimeTaxpayer.name}
-                  classification={entityTypeForTin(oneTimeTaxpayer.tin) === 'COMPANY'
-                    ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                    : entityTypeForTin(oneTimeTaxpayer.tin) === 'NON_COMPANY'
-                      ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+                  classification={taxpayerCardClassificationLabel(entityTypeForTin(oneTimeTaxpayer.tin), language)}
                 />
                 <button type="button" className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-dark"
                   onClick={() => {
@@ -2390,10 +2415,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                   key={oneTimeTinDraft} testId="one-time-taxpayer-preview"
                   language={language} tin={oneTimeTinDraft}
                   name={language === 'bn' ? oneTimeSearchMatch.nameBn : oneTimeSearchMatch.nameEn}
-                  classification={entityTypeForTin(oneTimeTinDraft) === 'COMPANY'
-                    ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                    : entityTypeForTin(oneTimeTinDraft) === 'NON_COMPANY'
-                      ? (language === 'bn' ? 'ব্যক্তি' : 'Individual') : undefined}
+                  classification={taxpayerCardClassificationLabel(entityTypeForTin(oneTimeTinDraft), language)}
                   canAdd={Boolean(availableSavedTins && paymentOwnerId && !oneTimeLookupError &&
                     oneTimeSearchMatch.tin === oneTimeTinDraft && !beneficiaryChecking &&
                     !availableSavedTins.includes(oneTimeTinDraft) &&
@@ -2471,21 +2493,12 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                   <div className="space-y-3">
                     {batchTaxpayers.filter(person => person.tin).map((person, index) => (
                       <div key={person.id} className="rounded-lg border border-taxpay-border p-3">
-                        <label htmlFor={`tax-type-${person.id}`} className="block text-sm font-medium text-taxpay-dark mb-2">
+                        <div className="block text-sm font-medium text-taxpay-dark">
                           {person.name || (language === 'bn' ? `করদাতা ${index + 1}` : `Taxpayer ${index + 1}`)}
-                          <span className="block text-xs font-normal text-taxpay-muted">{language === 'bn' ? 'আয়করের ধরন' : 'Income tax type'} *</span>
-                        </label>
-                        <select id={`tax-type-${person.id}`} value={entityTypeForTin(person.tin) ?? ''}
-                          onChange={event => {
-                            const next = event.target.value as IncomeTaxEntityType;
-                            setTaxpayerEntityOverrides(previous => ({...previous, [person.tin]: next}));
-                            if (isFieldInvalid('incomeTaxType')) clearValidationError();
-                          }}
-                          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 py-2 text-sm text-taxpay-dark">
-                          <option value="" disabled>{language === 'bn' ? 'ধরন নির্বাচন করুন' : 'Select income tax type'}</option>
-                          <option value="NON_COMPANY">{incomeTaxEntityTypeLabel('NON_COMPANY', language)}</option>
-                          <option value="COMPANY">{incomeTaxEntityTypeLabel('COMPANY', language)}</option>
-                        </select>
+                          <span className="block text-xs font-normal text-taxpay-muted">
+                            {entityTypeForTin(person.tin) ? incomeTaxEntityTypeLabel(entityTypeForTin(person.tin)!, language) : (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -2537,7 +2550,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             {unifiedFlow && !otherBatch && unifiedServiceChoice}
             <PaymentFormSection number={3} staticView={embedded} title={language === 'bn' ? 'পরিশোধের উদ্দেশ্য' : 'Payment purpose'} description={embedded && category === 'TAX_WITH_RETURN' ? (language === 'bn' ? 'আয়করের ধরন নির্বাচন করুন' : 'Choose the income tax type') : (language === 'bn' ? 'করদাতার ধরন ও প্রযোজ্য পেমেন্ট খাত নির্বাচন করুন' : 'Choose the taxpayer type and applicable payment head')}>
             {verifiedReference && <p className="text-xs text-slate-600" role="status">{language === 'bn' ? `NBR রেফারেন্স ${verifiedReference.reference} থেকে করবর্ষ ও পরিমাণ পূরণ করা হয়েছে।` : `Assessment year and amount filled from NBR reference ${verifiedReference.reference}.`}</p>}
-            {!isWithholdingMode && !unifiedFlow && <fieldset className="payment-form-radio-fieldset">
+            {!isWithholdingMode && (!unifiedFlow || (Boolean(initialDraft) && category === 'TAX_WITH_RETURN' && !entityTypeForTin(taxpayerTin))) && <fieldset className="payment-form-radio-fieldset">
               <legend className="payment-form-subheading">{language === 'bn' ? 'আয়করের ধরন' : 'Income tax type'} *</legend>
               <div className="payment-radio-card-grid">
                 {INCOME_TAX_TYPES.map(type => <PaymentRadioCard key={type.id} id={`guest-income-type-${type.id}`} name="guest-income-type" value={type.id} checked={incomeTaxType === type.id}
@@ -2613,7 +2626,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-mono-plex font-bold text-taxpay-dark">
-                            {head.economicCode}
+                            {formatSourceHeadSection(head.economicCode, 'source-section')}
                           </span>
                           <span className="font-semibold text-slate-800" lang={language === 'bn' ? 'bn' : 'en'}>
                             {language === 'bn' ? head.nameBn : head.nameEn}
@@ -2663,8 +2676,8 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             {/* Financial Amounts Breakdown */}
             <PaymentFormSection number={4} staticView={embedded} title={language === 'bn' ? 'পরিশোধের পরিমাণ' : 'Payment amount'} description={category === 'TAX_WITH_RETURN'
               ? language === 'bn'
-                ? 'রিটার্ন অনুযায়ী পরিশোধের পরিমাণ লিখুন। প্রযোজ্য ধারা পেমেন্টের সারসংক্ষেপে দেখুন।'
-                : 'Enter the amount from your return. See the payment summary for the applicable sections.'
+                ? 'রিটার্ন অনুযায়ী পরিশোধের পরিমাণ লিখুন। প্রযোজ্য ধারা আইনি তথ্যে দেখুন।'
+                : 'Enter the amount from your return. See the legal information for the applicable sections.'
               : language === 'bn' ? 'পরিশোধের পরিমাণ লিখুন' : 'Enter the amount shown on your return, notice or order'}>
             <div className="payment-amount-fields payment-amount-fields--simple">
               <div>
@@ -2689,6 +2702,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
               <div className="payment-head-amount__control">
               <div className="mb-1 flex items-center gap-1">
                 <label htmlFor={index === 0 ? 'guest-tax-amount' : `guest-tax-amount-${head.id}`} className="text-slate-600 font-medium">{language === 'bn' ? 'পরিশোধের পরিমাণ (৳)' : 'Payment amount (৳)'} *</label>
+                <PaymentHeadLawInfo language={language} headId={head.id} sourceCode={head.economicCode} headName={language === 'bn' ? head.nameBn : head.nameEn}/>
                 {suggestedAmount && amountRawForHead(head.id) === suggestedAmount.amount &&
                   <SuggestedAmountInfo suggestion={suggestedAmount} language={language} controlId={`guest-tax-amount-${head.id}`} />}
               </div>
@@ -2703,7 +2717,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                 className="min-h-11 w-full px-3 py-2 rounded border border-slate-300 font-mono-plex" />
               {isFieldInvalid('taxAmount') && errorHeadId === head.id && fieldError('taxAmount')}
               </div>
-              {selectedHeads.length > 1 && <p className="payment-head-amount__label">{head.economicCode} — {language === 'bn' ? head.nameBn : head.nameEn}</p>}
+              {selectedHeads.length > 1 && <p className="payment-head-amount__label">{previewHeadLabel(head)}</p>}
             </div>)}
             </div>
             {isFieldInvalid('taxAmount') && errorHeadId === null && fieldError('taxAmount')}
@@ -2741,16 +2755,16 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
         {step === 3 && (!unifiedFlow || !unifiedCheckout) && (
           <div className={unifiedFlow ? "payment-review payment-review--unified-v5" : "payment-review"} data-testid="payment-review">
             <div className="payment-review__main">
-              {unifiedFlow && <PaymentReviewDetails language={language} actions={<div className="unified-v3-review__actions">
+              <PaymentReviewDetails language={language} actions={unifiedFlow ? <div className="unified-v3-review__actions">
                     <button type="button" aria-label={language === 'bn' ? 'করদাতা সম্পাদনা' : 'Edit taxpayers'} onClick={() => setStep(1)}>
                       <Pencil size={14} aria-hidden="true"/>{language === 'bn' ? 'করদাতা' : 'Taxpayers'}
                     </button>
                     <button type="button" aria-label={language === 'bn' ? 'খাত ও পরিমাণ সম্পাদনা' : 'Edit heads & amounts'} onClick={() => setStep(2)}>
                       <Pencil size={14} aria-hidden="true"/>{language === 'bn' ? 'খাত ও পরিমাণ' : 'Heads & amounts'}
                     </button>
-                  </div>}>
+                  </div> : undefined}>
                 <div className="unified-v3-review__table-wrap">
-                  <table className="unified-v3-review__table">
+                  <TaxPayUnifiedTable className="unified-v3-review__table">
                     <thead><tr>
                       <th>{language === 'bn' ? 'করদাতা / খাত' : 'Taxpayer / Payment head'}</th>
                       <th>{language === 'bn' ? 'করবর্ষ' : 'Assessment year'}</th>
@@ -2759,25 +2773,29 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                     <tbody>{batchTaxpayers.filter(person => Boolean(person.tin)).map(person => (
                       <React.Fragment key={person.id}>
                         <tr className="unified-v3-review__owner"><td colSpan={3}>
-                          <strong>{person.name || otherTaxpayerName} · {entityTypeForTin(person.tin) === 'COMPANY'
-                            ? (language === 'bn' ? 'কোম্পানি' : 'Company')
-                            : entityTypeForTin(person.tin) === 'NON_COMPANY'
-                              ? (language === 'bn' ? 'ব্যক্তি' : 'Individual')
-                              : (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}</strong>
+                          <strong>{person.name || otherTaxpayerName} · {taxpayerCardClassificationLabel(entityTypeForTin(person.tin), language) ?? (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}</strong>
                           <span>{person.tin.slice(0,3) + '*'.repeat(Math.max(0, person.tin.length - 3))}</span>
+                          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs break-words" data-testid="preview-taxpayer-jurisdiction">
+                            <div><dt className="font-medium">{copy.zone}</dt><dd>{previewJurisdiction(person.tin).zone}</dd></div>
+                            <div><dt className="font-medium">{copy.circle}</dt><dd>{previewJurisdiction(person.tin).circle}</dd></div>
+                            <div><dt className="font-medium">{copy.range}</dt><dd>{previewJurisdiction(person.tin).range}</dd></div>
+                          </dl>
                         </td></tr>
                         {otherBatch ? otherTaxLines.filter(line => line.taxpayerId === person.id).map(line => (
-                          <tr key={line.id}><td>{line.headId === RETURN_HEAD_ID
-                              ? (language === 'bn' ? 'রিটার্নসহ কর' : 'Tax with Return')
-                              : language === 'bn' ? otherTaxAllocationHead(line.headId)?.nameBn : otherTaxAllocationHead(line.headId)?.nameEn}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{line.assessmentYear}</td><td>{formatCurrency(parseGuestAmount(line.amount) ?? 0, language)}</td></tr>
-                        )) : <tr><td>{language === 'bn' ? 'রিটার্নসহ কর' : 'Tax with Return'}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{assessmentYear}</td><td>{formatCurrency(summedAmount ?? 0, language)}</td></tr>}
+                          <tr key={line.id}><td>{previewHeadLabel(otherTaxAllocationHead(line.headId))}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{line.assessmentYear}</td><td>{formatCurrency(parseGuestAmount(line.amount) ?? 0, language)}</td></tr>
+                        )) : selectedHeads.map(head => (
+                          <tr key={head.id}><td>{previewHeadLabel(head)}</td><td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{assessmentYear}</td><td>{formatCurrency(headAmount(head.id), language)}</td></tr>
+                        ))}
                       </React.Fragment>
                     ))}</tbody>
-                  </table>
+                  </TaxPayUnifiedTable>
                 </div>
-                <PaymentReviewTotal language={language} amount={totalAmount} formatted={formatCurrency(totalAmount, language)}/>
-              </PaymentReviewDetails>}
-              {unifiedFlow && <PaymentPayerDetails language={language} extra={ownAccountTax && !isWithholdingMode && receiptEmailControl}>{payerReceiptFields}</PaymentPayerDetails>}
+                {unifiedFlow && <PaymentReviewTotal language={language} amount={totalAmount} formatted={formatCurrency(totalAmount, language)}/>}
+              </PaymentReviewDetails>
+              {unifiedFlow && <PaymentPayerDetails language={language} facilitator={lockedAccountPreview || forSelf === false}
+                accountDetails={lockedAccountPreview ? {name:signedInPayerName,tin:signedInProfile?.tin ?? '',mobile:signedInProfile?.receiptMobile ?? '',email:accountEmail,paymentEmail:restoredPaymentEmail && restoredPaymentEmail !== accountEmail ? restoredPaymentEmail : undefined} : undefined}
+                extra={!lockedAccountPreview && ownAccountTax && !isWithholdingMode && receiptEmailControl}>{payerReceiptFields}</PaymentPayerDetails>}
+              {lockedAccountPreview && fieldError('email')}
               {!unifiedFlow && <section className="payment-review__panel" aria-labelledby="guest-payment-channel-title">
                 <div className="payment-review__section-title"><span className="payment-review__section-number">01</span><div><h2 id="guest-payment-channel-title">{language === 'bn' ? 'পেমেন্ট চ্যানেল বেছে নিন' : 'Choose payment channel'}</h2><p>{language === 'bn' ? 'অনলাইন পেমেন্ট অথবা ব্যাংক শাখা বেছে নিন' : 'Choose online payment or a bank branch'}</p></div></div>
                 {!storyAmountSupported && <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
@@ -2812,10 +2830,10 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </aside>}
             {!embedded && <div className="payment-review__standalone-actions">
               <button type="button" className="payment-review__back" onClick={() => setStep(2)}><ArrowLeft size={17} />{commonCopy.btnBack}</button>
-              <button type="button" className="payment-review__pay" onClick={unifiedFlow ? openUnifiedCheckout : handleExecutePayment} disabled={batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) || (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) || (!unifiedFlow && (!paymentChannel || !paymentMethod || !acknowledged))}>{paymentChannel === 'OTC'
+              <button type="button" className="payment-review__pay" onClick={unifiedFlow ? openUnifiedCheckout : handleExecutePayment} disabled={accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) || (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) || (!unifiedFlow && (!paymentChannel || !paymentMethod || !acknowledged))}>{paymentChannel === 'OTC'
                 ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')
                 : unifiedFlow
-                  ? (language === 'bn' ? 'পেমেন্ট করুন' : 'Make Payment')
+                  ? (language === 'bn' ? 'পেমেন্ট করুন' : 'Make payment')
                   : (language === 'bn' ? `${formatCurrency(totalAmount, language)} পরিশোধ করুন` : `Pay ${formatCurrency(totalAmount, language)}`)}<ArrowRight size={17} /></button>
             </div>}
           </div>
@@ -2823,7 +2841,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
         {step === 3 && unifiedFlow && unifiedCheckout && (
           <PaymentChannelScreen language={language} actions={!embedded && <div className="payment-review__standalone-actions">
                 <button type="button" className="payment-review__back" onClick={backToUnifiedPreview}>
-                  <ArrowLeft size={17}/>{language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় ফিরুন' : 'Back to Final Preview'}
+                  <ArrowLeft size={17}/>{language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় ফিরুন' : 'Back to final preview'}
                 </button>
                 <button type="button" className="payment-review__pay" onClick={handleExecutePayment}
                   disabled={batchRecoveryError || isProcessing || !paymentChannel || !paymentMethod || !acknowledged || !storyAmountSupported || (otherBatch && !batchValid)}>
@@ -2866,8 +2884,8 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
               </button>}
               {(signedInAccount || unsignedGuestDrafts) && isPaymentDraftService(category) &&
                 <div className="payment-flow-embedded__draft-actions" ref={setDraftFooterTarget} />}
-              <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to Payment Head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')} onClick={handleStep1Next} disabled={!canContinueStep1}>
-                <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to Payment Head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{language === 'bn' ? 'পরিমাণ' : 'Amount'}</span><ArrowRight size={18} aria-hidden="true" />
+              <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to payment head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')} onClick={handleStep1Next} disabled={!canContinueStep1}>
+                <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to payment head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{language === 'bn' ? 'পরিমাণ' : 'Amount'}</span><ArrowRight size={18} aria-hidden="true" />
               </button>
             </>
           ) : step === 2 ? (<>
@@ -2876,8 +2894,8 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </button>}
             {(signedInAccount || unsignedGuestDrafts) && isPaymentDraftService(category) &&
               <div className="payment-flow-embedded__draft-actions" ref={setDraftFooterTarget} />}
-            <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to Final Preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')} onClick={handleStep2Next} disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}>
-              <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to Final Preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{unifiedFlow ? (language === 'bn' ? 'পর্যালোচনা' : 'Preview') : (language === 'bn' ? 'চ্যানেল' : 'Channel')}</span><ArrowRight size={18} aria-hidden="true" />
+            <button type="button" className="tax-service-choice__continue" aria-label={unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to final preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')} onClick={handleStep2Next} disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}>
+              <span className="payment-flow-embedded__action-long">{unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to final preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')}</span><span className="payment-flow-embedded__action-short" aria-hidden="true">{unifiedFlow ? (language === 'bn' ? 'পর্যালোচনা' : 'Preview') : (language === 'bn' ? 'চ্যানেল' : 'Channel')}</span><ArrowRight size={18} aria-hidden="true" />
             </button>
           </>) : step === 3 ? (<>
             {!unifiedFlow && <button type="button" className="tax-service-choice__cancel"
@@ -2886,12 +2904,12 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </button>}
             <button type="button" className="tax-service-choice__continue"
               onClick={unifiedFlow && !unifiedCheckout ? openUnifiedCheckout : handleExecutePayment}
-              disabled={batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
+              disabled={accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
                 (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) ||
                 ((!unifiedFlow || unifiedCheckout) && (!paymentChannel || !paymentMethod || !acknowledged))}
               aria-busy={isProcessing}>
               {unifiedFlow && !unifiedCheckout
-                ? <>{language === 'bn' ? 'পেমেন্ট করুন' : 'Make Payment'} <ArrowRight size={18} aria-hidden="true"/></>
+                ? <>{language === 'bn' ? 'পেমেন্ট করুন' : 'Make payment'} <ArrowRight size={18} aria-hidden="true"/></>
                 : <>{paymentChannel === 'OTC' ? <FileText size={18} aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
                   {paymentChannel === 'OTC'
                     ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')

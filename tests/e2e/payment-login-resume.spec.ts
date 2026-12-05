@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('account sign-in preserves tax and payer selections and resumes payment Step 1', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await payment.locator('[data-payer-relationship="SELF"]').click();
@@ -10,18 +10,18 @@ test('account sign-in preserves tax and payer selections and resumes payment Ste
   await payment.locator('[data-payment-access="ACCOUNT"]').click();
   await payment.getByRole('button', { name: 'Continue', exact: true }).click();
 
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await expect(page.locator('.taxpay-modal__overlay')).toHaveCount(1);
   await expect(page.locator('.taxpayer-login-backdrop')).toHaveCount(0);
   await expect(login.locator('.taxpayer-login-dialog--embedded')).toBeVisible();
   await expect(login.getByRole('textbox', { name: 'User ID' })).toBeFocused();
-  await expect(login.getByRole('button', { name: 'Sign In' })).toBeDisabled();
+  await expect(login.getByRole('button', { name: 'Login' })).toBeDisabled();
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
-  await expect(login.getByRole('button', { name: 'Sign In' })).toBeDisabled();
+  await expect(login.getByRole('button', { name: 'Login' })).toBeDisabled();
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await expect(login.getByRole('button', { name: 'Sign In' })).toBeEnabled();
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await expect(login.getByRole('button', { name: 'Login' })).toBeEnabled();
+  await login.getByRole('button', { name: 'Login' }).click();
 
   await expect(login).toHaveCount(0);
   await expect(payment).toBeVisible();
@@ -34,13 +34,13 @@ test('account sign-in preserves tax and payer selections and resumes payment Ste
   await expect(payment.locator('.taxpay-modal__subtitle')).toContainText('My Tax Liability');
   await expect(payment.locator('#signed-in-account-taxpayer-card')).toContainText('2222222222222');
   await expect(payment.locator('#guest-tin, #guest-phone')).toHaveCount(0);
-  await expect(payment.locator('#guest-notice-ref')).toBeEditable();
+  await expect(payment.locator('#guest-notice-ref')).toHaveCount(0);
   await expect(payment.getByText('Continuing with your account')).toHaveCount(0);
   await expect(page).not.toHaveURL(/action=taxpayer_home/);
 });
 
 test('guest payment bypasses login and continues to the standard four steps', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await enterTaxPayService(payment, 'OTHER_TAX_PAYMENT', 'OTHER');
@@ -54,19 +54,19 @@ test('guest payment bypasses login and continues to the standard four steps', as
 });
 
 test('payment account login preserves payer and access on Back, errors and close', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await payment.locator('[data-payer-relationship="OTHER"]').click();
   await payment.locator('[data-payment-entry="TAX_WITH_RETURN"]').click();
   await payment.locator('[data-payment-access="ACCOUNT"]').click();
   await payment.getByRole('button', { name: 'Continue', exact: true }).click();
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await expect(login.locator('.taxpayer-login-dialog--embedded')).toBeVisible();
   await login.getByRole('textbox', { name: 'User ID' }).fill('invalid-user');
   await login.getByLabel('Password', { exact: true }).fill('incorrect');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login.getByRole('alert')).toContainText('Incorrect User ID or password');
 
   await login.getByRole('button', { name: 'Back' }).click();
@@ -74,9 +74,9 @@ test('payment account login preserves payer and access on Back, errors and close
   await expect(payment.locator('[data-payment-entry="TAX_WITH_RETURN"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(payment.locator('[data-payer-relationship="OTHER"]')).toHaveAttribute('aria-pressed', 'true');
   await payment.getByRole('button', { name: 'Continue', exact: true }).click();
-  const retry = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const retry = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(retry.getByRole('textbox', { name: 'User ID' })).toHaveValue('');
-  await expect(retry.getByRole('button', { name: 'Sign In' })).toBeDisabled();
+  await expect(retry.getByRole('button', { name: 'Login' })).toBeDisabled();
   // The first Escape dismisses the 55-account suggestions; the second closes
   // the parent Pay Tax modal. Keep the approved selections on Back and retry.
   const userId=retry.getByRole('textbox', { name: 'User ID' });
@@ -91,7 +91,7 @@ test('payment account login preserves payer and access on Back, errors and close
 
 test('progressive tax and access decisions stay on the same modal and require all choices', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   const next = payment.getByRole('button', { name: 'Continue', exact: true });

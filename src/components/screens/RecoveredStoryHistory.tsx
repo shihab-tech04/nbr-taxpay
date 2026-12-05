@@ -1,3 +1,8 @@
+import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
+import {receiptParties} from '../../services/transactionReceiptParties';
+import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
+import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
+import type {ChallanReceipt} from '../../types/tax';
 import React,{useEffect,useMemo,useState} from 'react';
 import {getDetailedStorySessionPayments,type OwnedStoryPayment} from '../../services/story1AccountPaymentHistory';
 import {getDemoStoryPaymentHistory} from '../../services/simulatedPaymentsApi';
@@ -6,11 +11,14 @@ import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReus
 import {useTaxState} from '../../services/taxState';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {getDemoUser} from '../../data/demoUsers';
-import {TaxPayDataGrid,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayTableState} from '../ui/TaxPayDataTable';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
 import type {DemoUserId} from '../../data/demoUsers';
 
+function receiptFor(payment:OwnedStoryPayment):ChallanReceipt|null{
+  try{return makeConfirmedReceipt(payment);}catch{return null;}
+}
 /** Preserve the approved Transactions register; show only old session records
  * not already in its payer table. Never rewrite their payer/beneficiary fields. */
 export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false,showEmpty=false,embedded=false,onReuse}:{profileId:DemoUserId;language:'en'|'bn';skipDemoRegister?:boolean;showEmpty?:boolean;embedded?:boolean;onReuse?:()=>void}) {
@@ -67,8 +75,8 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
   const payAgain=(payment:OwnedStoryPayment)=>{
     setReuseError('');
     if(activePreviewSession()?.profileId!==profileId){
-      setReuseError(tr('Sign in to the matching account before repeating a payment.',
-        'আগের পেমেন্ট আবার করতে সংশ্লিষ্ট অ্যাকাউন্টে সাইন ইন করুন।'));
+      setReuseError(tr('Login to the matching account before repeating a payment.',
+        'আগের পেমেন্ট আবার করতে সংশ্লিষ্ট অ্যাকাউন্টে লগইন করুন।'));
       return;
     }
     const copy=reusable.get(payment.id);
@@ -106,21 +114,18 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
       <p className="text-sm text-taxpay-error">{tr('Earlier payment records could not be verified.','আগের পেমেন্টের তথ্য যাচাই করা যায়নি।')}</p>
       <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3"
         onClick={()=>setRevision(v=>v+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>
-    </div>:rows.length>0?<TaxPayDataGrid variant="tabular" rows={rows} getRowKey={p=>p.id}
+    </div>:rows.length>0?<TaxPayTransactionGrid language={language} rows={rows} getRowKey={p=>p.id}
       ariaLabel={tr('Earlier payments','আগের পেমেন্ট')} testId="recovered-story-payments"
-      mobileTestId="recovered-story-payment-cards" onViewRow={setSelected} columns={[
-        {key:'reference',header:tr('Reference','রেফারেন্স'),renderCell:p=><span className="break-all text-sm">{p.id}</span>},
-        {key:'service',header:tr('Payment type','পেমেন্টের ধরন'),renderCell:p=><span>{p.service.replaceAll('_',' ')}</span>},
-        {key:'date',header:tr('Date','তারিখ'),renderCell:p=><span>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeZone:'Asia/Dhaka'}).format(new Date(p.createdAt))}</span>},
-        {key:'amount',header:tr('Amount','পরিমাণ'),headerClassName:'text-right',cellClassName:'text-right',renderCell:p=><span>{money(p.amountMinor)}</span>},
-        {key:'action',header:tr('Action','কার্যক্রম'),renderCell:p=><button type="button"
-          data-testid="recovered-pay-again" disabled={!reusable.has(p.id)}
-          title={!reusable.has(p.id)?tr('Complete original allocations are unavailable','আগের বরাদ্দের সম্পূর্ণ তথ্য নেই'):undefined}
-          onClick={()=>payAgain(p)}
-          className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary disabled:cursor-not-allowed disabled:opacity-50">
-          {tr('Pay Again','আবার পরিশোধ')}
-        </button>}
-      ]}/>:<TaxPayTableState>{tr('No earlier saved records.','আগের কোনো রেকর্ড নেই।')}</TaxPayTableState>}
+      mobileTestId="recovered-story-payment-cards" onViewRow={setSelected}
+      cells={{
+        head:p=>{const receipt=receiptFor(p);return <TransactionSummaryCell language={language} values={[...new Set(receipt?.allocationItems?.length?receipt.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):receipt?.items.map(a=>a.headNameEn)||[p.service.replaceAll('_',' ')])]} secondary={recordedActivityCategoryLabel(p.service,language)} reference={p.id}/>;},
+        date:p=>{const receipt=receiptFor(p);return <div className="space-y-1"><time dateTime={p.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(p.createdAt))}</time><TransactionSummaryCell language={language} values={[...new Set(receipt?.allocationItems?.length?receipt.allocationItems.map(a=>a.assessmentYear):receipt&&receipt.paymentCategory!=='TRAVEL_TAX'?[receipt.assessmentYear]:[])]}/></div>;},
+        by:p=>{const receipt=receiptFor(p);return <TransactionPartyCell language={language} parties={receipt?.payerName?[{name:receipt.payerName,tin:receipt.payerTin}]:[]}/>;},
+        for:p=>{const receipt=receiptFor(p);return <TransactionPartyCell language={language} parties={receipt?receiptParties(receipt,language):[]}/>;},
+        status:p=><p>{paymentStatusLabel(p.status,language,true)}</p>,
+        amount:p=><p className="font-semibold whitespace-nowrap">{money(p.amountMinor)}</p>
+      }}
+      />:<TaxPayTableState>{tr('No earlier saved records.','আগের কোনো রেকর্ড নেই।')}</TaxPayTableState>}
     {selected&&(embedded
       ?<section aria-label={tr('Selected earlier payment receipt','নির্বাচিত আগের পেমেন্টের রসিদ')}
         className="mt-4 border-t border-taxpay-border pt-3">
@@ -131,7 +136,7 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
           onPayAgain={reusable.has(selected.id)?()=>payAgain(selected):undefined}
           onApplyForCorrection={()=>applyForCorrection(selected)}/>
       </section>
-      :<TaxPayModal title={tr('Payment receipt','পেমেন্ট রসিদ')}
+      :<TaxPayModal title={tr('Payment certificate','পেমেন্ট সনদ')}
         service="status" className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
         <ReceiptView receipt={makeConfirmedReceipt(selected)} embedded transactionActions
           payAgainTestId="recovered-pay-again-receipt"

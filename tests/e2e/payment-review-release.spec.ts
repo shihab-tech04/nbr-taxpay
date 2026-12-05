@@ -3,33 +3,35 @@ import { fillTravelDetails, fillForeignPassenger } from './travel-tax-test-helpe
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService } from './pay-tax-entry-helper';
 import AxeBuilder from '@axe-core/playwright';
+import {blockDisconnectedFunctions,DISCONNECTED_DEMO_REPOSITORY_KEY} from './disconnected-demo-fixtures';
 
 const pageWidth = async (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth);
 
 const expectResponsiveReceipt = async (page: import('@playwright/test').Page, projectName: string, language: 'bn' | 'en' = 'bn', embedded = false) => {
-  // An embedded walk-in receipt is named by its shared modal header;
-  // the independent public lookup keeps its original receipt heading.
-  const receiptTitle = embedded
-    ? language === 'bn' ? 'চালানের বিবরণ' : 'Challan details'
-    : language === 'bn' ? 'সহজকর — রসিদের বিবরণ' : 'Sohojkor — Receipt details';
-  await expect(page.getByRole('heading', { name: receiptTitle, exact: true })).toBeInViewport();
-  if (projectName === 'desktop-1280' && !embedded) {
-    await expect(page.getByTestId('receipt-breakdown-table')).toBeVisible();
-    await expect(page.getByTestId('receipt-breakdown-mobile')).toBeHidden();
-  } else {
-    await expect(page.getByTestId('receipt-breakdown-mobile')).toBeVisible();
-    await expect(page.getByTestId('receipt-breakdown-table')).toBeHidden();
+  const certificate=page.getByTestId('payment-certificate-document');
+  await expect(certificate.getByTestId('universal-certificate-header')).toBeVisible();
+  await expect(certificate.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
+  const narrow=page.viewportSize()!.width<=650;
+  if(narrow){
+    await expect(certificate.getByTestId('payment-certificate-mobile-lines')).toBeVisible();
+    await expect(certificate.getByTestId('payment-certificate-allocation-table')).toBeHidden();
+  }else{
+    await expect(certificate.getByTestId('payment-certificate-allocation-table')).toBeVisible();
+    await expect(certificate.getByTestId('payment-certificate-mobile-lines')).toBeHidden();
   }
 };
 
 test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at approved widths', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const viewport = info.project.name;
   const maxWidth = viewport === 'mobile-320' ? 322 : viewport === 'mobile-375' ? 377 : 1282;
   const takeEvidence = async (name: string) => {
     if (viewport === 'mobile-320' || viewport === 'desktop-1280') {
       await page.evaluate(() => window.scrollTo(0, 0));
-      if (await page.locator('.public-home-header').isVisible()) {
+      if (await page.getByTestId('home2-root').isVisible()) {
+        await expect(page.getByTestId('home2-root').getByRole('banner')).toBeVisible();
+      } else if (await page.locator('.public-home-header').isVisible()) {
         await expect(page.locator('.public-home-header')).toBeVisible();
       } else {
         await expect(page.locator('.citizen-header')).not.toHaveClass(/citizen-header--hidden/);
@@ -45,10 +47,10 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
     expect(results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.flatMap(node => node.target) }))).toEqual([]);
   };
   const switchToBangla = async () => {
-    // Public header keeps its language control. Taxpayer mobile places it
-    // under Navigation, while desktop retains the header utility.
-    // Reset the scroll-aware header before using its current-viewport control.
-    // This also asserts that the expanded header returns on an upward scroll.
+    if (await page.getByTestId('home2-root').isVisible()) {
+      await page.getByTestId('home2-root').getByRole('button', { name: 'Switch to Bangla' }).click();
+      return;
+    }
     if (!(await page.locator('.public-home-header').isVisible())) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(page.locator('.citizen-header')).not.toHaveClass(/citizen-header--hidden/);
@@ -83,8 +85,7 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
   await expect(page.locator('.public-payment-path__steps li')).toHaveCount(0);
   await expect(page.locator('#public-faq')).toBeHidden();
   await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
-  if(page.viewportSize()!.width<=900) await expect(page.getByRole('button',{name:'Pay — select payment type'})).toBeVisible();
-  else await expect(page.locator('.citizen-pay')).toBeHidden();
+  await expect(page.getByTestId('home2-pay')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(maxWidth);
   await takeEvidence('public-hub-en');
   if (viewport === 'mobile-320' || viewport === 'desktop-1280') await audit();
@@ -141,10 +142,12 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   // contract is verified separately; never depend on external latency here.
   let paymentPosts = 0;
   let paymentReadbacks = 0;
+  const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
+  const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
   let savedInput: Record<string, unknown> | null = null;
   // Return the same synthetic SQL source record the client just submitted.
   // Never create hosted payments during UI acceptance.
-  await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
     if (route.request().method() !== 'GET') return route.continue();
     expect(new URL(route.request().url()).searchParams.get('sessionId')).toBe(savedInput?.sessionId);
     expect(savedInput).not.toBeNull();
@@ -156,12 +159,12 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
       },
     })});
   });
-  await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     const payload = route.request().postDataJSON() as {
       origin?: string; service?: string; amountMinor?: number; sessionId?: string;
     };
-    expect(payload.origin).toBe('QA_BROWSER');
+    expect(payload.origin).toBe(disconnected?'QA_BROWSER':'TAXPAY_UI');
     expect(payload.service).toBe('TAX_WITH_RETURN');
     expect(payload.amountMinor).toBe(1500000);
     expect(payload.sessionId).toMatch(/^[0-9a-f-]{36}$/i);
@@ -188,13 +191,13 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await expect(page.locator('.citizen-pay')).toHaveCount(0);
   await expect(pageWidth(page)).resolves.toBeLessThanOrEqual(info.project.name === 'mobile-320' ? 322 : info.project.name === 'mobile-375' ? 377 : 1282);
 
-  await page.getByLabel('Taxpayer TIN').fill('123456789012');
-  await page.getByLabel('Mobile number for receipt').fill('01712345678');
+  await page.getByLabel('Taxpayer TIN').fill(disconnected?'111111111111':'123456789012');
+  await page.getByLabel('Mobile number for certificate').fill('01712345678');
   await page.getByRole('button', { name: 'Continue to Payment Head' }).click();
   await expect(page.locator('.payment-head-single')).toHaveCount(0);
   await expect(page.locator('.payment-head-single')).toHaveCount(0);
   await expect(page.locator('.payment-form-section').last()).toContainText('Enter the amount from your return');
-  await expect(page.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(page.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   await expect(page.locator('.payment-form-summary__rows--return-context')).toBeVisible();
   await page.getByRole('radio', { name: /Person other than company/ }).check();
 
@@ -230,12 +233,26 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await page.getByRole('checkbox', { name: /টিআইএন, খাত/ }).check();
   await page.getByRole('button', { name: /১৫,০০০ পরিশোধ করুন/ }).click();
   await expect(page.getByRole('heading', { name: 'পেমেন্ট রেকর্ড সংরক্ষিত' })).toBeVisible({ timeout: 12000 });
-  expect(paymentPosts).toBe(1);
-  expect(paymentReadbacks).toBe(1);
-  await page.getByRole('button', { name: 'রসিদের বিবরণ' }).click();
-  await expect(page.locator('.receipt-view__summary').getByRole('heading', { name: 'রসিদের বিবরণ' })).toBeVisible();
+  if(disconnected){
+    await expect(page.getByText('অফিস সমন্বয় এখনো অপেক্ষমাণ। একই অনুরোধ দিয়ে আবার চেষ্টা করুন।')).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'অফিস সমন্বয় আবার চেষ্টা'})).toHaveCount(0);
+    expect(paymentPosts).toBe(0);
+    expect(paymentReadbacks).toBe(0);
+    expect(noRemote()).toBe(0);
+    const persisted=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'null'),DISCONNECTED_DEMO_REPOSITORY_KEY) as
+      {transactions?:Array<{payer:{kind:string;id:string};status:string;simulationOnly:boolean;totalMinor:number;allocations:Array<{recipient:string|null;amountMinor:number}>}>}|null;
+    expect(persisted?.transactions).toHaveLength(1);
+    expect(persisted?.transactions?.[0]).toMatchObject({status:'COMPLETED',simulationOnly:true,totalMinor:1500000});
+    expect(persisted?.transactions?.[0]?.allocations.reduce((sum,line)=>sum+line.amountMinor,0)).toBe(1500000);
+    expect(persisted?.transactions?.[0]?.allocations.some(line=>line.recipient==='user1')).toBe(true);
+  }else{
+    expect(paymentPosts).toBe(1);
+    expect(paymentReadbacks).toBe(1);
+  }
+  await page.getByRole('button', { name: 'পেমেন্ট সনদ' }).click();
+  await expect(page.getByTestId('universal-certificate-header').getByRole('heading', { name: 'পেমেন্ট সনদ' })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name);
-  await expect(page.getByText('ট্রেজারি স্ক্রল রেফারেন্স:')).toBeVisible();
+  await expect(page.getByText('ট্রেজারি স্ক্রল ইস্যু হয়নি')).toBeVisible();
   await expect(page.getByText('সরকারি অর্থ স্থানান্তর হয়নি।')).toHaveCount(0);
 
   // The new receipt opens in an animated modal. Run the contrast audit after
@@ -257,19 +274,19 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   if (info.project.name === 'mobile-320') {
     expect(await pageWidth(page)).toBeLessThanOrEqual(322);
     await page.screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-payment-bn-mobile-320.png' });
-    await page.getByTestId('receipt-breakdown-mobile').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-mobile-320.png' });
+    await page.getByTestId('payment-certificate-mobile-lines').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-mobile-320.png' });
   }
   if (info.project.name === 'desktop-1280') {
     await page.screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-payment-bn-desktop-1280.png' });
-    await page.getByTestId('receipt-breakdown-table').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-desktop-1280.png' });
+    await page.getByTestId('payment-certificate-allocation-table').screenshot({ path: 'docs/acceptance-evidence/2026-10-12/guest-receipt-lines-bn-desktop-1280.png' });
   }
 
   // A receipt modal blocks the page-level language control until it is closed.
-  await page.getByRole('dialog', { name: 'সহজকর — রসিদের বিবরণ' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
+  await page.getByRole('dialog', { name: 'সহজকর পেমেন্ট সনদ' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
   await page.getByRole('button', { name: 'EN' }).click();
-  await page.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sohojkor — Receipt details' })).toBeVisible();
-  await expect(page.getByText('Treasury scroll reference:')).toBeVisible();
+  await page.getByRole('button', { name:'Payment certificate' }).click();
+  await expect(page.getByRole('dialog', { name: 'Sohojkor payment certificate' })).toBeVisible();
+  await expect(page.getByText('No Treasury scroll issued')).toBeVisible();
 });
 
 test('taxpayer Pay Tax modal preserves amounts through review and simulated receipt', async ({ page }, info) => {
@@ -277,10 +294,12 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   // exact simulated request rather than creating a hosted QA payment.
   let paymentPosts = 0;
   let paymentReadbacks = 0;
+  const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
+  const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
   let savedInput: Record<string, unknown> | null = null;
   // Return the same synthetic SQL source record the client just submitted.
   // Never create hosted payments during UI acceptance.
-  await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments/*', async route => {
     if (route.request().method() !== 'GET') return route.continue();
     expect(new URL(route.request().url()).searchParams.get('sessionId')).toBe(savedInput?.sessionId);
     expect(savedInput).not.toBeNull();
@@ -292,10 +311,10 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
       },
     })});
   });
-  await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/payments', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     const payload = route.request().postDataJSON() as { origin?: string; service?: string; amountMinor?: number; sessionId?: string };
-    expect(payload.origin).toBe('QA_BROWSER');
+    expect(payload.origin).toBe(disconnected?'QA_BROWSER':'TAXPAY_UI');
     expect(payload.service).toBe('TAX_WITH_RETURN');
     expect(payload.amountMinor).toBe(2500000);
     expect(payload.sessionId).toMatch(/^[0-9a-f-]{36}$/i);
@@ -341,7 +360,12 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   // The original taxpayer dashboard remains mounted behind the modal.
   await expect(services).toBeVisible();
   await expect(services.getByRole('radio', { name: 'My tax liability' })).toHaveCount(0);
-  await services.locator('#guest-tin').fill('123456789012');
+  await services.locator('#guest-tin').fill(disconnected?'111111111111':'123456789012');
+  if(disconnected){
+    const taxpayerLookup=services.locator('.payment-identity__tin');
+    await taxpayerLookup.getByRole('button',{name:'Search',exact:true}).click();
+    await expect(taxpayerLookup.locator('.taxpayer-tin-lookup__result-card')).toBeVisible();
+  }
   await services.locator('#guest-phone').fill('01712345678');
   await services.getByRole('button', { name: 'Continue to purpose & amount' }).click();
   // On mobile the full calculation is intentionally collapsed in the sticky
@@ -355,7 +379,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   await expect(services.getByRole('heading', { name: 'Payment calculation' })).toBeVisible();
   await expect(services.locator('.payment-head-single')).toHaveCount(0);
   await expect(services.locator('.payment-form-section').last()).toContainText('Enter the amount from your return');
-  await expect(services.locator('.payment-form-summary__rows')).toContainText('Section 173 (on-time) / 174 (late filing)');
+  await expect(services.locator('.payment-form-summary__rows')).toContainText('Sec. 74 — Tax with Return');
   await expect(services.locator('.payment-form-summary__rows--return-context')).toBeVisible();
   await expect(services.locator('.payment-form-summary__rows [data-payment-service]')).toHaveCount(0);
   await expect(services.locator('.taxpay-modal__subtitle')).toContainText('Tax with Return');
@@ -384,10 +408,22 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   await services.getByRole('checkbox', { name: /I confirm the TIN/ }).check();
   await services.getByRole('button', { name: /Pay ৳ 25,000/ }).click();
   await expect(services.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
-  expect(paymentPosts).toBe(1);
-  expect(paymentReadbacks).toBe(1);
-  await services.getByRole('button', { name: 'Receipt details' }).click();
-  await expect(services.getByRole('heading', { name: 'Challan details' })).toBeVisible();
+  if(disconnected){
+    expect(paymentPosts).toBe(0);
+    expect(paymentReadbacks).toBe(0);
+    expect(noRemote()).toBe(0);
+    const persisted=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'null'),DISCONNECTED_DEMO_REPOSITORY_KEY) as
+      {transactions?:Array<{payer:{kind:string;id:string};status:string;simulationOnly:boolean;totalMinor:number;allocations:Array<{recipient:string|null;amountMinor:number}>}>}|null;
+    expect(persisted?.transactions).toHaveLength(1);
+    expect(persisted?.transactions?.[0]).toMatchObject({status:'COMPLETED',simulationOnly:true,totalMinor:2500000});
+    expect(persisted?.transactions?.[0]?.allocations.reduce((sum,line)=>sum+line.amountMinor,0)).toBe(2500000);
+    expect(persisted?.transactions?.[0]?.allocations.some(line=>line.recipient==='user1')).toBe(true);
+  }else{
+    expect(paymentPosts).toBe(1);
+    expect(paymentReadbacks).toBe(1);
+  }
+  await services.getByRole('button', { name:'Payment certificate' }).click();
+  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name, 'en', true);
 
   if (info.project.name === 'mobile-320') {
@@ -397,7 +433,7 @@ test('taxpayer Pay Tax modal preserves amounts through review and simulated rece
   if (info.project.name === 'desktop-1280') {
     await page.screenshot({ path: 'docs/acceptance-evidence/2026-10-12/taxpayer-wizard-bn-desktop-1280.png' });
   }
-  await expect(services.getByRole('heading', { name: 'Challan details' })).toBeVisible();
+  await expect(services.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
 });
 
 test('Travel Tax follows approved Land/Water, multi-passenger bilingual preview and one receipt', async ({ page }, info) => {
@@ -421,10 +457,10 @@ test('Travel Tax follows approved Land/Water, multi-passenger bilingual preview 
   await page.locator('.payment-review__ack input[type="checkbox"]').check();
   await page.getByRole('button', { name: 'নমুনা পেমেন্ট নিশ্চিত করুন' }).click();
   await expect(page.locator('.receipt-view__paper')).toBeVisible();
-  await expect(page.getByTestId('travel-family-challan')).toBeVisible();
-  await expect(page.getByTestId('travel-family-challan').locator('tbody tr')).toHaveCount(1);
-  await expect(page.getByRole('heading', { name: 'সম্মিলিত ভ্রমণ করের বিবরণ', exact: true })).toBeInViewport();
-  await expect(page.getByTestId('travel-family-challan')).toBeVisible();
-  await expect(page.getByText('এটি সরকারি A-Challan বা ট্রেজারি নিষ্পত্তি নয়।')).toBeVisible();
+  await expect(page.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(page.getByTestId('payment-certificate-document').locator('tbody tr')).toHaveCount(1);
+  await expect(page.getByTestId('universal-certificate-header').getByRole('heading', { name: /^(নমুনা )?পেমেন্ট সনদ$/, exact: true })).toBeInViewport();
+  await expect(page.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(page.getByText('সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।')).toBeVisible();
   if (info.project.name === 'mobile-320') expect(await pageWidth(page)).toBeLessThanOrEqual(322);
 });

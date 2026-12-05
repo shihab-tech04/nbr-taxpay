@@ -3,7 +3,7 @@ import { fillTravelDetails } from './travel-tax-test-helper';
 import { expect, test } from '@playwright/test';
 
 test('payer relationship is required at entry and head choice is still validated in Step 2', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();
@@ -14,7 +14,8 @@ test('payer relationship is required at entry and head choice is still validated
   await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(dialog.locator('.payment-form-payer-confirmation')).toHaveCount(0);
   await expect(dialog.locator('.taxpay-modal__subtitle')).toContainText("Facilitate another taxpayer’s payment");
-  await expect(dialog.getByLabel('Your name')).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Facilitator name *', exact: true })).toBeVisible();
+  await expect(dialog.locator('label[for="guest-payer-name"]')).toHaveText('Facilitator name *');
   await dialog.locator('#guest-tin').fill('123456789012');
   await dialog.locator('#guest-payer-name').fill('Sample Agent');
   await expect(dialog.locator('#other-tax-primary-name')).toHaveValue('');
@@ -40,27 +41,23 @@ test('payer relationship is required at entry and head choice is still validated
   await expect(batch.getByTestId('other-tax-validation-summary')).toHaveCount(0);
 });
 
-test('sample v11 notices validate the TIN pair and prefill locked AY and amount', async ({ page }) => {
-  // A legacy v11 category is still testable through its explicit guest deep link.
+test('new legacy penalty payment has no NBR reference field and keeps year and amount editable', async ({ page }) => {
   await page.goto('/?action=guest&initialCategory=PENALTY');
   const dialog = page;
   await dialog.getByRole('radio', { name: 'My Tax Liability' }).check();
   await expect(dialog.getByRole('radio', { name: 'My Tax Liability' })).toBeChecked();
   await dialog.locator('#guest-tin').fill('123456789012');
   await dialog.locator('#guest-phone').fill('01712345678');
-  await dialog.locator('#guest-notice-ref').fill('DN-2026-001187');
+  await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continue to Payment Head' }).click();
-  await expect(dialog.getByRole('alert')).toContainText('could not confirm');
-  await dialog.locator('#guest-notice-ref').fill('pn-2026-000392');
-  await dialog.getByRole('button', { name: 'Continue to Payment Head' }).click();
-
   const year = dialog.locator('#guest-assessment-year');
-  await expect(year).toHaveValue('2025-26');
-  await expect(year).toBeDisabled();
+  await expect(year).toBeEnabled();
+  await year.selectOption('2025-26');
   await expect(dialog.locator('.payment-head-options input:checked')).toHaveCount(0);
   await dialog.locator('.payment-head-options input').first().check();
+  await expect(dialog.locator('#guest-tax-amount')).toBeEditable();
+  await dialog.locator('#guest-tax-amount').fill('10000');
   await expect(dialog.locator('#guest-tax-amount')).toHaveValue('10000');
-  await expect(dialog.locator('#guest-tax-amount')).toHaveAttribute('readonly', '');
 });
 
 test('standalone travel form requires explicit payment method and acknowledgement', async ({ page }) => {
@@ -117,7 +114,7 @@ for (const locale of ['en', 'bn'] as const) {
     await expect(taxpayers.locator('.payment-form-section__heading-copy p, .payment-form-section__heading-copy small')).toHaveCount(0);
     await expect(payer.locator('#guest-payer-name')).toBeVisible();
     await expect(payer.locator('#guest-phone')).toBeVisible();
-    await expect(payer.locator('#guest-notice-ref')).toBeVisible();
+    await expect(payer.locator('#guest-notice-ref')).toHaveCount(0);
     await expect(payer.locator('#guest-tin')).toHaveCount(0);
     await expect(taxpayers.locator('#guest-tin')).toBeVisible();
     await expect(taxpayers.locator('#other-tax-primary-name')).toHaveAttribute('readonly', '');

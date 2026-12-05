@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
+import { assertAccountDraftFooter } from './account-draft-footer-assertion';
 
 // Layout-only regression: never save data or submit a payment to hosted SQL.
 for (const width of [320, 375, 1280]) {
@@ -8,10 +9,10 @@ for (const width of [320, 375, 1280]) {
     test.skip(info.project.name !== expectedProject, 'The targeted viewport belongs to its own device project');
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/?action=taxpayer_login');
-    const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+    const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
     await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
     await login.getByLabel('Password', { exact: true }).fill('user2');
-    await login.getByRole('button', { name: 'Sign In' }).click();
+    await login.getByRole('button', { name: 'Login' }).click();
     await expect(login).toHaveCount(0);
     await page.goto('/?action=landing');
     await openLegacyTaxServiceChoice(page);
@@ -49,6 +50,7 @@ for (const width of [320, 375, 1280]) {
       expect(right.width).toBeLessThan(bar.width * .7);
     };
     await geometry();
+    await assertAccountDraftFooter(modal);
     await next.click();
     await expect(modal.locator('.taxpay-modal__step-count')).toContainText('2/4');
     await expect(footer.getByRole('button', { name: 'Save Draft' })).toBeVisible();
@@ -64,6 +66,7 @@ for (const width of [320, 375, 1280]) {
       expect(step2Save.x + step2Save.width).toBeLessThan(step2Next.x);
       expect(step2Next.width).toBeLessThan(step2Footer.width * .7);
     }
+    await assertAccountDraftFooter(modal);
     await page.screenshot({ path: 'test-results/payment-footer-drafts-' + width + '.png' });
   });
 }
@@ -132,10 +135,10 @@ test('Pay Tax header reserves the Back column without overlapping the title in E
 test('draft-eligible account payment protects backdrop, Escape and X at every payment breakpoint', async ({ page }, testInfo) => {
   // No hosted writes: this suite explicitly runs with the backend disabled.
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);

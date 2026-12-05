@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bell, CheckCheck, CircleUserRound, LogOut, RefreshCcw, Settings2, ShieldAlert } from 'lucide-react';
 import { supabase, backendConfigured } from '../../services/supabaseClient';
+import {claimPendingOfficeCorrections} from '../../services/officeCorrectionClaim';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
 import {recordAccountActivity} from '../../services/accountActivity';
 import { useTaxState } from '../../services/taxState';
@@ -69,9 +70,9 @@ const I18N = {
   en: {
     profile: 'Profile', settings: 'Profile settings', notifications: 'Notifications',
     intro: 'Application account · e-TIN not linked',
-    guest: 'Sign in to view your account.',
+    guest: 'Login to view your account.',
     demo: 'Profile', demoNotice: 'Account details',
-    unavailable: 'Sign-in is currently unavailable.',
+    unavailable: 'Login is currently unavailable.',
     email: 'Account email', name: 'Display name', joined: 'Account created', verified: 'Email confirmed', noName: 'Not set',
     unverified: 'Not confirmed', accountId: 'Application account ID', save: 'Save preferences', saving: 'Saving…',
     preferences: 'Preferences', language: 'Interface language', alertsEnabled: 'Show my in-app draft notifications',
@@ -80,6 +81,7 @@ const I18N = {
     reviewTitle: 'Officer review updates', reviewLabel: 'Non-financial review',
     reviewReceived: 'Review request submitted', reviewAcknowledged: 'Officer acknowledged your request',
     reviewInfo: 'Officer requested additional information', reviewClosed: 'Officer completed the review',
+    correctionOfficeInitiated: 'Office initiated correction review',
     correctionMakerAcknowledged: 'Correction request acknowledged', correctionReviewerVerified: 'Correction review verified',
     correctionApproverClosed: 'Correction review closed', correctionRejected: 'Correction request rejected',
     noNotices: 'No stored draft activity for this account.', noDemoNotices: 'No notifications yet.',
@@ -87,17 +89,17 @@ const I18N = {
     retry: 'Retry', markRead: 'Mark all as viewed', viewed: 'Viewed', new: 'New', draft: 'Draft saved',
     draftCaption: 'No payment made.', settingsSaved: 'Preferences saved to your application account.',
     readSaved: 'Notification viewing status saved to your account.', saveFailed: 'Could not save. Please retry.',
-    logout: 'Sign out', logoutFailed: 'Sign-out failed. Your account may still be signed in.',
-    loggedOut: 'Signed out of this browser session.', accountAccess: 'Account sign-in', exitDemo: 'Exit workspace',
+    logout: 'Logout', logoutFailed: 'Logout failed. Your account may still be logged in.',
+    loggedOut: 'Logged out of this browser session.', accountAccess: 'Account login', exitDemo: 'Exit workspace',
     english: 'English', bangla: 'বাংলা', off: 'In-app notifications are turned off in this account. You can enable them under Profile settings.',
     consent: 'Changes apply to this account only.'
   },
   bn: {
     profile: 'প্রোফাইল', settings: 'প্রোফাইল সেটিংস', notifications: 'বিজ্ঞপ্তি',
     intro: 'অ্যাপ অ্যাকাউন্ট · ই-টিআইএন সংযুক্ত নয়',
-    guest: 'অ্যাকাউন্ট দেখতে সাইন ইন করুন।',
+    guest: 'অ্যাকাউন্ট দেখতে লগইন করুন।',
     demo: 'প্রোফাইল', demoNotice: 'অ্যাকাউন্টের বিবরণ',
-    unavailable: 'সাইন ইন আপাতত চালু নেই।',
+    unavailable: 'লগইন আপাতত চালু নেই।',
     email: 'অ্যাকাউন্ট ইমেইল', name: 'প্রদর্শিত নাম', joined: 'অ্যাকাউন্ট তৈরির তারিখ', verified: 'ইমেইল নিশ্চিতকরণ', noName: 'দেওয়া হয়নি',
     unverified: 'নিশ্চিত হয়নি', accountId: 'অ্যাপ অ্যাকাউন্ট আইডি', save: 'পছন্দ সংরক্ষণ', saving: 'সংরক্ষণ হচ্ছে…',
     preferences: 'পছন্দসমূহ', language: 'ইন্টারফেসের ভাষা', alertsEnabled: 'আমার ড্রাফটের ইন-অ্যাপ বিজ্ঞপ্তি দেখান',
@@ -106,6 +108,7 @@ const I18N = {
     reviewTitle: 'কর্মকর্তার পর্যালোচনার হালনাগাদ', reviewLabel: 'অ-আর্থিক পর্যালোচনা',
     reviewReceived: 'রিভিউ অনুরোধ জমা হয়েছে', reviewAcknowledged: 'কর্মকর্তা অনুরোধ গ্রহণ করেছেন',
     reviewInfo: 'কর্মকর্তা অতিরিক্ত তথ্য চেয়েছেন', reviewClosed: 'কর্মকর্তা পর্যালোচনা শেষ করেছেন',
+    correctionOfficeInitiated: 'অফিস থেকে সংশোধন পর্যালোচনা শুরু হয়েছে',
     correctionMakerAcknowledged: 'সংশোধনের অনুরোধ গ্রহণ করা হয়েছে', correctionReviewerVerified: 'সংশোধন পর্যালোচনা যাচাই হয়েছে',
     correctionApproverClosed: 'সংশোধন পর্যালোচনা শেষ হয়েছে', correctionRejected: 'সংশোধনের অনুরোধ প্রত্যাখ্যান করা হয়েছে',
     noNotices: 'এই অ্যাকাউন্টে সংরক্ষিত ড্রাফটের কার্যক্রম নেই।', noDemoNotices: 'এখনো কোনো বিজ্ঞপ্তি নেই।',
@@ -113,8 +116,8 @@ const I18N = {
     retry: 'আবার চেষ্টা', markRead: 'সবগুলো দেখা হয়েছে', viewed: 'দেখা', new: 'নতুন', draft: 'খসড়া সংরক্ষিত',
     draftCaption: 'কোনো পেমেন্ট হয়নি।', settingsSaved: 'অ্যাপ অ্যাকাউন্টে পছন্দ সংরক্ষিত হয়েছে।',
     readSaved: 'অ্যাকাউন্টে বিজ্ঞপ্তি দেখার অবস্থা সংরক্ষিত হয়েছে।', saveFailed: 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।',
-    logout: 'সাইন আউট', logoutFailed: 'সাইন আউট ব্যর্থ। অ্যাকাউন্ট এখনো খোলা থাকতে পারে।',
-    loggedOut: 'এই ব্রাউজার থেকে সাইন আউট হয়েছে।', accountAccess: 'অ্যাকাউন্টে প্রবেশ', exitDemo: 'ওয়ার্কস্পেস থেকে বের হন',
+    logout: 'লগআউট', logoutFailed: 'লগআউট ব্যর্থ। অ্যাকাউন্ট এখনো খোলা থাকতে পারে।',
+    loggedOut: 'এই ব্রাউজার থেকে লগআউট হয়েছে।', accountAccess: 'অ্যাকাউন্টে প্রবেশ', exitDemo: 'ওয়ার্কস্পেস থেকে বের হন',
     english: 'English', bangla: 'বাংলা', off: 'এই অ্যাকাউন্টে ইন-অ্যাপ বিজ্ঞপ্তি বন্ধ। প্রোফাইল সেটিংস থেকে চালু করতে পারবেন।',
     consent: 'পরিবর্তন শুধু এই অ্যাকাউন্টের জন্য।'
   }
@@ -203,6 +206,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
     const refreshNotices = () => (async () => {
       const { data: auth, error: authError } = await client.auth.getUser();
       if (authError || auth.user?.id !== uid) throw new Error('Account session expired');
+      await claimPendingOfficeCorrections(client);
       const [draftResult, reviewResult] = await Promise.all([
         client.from('taxpay_payment_drafts').select('id,owner_uid,created_at,category,assessment_year')
           .eq('owner_uid', uid).order('created_at', { ascending: false }).limit(30),
@@ -295,7 +299,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
       if(currentUidRef.current && !isCurrentUid(requestUid))return;
       if (!result.ok) throw new Error(result.error);
       setNoticeSnapshot(null); setUserRole('GUEST'); setFeedback({error:false,content:t.loggedOut});
-      navigate('landing');
+      navigate('home-2');
     } catch {
       if(!currentUidRef.current || isCurrentUid(requestUid))
         setFeedback({error:true,content:t.logoutFailed});
@@ -388,13 +392,13 @@ export function AccountCenter({ page }: { page: AccountPage }) {
             <div className="taxpayer-account-actions">
               {!previewAccount && <button type="button" onClick={() => navigate('taxpayer_login')}>{t.accountAccess}</button>}
               {sampleOnly && <button type="button" className="taxpayer-account-secondary" disabled={previewSigningOut} onClick={async () => {
-                if (!previewAccount) { setUserRole('GUEST'); navigate('landing'); return; }
+                if (!previewAccount) { setUserRole('GUEST'); navigate('home-2'); return; }
                 setPreviewSigningOut(true);
                 setFeedback(null);
                 try { await logoutPreviewAccount(); }
                 catch { setFeedback({error:true,content:language==='bn'
-                  ?'আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার সাইন আউট করুন।'
-                  :'Your language or list changes could not be saved. Retry signing out.'}); }
+                  ?'আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার লগআউট করুন।'
+                  :'Your language or list changes could not be saved. Retry logging out.'}); }
                 finally { setPreviewSigningOut(false); }
               }}>{previewAccount ? t.logout : t.exitDemo}</button>}
             </div>
@@ -465,6 +469,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                               REQUEST_ACKNOWLEDGED:t.reviewAcknowledged,
                               REQUEST_INFO_REQUESTED:t.reviewInfo,
                               REQUEST_REVIEW_CLOSED:t.reviewClosed,
+                              CORRECTION_OFFICE_INITIATED:t.correctionOfficeInitiated,
                               CORRECTION_MAKER_ACKNOWLEDGED:t.correctionMakerAcknowledged,
                               CORRECTION_REVIEWER_VERIFIED:t.correctionReviewerVerified,
                               CORRECTION_APPROVER_CLOSED:t.correctionApproverClosed,

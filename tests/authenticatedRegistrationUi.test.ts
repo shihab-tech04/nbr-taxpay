@@ -21,6 +21,8 @@ test('M02 signed-in registration panel renders exactly 24 sourced fields and no 
  const html=renderToStaticMarkup(createElement(TaxpayerTinInformation,{language:'en',record:fixture}));
  assert.equal((html.match(/<dt\b/g)||[]).length,24,'approved source fields rendered once each');
  assert.match(html,/data-testid="authenticated-profile-summary"/);
+ assert.match(html,/data-profile-field="taxesZone"[\s\S]*?data-profile-field="taxesRange"[\s\S]*?data-profile-field="taxesCircle"[\s\S]*?data-profile-field="registeredOn"/);
+ assert.doesNotMatch(html,/TIN registration and jurisdiction/);
  assert.match(html,/data-testid="authenticated-profile-detail-columns"/);
  assert.ok(html.includes('123*********'),'TIN masks all but its first three digits');
  assert.ok(html.includes('017********'),'phone masks all but its first three digits');
@@ -41,7 +43,7 @@ test('M02 registration panel fails closed with no identity source and preserves 
  for(const language of ['en','bn'] as const){
    const html=renderToStaticMarkup(createElement(TaxpayerTinInformation,{language,record:null}));
    assert.equal((html.match(/<dt\b/g)||[]).length,24,
-     'Show every approved field with an unavailable placeholder, not an invented value');
+     'Show every approved field with an unavailable value, not an invented value');
    assert.equal((html.match(/<dd\b/g)||[]).length,24);
    assert.equal(html.split(language==='bn'?'পাওয়া যায়নি':'Not available').length-1,24);
    assert.ok(!html.includes('123456789012'));

@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import {blockDisconnectedFunctions} from './disconnected-demo-fixtures';
 
 async function signIn(page: Page, userId: 'user1' | 'user2') {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill(userId);
   await login.getByRole('textbox', { name: 'Password' }).fill(userId);
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   // The preview backend is mocked in this browser test. Supply the corresponding
   // fictional session in storage; the separate local Edge/SQL acceptance test
   // proves that forged/mismatched capabilities are rejected in the real API.
@@ -22,6 +23,9 @@ async function signIn(page: Page, userId: 'user1' | 'user2') {
 
 test('recipient accepts, payer confirms 4 digits, and recipient revokes', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
+  const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
+  if(disconnected)await page.clock.install({time:new Date('2026-12-02T04:00:00.000Z')});
+  const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
   const requests: Array<{
     id:string;payerId:'user1';taxpayerId:'user2';status:string;requestedAt:number;
     codeExpiresAt:number;consentCode:string|null;confirmedAt:number|null;
@@ -29,7 +33,7 @@ test('recipient accepts, payer confirms 4 digits, and recipient revokes', async 
     codeResends:number;codeSentAt:number|null;deletedBy?:string[];
   }> = [];
   // Isolated API fixture: CI never modifies the live demo databases.
-  await page.route('**/functions/v1/demo-story1-taxpay/authorizations**', async route => {
+  if(!disconnected)await page.route('**/functions/v1/demo-story1-taxpay/authorizations**', async route => {
     const request=route.request(),url=new URL(request.url());
     if(request.method()==='GET'){
       const actor=url.searchParams.get('actor');
@@ -83,36 +87,39 @@ test('recipient accepts, payer confirms 4 digits, and recipient revokes', async 
   await authorization.getByLabel('Taxpayer account reference').fill('2222222222222');
   await authorization.getByRole('button',{name:'Request authorization'}).click();
   await expect(authorization.getByRole('status')).toContainText('Request sent');
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user2');
   const popup=page.getByRole('dialog',{name:'Payment authorization request'});
   await expect(popup).toBeVisible();
   await popup.getByRole('button',{name:'Accept'}).click();
-  await expect(popup.getByText('4826')).toBeVisible();
+  const initialCode=(await popup.locator('p.font-mono').innerText()).trim();
+  expect(initialCode).toMatch(/^\d{4}$/);
   await popup.getByRole('button',{name:'Close'}).click();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user1');
   await expect(authorization.getByText('Awaiting code')).toBeVisible();
+  if(disconnected)await page.clock.runFor(60_001);
   await expect(authorization.getByRole('button',{name:'Resend code'})).toBeEnabled();
   await authorization.getByRole('button',{name:'Resend code'}).click();
   await expect(authorization.getByRole('status')).toContainText('New code sent');
   await expect(authorization.getByRole('button',{name:'Resend code'})).toBeDisabled();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user2');
   const resent=page.getByRole('dialog',{name:'Payment authorization request'});
   await expect(resent).toBeVisible();
-  await expect(resent.getByText('7139')).toBeVisible();
+  const resentCode=(await resent.locator('p.font-mono').innerText()).trim();
+  expect(resentCode).toMatch(/^\d{4}$/);
   await resent.getByRole('button',{name:'Close'}).click();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user1');
-  await authorization.getByRole('textbox',{name:'Four-digit confirmation code'}).fill('7139');
+  await authorization.getByRole('textbox',{name:'Four-digit confirmation code'}).fill(resentCode);
   await authorization.getByRole('button',{name:'Complete authorization'}).click();
   await expect(authorization.getByText('Active',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Logout'}).click();
 
   await signIn(page,'user2');
   await authorization.getByRole('navigation',{name:'Authorization direction'})
@@ -124,4 +131,5 @@ test('recipient accepts, payer confirms 4 digits, and recipient revokes', async 
   await expect(authorization.getByText('The audit history will remain available to Office.')).toBeVisible();
   await authorization.getByRole('button',{name:'Confirm delete'}).click();
   await expect(authorization.getByText('No one is authorized yet')).toBeVisible();
+  expect(noRemote()).toBe(0);
 });

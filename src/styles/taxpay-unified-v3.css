@@ -263,11 +263,11 @@
 .payment-flow-embedded--unified .unified-v3-review__table th:last-child,
 .payment-flow-embedded--unified .unified-v3-review__table td:last-child {text-align:right}
 .payment-flow-embedded--unified .unified-v3-review__table td {
-  padding:9px 8px;border-bottom:0;font-size:12px;color:#33465f;
+  height:auto;padding:9px 8px;border-bottom:0;font-size:12px;color:#33465f;
 }
 .payment-flow-embedded--unified .unified-v3-review__table tr:last-child td {border-bottom:0}
 .payment-flow-embedded--unified .unified-v3-review__table .unified-v3-review__owner td {
-  padding:12px 8px 6px;border-bottom:0;text-align:left;
+  height:auto;padding:12px 8px 6px;border-bottom:0;text-align:left;
 }
 .payment-flow-embedded--unified .unified-v3-review__table tbody tr.unified-v3-review__owner:not(:first-child) td {
   border-top:1px solid #e5e9ee;
@@ -290,27 +290,30 @@
 @media(max-width:520px){
   /* The original approved v5 Final Preview stacks each taxpayer's payment
      lines. Keep one semantic table in the DOM, but never require horizontal
-     scrolling on a 320/375/390px phone. Legacy Pay Tax is unchanged. */
+     scrolling on a 320/375/390px phone. Legacy Pay Tax is unchanged.
+     Compact 3-column party comparison and 2-column key-value tables stay tabular. */
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table-wrap {
     overflow:visible;
     padding:0 12px;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table,
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tbody {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv),
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tbody {
     display:block;
     width:100%;
     min-width:0;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table thead {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) thead {
     display:none;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr.unified-v3-review__owner {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr.unified-v3-review__owner {
     display:block;
     width:100%;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr.unified-v3-review__owner td {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr.unified-v3-review__owner td {
     display:block;
     width:100%;
+    height:auto;
+    min-height:0;
     padding:12px 8px 6px;
     text-align:left;
     border-top:1px solid #e2e9f2;
@@ -319,10 +322,10 @@
     display:block;
     margin:4px 0 0;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr.unified-v3-review__owner:first-child td {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr.unified-v3-review__owner:first-child td {
     border-top:0;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr:not(.unified-v3-review__owner) {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) {
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
     column-gap:8px;
@@ -330,34 +333,51 @@
     padding:10px 8px;
     border-bottom:1px solid #e2e9f2;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr:not(.unified-v3-review__owner) td {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td {
     display:block;
+    height:auto;
+    min-height:0;
     min-width:0;
     padding:0!important;
     border:0;
     font-size:12px;
     line-height:1.5;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr:not(.unified-v3-review__owner) td:first-child {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:first-child {
     grid-column:1 / -1;
     white-space:normal;
     overflow-wrap:anywhere;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr:not(.unified-v3-review__owner) td:nth-child(2) {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:nth-child(2) {
     grid-column:1;
     color:#64748b;
     font-size:11.5px;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr:not(.unified-v3-review__owner) td:nth-child(2)::before {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:nth-child(2)::before {
     content:attr(data-year-prefix);
     font-size:11px;
     color:#6b7d96;
   }
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table tr:not(.unified-v3-review__owner) td:last-child {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:last-child {
     grid-column:2;
     text-align:right;
     white-space:nowrap;
     font-weight:700;
+  }
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .travel-flow__passenger-table tr:not(.unified-v3-review__owner) td:nth-child(2) {
+    grid-column:1;
+    grid-row:2;
+  }
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .travel-flow__passenger-table tr:not(.unified-v3-review__owner) td:nth-child(3) {
+    grid-column:1;
+    grid-row:3;
+    color:#64748b;
+    font-size:11.5px;
+  }
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .travel-flow__passenger-table tr:not(.unified-v3-review__owner) td:last-child {
+    grid-column:2;
+    grid-row:2 / span 2;
+    align-self:center;
   }
 }
 
@@ -416,6 +436,7 @@
 }
 .payment-flow-embedded--unified .unified-v5-review-total__row output {
   font-size:23px; font-weight:750; font-variant-numeric:tabular-nums; color:#1b3550;
+  margin-left:auto; text-align:right;
 }
 .payment-flow-embedded--unified .unified-v5-review-total > p {
   font-size:13px; line-height:1.5; color:#5f6f82; margin:4px 0 0;
@@ -777,6 +798,10 @@
 }
 .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-payment-stage="true"]
 .payment-flow-embedded__footer-actions > .tax-service-choice__continue {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
   min-height:45px;
   border:1px solid #2d5eac;
   border-radius:9px;
@@ -894,7 +919,7 @@
 }
 .taxpay-citizen-shell .gift-tax-approved-flow {
   display:block;width:100%;min-width:0;
-  padding:19px 23px 21px;background:#fff;
+  padding:20px 24px 24px;background:#fff;box-sizing:border-box;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review,
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review__main {
@@ -910,20 +935,24 @@
   padding:0;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review__section-title {
-  min-height:48px;margin:0;padding:12px 13px;
+  min-height:48px;margin:0;padding:10px 13px;
   align-items:center;justify-content:space-between;
   background:#fafbfc;border-bottom:1px solid #e2e7ec;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review__section-title h2 {
-  margin:0;color:#17243c;font-size:14px;font-weight:750;
+  margin:0;color:#17243c;font-size:14px;font-weight:700;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions {
-  display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;align-items:center;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions button {
-  display:inline-flex;align-items:center;gap:6px;min-height:37px;
-  padding:8px 11px;border:1px solid #d4e0ef;border-radius:8px;
-  color:#2c5ead;background:#fff;font-size:12.5px;font-weight:700;
+  display:inline-flex;align-items:center;gap:5px;min-height:32px;
+  padding:5px 0;border:0;border-radius:6px;
+  color:#2059ab;background:transparent;font:inherit;font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));font-weight:600;
+  cursor:pointer;text-decoration:none;
+}
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions button:hover {
+  text-decoration:underline;text-underline-offset:2px;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__actions button:focus-visible,
 .taxpay-citizen-shell .gift-tax-approved-flow .gift-tax-close-preview:focus-visible {
@@ -935,30 +964,62 @@
 .taxpay-citizen-shell .gift-tax-approved-table {
   width:100%;table-layout:fixed;
 }
-.taxpay-citizen-shell .gift-tax-approved-table th:first-child {width:56%}
-.taxpay-citizen-shell .gift-tax-approved-table th:nth-child(2) {width:23%}
-.taxpay-citizen-shell .gift-tax-approved-table th:last-child {width:21%;text-align:right}
-.taxpay-citizen-shell .gift-tax-approved-table td:last-child {text-align:right;font-weight:650}
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table thead th {
+  font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));
+}
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table th:first-child,
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table td:first-child {
+  width:28%;text-align:left;
+}
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table th:nth-child(2),
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table td:nth-child(2),
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table th:last-child,
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table td:last-child {
+  width:36%;text-align:left!important;white-space:normal!important;
+}
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table tbody th[scope="row"],
+.taxpay-citizen-shell .unified-v3-review__table--kv tbody th[scope="row"] {
+  padding:9px 8px;border-bottom:1px solid #eef2f6;background:transparent;
+  color:#45566d;font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));font-weight:500;text-align:left;overflow-wrap:break-word;
+}
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table tbody tr:not(.unified-v3-review__owner) td,
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table tbody td {
+  padding:9px 8px;border-bottom:1px solid #eef2f6;
+  color:#17243c;font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));font-weight:600;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere;
+}
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table tbody tr:last-child th,
+.taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table tbody tr:last-child td,
+.taxpay-citizen-shell .unified-v3-review__table--kv tbody tr:last-child th,
+.taxpay-citizen-shell .unified-v3-review__table--kv tbody tr:last-child td {
+  border-bottom:0;
+}
+.taxpay-citizen-shell .unified-v3-review__table--kv {
+  width:100%;table-layout:fixed;border-collapse:collapse;
+}
+.taxpay-citizen-shell .unified-v3-review__table--kv thead th {
+  padding:10px 8px;text-align:left!important;border-top:1px solid #e2e7ec;border-bottom:1px solid #e2e7ec;
+  color:#17243c;font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));font-weight:700;background:#fafbfc;
+}
+.taxpay-citizen-shell .unified-v3-review__table--kv tbody th[scope="row"] {
+  width:46%;padding-left:8px;
+}
+.taxpay-citizen-shell .unified-v3-review__table--kv tbody td {
+  width:54%;padding:9px 8px;text-align:right;border-bottom:1px solid #eef2f6;
+  color:#17243c;font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));font-weight:600;white-space:normal!important;overflow-wrap:anywhere;
+}
 .taxpay-citizen-shell .gift-tax-approved-table td,
 .taxpay-citizen-shell .gift-tax-approved-table th {
   min-width:0;overflow-wrap:anywhere;
 }
-.taxpay-citizen-shell .gift-tax-approved-extra {
-  padding:3px 14px 9px;margin:0;
-  color:#425874;background:#fff;
-}
-.taxpay-citizen-shell .gift-tax-approved-extra > div {
-  gap:14px;
-}
-.taxpay-citizen-shell .gift-tax-approved-extra dd {
-  max-width:60%;
+.taxpay-citizen-shell .gift-tax-approved-flow [data-testid="gift-preview-metadata-notice"] {
+  margin:0;padding:10px 20px 12px;border-top:1px solid #e2e7ec;background:#fafbfc;font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));line-height:1.5;color:#526880;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-review-total {
-  display:grid;gap:7px;padding:16px 18px;
-  border-top:1px solid #e0e7f0;background:#fff;
+  margin:0;padding:14px 20px 16px;
+  border-top:1px solid #e2e7ec;background:#fff;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-review-total p {
-  margin:0;color:#68788e;font-size:13px;
+  margin:4px 0 0;color:#5f6f82;font-size:13px;line-height:1.5;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-payer-hint {
   margin:0;padding:14px 14px 0;color:#697d95;font-size:13px;
@@ -1062,37 +1123,29 @@
     justify-content:flex-start;
   }
   .taxpay-citizen-shell .gift-tax-approved-table th,
-  .taxpay-citizen-shell .gift-tax-approved-table td {
-    padding:9px 8px;font-size:12px;
+  .taxpay-citizen-shell .gift-tax-approved-table td,
+  .taxpay-citizen-shell .unified-v3-review__table--kv th,
+  .taxpay-citizen-shell .unified-v3-review__table--kv td {
+    padding:8px 6px;font-size:max(14px,calc(var(--taxpay-type-body,1rem) * 0.875));overflow-wrap:anywhere;word-break:normal;white-space:normal;
   }
-  .taxpay-citizen-shell .gift-tax-approved-extra dd {max-width:55%}
+  .taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table th:first-child,
+  .taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table td:first-child {
+    width:34%;overflow-wrap:anywhere;word-break:normal;
+  }
+  .taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table th:nth-child(2),
+  .taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table td:nth-child(2),
+  .taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table th:last-child,
+  .taxpay-citizen-shell .payment-flow-embedded--unified .gift-tax-parties-table td:last-child {
+    width:33%;
+  }
+  .taxpay-citizen-shell .gift-tax-approved-flow [data-testid="gift-preview-metadata-notice"] {
+    padding:10px 14px 12px;
+  }
   .taxpay-citizen-shell .gift-tax-result-workspace {padding:16px 12px 24px}
   .taxpay-citizen-shell .gift-tax-checkout .payment-review__channels,
   .taxpay-citizen-shell .gift-tax-checkout .payment-review__methods {margin-inline:12px}
   .taxpay-citizen-shell .gift-tax-checkout .payment-review__ack {margin-inline:12px}
   .taxpay-citizen-shell .gift-tax-checkout .gift-tax-preview-notice {margin-inline:12px}
-}
-
-
-/* Complete the approved mobile table pattern for Gift Tax's three cells:
- * first line = gift purpose, second line = date and amount. */
-@media(max-width:520px){
-  .taxpay-citizen-shell .gift-tax-approved-flow .gift-tax-approved-table
-    tr:not(.unified-v3-review__owner) {
-    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;
-  }
-  .taxpay-citizen-shell .gift-tax-approved-flow .gift-tax-approved-table
-    tr:not(.unified-v3-review__owner) td:first-child {
-    grid-column:1/-1;grid-row:1;white-space:normal;
-  }
-  .taxpay-citizen-shell .gift-tax-approved-flow .gift-tax-approved-table
-    tr:not(.unified-v3-review__owner) td:nth-child(2) {
-    grid-column:1;grid-row:2;text-align:left;
-  }
-  .taxpay-citizen-shell .gift-tax-approved-flow .gift-tax-approved-table
-    tr:not(.unified-v3-review__owner) td:last-child {
-    grid-column:2;grid-row:2;text-align:right;white-space:nowrap;
-  }
 }
 
 

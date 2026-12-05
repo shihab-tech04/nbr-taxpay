@@ -43,10 +43,10 @@ export function TaxpayerLoginFooter({ formId, disabled, language, paymentEntryLa
   const label=step==='otp'
     ?(language==='bn'?'কোড যাচাই করুন':'Verify code')
     :step==='success'
-      ?(language==='bn'?'সাইন ইন হচ্ছে…':'Signing in…')
+      ?(language==='bn'?'লগইন হচ্ছে…':'Logging in…')
       :paymentEntryLabel
-        ?(language==='bn'?'কর পরিশোধ করতে সাইন ইন করুন':'Sign In to Pay Tax')
-        :(language==='bn'?'সাইন ইন':'Sign In');
+        ?(language==='bn'?'কর পরিশোধ করতে লগইন করুন':'Login')
+        :(language==='bn'?'লগইন':'Login');
   return <div className="tax-service-choice__actions taxpayer-login-actions">
     <button data-testid="taxpayer-login-submit" className="tax-service-choice__continue" type="submit" form={formId} disabled={disabled}>
       {label} <ArrowRight size={18} aria-hidden="true" />
@@ -54,13 +54,15 @@ export function TaxpayerLoginFooter({ formId, disabled, language, paymentEntryLa
   </div>;
 }
 
-export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney = false, embedded = false, onValidityChange }: {
+export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney = false, embedded = false, onValidityChange, onSignInPendingChange }: {
   onClose?: () => void;
   onSuccess?: () => void;
   preservePaymentJourney?: boolean;
   /** Reuse the parent payment modal's title, close control, overlay and footer. */
   embedded?: boolean;
   onValidityChange?: (valid: boolean) => void;
+  /** Keep the parent entry mounted from validated submit through its continuation. */
+  onSignInPendingChange?: (pending: boolean) => void;
   /** Kept for existing callers; the approved login has no email prompt. */
   emailReturnTo?: string;
   verifiedOnly?: boolean;
@@ -130,7 +132,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
   }, [suggestionsOpen, highlighted, userId]);
   const bn = language === 'bn';
   const lastSelectableAccount = DEMO_USER_IDS[DEMO_USER_IDS.length - 1];
-  const close = () => onClose ? onClose() : navigate('landing');
+  const close = () => onClose ? onClose() : navigate('home-2');
   const credentialsReady = Boolean(userId.trim() && password.trim());
   const canSubmit=step==='credentials'?credentialsReady:step==='otp'?credentialsReady&&/^\d{6}$/.test(otpCode):false;
   useEffect(() => { onValidityChange?.(canSubmit); }, [canSubmit, onValidityChange]);
@@ -143,6 +145,8 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
 
   const finishDemoSignIn=async(usedOtp:boolean)=>{
     setSigningIn(true);setError(null);
+    onSignInPendingChange?.(true);
+    let signedIn = false;
     try{
       // This creates only the existing fictional preview capability. It never
       // calls Supabase Auth or authenticates a production taxpayer account.
@@ -156,13 +160,15 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         try{window.sessionStorage.setItem('sohojkor.preview-first-login-welcome.v1',profileId);}
         catch{/* The sign-in remains usable if storage is unavailable. */}
       }
+      signedIn = true;
       setStep('success');
       transitionTimer.current=window.setTimeout(()=>{
         if(onSuccess)onSuccess();
         else if(!preservePaymentJourney)navigate('taxpayer_home');
+        onSignInPendingChange?.(false);
       },750);
     }catch{setError('unavailable');}
-    finally{setSigningIn(false);}
+    finally{setSigningIn(false);if(!signedIn)onSignInPendingChange?.(false);}
   };
 
   const submit = async (event: React.FormEvent) => {
@@ -187,7 +193,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
 
   const returnToCredentials=()=>{setStep('credentials');setOtpCode('');setError(null);};
 
-  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে সাইন ইন করুন` : `Sign In To Your ${taxpayerBrandName(language)} Account`;
+  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন` : 'Login to your sohojkor account';
   const content = <section className="taxpayer-login-dialog taxpayer-login-dialog--embedded">
       <form id={embedded ? 'taxpay-embedded-login-form' : 'taxpay-standalone-login-form'}
         data-demo-login-step={step} onSubmit={submit} noValidate>
@@ -253,7 +259,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         <div className="taxpayer-login-recovery-row">
           <p>{bn ? 'আপনার তথ্য ভুলে গেছেন?' : 'Forgot your details?'}</p>
           <button type="button" aria-expanded={showRecovery} aria-controls="taxpayer-login-recovery"
-            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover Account'}</button>
+            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover account'}</button>
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
           {bn ? `বর্তমান user1–${lastSelectableAccount} অ্যাকাউন্টগুলোর পাসওয়ার্ড তাদের ইউজার আইডির সমান।` : `For the current user1–${lastSelectableAccount} accounts, the password is the same as the User ID.`}
@@ -261,7 +267,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         </>}
         {step==='otp'&&<div className="space-y-4">
           <p className="text-sm leading-6 text-taxpay-muted">
-            {bn?'প্রথম ডেমো সাইন-ইনের জন্য কোড লিখুন। ডেমো কোড: 111111':'Enter the code for this first demo sign-in. Demo code: 111111'}
+            {bn?'প্রথম ডেমো লগইনের জন্য কোড লিখুন। ডেমো কোড: 111111':'Enter the code for this first demo login. Demo code: 111111'}
           </p>
           <div className="taxpayer-login-field">
             <label htmlFor="taxpayer-login-demo-otp">{bn?'ডেমো একবারের কোড':'Demo one-time code'}</label>
@@ -274,14 +280,14 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
             </div>
           </div>
           {embedded&&<button type="button" className="taxpayer-login-recovery-row"
-            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to sign in'}</button>}
+            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to login'}</button>}
         </div>}
         {step==='success'&&<p className="text-sm font-semibold text-emerald-800" role="status" aria-live="polite">
-          {bn?'সাইন ইন সফল হয়েছে। আপনার অ্যাকাউন্ট খোলা হচ্ছে…':'Sign-in successful. Opening your account…'}
+          {bn?'লগইন সফল হয়েছে। আপনার অ্যাকাউন্ট খোলা হচ্ছে…':'Login successful. Opening your account…'}
         </p>}
         {error && <p id="taxpayer-login-error" className="taxpayer-login-error" role="alert">
           {error === 'already_signed_in'
-            ? (bn ? 'আগে বর্তমান অ্যাকাউন্ট থেকে সাইন আউট করুন।' : 'Sign out of the current account before switching users.')
+            ? (bn ? 'আগে বর্তমান অ্যাকাউন্ট থেকে লগআউট করুন।' : 'Logout of the current account before switching users.')
             : error === 'unavailable'
               ? (bn ? 'আপনার প্রোফাইল লোড করা যায়নি। আবার চেষ্টা করুন।' : 'Could not load your saved profile. Please retry.')
               : error==='invalid_otp'
@@ -295,7 +301,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
     title={title}
     onClose={close}
     onBack={step==='otp'?returnToCredentials:close}
-    backLabel={step==='otp'?(bn?'সাইন ইন-এ ফিরুন':'Back to sign in'):(bn ? 'ফিরুন' : 'Back')}
+    backLabel={step==='otp'?(bn?'লগইন-এ ফিরুন':'Back to login'):(bn ? 'ফিরুন' : 'Back')}
     closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
     className="taxpayer-login-modal"
     service="login"

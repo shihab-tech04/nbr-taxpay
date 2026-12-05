@@ -1,15 +1,17 @@
 import React from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
 import { amountInTakaWords } from '../../services/amountInWords';
+import { maskTinForDisplay } from '../../services/tinDisplay';
+import { TaxPayUnifiedTable } from './TaxPayDataTable';
 type Language = 'en' | 'bn';
 type Content = React.ReactNode;
 
-export function PaymentReviewTotal({ language, amount, formatted, testId = 'unified-v5-payment-total', wordsTestId = 'unified-v5-total-in-words' }: {
-  language: Language; amount: number; formatted: Content; testId?: string; wordsTestId?: string;
+export function PaymentReviewTotal({ language, amount, formatted, label, testId = 'unified-v5-payment-total', outputTestId, wordsTestId = 'unified-v5-total-in-words' }: {
+  language: Language; amount: number; formatted: Content; label?: Content; testId?: string; outputTestId?: string; wordsTestId?: string;
 }) {
   return <div className="unified-v5-review-total" data-testid={testId}>
-    <div className="unified-v5-review-total__row"><strong>{language === 'bn' ? 'মোট পেমেন্ট' : 'Payment total'}</strong>
-      <output aria-live="polite">{formatted}</output></div>
+    <div className="unified-v5-review-total__row"><strong>{label ?? (language === 'bn' ? 'মোট পেমেন্ট' : 'Payment total')}</strong>
+      <output aria-live="polite" data-testid={outputTestId}>{formatted}</output></div>
     <p data-testid={wordsTestId}>{amountInTakaWords(amount, language) ?? '—'}</p>
   </div>;
 }
@@ -39,22 +41,22 @@ export function PaymentConfirmationLayout({ children }: { children: Content }) {
 export function WalkInChallanAction({ language, onOpen, children }: { language: Language; onOpen: () => void; children?: Content }) {
   return <div className="walkin-result-challan no-print" data-testid="walkin-challan-action">
     <button type="button" className="payment-lifecycle__primary" onClick={onOpen}>
-      <FileText size={17} aria-hidden="true"/>{language === 'bn' ? 'চালানের বিবরণ' : 'Challan Details'}<ArrowRight size={17} aria-hidden="true"/>
+      <FileText size={17} aria-hidden="true"/>{language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment certificate'}<ArrowRight size={17} aria-hidden="true"/>
     </button>
     {children}
   </div>;
 }
 export function WalkInResultBenefits({ language, onSignIn, onSkip }: { language: Language; onSignIn: () => void; onSkip: () => void }) {
   return <aside className="walkin-result-benefits no-print" data-testid="walkin-result-benefits" aria-labelledby="walkin-result-benefits-title">
-    <h3 id="walkin-result-benefits-title">{language === 'bn' ? 'সহজকর অ্যাকাউন্টে আরও সুবিধা' : 'Get More with a Shohojkor Account'}</h3>
+    <h3 id="walkin-result-benefits-title">{language === 'bn' ? 'সহজকর অ্যাকাউন্টে আরও সুবিধা' : 'Get more with a Sohojkor account'}</h3>
     <ul>
-      <li>{language === 'bn' ? 'উপলব্ধ পেমেন্ট সনদ দেখুন' : 'Access Payment Certificates'}</li>
+      <li>{language === 'bn' ? 'উপলব্ধ পেমেন্ট সনদ দেখুন' : 'Access payment certificates'}</li>
       <li>{language === 'bn' ? 'আগের পেমেন্ট রেকর্ড ও চালান দেখুন' : 'View previous payment records and challans'}</li>
       <li>{language === 'bn' ? 'পেমেন্টের ইতিহাস অনুসরণ করুন' : 'Track payment history'}</li>
     </ul>
     <div className="walkin-result-benefits__actions">
-      <button type="button" className="walkin-postpayment-login__signin" onClick={onSignIn}>{language === 'bn' ? 'সাইন ইন' : 'Log In'} <ArrowRight size={16} aria-hidden="true" /></button>
-      <button type="button" className="walkin-postpayment-login__skip" onClick={onSkip}>{language === 'bn' ? 'সাইন ইন ছাড়াই চালিয়ে যান' : 'Continue without Login'}</button>
+      <button type="button" className="walkin-postpayment-login__signin" onClick={onSignIn}>{language === 'bn' ? 'লগইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" /></button>
+      <button type="button" className="walkin-postpayment-login__skip" onClick={onSkip}>{language === 'bn' ? 'লগইন ছাড়াই চালিয়ে যান' : 'Continue without login'}</button>
     </div>
     <p>{language === 'bn' ? 'এই ওয়াক-ইন পেমেন্ট স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।' : 'This walk-in payment is not automatically linked to an account.'}</p>
   </aside>;
@@ -73,16 +75,48 @@ export function PaymentReviewDetails({ language, children, actions, headingId = 
     {children}
   </section>;
 }
-export function PaymentPayerDetails({ language, children, extra, headingId = 'payment-final-payer-title', testId, className = '' }: {
-  language: Language; children: Content; extra?: Content; headingId?: string; testId?: string; className?: string;
+export function PaymentPayerDetails({ language, children, extra, facilitator = false, accountDetails, summaryFields, title, actions, hideHint = false, headingId = 'payment-final-payer-title', testId, className = '' }: {
+  language: Language; children?: Content; extra?: Content; facilitator?: boolean;
+  accountDetails?: {name:string;tin:string;mobile:string;email:string;paymentEmail?:string};
+  summaryFields?: readonly {label:string;value:Content;fullWidth?:boolean}[];
+  title?: Content; actions?: Content; hideHint?: boolean;
+  headingId?: string; testId?: string; className?: string;
 }) {
+  const headingText = title ?? (facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য' : 'Facilitator details') : (language === 'bn' ? 'পরিশোধকারীর তথ্য' : 'Payer details'));
   return <section className={['payment-review__panel payment-review__payer', className].filter(Boolean).join(' ')} aria-labelledby={headingId} data-testid={testId}>
     <div className="payment-review__section-title">
-      <div><h2 id={headingId}>{language === 'bn' ? 'পরিশোধকারী ও রসিদের তথ্য' : 'Payer and receipt details'}</h2></div>
+      <div><h2 id={headingId}>{headingText}</h2></div>
+      {actions}
     </div>
-    <p className="unified-v5-payer-hint">{language === 'bn' ? 'পরিশোধকারীর তথ্য রসিদে দেখানো হবে।' : 'Payer information will appear on the receipt.'}</p>
+    {accountDetails ? <dl data-testid="signed-in-facilitator-details" className="account-taxpayer-summary__fields grid grid-cols-1 gap-x-5 gap-y-3 p-3 sm:grid-cols-2">
+      {([
+        [language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator name', accountDetails.name],
+        [language === 'bn' ? 'সহায়তাকারীর টিআইএন' : 'Facilitator TIN', maskTinForDisplay(accountDetails.tin)],
+        [language === 'bn' ? 'মোবাইল নম্বর' : 'Mobile number', accountDetails.mobile],
+        [language === 'bn' ? 'ইমেইল ঠিকানা' : 'Email address', accountDetails.email],
+      ] as const).map(([label,value]) => <div key={label} className="min-w-0">
+        <dt className="text-sm font-medium text-slate-600">{label}</dt>
+        <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{value || (language === 'bn' ? 'পাওয়া যায়নি' : 'Not provided')}</dd>
+      </div>)}
+      {accountDetails.paymentEmail && <div className="min-w-0 col-span-full">
+        <dt className="text-sm font-medium text-slate-600">{language === 'bn' ? 'পেমেন্টের যোগাযোগের ইমেইল' : 'Payment contact email'}</dt>
+        <dd data-testid="restored-payment-contact-email" className="mt-1 break-words text-sm font-semibold text-slate-800">{accountDetails.paymentEmail}</dd>
+      </div>}
+    </dl> : summaryFields ? <div className="unified-v3-review__table-wrap">
+      <TaxPayUnifiedTable className="unified-v3-review__table unified-v3-review__table--kv gift-tax-kv-table"
+        aria-label={typeof headingText === 'string' ? headingText : undefined}>
+        <tbody>
+          {summaryFields.map(field => <tr key={field.label}>
+            <th scope="row">{field.label}</th>
+            <td>{field.value || '—'}</td>
+          </tr>)}
+        </tbody>
+      </TaxPayUnifiedTable>
+    </div> : <>
+    {!hideHint && <p className="unified-v5-payer-hint">{facilitator ? (language === 'bn' ? 'সহায়তাকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Facilitator information will appear on the payment certificate.') : (language === 'bn' ? 'পরিশোধকারীর তথ্য পেমেন্ট সার্টিফিকেটে দেখানো হবে।' : 'Payer information will appear on the payment certificate.')}</p>}
     <div className="payment-identity__fields">{children}</div>
     {extra}
+    </>}
   </section>;
 }
 export function PaymentConfirmationHeading({ state, icon, children }: {

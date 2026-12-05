@@ -6,7 +6,7 @@ import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
-import { demoIncomeTaxTypeForTin } from '../../services/demoIncomeTaxType';
+import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import {
   AuthorizationSyncError, getHostedAuthorizations, performHostedAuthorization,
   retryHostedAuthorizationSync, userIdForHostedTin, type HostedAuthorization,
@@ -147,7 +147,7 @@ export function ManageAuthorization() {
 
   return <section className="taxpayer-account-center taxpay-authorization" lang={language} aria-labelledby="manage-auth-title" data-testid="manage-authorization">
     <TaxpayerPageHeading id="manage-auth-title" className="taxpayer-account-heading"
-      title={tr('Manage Authorization', 'অনুমোদন পরিচালনা')}
+      title={tr('Manage authorization', 'অনুমোদন পরিচালনা')}
       description={tr('Choose who may facilitate income-tax payments for whom.', 'কে কার হয়ে আয়কর পরিশোধে সহায়তা করতে পারবেন, তা পরিচালনা করুন।')} />
     <nav className="taxpayer-account-tabs" aria-label={tr('Authorization direction', 'অনুমোদনের ধরন')}>
       <button type="button" aria-current={tab === 'outgoing' ? 'page' : undefined} onClick={() => { setTab('outgoing'); setFeedback(null); setAdding(false); }}>
@@ -163,8 +163,8 @@ export function ManageAuthorization() {
       <h2>{tr('Account authorization', 'অ্যাকাউন্ট অনুমোদন')}</h2>
       <p>{applicationUser
         ? tr('Authorization management is not available for this account yet.', 'এই অ্যাকাউন্টে এখনো অনুমোদন পরিচালনার সুবিধা নেই।')
-        : tr('Sign in with an eligible account to manage payment authorizations.', 'পেমেন্টের অনুমোদন পরিচালনা করতে উপযুক্ত অ্যাকাউন্ট দিয়ে সাইন ইন করুন।')}</p>
-      {!applicationUser && <button type="button" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Sign in', 'সাইন ইন')}</button>}
+        : tr('Login with an eligible account to manage payment authorizations.', 'পেমেন্টের অনুমোদন পরিচালনা করতে উপযুক্ত অ্যাকাউন্ট দিয়ে লগইন করুন।')}</p>
+      {!applicationUser && <button type="button" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Login', 'লগইন')}</button>}
     </section> : <section className="taxpayer-account-panel">
       <div className="taxpay-auth-heading-row">
         <div>
@@ -179,7 +179,7 @@ export function ManageAuthorization() {
       </div>
 
       {adding && tab === 'outgoing' && <form id="new-auth-form" className="taxpay-auth-add" onSubmit={e=>void sendRequest(e)}>
-        <TaxpayerTinLookup language={language} card heading={tr('Taxpayer Information','করদাতার তথ্য')}
+        <TaxpayerTinLookup language={language} card heading={tr('Taxpayer information','করদাতার তথ্য')}
           tinId="new-auth-tin" nameId="new-auth-name" tin={tin} name={matchingAuthName}
           hideNameField
           tinLabel={tr('Taxpayer account reference','করদাতার অ্যাকাউন্ট রেফারেন্স')}
@@ -190,8 +190,7 @@ export function ManageAuthorization() {
           onSearch={()=>setSearchedAuthTin(tin)}
           status={matchingAuthName ? <TaxpayerTinSearchResultCard key={tin} language={language}
               tin={tin} name={matchingAuthName} testId="searched-taxpayer-card"
-              classification={demoIncomeTaxTypeForTin(tin) === 'COMPANY' ? tr('Company','কোম্পানি')
-                : demoIncomeTaxTypeForTin(tin) === 'NON_COMPANY' ? tr('Individual','ব্যক্তি') : undefined}
+              classification={demoTaxpayerCardClassificationLabel(tin, language)}
             /> : searchedAuthTin === tin && tin.length===13 && !matchedAuthUser
             ? <p className="text-sm text-red-700" role="status">{tr('No eligible taxpayer account matches this reference.','এই রেফারেন্সের সঙ্গে কোনো উপযুক্ত করদাতার অ্যাকাউন্ট মেলেনি।')}</p> : undefined} />
         <div className="taxpay-auth-add__actions">

@@ -142,6 +142,11 @@ test('local sign-out clears private UI and re-authentication loads only the new 
       expect(ownerFromToken()).toBe(ownerId);
       return json(ownerId && ownerId in drafts ? drafts[ownerId as keyof typeof drafts] : []);
     }
+    if (url.pathname === '/rest/v1/rpc/taxpay_claim_office_initiated_corrections' && request.method() === 'POST') {
+      expect([userA.id,userB.id]).toContain(ownerFromToken());
+      expect(request.postDataJSON()).toEqual({p_limit:20});
+      return json(0);
+    }
     if (url.pathname === '/rest/v1/taxpay_correction_inquiries' && request.method() === 'GET') {
       const ownerId = url.searchParams.get('requester_uid')?.replace(/^eq\./, '');
       expect(ownerFromToken()).toBe(ownerId);
@@ -152,7 +157,7 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   });
 
   await page.goto('/?action=secure_workspace');
-  await expect(page.getByRole('heading', { name: 'Signed-in application user' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   // A real application session must receive account destinations, not the Guest menu.
   const appNavigation = page.locator('.citizen-header__links');
   await expect(appNavigation.getByRole('button',{name:'Activity',includeHidden:true})).toHaveCount(1);
@@ -162,41 +167,46 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   await expect(page.locator('.taxpayer-reference-rail .taxpayer-reference-rail-bottom').getByRole('button',{name:'Profile',includeHidden:true})).toHaveCount(1);
   await expect(page.getByText('PRIVATE-OWNER-A-DRAFT')).toBeVisible();
   const ownerAHistory = page.getByRole('region', { name: 'My review inquiries' });
-  await expect(ownerAHistory.getByText('SYN-A-REF-100001 — Pending evidence — not an approved correction').filter({visible:true})).toBeVisible();
-  await ownerAHistory.locator('summary:visible').click();
-  await expect(ownerAHistory.getByText('Reason provided: PRIVATE-OWNER-A-INQUIRY').filter({visible:true})).toBeVisible();
+  const aRow=ownerAHistory.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'SYN-A-REF-100001'});
+  await expect(aRow).toHaveCount(1);
+  await expect(aRow).toContainText('Pending evidence — not an approved correction');
+  await aRow.click();
+  await expect(page.getByRole('dialog')).toContainText('Reason provided: PRIVATE-OWNER-A-INQUIRY');
+  await page.keyboard.press('Escape');
 
-  await page.locator('#main-content').getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Signed out on this browser. The server could not confirm revoking the session:' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sign in with email' })).toBeVisible();
+  await page.locator('#main-content').getByRole('button', { name: 'Logout' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Logged out on this browser. The server could not confirm revoking the session:' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Login with email', exact:true })).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);
   await expect(page.getByText('SYN-A-REF-100001')).toHaveCount(0);
   await setWorkspaceLanguage(page, 'bn');
-  await expect(page.getByRole('status').filter({ hasText: 'এই ব্রাউজার থেকে সাইন আউট হয়েছে। সার্ভার সেশন বাতিল নিশ্চিত করতে পারেনি:' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'এই ব্রাউজার থেকে লগআউট হয়েছে। সার্ভার সেশন বাতিল নিশ্চিত করতে পারেনি:' })).toBeVisible();
   await setWorkspaceLanguage(page, 'en');
   expect(logoutScopes).toEqual(['local']);
 
   await page.goto(callbackUrl(makeSession(userA), 1));
-  await expect(page.getByRole('heading', { name: 'Signed-in application user' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   await expect(page.getByText('PRIVATE-OWNER-A-DRAFT')).toBeVisible();
-  await page.locator('#main-content').getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in with email' })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'Signed out.' })).toBeVisible();
+  await page.locator('#main-content').getByRole('button', { name: 'Logout' }).click();
+  await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);
   await expect(page.getByText('SYN-A-REF-100001')).toHaveCount(0);
   expect(logoutScopes).toEqual(['local', 'local']);
   expect(await page.evaluate(key => localStorage.getItem(key), `sb-${projectRef}-auth-token`)).toBeNull();
 
   await page.goto(callbackUrl(makeSession(userB), 2));
-  await expect(page.getByRole('heading', { name: 'Signed-in application user' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   await expect(page.getByText('synthetic-owner-b@example.invalid')).toBeVisible();
   await expect(page.getByText('PRIVATE-OWNER-B-DRAFT')).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);
-  await expect(page.getByText('SYN-B-REF-100002 — Pending evidence — not an approved correction').filter({visible:true})).toBeVisible();
+  const bRow=page.getByRole('region',{name:'My review inquiries'}).locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'SYN-B-REF-100002'});
+  await expect(bRow).toHaveCount(1);
+  await expect(bRow).toContainText('Pending evidence — not an approved correction');
   await expect(page.getByText('SYN-A-REF-100001')).toHaveCount(0);
 
   await setWorkspaceLanguage(page, 'bn');
-  await expect(page.getByRole('heading', { name: 'সাইন-ইন করা অ্যাপ ব্যবহারকারী' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'লগইন করা অ্যাপ ব্যবহারকারী' })).toBeVisible();
   await expect(page.getByText('PRIVATE-OWNER-B-DRAFT')).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     client: document.documentElement.clientWidth,

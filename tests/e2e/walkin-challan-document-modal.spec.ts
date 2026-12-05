@@ -30,16 +30,16 @@ async function stubRecordedPayment(page: Page) {
   });
 }
 
-test('Walk-in Challan uses the one shared header and an accessible receipt/certificate document switcher', async ({page}) => {
+test('Walk-in Challan uses the one shared header and a single certificate without a document switcher', async ({page}) => {
   await stubRecordedPayment(page);
   await page.goto('/?action=landing&lang=en');
-  await page.locator('.public-benefits__item[data-benefit="payments"]').click();
+  await page.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', {name: 'Pay Tax'});
   await dialog.getByRole('button', {name: 'Walk-in Payment'}).click();
   await dialog.getByTestId('unified-tin-input').fill('222222222222');
   await dialog.getByRole('button', {name: 'Search taxpayer TIN'}).click();
   await dialog.getByRole('button', {name: 'Add taxpayer'}).click();
-  await dialog.locator('.tax-service-choice__continue').filter({hasText: 'Continue to Payment Head'}).click();
+  await dialog.locator('.tax-service-choice__continue').filter({hasText: 'Continue to payment head'}).click();
   const editor = dialog.getByTestId('other-tax-batch');
   // Reuse the approved grouped tax-head controls restored on protected Main #997.
   const group = editor.locator('[data-head-group="Advance Tax"]');
@@ -56,21 +56,17 @@ test('Walk-in Challan uses the one shared header and an accessible receipt/certi
   await dialog.getByRole('checkbox', {name: /I have checked the taxpayers/}).check();
   await dialog.getByRole('button', {name: 'Confirm payment'}).click();
   await expect(dialog.getByTestId('walkin-challan-action')).toBeVisible({timeout: 20000});
-  await dialog.getByTestId('walkin-challan-action').getByRole('button', {name: 'Challan Details'}).click();
-  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Challan details');
+  await dialog.getByTestId('walkin-challan-action').getByRole('button', {name: 'Payment Certificate'}).click();
+  await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment certificate');
   await expect(dialog.getByRole('button', {name: 'Back to confirmation'})).toBeVisible();
   await expect(dialog.getByTestId('walkin-receipt-toolbar')).toHaveCount(0);
   await expect(dialog.locator('.receipt-view__paper')).toBeVisible();
   await expect(dialog.locator('.receipt-view__actions')).toHaveCount(1);
-  const certificate = dialog.getByRole('tab', {name: 'Payment record certificate'});
-  if (await certificate.count()) {
-    await certificate.click();
-    await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Payment record certificate');
-    await expect(dialog.getByText('Saved payment record certificate only')).toBeVisible();
-    await expect(dialog.getByRole('button', {name: 'Back to receipt'})).toBeVisible();
-    await dialog.getByRole('button', {name: 'Back to receipt'}).click();
-    await expect(dialog.locator('.taxpay-modal__header .taxpay-modal__title')).toHaveText('Challan details');
-  }
+  await expect(dialog.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(dialog.getByRole('tablist',{name:'Payment documents'})).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:/View receipt|Print receipt|Back to receipt/})).toHaveCount(0);
+  await expect(dialog.getByTestId('universal-certificate-header')).toBeVisible();
+  await expect(dialog.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
   await dialog.getByRole('button', {name: 'Back to confirmation'}).click();
   await expect(dialog.getByTestId('walkin-challan-action')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);

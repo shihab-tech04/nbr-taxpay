@@ -1,4 +1,4 @@
-import { openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
+import { ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import {chooseBeneficiaryOption} from './beneficiarySearchableSelect';
 import {setWorkspaceLanguage} from './workspace-language';
 import {expect,test} from '@playwright/test';
@@ -163,6 +163,9 @@ test('real account saves private beneficiary, reopens it, isolates another owner
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const modal=page.getByRole('dialog',{name:'Pay Tax'});
+  // The signed-in Home 2 entry first offers saved drafts. Start the new
+  // journey before asserting the original payer and service choices.
+  await ensureNewPaymentEntry(modal);
   // Real Supabase Auth keeps the payer and service choices, but must not
   // ask an already authenticated taxpayer to sign in or pay as a walk-in.
   await expect(modal.locator('[data-payer-relationship]')).toHaveCount(2);
@@ -175,7 +178,7 @@ test('real account saves private beneficiary, reopens it, isolates another owner
   await expect(modal.getByRole('button',{name:'Continue',exact:true})).toBeEnabled();
   await modal.getByRole('button',{name:'Continue',exact:true}).click();
   await expect(modal.getByText('Continuing with your account')).toHaveCount(0);
-  await expect(page.getByRole('dialog',{name:'Sign In To Your Sohojkor Account'})).toHaveCount(0);
+  await expect(page.getByRole('dialog',{name:/^(Login to your sohojkor account|Sign In To Your Sohojkor Account)$/})).toHaveCount(0);
   const picker=modal.getByTestId('saved-beneficiary-picker');
   await expect(picker.getByRole('button',{name:'Manage beneficiaries'})).toBeVisible({timeout:15000});
   await expect(picker.getByRole('button',{name:/Family/})).toHaveAttribute('aria-expanded','true');
@@ -1130,10 +1133,11 @@ test('F-063 saved beneficiaries persist across owners sessions and resist cross-
     // Sign A out in its original browser, then switch that same browser to B.
     // No stale A row may survive the session boundary.
     await ownerAPage.goto('/?action=account_profile');
-    const signOut = ownerAPage.getByRole('button', { name: /Sign out|সাইন আউট/ }).last();
+    const signOut = ownerAPage.getByRole('button', { name: /Logout|লগআউট/ }).last();
     await expect(signOut).toBeVisible();
     await signOut.click();
-    await expect(ownerAPage).toHaveURL(/(?:[?&]action=landing|\/$)/);
+    await expect(ownerAPage).toHaveURL(/(?:[?&]action=home-2|\/$)/);
+    await expect(ownerAPage.getByTestId('home2-root')).toBeVisible();
     await expect.poll(() => ownerAPage.evaluate(() => localStorage.getItem('sb-nbr-taxpay-test-auth-token'))).toBeNull();
     await expect(ownerAPage.getByText(displayName, { exact: false })).toHaveCount(0);
     const switchedBSession = await signIn(ownerB);

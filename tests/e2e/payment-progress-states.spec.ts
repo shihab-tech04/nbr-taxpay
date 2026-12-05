@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function verifyProgress(page: Page, bn: boolean) {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Sign In To Your Sohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
   await login.getByLabel('Password', { exact: true }).fill('user2');
-  await login.getByRole('button', { name: 'Sign In' }).click();
+  await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=wizard' + (bn ? '&lang=bn' : ''));
   const payment = page.getByRole('region', { name: bn ? 'নতুন পেমেন্ট' : 'New payment' });
   const progress = payment.getByRole('list', { name: bn ? 'পেমেন্টের ধাপ' : 'Payment steps' });
@@ -18,7 +18,7 @@ async function verifyProgress(page: Page, bn: boolean) {
   await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
   await expect(progress.locator('li[data-progress-status="upcoming"]')).toHaveCount(2);
 
-  await payment.getByRole('button', { name: bn ? /পেমেন্ট করুন/ : /Make Payment/ }).click();
+  await payment.getByRole('button', { name: bn ? /পেমেন্ট করুন/ : /Make payment/ }).click();
   await expect(progress.locator('li[data-progress-status="complete"]')).toHaveCount(2);
   await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
   await expect(progress.locator('li[data-progress-status="upcoming"]')).toHaveCount(1);

@@ -1,30 +1,32 @@
+import {useCorrectionNotices} from '../../services/previewCorrections';
 import React, { useEffect, useRef, useState } from 'react';
 import { Activity, Bell, BookOpen, CircleHelp, CreditCard, FileCheck2, Globe2, Home, List, LogOut, Menu, Plus, Receipt, RotateCcw, Route, Settings2, ShieldAlert, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
+import { canonicalHomeUrl } from '../../services/routeContract';
 import { UserRole } from '../../types/tax';
 import { SiteLogo } from './SiteLogo';
 const GiftTaxServiceModal = React.lazy(() => import('../screens/GiftTaxEntryModal').then(module => ({default: module.GiftTaxEntryModal})));
 
 type CitizenAction = { route: string; en: string; bn: string; category?: string };
 const guestLinks: CitizenAction[] = [
-  { route: 'landing', en: 'Home', bn: 'মূল পাতা' },
-  { route: 'verify', en: 'Payment Status', bn: 'পেমেন্টের অবস্থা' },
+  { route: 'home-2', en: 'Home', bn: 'মূল পাতা' },
+  { route: 'verify', en: 'Payment status', bn: 'পেমেন্টের অবস্থা' },
   { route: 'user_guide', category:'security', en: 'Help', bn: 'সহায়তা' }
 ];
 const taxpayerLinks: CitizenAction[] = [
   { route: 'taxpayer_home', en: 'Overview', bn: 'সংক্ষিপ্ত বিবরণ' },
   { route: 'history', en: 'Activity', bn: 'লেনদেন' },
-  { route: 'ledger', en: 'Tax Ledger', bn: 'কর লেজার' }
+  { route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার' }
 ];
 const taxpayerMenuLinks: CitizenAction[] = [
   ...taxpayerLinks,
-  { route: 'certificates', en: 'Tax Credit Certificates', bn: 'কর ক্রেডিট সনদপত্র' },
+  { route: 'certificates', en: 'Tax credit certificates', bn: 'কর ক্রেডিট সনদপত্র' },
   { route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি' }
 ];
 const serviceLinks: CitizenAction[] = [
   { route: 'services', en: 'Payment services', bn: 'কর পরিশোধ সেবা' },
-  { route: 'journey', en: 'Tax Journey', bn: 'কর যাত্রা' }
+  { route: 'journey', en: 'Tax journey', bn: 'কর যাত্রা' }
 ];
 const accountLinks: CitizenAction[] = [
   { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী' },
@@ -40,6 +42,7 @@ const taxpayerRoles: UserRole[] = ['TAXPAYER_INDIVIDUAL', 'TAXPAYER_CORPORATE', 
 
 export function CitizenNavigation() {
   const { currentRoute, routeParams, navigate, language, setLanguage, userRole, setUserRole, demoUser, previewAccount, logoutPreviewAccount, isPaymentServiceChoiceOpen, setPaymentServiceChoiceOpen, openPaymentServiceChoice, openAllTaxPayments } = useTaxState();
+  const correctionNotices=useCorrectionNotices(previewAccount?.id??null);
   const { user: applicationUser } = useAccountIdentity();
   const [signOutError, setSignOutError] = useState('');
   const [signingOut, setSigningOut] = useState(false);
@@ -51,15 +54,15 @@ export function CitizenNavigation() {
         setMenuOpen(false);
       }catch{
         setSignOutError(language==='bn'
-          ?'আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার সাইন আউট করুন।'
-          :'Your language or list changes could not be saved. Retry signing out.');
+          ?'আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার লগআউট করার চেষ্টা করুন।'
+          :'Your language or list changes could not be saved. Retry logging out.');
       }finally{setSigningOut(false);}
       return;
     }
     if (!applicationUser && !demoUser && taxpayerRoles.includes(userRole)) {
       setMenuOpen(false);
       setUserRole('GUEST');
-      navigate('landing');
+      navigate('home-2');
       return;
     }
     setSignOutError('');
@@ -70,8 +73,8 @@ export function CitizenNavigation() {
       setMenuOpen(false);
       setUserRole('GUEST');
       // A full public reload discards any account-scoped in-memory state and closed-dialog remnants.
-      window.location.assign(import.meta.env.BASE_URL);
-    } catch { setSignOutError(language === 'bn' ? 'সাইন আউট ব্যর্থ। আবার চেষ্টা করুন।' : 'Sign-out failed. Please retry.'); }
+      window.location.assign(canonicalHomeUrl(import.meta.env.BASE_URL, language));
+    } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Logout failed. Please retry.'); }
     finally { setSigningOut(false); }
   };
   // An application session is sufficient for account navigation, not for tax-credit entitlement.
@@ -85,7 +88,7 @@ export function CitizenNavigation() {
   const showNotifications = isTaxpayer;
   const notificationRoute = 'account_notifications';
   const inTransaction = transactionRoutes.has(currentRoute);
-  const home = isTaxpayer ? 'taxpayer_home' : 'landing';
+  const home = isTaxpayer ? 'taxpayer_home' : 'home-2';
   const links = isTaxpayer ? taxpayerLinks : guestLinks;
   const [scrollCompact, setCompact] = useState(false);
   // Signed-in taxpayers keep the approved mobile header, bottom dock and Pay
@@ -116,7 +119,7 @@ export function CitizenNavigation() {
     navigate(route, params);
   };
   const openAccountIncomeTax = () => {
-    if ((applicationUser || previewAccount) && currentRoute !== 'landing') openAllTaxPayments();
+    if ((applicationUser || previewAccount) && currentRoute !== 'home-2') openAllTaxPayments();
     else openPaymentServiceChoice();
   };
   const openPay = () => {
@@ -151,9 +154,8 @@ export function CitizenNavigation() {
     if (inTransaction && !window.confirm(bn
       ? 'আপনি কি এই পেমেন্ট ধাপ থেকে বের হবেন? এখন পর্যন্ত দেওয়া তথ্য হারিয়ে যাবে।'
       : 'Leave this payment step? The information entered so far will be lost.')) return;
-    // Keep the approved guest home route, but for a signed-in taxpayer the
-    // wordmark returns to the existing private dashboard.
-    go(home);
+    // Branding always returns to the public Homepage 2; Overview stays separate.
+    go('home-2');
   };
   useEffect(() => {
     // An identity change can occur without a route/userRole change.
@@ -239,7 +241,7 @@ export function CitizenNavigation() {
       className="citizen-nav-link">{label(item)}</button>
   );
   const menuAction = (item: CitizenAction) => {
-    const Icon = item.route === 'taxpayer_home' || item.route === 'landing' ? Home
+    const Icon = item.route === 'taxpayer_home' || item.route === 'home-2' ? Home
       : item.route === 'history' ? Activity : item.route === 'ledger' ? BookOpen
       : item.route === 'verify' ? Receipt : item.route === 'services' ? CreditCard
       : item.route === 'certificates' ? FileCheck2 : item.route === 'corrections' ? RotateCcw
@@ -281,7 +283,7 @@ export function CitizenNavigation() {
               </nav>
               <div className="citizen-header__utilities">
                 {showNotifications && <button type="button" className="citizen-header__notification" onClick={() => go(notificationRoute)}
-                  aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={23} aria-hidden="true"/></button>}
+                  aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={23} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-xs font-semibold" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
                 <button type="button" className="citizen-language citizen-desktop-control" onClick={() => setLanguage(bn ? 'en' : 'bn')}
                   title={bn ? 'Switch to English' : 'বাংলায় দেখুন'}><Globe2 size={16} aria-hidden="true"/>{bn ? 'EN' : 'বাংলা'}</button>
                 <button type="button" className="citizen-menu-open citizen-desktop-control" onClick={() => setMenuOpen(true)}
@@ -313,8 +315,8 @@ export function CitizenNavigation() {
           <button className="citizen-corner citizen-corner--top-left" onClick={() => setMenuOpen(true)}
             aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}><Menu aria-hidden="true"/></button>
           {showNotifications && <button className="citizen-corner citizen-corner--top-right" onClick={() => go(notificationRoute)}
-            aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell aria-hidden="true"/></button>}
-          {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={() => go(home)}
+            aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-xs font-semibold" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
+          {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={goHome}
             aria-label={bn ? 'মূল পাতা' : 'Home'}><Home aria-hidden="true"/></button>}
         </div>
       )}
@@ -340,13 +342,13 @@ export function CitizenNavigation() {
             options[target]?.focus();
           }}>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openAccountIncomeTax();}}>
-            <Plus size={17} aria-hidden="true"/>{bn ? 'কর পরিশোধ' : 'Pay Tax'}
+            <Plus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
-            <Route size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel Tax'}
+            <Route size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);setGiftTaxOpen(true);}}>
-            <CreditCard size={17} aria-hidden="true"/>{bn ? 'দানকর' : 'Gift Tax'}
+            <CreditCard size={17} aria-hidden="true"/>{bn ? 'দানকর' : 'Gift tax'}
           </button>
         </div>
       )}
@@ -363,16 +365,16 @@ export function CitizenNavigation() {
                   <p className="citizen-dialog__section-label">{bn ? 'প্রধান নেভিগেশন' : 'Navigation'}</p>
                   <div className="citizen-dialog__links">{(isTaxpayer ? taxpayerMenuLinks : guestLinks).map(menuAction)}</div>
                   {isTaxpayer && <div>
-                    <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay Tax'}</p>
+                    <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay tax'}</p>
                     <div className="citizen-dialog__links">
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openAccountIncomeTax();}}>
-                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'কর পরিশোধ' : 'Pay Tax'}</span>
+                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
-                        <Route size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel Tax'}</span>
+                        <Route size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);setGiftTaxOpen(true);}}>
-                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'দানকর' : 'Gift Tax'}</span>
+                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'দানকর' : 'Gift tax'}</span>
                       </button>
                     </div>
                   </div>}
@@ -398,10 +400,10 @@ export function CitizenNavigation() {
                   {applicationUser || previewAccount || (isTaxpayer && !demoUser) ? (
                     <button type="button" className="citizen-dialog-signout" onClick={logOut} disabled={signingOut}>
                       <LogOut size={18} aria-hidden="true" />
-                      {applicationUser || previewAccount ? (bn ? 'সাইন আউট' : 'Sign out') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
+                      {applicationUser || previewAccount ? (bn ? 'লগআউট' : 'Logout') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
                     </button>
                   ) : (
-                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'সাইন ইন' : 'Sign in'}</button>
+                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'লগইন' : 'Login'}</button>
                   )}
                   {signOutError && <p role="alert" className="citizen-dialog__notice">{signOutError}</p>}
                 </section>
@@ -409,7 +411,7 @@ export function CitizenNavigation() {
           </div>
         </div>
       )}
-      {giftTaxOpen && <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading Gift Tax…'}</p>}>
+      {giftTaxOpen && <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading gift tax…'}</p>}>
         <GiftTaxServiceModal signedIn={isTaxpayer} onClose={() => setGiftTaxOpen(false)} />
       </React.Suspense>}
     </>

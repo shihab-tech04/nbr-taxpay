@@ -82,9 +82,9 @@ test('history recipient prefill is cleared if the signed-in payer changes before
   await page.goto('/?action=history');
   const history=page.getByTestId('beneficiary-payment-history');
   await expect(history).toBeVisible();
-  await history.getByRole('button',{name:'View receipt',exact:true}).first().click();
-  const receipt=page.getByRole('dialog',{name:'Payment receipt'});
-  await receipt.getByRole('button',{name:'Save Beneficiary',exact:true}).click();
+  await history.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
+  const receipt=page.getByRole('dialog',{name:'Payment Certificate'});
+  await receipt.getByRole('button',{name:'Save beneficiary',exact:true}).click();
   const entry=page.getByRole('dialog',{name:'Beneficiary entry'});
   await expect(entry.locator('#beneficiary-tin')).toHaveValue('012345678901');
 
@@ -114,10 +114,10 @@ for(const language of ['en','bn'] as const){
     await expect(history).toBeVisible();
     await expect(history).toContainText('Beneficiary A');
     await expect(history).toContainText('Beneficiary B');
-    await history.getByRole('button',{name:language==='bn'?'রসিদ দেখুন':'View receipt',exact:true}).first().click();
-    const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট রসিদ':'Payment receipt'});
+    await history.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
+    const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
     await expect(receipt).toBeVisible();
-    const saveLabel=language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save Beneficiary';
+    const saveLabel=language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save beneficiary';
     await receipt.getByRole('button',{name:saveLabel,exact:true}).click();
 
     expect(new URL(page.url()).searchParams.has('012345678901')).toBe(false);
@@ -150,8 +150,8 @@ for(const language of ['en','bn'] as const){
     const reloadedHistory=page.getByTestId('beneficiary-payment-history');
     await expect(reloadedHistory).toContainText('Beneficiary A');
     await expect(reloadedHistory).toContainText(payment.id);
-    await reloadedHistory.getByRole('button',{name:language==='bn'?'রসিদ দেখুন':'View receipt',exact:true}).first().click();
-    const savedReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট রসিদ':'Payment receipt'});
+    await reloadedHistory.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
+    const savedReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
     await expect(savedReceipt.getByTestId('account-save-beneficiary-receipt')).toHaveCount(0);
     await expect(savedReceipt).toContainText('012345678901');
     await expect(savedReceipt).toContainText('Beneficiary B');
@@ -220,10 +220,10 @@ for(const language of ['en','bn'] as const){
       const history=page.getByTestId('beneficiary-payment-history');
       await expect(history).toBeVisible();
       await expect(history).toContainText('Beneficiary A');
-      await history.getByRole('button',{name:language==='bn'?'রসিদ দেখুন':'View receipt',exact:true}).first().click();
-      const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট রসিদ':'Payment receipt'});
+      await history.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
+      const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       await expect(receipt).toBeVisible();
-      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save Beneficiary',exact:true}).click();
+      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save beneficiary',exact:true}).click();
       const entry=page.getByRole('dialog',{name:language==='bn'?'উপকারভোগী যোগ':'Beneficiary entry'});
       await expect(entry.locator('#beneficiary-tin')).toHaveValue('012345678901');
       await expect(entry.locator('#beneficiary-name')).toHaveValue('Beneficiary A');
@@ -250,8 +250,8 @@ for(const language of ['en','bn'] as const){
       await page.goto(appUrl('history',owner.session));
       const reloaded=page.getByTestId('beneficiary-payment-history');
       await expect(reloaded).toContainText(payment.id);
-      await reloaded.getByRole('button',{name:language==='bn'?'রসিদ দেখুন':'View receipt',exact:true}).first().click();
-      const savedReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট রসিদ':'Payment receipt'});
+      await reloaded.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
+      const savedReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       await expect(savedReceipt.getByTestId('account-save-beneficiary-receipt')).toHaveCount(0);
       await expect(savedReceipt).toContainText('012345678901');
     }finally{await context.close();}
@@ -444,12 +444,12 @@ for(const language of ['en','bn'] as const){
       const history=page.getByTestId('beneficiary-payment-history');
       await expect(history).toContainText(paymentId,{timeout:15_000});
       await history.getByTestId('beneficiary-payment-mobile-cards').locator('li')
-        .filter({hasText:paymentId}).filter({hasText:recipientTin}).first()
-        .getByRole('button',{name:language==='bn'?'রসিদ দেখুন':'View receipt',exact:true}).click();
-      const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট রসিদ':'Payment receipt'});
+        .filter({hasText:paymentId}).filter({hasText:recipientTin.slice(0,4)+'••••'+recipientTin.slice(-4)}).first()
+        .click();
+      const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       await expect(receipt).toContainText(recipientTin);
       await expect(receipt).toContainText(selfTin);
-      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save Beneficiary',exact:true}).click();
+      await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save beneficiary',exact:true}).click();
       const entry=page.getByRole('dialog',{name:language==='bn'?'উপকারভোগী যোগ':'Beneficiary entry'});
       await expect(entry.locator('#beneficiary-tin')).toHaveValue(recipientTin);
       await expect(entry.locator('#beneficiary-name')).toHaveValue(recipientId);
@@ -525,11 +525,11 @@ for(const language of ['en','bn'] as const){
       await expect(page.getByTestId('beneficiary-payment-history')).toContainText(paymentId);
       await page.getByTestId('beneficiary-payment-history')
         .getByTestId('beneficiary-payment-mobile-cards').locator('li')
-        .filter({hasText:paymentId}).filter({hasText:recipientTin}).first()
-        .getByRole('button',{name:language==='bn'?'রসিদ দেখুন':'View receipt',exact:true}).click();
-      const paymentReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট রসিদ':'Payment receipt'});
+        .filter({hasText:paymentId}).filter({hasText:recipientTin.slice(0,4)+'••••'+recipientTin.slice(-4)}).first()
+        .click();
+      const paymentReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       const receiptButtons=paymentReceipt.locator('.taxpay-modal__footer .receipt-view__action-group button');
-      await expect(receiptButtons).toHaveCount(3);
+      await expect(receiptButtons).toHaveCount(4);
       await expect(paymentReceipt.getByTestId('receipt-apply-correction')).toBeEnabled();
       await expect(paymentReceipt.getByRole('button',{name:language==='bn'?'ডাউনলোড':'Download'})).toBeVisible();
       await expect(paymentReceipt.getByTestId('account-save-beneficiary-receipt')).toHaveCount(0);
@@ -537,14 +537,17 @@ for(const language of ['en','bn'] as const){
       // original parent → Pay Again. No previewAccount/session alias is used.
       // This checks the existing WS1 entry without bypassing the new-payment
       // TIN/beneficiary authorization required before submission.
-      await page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট রসিদ':'Payment receipt'})
+      await page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'})
         .locator('.taxpay-modal__close').click();
       const modern=page.getByTestId('beneficiary-payment-history')
         .getByTestId('beneficiary-payment-mobile-cards')
         .locator('li').filter({hasText:repeatableId}).first();
       await expect(modern).toBeVisible({timeout:15_000});
       await expect(modern).toContainText('2026-27');
-      const repeatAction=modern.getByTestId('account-pay-again-mobile');
+      await expect(modern.locator('button')).toHaveCount(0);
+      await expect(modern).toHaveAttribute('role','button');
+      await modern.click();
+      const repeatAction=page.getByRole('dialog').getByTestId('account-pay-again-receipt');
       await expect(repeatAction).toBeEnabled();
       await repeatAction.click();
       const repeatModal=page.getByRole('dialog',{name:language==='bn'?'কর পরিশোধ':'Pay Tax'});

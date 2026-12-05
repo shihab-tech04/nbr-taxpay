@@ -70,7 +70,7 @@ async function travelReview(page: Page) {
 
 test('guest submission and receipt use only synthetic references', async ({ page }) => {
   const submissions = await mockStoryPayments(page);
-  await page.goto('/');
+  await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   const ownPayer = dialog.locator('[data-payer-relationship="SELF"]');
@@ -98,7 +98,7 @@ test('guest submission and receipt use only synthetic references', async ({ page
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
   await expect(dialog.getByText('Payment reference', { exact: true }).first()).toBeVisible();
-  await dialog.getByRole('button', { name: 'Receipt details' }).click();
+  await dialog.getByRole('button', { name: 'Payment certificate' }).click();
   await expect(dialog.locator('.receipt-view')).toContainText('No Treasury scroll issued');
   await expect(dialog.locator('.receipt-view')).not.toContainText('BB-SCRL');
 });
@@ -112,7 +112,30 @@ test('legacy wizard submits only a synthetic receipt', async ({ page }) => {
   await expect(progress.locator('li')).toHaveCount(4);
   await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Continue to amounts' }).click();
+  const remarks=page.locator('#wizard-payment-reference');
+  for(const length of [449,450,451]){
+    const value='ক'.repeat(length);
+    await remarks.fill(value);
+    const expectedLength=Math.min(length,450);
+    await expect(remarks).toHaveValue('ক'.repeat(expectedLength));
+    await expect(page.getByTestId('payment-remarks-counter')).toHaveText(`${expectedLength}/450`);
+    if(length>450){
+      await expect(page.locator('#wizard-payment-remarks-limit')).toContainText('450');
+      await expect(remarks).toHaveAttribute('aria-describedby','wizard-payment-remarks-limit');
+    }
+  }
+  await remarks.fill('ক'.repeat(450));
   await page.getByRole('button', { name: 'Continue to review' }).click();
+  const jurisdiction=page.getByTestId('wizard-review-taxpayer');
+  await expect(jurisdiction).toContainText('Tax zone');
+  await expect(jurisdiction).toContainText('Tax circle');
+  await expect(page.getByTestId('wizard-review-zone')).not.toBeEmpty();
+  await expect(page.getByTestId('wizard-review-circle')).not.toBeEmpty();
+  const reviewTable=page.getByTestId('wizard-review-payment-table');
+  await expect(reviewTable.getByRole('columnheader',{name:'Assessment year'})).toBeVisible();
+  await expect(reviewTable.locator('tbody')).toContainText('2026-27');
+  await expect(reviewTable.locator('tbody')).toContainText('25,000');
+  await expect(page.getByTestId('wizard-review-remarks')).toHaveText('ক'.repeat(450));
   await page.getByRole('button', { name: /Continue payment/ }).click();
   await expect(page.locator('.receipt-view')).toBeVisible();
   const receiptProgress = page.getByRole('list', { name: 'Payment steps' });
@@ -135,7 +158,7 @@ test('travel online records simulation only, with no Treasury scroll', async ({ 
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
   await expect(page.locator('.receipt-view')).toContainText('No Treasury scroll issued');
-  await expect(page.locator('.receipt-view')).toContainText('Saved payment record');
+  await expect(page.locator('.receipt-view')).toContainText('Record type: Simulated payment');
   await expect(page.locator('.receipt-view')).not.toContainText('BB-SCRL');
 });
 
@@ -187,11 +210,11 @@ for (const language of ['en', 'bn'] as const) test(`legacy ${language} receipt s
   await page.locator('.receipt-lookup__submit').click();
   const receipt = page.locator('.receipt-view');
   await expect(receipt).toContainText(reference);
-  await expect(receipt).toContainText(language === 'bn' ? 'ট্রেজারি স্ক্রল রেফারেন্স' : 'Treasury scroll reference');
   await expect(receipt).toContainText(language === 'bn' ? 'ট্রেজারি স্ক্রল ইস্যু হয়নি' : 'No Treasury scroll issued');
   await expect(receipt).not.toContainText('BB-SCRL-2026-99999');
-  await expect(receipt.getByRole('button', { name: language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate' })).toBeVisible();
-  await expect(receipt.getByTestId('payment-certificate-reference')).toHaveCount(0);
+  await expect(receipt.getByRole('button', { name: language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate' })).toHaveCount(0);
+  await expect(receipt.getByTestId('payment-certificate-document')).toBeVisible();
+  await expect(receipt.getByTestId('payment-certificate-reference')).toContainText('SK-PC-' + paymentId);
   await page.goto('/?action=verify&lang=' + language);
   await page.locator('#receipt-lookup-reference').fill('SK-PC-' + paymentId);
   await page.locator('#receipt-lookup-mobile').fill('01712345678');

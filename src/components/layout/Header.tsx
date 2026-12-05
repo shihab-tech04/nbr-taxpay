@@ -43,7 +43,7 @@ export const Header: React.FC = () => {
     } else if (role.startsWith('TAXPAYER') || role === 'WITHHOLDING_AGENT') {
       navigate('taxpayer_home');
     } else {
-      navigate('landing');
+      navigate('home-2');
     }
   };
 
@@ -61,7 +61,7 @@ export const Header: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Logo & Emblem Brand */}
           <button type="button"
-            onClick={() => navigate('landing')}
+            onClick={() => navigate('home-2')}
             aria-label={language === 'bn' ? 'TaxPay মূল পাতা' : 'TaxPay home'}
             className="flex min-h-11 items-center gap-3.5 cursor-pointer group text-left rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
           >
@@ -168,8 +168,8 @@ export const Header: React.FC = () => {
             {/* Left Nav Group */}
             <div className="flex items-center gap-1">
               <button 
-                onClick={() => navigate('landing')}
-                className={navItemClass(currentRoute === 'landing')}
+                onClick={() => navigate('home-2')}
+                className={navItemClass(currentRoute === 'home-2')}
               >
                 {t.navPublicHome}
               </button>
@@ -256,7 +256,7 @@ export const Header: React.FC = () => {
         <div id="taxpay-mobile-menu" className="md:hidden bg-emerald-900 border-t border-emerald-800 px-4 py-4 space-y-2">
           <div className="grid grid-cols-2 gap-2 pb-3 border-b border-emerald-800">
             <button
-              onClick={() => { navigate('landing'); setMobileMenuOpen(false); }}
+              onClick={() => { navigate('home-2'); setMobileMenuOpen(false); }}
               className="text-left px-3 py-2 text-sm rounded bg-emerald-950/60 text-white"
             >
               {t.navPublicHome}

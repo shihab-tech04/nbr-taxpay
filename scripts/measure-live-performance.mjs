@@ -55,11 +55,11 @@ try {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     }
     const url = new URL(base);
-    url.searchParams.set('action', 'landing');
+    url.searchParams.set('action', 'home-2');
     await page.goto(url.toString(), { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await page.locator('.public-hero-carousel').waitFor({ state: 'visible', timeout: 50_000 });
+    await page.getByTestId('home2-desktop-hero').waitFor({ state: 'visible', timeout: 50_000 });
     // Exercise only public image navigation. Do not initiate payments or auth.
-    const next = page.locator('.public-hero-carousel__arrow--next');
+    const next = page.getByRole('button', { name: 'Next slide' });
     // The approved narrow-screen hero hides desktop arrow controls. A hidden
     // arrow is not a broken performance scenario: record mobile LCP/CLS without
     // forcing an element Playwright cannot physically activate.

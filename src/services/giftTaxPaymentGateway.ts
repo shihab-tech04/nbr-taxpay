@@ -12,6 +12,9 @@ import type {ChallanReceipt} from '../types/tax';
 
 export interface GiftTaxPaymentInput {
   donor: {tin: string; name: string};
+  /** Display-only source for the selected fictional donor's preview jurisdiction.
+   * Omitted by older recovery records; never authorizes a payment or changes SQL. */
+  donorJurisdiction?: {zone:string|null;circle:string|null;range:string|null;source:'DEMO_FIXTURE'|'REGISTRATION'|'UNAVAILABLE'};
   donee: {
     tin: string;
     name: string;
@@ -24,6 +27,10 @@ export interface GiftTaxPaymentInput {
   description: string;
   giftDate: string;
   remarks: string;
+  /** Local review declarations, never transmitted as authorization or official exemption proof.
+   * Optional for exact recovery of historical simulations created before R03. */
+  declaredRole?: 'donor'|'facilitator';
+  relationshipClaim?: 'not_claimed'|'requested'|'confirmed_sample';
   /** Sample-only payer/receipt fields from the shared walk-in Final Preview.
    * Never interpreted as authorization or sent to the financial gateway. */
   payer?: {name:string;phone:string;email:string;noticeReference:string;tin:string};
