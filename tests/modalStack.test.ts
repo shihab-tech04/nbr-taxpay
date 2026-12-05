@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   acquireModalScrollLock,
   computeOverlayZIndex,
@@ -296,3 +297,39 @@ describe('sub-overlay detection & focus trap resolution', () => {
     assert.equal(resolveModalTabTarget(candidates, null, true, dialog), submitBtn);
   });
 });
+
+describe('Group 26 & 28 modal, card, and notification certificate footer contracts', () => {
+  it('keeps ReceivedPaymentCardsModal top-close-only on card list with Dhaka timestamp, item count, and Report/View certificate buttons', () => {
+    const modalSource = readFileSync('src/components/screens/ReceivedPaymentCardsModal.tsx', 'utf8');
+    assert.match(modalSource, /hideFooter=\{caseTarget\?false:!active\|\|\(!receipt&&!unavailable\)\}/);
+    assert.match(modalSource, /timeZone:\s*'Asia\/Dhaka'/);
+    assert.match(modalSource, /data-testid="received-payment-card-item-count"/);
+    assert.match(modalSource, /receipt-view__action--secondary[^>]*onClick=\{\(\)=>chooseCase\(card,'report'\)\}/);
+    assert.match(modalSource, /receipt-view__action--primary[^\n]*void open\(card\)/);
+    assert.match(modalSource, /triggers\.current\.get\(triggerId\.current\)\?\.focus\(\{preventScroll:true\}\)/);
+  });
+
+  it('keeps notification certificate footer (Report left, Download + Apply right) distinct from ordinary Print/Download footer', () => {
+    const receiptView = readFileSync('src/components/common/ReceiptView.tsx', 'utf8');
+    assert.match(receiptView, /receivedNotificationActions\s*\?\s*\(/);
+    assert.match(receiptView, /receivedNotificationActions\.onReport/);
+    assert.match(receiptView, /receivedNotificationActions\.onCorrection/);
+    assert.match(receiptView, /onClick=\{printDocument\}/);
+  });
+
+  it('maintains portal, keyboard, scroll-lock, safe-area, 320-430px wrapping, and print modal rules', () => {
+    const modal = readFileSync('src/components/ui/TaxPayModal.tsx', 'utf8');
+    assert.match(modal, /createPortal\(/);
+    assert.match(modal, /sharedModalStack\.register\(modalId\)/);
+    assert.match(modal, /acquireModalScrollLock\(document\)/);
+    assert.match(modal, /syncModalInert\(/);
+    assert.match(modal, /previous\.focus\(\{ preventScroll: true \}\)/);
+
+    const css = readFileSync('src/styles/taxpay-citizen.css', 'utf8');
+    assert.match(css, /\.taxpay-modal\.received-payment-cards-modal/);
+    assert.match(css, /@media\s*\(max-width:\s*430px\)/);
+    assert.match(css, /env\(safe-area-inset-bottom\)/);
+    assert.match(css, /@media\s+print\s*\{[\s\S]*receipt-view__actions\s*\{\s*display:\s*none!important\s*\}/);
+  });
+});
+

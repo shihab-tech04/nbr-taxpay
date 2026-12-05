@@ -30,3 +30,7 @@
 .home2-import-root .home2-line-art .la-paper{fill:var(--la-paper,#fff);}
 .home2-import-root .home2-line-art .la-accent{fill:var(--la-accent,#cad8ef);}
 .home2-import-root .home2-v2-type :is(button,a,input):focus-visible{outline:2px solid #2c5ead;outline-offset:3px;}
+
+
+.home2-skip-link{position:fixed;top:8px;left:8px;z-index:9999;transform:translateY(-160%);border-radius:8px;background:#fff;padding:10px 14px;color:#162d53;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(15,29,52,.22);transition:transform 150ms ease;}
+.home2-skip-link:focus{transform:translateY(0);outline:3px solid #2c5ead;outline-offset:2px;}

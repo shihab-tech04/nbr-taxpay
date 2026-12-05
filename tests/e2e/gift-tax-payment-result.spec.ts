@@ -796,7 +796,7 @@ for(const language of ['en','bn'] as const)for(const role of ['donor','facilitat
    await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:t('Walk-in Payment','ওয়াক-ইন পেমেন্ট')}).click();
    await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift tax|দানকর/i}).click();
   };
-  await page.goto('/?action=landing&lang='+language);await openGift();
+  await page.goto('/?action=home-3&lang='+language);await openGift();
   const donor=gift.getByTestId('gift-donor-section'),donee=gift.getByTestId('gift-donee-section');
   await expect(gift.getByTestId('gift-tax-declared-role')).toHaveCount(0);
   await donor.locator('#gift-donor-tin').fill('111111111111');

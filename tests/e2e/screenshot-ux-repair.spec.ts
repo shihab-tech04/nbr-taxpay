@@ -13,7 +13,7 @@ async function enterUser1(page:Page,disconnected=false){
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 }
 
@@ -204,7 +204,7 @@ test('mobile bento retains separate travel tax and opens its approved payment mo
 
 test('mobile public Help entry clears the footer identity area',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile footer geometry');
-  await page.goto('/?action=landing');
+  await page.goto('/?action=home-3');
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await expect(page.locator('.public-footer__identity')).toBeVisible();
   const help=await page.locator('.public-help-launch').boundingBox();

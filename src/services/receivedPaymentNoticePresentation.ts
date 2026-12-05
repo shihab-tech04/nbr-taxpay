@@ -11,7 +11,7 @@ export function receivedPaymentHeadLabel(notice:Pick<ReceivedPaymentNotice,'head
   if(!notice.headId||!/^\d+$/.test(notice.headId))return unavailable;
   const head=V11_PAYMENT_OPTIONS.find(option=>String(option.id)===notice.headId);
   if(!head||!(head.category===notice.serviceCode||notice.serviceCode==='OTHER_TAX_PAYMENT'))return unavailable;
-  return formatSourceHeadSection(head.economicCode)+' — '+(language==='bn'?head.nameBn:head.nameEn);
+  return formatSourceHeadSection(head.economicCode, 'source-section')+' — '+(language==='bn'?head.nameBn:head.nameEn);
 }
 export function receivedPaymentAccountLabel(language:'en'|'bn'){
   // The server has scoped the allocation to this account, not disclosed a

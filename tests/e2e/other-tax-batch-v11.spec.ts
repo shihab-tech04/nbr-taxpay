@@ -1217,6 +1217,18 @@ for (const other of [false,true]) {
     await expect(validation).toContainText('Maximum 450 characters reached. Extra characters were not added.');
     await expect(remarks).not.toHaveAttribute('aria-invalid','true');
 
+    // Filling supplementary-plane characters must also honor the 450-code-point limit.
+    const unicode450='😀'.repeat(450);
+    await remarks.fill(unicode450);
+    await expect(remarks).toHaveValue(unicode450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toHaveCount(0);
+    await remarks.fill('😀'.repeat(451));
+    await expect(remarks).toHaveValue(unicode450);
+    await expect(counter).toHaveText('450/450');
+    await expect(validation).toBeVisible();
+    await expect(validation).toContainText('Maximum 450 characters reached. Extra characters were not added.');
+
     // Valid Unicode input clears the transient limit message and remains eligible for payment.
     await remarks.fill(first449);
     await expect(counter).toHaveText('449/450');

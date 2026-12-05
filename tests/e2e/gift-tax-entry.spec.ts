@@ -6,7 +6,7 @@ import {assertGiftSamplePdf,assertGiftSamplePrint} from './giftTaxSampleDocument
 for (const locale of ['en', 'bn'] as const) {
   test('Other Tax routes to Gift Tax payer-role journey in ' + locale, async ({page}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
-    await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
+    await page.goto(locale === 'bn' ? '/?action=home-2&lang=bn' : '/?action=home-2&lang=en');
     const bn = locale === 'bn';
     const hero = page.getByTestId('home2-root');
     await hero.getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
@@ -168,7 +168,7 @@ for (const locale of ['en', 'bn'] as const) {
   });
 
   test('Gift Tax does not accept missing or duplicated identities in ' + locale, async ({page}) => {
-    await page.goto(locale === 'bn' ? '/?action=landing&lang=bn' : '/?action=landing&lang=en');
+    await page.goto(locale === 'bn' ? '/?action=home-3&lang=bn' : '/?action=home-3&lang=en');
     const bn = locale === 'bn';
     await page.getByTestId('home2-root')
       .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();

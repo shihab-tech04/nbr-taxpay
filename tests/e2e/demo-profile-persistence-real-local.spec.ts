@@ -32,7 +32,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill(id);
     await page.getByLabel('Password',{exact:true}).fill(id);
-    await page.getByRole('button',{name:'Login',exact:true}).click();
+    await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
   };
   const openBeneficiaries=async(page:Page)=>{
@@ -250,13 +250,13 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     const other=await otherContext.newPage();
     await login(other,otherUser);
     await setLanguage(other,'en');
-    // Phase 1 / M02: a new preview account has no issued e-TIN. Keep all 22
+    // Phase 1 / M02: a new preview account has no issued e-TIN. Keep all 24
     // approved fields in the same structure, but never invent identity values.
     // This runs at both 1280px desktop and 375px mobile against real local SQL.
     await other.goto('/?action=account_profile');
     const profilePanel=other.getByTestId('taxpayer-unified-profile-page').getByTestId('user1-taxpayer-profile');
     await expect(profilePanel).toBeVisible();
-    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(22);
+    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(24);
     await expect(profilePanel.locator('[data-profile-field="tin"]')).toContainText('Not available');
     await expect(profilePanel.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
     const profileWidth=await profilePanel.evaluate(element=>({
@@ -267,7 +267,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     expect(profileWidth.left).toBeGreaterThanOrEqual(-1);
     expect(profileWidth.right).toBeLessThanOrEqual(profileWidth.viewport+1);
     await setLanguage(other,'bn');
-    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(22);
+    await expect(profilePanel.locator('[data-profile-field]')).toHaveCount(24);
     await expect(profilePanel.locator('[data-profile-field="tin"]')).toContainText('পাওয়া যায়নি');
     await setLanguage(other,'en');
     await openBeneficiaries(other);
@@ -361,7 +361,7 @@ test('User1 fixture has ten beneficiary recipients in three owned lists with cro
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill(id);
     await page.getByLabel('Password',{exact:true}).fill(id);
-    await page.getByRole('button',{name:'Login',exact:true}).click();
+    await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     const session=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('korbritto.demo-profile-session.v1')??'null'));
     expect(session?.profileId).toBe(id);
@@ -536,7 +536,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill('user1');
     await page.getByLabel('Password',{exact:true}).fill('user1');
-    await page.getByRole('button',{name:'Login',exact:true}).click();
+    await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=history&scenarioYear=2023-2024');
     await expect(page.getByTestId('user1-synthetic-workspace')).not.toContainText('DEMO-PAY-23-01');
@@ -545,7 +545,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await expect(workspace).toBeVisible();
     await expect(workspace.getByRole('combobox',{name:/Assessment year|করবর্ষ/})).toHaveValue('2023-2024');
     const row=(reference:string)=>page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:reference});
-    const form=()=>page.getByRole('dialog',{name:/^(Apply for Correction|সংশোধনের আবেদন)$/});
+    const form=()=>page.getByRole('dialog',{name:/^(Apply for correction|সংশোধনের আবেদন)$/});
     for(const reference of ['DEMO-PAY-23-01','DEMO-AIT-23-01','DEMO-ETDS-23-01']){
       await row(reference).click();
       const action=page.getByTestId('historical-detail-apply-correction');
@@ -609,14 +609,24 @@ test('User1 historical Activity exposes all three correction entries and persist
     const notificationRegister=page.getByTestId('correction-notifications');
     const notice=notificationRegister.locator('li').filter({hasText:reason});
     await expect(notice).toHaveCount(1);
-    const read=notice.getByRole('button',{name:/Mark as read|পঠিত হিসেবে চিহ্নিত করুন/});
+    await expect(notice.getByRole('button',{name:/Mark as read|পঠিত হিসেবে চিহ্নিত করুন/})).toHaveCount(0);
+    await notice.getByRole('button',{name:/^Details$|^বিস্তারিত$/}).click();
+    const noticeDetails=page.getByRole('dialog',{name:/Notification details|বিজ্ঞপ্তির বিস্তারিত/});
+    const read=noticeDetails.getByRole('button',{name:/^Mark as read$|^পঠিত হিসেবে চিহ্নিত করুন$/});
+    const unread=noticeDetails.getByRole('button',{name:/^Mark as unread$|^অপঠিত হিসেবে চিহ্নিত করুন$/});
     await expect(read).toBeVisible();
     await read.click();
-    await expect(read).toHaveCount(0);
+    await expect(unread).toBeVisible();
     await page.reload();
     await expect(notice).toBeVisible();
-    await expect(read).toHaveCount(0);
-    await notice.getByRole('button',{name:/View correction|সংশোধন দেখুন/}).click();
+    await notice.getByRole('button',{name:/^Details$|^বিস্তারিত$/}).click();
+    await expect(unread).toBeVisible();
+    await unread.click();
+    await expect(read).toBeVisible();
+    await page.reload();
+    await notice.getByRole('button',{name:/^Details$|^বিস্তারিত$/}).click();
+    await expect(read).toBeVisible();
+    await noticeDetails.getByRole('button',{name:/View correction|সংশোধন দেখুন/}).click();
     await expect(page.getByTestId('preview-correction-register')).toContainText(envelope.data.id);
     await expect(page.getByTestId('preview-correction-register').locator('input[type=search]')).toHaveValue(envelope.data.id);
   }finally{await context.close();}

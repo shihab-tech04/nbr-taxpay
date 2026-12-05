@@ -191,3 +191,52 @@ test('Home 2 and Home 3 shell variants are strictly mutually exclusive across or
     assert.equal(resolveHomeShellVariant({ currentRoute: route, fromHome3: true }), 'none', route + ' fromHome3');
   }
 });
+
+test('PublicLanding and public overlay close targets preserve mutual exclusivity without Home 1 fallback', () => {
+  const publicLanding = readFileSync('src/components/screens/PublicLanding.tsx', 'utf8');
+  assert.doesNotMatch(publicLanding, /citizen-public-hub|PublicHomeHeader|defaultHome|home1/i);
+  assert.match(publicLanding, /if\s*\(home3\)\s*return\s*<>.*<Home3Layout\b/s);
+  assert.match(publicLanding, /<Home2Layout\b/);
+
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.match(
+    app,
+    /currentRoute\s*===\s*'verify'\s*\?\s*<PublicServiceModal[^>]*onClose=\{\(\)\s*=>\s*navigate\(routeParams\.fromHome3\s*===\s*true\s*\?\s*'home-3'\s*:\s*'home-2'\)\}/,
+  );
+  assert.match(
+    app,
+    /onClose=\{\(\)\s*=>\s*navigate\(routeParams\.returnTo\s*\|\|\s*taxpayerSession\s*\?\s*receiptReturnRoute\(routeParams\.returnTo\)\s*:\s*\(routeParams\.fromHome3\s*===\s*true\s*\?\s*'home-3'\s*:\s*'home-2'\)\)\}/,
+  );
+  assert.match(
+    app,
+    /loginOverlay[\s\S]*<TaxpayerLoginDialog[^>]*onClose=\{\(\)\s*=>\s*navigate\(routeParams\.fromHome3\s*===\s*true\s*\?\s*'home-3'\s*:\s*'home-2'\)\}/,
+  );
+
+  const receiptLookup = readFileSync('src/components/screens/ReceiptLookup.tsx', 'utf8');
+  assert.match(receiptLookup, /if\s*\(embedded\)\s*navigate\(routeParams\.fromHome3\s*===\s*true\s*\?\s*'home-3'\s*:\s*'home-2'\)/);
+});
+
+test('EN and BN Login and Logout labels stay aligned across public headers, navigation, account center, and login dialog', () => {
+  const publicHeader = readFileSync('src/components/layout/PublicHomeHeader.tsx', 'utf8');
+  assert.match(publicHeader, /bn\s*\?\s*'লগইন'\s*:\s*'Login'/);
+  assert.match(publicHeader, /bn\s*\?\s*'লগআউট'\s*:\s*'Logout'/);
+
+  const citizenNav = readFileSync('src/components/layout/CitizenNavigation.tsx', 'utf8');
+  assert.match(citizenNav, /bn\s*\?\s*'লগইন'\s*:\s*'Login'/);
+  assert.match(citizenNav, /bn\s*\?\s*'লগআউট'\s*:\s*'Logout'/);
+
+  const home2I18n = readFileSync('src/components/screens/home2/i18n.ts', 'utf8');
+  assert.match(home2I18n, /login:\s*'Login'/);
+  assert.match(home2I18n, /login:\s*'লগইন'/);
+
+  const home3 = readFileSync('src/components/screens/home3/Home3Layout.tsx', 'utf8');
+  assert.match(home3, /t\("Login",\s*"লগইন"\)/);
+
+  const loginDialog = readFileSync('src/components/screens/TaxpayerLoginDialog.tsx', 'utf8');
+  assert.match(loginDialog, /'Login to your sohojkor account'/);
+
+  const accountCenter = readFileSync('src/components/screens/AccountCenter.tsx', 'utf8');
+  assert.match(accountCenter, /logout:\s*'Logout'/);
+  assert.match(accountCenter, /logout:\s*'লগআউট'/);
+});
+

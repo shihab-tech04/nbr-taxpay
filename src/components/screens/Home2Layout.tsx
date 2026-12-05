@@ -39,6 +39,7 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
   };
   const View=desktop?DesktopView:MobileView;
   return <div data-testid="home2-root" data-design="uploaded-mobile-bento" data-viewport={desktop?'desktop':'mobile'} className="home2-import-root" lang={language}>
+    <a className="home2-skip-link" href="#main-content" onClick={event=>{const main=document.getElementById('main-content');if(!main)return;event.preventDefault();main.focus();}}>{language==='bn'?'মূল কনটেন্টে যান':'Skip to main content'}</a>
     <div data-home2-view><View c={copy[language]} onToggleLang={()=>setLanguage(language==='en'?'bn':'en')} onAction={onAction} onSearch={onSearch} signedIn={signedIn} sliderPaused={sliderPaused}/></div>
     <PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher/>
   </div>;

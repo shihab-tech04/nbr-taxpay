@@ -153,7 +153,13 @@ Deno.serve(async(req)=>{
    if(command?.sourceProject!==source||source==='original'&&command?.commandType!=='CORRECTION_REVIEW')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
    const initiation=command?.commandType==='OFFICE_CORRECTION_INITIATED';
    const direct=command?.commandType==='CORRECTION_REVIEW'&&command?.officerRole==='SUPER_ADMIN';
-   const {data,error}=await admin.rpc(direct?'taxpay_demo_original_report_decide':initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
+   // Legacy report envelopes omit caseKind. New ordinary corrections are
+   // source-bound by their signed discriminator and can target only V2.
+   if(command?.caseKind!==undefined&&!['CORRECTION_REVIEW','UNSOLICITED_PAYMENT_REPORT'].includes(command.caseKind))
+     return respond({error:'INVALID_CORRECTION_CASE_KIND'},400);
+   const ordinary=direct&&command.caseKind==='CORRECTION_REVIEW';
+   if(ordinary&&source!=='v2')return respond({error:'INVALID_CORRECTION_ROUTE'},403);
+   const {data,error}=await admin.rpc(direct&&!ordinary?'taxpay_demo_original_report_decide':initiation?'taxpay_demo_correction_office_initiation':'taxpay_demo_correction_office_decision',{p_command:command});
    if(error)return respond({error:'CORRECTION_DECISION_NOT_ACCEPTED'},409);
    if(initiation&&data?.stored===true)try{await deliverCorrections(url,admin,command.requestId);}catch{/* existing durable reconciler retries */}
    return respond(data);
@@ -172,7 +178,10 @@ Deno.serve(async(req)=>{
    if(raw.length>1000)return respond({success:false,error:"INVALID_NOTICE"},400);
    let input;try{input=JSON.parse(raw);}catch{return respond({success:false,error:"INVALID_NOTICE"},400);}
    if(typeof input?.eventId!=="string"||!/^(submitted|office|decision):[0-9a-f-]{36}$/i.test(input.eventId))return respond({success:false,error:"INVALID_NOTICE"},400);
-   const {data,error}=await admin.rpc("taxpay_demo_correction_notice_read",{p_capability_hash,p_event_id:input.eventId});
+   if(input.isRead!==undefined&&typeof input.isRead!=="boolean")return respond({success:false,error:"INVALID_NOTICE_STATE"},400);
+   const {data,error}=input.isRead===undefined
+     ?await admin.rpc("taxpay_demo_correction_notice_read",{p_capability_hash,p_event_id:input.eventId})
+     :await admin.rpc("taxpay_demo_correction_notice_set_read",{p_capability_hash,p_event_id:input.eventId,p_is_read:input.isRead});
    return error?respond({success:false,error:"CORRECTION_NOTICE_NOT_AVAILABLE"},403):respond({success:true,data,simulationOnly:true});
   }
   if(path==="/corrections"&&(req.method==="GET"||req.method==="POST")){
@@ -350,6 +359,8 @@ Deno.serve(async(req)=>{
         return respond({success:false,error:"PROFILE_CAPABILITY_REQUIRED"},403);
       // Expose only these non-sensitive, permanent field-validation codes.
       // Never echo raw Postgres errors, payer names, TINs or SQL diagnostics.
+      if(error.message?.includes("CHALLAN_REMARKS_TOO_LONG"))
+        return respond({success:false,error:"CHALLAN_REMARKS_TOO_LONG",retryable:false},422);
       const payerRejections=["INVALID_WALKIN_PAYER_TIN","UNMATCHED_WALKIN_PAYER_TIN","UNCONFIRMED_WALKIN_PAYER"] as const;
       const payerReject=payerRejections.find(code=>error.message?.includes(code));
       if(payerReject)return respond({success:false,error:payerReject,retryable:false},422);

@@ -484,7 +484,7 @@ export function Home3Layout({onSearch,onService}:{onSearch:(reference:string)=>v
       <Footer />
     </div>
     </div>
-    {giftOpen&&<Suspense fallback={<p role="status">{language==='bn'?'দানকর লোড হচ্ছে…':'Loading Gift Tax…'}</p>}><GiftTaxEntryModal signedIn={signedIn} onClose={()=>setGiftOpen(false)}/></Suspense>}
+    {giftOpen&&<Suspense fallback={<p role="status">{language==='bn'?'দানকর লোড হচ্ছে…':'Loading gift tax…'}</p>}><GiftTaxEntryModal signedIn={signedIn} onClose={()=>setGiftOpen(false)}/></Suspense>}
     <PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher/>
     </div>
   </Home3Context.Provider>

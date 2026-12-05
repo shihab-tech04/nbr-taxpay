@@ -19,8 +19,8 @@ function recordedHead(row:ReceivedPaymentCard['rows'][number]){
     ?V11_PAYMENT_OPTIONS.find(head=>String(head.id)===row.headId&&
       (head.category===category||category==='OTHER_TAX_PAYMENT')):undefined;
   if(catalog)return {
-    en:formatSourceHeadSection(catalog.economicCode)+' — '+catalog.nameEn,
-    bn:formatSourceHeadSection(catalog.economicCode)+' — '+catalog.nameBn,
+    en:formatSourceHeadSection(catalog.economicCode, 'source-section')+' — '+catalog.nameEn,
+    bn:formatSourceHeadSection(catalog.economicCode, 'source-section')+' — '+catalog.nameBn,
     code:catalog.economicCode,
     id:catalog.id,
     withholding:catalog.isWithholding,

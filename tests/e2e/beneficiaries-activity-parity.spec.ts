@@ -320,7 +320,7 @@ test('User1 loads beneficiary tags for overview and Activity, not Profile or Set
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect.poll(()=>addressBookReads).toBeGreaterThan(0);
   const initialOverviewReads=addressBookReads;
@@ -372,7 +372,7 @@ test('signed-in Activity shows new payments across assessment years immediately 
   await page.goto('/?action=taxpayer_login');
   await page.getByRole('textbox',{name:'User ID'}).fill('user1');
   await page.getByLabel('Password',{exact:true}).fill('user1');
-  await page.getByRole('button',{name:'Login',exact:true}).click();
+  await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await page.goto('/?action=history');
   const year=page.getByRole('combobox',{name:'Assessment year'});
@@ -436,7 +436,7 @@ for(const entry of ['row','profile','bulk'] as const){
     await page.goto('/?action=taxpayer_login');
     await page.getByRole('textbox',{name:'User ID'}).fill('user1');
     await page.getByLabel('Password',{exact:true}).fill('user1');
-    await page.getByRole('button',{name:'Login',exact:true}).click();
+    await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=beneficiaries');
     const screen=page.getByTestId('beneficiaries-page');

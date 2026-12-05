@@ -15,7 +15,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  await page.addInitScript(({user,token,expiresAt})=>{
    localStorage.setItem('sb-nbr-taxpay-test-auth-token',JSON.stringify({access_token:token,refresh_token:'fixture-refresh',expires_at:expiresAt,user}));
  },{user:owner,token:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+claims+'.fixture',expiresAt});
- let dismissed=false;let read=false;let readCalls=0;let unreadCalls=0;let listCalls=0;let dismissCalls=0;let legacyAcks=0;
+ let dismissed=false;let read=false;let readCalls=0;let unreadCalls=0;let listCalls=0;let dismissCalls=0;let legacyAcks=0;const certificateTargets:(string|null)[]=[];
  await page.route(backend+'/**',async route=>{
    const request=route.request();
    const path=new URL(request.url()).pathname;
@@ -24,13 +24,21 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
    if(path==='/auth/v1/user')return respond(owner);
    const state={...fixture,isRead:read,acknowledgedAt:read?timestamp:null,isDismissed:dismissed,dismissedAt:dismissed?timestamp:null};
    if(path.endsWith('/taxpay_account_received_payment_certificate')){
-     expect(mode).toBe('return');
-     expect(request.postDataJSON()).toEqual({p_payment_id:fixture.paymentId});
+     const body=request.postDataJSON();
+     const expectedEvent=fixture.eventId;
+     expect(body).toEqual({p_payment_id:fixture.paymentId,...(expectedEvent?{p_event_id:expectedEvent}:{})});
+     certificateTargets.push(expectedEvent);
+     const legacy=mode==='return';
+     const head=legacy?{headId:125,headNameEn:'Tax with Return',headNameBn:'রিটার্নের সাথে কর',economicCode:'111'}:
+       {headId:121,headNameEn:'Advance Tax',headNameBn:'অগ্রিম কর',economicCode:'64'};
      return respond({id:paymentId,paymentTransactionId:paymentId,challanNo:fixture.receiptReference,tokenNumber:'',
-       paymentCategory:'TAX_WITH_RETURN',assessmentYear:fixture.assessmentYear,payerName:fixture.payerName,payerTin:'',
+       paymentCategory:legacy?'TAX_WITH_RETURN':'OTHER_TAX_PAYMENT',assessmentYear:fixture.assessmentYear,payerName:fixture.payerName,payerTin:'',
        taxpayerName:'Verified recipient fixture',taxpayerTin:'111111111111',isRepresentativePayment:true,
        taxZone:'',taxCircle:'',isWithholding:false,
-       items:[{headId:125,headNameEn:'Tax with Return',economicCode:'111',taxAmount:280,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:280}],
+       items:[{...head,taxAmount:280,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:280}],
+       ...(legacy?{}:{allocationItems:[{allocationId:fixture.allocationId,taxpayerName:'Verified recipient fixture',
+         taxpayerTin:'111111111111',paymentServiceEn:head.headNameEn,paymentServiceBn:head.headNameBn,
+         assessmentYear:fixture.assessmentYear,amountMinor:fixture.amountMinor,economicCode:head.economicCode}]}),
        totalAmount:280,paymentMethod:'BKASH',gatewayTransactionId:paymentId,treasuryStatus:'GATEWAY_SUCCESS',
        taxCreditStatus:'PENDING_RECONCILIATION',createdAt:timestamp,completedAt:timestamp,isSimulatedDemo:true});
    }
@@ -54,12 +62,15 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  await page.goto('/?action=history&lang=en');
  const popup=page.getByTestId('received-payment-card-list');
  await expect(popup).toBeVisible();
- if(mode==='return'){
+ {
    await popup.getByRole('button',{name:'View certificate',exact:true}).click();
    const document=page.getByTestId('payment-certificate-document');
    await expect(document).toBeVisible();
    await expect(document).toContainText('Verified recipient fixture');
    await expect(document).toContainText(fixture.receiptReference);
+   await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(1);
+   await expect(document.getByTestId('payment-certificate-total')).toHaveText('৳ 280');
+   expect(certificateTargets).toEqual([fixture.eventId]);
    await page.getByRole('dialog').filter({has:document}).getByRole('button',{name:'Back',exact:true}).click();
    await expect(popup).toBeVisible();
    expect(dismissCalls).toBe(0);
@@ -80,6 +91,13 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  expect(readCalls).toBe(0);
  await row.click();
  const detail=page.getByRole('dialog',{name:'Payment details'});
+ const document=detail.getByTestId('payment-certificate-document');
+ await expect(document).toBeVisible();
+ await expect(document).toContainText('Verified recipient fixture');
+ await expect(document).toContainText(fixture.receiptReference);
+ await expect(document.getByTestId('payment-certificate-total')).toHaveText('৳ 280');
+ await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(1);
+ expect(certificateTargets).toEqual([fixture.eventId,fixture.eventId]);
  const markUnread=detail.getByRole('button',{name:'Mark as unread',exact:true});
  await expect(markUnread).toBeEnabled();
  expect(readCalls).toBe(1);

@@ -1,4 +1,4 @@
-import { openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
+import { ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import {chooseBeneficiaryOption} from './beneficiarySearchableSelect';
 import {setWorkspaceLanguage} from './workspace-language';
 import {expect,test} from '@playwright/test';
@@ -163,6 +163,9 @@ test('real account saves private beneficiary, reopens it, isolates another owner
   await page.goto('/?action=landing');
   await openLegacyTaxServiceChoice(page);
   const modal=page.getByRole('dialog',{name:'Pay Tax'});
+  // The signed-in Home 2 entry first offers saved drafts. Start the new
+  // journey before asserting the original payer and service choices.
+  await ensureNewPaymentEntry(modal);
   // Real Supabase Auth keeps the payer and service choices, but must not
   // ask an already authenticated taxpayer to sign in or pay as a walk-in.
   await expect(modal.locator('[data-payer-relationship]')).toHaveCount(2);

@@ -330,6 +330,31 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
     setError('');
     setAcknowledged(false);
   };
+  // Keep the edit-cancel action clear of the fixed modal footer on short viewports.
+  // The footer otherwise covers the lower part of the passenger editor after it expands.
+  const revealPassengerEditCancel = (passengerId: string) => {
+    requestAnimationFrame(() => {
+      const card = Array.from(document.querySelectorAll<HTMLElement>('[data-passenger-id]'))
+        .find(element => element.getAttribute('data-passenger-id') === passengerId);
+      if (!card) return;
+      const transitions = card.getAnimations({subtree: true})
+        .filter(animation => animation.playState === 'running');
+      void Promise.all(transitions.map(animation =>
+        animation.finished.catch(() => undefined))).then(() => {
+        const action = card.querySelector<HTMLElement>('.travel-flow__edit');
+        const main = action?.closest<HTMLElement>('.travel-flow__main');
+        const body = action?.closest<HTMLElement>('.taxpay-modal__body');
+        const scroller = main && getComputedStyle(main).overflowY === 'auto' ? main : body;
+        if (!action || !scroller || !action.isConnected) return;
+        const footer = action.closest('.taxpay-modal')?.querySelector('.taxpay-modal__footer');
+        const visibleBottom = Math.min(scroller.getBoundingClientRect().bottom,
+          footer?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY);
+        const requiredScroll = action.getBoundingClientRect().bottom - visibleBottom + 16;
+        if (requiredScroll > 0) scroller.scrollTop += requiredScroll;
+      });
+    });
+  };
+
   const beginPassengerEdit = (person: TravelPassenger) => {
     // If the user edits another card, discard the unfinished previous edit
     // and return that passenger to its last confirmed record.
@@ -343,6 +368,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
     setConfirmedPassengerIds(ids => ids.filter(id => id !== person.id));
     setEditingPassengerId(person.id); setPassengerIssue(null); setError('');
     setAcknowledged(false);
+    revealPassengerEditCancel(person.id);
   };
   const cancelPassengerEdit = () => {
     if (!editBackup) return;

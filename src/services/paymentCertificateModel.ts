@@ -120,7 +120,8 @@ function publicSampleModel(receipt:ChallanReceipt):PaymentCertificateModel|null 
   for(const item of receipt.items){
     const amountMinor=toMinor(item.totalAmount);
     if(amountMinor===null||!item.headNameEn.trim())return null;
-    const masterHead=MASTER_PAYMENT_HEADS.find(h=>h.id===item.headId&&h.nameEn===item.headNameEn);
+    const matchingHeads=MASTER_PAYMENT_HEADS.filter(h=>h.id===item.headId&&h.nameEn===item.headNameEn);
+    const masterHead=matchingHeads.length===1?matchingHeads[0]:undefined;
     const sectionRef=masterHead?.sectionOrdinance1984?.trim();
     const isAccounting=classifySourceHeadReference(item.economicCode,'economic-code').kind==='accounting-code';
     lines.push({recipientName:receipt.isWithholding?(receipt.deducteeName||'Synthetic demo payee'):receipt.payerName,
@@ -238,11 +239,15 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
       );
       const matchedItem = itemMatchesAllocation(candidateItem)
         ? candidateItem
-        : receipt.items.find(item => itemMatchesAllocation(item));
+        : (() => {
+            const matches = receipt.items.filter(item => itemMatchesAllocation(item));
+            return matches.length === 1 ? matches[0] : undefined;
+          })();
       const ec = allocation.economicCode?.trim() || matchedItem?.economicCode.trim() || undefined;
-      const masterHead = matchedItem
-        ? MASTER_PAYMENT_HEADS.find(head => head.id === matchedItem.headId && head.nameEn === matchedItem.headNameEn)
-        : undefined;
+      const matchingHeads = matchedItem
+        ? MASTER_PAYMENT_HEADS.filter(head => head.id === matchedItem.headId && head.nameEn === matchedItem.headNameEn)
+        : [];
+      const masterHead = matchingHeads.length === 1 ? matchingHeads[0] : undefined;
       const sectionRef = masterHead?.sectionOrdinance1984?.trim();
       const isAccounting = classifySourceHeadReference(ec, 'economic-code').kind === 'accounting-code';
       return {
@@ -266,8 +271,9 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
     lines = receipt.items.map((item): PaymentCertificateLine | null => {
       const amountMinor = toMinor(item.totalAmount);
       if (amountMinor === null || !item.headNameEn.trim()) return null;
-      const masterHead = MASTER_PAYMENT_HEADS.find(head =>
+      const matchingHeads = MASTER_PAYMENT_HEADS.filter(head =>
         head.id === item.headId && head.nameEn === item.headNameEn);
+      const masterHead = matchingHeads.length === 1 ? matchingHeads[0] : undefined;
       const ec = item.economicCode.trim() || undefined;
       const sectionRef = masterHead?.sectionOrdinance1984?.trim();
       const isAccounting = classifySourceHeadReference(ec, 'economic-code').kind === 'accounting-code';
