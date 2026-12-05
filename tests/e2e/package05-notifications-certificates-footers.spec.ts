@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { V11_PAYMENT_OPTIONS } from '../../src/data/v11PaymentOptions';
 
 const capability = 'B'.repeat(43);
 const paymentSessionId = '00000000-0000-4000-8000-000000004455';
@@ -744,6 +745,8 @@ for (const language of ['en', 'bn'] as const) {
     await firstCard.getByRole('button', { name: tr('View certificate', 'সনদ দেখুন'), exact: true }).click();
     const certDialog = page.getByRole('dialog').filter({ has: page.getByTestId('payment-certificate-document') });
     await expect(certDialog).toBeVisible();
+    await expect(certDialog.getByTestId('payment-certificate-line-row')).toHaveCount(multiAllocations.length);
+    await expect(certDialog.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true})).toHaveCount(0);
 
     const downloadPromise = page.waitForEvent('download');
     await certDialog.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Download', 'ডাউনলোড'), exact: true }).click();
@@ -766,8 +769,20 @@ for (const language of ['en', 'bn'] as const) {
     await row.click();
     const detailModal = page.getByRole('dialog', { name: tr('Payment details', 'পেমেন্টের বিস্তারিত') });
     await expect(detailModal).toBeVisible();
+    // The Activity row is one authorized allocation, not the 16-line notification parent.
+    await expect(detailModal.getByTestId('payment-certificate-line-row')).toHaveCount(1);
+    const singleDownloadPromise=page.waitForEvent('download');
+    await detailModal.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true}).click();
+    const singleDownload=await singleDownloadPromise;
+    const singleChunks:Buffer[]=[];
+    for await(const chunk of await singleDownload.createReadStream())singleChunks.push(Buffer.from(chunk));
+    const singlePdf=Buffer.concat(singleChunks).toString('latin1');
+    expect(singlePdf.slice(0,5)).toBe('%PDF-');
+    const singleBoxes=singlePdf.match(/\/MediaBox\s*\[[^\]]+\]/g)??[];
+    expect(singleBoxes.length).toBe(1);
+    expect(singleBoxes.every(box=>/\[\s*0\s+0\s+595\.2[78]\d*\s+841\.8[89]\d*\s*\]/.test(box))).toBe(true);
 
-    await page.evaluate(() => {
+    const installPrintProbe=async(target:import('@playwright/test').Page)=>target.evaluate(() => {
       const w = window as unknown as { __multiPrintCalls?: number; __multiPrintImages?: number; __multiPrintSrcdoc?: string };
       w.__multiPrintCalls = 0;
       w.__multiPrintImages = 0;
@@ -793,14 +808,75 @@ for (const language of ['en', 'bn'] as const) {
       });
       obs.observe(document.body, { childList: true });
     });
+    await installPrintProbe(page);
     await detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
     await expect.poll(async () => page.evaluate(() => (window as unknown as { __multiPrintCalls?: number }).__multiPrintCalls ?? 0)).toBe(1);
     const multiPrint = await page.evaluate(() => {
       const w = window as unknown as { __multiPrintImages?: number; __multiPrintSrcdoc?: string };
       return { images: w.__multiPrintImages ?? 0, srcdoc: w.__multiPrintSrcdoc ?? '' };
     });
-    expect(multiPrint.images).toBeGreaterThanOrEqual(2);
+    expect(multiPrint.images).toBe(singleBoxes.length);
     expect(multiPrint.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
+
+    // Preserve the multipage Print requirement on an actual print-enabled
+    // certificate context. Use a separate browser page and the existing
+    // guest session/mobile receipt-lookup contract; do not expose Print in
+    // the notification workflow or widen the recipient allocation scope.
+    const printPage=await page.context().newPage();
+    try{
+      const publicReference='ACS-2026-77889911';
+      const publicId='00000000-0000-4000-8000-000000007016';
+      const items=V11_PAYMENT_OPTIONS.filter(head=>head.status==='ACTIVE'&&!head.isWithholding&&head.category!=='TAX_WITH_RETURN').slice(0,16).map((head,index)=>({
+        headId:head.id,economicCode:head.economicCode,headNameEn:head.nameEn,taxAmount:index+1,
+        penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:index+1,
+      }));
+      expect(items).toHaveLength(16);
+      const totalAmount=items.reduce((sum,item)=>sum+item.totalAmount,0);
+      const snapshot={
+        id:'rcpt-pagination',challanNo:publicReference,tokenNumber:'TKN-778899',gatewayTransactionId:'BKSH-TXN-778899',
+        paymentCategory:'OTHER_TAX_PAYMENT',assessmentYear:'2026-27',payerName:'Sample Taxpayer',payerTin:'GUEST',
+        taxpayerTin:'123456789012',receiptMobile:'01712345678',isRepresentativePayment:false,
+        taxZone:'—',taxCircle:'—',isWithholding:false,items,totalAmount,paymentMethod:'BKASH',
+        treasuryStatus:'GATEWAY_SUCCESS',taxCreditStatus:'PENDING_RECONCILIATION',
+        createdAt:'2026-11-26T10:30:00Z',completedAt:'2026-11-26T10:30:00Z',isSimulatedDemo:true,
+      };
+      await printPage.route('**/*.supabase.co/**',route=>route.abort());
+      await printPage.route(/\/demo-story1-taxpay\/payments\?sessionId=/,route=>route.fulfill({
+        status:200,json:{success:true,data:{items:[{id:publicId,service:'OTHER_TAX_PAYMENT',amountMinor:totalAmount*100,status:'SIMULATED_SUCCESS'}],total:1}},
+      }));
+      await printPage.route(/\/demo-story1-taxpay\/payments\/[0-9a-f-]+\?sessionId=/,route=>route.fulfill({
+        status:200,json:{success:true,simulationOnly:true,data:{id:publicId,status:'SIMULATED_SUCCESS',data:{details:{receiptSnapshot:snapshot}}}},
+      }));
+      await printPage.goto('/?action=verify&lang='+language);
+      await printPage.locator('#receipt-lookup-reference').fill(publicReference);
+      await printPage.locator('#receipt-lookup-mobile').fill('01712345678');
+      await printPage.locator('.receipt-lookup__submit').click();
+      const receipt=printPage.locator('.receipt-view');
+      await expect(receipt.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+publicId);
+      await expect(receipt.getByTestId('payment-certificate-line-row')).toHaveCount(items.length);
+      const pdfPromise=printPage.waitForEvent('download');
+      await receipt.getByRole('button',{name:tr('Download','ডাউনলোড'),exact:true}).click();
+      const pdf=await pdfPromise;
+      const publicChunks:Buffer[]=[];
+      for await(const chunk of await pdf.createReadStream())publicChunks.push(Buffer.from(chunk));
+      const publicPdf=Buffer.concat(publicChunks).toString('latin1');
+      expect(publicPdf.slice(0,5)).toBe('%PDF-');
+      const publicBoxes=publicPdf.match(/\/MediaBox\s*\[[^\]]+\]/g)??[];
+      expect(publicBoxes.length).toBeGreaterThanOrEqual(2);
+      expect(publicBoxes.every(box=>/\[\s*0\s+0\s+595\.2[78]\d*\s+841\.8[89]\d*\s*\]/.test(box))).toBe(true);
+      const publicCounts=Array.from(publicPdf.matchAll(/\/Count\s+(\d+)/g),m=>Number(m[1]));
+      expect(Math.max(0,...publicCounts)).toBe(publicBoxes.length);
+      await installPrintProbe(printPage);
+      await receipt.getByRole('button',{name:tr('Print certificate','সনদ প্রিন্ট'),exact:true}).click();
+      await expect.poll(()=>printPage.evaluate(()=>(window as unknown as {__multiPrintCalls?:number}).__multiPrintCalls??0)).toBe(1);
+      const publicPrint=await printPage.evaluate(()=>{
+        const w=window as unknown as {__multiPrintImages?:number;__multiPrintSrcdoc?:string};
+        return {images:w.__multiPrintImages??0,srcdoc:w.__multiPrintSrcdoc??''};
+      });
+      expect(publicPrint.images).toBeGreaterThanOrEqual(2);
+      expect(publicPrint.images).toBe(publicBoxes.length);
+      expect(publicPrint.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
+    }finally{await printPage.close();}
   });
 
   test(`Signed-in CorrectionInquiries full lifecycle: allocation handoff, error mapping, attribution change, persistence & office decision timeline (${language})`, async ({ page }) => {
