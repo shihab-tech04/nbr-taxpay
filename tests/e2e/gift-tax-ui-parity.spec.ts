@@ -3,7 +3,7 @@ import {expect, test, type Page} from '@playwright/test';
 async function openGiftTax(page: Page, language: 'en' | 'bn') {
   const bn = language === 'bn';
   await page.goto('/?action=landing&lang=' + language);
-  await page.getByTestId('home2-desktop-hero')
+  await page.getByTestId('home2-root')
     .getByRole('button', {name: bn ? 'অন্যান্য কর' : 'Other Tax'}).click();
   const access = page.locator('.taxpay-modal[data-public-service="login"]');
   await expect(access).toBeVisible();

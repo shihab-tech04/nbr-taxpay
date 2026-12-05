@@ -31,16 +31,26 @@ function createMockElement({
   isOverlay = false,
   hasBlockingChild = false,
   inert = false,
+  ariaHidden = null,
   children,
 }: {
   isOverlay?: boolean;
   hasBlockingChild?: boolean;
   inert?: boolean;
+  ariaHidden?: string | null;
   children?: InertElementLike[];
 } = {}): InertElementLike {
+  let currentAriaHidden = ariaHidden;
   const el: InertElementLike = {
     inert,
     children,
+    getAttribute: name => (name === 'aria-hidden' ? currentAriaHidden : null),
+    setAttribute: (name, value) => {
+      if (name === 'aria-hidden') currentAriaHidden = value;
+    },
+    removeAttribute: name => {
+      if (name === 'aria-hidden') currentAriaHidden = null;
+    },
     classList: {
       contains: token => isOverlay && token === 'taxpay-modal__overlay',
     },
@@ -125,18 +135,21 @@ describe('syncModalInert', () => {
     const header = createMockElement();
     const rail = createMockElement();
     const main = createMockElement();
-    const hiddenFooter = createMockElement({ inert: true });
+    const hiddenFooter = createMockElement({ inert: true, ariaHidden: 'true' });
     const modalA = createMockElement({ isOverlay: true });
     const modalB = createMockElement({ isOverlay: true });
     const container = { children: [header, rail, main, hiddenFooter, modalA, modalB] };
 
     syncModalInert(container, modalB);
     assert.equal(header.inert, true);
+    assert.equal(header.getAttribute?.('aria-hidden'), 'true');
     assert.equal(rail.inert, true);
     assert.equal(main.inert, true);
     assert.equal(hiddenFooter.inert, true);
     assert.equal(modalA.inert, true);
+    assert.equal(modalA.getAttribute?.('aria-hidden'), 'true');
     assert.equal(modalB.inert, false);
+    assert.equal(modalB.getAttribute?.('aria-hidden'), null);
 
     // Close modalB while modalA remains open
     container.children = [header, rail, main, hiddenFooter, modalA];
@@ -144,14 +157,17 @@ describe('syncModalInert', () => {
     assert.equal(header.inert, true);
     assert.equal(main.inert, true);
     assert.equal(modalA.inert, false);
+    assert.equal(modalA.getAttribute?.('aria-hidden'), null);
 
     // Close modalA: pre-existing inert element remains inert; others restore to false
     container.children = [header, rail, main, hiddenFooter];
     syncModalInert(container, null);
     assert.equal(header.inert, false);
+    assert.equal(header.getAttribute?.('aria-hidden'), null);
     assert.equal(rail.inert, false);
     assert.equal(main.inert, false);
     assert.equal(hiddenFooter.inert, true);
+    assert.equal(hiddenFooter.getAttribute?.('aria-hidden'), 'true');
   });
 
   it('isolates a blocking confirmation inside <main> or inside a modal without exempting background siblings', () => {

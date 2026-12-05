@@ -33,7 +33,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await pageA.goto('/?action=secure_workspace#access_token=' + encodeURIComponent(s.access_token) +
     '&refresh_token=' + encodeURIComponent(s.refresh_token) +
     '&token_type=bearer&expires_in=3600&expires_at=' + (s.expires_at ?? Math.floor(Date.now() / 1000) + 3600));
-  await expect(pageA.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
+  await expect(pageA.getByRole('heading', { name: 'Logged-in application user', exact: true })).toBeVisible();
   // Visual acceptance under real synthetic Auth, not mocked transport or a Guest role.
   const referenceA = pageA.locator('.taxpay-taxpayer-reference');
   await expect(referenceA).toBeVisible();
@@ -114,7 +114,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
     storageState: await contextA.storageState(), viewport: { width: 360, height: 740 } });
   const restoredPage = await restored.newPage();
   await restoredPage.goto('/?action=secure_workspace');
-  await expect(restoredPage.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
+  await expect(restoredPage.getByRole('heading', { name: 'Logged-in application user', exact: true })).toBeVisible();
   await expect(restoredPage.getByText('SYNTHETIC-OWNER-A-PERSISTENCE')).toBeVisible();
   await restored.close();
 
@@ -124,7 +124,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await pageB.goto('/?action=secure_workspace#access_token=' + encodeURIComponent(b.access_token) +
     '&refresh_token=' + encodeURIComponent(b.refresh_token) +
     '&token_type=bearer&expires_in=3600&expires_at=' + (b.expires_at ?? Math.floor(Date.now() / 1000) + 3600));
-  await expect(pageB.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
+  await expect(pageB.getByRole('heading', { name: 'Logged-in application user', exact: true })).toBeVisible();
   await expect(pageB.locator('.taxpay-taxpayer-reference')).toHaveCSS('background-color', 'rgb(240, 242, 245)');
   expect(await pageB.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await expect(pageB.getByText('SYNTHETIC-OWNER-A-PERSISTENCE')).toHaveCount(0);

@@ -743,7 +743,7 @@ test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserv
   await page.setViewportSize({width:1280,height:800});
   await mockPrivateAccount(page,'user1');
   for(const language of ['en','bn'] as const){
-    await page.goto('/?action=landing&lang='+language);
+    await page.goto('/?action=user_guide&lang='+language);
     const desktop=page.locator('.taxpay-public-desktop-navigation');
     const brand=desktop.locator('.public-home-brand');
     await expect(brand).toBeVisible();

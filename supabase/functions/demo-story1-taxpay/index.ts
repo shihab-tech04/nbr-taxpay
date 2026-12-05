@@ -178,7 +178,10 @@ Deno.serve(async(req)=>{
    if(raw.length>1000)return respond({success:false,error:"INVALID_NOTICE"},400);
    let input;try{input=JSON.parse(raw);}catch{return respond({success:false,error:"INVALID_NOTICE"},400);}
    if(typeof input?.eventId!=="string"||!/^(submitted|office|decision):[0-9a-f-]{36}$/i.test(input.eventId))return respond({success:false,error:"INVALID_NOTICE"},400);
-   const {data,error}=await admin.rpc("taxpay_demo_correction_notice_read",{p_capability_hash,p_event_id:input.eventId});
+   if(input.isRead!==undefined&&typeof input.isRead!=="boolean")return respond({success:false,error:"INVALID_NOTICE_STATE"},400);
+   const {data,error}=input.isRead===undefined
+     ?await admin.rpc("taxpay_demo_correction_notice_read",{p_capability_hash,p_event_id:input.eventId})
+     :await admin.rpc("taxpay_demo_correction_notice_set_read",{p_capability_hash,p_event_id:input.eventId,p_is_read:input.isRead});
    return error?respond({success:false,error:"CORRECTION_NOTICE_NOT_AVAILABLE"},403):respond({success:true,data,simulationOnly:true});
   }
   if(path==="/corrections"&&(req.method==="GET"||req.method==="POST")){

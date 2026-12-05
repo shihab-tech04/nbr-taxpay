@@ -16,6 +16,9 @@ export interface ScrollLockDocumentLike {
 export interface InertElementLike {
   inert?: boolean;
   parentElement?: InertElementLike | null;
+  getAttribute?: (name: string) => string | null;
+  setAttribute?: (name: string, value: string) => void;
+  removeAttribute?: (name: string) => void;
   classList?: {
     contains: (token: string) => boolean;
   };
@@ -139,7 +142,12 @@ export function acquireModalScrollLock(doc: ScrollLockDocumentLike): () => void 
   };
 }
 
-const savedInertStates = new WeakMap<InertElementLike, boolean>();
+interface SavedInertState {
+  inert: boolean;
+  ariaHidden: string | null;
+}
+
+const savedInertStates = new WeakMap<InertElementLike, SavedInertState>();
 const trackedInertChildren = new WeakMap<object, Set<InertElementLike>>();
 
 function rememberAndSetInert(container: object, element: InertElementLike, nextInert: boolean) {
@@ -149,15 +157,33 @@ function rememberAndSetInert(container: object, element: InertElementLike, nextI
     trackedInertChildren.set(container, tracked);
   }
   if (!savedInertStates.has(element)) {
-    savedInertStates.set(element, Boolean(element.inert));
+    savedInertStates.set(element, {
+      inert: Boolean(element.inert),
+      ariaHidden: element.getAttribute ? element.getAttribute('aria-hidden') : null,
+    });
   }
   tracked.add(element);
-  element.inert = savedInertStates.get(element) ? true : nextInert;
+  const saved = savedInertStates.get(element)!;
+  const effectiveInert = saved.inert ? true : nextInert;
+  element.inert = effectiveInert;
+  if (effectiveInert) {
+    element.setAttribute?.('aria-hidden', 'true');
+  } else if (saved.ariaHidden === null) {
+    element.removeAttribute?.('aria-hidden');
+  } else {
+    element.setAttribute?.('aria-hidden', saved.ariaHidden);
+  }
 }
 
 function restoreElementInert(element: InertElementLike) {
-  if (!savedInertStates.has(element)) return;
-  element.inert = Boolean(savedInertStates.get(element));
+  const saved = savedInertStates.get(element);
+  if (!saved) return;
+  element.inert = saved.inert;
+  if (saved.ariaHidden === null) {
+    element.removeAttribute?.('aria-hidden');
+  } else {
+    element.setAttribute?.('aria-hidden', saved.ariaHidden);
+  }
   savedInertStates.delete(element);
 }
 

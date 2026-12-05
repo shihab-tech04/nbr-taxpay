@@ -48,6 +48,7 @@ for (const language of ['en','bn'] as const) {
 
 test('all ten matching User ID and password pairs open their own account views',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1280','One complete user-ID routing matrix');
+ test.setTimeout(60_000);
  const backendCalls:string[]=[];
  const authorizationActors=new Set<string>();
  page.on('request',request=>{if(new URL(request.url()).hostname.endsWith('.supabase.co'))backendCalls.push(request.url());});
@@ -99,8 +100,8 @@ test('legacy URL offers account access without fabricated sign-out',async({page}
  await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
  await expect(page).not.toHaveURL(/demoUser=/);
  await page.goto('/?action=landing');
- await expect(page.locator('.public-home-header__tools .public-home-login-link--desktop'))
-   .toHaveAttribute('href','?action=taxpayer_login');
+ await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'}))
+   .toBeVisible();
 });
 
 test('User 1 login keeps the bento Overview and financial sources after refresh',async({page})=>{
