@@ -23,9 +23,13 @@ const allowedTypes:ReadonlySet<string>=new Set([
 ]);
 const safeRoute=/^[a-z_]{1,64}$/;
 const recentEvents=new Map<string,number>();
+const pendingEvents=new Map<string,Promise<void>>();
+
+import {activityCursorFilter,buildActivityPage,ACTIVITY_PAGE_SIZE,type AccountActivityCursor,type AccountActivityPage} from './accountActivityPage';
+export type {AccountActivityCursor,AccountActivityPage} from './accountActivityPage';
 
 export function accountActivityIsSafe(type:string,route:string|null):boolean {
-  return allowedTypes.has(type) && (route===null || safeRoute.test(route));
+  return allowedTypes.has(type) && (route===null || (typeof route==='string' && safeRoute.test(route)));
 }
 
 async function currentOwner(ownerUid:string):Promise<void>{
@@ -47,32 +51,45 @@ export async function recordAccountActivity(
   const now=Date.now();
   const last=recentEvents.get(key);
   if(last!==undefined&&now-last<900)return;
-  const db=supabase;
-  if(!db)throw new Error('Account activity storage unavailable.');
-  await currentOwner(ownerUid);
-  const {data:inserted,error:insertError}=await db.from('taxpay_account_activity')
-    .insert({owner_uid:ownerUid,event_type:eventType,route})
-    .select('id,owner_uid,event_type,route,occurred_at').single();
-  if(insertError)throw insertError;
-  await currentOwner(ownerUid);
-  if(inserted?.owner_uid!==ownerUid||inserted.event_type!==eventType||
-     inserted.route!==route||!Number.isFinite(Date.parse(inserted.occurred_at)))
-    throw new Error('Account activity write could not be confirmed.');
-  recentEvents.set(key,Date.now());
+  const pending=pendingEvents.get(key);
+  if(pending){await pending;await currentOwner(ownerUid);return;}
+  const write=async()=>{
+    const db=supabase;
+    if(!db)throw new Error('Account activity storage unavailable.');
+    await currentOwner(ownerUid);
+    const {data:inserted,error:insertError}=await db.from('taxpay_account_activity')
+      .insert({owner_uid:ownerUid,event_type:eventType,route})
+      .select('id,owner_uid,event_type,route,occurred_at').single();
+    if(insertError)throw insertError;
+    await currentOwner(ownerUid);
+    if(inserted?.owner_uid!==ownerUid||inserted.event_type!==eventType||
+       inserted.route!==route||!Number.isFinite(Date.parse(inserted.occurred_at)))
+      throw new Error('Account activity write could not be confirmed.');
+    recentEvents.set(key,Date.now());
+  };
+  const operation=write();
+  pendingEvents.set(key,operation);
+  try{await operation;}finally{if(pendingEvents.get(key)===operation)pendingEvents.delete(key);}
 }
 
-export async function loadAccountActivities(ownerUid:string):Promise<AccountActivityItem[]>{
+/** Owner-only keyset page; preserve full timestamp precision and break ties by UUID. */
+export async function loadAccountActivityPage(ownerUid:string,cursor:AccountActivityCursor|null=null):Promise<AccountActivityPage>{
   const db=supabase;
   if(!db)throw new Error('Account activity storage unavailable.');
+  const filter=cursor?activityCursorFilter(cursor):null;
   await currentOwner(ownerUid);
-  const {data,error}=await db.from('taxpay_account_activity')
+  let query=db.from('taxpay_account_activity')
     .select('id,owner_uid,event_type,route,occurred_at')
-    .eq('owner_uid',ownerUid).order('occurred_at',{ascending:false}).limit(60);
+    .eq('owner_uid',ownerUid).order('occurred_at',{ascending:false}).order('id',{ascending:false})
+    .limit(ACTIVITY_PAGE_SIZE+1);
+  if(filter)query=query.or(filter);
+  const {data,error}=await query;
   if(error)throw error;
   await currentOwner(ownerUid);
-  const rows=(data??[]) as AccountActivityItem[];
-  if(rows.some(row=>row.owner_uid!==ownerUid||!accountActivityIsSafe(row.event_type,row.route)||
-      !Number.isFinite(Date.parse(row.occurred_at))))
-    throw new Error('Unexpected account activity record.');
-  return rows;
+  return buildActivityPage(data,ownerUid,cursor,accountActivityIsSafe);
+}
+
+/** Existing recent-only consumers retain the same first-page contract. */
+export async function loadAccountActivities(ownerUid:string):Promise<AccountActivityItem[]>{
+  return (await loadAccountActivityPage(ownerUid)).rows;
 }
