@@ -158,7 +158,7 @@ BEGIN
     v_replacement := ') order by p.created_at desc,p.id desc)'||chr(10)||chr(10)||chr(10)||'    from (';
     v_definition := replace(v_definition,v_anchor,v_replacement);
   ELSIF v_mode = 'ambiguous' THEN
-    v_definition := rtrim(v_definition);
+    v_definition := rtrim(v_definition,chr(10)||chr(13)||chr(9)||' ');
     IF right(v_definition,length('$function$')) IS DISTINCT FROM '$function$' THEN
       RAISE EXCEPTION 'SQL26 fixture could not find function delimiter';
     END IF;
