@@ -229,7 +229,7 @@ test('real account restores its own language and selected beneficiary list in a 
   // Repeat the account switch in the SAME 375px browser context. Separate-context
   // isolation remains above; this also catches stale client state after sign-out.
   await again.locator('.citizen-mobile-menu-trigger').click();
-  const ownerASignedOutUrl=new URL('/',again.url()).href;
+  const ownerASignedOutUrl=new URL('/?action=home-2&lang=bn',again.url()).href;
   await again.locator('.citizen-dialog-signout').click();
   await again.waitForURL(ownerASignedOutUrl,{waitUntil:'load',timeout:15000});
   await again.goto(url(b.session));
