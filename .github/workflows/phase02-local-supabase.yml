@@ -712,7 +712,7 @@ jobs:
           node tests/integration/pairedOfficeUiReadback.mjs
           # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
           DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
-          DIRECT_OFFICE_SHA="308618306c73fd6cb07d17d473090d0159f551ec"
+          DIRECT_OFFICE_SHA="2e7cdfb50b1fb16159fa298b08b0011e11d12de1"
           git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
           git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
           git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
