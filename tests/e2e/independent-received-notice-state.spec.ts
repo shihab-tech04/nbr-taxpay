@@ -106,7 +106,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  expect(unreadCalls).toBe(1);
  expect(read).toBe(false);
  expect(dismissed).toBe(true);
- await detail.getByRole('button',{name:'Close',exact:true}).click();
+ await detail.getByRole('button',{name:'Close modal',exact:true}).click();
  const beforeReload=listCalls;
  await page.reload();
  await expect.poll(()=>listCalls).toBeGreaterThan(beforeReload);

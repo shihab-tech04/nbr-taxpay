@@ -189,7 +189,7 @@ for(const language of ['en','bn'] as const){
   await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toHaveText(tr('Completed','সম্পন্ন'));
   await expect(firstReceived(activity).locator('button')).toHaveCount(0);
   await firstReceived(activity).click();
-  await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Request correction','সংশোধনের অনুরোধ'),exact:true})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Apply for correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
   await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
   expect(posts).toBe(3);
@@ -217,7 +217,7 @@ for(const language of ['en','bn'] as const){
   await expect(paging).toContainText('1–1');
   await firstReceived(paged).click();
   await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')})).toContainText('FIXTURE-EXTRA-0');
-  await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).last().click();
+  await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Close modal','বন্ধ করুন'),exact:true}).last().click();
   await expect(paged.getByTestId('recipient-payment-head').filter({visible:true}).first()).toContainText('Sec. 64');
   const csvPromise=page.waitForEvent('download');
   await paged.getByTestId('received-payment-export').click();
