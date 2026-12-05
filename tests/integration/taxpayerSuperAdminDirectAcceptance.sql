@@ -133,9 +133,10 @@ ON CONFLICT (demo_id) DO UPDATE SET payment_session_id=EXCLUDED.payment_session_
 -- Only disposable fixture identities are used; never copy this to hosted SQL.
 INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
 VALUES ('user31','444444444444',
-  jsonb_build_object('tin','444444444444','taxpayerName','WS3 recipient 31')
+  jsonb_build_object('tin','444444444444','taxpayerName','WS3 recipient 31',
+    'source','SYNTHETIC','sourceUpdatedAt','2026-01-01T00:00:00Z')
   || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
-      'source','sourceUpdatedAt','taxpayerStatus','tinType','tinSubtype',
+      'taxpayerStatus','tinType','tinSubtype',
       'registeredOn','userType','localTaxpayer','previousTin','taxesCircle',
       'taxesZone','taxesRange','district','country','registeredAddress',
       'currentAddress','mobileNumber','emailAddress','certificateIssuedOn',
@@ -148,9 +149,10 @@ VALUES ('user31','444444444444',
 -- registration relation in this rollback-only synthetic fixture.
 INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
 VALUES ('user30','909000000030',
- jsonb_build_object('tin','909000000030','taxpayerName','WS3 payer 30')
+ jsonb_build_object('tin','909000000030','taxpayerName','WS3 payer 30',
+    'source','SYNTHETIC','sourceUpdatedAt','2026-01-01T00:00:00Z')
  || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
-     'source','sourceUpdatedAt','taxpayerStatus','tinType','tinSubtype',
+     'taxpayerStatus','tinType','tinSubtype',
      'registeredOn','userType','localTaxpayer','previousTin','taxesCircle',
      'taxesZone','taxesRange','district','country','registeredAddress',
      'currentAddress','mobileNumber','emailAddress','certificateIssuedOn',

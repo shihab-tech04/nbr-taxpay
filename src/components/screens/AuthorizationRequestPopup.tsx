@@ -98,10 +98,21 @@ export function AuthorizationRequestPopup(){
   }
   if(!visibleIncoming&&visibleReceived){
     return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards} certificateAudience="preview"
-      busy={feed.busy} externalError={receivedError||feed.error}
+      busy={feed.busy} externalError={receivedError||feed.error||(feed.stale?feed.retrievalError:'')}
+      onRetryExternal={feed.stale?feed.retry:undefined}
       onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>(disconnectedRecipientMode()||card.serviceCodes.every(service=>service==='GIFT_TAX'))?Promise.resolve(buildReceivedPaymentSampleCertificate(actor,card)):loadPreviewRecipientCertificate(actor,card)}
       onReport={row=>openReceivedCase(row,'UNSOLICITED_PAYMENT_REPORT')}
       onCorrection={row=>openReceivedCase(row,'CORRECTION_REVIEW')}/>;
+  }
+  if(!visibleIncoming&&feed.retrievalFailed&&currentRoute!=='corrections'){
+    return <div role="status" aria-live="polite" data-testid="received-payment-feed-error"
+      className="fixed top-20 right-4 left-4 z-40 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-text shadow-md">
+      <span>{feed.retrievalError}</span>
+      <button type="button" onClick={feed.retry}
+        className="receipt-view__action receipt-view__action--secondary min-h-11 rounded-lg border border-taxpay-border bg-white px-3 py-1.5 text-sm font-semibold text-taxpay-primary">
+        {bn?'আবার চেষ্টা করুন':'Retry'}
+      </button>
+    </div>;
   }
   if(!visibleIncoming)return null;
   const requester=DEMO_USERS[visibleIncoming.payerId];

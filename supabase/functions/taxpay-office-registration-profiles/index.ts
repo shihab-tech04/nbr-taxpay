@@ -34,6 +34,11 @@ Deno.serve(async(request:Request)=>{
    const key=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}')['default']
      ||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
    if(!url||!key)return respond({success:false,code:'PROFILE_SOURCE_UNAVAILABLE'},503,origin);
+   // Derive the source label only from this deployment's configured project,
+   // never from a caller-supplied source or account identifier.
+   const sourceProject=url==='https://eyqhoavnitkrajvyqvxn.supabase.co'?'original':
+     url==='https://gmuhitmaynfhipcvbvkh.supabase.co'?'v2':null;
+   if(!sourceProject)return respond({success:false,code:'PROFILE_SOURCE_UNAVAILABLE'},503,origin);
    const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
    const filter=new URL(request.url).searchParams.get('tin');
    if(filter!==null && !/^[0-9]{12}$/.test(filter))
@@ -61,7 +66,7 @@ Deno.serve(async(request:Request)=>{
      cursor=rows[rows.length-1].account_id;
      if(rows.length<PAGE_SIZE)break;
    }
-   return respond({success:true,profiles},200,origin);
+   return respond({success:true,sourceProject,profiles},200,origin);
  }catch(error){
    console.error('taxpayer profile Office read failed',error instanceof Error?error.message:'Unknown');
    return respond({success:false,code:'PROFILE_SOURCE_UNAVAILABLE'},503,origin);
