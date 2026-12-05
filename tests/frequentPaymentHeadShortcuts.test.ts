@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
   formatFrequentHeadLastUsed,
+  frequentHeadDisplayLabel,
+  FREQUENT_HEAD_LABEL_LIMIT,
   resolveFrequentTooltipHeadId,
 } from '../src/components/screens/FrequentPaymentHeadShortcuts';
 
@@ -40,3 +42,15 @@ test('Group 23 OtherTaxBatchComposer provides loading state, retry on unavailabl
   assert.match(composer,/<FrequentPaymentHeadShortcuts key=\{ownerKey\}/);
 });
 
+
+test('frequent-head label has one 22-grapheme budget and preserves the original text and Bengali clusters',()=>{
+  const english='Advance tax on cigarette manufacturer';
+  assert.equal(frequentHeadDisplayLabel('Advance tax','en'),'Advance tax');
+  assert.equal(frequentHeadDisplayLabel('x'.repeat(22),'en'),'x'.repeat(22));
+  assert.equal(frequentHeadDisplayLabel(english,'en'),english.slice(0,21)+'…');
+  const bengali='কর্মসংস্থান'.repeat(8);
+  const segments=Array.from(new Intl.Segmenter('bn-BD',{granularity:'grapheme'}).segment(bengali),item=>item.segment);
+  const truncated=frequentHeadDisplayLabel(bengali,'bn');
+  assert.equal(truncated,segments.slice(0,FREQUENT_HEAD_LABEL_LIMIT-1).join('')+'…');
+  assert.equal(Array.from(new Intl.Segmenter('bn-BD',{granularity:'grapheme'}).segment(truncated)).length,FREQUENT_HEAD_LABEL_LIMIT);
+});
