@@ -26,7 +26,18 @@ export function AuthenticatedReceivedPaymentPopup({deferPresentation=false}:{def
   try{setWelcomeOwner(uid&&sessionStorage.getItem(WELCOME_KEY)===uid?uid:null);}
   catch{setWelcomeOwner(null);}
  },[uid]);
- if(deferPresentation||!uid||!feed.cards.length||currentRoute==='corrections')return null;
+ if(deferPresentation||!uid||currentRoute==='corrections')return null;
+ if(feed.retrievalFailed){
+  return <div role="status" aria-live="polite" data-testid="received-payment-feed-error"
+    className="fixed top-20 right-4 left-4 z-40 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-text shadow-md">
+    <span>{feed.retrievalError}</span>
+    <button type="button" onClick={feed.retry}
+      className="receipt-view__action receipt-view__action--secondary min-h-11 rounded-lg border border-taxpay-border bg-white px-3 py-1.5 text-sm font-semibold text-taxpay-primary">
+      {bn?'আবার চেষ্টা করুন':'Retry'}
+    </button>
+  </div>;
+ }
+ if(!feed.cards.length)return null;
  const next=feed.cards[0].rows[0];
  if(welcomeOwner===uid&&next.paymentStatus===undefined&&currentRoute!=='taxpayer_login'){
   const close=()=>{try{sessionStorage.removeItem(WELCOME_KEY);}catch{/* Optional greeting. */}setWelcomeOwner(null);};
@@ -42,7 +53,8 @@ export function AuthenticatedReceivedPaymentPopup({deferPresentation=false}:{def
   catch{setCaseError(bn?'অনুরোধ প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।':'Could not prepare the request. Please retry.');}
  };
  return <ReceivedPaymentCardsModal key={'auth:'+uid} language={language} cards={feed.cards} certificateAudience="auth"
-   busy={feed.busy} externalError={caseError||feed.error}
+   busy={feed.busy} externalError={caseError||feed.error||(feed.stale?feed.retrievalError:'')}
+   onRetryExternal={feed.stale?feed.retry:undefined}
    onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>loadAuthenticatedRecipientCertificate(uid,card,card.rows.length===1?card.rows[0].eventId:undefined)}
    onReport={row=>openCase(row,'UNSOLICITED_PAYMENT_REPORT')} onCorrection={row=>openCase(row,'CORRECTION_REVIEW')}/>;
 }

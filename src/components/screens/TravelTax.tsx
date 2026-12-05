@@ -1324,7 +1324,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
           {step === 2 && !checkoutOpen && (!createdReceipt || receiptReviewOpen) && (
             <section className="payment-review payment-review--unified-v5 travel-flow__unified-preview"
               data-testid="travel-unified-final-preview" aria-label={tr('Final preview','চূড়ান্ত পর্যালোচনা')}>
-              <div className="payment-review__main">
+              <div className="payment-review__main" data-testid="travel-review-screen">
                 <PaymentReviewDetails language={language} headingId="travel-unified-review-title" testId="travel-payment-details" actions={!createdReceipt && <div className="unified-v3-review__actions">
                       <button type="button" onClick={() => stepTo(0)}><Pencil size={14} aria-hidden="true"/>
                         {tr('Edit passengers','যাত্রী সম্পাদনা')} ({passengers.length})</button>

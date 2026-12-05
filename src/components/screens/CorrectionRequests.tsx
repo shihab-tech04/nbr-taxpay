@@ -287,10 +287,10 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const formAvailable=!(serverMode&&receiptPhase==='loading'&&!selectedHistorical)&&
     !(serverMode&&receiptPhase==='error'&&!selectedHistorical&&!visibleHistorical.length)&&
     Boolean(visibleReceipts.length||visibleHistorical.length);
-  const saveAction=<UiButton type="submit" form={formId} variant="primary" disabled={busy} className="gap-2">
+  const saveAction=<div className="receipt-view__actions receipt-view__actions--unified"><UiButton type="submit" form={formId} variant="primary" disabled={busy} className="gap-2">
     <Send size={16} aria-hidden="true"/>
     <span>{busy?tr('Submitting…','জমা হচ্ছে…'):serverMode?tr('Submit correction request','সংশোধনের আবেদন জমা দিন'):tr('Save request locally','স্থানীয়ভাবে খসড়া সংরক্ষণ করুন')}</span>
-  </UiButton>;
+  </UiButton></div>;
   return (
     <div className={embedded||historyOnly ? 'w-full min-w-0 space-y-4' : 'max-w-4xl mx-auto space-y-6 pb-12'}>
       {!embedded && !historyOnly && <TaxpayerPageHeading title={tr('Tax payment challan correction requests','কর পরিশোধের চালান সংশোধনের আবেদন')}

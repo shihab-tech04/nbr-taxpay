@@ -7,10 +7,52 @@ import {completedPreviewPaymentNotices,groupReceivedPaymentNotificationCards,vis
 import {listReceivedNoticeState,changeReceivedNoticeState} from './receivedPaymentNoticeState';
 
 type Kind='auth'|'preview';
-type Snapshot={key:string;cards:ReceivedPaymentCard[]};
+export type ReceivedPaymentFeedStatus='idle'|'loading'|'ready'|'error';
+export type ReceivedPaymentFeedSnapshot={
+  key:string;
+  status:ReceivedPaymentFeedStatus;
+  cards:ReceivedPaymentCard[];
+  stale:boolean;
+  retrievalError:string;
+};
+
+export function createInitialFeedSnapshot(key:string):ReceivedPaymentFeedSnapshot{
+  return {key,status:key?'loading':'idle',cards:[],stale:false,retrievalError:''};
+}
+
+export function applyFeedLoadStart(prev:ReceivedPaymentFeedSnapshot|null,key:string):ReceivedPaymentFeedSnapshot{
+  if(!key)return createInitialFeedSnapshot('');
+  if(prev&&prev.key===key&&prev.status==='ready')return prev;
+  return {key,status:'loading',cards:[],stale:false,retrievalError:''};
+}
+
+export function applyFeedLoadSuccess(key:string,cards:ReceivedPaymentCard[]):ReceivedPaymentFeedSnapshot{
+  return {key,status:'ready',cards,stale:false,retrievalError:''};
+}
+
+export function applyFeedLoadFailure(prev:ReceivedPaymentFeedSnapshot|null,key:string,language:'en'|'bn'):ReceivedPaymentFeedSnapshot{
+  const bn=language==='bn';
+  if(prev&&prev.key===key&&prev.status==='ready'){
+    return {
+      key,
+      status:'ready',
+      cards:prev.cards,
+      stale:true,
+      retrievalError:bn?'প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি হালনাগাদ করা যায়নি।':'Could not refresh received payment notices.',
+    };
+  }
+  return {
+    key,
+    status:'error',
+    cards:[],
+    stale:false,
+    retrievalError:bn?'প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি লোড করা যায়নি।':'Could not load received payment notices.',
+  };
+}
+
 // Explicit rollout gate: enable only with the corresponding SQL and Edge
 // version. Once enabled, never fall back to legacy ACK on a failed request.
-const independent=import.meta.env.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
+const independent=import.meta.env?.VITE_RECEIVED_NOTICE_STATE_ENABLED==='true';
 const local=(kind:Kind)=>kind==='preview'&&disconnectedRecipientMode();
 const read=async(kind:Kind,owner:string)=>{
   if(local(kind))return readDisconnectedRecipientNotices(owner);
@@ -34,27 +76,51 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
  const keyRef=useRef(key);keyRef.current=key;
  const epoch=useRef(0);
  const lock=useRef<object|null>(null);
- const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
+ const [snapshot,setSnapshot]=useState<ReceivedPaymentFeedSnapshot|null>(null);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
- const cards=snapshot?.key===key?snapshot.cards:[];
+ const [retryCount,setRetryCount]=useState(0);
+ const current=snapshot?.key===key?snapshot:createInitialFeedSnapshot(key);
+ const cards=current.status==='ready'?current.cards:[];
  useEffect(()=>{
-  epoch.current++;lock.current=null;setBusy(false);setError('');setSnapshot(null);
+  epoch.current++;lock.current=null;setBusy(false);setError('');
+  setSnapshot(prev=>prev?.key===key?prev:createInitialFeedSnapshot(key));
   if(!key||!owner)return;
   let alive=true;
   const refresh=async()=>{
    if(lock.current)return;
    const revision=++epoch.current;
+   setSnapshot(prev=>applyFeedLoadStart(prev?.key===key?prev:null,key));
    try{
     const next=groupReceivedPaymentNotificationCards(await read(kind,owner));
     if(alive&&keyRef.current===key&&revision===epoch.current&&!lock.current)
-      setSnapshot({key,cards:next});
-   }catch{/* Preserve only the last verified snapshot for this same owner. */}
+      setSnapshot(applyFeedLoadSuccess(key,next));
+   }catch{
+    if(alive&&keyRef.current===key&&revision===epoch.current&&!lock.current)
+      setSnapshot(prev=>applyFeedLoadFailure(prev?.key===key?prev:null,key,language));
+   }
   };
   void refresh();
+  const onChanged=()=>{void refresh();};
+  const onVisible=()=>{if(document.visibilityState==='visible')void refresh();};
+  window.addEventListener('online',onChanged);
+  window.addEventListener('focus',onVisible);
+  window.addEventListener('taxpay:received-notices-changed',onChanged);
+  document.addEventListener('visibilitychange',onVisible);
   const timer=window.setInterval(()=>void refresh(),kind==='auth'?30000:5000);
-  return()=>{alive=false;epoch.current++;window.clearInterval(timer);};
- },[key,kind,owner]);
+  return()=>{
+   alive=false;epoch.current++;window.clearInterval(timer);
+   window.removeEventListener('online',onChanged);
+   window.removeEventListener('focus',onVisible);
+   window.removeEventListener('taxpay:received-notices-changed',onChanged);
+   document.removeEventListener('visibilitychange',onVisible);
+  };
+ },[key,kind,owner,language,retryCount]);
+ const retry=()=>{
+  if(!key)return;
+  setRetryCount(c=>c+1);
+  window.dispatchEvent(new Event('taxpay:received-notices-changed'));
+ };
  const dismiss=async(shown:readonly string[])=>{
   if(!key||!owner||lock.current||!cards.length)return;
   const events=visibleUnreadAcknowledgements(cards,shown);
@@ -72,7 +138,7 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
    const remaining=new Set(rows.filter(row=>(local(kind)||independent)?('isDismissed' in row&&row.isDismissed===true):row.isRead).map(row=>row.eventId));
    if(events.some(event=>!remaining.has(event)))throw Error('Acknowledgment not verified');
    if(stillActive()){
-    setSnapshot({key,cards:groupReceivedPaymentNotificationCards(rows)});
+    setSnapshot(applyFeedLoadSuccess(key,groupReceivedPaymentNotificationCards(rows)));
     setError('');
    }
   }catch{
@@ -81,5 +147,16 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
    if(stillActive()){lock.current=null;setBusy(false);}
   }
  };
- return {cards,busy:snapshot?.key===key&&busy,error:snapshot?.key===key?error:'',dismiss};
+ return {
+  cards,
+  status:current.status,
+  verifiedEmpty:current.status==='ready'&&cards.length===0,
+  retrievalFailed:current.status==='error',
+  stale:current.status==='ready'&&current.stale,
+  retrievalError:current.retrievalError,
+  busy:snapshot?.key===key&&busy,
+  error:snapshot?.key===key?error:'',
+  retry,
+  dismiss,
+ };
 }
