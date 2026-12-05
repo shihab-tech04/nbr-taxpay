@@ -71,7 +71,8 @@ export function verifiedCorrectionAttributions(raw:unknown,scope:Scope,wholePare
    }
   }
   const conflicts=fields.filter(k=>changed[k].size>1);
-  if(conflicts.length!==x.conflictingFields.length||conflicts.some(k=>!x.conflictingFields.includes(k))||
+  const conflictingFields=x.conflictingFields;
+  if(conflicts.length!==conflictingFields.length||conflicts.some(k=>!conflictingFields.includes(k))||
      x.status!==(conflicts.length?'REQUIRES_RECONCILIATION':'APPLIED'))return fail();
   for(const k of fields){
    const expected=changed[k].size>1?null:changed[k].size===1?[...changed[k]][0]:base[k];
