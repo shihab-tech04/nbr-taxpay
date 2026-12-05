@@ -48,7 +48,9 @@ WHERE (n.nspname,p.proname) IN (
  ('public','taxpay_demo_correction_office_decision'),
  ('public','taxpay_claim_office_initiated_corrections'),
  ('public','taxpay_correction_my_history'),
- ('payment_sync','authenticated_correction_projection'))
+ ('payment_sync','authenticated_correction_projection'),
+ ('payment_sync','authenticated_typed_office_projection'),
+ ('public','taxpay_enqueue_correction_submission'))
 ORDER BY n.nspname,p.proname,pg_get_function_identity_arguments(p.oid);
 SELECT jsonb_build_array(c.conname,pg_get_constraintdef(c.oid))::text
 FROM pg_constraint c WHERE c.conrelid='public.taxpay_correction_inquiries'::regclass
@@ -72,7 +74,7 @@ SELECT jsonb_build_array('sim_payment_transactions',count(*),md5(coalesce(string
 UNION ALL
 SELECT jsonb_build_array('sim_payment_allocations',count(*),md5(coalesce(string_agg(to_jsonb(p)::text,'|' ORDER BY to_jsonb(p)::text),''))) FROM public.sim_payment_allocations p
 UNION ALL
-SELECT jsonb_build_array('inquiries',count(*),md5(coalesce(string_agg((to_jsonb(p)-'applied_correction')::text,'|' ORDER BY inquiry_id),''))) FROM public.taxpay_correction_inquiries p
+SELECT jsonb_build_array('inquiries',count(*),md5(coalesce(string_agg((to_jsonb(p)-'applied_correction'-'office_typed_correction')::text,'|' ORDER BY inquiry_id),''))) FROM public.taxpay_correction_inquiries p
 UNION ALL
 SELECT jsonb_build_array('decisions',count(*),md5(coalesce(string_agg(to_jsonb(p)::text,'|' ORDER BY message_id),''))) FROM public.taxpay_correction_review_decisions p
 UNION ALL
@@ -111,6 +113,9 @@ catalog > "$work/upgraded.catalog"
 cmp "$work/clean.catalog" "$work/upgraded.catalog"
 fingerprint > "$work/after.data"
 cmp "$work/before.data" "$work/after.data"
+# The forward migration may add columns, but must never invent a historic applied change.
+test "$(psql -X -Atqc 'SELECT count(*) FROM public.taxpay_correction_inquiries WHERE applied_correction IS NOT NULL OR office_typed_correction IS NOT NULL')" = 0
+test "$(psql -X -Atqc 'SELECT count(*) FROM payment_sync.office_initiated_correction_inbox WHERE typed_command IS NOT NULL OR validated_projection IS NOT NULL')" = 0
 # Replaying migration up must be a no-op, preserving exact installed state.
 supabase migration up --local
 inventory

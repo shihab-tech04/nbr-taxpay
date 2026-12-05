@@ -68,7 +68,8 @@ BEGIN
  IF pg_catalog.to_regclass('payment_sync.bridge_config') IS NULL THEN RAISE EXCEPTION 'CORRECTION_SOURCE_NOT_VERIFIED'; END IF;
  EXECUTE 'SELECT split_part(self_url,''/'',3) FROM payment_sync.bridge_config WHERE singleton' INTO v_host;
  IF v_host IS DISTINCT FROM 'gmuhitmaynfhipcvbvkh.supabase.co'
-  OR (p_command ? 'sourceProject' AND p_command->>'sourceProject' IS DISTINCT FROM 'v2') THEN RAISE EXCEPTION 'CORRECTION_SOURCE_NOT_VERIFIED'; END IF;
+  OR p_command->>'sourceProject' IS DISTINCT FROM 'v2'
+  OR p_command->>'simulationOnly' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'CORRECTION_SOURCE_NOT_VERIFIED'; END IF;
  SELECT p.data->'details' INTO v_details FROM demo_payment.story_payments p
  WHERE p.id=v_payment_id AND p.status='SIMULATED_SUCCESS' AND p.data->>'origin'='TAXPAY_UI'
   AND (p.id::text=p_command->>'originalReference' OR p.data#>>'{details,receiptReference}'=p_command->>'originalReference'
@@ -162,6 +163,11 @@ BEGIN
  END IF;
  -- Typed source validation and owner claim below; legacy text stays unapplied.
  v_case:=(p_command->>'messageId')::uuid;
+ -- The signed dedicated and legacy receiver share a case lock. Never permit
+ -- the same Office case to be stored in both owner lanes.
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_case::text,0));
+ IF EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_requests q WHERE q.id=v_case)
+ THEN RAISE EXCEPTION 'CONFLICTING_OFFICE_CORRECTION_REPLAY'; END IF;
  v_payment:=(p_command->>'sourcePaymentId')::uuid;
  v_officer:=(p_command->>'officerUid')::uuid;
  v_ref:=p_command->>'originalReference';
@@ -303,6 +309,10 @@ BEGIN
    WHERE p.id=v_case.source_payment_id AND a.line->>'taxpayerTin'=v_case.taxpayer_tin;
   v_projection:=NULL;v_typed:=NULL;v_target:=NULL;
   IF v_case.typed_command IS NOT NULL THEN
+   -- A globally ambiguous TIN binding must not be resolved by a race.
+   IF (SELECT count(*) FROM public.sim_payment_account_bindings b
+       JOIN public.taxpay_taxpayer_registration_profiles p ON p.account_id=b.user_id
+       WHERE p.tin=v_case.taxpayer_tin)<>1 THEN CONTINUE; END IF;
    v_typed:=v_case.typed_command->'typedCorrection';
    v_projection:=payment_sync.authenticated_typed_office_projection(v_case.typed_command);
    IF v_projection IS DISTINCT FROM v_case.validated_projection THEN RAISE EXCEPTION 'OFFICE_INITIATION_CLAIM_CONFLICT'; END IF;
@@ -420,4 +430,152 @@ BEGIN
   ORDER BY h.occurred_at,h.revision,h.event_id;
 END;
 $function$;
+-- Office already uses the active source's dedicated signed command endpoint.
+-- Route an authenticated source through that existing RPC only after the
+-- preview ownership check fails and a real account binding exists.
+CREATE OR REPLACE FUNCTION public.taxpay_demo_correction_office_initiation(p_command jsonb)
+returns jsonb language plpgsql security definer set search_path='' as $
+declare v_id uuid; v_payment_id uuid; v_actor uuid; v_role text; v_reference text; v_tin text;
+ v_reason text; v_outcome text; v_evidence text; v_p demo_payment.story_payments%rowtype;
+ v_demo text; v_matches integer; v_details jsonb; v_snapshot jsonb; v_alloc jsonb; v_alloc_index integer;
+ v_alloc_id text; v_count integer; v_year text; v_circle text; v_head text;
+ v_typed jsonb; v_allocs jsonb; v_items jsonb; v_lines jsonb; v_snap_alloc jsonb;
+ v_new_year text; v_new_circle text; v_new_head text; v_year_normal text; v_new_year_normal text;
+ v_applied jsonb;
+ v_row taxpay_guest_private.story_correction_requests%rowtype;
+begin
+ if p_command->>'schemaVersion' is distinct from '1.0.0' or p_command->>'origin' is distinct from 'OFFICE_SQL'
+ or p_command->>'sourceProject' is distinct from 'v2' or p_command->>'simulationOnly' is distinct from 'true'
+ or p_command->>'commandType' is distinct from 'OFFICE_CORRECTION_INITIATED' then raise exception 'INVALID_OFFICE_INITIATION'; end if;
+ v_id:=(p_command->>'requestId')::uuid; v_payment_id:=(p_command->>'sourcePaymentId')::uuid;
+ v_actor:=(p_command->>'officerUid')::uuid; v_role:=p_command->>'officerRole';
+ v_reference:=p_command->>'originalReference'; v_tin:=p_command->>'taxpayerTin';
+ v_reason:=btrim(p_command->>'reason');v_outcome:=btrim(p_command->>'requestedOutcome');v_evidence:=p_command->>'evidenceNote';
+ if v_id is null or v_id::text is distinct from p_command->>'messageId' or v_payment_id is null or v_actor is null
+ or v_role is distinct from 'SUPER_ADMIN' or v_actor is distinct from 'a05f8fc6-a134-4a43-9b94-54881d858783'::uuid or v_reference is null or length(v_reference) not between 6 and 80
+ or v_tin is null or v_tin !~ '^[0-9]{12,13}
+ or v_reason is null or length(v_reason) not between 10 and 1000
+ or v_outcome is null or length(v_outcome) not between 10 and 600 or v_evidence is null
+ or length(btrim(v_evidence)) not between 10 and 2000 or octet_length(v_evidence)>8000 then raise exception 'INVALID_OFFICE_INITIATION'; end if;
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_id::text,0));
+ IF EXISTS(SELECT 1 FROM payment_sync.office_initiated_correction_inbox q WHERE q.case_id=v_id)
+ THEN RETURN public.taxpay_correction_receive_office_initiation(p_command); END IF;
+ select * into v_p from demo_payment.story_payments where id=v_payment_id;
+ if not found then return jsonb_build_object('messageId',v_id,'stored',false,'sourceAbsent',true); end if;
+ if v_p.status is distinct from 'SIMULATED_SUCCESS' or v_p.data->>'origin' is distinct from 'TAXPAY_UI'
+ or not exists(select 1 from taxpay_guest_private.demo_profiles payer
+ where payer.demo_id=v_p.data#>>'{details,payerId}' and (payer.payment_session_id=v_p.session_id or exists(
+ select 1 from taxpay_guest_private.demo_story_session_links link where link.demo_id=payer.demo_id and link.legacy_session_id=v_p.session_id
+ and not exists(select 1 from demo_payment.story_payments unverified where unverified.session_id=link.legacy_session_id
+ and (unverified.data->>'origin' is distinct from 'TAXPAY_UI' or unverified.data#>>'{details,payerId}' is distinct from payer.demo_id)))))
+ then
+  -- Preserve the existing verified preview-owner path. An exact authenticated
+  -- TIN binding may instead use the signed inbox, without setting auth.uid().
+  -- No fallback on conflicting/invalid preview data or an absent payment.
+  IF p_command ? 'typedCorrection' AND v_p.status='SIMULATED_SUCCESS'
+    AND v_p.data->>'origin'='TAXPAY_UI'
+    AND NOT EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_requests q WHERE q.id=v_id)
+    AND EXISTS(SELECT 1 FROM public.sim_payment_account_bindings b
+      JOIN public.taxpay_taxpayer_registration_profiles reg ON reg.account_id=b.user_id WHERE reg.tin=v_tin)
+  THEN RETURN public.taxpay_correction_receive_office_initiation(p_command); END IF;
+  raise exception 'OFFICE_INITIATION_SOURCE_UNVERIFIED'; end if;
+ v_details:=v_p.data->'details';v_snapshot:=coalesce(v_details->'receiptSnapshot','{}'::jsonb);
+ if v_reference is distinct from v_payment_id::text and v_reference is distinct from v_details->>'receiptReference'
+ and v_reference is distinct from v_snapshot->>'challanNo' then raise exception 'OFFICE_INITIATION_REFERENCE_MISMATCH'; end if;
+ select count(*),min(p.demo_id) into v_matches,v_demo from taxpay_guest_private.demo_profiles p
+ cross join lateral (select substring(p.demo_id from 5)::integer as n) u
+ left join public.taxpay_taxpayer_registration_profiles reg on reg.account_id=p.demo_id
+ where v_tin in (reg.tin,
+ case when u.n between 1 and 9 then repeat(u.n::text,12) when u.n=10 then repeat('0',12) else '9090000000'||lpad(u.n::text,2,'0') end,
+ case when u.n between 1 and 9 then repeat(u.n::text,13) when u.n=10 then '1010101010101' else '90000000000'||lpad(u.n::text,2,'0') end);
+ if v_matches<>1 then raise exception 'OFFICE_INITIATION_RECIPIENT_UNBOUND'; end if;
+ -- Exact signed allocation and current values are checked against the
+ -- originating immutable payment, not the Office copy or free-text outcome.
+ v_typed:=p_command->'typedCorrection';
+ IF p_command ? 'typedCorrection' THEN
+  IF jsonb_typeof(v_typed) IS DISTINCT FROM 'object' OR
+     NOT(v_typed ?& ARRAY['allocationIndex','allocationId','currentAY','currentCircle','currentHeadCode','proposedAY','proposedCircle','proposedHeadCode']) OR
+     (SELECT count(*) FROM jsonb_object_keys(v_typed))<>8 OR
+     EXISTS(SELECT 1 FROM jsonb_each(v_typed) e WHERE e.key NOT IN ('allocationIndex','allocationId') AND jsonb_typeof(e.value)<>'string') OR
+     jsonb_typeof(v_typed->'allocationIndex') NOT IN ('number','null') OR
+     jsonb_typeof(v_typed->'allocationId') NOT IN ('string','null') THEN
+   RAISE EXCEPTION 'INVALID_OFFICE_TYPED_CORRECTION';
+  END IF;
+  v_allocs:=case when jsonb_typeof(v_details->'allocations')='array' then v_details->'allocations' else '[]'::jsonb end;
+  v_items:=case when jsonb_typeof(v_snapshot->'allocationItems')='array' then v_snapshot->'allocationItems' else '[]'::jsonb end;
+  v_lines:=case when jsonb_typeof(v_details->'lines')='array' then v_details->'lines' else '[]'::jsonb end;
+  v_count:=greatest(jsonb_array_length(v_allocs),jsonb_array_length(v_items),jsonb_array_length(v_lines));
+  IF v_typed->>'allocationIndex' IS NOT NULL THEN
+   IF v_typed->>'allocationIndex' !~ ('^[0-9]{1,6}'||chr(36)) THEN RAISE EXCEPTION 'INVALID_OFFICE_CORRECTION_ALLOCATION'; END IF;
+   v_alloc_index:=(v_typed->>'allocationIndex')::integer;
+  END IF;
+  IF (v_count=0 AND v_alloc_index IS NOT NULL) OR (v_count>0 AND (v_alloc_index IS NULL OR v_alloc_index>=v_count)) THEN
+   RAISE EXCEPTION 'INVALID_OFFICE_CORRECTION_ALLOCATION';
+  END IF;
+  v_alloc:=v_allocs->v_alloc_index;v_snap_alloc:=v_items->v_alloc_index;
+  v_alloc_id:=nullif(coalesce(v_alloc->>'allocationId',v_snap_alloc->>'allocationId'),'');
+  IF v_typed->>'allocationId' IS DISTINCT FROM v_alloc_id OR
+     (v_count>1 AND (v_alloc_id IS NULL OR (v_alloc IS NULL AND v_snap_alloc IS NULL))) THEN
+   RAISE EXCEPTION 'INVALID_OFFICE_CORRECTION_ALLOCATION';
+  END IF;
+  IF coalesce(nullif(v_alloc->>'taxpayerTin',''),nullif(v_snap_alloc->>'taxpayerTin',''),
+     CASE WHEN v_count<=1 THEN nullif(v_details->>'taxpayerTin','') END) IS DISTINCT FROM v_tin THEN
+   RAISE EXCEPTION 'OFFICE_INITIATION_RECIPIENT_MISMATCH';
+  END IF;
+  v_year:=coalesce(nullif(v_alloc->>'assessmentYear',''),nullif(v_snap_alloc->>'assessmentYear',''),
+    nullif(v_lines->v_alloc_index->>'assessmentYear',''),nullif(v_snapshot->>'assessmentYear',''),nullif(v_details->>'assessmentYear',''),'');
+  v_circle:=coalesce(v_snapshot->>'taxCircle',v_details->>'taxCircle','');
+  v_head:=coalesce(nullif(v_snap_alloc->>'economicCode',''),nullif(v_lines->v_alloc_index->>'economicCode',''),
+    nullif(v_snapshot->'items'->v_alloc_index->>'economicCode',''),
+    CASE WHEN v_count<=1 THEN nullif(v_snapshot#>>'{items,0,economicCode}','') END,'');
+  IF (v_typed->>'currentAY',v_typed->>'currentCircle',v_typed->>'currentHeadCode') IS DISTINCT FROM (v_year,v_circle,v_head) THEN
+   RAISE EXCEPTION 'OFFICE_CORRECTION_STALE_VALUES';
+  END IF;
+  v_new_year:=btrim(v_typed->>'proposedAY');v_new_circle:=btrim(v_typed->>'proposedCircle');v_new_head:=btrim(v_typed->>'proposedHeadCode');
+  IF (v_new_year IS DISTINCT FROM v_year AND v_new_year !~ ('^[0-9]{4}-([0-9]{2}|[0-9]{4})'||chr(36))) OR
+     length(v_new_circle)>120 OR length(v_new_head)>120 OR
+     (v_new_circle='' AND v_circle<>'') OR (v_new_head='' AND v_head<>'') THEN RAISE EXCEPTION 'INVALID_OFFICE_TYPED_CORRECTION'; END IF;
+  v_year_normal:=case when v_year ~ ('^[0-9]{4}-[0-9]{2}'||chr(36)) then left(v_year,5)||left(v_year,2)||right(v_year,2) else v_year end;
+  v_new_year_normal:=case when v_new_year ~ ('^[0-9]{4}-[0-9]{2}'||chr(36)) then left(v_new_year,5)||left(v_new_year,2)||right(v_new_year,2) else v_new_year end;
+  IF (v_year_normal,v_circle,v_head) IS NOT DISTINCT FROM (v_new_year_normal,v_new_circle,v_new_head) THEN
+   RAISE EXCEPTION 'CORRECTION_NO_CHANGE';
+  END IF;
+  v_applied:=jsonb_build_object('paymentId',v_payment_id,'allocationIndex',v_alloc_index,'allocationId',v_alloc_id,
+   'assessmentYear',v_new_year,'circle',v_new_circle,'headCode',v_new_head,'sourceProject','v2','decisionMessageId',v_id);
+  INSERT INTO taxpay_guest_private.story_correction_requests(id,demo_id,payment_id,request_key,allocation_index,allocation_id,
+    original_reference,current_year,proposed_year,current_circle,proposed_circle,current_head,proposed_head,reason,office_initiation,
+    office_sync_state,office_ack_at,review_state,review_updated_at,review_reason,applied_correction)
+  VALUES(v_id,v_demo,v_payment_id,v_id,v_alloc_index,v_alloc_id,v_reference,v_year,v_new_year,v_circle,v_new_circle,v_head,v_new_head,
+    v_reason,p_command,'ACKNOWLEDGED',now(),'APPROVED',now(),v_reason,v_applied)
+  ON CONFLICT DO NOTHING;
+  SELECT * INTO v_row FROM taxpay_guest_private.story_correction_requests WHERE id=v_id;
+  IF NOT FOUND OR v_row.demo_id IS DISTINCT FROM v_demo OR v_row.office_initiation IS DISTINCT FROM p_command
+    OR v_row.applied_correction IS DISTINCT FROM v_applied THEN RAISE EXCEPTION 'OFFICE_INITIATION_CONFLICT'; END IF;
+  RETURN jsonb_build_object('messageId',v_id,'stored',true,'ownerLinked',true,'reviewState','APPROVED','appliedCorrection',v_applied);
+ END IF;
+ -- Unchanged historical free-text path, never presented as applied.
+ select count(*) into v_count from jsonb_array_elements(case when jsonb_typeof(v_details->'allocations')='array' then v_details->'allocations' else '[]'::jsonb end) a where a->>'taxpayerTin'=v_tin;
+ if v_count=1 then
+ select a.value,(a.ordinality-1)::integer into v_alloc,v_alloc_index
+ from jsonb_array_elements(v_details->'allocations') with ordinality a(value,ordinality) where a.value->>'taxpayerTin'=v_tin;
+ v_alloc_id:=nullif(v_alloc->>'allocationId','');
+ elsif v_count=0 and (jsonb_typeof(v_details->'allocations')='array' or v_details->>'taxpayerTin' is distinct from v_tin) then
+ raise exception 'OFFICE_INITIATION_RECIPIENT_MISMATCH'; end if;
+ -- A multiple-allocation case is explicitly payment-level, not an invented allocation.
+ v_year:=coalesce(v_alloc->>'assessmentYear',v_snapshot->>'assessmentYear',v_details->>'assessmentYear','');
+ v_circle:=coalesce(v_snapshot->>'taxCircle',v_details->>'taxCircle','');
+ v_head:=coalesce(v_alloc->>'economicCode',case when v_count=0 then v_snapshot#>>'{items,0,economicCode}' end,'');
+ insert into taxpay_guest_private.story_correction_requests(id,demo_id,payment_id,request_key,allocation_index,allocation_id,
+ original_reference,current_year,proposed_year,current_circle,proposed_circle,current_head,proposed_head,reason,office_initiation)
+ values(v_id,v_demo,v_payment_id,v_id,v_alloc_index,v_alloc_id,v_reference,v_year,v_year,v_circle,v_circle,v_head,v_head,v_reason,p_command)
+ on conflict do nothing;
+ select * into v_row from taxpay_guest_private.story_correction_requests where id=v_id;
+ if not found or v_row.demo_id is distinct from v_demo or v_row.office_initiation is distinct from p_command
+ then raise exception 'OFFICE_INITIATION_CONFLICT'; end if;
+ return jsonb_build_object('messageId',v_id,'stored',true,'ownerLinked',true);
+end;
+$;
+
+REVOKE ALL ON FUNCTION public.taxpay_demo_correction_office_initiation(jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.taxpay_demo_correction_office_initiation(jsonb) TO service_role;
 COMMIT;

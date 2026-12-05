@@ -44,8 +44,9 @@ BEGIN
    RAISE EXCEPTION 'TEST_UNEXPECTED_TYPED_OFFICE_ACCEPTANCE';
   EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM bad.err THEN RAISE; END IF; END;
  END LOOP;
- ack:=public.taxpay_correction_receive_office_initiation(c);
- IF ack IS DISTINCT FROM public.taxpay_correction_receive_office_initiation(c) OR ack->>'stored' IS DISTINCT FROM 'true'
+ ack:=public.taxpay_demo_correction_office_initiation(c);
+ IF ack IS DISTINCT FROM public.taxpay_correction_receive_office_initiation(c)
+  OR ack IS DISTINCT FROM public.taxpay_demo_correction_office_initiation(c) OR ack->>'stored' IS DISTINCT FROM 'true'
   OR ack->>'ownerLinked' IS DISTINCT FROM 'false' OR ack ? 'appliedCorrection' OR ack ? 'reviewState' THEN
   RAISE EXCEPTION 'Typed case falsely acknowledged before owner claim'; END IF;
  BEGIN
@@ -90,6 +91,7 @@ RESET ROLE;
 DO $typed_persisted$ BEGIN
  IF (SELECT count(*) FROM payment_sync.office_initiated_correction_inbox i JOIN g02_typed_office_fixture f USING(case_id)
   WHERE i.claimed_by='80000000-0000-4000-8000-000000000001'::uuid AND i.claimed_at IS NOT NULL)<>1
+  OR EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_requests q JOIN g02_typed_office_fixture f ON f.case_id=q.id)
   OR EXISTS(SELECT 1 FROM payment_sync.correction_outbox o JOIN g02_typed_office_fixture f ON f.case_id=o.inquiry_id)
   OR (SELECT count(*) FROM public.taxpay_in_app_notifications n JOIN g02_typed_office_fixture f ON f.case_id=n.correction_inquiry_id
       WHERE n.message_code='CORRECTION_OFFICE_INITIATED')<>1 THEN RAISE EXCEPTION 'Typed claim persistence or notification mismatch'; END IF;
@@ -99,8 +101,9 @@ DO $final_typed_ack$
 DECLARE c jsonb;e jsonb;ack jsonb;
 BEGIN
  SELECT command,expected INTO c,e FROM g02_typed_office_fixture;
- ack:=public.taxpay_correction_receive_office_initiation(c);
+ ack:=public.taxpay_demo_correction_office_initiation(c);
  IF ack IS DISTINCT FROM public.taxpay_correction_receive_office_initiation(c)
+  OR ack IS DISTINCT FROM public.taxpay_demo_correction_office_initiation(c)
   OR ack->>'ownerLinked' IS DISTINCT FROM 'true' OR ack->>'reviewState' IS DISTINCT FROM 'APPROVED'
   OR ack->'appliedCorrection' IS DISTINCT FROM e THEN RAISE EXCEPTION 'Typed final authenticated ACK mismatch'; END IF;
  RAISE NOTICE 'G02_AUTH_TYPED_OFFICE_INITIATION_PASS: exact owner claim, original/proposed values, pending/approved ACK, replay, actor, source, invalid allocation and isolation';
