@@ -1179,7 +1179,7 @@
   font-size:.88rem;
   line-height:1.4;
 }
-.receipt-lookup__input::placeholder {color:var(--citizen-muted);opacity:1;font-family:'Manrope',sans-serif;}
+.receipt-lookup__input::placeholder {color:var(--citizen-muted);opacity:1;font-family:inherit;}
 .receipt-lookup__input:focus-visible {
   border-color:var(--citizen-primary);
   outline:3px solid color-mix(in srgb,var(--citizen-primary) 22%,transparent);
@@ -1190,19 +1190,19 @@
   min-height:50px;padding:.7rem 1.15rem;
   border-radius:.7rem;border:1px solid var(--citizen-primary);
   background:var(--citizen-primary);color:white;
-  font-size:.85rem;font-weight:750;white-space:nowrap;
+  font-size:.875rem;font-weight:600;white-space:nowrap;
 }
 .receipt-lookup__submit:hover:not(:disabled) {background:var(--citizen-primary-dark);}
 .receipt-lookup__submit:disabled {opacity:.6;cursor:not-allowed;}
 .receipt-lookup__examples {padding-top:1rem;border-top:1px solid var(--citizen-border);min-width:0;}
-.receipt-lookup__examples-label {margin:0 0 .65rem;color:var(--citizen-muted);font-size:.78rem;font-weight:650;}
+.receipt-lookup__examples-label {margin:0 0 .65rem;color:var(--citizen-muted);font-size:.875rem;font-weight:600;}
 .receipt-lookup__example-list {display:flex;flex-wrap:wrap;gap:.5rem;min-width:0;}
 .receipt-lookup__sample {
   display:inline-flex;align-items:center;justify-content:flex-start;
-  max-width:100%;min-height:40px;padding:.52rem .7rem;
+  max-width:100%;min-height:44px;padding:.52rem .75rem;
   border:1px solid var(--citizen-border);border-radius:.55rem;
   background:var(--citizen-bg);color:var(--citizen-primary-dark);
-  font-size:.73rem;font-weight:600;line-height:1.4;text-align:left;
+  font-size:.875rem;font-weight:600;line-height:1.4;text-align:left;
   overflow-wrap:anywhere;white-space:normal;
 }
 .receipt-lookup__sample:hover {background:var(--citizen-primary-light);border-color:var(--citizen-primary);}
@@ -1214,20 +1214,20 @@
 }
 .receipt-lookup__result > svg {flex:none;margin-top:.1rem;color:var(--citizen-primary-dark);}
 .receipt-lookup__result-copy {flex:1;min-width:0;}
-.receipt-lookup__result h2 {margin:0 0 .3rem;color:var(--citizen-text);font-size:.92rem;font-weight:800;}
-.receipt-lookup__result p {margin:0 0 .4rem;color:var(--citizen-muted);font-size:.8rem;line-height:1.55;overflow-wrap:anywhere;}
+.receipt-lookup__result h2 {margin:0 0 .3rem;color:var(--citizen-text);font-size:1rem;font-weight:700;}
+.receipt-lookup__result p {margin:0 0 .4rem;color:var(--citizen-muted);font-size:.875rem;line-height:1.55;overflow-wrap:anywhere;}
 .receipt-lookup__result p:last-of-type {margin-bottom:0;}
 .receipt-lookup__result--error {border-color:color-mix(in srgb,var(--citizen-error) 26%,var(--citizen-border));background:color-mix(in srgb,var(--citizen-error) 5%,var(--citizen-surface));}
 .receipt-lookup__result--error > svg {color:var(--citizen-error);}
 .receipt-lookup__issue-link {
   min-height:44px;margin-top:.4rem;
   color:var(--citizen-primary-dark);
-  font-size:.81rem;font-weight:750;text-align:left;text-decoration:underline;text-underline-offset:3px;
+  font-size:.875rem;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;
 }
 .receipt-lookup__view {
   display:inline-flex;justify-content:center;align-items:center;gap:.45rem;
   min-height:44px;padding:.6rem .85rem;border-radius:.6rem;
-  background:var(--citizen-primary);color:white;font-size:.78rem;font-weight:750;
+  background:var(--citizen-primary);color:white;font-size:.875rem;font-weight:600;
 }
 .receipt-lookup__view:hover {background:var(--citizen-primary-dark);}
 .receipt-lookup__found {min-width:0;}
@@ -1352,25 +1352,25 @@
  .public-footer__inner {padding-block:.6rem;}
 }
 .public-help-widget{position:fixed;right:calc(1.1rem + env(safe-area-inset-right));bottom:calc(1.1rem + env(safe-area-inset-bottom));z-index:85;display:flex;align-items:flex-end;flex-direction:column;gap:.55rem;}
-.public-help-launch{display:inline-flex;align-items:center;gap:.45rem;min-height:52px;border-radius:999px;background:var(--citizen-primary);color:white;padding:.75rem 1rem;box-shadow:var(--taxpay-shadow-raised);font-size:.79rem;font-weight:800;}
+.public-help-launch{display:inline-flex;align-items:center;gap:.45rem;min-height:52px;border-radius:999px;background:var(--citizen-primary);color:white;padding:.75rem 1rem;box-shadow:var(--taxpay-shadow-raised);font-size:.875rem;font-weight:600;}
 .public-help-panel{display:flex;flex-direction:column;width:min(350px,calc(100vw - 2rem));max-height:min(65dvh,550px);background:var(--citizen-surface);border:1px solid var(--citizen-border);border-radius:1rem;box-shadow:var(--taxpay-shadow-modal);overflow:hidden;}
 .public-help-panel header{display:flex;justify-content:space-between;align-items:start;gap:1rem;background:var(--citizen-primary-light);padding:1rem;}
-.public-help-panel header h2{font-size:.98rem;font-weight:800;color:var(--citizen-text);}
-.public-help-panel header p{font-size:.72rem;color:var(--citizen-muted);}
-.public-help-panel header button{width:36px;height:36px;display:grid;place-items:center;border-radius:.45rem;}
+.public-help-panel header h2{font-size:1rem;font-weight:700;color:var(--citizen-text);}
+.public-help-panel header p{font-size:.875rem;color:var(--citizen-muted);}
+.public-help-panel header button{width:44px;height:44px;display:grid;place-items:center;border-radius:.5rem;}
 .public-help-messages{overflow:auto;padding:1rem;min-height:90px;display:flex;flex-direction:column;gap:.6rem;}
-.public-help-opening{font-size:.79rem;color:var(--citizen-muted);}
-.public-help-message{padding:.65rem .8rem;border-radius:.65rem;font-size:.78rem;line-height:1.5;max-width:95%;}
+.public-help-opening{font-size:.875rem;color:var(--citizen-muted);}
+.public-help-message{padding:.65rem .8rem;border-radius:.65rem;font-size:.875rem;line-height:1.5;max-width:95%;}
 .public-help-message--user{align-self:end;background:var(--citizen-primary);color:white;}
 .public-help-message--assistant{align-self:start;background:var(--citizen-primary-light);color:var(--citizen-text);}
 .public-help-topics{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 1rem .7rem;}
-.public-help-topics button{padding:.4rem .55rem;border:1px solid var(--citizen-border);border-radius:999px;font-size:.7rem;color:var(--citizen-primary-dark);}
+.public-help-topics button{min-height:36px;padding:.4rem .65rem;border:1px solid var(--citizen-border);border-radius:999px;font-size:.875rem;color:var(--citizen-primary-dark);}
 .public-help-panel form{display:flex;margin:0 1rem .6rem;border:1px solid var(--citizen-border);border-radius:.6rem;overflow:hidden;}
-.public-help-panel form input{min-width:0;flex:1;padding:.7rem;font-size:.8rem;outline:none;}
+.public-help-panel form input{min-width:0;flex:1;padding:.7rem;font-size:.875rem;outline:none;}
 .public-help-panel form button{width:44px;display:grid;place-items:center;color:var(--citizen-primary);}
 .public-help-panel form button:disabled{opacity:.35;}
-.public-help-more{display:inline-flex;align-items:center;gap:.4rem;margin:0 1rem .3rem;color:var(--citizen-primary-dark);font-size:.76rem;font-weight:750;}
-.public-help-limit{padding:0 1rem .8rem;font-size:.69rem;color:var(--citizen-muted);}
+.public-help-more{display:inline-flex;align-items:center;gap:.4rem;margin:0 1rem .3rem;color:var(--citizen-primary-dark);font-size:.875rem;font-weight:600;}
+.public-help-limit{padding:0 1rem .8rem;font-size:.875rem;color:var(--citizen-muted);}
 .public-guide-page :focus-visible,.public-footer :focus-visible,.public-help-widget :focus-visible,.public-more-link:focus-visible{outline:3px solid var(--citizen-primary);outline-offset:2px;}
 @media(max-width:900px){
  .public-guide-layout{grid-template-columns:minmax(0,1fr);}
@@ -1721,9 +1721,9 @@
   min-width:0;
   margin:0;
   color:var(--citizen-text);
-  font-family:'Manrope',system-ui,sans-serif;
-  font-size:clamp(1.05rem,1.8vw,1.25rem);
-  font-weight:800;
+  font-family:inherit;
+  font-size:clamp(1.125rem,1.8vw,1.25rem);
+  font-weight:700;
   line-height:1.4;
   letter-spacing:-.015em;
   overflow-wrap:anywhere;
@@ -1739,10 +1739,14 @@
   border-radius:.6rem;
   color:var(--citizen-text);
   background:var(--citizen-surface);
+  transition:background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__close:hover {
   background:var(--citizen-primary-light);
   color:var(--citizen-primary-dark);
+}
+.taxpay-citizen-shell .taxpay-modal .taxpay-modal__close:active {
+  background:color-mix(in srgb,var(--citizen-primary-light) 75%,var(--citizen-border));
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body {
   flex:1 1 auto;
@@ -1755,11 +1759,12 @@
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body > .public-service-dialog__notice {
   margin:0 0 1.15rem;
-  padding:.7rem .85rem;
+  padding:.75rem .9rem;
   background:var(--citizen-primary-light);
   border:1px solid var(--citizen-border);
   border-radius:.65rem;
-  font-size:.78rem;
+  font-size:.875rem;
+  line-height:1.5;
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer {
   flex:0 0 auto;
@@ -1783,16 +1788,39 @@
   border-radius:.6rem;
   background:var(--citizen-surface);
   color:var(--citizen-primary-dark);
-  font-size:.85rem;
-  font-weight:750;
+  font-size:.875rem;
+  font-weight:600;
   line-height:1.35;
+  transition:background-color .15s ease, border-color .15s ease;
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer-close:hover {
   background:var(--citizen-primary-light);
 }
+.taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer-close:active {
+  background:color-mix(in srgb,var(--citizen-primary-light) 75%,var(--citizen-border));
+}
 .taxpay-citizen-shell .taxpay-modal :focus-visible {
   outline:3px solid var(--citizen-primary);
   outline-offset:2px;
+}
+@media(max-height:600px) {
+  .taxpay-citizen-shell .taxpay-modal__overlay {
+    padding:.5rem;
+  }
+  .taxpay-citizen-shell .taxpay-modal {
+    max-height:calc(100dvh - 1rem);
+  }
+  .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header {
+    min-height:56px;
+    padding:.6rem 1rem;
+  }
+  .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body {
+    padding:.85rem 1rem;
+  }
+  .taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer {
+    min-height:58px;
+    padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));
+  }
 }
 @media(max-width:650px) {
   .taxpay-citizen-shell .taxpay-modal__overlay {
@@ -1810,14 +1838,14 @@
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header {
     padding:.8rem 1rem;
-    min-height:68px;
+    min-height:64px;
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body {
     padding:1rem;
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer {
     padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));
-    min-height:68px;
+    min-height:64px;
   }
 }
 @media print {
@@ -1854,9 +1882,9 @@
 .travel-flow__standalone-title {
   margin:0 0 1rem;
   color:var(--citizen-text);
-  font-family:'Manrope',system-ui,sans-serif;
+  font-family:inherit;
   font-size:1.5rem;
-  font-weight:800;
+  font-weight:700;
   line-height:1.4;
 }
 .travel-flow__main {
@@ -1933,10 +1961,10 @@
 .travel-flow__section-header h3 {
   margin:0 0 .3rem;
   color:var(--citizen-text);
-  font-family:'Manrope',system-ui,sans-serif;
+  font-family:inherit;
   font-size:1.05rem;
   line-height:1.45;
-  font-weight:800;
+  font-weight:700;
   letter-spacing:-.01em;
 }
 .travel-flow__section-header p {margin:0;color:var(--citizen-muted);font-size:.83rem;line-height:1.55;}
@@ -2532,7 +2560,7 @@
 /* Receipt modal: one fixed header, one document, one persistent action footer. */
 .taxpay-citizen-shell .taxpay-modal.receipt-modal{width:min(100%,920px);max-height:calc(100dvh - 2rem)}
 .taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__header{flex:none;min-height:72px;padding:1rem 1.4rem;border-bottom:1px solid var(--citizen-border)}
-.taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__title{font-size:20px;line-height:1.4;font-weight:750;letter-spacing:-.02em}
+.taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__title{font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.02em}
 .taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__body{flex:1;min-height:0;overflow-y:auto;padding:1.4rem 1.65rem}
 .taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__footer{display:none;min-height:76px;flex:none;padding:.8rem 1.65rem;border-top:1px solid var(--citizen-border);background:var(--citizen-surface)}
 .taxpay-citizen-shell .taxpay-modal.receipt-modal:has(.receipt-view) .taxpay-modal__footer{display:flex}

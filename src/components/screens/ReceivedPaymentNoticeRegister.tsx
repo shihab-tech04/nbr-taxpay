@@ -233,10 +233,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     onCorrection:()=>{setDetail(null);openCase(selected,'CORRECTION_REVIEW');},
   }:null;
   const loadSelectedCertificate=Boolean(selected&&selected.paymentStatus!=='SIMULATED_INITIATED'&&mode&&ownerId);
-  return <section className="taxpayer-records-panel rounded-xl border border-taxpay-border bg-white p-4 sm:p-6"
+  return <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"
     data-testid={context==='notifications'?'received-payment-notice-register':context==='dashboard'?'recipient-dashboard-payments':'recipient-activity-payments'}
     aria-label={heading}>
-    <TaxPayOfficeRegisterToolbar title={heading}
+    <TaxPayOfficeRegisterToolbar language={language} title={heading}
       description={notifications?tr('Saved recipient allocations, including notices already read. These are payment records, not Treasury settlement or tax credit.',
         'ইতিমধ্যে পঠিত বিজ্ঞপ্তিসহ সংরক্ষিত প্রাপকের বরাদ্দ। এগুলো পেমেন্টের রেকর্ড, ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নয়।'):tr('Payment records for amounts paid on your behalf. A recorded payment does not confirm Treasury settlement or tax credit.',
         'আপনার পক্ষ থেকে পরিশোধ করা অর্থের পেমেন্ট রেকর্ড। পেমেন্ট রেকর্ড থাকলেই ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত হয় না।')}
@@ -284,7 +284,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
           className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
       </label>
     </TaxPayOfficeRegisterFilters>
-    <TaxPayActiveFilterChips filters={activeFilters} onClear={clearFilters} clearLabel={tr('Clear filters','ফিল্টার মুছুন')}/>
+    <TaxPayActiveFilterChips language={language} filters={activeFilters} onClear={clearFilters} clearLabel={tr('Clear filters','ফিল্টার মুছুন')}/>
     {invalidDates&&<p role="alert" className="mt-2 text-sm text-taxpay-error">
       {tr('End date must be on or after start date.','শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।')}
     </p>}
@@ -316,7 +316,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
               amount:row=><p className="font-semibold tabular-nums whitespace-nowrap">{receivedPaymentNoticePresentation(row,language).amount}</p>
             }}/>}
 
-    {current.status==='ready'&&<TaxPayTablePagination page={currentPage} perPage={perPage} total={filtered.length}
+    {current.status==='ready'&&<TaxPayTablePagination language={language} page={currentPage} perPage={perPage} total={filtered.length}
       onPageChange={setPage} alwaysShow pageSizes={[10,25,50]} onPerPageChange={size=>{setPerPage(size);setPage(1);}}
       rowsPerPageLabel={tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')}
       labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>}
