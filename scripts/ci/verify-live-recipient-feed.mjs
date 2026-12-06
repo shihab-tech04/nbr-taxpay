@@ -17,6 +17,12 @@ const formatMinor=minor=>{
   return '৳'+whole+(fraction?'.'+new Intl.NumberFormat('en-BD',{minimumIntegerDigits:2,useGrouping:false}).format(fraction):'');
 };
 const formatDocumentMinor=minor=>formatMinor(minor).replace(/^৳/,'৳ ');
+const certificatePaymentReference=notice=>/\b(?:SIM|SIMULATED|DEMO|QA|TEST)\b/i.test(notice.receiptReference)
+  ?notice.paymentId:notice.receiptReference;
+const assertCertificatePaymentReference=async(document,notice)=>{
+ const paymentReference=document.getByText('Payment reference',{exact:true}).locator('..').locator('strong');
+ await expect(paymentReference).toHaveText(certificatePaymentReference(notice));
+};
 const browser=await chromium.launch({headless:true});
 const requiredRecipients=['user10','user12','user22'];
 const verifiedRecipients=new Set();
@@ -97,7 +103,7 @@ try{
     const selected=completed.find(item=>item.isRead===true&&items.filter(row=>sameVisible(row,item)).length===1);
     if(!selected)throw Error('No uniquely identifiable read-only completed allocation: '+JSON.stringify(eligibility));
     await page.goto(url('history'),{waitUntil:'domcontentloaded',timeout:45000});
-    const tab=page.getByRole('button',{name:'Received Payments',exact:true});
+    const tab=page.getByRole('button',{name:'Received payments',exact:true});
     await expect(tab).toBeVisible({timeout:30000});
     await tab.click();
     await expect(page).toHaveURL(/action=history.*activityView=received/);
@@ -115,13 +121,18 @@ try{
     await row.click();
     const detail=page.getByRole('dialog',{name:'Payment details'});
     await expect(detail).toBeVisible();
-    await expect(detail).toContainText(selected.receiptReference);
+    const document=detail.getByTestId('payment-certificate-document');
+    await expect.poll(async()=>await document.count()+await detail.getByTestId('received-notice-status').count()).toBeGreaterThan(0);
     await expect(detail).toContainText(selected.assessmentYear);
     await expect(detail).toContainText(formatDocumentMinor(selected.amountMinor));
-    await expect(detail.getByTestId('received-notice-status')).toContainText('Completed');
-    await detail.getByRole('button',{name:'Report Payment',exact:true}).click();
+    if(await document.count())await assertCertificatePaymentReference(document,selected);
+    else {
+     await expect(detail).toContainText(selected.receiptReference);
+     await expect(detail.getByTestId('received-notice-status')).toContainText('Completed');
+    }
+    await detail.getByRole('button',{name:'Report payment',exact:true}).click();
     await expect(page).toHaveURL(/action=corrections/,{timeout:30000});
-    const form=page.getByRole('dialog',{name:'Report Payment'});
+    const form=page.getByRole('dialog',{name:'Report payment'});
     await expect(form).toBeVisible({timeout:30000});
     await expect(form).toContainText(selected.receiptReference);
     await expect(form.locator('dl dt')).toHaveCount(6);
@@ -202,13 +213,13 @@ try{
 
    // Verify the allocation-scoped certificate/details without closing the popup;
    // its close handler dismisses the notices currently shown.
-   await card.getByRole('button',{name:/^(View Certificate|সনদ দেখুন)$/}).click();
+   await card.getByRole('button',{name:/^(View certificate|সনদ দেখুন)$/}).click();
    const document=page.getByTestId('payment-certificate-document');
    const unavailable=page.getByTestId('received-payment-certificate-unavailable');
    await expect.poll(async()=>await document.count()+await unavailable.count(),{timeout:30000}).toBeGreaterThan(0);
    const certificateAvailable=Boolean(await document.count());
    if(certificateAvailable){
-    await expect(document).toContainText(selected.receiptReference);
+    await assertCertificatePaymentReference(document,selected);
     await expect(document).toContainText(formatDocumentMinor(paymentTotal));
     await expect(document).toContainText(formatDocumentMinor(selected.amountMinor));
     await expect(document.getByTestId('payment-certificate-line-row')).toHaveCount(paymentRows.length);
@@ -227,9 +238,9 @@ try{
      // Candidate EN/BN browser tests enforce the new footer; post-publish is strict.
      expect(await print.count()).toBeLessThanOrEqual(1);
     }
-    await expect(certificate.getByRole('button',{name:/^(Pay Again|আবার পরিশোধ)$/})).toHaveCount(0);
-    await expect(certificate.getByRole('button',{name:/^(Report Payment|পেমেন্ট রিপোর্ট করুন)$/})).toBeVisible();
-    await expect(certificate.getByRole('button',{name:/^(Apply for Correction|সংশোধনের আবেদন)$/})).toBeVisible();
+    await expect(certificate.getByRole('button',{name:/^(Pay again|আবার পরিশোধ)$/})).toHaveCount(0);
+    await expect(certificate.getByRole('button',{name:/^(Report payment|পেমেন্ট রিপোর্ট করুন)$/})).toBeVisible();
+    await expect(certificate.getByRole('button',{name:/^(Apply for correction|সংশোধনের আবেদন)$/})).toBeVisible();
    }else{
     await expect(unavailable).toBeVisible();
     let allocation=unavailable.locator('[data-recipient-event-id="'+selected.eventId+'"]');
@@ -250,7 +261,7 @@ try{
    await page.goto(url('taxpayer_home'),{waitUntil:'domcontentloaded',timeout:45000});
    const reportCard=await locatePaymentCard();
    await expect(reportCard).toBeVisible({timeout:30000});
-   await reportCard.getByRole('button',{name:/^(Report Payment|পেমেন্ট রিপোর্ট করুন)$/}).click();
+   await reportCard.getByRole('button',{name:/^(Report payment|পেমেন্ট রিপোর্ট করুন)$/}).click();
    const allocationChooser=page.getByTestId('received-payment-case-target');
    if(await allocationChooser.isVisible().catch(()=>false)){
     const exactTarget=allocationChooser.locator('[data-recipient-event-id="'+selected.eventId+'"] input');
@@ -263,7 +274,7 @@ try{
     await page.getByRole('button',{name:/^(Continue|চালিয়ে যান)$/}).click();
    }
    await expect(page).toHaveURL(/action=corrections/,{timeout:30000});
-   const form=page.getByRole('dialog',{name:/^(Report Payment|পেমেন্ট রিপোর্ট করুন)$/});
+   const form=page.getByRole('dialog',{name:/^(Report payment|পেমেন্ট রিপোর্ট করুন)$/});
    await expect(form).toBeVisible({timeout:30000});
    await expect(form).toContainText(selected.receiptReference);
    await expect(form.locator('dl dt')).toHaveCount(6);
@@ -274,7 +285,7 @@ try{
 
    // Activity readback is read-only; do not submit, acknowledge or dismiss.
    await page.goto(url('history'),{waitUntil:'domcontentloaded',timeout:45000});
-   const receivedPaymentsTab=page.getByRole('button',{name:'Received Payments',exact:true});
+   const receivedPaymentsTab=page.getByRole('button',{name:'Received payments',exact:true});
    await expect(receivedPaymentsTab).toBeVisible({timeout:30000});
    await receivedPaymentsTab.click();
    await expect(page).toHaveURL(/action=history.*activityView=received/);

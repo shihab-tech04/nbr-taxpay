@@ -22,7 +22,9 @@ async function isolateTableOverlay(page){
  await page.route('**/functions/v1/taxpay-guest-beneficiaries',async route=>{
   const request=route.request();
   let input;try{input=request.method()==='POST'?request.postDataJSON():null;}catch{}
-  if(input?.action==='received-notices-unread')return route.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
+  if(['received-notices-unread','received-notices-list','received-notice-state-list'].includes(input?.action)) {
+   return route.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
+  }
   return route.fallback();
  });
 }

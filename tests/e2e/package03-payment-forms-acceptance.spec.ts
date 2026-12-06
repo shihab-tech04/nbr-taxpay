@@ -4,8 +4,14 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 
 async function openSignedInUnifiedOtherTax(
   page: Page,
-  options: { failFirstHistory?: boolean; frequentRows?: Array<{ headId: number; economicCode: string; createdAt: string; category?: string }> },
+  options: {
+    language?: 'en' | 'bn';
+    failFirstHistory?: boolean;
+    frequentRows?: Array<{ headId: number; economicCode: string; createdAt: string; category?: string }>;
+  },
 ) {
+  const language = options.language ?? 'en';
+  const bn = language === 'bn';
   let historyCalls = 0;
   await page.route('**/functions/v1/demo-story1-taxpay/profile-history?**', route => {
     historyCalls += 1;
@@ -57,9 +63,9 @@ async function openSignedInUnifiedOtherTax(
     const body = route.request().postDataJSON() as { action?: string };
     let data: unknown = [];
     if (body.action === 'demo-login') {
-      data = { language: 'en', selectedListId: null, paymentSessionId: '00000000-0000-4000-8000-000000000099', profileId: 'user1', capability: 'A'.repeat(43) };
+      data = { language, selectedListId: null, paymentSessionId: '00000000-0000-4000-8000-000000000099', profileId: 'user1', capability: 'A'.repeat(43) };
     } else if (body.action === 'demo-settings') {
-      data = { language: 'en', selectedListId: null, paymentSessionId: '00000000-0000-4000-8000-000000000099' };
+      data = { language, selectedListId: null, paymentSessionId: '00000000-0000-4000-8000-000000000099' };
     } else if (body.action === 'open') {
       data = { active: true };
     } else if (body.action === 'lists') {
@@ -80,26 +86,28 @@ async function openSignedInUnifiedOtherTax(
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
   });
 
-  await page.goto('/?action=taxpayer_login');
+  await page.goto('/?action=taxpayer_login&lang=en');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
 
-  await page.goto('/?action=taxpayer_home');
-  const pay = page.getByRole('button', { name: 'Pay — select payment type' });
+  await page.goto(`/?action=taxpayer_home&lang=${language}`);
+  const pay = page.getByRole('button', { name: bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type' });
   const viewport = page.viewportSize();
   if (viewport && viewport.width > 900 && !(await pay.isVisible())) {
     await page.setViewportSize({ width: 900, height: viewport.height });
   }
   await pay.click();
-  await page.getByRole('menu', { name: 'Payment options' }).getByRole('menuitem', { name: 'Pay Income Tax', exact: true }).click();
+  await page.getByRole('menu', { name: bn ? 'পরিশোধের ধরন' : 'Payment options' })
+    .getByRole('menuitem', { name: bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax', exact: true })
+    .click();
   if (viewport) await page.setViewportSize(viewport);
-  const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
-  await dialog.getByRole('button', { name: 'Start new Tax payment' }).click();
+  const dialog = page.getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' });
+  await dialog.getByRole('button', { name: bn ? 'নতুন কর পরিশোধ শুরু করুন' : 'Start new Tax payment' }).click();
   await dialog.getByTestId('unified-account-own').getByRole('checkbox').check();
-  await dialog.getByRole('button', { name: 'Continue to Payment Head' }).click();
+  await dialog.getByRole('button', { name: bn ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to Payment Head' }).click();
   return { dialog, getHistoryCalls: () => historyCalls };
 }
 
@@ -202,11 +210,55 @@ test('Group 23: frequently used payment heads retry from unavailable state, navi
   await expect(buttons.first()).toContainText('Sec.');
   await expect(buttons.first()).toContainText('74');
 
+  // The new arrow-only carousel retains all exact-head cards in the DOM.
+  // At 320px, overlay controls move a clipped track without native scroll.
+  const originalViewport=page.viewportSize()!;
+  await page.setViewportSize({width:320,height:720});
+  const viewport=section.getByTestId('frequent-head-viewport');
+  const track=section.getByTestId('frequent-tax-categories');
+  const previous=section.getByTestId('frequent-head-previous');
+  const next=section.getByTestId('frequent-head-next');
+  await expect(next).toBeVisible();
+  await expect(previous).toHaveCount(0);
+  const cardWidths=await buttons.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().width));
+  const cardHeights=await buttons.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
+  expect(new Set(cardWidths).size).toBe(1);
+  expect(new Set(cardHeights).size).toBe(1);
+  const long=buttons.nth(1);
+  const full=await long.getAttribute('title');
+  expect(full).toBeTruthy();
+  const shortLabel=await long.getByTestId('frequent-head-label').textContent();
+  expect(shortLabel).toMatch(/…$/);
+  expect(shortLabel).not.toBe(full);
+  await expect.poll(()=>viewport.evaluate(el=>getComputedStyle(el).overflowX)).toBe('clip');
+  const before=await viewport.boundingBox();
+  const arrow=await next.boundingBox();
+  expect(before&&arrow).toBeTruthy();
+  expect(arrow!.x).toBeGreaterThanOrEqual(before!.x);
+  expect(arrow!.x+arrow!.width).toBeLessThanOrEqual(before!.x+before!.width+1);
+  expect(Math.abs(arrow!.y+arrow!.height/2-(before!.y+before!.height/2))).toBeLessThanOrEqual(5);
+  // Manual scroll must not move the track or create horizontal scroll.
+  await viewport.evaluate(el=>{el.scrollLeft=100;});
+  expect(await viewport.evaluate(el=>el.scrollLeft)).toBe(0);
+  await expect(track).toHaveAttribute('data-offset','0');
+  await next.click();
+  await expect(previous).toBeVisible();
+  await expect.poll(async()=>Number(await track.getAttribute('data-offset'))).toBeGreaterThan(0);
+  expect((await viewport.boundingBox())!.width).toBeCloseTo(before!.width,1);
+  for(let i=0;i<5&&await next.isVisible();i++)await next.click();
+  await expect(next).toHaveCount(0);
+  for(let i=0;i<5&&await previous.isVisible();i++)await previous.click();
+  await expect(previous).toHaveCount(0);
+  await expect(track).toHaveAttribute('data-offset','0');
+  await expect(batch.getByTestId('other-tax-line')).toHaveCount(0);
+  await page.setViewportSize(originalViewport);
+
   // Keyboard navigation: focus first, ArrowRight, End, Home, Escape dismisses tooltip.
   await buttons.first().focus();
   await expect(section.getByRole('tooltip')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(buttons.nth(1)).toBeFocused();
+  await expect(section.getByRole('tooltip')).toHaveText(full!);
   await page.keyboard.press('End');
   await expect(buttons.nth(2)).toBeFocused();
   await page.keyboard.press('Home');
@@ -220,6 +272,81 @@ test('Group 23: frequently used payment heads retry from unavailable state, navi
   await expect(returnCheckbox).toBeVisible();
   await expect(returnCheckbox).not.toBeChecked();
   await expect(batch.getByTestId('other-tax-line')).toHaveCount(0);
+});
+
+test('Group 23: covers 0/1/5 frequent heads, Bengali UI, reduced motion, and 320–1440 responsive overlay arrow bounds', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Explicitly checks responsive 320 through 1440 breakpoints');
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  // 0 eligible heads: frequent section does not render.
+  const emptyRun = await openSignedInUnifiedOtherTax(page, { frequentRows: [] });
+  await expect(emptyRun.dialog.getByTestId('frequent-category-section')).toHaveCount(0);
+
+  // 1 frequent head: fits without arrows at 320px.
+  const singleRun = await openSignedInUnifiedOtherTax(page, {
+    frequentRows: [
+      { headId: 125, economicCode: '74', createdAt: '2026-12-05T18:30:00.000Z', category: 'TAX_WITH_RETURN' },
+      { headId: 125, economicCode: '74', createdAt: '2026-12-04T10:00:00.000Z', category: 'TAX_WITH_RETURN' },
+    ],
+  });
+  const singleSection = singleRun.dialog.getByTestId('frequent-category-section');
+  await expect(singleSection.locator('[data-frequent-head-id]')).toHaveCount(1);
+  await expect(singleSection.getByTestId('frequent-head-previous')).toHaveCount(0);
+  await expect(singleSection.getByTestId('frequent-head-next')).toHaveCount(0);
+
+  // 5 frequent heads in Bengali with reduced-motion across all required viewports.
+  const fiveRun = await openSignedInUnifiedOtherTax(page, {
+    language: 'bn',
+    frequentRows: [
+      { headId: 125, economicCode: '74', createdAt: '2026-12-05T18:30:00.000Z', category: 'TAX_WITH_RETURN' },
+      { headId: 125, economicCode: '74', createdAt: '2026-12-05T17:00:00.000Z', category: 'TAX_WITH_RETURN' },
+      { headId: 122, economicCode: '68A', createdAt: '2026-12-04T10:00:00.000Z', category: 'ADVANCE_TAX' },
+      { headId: 123, economicCode: '68B', createdAt: '2026-12-03T10:00:00.000Z', category: 'ADVANCE_TAX' },
+      { headId: 124, economicCode: '73A', createdAt: '2026-12-02T10:00:00.000Z', category: 'OTHER_TAX_PAYMENT' },
+      { headId: 120, economicCode: '63', createdAt: '2026-12-01T10:00:00.000Z', category: 'ASSESSED_DEMAND' },
+    ],
+  });
+  const section = fiveRun.dialog.getByTestId('frequent-category-section');
+  await expect(section.locator('h3')).toContainText('বেশি ব্যবহৃত');
+  const cards = section.locator('[data-frequent-head-id]');
+  await expect(cards).toHaveCount(5);
+  await expect(cards.first()).toContainText('শেষ:');
+  await expect(cards.first()).toContainText('Sec.');
+  await expect(cards.first()).toContainText('74');
+
+  const transitionDuration = await section
+    .getByTestId('frequent-tax-categories')
+    .evaluate(el => getComputedStyle(el).transitionDuration);
+  expect(parseFloat(transitionDuration)).toBe(0);
+
+  await cards.first().focus();
+  await expect(section.getByRole('tooltip')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(cards.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(cards.first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(section.getByRole('tooltip')).toHaveCount(0);
+
+  for (const width of [320, 375, 390, 430, 768, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const widths = await cards.evaluateAll(nodes => nodes.map(n => Math.round(n.getBoundingClientRect().width)));
+    const heights = await cards.evaluateAll(nodes => nodes.map(n => Math.round(n.getBoundingClientRect().height)));
+    expect(new Set(widths).size, `equal card width at ${width}`).toBe(1);
+    expect(new Set(heights).size, `equal card height at ${width}`).toBe(1);
+    expect(heights[0]).toBe(60);
+    const nextArrow = section.getByTestId('frequent-head-next');
+    if (await nextArrow.isVisible()) {
+      const box = await nextArrow.boundingBox();
+      const vpBox = await section.getByTestId('frequent-head-viewport').boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(vpBox!.x + vpBox!.width + 1);
+    }
+    const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(pageOverflow, `no page overflow at ${width}`).toBeLessThanOrEqual(2);
+  }
 });
 
 test('Package 02 Closure (Groups 14 & 31) + Group 22: Gift Tax Donor/Donee cards display classification and remarks enforce 450-char single-alert rule', async ({ page }) => {
