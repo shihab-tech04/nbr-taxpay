@@ -160,9 +160,9 @@ for(const language of ['en','bn'] as const){
   completed=true;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect(dialog).toContainText(reportId);
-  await dialog.getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
+  await dialog.locator('.taxpay-modal__footer').getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
   await expect(popup).toBeVisible();
-  await page.getByRole('dialog').filter({has:popup}).getByRole('button',{name:tr('Close modal','বন্ধ করুন'),exact:true}).click();
+  await page.getByRole('dialog').filter({has:popup}).getByRole('banner').getByRole('button',{name:tr('Close modal','বন্ধ করুন'),exact:true}).click();
   await expect(popup).toHaveCount(0);
   // The durable payment register belongs to Payments & Activity, not Notifications.
   await page.goto('/?action=notifications&lang='+language);
@@ -182,7 +182,7 @@ for(const language of ['en','bn'] as const){
   await firstDetails.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
   await expect(dialog.getByRole('textbox')).toBeDisabled();
-  await dialog.getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
+  await dialog.locator('.taxpay-modal__footer').getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
   await page.goto('/?action=history&activityView=received&lang='+language);
   const activity=page.getByTestId('recipient-activity-payments');
   await expect(firstReceived(activity)).toContainText('Recorded payer');
