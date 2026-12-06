@@ -20,7 +20,7 @@ Deno.test('publisher keeps committed artwork on replace and delete', async ()=>{
 });
 
 
-Deno.test('logo cleanup preserves artwork after an uncertain write or failed reference read', async ()=>{
+Deno.test('logo replacement and restoration clean up only fresh, definitively uncommitted uploads', async ()=>{
   const source=await Deno.readTextFile(new URL('./index.ts',import.meta.url));
   const start=source.indexOf("if(action==='publish-logo'");
   const logo=source.slice(start,source.indexOf("if(action==='publish-banner')",start));
@@ -29,8 +29,26 @@ Deno.test('logo cleanup preserves artwork after an uncertain write or failed ref
   const rejected=logo.indexOf("outcome='rejected'");
   const committed=logo.indexOf("outcome='committed'");
   if(uncertain<0 || !(uncertain<update && update<rejected && rejected<committed) ||
-     !logo.includes("cleanupUncommittedUploads(outcome, path ? [path] : []") ||
-     !source.includes("if(error || !data) return;\n    const unused=paths.filter(p=>p!==data.image_path)")) {
+     !logo.includes("cleanupUncommittedUploads(outcome, uploads") ||
+     logo.includes('old.data.image_path') ||
+     !source.includes("if(error || !data) return;\n      if(data.image_path!==path) unused.push(path);")) {
     throw new Error('Logo publisher bypassed the artwork recovery policy');
+  }
+});
+
+Deno.test('Storage uploads are tracked before public verification can fail', async ()=>{
+  const source=await Deno.readTextFile(new URL('./index.ts',import.meta.url));
+  const upload=source.slice(source.indexOf('async function upload('),source.indexOf('async function removeUnused('));
+  const tracked=upload.indexOf('uploads.push(path)');
+  if(tracked<0 || tracked>upload.indexOf('const check=await fetch')) {
+    throw new Error('A failed public verification can leave an untracked upload');
+  }
+});
+
+Deno.test('banner cleanup requires a successful historical reference lookup before removal', async ()=>{
+  const source=await Deno.readTextFile(new URL('./index.ts',import.meta.url));
+  if(!source.includes("db.from('taxpay_site_banner_history')") ||
+     !source.includes('if(history.error || !history.data) return;\n    if(!history.data.length) unused.push(path);')) {
+    throw new Error('Banner cleanup can remove artwork without confirming history');
   }
 });

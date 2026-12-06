@@ -51,27 +51,36 @@ async function readImage(v: FormDataEntryValue|null):Promise<File|null> {
   if (!(v.type==='image/png'?png:jpg)) fail('Image format does not match its contents');
   return v;
 }
-async function upload(db:ReturnType<typeof serviceClient>, bucket:'taxpay-branding'|'taxpay-banners',path:string,file:File) {
+async function upload(db:ReturnType<typeof serviceClient>, bucket:'taxpay-branding'|'taxpay-banners',path:string,file:File,uploads:string[]) {
   const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
   if(error) throw error;
+  uploads.push(path);
   const publicUrl = db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   const check=await fetch(publicUrl,{method:'GET',headers:{Range:'bytes=0-23'}}).catch(()=>null);
   if(!check?.ok) fail('Uploaded image is not publicly accessible',502);
   return path;
 }
 async function removeUnused(db:ReturnType<typeof serviceClient>,bucket:'taxpay-branding'|'taxpay-banners',paths:string[]) {
-  if(!paths.length) return;
-  if(bucket==='taxpay-branding') {
-    const {data,error}=await db.from('taxpay_site_logo').select('image_path').eq('id','primary').single();
-    if(error || !data) return;
-    const unused=paths.filter(p=>p!==data.image_path);
-    if(unused.length) await db.storage.from(bucket).remove(unused);
-  } else {
-    const {data,error}=await db.from('taxpay_site_banners').select('desktop_image_path,mobile_image_path');
-    if(error) return;
-    const unused=paths.filter(p=>!(data||[]).some(row=>row.desktop_image_path===p || row.mobile_image_path===p));
-    if(unused.length) await db.storage.from(bucket).remove(unused);
+  const unused:string[]=[];
+  for(const path of paths) {
+    if(bucket==='taxpay-branding') {
+      // Only fresh uploads from this request reach cleanup. Previously published
+      // logos are retained, including when the editor restores the bundled logo.
+      const {data,error}=await db.from('taxpay_site_logo').select('image_path').eq('id','primary').single();
+      if(error || !data) return;
+      if(data.image_path!==path) unused.push(path);
+      continue;
+    }
+    const current=await db.from('taxpay_site_banners').select('id')
+      .or(`desktop_image_path.eq.${path},mobile_image_path.eq.${path}`).limit(1);
+    if(current.error || !current.data) return;
+    if(current.data.length) continue;
+    const history=await db.from('taxpay_site_banner_history').select('audit_id')
+      .or(`prior_record->>desktop_image_path.eq.${path},prior_record->>mobile_image_path.eq.${path},next_record->>desktop_image_path.eq.${path},next_record->>mobile_image_path.eq.${path}`).limit(1);
+    if(history.error || !history.data) return;
+    if(!history.data.length) unused.push(path);
   }
+  if(unused.length) await db.storage.from(bucket).remove(unused);
 }
 
 // Keep only high-contrast, light-background palettes from the verified Office publisher.
@@ -188,15 +197,24 @@ Deno.serve(async(req:Request)=>{
       if(old.data.version!==expected) fail('Logo changed in another session. Refresh before publishing',409);
       const file=action==='publish-logo'?await readImage(body.get('image')):null;
       if(action==='publish-logo' && !file) fail('Select a cropped logo');
-      let path:string|null=null;let outcome:ArtworkWriteOutcome='not-attempted';
+      const uploads:string[]=[];
+      let outcome:ArtworkWriteOutcome='not-attempted';
       try {
-        if(file) path=await upload(db,'taxpay-branding','logos/'+crypto.randomUUID()+(file.type==='image/png'?'.png':'.jpg'),file);
+        const path=file
+          ? await upload(db,'taxpay-branding','logos/'+crypto.randomUUID()+(file.type==='image/png'?'.png':'.jpg'),file,uploads)
+          : null;
         const width=file?1469:null, height=file?496:null;
         outcome='uncertain';
         const {data,error}=await db.from('taxpay_site_logo')
           .update({image_path:path,image_width:width,image_height:height})
           .eq('id','primary').eq('version',expected).select('*').maybeSingle();
-        if(error) throw error;
+        if(error) {
+          if(error.code==='40001' || error.code==='PT409') {
+            outcome='rejected';
+            fail('Logo changed before SQL commit',409);
+          }
+          throw error;
+        }
         if(!data) {
           // A successful conditional update reporting zero rows did not commit a logo change.
           outcome='rejected';
@@ -206,10 +224,9 @@ Deno.serve(async(req:Request)=>{
         outcome='committed';
         const {data:confirmed,error:readErr}=await db.from('taxpay_site_logo').select('*').eq('id','primary').single();
         if(readErr || confirmed?.version!==data.version || confirmed?.image_path!==path) fail('Logo SQL read-back failed',502);
-        await removeUnused(db,'taxpay-branding',[old.data.image_path].filter(Boolean));
         return response({logo:confirmed},200,origin);
       }catch(e){
-        await cleanupUncommittedUploads(outcome, path ? [path] : [], paths => removeUnused(db,'taxpay-branding',paths));
+        await cleanupUncommittedUploads(outcome, uploads, paths => removeUnused(db,'taxpay-branding',paths));
         throw e;
       }
     }
@@ -230,8 +247,7 @@ Deno.serve(async(req:Request)=>{
           const file=await readImage(body.get(device));
           if(!file) continue;
           const path='banners/'+raw!.id+'/'+crypto.randomUUID()+(file.type==='image/png'?'.png':'.jpg');
-          await upload(db,'taxpay-banners',path,file);
-          uploads.push(path);
+          await upload(db,'taxpay-banners',path,file,uploads);
           raw![device+'_image_path']=path;
         }
         // A lost RPC response does not prove that the SQL transaction failed.
