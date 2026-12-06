@@ -4,6 +4,7 @@ import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../servic
 import {TaxPayCompactCellList,TaxPayUnifiedTable,TaxPayTableControls,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import React, {useEffect, useMemo, useState} from 'react';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,type TransactionParty} from '../ui/TaxPayTransactionGrid';
+import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {maskTransactionPassport} from '../../services/transactionTableSummary';
 import '../../styles/taxpay-dashboard-bento.css';
 import {Activity, ArrowRight, Bell, BookOpen, CalendarDays, CircleAlert, CreditCard, Download, Info, FileCheck2, FilePenLine, FileText, Landmark, ReceiptText, Search, ShieldCheck, WalletCards} from 'lucide-react';
@@ -88,11 +89,6 @@ const stateLabels:Record<State,[string,string]> = {
   PENDING:['Awaiting reconciliation','সমন্বয়ের অপেক্ষায়'],
   FAILED:['Payment failed','পেমেন্ট ব্যর্থ'],REVERSED:['Reversed','ফেরত/রিভার্স হয়েছে'],
   DISPUTED:['Unmatched / disputed','অমিল/বিরোধপূর্ণ'],REQUESTED:['Requested only','শুধু আবেদন করা হয়েছে']
-};
-const stateColor:Record<State,string> = {
-  POSTED:'bg-sky-50 text-sky-800',PENDING:'bg-amber-50 text-amber-900',
-  FAILED:'bg-rose-50 text-rose-900',REVERSED:'bg-slate-100 text-slate-700',
-  DISPUTED:'bg-orange-50 text-orange-900',REQUESTED:'bg-violet-50 text-violet-900'
 };
 const amount=(n:number, bn:boolean)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-BD',{maximumFractionDigits:0}).format(n);
 function yearSummary(year:string) {
@@ -437,10 +433,10 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   // Keep demo events identifiable; SQL records are simulation payments, not certified credits.
   const navigateTo=(r:string)=>navigate(r);
   const view=(r:string,textEn:string,textBn:string)=> <button type="button" className={action} onClick={()=>navigateTo(r)}>{tr(textEn,textBn)} <ArrowRight size={15} aria-hidden="true"/></button>;
-  const tag=(s:State)=><span className={'inline-flex rounded-full px-2 py-1 text-[11px] font-medium '+stateColor[s]}>{tr(...stateLabels[s])}</span>;
-  const sub=(desc:string,bengali:string)=><p className="mt-1 text-sm leading-6 text-slate-500">{tr(desc,bengali)}</p>;
+  const tag=(s:State)=><span className={tableStatusBadgeClass(s)}>{tr(...stateLabels[s])}</span>;
+  const sub=(desc:string,bengali:string)=><p className="mt-1 text-sm leading-6 text-taxpay-muted">{tr(desc,bengali)}</p>;
   const card=(title:string,titleBn:string,value:string,subtitle:string,subtitleBn:string)=><article className={panel}>
-    <p className="text-xs font-medium text-slate-500">{tr(title,titleBn)}</p><p className="mt-2 text-xl font-semibold text-slate-800">{value}</p>{sub(subtitle,subtitleBn)}
+    <p className="text-sm font-medium text-taxpay-muted">{tr(title,titleBn)}</p><p className="mt-2 text-xl font-semibold tabular-nums text-taxpay-text">{value}</p>{sub(subtitle,subtitleBn)}
   </article>;
 
   const info=(label:string, english:string, bengali:string)=><details className="taxpayer-inline-help"
@@ -490,9 +486,9 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     const requests=linkedCorrections(item);
     const open=requests.find(request=>!['APPROVED','REJECTED','APPROVER_CLOSED'].includes(request.reviewState??''));
     return <div className="space-y-1">
-      {open?<span className="inline-flex rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900">{tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে')}</span>:tag(item.state)}
-      {open&&<p className="text-xs text-taxpay-muted">{previewCorrectionStatus(open,language)} · {tr(...stateLabels[item.state])}</p>}
-      {!open&&requests.length>0&&<p className="text-xs text-taxpay-muted">{previewCorrectionStatus(requests[0],language)}</p>}
+      {open?<span className={tableStatusBadgeClass('PENDING')}>{tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে')}</span>:tag(item.state)}
+      {open&&<p className="text-sm text-taxpay-muted">{previewCorrectionStatus(open,language)} · {tr(...stateLabels[item.state])}</p>}
+      {!open&&requests.length>0&&<p className="text-sm text-taxpay-muted">{previewCorrectionStatus(requests[0],language)}</p>}
     </div>;
   };
   const formatDate=(date:string)=>new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{
@@ -503,7 +499,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
           values={transactionHeads(item).length?transactionHeads(item):[item.title]}
           secondary={item.typeLabel??tr(...labels[item.kind])} reference={item.ref}/>,
         date:(item:RecordItem)=><div className="space-y-1">
-          <time dateTime={item.occurredAt??item.date} className="block font-medium">
+          <time dateTime={item.occurredAt??item.date} className="block font-normal">
             {item.occurredAt&&Number.isFinite(Date.parse(item.occurredAt))
               ?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(item.occurredAt))
               :formatDate(item.date)}
@@ -529,8 +525,8 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     const url=URL.createObjectURL(new Blob(['\uFEFF'+lines],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='Sohojkor_user1_SYNTHETIC_'+historyYear+'.csv';a.click();URL.revokeObjectURL(url);
   };
-  const years=<label className="flex flex-col gap-1 text-xs font-medium text-slate-600">{tr('Assessment year','করবর্ষ')}
-    <select aria-label={tr('Assessment year','করবর্ষ')} className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm" value={route==='history'?historyYear:route==='corrections'?correctionYear:year} onChange={e=>changeYear(e.target.value)}>{(route==='history'?['all',...availableYears]:route==='corrections'?['all',...new Set([...availableYears,...taxYears.map(x=>x.year)])]:['taxpayer_home','dashboard'].includes(route)?availableYears:taxYears.map(x=>x.year)).map(value=>
+  const years=<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">{tr('Assessment year','করবর্ষ')}
+    <select aria-label={tr('Assessment year','করবর্ষ')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text" value={route==='history'?historyYear:route==='corrections'?correctionYear:year} onChange={e=>changeYear(e.target.value)}>{(route==='history'?['all',...availableYears]:route==='corrections'?['all',...new Set([...availableYears,...taxYears.map(x=>x.year)])]:['taxpayer_home','dashboard'].includes(route)?availableYears:taxYears.map(x=>x.year)).map(value=>
       <option key={value} value={value}>{value==='all'?tr('All years','সব করবর্ষ'):value==='—'?tr('Unknown assessment year','অজ্ঞাত করবর্ষ'):value}</option>)}</select>
   </label>;
   const transactionList=<section className={panel+' taxpayer-transaction-panel taxpay-office-register-frame'} aria-labelledby="taxpayer-transaction-heading">

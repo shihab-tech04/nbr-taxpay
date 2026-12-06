@@ -100,23 +100,23 @@
   white-space: nowrap;
 }
 .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 .other-tax-category-trigger__selected {
-  border: 1px solid #c9ddf2;
+  border: 1px solid var(--color-taxpay-border, #e1e6ee);
   border-radius: 999px;
   padding: 2px 8px;
-  background: #eaf3fd;
-  color: #245a9c;
-  font-size: 12px;
-  font-weight: 650;
+  background: var(--color-taxpay-light, #eaf2ff);
+  color: var(--color-taxpay-dark, #1e4484);
+  font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 .other-tax-category-trigger__error {
-  color: #ab2828;
-  font-size: 12px;
+  color: var(--color-taxpay-error, #b42318);
+  font-size: 14px;
 }
 .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 .other-tax-category-trigger__chevron {
   flex-shrink: 0;
   margin-left: 2px;
-  color: #3b6298;
+  color: var(--color-taxpay-primary, #2c5ead);
   transition: transform 150ms ease;
 }
 .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 [data-head-group][open] > .other-tax-category-trigger .other-tax-category-trigger__chevron {

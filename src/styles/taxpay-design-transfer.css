@@ -177,14 +177,14 @@
   background: var(--choice-bg);
   color: var(--choice-text);
   font-size: inherit;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.5;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 .taxpay-citizen-shell .taxpay-service-value {
   color: var(--choice-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .taxpay-citizen-shell .taxpay-service-select[data-payment-service] {
   border-color: var(--choice-border);

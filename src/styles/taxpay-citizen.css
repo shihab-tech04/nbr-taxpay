@@ -85,15 +85,15 @@
   border: 1px solid var(--citizen-border);
   background: var(--citizen-surface);
   color: var(--citizen-muted);
-  font-weight: 650;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: 14px;
 }
 .taxpay-citizen-shell .taxpayer-account-tabs button[aria-current="page"] {
   color: var(--citizen-surface);
   background: var(--citizen-primary);
   border-color: var(--citizen-primary);
 }
-.taxpay-citizen-shell .taxpayer-account-tabs button:hover:not([aria-current="page"]) {background:var(--citizen-bg);}
+.taxpay-citizen-shell .taxpayer-account-tabs button:hover:not([aria-current="page"]) {background:var(--citizen-bg);color:var(--citizen-text);}
 .taxpay-citizen-shell .taxpayer-account-facts {
   display: grid;
   gap: 0;
@@ -106,11 +106,11 @@
   padding: 13px 0;
   border-bottom: 1px solid var(--citizen-border);
 }
-.taxpay-citizen-shell .taxpayer-account-facts dt {color:var(--citizen-muted);font-size:13px;}
+.taxpay-citizen-shell .taxpayer-account-facts dt {color:var(--citizen-muted);font-size:14px;}
 .taxpay-citizen-shell .taxpayer-account-facts dd {
   margin: 0;
   color: var(--citizen-text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -123,12 +123,12 @@
   border-radius: 9px;
   background: var(--citizen-bg);
   color: var(--citizen-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .taxpay-citizen-shell .taxpayer-account-notice svg {flex:none;}
 .taxpay-citizen-shell .taxpayer-account-fields {display:grid;gap:12px;}
-.taxpay-citizen-shell .taxpayer-account-fields label {font-size:14px;font-weight:650;color:var(--citizen-text);}
+.taxpay-citizen-shell .taxpayer-account-fields label {font-size:14px;font-weight:600;color:var(--citizen-text);}
 .taxpay-citizen-shell .taxpayer-account-fields :is(input:not([type=checkbox]),select) {
   width:100%;min-width:0;min-height:46px;
   padding:10px 12px;
@@ -149,7 +149,7 @@
   width:fit-content;max-width:100%;min-height:44px;
   padding:9px 16px;
   border:1px solid var(--citizen-primary);
-  border-radius:9px;background:var(--citizen-primary);color:var(--citizen-surface);font-size:14px;font-weight:650;
+  border-radius:9px;background:var(--citizen-primary);color:var(--citizen-surface);font-size:14px;font-weight:600;
 }
 .taxpay-citizen-shell .taxpayer-account-actions {
   display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;
@@ -159,7 +159,7 @@
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   min-height:44px;padding:9px 15px;
   border:1px solid var(--citizen-border);border-radius:9px;
-  color:var(--citizen-primary);background:var(--citizen-surface);font-size:14px;font-weight:650;
+  color:var(--citizen-primary);background:var(--citizen-surface);font-size:14px;font-weight:600;
 }
 .taxpay-citizen-shell .taxpayer-account-actions button:not([class]):hover,
 .taxpay-citizen-shell .taxpayer-account-secondary:hover {background:var(--citizen-bg);}
