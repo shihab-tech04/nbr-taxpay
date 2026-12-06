@@ -32,8 +32,8 @@ test('public homepage uses balanced lighter type roles without crowding footer i
       const desktop = width >= 960;
       await expect(page.locator('#features-title')).toBeVisible();
       await expect(page.getByRole('button',{name:lang==='bn'?'অন্যান্য কর':'Other Tax',exact:true})).toBeVisible();
-      await size(page,'#public-home-title',desktop ? (width <= 1100 ? 32 : 36) : 26);
-      await size(page,'.home2-slider2__copy p',desktop ? 14.5 : 13);
+      await size(page,'#public-home-title',desktop ? (width <= 1100 ? 32 : 36) : 24);
+      await size(page,'.home2-slider2__copy p',desktop ? 14.5 : 14);
       await size(page,'[data-testid="home2-other"]',desktop ? 14.5 : 14);
       await size(page,'[data-testid="home2-record-heading"] h2',desktop ? 18 : 17);
       await size(page,'[data-testid="home2-record-heading"] p',desktop ? 13 : 12.5);
