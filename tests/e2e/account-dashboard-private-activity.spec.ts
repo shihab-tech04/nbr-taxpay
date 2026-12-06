@@ -925,3 +925,32 @@ test('WS03 TL-28 ledger delayed data, API error, network failure, retry and refr
   await ledger.getByRole('button',{name:'Payment lifecycle',exact:true}).click();
   await expect(life.locator('tbody tr')).toHaveCount(2);
 });
+
+test('mounted authenticated AccountActivitySummary auto-refreshes on payment recovery events without page reload',async({page})=>{
+  await mockPrivateAccount(page,'user1');
+  const rows=[...privateHistory];
+  await page.route(supabaseUrl+'/rest/v1/rpc/sim_my_payment_history',async route=>{
+    const body=route.request().postDataJSON() as {p_view:'payer'|'beneficiary'};
+    return route.fulfill({
+      status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},
+      body:JSON.stringify(body.p_view==='payer'?rows:[]),
+    });
+  });
+  await page.goto('/?action=taxpayer_home&lang=en');
+  const dashboard=page.getByTestId('account-workflow-summary');
+  const totals=dashboard.getByTestId('dashboard-payment-role-totals');
+  await expect(totals.getByTestId('dashboard-payer-total')).toHaveText('৳ 130.00');
+  rows.unshift({
+    id:'SIM-PAY-LIVE-SYNC-02',
+    transactionId:'00000000-0000-4000-8000-000000000999',
+    payer:'user1',state:'SIMULATED',createdAt:'2026-11-05T10:00:00Z',
+    simulationOnly:true,totalMinor:20000,reviewStatus:'PENDING_OFFICER',events:[],
+    allocations:[
+      {id:'live-sync-alloc',lineNo:1,beneficiary:'user1',category:'ADVANCE_TAX',assessmentYear:'2026-27',amountMinor:20000},
+    ],
+  });
+  await page.evaluate(()=>window.dispatchEvent(new Event('taxpay:story-payments-recovered')));
+  await expect(totals.getByTestId('dashboard-payer-total')).toHaveText('৳ 330.00');
+  await expect(totals.getByTestId('dashboard-self-paid-total')).toHaveText('৳ 200.00');
+});
+

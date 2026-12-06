@@ -32,7 +32,14 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
     }).catch(()=>{
       if(active)setSnapshot({uid:ownerUid,phase:'error',events:[]});
     });
-    return()=>{active=false;};
+    const onRefresh=()=>{if(active)setRevision(n=>n+1);};
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    return()=>{
+      active=false;
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+    };
   },[ownerUid,revision]);
   const state=snapshot.uid===ownerUid?snapshot:{uid:ownerUid,phase:'loading' as const,events:[]};
   const years=useMemo(()=>[...new Set(state.events.map(entry=>entry.assessmentYear))].sort((a,b)=>b.localeCompare(a)),[state.events]);

@@ -400,7 +400,7 @@ test('B + C + D + E: Unified workspace page width, integrated table frames, shor
 
 test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Runs full font, keyboard, hover, and non-User1 sweep once');
-  test.setTimeout(180000);
+  test.setTimeout(240000);
 
   await mockActivitySql(page);
 
@@ -409,20 +409,43 @@ test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover s
     await page.goto('/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang=' + lang);
     await expect(page.getByTestId('taxpayer-transaction-table')).toBeVisible();
 
-    // Actual loaded font-face verification via document.fonts API (not just CSS string).
+    // Actual loaded font-face + rendered glyph verification via document.fonts and Canvas metrics.
     const fontCheck = await page.evaluate(async (expectedLang) => {
       await document.fonts.ready;
-      const loadedFamilies = [...document.fonts]
-        .filter((f) => f.status === 'loaded')
-        .map((f) => f.family.replace(/^["']|["']$/g, '').toLowerCase());
       const primary = expectedLang === 'en' ? 'poppins' : 'noto sans bengali';
+      const primaryName = expectedLang === 'en' ? 'Poppins' : 'Noto Sans Bengali';
+      const loadedFaces = [...document.fonts].filter((f) => f.status === 'loaded');
+      const primaryFaces = loadedFaces.filter((f) =>
+        f.family.replace(/^["']|["']$/g, '').toLowerCase().includes(primary),
+      );
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const sample = expectedLang === 'en' ? 'Income Tax Ledger ৳ 25,000' : 'আয়কর লেজার ৳ ২৫,০০০';
+      let primaryWidth = 0;
+      let fallbackWidth = 0;
+      if (ctx) {
+        ctx.font = `600 16px "${primaryName}"`;
+        primaryWidth = ctx.measureText(sample).width;
+        ctx.font = '600 16px serif';
+        fallbackWidth = ctx.measureText(sample).width;
+      }
+      const heading = document.querySelector<HTMLElement>('main .taxpayer-page-heading h1');
+      const headingWidth = heading ? Math.round(heading.getBoundingClientRect().width) : 0;
       return {
-        loadedFamilies: [...new Set(loadedFamilies)],
-        hasPrimaryLoaded: loadedFamilies.some((f) => f.includes(primary)),
-        check400: document.fonts.check(`400 16px "${expectedLang === 'en' ? 'Poppins' : 'Noto Sans Bengali'}"`),
+        loadedFamilies: [...new Set(loadedFaces.map((f) => f.family.replace(/^["']|["']$/g, '').toLowerCase()))],
+        loadedWeights: [...new Set(primaryFaces.map((f) => String(f.weight)))],
+        hasPrimaryLoaded: primaryFaces.length > 0,
+        primaryWidth,
+        fallbackWidth,
+        headingWidth,
       };
     }, lang);
-    expect(fontCheck.hasPrimaryLoaded || fontCheck.check400, `Loaded font face for ${lang}: ${fontCheck.loadedFamilies.join(', ')}`).toBe(true);
+    expect(fontCheck.hasPrimaryLoaded, `Loaded font face for ${lang}: ${fontCheck.loadedFamilies.join(', ')}`).toBe(true);
+    expect(fontCheck.loadedWeights.some((w) => w === '400' || w === 'normal'), `400 weight loaded for ${lang}`).toBe(true);
+    expect(fontCheck.loadedWeights.some((w) => w === '600' || w === '700'), `Heading weight loaded for ${lang}`).toBe(true);
+    expect(fontCheck.primaryWidth, `Rendered glyph width > 0 for ${lang}`).toBeGreaterThan(20);
+    expect(fontCheck.primaryWidth, `Primary font glyph metrics differ from generic serif fallback in ${lang}`).not.toBe(fontCheck.fallbackWidth);
+    expect(fontCheck.headingWidth, `Rendered H1 occupies real layout width in ${lang}`).toBeGreaterThan(20);
   }
 
   // Keyboard focus-visible and hover state verification on shared controls & navigation
@@ -438,27 +461,109 @@ test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover s
   const filterBtn = page.locator('.taxpay-office-register__actions button').first();
   await filterBtn.focus();
   await page.keyboard.press('Tab');
-  const activeTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
-  expect(['BUTTON', 'INPUT', 'SELECT', 'A']).toContain(activeTag);
+  const focusIndicator = await page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    return {
+      tag: el.tagName,
+      matchesFocusVisible: el.matches(':focus-visible'),
+      outlineStyle: cs.outlineStyle,
+      outlineWidth: parseFloat(cs.outlineWidth) || 0,
+      boxShadow: cs.boxShadow,
+    };
+  });
+  expect(focusIndicator).not.toBeNull();
+  expect(['BUTTON', 'INPUT', 'SELECT', 'A']).toContain(focusIndicator!.tag);
+  expect(
+    (focusIndicator!.outlineStyle !== 'none' && focusIndicator!.outlineWidth >= 1) ||
+      (focusIndicator!.boxShadow && focusIndicator!.boxShadow !== 'none'),
+    `Keyboard focus indicator must be visibly styled: ${JSON.stringify(focusIndicator)}`,
+  ).toBe(true);
 
-  // Additional shared pages: Notifications, Corrections, Certificates + non-User1 Profile (user2)
+  // Real non-User1 (user2) session + scoped backend mock: verify real user2 routes WITHOUT demoUser=user1
+  await page.route('**/functions/v1/taxpay-guest-beneficiaries', async (route) => {
+    const req = route.request().postDataJSON() as Record<string, unknown>;
+    if (req.action === 'open') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { active: true } }) });
+    if (req.action === 'lists' || req.action === 'people' || req.action === 'payment-draft-list') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) });
+    }
+    if (req.action === 'demo-settings') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { language: 'en', selectedListId: null, paymentSessionId: '00000000-0000-4000-8000-000000000002' } }) });
+    }
+    return route.fallback();
+  });
+  await page.route('**/functions/v1/demo-story1-taxpay/authorizations*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) }),
+  );
+  await page.route('**/functions/v1/demo-story1-taxpay/notices*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, notices: [] }) }),
+  );
+  await page.route('**/functions/v1/demo-story1-taxpay/profile-history*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        simulationOnly: true,
+        data: [
+          {
+            id: 'U2-PHASE01-01',
+            transactionId: 'U2-PHASE01-01',
+            payer: 'user2',
+            state: 'SIMULATED',
+            createdAt: '2026-11-15T10:00:00Z',
+            simulationOnly: true,
+            totalMinor: 120000,
+            allocations: [{ id: 'u2-a1', lineNo: 1, beneficiary: 'user2', category: 'ADVANCE_TAX', assessmentYear: '2026-27', amountMinor: 120000 }],
+            events: [],
+          },
+        ],
+      }),
+    }),
+  );
+
   await page.evaluate(() => {
     sessionStorage.setItem('taxpay-taxpayer-preview-user', 'user2');
-    sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify({
-      profileId: 'user2',
-      capability: 'P'.repeat(43),
-      language: 'en',
-      selectedListId: null,
-      paymentSessionId: '00000000-0000-4000-8000-000000000002',
-    }));
+    sessionStorage.setItem(
+      'korbritto.demo-profile-session.v1',
+      JSON.stringify({
+        profileId: 'user2',
+        capability: 'P'.repeat(43),
+        language: 'en',
+        selectedListId: null,
+        paymentSessionId: '00000000-0000-4000-8000-000000000002',
+      }),
+    );
   });
-  for (const route of ['/?action=account_profile', '/?action=corrections&demoUser=user1&lang=en', '/?action=certificates&demoUser=user1&lang=en']) {
+
+  await page.goto('/?action=account_profile&lang=en');
+  const copyTin = page.getByRole('button', { name: 'Copy TIN' });
+  await expect(copyTin).toBeDisabled();
+  const disabledStyle = await copyTin.evaluate((el) => ({
+    opacity: parseFloat(getComputedStyle(el).opacity),
+    disabled: (el as HTMLButtonElement).disabled,
+  }));
+  expect(disabledStyle.disabled).toBe(true);
+  expect(disabledStyle.opacity).toBeLessThan(1);
+
+  for (const route of [
+    '/?action=taxpayer_home&lang=en',
+    '/?action=history&lang=en',
+    '/?action=ledger&lang=en',
+    '/?action=journey&lang=en',
+    '/?action=account_notifications&lang=en',
+    '/?action=corrections&lang=en',
+    '/?action=certificates&lang=en',
+    '/?action=account_profile&lang=en',
+  ]) {
     for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(route);
       await expect(page.locator('main')).toBeVisible();
+      await expect(page.locator('main')).not.toContainText('Md. Arif Rahman');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow, `Zero overflow on ${route} at ${width}px`).toBeLessThanOrEqual(2);
+      expect(overflow, `Zero overflow on real user2 ${route} at ${width}px`).toBeLessThanOrEqual(2);
     }
   }
 });
