@@ -77,15 +77,29 @@ for(const language of ['en','bn'] as const){
   });
 }
 
-test('small screens cover all 30 accounts in Bengali and representative English without overflow',async({page},info)=>{
+test('small screens cover all 30 accounts in Bengali and English without overflow',async({page},info)=>{
   test.skip(!['mobile-320','mobile-375'].includes(info.project.name),'320/375 mobile layouts');
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
   for(const id of DEMO_USER_IDS){
     await assertPreviewProfile(page,id,'bn',expected);
   }
-  for(const id of ['user1','user2','user3','user14','user21','user28','user30'] as const){
+  for(const id of DEMO_USER_IDS){
     await assertPreviewProfile(page,id,'en',expected);
+  }
+});
+
+test('mid-size mobile widths (390px and 430px) preserve the 24-field profile template in EN and BN',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-1280','Runs 390px and 430px mobile viewport checks once');
+  test.setTimeout(180_000);
+  const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
+  for(const width of [390,430] as const){
+    await page.setViewportSize({width,height:844});
+    for(const language of ['en','bn'] as const){
+      for(const id of ['user1','user2','user21','user28','user30'] as const){
+        await assertPreviewProfile(page,id,language,expected);
+      }
+    }
   }
 });
 

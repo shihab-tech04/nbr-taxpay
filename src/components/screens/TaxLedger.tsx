@@ -110,7 +110,14 @@ export const TaxLedger:React.FC=()=>{
     void load().then(rows=>{if(live)setSnapshot({key:ownerKey,rows,state:'ready',error:''});})
       .catch(error=>{if(live)setSnapshot({key:ownerKey,rows:[],state:'error',
         error:error instanceof Error?error.message:'History unavailable'});});
-    return()=>{live=false;};
+    const onRecovered=()=>{if(live)setRevision(v=>v+1);};
+    window.addEventListener('taxpay:story-payments-recovered',onRecovered);
+    window.addEventListener('taxpay:received-notices-changed',onRecovered);
+    return()=>{
+      live=false;
+      window.removeEventListener('taxpay:story-payments-recovered',onRecovered);
+      window.removeEventListener('taxpay:received-notices-changed',onRecovered);
+    };
   },[ownerKey,revision]);
   useEffect(()=>{
     let active=true;

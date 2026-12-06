@@ -398,3 +398,164 @@ test('B + C + D + E: Unified workspace page width, integrated table frames, shor
   }
 });
 
+test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs full font, keyboard, hover, and non-User1 sweep once');
+  test.setTimeout(180000);
+
+  await mockActivitySql(page);
+
+  for (const lang of ['en', 'bn'] as const) {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang=' + lang);
+    await expect(page.getByTestId('taxpayer-transaction-table')).toBeVisible();
+
+    // Actual loaded font-face verification via document.fonts API (not just CSS string).
+    const fontCheck = await page.evaluate(async (expectedLang) => {
+      await document.fonts.ready;
+      const loadedFamilies = [...document.fonts]
+        .filter((f) => f.status === 'loaded')
+        .map((f) => f.family.replace(/^["']|["']$/g, '').toLowerCase());
+      const primary = expectedLang === 'en' ? 'poppins' : 'noto sans bengali';
+      return {
+        loadedFamilies: [...new Set(loadedFamilies)],
+        hasPrimaryLoaded: loadedFamilies.some((f) => f.includes(primary)),
+        check400: document.fonts.check(`400 16px "${expectedLang === 'en' ? 'Poppins' : 'Noto Sans Bengali'}"`),
+      };
+    }, lang);
+    expect(fontCheck.hasPrimaryLoaded || fontCheck.check400, `Loaded font face for ${lang}: ${fontCheck.loadedFamilies.join(', ')}`).toBe(true);
+  }
+
+  // Keyboard focus-visible and hover state verification on shared controls & navigation
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang=en');
+  await expect(page.getByTestId('taxpayer-transaction-table')).toBeVisible();
+  const inactiveNav = page.locator('.taxpayer-reference-links > button:not([aria-current="page"])').first();
+  const beforeHoverBg = await inactiveNav.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await inactiveNav.hover();
+  const afterHoverBg = await inactiveNav.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(afterHoverBg, 'Desktop nav hover produces distinct hover surface').not.toBe(beforeHoverBg);
+
+  const filterBtn = page.locator('.taxpay-office-register__actions button').first();
+  await filterBtn.focus();
+  await page.keyboard.press('Tab');
+  const activeTag = await page.evaluate(() => document.activeElement?.tagName ?? '');
+  expect(['BUTTON', 'INPUT', 'SELECT', 'A']).toContain(activeTag);
+
+  // Additional shared pages: Notifications, Corrections, Certificates + non-User1 Profile (user2)
+  await page.evaluate(() => {
+    sessionStorage.setItem('taxpay-taxpayer-preview-user', 'user2');
+    sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify({
+      profileId: 'user2',
+      capability: 'P'.repeat(43),
+      language: 'en',
+      selectedListId: null,
+      paymentSessionId: '00000000-0000-4000-8000-000000000002',
+    }));
+  });
+  for (const route of ['/?action=account_profile', '/?action=corrections&demoUser=user1&lang=en', '/?action=certificates&demoUser=user1&lang=en']) {
+    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(route);
+      await expect(page.locator('main')).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `Zero overflow on ${route} at ${width}px`).toBeLessThanOrEqual(2);
+    }
+  }
+});
+
+test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top-edge fade, hides mobile dots/arrows, and keeps desktop controls', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs mobile 320/375/390/430 and desktop 1280 checks in one pass');
+  test.setTimeout(180000);
+
+  // Desktop 1280px: controls remain visible and interactive, artwork stays cover
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/?action=landing&lang=en');
+  const desktopSlider = page.locator('.home2-slider2');
+  await expect(desktopSlider).toBeVisible();
+  await expect(desktopSlider.locator('.home2-slider2__controls')).toBeVisible();
+  const desktopMetrics = await desktopSlider.evaluate((el) => {
+    const img = el.querySelector<HTMLImageElement>('.home2-slider2__layer[data-active="true"] picture img');
+    const frame = el.querySelector<HTMLElement>('.home2-slider2__frame');
+    return {
+      objectFit: img ? getComputedStyle(img).objectFit : '',
+      frameHeight: frame ? Math.round(frame.getBoundingClientRect().height) : 0,
+    };
+  });
+  expect(desktopMetrics.objectFit).toBe('cover');
+  expect(desktopMetrics.frameHeight).toBeGreaterThanOrEqual(340);
+
+  // Mobile widths (320, 375, 390, 430px) in EN and BN
+  for (const lang of ['en', 'bn'] as const) {
+    for (const width of [320, 375, 390, 430] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/?action=landing&lang=' + lang);
+      const slider = page.locator('.home2-slider2');
+      await expect(slider).toBeVisible();
+      await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
+
+      const mobileAudit = await slider.evaluate((el) => {
+        const frame = el.querySelector<HTMLElement>('.home2-slider2__frame');
+        const layer = el.querySelector<HTMLElement>('.home2-slider2__layer[data-active="true"]');
+        const picture = layer?.querySelector<HTMLElement>(':scope > picture');
+        const img = picture?.querySelector<HTMLImageElement>('img');
+        const actions = el.querySelector<HTMLElement>('.home2-slider2__actions');
+        const buttons = [...el.querySelectorAll<HTMLButtonElement>('.home2-slider2__actions button')];
+        if (!frame || !picture || !img || !layer || !actions || buttons.length < 2) {
+          throw new Error('Missing mobile banner elements');
+        }
+        const frameRect = frame.getBoundingClientRect();
+        const actionsRect = actions.getBoundingClientRect();
+        const imgCs = getComputedStyle(img);
+        const picCs = getComputedStyle(picture);
+        const afterCs = getComputedStyle(layer, '::after');
+        return {
+          frameHeight: Math.round(frameRect.height),
+          frameMinHeight: getComputedStyle(frame).minHeight,
+          actionsInside: actionsRect.bottom <= frameRect.bottom + 2,
+          objectFit: imgCs.objectFit,
+          transform: imgCs.transform,
+          maskImage: picCs.maskImage || (picCs as CSSStyleDeclaration & { webkitMaskImage?: string }).webkitMaskImage || '',
+          afterBg: afterCs.backgroundImage,
+          btnLabels: buttons.map((b) => (b.textContent ?? '').trim()),
+          btnHeights: buttons.map((b) => Math.round(b.getBoundingClientRect().height)),
+          docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+
+      expect(mobileAudit.frameMinHeight, `No rigid 392px min-height on ${width}px (${lang})`).not.toBe('392px');
+      expect(mobileAudit.frameHeight, `Compact mobile frame height at ${width}px (${lang})`).toBeLessThan(width <= 390 ? 410 : 440);
+      expect(mobileAudit.actionsInside, `CTAs fit cleanly inside frame at ${width}px (${lang})`).toBe(true);
+      expect(mobileAudit.objectFit).toBe('contain');
+      expect(mobileAudit.transform).toBe('none');
+      expect(mobileAudit.maskImage).toContain('linear-gradient');
+      expect(mobileAudit.afterBg).toContain('linear-gradient');
+      expect(mobileAudit.btnHeights[0]).toBeGreaterThanOrEqual(44);
+      expect(mobileAudit.btnHeights[1]).toBeGreaterThanOrEqual(44);
+      expect(mobileAudit.docOverflow).toBeLessThanOrEqual(2);
+      if (lang === 'en') {
+        expect(mobileAudit.btnLabels[0]).toContain('Pay Income Tax');
+        expect(mobileAudit.btnLabels[1]).toContain('Other Tax');
+      }
+    }
+  }
+
+  // Verify all 5 slides advance cleanly on mobile 375px via keyboard ArrowRight without visible controls
+  await page.setViewportSize({ width: 375, height: 844 });
+  await page.goto('/?action=landing&lang=en');
+  const carousel = page.getByTestId('home2-desktop-hero');
+  await expect(carousel).toHaveAttribute('data-active-slide', '0');
+  const seenSlides = new Set<string>();
+  const seenImages = new Set<string>();
+  await carousel.focus();
+  for (let i = 0; i < 5; i += 1) {
+    if (i > 0) await page.keyboard.press('ArrowRight');
+    await expect(carousel).toHaveAttribute('data-active-slide', String(i));
+    seenSlides.add((await carousel.getAttribute('data-active-slide')) ?? '');
+    const activeSrc = await carousel.locator('.home2-slider2__layer[data-active="true"] img').getAttribute('src');
+    if (activeSrc) seenImages.add(activeSrc);
+  }
+  expect(seenSlides.size, 'All 5 hero slides reachable via keyboard on mobile').toBe(5);
+  expect(seenImages.size, 'All 5 distinct hero slide artworks activate on mobile').toBe(5);
+});
+
+
