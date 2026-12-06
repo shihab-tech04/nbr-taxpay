@@ -572,9 +572,9 @@ test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover s
       } else if (route.includes('action=history') || route.includes('action=journey')) {
         await expect(page.locator('main')).toContainText('U2-PHASE01-01');
       } else if (route.includes('action=account_profile')) {
-        await expect(page.locator('main')).toContainText('Sample User 2');
+        await expect(page.locator('main')).toContainText('Meghna Trading Ltd.');
       } else {
-        await expect(page.locator('main')).toContainText(/Sample User 2|user2|U2-PHASE01-01|Correction|Notification|Certificate|Ledger/i);
+        await expect(page.locator('main')).toContainText(/Meghna Trading Ltd\.|user2|U2-PHASE01-01|Correction|Notification|Certificate|Ledger/i);
       }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `Zero overflow on real user2 ${route} at ${width}px`).toBeLessThanOrEqual(2);

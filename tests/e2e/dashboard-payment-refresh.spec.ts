@@ -598,7 +598,7 @@ test('DASH-01: browser sweep reconciles all 30 preview profiles (user2..user30 +
   test.skip(info.project.name !== 'desktop-1280', 'Runs 30-user preview dashboard sweep once');
   test.setTimeout(360_000);
   const historyByUser: ScopedHistoryMap = {};
-  for (let n = 2; n <= 30; n += 1) {
+  for (let n = 1; n <= 30; n += 1) {
     const uid = `user${n}`;
     const amountMinor = n * 10000;
     historyByUser[uid] = {
@@ -627,12 +627,28 @@ test('DASH-01: browser sweep reconciles all 30 preview profiles (user2..user30 +
     await expect(dash.getByTestId('dashboard-overview-total'), `Isolated DASH-01 total for ${uid}`).toHaveText(expectedTotal);
   }
 
-  // Also verify user1 preview dashboard independently with isolated totals and AY controls
-  await page.goto('/?action=taxpayer_home&demoUser=user1&qaScenario=1');
+  // Switch cleanly from user30 to user1 and verify user1 isolates away user30's total with shared breakdown cards visible
+  await loginAsPreviewUser(page, 'user1');
   const user1Bento = page.getByTestId('taxpayer-overview-bento');
   await expect(user1Bento).toBeVisible();
-  await expect(page.getByTestId('dashboard-overview-total')).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Assessment year' })).toBeVisible();
+  const recordedAySelect = page.getByRole('combobox', { name: 'Assessment year' });
+  await expect(recordedAySelect).toBeVisible();
+  await recordedAySelect.selectOption('2026-2027');
+  await expect(user1Bento.getByTestId('dashboard-overview-total')).toHaveText('—');
+  await expect(user1Bento).not.toContainText('3,000');
+  await expect(user1Bento.getByTestId('dashboard-payment-extra').locator('details, summary')).toHaveCount(0);
+  await expect(user1Bento.getByTestId('dashboard-service-breakdown')).toBeVisible();
+  await expect(user1Bento.getByTestId('dashboard-role-breakdown')).toBeVisible();
+
+  // Also verify user1 storybook QA scenario exact totals and AY switching with zero cross-account leakage
+  await page.goto('/?action=taxpayer_home&demoUser=user1&qaScenario=1&scenarioYear=2025-2026');
+  await expect(user1Bento).toBeVisible();
+  await expect(user1Bento.getByTestId('dashboard-service-breakdown')).toContainText('113,500');
+  await expect(user1Bento.getByTestId('dashboard-payment-extra').locator('details, summary')).toHaveCount(0);
+  await expect(user1Bento.getByTestId('dashboard-role-breakdown')).toBeVisible();
+  const qaAySelect = page.getByRole('combobox', { name: 'Assessment year' });
+  await qaAySelect.selectOption('2024-2025');
+  await expect(user1Bento.getByTestId('dashboard-service-breakdown')).toContainText('90,000');
   await expect(user1Bento).not.toContainText('sweep-user2');
   await expect(user1Bento).not.toContainText('sweep-user30');
 });

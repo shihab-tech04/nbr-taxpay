@@ -23,10 +23,10 @@
     max-width:100%;
     min-height:0;
     height:auto !important;
-    max-height:calc(100dvh - 12px - env(safe-area-inset-top));
-    border:1px solid var(--color-taxpay-border);
+    max-height:var(--taxpay-modal-max-height-sheet);
+    border:1px solid var(--taxpay-modal-border);
     border-bottom:0;
-    border-radius:18px 18px 0 0;
+    border-radius:var(--taxpay-modal-radius-sheet);
     overflow:hidden;
   }
   .taxpay-citizen-shell .taxpay-modal[data-public-service="payment-choice"]:has(.tax-service-choice[data-view="payer"]) {
@@ -34,10 +34,10 @@
     max-width:100%;
     min-height:0;
     height:auto !important;
-    max-height:calc(100dvh - 12px - env(safe-area-inset-top));
-    border:1px solid var(--color-taxpay-border);
+    max-height:var(--taxpay-modal-max-height-sheet);
+    border:1px solid var(--taxpay-modal-border);
     border-bottom:0;
-    border-radius:18px 18px 0 0;
+    border-radius:var(--taxpay-modal-radius-sheet);
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body,
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"] .taxpay-modal__body {

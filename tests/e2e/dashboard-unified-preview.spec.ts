@@ -50,16 +50,29 @@ for(const user of ['user2','user30'] as const){
     test.skip(!['desktop-1280','mobile-375'].includes(info.project.name),'Targeted responsive coverage');
     await mockAccount(page,user);
     const dashboard=page.getByTestId('dashboard-unified-preview');
+    const analytics=dashboard.getByTestId('dashboard-payment-analytics');
     await expect(dashboard).toBeVisible();
+    await expect(analytics).toHaveAttribute('data-analytics-state','empty');
     await expect(dashboard.getByRole('heading',{name:'Your tax overview'})).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'Payments at a glance'})).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'Payment recipients'})).toBeVisible();
-    await expect(dashboard.getByRole('heading',{name:'Payment relationships'})).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-beneficiary-breakdown')).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-beneficiary-breakdown').getByRole('heading',{name:'Payment relationships'})).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-ranked-beneficiaries')).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'Top beneficiaries'})).toBeVisible();
+    // Both breakdown cards stay directly visible without details/summary disclosure even when empty.
+    await expect(analytics.getByTestId('dashboard-payment-extra').locator('details, summary')).toHaveCount(0);
+    await expect(analytics.getByTestId('dashboard-service-breakdown')).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-service-breakdown').getByRole('heading',{name:'By payment service'})).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-service-breakdown').locator('.taxpay-bento-analytics__total')).toHaveText('—');
+    await expect(analytics.getByTestId('dashboard-role-breakdown')).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-role-breakdown').getByRole('heading',{name:'Payment relationships'})).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-recipient-advanced')).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'My tax journey'})).toBeVisible();
     await expect(dashboard.getByRole('heading',{name:'Follow-ups'})).toBeVisible();
-    await expect(dashboard.getByText('No payment relationships yet')).toBeVisible();
-    await expect(dashboard.getByText('No beneficiaries to show')).toBeVisible();
+    await expect(analytics).toContainText('No payment relationships yet');
+    await expect(analytics).toContainText('No beneficiaries to show');
+    await expect(analytics).toContainText('No itemized account payments');
     await expect(dashboard.getByText('Your tax journey is empty')).toBeVisible();
     await expect(dashboard.getByTestId('dashboard-overview-total')).toHaveText('৳0');
     await expect(dashboard.getByTestId('demo-sql-service-panel')).toHaveAttribute('data-scenario-user',user);
@@ -69,13 +82,63 @@ for(const user of ['user2','user30'] as const){
   });
 }
 
+test('recipient-only dashboard keeps both breakdown cards visible and separates received allocations from payer totals',async({page},info)=>{
+  test.skip(!['desktop-1280','mobile-375'].includes(info.project.name),'Targeted responsive recipient-only coverage');
+  const receivedRecords=[{
+    id:'third-party-rcpt-01',transactionId:'third-party-rcpt-01',payer:'user5',
+    state:'SIMULATED',createdAt:'2026-11-18T10:00:00Z',simulationOnly:true,
+    totalMinor:150000,reviewStatus:'PENDING_OFFICER',
+    allocations:[{id:'rcpt-alloc-01',lineNo:1,beneficiary:'user2',category:'TAX_WITH_RETURN',
+      assessmentYear:'2026-27',amountMinor:150000}],events:[]
+  }];
+  await page.route('**/auth/v1/user',route=>route.fulfill({status:401,contentType:'application/json',body:'{}'}));
+  await page.route('**/functions/v1/taxpay-guest-beneficiaries',async route=>{
+    const request=route.request().postDataJSON() as Record<string,unknown>;
+    let data:unknown;
+    if(request.action==='demo-login'){data={profileId:'user2',capability,paymentSessionId:sessionId,language:'en',selectedListId:null};}
+    else if(request.action==='lists'||request.action==='people'||request.action==='payment-draft-list'){data=[];}
+    else if(request.action==='demo-settings'){data={language:'en',selectedListId:null,paymentSessionId:sessionId};}
+    else if(request.action==='open'){data={active:true};}
+    else return route.fulfill({status:404,contentType:'application/json',body:'{"success":false}'});
+    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
+  });
+  await page.route('**/functions/v1/demo-story1-taxpay/authorizations*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[]})}));
+  await page.route('**/functions/v1/demo-story1-taxpay/profile-history*',route=>{
+    const view=new URL(route.request().url()).searchParams.get('view');
+    const items=view==='beneficiary'?receivedRecords:[];
+    return route.fulfill({status:200,contentType:'application/json',
+      body:JSON.stringify({success:true,simulationOnly:true,data:items})});
+  });
+  await page.goto('/?action=taxpayer_login');
+  await page.getByRole('textbox',{name:'User ID'}).fill('user2');
+  await page.getByLabel('Password',{exact:true}).fill('user2');
+  await page.getByTestId('taxpayer-login-submit').click();
+  await expect(page).toHaveURL(/action=taxpayer_home/);
+  const dashboard=page.getByTestId('dashboard-unified-preview');
+  const analytics=dashboard.getByTestId('dashboard-payment-analytics');
+  await expect(dashboard.getByTestId('dashboard-overview-total')).toHaveText('৳1,500');
+  await expect(analytics).toHaveAttribute('data-analytics-state','recipient_only');
+  await expect(analytics.getByTestId('dashboard-payment-extra').locator('details, summary')).toHaveCount(0);
+  await expect(analytics.getByTestId('dashboard-service-breakdown')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-role-breakdown')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-service-breakdown')).not.toContainText('1,500');
+  await expect(analytics.getByTestId('dashboard-role-breakdown')).not.toContainText('1,500');
+  await expect(analytics.getByTestId('dashboard-service-breakdown')).toContainText('separate from payer service totals');
+  await expect(analytics.getByTestId('dashboard-role-breakdown')).toContainText('remain separate');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth))
+    .toBeLessThanOrEqual(2);
+});
+
 test('new-account completed activity changes data inside the same layout',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Targeted populated record gate');
   await mockAccount(page,'user2',true);
   const dashboard=page.getByTestId('dashboard-unified-preview');
+  const analytics=dashboard.getByTestId('dashboard-payment-analytics');
+  await expect(analytics).toHaveAttribute('data-analytics-state','populated');
   await expect(dashboard.getByTestId('dashboard-overview-total')).toContainText('25,000');
   await expect(dashboard.getByRole('heading',{name:'Payments at a glance'})).toBeVisible();
   await expect(dashboard.getByRole('heading',{name:'Top beneficiaries'})).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-payment-extra').locator('details, summary')).toHaveCount(0);
   await expect(dashboard.getByTestId('dashboard-service-breakdown')).toContainText('By payment service');
   await expect(dashboard.getByTestId('dashboard-service-breakdown')).toContainText('Advance Tax');
   await expect(dashboard.getByTestId('dashboard-service-breakdown')).toContainText('৳ 25,000');
@@ -92,15 +155,54 @@ test('new-account completed activity changes data inside the same layout',async(
   await expect(detailDialog).toHaveCount(0);
   await dashboard.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
   await expect(dashboard.getByTestId('dashboard-overview-total')).toHaveText('৳0');
+  await expect(analytics).toHaveAttribute('data-analytics-state','empty');
+  await expect(analytics.getByTestId('dashboard-service-breakdown')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-role-breakdown')).toBeVisible();
 });
 
-test('unavailable history must not masquerade as an empty account',async({page},info)=>{
-  test.skip(info.project.name!=='desktop-1280','Owner-read outage regression');
-  await mockAccount(page,'user2',false,true);
+test('unavailable and loading history must keep both breakdown cards visible without fake zeros',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-1280','Owner-read outage and loading regression');
+  let releaseHistory!:()=>void;
+  const historyGate=new Promise<void>(resolve=>{releaseHistory=resolve;});
+  await page.route('**/auth/v1/user',route=>route.fulfill({status:401,contentType:'application/json',body:'{}'}));
+  await page.route('**/functions/v1/taxpay-guest-beneficiaries',async route=>{
+    const request=route.request().postDataJSON() as Record<string,unknown>;
+    const data=request.action==='demo-login'
+      ?{profileId:'user2',capability,paymentSessionId:sessionId,language:'en',selectedListId:null}
+      :request.action==='demo-settings'?{language:'en',selectedListId:null,paymentSessionId:sessionId}
+      :request.action==='open'?{active:true}:[];
+    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
+  });
+  await page.route('**/functions/v1/demo-story1-taxpay/authorizations*',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[]})}));
+  await page.route('**/functions/v1/demo-story1-taxpay/profile-history*',async route=>{
+    await historyGate;
+    return route.fulfill({status:503,contentType:'application/json',body:'{"error":"unavailable"}'});
+  });
+  await page.goto('/?action=taxpayer_login');
+  await page.getByRole('textbox',{name:'User ID'}).fill('user2');
+  await page.getByLabel('Password',{exact:true}).fill('user2');
+  await page.getByTestId('taxpayer-login-submit').click();
+  await expect(page).toHaveURL(/action=taxpayer_home/);
   const dashboard=page.getByTestId('dashboard-unified-preview');
+  const analytics=dashboard.getByTestId('dashboard-payment-analytics');
+  // Loading state: both breakdown cards visible, never showing fake ৳ 0 or 0%.
+  await expect(analytics).toHaveAttribute('data-analytics-state','loading');
+  await expect(analytics.getByTestId('dashboard-service-breakdown')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-role-breakdown')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-recipient-snapshot')).not.toContainText('৳ 0');
+  await expect(analytics.getByTestId('dashboard-recipient-snapshot')).not.toContainText('0%');
+  releaseHistory();
+  // Error state: both breakdown cards visible, retry offered, never masquerading as empty.
   await expect(dashboard.getByTestId('dashboard-overview-total')).toHaveText('—');
-  await expect(dashboard.getByText('Payment relationships unavailable')).toBeVisible();
-  await expect(dashboard.getByText('Payment recipients unavailable')).toBeVisible();
+  await expect(analytics).toHaveAttribute('data-analytics-state','error');
+  await expect(analytics.getByTestId('dashboard-payment-extra').locator('details, summary')).toHaveCount(0);
+  await expect(analytics.getByTestId('dashboard-service-breakdown')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-role-breakdown')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-analytics-retry')).toBeVisible();
+  await expect(analytics.getByTestId('dashboard-recipient-snapshot')).not.toContainText('৳ 0');
+  await expect(analytics.getByTestId('dashboard-recipient-snapshot')).not.toContainText('0%');
+  await expect(analytics).toContainText('Payment relationships unavailable');
+  await expect(analytics).toContainText('Payment recipients unavailable');
   await expect(dashboard.getByText('Payment activity unavailable')).toBeVisible();
   await expect(dashboard.getByText('No payment relationships yet')).toHaveCount(0);
   await expect(dashboard.getByText('Your tax journey is empty')).toHaveCount(0);

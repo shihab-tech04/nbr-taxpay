@@ -8,7 +8,6 @@ import {activePreviewSession} from '../../services/previewAccountSession';
 import {assertPreviewDashboardOwnerScope, projectPreviewDashboard, type PreviewDashboardRow} from '../../services/previewDashboardProjection';
 import type {SimulationTransaction, SimulationUser} from '../../contracts/paymentSimulationContract';
 import {loadBeneficiaries, type Beneficiary} from '../../services/beneficiaries';
-import {paymentTagGroupForTin, paymentTagGroupLabels, type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
 import {maskTinForDisplay} from '../../services/tinDisplay';
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
@@ -91,6 +90,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
   const [snapshot,setSnapshot]=useState<LoadState>({
     owner:null,sessionKey:'',phase:'loading',payerTransactions:[],beneficiaryTransactions:[],people:[]
   });
+  const [isRefreshing,setIsRefreshing]=useState(false);
   // Preserve the existing cross-browser Continue Draft journey: once saved drafts
   // load, show their cards without requiring a hidden tab to be opened first.
   useEffect(()=>{
@@ -106,6 +106,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     // Read both payer and beneficiary scoped feeds so a taxpayer's own
     // payments AND allocations paid on their behalf reconcile without
     // double-counting or conflating facilitator totals with recipient credits.
+    setIsRefreshing(false);
     const queue=createPaymentHistoryRefresh(
       async()=>{
         const [payerTransactions,beneficiaryTransactions,result]=await Promise.all([
@@ -116,14 +117,23 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         assertPreviewDashboardOwnerScope(profileId,payerTransactions,beneficiaryTransactions);
         return {payerTransactions,beneficiaryTransactions,people:result.people};
       },
-      ({payerTransactions,beneficiaryTransactions,people})=>setSnapshot({
-        owner:profileId,sessionKey,phase:'ready',payerTransactions,beneficiaryTransactions,people
-      }),
-      ()=>setSnapshot({
-        owner:profileId,sessionKey,phase:'error',payerTransactions:[],beneficiaryTransactions:[],people:[]
-      })
+      ({payerTransactions,beneficiaryTransactions,people})=>{
+        setIsRefreshing(false);
+        setSnapshot({
+          owner:profileId,sessionKey,phase:'ready',payerTransactions,beneficiaryTransactions,people
+        });
+      },
+      ()=>{
+        setIsRefreshing(false);
+        setSnapshot({
+          owner:profileId,sessionKey,phase:'error',payerTransactions:[],beneficiaryTransactions:[],people:[]
+        });
+      }
     );
-    const onRecovered=()=>queue.refresh();
+    const onRecovered=()=>{
+      setIsRefreshing(true);
+      queue.refresh();
+    };
     window.addEventListener('taxpay:story-payments-recovered',onRecovered);
     window.addEventListener('taxpay:received-notices-changed',onRecovered);
     window.addEventListener('focus',queue.poll);
@@ -152,7 +162,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     valid?visible.beneficiaryTransactions:[],
     ASSESSMENT_YEARS
   ),[profileId,year,valid,visible.payerTransactions,visible.beneficiaryTransactions]);
-  const {years,payerRows,receivedRows,journeyRows,payerTotal,receivedTotal,overviewTotal,overviewMode,completedCount,selfTotal,paidForOthersTotal,largestShare}=projection;
+  const {years,payerRows,receivedRows,journeyRows,receivedTotal,overviewTotal,overviewMode,completedCount,largestShare}=projection;
   const resolveRecipientMeta=(beneficiary:string)=>{
     const userMatch=/^user(\d+)$/.exec(beneficiary);
     const savedMatch=/^SAVED_TIN:([0-9]{12,13})$/.exec(beneficiary);
@@ -300,22 +310,6 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       setSelectedJourney(curr=>curr&&curr.row.id===row.id?{...curr,checkingSnapshot:false}:curr);
     });
   };
-  const recipientMap=new Map<string,{total:bigint;count:number;tag:PaymentTagGroup}>();
-  for(const row of payerRows){
-    const seen=new Set<string>();
-    for(const item of row.allocations){
-      if(item.beneficiary===profileId)continue;
-      const number=/^user(\d+)$/.exec(item.beneficiary);
-      const savedTin=/^SAVED_TIN:([0-9]{12,13})$/.exec(item.beneficiary);
-      const tin=number?sampleTinForUserNumber(Number(number[1])):savedTin?.[1]??null;
-      const tag=paymentTagGroupForTin(tin??undefined,visible.people);
-      const prior=recipientMap.get(item.beneficiary)??{total:0n,count:0,tag};
-      recipientMap.set(item.beneficiary,{total:prior.total+BigInt(item.amountMinor),
-        count:prior.count+(seen.has(item.beneficiary)?0:1),tag});
-      seen.add(item.beneficiary);
-    }
-  }
-  const recipients=[...recipientMap.entries()].sort((a,b)=>a[1].total>b[1].total?-1:a[1].total<b[1].total?1:0);
   const formatDate=(value:string)=>{
     const time=Date.parse(value);
     return Number.isFinite(time)?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
@@ -455,58 +449,23 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
           </div>
         </div>
       </div>
-      {valid&&payerRows.length>0
-        ?<BentoPaymentAnalytics
-          records={dashboardChartRecords}
-          people={visible.people.map(p=>({tin:p.tin,tag:p.tag,relationship:p.relationship,display_name:p.display_name}))}
-          year={year}
-          ownerTin={ownerTin}
-          language={language}
-          sourceLoadError={false}
-          allowExamples={false}
-          previewOnlyExamples={false}
-          onManageBeneficiaries={()=>onNavigate('beneficiaries')}
-          onOpenBeneficiary={()=>onNavigate('beneficiaries')}
-          onOpenHistory={()=>onNavigate('history')}
-        />
-        :<section className="taxpay-bento-analytics" aria-labelledby="dashboard-payment-analytics-title">
-          <div className="taxpay-bento-analytics__header">
-            <div><h2 id="dashboard-payment-analytics-title">{tr('Payment recipients','পেমেন্টের প্রাপক')}</h2></div>
-          </div>
-          <div className="taxpay-unified-recipients">
-            <article className={panel} aria-labelledby="taxpay-unified-rel-title">
-              <h3 id="taxpay-unified-rel-title">{tr('Payment relationships','পেমেন্ট সম্পর্ক')}</h3>
-              {recipients.length?<>
-                <p className="taxpay-unified-subtitle">{tr('Amounts paid for other taxpayers','অন্য করদাতাদের জন্য পরিশোধ')}</p>
-                <strong className="taxpay-unified-recipient-total">{money(paidForOthersTotal,language)}</strong>
-                <div className="taxpay-unified-progress"><span style={{width:payerTotal>0n?Number(paidForOthersTotal*100n/payerTotal)+'%':'0%'}}/></div>
-                <p className="taxpay-unified-subtitle">{tr('For myself','নিজের জন্য')}: {money(selfTotal,language)}</p>
-                <button type="button" className="taxpay-unified-text-link" onClick={()=>onNavigate('beneficiaries')}>
-                  {tr('Manage beneficiaries','উপকারভোগী পরিচালনা')} <ArrowRight size={15} aria-hidden="true"/>
-                </button>
-              </>:<EmptyIllustration icon="people"
-                title={valid?tr('No payment relationships yet','এখনও কোনো পেমেন্ট সম্পর্ক নেই')
-                  :visible.phase==='loading'?tr('Loading relationships…','সম্পর্কের তথ্য লোড হচ্ছে…')
-                  :tr('Payment relationships unavailable','পেমেন্ট সম্পর্কের তথ্য পাওয়া যায়নি')}
-                detail={valid?tr('Relationships will appear after you make your first payment.','প্রথম পেমেন্টের পর সম্পর্কগুলো এখানে দেখা যাবে।'):readMessage}/>}
-            </article>
-            <article className={panel} aria-labelledby="taxpay-unified-top-title">
-              <h3 id="taxpay-unified-top-title">{tr('Top beneficiaries','শীর্ষ উপকারভোগী')}</h3>
-              {recipients.length?<ol className="taxpay-unified-ranked">
-                {recipients.slice(0,5).map(([recipient,info],index)=><li key={recipient}>
-                  <div><span>{index+1}. {recipient.startsWith('SAVED_TIN:')?tr('Taxpayer TIN ','করদাতার টিআইএন ')+maskTinForDisplay(recipient.slice('SAVED_TIN:'.length)):tr('Taxpayer Account ','করদাতা অ্যাকাউন্ট ')+recipient.replace(/^user/,'')}</span>
-                    <strong>{money(info.total,language)}</strong></div>
-                  <p>{paymentTagGroupLabels[info.tag][language]} · {info.count} {tr('payments','পেমেন্ট')}</p>
-                  <div className="taxpay-unified-progress"><span style={{width:recipients[0][1].total>0n?Number(info.total*100n/recipients[0][1].total)+'%':'0%'}}/></div>
-                </li>)}
-              </ol>:<EmptyIllustration icon="people"
-                title={valid?tr('No beneficiaries to show','দেখানোর মতো উপকারভোগী নেই')
-                  :visible.phase==='loading'?tr('Loading recipients…','প্রাপকের তথ্য লোড হচ্ছে…')
-                  :tr('Payment recipients unavailable','পেমেন্টের প্রাপকের তথ্য পাওয়া যায়নি')}
-                detail={valid?tr('Your highest-paid beneficiaries will appear here.','যাদের জন্য সবচেয়ে বেশি পরিশোধ করেছেন তাঁরা এখানে দেখানো হবে।'):readMessage}/>}
-            </article>
-          </div>
-        </section>}
+      <BentoPaymentAnalytics
+        records={dashboardChartRecords}
+        people={visible.people.map(p=>({tin:p.tin,tag:p.tag,relationship:p.relationship,display_name:p.display_name}))}
+        year={year}
+        ownerTin={ownerTin}
+        language={language}
+        loadState={visible.phase}
+        isRefreshing={isRefreshing}
+        hasReceivedOnly={valid&&payerRows.length===0&&receivedRows.length>0}
+        sourceLoadError={visible.phase==='error'}
+        allowExamples={false}
+        previewOnlyExamples={false}
+        onRetry={()=>setRetryNonce(n=>n+1)}
+        onManageBeneficiaries={()=>onNavigate('beneficiaries')}
+        onOpenBeneficiary={()=>onNavigate('beneficiaries')}
+        onOpenHistory={()=>onNavigate('history')}
+      />
       <div className="taxpay-bento-recent">
         <section className={panel} aria-labelledby="taxpayer-recent-activity-title">
           <div className="taxpay-unified-journey-header">

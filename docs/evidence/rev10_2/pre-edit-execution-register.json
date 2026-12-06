@@ -1,0 +1,829 @@
+{
+  "schemaVersion": "sohojkor-taxpayer-v1-rev10.2-pre-edit-register",
+  "frozenAtUtc": "2026-12-06T18:13:07.738Z",
+  "promptSupersededChain": [
+    "Rev9",
+    "Rev10",
+    "Rev10.1"
+  ],
+  "activeSpec": "SOHOJKOR TAXPAYER V1 — GEMINI FINAL FRONTEND, SAFE PAGE CLEANUP AND MODAL UNIFORMITY MASTER (Revision 10.2 — 6 December 2026)",
+  "uploadedPromptDeleted": {
+    "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Rev10_2_Final_Audited__1__8aeb6a9b.txt",
+    "bytes": 75083,
+    "sha256": "8aeb6a9b6864d798d016f84a7de2ed5eaea3e5197a546493f35a018442b3b2a2",
+    "removedBeforeEdit": true
+  },
+  "environment": {
+    "nodeVersionLocal": "v22.23.5",
+    "ciLockedNodeTarget": "24.21.0",
+    "ciLockedNodeOwner": "ChatGPT Work",
+    "platform": "linux",
+    "arch": "x64",
+    "localGitPresent": false
+  },
+  "externalReferenceSnapshots": {
+    "priorArchiveZip": "nbr-taxpay (4).zip",
+    "priorArchiveSha256": "6dc6092d9d5ce93f9035c08dd8b4b52e418f3854e4e6b9142b2a9ee94df43fe4",
+    "taxpayerMainCommit": "c7b0eae8cce54cea89ca03c87a14b232bb5c5c26",
+    "taxpayerMainWorkflows": {
+      "status": "3/3 FAIL (missing .node-version in compile job 146183443325)",
+      "runs": {
+        "pages": "47681502130",
+        "cms": "47681502154",
+        "phase02": "47681502272"
+      }
+    },
+    "pr1206HeadCommit": "25d9793897b66008a9dbca67f4e254df3a4df0ba",
+    "pr1206Status": "12/12 returned workflows PASS (unmerged)",
+    "matchingMainBlobs": {
+      "PreviewDashboardBento": "918810103ad3b2d8005886f73764b562b8da0b16",
+      "BentoPaymentAnalytics": "34d484f00a7a63c67db3451de21dcd0c0359edd3"
+    }
+  },
+  "preEditSourceTree": {
+    "algorithm": "sha256(concat(utf8(relPosixPath) + NUL + hex(sha256(fileBytes)) + LF)) sorted by Buffer.compare",
+    "excludedDirs": [
+      "node_modules",
+      "dist",
+      ".playwright-cli",
+      "test-results",
+      "playwright-report",
+      ".git",
+      ".aistudio",
+      "docs/evidence/rev10_2"
+    ],
+    "excludedFiles": [
+      ".env",
+      "docs/acceptance-register-2026-12-06.json",
+      "docs/evidence/rev10_2/archive-inventory.json"
+    ],
+    "fileCount": 1147,
+    "treeSha256": "b204281d747a75380ea7220641b7d4c7679302bb1501a210686fd3ef38cea394"
+  },
+  "priorRev9RegisterBaseline": {
+    "path": "docs/acceptance-register-2026-12-06.json",
+    "sha256": "22a1086ab300f09ae3b93ba1f066040278563987ce7648b5a4697a6817f30b28",
+    "phase": "final-frontend-closure-rev9",
+    "criteriaCount": 53
+  },
+  "plannedSlices": {
+    "CNP-SLICE-1": {
+      "description": "Delete 12 proven-dead zero-consumer TSX files and remove unused eager IncidentReporting import in src/App.tsx:14.",
+      "deletions": [
+        {
+          "path": "src/components/screens/IncidentReporting.tsx",
+          "bytes": 10935,
+          "sha256": "ba469697db13ec429912fb1084d8736c5b1969da391a2860076249fffb66afbf",
+          "exists": true
+        },
+        {
+          "path": "src/components/layout/DemoNoticeBanner.tsx",
+          "bytes": 1363,
+          "sha256": "25004fb90da448bbe165a8a71fc470bb08563794b9a6687f19cae91c4186e58f",
+          "exists": true
+        },
+        {
+          "path": "src/components/layout/Header.tsx",
+          "bytes": 15433,
+          "sha256": "15fb313b4faf22b002ce088cde88e444b50ed636492677097391a960e4e84897",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/DashboardMonthlyPayments.tsx",
+          "bytes": 4201,
+          "sha256": "55223a98206bdf436ef450f11ef88cd1bdf745b904c0f73a353d021803ccfdc7",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/OfficeLoginPage.tsx",
+          "bytes": 14412,
+          "sha256": "4072844525875ff1f688f787b2aae52e8b5f2ad173d80a53c12b5f0a3e06be55",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/RecordedPaymentReuseChooser.tsx",
+          "bytes": 6890,
+          "sha256": "fd2dabd269d95da5a338cce59437b3456f8a16cdcfb3cc89bcc06fde8f77e14e",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/CaseManagement.tsx",
+          "bytes": 4297,
+          "sha256": "92583ab376998b390908df18ee59ea195e7d57a2766765bc83f0332f1a879ef4",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/CorrectionQueue.tsx",
+          "bytes": 11534,
+          "sha256": "119dba58888669097370b6e4797643212fe02efa0c16f7ad345dde9d7845f8bc",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/IncidentInvestigation.tsx",
+          "bytes": 7038,
+          "sha256": "c8a61ecd084a9b6c62244896e9e6fc762e485fbdf34fcab92b6027ce8f77023f",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/IntelligenceScreen.tsx",
+          "bytes": 5778,
+          "sha256": "02677781733835fb3c45c8eca8f40f26150c9de5c4f0d1e51bb1cc937c95cf26",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/MonitoringScreen.tsx",
+          "bytes": 4403,
+          "sha256": "f0a6edb28557d3a1905bfadd07811033ad2dff7a1d8fdf942cd2a713eebc32ff",
+          "exists": true
+        },
+        {
+          "path": "src/components/screens/Taxpayer360.tsx",
+          "bytes": 9062,
+          "sha256": "280e27ef4b9538e43e0eacd2fb0be2272c3152f7b97c4b0f24e992d59ba627d3",
+          "exists": true
+        }
+      ],
+      "edits": [
+        "src/App.tsx"
+      ],
+      "totalBytesRemoved": 95346
+    },
+    "MOD-SLICE-1": {
+      "description": "Extract authoritative src/styles/taxpay-modal-system.css tokens, import in src/index.css, bind shared modal shell CSS properties to tokens with 0px visual change, remove dead superseded Travel 1000px rule and dead Transaction Detail overlay/576px rules, and add node:test contract guard.",
+      "additions": [
+        "src/styles/taxpay-modal-system.css",
+        "tests/modalShellTokens.test.ts"
+      ],
+      "edits": [
+        {
+          "path": "src/App.tsx",
+          "bytes": 23689,
+          "sha256": "7bedc8ac605f3ac579baacad2a06c6d7eefad90ee72ce77abbbc7c176b7719df"
+        },
+        {
+          "path": "src/index.css",
+          "bytes": 5561,
+          "sha256": "0c271a96a0e5c20f3043c8427e283e6fab6005984365b4a07f5cecd7eff12c98"
+        },
+        {
+          "path": "src/styles/taxpay-citizen.css",
+          "bytes": 203033,
+          "sha256": "22ed3ce239e076949d078238fed34c01a6751cac466d7965ea8989014eb7072b"
+        },
+        {
+          "path": "src/styles/taxpay-taxpayer-reference.css",
+          "bytes": 61249,
+          "sha256": "8cdf4d25dd332fa6761771db8f589d3f204405df5a95d17e085665e01afc392f"
+        },
+        {
+          "path": "src/styles/taxpay-mobile-bottom-sheets.css",
+          "bytes": 6825,
+          "sha256": "eaf1013b6d6688f8b88caea60aa2793cb22bffd4dbb76d8a9fbfb0f8f55d64db"
+        },
+        {
+          "path": "src/styles/taxpay-design-transfer.css",
+          "bytes": 9919,
+          "sha256": "e88b9980d86085ae426548689519d9999ee7e163de5f43841fcd16e77b603656"
+        }
+      ]
+    }
+  },
+  "modalBaselineInventory": {
+    "totalInstances": 46,
+    "uniqueConsumers": 35,
+    "reachableInstances": 45,
+    "retainedTestFixtureInstances": 1,
+    "instances": [
+      {
+        "id": "MOD-INST-01",
+        "file": "src/App.tsx",
+        "line": 306,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-02",
+        "file": "src/components/common/ReceiptView.tsx",
+        "line": 253,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-03",
+        "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+        "line": 308,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-04",
+        "file": "src/components/screens/AccountReviewHistory.tsx",
+        "line": 128,
+        "reachable": true,
+        "publicService": null,
+        "className": "grid gap-3 sm:grid-cols-2",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-05",
+        "file": "src/components/screens/AccountSqlPaymentJourney.tsx",
+        "line": 153,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-06",
+        "file": "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx",
+        "line": 44,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-authorization-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-07",
+        "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+        "line": 89,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-authorization-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-08",
+        "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+        "line": 137,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-authorization-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-09",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 945,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal beneficiary-choice-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-10",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 964,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-11",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 973,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-12",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 986,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-13",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 998,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-14",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 1104,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-15",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 1140,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-16",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 1151,
+        "reachable": true,
+        "publicService": null,
+        "className": "beneficiary-workflow-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-17",
+        "file": "src/components/screens/BeneficiaryProfile.tsx",
+        "line": 244,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-18",
+        "file": "src/components/screens/CertificatesView.tsx",
+        "line": 211,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal certificate-summary-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-19",
+        "file": "src/components/screens/CertificatesView.tsx",
+        "line": 337,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-20",
+        "file": "src/components/screens/CorrectionInquiries.tsx",
+        "line": 335,
+        "reachable": true,
+        "publicService": null,
+        "className": "break-all font-semibold",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-21",
+        "file": "src/components/screens/CorrectionRequests.tsx",
+        "line": 525,
+        "reachable": true,
+        "publicService": null,
+        "className": "grid gap-3 sm:grid-cols-2",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-22",
+        "file": "src/components/screens/DashboardPaymentDrafts.tsx",
+        "line": 204,
+        "reachable": true,
+        "publicService": null,
+        "className": "flex flex-wrap justify-end gap-2",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-23",
+        "file": "src/components/screens/DemoPaymentActivity.tsx",
+        "line": 517,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-24",
+        "file": "src/components/screens/DemoServiceRecordsPanel.tsx",
+        "line": 221,
+        "reachable": true,
+        "publicService": null,
+        "className": "flex flex-wrap items-start justify-between gap-3",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-25",
+        "file": "src/components/screens/EventBasedTaxLedger.tsx",
+        "line": 369,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-26",
+        "file": "src/components/screens/GiftTaxEntryModal.tsx",
+        "line": 716,
+        "reachable": true,
+        "publicService": null,
+        "className": "'gift-tax-dialog taxpay-v5-locked' + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-27",
+        "file": "src/components/screens/NotificationsView.tsx",
+        "line": 388,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-28",
+        "file": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+        "line": 222,
+        "reachable": false,
+        "publicService": null,
+        "className": "parallel-taxpayer-draft-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-29",
+        "file": "src/components/screens/ParityRegisterModal.tsx",
+        "line": 294,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpay-parity-dialog",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-30",
+        "file": "src/components/screens/PaymentHistory.tsx",
+        "line": 208,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-31",
+        "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "line": 303,
+        "reachable": true,
+        "publicService": null,
+        "className": null,
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-32",
+        "file": "src/components/screens/PaymentWizard.tsx",
+        "line": 271,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-33",
+        "file": "src/components/screens/PreviewCorrectionNotifications.tsx",
+        "line": 39,
+        "reachable": true,
+        "publicService": null,
+        "className": "flex flex-wrap gap-2 justify-end w-full",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-34",
+        "file": "src/components/screens/PreviewDashboardBento.tsx",
+        "line": 498,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-35",
+        "file": "src/components/screens/PreviewReceivedPaymentReport.tsx",
+        "line": 60,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-view__actions receipt-view__actions--unified",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-36",
+        "file": "src/components/screens/PublicServiceModal.tsx",
+        "line": 25,
+        "reachable": true,
+        "publicService": null,
+        "className": "space-y-3",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-37",
+        "file": "src/components/screens/PublicServiceModal.tsx",
+        "line": 45,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-38",
+        "file": "src/components/screens/ReceivedPaymentCardsModal.tsx",
+        "line": 116,
+        "reachable": true,
+        "publicService": null,
+        "className": "active&&receipt&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal received-payment-cards-modal'",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-39",
+        "file": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+        "line": 325,
+        "reachable": true,
+        "publicService": null,
+        "className": "sr-only",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-40",
+        "file": "src/components/screens/RecoveredStoryHistory.tsx",
+        "line": 139,
+        "reachable": true,
+        "publicService": null,
+        "className": "receipt-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-41",
+        "file": "src/components/screens/SessionPaymentNotifications.tsx",
+        "line": 84,
+        "reachable": true,
+        "publicService": null,
+        "className": "space-y-3",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-42",
+        "file": "src/components/screens/TaxJourney.tsx",
+        "line": 275,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-43",
+        "file": "src/components/screens/TaxLedger.tsx",
+        "line": 205,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-44",
+        "file": "src/components/screens/TaxpayerLoginDialog.tsx",
+        "line": 300,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-login-modal",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-45",
+        "file": "src/components/screens/User1DemoExperience.tsx",
+        "line": 1116,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-transaction-detail",
+        "testId": null
+      },
+      {
+        "id": "MOD-INST-46",
+        "file": "src/components/screens/User1DemoExperience.tsx",
+        "line": 1157,
+        "reachable": true,
+        "publicService": null,
+        "className": "taxpayer-correction-modal",
+        "testId": null
+      }
+    ]
+  },
+  "baselineComputedModalGeometry": {
+    "capturedAt": "2026-12-06",
+    "home2_en_1440": {
+      "overflow": 0,
+      "mains": 1,
+      "font": "Poppins, \"Noto Sans Bengali\", system-ui, -apple-system, sans-serif"
+    },
+    "home2_bn_1440": {
+      "overflow": 0,
+      "lang": "bn"
+    },
+    "taxpayer_login_1440": {
+      "width": 700,
+      "height": 441.17,
+      "maxHeight": "868px",
+      "radius": "24px",
+      "border": "1px solid rgb(225, 230, 238)",
+      "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+      "bg": "rgb(255, 255, 255)",
+      "backdrop": "rgba(15, 23, 42, 0.56)",
+      "headerH": 77,
+      "bodyOverflowY": "auto",
+      "bodyPad": "20px 21.6px",
+      "footerH": 74.59,
+      "service": "login"
+    },
+    "taxpayer_login_sheet_boundary": {
+      "651px": {
+        "rectW": 618.47,
+        "rectH": 441.17,
+        "radius": "24px",
+        "alignItems": "center",
+        "overflow": 0
+      },
+      "650px": {
+        "rectW": 650,
+        "rectH": 423.36,
+        "radius": "18px 18px 0px 0px",
+        "alignItems": "flex-end",
+        "overflow": 0
+      },
+      "649px": {
+        "rectW": 649,
+        "rectH": 423.36,
+        "radius": "18px 18px 0px 0px",
+        "alignItems": "flex-end",
+        "overflow": 0
+      }
+    },
+    "verify_status_1440": {
+      "width": 920,
+      "height": 481.33,
+      "radius": "24px",
+      "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+      "service": "status"
+    }
+  },
+  "protectedPathsBaseline": {
+    "coreFiles": [
+      {
+        "path": "package.json",
+        "sha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776"
+      },
+      {
+        "path": "src/components/ui/TaxPayModal.tsx",
+        "sha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5"
+      },
+      {
+        "path": "src/services/modalStack.ts",
+        "sha256": "d840eae578451172a729507c0ec855c68676e7c977bec874cfded4a8a8fa7b88"
+      },
+      {
+        "path": "src/services/paymentModalActivity.ts",
+        "sha256": "4c7ed97638f1f94c892d43cb11397edab6207adb98f5d72e27fff3dee31cafa0"
+      },
+      {
+        "path": "src/services/routeContract.ts",
+        "sha256": "ee0a5bf634e139b5ac0b943936f7d0b1ac0dea8b1a1ba4edd445646c11b43832"
+      },
+      {
+        "path": "src/services/privateRoutePolicy.ts",
+        "sha256": "d8a8316a95c3b9c69d91f7345cd82492986610518ee3a735d5c5fe3cf6d4db79"
+      },
+      {
+        "path": "public/taxpayer-dashboard-preview.html",
+        "sha256": "2188bfd04a2985705bcc5ecebf9b22f89ebf0eec723a4f84bfd534847b1a078b"
+      },
+      {
+        "path": "public/travel-tax-ui-preview.html",
+        "sha256": "505cf4fc099f8795c2375393304fc991d69faba7e6c5e2a945069d96cc7ad5c3"
+      },
+      {
+        "path": "src/components/layout/SiteLogo.tsx",
+        "sha256": "afd4789aa8f6c7bbd6d919cf02e582a58b314e5f74f3923a238f8f85b9e38191"
+      }
+    ],
+    "workflowCount": 27,
+    "workflowsDigestSha256": "ba0e651837bd49008f8b01c1ee9ef3be1e95bdc9a155f6059bdcbff1b5bbf6b4",
+    "supabaseFileCount": 152,
+    "supabaseDigestSha256": "3bc20d187c410db8e13fc387827d6d9821a2486288173348de47bd26a4c0babd"
+  },
+  "exportOmissionsNotDeletions": [
+    "supabase/migrations/20261203160400_taxpay_payer_history_head_metadata.sql",
+    "supabase/migrations/20261203160500_taxpay_account_received_payment_status.sql",
+    "supabase/migrations/20261203162000_taxpay_independent_recipient_notice_state.sql",
+    "supabase/migrations/20261203162100_taxpay_account_recipient_notice_state.sql",
+    "supabase/migrations/20261203163000_taxpay_new_payment_remarks_limit.sql",
+    "supabase/migrations/20261203164000_taxpay_recipient_certificate_projection.sql",
+    "tests/integration/newPaymentRemarksBoundary.sql",
+    "tests/integration/v5PayerHistoryRanking.mjs"
+  ],
+  "referenceAuditForDead12": {
+    "IncidentReporting": [
+      {
+        "file": "src/App.tsx",
+        "matches": [
+          {
+            "line": 14,
+            "text": "import { IncidentReporting } from './components/screens/IncidentReporting';"
+          }
+        ]
+      }
+    ],
+    "DemoNoticeBanner": [],
+    "Header": [
+      {
+        "file": "src/components/screens/OfficerHome.tsx",
+        "matches": [
+          {
+            "line": 31,
+            "text": "{/* Officer Header Banner */}"
+          }
+        ]
+      },
+      {
+        "file": "src/services/localization.ts",
+        "matches": [
+          {
+            "line": 5,
+            "text": "// Brand & Header"
+          },
+          {
+            "line": 75,
+            "text": "// Brand & Header"
+          }
+        ]
+      },
+      {
+        "file": "tests/e2e/package04-payment-preview-and-travel.spec.ts",
+        "matches": [
+          {
+            "line": 57,
+            "text": "expect(r.headerPin, 'Header pinned to modal top').toBeLessThanOrEqual(2);"
+          }
+        ]
+      },
+      {
+        "file": "tests/e2e/public-guest-guide.spec.ts",
+        "matches": [
+          {
+            "line": 278,
+            "text": "expect(Math.abs(headerBrand!.x - bounds[0].x), 'Header aligns with main content').toBeLessThanOrEqual(2);"
+          }
+        ]
+      },
+      {
+        "file": "tests/e2e/taxpay-three-table-parity.spec.ts",
+        "matches": [
+          {
+            "line": 155,
+            "text": "expect(new Set(observations.map(o=>o.background)).size,'Header background parity').toBe(1);"
+          },
+          {
+            "line": 156,
+            "text": "expect(new Set(observations.map(o=>o.fontSize)).size,'Header typography parity').toBe(1);"
+          },
+          {
+            "line": 157,
+            "text": "expect(new Set(observations.map(o=>o.color)).size,'Header text-color parity').toBe(1);"
+          }
+        ]
+      },
+      {
+        "file": "tests/e2e/unified-v5-original-mobile-parity.spec.ts",
+        "matches": [
+          {
+            "line": 55,
+            "text": "// redundant Back action. Header back/close and later-stage recovery remain."
+          }
+        ]
+      }
+    ],
+    "DashboardMonthlyPayments": [],
+    "OfficeLoginPage": [
+      {
+        "file": "src/index.css",
+        "matches": [
+          {
+            "line": 1,
+            "text": "/* Office-owned styles are loaded by OfficeTheme and OfficeLoginPage, not every public visitor. */"
+          }
+        ]
+      }
+    ],
+    "RecordedPaymentReuseChooser": [],
+    "CaseManagement": [],
+    "CorrectionQueue": [],
+    "IncidentInvestigation": [],
+    "IntelligenceScreen": [],
+    "MonitoringScreen": [],
+    "Taxpayer360": []
+  }
+}

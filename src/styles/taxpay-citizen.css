@@ -1681,7 +1681,7 @@
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:clamp(.6rem, 2.5vw, 1.5rem);
+  padding:var(--taxpay-modal-overlay-padding);
 }
 .taxpay-citizen-shell .taxpay-modal__overlay[data-modal-topmost="false"],
 .taxpay-citizen-shell:has([data-testid="walkin-payment-exit-overlay"], [data-testid="payment-draft-exit-overlay"], .tax-service-auth-overlay) .taxpay-modal__overlay {
@@ -1690,18 +1690,15 @@
 .taxpay-citizen-shell .taxpay-modal {
   z-index:auto;
   margin:0;
-  width:min(100%, 760px);
+  width:min(100%, var(--taxpay-modal-width-default));
   height:auto;
-  max-height:calc(100dvh - 2rem);
+  max-height:var(--taxpay-modal-max-height);
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  border:1px solid var(--citizen-border);
-  border-radius:1rem;
-  background:var(--citizen-surface);
-}
-.taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] {
-  width:min(100%, 1000px);
+  border:1px solid var(--taxpay-modal-border);
+  border-radius:var(--taxpay-modal-radius-base);
+  background:var(--taxpay-modal-surface);
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header {
   flex:0 0 auto;
@@ -1709,12 +1706,12 @@
   align-items:center;
   justify-content:space-between;
   gap:1rem;
-  padding:1rem 1.35rem;
-  min-height:72px;
+  padding:var(--taxpay-modal-header-padding);
+  min-height:var(--taxpay-modal-header-min-height);
   margin:0;
   border:0;
-  border-bottom:1px solid var(--citizen-border);
-  background:var(--citizen-surface);
+  border-bottom:1px solid var(--taxpay-modal-border);
+  background:var(--taxpay-modal-surface);
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header .taxpay-modal__title {
   flex:1 1 auto;
@@ -1729,16 +1726,16 @@
   overflow-wrap:anywhere;
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__close {
-  flex:0 0 44px;
+  flex:0 0 var(--taxpay-modal-close-size);
   display:grid;
   place-items:center;
-  width:44px;
-  height:44px;
+  width:var(--taxpay-modal-close-size);
+  height:var(--taxpay-modal-close-size);
   padding:0;
-  border:1px solid var(--citizen-border);
-  border-radius:.6rem;
+  border:1px solid var(--taxpay-modal-border);
+  border-radius:var(--taxpay-modal-radius-control-base);
   color:var(--citizen-text);
-  background:var(--citizen-surface);
+  background:var(--taxpay-modal-surface);
   transition:background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__close:hover {
@@ -1754,14 +1751,14 @@
   overflow-y:auto;
   overflow-x:hidden;
   overscroll-behavior:contain;
-  padding:1.25rem 1.35rem;
-  background:var(--citizen-surface);
+  padding:var(--taxpay-modal-body-padding);
+  background:var(--taxpay-modal-surface);
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body > .public-service-dialog__notice {
   margin:0 0 1.15rem;
   padding:.75rem .9rem;
   background:var(--citizen-primary-light);
-  border:1px solid var(--citizen-border);
+  border:1px solid var(--taxpay-modal-border);
   border-radius:.65rem;
   font-size:.875rem;
   line-height:1.5;
@@ -1772,21 +1769,21 @@
   align-items:center;
   justify-content:flex-end;
   gap:.6rem;
-  min-height:72px;
-  padding:.8rem 1.35rem;
-  border-top:1px solid var(--citizen-border);
-  background:var(--citizen-surface);
+  min-height:var(--taxpay-modal-footer-min-height);
+  padding:var(--taxpay-modal-footer-padding);
+  border-top:1px solid var(--taxpay-modal-border);
+  background:var(--taxpay-modal-surface);
 }
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer-close {
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-width:96px;
-  min-height:44px;
+  min-width:var(--taxpay-modal-action-min-width);
+  min-height:var(--taxpay-modal-action-min-height);
   padding:.6rem 1rem;
-  border:1px solid var(--citizen-border);
-  border-radius:.6rem;
-  background:var(--citizen-surface);
+  border:1px solid var(--taxpay-modal-border);
+  border-radius:var(--taxpay-modal-radius-control-base);
+  background:var(--taxpay-modal-surface);
   color:var(--citizen-primary-dark);
   font-size:.875rem;
   font-weight:600;
@@ -1805,21 +1802,21 @@
 }
 @media(max-height:600px) {
   .taxpay-citizen-shell .taxpay-modal__overlay {
-    padding:.5rem;
+    padding:var(--taxpay-modal-overlay-padding-compact);
   }
   .taxpay-citizen-shell .taxpay-modal {
-    max-height:calc(100dvh - 1rem);
+    max-height:var(--taxpay-modal-max-height-compact);
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header {
-    min-height:56px;
-    padding:.6rem 1rem;
+    min-height:var(--taxpay-modal-header-min-height-compact);
+    padding:var(--taxpay-modal-header-padding-compact);
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body {
-    padding:.85rem 1rem;
+    padding:var(--taxpay-modal-body-padding-compact);
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer {
-    min-height:58px;
-    padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));
+    min-height:var(--taxpay-modal-footer-min-height-compact);
+    padding:var(--taxpay-modal-footer-padding-compact);
   }
 }
 @media(max-width:650px) {
@@ -1837,15 +1834,15 @@
     border-radius:0;
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header {
-    padding:.8rem 1rem;
-    min-height:64px;
+    padding:var(--taxpay-modal-header-padding-mobile);
+    min-height:var(--taxpay-modal-header-min-height-mobile);
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body {
-    padding:1rem;
+    padding:var(--taxpay-modal-body-padding-mobile);
   }
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__footer {
-    padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));
-    min-height:64px;
+    padding:var(--taxpay-modal-footer-padding-mobile);
+    min-height:var(--taxpay-modal-footer-min-height-mobile);
   }
 }
 @media print {
@@ -1860,9 +1857,9 @@
 
 /* Travel Tax stepper: left independently scrolling workflow + anchored payment summary. */
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] {
-  width:min(100%,1160px);
-  height:min(92dvh,900px);
-  max-height:calc(100dvh - 1.5rem);
+  width:min(100%,var(--taxpay-modal-width-travel));
+  height:var(--taxpay-modal-height-travel);
+  max-height:var(--taxpay-modal-max-height-travel);
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .taxpay-modal__body {
   padding:0;
