@@ -432,7 +432,31 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   const otherBefore=await other.boundingBox();
   expect(otherBefore!.x).toBeGreaterThanOrEqual(before!.x+before!.width-1);
   expect(Math.abs(otherBefore!.y-before!.y)).toBeLessThanOrEqual(2);
-  await slider.getByRole('button',{name:'Next slide'}).click();
+  // Mobile intentionally hides the desktop navigation controls. Exercise a real
+  // Chromium touch gesture on the carousel instead of clicking a hidden button.
+  const swipeNext = async () => {
+    await frame.scrollIntoViewIfNeeded();
+    const box = await frame.boundingBox();
+    expect(box).not.toBeNull();
+    const y = Math.round(box!.y + Math.min(24, box!.height / 4));
+    const start = Math.round(box!.x + box!.width * .8);
+    const end = Math.round(box!.x + box!.width * .2);
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:start,y}]});
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchMove',touchPoints:[{x:Math.round((start+end)/2),y}]});
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchMove',touchPoints:[{x:end,y}]});
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+    } finally {
+      await cdp.detach();
+    }
+  };
+  if (desktop) {
+    await slider.getByRole('button',{name:'Next slide'}).click();
+  } else {
+    await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
+    await swipeNext();
+  }
   await expect(frame).toHaveAttribute('data-banner-id','return');
   await expect(frame).toHaveCSS('background-color','rgb(231, 244, 237)');
   await expect(frame.getByRole('heading')).toHaveCSS('color','rgb(24, 79, 55)');
@@ -449,7 +473,13 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   expect(otherAfter?.x).toBeCloseTo(otherBefore!.x,0); expect(otherAfter?.y).toBeCloseTo(otherBefore!.y,0);
   await frame.focus(); await page.keyboard.press('ArrowRight');
   await expect(frame).toHaveAttribute('data-banner-id','advance');
-  await slider.getByRole('button',{name:'Go to slide 5'}).click();
+  if (desktop) {
+    await slider.getByRole('button',{name:'Go to slide 5'}).click();
+  } else {
+    await swipeNext();
+    await expect(frame).toHaveAttribute('data-banner-id','withholding');
+    await swipeNext();
+  }
   await expect(frame).toHaveAttribute('data-banner-id','travel');
   // Publish list is authoritative. Reordering retains the active record;
   // removing all rows does not resurrect unpublished banners.
