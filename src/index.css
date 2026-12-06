@@ -68,7 +68,7 @@
 }
 @layer base {
   body {
-    font-family: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Poppins', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
   }
 }
 
@@ -77,11 +77,11 @@
 }
 
 .font-mono-plex {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 .font-bengali {
-  font-family: 'Noto Sans Bengali', 'Manrope', sans-serif;
+  font-family: 'Noto Sans Bengali', 'Poppins', sans-serif;
 }
 
 /* Print Styles for A-Challan Official Receipts */
