@@ -106,6 +106,8 @@ async function assertUnifiedHorizontalFooter(
     return {
       flexWrap: style.flexWrap,
       justifyContent: style.justifyContent,
+      direction: style.direction,
+      flexDirection: style.flexDirection,
       scrollWidth: row.scrollWidth,
       clientWidth: row.clientWidth,
       docOverflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -118,7 +120,18 @@ async function assertUnifiedHorizontalFooter(
   }, isMobile);
 
   expect(metrics.flexWrap).toBe('nowrap');
-  expect(metrics.justifyContent).toBe('flex-end');
+  expect(['flex-end', 'flow-end']).toContain(metrics.justifyContent);
+  expect(['row', 'row-reverse']).toContain(metrics.flexDirection);
+
+  const lastAction = metrics.rects[metrics.rects.length - 1];
+  expect(lastAction).toBeDefined();
+  const logicalEndIsLeft =
+    (metrics.direction === 'rtl') !== metrics.flexDirection.endsWith('reverse');
+  if (logicalEndIsLeft) {
+    expect(lastAction!.left).toBeLessThanOrEqual(metrics.rowLeft + 2);
+  } else {
+    expect(lastAction!.right).toBeGreaterThanOrEqual(metrics.rowRight - 2);
+  }
   expect(metrics.scrollWidth - metrics.clientWidth).toBeLessThanOrEqual(2);
   expect(metrics.docOverflow).toBeLessThanOrEqual(1);
 
