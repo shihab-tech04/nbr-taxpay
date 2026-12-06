@@ -53,8 +53,8 @@ try{
       await expect(access).toBeVisible({timeout:20000});
       await access.getByRole('button',{name:bn?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
       await page.getByTestId('other-tax-chooser')
-        .getByRole('button',{name:/Gift Tax|দানকর/}).click();
-      const gift=page.getByRole('dialog',{name:bn?'দানকর':'Gift Tax'});
+        .getByRole('button',{name:/Gift tax|দানকর/}).click();
+      const gift=page.getByRole('dialog',{name:bn?'দানকর':'Gift tax'});
       await expect(gift.getByTestId('gift-tax-entry-form')).toBeVisible();
       await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow','1');
       await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute(
@@ -497,9 +497,9 @@ try{
     const rail=accountPage.getByRole('complementary',{name:bn?'করদাতা ডেস্কটপ নেভিগেশন':'Taxpayer desktop navigation'});
     await rail.getByRole('button',{name:bn?'কর পরিশোধের মেনু':'Pay Tax menu'}).click();
     await accountPage.getByRole('menu',{name:bn?'কর পরিশোধের বিকল্প':'Payment options'})
-      .getByRole('menuitem',{name:bn?'দানকর':'Gift Tax',exact:true}).click();
+      .getByRole('menuitem',{name:bn?'দানকর':'Gift tax',exact:true}).click();
     watchAccountWrites=true;
-    const gift=accountPage.getByRole('dialog',{name:bn?'দানকর':'Gift Tax'});
+    const gift=accountPage.getByRole('dialog',{name:bn?'দানকর':'Gift tax'});
     const roles=gift.getByTestId('gift-tax-declared-role');
     const donor=gift.getByTestId('gift-donor-section');
     const donee=gift.getByTestId('gift-donee-section');
