@@ -25,12 +25,10 @@ const banners = serviceRows.map(({ id, service_code }, index) => ({
   desktop_image_path: null, mobile_image_path: null,
 }));
 
-// The published CMS now refreshes on a bounded foreground probe instead of
-// starting a reconnecting public WebSocket. Advance virtual time rather than
-// weakening publish/unpublish or logo/version assertions.
+// Publication-only policy: foreground events never refresh metadata. A fresh
+// visit deliberately retrieves the newly published SQL snapshot.
 async function advanceBrandingRefresh(page: Page) {
-  await page.clock.fastForward(61_000);
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.reload();
 }
 
 test('SQL-backed banners preserve image order while keeping the published intro copy and two journeys fixed', async ({ page }, info) => {
@@ -137,7 +135,7 @@ test('broken published desktop and mobile images recover to approved category ar
 });
 
 
-test('a newly published image replaces an earlier broken CMS image without a page reload', async ({ page }) => {
+test('a newly published image replaces an earlier broken CMS image on a fresh visit', async ({ page }) => {
   // Keep the inspected intro slide active while virtual time advances for the
   // CMS refresh; carousel autoplay is independently covered by UX tests.
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -178,7 +176,7 @@ test('a newly published image replaces an earlier broken CMS image without a pag
     (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 });
 
-test('a temporary Storage outage retries the unchanged published image after connectivity returns', async ({ page }) => {
+test('a temporary Storage outage retains fallback until deliberate reload', async ({ page }) => {
   let storageAvailable = false;
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9U33LwAAAABJRU5ErkJggg==', 'base64');
   await page.route('**/rest/v1/taxpay_site_banners**', route =>
@@ -195,6 +193,8 @@ test('a temporary Storage outage retries the unchanged published image after con
   await expect(image).toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
   storageAvailable = true;
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(image).toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
+  await page.reload();
   await expect(image).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/temporary-outage\.png/);
   await expect.poll(() => image.evaluate(element =>
     (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -219,10 +219,16 @@ test('reordering published CMS banners retains the selected service, fixed copy 
   await expect(carousel).toHaveAttribute('data-active-slide', '2');
   await expect(carousel).toHaveAttribute('data-payment-service', 'ADVANCE_TAX');
 
-  // Office changes order; every published service keeps its identity rather
-  // than unexpectedly replacing the slide the taxpayer is currently reading.
+  // An already-open document retains its current service; the fresh visit
+  // consumes the new ordering and still identifies the service by its record.
   rows = [rows[0], rows[3], rows[4], rows[1], rows[2]];
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(carousel).toHaveAttribute('data-payment-service', 'ADVANCE_TAX');
+  await expect(carousel).toHaveAttribute('data-active-slide', '2');
   await advanceBrandingRefresh(page);
+  await expect(carousel.getByTestId('slider2-artwork').nth(4)).toHaveAttribute('data-banner-service', 'advance');
+  await carousel.focus();
+  for (let i=0;i<4;i++) await page.keyboard.press('ArrowRight');
   await expect(carousel).toHaveAttribute('data-active-slide', '4');
   await expect(carousel).toHaveAttribute('data-payment-service', 'ADVANCE_TAX');
   const retained = carousel.locator('[data-testid="slider2-artwork"][data-active="true"]');
@@ -267,6 +273,8 @@ test('unpublishing the active banner preserves available payment actions and avo
   rows = banners.filter(row => row.id !== 'travel');
   await advanceBrandingRefresh(page);
   await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(4);
+  await carousel.focus();
+  for (let i=0;i<3;i++) await page.keyboard.press('ArrowRight');
   await expect(carousel).toHaveAttribute('data-active-slide', '3');
   await expect(carousel.getByRole('button', {name: 'Start tax payment'})).toBeVisible();
   // The unpublished Travel Tax row cannot supply its custom label; the
@@ -313,7 +321,7 @@ test('published Sohojkor logo updates on version change without a 30-second poll
   await expect(page.getByTestId('slider2-artwork')).toHaveCount(5);
 });
 
-test('temporarily missing published logo retries after connectivity without requiring a new CMS version',async({page})=>{
+test('temporarily missing published logo recovers at the same version on deliberate reload',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   let storageAvailable=false;
   await page.route('**/rest/v1/taxpay_site_logo**',route=>
@@ -334,6 +342,8 @@ test('temporarily missing published logo retries after connectivity without requ
   await expect.poll(() => logo.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   storageAvailable=true;
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await expect(logo).toHaveAttribute('src', /branding\/published\/sohojkor-logo-v18\.jpg/);
+  await page.reload();
   await expect(logo).toHaveAttribute('src',/taxpay-branding\/logos\/recoverable\.svg\?v=18/);
   await expect.poll(()=>logo.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('[data-benefit]')).toHaveCount(7);

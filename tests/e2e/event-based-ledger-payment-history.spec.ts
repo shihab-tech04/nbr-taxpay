@@ -182,7 +182,9 @@ test('mobile ledger preserves financial fields, source and unverified balance in
     await expect(detail).toBeVisible();
     for(const label of language==='bn'?['পরিমাণ','ব্যালেন্সের প্রভাব','চলতি ব্যালেন্স (৳)','অবস্থা','উৎস সিস্টেম']:['Amount','Effect on balance','Running balance (৳)','Status','Source system'])
       await expect(detail.getByText(label,{exact:true})).toBeVisible();
-    await page.getByRole('dialog').getByRole('button',{name:/Close/i}).first().click();
+    await page.getByRole('dialog').filter({has:detail}).getByRole('banner')
+      .getByRole('button',{name:language==='bn'?'বন্ধ করুন':'Close modal',exact:true}).click();
+    await expect(detail).toHaveCount(0);
   }
 });
 

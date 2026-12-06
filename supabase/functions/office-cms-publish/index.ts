@@ -1,7 +1,7 @@
 // TaxPay writes originate only from this server-side integration.
 // The authenticated user belongs to the independent Office Supabase project.
 import { createClient } from 'npm:@supabase/supabase-js@2.58.0';
-import { cleanupNewBannerUploads, type BannerWriteOutcome } from './bannerRecovery.ts';
+import { cleanupUncommittedUploads, type ArtworkWriteOutcome } from './bannerRecovery.ts';
 
 const OFFICE_URL = 'https://ihbtabrvmyiwikqqbhrf.supabase.co';
 const OFFICE_PUBLIC_KEY = 'sb_publishable_PyxzQzcf77wnlJQFepowrA_0MfhqGd5';
@@ -62,8 +62,9 @@ async function upload(db:ReturnType<typeof serviceClient>, bucket:'taxpay-brandi
 async function removeUnused(db:ReturnType<typeof serviceClient>,bucket:'taxpay-branding'|'taxpay-banners',paths:string[]) {
   if(!paths.length) return;
   if(bucket==='taxpay-branding') {
-    const {data}=await db.from('taxpay_site_logo').select('image_path').eq('id','primary').single();
-    const unused=paths.filter(p=>p!==data?.image_path);
+    const {data,error}=await db.from('taxpay_site_logo').select('image_path').eq('id','primary').single();
+    if(error || !data) return;
+    const unused=paths.filter(p=>p!==data.image_path);
     if(unused.length) await db.storage.from(bucket).remove(unused);
   } else {
     const {data,error}=await db.from('taxpay_site_banners').select('desktop_image_path,mobile_image_path');
@@ -187,21 +188,30 @@ Deno.serve(async(req:Request)=>{
       if(old.data.version!==expected) fail('Logo changed in another session. Refresh before publishing',409);
       const file=action==='publish-logo'?await readImage(body.get('image')):null;
       if(action==='publish-logo' && !file) fail('Select a cropped logo');
-      let path:string|null=null;let committed=false;
+      let path:string|null=null;let outcome:ArtworkWriteOutcome='not-attempted';
       try {
         if(file) path=await upload(db,'taxpay-branding','logos/'+crypto.randomUUID()+(file.type==='image/png'?'.png':'.jpg'),file);
         const width=file?1469:null, height=file?496:null;
+        outcome='uncertain';
         const {data,error}=await db.from('taxpay_site_logo')
           .update({image_path:path,image_width:width,image_height:height})
           .eq('id','primary').eq('version',expected).select('*').maybeSingle();
         if(error) throw error;
-        if(!data || data.version!==expected+1 || data.image_path!==path) fail('Logo changed before SQL commit',409);
-        committed=true;
+        if(!data) {
+          // A successful conditional update reporting zero rows did not commit a logo change.
+          outcome='rejected';
+          fail('Logo changed before SQL commit',409);
+        }
+        if(data.version!==expected+1 || data.image_path!==path) fail('Logo changed before SQL commit',409);
+        outcome='committed';
         const {data:confirmed,error:readErr}=await db.from('taxpay_site_logo').select('*').eq('id','primary').single();
         if(readErr || confirmed?.version!==data.version || confirmed?.image_path!==path) fail('Logo SQL read-back failed',502);
         await removeUnused(db,'taxpay-branding',[old.data.image_path].filter(Boolean));
         return response({logo:confirmed},200,origin);
-      }catch(e){if(!committed && path) await removeUnused(db,'taxpay-branding',[path]);throw e;}
+      }catch(e){
+        await cleanupUncommittedUploads(outcome, path ? [path] : [], paths => removeUnused(db,'taxpay-branding',paths));
+        throw e;
+      }
     }
     if(action==='publish-banner') {
       let raw:Record<string,unknown>;
@@ -214,7 +224,7 @@ Deno.serve(async(req:Request)=>{
       if(!Number.isSafeInteger(position)||position<1||position>1000) fail('Invalid banner position');
       const {data:prior}=await db.from('taxpay_site_banners').select('*').eq('id',raw!.id).maybeSingle();
       if((prior?.version??null)!==expected) fail('Banner changed in another session',409);
-      const uploads:string[]=[];let outcome:BannerWriteOutcome='not-attempted';
+      const uploads:string[]=[];let outcome:ArtworkWriteOutcome='not-attempted';
       try {
         for (const device of ['desktop','mobile'] as const) {
           const file=await readImage(body.get(device));
@@ -244,7 +254,7 @@ Deno.serve(async(req:Request)=>{
         // remain available for approved recovery; never delete committed art.
         return response({banner:confirmed},200,origin);
       } catch(e) {
-        await cleanupNewBannerUploads(outcome, uploads, paths => removeUnused(db,'taxpay-banners',paths));
+        await cleanupUncommittedUploads(outcome, uploads, paths => removeUnused(db,'taxpay-banners',paths));
         throw e;
       }
     }

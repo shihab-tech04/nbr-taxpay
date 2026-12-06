@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, useState, type ImgHTMLAttributes } from 'react';
+import { useSyncExternalStore, useState, type ImgHTMLAttributes } from 'react';
 import defaultWordmark from '../../assets/korbritto-brand-locked.svg';
 import { supabase } from '../../services/supabaseClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
@@ -9,26 +9,19 @@ const lastPublishedLogo = `${import.meta.env.BASE_URL}branding/published/sohojko
 let logoUrl = lastPublishedLogo;
 let latestVersion = -1;
 let refreshSerial = 0;
-const FOREGROUND_REFRESH_MS = 60_000;
-const OFFLINE_POLL_MS = 5 * 60_000;
-let lastRefreshAttempt = 0;
+let initialReadAttempted = false;
 let activeRefresh: Promise<void> | null = null;
-let refreshAfterCurrent = false;
 const subscribers = new Set<() => void>();
-let stopListening: (() => void) | null = null;
 
 function snapshot() { return logoUrl; }
 
-// Share a single metadata read between all logo slots. Realtime publications
-// always get an authoritative refresh, even if they land during an in-flight read.
-async function refreshLogo(force = false): Promise<void> {
-  if (!supabase || !brandingReadsAllowed()) return;
-  if (activeRefresh) {
-    if (force) refreshAfterCurrent = true;
-    return activeRefresh;
-  }
-  if (!force && Date.now() - lastRefreshAttempt < FOREGROUND_REFRESH_MS) return;
-  lastRefreshAttempt = Date.now();
+// One document-scoped initial read, shared by every logo slot. A fresh visit
+// loads the current publication; ordinary remounts never initiate another read.
+async function refreshLogo(): Promise<void> {
+  if (activeRefresh) return activeRefresh;
+  if (initialReadAttempted || !supabase) return;
+  initialReadAttempted = true;
+  if (!brandingReadsAllowed()) return;
   const serial = ++refreshSerial;
   const request = (async () => {
     try {
@@ -63,40 +56,14 @@ async function refreshLogo(force = false): Promise<void> {
     await request;
   } finally {
     activeRefresh = null;
-    if (refreshAfterCurrent) {
-      refreshAfterCurrent = false;
-      void refreshLogo(true);
-    }
   }
 }
 
 function subscribe(subscriber: () => void) {
   subscribers.add(subscriber);
-  // Poll the authoritative CMS instead of starting a WebSocket. The former
-  // Realtime channel retried rapidly when the gateway returned HTTP 402.
-  // The five-minute refresh and focus throttle keep Office edits dynamic.
-  if (subscribers.size === 1 && supabase) {
-    void refreshLogo();
-    const onForeground = () => {
-      if (document.visibilityState === 'visible') void refreshLogo();
-    };
-    document.addEventListener('visibilitychange', onForeground);
-    window.addEventListener('focus', onForeground);
-    window.addEventListener('online', onForeground);
-    const interval = window.setInterval(onForeground, OFFLINE_POLL_MS);
-    stopListening = () => {
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', onForeground);
-      window.removeEventListener('focus', onForeground);
-      window.removeEventListener('online', onForeground);
-    };
-  }
+  void refreshLogo();
   return () => {
     subscribers.delete(subscriber);
-    if (subscribers.size === 0) {
-      stopListening?.();
-      stopListening = null;
-    }
   };
 }
 
@@ -104,18 +71,6 @@ function subscribe(subscriber: () => void) {
 export function SiteLogo(props: ImgHTMLAttributes<HTMLImageElement>) {
   const selectedUrl = useSyncExternalStore(subscribe, snapshot, snapshot);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  // A temporarily unavailable uploaded image must not be stuck on the bundled
-  // fallback forever if Storage connectivity returns without a new version.
-  useEffect(() => {
-    if (!failedUrl) return;
-    const retry = () => setFailedUrl(null);
-    window.addEventListener('online', retry);
-    window.addEventListener('focus', retry);
-    return () => {
-      window.removeEventListener('online', retry);
-      window.removeEventListener('focus', retry);
-    };
-  }, [failedUrl]);
   const src = failedUrl === selectedUrl
     ? (selectedUrl === lastPublishedLogo ? defaultWordmark : lastPublishedLogo)
     : selectedUrl;
