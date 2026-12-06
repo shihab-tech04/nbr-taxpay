@@ -36,7 +36,7 @@ test.beforeAll(async()=>{
   });
   ownerTestBaseUrl=`http://127.0.0.1:${ownerTestPort}`;
   ownerTestVite=spawn(process.execPath,[resolve(process.cwd(),'node_modules/vite/bin/vite.js'),
-    '--host','127.0.0.1','--port',String(ownerTestPort),'--strictPort'],{
+    '--host','127.0.0.1','--port',String(ownerTestPort),'--strictPort','--bypass-lock'],{
     env:{...process.env,VITE_SUPABASE_DISABLED:'false',VITE_SUPABASE_URL:supabaseUrl,
       VITE_SUPABASE_PUBLISHABLE_KEY:publishableKey},
     stdio:['ignore','pipe','pipe'],
