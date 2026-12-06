@@ -64,11 +64,11 @@ export function TaxPayModal({
   registerDraftExit,
   children,
   footer,
-  closeIconLabel = 'Close modal',
+  closeIconLabel,
   className = '',
   service,
   onBack,
-  backLabel = 'Back',
+  backLabel,
   ariaLabel,
   animateSize = false,
   motionKey,
@@ -363,54 +363,64 @@ export function TaxPayModal({
                 style={animateSize && contentHeight !== null ? { height: contentHeight } : undefined}
                 ref={dialogRef}
               >
-                <header ref={headerRef} className="taxpay-modal__header public-service-dialog__header">
-                  {onBack ? (
-                    <button type="button" className="taxpay-modal__back" aria-label={backLabel} onClick={onBack}>
-                      <ArrowLeft size={20} aria-hidden="true" />
-                    </button>
-                  ) : (
-                    <span className="taxpay-modal__back-placeholder" aria-hidden="true" />
-                  )}
-                  {progress ? (
-                    <div className="taxpay-modal__heading">
-                      <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>
-                      <p
-                        className={`taxpay-modal__step-count${progress.subtitle ? ' sr-only' : ''}`}
-                        aria-hidden={Boolean(progress.subtitle)}
-                      >
-                        {progress.current}/{progress.total} {progress.label ?? 'Steps'}
-                      </p>
-                      {progress.subtitle && <p className="taxpay-modal__subtitle">{progress.subtitle}</p>}
-                    </div>
-                  ) : (
-                    <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>
-                  )}
-                  <button
-                    ref={closeRef}
-                    type="button"
-                    className="taxpay-modal__close"
-                    onClick={onClose}
-                    aria-label={closeIconLabel}
-                  >
-                    <X size={20} aria-hidden="true" />
-                  </button>
-                </header>
-                {progress && (
-                  <div
-                    className="taxpay-modal__progress"
-                    role="progressbar"
-                    aria-label={progress.accessibilityLabel ?? 'Payment progress'}
-                    aria-valuemin={0}
-                    aria-valuemax={progress.total}
-                    aria-valuenow={progress.current}
-                    aria-valuetext={progress.accessibilityValueText ?? `Step ${progress.current} of ${progress.total}`}
-                  >
-                    <span
-                      className="taxpay-modal__progress-fill"
-                      style={{ width: `${(100 * progress.current) / progress.total}%` }}
-                    />
-                  </div>
-                )}
+                {(() => {
+                  const bnShell = (portalTarget?.getAttribute('lang') ?? (typeof document !== 'undefined' ? document.documentElement.lang : 'en')) === 'bn';
+                  const resolvedBack = backLabel ?? (bnShell ? 'পূর্ববর্তী' : 'Back');
+                  const resolvedClose = closeIconLabel ?? (bnShell ? 'বন্ধ করুন' : 'Close modal');
+                  const resolvedStepLabel = progress?.label ?? (bnShell ? 'ধাপ' : 'Steps');
+                  return (
+                    <>
+                      <header ref={headerRef} className="taxpay-modal__header public-service-dialog__header">
+                        {onBack ? (
+                          <button type="button" className="taxpay-modal__back" aria-label={resolvedBack} onClick={onBack}>
+                            <ArrowLeft size={20} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span className="taxpay-modal__back-placeholder" aria-hidden="true" />
+                        )}
+                        {progress ? (
+                          <div className="taxpay-modal__heading">
+                            <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>
+                            <p
+                              className={`taxpay-modal__step-count${progress.subtitle ? ' sr-only' : ''}`}
+                              aria-hidden={Boolean(progress.subtitle)}
+                            >
+                              {progress.current}/{progress.total} {resolvedStepLabel}
+                            </p>
+                            {progress.subtitle && <p className="taxpay-modal__subtitle">{progress.subtitle}</p>}
+                          </div>
+                        ) : (
+                          <h2 className="taxpay-modal__title" id={titleId}>{title}</h2>
+                        )}
+                        <button
+                          ref={closeRef}
+                          type="button"
+                          className="taxpay-modal__close"
+                          onClick={onClose}
+                          aria-label={resolvedClose}
+                        >
+                          <X size={20} aria-hidden="true" />
+                        </button>
+                      </header>
+                      {progress && (
+                        <div
+                          className="taxpay-modal__progress"
+                          role="progressbar"
+                          aria-label={progress.accessibilityLabel ?? (bnShell ? 'পেমেন্ট অগ্রগতি' : 'Payment progress')}
+                          aria-valuemin={0}
+                          aria-valuemax={progress.total}
+                          aria-valuenow={progress.current}
+                          aria-valuetext={progress.accessibilityValueText ?? (bnShell ? `ধাপ ${progress.current} / ${progress.total}` : `Step ${progress.current} of ${progress.total}`)}
+                        >
+                          <span
+                            className="taxpay-modal__progress-fill"
+                            style={{ width: `${(100 * progress.current) / progress.total}%` }}
+                          />
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
                 <div ref={bodyRef} className="taxpay-modal__body public-service-dialog__body">
                   {children}
                 </div>

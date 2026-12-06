@@ -265,7 +265,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     {invalidDateRange&&<p className="mt-2 text-sm text-taxpay-error" role="alert">
       {tr('From date must be on or before the to date.','শুরুর তারিখ শেষ তারিখের পরে হতে পারবে না।')}
     </p>}
-    <TaxPayActiveFilterChips clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
+    <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
       onClear={()=>{setSearch('');setTagFilter('all');setBeneficiaryFilter('all');setYearFilter('all');setHeadFilter('all');setDateFrom('');setDateTo('');}}
       filters={[
         ...(search.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+search.trim(),onRemove:()=>setSearch('')}]:[]),

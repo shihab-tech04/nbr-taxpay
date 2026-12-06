@@ -566,7 +566,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         </select>
       </label>
     </TaxPayOfficeRegisterFilters>
-    <TaxPayActiveFilterChips clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
+    <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
       onClear={()=>{setQuery('');setKind('all');setStatus('all');chooseHistoryMonth('all');setPaymentTagFilter('all');setBeneficiaryFilter('all');setReviewFilter(null);setDashboardHistorySource('all');setDashboardHistoryCompletedOnly(false);setDashboardHistoryService('all');}}
       filters={[
         ...(query.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+query.trim(),onRemove:()=>setQuery('')}]:[]),
@@ -970,14 +970,14 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       <p className="mt-2 text-sm text-taxpay-muted" role="status">{tr('No issuer-verified tax credit certificates are linked to this account. Payment records below are not issued tax credit certificates.', 'এই অ্যাকাউন্টে ইস্যুকারী কর্তৃপক্ষের যাচাইকৃত কর ক্রেডিট সনদপত্র নেই। নিচের পেমেন্ট রেকর্ড ইস্যুকৃত কর ক্রেডিট সনদপত্র নয়।')}</p>
     </section>
     <section className={panel+' taxpayer-records-panel taxpay-office-register-frame'} aria-labelledby="taxpayer-documents-heading">
-    <TaxPayOfficeRegisterToolbar id="taxpayer-documents-heading"
+    <TaxPayOfficeRegisterToolbar language={language} id="taxpayer-documents-heading"
       title={tr('Payment records and supporting references','পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স')}
       description={tr('Open a record to check its payment details. A recorded entry is not itself an issued certificate.','পেমেন্টের বিস্তারিত দেখতে রেকর্ড খুলুন। নথিভুক্ত তথ্য নিজে কোনো ইস্যুকৃত সনদ নয়।')}
       count={documentRecords.length} total={allDocumentRecords.length} countLabel={tr('records','রেকর্ড')}
       searchValue={documentSearch} onSearchChange={setDocumentSearch}
       searchLabel={tr('Search payment references','পেমেন্ট রেফারেন্স খুঁজুন')}
       searchPlaceholder={tr('Search name or reference','নাম বা রেফারেন্স খুঁজুন')}/>
-    <TaxPayActiveFilterChips clearLabel={tr('Clear search','অনুসন্ধান মুছুন')}
+    <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear search','অনুসন্ধান মুছুন')}
       onClear={()=>setDocumentSearch('')}
       filters={documentSearch.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+documentSearch.trim(),onRemove:()=>setDocumentSearch('')}]:[]}/>
     {documentRecords.length?<div className="mt-4">
@@ -1000,7 +1000,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       {card('Failed, reversed or disputed','ব্যর্থ, প্রত্যাবর্তিত বা বিরোধপূর্ণ',String(allCorrectionRecords.filter(x=>['DISPUTED','FAILED','REVERSED'].includes(x.state)).length),'Excluded from confirmed tax credits','নিশ্চিত কর ক্রেডিটে অন্তর্ভুক্ত নয়')}
     </div>}
     <section className={panel+' taxpayer-records-panel taxpay-office-register-frame'} aria-labelledby="taxpayer-exceptions-heading">
-      <TaxPayOfficeRegisterToolbar id="taxpayer-exceptions-heading"
+      <TaxPayOfficeRegisterToolbar language={language} id="taxpayer-exceptions-heading"
         title={tr('Cases requiring attention','যেসব বিষয়ে নজর দেওয়া প্রয়োজন')}
         description={tr('Review the recorded reason and status. These entries do not establish a tax credit.','নথিভুক্ত কারণ ও অবস্থা দেখুন। এসব এন্ট্রি কর ক্রেডিট নিশ্চিত করে না।')}
         count={correctionRecords.length} total={allCorrectionRecords.length} countLabel={tr('cases','বিষয়')}
@@ -1018,7 +1018,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
           </select>
         </label>
       </TaxPayOfficeRegisterFilters>
-      <TaxPayActiveFilterChips clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
+      <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
         onClear={()=>{setCaseSearch('');setCaseStatus('all');}}
         filters={[
           ...(caseSearch.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+caseSearch.trim(),onRemove:()=>setCaseSearch('')}]:[]),

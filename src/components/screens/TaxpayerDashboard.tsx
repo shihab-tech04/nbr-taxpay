@@ -1,5 +1,6 @@
 import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {receiptParties} from '../../services/transactionReceiptParties';
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useMemo, useState } from 'react';
@@ -242,14 +243,41 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
         <button className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800" type="button" onClick={()=>navigate('certificates')}>{tr('View documents','নথি দেখুন')}<ArrowRight size={16}/></button>
       </section>
       <section className={card}><h2 className="text-base font-semibold">{tr('Payment lifecycle','পেমেন্টের জীবনচক্র')}</h2>
-        {['Payment initiated','Gateway processing','Treasury confirmed','Ledger reconciled'].map((x,i)=><div key={x} className="flex items-start gap-3 border-b border-slate-100 py-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs font-semibold text-blue-800">{String(i+1).padStart(2,'0')}</div><div><p className="text-sm font-semibold text-slate-700">{x}</p><p className="text-xs text-slate-500">{tr('Status not established','অবস্থা নিশ্চিত নয়')}</p></div></div>)}
+        {[
+          ['Payment initiated','পেমেন্ট শুরু হয়েছে'],
+          ['Gateway processing','গেটওয়ে প্রক্রিয়াকরণ'],
+          ['Treasury confirmed','ট্রেজারি নিশ্চিতকরণ'],
+          ['Ledger reconciled','লেজার সমন্বয়']
+        ].map(([enStep,bnStep],i)=><div key={enStep} className="flex items-start gap-3 border-b border-slate-100 py-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-xs font-semibold text-blue-800">{String(i+1).padStart(2,'0')}</div><div><p className="text-sm font-semibold text-slate-700">{tr(enStep,bnStep)}</p><p className="text-xs text-slate-500">{tr('Status not established','অবস্থা নিশ্চিত নয়')}</p></div></div>)}
         <button className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800" type="button" onClick={()=>navigate('journey')}>{tr('Full payment journey','সম্পূর্ণ পেমেন্ট যাত্রা')}<ArrowRight size={16}/></button>
       </section>
     </div>
-    <section className={card} aria-labelledby="transactions-heading">
-      <div className="taxpay-table-toolbar"><div><h2 id="transactions-heading" className="text-base font-semibold">{tr('Payment & transaction records','পেমেন্ট ও লেনদেন রেকর্ড')}</h2><p className="mt-1 text-sm text-taxpay-muted">{tr('Select a record to view its status','অবস্থা দেখতে একটি রেকর্ড নির্বাচন করুন')}</p></div>
-        <label className="relative flex items-center"><Search className="absolute left-3 text-slate-400" size={17}/><input type="search" className="min-h-11 w-full rounded-lg border border-slate-200 py-2 pl-10 pr-3 text-sm sm:w-64" value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr('Search reference or type','রেফারেন্স বা খাত খুঁজুন')} aria-label={tr('Search transactions','লেনদেন খুঁজুন')}/></label></div>
-      {records.length?<div className="mt-4">
+    <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" aria-labelledby="transactions-heading">
+      <header className="taxpay-office-register__toolbar" data-testid="taxpay-office-register-toolbar">
+        <div className="taxpay-office-register__identity">
+          <div>
+            <h2 id="transactions-heading" className="taxpay-office-register__title">{tr('Payment & transaction records','পেমেন্ট ও লেনদেন রেকর্ড')}</h2>
+            <p className="taxpay-office-register__description">{tr('Select a record to view its status','অবস্থা দেখতে একটি রেকর্ড নির্বাচন করুন')}</p>
+          </div>
+          <span className="taxpay-office-register__count" role="status" aria-live="polite">
+            {records.length}{exampleRecords.length!==records.length?' / '+exampleRecords.length:''} {tr('records','রেকর্ড')}
+          </span>
+        </div>
+        <div className="taxpay-office-register__actions">
+          <label className="taxpay-office-register__search" title={tr('Search transactions','লেনদেন খুঁজুন')}>
+            <span className="taxpay-office-register__search-label">{tr('Search transactions','লেনদেন খুঁজুন')}</span>
+            <span className="taxpay-record-toolbar__search" title={tr('Search reference or type','রেফারেন্স বা খাত খুঁজুন')}>
+              <Search size={16} aria-hidden="true"/>
+              <input type="search" value={query} onChange={e=>setQuery(e.target.value)}
+                aria-label={tr('Search transactions','লেনদেন খুঁজুন')}
+                title={tr('Search reference or type','রেফারেন্স বা খাত খুঁজুন')}
+                placeholder={tr('Search reference or type','রেফারেন্স বা খাত খুঁজুন')}/>
+            </span>
+          </label>
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light" onClick={()=>navigate('history')}>{tr('Open transaction history','লেনদেনের ইতিহাস খুলুন')}<ArrowRight size={16} aria-hidden="true"/></button>
+        </div>
+      </header>
+      {records.length?<div>
         <TaxPayTransactionGrid language={language} rows={records.slice(0,10)} getRowKey={r=>r.id}
           ariaLabel={tr('Payment and transaction records','পেমেন্ট ও লেনদেন রেকর্ড')}
           testId="taxpayer-dashboard-transaction-table" mobileTestId="taxpayer-dashboard-mobile-records"
@@ -259,12 +287,11 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
             date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):'—'}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
             by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
             for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
-            status:r=><p className="text-taxpay-muted">{r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? tr('Treasury status not verified','ট্রেজারির অবস্থা যাচাই হয়নি') : paymentStatusLabel(r.treasuryStatus,language,Boolean(r.isSimulatedDemo))}</p>,
+            status:r=><span className={tableStatusBadgeClass(r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? 'NOT_VERIFIED' : r.treasuryStatus)}>{r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? tr('Treasury status not verified','ট্রেজারির অবস্থা যাচাই হয়নি') : paymentStatusLabel(r.treasuryStatus,language,Boolean(r.isSimulatedDemo))}</span>,
             amount:r=><p className="font-semibold tabular-nums whitespace-nowrap">৳ {fmt(r.totalAmount)}</p>
           }}/>
       </div>:
-      <div className="mt-4">{empty(tr('No matching transactions','মিল পাওয়া যায়নি'),tr('Try another assessment year or category.','অন্য করবর্ষ বা খাত নির্বাচন করুন।'))}</div>}
-      <button type="button" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800" onClick={()=>navigate('history')}>{tr('Open transaction history','লেনদেনের ইতিহাস খুলুন')}<ArrowRight size={16}/></button>
+      <div className="p-4">{empty(tr('No matching transactions','মিল পাওয়া যায়নি'),tr('Try another assessment year or category.','অন্য করবর্ষ বা খাত নির্বাচন করুন।'))}</div>}
     </section>
     </>}
     {(user||previewAccount)&&<ReceivedPaymentNoticeRegister
