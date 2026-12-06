@@ -505,7 +505,7 @@ test('Home 2 All Tax Payments card opens the payment dialog in English and Benga
       const modal = page.getByRole('dialog',{name:lang==='bn'?'কর পরিশোধ':'Pay Tax'});
       await expect(modal).toBeVisible();
       await modal.getByRole('button',{name:lang==='bn'?'ওয়াক-ইন পেমেন্ট':'Walk-in Payment'}).click();
-      await expect(modal.getByRole('progressbar',{name:'Payment progress'})).toHaveAttribute('aria-valuemax','3');
+      await expect(modal.getByRole('progressbar',{name:lang==='bn'?'পেমেন্ট অগ্রগতি':'Payment progress'})).toHaveAttribute('aria-valuemax','3');
       await modal.getByRole('button',{name:lang==='bn'?'কর পরিশোধের সেবা বন্ধ করুন':'Close payment services'}).click();
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(2);
