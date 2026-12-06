@@ -33,7 +33,7 @@ export function TaxPayTransactionGrid<Row>({language,rows,getRowKey,onViewRow,ce
   getRowClassName?:(row:Row)=>string;toolbar?:TaxPayRecordToolbarProps;emptyLabel?:string;
 }){
   const tr=(en:string,bn:string)=>language==='bn'?bn:en;
-  return <TaxPayDataGrid variant="tabular" rows={rows} getRowKey={getRowKey}
+  return <TaxPayDataGrid variant="tabular" language={language} rows={rows} getRowKey={getRowKey}
     ariaLabel={ariaLabel} testId={testId} mobileTestId={mobileTestId} pagination={pagination} toolbar={toolbar} emptyLabel={emptyLabel}
     onViewRow={onViewRow} getRowClassName={getRowClassName} className="taxpay-universal-transaction-table"
     columns={[

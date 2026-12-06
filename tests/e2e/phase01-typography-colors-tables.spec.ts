@@ -224,3 +224,177 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
     }
   }
 });
+
+test('B + C + D + E: Unified workspace page width, integrated table frames, short-height modal usability, and BN accessible copy', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs full desktop/mobile/short-height verification in one pass');
+  test.setTimeout(180000);
+
+  await mockActivitySql(page);
+
+  // B — Unified page width & edge alignment across equivalent signed-in workspace pages at 1280px and 1440px
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const routes = [
+      '/?action=taxpayer_home&demoUser=user1&lang=en',
+      '/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang=en',
+      '/?action=ledger&demoUser=user1&lang=en',
+      '/?action=certificates&demoUser=user1&lang=en',
+      '/?action=journey&demoUser=user1&lang=en',
+      '/?action=corrections&demoUser=user1&lang=en',
+    ];
+    const measurements: Array<{ route: string; left: number; right: number; width: number; overflow: number }> = [];
+    for (const route of routes) {
+      await page.goto(route);
+      const workspace = page.locator('[data-testid="user1-synthetic-workspace"]').first();
+      await expect(workspace).toBeVisible();
+      const box = await workspace.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+      expect(box.overflow, `Zero doc overflow on ${route} at ${width}px`).toBeLessThanOrEqual(2);
+      if (width > 1400) {
+        expect(box.width, `Workspace width <= 1300px at ${width}px on ${route}`).toBeLessThanOrEqual(1302);
+      }
+      measurements.push({ route, ...box });
+    }
+    const baseline = measurements[0];
+    for (const sample of measurements.slice(1)) {
+      expect(Math.abs(sample.left - baseline.left), `Left edge alignment (${sample.route} vs ${baseline.route}) at ${width}px`).toBeLessThanOrEqual(2);
+      expect(Math.abs(sample.width - baseline.width), `Content width alignment (${sample.route} vs ${baseline.route}) at ${width}px`).toBeLessThanOrEqual(2);
+    }
+  }
+
+  // C — Integrated table frame geometry: heading left + search/filter controls right inside one frame above column headers
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const [route, tableTestId] of [
+    ['/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang=en', 'taxpayer-transaction-table'],
+    ['/?action=ledger&demoUser=user1&lang=en', 'event-ledger-table'],
+    ['/?action=certificates&demoUser=user1&lang=en', 'user1-document-table'],
+  ] as const) {
+    await page.goto(route);
+    await expect(page.getByTestId(tableTestId)).toBeVisible();
+    const frameCheck = await page.evaluate((tid) => {
+      const table = document.querySelector<HTMLElement>(`[data-testid="${tid}"]`);
+      const frame = table?.closest<HTMLElement>('.taxpay-office-register-frame');
+      const toolbar = frame?.querySelector<HTMLElement>('.taxpay-office-register__toolbar');
+      const title = toolbar?.querySelector<HTMLElement>('.taxpay-office-register__title');
+      const actions = toolbar?.querySelector<HTMLElement>('.taxpay-office-register__actions');
+      const thead = table?.querySelector<HTMLElement>('thead');
+      if (!table || !frame || !toolbar || !title || !actions || !thead) {
+        return { ok: false, reason: 'Missing integrated frame elements' };
+      }
+      const frameRect = frame.getBoundingClientRect();
+      const toolbarRect = toolbar.getBoundingClientRect();
+      const titleRect = title.getBoundingClientRect();
+      const actionsRect = actions.getBoundingClientRect();
+      const theadRect = thead.getBoundingClientRect();
+      return {
+        ok: true,
+        toolbarInsideFrame: toolbarRect.left >= frameRect.left - 2 && toolbarRect.right <= frameRect.right + 2,
+        titleLeftOfActions: titleRect.left < actionsRect.left,
+        toolbarAboveThead: toolbarRect.bottom <= theadRect.top + 2,
+        tableInsideFrame: table.getBoundingClientRect().right <= frameRect.right + 2,
+      };
+    }, tableTestId);
+    expect(frameCheck.ok, `Integrated frame present for ${tableTestId}`).toBe(true);
+    expect(frameCheck.toolbarInsideFrame, `Toolbar inside frame for ${tableTestId}`).toBe(true);
+    expect(frameCheck.titleLeftOfActions, `Heading left of search/filters for ${tableTestId}`).toBe(true);
+    expect(frameCheck.toolbarAboveThead, `Toolbar sits above table headers for ${tableTestId}`).toBe(true);
+    expect(frameCheck.tableInsideFrame, `Table stays inside frame for ${tableTestId}`).toBe(true);
+  }
+
+  // D + E — Modal typography (no Manrope, weight <= 700), >= 44px touch targets, short-height usability (1280x500 & 375x500), Escape restore, and BN localized labels
+  for (const lang of ['en', 'bn'] as const) {
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await page.goto('/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang=' + lang);
+    const firstRow = page.getByTestId('taxpayer-transaction-table').locator('tbody tr').first();
+    await expect(firstRow).toBeVisible();
+
+    // Activate search filter to check E (BN localized active filter chips aria-labels)
+    const searchInput = page.locator('.taxpay-office-register__search input[type="search"]').first();
+    await searchInput.fill('2025');
+    const activeFilters = page.locator('.taxpay-office-active-filters');
+    await expect(activeFilters).toBeVisible();
+    const filterA11y = await activeFilters.evaluate((el) => {
+      const chip = el.querySelector<HTMLButtonElement>('.taxpay-office-active-filters__chip');
+      return {
+        groupLabel: el.getAttribute('aria-label') ?? '',
+        chipLabel: chip?.getAttribute('aria-label') ?? '',
+      };
+    });
+    if (lang === 'bn') {
+      expect(filterA11y.groupLabel).not.toContain('Active table filters');
+      expect(filterA11y.chipLabel).not.toContain('Remove filter:');
+    } else {
+      expect(filterA11y.groupLabel).toBe('Active table filters');
+    }
+    await searchInput.fill('');
+
+    // Open transaction detail modal at short-height desktop (1280x500)
+    await firstRow.click();
+    const dialog = page.locator('.taxpay-modal[role="dialog"]').last();
+    await expect(dialog).toBeVisible();
+    const modalAudit = await dialog.evaluate(() => {
+      const title = document.querySelector<HTMLElement>('.taxpay-modal__title');
+      const header = document.querySelector<HTMLElement>('.taxpay-modal__header');
+      const body = document.querySelector<HTMLElement>('.taxpay-modal__body');
+      const closeBtn = document.querySelector<HTMLButtonElement>('.taxpay-modal__close');
+      const dialogEl = document.querySelector<HTMLElement>('.taxpay-modal[role="dialog"]');
+      if (!title || !header || !body || !closeBtn || !dialogEl) {
+        throw new Error('Missing modal chrome elements');
+      }
+      const titleCs = getComputedStyle(title);
+      const bodyCs = getComputedStyle(body);
+      const closeRect = closeBtn.getBoundingClientRect();
+      const dialogRect = dialogEl.getBoundingClientRect();
+      return {
+        titleFont: titleCs.fontFamily.toLowerCase(),
+        titleWeight: Number(titleCs.fontWeight),
+        closeWidth: Math.round(closeRect.width),
+        closeHeight: Math.round(closeRect.height),
+        closeLabel: closeBtn.getAttribute('aria-label') ?? '',
+        dialogBottom: Math.round(dialogRect.bottom),
+        viewportHeight: window.innerHeight,
+        bodyOverflowY: bodyCs.overflowY,
+      };
+    });
+    expect(modalAudit.titleFont, `Modal title must not use legacy Manrope (${lang})`).not.toContain('manrope');
+    expect(modalAudit.titleWeight, `Modal title weight <= 700 (${lang})`).toBeLessThanOrEqual(700);
+    expect(modalAudit.closeWidth, `Close button >= 44px wide`).toBeGreaterThanOrEqual(44);
+    expect(modalAudit.closeHeight, `Close button >= 44px tall`).toBeGreaterThanOrEqual(44);
+    expect(modalAudit.dialogBottom, `Short-height desktop modal fits within 500px viewport`).toBeLessThanOrEqual(modalAudit.viewportHeight + 1);
+    expect(['auto', 'scroll']).toContain(modalAudit.bodyOverflowY);
+    if (lang === 'bn') {
+      expect(modalAudit.closeLabel, 'BN modal close label must be localized').not.toMatch(/close/i);
+    }
+
+    // Resize to short-height mobile (375x500) while modal is open
+    await page.setViewportSize({ width: 375, height: 500 });
+    const mobileModalFit = await dialog.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const closeBtn = el.querySelector<HTMLElement>('.taxpay-modal__close');
+      const closeRect = closeBtn?.getBoundingClientRect();
+      return {
+        dialogBottom: Math.round(rect.bottom),
+        dialogTop: Math.round(rect.top),
+        closeVisible: Boolean(closeRect && closeRect.top >= 0 && closeRect.bottom <= window.innerHeight),
+        docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        vh: window.innerHeight,
+      };
+    });
+    expect(mobileModalFit.dialogBottom).toBeLessThanOrEqual(mobileModalFit.vh + 1);
+    expect(mobileModalFit.dialogTop).toBeGreaterThanOrEqual(-1);
+    expect(mobileModalFit.closeVisible).toBe(true);
+    expect(mobileModalFit.docOverflow).toBeLessThanOrEqual(2);
+
+    // Escape closes modal cleanly
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  }
+});
+

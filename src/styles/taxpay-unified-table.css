@@ -1384,7 +1384,7 @@ table.taxpay-unified-table {
   --register-muted:var(--taxpay-table-muted,#5f6b7a);
   --register-heading:var(--taxpay-table-heading,#f3f5f8);
   --register-heading-text:var(--taxpay-table-heading-text,#334155);
-  --taxpay-table-row-height:64px;
+  --taxpay-table-row-height:76px;
   width:100%;max-width:100%;min-width:0;
   padding:0!important;margin-inline:0;
   background:var(--taxpay-table-surface,#fff);

@@ -41,14 +41,15 @@ export function TaxPayTableFilterToggle({expanded,onToggle,label}:{
   </button>;
 }
 export type TaxPayActiveFilter = {key:string;label:string;onRemove:()=>void};
-export function TaxPayActiveFilterChips({filters,clearLabel,onClear}:{
-  filters:readonly TaxPayActiveFilter[];clearLabel:string;onClear:()=>void;
+export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en'}:{
+  filters:readonly TaxPayActiveFilter[];clearLabel:string;onClear:()=>void;language?:'en'|'bn';
 }) {
   if(!filters.length)return null;
-  return <div className="taxpay-office-active-filters" aria-label="Active table filters">
+  const bn=language==='bn';
+  return <div className="taxpay-office-active-filters" aria-label={bn?'সক্রিয় টেবিল ফিল্টার':'Active table filters'}>
     <div className="taxpay-office-active-filters__chips">{filters.map(filter=>
       <button type="button" key={filter.key} className="taxpay-office-active-filters__chip"
-        aria-label={'Remove filter: '+filter.label} onClick={filter.onRemove}>
+        aria-label={(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label} onClick={filter.onRemove}>
         <span>{filter.label}</span><X size={13} aria-hidden="true"/>
       </button>
     )}</div>
@@ -62,14 +63,18 @@ export function TaxPayActiveFilterChips({filters,clearLabel,onClear}:{
  */
 export function TaxPayOfficeRegisterToolbar({
   title,description,count,total,countLabel,searchValue,searchLabel,searchPlaceholder,
-  onSearchChange,filtersOpen,onToggleFilters,filterLabel,actions,id,testId
+  onSearchChange,filtersOpen,onToggleFilters,filterLabel,actions,id,testId,language='en'
 }:{
   title:string;description?:string;count:number;total?:number;countLabel:string;
   searchValue?:string;searchLabel?:string;searchPlaceholder?:string;
   onSearchChange?:(value:string)=>void;
   filtersOpen?:boolean;onToggleFilters?:()=>void;filterLabel?:string;
-  actions?:ReactNode;id?:string;testId?:string;
+  actions?:ReactNode;id?:string;testId?:string;language?:'en'|'bn';
 }){
+  const bn=language==='bn';
+  const defaultSearch=bn?'খুঁজুন':'Search';
+  const defaultPlaceholder=bn?'খুঁজুন…':'Search…';
+  const defaultFilter=bn?'ফিল্টার':'Filter';
   return <header className="taxpay-office-register__toolbar" data-testid={testId??"taxpay-office-register-toolbar"}>
     <div className="taxpay-office-register__identity">
       <div>
@@ -81,17 +86,17 @@ export function TaxPayOfficeRegisterToolbar({
       </span>
     </div>
     <div className="taxpay-office-register__actions">
-      {onSearchChange&&<label className="taxpay-office-register__search" title={searchLabel??'Search'}>
-        <span className="taxpay-office-register__search-label">{searchLabel??'Search'}</span>
-        <span className="taxpay-record-toolbar__search" title={searchPlaceholder??searchLabel??'Search'}>
+      {onSearchChange&&<label className="taxpay-office-register__search" title={searchLabel??defaultSearch}>
+        <span className="taxpay-office-register__search-label">{searchLabel??defaultSearch}</span>
+        <span className="taxpay-record-toolbar__search" title={searchPlaceholder??searchLabel??defaultSearch}>
           <Search size={16} aria-hidden="true"/>
           <input type="search" value={searchValue??''} onChange={event=>onSearchChange(event.target.value)}
-            aria-label={searchLabel??'Search'} title={searchPlaceholder??searchLabel??'Search'}
-            placeholder={searchPlaceholder??'Search…'}/>
+            aria-label={searchLabel??defaultSearch} title={searchPlaceholder??searchLabel??defaultSearch}
+            placeholder={searchPlaceholder??defaultPlaceholder}/>
         </span>
       </label>}
       {onToggleFilters&&<TaxPayTableFilterToggle expanded={Boolean(filtersOpen)}
-        onToggle={onToggleFilters} label={filterLabel??'Filter'}/>}
+        onToggle={onToggleFilters} label={filterLabel??defaultFilter}/>}
       {actions}
     </div>
   </header>;
@@ -160,23 +165,29 @@ export type TaxPayTablePaginationProps = {
   pageSizes?: readonly number[];
   onPerPageChange?: (perPage:number)=>void;
   rowsPerPageLabel?: string;
-  labels?: {previous:string;next:string;showing:string;of:string;records:string;page:string};
+  language?: 'en' | 'bn';
+  labels?: {previous:string;next:string;showing:string;of:string;records:string;page:string;navigation?:string};
 };
-export function TaxPayTablePagination({page,perPage,total,onPageChange,labels,alwaysShow=false,pageSizes,onPerPageChange,rowsPerPageLabel='Rows per page'}:TaxPayTablePaginationProps) {
+export function TaxPayTablePagination({page,perPage,total,onPageChange,labels,alwaysShow=false,pageSizes,onPerPageChange,rowsPerPageLabel,language}:TaxPayTablePaginationProps) {
   if(!Number.isFinite(perPage)||perPage<=0||!Number.isFinite(total)||total<0||(!alwaysShow&&total<=perPage))return null;
   const pages=Math.max(1,Math.ceil(total/perPage));
   const current=Math.max(1,Math.min(pages,Math.trunc(page)||1));
   const from=total===0?0:(current-1)*perPage+1;
   const to=Math.min(current*perPage,total);
-  const text={previous:'Previous',next:'Next',showing:'Showing',of:'of',records:'records',page:'Page',...labels};
+  const inferredBn=language==='bn'||(language===undefined&&Boolean(labels?.page&&/[\u0980-\u09FF]/.test(labels.page)));
+  const resolvedRowsPerPage=rowsPerPageLabel??(inferredBn?'প্রতি পৃষ্ঠায় সারি':'Rows per page');
+  const text=inferredBn
+    ? {previous:'আগের',next:'পরের',showing:'দেখানো হচ্ছে',of:'মোট',records:'রেকর্ড',page:'পৃষ্ঠা',navigation:'পৃষ্ঠা নেভিগেশন',...labels}
+    : {previous:'Previous',next:'Next',showing:'Showing',of:'of',records:'records',page:'Page',navigation:'Page navigation',...labels};
+  const navLabel=labels?.navigation??(inferredBn?'পৃষ্ঠা নেভিগেশন':`${text.page} navigation`);
   const first=Math.max(1,Math.min(current-2,pages-4));
   const last=Math.min(pages,first+4);
-  return <nav className="taxpay-table-pagination" aria-label={text.page+' navigation'}>
+  return <nav className="taxpay-table-pagination" aria-label={navLabel}>
     <span className="taxpay-table-pagination__info" role="status" aria-live="polite">
       {text.showing} {from}–{to} {text.of} {total} {text.records}
     </span>
     <div className="taxpay-table-pagination__controls flex-wrap">
-      {pageSizes?.length&&onPerPageChange?<label className="inline-flex items-center gap-2 text-sm text-taxpay-muted">{rowsPerPageLabel}
+      {pageSizes?.length&&onPerPageChange?<label className="inline-flex items-center gap-2 text-sm text-taxpay-muted">{resolvedRowsPerPage}
         <select value={perPage} onChange={event=>{const size=Number(event.target.value);if(pageSizes.includes(size))onPerPageChange(size);}} className="min-h-10 rounded-lg border border-taxpay-border bg-white px-2 text-taxpay-text">
           {pageSizes.map(size=><option key={size} value={size}>{size}</option>)}
         </select>
@@ -285,14 +296,18 @@ type UnifiedDataProps<Row> = {
   error?: string;
   onRetry?: ()=>void;
   pagination?: TaxPayTablePaginationProps;
+  language?: 'en' | 'bn';
 };
 export function TaxPayDataGrid<Row>({
   rows,columns,getRowKey,variant,ariaLabel,className,testId,mobileTestId,
-  getRowClassName,isSelected,renderMobileCard,onViewRow,toolbar,emptyLabel,loading=false,error,onRetry,pagination
+  getRowClassName,isSelected,renderMobileCard,onViewRow,toolbar,emptyLabel,loading=false,error,onRetry,pagination,language='en'
 }:UnifiedDataProps<Row>){
+  const bn=language==='bn';
+  const loadingText=bn?'লোড হচ্ছে…':'Loading…';
+  const retryText=bn?'আবার চেষ্টা করুন':'Retry';
   if(variant==='ledger'||variant==='tabular') {
     const desktopTable = <TaxPayUnifiedTable aria-label={ariaLabel} data-testid={testId}
-      className={merge(variant==='ledger'?'taxpay-unified-table hidden min-w-[840px] w-full text-left text-xs md:table':'taxpay-unified-table hidden min-w-full w-full text-left text-sm md:table',className)}>
+      className={merge(variant==='ledger'?'taxpay-unified-table hidden min-w-[840px] w-full text-left text-sm md:table':'taxpay-unified-table hidden min-w-full w-full text-left text-sm md:table',className)}>
       <thead><tr>{columns.map(column=><th scope="col" key={column.key} data-column-key={column.key} className={merge('p-3',column.headerClassName)}>{column.headerContent??column.header}</th>)}</tr></thead>
       <tbody>{rows.map(row=><tr key={getRowKey(row)} className={getRowClassName?.(row)??'hover:bg-taxpay-light'}
         data-selected={isSelected?.(row)?'true':'false'}
@@ -312,8 +327,8 @@ export function TaxPayDataGrid<Row>({
     </TaxPayUnifiedTable>;
     return <>
       {toolbar&&<TaxPayRecordToolbar {...toolbar}/>}
-      {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: Loading…</TaxPayTableState>:
-       error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>Retry</button>}</TaxPayTableState>:
+      {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: {loadingText}</TaxPayTableState>:
+       error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>{retryText}</button>}</TaxPayTableState>:
        rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:<>
       {variant==='tabular'?<TaxPayTableViewport className="hidden md:block" role="region" aria-label={ariaLabel} tabIndex={0}>{desktopTable}</TaxPayTableViewport>:desktopTable}
     <ul className="taxpay-mobile-table-cards grid gap-2 p-3 md:hidden" data-testid={mobileTestId} aria-label={ariaLabel} role={!renderMobileCard&&onViewRow?'group':undefined}>
@@ -340,13 +355,13 @@ export function TaxPayDataGrid<Row>({
       </li>)}
     </ul>
     </>}
-    {!loading&&!error&&pagination&&<TaxPayTablePagination {...pagination}/>}
+    {!loading&&!error&&pagination&&<TaxPayTablePagination language={language} {...pagination}/>}
   </>;
   }
   return <>
     {toolbar&&<TaxPayRecordToolbar {...toolbar}/>}
-    {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: Loading…</TaxPayTableState>:
-     error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>Retry</button>}</TaxPayTableState>:
+    {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: {loadingText}</TaxPayTableState>:
+     error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>{retryText}</button>}</TaxPayTableState>:
      rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:
     <TaxPayRecordList variant={variant} aria-label={ariaLabel} className={className}
       headers={columns.map(column=>column.header)} data-testid={testId}>
@@ -366,6 +381,6 @@ export function TaxPayDataGrid<Row>({
         </div>)}
       </li>)}
     </TaxPayRecordList>}
-    {!loading&&!error&&pagination&&<TaxPayTablePagination {...pagination}/>}
+    {!loading&&!error&&pagination&&<TaxPayTablePagination language={language} {...pagination}/>}
   </>;
 }

@@ -250,7 +250,7 @@
 .taxpayer-reference-secure section h2 {
   color: var(--color-taxpay-text);
   font-family: inherit;
-  font-weight: 750;
+  font-weight: 700;
 }
 .taxpayer-reference-secure :is(input:not([type="checkbox"]),select,textarea) {
   width: 100%;
@@ -489,23 +489,33 @@
 .taxpay-taxpayer-reference .taxpay-auth-add p,
 .taxpay-taxpayer-reference .taxpay-auth-empty p,
 .taxpay-taxpayer-reference .taxpay-auth-note {
-  color:var(--color-taxpay-muted);font-size:13px;line-height:1.65;
+  color:var(--color-taxpay-muted);font-size:14px;line-height:1.65;
 }
 .taxpay-taxpayer-reference .taxpay-auth-primary,
 .taxpay-taxpayer-reference .taxpay-auth-outline,
 .taxpay-taxpayer-reference .taxpay-auth-danger {
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
-  max-width:100%;padding:9px 15px;border-radius:9px;font-size:14px;font-weight:650;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  max-width:100%;padding:9px 15px;border-radius:8px;font-size:14px;font-weight:600;
   line-height:1.4;overflow-wrap:anywhere;text-align:center;cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
 }
 .taxpay-taxpayer-reference .taxpay-auth-primary {
   border:1px solid var(--color-taxpay-primary);background:var(--color-taxpay-primary);color:white;
 }
+.taxpay-taxpayer-reference .taxpay-auth-primary:hover:not(:disabled) {
+  border-color:var(--color-taxpay-dark);background:var(--color-taxpay-dark);
+}
 .taxpay-taxpayer-reference .taxpay-auth-outline {
   border:1px solid var(--color-taxpay-border);background:var(--color-taxpay-surface);color:var(--color-taxpay-primary);
 }
+.taxpay-taxpayer-reference .taxpay-auth-outline:hover:not(:disabled) {
+  background:var(--color-taxpay-light);border-color:var(--color-taxpay-primary);
+}
 .taxpay-taxpayer-reference .taxpay-auth-danger {
-  border:1px solid #ba3643;background:white;color:#a62834;
+  border:1px solid #b91c1c;background:white;color:#b91c1c;
+}
+.taxpay-taxpayer-reference .taxpay-auth-danger:hover:not(:disabled) {
+  background:#fef2f2;
 }
 .taxpay-taxpayer-reference .taxpay-auth-primary:disabled,
 .taxpay-taxpayer-reference .taxpay-auth-outline:disabled,
@@ -514,18 +524,18 @@
   display:grid;gap:8px;min-width:0;margin-top:18px;padding:16px;border:1px solid var(--color-taxpay-border);
   border-radius:12px;background:var(--color-taxpay-background);
 }
-.taxpay-taxpayer-reference .taxpay-auth-add label { font-size:14px;font-weight:650; }
+.taxpay-taxpayer-reference .taxpay-auth-add label { font-size:14px;font-weight:600; }
 .taxpay-taxpayer-reference .taxpay-auth-add__footer {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 .taxpay-taxpayer-reference .taxpay-auth-add__footer > p {flex:1 1 260px;min-width:0;}
 .taxpay-taxpayer-reference .taxpay-auth-add__footer > button {flex:none;}
 .taxpay-taxpayer-reference .taxpay-auth-inline { display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0; }
 .taxpay-taxpayer-reference .taxpay-auth-inline input {
   flex:1 1 180px;width:auto;min-width:0;max-width:100%;min-height:44px;border:1px solid var(--color-taxpay-border);
-  border-radius:9px;padding:10px 12px;font:inherit;color:var(--color-taxpay-text);background:white;
+  border-radius:8px;padding:10px 12px;font:inherit;color:var(--color-taxpay-text);background:white;
 }
 .taxpay-taxpayer-reference .taxpay-auth-feedback {
-  margin-top:16px;padding:11px 14px;border:1px solid #bfd4e9;border-radius:9px;
-  background:#eef5fc;color:var(--color-taxpay-dark);font-size:13px;
+  margin-top:16px;padding:11px 14px;border:1px solid #bfd4e9;border-radius:8px;
+  background:#eef5fc;color:var(--color-taxpay-dark);font-size:14px;
 }
 .taxpay-taxpayer-reference .taxpay-auth-feedback--error {
   border-color:#e2b8bd;background:#fff2f3;color:#a62834;
@@ -537,15 +547,15 @@
 }
 .taxpay-taxpayer-reference .taxpay-auth-person > div {min-width:0;}
 .taxpay-taxpayer-reference .taxpay-auth-person h3 {font-size:16px;font-weight:700;margin:0;color:var(--color-taxpay-text);}
-.taxpay-taxpayer-reference .taxpay-auth-person p {font-size:13px;color:var(--color-taxpay-muted);margin-top:4px;}
+.taxpay-taxpayer-reference .taxpay-auth-person p {font-size:14px;color:var(--color-taxpay-muted);margin-top:4px;}
 .taxpay-taxpayer-reference .taxpay-auth-tin {font-family:var(--font-numeric),monospace;letter-spacing:.02em;}
 .taxpay-taxpayer-reference .taxpay-auth-status {
-  flex:none;white-space:nowrap;padding:4px 9px;border:1px solid var(--color-taxpay-border);
-  border-radius:99px;background:var(--color-taxpay-background);color:var(--color-taxpay-muted);font-size:12px;font-weight:650;
+  flex:none;white-space:nowrap;padding:4px 10px;border:1px solid var(--color-taxpay-border);
+  border-radius:8px;background:var(--color-taxpay-background);color:var(--color-taxpay-muted);font-size:14px;font-weight:600;
 }
 .taxpay-taxpayer-reference .taxpay-auth-status--active {background:#eaf2fc;border-color:#b8d1ed;color:#164a80;}
 .taxpay-taxpayer-reference .taxpay-auth-status--pending {background:#fff5dc;border-color:#edd391;color:#7b5613;}
-.taxpay-taxpayer-reference .taxpay-auth-expiry {display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--color-taxpay-muted);}
+.taxpay-taxpayer-reference .taxpay-auth-expiry {display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;color:var(--color-taxpay-muted);}
 .taxpay-taxpayer-reference .taxpay-auth-note {margin-top:10px;}
 .taxpay-taxpayer-reference .taxpay-auth-approval,
 .taxpay-taxpayer-reference .taxpay-auth-confirm {
@@ -1242,11 +1252,12 @@
 }
 .taxpayer-reference-pay-option:focus-visible { outline-color:var(--color-taxpay-primary); }
 
-/* Phase 8: the logged-in taxpayer workspace uses the full available area.
-   Only the main page's content is constrained; the sidebar, bottom dock,
-   guest routes, transaction wizards and overlays retain their own layouts. */
+/* Unified signed-in taxpayer workspace width across all equivalent pages
+   (authenticated and preview): uses full available area up to 1400px, and
+   centers cleanly at 1300px above 1400px. Rail, guest routes, login gate,
+   payment wizards, and modal dialogs retain their own layouts. */
 @media (min-width: 901px) {
-  .taxpay-citizen-shell.taxpay-taxpayer-reference.taxpay-authenticated-content:not(.taxpay-taxpayer-flow) > main#main-content > * {
+  .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main#main-content > :not(.citizen-account-gate) {
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -1256,12 +1267,12 @@
 
 /* Cap the centered content at 1300px only above 1400px viewport width. */
 @media (min-width: 1401px) {
-  .taxpay-citizen-shell.taxpay-taxpayer-reference.taxpay-authenticated-content:not(.taxpay-taxpayer-flow) > main#main-content > * {
+  .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main#main-content > :not(.citizen-account-gate) {
     max-width: 1300px;
   }
 
-  /* Existing 1150px account wrappers should not reintroduce dead space. */
-  .taxpay-citizen-shell.taxpay-taxpayer-reference.taxpay-authenticated-content:not(.taxpay-taxpayer-flow) :is(.taxpayer-reference-secure, .taxpayer-account-center) {
+  /* Existing 1150px account wrappers align to the same 1300px workspace edge. */
+  .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) :is(.taxpayer-reference-secure, .taxpayer-account-center) {
     width: 100%;
     max-width: 1300px;
     min-width: 0;

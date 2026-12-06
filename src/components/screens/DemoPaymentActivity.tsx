@@ -308,7 +308,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     finally{setSaving(false);}
   },[id,lines,nonce,saving,language,privateMode,previewMode,parentCategory]);
 
-  if(authLoading)return <main className="mx-auto max-w-5xl p-6"><p role="status">Checking protected account…</p></main>;
+  if(authLoading)return <main className="mx-auto max-w-5xl p-6"><p role="status">{txt('Checking protected account…','সুরক্ষিত অ্যাকাউন্ট যাচাই হচ্ছে…')}</p></main>;
   // Anonymous simulator RPCs were revoked. Fail closed with an explicit sign-in
   // journey, rather than attempting a permanently rejected public transaction.
   if(!authenticatedUser&&!previewMode)return <main className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
@@ -317,9 +317,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Login','লগইন')}</button>
   </main>;
   if(privateMode&&!id)return <main className="mx-auto max-w-5xl space-y-3 p-6">
-    <h1 className="text-xl font-semibold text-taxpay-text">Protected payment account</h1>
-    <p role="status">{bindingError||'Checking your verified account assignment…'}</p>
-    <p className="text-sm text-taxpay-muted">Ask your account administrator to assign a taxpayer profile.</p>
+    <h1 className="text-xl font-semibold text-taxpay-text">{txt('Protected payment account','সুরক্ষিত পেমেন্ট অ্যাকাউন্ট')}</h1>
+    <p role="status">{bindingError||txt('Checking your verified account assignment…','আপনার যাচাইকৃত অ্যাকাউন্ট নির্ধারণ পরীক্ষা করা হচ্ছে…')}</p>
+    <p className="text-sm text-taxpay-muted">{txt('Ask your account administrator to assign a taxpayer profile.','একটি করদাতা প্রোফাইল নির্ধারণের জন্য আপনার অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।')}</p>
   </main>;
   const availableRecordYears=recordedTransactionYears(rows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)));
   const needle=recordQuery.trim().toLocaleLowerCase();
@@ -477,7 +477,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
             {PAYMENT_TAG_GROUPS.map(group=><option key={group} value={group}>{paymentTagGroupLabels[group][language]}</option>)}
           </select></label>
       </TaxPayOfficeRegisterFilters>
-      <TaxPayActiveFilterChips clearLabel={txt('Clear filters','ফিল্টার মুছুন')}
+      <TaxPayActiveFilterChips language={language} clearLabel={txt('Clear filters','ফিল্টার মুছুন')}
         onClear={()=>{setRecordQuery('');setRecordYear('all');setRecordTag('all');setRecordBeneficiary('all');}}
         filters={[
           ...(recordQuery.trim()?[{key:'search',label:txt('Search: ','অনুসন্ধান: ')+maskTransactionName(recordQuery.trim()),onRemove:()=>setRecordQuery('')}]:[]),
