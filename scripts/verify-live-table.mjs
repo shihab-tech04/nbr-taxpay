@@ -16,13 +16,17 @@ if(base.protocol!=='https:'||base.hostname!=='shihab-tech04.github.io'||!base.pa
 const url=(action)=>{const target=new URL(base);target.searchParams.set('action',action);return target.toString();};
 await mkdir('test-results',{recursive:true});
 const browser=await chromium.launch({headless:true});
-// Isolate only the unrelated modal overlay for this transaction table regression.
-// The dedicated live recipient smoke uses the real unread feed with no interception.
+// Isolate only the unrelated received-payment feed for this payer-table regression.
+// The dedicated live recipient smoke uses the real feed with no interception.
+// Both list contracts are supported; never stub the owner's payment/history reads.
 async function isolateTableOverlay(page){
  await page.route('**/functions/v1/taxpay-guest-beneficiaries',async route=>{
   const request=route.request();
   let input;try{input=request.method()==='POST'?request.postDataJSON():null;}catch{}
-  if(input?.action==='received-notices-unread')return route.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset,limit:input.limit,hasMore:false}}});
+  if(['received-notices-unread','received-notices-list','received-notice-state-list'].includes(input?.action)){
+   return route.fulfill({json:{success:true,data:{items:[],total:0,offset:input.offset??0,limit:input.limit??100,hasMore:false}}});
+  }
+  if(/^received-notice(?:s|-state)-/.test(input?.action??''))throw Error('Unexpected notice mutation in read-only table verification');
   return route.fallback();
  });
 }
@@ -59,14 +63,31 @@ try{
     if(r.request().method()!=='GET'||!r.ok()||!new URL(r.url()).pathname.includes('/demo-story1-taxpay/payments/'))return;
     try{const payload=await r.json();if(payload.success===true&&payload.data?.id)details.set(payload.data.id,payload);}catch{}
   });
+  const user1HistoryErrors=[];
+  page.on('pageerror',error=>user1HistoryErrors.push({name:error.name,categoryLabelRead:/reading ['"](?:en|bn)['"]/.test(error.message)}));
   const ownerList=page.waitForResponse(r=>{
     const u=new URL(r.url());
     return u.pathname.endsWith('/demo-story1-taxpay/payments')&&u.searchParams.get('page')==='1'&&r.request().method()==='GET';
   },{timeout:45000});
+  ownerList.catch(()=>{});
   await page.goto(url('history'),{waitUntil:'domcontentloaded',timeout:45000});
-  const panel=page.locator('.taxpayer-transaction-panel');
-  const assessmentYear=page.getByRole('combobox',{name:'Assessment year'});
-  await expect(assessmentYear).toHaveValue('all');
+  const workspace=page.getByTestId('user1-synthetic-workspace');
+  const panel=workspace.locator('.taxpayer-transaction-panel');
+  const assessmentYear=workspace.getByRole('combobox',{name:'Assessment year'});
+  try{
+    await expect(page).toHaveURL(/action=history/,{timeout:30000});
+    await expect(workspace).toHaveAttribute('data-taxpay-register-page','true',{timeout:30000});
+    await expect(panel).toBeVisible({timeout:30000});
+    await expect(assessmentYear).toHaveValue('all',{timeout:30000});
+  }catch(error){
+    const state=await page.evaluate(()=>({route:new URL(location.href).searchParams.get('action'),lang:document.documentElement.lang,
+      workspace:!!document.querySelector('[data-testid="user1-synthetic-workspace"]'),
+      register:!!document.querySelector('.taxpayer-transaction-panel'),
+      recovery:!!document.querySelector('[data-testid="history-route-recovery"]'),
+      dialogs:document.querySelectorAll('[role="dialog"]').length}));
+    console.error('User1 redacted History readiness '+JSON.stringify({state,historyErrors:user1HistoryErrors}));
+    throw error;
+  }
   const response=await ownerList;
   if(!response.ok())throw Error('Published owner payment list unavailable');
   const ownerPayments=await response.json();
@@ -110,7 +131,7 @@ try{
     await page.screenshot({path:'test-results/live-table-desktop.png',fullPage:true});
     // This is the user's actual Activity → Details entry, not a fixture-only URL.
     // PR preflight is against the previous published build; check the new layout after deployment.
-    if(process.env.GITHUB_EVENT_NAME!=='pull_request'){
+    if(process.env.GITHUB_EVENT_NAME!=='pull_request'||process.env.TAXPAY_VERIFY_CURRENT_RELEASE==='true'){
       await first.focus();
       await first.press('Enter');
       const detail=page.locator('.taxpayer-transaction-detail');

@@ -104,6 +104,12 @@ jobs:
           key: taxpay-pw-shell-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-v1
       - name: Install Chromium for public-preview checks
         run: npx playwright install chromium --only-shell
+      - name: Verify the existing published owner table before release-gate repair
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'fix/ws06-live-table-')
+        env:
+          TAXPAY_LIVE_URL: https://shihab-tech04.github.io/nbr-taxpay/
+          TAXPAY_VERIFY_CURRENT_RELEASE: 'true'
+        run: node scripts/verify-live-table.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
       - name: Verify connected recipient state and certificate contracts before enabling rollout
