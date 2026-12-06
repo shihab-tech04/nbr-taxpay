@@ -103,7 +103,7 @@ try {
           await expect(page.getByRole('heading',{name:/Payment relationships|পেমেন্টের সম্পর্ক/})).toBeVisible();
         }
         await expect(workspace.getByText(/DEMO-PAY-|DEMO-ETDS-|DEMO-REFUND-/)).toHaveCount(0);
-        await expect(page.getByRole('heading',{name:/My Tax Journey|আমার কর যাত্রা/})).toBeVisible();
+        await expect(workspace.getByRole('heading',{name:/^(My tax journey|আমার কর যাত্রা)$/})).toBeVisible();
         const yearSelect=page.getByRole('combobox',{name:/Assessment year|করবর্ষ/});
         await yearSelect.selectOption('2025-2026');
         await expect(yearSelect).toHaveValue('2025-2026');
