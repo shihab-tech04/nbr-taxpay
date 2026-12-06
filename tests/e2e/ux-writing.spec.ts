@@ -136,7 +136,11 @@ test('portaled SearchableSelect options, ledger filters and legal tooltips maint
   const options=portalPopup.getByRole('option');
   await expect(options.first()).toBeVisible();
   const listItems=portalPopup.locator('li');
-  await expect(listItems).toHaveCount(await options.count());
+  const optionItems=portalPopup.locator('li[role="option"]');
+  const presentationItems=portalPopup.locator('li[role="presentation"]');
+  await expect(optionItems).toHaveCount(await options.count());
+  await expect(portalPopup.locator('li:not([role="option"]):not([role="presentation"])')).toHaveCount(0);
+  await expect(listItems).toHaveCount(await options.count()+await presentationItems.count());
   const minPortalFont=await listItems.evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
   expect(minPortalFont).toBeGreaterThanOrEqual(14);
 
