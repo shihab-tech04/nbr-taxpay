@@ -309,19 +309,19 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     finally{setSaving(false);}
   },[id,lines,nonce,saving,language,privateMode,previewMode,parentCategory]);
 
-  if(authLoading)return <main className="mx-auto max-w-5xl p-6"><p role="status">{txt('Checking protected account…','সুরক্ষিত অ্যাকাউন্ট যাচাই হচ্ছে…')}</p></main>;
+  if(authLoading)return <div className="mx-auto max-w-5xl p-6"><p role="status">{txt('Checking protected account…','সুরক্ষিত অ্যাকাউন্ট যাচাই হচ্ছে…')}</p></div>;
   // Anonymous simulator RPCs were revoked. Fail closed with an explicit sign-in
   // journey, rather than attempting a permanently rejected public transaction.
-  if(!authenticatedUser&&!previewMode)return <main className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
+  if(!authenticatedUser&&!previewMode)return <div className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
     <h1 className="text-2xl font-bold text-taxpay-text">{txt('Login to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}</h1>
     <p className="text-sm text-taxpay-muted">{txt('Login with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
     <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Login','লগইন')}</button>
-  </main>;
-  if(privateMode&&!id)return <main className="mx-auto max-w-5xl space-y-3 p-6">
+  </div>;
+  if(privateMode&&!id)return <div className="mx-auto max-w-5xl space-y-3 p-6">
     <h1 className="text-xl font-semibold text-taxpay-text">{txt('Protected payment account','সুরক্ষিত পেমেন্ট অ্যাকাউন্ট')}</h1>
     <p role="status">{bindingError||txt('Checking your verified account assignment…','আপনার যাচাইকৃত অ্যাকাউন্ট নির্ধারণ পরীক্ষা করা হচ্ছে…')}</p>
     <p className="text-sm text-taxpay-muted">{txt('Ask your account administrator to assign a taxpayer profile.','একটি করদাতা প্রোফাইল নির্ধারণের জন্য আপনার অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।')}</p>
-  </main>;
+  </div>;
   const scopedRows=rows.map(tx=>{
     if(view!=='beneficiary'||!id||tx.payer===id)return tx;
     const own=tx.allocations.filter(a=>a.beneficiary===id);
@@ -348,7 +348,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       assessmentYear:transactionYearLabel(a.assessmentYear,language),amountMinor:a.amountMinor}))
   });
   if(!id)return null;
-  return <main data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-5 pb-12" lang={language}>
+  return <div data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-5 pb-12" lang={language}>
     <TaxpayerPageHeading title={txt('Payments and transaction history','পেমেন্ট ও লেনদেনের ইতিহাস')}
       description={`${txt('User ID','ইউজার আইডি')}: ${id}`} />
     {activityTabs && <TaxpayerActivityTabs />}
@@ -541,5 +541,5 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         </button>
       </div>
     </TaxPayModal>}
-  </main>;
+  </div>;
 };

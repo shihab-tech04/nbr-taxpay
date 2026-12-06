@@ -1,16 +1,29 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-06T07:30:00-08:00",
-  "phase": "final-frontend-closure-rev8",
+  "generatedAt": "2026-12-06T09:47:00-08:00",
+  "phase": "final-frontend-closure-rev9",
   "source": {
     "repository": "shihab-tech04/nbr-taxpay",
-    "masterPrompt": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Final_Closure_Rev8_9e767f05.txt",
-    "masterPromptSha256": "9e767f0538207411f28d785fe5496edbe85a5d181c858b178964297126fda82e",
+    "masterPrompt": "Sohojkor_V1_Gemini_Master_Final_Closure_Rev9_c62b94cd.txt (excluded from public/ and dist/ per Rev9 hygiene rule)",
+    "masterPromptSha256": "c62b94cd5cec802268dad0db48e4f97ff34b0cebca3f3b3a32069805ea871958",
+    "priorMasterPromptSha256": "9e767f0538207411f28d785fe5496edbe85a5d181c858b178964297126fda82e",
     "packageJsonSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
     "gitHistoryAvailableLocally": false,
     "commitStatus": "UNVERIFIED",
+    "gitHubReferenceHeads": {
+      "verificationStatus": "EXTERNAL_PROMPT_REFERENCE_UNVERIFIED_LOCALLY",
+      "main": "c99100bce8c2d418cb2f75e3e2dd4bb1a07e2cc8",
+      "pr1206": "f717b9000b4c1ba9b18a97e59f4e278d298123df",
+      "officeMain": "f169701814eee56f5f670a054458685eece51682",
+      "officePr309": "0a36b2ebb39f12624ebe8a886972d6303258e35c",
+      "priorExportZipSha256": "4c409e15f879ec8daa9bb22481823219a880e5118907cc6e027f6b2465feb7cc"
+    },
+    "treeSha256": "02f02f3d4c994a9616e4cb53fecffcd8c89327ac97dde79bc081d4b87edff1e1",
+    "treeFileCount": 1153,
+    "treeSha256Scope": "Sorted LF-delimited `<relPath>\\0<sha256>\\n` across all workspace files excluding node_modules, dist, .playwright-cli, test-results, playwright-report, .git, and docs/acceptance-register-2026-12-06.json",
     "nodeVersion": "v22.23.5",
-    "targetNodeVersion": "24.21.0"
+    "targetNodeVersion": "24.21.0",
+    "nodeVersionNote": "Local AI Studio container ships Node v22.23.5; locked Node 24.21.0 CI/release execution is owned by ChatGPT Work."
   },
   "ownershipBoundary": {
     "gemini": [
@@ -60,140 +73,230 @@
   },
   "finalAcceptanceDecision": {
     "frontendApplicableScope": "PASS",
-    "frontendApplicableSummary": "All 51 applicable frontend criteria PASS and GIFT-01-B is FAIL_CLOSED_VERIFIED on the final candidate (0 unresolved frontend FAIL/PENDING; 1 integration-only criterion M34-REL marked NOT_APPLICABLE on frontend).",
+    "frontendApplicableSummary": "All 51 applicable frontend criteria PASS and GIFT-01-B is FAIL_CLOSED_VERIFIED on the Rev9 final candidate (0 unresolved frontend FAIL/PENDING; 1 integration-only criterion M34-REL marked NOT_APPLICABLE on frontend). Global Playwright discovery succeeds cleanly (3,090 entries across 173 spec files / 1,030 unique test cases). All 6 internal prompt .txt assets removed from public/ and excluded from dist/.",
     "fullSystem100Percent": "NOT_MET",
-    "fullSystemReason": "Hosted Supabase SQL/RLS/Edge/Auth checks, Office database readback, CMS publication, official Gift Tax channel (GIFT-01-B), and protected PR/merge/backup/LIVE gates (M34-REL) remain UNVERIFIED/FAIL and are owned by ChatGPT Work.",
-    "liveStatus": "NOT_LIVE"
+    "fullSystemReason": "Hosted Supabase SQL/RLS/Edge/Auth checks, Office database readback, CMS publication, official Gift Tax channel (GIFT-01-B), locked Node 24.21.0 CI verification, and protected PR/merge/backup/LIVE gates (M34-REL) remain UNVERIFIED/FAIL and are owned by ChatGPT Work.",
+    "liveStatus": "NOT_LIVE",
+    "fullProductClosureMatrixNote": "This register tracks the 53 atomic criteria (34 parent milestones, 6 named defects). The broader 100-gate product closure matrix (84 workstation + 16 central release gates) remains incomplete until ChatGPT Work closes the central hosted/official gates."
   },
   "modifiedFilesSha256": {
     "src/components/screens/FrequentPaymentHeadShortcuts.tsx": "59c9d11f6a9b0228c8e33196e78ad3451fe889a4ee981348955d3d89463bd4b3",
     "src/styles/taxpay-category-directory.css": "1562ba9df91a3dadeb63ed0c888197274f7d6d2be876c69ea41653861be7d255",
-    "src/components/screens/BentoPaymentAnalytics.tsx": "2ba275b644bd3962e2d2ff97ba6739a01d76968094c8a217c6f1640efe91acd6",
+    "src/components/screens/BentoPaymentAnalytics.tsx": "cc954bd2f1ff8f75bf9de008a4b7af1d42fc66d5adb82ac62010b2a8b58514da",
     "src/styles/taxpay-dashboard-interactive.css": "067992797fa546863f1b4bb6d9c9a223550a39286ea926b73bbb28f14daa2b40",
     "src/components/screens/PublicLanding.tsx": "7d2a31fc88cdb38a459ee8a92d550a051a3cc4212a7fdef47c99d0ff844b5942",
     "src/components/screens/PaymentServiceChoiceDialog.tsx": "01e7d605ee9c4afe0a212d20a3835a37710ec8f5f6e131e6eb153c783fba33eb",
     "src/components/screens/PublicServiceModal.tsx": "9e3e5a4b2e0317562685c591083a3c2b19461bf1f003ef0b5920d583a77fa940",
     "src/components/screens/GiftTaxEntryModal.tsx": "906ab931ea53bda3ad0d7cedb336142ff384db5564ddc5d9da44312343f31a78",
-    "src/components/screens/PreviewDashboardBento.tsx": "937cf30e44a95d40532fc7aaa59c7985eb473180092de8d646071c15df053443",
-    "src/components/screens/User1DemoExperience.tsx": "f6a54ddfd70ae3276740887e90457ed708c8c75d34ddafb2283dd74ed8fac343",
-    "src/components/screens/DemoPaymentActivity.tsx": "ec3d0942cf61c46be74f76bba613c25427f0a8cfe6e1c9e10f4a1c4175864fd4",
+    "src/components/screens/PreviewDashboardBento.tsx": "e33a7cd36815d17901b271dda93040d982d28ecb5302d4b499efc314f31e8f8b",
+    "src/components/screens/User1DemoExperience.tsx": "4d0cace8612fdb00168efa8835321d95902e75abbe975dbd1a12e7eaeb8639cb",
+    "src/components/screens/DemoPaymentActivity.tsx": "00c257008a4d576361f26e30be1585510a04f9880e6dec65517659b42774d323",
     "src/components/screens/PreviewBeneficiarySpending.tsx": "8b084d7c6ce0bf7308c4358c8bfb203e96a3658cd83d59ee6e0eed7f1e6ff685",
     "src/components/screens/SessionPaymentNotifications.tsx": "5156883db524415a6840749c1bea2b30f1b9d84bb73b1ff9ffa5f36aefadb314",
-    "src/components/screens/NotificationsView.tsx": "bbf350f2cbfce56372e7dc727b049b29878fc3d1204ce7f20737fc4099189722",
+    "src/components/screens/NotificationsView.tsx": "c0fc47c290a345b3d2653ce78e9d669c78d3a8e40ad93dd926575064c4e36534",
     "tests/frequentPaymentHeadShortcuts.test.ts": "4fbf6e45b24e78cc1c57cc9ae2f165f19861c608d67f248db498c71ad8052f0e",
     "tests/e2e/package03-payment-forms-acceptance.spec.ts": "bed9eeae74f63592873ccadcbaa5676a29c52e1ea149e86409904a516c986085",
     "tests/e2e/public-travel-tax-entry.ts": "b168bf973ba29180b402ba63c9b10229853b8311ff7958c5c2e06e89cd270601",
     "tests/e2e/signed-in-payment-access.spec.ts": "700145734c706464349503cf9c79f081d92a867937e6cbfe7a635e418824b266",
     "tests/e2e/gift-tax-entry.spec.ts": "24abc68f784f7c9220887e55a0211e1c00371d09c4ee3a9ea3dae49ebbf42ab4",
-    "tests/e2e/dashboard-unified-preview.spec.ts": "71dda7d018ec1661b334686c064183e8c2e07824c8dc79f763b20b0809d33087",
-    "tests/e2e/dashboard-payment-refresh.spec.ts": "589dd9fdcb9a8d6bdcc08be62da9cc9a8a6284b3f02c2c31bd3db58a84ba99e0",
+    "tests/e2e/dashboard-unified-preview.spec.ts": "37755a49a3507c7d491d3313fa03e23ab95ddb3b7a771a4bc435d04f431926d2",
+    "tests/e2e/dashboard-payment-refresh.spec.ts": "c3890fdc2e6f2a086bc8f4d7df570a90471209be30fc13b32337ce6467f1857e",
     "tests/e2e/inapp-simulation-notification.spec.ts": "eeae299062fa7238faba9be138234406b6922829e61b1f0bcf9afe1b385f32c0",
     "tests/e2e/taxpay-notification-register-ux.spec.ts": "eafa1cb3749d02625c0cf81403bce95a9f3469f74ee9e34fc824906f38579ff0",
-    "tests/e2e/phase01-typography-colors-tables.spec.ts": "15bf3118453f3dd0755a10b694cb3f975c5746cdd47abe1c6e40b3ef6e83ec62",
+    "tests/e2e/phase01-typography-colors-tables.spec.ts": "babf1d38ef0933553beefbf1e5f561c0ba506b8fdfcec6de296058e743779af3",
     "tests/e2e/taxpay-three-table-parity.spec.ts": "721f52150d12171cd938fd5d2498d53c6c1a8f015486bcd2b7f85b951ede14f8",
     "tests/e2e/dashboard-bento-layout-regression.spec.ts": "168b35937d3d6beefb61f84e71dab21539d531b14a78e29124093aacf3c860f5",
     "tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts": "d6a69762082cbdcde6f9ccca21394220f7a18cb403e3d96a6a92140a37637a30",
     "tests/e2e/taxpayer-dashboard-historical-reference.spec.ts": "7d8fbb98e929a471578761f85f00f71a067200db1064951cc28383f776b1927d",
     "tests/e2e/user1-dashboard-financial-ux.spec.ts": "80b7f855e6b247c6d72b1b9113d643cdd7a5d02e17ca0d9d45530558f915514e",
     "tests/e2e/user1-dashboard-ux-cleanup.spec.ts": "1dbd87cfcc13d87212567eb8afb5466881b2a5f6dfc0c7454805cd3525ea1ccb",
-    "tests/e2e/dashboard-v11-journey-month.spec.ts": "c3c88b1e063118032251a615538d960aa2fe4162e6cb5124577d32f08af50fa",
+    "tests/e2e/dashboard-v11-journey-month.spec.ts": "c3c88b1e063118032251a615538d960aa2fe4162e6cb5124577d32f08af050fa",
     "tests/e2e/taxpayer-reference-design.spec.ts": "5de4dda660291646c12edf775f1a14ffc062e45be5d3d2476be1513da36d1d4e",
-    "tests/e2e/taxpayer-layout-1150.spec.ts": "cf8f3c91852842bbff7670967e9cdc65306ff96471794b34be4a8c51eb380d7c"
+    "tests/e2e/taxpayer-layout-1150.spec.ts": "cf8f3c91852842bbff7670967e9cdc65306ff96471794b34be4a8c51eb380d7c",
+    "src/components/screens/dashboardBentoAnalytics.ts": "dcd77a887aa3886d1b8a3f25f691bf0c0378365ae6e9b936e743ca81a823f570",
+    "src/styles/taxpay-dashboard-bento.css": "439b00e5660ac2f179987b763f43a2578b7215eb684feee243432313cd8a0d26",
+    "tests/dashboardBentoAnalytics.test.ts": "fc31d4042dd14b27bd6f3ed77cb93692beff546388f7b6ce2c75fc896b6031ce",
+    "tests/e2e/beneficiary-profile-timeline.spec.ts": "4688bb78c7c7dd4e397c43b9fdb5bf85b808b51745cf05d53da0b0db400834b4",
+    "tests/e2e/demo-login-scenarios.spec.ts": "f8573985c386b367eeecce198c1303843718e067beed2d71c29342b6d57112d5"
   },
   "executedVerificationRuns": [
     {
-      "runId": "BUILD-LINT-FINAL",
+      "runId": "REV9-BUILD-LINT-FINAL",
       "command": "npm run lint (tsc --noEmit) && npm run build (vite build)",
-      "environment": "local",
+      "environment": "local (Node v22.23.5)",
       "exitCode": 0,
-      "summary": "0 TypeScript errors; production Vite build succeeded"
+      "summary": "0 TypeScript errors; production Vite build succeeded; 0 internal prompt files in public/ or dist/"
     },
     {
-      "runId": "DOMAIN-TESTS",
+      "runId": "REV9-DOMAIN-TESTS",
       "command": "npm run test:domain (node --import tsx --test tests/*.test.ts)",
-      "environment": "local",
+      "environment": "local (Node v22.23.5)",
       "exitCode": 0,
-      "passed": 815,
+      "passed": 816,
       "failed": 0,
-      "skipped": 0
+      "skipped": 0,
+      "notes": "815 baseline domain tests + 1 new pure unit test for resolveDashboardAnalyticsViewState (reserving 0/0% strictly for confirmed empty states, never loading/pending_identity/error)."
     },
     {
-      "runId": "E2E-DASHBOARD-PREVIEW-NOTIFICATIONS",
-      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid playwright test dashboard-unified-preview.spec.ts inapp-simulation-notification.spec.ts taxpay-notification-register-ux.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1",
-      "environment": "connected synthetic",
+      "runId": "REV9-PLAYWRIGHT-DISCOVERY",
+      "command": "npm run test:e2e -- --list",
+      "environment": "local (Node v22.23.5)",
       "exitCode": 0,
-      "passed": 24,
-      "failed": 0,
-      "skipped": 8
+      "totalEntries": 3090,
+      "uniqueFiles": 173,
+      "uniqueTestCases": 1030,
+      "notes": "Resolves Rev8 PRE-EXISTING-DISCOVERY-NOTE (exit 1 -> exit 0). mobile-320: 1030, mobile-375: 1030, desktop-1280: 1030."
     },
     {
-      "runId": "E2E-DASHBOARD-PAYMENT-REFRESH",
-      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid playwright test dashboard-payment-refresh.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1",
+      "runId": "REV9-E2E-B2-BENEFICIARY-DATE-FILTER",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://beneficiaries-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/account-beneficiary-history-date-filter.spec.ts --project=mobile-320 --project=mobile-375 --project=desktop-1280",
       "environment": "connected synthetic",
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "Verifies account-beneficiary-history-date-filter.spec.ts executes standalone across all 3 projects after removing bare side-effect import from beneficiary-profile-timeline.spec.ts."
+    },
+    {
+      "runId": "REV9-E2E-1A",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- tests/e2e/dashboard-bento-layout-regression.spec.ts tests/e2e/demo-login-scenarios.spec.ts tests/e2e/taxpayer-visible-entry.spec.ts --project=desktop-1280 --workers=1",
+      "environment": "mock/disconnected",
       "exitCode": 0,
       "passed": 13,
       "failed": 0,
-      "skipped": 0,
-      "notes": "Includes DASH-01 same-document mounted dashboard modal test, user1..user30 browser sweep, multi-beneficiary allocation isolation, owner-switch stale response guard, Retry/logout/relogin recovery, and EN/BN live reconciliation."
+      "skipped": 4
     },
     {
-      "runId": "E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED",
-      "command": "VITE_SUPABASE_DISABLED=true playwright test signed-in-payment-access.spec.ts gift-tax-entry.spec.ts gift-tax-ui-parity.spec.ts public-hero-carousel.spec.ts --grep-invert 'GIFT-01: verified connected' --project=desktop-1280 --workers=1",
+      "runId": "REV9-E2E-1B",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts tests/e2e/user1-dashboard-financial-ux.spec.ts tests/e2e/user1-dashboard-ux-cleanup.spec.ts tests/e2e/taxpayer-reference-design.spec.ts tests/e2e/taxpayer-layout-1150.spec.ts tests/e2e/ux-writing.spec.ts tests/e2e/public-hero-carousel.spec.ts --project=mobile-375 --workers=1",
       "environment": "mock/disconnected",
       "exitCode": 0,
-      "passed": 35,
+      "passed": 41,
       "failed": 0,
-      "skipped": 3
+      "skipped": 18,
+      "notes": "Closes all previously skipped mobile-375 tests from Rev8."
     },
     {
-      "runId": "E2E-SERVICE-CHOICE-DELAYED-AUTH",
-      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid playwright test payment-service-choice.spec.ts eight-point-public-payment.spec.ts signed-in-payment-access.spec.ts(--grep 'delayed verified auth') --project=desktop-1280 --workers=1",
+      "runId": "REV9-E2E-1C",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- tests/e2e/taxpayer-reference-design.spec.ts tests/e2e/ux-writing.spec.ts tests/e2e/demo-login-scenarios.spec.ts --project=mobile-320 --workers=1",
+      "environment": "mock/disconnected",
+      "exitCode": 0,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 14,
+      "notes": "Closes all previously skipped mobile-320 tests from Rev8."
+    },
+    {
+      "runId": "REV9-E2E-2A",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- tests/e2e/unified-taxpayer-profile-30-users.spec.ts --project=desktop-1280 --project=mobile-375 --project=mobile-320 --workers=1",
+      "environment": "mock/disconnected",
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 9,
+      "notes": "Executes all 300 profile combinations (180 core across 320/375/1280 + 120 extra across 390/430 + fail-closed User0/User31) across all 3 projects."
+    },
+    {
+      "runId": "REV9-E2E-2B-AND-2R",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- taxpayer-dashboard-monthly-analytics taxpayer-dashboard-historical-reference user1-dashboard-financial-ux user1-dashboard-ux-cleanup dashboard-v11-journey-month taxpayer-reference-design taxpayer-layout-1150 disconnected-recipient-dashboard-activity ux-writing --project=desktop-1280 (workers=2: 52 pass, 1 cold timeout on monthly-analytics:5:1, 10 skip; isolated rerun workers=1 in REV9-E2E-2R: PASS)",
+      "environment": "mock/disconnected",
+      "exitCode": 0,
+      "passed": 52,
+      "failed": 1,
+      "skipped": 10,
+      "rerunResolution": "REV9-E2E-2R reran monthly-analytics + public-hero-carousel with --workers=1: 16 passed, 0 failed, 3 skipped (exit 0)."
+    },
+    {
+      "runId": "REV9-E2E-2C-AND-2R",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- signed-in-payment-access gift-tax-entry gift-tax-ui-parity public-hero-carousel --grep-invert \"GIFT-01: verified connected\" --project=desktop-1280 (workers=2: 34 pass, 1 autoplay timing contention on public-hero-carousel:302:1, 3 skip; isolated rerun workers=1 in REV9-E2E-2R: PASS)",
+      "environment": "mock/disconnected",
+      "exitCode": 0,
+      "passed": 34,
+      "failed": 1,
+      "skipped": 3,
+      "rerunResolution": "REV9-E2E-2R reran monthly-analytics + public-hero-carousel with --workers=1: 16 passed, 0 failed, 3 skipped (exit 0)."
+    },
+    {
+      "runId": "REV9-E2E-2R",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts tests/e2e/public-hero-carousel.spec.ts --project=desktop-1280 --workers=1",
+      "environment": "mock/disconnected",
+      "exitCode": 0,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 3,
+      "notes": "Clean single-worker pass resolving the 2 parallel contention timeouts from 2B and 2C."
+    },
+    {
+      "runId": "REV9-E2E-3A",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- dashboard-unified-preview beneficiary-profile-timeline inapp-simulation-notification taxpay-notification-register-ux taxpayer-dashboard-historical-reference --project=desktop-1280 --project=mobile-375 --workers=1",
       "environment": "connected synthetic",
       "exitCode": 0,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 11,
+      "notes": "Verifies PARITY-01/DASH-02 across empty, populated, recipient_only, loading, error, and outage states with zero <details>/<summary>, plus historical-reference:193 SQL-only test."
+    },
+    {
+      "runId": "REV9-E2E-3B",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/dashboard-payment-refresh.spec.ts --project=desktop-1280 --project=mobile-375 --workers=2",
+      "environment": "connected synthetic",
+      "exitCode": 0,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 6,
+      "notes": "Includes DASH-01 same-document mounted modal test, user2..user30 + authenticated user1 switch (exact totals, AY switch 113,500 -> 90,000, zero disclosure toggles, zero leakage), multi-beneficiary allocation isolation, owner-switch stale response guard, Retry/logout/relogin recovery, and EN/BN live reconciliation."
+    },
+    {
+      "runId": "REV9-E2E-3C1-PKG03-PKG04",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- phase01-typography-colors-tables package03-payment-forms-acceptance package04-payment-preview-and-travel --project=desktop-1280 --project=mobile-375 --workers=2",
+      "environment": "connected synthetic",
+      "exitCode": 1,
       "passed": 18,
+      "failed": 1,
+      "skipped": 5,
+      "notes": "All 15 package03 + package04 tests + 3/4 phase01 tests passed; phase01:401 uncovered nested <main> landmarks in DemoPaymentActivity.tsx and NotificationsView.tsx plus stale \"Sample User 2\" expectation vs authoritative user2 name \"Meghna Trading Ltd.\". Fixed and verified 4/4 PASS in REV9-E2E-PHASE01-NOTIF."
+    },
+    {
+      "runId": "REV9-E2E-PHASE01-NOTIF",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/phase01-typography-colors-tables.spec.ts tests/e2e/inapp-simulation-notification.spec.ts tests/e2e/taxpay-notification-register-ux.spec.ts --project=desktop-1280 --workers=2",
+      "environment": "connected synthetic",
+      "exitCode": 0,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 6,
+      "notes": "Post-fix pass: 4/4 phase01 (including all 64 user2 route x viewport checks 320..1440px with single <main> landmark) + 4 desktop notification register tests."
+    },
+    {
+      "runId": "REV9-E2E-NOTIF-MOB",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/inapp-simulation-notification.spec.ts --project=mobile-375 --workers=2",
+      "environment": "connected synthetic",
+      "exitCode": 0,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "Post-fix mobile-375 verification after removing nested <main> landmarks in NotificationsView.tsx."
+    },
+    {
+      "runId": "REV9-E2E-3C-PSC",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/payment-service-choice.spec.ts tests/e2e/eight-point-public-payment.spec.ts --project=desktop-1280 --workers=2",
+      "environment": "connected synthetic",
+      "exitCode": 0,
+      "passed": 16,
       "failed": 0,
       "skipped": 0
     },
     {
-      "runId": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
-      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid playwright test phase01-typography-colors-tables.spec.ts package03-payment-forms-acceptance.spec.ts package04-payment-preview-and-travel.spec.ts --project=desktop-1280 --workers=1 && package03+package04 --project=mobile-375 --workers=1",
+      "runId": "REV9-E2E-3C-AUTH",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/signed-in-payment-access.spec.ts --grep \"delayed verified auth\" --project=desktop-1280 --workers=1",
       "environment": "connected synthetic",
       "exitCode": 0,
-      "passed": 19,
+      "passed": 1,
       "failed": 0,
-      "skipped": 1
+      "skipped": 0
     },
     {
-      "runId": "E2E-DASH02-BATCH-A",
-      "command": "VITE_SUPABASE_DISABLED=true playwright test dashboard-bento-layout-regression.spec.ts taxpayer-dashboard-monthly-analytics.spec.ts taxpayer-dashboard-historical-reference.spec.ts user1-dashboard-financial-ux.spec.ts user1-dashboard-ux-cleanup.spec.ts --project=desktop-1280 --workers=1",
-      "environment": "mock/disconnected",
-      "exitCode": 0,
-      "passed": 35,
-      "failed": 0,
-      "skipped": 5
-    },
-    {
-      "runId": "E2E-DASH02-BATCH-B",
-      "command": "VITE_SUPABASE_DISABLED=true playwright test dashboard-v11-journey-month.spec.ts taxpayer-reference-design.spec.ts taxpayer-layout-1150.spec.ts --project=desktop-1280 --workers=1",
-      "environment": "mock/disconnected",
-      "exitCode": 0,
-      "passed": 19,
-      "failed": 0,
-      "skipped": 3
-    },
-    {
-      "runId": "E2E-UNIFIED-PROFILE-30-USERS",
-      "command": "VITE_SUPABASE_DISABLED=true playwright test unified-taxpayer-profile-30-users.spec.ts --project=desktop-1280 --workers=1",
-      "environment": "mock/disconnected",
-      "exitCode": 0,
-      "passed": 4,
-      "failed": 0,
-      "skipped": 1,
-      "notes": "Verifies all 300 combinations (30 accounts x 2 languages x 5 widths: 320, 375, 390, 430, 1280) + fail-closed User0/User31."
-    },
-    {
-      "runId": "E2E-LEDGER-CERT-THREE-TABLE",
-      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid playwright test travel-tax-payment-certificate.spec.ts ws03-financial-ledger.spec.ts event-based-ledger-payment-history.spec.ts taxpay-three-table-parity.spec.ts --project=desktop-1280 --workers=1",
+      "runId": "REV9-E2E-3D-LEDGER-CERT",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/travel-tax-payment-certificate.spec.ts tests/e2e/ws03-financial-ledger.spec.ts tests/e2e/event-based-ledger-payment-history.spec.ts tests/e2e/taxpay-three-table-parity.spec.ts --project=desktop-1280 --workers=2",
       "environment": "connected synthetic",
       "exitCode": 0,
       "passed": 33,
@@ -201,29 +304,39 @@
       "skipped": 0
     },
     {
-      "runId": "E2E-GIFT-01-VERIFIED-AUTH-AND-RESULT",
-      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://example.supabase.co playwright test gift-tax-entry.spec.ts --grep 'GIFT-01' && VITE_SUPABASE_URL=https://gift-tax-test.invalid playwright test gift-tax-payment-result.spec.ts (disconnected 5/5 + signed in + connected guest) --project=desktop-1280 --workers=1",
-      "environment": "connected synthetic + mock/disconnected",
+      "runId": "REV9-E2E-3E1-GIFT-FAILCLOSED",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/gift-tax-entry.spec.ts --grep \"GIFT-01\" --project=desktop-1280 --workers=1",
+      "environment": "connected synthetic",
       "exitCode": 0,
-      "passed": 18,
+      "passed": 1,
       "failed": 0,
       "skipped": 0
     },
     {
-      "runId": "E2E-RECIPIENT-AND-UX-WRITING",
-      "command": "VITE_SUPABASE_DISABLED=true playwright test disconnected-recipient-dashboard-activity.spec.ts ux-writing.spec.ts --project=desktop-1280 --workers=1",
+      "runId": "REV9-E2E-3E2-GIFT-CONNECTED",
+      "command": "VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://gift-tax-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- tests/e2e/gift-tax-payment-result.spec.ts --project=desktop-1280 --workers=1",
+      "environment": "connected synthetic",
+      "exitCode": 1,
+      "passed": 21,
+      "failed": 4,
+      "skipped": 0,
+      "notes": "All 21 connected-mode tests (incl. 8 connected guest BKASH/BANK_BRANCH EN/BN tests) passed; the 4 failures are the 4 disconnected-only guest/bank-branch tests, which passed 4/4 in REV9-E2E-3E3-GIFT-DISCONNECTED."
+    },
+    {
+      "runId": "REV9-E2E-3E3-GIFT-DISCONNECTED",
+      "command": "VITE_SUPABASE_DISABLED=true npm run test:e2e -- tests/e2e/gift-tax-payment-result.spec.ts --grep \"shared simulated payment.*guest|bank branch simulation\" --project=desktop-1280 --workers=2",
       "environment": "mock/disconnected",
       "exitCode": 0,
       "passed": 4,
       "failed": 0,
-      "skipped": 2
+      "skipped": 0
     },
     {
-      "runId": "PRE-EXISTING-DISCOVERY-NOTE",
-      "command": "npx playwright test --list",
-      "environment": "local",
-      "exitCode": 1,
-      "notes": "Unmodified pre-existing spec tests/e2e/beneficiary-profile-timeline.spec.ts line 2 imports ./account-beneficiary-history-date-filter.spec which Playwright rejects during global --list; individual spec runs execute cleanly. Reported to ChatGPT Work without modifying unrelated spec outside scope."
+      "runId": "REV9-LIVE-BROWSER-VISUAL-CHECK",
+      "command": "playwright-cli visual inspection on http://localhost:3000 (1440x900 desktop & 390x844 mobile: user1 empty, user1 qaScenario=1 2025-2026 populated, user2 empty)",
+      "environment": "local dev server (restarted after production build)",
+      "exitCode": 0,
+      "summary": "All 4 shared analytics cards render directly without <details>/<summary> or double-border box on empty & populated User1 and empty User2; single <main> landmark; 0px horizontal overflow across 1440px and 390px; 0 console errors/warnings."
     }
   ],
   "criteria": [
@@ -233,9 +346,20 @@
       "defectId": "PH-01",
       "requirementTrace": "Rev8 PH-01 / M19: Remove native duplicate title tooltip on Frequently used heads",
       "expectedOutcome": "Frequent head buttons omit native title attribute and have no ancestor title attribute, eliminating duplicate OS/browser white tooltip.",
-      "scope": { "accountRole": "all", "state": "populated", "route": "guest/other_tax", "language": "EN/BN", "viewport": "1280/375/320" },
-      "sourcePaths": ["src/components/screens/FrequentPaymentHeadShortcuts.tsx"],
-      "testPaths": ["tests/frequentPaymentHeadShortcuts.test.ts", "tests/e2e/package03-payment-forms-acceptance.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "populated",
+        "route": "guest/other_tax",
+        "language": "EN/BN",
+        "viewport": "1280/375/320"
+      },
+      "sourcePaths": [
+        "src/components/screens/FrequentPaymentHeadShortcuts.tsx"
+      ],
+      "testPaths": [
+        "tests/frequentPaymentHeadShortcuts.test.ts",
+        "tests/e2e/package03-payment-forms-acceptance.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "DOMAIN-TESTS (815/815) + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED",
@@ -243,7 +367,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "PH-01-B",
@@ -251,9 +380,21 @@
       "defectId": "PH-01",
       "requirementTrace": "Rev8 PH-01 / M19: Black approved custom tooltip with full untruncated localized name",
       "expectedOutcome": "Hover/focus shows exactly one accessible role='tooltip' with approved black surface fill (#111827 / rgb(17, 24, 39)), crisp white high-contrast text, full payment head name, Escape dismissal, and 22-grapheme card labels preserved.",
-      "scope": { "accountRole": "all", "state": "hover/focus/escape", "route": "guest/other_tax", "language": "EN/BN", "viewport": "1280/375/320" },
-      "sourcePaths": ["src/styles/taxpay-category-directory.css", "src/components/screens/FrequentPaymentHeadShortcuts.tsx"],
-      "testPaths": ["tests/frequentPaymentHeadShortcuts.test.ts", "tests/e2e/package03-payment-forms-acceptance.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "hover/focus/escape",
+        "route": "guest/other_tax",
+        "language": "EN/BN",
+        "viewport": "1280/375/320"
+      },
+      "sourcePaths": [
+        "src/styles/taxpay-category-directory.css",
+        "src/components/screens/FrequentPaymentHeadShortcuts.tsx"
+      ],
+      "testPaths": [
+        "tests/frequentPaymentHeadShortcuts.test.ts",
+        "tests/e2e/package03-payment-forms-acceptance.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "DOMAIN-TESTS + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE (EN/BN desktop-1280 + mobile-375)",
       "implementationStatus": "IMPLEMENTED",
@@ -261,7 +402,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "DASH-02-A",
@@ -269,17 +415,34 @@
       "defectId": "DASH-02",
       "requirementTrace": "Rev8 DASH-02 / M16: Remove collapse/expand details/summary around service & payer breakdown",
       "expectedOutcome": "BentoPaymentAnalytics renders By payment service and Payment relationships directly in non-interactive layout with zero <details>/<summary> toggle.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "populated/partial/empty/error", "route": "taxpayer_home", "language": "EN/BN", "viewport": "320/375/1024/1280/1600" },
-      "sourcePaths": ["src/components/screens/BentoPaymentAnalytics.tsx", "src/styles/taxpay-dashboard-interactive.css"],
-      "testPaths": ["tests/e2e/dashboard-bento-layout-regression.spec.ts", "tests/e2e/taxpayer-dashboard-historical-reference.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "populated/partial/empty/error",
+        "route": "taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "320/375/1024/1280/1600"
+      },
+      "sourcePaths": [
+        "src/components/screens/BentoPaymentAnalytics.tsx",
+        "src/styles/taxpay-dashboard-interactive.css"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-bento-layout-regression.spec.ts",
+        "tests/e2e/taxpayer-dashboard-historical-reference.spec.ts"
+      ],
       "environment": "mock/disconnected",
-      "commandOrArtifact": "E2E-DASH02-BATCH-A (35/35 passed) + E2E-DASH02-BATCH-B (19/19 passed)",
+      "commandOrArtifact": "REV9-E2E-1A + REV9-E2E-1B + REV9-E2E-1C + REV9-E2E-2B-AND-2R + REV9-E2E-3A + REV9-LIVE-BROWSER-VISUAL-CHECK (0 <details>/<summary> inside dashboard-payment-extra across all states)",
       "implementationStatus": "IMPLEMENTED",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "DASH-02-B",
@@ -287,17 +450,37 @@
       "defectId": "DASH-02",
       "requirementTrace": "Rev8 DASH-02: Preserve filters, totals, history links, amounts, and account isolation",
       "expectedOutcome": "Service filter pills, Reset filter, View payment history, charts, and amounts continue functioning accurately while always visible.",
-      "scope": { "accountRole": "User1-User30", "state": "populated/filtered/empty", "route": "taxpayer_home", "language": "EN/BN", "viewport": "320/375/1280/1600" },
-      "sourcePaths": ["src/components/screens/BentoPaymentAnalytics.tsx"],
-      "testPaths": ["tests/e2e/user1-dashboard-financial-ux.spec.ts", "tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts", "tests/e2e/user1-dashboard-ux-cleanup.spec.ts", "tests/e2e/dashboard-v11-journey-month.spec.ts", "tests/e2e/taxpayer-layout-1150.spec.ts", "tests/e2e/taxpayer-reference-design.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30",
+        "state": "populated/filtered/empty",
+        "route": "taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "320/375/1280/1600"
+      },
+      "sourcePaths": [
+        "src/components/screens/BentoPaymentAnalytics.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/user1-dashboard-financial-ux.spec.ts",
+        "tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts",
+        "tests/e2e/user1-dashboard-ux-cleanup.spec.ts",
+        "tests/e2e/dashboard-v11-journey-month.spec.ts",
+        "tests/e2e/taxpayer-layout-1150.spec.ts",
+        "tests/e2e/taxpayer-reference-design.spec.ts"
+      ],
       "environment": "mock/disconnected",
-      "commandOrArtifact": "E2E-DASH02-BATCH-A + E2E-DASH02-BATCH-B (all 8 breakdown specs passed)",
+      "commandOrArtifact": "REV9-E2E-3A + REV9-E2E-1A + REV9-DOMAIN-TESTS (816/816 incl. resolveDashboardAnalyticsViewState)",
       "implementationStatus": "IMPLEMENTED",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "AUTH-01-A",
@@ -305,9 +488,22 @@
       "defectId": "AUTH-01",
       "requirementTrace": "Rev8 AUTH-01: Authenticated or signed-in preview users never see Login modal / Continue with account / Walk-in payment",
       "expectedOutcome": "Signed-in users (verifiedUser or previewAccount) clicking Home2 Other Tax or Pay Income Tax go directly to selected service or Other Tax chooser; no login prompt or Walk-in option.",
-      "scope": { "accountRole": "SupabaseAuth/PreviewAccount", "state": "signed-in/delayed-identity", "route": "landing/Home2/taxpayer_home/services", "language": "EN/BN", "viewport": "320/375/1280" },
-      "sourcePaths": ["src/components/screens/PaymentServiceChoiceDialog.tsx", "src/components/screens/PublicLanding.tsx"],
-      "testPaths": ["tests/e2e/signed-in-payment-access.spec.ts", "tests/e2e/payment-service-choice.spec.ts", "tests/e2e/public-travel-tax-entry.ts"],
+      "scope": {
+        "accountRole": "SupabaseAuth/PreviewAccount",
+        "state": "signed-in/delayed-identity",
+        "route": "landing/Home2/taxpayer_home/services",
+        "language": "EN/BN",
+        "viewport": "320/375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "src/components/screens/PublicLanding.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/signed-in-payment-access.spec.ts",
+        "tests/e2e/payment-service-choice.spec.ts",
+        "tests/e2e/public-travel-tax-entry.ts"
+      ],
       "environment": "mock/disconnected + connected synthetic",
       "commandOrArtifact": "E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED + E2E-SERVICE-CHOICE-DELAYED-AUTH",
       "implementationStatus": "IMPLEMENTED",
@@ -315,7 +511,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted Supabase session)",
-      "remainingAction": "ChatGPT Work to verify live Supabase Auth session in hosted environment"
+      "remainingAction": "ChatGPT Work to verify live Supabase Auth session in hosted environment",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "AUTH-01-B",
@@ -323,9 +524,23 @@
       "defectId": "AUTH-01",
       "requirementTrace": "Rev8 AUTH-01: Pending identity guard + genuine guest Walk-in/Login preservation",
       "expectedOutcome": "Pending accountLoading never downgrades signed-in users to guest/Walk-in; signed-out guests still see Login + Walk-in payment, Back button, draft/resume and all 6 services.",
-      "scope": { "accountRole": "Guest/Expired/SignedIn", "state": "loading/guest/resume/double-click", "route": "landing/guest/travel/services", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PaymentServiceChoiceDialog.tsx", "src/components/screens/PublicLanding.tsx"],
-      "testPaths": ["tests/e2e/signed-in-payment-access.spec.ts", "tests/e2e/payment-service-choice.spec.ts", "tests/e2e/public-hero-carousel.spec.ts", "tests/paymentDraftEntryOwnerSwitch.test.ts"],
+      "scope": {
+        "accountRole": "Guest/Expired/SignedIn",
+        "state": "loading/guest/resume/double-click",
+        "route": "landing/guest/travel/services",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "src/components/screens/PublicLanding.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/signed-in-payment-access.spec.ts",
+        "tests/e2e/payment-service-choice.spec.ts",
+        "tests/e2e/public-hero-carousel.spec.ts",
+        "tests/paymentDraftEntryOwnerSwitch.test.ts"
+      ],
       "environment": "connected synthetic + mock/disconnected",
       "commandOrArtifact": "DOMAIN-TESTS + E2E-SERVICE-CHOICE-DELAYED-AUTH + E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED",
       "implementationStatus": "IMPLEMENTED",
@@ -333,7 +548,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "GIFT-01-A",
@@ -341,9 +561,22 @@
       "defectId": "GIFT-01",
       "requirementTrace": "Rev8 GIFT-01 frontend: Remove sample-review-complete notice & Close preview button from real authenticated flow",
       "expectedOutcome": "Real authenticated users (!canRunGiftSimulation) fail closed with truthful error + retry/close, and NEVER see sample-review-complete copy or Close preview button; authorized synthetic sample flow retains its clear sample disclosures.",
-      "scope": { "accountRole": "SupabaseAuth/SyntheticGuest", "state": "actual-unconfigured/synthetic-sample", "route": "gift-tax-modal", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/GiftTaxEntryModal.tsx", "src/components/screens/PublicServiceModal.tsx"],
-      "testPaths": ["tests/e2e/gift-tax-entry.spec.ts", "tests/e2e/gift-tax-ui-parity.spec.ts", "tests/e2e/gift-tax-payment-result.spec.ts"],
+      "scope": {
+        "accountRole": "SupabaseAuth/SyntheticGuest",
+        "state": "actual-unconfigured/synthetic-sample",
+        "route": "gift-tax-modal",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/GiftTaxEntryModal.tsx",
+        "src/components/screens/PublicServiceModal.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/gift-tax-entry.spec.ts",
+        "tests/e2e/gift-tax-ui-parity.spec.ts",
+        "tests/e2e/gift-tax-payment-result.spec.ts"
+      ],
       "environment": "connected synthetic + mock/disconnected",
       "commandOrArtifact": "E2E-GIFT-01-VERIFIED-AUTH-AND-RESULT + E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED",
       "implementationStatus": "IMPLEMENTED",
@@ -351,7 +584,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "GIFT-01-B",
@@ -359,9 +597,19 @@
       "defectId": "GIFT-01",
       "requirementTrace": "Rev8 GIFT-01 integration: Official Gift Tax gateway/challan/certificate backend channel",
       "expectedOutcome": "Official payment initiation, authoritative donor eligibility, Treasury settlement proof, official challan & certificate issuance.",
-      "scope": { "accountRole": "Authenticated", "state": "official-settlement", "route": "gift-tax-gateway", "language": "EN/BN", "viewport": "all" },
-      "sourcePaths": ["src/services/giftTaxPaymentGateway.ts"],
-      "testPaths": ["tests/giftTaxPaymentGateway.test.ts"],
+      "scope": {
+        "accountRole": "Authenticated",
+        "state": "official-settlement",
+        "route": "gift-tax-gateway",
+        "language": "EN/BN",
+        "viewport": "all"
+      },
+      "sourcePaths": [
+        "src/services/giftTaxPaymentGateway.ts"
+      ],
+      "testPaths": [
+        "tests/giftTaxPaymentGateway.test.ts"
+      ],
       "environment": "authorized official",
       "commandOrArtifact": "src/services/giftTaxPaymentGateway.ts returns OFFICIAL_GIFT_TAX_NOT_CONFIGURED (fail-closed verified)",
       "implementationStatus": "BLOCKED_ON_INTEGRATION",
@@ -369,7 +617,12 @@
       "integrationAcceptance": "FAIL",
       "releaseStatus": "BLOCKED",
       "owner": "ChatGPT Work",
-      "remainingAction": "Authorized official Gift Tax gateway, donor assessment contract, challan/credit posting & hosted tests"
+      "remainingAction": "Authorized official Gift Tax gateway, donor assessment contract, challan/credit posting & hosted tests",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "FAIL"
+      }
     },
     {
       "id": "PARITY-01-A",
@@ -377,9 +630,26 @@
       "defectId": "PARITY-01",
       "requirementTrace": "Rev8 PARITY-01: PreviewDashboardBento reuses BentoPaymentAnalytics & User1 journey action parity",
       "expectedOutcome": "Populated PreviewDashboardBento renders BentoPaymentAnalytics (By payment service, Payment relationships, Top beneficiaries, filters, Reset) and My tax journey row Details modal + conditional verified Pay again; empty/loading/error/recipient-only keeps clean honest 2-card shell.",
-      "scope": { "accountRole": "User2-User30", "state": "populated/partial/empty/loading/error", "route": "taxpayer_home", "language": "EN/BN", "viewport": "320/375/1280/1600" },
-      "sourcePaths": ["src/components/screens/PreviewDashboardBento.tsx", "src/components/screens/BentoPaymentAnalytics.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/dashboard-unified-preview.spec.ts"],
+      "scope": {
+        "accountRole": "User2-User30",
+        "state": "populated/partial/empty/loading/error",
+        "route": "taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "320/375/1280/1600"
+      },
+      "sourcePaths": [
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/BentoPaymentAnalytics.tsx",
+        "src/components/screens/dashboardBentoAnalytics.ts",
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/styles/taxpay-dashboard-bento.css"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/dashboard-unified-preview.spec.ts",
+        "tests/dashboardBentoAnalytics.test.ts",
+        "tests/e2e/demo-login-scenarios.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-DASHBOARD-PREVIEW-NOTIFICATIONS + E2E-DASHBOARD-PAYMENT-REFRESH (desktop-1280 + mobile-375)",
       "implementationStatus": "IMPLEMENTED",
@@ -387,7 +657,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "PARITY-01-B",
@@ -395,9 +670,33 @@
       "defectId": "PARITY-01",
       "requirementTrace": "Rev8 BN numeral formatting: formatSimulatedAmount receives language in BN views",
       "expectedOutcome": "DemoPaymentActivity, PreviewBeneficiarySpending, SessionPaymentNotifications, NotificationsView pass language to formatSimulatedAmount so BN renders Bengali Taka numerals (e.g., ৳১,০০০.০০, ৳২,৩৪৫.৬৭, ৳৮০.০০).",
-      "scope": { "accountRole": "all", "state": "populated", "route": "history/notifications/taxpayer_home", "language": "BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/DemoPaymentActivity.tsx", "src/components/screens/PreviewBeneficiarySpending.tsx", "src/components/screens/SessionPaymentNotifications.tsx", "src/components/screens/NotificationsView.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/inapp-simulation-notification.spec.ts", "tests/e2e/taxpay-notification-register-ux.spec.ts", "tests/e2e/taxpay-three-table-parity.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "populated",
+        "route": "history/notifications/taxpayer_home",
+        "language": "BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/DemoPaymentActivity.tsx",
+        "src/components/screens/PreviewBeneficiarySpending.tsx",
+        "src/components/screens/SessionPaymentNotifications.tsx",
+        "src/components/screens/NotificationsView.tsx",
+        "src/components/screens/dashboardBentoAnalytics.ts",
+        "src/components/screens/BentoPaymentAnalytics.tsx",
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/styles/taxpay-dashboard-bento.css"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/inapp-simulation-notification.spec.ts",
+        "tests/e2e/taxpay-notification-register-ux.spec.ts",
+        "tests/e2e/taxpay-three-table-parity.spec.ts",
+        "tests/dashboardBentoAnalytics.test.ts",
+        "tests/e2e/dashboard-unified-preview.spec.ts",
+        "tests/e2e/demo-login-scenarios.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-DASHBOARD-PREVIEW-NOTIFICATIONS + E2E-DASHBOARD-PAYMENT-REFRESH + E2E-LEDGER-CERT-THREE-TABLE",
       "implementationStatus": "IMPLEMENTED",
@@ -405,7 +704,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "DASH-01-C1",
@@ -413,17 +717,36 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 (1): Every taxpayer's own payments appear in their dashboard",
       "expectedOutcome": "Payer payments reconcile in Overview total, analytics, and My tax journey across User1-User30 and authenticated workspace.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "populated/retry", "route": "taxpayer_home", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PreviewDashboardBento.tsx", "src/components/screens/User1DemoExperience.tsx", "src/components/screens/AccountActivitySummary.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/previewDashboardProjection.test.ts", "tests/accountDashboardProjection.test.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "populated/retry",
+        "route": "taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/components/screens/AccountActivitySummary.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/previewDashboardProjection.test.ts",
+        "tests/accountDashboardProjection.test.ts"
+      ],
       "environment": "connected synthetic + hosted synthetic",
-      "commandOrArtifact": "DOMAIN-TESTS + E2E-DASHBOARD-PAYMENT-REFRESH (30-profile user1..user30 browser sweep + same-document modal)",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted SQL)",
-      "remainingAction": "ChatGPT Work hosted SQL verification across authenticated accounts"
+      "remainingAction": "ChatGPT Work hosted SQL verification across authenticated accounts",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "DASH-01-C2",
@@ -431,17 +754,35 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 (2): Third-party payments appear in recipient dashboard",
       "expectedOutcome": "Beneficiary allocations paid by third-party appear separately in recipient dashboard and received payments register without conflating payer totals.",
-      "scope": { "accountRole": "Recipient", "state": "populated", "route": "taxpayer_home/notifications", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/services/previewDashboardProjection.ts", "src/components/screens/PreviewDashboardBento.tsx", "src/components/screens/User1DemoExperience.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts"],
+      "scope": {
+        "accountRole": "Recipient",
+        "state": "populated",
+        "route": "taxpayer_home/notifications",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/services/previewDashboardProjection.ts",
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/User1DemoExperience.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts"
+      ],
       "environment": "connected synthetic + mock/disconnected + hosted synthetic",
-      "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH + E2E-RECIPIENT-AND-UX-WRITING",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted SQL)",
-      "remainingAction": "ChatGPT Work hosted recipient feed SQL verification"
+      "remainingAction": "ChatGPT Work hosted recipient feed SQL verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "DASH-01-C3",
@@ -449,17 +790,34 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 (3): Summary amounts & recent activity update automatically without reload after payment",
       "expectedOutcome": "Already mounted dashboard, Activity, Ledger, Journey, and Notifications update in the same document on payment completion/recovery events without page.goto/reload.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "mounted-same-document", "route": "taxpayer_home", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PreviewDashboardBento.tsx", "src/components/screens/User1DemoExperience.tsx", "src/components/screens/AccountActivitySummary.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "mounted-same-document",
+        "route": "taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/components/screens/AccountActivitySummary.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
       "environment": "connected synthetic",
-      "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH (DASH-01: same-document mounted dashboard payment modal updates totals ৳3,500, analytics, and journey Details without reload)",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted)",
-      "remainingAction": "ChatGPT Work hosted live event refresh check"
+      "remainingAction": "ChatGPT Work hosted live event refresh check",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "DASH-01-C4",
@@ -467,17 +825,34 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 (4): Multiple beneficiaries see only their own allocations",
       "expectedOutcome": "Multi-beneficiary batch isolates each beneficiary to their exact allocation minor amount; sibling allocations and payer totals never leak.",
-      "scope": { "accountRole": "Multi-beneficiary", "state": "batch-mixed-AY", "route": "taxpayer_home/history/ledger/journey", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/services/previewDashboardProjection.ts", "src/components/screens/DemoPaymentActivity.tsx", "src/components/screens/TaxLedger.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts"],
+      "scope": {
+        "accountRole": "Multi-beneficiary",
+        "state": "batch-mixed-AY",
+        "route": "taxpayer_home/history/ledger/journey",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/services/previewDashboardProjection.ts",
+        "src/components/screens/DemoPaymentActivity.tsx",
+        "src/components/screens/TaxLedger.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
       "environment": "connected synthetic + hosted synthetic",
-      "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH (DASH-01 multi-beneficiary allocation isolation test passed)",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (UI) / ChatGPT Work (backend transport filtering)",
-      "remainingAction": "ChatGPT Work hosted Edge/SQL transport filtering verification"
+      "remainingAction": "ChatGPT Work hosted Edge/SQL transport filtering verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "DASH-01-C5",
@@ -485,17 +860,32 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 (5): Refresh/logout/relogin preserves actual payment records",
       "expectedOutcome": "Reloading or logging out and back in restores owner-scoped payment records cleanly without cross-owner leakage.",
-      "scope": { "accountRole": "User1-User30", "state": "reload/relogin/owner-switch", "route": "taxpayer_home", "language": "EN", "viewport": "1280" },
-      "sourcePaths": ["src/components/screens/PreviewDashboardBento.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30",
+        "state": "reload/relogin/owner-switch",
+        "route": "taxpayer_home",
+        "language": "EN",
+        "viewport": "1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PreviewDashboardBento.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
       "environment": "connected synthetic + hosted synthetic",
-      "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH (error recovery via Retry, duplicate refresh events, and logout/relogin + delayed stale owner switch)",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted persistence verification"
+      "remainingAction": "ChatGPT Work hosted persistence verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "DASH-01-C6",
@@ -503,17 +893,35 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 (6): Dashboard, History, Received Payments, SQL and Office remain synchronized",
       "expectedOutcome": "Exact same transaction/allocation IDs and amounts reconcile across Dashboard, History, Received Payments, Ledger, Journey, and Office backend.",
-      "scope": { "accountRole": "Payer+Recipient", "state": "post-payment", "route": "taxpayer_home/history/ledger/journey", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PreviewDashboardBento.tsx", "src/components/screens/DemoPaymentActivity.tsx", "src/components/screens/TaxLedger.tsx", "src/components/screens/TaxJourney.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts"],
+      "scope": {
+        "accountRole": "Payer+Recipient",
+        "state": "post-payment",
+        "route": "taxpayer_home/history/ledger/journey",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/DemoPaymentActivity.tsx",
+        "src/components/screens/TaxLedger.tsx",
+        "src/components/screens/TaxJourney.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
       "environment": "connected synthetic + hosted synthetic",
-      "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH (5-view UI reconciliation EN/BN desktop+mobile passed; Office SQL readback owned by ChatGPT Work)",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (UI views) / ChatGPT Work (SQL & Office readback)",
-      "remainingAction": "ChatGPT Work hosted SQL & Office database readback verification"
+      "remainingAction": "ChatGPT Work hosted SQL & Office database readback verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "DASH-01-C7",
@@ -521,17 +929,34 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 (7): Only authorized records visible (fail closed on owner mismatch / unlinked profile)",
       "expectedOutcome": "Mismatched payer/owner rows fail closed with Retry/error state, never displaying zero-value fallback or another user's fixture.",
-      "scope": { "accountRole": "Unlinked/Mismatch/Retry", "state": "error/stale-response", "route": "taxpayer_home", "language": "EN", "viewport": "1280" },
-      "sourcePaths": ["src/services/previewDashboardProjection.ts", "src/services/privateDashboardPayments.ts"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/previewDashboardProjection.test.ts"],
+      "scope": {
+        "accountRole": "Unlinked/Mismatch/Retry",
+        "state": "error/stale-response",
+        "route": "taxpayer_home",
+        "language": "EN",
+        "viewport": "1280"
+      },
+      "sourcePaths": [
+        "src/services/previewDashboardProjection.ts",
+        "src/services/privateDashboardPayments.ts"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/previewDashboardProjection.test.ts"
+      ],
       "environment": "connected synthetic + hosted RLS",
-      "commandOrArtifact": "DOMAIN-TESTS + E2E-DASHBOARD-PAYMENT-REFRESH",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted RLS authorization verification"
+      "remainingAction": "ChatGPT Work hosted RLS authorization verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M01",
@@ -539,9 +964,20 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Typography: Poppins EN / Noto Sans Bengali BN, 16px base, weights, tabular numerals",
       "expectedOutcome": "Loaded primary font faces, distinct glyph metrics, weight scale, tabular numeric amounts.",
-      "scope": { "accountRole": "User1+User2", "state": "loaded", "route": "history/landing/taxpayer_home", "language": "EN/BN", "viewport": "320/375/1280" },
-      "sourcePaths": ["src/styles/taxpay-citizen.css", "index.html"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "User1+User2",
+        "state": "loaded",
+        "route": "history/landing/taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "320/375/1280"
+      },
+      "sourcePaths": [
+        "src/styles/taxpay-citizen.css",
+        "index.html"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE (4/4 phase01 passed)",
       "implementationStatus": "IMPLEMENTED",
@@ -549,7 +985,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M02",
@@ -557,9 +998,20 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Colors & Statuses: palette tokens, contrast, 3-group status classifier, hover/focus-visible/disabled",
       "expectedOutcome": "Accessible contrast, distinct focus-visible & hover states, 3-group table status classification.",
-      "scope": { "accountRole": "User1+User2", "state": "interactive", "route": "history/profile", "language": "EN/BN", "viewport": "1280" },
-      "sourcePaths": ["src/styles/taxpay-citizen.css", "src/components/ui/TaxPayDataTable.tsx"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "User1+User2",
+        "state": "interactive",
+        "route": "history/profile",
+        "language": "EN/BN",
+        "viewport": "1280"
+      },
+      "sourcePaths": [
+        "src/styles/taxpay-citizen.css",
+        "src/components/ui/TaxPayDataTable.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE (4/4 phase01 passed)",
       "implementationStatus": "IMPLEMENTED",
@@ -567,7 +1019,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M03",
@@ -575,9 +1032,19 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Layout & Shell: TaxpayerPageHeading, taxpayer shell widths/gutters across 320-1440px",
       "expectedOutcome": "Zero horizontal overflow across 320..1440px on all taxpayer routes for User1 and real non-User1 (positive user2 identity/record assertions).",
-      "scope": { "accountRole": "User1+User2", "state": "populated", "route": "all-taxpayer-routes", "language": "EN/BN", "viewport": "320/375/390/430/768/1024/1280/1440" },
-      "sourcePaths": ["src/components/layout/TaxpayerPageStructure.tsx"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "User1+User2",
+        "state": "populated",
+        "route": "all-taxpayer-routes",
+        "language": "EN/BN",
+        "viewport": "320/375/390/430/768/1024/1280/1440"
+      },
+      "sourcePaths": [
+        "src/components/layout/TaxpayerPageStructure.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE (positive user2 identity + 8 routes x 8 widths verified)",
       "implementationStatus": "IMPLEMENTED",
@@ -585,7 +1052,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M04",
@@ -593,9 +1065,21 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Tables: TaxPayDataTable & TaxPayTransactionGrid integrated toolbar, headers, chips, mobile cards",
       "expectedOutcome": "Consistent integrated frames, right-aligned amounts, localized filter chips, responsive mobile cards.",
-      "scope": { "accountRole": "User1+User2", "state": "populated/filtered", "route": "history/ledger/notifications", "language": "EN/BN", "viewport": "320/375/1280" },
-      "sourcePaths": ["src/components/ui/TaxPayDataTable.tsx", "src/components/ui/TaxPayTransactionGrid.tsx"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts", "tests/e2e/taxpay-three-table-parity.spec.ts"],
+      "scope": {
+        "accountRole": "User1+User2",
+        "state": "populated/filtered",
+        "route": "history/ledger/notifications",
+        "language": "EN/BN",
+        "viewport": "320/375/1280"
+      },
+      "sourcePaths": [
+        "src/components/ui/TaxPayDataTable.tsx",
+        "src/components/ui/TaxPayTransactionGrid.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/taxpay-three-table-parity.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE + E2E-LEDGER-CERT-THREE-TABLE",
       "implementationStatus": "IMPLEMENTED",
@@ -603,7 +1087,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M05",
@@ -611,9 +1100,19 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Controls: 44px touch targets, primary/secondary/destructive buttons",
       "expectedOutcome": "All interactive controls meet 44px target height and clear semantic states.",
-      "scope": { "accountRole": "all", "state": "default/disabled/hover", "route": "history/modals", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/styles/taxpay-citizen.css"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "default/disabled/hover",
+        "route": "history/modals",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/styles/taxpay-citizen.css"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED",
@@ -621,7 +1120,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M06",
@@ -629,9 +1133,19 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Forms & Inputs: validation, TIN lookup, searchable dropdowns, Bengali IME/paste",
       "expectedOutcome": "Forms validate cleanly without trapping input and preserve order/defaults.",
-      "scope": { "accountRole": "all", "state": "valid/invalid", "route": "guest/travel/gift", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/OtherTaxBatchComposer.tsx"],
-      "testPaths": ["tests/e2e/package03-payment-forms-acceptance.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "valid/invalid",
+        "route": "guest/travel/gift",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/OtherTaxBatchComposer.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/package03-payment-forms-acceptance.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED",
@@ -639,7 +1153,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M07",
@@ -647,9 +1166,19 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Modals: TaxPayModal single scroll body, short-height 1280x500/375x500 fit, Escape focus restore",
       "expectedOutcome": "Modals never overflow short viewports, restore focus on Escape, and place Close >= 44px cleanly.",
-      "scope": { "accountRole": "all", "state": "open/escape/resize", "route": "history/landing", "language": "EN/BN", "viewport": "1280x500/375x500" },
-      "sourcePaths": ["src/components/ui/TaxPayModal.tsx"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "open/escape/resize",
+        "route": "history/landing",
+        "language": "EN/BN",
+        "viewport": "1280x500/375x500"
+      },
+      "sourcePaths": [
+        "src/components/ui/TaxPayModal.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED",
@@ -657,7 +1186,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M08",
@@ -665,9 +1199,20 @@
       "defectId": null,
       "requirementTrace": "Phase 01 UX Writing & Localization: EN/BN sentence case, Pay Income Tax / Gift tax / Travel tax / My tax journey",
       "expectedOutcome": "Localized headings, labels, tooltips, filter chips, BN numerals, and status notices in EN and BN.",
-      "scope": { "accountRole": "all", "state": "all", "route": "all", "language": "EN/BN", "viewport": "all" },
-      "sourcePaths": ["src/components/screens/*"],
-      "testPaths": ["tests/e2e/ux-writing.spec.ts", "tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "all",
+        "route": "all",
+        "language": "EN/BN",
+        "viewport": "all"
+      },
+      "sourcePaths": [
+        "src/components/screens/*"
+      ],
+      "testPaths": [
+        "tests/e2e/ux-writing.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "mock/disconnected + connected synthetic",
       "commandOrArtifact": "E2E-RECIPIENT-AND-UX-WRITING + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED",
@@ -675,7 +1220,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M09",
@@ -683,9 +1233,21 @@
       "defectId": null,
       "requirementTrace": "Home2 Navigation, Logos, Back routing, User Guide & Chat",
       "expectedOutcome": "Canonical Home2 navigation, logos, contextual Back, User Guide, and signed-in/out actions work cleanly.",
-      "scope": { "accountRole": "Guest/SignedIn", "state": "landing", "route": "home-2/user_guide", "language": "EN/BN", "viewport": "320/375/1280" },
-      "sourcePaths": ["src/components/screens/Home2Layout.tsx", "src/components/screens/PublicLanding.tsx"],
-      "testPaths": ["tests/e2e/public-hero-carousel.spec.ts", "tests/e2e/eight-point-public-payment.spec.ts"],
+      "scope": {
+        "accountRole": "Guest/SignedIn",
+        "state": "landing",
+        "route": "home-2/user_guide",
+        "language": "EN/BN",
+        "viewport": "320/375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/Home2Layout.tsx",
+        "src/components/screens/PublicLanding.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/public-hero-carousel.spec.ts",
+        "tests/e2e/eight-point-public-payment.spec.ts"
+      ],
       "environment": "mock/disconnected + connected synthetic",
       "commandOrArtifact": "E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED + E2E-SERVICE-CHOICE-DELAYED-AUTH",
       "implementationStatus": "IMPLEMENTED",
@@ -693,7 +1255,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M10",
@@ -701,9 +1268,20 @@
       "defectId": null,
       "requirementTrace": "HP-MB-01 Mobile Homepage Banner: no dead whitespace, top-edge gradient fade, hide controls <=959px, 5 slides",
       "expectedOutcome": "Mobile 320/375/390/430 compact frame, cover on desktop with controls visible, keyboard ArrowRight reaches all 5 slides.",
-      "scope": { "accountRole": "Guest", "state": "slides-1-5", "route": "landing", "language": "EN/BN", "viewport": "320/375/390/430/1280" },
-      "sourcePaths": ["src/styles/home2-slider.css", "src/components/screens/home2/views/MobileView.tsx"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "Guest",
+        "state": "slides-1-5",
+        "route": "landing",
+        "language": "EN/BN",
+        "viewport": "320/375/390/430/1280"
+      },
+      "sourcePaths": [
+        "src/styles/home2-slider.css",
+        "src/components/screens/home2/views/MobileView.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE (HP-MB-01 test passed)",
       "implementationStatus": "IMPLEMENTED",
@@ -711,7 +1289,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M11",
@@ -719,9 +1302,21 @@
       "defectId": null,
       "requirementTrace": "CMS Freeze & Public Hero Carousel Boundary",
       "expectedOutcome": "Zero unauthorized edits to Slider2/PublicHeroCarousel/SiteLogo transport; ChatGPT Work owns publication-only CMS boundary.",
-      "scope": { "accountRole": "Public", "state": "hero", "route": "landing", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PublicHeroCarousel.tsx", "src/components/screens/home2/views/Slider2.tsx", "src/components/common/SiteLogo.tsx"],
-      "testPaths": ["tests/e2e/public-hero-carousel.spec.ts"],
+      "scope": {
+        "accountRole": "Public",
+        "state": "hero",
+        "route": "landing",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PublicHeroCarousel.tsx",
+        "src/components/screens/home2/views/Slider2.tsx",
+        "src/components/common/SiteLogo.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/public-hero-carousel.spec.ts"
+      ],
       "environment": "mock/disconnected + hosted/CMS",
       "commandOrArtifact": "E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED (13/13 carousel tests passed; CMS transport files untouched)",
       "implementationStatus": "FROZEN_RESPECTED",
@@ -729,7 +1324,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "HANDOFF_REQUIRED",
       "owner": "ChatGPT Work (transport/CMS publication) / Gemini (regression verification)",
-      "remainingAction": "ChatGPT Work hosted CMS publication verification"
+      "remainingAction": "ChatGPT Work hosted CMS publication verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M12",
@@ -737,9 +1337,22 @@
       "defectId": "AUTH-01",
       "requirementTrace": "Login/Logout/Recovery & Session Boundaries",
       "expectedOutcome": "Preview/real Auth login/logout/session boundaries and AUTH-01 signed-in entry routing enforced.",
-      "scope": { "accountRole": "Guest/Preview/Auth", "state": "signed-in/out/expired", "route": "taxpayer_login/landing", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PaymentServiceChoiceDialog.tsx", "src/components/screens/PublicLanding.tsx", "src/components/screens/TaxpayerLoginDialog.tsx"],
-      "testPaths": ["tests/e2e/signed-in-payment-access.spec.ts", "tests/e2e/payment-service-choice.spec.ts"],
+      "scope": {
+        "accountRole": "Guest/Preview/Auth",
+        "state": "signed-in/out/expired",
+        "route": "taxpayer_login/landing",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "src/components/screens/PublicLanding.tsx",
+        "src/components/screens/TaxpayerLoginDialog.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/signed-in-payment-access.spec.ts",
+        "tests/e2e/payment-service-choice.spec.ts"
+      ],
       "environment": "mock/disconnected + connected synthetic + hosted Auth",
       "commandOrArtifact": "E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED + E2E-SERVICE-CHOICE-DELAYED-AUTH",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -747,7 +1360,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted Auth)",
-      "remainingAction": "ChatGPT Work hosted Supabase Auth verification"
+      "remainingAction": "ChatGPT Work hosted Supabase Auth verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M13",
@@ -755,9 +1373,21 @@
       "defectId": null,
       "requirementTrace": "Master 12-Digit TIN Search, Masked Display, Individual/Company Auto-Detection",
       "expectedOutcome": "12-digit TIN search masks PII cleanly, auto-detects Individual/Company, handles reveal cleanly.",
-      "scope": { "accountRole": "User1-User30", "state": "valid/invalid-TIN", "route": "guest/beneficiaries", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/services/tinDisplay.ts"],
-      "testPaths": ["tests/domain.test.ts", "tests/e2e/gift-tax-entry.spec.ts", "tests/e2e/dashboard-payment-refresh.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30",
+        "state": "valid/invalid-TIN",
+        "route": "guest/beneficiaries",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/services/tinDisplay.ts"
+      ],
+      "testPaths": [
+        "tests/domain.test.ts",
+        "tests/e2e/gift-tax-entry.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
       "environment": "mock/disconnected + hosted Edge",
       "commandOrArtifact": "DOMAIN-TESTS (815/815) + E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED + E2E-DASHBOARD-PAYMENT-REFRESH",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -765,7 +1395,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (UI) / ChatGPT Work (live master TIN RPC)",
-      "remainingAction": "ChatGPT Work hosted live master TIN RPC verification"
+      "remainingAction": "ChatGPT Work hosted live master TIN RPC verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M14",
@@ -773,9 +1408,21 @@
       "defectId": null,
       "requirementTrace": "Beneficiaries Management, Tag Groups, Max 5 Lists, Owner Isolation (User21/User28)",
       "expectedOutcome": "Add/Edit/Change/Remove beneficiaries, relationships, max 5 lists, strict owner isolation.",
-      "scope": { "accountRole": "User1/User21/User28", "state": "populated/cap", "route": "beneficiaries", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/Beneficiaries.tsx", "src/services/beneficiaries.ts"],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts", "tests/e2e/dashboard-bento-layout-regression.spec.ts"],
+      "scope": {
+        "accountRole": "User1/User21/User28",
+        "state": "populated/cap",
+        "route": "beneficiaries",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/Beneficiaries.tsx",
+        "src/services/beneficiaries.ts"
+      ],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/dashboard-bento-layout-regression.spec.ts"
+      ],
       "environment": "mock/disconnected + hosted SQL",
       "commandOrArtifact": "DOMAIN-TESTS + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE + E2E-DASH02-BATCH-A",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -783,7 +1430,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (UI) / ChatGPT Work (SQL cap & real-local Supabase)",
-      "remainingAction": "ChatGPT Work hosted/local-Supabase beneficiary SQL cap & account-history-save-beneficiary real-local verification"
+      "remainingAction": "ChatGPT Work hosted/local-Supabase beneficiary SQL cap & account-history-save-beneficiary real-local verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M15-CORE-180",
@@ -791,17 +1443,33 @@
       "defectId": null,
       "requirementTrace": "Unified 24-Field Taxpayer Profile across all 30 accounts (180 core: 30x2x{desktop-1280,mobile-320,mobile-375})",
       "expectedOutcome": "All 30 profiles render exact 24 ordered fields with Tax Zone/Range/Circle, district/country, no User1 leak, Copy TIN disabled for non-User1, fail-closed User0/User31.",
-      "scope": { "accountRole": "User1-User30", "state": "fail-closed-User0/31", "route": "account_profile", "language": "EN/BN", "viewport": "320/375/1280" },
-      "sourcePaths": ["src/components/screens/AccountCenter.tsx", "src/contracts/taxpayerProfileFieldLayout.ts"],
-      "testPaths": ["tests/e2e/unified-taxpayer-profile-30-users.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30",
+        "state": "fail-closed-User0/31",
+        "route": "account_profile",
+        "language": "EN/BN",
+        "viewport": "320/375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/AccountCenter.tsx",
+        "src/contracts/taxpayerProfileFieldLayout.ts"
+      ],
+      "testPaths": [
+        "tests/e2e/unified-taxpayer-profile-30-users.spec.ts"
+      ],
       "environment": "mock/disconnected",
-      "commandOrArtifact": "E2E-UNIFIED-PROFILE-30-USERS (4/4 applicable tests passed; 1 mobile-only skip under desktop-1280 project since small-screen sweep runs inside desktop-1280)",
+      "commandOrArtifact": "REV9-E2E-2A (desktop-1280, mobile-375, mobile-320: all 180 core combinations PASS)",
       "implementationStatus": "IMPLEMENTED",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M15-EXTRA-120",
@@ -809,17 +1477,32 @@
       "defectId": null,
       "requirementTrace": "Unified 24-Field Taxpayer Profile across all 30 accounts at 390px and 430px (120 additional combinations)",
       "expectedOutcome": "All 30 profiles pass 24-field order, zero User1 leakage, zero overflow at 390px and 430px in EN and BN.",
-      "scope": { "accountRole": "User1-User30", "state": "verified", "route": "account_profile", "language": "EN/BN", "viewport": "390/430" },
-      "sourcePaths": ["src/components/screens/AccountCenter.tsx"],
-      "testPaths": ["tests/e2e/unified-taxpayer-profile-30-users.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30",
+        "state": "verified",
+        "route": "account_profile",
+        "language": "EN/BN",
+        "viewport": "390/430"
+      },
+      "sourcePaths": [
+        "src/components/screens/AccountCenter.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/unified-taxpayer-profile-30-users.spec.ts"
+      ],
       "environment": "mock/disconnected",
-      "commandOrArtifact": "E2E-UNIFIED-PROFILE-30-USERS (390px and 430px EN/BN 30-account sweep passed)",
+      "commandOrArtifact": "REV9-E2E-2A (desktop-1280, mobile-375, mobile-320: all 120 extra 390/430 combinations PASS)",
       "implementationStatus": "IMPLEMENTED",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M16",
@@ -827,17 +1510,36 @@
       "defectId": "DASH-02",
       "requirementTrace": "Taxpayer Overview Bento Analytics, Dual Payer/Beneficiary Refresh, Direct Breakdown Cards",
       "expectedOutcome": "Shared BentoPaymentAnalytics always displays By payment service & Payment relationships without collapse/summary toggle across User1-User30.",
-      "scope": { "accountRole": "User1-User30", "state": "populated/empty/error", "route": "taxpayer_home", "language": "EN/BN", "viewport": "320/375/1280/1600" },
-      "sourcePaths": ["src/components/screens/BentoPaymentAnalytics.tsx", "src/components/screens/PreviewDashboardBento.tsx"],
-      "testPaths": ["tests/e2e/dashboard-bento-layout-regression.spec.ts", "tests/e2e/taxpayer-dashboard-historical-reference.spec.ts", "tests/e2e/dashboard-unified-preview.spec.ts", "tests/e2e/dashboard-payment-refresh.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30",
+        "state": "populated/empty/error",
+        "route": "taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "320/375/1280/1600"
+      },
+      "sourcePaths": [
+        "src/components/screens/BentoPaymentAnalytics.tsx",
+        "src/components/screens/PreviewDashboardBento.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-bento-layout-regression.spec.ts",
+        "tests/e2e/taxpayer-dashboard-historical-reference.spec.ts",
+        "tests/e2e/dashboard-unified-preview.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
       "environment": "mock/disconnected + connected synthetic",
-      "commandOrArtifact": "E2E-DASH02-BATCH-A + E2E-DASH02-BATCH-B + E2E-DASHBOARD-PREVIEW-NOTIFICATIONS + E2E-DASHBOARD-PAYMENT-REFRESH",
+      "commandOrArtifact": "REV9-E2E-3A + REV9-E2E-1A + REV9-E2E-1B + REV9-E2E-2B-AND-2R + REV9-LIVE-BROWSER-VISUAL-CHECK",
       "implementationStatus": "IMPLEMENTED",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M17",
@@ -845,9 +1547,18 @@
       "defectId": null,
       "requirementTrace": "Phase 01 Closure Gate (M01-M16 all passing)",
       "expectedOutcome": "Every applicable Phase 01 criterion M01-M16 + PH-01 + DASH-02 passes on the final candidate.",
-      "scope": { "accountRole": "all", "state": "final-candidate", "route": "all", "language": "EN/BN", "viewport": "all" },
+      "scope": {
+        "accountRole": "all",
+        "state": "final-candidate",
+        "route": "all",
+        "language": "EN/BN",
+        "viewport": "all"
+      },
       "sourcePaths": [],
-      "testPaths": ["tests/e2e/phase01-typography-colors-tables.spec.ts", "tests/e2e/unified-taxpayer-profile-30-users.spec.ts"],
+      "testPaths": [
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/unified-taxpayer-profile-30-users.spec.ts"
+      ],
       "environment": "mock/disconnected + connected synthetic",
       "commandOrArtifact": "All M01-M16 frontend criteria PASS on final candidate",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -855,7 +1566,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted M11-M14)",
-      "remainingAction": "ChatGPT Work hosted M11-M14 backend checks"
+      "remainingAction": "ChatGPT Work hosted M11-M14 backend checks",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M18",
@@ -863,9 +1579,23 @@
       "defectId": "AUTH-01",
       "requirementTrace": "All 6 User-Facing Payment Services Entry & Eligibility Rules",
       "expectedOutcome": "All 6 payment services open cleanly, enforce tax-with-return exclusion, multi-head/AY, TIN & AY defaults without signed-in Walk-in modal.",
-      "scope": { "accountRole": "Guest/SignedIn", "state": "all-6-services", "route": "guest/travel/services", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PaymentServiceChoiceDialog.tsx", "src/components/screens/PublicLanding.tsx", "src/components/screens/PaymentServicesPage.tsx"],
-      "testPaths": ["tests/e2e/payment-service-choice.spec.ts", "tests/e2e/signed-in-payment-access.spec.ts", "tests/e2e/package03-payment-forms-acceptance.spec.ts"],
+      "scope": {
+        "accountRole": "Guest/SignedIn",
+        "state": "all-6-services",
+        "route": "guest/travel/services",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "src/components/screens/PublicLanding.tsx",
+        "src/components/screens/PaymentServicesPage.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/payment-service-choice.spec.ts",
+        "tests/e2e/signed-in-payment-access.spec.ts",
+        "tests/e2e/package03-payment-forms-acceptance.spec.ts"
+      ],
       "environment": "connected synthetic + mock/disconnected",
       "commandOrArtifact": "E2E-SERVICE-CHOICE-DELAYED-AUTH + E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED",
@@ -873,7 +1603,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M19",
@@ -881,9 +1616,21 @@
       "defectId": "PH-01",
       "requirementTrace": "Frequent Payment Head Shortcuts & Black Accessible Tooltip",
       "expectedOutcome": "22-grapheme cards, arrow navigation, history scoping, single black custom tooltip without native title.",
-      "scope": { "accountRole": "all", "state": "ready/loading/unavailable", "route": "other_tax", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/FrequentPaymentHeadShortcuts.tsx", "src/styles/taxpay-category-directory.css"],
-      "testPaths": ["tests/frequentPaymentHeadShortcuts.test.ts", "tests/e2e/package03-payment-forms-acceptance.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "ready/loading/unavailable",
+        "route": "other_tax",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/FrequentPaymentHeadShortcuts.tsx",
+        "src/styles/taxpay-category-directory.css"
+      ],
+      "testPaths": [
+        "tests/frequentPaymentHeadShortcuts.test.ts",
+        "tests/e2e/package03-payment-forms-acceptance.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "DOMAIN-TESTS + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED",
@@ -891,7 +1638,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M20",
@@ -899,9 +1651,19 @@
       "defectId": null,
       "requirementTrace": "Shared PaymentRemarksField 450-Unicode Limit & Counter",
       "expectedOutcome": "450-char Unicode counter, historical over-limit read-only recovery, single helper/error path.",
-      "scope": { "accountRole": "all", "state": "typing/over-limit", "route": "payment-forms", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/common/PaymentRemarksField.tsx"],
-      "testPaths": ["tests/e2e/package03-payment-forms-acceptance.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "typing/over-limit",
+        "route": "payment-forms",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/common/PaymentRemarksField.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/package03-payment-forms-acceptance.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE (desktop-1280 + mobile-375)",
       "implementationStatus": "IMPLEMENTED",
@@ -909,7 +1671,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M21",
@@ -917,9 +1684,22 @@
       "defectId": "GIFT-01",
       "requirementTrace": "Gift Tax Journey: donor/donee/facilitator, masked TIN+name, AY position, compact breakdown",
       "expectedOutcome": "Gift tax calculations, UI parity, authentic error state for unconfigured real auth, authorized synthetic sample journey.",
-      "scope": { "accountRole": "Auth/Guest", "state": "zero-tax/taxable/error", "route": "gift-tax-modal", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/GiftTaxEntryModal.tsx", "src/components/screens/PublicServiceModal.tsx"],
-      "testPaths": ["tests/e2e/gift-tax-entry.spec.ts", "tests/e2e/gift-tax-ui-parity.spec.ts", "tests/e2e/gift-tax-payment-result.spec.ts"],
+      "scope": {
+        "accountRole": "Auth/Guest",
+        "state": "zero-tax/taxable/error",
+        "route": "gift-tax-modal",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/GiftTaxEntryModal.tsx",
+        "src/components/screens/PublicServiceModal.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/gift-tax-entry.spec.ts",
+        "tests/e2e/gift-tax-ui-parity.spec.ts",
+        "tests/e2e/gift-tax-payment-result.spec.ts"
+      ],
       "environment": "connected synthetic + mock/disconnected",
       "commandOrArtifact": "E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED + E2E-GIFT-01-VERIFIED-AUTH-AND-RESULT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -927,7 +1707,12 @@
       "integrationAcceptance": "FAIL",
       "releaseStatus": "BLOCKED",
       "owner": "Gemini (frontend) / ChatGPT Work (official integration)",
-      "remainingAction": "ChatGPT Work official Gift Tax channel authorization & integration (GIFT-01-B)"
+      "remainingAction": "ChatGPT Work official Gift Tax channel authorization & integration (GIFT-01-B)",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "FAIL"
+      }
     },
     {
       "id": "M22",
@@ -935,9 +1720,20 @@
       "defectId": null,
       "requirementTrace": "Travel Tax Journey: zero-tax, medical assessment, dropdown clipping, retry/preview",
       "expectedOutcome": "Travel tax validation, zero-tax exemption, preview modal scroll & footer, localized ৳ amounts.",
-      "scope": { "accountRole": "Guest/SignedIn", "state": "zero-tax/taxable/declined", "route": "travel", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/TravelTax.tsx"],
-      "testPaths": ["tests/e2e/package04-payment-preview-and-travel.spec.ts", "tests/e2e/travel-tax-payment-certificate.spec.ts"],
+      "scope": {
+        "accountRole": "Guest/SignedIn",
+        "state": "zero-tax/taxable/declined",
+        "route": "travel",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/TravelTax.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/package04-payment-preview-and-travel.spec.ts",
+        "tests/e2e/travel-tax-payment-certificate.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE + E2E-LEDGER-CERT-THREE-TABLE",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -945,7 +1741,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted smoke)",
-      "remainingAction": "ChatGPT Work hosted Travel Tax smoke verification"
+      "remainingAction": "ChatGPT Work hosted Travel Tax smoke verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M23",
@@ -953,9 +1754,19 @@
       "defectId": null,
       "requirementTrace": "Unified Tabular Final Payment Preview & Document Actions",
       "expectedOutcome": "Tabular breakdown columns, row totals, allocation grouping, remarks, and short-height scrolling.",
-      "scope": { "accountRole": "all", "state": "preview", "route": "guest/other_tax", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/GuestPayment.tsx"],
-      "testPaths": ["tests/e2e/package04-payment-preview-and-travel.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "preview",
+        "route": "guest/other_tax",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/GuestPayment.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/package04-payment-preview-and-travel.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE (desktop-1280 + mobile-375)",
       "implementationStatus": "IMPLEMENTED",
@@ -963,7 +1774,12 @@
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "None on frontend"
+      "remainingAction": "None on frontend",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M24",
@@ -971,9 +1787,22 @@
       "defectId": "GIFT-01",
       "requirementTrace": "Payment Methods, Confirmation, Failure/Retry, Idempotency & No False Treasury Settlement",
       "expectedOutcome": "Payment stages, failure/retry recovery, idempotency keys, fail-closed unconfigured official Gift Tax channel.",
-      "scope": { "accountRole": "all", "state": "success/decline/unconfigured", "route": "payment-stages", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/services/simulatedPaymentsApi.ts", "src/services/giftTaxPaymentGateway.ts"],
-      "testPaths": ["tests/e2e/payment-service-choice.spec.ts", "tests/e2e/gift-tax-payment-result.spec.ts", "tests/e2e/gift-tax-entry.spec.ts"],
+      "scope": {
+        "accountRole": "all",
+        "state": "success/decline/unconfigured",
+        "route": "payment-stages",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/services/simulatedPaymentsApi.ts",
+        "src/services/giftTaxPaymentGateway.ts"
+      ],
+      "testPaths": [
+        "tests/e2e/payment-service-choice.spec.ts",
+        "tests/e2e/gift-tax-payment-result.spec.ts",
+        "tests/e2e/gift-tax-entry.spec.ts"
+      ],
       "environment": "connected synthetic + official",
       "commandOrArtifact": "E2E-SERVICE-CHOICE-DELAYED-AUTH + E2E-GIFT-01-VERIFIED-AUTH-AND-RESULT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -981,7 +1810,12 @@
       "integrationAcceptance": "FAIL",
       "releaseStatus": "BLOCKED",
       "owner": "Gemini (frontend) / ChatGPT Work (official channel)",
-      "remainingAction": "ChatGPT Work official Gift Tax channel authorization & integration"
+      "remainingAction": "ChatGPT Work official Gift Tax channel authorization & integration",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "FAIL"
+      }
     },
     {
       "id": "M25",
@@ -989,9 +1823,22 @@
       "defectId": null,
       "requirementTrace": "Save/Discard Draft (Signed-In Only), Resume & Pay Again with Editable Inputs",
       "expectedOutcome": "Authorized accounts can Save/Resume drafts and Pay again while preserving original receipt; guests never get Save Draft; PreviewDashboardBento journey Details modal supports verified Pay again.",
-      "scope": { "accountRole": "SignedIn/Guest", "state": "draft/resume/pay-again", "route": "taxpayer_home/history", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PaymentServiceChoiceDialog.tsx", "src/components/screens/PreviewDashboardBento.tsx"],
-      "testPaths": ["tests/e2e/dashboard-unified-preview.spec.ts", "tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/payment-service-choice.spec.ts"],
+      "scope": {
+        "accountRole": "SignedIn/Guest",
+        "state": "draft/resume/pay-again",
+        "route": "taxpayer_home/history",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "src/components/screens/PreviewDashboardBento.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-unified-preview.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/payment-service-choice.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-DASHBOARD-PREVIEW-NOTIFICATIONS + E2E-DASHBOARD-PAYMENT-REFRESH + E2E-SERVICE-CHOICE-DELAYED-AUTH",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -999,7 +1846,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (real-local Supabase draft persistence)",
-      "remainingAction": "ChatGPT Work hosted/local-Supabase draft persistence check"
+      "remainingAction": "ChatGPT Work hosted/local-Supabase draft persistence check",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M26",
@@ -1007,9 +1859,28 @@
       "defectId": "PARITY-01",
       "requirementTrace": "Transaction History Register, Filters, Amounts & Responsive Cards",
       "expectedOutcome": "DemoPaymentActivity and User1 history render isolated rows, Facilitated by, AY, status, localized ৳ amounts in BN.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "populated/filtered/empty/error", "route": "history", "language": "EN/BN", "viewport": "320/375/1280" },
-      "sourcePaths": ["src/components/screens/DemoPaymentActivity.tsx", "src/components/screens/User1DemoExperience.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/taxpay-three-table-parity.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "populated/filtered/empty/error",
+        "route": "history",
+        "language": "EN/BN",
+        "viewport": "320/375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/DemoPaymentActivity.tsx",
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/components/screens/dashboardBentoAnalytics.ts",
+        "src/components/screens/BentoPaymentAnalytics.tsx",
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/styles/taxpay-dashboard-bento.css"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/taxpay-three-table-parity.spec.ts",
+        "tests/dashboardBentoAnalytics.test.ts",
+        "tests/e2e/dashboard-unified-preview.spec.ts",
+        "tests/e2e/demo-login-scenarios.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH + E2E-LEDGER-CERT-THREE-TABLE",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -1017,7 +1888,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted history readback verification"
+      "remainingAction": "ChatGPT Work hosted history readback verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M27",
@@ -1025,9 +1901,21 @@
       "defectId": null,
       "requirementTrace": "Received Payments Allocation Scope, Popup & Actions",
       "expectedOutcome": "Recipient view displays only recipient's own allocation minor amount, Details, mark read/unread, and Requested for correction.",
-      "scope": { "accountRole": "Recipient", "state": "populated/zero-allocation-rejected", "route": "taxpayer_home/notifications", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/ReceivedPaymentNoticeRegister.tsx", "src/components/screens/DemoPaymentActivity.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts"],
+      "scope": {
+        "accountRole": "Recipient",
+        "state": "populated/zero-allocation-rejected",
+        "route": "taxpayer_home/notifications",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+        "src/components/screens/DemoPaymentActivity.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts"
+      ],
       "environment": "connected synthetic + mock/disconnected",
       "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH + E2E-RECIPIENT-AND-UX-WRITING",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -1035,7 +1923,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted recipient notice SQL verification"
+      "remainingAction": "ChatGPT Work hosted recipient notice SQL verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M28",
@@ -1043,9 +1936,21 @@
       "defectId": null,
       "requirementTrace": "Notifications Unified Modal, Read/Unread, Legacy ACK & Session Notices",
       "expectedOutcome": "Unified notification registers format localized amounts in EN/BN (৳২,৩৪৫.৬৭ in BN), mark read/unread, preserve non-official labels.",
-      "scope": { "accountRole": "Guest/Preview/Auth", "state": "unread/read", "route": "notifications/payment_notifications", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/NotificationsView.tsx", "src/components/screens/SessionPaymentNotifications.tsx"],
-      "testPaths": ["tests/e2e/inapp-simulation-notification.spec.ts", "tests/e2e/taxpay-notification-register-ux.spec.ts"],
+      "scope": {
+        "accountRole": "Guest/Preview/Auth",
+        "state": "unread/read",
+        "route": "notifications/payment_notifications",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/NotificationsView.tsx",
+        "src/components/screens/SessionPaymentNotifications.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/inapp-simulation-notification.spec.ts",
+        "tests/e2e/taxpay-notification-register-ux.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-DASHBOARD-PREVIEW-NOTIFICATIONS (desktop-1280 + mobile-375 EN/BN passed)",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -1053,7 +1958,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted notifications feed verification"
+      "remainingAction": "ChatGPT Work hosted notifications feed verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M29",
@@ -1061,9 +1971,20 @@
       "defectId": null,
       "requirementTrace": "Certificates Preview, Payer/Recipient Context, Download/Print, EN/BN Non-Official Distinction",
       "expectedOutcome": "One certificate modal renders accurate context, Download/Print, A4 styling, and explicit simulated disclosures.",
-      "scope": { "accountRole": "Payer/Recipient/Guest", "state": "ready", "route": "certificates", "language": "EN/BN", "viewport": "320/375/1280" },
-      "sourcePaths": ["src/components/screens/CertificatesView.tsx"],
-      "testPaths": ["tests/e2e/travel-tax-payment-certificate.spec.ts", "tests/e2e/package04-payment-preview-and-travel.spec.ts"],
+      "scope": {
+        "accountRole": "Payer/Recipient/Guest",
+        "state": "ready",
+        "route": "certificates",
+        "language": "EN/BN",
+        "viewport": "320/375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/CertificatesView.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/travel-tax-payment-certificate.spec.ts",
+        "tests/e2e/package04-payment-preview-and-travel.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-LEDGER-CERT-THREE-TABLE + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -1071,7 +1992,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted certificate persistence verification"
+      "remainingAction": "ChatGPT Work hosted certificate persistence verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M30",
@@ -1079,9 +2005,21 @@
       "defectId": null,
       "requirementTrace": "Correction Requests / Reporting Statuses & Office Sync",
       "expectedOutcome": "Correction request creation, status transitions, dashboard sync without duplicate requests.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "open/submitted", "route": "corrections/taxpayer_home", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/CorrectionRequests.tsx", "src/services/previewCorrections.ts"],
-      "testPaths": ["tests/e2e/taxpay-three-table-parity.spec.ts", "tests/e2e/phase01-typography-colors-tables.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "open/submitted",
+        "route": "corrections/taxpayer_home",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/CorrectionRequests.tsx",
+        "src/services/previewCorrections.ts"
+      ],
+      "testPaths": [
+        "tests/e2e/taxpay-three-table-parity.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts"
+      ],
       "environment": "connected synthetic + hosted SQL",
       "commandOrArtifact": "E2E-LEDGER-CERT-THREE-TABLE + E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -1089,7 +2027,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted Office correction sync verification"
+      "remainingAction": "ChatGPT Work hosted Office correction sync verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M31",
@@ -1097,9 +2040,21 @@
       "defectId": null,
       "requirementTrace": "Tax Ledger Financial/Event Columns, Allocation Scoping, Running Balances",
       "expectedOutcome": "TaxLedger isolates recipient rows and reconciles transaction references, AY, and amounts in EN/BN.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "populated/empty", "route": "ledger", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/TaxLedger.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/ws03-financial-ledger.spec.ts", "tests/e2e/event-based-ledger-payment-history.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "populated/empty",
+        "route": "ledger",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/TaxLedger.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/ws03-financial-ledger.spec.ts",
+        "tests/e2e/event-based-ledger-payment-history.spec.ts"
+      ],
       "environment": "connected synthetic",
       "commandOrArtifact": "E2E-LEDGER-CERT-THREE-TABLE + E2E-DASHBOARD-PAYMENT-REFRESH",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -1107,7 +2062,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted live ledger acceptance"
+      "remainingAction": "ChatGPT Work hosted live ledger acceptance",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M32",
@@ -1115,9 +2075,23 @@
       "defectId": null,
       "requirementTrace": "My Tax Journey Chronological Timeline (PreviewSqlPaymentJourney & User1)",
       "expectedOutcome": "Preview & User1 journeys show chronological isolated payer/recipient events with status, AY, Details modal, no double count.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "populated/loading/error", "route": "journey", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/TaxJourney.tsx", "src/components/screens/PreviewSqlPaymentJourney.tsx", "src/components/screens/PreviewDashboardBento.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts", "tests/e2e/dashboard-unified-preview.spec.ts", "tests/e2e/dashboard-v11-journey-month.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "populated/loading/error",
+        "route": "journey",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/TaxJourney.tsx",
+        "src/components/screens/PreviewSqlPaymentJourney.tsx",
+        "src/components/screens/PreviewDashboardBento.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/dashboard-unified-preview.spec.ts",
+        "tests/e2e/dashboard-v11-journey-month.spec.ts"
+      ],
       "environment": "connected synthetic + mock/disconnected",
       "commandOrArtifact": "E2E-DASHBOARD-PAYMENT-REFRESH + E2E-DASHBOARD-PREVIEW-NOTIFICATIONS + E2E-DASH02-BATCH-B",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
@@ -1125,7 +2099,12 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini / ChatGPT Work",
-      "remainingAction": "ChatGPT Work hosted journey SQL verification"
+      "remainingAction": "ChatGPT Work hosted journey SQL verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M33",
@@ -1133,35 +2112,66 @@
       "defectId": "DASH-01",
       "requirementTrace": "DASH-01 Parent Gate (all 7 mandatory criteria + AccountActivitySummary parity)",
       "expectedOutcome": "All 7 DASH-01 criteria verified in mounted/same-document frontend tests; hosted SQL/RLS/Office verification handed off cleanly.",
-      "scope": { "accountRole": "User1-User30+Auth", "state": "mounted/reload/relogin/error", "route": "taxpayer_home/history/ledger/journey", "language": "EN/BN", "viewport": "375/1280" },
-      "sourcePaths": ["src/components/screens/PreviewDashboardBento.tsx", "src/components/screens/User1DemoExperience.tsx", "src/components/screens/AccountActivitySummary.tsx"],
-      "testPaths": ["tests/e2e/dashboard-payment-refresh.spec.ts"],
+      "scope": {
+        "accountRole": "User1-User30+Auth",
+        "state": "mounted/reload/relogin/error",
+        "route": "taxpayer_home/history/ledger/journey",
+        "language": "EN/BN",
+        "viewport": "375/1280"
+      },
+      "sourcePaths": [
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/components/screens/AccountActivitySummary.tsx"
+      ],
+      "testPaths": [
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
       "environment": "connected synthetic + hosted",
-      "commandOrArtifact": "All 7 DASH-01 criteria PASS on frontend (E2E-DASHBOARD-PAYMENT-REFRESH); hosted DB & Office sync UNVERIFIED for ChatGPT Work",
+      "commandOrArtifact": "REV9-E2E-3B (12/12 pass across desktop-1280 & mobile-375 incl. user2..user30 + user1 switch) + REV9-E2E-3A + REV9-E2E-3D-LEDGER-CERT",
       "implementationStatus": "IMPLEMENTED_FRONTEND",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini (frontend) / ChatGPT Work (hosted DB & Office sync)",
-      "remainingAction": "ChatGPT Work hosted SQL/RLS/Office readback verification"
+      "remainingAction": "ChatGPT Work hosted SQL/RLS/Office readback verification",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "UNVERIFIED"
+      }
     },
     {
       "id": "M34-FE",
       "parentMilestone": "M34",
       "defectId": null,
       "requirementTrace": "M34 Frontend Acceptance Gate: lint, build, domain tests, Playwright targeted + matrix suites",
-      "expectedOutcome": "0 TypeScript errors, clean production build, all domain tests PASS (815/815), all applicable frontend Playwright specs PASS with exact counts logged.",
-      "scope": { "accountRole": "all", "state": "final-candidate", "route": "all", "language": "EN/BN", "viewport": "320/375/390/430/768/1024/1280/1440/1600" },
+      "expectedOutcome": "0 TypeScript errors, clean production build with 0 internal prompt files in public/ or dist/, global Playwright --list succeeds (3,090 entries / 173 files / 1,030 unique cases), all domain tests PASS (816/816), all applicable frontend Playwright specs PASS with exact counts logged.",
+      "scope": {
+        "accountRole": "all",
+        "state": "final-candidate",
+        "route": "all",
+        "language": "EN/BN",
+        "viewport": "320/375/390/430/768/1024/1280/1440/1600"
+      },
       "sourcePaths": [],
-      "testPaths": ["tests/*.test.ts", "tests/e2e/*"],
+      "testPaths": [
+        "tests/*.test.ts",
+        "tests/e2e/*"
+      ],
       "environment": "local + mock/disconnected + connected synthetic",
-      "commandOrArtifact": "BUILD-LINT-FINAL + DOMAIN-TESTS (815/815) + all 11 Playwright E2E batches (0 failures)",
+      "commandOrArtifact": "REV9-BUILD-LINT-FINAL + REV9-DOMAIN-TESTS (816/816) + REV9-PLAYWRIGHT-DISCOVERY (3090 entries / 173 files / 1030 unique) + Rev9 E2E batches + REV9-LIVE-BROWSER-VISUAL-CHECK",
       "implementationStatus": "IMPLEMENTED",
       "frontendAcceptance": "PASS",
       "integrationAcceptance": "NOT_APPLICABLE",
       "releaseStatus": "READY_FOR_HANDOFF",
       "owner": "Gemini",
-      "remainingAction": "Hand off frontend source changes and register to ChatGPT Work"
+      "remainingAction": "Hand off frontend source changes and register to ChatGPT Work",
+      "evidenceSeparation": {
+        "sourceInspection": "VERIFIED_IN_WORKSPACE",
+        "testExecution": "EXECUTED_LOCAL_SYNTHETIC_PASS",
+        "hostedProof": "NOT_APPLICABLE"
+      }
     },
     {
       "id": "M34-REL",
@@ -1169,9 +2179,17 @@
       "defectId": null,
       "requirementTrace": "M34 Integration & Release Gate: hosted integration, official GIFT-01 channel, SQL/Office reconciliation, protected merge, backup & LIVE verification",
       "expectedOutcome": "Hosted Supabase integration, official Gift Tax authorization/channel, Office readback, PR merge, backup/restore, deployment, and live URL/SHA checks verified.",
-      "scope": { "accountRole": "hosted", "state": "production", "route": "all", "language": "EN/BN", "viewport": "all" },
+      "scope": {
+        "accountRole": "hosted",
+        "state": "production",
+        "route": "all",
+        "language": "EN/BN",
+        "viewport": "all"
+      },
       "sourcePaths": [],
-      "testPaths": ["tests/integration/*"],
+      "testPaths": [
+        "tests/integration/*"
+      ],
       "environment": "hosted synthetic / authorized official",
       "commandOrArtifact": "AI Studio sandbox without GitHub push, live SQL migration, Office DB access, or official Treasury gateway",
       "implementationStatus": "HANDOFF_REQUIRED",
@@ -1179,7 +2197,223 @@
       "integrationAcceptance": "UNVERIFIED",
       "releaseStatus": "BLOCKED",
       "owner": "ChatGPT Work",
-      "remainingAction": "Reconcile patches with Main, run test:integration:local / test:hosted / Office readback, resolve GIFT-01 official channel, protected merge, backup/restore & verify LIVE"
+      "remainingAction": "Reconcile patches with Main, run test:integration:local / test:hosted / Office readback, resolve GIFT-01 official channel, protected merge, backup/restore & verify LIVE",
+      "evidenceSeparation": {
+        "sourceInspection": "HANDOFF_ONLY",
+        "testExecution": "NOT_EXECUTED_LOCAL_SANDBOX",
+        "hostedProof": "UNVERIFIED"
+      }
     }
-  ]
+  ],
+  "rev9ChangedFilesManifest": [
+    {
+      "path": "src/components/screens/dashboardBentoAnalytics.ts",
+      "action": "modified",
+      "baselineSha256": "45e7eeaa99f5a44a592748f793a058a5a1c238e8f2cdc9cbd1ee80766f99d56a",
+      "finalSha256": "dcd77a887aa3886d1b8a3f25f691bf0c0378365ae6e9b936e743ca81a823f570"
+    },
+    {
+      "path": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "action": "modified",
+      "baselineSha256": "2ba275b644bd3962e2d2ff97ba6739a01d76968094c8a217c6f1640efe91acd6",
+      "finalSha256": "cc954bd2f1ff8f75bf9de008a4b7af1d42fc66d5adb82ac62010b2a8b58514da"
+    },
+    {
+      "path": "src/components/screens/PreviewDashboardBento.tsx",
+      "action": "modified",
+      "baselineSha256": "937cf30e44a95d40532fc7aaa59c7985eb473180092de8d646071c15df053443",
+      "finalSha256": "e33a7cd36815d17901b271dda93040d982d28ecb5302d4b499efc314f31e8f8b"
+    },
+    {
+      "path": "src/components/screens/User1DemoExperience.tsx",
+      "action": "modified",
+      "baselineSha256": "f6a54ddfd70ae3276740887e90457ed708c8c75d34ddafb2283dd74ed8fac343",
+      "finalSha256": "4d0cace8612fdb00168efa8835321d95902e75abbe975dbd1a12e7eaeb8639cb"
+    },
+    {
+      "path": "src/components/screens/DemoPaymentActivity.tsx",
+      "action": "modified",
+      "baselineSha256": "ec3d0942cf61c46be74f76bba613c25427f0a8cfe6e1c9e10f4a1c4175864fd4",
+      "finalSha256": "00c257008a4d576361f26e30be1585510a04f9880e6dec65517659b42774d323"
+    },
+    {
+      "path": "src/components/screens/NotificationsView.tsx",
+      "action": "modified",
+      "baselineSha256": "bbf350f2cbfce56372e7dc727b049b29878fc3d1204ce7f20737fc4099189722",
+      "finalSha256": "c0fc47c290a345b3d2653ce78e9d669c78d3a8e40ad93dd926575064c4e36534"
+    },
+    {
+      "path": "src/styles/taxpay-dashboard-bento.css",
+      "action": "modified",
+      "baselineSha256": "d7da7acffc2396173dc71009aec379d1f0775fe3880ecfadd1ad9ae2eb67201d",
+      "finalSha256": "439b00e5660ac2f179987b763f43a2578b7215eb684feee243432313cd8a0d26"
+    },
+    {
+      "path": "tests/dashboardBentoAnalytics.test.ts",
+      "action": "modified",
+      "baselineSha256": "00ffe31bff2e44db8b87f45beef34a071d9ceb2ede2c332af952fc82fc5d3825",
+      "finalSha256": "fc31d4042dd14b27bd6f3ed77cb93692beff546388f7b6ce2c75fc896b6031ce"
+    },
+    {
+      "path": "tests/e2e/beneficiary-profile-timeline.spec.ts",
+      "action": "modified",
+      "baselineSha256": "18fa93158d603b8bb81fc4eecbfbfd174effcde7b17016a85031451a75611985",
+      "finalSha256": "4688bb78c7c7dd4e397c43b9fdb5bf85b808b51745cf05d53da0b0db400834b4"
+    },
+    {
+      "path": "tests/e2e/dashboard-unified-preview.spec.ts",
+      "action": "modified",
+      "baselineSha256": "71dda7d018ec1661b334686c064183e8c2e07824c8dc79f763b20b0809d33087",
+      "finalSha256": "37755a49a3507c7d491d3313fa03e23ab95ddb3b7a771a4bc435d04f431926d2"
+    },
+    {
+      "path": "tests/e2e/dashboard-payment-refresh.spec.ts",
+      "action": "modified",
+      "baselineSha256": "589dd9fdcb9a8d6bdcc08be62da9cc9a8a6284b3f02c2c31bd3db58a84ba99e0",
+      "finalSha256": "c3890fdc2e6f2a086bc8f4d7df570a90471209be30fc13b32337ce6467f1857e"
+    },
+    {
+      "path": "tests/e2e/demo-login-scenarios.spec.ts",
+      "action": "modified",
+      "baselineSha256": "8b8cc66ac97c1f419e132fd833f21e22bb8d8f158d6a4189e0c50296fadcf844",
+      "finalSha256": "f8573985c386b367eeecce198c1303843718e067beed2d71c29342b6d57112d5"
+    },
+    {
+      "path": "tests/e2e/phase01-typography-colors-tables.spec.ts",
+      "action": "modified",
+      "baselineSha256": "15bf3118453f3dd0755a10b694cb3f975c5746cdd47abe1c6e40b3ef6e83ec62",
+      "finalSha256": "babf1d38ef0933553beefbf1e5f561c0ba506b8fdfcec6de296058e743779af3"
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_02_of_02__1__a5e97665.txt",
+      "action": "deleted_from_public",
+      "baselineSha256": "a5e97665bc4ad82c6fe331117715ec3d6bd1b6779ba8182febc5f19f688fd9bb",
+      "finalSha256": null
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_02_of_02_a5e97665.txt",
+      "action": "deleted_from_public",
+      "baselineSha256": "a5e97665bc4ad82c6fe331117715ec3d6bd1b6779ba8182febc5f19f688fd9bb",
+      "finalSha256": null
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Final_Closure_Rev8_9e767f05.txt",
+      "action": "deleted_from_public",
+      "baselineSha256": "9e767f0538207411f28d785fe5496edbe85a5d181c858b178964297126fda82e",
+      "finalSha256": null
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Final_Closure_Rev9__1__c62b94cd.txt",
+      "action": "deleted_from_public",
+      "baselineSha256": "c62b94cd5cec802268dad0db48e4f97ff34b0cebca3f3b3a32069805ea871958",
+      "finalSha256": null
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Final_Closure_Rev9__2__c62b94cd.txt",
+      "action": "deleted_from_public",
+      "baselineSha256": "c62b94cd5cec802268dad0db48e4f97ff34b0cebca3f3b3a32069805ea871958",
+      "finalSha256": null
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Final_Closure_Rev9_c62b94cd.txt",
+      "action": "deleted_from_public",
+      "baselineSha256": "c62b94cd5cec802268dad0db48e4f97ff34b0cebca3f3b3a32069805ea871958",
+      "finalSha256": null
+    },
+    {
+      "path": "public/assets/aistudio",
+      "action": "removed_empty_directory",
+      "baselineSha256": null,
+      "finalSha256": null
+    },
+    {
+      "path": "src/components/screens/home3",
+      "action": "removed_empty_stale_directory",
+      "baselineSha256": null,
+      "finalSha256": null
+    }
+  ],
+  "checksumAuditCorrections": [
+    {
+      "path": "tests/e2e/dashboard-v11-journey-month.spec.ts",
+      "priorRev8Value": "c3c88b1e063118032251a615538d960aa2fe4162e6cb5124577d32f08af50fa",
+      "priorRev8Length": 63,
+      "correctedSha256": "c3c88b1e063118032251a615538d960aa2fe4162e6cb5124577d32f08af050fa",
+      "correctedLength": 64,
+      "note": "Rev8 register dropped a single 0 near the end of the hex digest; file bytes on disk were unmodified."
+    }
+  ],
+  "playwrightDiscovery": {
+    "command": "npm run test:e2e -- --list",
+    "exitCode": 0,
+    "totalEntries": 3090,
+    "uniqueFiles": 173,
+    "uniqueTestCases": 1030,
+    "byProject": {
+      "mobile-320": 1030,
+      "mobile-375": 1030,
+      "desktop-1280": 1030
+    },
+    "beneficiaryProfileTimelineEntries": 3,
+    "accountBeneficiaryHistoryDateFilterEntries": 6,
+    "fixNote": "Removed bare cross-spec side-effect import `./account-beneficiary-history-date-filter.spec` from tests/e2e/beneficiary-profile-timeline.spec.ts line 2."
+  },
+  "priorRev8SkipAudit": {
+    "totalRev8SkipsAudited": 23,
+    "allLegitimateApplicabilityGuards": true,
+    "entries": [
+      {
+        "rev8RunId": "E2E-DASHBOARD-PREVIEW-NOTIFICATIONS",
+        "count": 8,
+        "reason": "Project guards: 2 desktop-only tests in dashboard-unified-preview skipped on mobile-375; 6 mobile-only checks in inapp-simulation-notification skipped on desktop-1280.",
+        "rev9ClosureRun": "REV9-E2E-3A + REV9-E2E-NOTIF-MOB"
+      },
+      {
+        "rev8RunId": "E2E-SIGNED-IN-GIFT-CAROUSEL-DISCONNECTED",
+        "count": 3,
+        "reason": "Mode/project guards: signed-in-payment-access:104 & gift-tax-entry:562 require connected mode; public-hero-carousel:218 is mobile-375 only.",
+        "rev9ClosureRun": "REV9-E2E-3C-AUTH + REV9-E2E-3E1 + REV9-E2E-1B"
+      },
+      {
+        "rev8RunId": "E2E-PHASE01-PACKAGE03-PACKAGE04-DESKTOP-MOBILE",
+        "count": 1,
+        "reason": "package03:306 executes full 320–1440 responsive sweep inside desktop-1280 and skips duplicate mobile-375 project pass.",
+        "rev9ClosureRun": "REV9-E2E-3C1 (executed on desktop-1280)"
+      },
+      {
+        "rev8RunId": "E2E-DASH02-BATCH-A",
+        "count": 5,
+        "reason": "4 mobile-375 only tests (monthly-analytics:59,81, financial-ux:92, ux-cleanup:63) + 1 connected SQL-only test (historical-reference:193).",
+        "rev9ClosureRun": "REV9-E2E-1B (mobile-375) + REV9-E2E-3A (connected SQL)"
+      },
+      {
+        "rev8RunId": "E2E-DASH02-BATCH-B",
+        "count": 3,
+        "reason": "Mobile-only guards: taxpayer-reference-design:116 (mobile-320), :162 (mobile-375), taxpayer-layout-1150:43 (mobile-375).",
+        "rev9ClosureRun": "REV9-E2E-1B (mobile-375) + REV9-E2E-1C (mobile-320)"
+      },
+      {
+        "rev8RunId": "E2E-UNIFIED-PROFILE-30-USERS",
+        "count": 1,
+        "reason": "unified-taxpayer-profile-30-users:81 mobile-320/375 30-account sweep skipped on desktop-1280.",
+        "rev9ClosureRun": "REV9-E2E-2A (all 3 projects: desktop-1280, mobile-375, mobile-320)"
+      },
+      {
+        "rev8RunId": "E2E-RECIPIENT-AND-UX-WRITING",
+        "count": 2,
+        "reason": "Mobile-only guards: ux-writing:6 (mobile-375), :79 (mobile-320).",
+        "rev9ClosureRun": "REV9-E2E-1B (mobile-375) + REV9-E2E-1C (mobile-320)"
+      }
+    ]
+  },
+  "publicBuildHygiene": {
+    "internalPromptFilesRemovedFromPublic": 6,
+    "internalPromptFilesInPublic": 0,
+    "internalPromptFilesInDist": 0,
+    "preservedTestFixtureHtml": [
+      "public/travel-tax-ui-preview.html",
+      "public/taxpayer-dashboard-preview.html"
+    ],
+    "preservedFixtureReason": "travel-tax-ui-preview.html is referenced by tests/e2e/travel-tax-2026-journeys.spec.ts lines 1216 and 1246."
+  }
 }

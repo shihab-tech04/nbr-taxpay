@@ -402,22 +402,14 @@
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] > .taxpay-bento-analytics{
   grid-column:1/-1;order:2;
 }
-/* Zero-record sessions use useful bento slots, not a full-width blank chart
-   row followed by a large unbalanced gap. Preserve the four-chart arrangement
-   verbatim for accounts with recorded allocations and local QA fixtures. */
+/* Keep the shared four-card analytics layout intact across empty states
+   without double-boxing the grid or collapsing cards below full width. */
 .taxpay-bento-grid[data-dashboard-empty="true"] .taxpay-bento-analytics[data-empty="true"]{
-  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
-  gap:12px;min-width:0;padding:18px;
-  background:var(--color-taxpay-surface,#fff);
-  border:1px solid var(--color-taxpay-border,#dbe4f0);
-  border-radius:16px;box-shadow:0 1px 2px rgba(18,48,86,.04);
+  display:grid;gap:12px;min-width:0;width:100%;padding:0;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
 }
-.taxpay-bento-grid[data-dashboard-empty="true"] .taxpay-bento-analytics[data-empty="true"] .taxpay-bento-analytics__empty{
-  width:100%;margin:0;padding:0;border:0;background:transparent;
-  color:var(--color-taxpay-muted,#64748b);font-size:14px;line-height:1.5;
-}
-.taxpay-bento-grid[data-dashboard-empty="true"] .taxpay-bento-analytics[data-empty="true"] .taxpay-bento-analytics__link{
-  align-self:flex-start;margin-top:auto;
+.taxpay-bento-grid[data-dashboard-empty="true"] .taxpay-bento-analytics[data-empty="true"] .taxpay-bento-analytics__cards{
+  width:100%;
 }
 @media(min-width:1200px){
   .taxpay-bento-grid[data-dashboard-empty="true"] .taxpay-bento-request-row > .taxpay-bento-tasks{

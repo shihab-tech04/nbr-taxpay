@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import type {ChallanReceipt} from '../src/types/tax';
 import {
   projectDashboardChartRecords,chooseDashboardChartSource,matchesDashboardChartDrilldown,formatDashboardChartMoney,dashboardChartPercentage,
+  resolveDashboardAnalyticsViewState,
   type DashboardChartRecord
 } from '../src/components/screens/dashboardBentoAnalytics';
 
@@ -245,4 +246,31 @@ test('chart-to-history drilldown requires the same year, service, recipient and 
   assert.equal(match('2026-27','ait',family,'friends'),false);
   assert.equal(match('2026-27','travel',family,'family'),false);
   assert.equal(matchesDashboardChartDrilldown(batch,'2026-27','example',people,owner),false);
+});
+
+test('analytics view-state contract reserves zero only for confirmed empty results, never unavailable data',()=>{
+  assert.deepEqual(resolveDashboardAnalyticsViewState({loadState:'loading',hasPayerData:false}),{
+    loadState:'loading',viewState:'loading',showZeroForEmpty:false,isUnavailable:true
+  });
+  assert.deepEqual(resolveDashboardAnalyticsViewState({loadState:'pending_identity',hasPayerData:false}),{
+    loadState:'pending_identity',viewState:'pending_identity',showZeroForEmpty:false,isUnavailable:true
+  });
+  assert.deepEqual(resolveDashboardAnalyticsViewState({loadState:'error',hasPayerData:true}),{
+    loadState:'error',viewState:'error',showZeroForEmpty:false,isUnavailable:true
+  });
+  assert.deepEqual(resolveDashboardAnalyticsViewState({loadState:'ready',sourceLoadError:true,hasPayerData:true}),{
+    loadState:'error',viewState:'error',showZeroForEmpty:false,isUnavailable:true
+  });
+  assert.deepEqual(resolveDashboardAnalyticsViewState({loadState:'ready',hasPayerData:false,hasReceivedOnly:false}),{
+    loadState:'ready',viewState:'empty',showZeroForEmpty:true,isUnavailable:false
+  });
+  assert.deepEqual(resolveDashboardAnalyticsViewState({loadState:'ready',hasPayerData:false,hasReceivedOnly:true}),{
+    loadState:'ready',viewState:'recipient_only',showZeroForEmpty:true,isUnavailable:false
+  });
+  assert.deepEqual(resolveDashboardAnalyticsViewState({loadState:'ready',hasPayerData:true,hasReceivedOnly:true}),{
+    loadState:'ready',viewState:'populated',showZeroForEmpty:false,isUnavailable:false
+  });
+  assert.deepEqual(resolveDashboardAnalyticsViewState({hasPayerData:false}),{
+    loadState:'ready',viewState:'empty',showZeroForEmpty:true,isUnavailable:false
+  });
 });

@@ -868,6 +868,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       year={year}
       ownerTin={DEMO_USERS.user1.tin}
       language={language}
+      loadState={overviewSource==='recorded'?(sqlLoadError?'error':sqlLoading?'loading':'ready'):'ready'}
       sourceLoadError={overviewSource==='recorded'&&sqlLoadError}
       allowExamples={localQaScenario}
       previewOnlyExamples={false}
