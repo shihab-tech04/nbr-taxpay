@@ -455,8 +455,12 @@ test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover s
   const inactiveNav = page.locator('.taxpayer-reference-links > button:not([aria-current="page"])').first();
   const beforeHoverBg = await inactiveNav.evaluate((el) => getComputedStyle(el).backgroundColor);
   await inactiveNav.hover();
-  const afterHoverBg = await inactiveNav.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(afterHoverBg, 'Desktop nav hover produces distinct hover surface').not.toBe(beforeHoverBg);
+  await expect
+    .poll(
+      () => inactiveNav.evaluate((el) => getComputedStyle(el).backgroundColor),
+      { message: 'Desktop nav hover produces distinct hover surface' },
+    )
+    .not.toBe(beforeHoverBg);
 
   const filterBtn = page.locator('.taxpay-office-register__actions button').first();
   await filterBtn.focus();
@@ -562,6 +566,16 @@ test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover s
       await page.goto(route);
       await expect(page.locator('main')).toBeVisible();
       await expect(page.locator('main')).not.toContainText('Md. Arif Rahman');
+      if (route.includes('action=taxpayer_home')) {
+        await expect(page.getByTestId('dashboard-unified-preview')).toHaveAttribute('data-account-id', 'user2');
+        await expect(page.getByTestId('dashboard-overview-total')).toContainText('1,200');
+      } else if (route.includes('action=history') || route.includes('action=journey')) {
+        await expect(page.locator('main')).toContainText('U2-PHASE01-01');
+      } else if (route.includes('action=account_profile')) {
+        await expect(page.locator('main')).toContainText('Sample User 2');
+      } else {
+        await expect(page.locator('main')).toContainText(/Sample User 2|user2|U2-PHASE01-01|Correction|Notification|Certificate|Ledger/i);
+      }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `Zero overflow on real user2 ${route} at ${width}px`).toBeLessThanOrEqual(2);
     }

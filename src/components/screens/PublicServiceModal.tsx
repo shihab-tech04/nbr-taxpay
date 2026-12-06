@@ -4,8 +4,9 @@ import '../../styles/taxpay-unified-table.css';
 import '../../styles/other-tax-modal.css';
 import React from 'react';
 import {ArrowRight, Gift, Plane} from 'lucide-react';
-import {GiftTaxEntryModal} from './GiftTaxEntryModal';
+import { GiftTaxEntryModal } from './GiftTaxEntryModal';
 import { useTaxState } from '../../services/taxState';
+import { useAccountIdentity } from '../../services/accountIdentity';
 import { TaxPayModal } from '../ui/TaxPayModal';
 import { ReceiptLookup } from './ReceiptLookup';
 import { PaymentServiceChoiceDialog } from './PaymentServiceChoiceDialog';
@@ -15,11 +16,12 @@ export type PublicService = 'status' | 'travel' | 'gift' | 'other';
 /** Both public and taxpayer Travel Tax entries use the same modal, form,
  * stage navigation and draft lifecycle; receipt lookup stays independent. */
 export function PublicServiceModal({ service, onClose, onChooseOther, onBack }: { service: PublicService; onClose: () => void; onChooseOther?: (service: PublicService) => void; onBack?: () => void }) {
-  const { language } = useTaxState();
+  const { language, previewAccount } = useTaxState();
+  const { user } = useAccountIdentity();
   if (service === 'travel')
     return <PaymentServiceChoiceDialog initialService="TRAVEL_TAX" onDismiss={onClose} />;
 
-  if (service === 'gift') return <GiftTaxEntryModal onClose={onClose} onBack={() => onChooseOther?.('other')} />;
+  if (service === 'gift') return <GiftTaxEntryModal signedIn={Boolean(user || previewAccount)} onClose={onClose} onBack={() => onChooseOther?.('other')} />;
   if (service === 'other') return <TaxPayModal
     title={language === 'bn' ? 'অন্যান্য কর পরিশোধ' : 'Other tax payments'}
     closeIconLabel={language === 'bn' ? 'বন্ধ করুন' : 'Close modal'}

@@ -28,7 +28,8 @@ test('service filter is keyboard accessible and updates selected beneficiary tot
   const sources=page.getByTestId('dashboard-chart-source');
   await sources.getByRole('button',{name:'Examples'}).click();
   const services=page.getByTestId('dashboard-service-breakdown');
-  await page.getByTestId('dashboard-payment-extra').locator('summary').click();
+  await expect(page.getByTestId('dashboard-payment-extra').locator('summary')).toHaveCount(0);
+  await expect(services).toBeVisible();
   const advance=services.locator('[data-service="ait"]');
   await advance.focus();
   await page.keyboard.press('Space');
@@ -55,7 +56,7 @@ test('year filtering cannot promote example liabilities to official credit',asyn
 test('interactive bento cards fit a 320px mobile viewport',async({page})=>{
   await page.setViewportSize({width:320,height:800});
   await page.goto(dashboard);
-  await page.getByTestId('dashboard-payment-extra').locator('summary').click();
+  await expect(page.getByTestId('dashboard-payment-extra').locator('summary')).toHaveCount(0);
   await expect(page.getByTestId('dashboard-service-breakdown')).toBeVisible();
   await expect(page.getByTestId('dashboard-beneficiary-breakdown')).toBeVisible();
   await expect(page.getByTestId('dashboard-chart-source').getByRole('button',{name:'Examples'})).toBeVisible();
@@ -89,7 +90,7 @@ test('Overview summary and charts use the same year/source, and unknown benefici
   await expect(summary.locator('.taxpay-summary-metric--completed strong')).toHaveText('5');
 
   // A source-aware drilldown must match the selected service, not all tax events.
-  await chart.getByTestId('dashboard-payment-extra').locator('summary').click();
+  await expect(chart.getByTestId('dashboard-payment-extra').locator('summary')).toHaveCount(0);
   const advance=chart.getByTestId('dashboard-service-breakdown').locator('[data-service="ait"]');
   await advance.click();
   await chart.locator('.taxpay-recipient-extra > summary').click();
@@ -135,7 +136,6 @@ test('Top five honors service and relationship filters without inventing benefic
   await chart.locator('.taxpay-recipient-extra > summary').click();
   await chart.getByTestId('dashboard-beneficiary-view').getByRole('button',{name:'Top 5'}).click();
   await expect(chart.getByTestId('dashboard-top-beneficiaries').locator('[data-rank]')).toHaveCount(3);
-  await chart.getByTestId('dashboard-payment-extra').locator('summary').click();
   await chart.getByTestId('dashboard-service-breakdown').locator('[data-service="ait"]').click();
   await expect(chart.getByText('No identified beneficiaries match this selection.')).toBeVisible();
   await expect(chart.getByTestId('dashboard-unranked-amount')).toContainText('32,000');
@@ -165,7 +165,7 @@ test('Top five chart stays accessible at 320px with Bengali labels',async({page}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth))
     .toBeLessThanOrEqual(2);
   await tabs.getByRole('button',{name:'সম্পর্ক'}).click();
-  await expect(chart.getByRole('heading',{name:'পেমেন্টের সম্পর্ক'})).toBeVisible();
+  await expect(chart.getByTestId('dashboard-beneficiary-breakdown').getByRole('heading',{name:'পেমেন্টের সম্পর্ক'})).toBeVisible();
 });
 
 test('returning from Top 5 clears the hidden relationship filter and restores the total',async({page})=>{
@@ -340,7 +340,7 @@ test('populated Overview uses full-width balanced KPIs and readable charts acros
   await expect(beneficiary.getByTestId('dashboard-unclassified-recovery')).toContainText('32,000');
   await expect(grid.locator('.taxpay-bento-recent li')).toHaveCount(5);
   const service=analytics.getByTestId('dashboard-service-breakdown');
-  await analytics.getByTestId('dashboard-payment-extra').locator('summary').click();
+  await expect(service).toBeVisible();
   const serviceBox=await service.boundingBox();
   const lastBarBox=await service.locator('.taxpay-bento-analytics__bar-item').last().boundingBox();
   expect(serviceBox&&lastBarBox).toBeTruthy();

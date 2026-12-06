@@ -68,7 +68,9 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   // Modern Home and signed-in saved-beneficiary entries use the shared
   // consolidated workspace. Compatible saved drafts resume in that same editor.
   // Dedicated and explicitly legacy routes remain intact.
-  const genericAccountEntry = Boolean(unifiedEntryRequested && (verifiedUser||previewAccount)&&!initialService&&!initialDraft&&!initialReuse&&!paymentBeneficiaryPrefill&&!onPublicOtherTaxContinue);
+  const alreadySignedIn = Boolean(verifiedUser || previewAccount);
+  const identityPending = Boolean(accountLoading && !alreadySignedIn);
+  const genericAccountEntry = Boolean(unifiedEntryRequested && alreadySignedIn && !initialService && !initialDraft && !initialReuse && !paymentBeneficiaryPrefill && !onPublicOtherTaxContinue);
   const publicUnifiedEntry = unifiedEntryRequested && !initialService && !initialDraft && !initialReuse && !parallelEntry;
   const initialUnifiedAccount = initialDraft?.form_payload.unifiedFlowVersion===5 || initialReuse?.formPayload.unifiedFlowVersion===5;
   const [view, setView] = useState<'entry' | 'payer' | 'login' | 'payment'>(
@@ -76,16 +78,12 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
   const [travelCheckoutOpen, setTravelCheckoutOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [useAccount, setUseAccount] = useState(Boolean(initialDraft || initialReuse || beneficiaryAccountEntry || (parallelEntry && (verifiedUser || previewAccount))));
+  const [useAccount, setUseAccount] = useState(Boolean(initialDraft || initialReuse || beneficiaryAccountEntry || (directTravelEntry && alreadySignedIn) || (parallelEntry && alreadySignedIn)));
   const [entryAccess, setEntryAccess] = useState<'guest' | 'account' | null>(null);
-  // An existing signed-in session must always use the account journey.
-  // Only signed-out users need to choose between account sign-in and walk-in.
-  const alreadySignedIn = Boolean(verifiedUser || previewAccount);
   // A successful embedded login changes previewAccount before its continuation
   // runs. Keep the form mounted until that continuation completes; replacing it
   // with the signed-in chooser would cancel the child's success timer.
   const [entrySignInPending, setEntrySignInPending] = useState(false);
-  const showSignedInEntry = alreadySignedIn && !entrySignInPending;
   const selectedAccess = alreadySignedIn ? 'account' : (entryAccess ?? (paymentBeneficiaryPrefill ? 'guest' : null));
   const [draftToResume, setDraftToResume] = useState<PaymentFormDraft | null>(initialDraft);
   const unifiedEntry = draftToResume
@@ -196,7 +194,11 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   const chosenService = PAYMENT_SERVICE_CHOICES.find(choice => choice.id === effectiveSelected);
   const paymentAccess = effectiveSelected ? resolvePaymentServiceAccess(effectiveSelected, 'MAKE_PAYMENT') : null;
   const publicPayment = paymentAccess?.kind === 'PUBLIC';
+  const paymentStartLockRef = useRef(false);
+  const otherTaxContinueFiredRef = useRef(false);
   const beginPayment = (withAccount: boolean) => {
+    if (paymentStartLockRef.current || view === 'payment') return;
+    paymentStartLockRef.current = true;
     if(withAccount&&verifiedUser?.id)
       void recordAccountActivity(verifiedUser.id,'PAYMENT_STARTED','wizard').catch(()=>undefined);
     setDraftToResume(null); setDraftEntryCompleted(true); setUseAccount(withAccount); setStage(1); setCheckoutOpen(false); setView('payment');
@@ -204,7 +206,12 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   const beginUnifiedPayment = (account: boolean) => {
     // Public Other Tax reuses this exact sign-in/walk-in entry before showing its
     // separate Travel/Gift chooser. Do not start the income-tax composer here.
-    if (onPublicOtherTaxContinue) { onPublicOtherTaxContinue(); return; }
+    if (onPublicOtherTaxContinue) {
+      if (otherTaxContinueFiredRef.current) return;
+      otherTaxContinueFiredRef.current = true;
+      onPublicOtherTaxContinue();
+      return;
+    }
     // The new entry collects payment type in Step 2, not at the entry modal.
     // Initialize the existing Other Tax composer so the first step always
     // mounts and preserves the approved taxpayer and checkout contracts.
@@ -218,23 +225,60 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
     }
     beginPayment(account);
   };
+  useEffect(() => {
+    if (view !== 'payment') paymentStartLockRef.current = false;
+  }, [view]);
+  useEffect(() => {
+    if (!identityPending && alreadySignedIn && (directTravelEntry || parallelEntry) && !useAccount) {
+      setUseAccount(true);
+    }
+  }, [identityPending, alreadySignedIn, directTravelEntry, parallelEntry, useAccount]);
+  useEffect(() => {
+    if (identityPending || entrySignInPending || !alreadySignedIn) return;
+    if (onPublicOtherTaxContinue && (view === 'entry' || view === 'login')) {
+      if (!otherTaxContinueFiredRef.current) {
+        otherTaxContinueFiredRef.current = true;
+        onPublicOtherTaxContinue();
+      }
+      return;
+    }
+    if (publicUnifiedEntry && !onPublicOtherTaxContinue && (view === 'entry' || view === 'login')) {
+      setTopLevel('OTHER_TAX');
+      setPayerForSelf(null);
+      setEntryAccess('account');
+      setDraftEntryCompleted(false);
+      setDraftEntryMode('choice');
+      setDraftEntryBlocking(true);
+      setView('payer');
+      return;
+    }
+    if (view === 'entry' || view === 'login') {
+      if (payerForSelf !== null && selected) beginPayment(true);
+      else setView('payer');
+    }
+  }, [identityPending, entrySignInPending, alreadySignedIn, onPublicOtherTaxContinue, publicUnifiedEntry, view, payerForSelf, selected]);
   useEffect(()=>{
     if(genericAccountEntry && view==='payer' && draftEntryMode==='new' && !draftEntryBlocking) beginUnifiedPayment(true);
   },[genericAccountEntry,view,draftEntryMode,draftEntryBlocking]);
-  const openLogin = () => { setLoginReady(false); setView('login'); };
+  const openLogin = () => {
+    if (identityPending || alreadySignedIn) return;
+    setLoginReady(false);
+    setView('login');
+  };
   const advanceToPayment = () => {
-    if (payerForSelf === null || !selected || (accountLoading && !previewAccount)) return;
+    if (payerForSelf === null || !selected || identityPending) return;
     if (!selectedAccess) return;
-    if (selectedAccess === 'guest' && publicPayment) { beginPayment(false); return; }
+    if (selectedAccess === 'guest' && publicPayment && !alreadySignedIn) { beginPayment(false); return; }
     if (alreadySignedIn) { beginPayment(true); return; }
     openLogin();
   };
   const returnToService = () => {
-    if(unifiedEntry && useAccount && stage===1){requestClose();return;}
+    paymentStartLockRef.current = false;
+    if(unifiedEntry && (useAccount || alreadySignedIn) && stage===1){requestClose();return;}
     setDraftToResume(null);
     setStage(1);
     if(genericAccountEntry){setDraftEntryCompleted(false);setDraftEntryMode('choice');setEnteredFromDraftChoice(false);}
-    setView(unifiedEntry && !genericAccountEntry ? 'entry' : 'payer');
+    setView(unifiedEntry && !genericAccountEntry && !alreadySignedIn ? 'entry' : 'payer');
   };
   const reportStage = useCallback((next: 1 | 2 | 3 | 4) => setStage(next), []);
   useEffect(() => {
@@ -245,14 +289,22 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
     if (view === 'payment') stepHeadingRef.current?.focus();
   }, [stage, view]);
 
+  if (!identityPending && !entrySignInPending && alreadySignedIn && onPublicOtherTaxContinue && (view === 'entry' || view === 'login')) {
+    return null;
+  }
+  const showLoginEntryModal = (view === 'login' && !identityPending && (!alreadySignedIn || entrySignInPending)) ||
+    (view === 'entry' && !identityPending && (!alreadySignedIn || entrySignInPending));
+
   // Hide the prior owner's restored form synchronously; the effect above
   // closes the dialog and clears its one-shot draft/resume request.
   if (paymentOwnerChanged) return null;
 
   return (
     <TaxPayModal
-      title={view === 'login' || view === 'entry'
+      title={showLoginEntryModal
         ? tr('Login to your sohojkor account', `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন`)
+        : view === 'entry'
+        ? tr('Pay Tax', 'কর পরিশোধ')
         : view === 'payment' && stage === 4
         ? resultView !== 'result' ? tr('Payment certificate', 'পেমেন্ট সনদ')
           : tr('Payment result', 'পেমেন্টের ফলাফল')
@@ -264,8 +316,8 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
       progress={view === 'payment' && !(unifiedEntry && (stage === 4 || checkoutOpen)) && !(travelJourney && (stage === 4 || travelCheckoutOpen)) ? {
         current: stage, total: unifiedEntry || travelJourney ? 3 : 4, label: tr('Steps', 'ধাপ'),
         subtitle: unifiedEntry
-          ? (useAccount ? tr('Logged-in payment', 'লগইন পেমেন্ট') : tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট'))
-          : travelJourney ? (useAccount ? tr('Logged-in payment','লগইন পেমেন্ট') : tr('Walk-in payment','ওয়াক-ইন পেমেন্ট'))
+          ? ((useAccount || alreadySignedIn) ? tr('Logged-in payment', 'লগইন পেমেন্ট') : tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট'))
+          : travelJourney ? ((useAccount || alreadySignedIn) ? tr('Logged-in payment','লগইন পেমেন্ট') : tr('Walk-in payment','ওয়াক-ইন পেমেন্ট'))
           : chosenService && payerForSelf !== null
           ? `${tr(chosenService.en, chosenService.bn)} › ${payerForSelf ? tr('My Tax Liability', 'আমার করদায়') : tr('Facilitate another taxpayer’s payment', 'অন্য করদাতার কর পরিশোধে সহায়তা করুন')}`
           : undefined } : undefined}
@@ -280,8 +332,8 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
         close();
       }}
       registerDraftExit={registerDraftExit}
-      className={view === 'login' || view === 'entry' ? 'taxpayer-login-modal' : (unifiedEntry || travelJourney) && view === 'payment' ? 'taxpay-v5-locked' : ''}
-      animateSize={view === 'payer' || view === 'entry'}
+      className={showLoginEntryModal ? 'taxpayer-login-modal' : (unifiedEntry || travelJourney) && view === 'payment' ? 'taxpay-v5-locked' : ''}
+      animateSize={view === 'payer' || showLoginEntryModal}
       // Draft choice/list/new swap content inside the same payer view.
       // Re-measure the approved modal height on every such transition so the
       // full original payer cards and footer cannot inherit the compact draft height.
@@ -321,25 +373,27 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
       } : undefined}
       backLabel={resultView !== 'result' && stage === 4 ? tr('Back to confirmation', 'পেমেন্টের ফলাফলে ফিরুন')
         : tr('Back', 'ফিরুন')}
-      hideFooter={view === 'payer' && draftEntryBlocking}
-      service={view === 'login' || view === 'entry' ? 'login' : view === 'payment' && effectiveSelected === 'TRAVEL_TAX' ? 'travel' : 'payment-choice'}
+      hideFooter={(view === 'payer' && draftEntryBlocking) || ((view === 'entry' || view === 'login') && (identityPending || (alreadySignedIn && !entrySignInPending)))}
+      service={showLoginEntryModal ? 'login' : view === 'payment' && effectiveSelected === 'TRAVEL_TAX' ? 'travel' : 'payment-choice'}
       closeIconLabel={travelJourney && view === 'payment' ? tr('Close modal', 'মডাল বন্ধ করুন') : tr('Close payment services', 'কর পরিশোধের সেবা বন্ধ করুন')}
       footer={view === 'login'
-        ? <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} />
+        ? (!identityPending && (!alreadySignedIn || entrySignInPending)
+            ? <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} />
+            : null)
         : view === 'entry' ? (
-          <div className="taxpay-unified-entry__actions">
-            {showSignedInEntry ? <button type="button" className="tax-service-choice__continue"
-              onClick={() => beginUnifiedPayment(true)}>{tr('Continue with your account', 'আপনার অ্যাকাউন্ট দিয়ে এগিয়ে যান')} <ArrowRight size={18} /></button>
-            : <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} paymentEntryLabel />}
-            <div className="taxpay-unified-entry__divider" aria-hidden="true"><span />{tr('OR', 'অথবা')}<span /></div>
-            <button type="button" className="taxpay-unified-entry__walkin" disabled={entrySignInPending} onClick={() => beginUnifiedPayment(false)}>
-              {tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট')} <ArrowRight size={18} aria-hidden="true" />
-            </button>
-          </div>
+          !identityPending && (!alreadySignedIn || entrySignInPending) ? (
+            <div className="taxpay-unified-entry__actions">
+              <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} paymentEntryLabel />
+              <div className="taxpay-unified-entry__divider" aria-hidden="true"><span />{tr('OR', 'অথবা')}<span /></div>
+              <button type="button" className="taxpay-unified-entry__walkin" disabled={entrySignInPending} onClick={() => beginUnifiedPayment(false)}>
+                {tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট')} <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null
         ) : (
         <div className="tax-service-choice__actions">
           {view === 'payer' && !draftEntryBlocking && <button type="button" className="tax-service-choice__continue"
-             disabled={payerForSelf === null || !selected || (multiBeneficiaryPrefill && selected !== 'OTHER_TAX_PAYMENT') || (accountLoading && !previewAccount)
+             disabled={payerForSelf === null || !selected || (multiBeneficiaryPrefill && selected !== 'OTHER_TAX_PAYMENT') || identityPending
                || !selectedAccess}
              onClick={advanceToPayment}>
              {tr('Continue', 'এগিয়ে যান')} <ArrowRight size={18} aria-hidden="true" />
@@ -374,11 +428,13 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
           </ol>
         </>}
         {view === 'entry' ? (
-          showSignedInEntry
-            ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Continue using your logged-in account, or choose Walk-in payment.', 'লগইন করা অ্যাকাউন্ট অথবা ওয়াক-ইন পেমেন্ট বেছে নিন।')}</div>
-            : <TaxpayerLoginDialog embedded preservePaymentJourney emailReturnTo="taxpayer_home"
-                onClose={requestClose} onValidityChange={setLoginReady}
-                onSignInPendingChange={setEntrySignInPending} onSuccess={() => beginUnifiedPayment(true)} />
+          identityPending
+            ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Checking your account session…', 'আপনার অ্যাকাউন্ট সেশন যাচাই করা হচ্ছে…')}</div>
+            : alreadySignedIn && !entrySignInPending
+              ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Opening your tax payment workspace…', 'আপনার কর পরিশোধের ওয়ার্কস্পেস খোলা হচ্ছে…')}</div>
+              : <TaxpayerLoginDialog embedded preservePaymentJourney emailReturnTo="taxpayer_home"
+                  onClose={requestClose} onValidityChange={setLoginReady}
+                  onSignInPendingChange={setEntrySignInPending} onSuccess={() => beginUnifiedPayment(true)} />
         ) : view === 'payer' ? <PaymentDraftEntryGate
            actor={draftActor} ownerKey={draftOwnerKey}
            mode={draftEntryMode} onModeChange={changeDraftEntryMode} alwaysShowStart={genericAccountEntry}
@@ -457,7 +513,11 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
              {tr('Resume a saved payment draft', 'সংরক্ষিত পেমেন্ট খসড়া চালু করুন')}
            </button>}
          </PaymentDraftEntryGate> : view === 'login' ? (
-           <TaxpayerLoginDialog embedded preservePaymentJourney emailReturnTo="taxpayer_home" onClose={() => setView('payer')} onValidityChange={setLoginReady} onSuccess={() => beginPayment(true)} />
+           identityPending
+             ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Checking your account session…', 'আপনার অ্যাকাউন্ট সেশন যাচাই করা হচ্ছে…')}</div>
+             : alreadySignedIn && !entrySignInPending
+               ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Opening your tax payment workspace…', 'আপনার কর পরিশোধের ওয়ার্কস্পেস খোলা হচ্ছে…')}</div>
+               : <TaxpayerLoginDialog embedded preservePaymentJourney emailReturnTo="taxpayer_home" onClose={() => setView('payer')} onValidityChange={setLoginReady} onSignInPendingChange={setEntrySignInPending} onSuccess={() => beginPayment(true)} />
          ) : effectiveSelected === 'TRAVEL_TAX' ? (
           <TravelTax key={draftToResume ? 'travel-draft-' + draftToResume.id : initialReuse ? 'travel-reuse-' + initialReuse.sourcePaymentId : 'travel-tax-modal'}
             embedded fourStepJourney initialDraft={draftToResume ?? undefined} initialReuse={initialReuse ?? undefined}

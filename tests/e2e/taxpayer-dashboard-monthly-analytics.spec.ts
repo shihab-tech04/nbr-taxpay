@@ -14,7 +14,7 @@ test('Overview keeps compact metrics, saved drafts, corrections and interactive 
   await expect(metrics.getByRole('button',{name:/Correction requests/})).toContainText('2');
   await expect(cases.getByTestId('dashboard-correction-request-list').locator('li')).toHaveCount(2);
   const charts=dashboard.getByTestId('dashboard-payment-analytics');
-  await charts.getByTestId('dashboard-payment-extra').locator('summary').click();
+  await expect(charts.getByTestId('dashboard-payment-extra').locator('summary')).toHaveCount(0);
   await expect(charts.getByTestId('dashboard-service-breakdown')).toBeVisible();
   await expect(charts.getByTestId('dashboard-beneficiary-breakdown')).toBeVisible();
   await expect(charts.getByTestId('dashboard-chart-source').getByRole('button',{name:'Examples'})).toHaveAttribute('aria-pressed','true');
@@ -64,8 +64,8 @@ test('interactive chart cards, summary and corrections stay contained across res
     const dashboard=page.getByTestId('taxpayer-overview-bento');
     const charts=dashboard.getByTestId('dashboard-payment-analytics');
     const metrics=dashboard.locator('.taxpay-bento-summary');
-    await charts.getByTestId('dashboard-payment-extra').locator('summary').click();
-  await expect(charts.getByTestId('dashboard-service-breakdown')).toBeVisible();
+    await expect(charts.getByTestId('dashboard-payment-extra').locator('summary')).toHaveCount(0);
+    await expect(charts.getByTestId('dashboard-service-breakdown')).toBeVisible();
     await expect(charts.getByTestId('dashboard-beneficiary-breakdown')).toBeVisible();
     await expect(metrics.getByRole('button')).toHaveCount(3);
     await expect(dashboard.locator('#dashboard-correction-requests')).toBeVisible();
@@ -82,8 +82,7 @@ test('Bangla chart headings and source tabs remain accessible and interactive',a
   await page.goto(demo+'&lang=bn');
   const chart=page.getByTestId('dashboard-payment-analytics');
   await expect(chart.getByRole('heading',{name:'পেমেন্টের প্রাপক'})).toBeVisible();
-  await expect(chart.getByRole('heading',{name:'পেমেন্টের সম্পর্ক'})).toBeVisible();
-  await chart.getByTestId('dashboard-payment-extra').locator('summary').click();
+  await expect(chart.getByRole('heading',{name:'পেমেন্টের সম্পর্ক'}).first()).toBeVisible();
   await expect(chart.getByRole('heading',{name:'পেমেন্টের ধরন অনুযায়ী'})).toBeVisible();
   await chart.getByTestId('dashboard-chart-source').getByRole('button',{name:'নমুনা'}).click();
   await expect(chart.getByTestId('dashboard-chart-source').getByRole('button',{name:'নমুনা'})).toHaveAttribute('aria-pressed','true');

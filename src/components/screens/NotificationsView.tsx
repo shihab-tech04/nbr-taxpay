@@ -313,7 +313,7 @@ export const NotificationsView:React.FC=()=>{
              ?label('Allocated to you by '+p.payer,p.payer+' আপনার জন্য বরাদ্দ করেছেন')
              :label('Your recorded payment','আপনার সংরক্ষিত পেমেন্ট')}</p>},
            {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:p=><p className="break-all text-sm text-taxpay-muted">{p.transactionId}</p>},
-           {key:'amount',header:label('Amount (৳)','পরিমাণ (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:p=><p className="text-sm font-semibold tabular-nums text-taxpay-text">{formatSimulatedAmount(p.amountMinor)}</p>},
+           {key:'amount',header:label('Amount (৳)','পরিমাণ (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:p=><p className="text-sm font-semibold tabular-nums text-taxpay-text">{formatSimulatedAmount(p.amountMinor,language)}</p>},
            {key:'status',header:label('Status','অবস্থা'),renderCell:p=><div className="space-y-1 text-sm text-taxpay-muted">
              <span className={tableStatusBadgeClass(p.state)}>{p.state==='SIMULATED'
              ?label('Recorded','সংরক্ষিত'):String(p.state).replaceAll('_',' ').toLowerCase()}</span>
@@ -343,7 +343,7 @@ export const NotificationsView:React.FC=()=>{
           ariaLabel={label('Payment notices','পেমেন্ট বিজ্ঞপ্তি')}
           columns={[
             {key:'update',header:label('Update','হালনাগাদ'),renderCell:()=><h2 className="text-sm font-semibold text-taxpay-text">{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</h2>},
-            {key:'amount',header:label('Amount (৳)','পরিমাণ (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:n=><p className="font-semibold tabular-nums text-taxpay-text">{label('Amount','পরিমাণ')}: {formatSimulatedAmount(n.amountMinor)}</p>},
+            {key:'amount',header:label('Amount (৳)','পরিমাণ (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:n=><p className="font-semibold tabular-nums text-taxpay-text">{label('Amount','পরিমাণ')}: {formatSimulatedAmount(n.amountMinor,language)}</p>},
             {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:n=><p className="break-all text-sm text-taxpay-muted">{n.paymentId}</p>},
             {key:'date',header:label('Recorded','সংরক্ষণের সময়'),renderCell:n=><time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{new Date(n.createdAt).toLocaleString(bn?'bn-BD':'en-GB')}</time>}
           ]}/>}
@@ -370,7 +370,7 @@ export const NotificationsView:React.FC=()=>{
               <p className="mt-1 text-sm text-taxpay-muted">{n.isRead?label('Read','পঠিত'):label('Unread','অপঠিত')}</p>
             </div>},
             {key:'amount',header:label('Amount','পরিমাণ'),renderCell:n=>n.amountMinor!==null
-              ?<p className="font-semibold tabular-nums text-taxpay-text">{label(n.perspective==='beneficiary'?'Your allocation':'Amount',n.perspective==='beneficiary'?'আপনার বরাদ্দ':'পরিমাণ')}: {formatSimulatedAmount(n.amountMinor)}</p>
+              ?<p className="font-semibold tabular-nums text-taxpay-text">{label(n.perspective==='beneficiary'?'Your allocation':'Amount',n.perspective==='beneficiary'?'আপনার বরাদ্দ':'পরিমাণ')}: {formatSimulatedAmount(n.amountMinor,language)}</p>
               :<p className="text-sm text-taxpay-muted">{label('Amount not verified','পরিমাণ যাচাই করা যায়নি')}</p>},
             {key:'reference',header:label('Reference and date','রেফারেন্স ও তারিখ'),renderCell:n=><div>
               <p className="break-all text-sm text-taxpay-muted">{n.transactionId}</p>

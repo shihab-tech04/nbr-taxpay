@@ -195,7 +195,6 @@ test('selected assessment year updates recent activity and source-isolated spend
     await expect(beneficiary).toContainText('60,000');
     await beneficiary.locator('.taxpay-recipient-extra > summary').click();
     await expect(beneficiary.locator('[data-tag="unassigned"]')).toBeVisible();
-    await bento.getByTestId('dashboard-payment-extra').locator('summary').click();
     await expect(bento.getByTestId('dashboard-service-breakdown').locator('[data-service="income"]')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }
@@ -206,7 +205,6 @@ test('selecting a service interactively filters beneficiary amounts without muta
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
   const analytics=page.getByTestId('dashboard-payment-analytics');
   await analytics.getByTestId('dashboard-chart-source').getByRole('button',{name:'Examples'}).click();
-  await analytics.getByTestId('dashboard-payment-extra').locator('summary').click();
   const service=analytics.getByTestId('dashboard-service-breakdown');
   const beneficiary=analytics.getByTestId('dashboard-beneficiary-breakdown');
   const before=await beneficiary.locator('.taxpay-bento-analytics__total').textContent();

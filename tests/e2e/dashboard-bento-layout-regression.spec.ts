@@ -31,8 +31,10 @@ test('reference dashboard is recipient-first with a responsive hero and accessib
     await expect(recipient.getByRole('heading',{name:'Payment relationships'})).toBeVisible();
     await expect(recipient.getByTestId('dashboard-recipient-snapshot')).toBeVisible();
     await expect(ranking.getByRole('heading',{name:'Top beneficiaries'})).toBeVisible();
-    await expect(details.locator('summary')).toBeVisible();
-    await expect(details).not.toHaveAttribute('open');
+    await expect(details.locator('summary')).toHaveCount(0);
+    await expect(analytics.locator('details[data-testid="dashboard-payment-extra"]')).toHaveCount(0);
+    await expect(analytics.getByTestId('dashboard-service-breakdown')).toBeVisible();
+    await expect(analytics.getByTestId('dashboard-role-breakdown')).toBeVisible();
     await expect(journey.getByRole('heading',{name:'My Tax Journey'})).toBeVisible();
     await expect(followups.getByRole('heading',{name:'Follow-ups'})).toBeVisible();
     await expect(followups.getByRole('button',{name:/Requests/})).toHaveAttribute('aria-pressed','true');
@@ -45,10 +47,6 @@ test('reference dashboard is recipient-first with a responsive hero and accessib
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),
       'no horizontal overflow at '+width).toBeLessThanOrEqual(2);
-    await details.locator('summary').click();
-    await expect(analytics.getByTestId('dashboard-service-breakdown')).toBeVisible();
-    await expect(analytics.getByTestId('dashboard-role-breakdown')).toBeVisible();
-    await details.locator('summary').click();
     const draftsTab=followups.getByRole('button',{name:/Drafts/});
     await draftsTab.click();
     await expect(draftsTab).toHaveAttribute('aria-pressed','true');

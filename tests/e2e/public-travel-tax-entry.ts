@@ -11,10 +11,12 @@ export async function openTravelTaxFromBanner(page: Page) {
     await expect(carousel).toBeVisible();
     await carousel.getByRole('button', { name: /^(?:Other Tax|অন্যান্য কর)$/ }).click();
   }
+  const chooser = page.getByTestId('other-tax-chooser');
   const access = page.locator('.taxpay-modal[data-public-service="login"]');
-  await expect(access).toBeVisible();
-  const signedInContinue = access.getByRole('button', { name: /^(?:Continue with your account|আপনার অ্যাকাউন্ট দিয়ে এগিয়ে যান)$/i });
-  if (await signedInContinue.isVisible()) await signedInContinue.click();
-  else await access.getByRole('button', { name: /^(?:Walk-in Payment|ওয়াক-ইন পেমেন্ট)$/i }).click();
-  await page.getByTestId('other-tax-chooser').getByRole('button', { name: /^(?:Travel Tax|ভ্রমণ কর)/i }).click();
+  await expect(chooser.or(access).first()).toBeVisible();
+  if (await access.isVisible().catch(() => false)) {
+    await access.getByRole('button', { name: /^(?:Walk-in Payment|ওয়াক-ইন পেমেন্ট)$/i }).click();
+  }
+  await expect(chooser).toBeVisible();
+  await chooser.getByRole('button', { name: /^(?:Travel Tax|ভ্রমণ কর)/i }).click();
 }

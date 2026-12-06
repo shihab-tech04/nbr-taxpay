@@ -559,3 +559,124 @@ test('Group 14: logged-out facilitator TIN lookup feedback, validation errors, a
   await expect(payer.locator('#gift-review-phone')).toHaveValue('');
 });
 
+test('GIFT-01: verified authenticated session fails closed without sample-review notice or Close preview button', async ({page}) => {
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  test.skip(!supabaseUrl || process.env.VITE_SUPABASE_DISABLED === 'true', 'Requires configured Supabase client to test verified authenticated Gift Tax path.');
+  const hostPrefix = new URL(supabaseUrl!).hostname.split('.')[0];
+  const authOwner = {
+    id: '00000000-0000-4000-8000-000000000902',
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: 'gift01-auth@example.invalid',
+    app_metadata: { provider: 'email' },
+    user_metadata: {},
+    created_at: '2026-01-01T00:00:00Z',
+  };
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+  const claims = Buffer.from(JSON.stringify({ sub: authOwner.id, aud: 'authenticated', exp: expiresAt })).toString('base64url');
+  await page.addInitScript(({ storageKey, user, token, expiresAt }) => {
+    localStorage.setItem(storageKey, JSON.stringify({
+      access_token: token, refresh_token: 'fixture-refresh', expires_at: expiresAt, user,
+    }));
+  }, {
+    storageKey: `sb-${hostPrefix}-auth-token`,
+    user: authOwner,
+    token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${claims}.fixture`,
+    expiresAt,
+  });
+
+  const profileFields = {
+    source: 'NBR_TIN',
+    sourceUpdatedAt: '2026-01-01T00:00:00Z',
+    taxpayerName: 'Md. Arif Rahman',
+    tin: '111111111111',
+    tinType: 'Individual',
+    taxesCircle: 'Circle-001',
+    registeredOn: '2020-01-01',
+    lastLoginAt: '2026-12-01T00:00:00Z',
+    taxpayerStatus: 'Active',
+    tinSubtype: 'Individual (Bangladeshi)',
+    userType: 'Individual',
+    localTaxpayer: 'Yes',
+    mobileNumber: '01712345678',
+    emailAddress: 'gift01-auth@example.invalid',
+    registeredAddress: 'Dhaka',
+    currentAddress: 'Dhaka',
+    taxesZone: 'Taxes Zone 1',
+    taxesRange: 'Range-1',
+    district: 'Dhaka',
+    country: 'Bangladesh',
+    previousTin: null,
+    certificateIssuedOn: '2020-01-01',
+    certificateLastUpdatedOn: '2025-01-01',
+    issuingOfficer: 'Deputy Commissioner of Taxes',
+    taxOfficeAddress: 'Segunbagicha, Dhaka',
+    taxOfficePhone: '02-000000',
+  };
+
+  await page.route(`${supabaseUrl}/**`, async route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === '/auth/v1/user') return route.fulfill({ json: authOwner });
+    if (pathname === '/rest/v1/rpc/sim_my_taxpayer_profile') return route.fulfill({ json: 'user1' });
+    if (pathname === '/rest/v1/taxpay_taxpayer_registration_profiles') {
+      return route.fulfill({
+        json: {
+          account_id: 'user1',
+          tin: '111111111111',
+          profile: profileFields,
+          revision: 1,
+          updated_at: '2026-01-01T00:00:00Z',
+        },
+      });
+    }
+    return route.fulfill({ json: [] });
+  });
+
+  await page.goto('/?action=landing&lang=en');
+  await page.getByTestId('home2-other').click();
+  await page.getByTestId('other-tax-chooser').getByRole('button', { name: /Gift tax/i }).click();
+  const gift = page.getByRole('dialog', { name: 'Gift Tax' });
+  await expect(gift).toBeVisible();
+  const donor = gift.getByTestId('gift-donor-section');
+  const donee = gift.getByTestId('gift-donee-section');
+  const donorTinInput = donor.locator('#gift-donor-tin');
+  const doneeTinInput = donee.locator('#gift-donee-tin');
+  await expect(donorTinInput.or(doneeTinInput)).toBeVisible();
+  if (await donorTinInput.isVisible()) {
+    await donorTinInput.fill('111111111111');
+    await donor.getByRole('button', { name: /Search Donor/i }).click();
+    await donor.getByRole('button', { name: 'Add Donor' }).click();
+  }
+  await doneeTinInput.fill('222222222222');
+  await donee.getByRole('button', { name: /Search Donee/i }).click();
+  await donee.locator('#gift-donee-relationship').click();
+  await page.getByRole('option', { name: 'Father' }).click();
+  await donee.getByRole('button', { name: 'Add Donee' }).click();
+  await gift.getByRole('button', { name: 'Continue to Gift & Tax Information' }).click();
+  await gift.locator('#gift-tax-amount').fill('2500000');
+  await gift.locator('#gift-tax-date').fill('2025-01-15');
+  await gift.getByRole('button', { name: 'Continue to Payer Details' }).click();
+  const payerNameInput = gift.locator('#gift-review-payer-name');
+  if (await payerNameInput.isEditable()) {
+    await payerNameInput.fill('Verified Donor');
+  }
+  const phoneInput = gift.locator('#gift-review-phone');
+  if (await phoneInput.isEditable()) {
+    await phoneInput.fill('01712345678');
+  }
+  await gift.getByRole('button', { name: 'Continue to Final Preview' }).click();
+
+  const review = gift.getByTestId('gift-tax-review');
+  await expect(review).toBeVisible();
+  await expect(review.getByTestId('gift-tax-review-complete')).toHaveCount(0);
+  await expect(review.locator('.gift-tax-close-preview')).toHaveCount(0);
+
+  await gift.getByRole('button', { name: 'Make payment' }).click();
+  await expect(review.getByRole('alert')).toContainText('Official Gift Tax payment is not configured. No payment was initiated.');
+  await expect(page.locator('.receipt-view')).toHaveCount(0);
+  await expect(gift.getByTestId('gift-tax-payment-result')).toHaveCount(0);
+  await expect(gift.getByRole('button', { name: 'Back to previous Gift Tax screen' })).toBeVisible();
+  await gift.getByRole('button', { name: 'Close Gift Tax' }).click();
+  await expect(gift).toHaveCount(0);
+});
+
