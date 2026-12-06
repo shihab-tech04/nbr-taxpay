@@ -10,7 +10,6 @@ import { supabase } from '../../services/supabaseClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
 
 const AUTOPLAY_INTERVAL_MS = 8_000;
-const CMS_FALLBACK_POLL_MS = 5 * 60_000;
 const SWIPE_THRESHOLD_PX = 45;
 const SWIPE_DOMINANCE_RATIO = 1.2;
 
@@ -142,18 +141,6 @@ function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth
   useEffect(() => {
     if (visible || preload) setRequested(true);
   }, [visible, preload]);
-  // The keyed picture already retries when CMS changes its image URL. Also
-  // retry an unchanged URL after a temporary network/storage outage recovers.
-  useEffect(() => {
-    if (!imageFailed) return;
-    const retry = () => setImageFailed(false);
-    window.addEventListener('online', retry);
-    window.addEventListener('focus', retry);
-    return () => {
-      window.removeEventListener('online', retry);
-      window.removeEventListener('focus', retry);
-    };
-  }, [imageFailed]);
   const fallbackImage = publishedBackup.find(value =>
     (value.serviceCode || null) === (slide.serviceCode || null))?.image || heroPaymentIllustration;
   const resolvedImage = imageFailed ? fallbackImage : slide.image;
@@ -220,6 +207,23 @@ async function fetchPublishedBanners(): Promise<BannerSlide[]> {
   });
 }
 
+// One document-level snapshot, including an empty successful publication.
+// A failed initial attempt may only be retried by the explicit Retry action.
+let initialBannerAttempted = false;
+let bannerSnapshot: BannerSlide[] | undefined;
+let bannerRead: Promise<BannerSlide[]> | undefined;
+function readPublishedBanners(explicit: boolean): Promise<BannerSlide[]> {
+  if (bannerRead) return bannerRead;
+  if (!explicit && bannerSnapshot) return Promise.resolve(bannerSnapshot);
+  if (!explicit && initialBannerAttempted) return Promise.reject(new Error('Initial banner read already attempted'));
+  initialBannerAttempted = true;
+  if (!brandingReadsAllowed()) return Promise.reject(new Error('Branding temporarily unavailable'));
+  const task = fetchPublishedBanners().then(rows => { bannerSnapshot = rows; return rows; });
+  bannerRead = task;
+  void task.then(() => { if (bannerRead === task) bannerRead = undefined; }, () => { if (bannerRead === task) bannerRead = undefined; });
+  return task;
+}
+
 
 /** Slider 2 shares the published banner contract and controller. When a legacy
  * row has no complete image palette, use the existing CMS preview service colors. */
@@ -280,24 +284,18 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
 
   useEffect(() => {
     let active = true;
-    let inFlight = false;
-    let lastRefreshStart = 0;
-    // CMS remains live through bounded reads; no branding WebSocket is opened.
-    // The former socket could reconnect dozens of times per second after 402.
-    const refresh = () => {
-      if (!active || inFlight || !brandingReadsAllowed()) return;
-      const now = Date.now();
-      if (lastRefreshStart && now - lastRefreshStart < 60_000) return;
-      inFlight = true;
-      lastRefreshStart = now;
-      void fetchPublishedBanners().then(next => {
+    void readPublishedBanners(retryNonce > 0).then(next => {
         if (!active) return;
         const signature = JSON.stringify(next);
         if (signature !== lastPublishedSignature.current) {
+          const firstPublication = lastPublishedSignature.current === null;
           lastPublishedSignature.current = signature;
           const keepId = activeBannerId.current;
           setSlides(next);
           setActiveIndex(index => {
+            // The bundled intro is a loading fallback, not a published order.
+            // On a cold visit at slide zero, honor the actual first SQL row.
+            if (firstPublication && index === 0) return 0;
             const retained = next.findIndex(slide => slide.id === keepId);
             return retained >= 0 ? retained : Math.min(index, Math.max(0, next.length - 1));
           });
@@ -309,21 +307,8 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         // Never replace the latest known published artwork with an empty error
         // panel due to temporary service failure. Healthy SQL can still unpublish.
         setBannerStatus('ready');
-      }).finally(() => { inFlight = false; });
-    };
-    refresh();
-    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
-    window.addEventListener('focus', onVisible);
-    window.addEventListener('online', onVisible);
-    document.addEventListener('visibilitychange', onVisible);
-    const poll = window.setInterval(onVisible, CMS_FALLBACK_POLL_MS);
-    return () => {
-      active = false;
-      window.clearInterval(poll);
-      window.removeEventListener('focus', onVisible);
-      window.removeEventListener('online', onVisible);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+      });
+    return () => { active = false; };
   }, [retryNonce]);
 
   useEffect(() => {

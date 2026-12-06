@@ -81,12 +81,16 @@ test('both login entry points use the identical reusable login modal variant', a
   const standalone = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(standalone).toHaveAttribute('data-public-service', 'login');
   await expect(standalone).toHaveClass(/taxpayer-login-modal/);
+  await standalone.evaluate(async dialog => {
+    await Promise.all(dialog.getAnimations().map(animation => animation.finished));
+  });
   const width = await standalone.evaluate(el => getComputedStyle(el).width);
   const padding = await standalone.locator('.taxpay-modal__body').evaluate(el => getComputedStyle(el).padding);
   const standaloneFooter = await standalone.locator('.taxpayer-login-actions').evaluate(el => ({
     display: getComputedStyle(el).display,
     justify: getComputedStyle(el).justifyContent,
   }));
+  await page.evaluate(async () => { await document.fonts.ready; });
   const standaloneButton = await standalone.getByRole('button',{name:'Login'}).evaluate(el => ({
     height: Math.round(el.getBoundingClientRect().height),
     width: Math.round(el.getBoundingClientRect().width),
@@ -110,6 +114,9 @@ test('both login entry points use the identical reusable login modal variant', a
   await expect(embedded).toHaveClass(/taxpayer-login-modal/);
   await expect(embedded.locator('.taxpay-modal__back')).toBeVisible();
   await expect(embedded.locator('.taxpay-modal__footer').getByRole('button', { name: 'Login' })).toBeDisabled();
+  await embedded.evaluate(async dialog => {
+    await Promise.all(dialog.getAnimations().map(animation => animation.finished));
+  });
   await expect.poll(() => embedded.evaluate(el => getComputedStyle(el).width)).toBe(width);
   expect(await embedded.locator('.taxpay-modal__body').evaluate(el => getComputedStyle(el).padding)).toBe(padding);
   await expect(embedded.locator('.taxpayer-login-actions')).toHaveCount(1);
@@ -119,13 +126,16 @@ test('both login entry points use the identical reusable login modal variant', a
     display: getComputedStyle(el).display,
     justify: getComputedStyle(el).justifyContent,
   }))).toEqual(standaloneFooter);
-  const embeddedButton = await embedded.getByRole('button',{name:'Login'}).evaluate(el => ({
-    height: Math.round(el.getBoundingClientRect().height),
-    width: Math.round(el.getBoundingClientRect().width),
-  }));
-  expect(embeddedButton.height).toBe(standaloneButton.height);
-  expect(Math.abs(embeddedButton.width-standaloneButton.width),
-    'Reusable login footer button widths agree within one CSS pixel').toBeLessThanOrEqual(1);
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const embeddedButton = embedded.getByRole('button', { name: 'Login' });
+  await expect.poll(async () => {
+    const box = await embeddedButton.boundingBox();
+    return box && Math.round(box.height);
+  }).toBe(standaloneButton.height);
+  await expect.poll(async () => {
+    const box = await embeddedButton.boundingBox();
+    return box ? Math.abs(Math.round(box.width) - standaloneButton.width) : Number.POSITIVE_INFINITY;
+  }, { message: 'Reusable login footer button widths agree within one CSS pixel' }).toBeLessThanOrEqual(1);
   await embedded.getByRole('button', { name: 'Back' }).click();
   await expect(payment.locator('[data-payment-access="ACCOUNT"]')).toHaveAttribute('aria-pressed', 'true');
 });

@@ -249,8 +249,8 @@ for(const language of ['en','bn'] as const){
       language==='bn'?['অনুমোদন','অবস্থা','অনুরোধের সময়','কার্যক্রম']
         :['Authorization','Status','Requested','Actions']);
     await expect(paymentRecords.locator('thead th')).toHaveText(
-      language==='bn'?['পেমেন্ট','রেফারেন্স','পরিমাণ','অবস্থা']
-        :['Payment','Reference','Amount','Status']);
+      language==='bn'?['পেমেন্ট','রেফারেন্স','পরিমাণ (৳)','অবস্থা']
+        :['Payment','Reference','Amount (৳)','Status']);
     await expect(visiblePaymentRecords.getByText('৳2,345.67')).toBeVisible();
     const visibleRegister=info.project.name==='desktop-1280'
       ?authorizationRecords:authorizationUpdates.locator('ul.taxpay-mobile-table-cards:visible');

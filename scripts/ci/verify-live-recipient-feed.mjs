@@ -283,13 +283,16 @@ try{
    expect(intent).toMatchObject({eventId:selected.eventId,originalReference:selected.receiptReference,
     targetAllocationId:selected.allocationId,caseKind:'UNSOLICITED_PAYMENT_REPORT'});
 
-   // Activity readback is read-only; do not submit, acknowledge or dismiss.
-   await page.goto(url('history'),{waitUntil:'domcontentloaded',timeout:45000});
-   const receivedPaymentsTab=page.getByRole('button',{name:'Received payments',exact:true});
-   await expect(receivedPaymentsTab).toBeVisible({timeout:30000});
-   await receivedPaymentsTab.click();
+   // Opening the history tab by UI click here would require dismissing pending
+   // notices. Use the published received-payments deep link to read the register
+   // without changing notice state. The read-recipient path above exercises the tab.
+   const receivedActivity=new URL(url('history'));
+   receivedActivity.searchParams.set('activityView','received');
+   await page.goto(receivedActivity.toString(),{waitUntil:'domcontentloaded',timeout:45000});
    await expect(page).toHaveURL(/action=history.*activityView=received/);
-   await expect(page.getByTestId('recipient-activity-payments')).toContainText(selected.receiptReference,{timeout:30000});
+   const activityRegister=page.getByTestId('recipient-activity-payments');
+   await expect(activityRegister).toBeVisible({timeout:30000});
+   await expect(activityRegister).toContainText(selected.receiptReference,{timeout:30000});
    if(!noticeActions.length||noticeActions.some(action=>!['received-notices-list','received-notice-state-list'].includes(action)))
     throw Error('Hosted check issued an unexpected recipient-notice action: '+JSON.stringify({user:id,noticeActions}));
    verifiedRecipients.add(id);
