@@ -19,7 +19,7 @@ test('bento analytics never display unverified tax-liability charts and separate
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
   await sources.getByRole('button',{name:'Examples'}).click();
   await expect(sources.getByRole('button',{name:'Examples'})).toHaveAttribute('aria-pressed','true');
-  await analytics.getByTestId('dashboard-payment-extra').locator('summary').click();
+  await expect(analytics.getByTestId('dashboard-payment-extra').locator('summary')).toHaveCount(0);
   const chart=analytics.getByTestId('dashboard-service-breakdown');
   await expect(chart.locator('[data-service="income"]')).toBeVisible();
   await chart.locator('[data-service="income"]').click();
@@ -49,7 +49,6 @@ test('interactive service bars and beneficiary categories support keyboard and s
   const sources=page.getByTestId('dashboard-chart-source');
   await sources.getByRole('button',{name:'Examples'}).click();
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
-  await page.getByTestId('dashboard-payment-extra').locator('summary').click();
   const chart=page.getByTestId('dashboard-service-breakdown');
   const income=chart.locator('[data-service="income"]');
   await income.focus();
@@ -99,8 +98,10 @@ test('interactive bento charts and existing payment actions remain responsive fr
     await expect(bento).toBeVisible();
     await expect(bento.getByRole('button',{name:'Travel tax',exact:true})).toHaveCount(0);
     await expect(bento.getByRole('heading',{name:'Payment recipients'})).toBeVisible();
-    await expect(bento.getByRole('heading',{name:'Payment relationships'})).toBeVisible();
-    await expect(bento.getByTestId('dashboard-payment-extra').locator('summary')).toBeVisible();
+    await expect(bento.getByRole('heading',{name:'Payment relationships'}).first()).toBeVisible();
+    await expect(bento.getByTestId('dashboard-payment-extra').locator('summary')).toHaveCount(0);
+    await expect(bento.getByTestId('dashboard-service-breakdown')).toBeVisible();
+    await expect(bento.getByTestId('dashboard-role-breakdown')).toBeVisible();
     await expect(bento.getByRole('heading',{name:'My Tax Journey'})).toBeVisible();
     await expect(bento.getByRole('heading',{name:'Tax trend by year'})).toHaveCount(0);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);

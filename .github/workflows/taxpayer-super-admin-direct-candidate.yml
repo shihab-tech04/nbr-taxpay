@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'supabase/migrations/20261204130000_taxpay_direct_super_admin_correction.sql'
+      - 'supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql'
+      - 'supabase/functions/demo-story1-taxpay/index.ts'
+      - 'tests/integration/pairedCorrectionOfficeSql.mjs'
       - 'tests/integration/taxpayerSuperAdminDirectCandidate.sql'
       - 'tests/integration/taxpayerSuperAdminDirectAcceptance.sql'
       - 'tests/integration/taxpayerCorrectionConcurrentReplay.mjs'

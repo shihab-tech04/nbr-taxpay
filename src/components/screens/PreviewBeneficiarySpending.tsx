@@ -39,7 +39,7 @@ export const PreviewBeneficiarySpending:React.FC<Props>=({profileId,language})=>
     }
   }
   const total=[...amounts.values()].reduce((sum,value)=>sum+value,0n);
-  const display=(n:bigint)=>formatSimulatedAmount(Number(n));
+  const display=(n:bigint)=>formatSimulatedAmount(Number(n),language);
   return <section className="rounded-2xl border border-taxpay-border bg-taxpay-surface p-4 shadow-sm sm:p-5"
     data-testid="preview-beneficiary-spending">
     <div className="flex flex-wrap items-baseline justify-between gap-3">

@@ -115,7 +115,6 @@ export function FrequentPaymentHeadShortcuts({language,heads,onOpen}:{language:L
             return <button type="button" key={head.id} data-frequent-head-id={head.id}
               style={{width:cardWidth,maxWidth:cardWidth,flexBasis:cardWidth}}
               tabIndex={visible?0:-1}
-              title={head.description}
               aria-label={head.description+(formattedLastUsed?(bn?' · শেষ: ':' · Last: ')+formattedLastUsed:'')}
               aria-describedby={active?.id===head.id?tooltipId:undefined}
               onMouseEnter={()=>{if(!tooltipDismissed.current){setHovered(head.id);setTooltipSource('hover')}}}

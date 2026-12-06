@@ -261,7 +261,7 @@ for(const language of ['en','bn'] as const){
     }
     const row=desktop?table.locator('tbody tr'):cards.locator(':scope > li');
     await expect(row.locator('button')).toHaveCount(0);
-    await expect(row).toContainText('৳80.00');
+    await expect(row).toContainText(language==='bn'?'৳৮০.০০':'৳80.00');
     const party=desktop?row.locator('[data-column-key="paid-for"]'):row.locator('.taxpay-mobile-table-card__field').nth(3);
     await expect(party.getByTestId('transaction-more')).toHaveText(language==='bn'?'আরও 3 টি':'+3 more');
     await row.click();
@@ -270,7 +270,7 @@ for(const language of ['en','bn'] as const){
     const allocationDetails=modal.getByRole('region',{name:language==='bn'?'বরাদ্দের পরিচয়':'Allocation identities'});
     await expect(allocationDetails.locator('ul > li')).toHaveCount(4);
     for(const beneficiary of ['user2','user3','user4','user5'])await expect(allocationDetails).toContainText(beneficiary);
-    await expect(allocationDetails).toContainText('৳35.00');
+    await expect(allocationDetails).toContainText(language==='bn'?'৳৩৫.০০':'৳35.00');
     await expect(modal).toContainText('EXAMPLE-USER2-1');
     await expect(modal).toContainText('user3');
     await expect(modal).toContainText('CREATED');

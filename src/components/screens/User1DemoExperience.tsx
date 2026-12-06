@@ -318,7 +318,14 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     load();
     const refresh=()=>{setHistoryPage(1);setSqlLoading(true);load();};
     window.addEventListener('taxpay:story-payments-recovered',refresh);
-    return()=>{active=false;window.removeEventListener('taxpay:story-payments-recovered',refresh);};
+    window.addEventListener('taxpay:received-notices-changed',refresh);
+    window.addEventListener('online',refresh);
+    return()=>{
+      active=false;
+      window.removeEventListener('taxpay:story-payments-recovered',refresh);
+      window.removeEventListener('taxpay:received-notices-changed',refresh);
+      window.removeEventListener('online',refresh);
+    };
   },[route,previewAccount?.id]);
   // SQL records are never matched to illustrative DEMO-* rows by their labels.
   // Every complete multi-head batch is one transaction and repeats as a whole.

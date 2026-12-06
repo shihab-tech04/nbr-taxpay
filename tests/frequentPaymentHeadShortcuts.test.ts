@@ -58,3 +58,12 @@ test('frequent-head label has one 22-grapheme budget and preserves the original 
   assert.equal(truncated,segments.slice(0,FREQUENT_HEAD_LABEL_LIMIT-1).join('')+'…');
   assert.equal(Array.from(new Intl.Segmenter('bn-BD',{granularity:'grapheme'}).segment(truncated)).length,FREQUENT_HEAD_LABEL_LIMIT);
 });
+
+test('PH-01: frequent-head shortcuts remove duplicate native title and style a single black custom tooltip',()=>{
+  const component=readFileSync('src/components/screens/FrequentPaymentHeadShortcuts.tsx','utf8');
+  const css=readFileSync('src/styles/taxpay-category-directory.css','utf8');
+  assert.doesNotMatch(component,/\btitle\s*=/);
+  assert.match(component,/role="tooltip"/);
+  assert.match(component,/aria-describedby/);
+  assert.match(css,/\.other-tax-frequent-tooltip\s*\{[^}]*background:\s*#111827;[^}]*color:\s*#ffffff;/);
+});

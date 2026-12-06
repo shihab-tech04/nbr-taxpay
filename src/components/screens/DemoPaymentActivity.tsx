@@ -508,7 +508,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>({name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)}))}/>,
            status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-xs text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,
-           amount:tx=><p className="whitespace-nowrap font-semibold tabular-nums">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0))}</p>
+           amount:tx=><p className="whitespace-nowrap font-semibold tabular-nums">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0),language)}</p>
          }}/>}
 
       <TaxPayOfficeRegisterFooter shown={visibleRows.length} total={scopedRows.length}
@@ -529,7 +529,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         taxCreditStatus:txt('Not verified','যাচাই হয়নি'),source:'TaxPay SQL',
         ...lifecycleParts(selectedPayment)
       }}/>
-      <section className="mt-4 rounded-lg border border-taxpay-border p-3" aria-label={txt('Allocation identities','বরাদ্দের পরিচয়')}><ul className="divide-y divide-taxpay-border">{selectedPayment.allocations.map(a=><li key={a.id} className="py-2 text-sm">{allocationLabel(a.beneficiary)} · {recordedActivityCategoryLabel(a.category,language)} · {transactionYearLabel(a.assessmentYear,language)} · {formatSimulatedAmount(a.amountMinor)}</li>)}</ul></section>
+      <section className="mt-4 rounded-lg border border-taxpay-border p-3" aria-label={txt('Allocation identities','বরাদ্দের পরিচয়')}><ul className="divide-y divide-taxpay-border">{selectedPayment.allocations.map(a=><li key={a.id} className="py-2 text-sm">{allocationLabel(a.beneficiary)} · {recordedActivityCategoryLabel(a.category,language)} · {transactionYearLabel(a.assessmentYear,language)} · {formatSimulatedAmount(a.amountMinor,language)}</li>)}</ul></section>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         {canPayAgain(selectedPayment,id??'',view)&&<button type="button" data-testid="pay-again-details" onClick={()=>payAgain(selectedPayment)}
           className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm text-taxpay-primary">

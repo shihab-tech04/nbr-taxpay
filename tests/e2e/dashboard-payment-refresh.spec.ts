@@ -151,19 +151,33 @@ async function installScopedMultiAccountMock(
         sessionId?: string;
         service?: string;
         amountMinor?: number;
-        details?: Record<string, unknown> & { lines?: Array<{ beneficiary: string; category: string; assessmentYear: string; amountMinor: number }> };
+        details?: Record<string, unknown> & {
+          lines?: Array<{ beneficiary?: string; category?: string; assessmentYear?: string; amountMinor?: number; headId?: number; totalAmount?: number }>;
+          allocations?: Array<{ taxpayerTin?: string; assessmentYear?: string; amountMinor?: number; headId?: number }>;
+        };
       };
       const id = `00000000-0000-4000-8000-00000000${String(500 + seq).padStart(4, '0')}`;
       seq += 1;
       const createdAt = new Date(Date.UTC(2026, 11, 5, 10, seq, 0)).toISOString();
-      const lines = (payload.details?.lines ?? []).map((line, index) => ({
-        id: `${id}-alloc-${index + 1}`,
-        lineNo: index + 1,
-        beneficiary: line.beneficiary,
-        category: line.category,
-        assessmentYear: line.assessmentYear,
-        amountMinor: line.amountMinor,
-      }));
+      const rawLines = payload.details?.lines ?? [];
+      const rawAllocs = payload.details?.allocations ?? [];
+      const lines = rawLines.length > 0 && rawLines.every(line => typeof line.beneficiary === 'string' && typeof line.amountMinor === 'number')
+        ? rawLines.map((line, index) => ({
+            id: `${id}-alloc-${index + 1}`,
+            lineNo: index + 1,
+            beneficiary: String(line.beneficiary),
+            category: String(line.category ?? payload.service ?? 'ADVANCE_TAX'),
+            assessmentYear: String(line.assessmentYear ?? '2026-27'),
+            amountMinor: Number(line.amountMinor ?? 0),
+          }))
+        : rawAllocs.map((alloc, index) => ({
+            id: `${id}-alloc-${index + 1}`,
+            lineNo: index + 1,
+            beneficiary: alloc.taxpayerTin === '222222222222' ? 'user2' : `SAVED_TIN:${alloc.taxpayerTin ?? '222222222222'}`,
+            category: alloc.headId === 4 || alloc.headId === 104 ? 'ADVANCE_TAX' : String(payload.service ?? 'OTHER_TAX_PAYMENT'),
+            assessmentYear: String(alloc.assessmentYear ?? '2026-27'),
+            amountMinor: Number(alloc.amountMinor ?? payload.amountMinor ?? 0),
+          }));
       const tx = {
         id,
         transactionId: id,
@@ -209,7 +223,9 @@ async function installScopedMultiAccountMock(
         data: {
           id: found.id,
           status: found.status,
+          createdAt: found.createdAt,
           data: {
+            origin: 'TAXPAY_UI',
             idempotencyKey: found.idempotencyKey,
             sessionId: found.sessionId,
             service: found.service,
@@ -477,9 +493,14 @@ test('DASH-01: real UI payment submission reconciles Dashboard, History, Receive
   // Verify reconciliation across Dashboard, History, Ledger, and Tax Journey for payer user2
   await page.goto('/?action=taxpayer_home');
   await expect(dash.getByTestId('dashboard-overview-total')).toHaveText('৳1,500');
-  const relCard = dash.getByRole('article', { name: 'Payment relationships' });
-  await expect(relCard).toContainText('For myself: ৳500');
-  await expect(relCard).toContainText('৳1,000');
+  const relCard = dash.getByTestId('dashboard-role-breakdown');
+  await expect(relCard).toContainText('For myself');
+  await expect(relCard).toContainText('৳ 500');
+  await expect(relCard).toContainText('For other taxpayers');
+  await expect(relCard).toContainText('৳ 1,000');
+  const serviceCard = dash.getByTestId('dashboard-service-breakdown');
+  await expect(serviceCard).toContainText('Advance Tax');
+  await expect(serviceCard).toContainText('৳ 1,500');
 
   await page.goto('/?action=history');
   await expect(page.getByTestId('signed-in-payment-activity')).toContainText(txRef);
@@ -523,7 +544,7 @@ test('DASH-01: real UI payment submission reconciles Dashboard, History, Receive
   await page.goto('/?action=history');
   const activity5 = page.getByTestId('signed-in-payment-activity');
   await expect(activity5).toContainText(txRef);
-  await expect(activity5).toContainText('৳1,000.00');
+  await expect(activity5).toContainText('৳১,০০০.০০');
   await expect(activity5).not.toContainText('1,500');
   await expect(activity5).not.toContainText('500');
 
@@ -606,8 +627,80 @@ test('DASH-01: browser sweep reconciles all 30 preview profiles (user2..user30 +
     await expect(dash.getByTestId('dashboard-overview-total'), `Isolated DASH-01 total for ${uid}`).toHaveText(expectedTotal);
   }
 
-  // Also verify user1 preview dashboard independently
+  // Also verify user1 preview dashboard independently with isolated totals and AY controls
   await page.goto('/?action=taxpayer_home&demoUser=user1&qaScenario=1');
-  await expect(page.getByTestId('taxpayer-overview-bento')).toBeVisible();
+  const user1Bento = page.getByTestId('taxpayer-overview-bento');
+  await expect(user1Bento).toBeVisible();
+  await expect(page.getByTestId('dashboard-overview-total')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Assessment year' })).toBeVisible();
+  await expect(user1Bento).not.toContainText('sweep-user2');
+  await expect(user1Bento).not.toContainText('sweep-user30');
 });
+
+test('DASH-01: same-document mounted dashboard payment modal updates totals, analytics, and journey Details without reload', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Targeted mounted same-document live refresh check');
+  test.setTimeout(180_000);
+  const historyByUser: ScopedHistoryMap = {
+    user2: { payer: [], beneficiary: [] },
+  };
+  await installScopedMultiAccountMock(page, historyByUser);
+
+  await loginAsPreviewUser(page, 'user2');
+  const dash = page.getByTestId('dashboard-unified-preview');
+  await expect(dash.getByTestId('dashboard-overview-total')).toHaveText('৳0');
+  await page.evaluate(() => {
+    (window as unknown as { __mountedDocMarker?: string }).__mountedDocMarker = 'same-doc';
+  });
+
+  await dash.getByRole('button', { name: 'Make your first payment' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
+  await expect(dialog).toBeVisible();
+  const startNewBtn = dialog.getByRole('button', { name: /Start new Tax payment/i });
+  await expect(startNewBtn).toBeVisible();
+  await startNewBtn.click();
+  await dialog.getByTestId('unified-tin-input').fill('222222222222');
+  await dialog.getByRole('button', { name: 'Search taxpayer TIN' }).click();
+  await expect(dialog.getByTestId('unified-taxpayer-search-result')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Add taxpayer' }).click();
+  await dialog.getByRole('button', { name: /Continue to payment head/i }).click();
+
+  const batch = dialog.getByTestId('other-tax-batch');
+  const advGroup = batch.locator('[data-head-group="Advance Tax"]');
+  if (await advGroup.getAttribute('open') === null) {
+    await advGroup.locator('summary').click();
+  }
+  await batch.getByRole('checkbox', { name: /Select 68A/ }).check();
+  await batch.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount"]').fill('3500');
+  await dialog.getByRole('button', { name: /Continue to Final Preview/i }).click();
+  const phoneInput = dialog.locator('#guest-phone');
+  if (await phoneInput.isVisible()) {
+    await phoneInput.fill('01712345678');
+  }
+
+  await dialog.getByRole('button', { name: /Make Payment/i }).click();
+  await dialog.getByRole('button', { name: 'Pay online' }).click();
+  await dialog.getByRole('button', { name: 'Mobile banking' }).click();
+  await dialog.getByRole('radio', { name: 'bKash' }).check();
+  await dialog.getByRole('checkbox', { name: /I have checked/i }).check();
+  const submitDone = page.waitForResponse(r => r.url().includes('/functions/v1/demo-story1-taxpay/payments') && r.request().method() === 'POST');
+  await dialog.getByRole('button', { name: 'Confirm payment' }).click();
+  await submitDone;
+  await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole('button', { name: 'Close payment services' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // Exact same DOM document: no goto/reload occurred, and mounted dashboard updates live
+  expect(await page.evaluate(() => (window as unknown as { __mountedDocMarker?: string }).__mountedDocMarker)).toBe('same-doc');
+  await expect(dash.getByTestId('dashboard-overview-total')).toHaveText('৳3,500');
+  await expect(dash.getByTestId('dashboard-service-breakdown')).toContainText('By payment service');
+  await expect(dash.getByTestId('dashboard-service-breakdown')).toContainText('৳ 3,500');
+  await expect(dash.getByTestId('dashboard-role-breakdown')).toContainText('For myself');
+  await expect(dash.getByTestId('dashboard-role-breakdown')).toContainText('৳ 3,500');
+  await dash.getByRole('button', { name: 'Details' }).first().click();
+  const detailModal = page.getByRole('dialog', { name: 'Payment details' });
+  await expect(detailModal).toBeVisible();
+  await expect(detailModal).toContainText('3,500');
+  await detailModal.getByRole('button', { name: 'Close modal' }).click();
+});
+
 

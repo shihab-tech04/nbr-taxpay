@@ -79,14 +79,14 @@ export const SessionPaymentNotifications: React.FC<{ language: 'en' | 'bn' }> = 
               by:()=> <TransactionPartyCell language={language} parties={[]}/>,
               for:()=> <TransactionPartyCell language={language} parties={[]}/>,
               status:()=> <p>{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</p>,
-              amount:notice=><p className="font-semibold tabular-nums">{formatSimulatedAmount(notice.amountMinor)}</p>
+              amount:notice=><p className="font-semibold tabular-nums">{formatSimulatedAmount(notice.amountMinor,language)}</p>
             }}/>}
         {selected&&<TaxPayModal title={label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')} onClose={()=>setSelectedId(null)} hideFooter>
           <div className="space-y-3">
             <p className="break-all">{label('Reference','রেফারেন্স')}: {selected.paymentId}</p>
             <p>{recordedActivityCategoryLabel(selected.service,language)}</p>
             <time dateTime={selected.createdAt}>{new Date(selected.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>
-            <p className="font-semibold">{formatSimulatedAmount(selected.amountMinor)}</p>
+            <p className="font-semibold">{formatSimulatedAmount(selected.amountMinor,language)}</p>
             <p>{label('Settlement and tax credit are not confirmed.','নিষ্পত্তি ও কর ক্রেডিট নিশ্চিত হয়নি।')}</p>
           </div>
         </TaxPayModal>}

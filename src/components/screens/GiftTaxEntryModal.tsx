@@ -1009,7 +1009,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                     <td data-testid="gift-preview-date">{dateOfGift}</td>
                   </tr>
                   <tr>
-                    <th scope="row">{t('Assessment year (sample)','করবর্ষ (নমুনা)')}</th>
+                    <th scope="row">{canRunGiftSimulation ? t('Assessment year (sample)','করবর্ষ (নমুনা)') : t('Assessment year','করবর্ষ')}</th>
                     <td data-testid="gift-preview-assessment-year">{assessmentYear??'—'}</td>
                   </tr>
                   <tr>
@@ -1093,12 +1093,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               {label:paymentRemarksLabel(language),value:remarks||'—',fullWidth:true},
             ]}/>}
           {formError&&<p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
-          <p role="status" className="gift-tax-lookup-notice" data-testid="gift-tax-review-complete">
-            {t('Sample review. No money was charged, and no official challan or donor credit has been created.',
-              'নমুনা পর্যালোচনা। কোনো টাকা কাটা হয়নি এবং সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।')}
-          </p>
-          <button type="button" className="gift-tax-close-preview"
-            onClick={requestClose}>{t('Close preview','পর্যালোচনা বন্ধ করুন')}</button>
+          {canRunGiftSimulation && <>
+            <p role="status" className="gift-tax-lookup-notice" data-testid="gift-tax-review-complete">
+              {t('Sample review. No money was charged, and no official challan or donor credit has been created.',
+                'নমুনা পর্যালোচনা। কোনো টাকা কাটা হয়নি এবং সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।')}
+            </p>
+            <button type="button" className="gift-tax-close-preview"
+              onClick={requestClose}>{t('Close preview','পর্যালোচনা বন্ধ করুন')}</button>
+          </>}
         </div>
       </section>
     </div>}

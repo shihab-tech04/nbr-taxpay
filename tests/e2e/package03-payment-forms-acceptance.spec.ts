@@ -225,7 +225,14 @@ test('Group 23: frequently used payment heads retry from unavailable state, navi
   expect(new Set(cardWidths).size).toBe(1);
   expect(new Set(cardHeights).size).toBe(1);
   const long=buttons.nth(1);
-  const full=await long.getAttribute('title');
+  // PH-01: Never expose a duplicate native title attribute on frequent head cards or ancestors.
+  const nativeTitles=await buttons.evaluateAll(nodes=>nodes.map(n=>({
+    self:n.getAttribute('title'),
+    ancestor:Boolean(n.closest('[title]')),
+  })));
+  expect(nativeTitles.every(item=>item.self===null&&!item.ancestor)).toBe(true);
+  const ariaFull=(await long.getAttribute('aria-label'))??'';
+  const full=ariaFull.split(/\s+·\s+(?:Last|শেষ):/)[0].trim();
   expect(full).toBeTruthy();
   const shortLabel=await long.getByTestId('frequent-head-label').textContent();
   expect(shortLabel).toMatch(/…$/);
@@ -253,18 +260,40 @@ test('Group 23: frequently used payment heads retry from unavailable state, navi
   await expect(batch.getByTestId('other-tax-line')).toHaveCount(0);
   await page.setViewportSize(originalViewport);
 
+  // PH-01: Sustained hover renders exactly one black tooltip with full text and updates across cards.
+  await buttons.first().hover();
+  const tooltip=section.getByRole('tooltip');
+  await expect(tooltip).toHaveCount(1);
+  await expect(tooltip).toBeVisible();
+  const tooltipStyle=await tooltip.evaluate(el=>{
+    const cs=getComputedStyle(el);
+    const rect=el.getBoundingClientRect();
+    return {
+      bg:cs.backgroundColor,
+      color:cs.color,
+      height:rect.height,
+      width:rect.width,
+    };
+  });
+  expect(tooltipStyle.bg).toBe('rgb(17, 24, 39)');
+  expect(tooltipStyle.color).toBe('rgb(255, 255, 255)');
+  expect(tooltipStyle.height).toBeGreaterThan(20);
+  await long.hover({ position: { x: 12, y: 12 } });
+  await expect(tooltip).toHaveCount(1);
+  await expect(tooltip).toHaveText(full);
+
   // Keyboard navigation: focus first, ArrowRight, End, Home, Escape dismisses tooltip.
   await buttons.first().focus();
-  await expect(section.getByRole('tooltip')).toBeVisible();
+  await expect(tooltip).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(buttons.nth(1)).toBeFocused();
-  await expect(section.getByRole('tooltip')).toHaveText(full!);
+  await expect(tooltip).toHaveText(full);
   await page.keyboard.press('End');
   await expect(buttons.nth(2)).toBeFocused();
   await page.keyboard.press('Home');
   await expect(buttons.first()).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(section.getByRole('tooltip')).toHaveCount(0);
+  await expect(tooltip).toHaveCount(0);
 
   // Clicking a shortcut opens and focuses the original checkbox without selecting or mutating lines.
   await buttons.first().click();

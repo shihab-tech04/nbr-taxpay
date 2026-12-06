@@ -336,8 +336,7 @@ export const BentoPaymentAnalytics:React.FC<{
           onClick={onManageBeneficiaries}>{tr('View all beneficiaries','সব উপকারভোগী দেখুন')}
           <ArrowRight size={16} aria-hidden="true"/></button>}
       </section>
-      <details className="taxpay-payment-extra" data-testid="dashboard-payment-extra">
-        <summary>{tr('Payment breakdown by service and payer','পেমেন্টের ধরন ও পরিশোধকারীর বিস্তারিত')}</summary>
+      <div className="taxpay-payment-extra" data-testid="dashboard-payment-extra">
         <div className="taxpay-payment-extra__cards">
       <section className="taxpay-bento-analytics__card" data-testid="dashboard-service-breakdown"
         aria-labelledby="dashboard-service-breakdown-title">
@@ -426,7 +425,7 @@ export const BentoPaymentAnalytics:React.FC<{
       </section>
 
         </div>
-      </details>
+      </div>
     </div>
   </section>;
 };
