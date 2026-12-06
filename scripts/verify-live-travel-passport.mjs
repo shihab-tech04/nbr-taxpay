@@ -72,6 +72,8 @@ try {
         const b=node.getBoundingClientRect();return [b.x,b.y,b.width,b.height,node.scrollTop,node.scrollHeight];});
     });
     await modal.evaluate(async el=>{await Promise.all(el.getAnimations({subtree:true}).filter(a=>a.playState==='running').map(a=>a.finished.catch(()=>undefined)));});
+    // Compare both states after the lookup button has its final font metrics.
+    await page.evaluate(() => document.fonts.ready);
     const baseline=await geometry();
     await page.screenshot({path:`test-results/live-travel-passport-${name}-closed.png`});
     await modal.locator('#travel-passport-first').click();
