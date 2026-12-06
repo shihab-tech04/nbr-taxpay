@@ -193,3 +193,29 @@ test('declined online authorization issues no receipt and allows a new method', 
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
   await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
 });
+
+test('PaymentMethodSelector whole-card overlay click and keyboard activation preserve channel selection and OTC reset', async ({ page }) => {
+  const dialog = await openReview(page, 'Other Tax');
+  const nowCard = dialog.locator('.payment-review__channel').nth(0);
+  const otcCard = dialog.locator('.payment-review__channel').nth(1);
+  const nowBtn = nowCard.getByRole('button', { name: 'Pay online' });
+  const otcBtn = otcCard.getByRole('button', { name: 'Pay at a bank branch' });
+
+  await expect(nowBtn).toHaveAttribute('aria-describedby', 'taxpay-channel-now-desc');
+  await expect(otcBtn).toHaveAttribute('aria-describedby', 'taxpay-channel-otc-desc');
+
+  // Click near the left icon edge of the whole card (handled by ::after overlay button).
+  await nowCard.click({ position: { x: 8, y: 12 } });
+  await expect(nowBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(nowCard).toHaveClass(/payment-review__channel--selected/);
+  await dialog.getByRole('button', { name: 'Mobile banking' }).click();
+  await dialog.getByRole('radio', { name: 'bKash' }).check();
+
+  // Keyboard activation on Bank branch resets online sub-options cleanly and reveals OTC note.
+  await otcBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(otcBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(nowBtn).toHaveAttribute('aria-pressed', 'false');
+  await expect(dialog.locator('.payment-review__methods')).toHaveCount(0);
+  await expect(dialog.locator('.payment-review__bank-note')).toContainText('Bank settlement is not connected');
+});

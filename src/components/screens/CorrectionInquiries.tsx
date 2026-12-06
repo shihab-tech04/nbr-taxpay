@@ -332,7 +332,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
             status:r=><div aria-live="polite"><p className="font-semibold">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p><p className="text-sm text-taxpay-muted">{r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p></div>,
             amount:()=> <span className="text-taxpay-muted">—</span>
           }}/>}
-        {viewed&&<TaxPayModal title={language==='bn'?'সংশোধনের অনুরোধের বিস্তারিত':'Correction request details'} onClose={()=>setViewedInquiry(null)} hideFooter>
+        {viewed&&<TaxPayModal title={language==='bn'?'সংশোধনের অনুরোধের বিস্তারিত':'Correction request details'} closeIconLabel={language==='bn'?'বন্ধ করুন':'Close modal'} onClose={()=>setViewedInquiry(null)} hideFooter>
           {((r:Row)=><>
             <p className="break-all font-semibold">{r.original_reference}</p>
             <p className="text-sm text-taxpay-muted">{labels.officeReview}: {labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p>
