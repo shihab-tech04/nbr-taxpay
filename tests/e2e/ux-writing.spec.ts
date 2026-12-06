@@ -96,6 +96,8 @@ test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });
 
 test('portaled SearchableSelect options, ledger filters and legal tooltips maintain >= 14px readability',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Verify typography contract on desktop');
+  await page.goto('/?action=landing&lang=en',{waitUntil:'domcontentloaded'});
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await page.goto('/?action=home-2&lang=en');
   await page.locator('[data-benefit="payments"]').click();
   const payDialog=page.getByRole('dialog',{name:'Pay Tax'});
@@ -106,13 +108,16 @@ test('portaled SearchableSelect options, ledger filters and legal tooltips maint
   await payDialog.getByRole('button',{name:'Continue to Payment Head'}).click();
   const returnGroup=payDialog.getByTestId('unified-v5-return-group');
   await returnGroup.locator('summary').click();
-  await returnGroup.getByTestId('payment-head-law-info').first().click();
+  const lawInfo=returnGroup.getByTestId('payment-head-law-info').first();
+  await lawInfo.click();
   const lawTooltip=page.getByTestId('payment-head-law-tooltip');
   await expect(lawTooltip).toBeVisible();
   expect(await lawTooltip.evaluate(el=>parseFloat(window.getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
+  await lawInfo.focus();
+  await expect(lawTooltip).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await page.goto('/?action=home-2&lang=en');
+  await page.goto('/?action=home-2&lang=en',{waitUntil:'domcontentloaded'});
   await page.getByTestId('home2-root').getByRole('button',{name:'Other Tax'}).click();
   await page.locator('.taxpay-modal[data-public-service="login"]').getByRole('button',{name:'Walk-in Payment'}).click();
   await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax/i}).click();
@@ -120,21 +125,33 @@ test('portaled SearchableSelect options, ledger filters and legal tooltips maint
   await expect(giftDialog).toBeVisible();
   const donor=giftDialog.getByTestId('gift-donor-section');
   await donor.locator('#gift-donor-tin').fill('111111111111');
-  await donor.getByRole('button',{name:/Search Donor/i}).click();
-  await donor.getByRole('button',{name:'Add Donor'}).click();
+  await donor.getByRole('button',{name:/Search donor/i}).click();
+  await donor.getByRole('button',{name:/Add donor/i}).click();
   const donee=giftDialog.getByTestId('gift-donee-section');
   await donee.locator('#gift-donee-tin').fill('222222222222');
-  await donee.getByRole('button',{name:/Search Donee/i}).click();
+  await donee.getByRole('button',{name:/Search donee/i}).click();
   await donee.locator('#gift-donee-relationship').click();
   const portalPopup=page.locator('[data-searchable-popup-id]');
   await expect(portalPopup).toBeVisible();
-  const minPortalFont=await portalPopup.locator('li').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
+  const options=portalPopup.getByRole('option');
+  await expect(options.first()).toBeVisible();
+  const listItems=portalPopup.locator('li');
+  await expect(listItems).toHaveCount(await options.count());
+  const minPortalFont=await listItems.evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
   expect(minPortalFont).toBeGreaterThanOrEqual(14);
 
-  await page.goto('/?action=ledger&demoUser=user1&lang=en');
+  // Render the existing test-only confirmed postings to exercise the ledger
+  // table and its filters without relying on an account's financial records.
+  await page.goto('/tests/fixtures/ws03-ledger.html?lang=en',{waitUntil:'domcontentloaded'});
   const ledger=page.getByTestId('event-tax-ledger');
   await expect(ledger).toBeVisible();
+  const financialTable=ledger.getByTestId('financial-ledger-table');
+  await expect(financialTable.getByRole('columnheader')).toHaveCount(6);
   await expect(ledger.locator('table thead th')).toHaveCount(6);
-  const filterTabFont=await ledger.locator('.taxpay-table-tabs button').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
+  const filterTabs=ledger.getByRole('navigation',{name:'Event categories'}).getByRole('button');
+  await expect(filterTabs.first()).toBeVisible();
+  const visualTabs=ledger.locator('.taxpay-table-tabs button');
+  await expect(visualTabs).toHaveCount(await filterTabs.count());
+  const filterTabFont=await visualTabs.evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
   expect(filterTabFont).toBeGreaterThanOrEqual(14);
 });

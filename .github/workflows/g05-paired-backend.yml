@@ -1,0 +1,65 @@
+name: G05 SQL-21–25 independent three-database acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'tests/integration/**'
+      - 'scripts/ci/g05-paired-backend.sh'
+      - '.github/workflows/g05-paired-backend.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'tests/integration/**'
+      - 'scripts/ci/g05-paired-backend.sh'
+      - '.github/workflows/g05-paired-backend.yml'
+permissions:
+  contents: read
+concurrency:
+  group: g05-paired-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  paired-sql-edge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Prepare local PostgreSQL client and verify runner isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+          python3 scripts/ci/isolate-local-supabase.py
+          node --check tests/integration/pairedRecipientReportEdgeSql.mjs
+          bash -n scripts/ci/g05-paired-backend.sh
+      - name: Start active Taxpayer V1 disposable database only
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+          supabase status -o env | grep '^DB_URL=' | sed -e 's/^DB_URL=/TAXPAY_LOCAL_PG_DSN=/' -e 's/="\(.*\)"$/=\1/' >> "$GITHUB_ENV"
+          echo "Taxpayer exact source: $(git rev-parse HEAD)"
+      - name: Validate exact installed migrations and paired backend journeys
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "const u=new URL(process.env.TAXPAY_LOCAL_PG_DSN); if(u.hostname!=='127.0.0.1' && u.hostname!=='localhost') process.exit(1)"
+          expected="$(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l | tr -d '[:space:]')"
+          actual="$(psql -X -At -v ON_ERROR_STOP=1 "$TAXPAY_LOCAL_PG_DSN" -c 'select count(*) from supabase_migrations.schema_migrations')"
+          test "$expected" = "$actual"
+          bash scripts/ci/g05-paired-backend.sh
+      - name: Remove only the active disposable Taxpayer database
+        if: always()
+        run: supabase stop --no-backup
