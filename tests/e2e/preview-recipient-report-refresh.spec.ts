@@ -119,7 +119,7 @@ for(const language of ['en','bn'] as const){
   await expect(stale).toHaveCount(0);
   await expect(dialog).toContainText(reportId);
   expect(posts).toBe(3);
-  await dialog.getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
+  await dialog.locator('.taxpay-modal__footer').getByRole('button',{name:tr('Close','বন্ধ করুন'),exact:true}).click();
   await expect(dialog).toHaveCount(0);
  });
 }

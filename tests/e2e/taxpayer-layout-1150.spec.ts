@@ -57,13 +57,9 @@ test('User1 preview preserves its own responsive reading width and narrow-screen
     });
     expect(dims.overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
     expect(dims.width,'too wide at '+width).toBeLessThanOrEqual(width);
-    // Direct URL-selected fictional previews are not authenticated sessions.
-    // Their approved reading column stays independent of the signed-in width rule.
-    if (width >= 1400) {
-      expect(dims.width,'large preview did not expand at '+width).toBeGreaterThan(width * .7);
-      expect(dims.width,'preview exceeds viewport at '+width).toBeLessThan(width);
-    } else if (width >= 1280) {
-      expect(dims.width,'preview reading column changed at '+width).toBeLessThanOrEqual(902);
+    if (width >= 901) {
+      const targetWidth = width > 1400 ? Math.min(dims.available, 1300) : dims.available;
+      expect(Math.abs(dims.width - targetWidth),'preview workspace width at '+width).toBeLessThanOrEqual(2);
     }
     if (width<=390) {
       await expect(page.getByRole('combobox',{name:'Assessment year'})).toBeVisible();
@@ -95,13 +91,9 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
           available:main.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)};
       });
       expect(dims.overflow,route+' overflow at '+width).toBeLessThanOrEqual(2);
-      if (width >= 1400) {
-        expect(dims.content,route+' preview did not expand at '+width).toBeGreaterThan(width * .7);
-      } else if (width === 1280) {
-        if (['history','ledger','certificates','corrections'].includes(route))
-          expect(dims.content,route+' record register width').toBeGreaterThan(940);
-        else
-          expect(dims.content,route+' preview reading width').toBeLessThanOrEqual(902);
+      if (width >= 901) {
+        const targetWidth = width > 1400 ? Math.min(dims.available, 1300) : dims.available;
+        expect(Math.abs(dims.content - targetWidth),route+' unified preview workspace width at '+width).toBeLessThanOrEqual(2);
       }
       await expect(page.getByText(/SYNTHETIC USER1 DATA/)).toHaveCount(0);
     }

@@ -90,6 +90,7 @@ test('both login entry points use the identical reusable login modal variant', a
     display: getComputedStyle(el).display,
     justify: getComputedStyle(el).justifyContent,
   }));
+  await page.evaluate(async () => { await document.fonts.ready; });
   const standaloneButton = await standalone.getByRole('button',{name:'Login'}).evaluate(el => ({
     height: Math.round(el.getBoundingClientRect().height),
     width: Math.round(el.getBoundingClientRect().width),
@@ -125,13 +126,16 @@ test('both login entry points use the identical reusable login modal variant', a
     display: getComputedStyle(el).display,
     justify: getComputedStyle(el).justifyContent,
   }))).toEqual(standaloneFooter);
-  const embeddedButton = await embedded.getByRole('button',{name:'Login'}).evaluate(el => ({
-    height: Math.round(el.getBoundingClientRect().height),
-    width: Math.round(el.getBoundingClientRect().width),
-  }));
-  expect(embeddedButton.height).toBe(standaloneButton.height);
-  expect(Math.abs(embeddedButton.width-standaloneButton.width),
-    'Reusable login footer button widths agree within one CSS pixel').toBeLessThanOrEqual(1);
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const embeddedButton = embedded.getByRole('button', { name: 'Login' });
+  await expect.poll(async () => {
+    const box = await embeddedButton.boundingBox();
+    return box && Math.round(box.height);
+  }).toBe(standaloneButton.height);
+  await expect.poll(async () => {
+    const box = await embeddedButton.boundingBox();
+    return box ? Math.abs(Math.round(box.width) - standaloneButton.width) : Number.POSITIVE_INFINITY;
+  }, { message: 'Reusable login footer button widths agree within one CSS pixel' }).toBeLessThanOrEqual(1);
   await embedded.getByRole('button', { name: 'Back' }).click();
   await expect(payment.locator('[data-payment-access="ACCOUNT"]')).toHaveAttribute('aria-pressed', 'true');
 });
