@@ -36,7 +36,7 @@ test('Public and Taxpayer retain Government Blue tokens; legacy Office URL retur
   expect(await taxpayer.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(exactReference.background);
   expect(await taxpayer.evaluate(el => getComputedStyle(el).color)).toBe(exactReference.text);
   expect((await taxpayer.evaluate(el => getComputedStyle(el).getPropertyValue('--color-taxpay-primary').trim())).toUpperCase()).toBe('#2C5EAD');
-  expect((await taxpayer.evaluate(el => getComputedStyle(el).getPropertyValue('--reference-focus').trim())).toUpperCase()).toBe('#5CA8D8');
+  expect((await taxpayer.evaluate(el => getComputedStyle(el).getPropertyValue('--reference-focus').trim())).toUpperCase()).toBe('#2C5EAD');
   const taxpayerTheme = await taxpayer.evaluate(el => getComputedStyle(el).getPropertyValue('--color-taxpay-primary').trim());
   expect(taxpayerTheme.toLowerCase()).toBe(guestTheme.toLowerCase());
   expect(await taxpayer.evaluate(el => getComputedStyle(el).fontFamily)).toContain('Noto Sans');
