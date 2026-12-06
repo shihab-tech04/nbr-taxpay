@@ -38,8 +38,22 @@ export function PaymentMethodSelector({ language, channel, methodGroup, method, 
   const bn = language === 'bn';
   return <>
     <div className="payment-review__channels" role="group" aria-label={bn ? 'পেমেন্ট চ্যানেল' : 'Payment channel'}>
-      <button type="button" aria-label={bn ? 'অনলাইনে পরিশোধ' : 'Pay online'} aria-pressed={channel === 'NOW'} className={`payment-review__channel ${channel === 'NOW' ? 'payment-review__channel--selected' : ''}`} onClick={() => onChannelChange('NOW', null)}><CreditCard size={23} aria-hidden="true" /><span><strong>{bn ? 'অনলাইনে পরিশোধ' : 'Pay online'}</strong><small>{bn ? 'মোবাইল ব্যাংকিং, ইন্টারনেট ব্যাংকিং বা কার্ড' : 'Mobile banking, internet banking or card'}</small></span><span className="payment-review__radio" /></button>
-      <button type="button" aria-label={bn ? 'ব্যাংক শাখায় পরিশোধ' : 'Pay at a bank branch'} aria-pressed={channel === 'OTC'} className={`payment-review__channel ${channel === 'OTC' ? 'payment-review__channel--selected' : ''}`} onClick={() => onChannelChange('OTC', 'BANK_BRANCH')}><Building2 size={23} aria-hidden="true" /><span><strong>{bn ? 'ব্যাংক শাখায় পরিশোধ' : 'Pay at a bank branch'}</strong><small>{bn ? 'ব্যাংক পেমেন্টের রেফারেন্স' : 'Bank payment reference'}</small></span><span className="payment-review__radio" /></button>
+      <div className={`payment-review__channel ${channel === 'NOW' ? 'payment-review__channel--selected' : ''}`}>
+        <CreditCard size={23} aria-hidden="true" />
+        <span>
+          <button type="button" aria-describedby="taxpay-channel-now-desc" aria-pressed={channel === 'NOW'} className="payment-review__channel-btn" onClick={() => onChannelChange('NOW', null)}><strong>{bn ? 'অনলাইনে পরিশোধ' : 'Pay online'}</strong></button>
+          <small id="taxpay-channel-now-desc">{bn ? 'মোবাইল ব্যাংকিং, ইন্টারনেট ব্যাংকিং বা কার্ড' : 'Mobile banking, internet banking or card'}</small>
+        </span>
+        <span className="payment-review__radio" aria-hidden="true" />
+      </div>
+      <div className={`payment-review__channel ${channel === 'OTC' ? 'payment-review__channel--selected' : ''}`}>
+        <Building2 size={23} aria-hidden="true" />
+        <span>
+          <button type="button" aria-describedby="taxpay-channel-otc-desc" aria-pressed={channel === 'OTC'} className="payment-review__channel-btn" onClick={() => onChannelChange('OTC', 'BANK_BRANCH')}><strong>{bn ? 'ব্যাংক শাখায় পরিশোধ' : 'Pay at a bank branch'}</strong></button>
+          <small id="taxpay-channel-otc-desc">{bn ? 'ব্যাংক পেমেন্টের রেফারেন্স' : 'Bank payment reference'}</small>
+        </span>
+        <span className="payment-review__radio" aria-hidden="true" />
+      </div>
     </div>
     {channel === 'NOW' && <div className="payment-review__methods">
       <fieldset><legend>{bn ? 'অনলাইন পেমেন্টের ধরন' : 'Select payment type'}</legend>

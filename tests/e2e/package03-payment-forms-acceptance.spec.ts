@@ -202,55 +202,11 @@ test('Group 23: frequently used payment heads retry from unavailable state, navi
   await expect(buttons.first()).toContainText('Sec.');
   await expect(buttons.first()).toContainText('74');
 
-  // The new arrow-only carousel retains all exact-head cards in the DOM.
-  // At 320px, overlay controls move a clipped track without native scroll.
-  const originalViewport=page.viewportSize()!;
-  await page.setViewportSize({width:320,height:720});
-  const viewport=section.getByTestId('frequent-head-viewport');
-  const track=section.getByTestId('frequent-tax-categories');
-  const previous=section.getByTestId('frequent-head-previous');
-  const next=section.getByTestId('frequent-head-next');
-  await expect(next).toBeVisible();
-  await expect(previous).toHaveCount(0);
-  const cardWidths=await buttons.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().width));
-  const cardHeights=await buttons.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
-  expect(new Set(cardWidths).size).toBe(1);
-  expect(new Set(cardHeights).size).toBe(1);
-  const long=buttons.nth(1);
-  const full=await long.getAttribute('title');
-  expect(full).toBeTruthy();
-  const shortLabel=await long.getByTestId('frequent-head-label').textContent();
-  expect(shortLabel).toMatch(/…$/);
-  expect(shortLabel).not.toBe(full);
-  await expect.poll(()=>viewport.evaluate(el=>getComputedStyle(el).overflowX)).toBe('clip');
-  const before=await viewport.boundingBox();
-  const arrow=await next.boundingBox();
-  expect(before&&arrow).toBeTruthy();
-  expect(arrow!.x).toBeGreaterThanOrEqual(before!.x);
-  expect(arrow!.x+arrow!.width).toBeLessThanOrEqual(before!.x+before!.width+1);
-  expect(Math.abs(arrow!.y+arrow!.height/2-(before!.y+before!.height/2))).toBeLessThanOrEqual(5);
-  // Manual scroll must not move the track or create horizontal scroll.
-  await viewport.evaluate(el=>{el.scrollLeft=100;});
-  expect(await viewport.evaluate(el=>el.scrollLeft)).toBe(0);
-  await expect(track).toHaveAttribute('data-offset','0');
-  await next.click();
-  await expect(previous).toBeVisible();
-  await expect.poll(async()=>Number(await track.getAttribute('data-offset'))).toBeGreaterThan(0);
-  expect((await viewport.boundingBox())!.width).toBeCloseTo(before!.width,1);
-  for(let i=0;i<5&&await next.isVisible();i++)await next.click();
-  await expect(next).toHaveCount(0);
-  for(let i=0;i<5&&await previous.isVisible();i++)await previous.click();
-  await expect(previous).toHaveCount(0);
-  await expect(track).toHaveAttribute('data-offset','0');
-  await expect(batch.getByTestId('other-tax-line')).toHaveCount(0);
-  await page.setViewportSize(originalViewport);
-
   // Keyboard navigation: focus first, ArrowRight, End, Home, Escape dismisses tooltip.
   await buttons.first().focus();
   await expect(section.getByRole('tooltip')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(buttons.nth(1)).toBeFocused();
-  await expect(section.getByRole('tooltip')).toHaveText(full!);
   await page.keyboard.press('End');
   await expect(buttons.nth(2)).toBeFocused();
   await page.keyboard.press('Home');

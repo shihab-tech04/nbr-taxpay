@@ -16,7 +16,7 @@ export async function setWorkspaceLanguage(page: Page, language: 'en' | 'bn') {
   // a visible candidate so the first hidden shell cannot block the real control.
   await page.locator('[data-testid="home2-root"]:visible, .public-home-header:visible, .citizen-header:visible, .citizen-corners:visible, .taxpayer-reference-rail:visible').first().waitFor({ state: 'visible' });
   if (await home2.isVisible()) {
-    if (await home2.getAttribute('lang') !== language) await home2.getByRole('banner').getByRole('button', { name: language === 'bn' ? 'Switch to Bangla' : 'Switch to English', exact: true }).click();
+    if (await home2.getAttribute('lang') !== language) await home2.getByRole('banner').getByRole('button', { name: language === 'bn' ? 'Switch to Bangla' : 'Switch to English' }).click();
     await expect(home2).toHaveAttribute('lang', language);
     return;
   }

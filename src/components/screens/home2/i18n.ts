@@ -5,7 +5,7 @@ const en = {
   nav: { home: 'Home', guide: 'User guide', guideShort: 'Guide', report: 'Report', help: 'Help' },
   login: 'Login',
   langSwitch: 'বাংলা',
-  langSwitchLabel: 'Switch to Bangla',
+  langSwitchLabel: 'বাংলা · Switch to Bangla',
   eyebrow: 'Income tax, simplified',
   heroTitle: 'Pay and Manage Your Taxes Digitally',
   heroBody: 'Choose the payment you need, see what happens next, and keep the payment reference handy when you need it.',

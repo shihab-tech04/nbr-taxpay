@@ -527,7 +527,7 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     const chooser=page.getByRole('dialog',{name:'Pay Tax'});
     await expect(chooser).toBeVisible();
     await chooser.getByRole('button',{name:'Close payment services'}).click();
-    if(action==='home-2')await page.getByRole('button',{name:'Switch to Bangla',exact:true}).click();
+    if(action==='home-2')await page.getByRole('button',{name:'Switch to Bangla'}).click();
     else await setWorkspaceLanguage(page,'bn');
     const bnFrame=page.getByRole('region',{name:'কর পরিশোধের সেবা ব্যানার'});
     const bnPay=bnFrame.getByRole('button',{name:'আয়কর পরিশোধ করুন',exact:true});

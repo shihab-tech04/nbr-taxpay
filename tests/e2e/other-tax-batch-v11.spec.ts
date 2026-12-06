@@ -61,7 +61,7 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   if(language==='bn') {
     // Home2 exposes the visible language control in its responsive header.
     // Its accessible name is the destination language in both desktop and mobile.
-    const languageSwitch=page.getByRole('button',{name:'Switch to Bangla',exact:true});
+    const languageSwitch=page.getByRole('button',{name:'Switch to Bangla'});
     await expect(languageSwitch).toBeVisible();
     await languageSwitch.click();
     await expect(page.getByRole('button',{name:'Switch to English',exact:true})).toBeVisible();

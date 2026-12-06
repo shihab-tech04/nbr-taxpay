@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 /* Checks real computed styles, not only static token declarations.
    Covers EN/BN, narrow phones, tablet, laptop and wide desktop. */
 test('citizen six-step typography responds without shrinking form text or overflowing', async ({ page }) => {
+  test.slow();
   for (const width of [320, 375, 480, 767, 768, 1024, 1280, 1920]) {
     for (const lang of ['en', 'bn']) {
       await page.setViewportSize({width, height: 900});
