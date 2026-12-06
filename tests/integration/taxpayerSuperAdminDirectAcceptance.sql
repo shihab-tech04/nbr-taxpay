@@ -48,7 +48,7 @@ END;
 $correction_privileges$;
 
 CREATE TEMP TABLE correction_bridge_test_state(
-  inquiry_id uuid NOT NULL,event_id uuid,claim_token uuid
+  inquiry_id uuid NOT NULL,event_id uuid,claim_token uuid,rejection_inquiry_id uuid
 ) ON COMMIT DROP;
 GRANT SELECT,INSERT,UPDATE ON correction_bridge_test_state TO authenticated,service_role;
 
@@ -133,15 +133,36 @@ ON CONFLICT (demo_id) DO UPDATE SET payment_session_id=EXCLUDED.payment_session_
 -- Only disposable fixture identities are used; never copy this to hosted SQL.
 INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
 VALUES ('user31','444444444444',
-  jsonb_build_object('tin','444444444444','taxpayerName','WS3 recipient 31')
+  jsonb_build_object('tin','444444444444','taxpayerName','WS3 recipient 31',
+    'source','SYNTHETIC','sourceUpdatedAt','2026-01-01T00:00:00Z')
   || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
-      'source','sourceUpdatedAt','taxpayerStatus','tinType','tinSubtype',
+      'taxpayerStatus','tinType','tinSubtype',
       'registeredOn','userType','localTaxpayer','previousTin','taxesCircle',
       'taxesZone','taxesRange','district','country','registeredAddress',
       'currentAddress','mobileNumber','emailAddress','certificateIssuedOn',
       'certificateLastUpdatedOn','issuingOfficer','taxOfficeAddress',
       'taxOfficePhone','lastLoginAt']) AS fields(field))
 ) ON CONFLICT(account_id) DO NOTHING;
+
+-- Typed Office claims require the exact existing registration/TIN binding,
+-- not only the walk-in alias used to prove payer ownership. Seed that real
+-- registration relation in this rollback-only synthetic fixture.
+INSERT INTO public.taxpay_taxpayer_registration_profiles(account_id,tin,profile)
+VALUES ('user30','909000000030',
+ jsonb_build_object('tin','909000000030','taxpayerName','WS3 payer 30',
+    'source','SYNTHETIC','sourceUpdatedAt','2026-01-01T00:00:00Z')
+ || (SELECT jsonb_object_agg(field,'') FROM unnest(ARRAY[
+     'taxpayerStatus','tinType','tinSubtype',
+     'registeredOn','userType','localTaxpayer','previousTin','taxesCircle',
+     'taxesZone','taxesRange','district','country','registeredAddress',
+     'currentAddress','mobileNumber','emailAddress','certificateIssuedOn',
+     'certificateLastUpdatedOn','issuingOfficer','taxOfficeAddress',
+     'taxOfficePhone','lastLoginAt']) AS fields(field))
+) ON CONFLICT(account_id) DO NOTHING;
+DO $typed_owner_fixture$ BEGIN
+ IF NOT EXISTS(SELECT 1 FROM public.taxpay_taxpayer_registration_profiles WHERE account_id='user30' AND tin='909000000030')
+ THEN RAISE EXCEPTION 'Typed owner fixture lacks exact registered source TIN'; END IF;
+END; $typed_owner_fixture$;
 
 INSERT INTO public.sim_payment_account_bindings(user_id,owner_uid,assigned_by)
 VALUES ('user30','80000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000001')
@@ -174,7 +195,7 @@ WITH inserted AS (
      'CIRCLE','Circle A','Circle B')
   RETURNING inquiry_id
 )
-INSERT INTO correction_bridge_test_state SELECT inquiry_id FROM inserted;
+INSERT INTO correction_bridge_test_state(inquiry_id) SELECT inquiry_id FROM inserted;
 
 DO $owner_initial$
 DECLARE v_count integer; v_state text; v_revision integer; v_parent uuid; v_kind text;
@@ -191,6 +212,73 @@ BEGIN
   END IF;
 END;
 $owner_initial$;
+
+-- The standalone concurrency harness invokes this explicitly after the full
+-- rollback-only suite has passed. Commit only the isolated synthetic fixture.
+\if :{?g02_replay_fixture}
+RESET ROLE;
+SELECT inquiry_id AS g02_inquiry FROM correction_bridge_test_state \gset
+COMMIT;
+\echo G02_REPLAY_INQUIRY=:g02_inquiry
+\quit
+\endif
+
+-- Additional isolated authenticated projection cases. Source binding mirrors
+-- the existing hosted bridge schema; synthetic keys, no enabled dispatch.
+RESET ROLE;
+CREATE TABLE IF NOT EXISTS payment_sync.bridge_config (
+ singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),self_url text NOT NULL,
+ peer_url text NOT NULL,dispatch_token text NOT NULL,signing_key text NOT NULL,
+ enabled boolean NOT NULL DEFAULT false,updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE payment_sync.bridge_config ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON payment_sync.bridge_config FROM PUBLIC,anon,authenticated;
+INSERT INTO payment_sync.bridge_config(singleton,self_url,peer_url,dispatch_token,signing_key,enabled)
+VALUES(true,'https://gmuhitmaynfhipcvbvkh.supabase.co/functions/v1/payment-sync-bridge',
+ 'https://ihbtabrvmyiwikqqbhrf.supabase.co/functions/v1/payment-sync-bridge',repeat('a',64),repeat('b',64),false)
+ON CONFLICT(singleton) DO UPDATE SET self_url=excluded.self_url,enabled=false;
+CREATE TEMP TABLE g02_projection_cases(
+ inquiry_id uuid PRIMARY KEY,case_label text NOT NULL,expected_error text,
+ expected_year text NOT NULL,expected_circle text NOT NULL,expected_head text NOT NULL
+) ON COMMIT DROP;
+GRANT SELECT,INSERT ON g02_projection_cases TO authenticated;
+GRANT SELECT ON g02_projection_cases TO service_role;
+SET LOCAL ROLE authenticated;
+WITH inserted AS (
+ INSERT INTO public.taxpay_correction_inquiries
+ (requester_uid,original_reference,target_allocation_id,reason,requested_outcome,change_kind,old_value,new_value)
+ SELECT '80000000-0000-4000-8000-000000000001'::uuid,'SYN-REF-003','ws3-parent-owner-line',
+   'Disposable exact projection: '||q.label,'Review exact original allocation',q.kind,q.old_value,q.new_value
+ FROM (VALUES
+  ('AY','ASSESSMENT_YEAR','2025-2026','2026-2027'),
+  ('Circle','CIRCLE','Circle A','Circle B'),
+  ('Head','PAYMENT_HEAD','HEAD-A','HEAD-B'),
+  ('Stale','CIRCLE','Wrong Circle','Circle C'),
+  ('Invalid year','ASSESSMENT_YEAR','2025-2026','invalid'),
+  ('Nonconsecutive year','ASSESSMENT_YEAR','2025-2026','2026-2030'),
+  ('Equivalent year','ASSESSMENT_YEAR','2025-2026','2025-26')
+ ) q(label,kind,old_value,new_value)
+ RETURNING inquiry_id,reason
+)
+INSERT INTO g02_projection_cases SELECT inquiry_id,substring(reason from length('Disposable exact projection: ')+1),
+ CASE reason WHEN 'Disposable exact projection: Stale' THEN 'CORRECTION_STALE_VALUES'
+ WHEN 'Disposable exact projection: Invalid year' THEN 'INVALID_CORRECTION_REQUEST'
+ WHEN 'Disposable exact projection: Nonconsecutive year' THEN 'INVALID_CORRECTION_REQUEST'
+ WHEN 'Disposable exact projection: Equivalent year' THEN 'CORRECTION_NO_CHANGE' END,
+ CASE WHEN reason='Disposable exact projection: AY' THEN '2026-2027' ELSE '2025-2026' END,
+ CASE WHEN reason='Disposable exact projection: Circle' THEN 'Circle B' ELSE 'Circle A' END,
+ CASE WHEN reason='Disposable exact projection: Head' THEN 'HEAD-B' ELSE 'HEAD-A' END FROM inserted;
+
+WITH inserted AS (
+  INSERT INTO public.taxpay_correction_inquiries
+    (requester_uid,original_reference,target_allocation_id,reason,requested_outcome,change_kind,old_value,new_value)
+  VALUES
+    ('80000000-0000-4000-8000-000000000001','SYN-REF-003','ws3-parent-owner-line',
+     'Separate disposable assessment year request','Verify this assessment year proposal',
+     'ASSESSMENT_YEAR','2025-2026','2026-2027')
+  RETURNING inquiry_id
+)
+UPDATE correction_bridge_test_state SET rejection_inquiry_id=(SELECT inquiry_id FROM inserted);
 
 SELECT set_config('request.jwt.claim.sub','80000000-0000-4000-8000-000000000002',true);
 DO $outsider_parent$
@@ -237,6 +325,40 @@ INSERT INTO taxpay_guest_private.story_correction_requests(
  current_year,proposed_year,current_circle,proposed_circle,current_head,proposed_head,reason,case_kind,recipient_event_id)
 VALUES ('90000000-0000-4000-8000-000000000005','user30','80000000-0000-4000-8000-000000000041','90000000-0000-4000-8000-000000000015',0,'ws3-parent-owner-line','SYN-REF-003',
  '2025-2026','2025-2026','Circle A','Circle A','HEAD-A','HEAD-A','Disposable nonfinancial report approval','UNSOLICITED_PAYMENT_REPORT','80000000-0000-4000-8000-000000000041:ws3-parent-owner-line');
+-- The existing G04 normalization must not drop a newly approved invalid AY.
+INSERT INTO taxpay_guest_private.story_correction_requests(
+ id,demo_id,payment_id,request_key,allocation_index,allocation_id,original_reference,
+ current_year,proposed_year,current_circle,proposed_circle,current_head,proposed_head,reason)
+VALUES ('90000000-0000-4000-8000-000000000099','user30','80000000-0000-4000-8000-000000000041','90000000-0000-4000-8000-000000000098',0,'ws3-parent-owner-line','SYN-REF-003',
+ '2025-2026','2026-2030','Circle A','Circle A','HEAD-A','HEAD-A','Disposable nonconsecutive year proposal');
+SET LOCAL ROLE service_role;
+DO $g02_invalid_preview_year$
+DECLARE cmd jsonb;
+BEGIN
+ cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL',
+ 'messageId','90000000-0000-4000-8000-000000000097','requestId','90000000-0000-4000-8000-000000000099',
+ 'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','action','APPROVE',
+ 'idempotencyKey','90000000-0000-4000-8000-000000000097','reason','Verify the invalid year is not applied',
+ 'expectedReviewState','PENDING_OFFICER','occurredAt',now(),'sourceProject','v2','simulationOnly',true,'caseKind','CORRECTION_REVIEW');
+ BEGIN
+  PERFORM public.taxpay_demo_correction_office_decision(cmd);
+  RAISE EXCEPTION 'TEST_UNEXPECTED_NONCONSECUTIVE_YEAR';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'INVALID_CORRECTION_REQUEST' THEN RAISE; END IF; END;
+END;
+$g02_invalid_preview_year$;
+RESET ROLE;
+DO $g02_invalid_preview_atomic$
+BEGIN
+ IF NOT EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_requests
+ WHERE id='90000000-0000-4000-8000-000000000099' AND review_state='PENDING_OFFICER' AND applied_correction IS NULL)
+ OR EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_decisions
+ WHERE request_id='90000000-0000-4000-8000-000000000099')
+ OR EXISTS(SELECT 1 FROM taxpay_guest_private.story_correction_notice_events
+ WHERE request_id='90000000-0000-4000-8000-000000000099' AND code='APPROVED')
+ THEN RAISE EXCEPTION 'Invalid preview AY changed decision, projection or notice'; END IF;
+ RAISE NOTICE 'G02_PREVIEW_NONCONSECUTIVE_AY_ATOMIC_REJECT_PASS';
+END;
+$g02_invalid_preview_atomic$;
 SET LOCAL ROLE service_role;
 DO $direct$
 DECLARE cmd jsonb; got jsonb; replay jsonb; v_inquiry uuid; x record;
@@ -248,6 +370,11 @@ BEGIN
   RAISE EXCEPTION 'TEST_UNEXPECTED_ROLE_ACTION_MISMATCH';
  EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'Invalid correction review action' THEN RAISE; END IF;
  END;
+ BEGIN
+  PERFORM public.taxpay_correction_record_office_decision(cmd||'{"officerUid":"90000000-0000-4000-8000-000000000090"}');
+  RAISE EXCEPTION 'TEST_UNEXPECTED_FORGED_SUPER_ADMIN';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'Invalid correction review action' THEN RAISE; END IF;
+ END;
  got:=public.taxpay_correction_record_office_decision(cmd);
  replay:=public.taxpay_correction_record_office_decision(cmd);
  IF got->>'reviewState' IS DISTINCT FROM 'APPROVED' OR replay->>'duplicate' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'Direct authenticated approval/replay failed'; END IF;
@@ -256,6 +383,18 @@ BEGIN
   RAISE EXCEPTION 'TEST_UNEXPECTED_CONFLICTING_REPLAY';
  EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'Conflicting correction review replay' THEN RAISE; END IF;
  END;
+ BEGIN
+  PERFORM public.taxpay_correction_record_office_decision(cmd||'{"messageId":"90000000-0000-4000-8000-000000000061","idempotencyKey":"90000000-0000-4000-8000-000000000061","action":"REJECT"}');
+  RAISE EXCEPTION 'TEST_UNEXPECTED_STALE_REVIEW';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'Correction review state changed' THEN RAISE; END IF;
+ END;
+ cmd:=cmd||jsonb_build_object('requestId',(SELECT rejection_inquiry_id FROM correction_bridge_test_state),
+  'messageId','90000000-0000-4000-8000-000000000062','idempotencyKey','90000000-0000-4000-8000-000000000062',
+  'action','REJECT','reason','Assessment year change rejected after verification');
+ got:=public.taxpay_correction_record_office_decision(cmd);
+ replay:=public.taxpay_correction_record_office_decision(cmd);
+ IF got->>'reviewState' IS DISTINCT FROM 'REJECTED' OR replay->>'duplicate' IS DISTINCT FROM 'true'
+   OR replay->>'reviewState' IS DISTINCT FROM 'REJECTED' THEN RAISE EXCEPTION 'Authenticated rejection replay failed'; END IF;
  FOR x IN SELECT * FROM (VALUES
  ('90000000-0000-4000-8000-000000000001'::uuid,'90000000-0000-4000-8000-000000000022'::uuid,'APPROVE','APPROVED'),
  ('90000000-0000-4000-8000-000000000002'::uuid,'90000000-0000-4000-8000-000000000023'::uuid,'REJECT','REJECTED'),
@@ -277,6 +416,40 @@ BEGIN
  END LOOP;
 END;
 $direct$;
+DO $authenticated_projection$
+DECLARE x record; cmd jsonb; result jsonb; replay jsonb; expected jsonb; message uuid;
+BEGIN
+ FOR x IN SELECT * FROM g02_projection_cases ORDER BY case_label LOOP
+  message:=gen_random_uuid();
+  cmd:=jsonb_build_object('schemaVersion','1.0.0','commandType','CORRECTION_REVIEW','origin','OFFICE_SQL',
+   'messageId',message,'requestId',x.inquiry_id,'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783',
+   'officerRole','SUPER_ADMIN','action','APPROVE','idempotencyKey',message,
+   'reason','Verified exact source correction proposal','expectedReviewState','PENDING_OFFICER','occurredAt',now());
+  IF x.expected_error IS NOT NULL THEN
+   BEGIN
+    PERFORM public.taxpay_correction_record_office_decision(cmd);
+    RAISE EXCEPTION 'TEST_UNEXPECTED_INVALID_AUTH_PROJECTION';
+   EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM x.expected_error THEN RAISE; END IF; END;
+   CONTINUE;
+  END IF;
+  BEGIN
+   PERFORM public.taxpay_correction_record_office_decision(cmd||'{"sourceProject":"original"}');
+   RAISE EXCEPTION 'TEST_UNEXPECTED_WRONG_SOURCE';
+  EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'CORRECTION_SOURCE_NOT_VERIFIED' THEN RAISE; END IF; END;
+  expected:=jsonb_build_object('paymentId','80000000-0000-4000-8000-000000000041',
+    'allocationIndex',0,'allocationId','ws3-parent-owner-line',
+    'assessmentYear',x.expected_year,'circle',x.expected_circle,'headCode',x.expected_head,
+    'sourceProject','v2','decisionMessageId',message);
+  result:=public.taxpay_correction_record_office_decision(cmd);
+  replay:=public.taxpay_correction_record_office_decision(cmd);
+  IF result->>'reviewState' IS DISTINCT FROM 'APPROVED' OR result->'appliedCorrection' IS DISTINCT FROM expected
+   OR replay->>'duplicate' IS DISTINCT FROM 'true' OR replay->'appliedCorrection' IS DISTINCT FROM expected THEN
+   RAISE EXCEPTION 'Authenticated exact source projection/replay mismatch: %',x.case_label;
+  END IF;
+ END LOOP;
+ RAISE NOTICE 'G02_AUTH_APPLIED_PROJECTION_PASS: AY, circle, head, stale/no-change/invalid year, wrong source, replay';
+END;
+$authenticated_projection$;
 DO $typed_initiation$
 DECLARE cmd jsonb; got jsonb; again jsonb; bad jsonb;
 BEGIN
@@ -290,6 +463,10 @@ BEGIN
  again:=public.taxpay_demo_correction_office_initiation(cmd);
  IF got IS DISTINCT FROM again OR got->>'reviewState' IS DISTINCT FROM 'APPROVED'
    OR got#>>'{appliedCorrection,assessmentYear}' IS DISTINCT FROM '2026-2027' THEN RAISE EXCEPTION 'Typed Office source readback/replay mismatch'; END IF;
+ BEGIN
+  PERFORM public.taxpay_demo_correction_office_initiation(jsonb_set(cmd,'{typedCorrection,proposedAY}','"2026-2030"'::jsonb));
+  RAISE EXCEPTION 'TEST_UNEXPECTED_TYPED_NONCONSECUTIVE_YEAR';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'INVALID_OFFICE_TYPED_CORRECTION' THEN RAISE; END IF; END;
  FOR bad IN SELECT * FROM (VALUES
    (jsonb_set(cmd,'{typedCorrection,allocationId}','"wrong"'::jsonb)),
    (jsonb_set(cmd,'{typedCorrection,currentAY}','"2024-2025"'::jsonb)),
@@ -305,16 +482,60 @@ BEGIN
    IF SQLERRM NOT IN ('INVALID_OFFICE_CORRECTION_ALLOCATION','OFFICE_CORRECTION_STALE_VALUES','CORRECTION_NO_CHANGE','OFFICE_INITIATION_CONFLICT','INVALID_OFFICE_INITIATION') THEN RAISE; END IF;
   END;
  END LOOP;
+ -- Independently change circle and tax head, preserving exact source and other fields.
+ FOR bad IN SELECT * FROM (VALUES
+   (jsonb_build_object('id','90000000-0000-4000-8000-000000000084','field','proposedCircle','value','Circle B')),
+   (jsonb_build_object('id','90000000-0000-4000-8000-000000000085','field','proposedHeadCode','value','HEAD-B'))
+ ) q(value) LOOP
+  cmd:=jsonb_set(cmd,'{typedCorrection,proposedAY}','"2025-2026"'::jsonb);
+  cmd:=jsonb_set(cmd,'{typedCorrection,proposedCircle}','"Circle A"'::jsonb);
+  cmd:=jsonb_set(cmd,'{typedCorrection,proposedHeadCode}','"HEAD-A"'::jsonb);
+  cmd:=jsonb_set(cmd,ARRAY['typedCorrection',bad->>'field'],bad->'value')
+     || jsonb_build_object('messageId',bad->>'id','requestId',bad->>'id');
+  got:=public.taxpay_demo_correction_office_initiation(cmd);
+  again:=public.taxpay_demo_correction_office_initiation(cmd);
+  IF got IS DISTINCT FROM again OR got->>'reviewState' IS DISTINCT FROM 'APPROVED'
+    OR got#>>'{appliedCorrection,assessmentYear}' IS DISTINCT FROM '2025-2026'
+    OR got#>>'{appliedCorrection,paymentId}' IS DISTINCT FROM '90000000-0000-4000-8000-000000000082'
+    OR got#>>'{appliedCorrection,allocationId}' IS DISTINCT FROM 'typed-owner-line'
+    OR got#>>'{appliedCorrection,decisionMessageId}' IS DISTINCT FROM bad->>'id'
+    OR got#>>'{appliedCorrection,circle}' IS DISTINCT FROM cmd#>>'{typedCorrection,proposedCircle}'
+    OR got#>>'{appliedCorrection,headCode}' IS DISTINCT FROM cmd#>>'{typedCorrection,proposedHeadCode}'
+    THEN RAISE EXCEPTION 'Independent typed correction projection/replay mismatch: %',bad->>'field'; END IF;
+ END LOOP;
+ RAISE NOTICE 'SQL09_SQL10_SQL11_TYPED_PREVIEW_FIELD_REPLAY_PASS';
 END;
 $typed_initiation$;
 RESET ROLE;
+\ir taxpayerAuthenticatedTypedOfficeInitiation.sql
 DO $verify$
 DECLARE x record; n bigint; d text; v_inquiry uuid;
 BEGIN
+ -- Resolve private function identity from the privileged fixture role; the
+ -- authenticated role intentionally lacks USAGE on payment_sync.
+ IF has_function_privilege('authenticated','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  OR has_function_privilege('anon','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  OR has_function_privilege('service_role','payment_sync.authenticated_correction_projection(public.taxpay_correction_inquiries,uuid,jsonb)','EXECUTE')
+  THEN RAISE EXCEPTION 'Projection helper exposed outside authorized receiver'; END IF;
  SELECT inquiry_id INTO v_inquiry FROM correction_bridge_test_state;
  IF (SELECT count(*) FROM public.taxpay_correction_review_decisions WHERE inquiry_id=v_inquiry)<>1 OR
     (SELECT office_review_state FROM public.taxpay_correction_inquiries WHERE inquiry_id=v_inquiry) IS DISTINCT FROM 'APPROVED' THEN RAISE EXCEPTION 'Authenticated direct decision persistence failed'; END IF;
  IF (SELECT count(*) FROM public.taxpay_in_app_notifications WHERE correction_inquiry_id=v_inquiry AND message_code='CORRECTION_APPROVED')<>1 THEN RAISE EXCEPTION 'Approval notice missing or duplicated'; END IF;
+ IF (SELECT count(*) FROM public.taxpay_correction_review_decisions
+     WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state))<>1
+    OR NOT EXISTS(SELECT 1 FROM public.taxpay_correction_review_decisions
+     WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state)
+       AND next_state='REJECTED' AND action_code='REJECT'
+       AND reason='Assessment year change rejected after verification') THEN
+  RAISE EXCEPTION 'Authenticated rejection reason missing or duplicated'; END IF;
+ IF EXISTS(SELECT 1 FROM g02_projection_cases c JOIN public.taxpay_correction_inquiries i USING(inquiry_id)
+  WHERE (c.expected_error IS NULL AND (i.office_review_state IS DISTINCT FROM 'APPROVED' OR i.applied_correction IS NULL
+    OR (SELECT count(*) FROM public.taxpay_correction_review_decisions d WHERE d.inquiry_id=c.inquiry_id)<>1))
+    OR (c.expected_error IS NOT NULL AND (i.office_review_state IS DISTINCT FROM 'PENDING_OFFICER' OR i.applied_correction IS NOT NULL
+      OR EXISTS(SELECT 1 FROM public.taxpay_correction_review_decisions d WHERE d.inquiry_id=c.inquiry_id)))) THEN
+  RAISE EXCEPTION 'Authenticated projection or atomicity mismatch'; END IF;
+ IF EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state) AND applied_correction IS NOT NULL)
+ THEN RAISE EXCEPTION 'Rejection manufactured a projection'; END IF;
  IF (SELECT count(*) FROM taxpay_guest_private.story_correction_decisions WHERE request_id IN ('90000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002'))<>2 THEN RAISE EXCEPTION 'Simulation decision replay duplicated'; END IF;
  IF (SELECT count(*) FROM taxpay_guest_private.story_correction_notice_events WHERE request_id IN ('90000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002') AND code IN ('APPROVED','REJECTED'))<>2 THEN RAISE EXCEPTION 'Simulation decision notice missing'; END IF;
  IF NOT EXISTS(
@@ -347,6 +568,8 @@ DO $owner_boundary$
 BEGIN
  IF EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state)) THEN RAISE EXCEPTION 'Unrelated account saw direct decision'; END IF;
  IF EXISTS(SELECT 1 FROM public.taxpay_in_app_notifications WHERE correction_inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state)) THEN RAISE EXCEPTION 'Unrelated account saw direct notice'; END IF;
+ IF EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries i JOIN g02_projection_cases c USING(inquiry_id))
+ THEN RAISE EXCEPTION 'Unrelated account saw authenticated projection'; END IF;
 END;
 $owner_boundary$;
 SELECT set_config('request.jwt.claim.sub','80000000-0000-4000-8000-000000000001',true);
@@ -354,6 +577,21 @@ DO $owner_readback$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state) AND office_review_state='APPROVED') THEN RAISE EXCEPTION 'Owner did not see direct approval'; END IF;
  IF NOT EXISTS(SELECT 1 FROM public.taxpay_in_app_notifications WHERE correction_inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state) AND message_code='CORRECTION_APPROVED') THEN RAISE EXCEPTION 'Owner did not see approval notice'; END IF;
+ IF (SELECT count(*) FROM public.taxpay_correction_inquiries i JOIN g02_projection_cases c USING(inquiry_id)
+  WHERE c.expected_error IS NULL AND i.applied_correction->>'assessmentYear'=c.expected_year
+  AND i.applied_correction->>'circle'=c.expected_circle AND i.applied_correction->>'headCode'=c.expected_head)<>3 THEN
+  RAISE EXCEPTION 'Owner did not see three exact applied projections'; END IF;
+ IF EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries WHERE inquiry_id=(SELECT inquiry_id FROM correction_bridge_test_state)
+   AND applied_correction IS NOT NULL) THEN RAISE EXCEPTION 'Ambiguous historical proposal manufactured an applied projection'; END IF;
+ IF has_column_privilege('authenticated','public.taxpay_correction_inquiries','applied_correction','INSERT')
+  OR has_column_privilege('authenticated','public.taxpay_correction_inquiries','applied_correction','UPDATE')
+  OR has_column_privilege('anon','public.taxpay_correction_inquiries','applied_correction','SELECT') THEN
+  RAISE EXCEPTION 'Applied correction ACL changed owner-write boundary'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.taxpay_correction_my_history(50)
+    WHERE inquiry_id=(SELECT rejection_inquiry_id FROM correction_bridge_test_state)
+      AND action_code='REJECT' AND next_state='REJECTED'
+      AND reason='Assessment year change rejected after verification') THEN
+  RAISE EXCEPTION 'Owner did not receive persistent rejection reason'; END IF;
 END;
 $owner_readback$;
 ROLLBACK;

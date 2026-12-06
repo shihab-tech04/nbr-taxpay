@@ -3,7 +3,7 @@ name: TaxPay Phase 02 - disposable Auth, RLS and draft persistence
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
+    branches: [main, recovery/v1-integration-closure-20261204]
   push:
     branches: [main]
   workflow_dispatch:
@@ -198,6 +198,20 @@ jobs:
           test "$(psql -X -Atqc "select count(*) from pg_policies where schemaname='public' and tablename in ('taxpay_beneficiaries','taxpay_beneficiary_lists') and cmd='SELECT' and policyname like '%verified_portal_admin'")" = 0
           test "$(psql -X -Atqc "select not has_table_privilege('anon','public.taxpay_beneficiaries','SELECT') and not has_table_privilege('anon','public.taxpay_beneficiary_lists','INSERT')")" = t
           echo "PASS: $applied_migrations ordered migrations installed, including canonical Main banner guard, private beneficiary storage, corrections and owner-update grants"
+
+      - name: Verify restricted public issue intake (isolated rollback)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/publicIssueIntakeIsolation.sql
+
+      - name: Rehearse reversible public issue intake migration rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PGHOST=127.0.0.1 PGPORT="$TAXPAY_LOCAL_DB_PORT" PGDATABASE=postgres PGUSER=postgres PGPASSWORD=postgres
+          psql -X -v ON_ERROR_STOP=1 -f tests/integration/publicIssueRollbackRehearsal.sql
 
       - name: Verify capability-scoped guest beneficiary storage and owner isolation
         run: |
@@ -471,6 +485,14 @@ jobs:
             echo "Local Edge Function log was not found."
           fi
 
+      - name: Verify public report real browser retry, local Edge validation, SQL review history and refreshed tracking
+        env:
+          VITE_SUPABASE_DISABLED: 'false'
+          VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ env.TAXPAY_LOCAL_SUPABASE_ANON_KEY }}
+          TAXPAY_WS02_REAL_LOCAL_REPORT: '1'
+        run: npx playwright test tests/e2e/public-report-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1
+
       - name: Verify actual two-browser SQL Save Draft, resume, conflict and cross-account isolation
         env:
           VITE_SUPABASE_DISABLED: "false"
@@ -577,7 +599,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Two independent local databases; never link or write hosted SQL.
+          # Three independent local clusters; never link or write hosted SQL.
           OFFICE_DIR="$RUNNER_TEMP/ws3-office-verified"
           # Pair Taxpayer acceptance with the currently protected, deployed
           # Office Main. Record its immutable SHA for this run so its current
@@ -605,7 +627,15 @@ jobs:
           docker run --rm -d --name "$OFFICE_CONTAINER" \
             -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres \
             -p 127.0.0.1::5432 postgres:17
-          trap 'docker stop "$OFFICE_CONTAINER" >/dev/null 2>&1 || true' EXIT
+          ORIGINAL_SOURCE_DIR=""
+          cleanup_paired_databases() {
+            if [ -n "$ORIGINAL_SOURCE_DIR" ] && [ -d "$ORIGINAL_SOURCE_DIR" ]; then
+              (cd "$ORIGINAL_SOURCE_DIR" && supabase stop --no-backup) >/dev/null 2>&1 || true
+              git worktree remove --force "$ORIGINAL_SOURCE_DIR" >/dev/null 2>&1 || true
+            fi
+            docker stop "$OFFICE_CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup_paired_databases EXIT
           OFFICE_PORT="$(docker port "$OFFICE_CONTAINER" 5432/tcp | sed -n 's/^127\.0\.0\.1://p')"
           [[ "$OFFICE_PORT" =~ ^[0-9]+$ ]] && test "$OFFICE_PORT" -ne "$TAXPAY_LOCAL_DB_PORT"
           export WS3_TAXPAYER_DB_URL="$TAXPAY_LOCAL_PG_DSN"
@@ -682,19 +712,56 @@ jobs:
           else
             psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$R10_OFFICE_DIR/$R10_ACTIVE_SQL"
           fi
+          # Initialize a second Taxpayer cluster using the same exact checked-out
+          # migrations and existing synthetic seed. Do not share a DB or ports.
+          ORIGINAL_SOURCE_DIR="$RUNNER_TEMP/g05-original-taxpayer-source"
+          git worktree add --detach "$ORIGINAL_SOURCE_DIR" HEAD
+          test "$(git -C "$ORIGINAL_SOURCE_DIR" rev-parse HEAD)" = "$(git rev-parse HEAD)"
+          (
+            cd "$ORIGINAL_SOURCE_DIR"
+            python3 -c 'from pathlib import Path; import os,runpy; runpy.run_path("scripts/ci/isolate-local-supabase.py")["prepare"](Path("supabase/config.toml"),os.environ["GITHUB_RUN_ID"],os.environ["GITHUB_RUN_ATTEMPT"]+"05")'
+            supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+          )
+          ORIGINAL_PORT="$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["db"]["port"])' "$ORIGINAL_SOURCE_DIR/supabase/config.toml")"
+          [[ "$ORIGINAL_PORT" =~ ^[0-9]+$ ]]
+          test "$ORIGINAL_PORT" -ne "$TAXPAY_LOCAL_DB_PORT"
+          test "$ORIGINAL_PORT" -ne "$OFFICE_PORT"
+          export WS3_ORIGINAL_TAXPAYER_DB_URL="postgresql://postgres:postgres@127.0.0.1:$ORIGINAL_PORT/postgres"
+          pg_isready -h 127.0.0.1 -p "$ORIGINAL_PORT" -U postgres -d postgres
           export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
           node tests/integration/pairedRecipientReportEdgeSql.mjs
           npm ci --prefix "$OFFICE_DIR" --no-audit --no-fund
           node tests/integration/pairedOfficeUiReadback.mjs
           # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
           DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
-          DIRECT_OFFICE_SHA="308618306c73fd6cb07d17d473090d0159f551ec"
+          DIRECT_OFFICE_SHA="d660a30496105ade227d28ba78fa656cc008f31c"
           git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
           git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
           git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
           test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
           psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
-          WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 WS03_COMBINED_RELEASE=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          # Recover signed source-provenance acceptance from #1069; use the exact paired Office source above.
+          WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" node tests/integration/ws3StoryMirrorProofHttp.mjs
+          WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS3_TEST_TAXPAY_SOURCE=v2 node tests/integration/ws3StoryMirrorProofHttp.mjs
+          # Also exercise the actual recovered Office provenance receiver, preserving baseline compatibility.
+          PROVENANCE_OFFICE_DIR="$RUNNER_TEMP/ws06-provenance-office"
+          PROVENANCE_OFFICE_SHA="a8a2bdc9ad763c3ee9a4156cfaee105affa07822"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$PROVENANCE_OFFICE_DIR"
+          git -C "$PROVENANCE_OFFICE_DIR" fetch --depth 1 origin "$PROVENANCE_OFFICE_SHA"
+          git -C "$PROVENANCE_OFFICE_DIR" checkout --detach "$PROVENANCE_OFFICE_SHA"
+          test "$(git -C "$PROVENANCE_OFFICE_DIR" rev-parse HEAD)" = "$PROVENANCE_OFFICE_SHA"
+          WS3_OFFICE_SOURCE="$PROVENANCE_OFFICE_DIR" node tests/integration/ws3StoryMirrorProofHttp.mjs
+          WS3_OFFICE_SOURCE="$PROVENANCE_OFFICE_DIR" WS3_TEST_TAXPAY_SOURCE=v2 node tests/integration/ws3StoryMirrorProofHttp.mjs
+          # Pair the actual registration gateway and Office adapter against the
+          # two independently initialized disposable Taxpayer databases.
+          REGISTRATION_OFFICE_DIR="$RUNNER_TEMP/ws06-registration-office"
+          REGISTRATION_OFFICE_SHA="d660a30496105ade227d28ba78fa656cc008f31c"
+          git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$REGISTRATION_OFFICE_DIR"
+          git -C "$REGISTRATION_OFFICE_DIR" fetch --depth 1 origin "$REGISTRATION_OFFICE_SHA"
+          git -C "$REGISTRATION_OFFICE_DIR" checkout --detach "$REGISTRATION_OFFICE_SHA"
+          test "$(git -C "$REGISTRATION_OFFICE_DIR" rev-parse HEAD)" = "$REGISTRATION_OFFICE_SHA"
+          WS06_REGISTRATION_OFFICE_SOURCE="$REGISTRATION_OFFICE_DIR" node tests/integration/pairedOfficeRegistrationEdgeSql.mjs
           echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 

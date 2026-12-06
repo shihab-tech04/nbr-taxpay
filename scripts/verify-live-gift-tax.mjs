@@ -499,7 +499,7 @@ try{
     const bn=(await accountPage.locator('.taxpay-citizen-shell').getAttribute('lang'))==='bn';
     const rail=accountPage.getByRole('complementary',{name:bn?'করদাতা ডেস্কটপ নেভিগেশন':'Taxpayer desktop navigation'});
     await rail.getByRole('button',{name:bn?'কর পরিশোধের মেনু':'Pay Tax menu'}).click();
-    await accountPage.getByRole('menu',{name:bn?'পরিশোধের ধরন':'Payment options'})
+    await accountPage.getByRole('menu',{name:bn?/^(?:কর পরিশোধের বিকল্প|পরিশোধের ধরন)$/:/^Payment options$/})
       .getByRole('menuitem',{name:bn?'দানকর':'Gift tax',exact:true}).click();
     watchAccountWrites=true;
     const gift=accountPage.getByRole('dialog',{name:bn?'দানকর':'Gift tax'});
