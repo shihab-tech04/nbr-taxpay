@@ -133,12 +133,14 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     window.addEventListener('online',refresh);
     window.addEventListener('focus',refresh);
     window.addEventListener('taxpay:received-notices-changed',refresh);
+    window.addEventListener('taxpay:story-payments-recovered',refresh);
     const timer=window.setInterval(refresh,7000);
     return()=>{
       active=false;loadRevisionRef.current++;window.clearInterval(timer);
       window.removeEventListener('online',refresh);
       window.removeEventListener('focus',refresh);
       window.removeEventListener('taxpay:received-notices-changed',refresh);
+      window.removeEventListener('taxpay:story-payments-recovered',refresh);
     };
   },[ownerId,owner,mode,revision,enabled,local]);
 
