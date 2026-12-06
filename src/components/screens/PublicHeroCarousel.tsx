@@ -288,10 +288,14 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         if (!active) return;
         const signature = JSON.stringify(next);
         if (signature !== lastPublishedSignature.current) {
+          const firstPublication = lastPublishedSignature.current === null;
           lastPublishedSignature.current = signature;
           const keepId = activeBannerId.current;
           setSlides(next);
           setActiveIndex(index => {
+            // The bundled intro is a loading fallback, not a published order.
+            // On a cold visit at slide zero, honor the actual first SQL row.
+            if (firstPublication && index === 0) return 0;
             const retained = next.findIndex(slide => slide.id === keepId);
             return retained >= 0 ? retained : Math.min(index, Math.max(0, next.length - 1));
           });
