@@ -11,7 +11,6 @@ import type { PaymentFormDraft } from './services/accountPaymentFormDrafts';
 // Screens
 import { PublicLanding } from './components/screens/PublicLanding';
 import { receiptModalCloseRoute, resolveHomeShellVariant, safePrivateAuthReturnRoute } from './services/routeContract';
-import { IncidentReporting } from './components/screens/IncidentReporting';
 import { user1DemoRoutes } from './config/user1DemoRoutes';
 import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/privateRoutePolicy';
 import { validCertificateTransactionId } from './services/transactionId';

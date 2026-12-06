@@ -1,15 +1,15 @@
 {
-  "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-06T09:47:00-08:00",
-  "phase": "final-frontend-closure-rev9",
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-06T18:36:12.002Z",
+  "phase": "final-frontend-cleanup-modal-closure-rev10.2",
   "source": {
     "repository": "shihab-tech04/nbr-taxpay",
-    "masterPrompt": "Sohojkor_V1_Gemini_Master_Final_Closure_Rev9_c62b94cd.txt (excluded from public/ and dist/ per Rev9 hygiene rule)",
-    "masterPromptSha256": "c62b94cd5cec802268dad0db48e4f97ff34b0cebca3f3b3a32069805ea871958",
+    "masterPrompt": "SOHOJKOR TAXPAYER V1 — GEMINI FINAL FRONTEND, SAFE PAGE CLEANUP AND MODAL UNIFORMITY MASTER (Revision 10.2 — 6 December 2026)",
+    "masterPromptSha256": "8aeb6a9b6864d798d016f84a7de2ed5eaea3e5197a546493f35a018442b3b2a2",
     "priorMasterPromptSha256": "9e767f0538207411f28d785fe5496edbe85a5d181c858b178964297126fda82e",
     "packageJsonSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
     "gitHistoryAvailableLocally": false,
-    "commitStatus": "UNVERIFIED",
+    "commitStatus": "UNCOMMITTED_LOCAL_WORKSPACE_ARCHIVE_READY",
     "gitHubReferenceHeads": {
       "verificationStatus": "EXTERNAL_PROMPT_REFERENCE_UNVERIFIED_LOCALLY",
       "main": "c99100bce8c2d418cb2f75e3e2dd4bb1a07e2cc8",
@@ -23,7 +23,34 @@
     "treeSha256Scope": "Sorted LF-delimited `<relPath>\\0<sha256>\\n` across all workspace files excluding node_modules, dist, .playwright-cli, test-results, playwright-report, .git, and docs/acceptance-register-2026-12-06.json",
     "nodeVersion": "v22.23.5",
     "targetNodeVersion": "24.21.0",
-    "nodeVersionNote": "Local AI Studio container ships Node v22.23.5; locked Node 24.21.0 CI/release execution is owned by ChatGPT Work."
+    "nodeVersionNote": "Local AI Studio container ships Node v22.23.5; locked Node 24.21.0 CI/release execution is owned by ChatGPT Work.",
+    "supersedes": [
+      "Rev9",
+      "Rev10",
+      "Rev10.1"
+    ],
+    "localNodeVersion": "v22.23.5",
+    "ciLockedNodeTarget": "24.21.0",
+    "ciLockedNodeOwner": "ChatGPT Work",
+    "externalReferenceSnapshots": {
+      "priorArchiveZip": "nbr-taxpay (4).zip",
+      "priorArchiveSha256": "6dc6092d9d5ce93f9035c08dd8b4b52e418f3854e4e6b9142b2a9ee94df43fe4",
+      "taxpayerMainCommit": "c7b0eae8cce54cea89ca03c87a14b232bb5c5c26",
+      "taxpayerMainWorkflows": {
+        "status": "3/3 FAIL (missing .node-version in compile job 146183443325)",
+        "runs": {
+          "pages": "47681502130",
+          "cms": "47681502154",
+          "phase02": "47681502272"
+        }
+      },
+      "pr1206HeadCommit": "25d9793897b66008a9dbca67f4e254df3a4df0ba",
+      "pr1206Status": "12/12 returned workflows PASS (unmerged)",
+      "matchingMainBlobs": {
+        "PreviewDashboardBento": "918810103ad3b2d8005886f73764b562b8da0b16",
+        "BentoPaymentAnalytics": "34d484f00a7a63c67db3451de21dcd0c0359edd3"
+      }
+    }
   },
   "ownershipBoundary": {
     "gemini": [
@@ -72,12 +99,54 @@
     }
   },
   "finalAcceptanceDecision": {
-    "frontendApplicableScope": "PASS",
-    "frontendApplicableSummary": "All 51 applicable frontend criteria PASS and GIFT-01-B is FAIL_CLOSED_VERIFIED on the Rev9 final candidate (0 unresolved frontend FAIL/PENDING; 1 integration-only criterion M34-REL marked NOT_APPLICABLE on frontend). Global Playwright discovery succeeds cleanly (3,090 entries across 173 spec files / 1,030 unique test cases). All 6 internal prompt .txt assets removed from public/ and excluded from dist/.",
-    "fullSystem100Percent": "NOT_MET",
-    "fullSystemReason": "Hosted Supabase SQL/RLS/Edge/Auth checks, Office database readback, CMS publication, official Gift Tax channel (GIFT-01-B), locked Node 24.21.0 CI verification, and protected PR/merge/backup/LIVE gates (M34-REL) remain UNVERIFIED/FAIL and are owned by ChatGPT Work.",
-    "liveStatus": "NOT_LIVE",
-    "fullProductClosureMatrixNote": "This register tracks the 53 atomic criteria (34 parent milestones, 6 named defects). The broader 100-gate product closure matrix (84 workstation + 16 central release gates) remains incomplete until ChatGPT Work closes the central hosted/official gates."
+    "outcome1_originalFrontendClosure": {
+      "status": "COMPLETE",
+      "denominator": 53,
+      "counts": {
+        "PASS": 51,
+        "FAIL_CLOSED_VERIFIED": 1,
+        "NOT_APPLICABLE": 1,
+        "FAIL": 0,
+        "UNVERIFIED": 0
+      },
+      "failClosedItem": "GIFT-01-B (official Gift Tax gateway blocked fail-closed)",
+      "notApplicableFrontendItem": "M34-REL (Git/CI/release orchestration owned by ChatGPT Work)",
+      "integrationGatesSnapshot": {
+        "FAIL": 3,
+        "UNVERIFIED": 24,
+        "NOT_APPLICABLE": 26
+      }
+    },
+    "outcome2_cleanupPackageClosure": {
+      "status": "COMPLETE",
+      "denominator": 8,
+      "counts": {
+        "PASS": 8,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "summary": "CNP01–CNP08 passed; 12 proven-dead zero-consumer TSX files (95,346 bytes) and 1 unused eager import removed with reversible patch; 32 routes, 10 retired Office aliases, and 2 Work-owned preview HTML files fully dispositioned."
+    },
+    "outcome3_modalPackageClosure": {
+      "status": "COMPLETE_FOR_LOCAL_CHROMIUM_SCOPE",
+      "denominator": 12,
+      "counts": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNVERIFIED": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "externalUnverifiedCount": 6,
+      "summary": "MOD01–MOD12 passed in headless Chromium scope; 46 TaxPayModal instances across 35 consumers inventoried; authoritative token sheet added; 2 dead conflicting CSS rules removed with 0.00px computed delta across 14 viewports and 0 console errors. Physical iOS/Android/screen-reader/forced-colors checks remain honestly UNVERIFIED."
+    },
+    "outcome4_cumulativeRev10_2FrontendMilestone": {
+      "status": "COMPLETE",
+      "reconciledOnSingleExactTreeSha256": "297f56c081f5e6452ec99be8006793f514c82f6c9ffafc45c6cb1ae0186a5644",
+      "fullSystem100Percent": "NOT_MET",
+      "liveStatus": "NOT_LIVE",
+      "reason": "Frontend closure, cleanup package, and modal uniformity package are verified locally on Node v22.23.5 against one reconciled tree. Full-system 100% and LIVE status remain owned by ChatGPT Work (locked Node 24.21.0 CI, .node-version, PR reconciliation preserving 8 export-omitted backend files, live Supabase/Auth/RLS/Edge tests, official Gift Tax gateway, and production Pages deployment)."
+    }
   },
   "modifiedFilesSha256": {
     "src/components/screens/FrequentPaymentHeadShortcuts.tsx": "59c9d11f6a9b0228c8e33196e78ad3451fe889a4ee981348955d3d89463bd4b3",
@@ -2414,6 +2483,1849 @@
       "public/travel-tax-ui-preview.html",
       "public/taxpayer-dashboard-preview.html"
     ],
-    "preservedFixtureReason": "travel-tax-ui-preview.html is referenced by tests/e2e/travel-tax-2026-journeys.spec.ts lines 1216 and 1246."
+    "preservedFixtureReason": "travel-tax-ui-preview.html is referenced by tests/e2e/travel-tax-2026-journeys.spec.ts lines 1216 and 1246.",
+    "rev10_2PromptAssetRemoved": {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Rev10_2_Final_Audited__1__8aeb6a9b.txt",
+      "bytes": 75083,
+      "sha256": "8aeb6a9b6864d798d016f84a7de2ed5eaea3e5197a546493f35a018442b3b2a2",
+      "removed": true
+    },
+    "privateEvidenceOutsidePublicAndDist": true,
+    "evidenceRoot": "docs/evidence/rev10_2"
+  },
+  "cleanupPackage": {
+    "packageId": "CNP-REV10.2",
+    "denominatorTotal": 8,
+    "summary": {
+      "PASS": 8,
+      "FAIL": 0,
+      "UNVERIFIED": 0,
+      "NOT_APPLICABLE": 0
+    },
+    "status": "COMPLETE",
+    "bytesRemoved": 95346,
+    "deletedFileCount": 12,
+    "unusedImportsRemoved": [
+      "src/App.tsx:14 (IncidentReporting)"
+    ],
+    "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch",
+    "items": [
+      {
+        "id": "CNP01",
+        "title": "Full 32-route, 10-Office-alias, and 2-HTML dependency inventory",
+        "status": "PASS",
+        "evidence": "routeDispositions (32), retiredOfficeAliases (10), retainedPreviewHtml (2)"
+      },
+      {
+        "id": "CNP02",
+        "title": "Delete 12 proven-dead zero-consumer TSX files & unused App.tsx import",
+        "status": "PASS",
+        "evidence": "CNP-SLICE-1: 12 files removed (95,346 bytes), zero remaining imports, lint/build/domain PASS"
+      },
+      {
+        "id": "CNP03",
+        "title": "Compatibility aliases (dashboard, guidance, office_login) direct dispatch",
+        "status": "PASS",
+        "evidence": "RETAIN_COMPATIBILITY_ALIAS locked by tests/routeContract.test.ts; OfficeLoginPage.tsx deleted"
+      },
+      {
+        "id": "CNP04",
+        "title": "Standalone payment wrappers (guest, guestwh, travel, wizard)",
+        "status": "PASS",
+        "evidence": "RETAIN_REQUIRED: unique deep-link contracts covered by 21+ E2E specs"
+      },
+      {
+        "id": "CNP05",
+        "title": "Distinct notification routes (notifications, payment_notifications, account_notifications)",
+        "status": "PASS",
+        "evidence": "RETAIN_REQUIRED: distinct guest-session vs authenticated vs AccountCenter scopes"
+      },
+      {
+        "id": "CNP06",
+        "title": "Public preview HTML protection (Work-owned)",
+        "status": "PASS",
+        "evidence": "Both taxpayer-dashboard-preview.html and travel-tax-ui-preview.html retained unchanged; SHA-256 verified"
+      },
+      {
+        "id": "CNP07",
+        "title": "Internal prompt exclusion from public/ and dist/",
+        "status": "PASS",
+        "evidence": "Rev10.2 uploaded .txt deleted; 0 prompt/.txt files in public/, dist/, and subpath dist"
+      },
+      {
+        "id": "CNP08",
+        "title": "Cleanup navigation & recovery regression verification",
+        "status": "PASS",
+        "evidence": "Logs 01, 04, 06, 07, 07b, 07c, 10, 11, 11b — all runnable checks passed"
+      }
+    ],
+    "routeDispositions": [
+      {
+        "route": "home-2",
+        "category": "CANONICAL_HOME",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "PublicLanding",
+        "evidence": "Single canonical homepage (G03-01..G03-12)"
+      },
+      {
+        "route": "user_guide",
+        "category": "PUBLIC_INFO",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "PublicUserGuide",
+        "evidence": "Primary step-by-step guide route"
+      },
+      {
+        "route": "guidance",
+        "category": "COMPATIBILITY_ALIAS",
+        "disposition": "RETAIN_COMPATIBILITY_ALIAS",
+        "owner": "Public/Citizen",
+        "target": "PublicUserGuide",
+        "evidence": "Dispatches directly to PublicUserGuide; locked by tests/routeContract.test.ts"
+      },
+      {
+        "route": "secure_workspace",
+        "category": "PRIVATE_WORKSPACE",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "SecureWorkspace",
+        "evidence": "Tested by secure-workspace-draft-resume.spec.ts (1/1 PASS)"
+      },
+      {
+        "route": "head_catalogue",
+        "category": "PUBLIC_INFO",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "HeadCatalogue",
+        "evidence": "Public tax head catalogue route"
+      },
+      {
+        "route": "guest",
+        "category": "PAYMENT_WRAPPER",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "GuestPayment",
+        "evidence": "CNP04: Direct walk-in payment wrapper (8 E2E specs)"
+      },
+      {
+        "route": "guestwh",
+        "category": "PAYMENT_WRAPPER",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "GuestPayment (withholding)",
+        "evidence": "CNP04: Withholding deep link (citizen-page-matrix.spec.ts:5)"
+      },
+      {
+        "route": "travel",
+        "category": "PAYMENT_WRAPPER",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "TravelTax",
+        "evidence": "CNP04: Direct Travel Tax wrapper (10 E2E specs)"
+      },
+      {
+        "route": "wizard",
+        "category": "PAYMENT_WRAPPER",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "PaymentWizard",
+        "evidence": "CNP04: Direct wizard deep link (3 E2E specs)"
+      },
+      {
+        "route": "verify",
+        "category": "PUBLIC_MODAL_ROUTE",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "PublicServiceModal (status)",
+        "evidence": "Receipt & status lookup (920px modal; receipt-session-recovery 10/10 PASS)"
+      },
+      {
+        "route": "incident",
+        "category": "PUBLIC_INFO",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "PublicReport",
+        "evidence": "Renders PublicReport; unused IncidentReporting.tsx deleted in CNP-SLICE-1"
+      },
+      {
+        "route": "architecture",
+        "category": "INFO_VIEW",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "ArchitectureView",
+        "evidence": "Referenced by ParityRegisterModal.tsx:78 and routeContract.test.ts"
+      },
+      {
+        "route": "ontology",
+        "category": "INFO_VIEW",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "OntologyView",
+        "evidence": "Tested by navigation-integrity.spec.ts:391"
+      },
+      {
+        "route": "glossary",
+        "category": "INFO_VIEW",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "GlossaryView",
+        "evidence": "Public tax glossary route"
+      },
+      {
+        "route": "taxpayer_home",
+        "category": "PRIVATE_DASHBOARD",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "TaxpayerDashboard",
+        "evidence": "Canonical signed-in taxpayer overview"
+      },
+      {
+        "route": "dashboard",
+        "category": "COMPATIBILITY_ALIAS",
+        "disposition": "RETAIN_COMPATIBILITY_ALIAS",
+        "owner": "Authenticated Taxpayer",
+        "target": "TaxpayerDashboard",
+        "evidence": "CNP03: Direct dispatch to TaxpayerDashboard; locked by routeContract.test.ts"
+      },
+      {
+        "route": "history",
+        "category": "PRIVATE_RECORDS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "PaymentHistory",
+        "evidence": "Account payment activity & history"
+      },
+      {
+        "route": "payment_details",
+        "category": "PRIVATE_RECORDS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "PaymentDetailView",
+        "evidence": "Direct receipt/payment detail view"
+      },
+      {
+        "route": "ledger",
+        "category": "PRIVATE_RECORDS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "TaxLedger",
+        "evidence": "Event-based & financial tax ledger"
+      },
+      {
+        "route": "journey",
+        "category": "PRIVATE_RECORDS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "TaxJourney",
+        "evidence": "Assessment-year tax journey view"
+      },
+      {
+        "route": "certificates",
+        "category": "PRIVATE_RECORDS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "CertificatesView",
+        "evidence": "Tax credit certificates view"
+      },
+      {
+        "route": "corrections",
+        "category": "PRIVATE_RECORDS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "CorrectionRequests",
+        "evidence": "Correction requests & follow-ups"
+      },
+      {
+        "route": "notifications",
+        "category": "PRIVATE_NOTIFICATIONS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "NotificationsView",
+        "evidence": "CNP05: Distinct authenticated inbox (8+ E2E specs)"
+      },
+      {
+        "route": "payment_notifications",
+        "category": "PUBLIC_NOTIFICATIONS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Guest Session",
+        "target": "Public payment notifications",
+        "evidence": "CNP05: Distinct guest session inbox (inapp-simulation-notification.spec.ts:195)"
+      },
+      {
+        "route": "account_notifications",
+        "category": "PRIVATE_NOTIFICATIONS",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "AccountCenter (notifications)",
+        "evidence": "CNP05: Distinct AccountCenter notifications tab"
+      },
+      {
+        "route": "account_profile",
+        "category": "PRIVATE_ACCOUNT",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "UnifiedTaxpayerProfilePage",
+        "evidence": "Authenticated taxpayer profile & jurisdiction"
+      },
+      {
+        "route": "account_settings",
+        "category": "PRIVATE_ACCOUNT",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "AccountCenter (settings)",
+        "evidence": "Account preferences & settings"
+      },
+      {
+        "route": "manage_authorization",
+        "category": "PRIVATE_ACCOUNT",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "ManageAuthorization",
+        "evidence": "Authorization & delegation manager"
+      },
+      {
+        "route": "beneficiaries",
+        "category": "PRIVATE_ACCOUNT",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "Beneficiaries",
+        "evidence": "Saved recipients/beneficiaries workspace"
+      },
+      {
+        "route": "services",
+        "category": "PRIVATE_ACCOUNT",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Authenticated Taxpayer",
+        "target": "PaymentServicesPage",
+        "evidence": "Canonical payment-type directory"
+      },
+      {
+        "route": "taxpayer_login",
+        "category": "PUBLIC_AUTH_MODAL",
+        "disposition": "RETAIN_REQUIRED",
+        "owner": "Public/Citizen",
+        "target": "PublicLanding + TaxpayerLoginDialog",
+        "evidence": "Canonical login modal (700px desktop / 18px bottom sheet mobile)"
+      },
+      {
+        "route": "office_login",
+        "category": "COMPATIBILITY_ALIAS",
+        "disposition": "RETAIN_COMPATIBILITY_ALIAS",
+        "owner": "Public/Citizen",
+        "target": "PublicLanding + TaxpayerLoginDialog",
+        "evidence": "CNP03: Direct dispatch to login modal; dead OfficeLoginPage.tsx deleted in CNP-SLICE-1"
+      }
+    ],
+    "retiredOfficeAliases": [
+      {
+        "alias": "officer_home",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "taxpayer_360",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "payment_search",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "correction_queue",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "case_management",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "incident_investigation",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "offline_evidence",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "audit_trail",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "intelligence",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      },
+      {
+        "alias": "monitoring",
+        "disposition": "RETIRED_REDIRECT_TO_HOME2",
+        "resolvedRoute": "home-2",
+        "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+      }
+    ],
+    "retainedHomeAliasPolicy": "Missing, empty, invalid, home-1, home-3, and landing resolve to canonical ?action=home-2 (G03-01 PASS).",
+    "retainedPreviewHtml": [
+      {
+        "path": "public/taxpayer-dashboard-preview.html",
+        "disposition": "RETAINED_REQUIRED_WORK_OWNED",
+        "consumer": ".github/workflows/pages.yml:1076",
+        "sha256": "2188bfd04a2985705bcc5ecebf9b22f89ebf0eec723a4f84bfd534847b1a078b"
+      },
+      {
+        "path": "public/travel-tax-ui-preview.html",
+        "disposition": "RETAINED_REQUIRED_WORK_OWNED",
+        "consumer": "tests/e2e/travel-tax-2026-journeys.spec.ts:1216,1246",
+        "sha256": "505cf4fc099f8795c2375393304fc991d69faba7e6c5e2a945069d96cc7ad5c3"
+      }
+    ],
+    "retainedRequiredUnmountedFiles": [
+      {
+        "path": "src/components/layout/Footer.tsx",
+        "reason": "Directly read by tests/auditDisclosure.test.ts:11"
+      },
+      {
+        "path": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+        "reason": "Directly read by tests/unified-taxpayer-readonly-classification.test.ts:33"
+      },
+      {
+        "path": "src/components/screens/AuditTrail.tsx",
+        "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+      },
+      {
+        "path": "src/components/screens/OfficerHome.tsx",
+        "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+      },
+      {
+        "path": "src/components/screens/OfflineEvidence.tsx",
+        "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+      },
+      {
+        "path": "src/components/screens/PaymentSearch.tsx",
+        "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+      }
+    ]
+  },
+  "modalPackage": {
+    "packageId": "MOD-REV10.2",
+    "denominatorTotal": 12,
+    "summary": {
+      "PASS": 12,
+      "FAIL": 0,
+      "UNVERIFIED": 0,
+      "NOT_APPLICABLE": 0
+    },
+    "status": "COMPLETE_FOR_LOCAL_CHROMIUM_SCOPE",
+    "externalHardwareNote": "Physical iOS Safari, physical Android Chrome, real assistive-technology screen readers, and Windows forced-colors remain UNVERIFIED and are enumerated separately in externalUnverifiedChecks.",
+    "forwardPatch": "docs/evidence/rev10_2/patches/mod-slice-1-forward.patch",
+    "revertPatch": "docs/evidence/rev10_2/patches/mod-slice-1-revert.patch",
+    "inventory": {
+      "totalInstances": 46,
+      "uniqueConsumers": 35,
+      "reachableInstances": 45,
+      "retainedTestFixtureInstances": 1,
+      "instances": [
+        {
+          "id": "MOD-INST-01",
+          "file": "src/App.tsx",
+          "line": 306,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-02",
+          "file": "src/components/common/ReceiptView.tsx",
+          "line": 253,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-03",
+          "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+          "line": 308,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-04",
+          "file": "src/components/screens/AccountReviewHistory.tsx",
+          "line": 128,
+          "reachable": true,
+          "publicService": null,
+          "className": "grid gap-3 sm:grid-cols-2",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-05",
+          "file": "src/components/screens/AccountSqlPaymentJourney.tsx",
+          "line": 153,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-06",
+          "file": "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx",
+          "line": 44,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-authorization-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-07",
+          "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+          "line": 89,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-authorization-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-08",
+          "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+          "line": 137,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-authorization-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-09",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 945,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal beneficiary-choice-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-10",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 964,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-11",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 973,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-12",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 986,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-13",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 998,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-14",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 1104,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-15",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 1140,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-16",
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 1151,
+          "reachable": true,
+          "publicService": null,
+          "className": "beneficiary-workflow-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-17",
+          "file": "src/components/screens/BeneficiaryProfile.tsx",
+          "line": 244,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-18",
+          "file": "src/components/screens/CertificatesView.tsx",
+          "line": 211,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal certificate-summary-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-19",
+          "file": "src/components/screens/CertificatesView.tsx",
+          "line": 337,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-20",
+          "file": "src/components/screens/CorrectionInquiries.tsx",
+          "line": 335,
+          "reachable": true,
+          "publicService": null,
+          "className": "break-all font-semibold",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-21",
+          "file": "src/components/screens/CorrectionRequests.tsx",
+          "line": 525,
+          "reachable": true,
+          "publicService": null,
+          "className": "grid gap-3 sm:grid-cols-2",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-22",
+          "file": "src/components/screens/DashboardPaymentDrafts.tsx",
+          "line": 204,
+          "reachable": true,
+          "publicService": null,
+          "className": "flex flex-wrap justify-end gap-2",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-23",
+          "file": "src/components/screens/DemoPaymentActivity.tsx",
+          "line": 517,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-24",
+          "file": "src/components/screens/DemoServiceRecordsPanel.tsx",
+          "line": 221,
+          "reachable": true,
+          "publicService": null,
+          "className": "flex flex-wrap items-start justify-between gap-3",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-25",
+          "file": "src/components/screens/EventBasedTaxLedger.tsx",
+          "line": 369,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-26",
+          "file": "src/components/screens/GiftTaxEntryModal.tsx",
+          "line": 716,
+          "reachable": true,
+          "publicService": null,
+          "className": "'gift-tax-dialog taxpay-v5-locked' + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-27",
+          "file": "src/components/screens/NotificationsView.tsx",
+          "line": 388,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-28",
+          "file": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+          "line": 222,
+          "reachable": false,
+          "publicService": null,
+          "className": "parallel-taxpayer-draft-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-29",
+          "file": "src/components/screens/ParityRegisterModal.tsx",
+          "line": 294,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpay-parity-dialog",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-30",
+          "file": "src/components/screens/PaymentHistory.tsx",
+          "line": 208,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-31",
+          "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+          "line": 303,
+          "reachable": true,
+          "publicService": null,
+          "className": null,
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-32",
+          "file": "src/components/screens/PaymentWizard.tsx",
+          "line": 271,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-33",
+          "file": "src/components/screens/PreviewCorrectionNotifications.tsx",
+          "line": 39,
+          "reachable": true,
+          "publicService": null,
+          "className": "flex flex-wrap gap-2 justify-end w-full",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-34",
+          "file": "src/components/screens/PreviewDashboardBento.tsx",
+          "line": 498,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-35",
+          "file": "src/components/screens/PreviewReceivedPaymentReport.tsx",
+          "line": 60,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-view__actions receipt-view__actions--unified",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-36",
+          "file": "src/components/screens/PublicServiceModal.tsx",
+          "line": 25,
+          "reachable": true,
+          "publicService": null,
+          "className": "space-y-3",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-37",
+          "file": "src/components/screens/PublicServiceModal.tsx",
+          "line": 45,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-38",
+          "file": "src/components/screens/ReceivedPaymentCardsModal.tsx",
+          "line": 116,
+          "reachable": true,
+          "publicService": null,
+          "className": "active&&receipt&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal received-payment-cards-modal'",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-39",
+          "file": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+          "line": 325,
+          "reachable": true,
+          "publicService": null,
+          "className": "sr-only",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-40",
+          "file": "src/components/screens/RecoveredStoryHistory.tsx",
+          "line": 139,
+          "reachable": true,
+          "publicService": null,
+          "className": "receipt-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-41",
+          "file": "src/components/screens/SessionPaymentNotifications.tsx",
+          "line": 84,
+          "reachable": true,
+          "publicService": null,
+          "className": "space-y-3",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-42",
+          "file": "src/components/screens/TaxJourney.tsx",
+          "line": 275,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-43",
+          "file": "src/components/screens/TaxLedger.tsx",
+          "line": 205,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-44",
+          "file": "src/components/screens/TaxpayerLoginDialog.tsx",
+          "line": 300,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-login-modal",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-45",
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 1116,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-transaction-detail",
+          "testId": null
+        },
+        {
+          "id": "MOD-INST-46",
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 1157,
+          "reachable": true,
+          "publicService": null,
+          "className": "taxpayer-correction-modal",
+          "testId": null
+        }
+      ]
+    },
+    "independentOverlaysClassified": [
+      {
+        "component": "src/components/layout/CitizenNavigation.tsx",
+        "role": "Mobile navigation drawer",
+        "forcedIntoTaxPayModal": false
+      },
+      {
+        "component": "src/components/layout/PublicHelpChat.tsx",
+        "role": "Help assistant sheet/panel",
+        "forcedIntoTaxPayModal": false
+      },
+      {
+        "component": "src/components/screens/Beneficiaries.tsx",
+        "role": "Inline beneficiary list picker menu",
+        "forcedIntoTaxPayModal": false
+      },
+      {
+        "component": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "role": "Nested payment-draft-exit confirmation alertdialog",
+        "forcedIntoTaxPayModal": false
+      },
+      {
+        "component": "src/components/screens/WalkInDiscardConfirmation.tsx",
+        "role": "Nested walkin-payment-exit-overlay confirmation",
+        "forcedIntoTaxPayModal": false
+      },
+      {
+        "component": "src/components/office-ui/OfficeControls.tsx",
+        "role": "Office-only dialog/drawer (unreachable from Taxpayer routes)",
+        "forcedIntoTaxPayModal": false
+      }
+    ],
+    "cssOwnershipMap": [
+      {
+        "path": "src/styles/other-tax-modal.css",
+        "modalSelectorHits": 11,
+        "bytes": 20629,
+        "sha256": "b3e4867d6338eddc9ebb089246c9012bdd7ca3febb161d74f7d943ff8facf20e"
+      },
+      {
+        "path": "src/styles/payment-certificate-document.css",
+        "modalSelectorHits": 4,
+        "bytes": 13236,
+        "sha256": "8b9461587c5738f78f4c8782e04957382410f6d77849c66f14cae7d576ee18dd"
+      },
+      {
+        "path": "src/styles/taxpay-citizen.css",
+        "modalSelectorHits": 372,
+        "bytes": 203791,
+        "sha256": "72a8f362f97846522f435a0960319a228243edbefb65a29080f01e28d627eeb4"
+      },
+      {
+        "path": "src/styles/taxpay-design-transfer.css",
+        "modalSelectorHits": 11,
+        "bytes": 9930,
+        "sha256": "535bf8200792f8d42fb6bb7bd10329a6133e55b92fa3677ac25780afbd971cdb"
+      },
+      {
+        "path": "src/styles/taxpay-draft-entry.css",
+        "modalSelectorHits": 5,
+        "bytes": 1145,
+        "sha256": "227bc0d095abee664885a9a088116fc5592be48d50712d1c82198f36856462fa"
+      },
+      {
+        "path": "src/styles/taxpay-form-labels.css",
+        "modalSelectorHits": 1,
+        "bytes": 17018,
+        "sha256": "c7cf38768d027172d2ad7a0fd0675709d1f62ba9e036ed262fc3ef5f05aacc41"
+      },
+      {
+        "path": "src/styles/taxpay-mobile-bottom-sheets.css",
+        "modalSelectorHits": 33,
+        "bytes": 6843,
+        "sha256": "35f1b0afc761845666e8d248cd53c27604d99551002f38a869ed970188bfd010"
+      },
+      {
+        "path": "src/styles/taxpay-modal-system.css",
+        "modalSelectorHits": 52,
+        "bytes": 3184,
+        "sha256": "34e54fb26ba3ee3be52ffe29472030f4262ba6b2acbb938e1851dc0293eaf1ab"
+      },
+      {
+        "path": "src/styles/taxpay-parallel-taxpayer-draft.css",
+        "modalSelectorHits": 10,
+        "bytes": 13636,
+        "sha256": "fe7d9078ecf0af7b23d556844f54cedffe4105e066a8c66c83e4f8972619cd25"
+      },
+      {
+        "path": "src/styles/taxpay-responsive-typography.css",
+        "modalSelectorHits": 32,
+        "bytes": 22147,
+        "sha256": "93ca540caef2d80f17b90766b44fe2671ed635c28754b5e84d00d2572b75ce09"
+      },
+      {
+        "path": "src/styles/taxpay-service-choice.css",
+        "modalSelectorHits": 470,
+        "bytes": 159596,
+        "sha256": "80345c950d4f577a8577ee262f92f64e09eb1f35b503eacb8230d69ec7bd16cc"
+      },
+      {
+        "path": "src/styles/taxpay-taxpayer-reference.css",
+        "modalSelectorHits": 56,
+        "bytes": 60593,
+        "sha256": "40e4a169a669321bcc62c9e09849717efb7adc8fe2679b511d2886cc16340f8f"
+      },
+      {
+        "path": "src/styles/taxpay-unified-v3.css",
+        "modalSelectorHits": 72,
+        "bytes": 53681,
+        "sha256": "5573456cdef85d5ae80a7e4d96f18cf44e7a82178e172e3e1ecb09779fe424b3"
+      },
+      {
+        "path": "src/styles/taxpayer-login-dialog.css",
+        "modalSelectorHits": 13,
+        "bytes": 6488,
+        "sha256": "d04777b28a3983015c77efa3e084e776154a78bfd0d535773aff4ccae1bb13f4"
+      },
+      {
+        "path": "src/styles/taxpayer-sobaike-parity.css",
+        "modalSelectorHits": 2,
+        "bytes": 26805,
+        "sha256": "3838b9902a75a8690a8906627a37d6b18b6303c6bea1025920a11bd42c28019b"
+      }
+    ],
+    "lockedWidthTokens": {
+      "--taxpay-modal-width-confirm": "440px",
+      "--taxpay-modal-width-compact": "520px",
+      "--taxpay-modal-width-standard-sm": "640px",
+      "--taxpay-modal-width-login": "700px",
+      "--taxpay-modal-width-standard-md": "720px",
+      "--taxpay-modal-width-default": "760px",
+      "--taxpay-modal-width-receipt-sm": "840px",
+      "--taxpay-modal-width-detail": "880px",
+      "--taxpay-modal-width-status": "920px",
+      "--taxpay-modal-width-workspace": "1140px",
+      "--taxpay-modal-width-travel": "1160px",
+      "--taxpay-modal-width-wide": "1392px"
+    },
+    "deadConflictsRemoved": [
+      {
+        "id": "CONF-01",
+        "file": "src/styles/taxpay-citizen.css",
+        "removedRule": ".taxpay-citizen-shell .taxpay-modal[data-public-service=\"travel\"] { width:min(100%, 1000px); }",
+        "authoritativeRule": "width:min(100%,var(--taxpay-modal-width-travel)) (1160px)",
+        "liveComputedWidthAfter": "1160px",
+        "visualDeltaPx": 0
+      },
+      {
+        "id": "CONF-02",
+        "file": "src/styles/taxpay-taxpayer-reference.css",
+        "removedRule": ".taxpay-taxpayer-reference .taxpayer-transaction-detail__overlay (0 TSX refs) & .taxpayer-transaction-detail { max-width:576px; border-radius:16px; } + mobile 440px duplicate",
+        "authoritativeRule": ".taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail { width:min(calc(100vw - 40px),var(--taxpay-modal-width-detail)); max-width:var(--taxpay-modal-width-detail); } (880px)",
+        "liveComputedWidthAfter": "880px",
+        "visualDeltaPx": 0
+      }
+    ],
+    "computedBoxComparison": {
+      "taxpayer_login_1440": {
+        "baseline": {
+          "width": 700,
+          "height": 441.17,
+          "maxHeight": "868px",
+          "radius": "24px",
+          "border": "1px solid rgb(225, 230, 238)",
+          "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+          "bg": "rgb(255, 255, 255)",
+          "backdrop": "rgba(15, 23, 42, 0.56)",
+          "headerH": 77,
+          "bodyOverflowY": "auto",
+          "bodyPad": "20px 21.6px",
+          "footerH": 74.59,
+          "service": "login"
+        },
+        "candidate": {
+          "width": 700,
+          "height": 441.17,
+          "maxHeight": "868px",
+          "radius": "24px",
+          "border": "1px solid rgb(225, 230, 238)",
+          "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+          "bg": "rgb(255, 255, 255)",
+          "backdrop": "rgba(15, 23, 42, 0.56)",
+          "headerH": 77,
+          "bodyOverflowY": "auto",
+          "bodyPad": "20px 21.6px",
+          "footerH": 74.59,
+          "service": "login"
+        },
+        "deltaPx": 0
+      },
+      "verify_status_1440": {
+        "baseline": {
+          "width": 920,
+          "height": 481.33,
+          "radius": "24px",
+          "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+          "service": "status"
+        },
+        "candidate": {
+          "width": 920,
+          "height": 481.33,
+          "radius": "24px",
+          "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+          "service": "status",
+          "settledOpacity": "1"
+        },
+        "deltaPx": 0
+      },
+      "sheetBoundary_649_650_651": {
+        "649px": {
+          "rectW": 649,
+          "rectH": 423.36,
+          "radius": "18px 18px 0px 0px",
+          "alignItems": "flex-end",
+          "overflow": 0,
+          "deltaPx": 0
+        },
+        "650px": {
+          "rectW": 650,
+          "rectH": 423.36,
+          "radius": "18px 18px 0px 0px",
+          "alignItems": "flex-end",
+          "overflow": 0,
+          "deltaPx": 0
+        },
+        "651px": {
+          "rectW": 618.47,
+          "rectH": 441.17,
+          "radius": "24px",
+          "alignItems": "center",
+          "overflow": 0,
+          "deltaPx": 0
+        }
+      },
+      "shortHeight_1280x600": {
+        "rectW": 700,
+        "rectH": 418.77,
+        "headerH": 64.19,
+        "footerH": 65,
+        "overflow": 0
+      },
+      "liveStyleProbe_1440": {
+        "defaultModal": "760px",
+        "travelModal": "1160px",
+        "transactionDetailModal": "880px"
+      }
+    },
+    "allowedDifferencesRegister": [
+      "Travel Tax step 0 preserves full-height left-scroll / right-summary layout on mobile (<=650px) for multi-passenger collection.",
+      "Print stylesheet removes modal footer and header on embedded A-Challan receipt view for clean official certificate printing.",
+      "Login dialog opens combobox listbox on focus; first Escape dismisses listbox and second Escape dismisses dialog (WAI-ARIA combobox convention).",
+      "Short-height viewports (<=600px) tighten header min-height to 56px and footer min-height to 58px for body scroll room."
+    ],
+    "items": [
+      {
+        "id": "MOD01",
+        "title": "Complete 46-instance / 35-consumer TaxPayModal + independent overlay inventory",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD02",
+        "title": "Authoritative src/styles/taxpay-modal-system.css tokens imported before citizen CSS",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD03",
+        "title": "Remove dead Travel 1000px and Transaction Detail overlay/576px conflicts",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD04",
+        "title": "Bind desktop/mobile modal shell chrome to single-source tokens (0.00px drift)",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD05",
+        "title": "Preserve all 12 locked V1 modal widths & document allowed-difference register",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD06",
+        "title": "Verify 14-viewport matrix (320..1920), 649/650/651 boundary, and 1280x600 compact",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD07",
+        "title": "Freeze TaxPayModal.tsx, modalStack.ts, and paymentModalActivity.ts (0 byte delta)",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD08",
+        "title": "Verify keyboard Escape sequence, focus ring, and nested overlay selectors",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD09",
+        "title": "Verify EN/BN bilingual parity and zero horizontal overflow across viewports",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD10",
+        "title": "Run all named modal E2E & unit regression suites with raw logs",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD11",
+        "title": "Before/after live Chromium screenshots and computed geometry critique",
+        "status": "PASS"
+      },
+      {
+        "id": "MOD12",
+        "title": "Produce minimal reversible forward/revert patches and unit contract guard",
+        "status": "PASS"
+      }
+    ]
+  },
+  "externalUnverifiedChecks": [
+    {
+      "id": "EXT-01",
+      "area": "Physical iOS Safari viewport / safe-area / keyboard",
+      "status": "UNVERIFIED",
+      "reason": "No physical iOS device in headless Linux environment"
+    },
+    {
+      "id": "EXT-02",
+      "area": "Physical Android Chrome viewport / IME / keyboard",
+      "status": "UNVERIFIED",
+      "reason": "No physical Android device in headless Linux environment"
+    },
+    {
+      "id": "EXT-03",
+      "area": "Real VoiceOver / NVDA screen-reader announcements",
+      "status": "UNVERIFIED",
+      "reason": "Headless Chromium verification only"
+    },
+    {
+      "id": "EXT-04",
+      "area": "Windows forced-colors / OS high-contrast mode",
+      "status": "UNVERIFIED",
+      "reason": "Linux headless Chromium only"
+    },
+    {
+      "id": "EXT-05",
+      "area": "Locked CI Node 24.21.0 run & .node-version file",
+      "status": "UNVERIFIED",
+      "reason": "Local runtime is Node v22.23.5; .node-version & CI owned by ChatGPT Work"
+    },
+    {
+      "id": "EXT-06",
+      "area": "Live GitHub Pages / production Supabase / Auth / official Gift Tax gateway",
+      "status": "UNVERIFIED",
+      "reason": "Owned by ChatGPT Work / external integration environment; NOT_LIVE"
+    }
+  ],
+  "exportOmissionsNotDeletions": {
+    "classification": "EXPORT_OMISSION_NOT_DELETION",
+    "note": "These 8 backend/integration files exist in the external GitHub repository snapshot and were omitted by the AI Studio export archive. They MUST NOT be treated as delete instructions during reconciliation, nor regenerated in this frontend-only scope.",
+    "files": [
+      "supabase/migrations/20261203160400_taxpay_payer_history_head_metadata.sql",
+      "supabase/migrations/20261203160500_taxpay_account_received_payment_status.sql",
+      "supabase/migrations/20261203162000_taxpay_independent_recipient_notice_state.sql",
+      "supabase/migrations/20261203162100_taxpay_account_recipient_notice_state.sql",
+      "supabase/migrations/20261203163000_taxpay_new_payment_remarks_limit.sql",
+      "supabase/migrations/20261203164000_taxpay_recipient_certificate_projection.sql",
+      "tests/integration/newPaymentRemarksBoundary.sql",
+      "tests/integration/v5PayerHistoryRanking.mjs"
+    ]
+  },
+  "protectedPathsZeroChangeReport": {
+    "allUnchanged": true,
+    "coreFiles": [
+      {
+        "path": "package.json",
+        "baselineSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+        "candidateSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+        "unchanged": true
+      },
+      {
+        "path": "package-lock.json",
+        "baselineSha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776",
+        "candidateSha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776",
+        "unchanged": true
+      },
+      {
+        "path": "src/components/ui/TaxPayModal.tsx",
+        "baselineSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+        "candidateSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+        "unchanged": true
+      },
+      {
+        "path": "src/services/modalStack.ts",
+        "baselineSha256": "d840eae578451172a729507c0ec855c68676e7c977bec874cfded4a8a8fa7b88",
+        "candidateSha256": "d840eae578451172a729507c0ec855c68676e7c977bec874cfded4a8a8fa7b88",
+        "unchanged": true
+      },
+      {
+        "path": "src/services/paymentModalActivity.ts",
+        "baselineSha256": "4c7ed97638f1f94c892d43cb11397edab6207adb98f5d72e27fff3dee31cafa0",
+        "candidateSha256": "4c7ed97638f1f94c892d43cb11397edab6207adb98f5d72e27fff3dee31cafa0",
+        "unchanged": true
+      },
+      {
+        "path": "src/services/routeContract.ts",
+        "baselineSha256": "ee0a5bf634e139b5ac0b943936f7d0b1ac0dea8b1a1ba4edd445646c11b43832",
+        "candidateSha256": "ee0a5bf634e139b5ac0b943936f7d0b1ac0dea8b1a1ba4edd445646c11b43832",
+        "unchanged": true
+      },
+      {
+        "path": "src/services/privateRoutePolicy.ts",
+        "baselineSha256": "d8a8316a95c3b9c69d91f7345cd82492986610518ee3a735d5c5fe3cf6d4db79",
+        "candidateSha256": "d8a8316a95c3b9c69d91f7345cd82492986610518ee3a735d5c5fe3cf6d4db79",
+        "unchanged": true
+      },
+      {
+        "path": "public/taxpayer-dashboard-preview.html",
+        "baselineSha256": "2188bfd04a2985705bcc5ecebf9b22f89ebf0eec723a4f84bfd534847b1a078b",
+        "candidateSha256": "2188bfd04a2985705bcc5ecebf9b22f89ebf0eec723a4f84bfd534847b1a078b",
+        "unchanged": true
+      },
+      {
+        "path": "public/travel-tax-ui-preview.html",
+        "baselineSha256": "505cf4fc099f8795c2375393304fc991d69faba7e6c5e2a945069d96cc7ad5c3",
+        "candidateSha256": "505cf4fc099f8795c2375393304fc991d69faba7e6c5e2a945069d96cc7ad5c3",
+        "unchanged": true
+      },
+      {
+        "path": "src/components/layout/SiteLogo.tsx",
+        "baselineSha256": "afd4789aa8f6c7bbd6d919cf02e582a58b314e5f74f3923a238f8f85b9e38191",
+        "candidateSha256": "afd4789aa8f6c7bbd6d919cf02e582a58b314e5f74f3923a238f8f85b9e38191",
+        "unchanged": true
+      }
+    ],
+    "githubWorkflows": {
+      "fileCount": 27,
+      "baselineDigestSha256": "ba0e651837bd49008f8b01c1ee9ef3be1e95bdc9a155f6059bdcbff1b5bbf6b4",
+      "candidateDigestSha256": "ba0e651837bd49008f8b01c1ee9ef3be1e95bdc9a155f6059bdcbff1b5bbf6b4",
+      "unchanged": true
+    },
+    "supabaseDirectory": {
+      "fileCount": 152,
+      "baselineDigestSha256": "3bc20d187c410db8e13fc387827d6d9821a2486288173348de47bd26a4c0babd",
+      "candidateDigestSha256": "3bc20d187c410db8e13fc387827d6d9821a2486288173348de47bd26a4c0babd",
+      "unchanged": true
+    }
+  },
+  "pathPatchManifest": {
+    "addedFiles": [
+      {
+        "path": "src/styles/taxpay-modal-system.css",
+        "slice": "MOD-SLICE-1",
+        "bytes": 3184,
+        "afterSha256": "34e54fb26ba3ee3be52ffe29472030f4262ba6b2acbb938e1851dc0293eaf1ab"
+      },
+      {
+        "path": "tests/modalShellTokens.test.ts",
+        "slice": "MOD-SLICE-1",
+        "bytes": 5472,
+        "afterSha256": "3791125d0544071964cc885171b56c00200281001ef401186490c8e0cf1f5b15"
+      }
+    ],
+    "modifiedFiles": [
+      {
+        "path": "src/App.tsx",
+        "slice": "CNP-SLICE-1",
+        "reason": "Remove unused eager IncidentReporting import at line 14",
+        "beforeSha256": "7bedc8ac605f3ac579baacad2a06c6d7eefad90ee72ce77abbbc7c176b7719df",
+        "beforeBytes": 23689,
+        "afterSha256": "0f74d9c9c556242bdb9bb62f27336d787d3197e656b91abe08e9c87ebd6c4cea",
+        "afterBytes": 23613
+      },
+      {
+        "path": "src/index.css",
+        "slice": "MOD-SLICE-1",
+        "reason": "Import taxpay-modal-system.css before taxpay-citizen.css; update stale OfficeLoginPage comment",
+        "beforeSha256": "0c271a96a0e5c20f3043c8427e283e6fab6005984365b4a07f5cecd7eff12c98",
+        "beforeBytes": 5561,
+        "afterSha256": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+        "afterBytes": 5585
+      },
+      {
+        "path": "src/styles/taxpay-citizen.css",
+        "slice": "MOD-SLICE-1",
+        "reason": "Bind shared modal shell rules to --taxpay-modal-* tokens; remove dead superseded Travel 1000px rule",
+        "beforeSha256": "22ed3ce239e076949d078238fed34c01a6751cac466d7965ea8989014eb7072b",
+        "beforeBytes": 203033,
+        "afterSha256": "72a8f362f97846522f435a0960319a228243edbefb65a29080f01e28d627eeb4",
+        "afterBytes": 203791
+      },
+      {
+        "path": "src/styles/taxpay-taxpayer-reference.css",
+        "slice": "MOD-SLICE-1",
+        "reason": "Remove dead unreferenced .taxpayer-transaction-detail__overlay and superseded 576px rules; bind active 880px width to --taxpay-modal-width-detail",
+        "beforeSha256": "8cdf4d25dd332fa6761771db8f589d3f204405df5a95d17e085665e01afc392f",
+        "beforeBytes": 61249,
+        "afterSha256": "40e4a169a669321bcc62c9e09849717efb7adc8fe2679b511d2886cc16340f8f",
+        "afterBytes": 60593
+      },
+      {
+        "path": "src/styles/taxpay-mobile-bottom-sheets.css",
+        "slice": "MOD-SLICE-1",
+        "reason": "Bind mobile sheet max-height, border, and 18px top radius to authoritative tokens",
+        "beforeSha256": "eaf1013b6d6688f8b88caea60aa2793cb22bffd4dbb76d8a9fbfb0f8f55d64db",
+        "beforeBytes": 6825,
+        "afterSha256": "35f1b0afc761845666e8d248cd53c27604d99551002f38a869ed970188bfd010",
+        "afterBytes": 6843
+      },
+      {
+        "path": "src/styles/taxpay-design-transfer.css",
+        "slice": "MOD-SLICE-1",
+        "reason": "Bind desktop 24px radius, elevation shadow, and close control radius to authoritative tokens",
+        "beforeSha256": "e88b9980d86085ae426548689519d9999ee7e163de5f43841fcd16e77b603656",
+        "beforeBytes": 9919,
+        "afterSha256": "535bf8200792f8d42fb6bb7bd10329a6133e55b92fa3677ac25780afbd971cdb",
+        "afterBytes": 9930
+      }
+    ],
+    "deletedFiles": [
+      {
+        "path": "src/components/screens/IncidentReporting.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 10935,
+        "beforeSha256": "ba469697db13ec429912fb1084d8736c5b1969da391a2860076249fffb66afbf",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/layout/DemoNoticeBanner.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 1363,
+        "beforeSha256": "25004fb90da448bbe165a8a71fc470bb08563794b9a6687f19cae91c4186e58f",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/layout/Header.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 15433,
+        "beforeSha256": "15fb313b4faf22b002ce088cde88e444b50ed636492677097391a960e4e84897",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/DashboardMonthlyPayments.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 4201,
+        "beforeSha256": "55223a98206bdf436ef450f11ef88cd1bdf745b904c0f73a353d021803ccfdc7",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/OfficeLoginPage.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 14412,
+        "beforeSha256": "4072844525875ff1f688f787b2aae52e8b5f2ad173d80a53c12b5f0a3e06be55",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/RecordedPaymentReuseChooser.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 6890,
+        "beforeSha256": "fd2dabd269d95da5a338cce59437b3456f8a16cdcfb3cc89bcc06fde8f77e14e",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/CaseManagement.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 4297,
+        "beforeSha256": "92583ab376998b390908df18ee59ea195e7d57a2766765bc83f0332f1a879ef4",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/CorrectionQueue.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 11534,
+        "beforeSha256": "119dba58888669097370b6e4797643212fe02efa0c16f7ad345dde9d7845f8bc",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/IncidentInvestigation.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 7038,
+        "beforeSha256": "c8a61ecd084a9b6c62244896e9e6fc762e485fbdf34fcab92b6027ce8f77023f",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/IntelligenceScreen.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 5778,
+        "beforeSha256": "02677781733835fb3c45c8eca8f40f26150c9de5c4f0d1e51bb1cc937c95cf26",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/MonitoringScreen.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 4403,
+        "beforeSha256": "f0a6edb28557d3a1905bfadd07811033ad2dff7a1d8fdf942cd2a713eebc32ff",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      },
+      {
+        "path": "src/components/screens/Taxpayer360.tsx",
+        "slice": "CNP-SLICE-1",
+        "beforeBytes": 9062,
+        "beforeSha256": "280e27ef4b9538e43e0eacd2fb0be2272c3152f7b97c4b0f24e992d59ba627d3",
+        "status": "DELETED",
+        "revertPatch": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch"
+      }
+    ],
+    "patchArtifacts": [
+      {
+        "path": "docs/evidence/rev10_2/patches/cnp-slice-1-revert.patch",
+        "bytes": 100287,
+        "sha256": "870ddca7831477c4c264f42c715507b3f9c6aff35994fd3742d862cda237514b"
+      },
+      {
+        "path": "docs/evidence/rev10_2/patches/mod-slice-1-forward.patch",
+        "bytes": 20433,
+        "sha256": "ee609a623a07b31ec35cb88e25db82f57a0478d1574e4f24563f26431a2db796"
+      },
+      {
+        "path": "docs/evidence/rev10_2/patches/mod-slice-1-revert.patch",
+        "bytes": 20433,
+        "sha256": "e191354e8d5b14d2a916398b72582d067db042afc4c8e9d555716d8c4c1eabb6"
+      }
+    ]
+  },
+  "screenshotsEvidence": {
+    "baseline": [
+      {
+        "path": "docs/evidence/rev10_2/screenshots/baseline/rev10-base-home2-en-1440.png",
+        "bytes": 342251,
+        "sha256": "82335ea7fd979058d5bbbf5e46e0446b3a2f09351dfb33345382fb81b9f05a14"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/baseline/rev10-base-login-1440.png",
+        "bytes": 196342,
+        "sha256": "87de0de0c209cf5cc0156a2a978674404f0c4c876cc157a45a1edbba7539684e"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/baseline/rev10-base-login-390.png",
+        "bytes": 71298,
+        "sha256": "9cea73672bbfc158cd9892048a8e94d98e3e02cabc34bd938a13827b6390d5af"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/baseline/rev10-base-verify-1440.png",
+        "bytes": 378404,
+        "sha256": "38af29c5f9a938a07e24eb567dc58d8b43df9f0aac513a4f293d5d9a6909c725"
+      }
+    ],
+    "candidate": [
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-dashboard-user1-1440.png",
+        "bytes": 109312,
+        "sha256": "6b9774a2727c9651825e1ca027b08d6695296bc6177c308ac89f8b8db87c1f55"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-home2-bn-1440.png",
+        "bytes": 334606,
+        "sha256": "f8061fe7b246be26d774bea254f6a792f134f4ac6847dd9852301d2304366d30"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-home2-en-1440.png",
+        "bytes": 342250,
+        "sha256": "da4c8fee87df1c7e5af7c019c36377a25d997e4c192d7b3f0499e77f46d1ed6b"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-login-1440.png",
+        "bytes": 196350,
+        "sha256": "23e767b9c43374fd746f4155471918ba79bb9680a464ba6c1d00d5b0b27cc2d9"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-login-390.png",
+        "bytes": 71545,
+        "sha256": "86b5c3e9e38d9bdbb024690b36a2b496dd6c7f68bd984f081564c2f25b80d2c3"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-travel-1440.png",
+        "bytes": 176133,
+        "sha256": "a5675bb4166991e7004a3f6ec0d45d115fc37273238148d628acc0fdc886f322"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-verify-1440.png",
+        "bytes": 317588,
+        "sha256": "28aa9c01fddea712667d55bbf82293813bb385e871420264c9791984e988e97c"
+      },
+      {
+        "path": "docs/evidence/rev10_2/screenshots/candidate/rev10-cand-verify-settled-1440.png",
+        "bytes": 174637,
+        "sha256": "931b760ef551acafc7046d18b3bf155b0fe3143127931f575cd4dce80e58defd"
+      }
+    ]
+  },
+  "rawLogArtifacts": [
+    {
+      "path": "docs/evidence/rev10_2/logs/01-baseline-targeted-unit.log",
+      "bytes": 11815,
+      "sha256": "0686375986f37b7455355b113eca9a60c75fe4b1a19b5a650bb04f72723b177a"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/02-lint.log",
+      "bytes": 46,
+      "sha256": "e6c39c181e1d7ad35d3e673afe95bf7c631c30aab584e28cec73b1f309da5eca"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/03-build.log",
+      "bytes": 13476,
+      "sha256": "6116de3e6d6974c961df44425a20638460a7a18682e2247871cd1ac53526c299"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/04-domain-tests.log",
+      "bytes": 193838,
+      "sha256": "36c979835f0a3de4d7eedfc246e6f444dda26a1eebc298bbd15f8b1563621a1d"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/05-playwright-discovery.log",
+      "bytes": 451734,
+      "sha256": "6b3ef453b7a4f2868a8b448b16c49ba24fa09ca4826a543046cf38a2b81a2fae"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/06-e2e-cnp08-disconnected.log",
+      "bytes": 27802,
+      "sha256": "e94f20340e4694ac99155b2abf3b02e1049063411c1c4ba7a13309dc2f1a5aa1"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/07-e2e-cnp08-connected.log",
+      "bytes": 4889,
+      "sha256": "78e6eddb0ee7b17096c7e0350720ff2a35d99a9ac0f03288dd78c3f01f4363cb"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/07b-e2e-secure-workspace.log",
+      "bytes": 392,
+      "sha256": "8530704c374fa3c8b4f84b2eb386000840d39001327ed76d5c999f8c27a469fc"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/07c-e2e-connected-sim-mobile.log",
+      "bytes": 565,
+      "sha256": "aea01433cbd01b3788d3823de8d9b2c2dc6ddee3eee487c16d456bf2aabd0932"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/08-e2e-mod10-disconnected.log",
+      "bytes": 5952,
+      "sha256": "eccead9f07495157ee9fbb7e2aa196c243ce3da03721379af335b2cf47961d52"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/09-e2e-mod10-drafts-travel.log",
+      "bytes": 3088,
+      "sha256": "3277e65aee5840d1c7e15ec3116aecf25f237ab5fbc12ff62926cc3cb6efd835"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/09b-e2e-mod10-mobile375.log",
+      "bytes": 2378,
+      "sha256": "63710ebf4a0b9350fadc1bded7a66b8c5d1d7faa1df02b795256a84cb304ccc3"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/10-e2e-rev9-regression.log",
+      "bytes": 33056,
+      "sha256": "793b5368dbd493be2e0d36dd162d1b05df24fb1cf5166c15ef5eed86e0cd9398"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/10b-e2e-rev9-connected.log",
+      "bytes": 2668,
+      "sha256": "dc80fdf48cc734536e0d12870d37cbec7734abb600ab11bd0849a2a12e0221f1"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/11-static-preview-check.log",
+      "bytes": 1138,
+      "sha256": "5cc11f71764b74642c73a54c956300e384ca03ecaf26cb4e771b42e197e00df1"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/11b-basepath-build.log",
+      "bytes": 17282,
+      "sha256": "5a78eb9b190fcf7d95e3f6d5c66efabb0b7f70eaecc7bb3c107cd143b6aede32"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/12-candidate-geometry-call1.log",
+      "bytes": 4116,
+      "sha256": "abcf18e80a3851172c8193e10d5e97e9b4bb66842b094a1b4b2cd26991655332"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/13-candidate-geometry-call2.log",
+      "bytes": 3015,
+      "sha256": "cff21531d95723510c4d751c63983ab9fd9d1f0a3af238114c3791375ac799cc"
+    },
+    {
+      "path": "docs/evidence/rev10_2/logs/14-candidate-geometry-call3.log",
+      "bytes": 828,
+      "sha256": "b7354bdd45efd1d89d29ec55f9a7b0222efa7e966a16abc5f573f3601eac7337"
+    }
+  ],
+  "rev10_2ExecutedVerificationSummary": [
+    {
+      "run": "baseline-targeted-unit",
+      "command": "node --import tsx --test tests/routeContract.test.ts tests/privateRoutePolicy.test.ts tests/beneficiariesNavigation.test.ts tests/modalStack.test.ts tests/paymentModalContainerRegression.test.ts tests/dashboardBentoAnalytics.test.ts",
+      "exitCode": 0,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "log": "docs/evidence/rev10_2/logs/01-baseline-targeted-unit.log"
+    },
+    {
+      "run": "post-edit-lint",
+      "command": "npm run lint",
+      "exitCode": 0,
+      "log": "docs/evidence/rev10_2/logs/02-lint.log"
+    },
+    {
+      "run": "post-edit-build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "log": "docs/evidence/rev10_2/logs/03-build.log"
+    },
+    {
+      "run": "post-edit-domain-tests",
+      "command": "npm run test:domain",
+      "exitCode": 0,
+      "passed": 820,
+      "failed": 0,
+      "skipped": 0,
+      "note": "816 pre-existing + 4 new modalShellTokens.test.ts",
+      "log": "docs/evidence/rev10_2/logs/04-domain-tests.log"
+    },
+    {
+      "run": "playwright-discovery",
+      "command": "PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers npm run test:e2e -- --list",
+      "exitCode": 0,
+      "totalEntries": 3090,
+      "uniqueFiles": 173,
+      "uniqueCases": 1030,
+      "log": "docs/evidence/rev10_2/logs/05-playwright-discovery.log"
+    },
+    {
+      "run": "cnp08-disconnected-desktop",
+      "command": "navigation-integrity, citizen-navigation, office-login-entry (+ receipt-session-recovery & secure-workspace initially executed in disconnected mode, then re-run in required connected synthetic mode in 07/07b)",
+      "disconnectedSpecsPassed": 27,
+      "disconnectedSpecsFailed": 0,
+      "log": "docs/evidence/rev10_2/logs/06-e2e-cnp08-disconnected.log"
+    },
+    {
+      "run": "cnp08-connected-receipt-recovery",
+      "command": "VITE_SUPABASE_URL=https://simulation-test.invalid receipt-session-recovery.spec.ts (desktop-1280)",
+      "passed": 10,
+      "failed": 0,
+      "skippedInOtherSpecs": 2,
+      "log": "docs/evidence/rev10_2/logs/07-e2e-cnp08-connected.log"
+    },
+    {
+      "run": "cnp08-connected-secure-workspace",
+      "command": "VITE_SUPABASE_URL=https://nbr-taxpay-test.invalid secure-workspace-draft-resume.spec.ts (desktop-1280)",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "docs/evidence/rev10_2/logs/07b-e2e-secure-workspace.log"
+    },
+    {
+      "run": "cnp08-connected-sim-mobile375",
+      "command": "connected-simulation-navigation.spec.ts (mobile-375)",
+      "exitCode": 0,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "log": "docs/evidence/rev10_2/logs/07c-e2e-connected-sim-mobile.log"
+    },
+    {
+      "run": "mod10-disconnected-desktop",
+      "command": "taxpay-modal-reference-parity, taxpayer-login-popup, gift-tax-ui-parity, receipt-modal-unification, walkin-challan-document-modal, travel-receipt-modal-parity (desktop-1280)",
+      "exitCode": 0,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "log": "docs/evidence/rev10_2/logs/08-e2e-mod10-disconnected.log"
+    },
+    {
+      "run": "mod10-drafts-travel-desktop",
+      "command": "payment-draft-footer-layout, payment-login-resume, travel-tax-shared-modal-draft-footer (desktop-1280)",
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 5,
+      "log": "docs/evidence/rev10_2/logs/09-e2e-mod10-drafts-travel.log"
+    },
+    {
+      "run": "mod10-drafts-travel-mobile375",
+      "command": "payment-draft-footer-layout, travel-tax-shared-modal-draft-footer (mobile-375)",
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 5,
+      "log": "docs/evidence/rev10_2/logs/09b-e2e-mod10-mobile375.log"
+    },
+    {
+      "run": "rev9-regression-group03-desktop",
+      "command": "group03-single-homepage-acceptance.spec.ts (desktop-1280)",
+      "passed": 6,
+      "failed": 0,
+      "log": "docs/evidence/rev10_2/logs/10-e2e-rev9-regression.log"
+    },
+    {
+      "run": "rev9-regression-connected-desktop",
+      "command": "dashboard-unified-preview.spec.ts, taxpay-three-table-parity.spec.ts (VITE_SUPABASE_DISABLED=false, desktop-1280)",
+      "exitCode": 0,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "log": "docs/evidence/rev10_2/logs/10b-e2e-rev9-connected.log"
+    },
+    {
+      "run": "static-dist-preview-smoke",
+      "command": "vite preview dist/ HTTP 200 across 10 routes + prompt absence",
+      "exitCode": 0,
+      "log": "docs/evidence/rev10_2/logs/11-static-preview-check.log"
+    },
+    {
+      "run": "github-pages-basepath-build",
+      "command": "npx vite build --base=/nbr-taxpay/ --outDir /tmp/rev10_basepath_dist",
+      "exitCode": 0,
+      "promptTxtCount": 0,
+      "log": "docs/evidence/rev10_2/logs/11b-basepath-build.log"
+    },
+    {
+      "run": "live-browser-geometry-visual",
+      "command": "playwright-cli headless Chromium across 14 viewports, EN/BN, Escape, CSS probes, 0 console errors",
+      "exitCode": 0,
+      "logs": [
+        "docs/evidence/rev10_2/logs/12-candidate-geometry-call1.log",
+        "docs/evidence/rev10_2/logs/13-candidate-geometry-call2.log",
+        "docs/evidence/rev10_2/logs/14-candidate-geometry-call3.log"
+      ]
+    }
+  ],
+  "treeDigestReconciliation": {
+    "algorithm": "SHA-256 over concatenated UTF-8 records <relPosixPath>\\0<64-hex-sha256>\\n sorted by Buffer.compare",
+    "verifierScript": "docs/evidence/rev10_2/verify-tree-digest.mjs",
+    "archiveInventoryPath": "docs/evidence/rev10_2/archive-inventory.json",
+    "rev9CountMismatchRootCause": "Rev9 counted 1153 files because its walk included AI Studio internal .aistudio/ session artifacts (5 files including attached screenshot temp media) and runtime .env omitted by ZIP export, and sorted with localeCompare instead of flat UTF-8 byte order (Buffer.compare). Excluding .aistudio/, .env, register, and archive-inventory reconciles cleanly to 1147 pre-edit pure repo files.",
+    "preEditSourceTree": {
+      "algorithm": "sha256(concat(utf8(relPosixPath) + NUL + hex(sha256(fileBytes)) + LF)) sorted by Buffer.compare",
+      "excludedDirs": [
+        "node_modules",
+        "dist",
+        ".playwright-cli",
+        "test-results",
+        "playwright-report",
+        ".git",
+        ".aistudio",
+        "docs/evidence/rev10_2"
+      ],
+      "excludedFiles": [
+        ".env",
+        "docs/acceptance-register-2026-12-06.json",
+        "docs/evidence/rev10_2/archive-inventory.json"
+      ],
+      "fileCount": 1147,
+      "treeSha256": "b204281d747a75380ea7220641b7d4c7679302bb1501a210686fd3ef38cea394"
+    },
+    "candidateSourceTree": {
+      "fileCount": 1137,
+      "deltaExplanation": "1147 pre-edit - 12 deleted (CNP-SLICE-1) + 2 added (MOD-SLICE-1) = 1137 pure repo source files",
+      "treeSha256": "297f56c081f5e6452ec99be8006793f514c82f6c9ffafc45c6cb1ae0186a5644"
+    },
+    "candidateFullTreeIncludingEvidence": {
+      "fileCount": 1173,
+      "treeSha256": "e22c8e83aaf9c9ac5cd81f276a3d775c589230afa25fd943787c151d806944de"
+    },
+    "externalZipSidecarNote": "AI Studio creates the downloadable ZIP archive outside the container; verify extracted tree using node docs/evidence/rev10_2/verify-tree-digest.mjs."
   }
 }
