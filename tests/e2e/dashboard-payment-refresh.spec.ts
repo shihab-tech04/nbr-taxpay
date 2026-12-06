@@ -90,51 +90,174 @@ test('dashboard masks saved external recipient TIN without losing recorded total
 });
 
 type ScopedHistoryMap = Record<string, { payer: unknown[]; beneficiary: unknown[] }>;
+type StoredStoryRecord = {
+  id: string;
+  idempotencyKey: string;
+  sessionId: string;
+  payer: string;
+  service: string;
+  amountMinor: number;
+  status: string;
+  createdAt: string;
+  details: Record<string, unknown>;
+};
 
 async function installScopedMultiAccountMock(
   page: import('@playwright/test').Page,
   historyByUser: ScopedHistoryMap,
-  options?: { failNextReads?: number; delayUserMs?: Record<string, number> },
+  options?: {
+    failNextReads?: number;
+    delayUserMs?: Record<string, number>;
+    activeAuthorizations?: Array<{ id: number; payerId: string; taxpayerId: string; status: string; requestedAt: string }>;
+  },
 ) {
   let activeCap = '';
   let activeUser = '';
+  let activeSessionId = sessionId;
+  let activeLanguage: 'en' | 'bn' = 'en';
   let remainingFailures = options?.failNextReads ?? 0;
   let capCounter = 0;
+  let seq = 1;
+  const storedById = new Map<string, StoredStoryRecord>();
+  const authRows = options?.activeAuthorizations ?? [];
+  const corsHeaders = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'authorization, apikey, content-type, x-taxpay-guest-capability, prefer, x-client-info',
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
+  };
+  const fulfillJson = (route: import('@playwright/test').Route, data: unknown, status = 200) =>
+    route.fulfill({ status, contentType: 'application/json', headers: corsHeaders, body: JSON.stringify(data) });
 
-  await page.route('**/auth/v1/user', route => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
-  await page.route('**/functions/v1/demo-story1-taxpay/authorizations*', route =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) }),
+  await page.route('**/auth/v1/user', route =>
+    route.request().method() === 'OPTIONS' ? fulfillJson(route, {}) : fulfillJson(route, {}, 401),
   );
+  await page.route('**/functions/v1/demo-story1-taxpay/authorizations*', route =>
+    route.request().method() === 'OPTIONS' ? fulfillJson(route, {}) : fulfillJson(route, { success: true, data: authRows }),
+  );
+  await page.route('**/functions/v1/demo-story1-taxpay/notices*', route =>
+    route.request().method() === 'OPTIONS' ? fulfillJson(route, {}) : fulfillJson(route, { success: true, notices: [] }),
+  );
+  await page.route('**/functions/v1/demo-story1-taxpay/payments**', async route => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return fulfillJson(route, {});
+    const url = new URL(req.url());
+    const cap = req.headers()['x-taxpay-guest-capability'];
+    if (cap !== activeCap) {
+      return fulfillJson(route, { success: false }, 403);
+    }
+    if (req.method() === 'POST' && url.pathname.endsWith('/payments')) {
+      const payload = req.postDataJSON() as {
+        idempotencyKey?: string;
+        sessionId?: string;
+        service?: string;
+        amountMinor?: number;
+        details?: Record<string, unknown> & { lines?: Array<{ beneficiary: string; category: string; assessmentYear: string; amountMinor: number }> };
+      };
+      const id = `00000000-0000-4000-8000-00000000${String(500 + seq).padStart(4, '0')}`;
+      seq += 1;
+      const createdAt = new Date(Date.UTC(2026, 11, 5, 10, seq, 0)).toISOString();
+      const lines = (payload.details?.lines ?? []).map((line, index) => ({
+        id: `${id}-alloc-${index + 1}`,
+        lineNo: index + 1,
+        beneficiary: line.beneficiary,
+        category: line.category,
+        assessmentYear: line.assessmentYear,
+        amountMinor: line.amountMinor,
+      }));
+      const tx = {
+        id,
+        transactionId: id,
+        payer: activeUser,
+        state: 'SIMULATED',
+        createdAt,
+        simulationOnly: true,
+        totalMinor: payload.amountMinor ?? 0,
+        reviewStatus: 'PENDING_OFFICER',
+        allocations: lines,
+        events: [{ id: `ev-${id}`, occurredAt: createdAt, action: 'PAYMENT_RECORD_CREATED', note: 'Saved in preview SQL' }],
+      };
+      if (!historyByUser[activeUser]) historyByUser[activeUser] = { payer: [], beneficiary: [] };
+      historyByUser[activeUser].payer.unshift(tx);
+      for (const recipient of new Set(lines.map(l => l.beneficiary))) {
+        if (recipient !== activeUser && historyByUser[recipient]) {
+          historyByUser[recipient].beneficiary.unshift(tx);
+        }
+      }
+      storedById.set(id, {
+        id,
+        idempotencyKey: String(payload.idempotencyKey ?? ''),
+        sessionId: String(payload.sessionId ?? ''),
+        payer: activeUser,
+        service: String(payload.service ?? 'ADVANCE_TAX'),
+        amountMinor: Number(payload.amountMinor ?? 0),
+        status: 'SIMULATED_SUCCESS',
+        createdAt,
+        details: payload.details ?? {},
+      });
+      return fulfillJson(route, { success: true, id, status: 'SIMULATED_SUCCESS', mirrored: true, simulationOnly: true });
+    }
+    if (req.method() === 'GET' && url.pathname.endsWith('/payments')) {
+      return fulfillJson(route, { success: true, data: { items: [], total: 0 } });
+    }
+    if (req.method() === 'GET') {
+      const id = url.pathname.split('/').pop() ?? '';
+      const found = storedById.get(id);
+      if (!found) return fulfillJson(route, { success: false }, 404);
+      return fulfillJson(route, {
+        success: true,
+        simulationOnly: true,
+        data: {
+          id: found.id,
+          status: found.status,
+          data: {
+            idempotencyKey: found.idempotencyKey,
+            sessionId: found.sessionId,
+            service: found.service,
+            amountMinor: found.amountMinor,
+            details: found.details,
+          },
+        },
+      });
+    }
+    return fulfillJson(route, { success: false }, 405);
+  });
   await page.route('**/functions/v1/taxpay-guest-beneficiaries', async route => {
+    if (route.request().method() === 'OPTIONS') return fulfillJson(route, {});
     const request = route.request().postDataJSON() as Record<string, unknown>;
     let data: unknown;
     if (request.action === 'demo-login') {
       const uid = String(request.userId ?? '');
       if (request.password !== uid || !(uid in historyByUser)) {
-        return route.fulfill({ status: 401, contentType: 'application/json', body: '{"success":false}' });
+        return fulfillJson(route, { success: false }, 401);
       }
       capCounter += 1;
       activeUser = uid;
+      activeLanguage = 'en';
       activeCap = String.fromCharCode(65 + (capCounter % 24)).repeat(43);
+      activeSessionId = `00000000-0000-4000-8000-00000000${String(capCounter).padStart(4, '0')}`;
       data = {
         profileId: uid,
         capability: activeCap,
-        paymentSessionId: `00000000-0000-4000-8000-00000000${String(capCounter).padStart(4, '0')}`,
-        language: 'en',
+        paymentSessionId: activeSessionId,
+        language: activeLanguage,
         selectedListId: null,
       };
     } else if (request.action === 'lists' || request.action === 'people' || request.action === 'payment-draft-list') {
       data = [];
     } else if (request.action === 'demo-settings') {
-      data = { language: 'en', selectedListId: null, paymentSessionId: sessionId };
+      if (request.key === 'language' && (request.value === 'en' || request.value === 'bn')) {
+        activeLanguage = request.value;
+      }
+      data = { language: activeLanguage, selectedListId: null, paymentSessionId: activeSessionId };
     } else if (request.action === 'open' || request.action === 'demo-logout') {
       data = { active: request.action === 'open' };
     } else {
-      return route.fulfill({ status: 404, contentType: 'application/json', body: '{"success":false}' });
+      return fulfillJson(route, { success: false }, 404);
     }
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
+    return fulfillJson(route, { success: true, data });
   });
   await page.route('**/functions/v1/demo-story1-taxpay/profile-history*', async route => {
+    if (route.request().method() === 'OPTIONS') return fulfillJson(route, {});
     const url = new URL(route.request().url());
     const view = url.searchParams.get('view') === 'beneficiary' ? 'beneficiary' : 'payer';
     const userParam = url.searchParams.get('user') ?? activeUser;
@@ -142,17 +265,13 @@ async function installScopedMultiAccountMock(
     if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
     if (remainingFailures > 0) {
       remainingFailures -= 1;
-      return route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"transient"}' });
+      return fulfillJson(route, { error: 'transient' }, 503);
     }
     if (route.request().headers()['x-taxpay-guest-capability'] !== activeCap) {
-      return route.fulfill({ status: 403, contentType: 'application/json', body: '{}' });
+      return fulfillJson(route, {}, 403);
     }
     const items = historyByUser[userParam]?.[view] ?? [];
-    return route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ success: true, simulationOnly: true, data: items }),
-    });
+    return fulfillJson(route, { success: true, simulationOnly: true, data: items });
   });
 }
 
@@ -317,3 +436,178 @@ test('DASH-01: error recovery via Retry, duplicate refresh events, and logout/re
   await expect(dashboard.getByTestId('dashboard-overview-total')).toHaveText('৳6,200');
   await expect(dashboard).not.toContainText('৳1,800');
 });
+
+test('DASH-01: real UI payment submission reconciles Dashboard, History, Received Payments, Ledger, and Tax Journey without reload (EN/BN)', async ({ page }, info) => {
+  test.skip(!['desktop-1280', 'mobile-375'].includes(info.project.name), 'Runs desktop and mobile end-to-end payment reconciliation');
+  test.setTimeout(180_000);
+  const historyByUser: ScopedHistoryMap = {
+    user2: { payer: [], beneficiary: [] },
+    user5: { payer: [], beneficiary: [] },
+  };
+  await installScopedMultiAccountMock(page, historyByUser, {
+    activeAuthorizations: [
+      { id: 77, payerId: 'user2', taxpayerId: 'user5', status: 'ACTIVE', requestedAt: '2026-12-01T00:00:00Z' },
+    ],
+  });
+
+  // Sign in as user2 and submit an actual UI multi-allocation payment (self ৳500 + authorized user5 ৳1,000)
+  await loginAsPreviewUser(page, 'user2');
+  const dash = page.getByTestId('dashboard-unified-preview');
+  await expect(dash.getByTestId('dashboard-overview-total')).toHaveText('৳0');
+
+  await page.goto('/?action=history');
+  await page.locator('[data-payment-service="ADVANCE_TAX"]').first().click();
+  await page.getByRole('button', { name: 'Make payment →' }).click();
+
+  const fieldsets = page.locator('form fieldset');
+  await fieldsets.nth(0).getByRole('spinbutton').or(fieldsets.nth(0).getByRole('textbox', { name: /Amount/ })).fill('500.00');
+  await page.getByRole('button', { name: 'Add beneficiary / category' }).click();
+  await fieldsets.nth(1).getByRole('combobox', { name: 'Pay for' }).selectOption('user5');
+  await fieldsets.nth(1).getByRole('combobox', { name: 'Payment category' }).selectOption('ADVANCE_TAX');
+  await fieldsets.nth(1).getByRole('textbox', { name: /Amount/ }).fill('1000.00');
+
+  const submitDone = page.waitForResponse(r => r.url().includes('/functions/v1/demo-story1-taxpay/payments') && r.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Save payment record' }).click();
+  await submitDone;
+  const savedHeading = page.getByRole('heading', { name: 'Payment record saved' });
+  await expect(savedHeading).toBeVisible();
+  const txRef = (await page.locator('.font-mono.break-all').first().innerText()).trim();
+  expect(txRef).toMatch(/^00000000-0000-4000-8000-/);
+
+  // Verify reconciliation across Dashboard, History, Ledger, and Tax Journey for payer user2
+  await page.goto('/?action=taxpayer_home');
+  await expect(dash.getByTestId('dashboard-overview-total')).toHaveText('৳1,500');
+  const relCard = dash.getByRole('article', { name: 'Payment relationships' });
+  await expect(relCard).toContainText('For myself: ৳500');
+  await expect(relCard).toContainText('৳1,000');
+
+  await page.goto('/?action=history');
+  await expect(page.getByTestId('signed-in-payment-activity')).toContainText(txRef);
+  await expect(page.getByTestId('signed-in-payment-activity')).toContainText('৳1,500.00');
+
+  await page.goto('/?action=ledger');
+  const ledger = page.getByTestId('event-tax-ledger');
+  await expect(ledger).toBeVisible();
+  await ledger.getByRole('button', { name: 'Payment lifecycle', exact: true }).click();
+  await expect(ledger).toContainText(txRef);
+  await expect(ledger).toContainText('500');
+  await expect(ledger).toContainText('1,000');
+
+  await page.goto('/?action=journey');
+  const journey = page.getByTestId('preview-sql-tax-journey');
+  await expect(journey).toBeVisible();
+  await expect(journey).toHaveAttribute('data-account-id', 'user2');
+  await expect(journey).toContainText(txRef);
+  await expect(journey).toContainText('৳ 500.00');
+  await expect(journey).toContainText('৳ 1,000.00');
+  await expect(journey.locator('[data-journey-role="payer"]')).toHaveCount(2);
+
+  // Switch to recipient user5, toggle UI language to BN, and verify Dashboard, History/Received, Ledger, Journey see ONLY ৳১,০০০!
+  await loginAsPreviewUser(page, 'user5');
+  const langBtnDesktop = page.locator('.taxpayer-reference-rail-bottom button', { hasText: 'বাংলা' });
+  if (await langBtnDesktop.isVisible()) {
+    await langBtnDesktop.click();
+  } else {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    const drawerLangBtn = page.getByRole('dialog').getByRole('button', { name: /বাংলা|Language/ }).last();
+    await drawerLangBtn.click();
+    const closeMenu = page.getByRole('button', { name: /Close menu|মেনু বন্ধ করুন/ });
+    if (await closeMenu.isVisible()) await closeMenu.click();
+  }
+  const dash5 = page.getByTestId('dashboard-unified-preview');
+  await expect(dash5).toHaveAttribute('data-account-id', 'user5');
+  await expect(dash5.getByTestId('dashboard-overview-total')).toHaveText('৳১,০০০');
+  await expect(dash5).not.toContainText('৳১,৫০০');
+  await expect(dash5).not.toContainText('৳৫০০');
+
+  await page.goto('/?action=history');
+  const activity5 = page.getByTestId('signed-in-payment-activity');
+  await expect(activity5).toContainText(txRef);
+  await expect(activity5).toContainText('৳1,000.00');
+  await expect(activity5).not.toContainText('1,500');
+  await expect(activity5).not.toContainText('500');
+
+  await page.goto('/?action=journey');
+  const journey5 = page.getByTestId('preview-sql-tax-journey');
+  await expect(journey5).toContainText(txRef);
+  await expect(journey5).toContainText('৳ ১,০০০.০০');
+  await expect(journey5).not.toContainText('৫০০');
+  await expect(journey5.locator('[data-journey-role="recipient"]')).toHaveCount(1);
+
+  await page.goto('/?action=ledger');
+  const ledger5 = page.getByTestId('event-tax-ledger');
+  await ledger5.getByRole('button', { name: 'পেমেন্টের ধাপ', exact: true }).click();
+  await expect(ledger5).toContainText(txRef);
+  await expect(ledger5).toContainText('১,০০০');
+  await expect(ledger5).not.toContainText('৫০০');
+});
+
+test('DASH-01: delayed stale response on owner switch (user5 -> user6) never overwrites active owner', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs delayed stale owner-switch race check once');
+  const tx5 = {
+    id: 'stale-u5-tx', transactionId: 'stale-u5-tx', payer: 'user5', state: 'SIMULATED',
+    createdAt: '2026-12-03T10:00:00Z', simulationOnly: true, totalMinor: 77700,
+    allocations: [{ id: 'u5-a', lineNo: 1, beneficiary: 'user5', category: 'ADVANCE_TAX', assessmentYear: '2026-27', amountMinor: 77700 }],
+    events: [],
+  };
+  const tx6 = {
+    id: 'fresh-u6-tx', transactionId: 'fresh-u6-tx', payer: 'user6', state: 'SIMULATED',
+    createdAt: '2026-12-04T10:00:00Z', simulationOnly: true, totalMinor: 33300,
+    allocations: [{ id: 'u6-a', lineNo: 1, beneficiary: 'user6', category: 'ADVANCE_TAX', assessmentYear: '2026-27', amountMinor: 33300 }],
+    events: [],
+  };
+  await installScopedMultiAccountMock(
+    page,
+    { user5: { payer: [tx5], beneficiary: [] }, user6: { payer: [tx6], beneficiary: [] } },
+    { delayUserMs: { user5: 650, user6: 20 } },
+  );
+  await loginAsPreviewUser(page, 'user5');
+  // Trigger user5 load and immediately switch to user6 before user5 delayed response settles
+  await loginAsPreviewUser(page, 'user6');
+  const dash6 = page.getByTestId('dashboard-unified-preview');
+  await expect(dash6).toHaveAttribute('data-account-id', 'user6');
+  await expect(dash6.getByTestId('dashboard-overview-total')).toHaveText('৳333');
+  await page.waitForTimeout(800);
+  await expect(dash6).toHaveAttribute('data-account-id', 'user6');
+  await expect(dash6.getByTestId('dashboard-overview-total')).toHaveText('৳333');
+  await expect(dash6).not.toContainText('৳777');
+});
+
+test('DASH-01: browser sweep reconciles all 30 preview profiles (user2..user30 + user1) with exact isolated totals', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs 30-user preview dashboard sweep once');
+  test.setTimeout(360_000);
+  const historyByUser: ScopedHistoryMap = {};
+  for (let n = 2; n <= 30; n += 1) {
+    const uid = `user${n}`;
+    const amountMinor = n * 10000;
+    historyByUser[uid] = {
+      payer: [{
+        id: `sweep-${uid}`,
+        transactionId: `sweep-${uid}`,
+        payer: uid,
+        state: 'SIMULATED',
+        createdAt: '2026-12-05T10:00:00Z',
+        simulationOnly: true,
+        totalMinor: amountMinor,
+        allocations: [{ id: `sweep-a-${n}`, lineNo: 1, beneficiary: uid, category: 'ADVANCE_TAX', assessmentYear: '2026-27', amountMinor }],
+        events: [],
+      }],
+      beneficiary: [],
+    };
+  }
+  await installScopedMultiAccountMock(page, historyByUser);
+
+  for (let n = 2; n <= 30; n += 1) {
+    const uid = `user${n}`;
+    await loginAsPreviewUser(page, uid);
+    const dash = page.getByTestId('dashboard-unified-preview');
+    await expect(dash).toHaveAttribute('data-account-id', uid);
+    const expectedTotal = `৳${(n * 100).toLocaleString('en-BD')}`;
+    await expect(dash.getByTestId('dashboard-overview-total'), `Isolated DASH-01 total for ${uid}`).toHaveText(expectedTotal);
+  }
+
+  // Also verify user1 preview dashboard independently
+  await page.goto('/?action=taxpayer_home&demoUser=user1&qaScenario=1');
+  await expect(page.getByTestId('taxpayer-overview-bento')).toBeVisible();
+});
+

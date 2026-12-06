@@ -99,6 +99,17 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     });
     return()=>{active=false;};
   },[ownerUid,revision]);
+  useEffect(()=>{
+    const onRefresh=()=>setRevision(value=>value+1);
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    window.addEventListener('online',onRefresh);
+    return()=>{
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+      window.removeEventListener('online',onRefresh);
+    };
+  },[ownerUid]);
   const visibleTags=tagSnapshot.owner===ownerUid?tagSnapshot:{owner:null,phase:'loading' as const,people:[]};
   const visible=state.ownerUid===ownerUid?state:{ownerUid,phase:'loading' as const,counts:null};
   const visibleScenario=scenario.ownerUid===ownerUid?scenario:{ownerUid,phase:'loading' as const,profileId:null,transactions:[]};
@@ -156,7 +167,8 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
   for(const transaction of completedTransactions){
     for(const allocation of transaction.allocations){
       const match=/^user(\d+)$/.exec(allocation.beneficiary);
-      const lookupTin=match?sampleTinForUserNumber(Number(match[1])):null;
+      const savedTin=/^SAVED_TIN:([0-9]{12,13})$/.exec(allocation.beneficiary);
+      const lookupTin=match?sampleTinForUserNumber(Number(match[1])):savedTin?.[1]??null;
       const group=paymentTagGroupForTin(lookupTin??undefined,visibleTags.people);
       tagSpending.set(group,(tagSpending.get(group)??0n)+BigInt(allocation.amountMinor));
     }

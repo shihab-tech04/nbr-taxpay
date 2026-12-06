@@ -81,10 +81,19 @@ export const TaxLedger:React.FC=()=>{
     let live=true;
     setSnapshot({key:ownerKey,rows:[],state:'loading',error:''});
     setSelected(null);
+    const scopeBeneficiaryRows=(profileId:string,rows:readonly SimulationTransaction[])=>
+      rows.flatMap(tx=>{
+        if(tx.payer===profileId)return [tx];
+        const own=tx.allocations.filter(a=>a.beneficiary===profileId);
+        if(!own.length)return [];
+        const totalMinor=own.reduce((sum,a)=>sum+a.amountMinor,0);
+        return [{...tx,allocations:own,totalMinor}];
+      });
     async function load(){
       if(authenticatedUser){
         // Do not read public user IDs as a substitute for a signed-in, owner-scoped query.
-        try { await getBoundSimulationUser(); }
+        let profileId:string;
+        try { profileId=await getBoundSimulationUser(); }
         catch(error) {
           if(error instanceof Error && error.message.includes('No approved synthetic profile binding'))return [];
           throw error;
@@ -93,7 +102,7 @@ export const TaxLedger:React.FC=()=>{
           getPrivateSimulationHistory('payer'),getPrivateSimulationHistory('beneficiary')
         ]);
         const keyed=new Map<string,SimulationTransaction>();
-        [...beneficiary,...payer].forEach(tx=>keyed.set(tx.transactionId,tx));
+        [...scopeBeneficiaryRows(profileId,beneficiary),...payer].forEach(tx=>keyed.set(tx.transactionId,tx));
         return [...keyed.values()];
       }
       if(previewAccount){
@@ -102,7 +111,7 @@ export const TaxLedger:React.FC=()=>{
           getDemoStoryPaymentHistory(previewAccount.id,'beneficiary')
         ]);
         const keyed=new Map<string,SimulationTransaction>();
-        [...beneficiary,...payer].forEach(tx=>keyed.set(tx.transactionId,tx));
+        [...scopeBeneficiaryRows(previewAccount.id,beneficiary),...payer].forEach(tx=>keyed.set(tx.transactionId,tx));
         return [...keyed.values()];
       }
       return [];

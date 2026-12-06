@@ -95,7 +95,14 @@ export const NotificationsView:React.FC=()=>{
       }));}
     };
     void refresh();const timer=window.setInterval(()=>void refresh(),5000);
-    return()=>{active=false;window.clearInterval(timer);};
+    const onRefresh=()=>{void refresh();};
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    return()=>{
+      active=false;window.clearInterval(timer);
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+    };
   },[previewAccount?.id]);
   useEffect(()=>{
     if(!previewAccount){setPreviewPaymentResult(null);return;}
@@ -114,7 +121,14 @@ export const NotificationsView:React.FC=()=>{
       });}
     };
     void refresh();const timer=window.setInterval(()=>void refresh(),7000);
-    return()=>{active=false;window.clearInterval(timer);};
+    const onRefresh=()=>{void refresh();};
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    return()=>{
+      active=false;window.clearInterval(timer);
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+    };
   },[previewAccount?.id]);
   useEffect(()=>{
     if(authenticatedUser||previewAccount){setGuestNotices([]);setGuestError('');return;}
@@ -129,7 +143,14 @@ export const NotificationsView:React.FC=()=>{
     };
     void refresh();
     const timer=window.setInterval(()=>void refresh(),7000);
-    return()=>{active=false;window.clearInterval(timer);};
+    const onRefresh=()=>{void refresh();};
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    return()=>{
+      active=false;window.clearInterval(timer);
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+    };
   },[authenticatedUser?.id,previewAccount?.id,language]);
   useEffect(()=>{
     // Retire any previous-account action or detail view immediately.
@@ -155,7 +176,14 @@ export const NotificationsView:React.FC=()=>{
       }catch(e){if(active){setNoticeOwner(id);setPrivatePaymentRows({owner:id,payer:[],beneficiary:[]});setError(e instanceof Error?e.message:'Notification API failed');setLoading(false);}}
     };
     void read();const timer=window.setInterval(()=>void read(),7000);
-    return()=>{active=false;window.clearInterval(timer);};
+    const onRefresh=()=>{void read();};
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    return()=>{
+      active=false;window.clearInterval(timer);
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+    };
   },[id,privateMode]);
   const privateNotices=noticeOwner===id?notices:[];
   const openRelatedPayment=(notice:VerifiedPrivateSimulationNotice)=>{

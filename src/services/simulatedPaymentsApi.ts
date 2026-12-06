@@ -81,7 +81,7 @@ export function parseSimulatedAmount(value:string):number {
  if(!Number.isSafeInteger(minor)||minor<=0)throw Error('Enter a positive amount');
  return minor;
 }
-export const formatSimulatedAmount=(minor:number)=>'৳'+new Intl.NumberFormat('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2}).format(minor/100);
+export const formatSimulatedAmount=(minor:number,language:'en'|'bn'='en')=>'৳'+new Intl.NumberFormat(language==='bn'?'bn-BD':'en-BD',{minimumFractionDigits:2,maximumFractionDigits:2}).format(minor/100);
 
 import { supabase } from './supabaseClient';
 

@@ -89,14 +89,14 @@ test('small screens cover all 30 accounts in Bengali and English without overflo
   }
 });
 
-test('mid-size mobile widths (390px and 430px) preserve the 24-field profile template in EN and BN',async({page},info)=>{
+test('mid-size mobile widths (390px and 430px) preserve the 24-field profile template across all 30 accounts in EN and BN',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Runs 390px and 430px mobile viewport checks once');
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const expected=TAXPAYER_PROFILE_DISPLAY_FIELD_ORDER.map(([field])=>field);
   for(const width of [390,430] as const){
     await page.setViewportSize({width,height:844});
     for(const language of ['en','bn'] as const){
-      for(const id of ['user1','user2','user21','user28','user30'] as const){
+      for(const id of DEMO_USER_IDS){
         await assertPreviewProfile(page,id,language,expected);
       }
     }

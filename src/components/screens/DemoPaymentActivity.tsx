@@ -322,10 +322,16 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     <p role="status">{bindingError||txt('Checking your verified account assignment…','আপনার যাচাইকৃত অ্যাকাউন্ট নির্ধারণ পরীক্ষা করা হচ্ছে…')}</p>
     <p className="text-sm text-taxpay-muted">{txt('Ask your account administrator to assign a taxpayer profile.','একটি করদাতা প্রোফাইল নির্ধারণের জন্য আপনার অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।')}</p>
   </main>;
-  const availableRecordYears=recordedTransactionYears(rows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)));
+  const scopedRows=rows.map(tx=>{
+    if(view!=='beneficiary'||!id||tx.payer===id)return tx;
+    const own=tx.allocations.filter(a=>a.beneficiary===id);
+    const totalMinor=own.reduce((sum,a)=>sum+a.amountMinor,0);
+    return {...tx,allocations:own,totalMinor};
+  });
+  const availableRecordYears=recordedTransactionYears(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)));
   const needle=recordQuery.trim().toLocaleLowerCase();
-  const availableRecipients=[...new Set(rows.flatMap(tx=>tx.allocations.map(a=>a.beneficiary)).filter(value=>typeof value==='string'&&value.trim().length>0))].sort();
-  const visibleRows=rows.filter(tx=>(recordYear==='all'||tx.allocations.some(a=>a.assessmentYear===recordYear))&&
+  const availableRecipients=[...new Set(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.beneficiary)).filter(value=>typeof value==='string'&&value.trim().length>0))].sort();
+  const visibleRows=scopedRows.filter(tx=>(recordYear==='all'||tx.allocations.some(a=>a.assessmentYear===recordYear))&&
     (recordTag==='all'||(savedTags.status==='ready'&&tx.allocations.some(a=>allocationTag(a.beneficiary)===recordTag)))&&
     (recordBeneficiary==='all'||tx.allocations.some(a=>a.beneficiary===recordBeneficiary))&&
     (!needle||[tx.id,tx.transactionId,tx.payer,tx.state,tx.reviewStatus,...tx.allocations.flatMap(a=>{
@@ -333,7 +339,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       return [a.beneficiary,a.category,a.assessmentYear,person?.display_name??'',allocationTin(a.beneficiary)??'',
         person?beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label)??'':''];
     })].some(v=>String(v).toLocaleLowerCase().includes(needle))));
-  // Keep every SQL allocation and event in the existing detail modal after compacting table cells.
+  // Keep every authorized SQL allocation and event in the existing detail modal after compacting table cells.
   const lifecycleParts=(tx:SimulationTransaction)=>({
     events:tx.events.map(e=>({id:String(e.id),title:e.action.replaceAll('_',' '),
       occurredAt:e.occurredAt,source:'TaxPay SQL',note:e.note})),
@@ -496,16 +502,16 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
        <TaxPayTransactionGrid language={language} rows={visibleRows} getRowKey={tx=>tx.transactionId}
          ariaLabel={txt('Transactions','লেনদেন')} testId="signed-in-payment-activity-table"
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
-         cells={{
+          cells={{
            head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]} reference={tx.id}/>,
            date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{Number.isFinite(Date.parse(tx.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(tx.createdAt)):txt('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
-           for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>{const person=allocationPerson(beneficiary);return {name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)};})}/>,
+           for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>({name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)}))}/>,
            status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-xs text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,
-           amount:tx=><p className="whitespace-nowrap font-semibold">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0))}</p>
+           amount:tx=><p className="whitespace-nowrap font-semibold tabular-nums">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0))}</p>
          }}/>}
 
-      <TaxPayOfficeRegisterFooter shown={visibleRows.length} total={rows.length}
+      <TaxPayOfficeRegisterFooter shown={visibleRows.length} total={scopedRows.length}
         labels={{showing:txt('Showing','দেখানো হচ্ছে'),of:txt('of','মোট'),records:txt('records','রেকর্ড')}}/>
     </section>
     {selectedPayment&&<TaxPayModal
