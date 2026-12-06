@@ -247,7 +247,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       </section>
     </div>
     <section className={card} aria-labelledby="transactions-heading">
-      <div className="taxpay-table-toolbar"><div><h2 id="transactions-heading" className="text-base font-semibold">{tr('Payment & transaction records','পেমেন্ট ও লেনদেন রেকর্ড')}</h2><p className="mt-1 text-xs text-slate-500">{tr('Select a record to view its status','অবস্থা দেখতে একটি রেকর্ড নির্বাচন করুন')}</p></div>
+      <div className="taxpay-table-toolbar"><div><h2 id="transactions-heading" className="text-base font-semibold">{tr('Payment & transaction records','পেমেন্ট ও লেনদেন রেকর্ড')}</h2><p className="mt-1 text-sm text-taxpay-muted">{tr('Select a record to view its status','অবস্থা দেখতে একটি রেকর্ড নির্বাচন করুন')}</p></div>
         <label className="relative flex items-center"><Search className="absolute left-3 text-slate-400" size={17}/><input type="search" className="min-h-11 w-full rounded-lg border border-slate-200 py-2 pl-10 pr-3 text-sm sm:w-64" value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr('Search reference or type','রেফারেন্স বা খাত খুঁজুন')} aria-label={tr('Search transactions','লেনদেন খুঁজুন')}/></label></div>
       {records.length?<div className="mt-4">
         <TaxPayTransactionGrid language={language} rows={records.slice(0,10)} getRowKey={r=>r.id}
@@ -260,7 +260,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
             by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
             for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
             status:r=><p className="text-taxpay-muted">{r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? tr('Treasury status not verified','ট্রেজারির অবস্থা যাচাই হয়নি') : paymentStatusLabel(r.treasuryStatus,language,Boolean(r.isSimulatedDemo))}</p>,
-            amount:r=><p className="font-semibold whitespace-nowrap">৳ {fmt(r.totalAmount)}</p>
+            amount:r=><p className="font-semibold tabular-nums whitespace-nowrap">৳ {fmt(r.totalAmount)}</p>
           }}/>
       </div>:
       <div className="mt-4">{empty(tr('No matching transactions','মিল পাওয়া যায়নি'),tr('Try another assessment year or category.','অন্য করবর্ষ বা খাত নির্বাচন করুন।'))}</div>}

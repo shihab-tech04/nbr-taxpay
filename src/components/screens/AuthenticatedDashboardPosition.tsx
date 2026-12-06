@@ -139,7 +139,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
       </div>
       <div className="taxpay-table-viewport mt-3" role="region" aria-label={tr('Tax-year table scroll area','করবর্ষের তালিকা স্ক্রল')} tabIndex={0}>
         <TaxPayUnifiedTable className="taxpay-unified-table min-w-[660px] w-full text-left text-sm">
-          <thead className="bg-slate-50 text-taxpay-muted"><tr>
+          <thead><tr>
             {[tr('Tax year','করবর্ষ'),tr('Total tax','মোট আয়কর'),tr('Deducted / paid early','উৎসে কাটা বা অগ্রিম কর'),tr('Direct tax paid','সরাসরি পরিশোধিত কর'),tr('Still remaining','এখনও বাকি কর')].map((heading,index)=>
               <th key={heading} scope="col" className={'px-3 py-3 '+(index?'text-right':'')}>{heading}</th>)}
           </tr></thead>
@@ -174,7 +174,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
               <th scope="row" className="py-3 text-left font-normal text-taxpay-muted">{tr(item.en,item.bn)}</th>
               <td className="py-3 text-right font-semibold tabular-nums">{money([sample.tds,sample.ait,sample.direct][credits.indexOf(item)])}</td>
             </tr>)}</tbody>
-            <tfoot><tr><th scope="row" className="py-3 text-left font-semibold">{tr('Total already covered','মোট ইতোমধ্যে সমন্বিত কর')}</th><td className="py-3 text-right font-semibold">{money(sample.applied)}</td></tr></tfoot>
+            <tfoot><tr><th scope="row" className="py-3 text-left font-semibold">{tr('Total already covered','মোট ইতোমধ্যে সমন্বিত কর')}</th><td className="py-3 text-right font-semibold tabular-nums">{money(sample.applied)}</td></tr></tfoot>
           </TaxPayUnifiedTable>
           <p className="mt-3 text-sm text-taxpay-muted">{tr('Example only. No credit was applied to this account.','শুধু উদাহরণ। এই অ্যাকাউন্টে কোনো ক্রেডিট যোগ করা হয়নি।')}</p>
         </> : <div role="status" className="mt-4 flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-taxpay-border bg-slate-50 px-4 py-5 text-center">

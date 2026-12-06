@@ -407,14 +407,14 @@
 .taxpay-taxpayer-row__lookup-status{margin:0;font-size:14px;color:var(--color-taxpay-error)}
 /* Keep Add taxpayer attached to the searched taxpayer card, as for Travel Tax passengers. */
 .taxpay-taxpayer-row__confirm-add{display:grid;min-width:0;padding-top:12px;border-top:1px solid #e6ebf2}
-.taxpay-taxpayer-row__add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--color-taxpay-primary,#085587);border-radius:9px;background:var(--color-taxpay-primary,#085587);color:#fff;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.taxpay-taxpayer-row__add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--color-taxpay-primary,#2c5ead);border-radius:9px;background:var(--color-taxpay-primary,#2c5ead);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .taxpay-taxpayer-row__add:hover{filter:brightness(.94)}
-.taxpay-taxpayer-row__add:focus-visible,.taxpay-taxpayer-row__edit:focus-visible{outline:3px solid var(--color-taxpay-primary,#085587);outline-offset:2px}
-.taxpay-taxpayer-row__edit{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 9px;border:1px solid #c7d4e7;border-radius:8px;background:#fff;color:#085587;font:inherit;font-size:14px;cursor:pointer}
+.taxpay-taxpayer-row__add:focus-visible,.taxpay-taxpayer-row__edit:focus-visible{outline:3px solid var(--color-taxpay-primary,#2c5ead);outline-offset:2px}
+.taxpay-taxpayer-row__edit{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 9px;border:1px solid var(--color-taxpay-border,#e1e6ee);border-radius:8px;background:#fff;color:var(--color-taxpay-primary,#2c5ead);font:inherit;font-size:14px;cursor:pointer}
 .taxpay-taxpayer-row__summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
 .taxpay-taxpayer-row__summary>div{display:grid;gap:4px;min-width:0}
-.taxpay-taxpayer-row__summary dt{font-size:14px;color:#526681}
-.taxpay-taxpayer-row__summary dd{margin:0;font-size:14px;font-weight:650;color:#172b4d;overflow-wrap:anywhere}
+.taxpay-taxpayer-row__summary dt{font-size:14px;color:var(--color-taxpay-muted,#5f6b7a)}
+.taxpay-taxpayer-row__summary dd{margin:0;font-size:14px;font-weight:600;color:var(--color-taxpay-text,#172033);overflow-wrap:anywhere}
 @media(max-width:575px){.taxpay-taxpayer-row__summary{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.taxpay-taxpayer-row__tin-search{gap:6px}.taxpay-taxpayer-row__tin-search>.tin-lookup__search{padding-inline:10px}}
 
@@ -642,13 +642,13 @@
 .taxpay-taxpayer-row__fields:has(.taxpay-taxpayer-row__identity-card){grid-template-columns:minmax(0,1fr);gap:14px}
 .taxpay-taxpayer-row__identity-card{min-width:0;display:grid;gap:14px;padding:16px;border:1px solid #d7e2f0;
   border-radius:11px;background:#fff}
-.taxpay-taxpayer-row__identity-card h4{margin:0;color:#172b4d;font-size:15px;font-weight:650;line-height:1.5}
+.taxpay-taxpayer-row__identity-card h4{margin:0;color:var(--color-taxpay-text,#172033);font-size:16px;font-weight:600;line-height:1.5}
 .taxpay-taxpayer-row__identity-card .taxpay-taxpayer-row__summary{gap:12px 18px}
 .taxpay-taxpayer-row__identity-card .taxpay-taxpayer-row__confirm-add{margin-top:2px;padding-top:12px}
 .taxpay-taxpayer-row__identity-card .taxpay-taxpayer-row__add{margin:0;min-height:46px}
-.taxpay-taxpayer-list__add{background:#fff;border:1px solid var(--color-taxpay-primary,#085587);
-  color:var(--color-taxpay-primary,#085587);font-weight:650}
-.taxpay-taxpayer-list__add:hover{background:#edf4ff;border-color:var(--color-taxpay-primary,#085587)}
+.taxpay-taxpayer-list__add{background:#fff;border:1px solid var(--color-taxpay-primary,#2c5ead);
+  color:var(--color-taxpay-primary,#2c5ead);font-weight:600}
+.taxpay-taxpayer-list__add:hover{background:var(--color-taxpay-light,#eaf2ff);border-color:var(--color-taxpay-primary,#2c5ead)}
 /* Shared head composer: Pay Tax and Other Tax use the same editor/allocations.
    Only Return changes the permitted taxpayer/head cardinality. */
 .payment-unified-mode {

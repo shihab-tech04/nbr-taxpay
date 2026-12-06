@@ -10,12 +10,14 @@
  */
 .taxpay-citizen-shell {
   --taxpay-font-micro: var(--taxpay-type-micro);
+  --taxpay-font-meta: .875rem;
   --taxpay-font-body: var(--taxpay-type-body);
   --taxpay-font-subsection: var(--taxpay-type-h3);
   --taxpay-font-section: var(--taxpay-type-h2);
   --taxpay-font-page: var(--taxpay-type-h1);
   --taxpay-font-display: 2rem;
   font-size: var(--taxpay-font-body);
+  font-weight: 400;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -132,14 +134,14 @@
  * Keep official print/certificate documents and officer UI out of scope.
  * ========================================================================== */
 
-/* EN Poppins / BN Noto Sans Bengali in public AND authenticated citizen UX.
+/* EN Poppins / BN Noto Sans Bengali in public, payment-flow, AND authenticated citizen UX.
  * Historic Sobaike parity reset the signed-in workspace to Noto Sans. */
-.taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) {
+.taxpay-citizen-shell.taxpay-taxpayer-reference {
   --font-text: 'Poppins', 'Noto Sans Bengali', system-ui, sans-serif;
   --font-numeric: 'IBM Plex Mono', 'Noto Sans Bengali', monospace;
   font-family: var(--font-text);
 }
-.taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)[lang="bn"] {
+.taxpay-citizen-shell.taxpay-taxpayer-reference[lang="bn"] {
   --font-text: 'Noto Sans Bengali', 'Poppins', system-ui, sans-serif;
   font-family: var(--font-text);
 }

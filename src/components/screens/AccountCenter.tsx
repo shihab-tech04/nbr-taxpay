@@ -14,6 +14,7 @@ import {loadAuthenticatedRegistrationProfile} from '../../services/authenticated
 import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import { SessionPaymentNotifications } from './SessionPaymentNotifications';
 import {TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {MaskedProfileValue,sensitiveProfileKind} from '../ui/MaskedProfileValue';
 
 export type AccountPage = 'profile' | 'settings' | 'notifications';
@@ -485,7 +486,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                                 : <p className="break-all font-mono-plex text-sm text-taxpay-muted">{reference ?? '—'}</p>;
                             }},
                             {key:'recorded',header:language==='bn'?'রেকর্ডের তারিখ':'Recorded',renderCell:item=><time dateTime={item.created_at} className="text-sm text-taxpay-muted">{date(item.created_at)}</time>},
-                            {key:'status',header:language==='bn'?'অবস্থা':'Status',renderCell:item=><p className="font-semibold">{item.is_read?t.viewed:t.new}</p>}
+                            {key:'status',header:language==='bn'?'অবস্থা':'Status',renderCell:item=><span className={tableStatusBadgeClass(item.is_read?'VIEWED':'NEW')}>{item.is_read?t.viewed:t.new}</span>}
                           ]}/>
                       }
                     </section>}
@@ -506,7 +507,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                               <p>{item.assessment_year}</p>
                               <time dateTime={item.created_at} className="text-sm text-taxpay-muted">{date(item.created_at)}</time>
                             </div>},
-                            {key:'status',header:language==='bn'?'অবস্থা':'Status',renderCell:item=><p className="font-semibold">{!Number.isFinite(readAt)||Date.parse(item.created_at)>readAt?t.new:t.viewed}</p>}
+                            {key:'status',header:language==='bn'?'অবস্থা':'Status',renderCell:item=>{const isNew=!Number.isFinite(readAt)||Date.parse(item.created_at)>readAt;return <span className={tableStatusBadgeClass(isNew?'NEW':'VIEWED')}>{isNew?t.new:t.viewed}</span>;}}
                           ]}/>
                       }
                     </section>}
