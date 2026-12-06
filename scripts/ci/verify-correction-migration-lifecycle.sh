@@ -124,9 +124,10 @@ while IFS= read -r path; do
   cp "$root/$path" "$path"
 done < "$work/new-migrations"
 supabase migration up --help >/dev/null
-# Apply all prerequisites first, leaving SQL-26 and its following migration
-# unapplied so the exact fail-closed compatibility cases can run in isolation.
-supabase migration up --local
+# Apply every pending source migration, including newly integrated migrations
+# whose approved version predates this predecessor's latest installed version.
+# The inventory check still requires every source version to be installed.
+supabase migration up --local --include-all
 inventory
 cp "$root/supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql" supabase/migrations/
 cp "$root/supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql" supabase/migrations/
