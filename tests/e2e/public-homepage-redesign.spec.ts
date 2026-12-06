@@ -463,8 +463,16 @@ test('Slider 2 protects complete bilingual description lines and removes the All
       await expect(paymentCard.getByText(lang==='en'?'Yourself':'নিজের জন্য',{exact:true})).toBeVisible();
       await expect(paymentCard.getByText(lang==='en'?'Family':'পরিবার',{exact:true})).toBeVisible();
       // Check every actual text line against the frame and its solid fade edge.
+      if(!desktop){
+        await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
+      }
       for(let index=0;index<5;index++){
-        await slider.getByRole('button',{name:lang==='en'?'Go to slide '+(index+1):'স্লাইড '+(index+1),exact:true}).click();
+        if(desktop){
+          await slider.getByRole('button',{name:lang==='en'?'Go to slide '+(index+1):'স্লাইড '+(index+1),exact:true}).click();
+        } else if(index>0){
+          await frame.focus();
+          await page.keyboard.press('ArrowRight');
+        }
         await expect(frame).toHaveAttribute('data-active-slide',String(index));
         const result=await body.evaluate(p=>{
           const frame=p.closest('.home2-slider2__frame') as HTMLElement;
