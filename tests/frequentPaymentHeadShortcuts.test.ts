@@ -46,11 +46,15 @@ test('Group 23 OtherTaxBatchComposer provides loading state, retry on unavailabl
 test('frequent-head label has one 22-grapheme budget and preserves the original text and Bengali clusters',()=>{
   const english='Advance tax on cigarette manufacturer';
   assert.equal(frequentHeadDisplayLabel('Advance tax','en'),'Advance tax');
+  assert.equal(frequentHeadDisplayLabel('x'.repeat(21),'en'),'x'.repeat(21));
   assert.equal(frequentHeadDisplayLabel('x'.repeat(22),'en'),'x'.repeat(22));
+  assert.equal(frequentHeadDisplayLabel('x'.repeat(23),'en'),'x'.repeat(21)+'…');
   assert.equal(frequentHeadDisplayLabel(english,'en'),english.slice(0,21)+'…');
   const bengali='কর্মসংস্থান'.repeat(8);
   const segments=Array.from(new Intl.Segmenter('bn-BD',{granularity:'grapheme'}).segment(bengali),item=>item.segment);
-  const truncated=frequentHeadDisplayLabel(bengali,'bn');
+  assert.equal(frequentHeadDisplayLabel(segments.slice(0,21).join(''),'bn'),segments.slice(0,21).join(''));
+  assert.equal(frequentHeadDisplayLabel(segments.slice(0,22).join(''),'bn'),segments.slice(0,22).join(''));
+  const truncated=frequentHeadDisplayLabel(segments.slice(0,23).join(''),'bn');
   assert.equal(truncated,segments.slice(0,FREQUENT_HEAD_LABEL_LIMIT-1).join('')+'…');
   assert.equal(Array.from(new Intl.Segmenter('bn-BD',{granularity:'grapheme'}).segment(truncated)).length,FREQUENT_HEAD_LABEL_LIMIT);
 });

@@ -1,5 +1,6 @@
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
+import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('taxpayer dashboard uses compact labels, no backend essays and no invented tax balance',async({page},info)=>{
   test.skip(info.project.name!=='mobile-375','Run full copy journey on one mobile viewport');
@@ -96,17 +97,19 @@ test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });
 
 test('portaled SearchableSelect options, ledger filters and legal tooltips maintain >= 14px readability',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Verify typography contract on desktop');
-  await page.goto('/?action=home-2&lang=en');
-  await page.locator('[data-benefit="payments"]').click();
-  const payDialog=page.getByRole('dialog',{name:'Pay Tax'});
-  await payDialog.getByRole('button',{name:'Walk-in Payment'}).click();
-  await payDialog.getByTestId('unified-tin-input').fill('222222222222');
-  await payDialog.getByRole('button',{name:'Search taxpayer TIN'}).click();
-  await payDialog.getByRole('button',{name:'Add taxpayer'}).click();
-  await payDialog.getByRole('button',{name:'Continue to Payment Head'}).click();
-  const returnGroup=payDialog.getByTestId('unified-v5-return-group');
-  await returnGroup.locator('summary').click();
-  await returnGroup.getByTestId('payment-head-law-info').first().click();
+  // Follow the already accepted public walk-in entry, then expand the
+  // actual payment-head catalogue. The legacy guest alias is not that step.
+  await page.goto('/?action=landing&lang=en');
+  const paymentDialog=await openLegacyTaxServiceChoice(page);
+  await enterTaxPayService(paymentDialog,'OTHER_TAX_PAYMENT','SELF');
+  await paymentDialog.locator('#guest-tin').fill('123456789012');
+  await paymentDialog.locator('#guest-phone').fill('01712345678');
+  await paymentDialog.getByRole('button',{name:'Continue to purpose & amount'}).click();
+  const batch=paymentDialog.getByTestId('other-tax-batch');
+  await batch.locator('[data-head-group="Advance Tax"] summary').click();
+  const lawTrigger=batch.locator('[data-head-row="122"]').getByTestId('payment-head-law-info');
+  await expect(lawTrigger).toBeVisible();
+  await lawTrigger.click();
   const lawTooltip=page.getByTestId('payment-head-law-tooltip');
   await expect(lawTooltip).toBeVisible();
   expect(await lawTooltip.evaluate(el=>parseFloat(window.getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
@@ -118,16 +121,18 @@ test('portaled SearchableSelect options, ledger filters and legal tooltips maint
   await page.getByTestId('other-tax-chooser').getByRole('button',{name:/Gift Tax/i}).click();
   const giftDialog=page.getByRole('dialog',{name:/Gift Tax/i});
   await expect(giftDialog).toBeVisible();
-  const donor=giftDialog.getByTestId('gift-donor-section');
-  await donor.locator('#gift-donor-tin').fill('111111111111');
-  await donor.getByRole('button',{name:/Search Donor/i}).click();
-  await donor.getByRole('button',{name:'Add Donor'}).click();
-  const donee=giftDialog.getByTestId('gift-donee-section');
-  await donee.locator('#gift-donee-tin').fill('222222222222');
-  await donee.getByRole('button',{name:/Search Donee/i}).click();
-  await donee.locator('#gift-donee-relationship').click();
-  const portalPopup=page.locator('[data-searchable-popup-id]');
+  // Classification is now automatic; exercise the existing portaled
+  // relationship select after a genuine donor/donee lookup instead.
+  await giftDialog.locator('#gift-donor-tin').fill('111111111111');
+  await giftDialog.getByRole('button',{name:/Search donor information/i}).click();
+  await giftDialog.getByTestId('gift-donor-result').getByRole('button',{name:/Add donor/i}).click();
+  await giftDialog.locator('#gift-donee-tin').fill('333333333333');
+  await giftDialog.getByRole('button',{name:/Search donee information/i}).click();
+  await expect(giftDialog.getByTestId('gift-donee-result')).toContainText('Company');
+  await giftDialog.locator('#gift-donee-relationship').click();
+  const portalPopup=page.locator('[data-searchable-popup-id="gift-donee-relationship"]');
   await expect(portalPopup).toBeVisible();
+  await expect(portalPopup.getByRole('option').first()).toBeVisible();
   const minPortalFont=await portalPopup.locator('li').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
   expect(minPortalFont).toBeGreaterThanOrEqual(14);
 
@@ -135,6 +140,7 @@ test('portaled SearchableSelect options, ledger filters and legal tooltips maint
   const ledger=page.getByTestId('event-tax-ledger');
   await expect(ledger).toBeVisible();
   await expect(ledger.locator('table thead th')).toHaveCount(6);
+  await expect(ledger.locator('.taxpay-table-tabs button').first()).toBeVisible();
   const filterTabFont=await ledger.locator('.taxpay-table-tabs button').evaluateAll(nodes=>Math.min(...nodes.map(n=>parseFloat(window.getComputedStyle(n).fontSize))));
   expect(filterTabFont).toBeGreaterThanOrEqual(14);
 });
