@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, CheckCheck, CircleUserRound, LogOut, RefreshCcw, Settings2, ShieldAlert } from 'lucide-react';
+import { Bell, CheckCheck, CircleUserRound, LogOut, RefreshCcw, Search, Settings2, ShieldAlert } from 'lucide-react';
 import { supabase, backendConfigured } from '../../services/supabaseClient';
 import {claimPendingOfficeCorrections} from '../../services/officeCorrectionClaim';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
@@ -13,7 +13,7 @@ import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrati
 import {loadAuthenticatedRegistrationProfile} from '../../services/authenticatedRegistrationProfile';
 import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import { SessionPaymentNotifications } from './SessionPaymentNotifications';
-import {TaxPayDataGrid,TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {MaskedProfileValue,sensitiveProfileKind} from '../ui/MaskedProfileValue';
 
@@ -433,36 +433,47 @@ export function AccountCenter({ page }: { page: AccountPage }) {
               </form>
             )}
             {page === 'notifications' && (
-              <section className="taxpayer-account-panel">
-                <h2>{t.notificationsTitle}</h2>
-                <p>{t.noticesInfo}</p>
-                {!allowed ? <p role="status">{t.off}</p> : loadState === 'loading' || (loadState === 'ready' && noticeSnapshot?.ownerUid !== user.id) ? <p role="status">{t.load}</p>
-                  : loadState === 'error' ? <div><p role="alert">{t.loadError}</p>
-                      <button type="button" onClick={()=>setRevision(n=>n+1)}>{t.retry} <RefreshCcw size={16} aria-hidden /></button></div>
-                  : loadState === 'ready' && (notices.length || reviewNotices.length) ? <div className="space-y-4" data-testid="authenticated-notification-registers">
-                    <TaxPayTableControls className="taxpay-record-page-filters">
-                      <label className="taxpayer-transaction-filter">
-                        <span>{language==='bn'?'বিজ্ঞপ্তি খুঁজুন':'Search account notifications'}</span>
-                        <input type="search" className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-base"
-                          aria-label={language==='bn'?'বিজ্ঞপ্তি খুঁজুন':'Search account notifications'}
-                          placeholder={language==='bn'?'রেফারেন্স, খাত বা অবস্থা':'Search reference, category or status'}
-                          value={notificationSearch} onChange={event=>setNotificationSearch(event.target.value)}/>
-                      </label>
-                      {notificationSearch&&<button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                        onClick={()=>setNotificationSearch('')}>{language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}</button>}
-                    </TaxPayTableControls>
-                    <div className="taxpay-table-toolbar">
-                      <TaxPayTableCounter label={language==='bn'?'রেকর্ড':'Records'}
-                        shown={filteredReviewNotices.length+filteredDraftNotices.length}
-                        total={reviewNotices.length+notices.length}/>
-                      <button type="button" className="taxpayer-account-secondary" disabled={busy}
-                        onClick={markViewed}><CheckCheck size={17} aria-hidden />{t.markRead}</button>
-                    </div>
+              <section className="taxpayer-account-panel taxpay-office-register-frame">
+                {!allowed ? <div className="p-4 sm:p-6"><h2>{t.notificationsTitle}</h2><p>{t.noticesInfo}</p><p role="status">{t.off}</p></div>
+                  : loadState === 'loading' || (loadState === 'ready' && noticeSnapshot?.ownerUid !== user.id) ? <div className="p-4 sm:p-6"><h2>{t.notificationsTitle}</h2><p>{t.noticesInfo}</p><p role="status">{t.load}</p></div>
+                  : loadState === 'error' ? <div className="p-4 sm:p-6"><h2>{t.notificationsTitle}</h2><p>{t.noticesInfo}</p><div><p role="alert">{t.loadError}</p>
+                      <button type="button" onClick={()=>setRevision(n=>n+1)}>{t.retry} <RefreshCcw size={16} aria-hidden /></button></div></div>
+                  : loadState === 'ready' && (notices.length || reviewNotices.length) ? <div data-testid="authenticated-notification-registers">
+                    <header className="taxpay-office-register__toolbar" data-testid="taxpay-office-register-toolbar">
+                      <div className="taxpay-office-register__identity">
+                        <div>
+                          <h2 className="taxpay-office-register__title">{t.notificationsTitle}</h2>
+                          <p className="taxpay-office-register__description">{t.noticesInfo}</p>
+                        </div>
+                        <span className="taxpay-office-register__count" role="status" aria-live="polite">
+                          {filteredReviewNotices.length+filteredDraftNotices.length}
+                          {(reviewNotices.length+notices.length)!==(filteredReviewNotices.length+filteredDraftNotices.length)?' / '+(reviewNotices.length+notices.length):''} {language==='bn'?'রেকর্ড':'Records'}
+                        </span>
+                      </div>
+                      <div className="taxpay-office-register__actions">
+                        <label className="taxpay-office-register__search" title={language==='bn'?'বিজ্ঞপ্তি খুঁজুন':'Search account notifications'}>
+                          <span className="taxpay-office-register__search-label">{language==='bn'?'বিজ্ঞপ্তি খুঁজুন':'Search account notifications'}</span>
+                          <span className="taxpay-record-toolbar__search" title={language==='bn'?'রেফারেন্স, খাত বা অবস্থা':'Search reference, category or status'}>
+                            <Search size={16} aria-hidden="true"/>
+                            <input type="search" value={notificationSearch} onChange={event=>setNotificationSearch(event.target.value)}
+                              aria-label={language==='bn'?'বিজ্ঞপ্তি খুঁজুন':'Search account notifications'}
+                              title={language==='bn'?'রেফারেন্স, খাত বা অবস্থা':'Search reference, category or status'}
+                              placeholder={language==='bn'?'রেফারেন্স, খাত বা অবস্থা':'Search reference, category or status'}/>
+                          </span>
+                        </label>
+                        <button type="button" className="taxpayer-account-secondary" disabled={busy}
+                          onClick={markViewed}><CheckCheck size={17} aria-hidden />{t.markRead}</button>
+                      </div>
+                    </header>
+                    <TaxPayActiveFilterChips language={language}
+                      clearLabel={language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}
+                      onClear={()=>setNotificationSearch('')}
+                      filters={notificationSearch.trim()?[{key:'search',label:(language==='bn'?'অনুসন্ধান: ':'Search: ')+notificationSearch.trim(),onRemove:()=>setNotificationSearch('')}]:[]}/>
                     {reviewNotices.length>0&&<section className="space-y-3" aria-label={t.reviewTitle}>
-                      <h3>{t.reviewTitle}</h3>
+                      <h3 className="px-4 pt-4 text-base font-semibold text-taxpay-text">{t.reviewTitle}</h3>
                       {filteredReviewNotices.length===0?
                         <TaxPayTableState>{language==='bn'?'এই অনুসন্ধানে কোনো পর্যালোচনার বিজ্ঞপ্তি নেই।':'No review updates match your search.'}</TaxPayTableState>:
-                        <TaxPayDataGrid variant="tabular" rows={filteredReviewNotices} getRowKey={item=>item.id}
+                        <TaxPayDataGrid variant="tabular" language={language} rows={filteredReviewNotices} getRowKey={item=>item.id}
                           ariaLabel={t.reviewTitle} testId="authenticated-review-notification-register" mobileTestId="authenticated-review-notification-cards"
                           columns={[
                             {key:'update',header:language==='bn'?'হালনাগাদ':'Update',renderCell:item=><p className="font-semibold">{({
@@ -491,10 +502,10 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                       }
                     </section>}
                     {notices.length>0&&<section className="space-y-3" aria-label={language==='bn'?'সংরক্ষিত খসড়া':'Saved drafts'}>
-                      <h3>{language==='bn'?'সংরক্ষিত খসড়া':'Saved drafts'}</h3>
+                      <h3 className="px-4 pt-4 text-base font-semibold text-taxpay-text">{language==='bn'?'সংরক্ষিত খসড়া':'Saved drafts'}</h3>
                       {filteredDraftNotices.length===0?
                         <TaxPayTableState>{language==='bn'?'এই অনুসন্ধানে কোনো খসড়া নেই।':'No saved drafts match your search.'}</TaxPayTableState>:
-                        <TaxPayDataGrid variant="tabular" rows={filteredDraftNotices} getRowKey={item=>item.id}
+                        <TaxPayDataGrid variant="tabular" language={language} rows={filteredDraftNotices} getRowKey={item=>item.id}
                           ariaLabel={language==='bn'?'সংরক্ষিত খসড়া':'Saved drafts'}
                           testId="authenticated-draft-notification-register" mobileTestId="authenticated-draft-notification-cards"
                           columns={[
@@ -513,7 +524,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                     </section>}
                     {filteredReviewNotices.length===0&&filteredDraftNotices.length===0&&
                       <TaxPayTableState>{language==='bn'?'মিল পাওয়া যায়নি। অন্য শব্দ ব্যবহার করুন।':'No matching notifications. Try another search.'}</TaxPayTableState>}
-                  </div> : <p role="status">{t.noNotices}</p>}
+                  </div> : <div className="p-4 sm:p-6"><h2>{t.notificationsTitle}</h2><p>{t.noticesInfo}</p><p role="status">{t.noNotices}</p></div>}
               </section>
             )}
             {page === 'notifications' && <SessionPaymentNotifications language={language} />}

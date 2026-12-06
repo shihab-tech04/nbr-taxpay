@@ -21,6 +21,28 @@
 .taxpay-citizen-shell .taxpayer-tin-lookup__field-heading > label {
   font-weight: var(--taxpay-form-label-weight);
 }
+/* Shared citizen form control state consistency (hover, focus-visible, read-only, invalid, disabled, busy). */
+.taxpay-citizen-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.taxpay-citizen-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):hover:not(:disabled):not([readonly]) {
+  border-color: #b7c4d6;
+}
+.taxpay-citizen-shell :is(input:not([type="checkbox"]):not([type="radio"]), textarea)[readonly] {
+  background-color: #f7f9fc;
+  color: var(--color-taxpay-muted, #5f6b7a);
+}
+.taxpay-citizen-shell :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--color-taxpay-error, #b91c1c);
+}
+.taxpay-citizen-shell :is(input, select, textarea)[aria-invalid="true"]:focus-visible {
+  outline: 2px solid var(--color-taxpay-error, #b91c1c);
+  outline-offset: 2px;
+}
+.taxpay-citizen-shell button[aria-busy="true"] {
+  cursor: wait;
+  opacity: 0.75;
+}
 
 /* Incremental Travel Tax: passport search and lookup remain on one row. */
 .taxpay-citizen-shell .travel-flow__passenger-tab {

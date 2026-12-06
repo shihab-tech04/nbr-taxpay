@@ -173,7 +173,7 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
           </div>
         </div>
         </TaxPayOfficeRegisterFilters>
-        <TaxPayActiveFilterChips clearLabel={label('Clear all','সব ফিল্টার মুছুন')}
+        <TaxPayActiveFilterChips language={language} clearLabel={label('Clear all','সব ফিল্টার মুছুন')}
         onClear={()=>{setQuery('');setYear('ALL');setCategory('ALL');}}
         filters={[
           ...(query.trim()?[{key:'search',label:label('Search: ','অনুসন্ধান: ')+query.trim(),onRemove:()=>setQuery('')}]:[]),

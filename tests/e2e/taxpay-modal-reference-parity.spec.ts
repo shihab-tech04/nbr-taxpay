@@ -81,6 +81,9 @@ test('both login entry points use the identical reusable login modal variant', a
   const standalone = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(standalone).toHaveAttribute('data-public-service', 'login');
   await expect(standalone).toHaveClass(/taxpayer-login-modal/);
+  await standalone.evaluate(async dialog => {
+    await Promise.all(dialog.getAnimations().map(animation => animation.finished));
+  });
   const width = await standalone.evaluate(el => getComputedStyle(el).width);
   const padding = await standalone.locator('.taxpay-modal__body').evaluate(el => getComputedStyle(el).padding);
   const standaloneFooter = await standalone.locator('.taxpayer-login-actions').evaluate(el => ({
@@ -110,6 +113,9 @@ test('both login entry points use the identical reusable login modal variant', a
   await expect(embedded).toHaveClass(/taxpayer-login-modal/);
   await expect(embedded.locator('.taxpay-modal__back')).toBeVisible();
   await expect(embedded.locator('.taxpay-modal__footer').getByRole('button', { name: 'Login' })).toBeDisabled();
+  await embedded.evaluate(async dialog => {
+    await Promise.all(dialog.getAnimations().map(animation => animation.finished));
+  });
   await expect.poll(() => embedded.evaluate(el => getComputedStyle(el).width)).toBe(width);
   expect(await embedded.locator('.taxpay-modal__body').evaluate(el => getComputedStyle(el).padding)).toBe(padding);
   await expect(embedded.locator('.taxpayer-login-actions')).toHaveCount(1);
