@@ -2,8 +2,14 @@ import {expect,test} from '@playwright/test';
 import {spawn,type ChildProcess} from 'node:child_process';
 import {createServer,type AddressInfo} from 'node:net';
 import {resolve} from 'node:path';
+import {readFileSync} from 'node:fs';
 import {chooseBeneficiaryOption} from './beneficiarySearchableSelect';
 
+const viteVersion=JSON.parse(readFileSync(resolve(process.cwd(),'node_modules/vite/package.json'),'utf8')).version as string;
+const viteVersionParts=viteVersion.split('.').map(Number);
+const viteMajor=viteVersionParts[0]??0;
+const viteMinor=viteVersionParts[1]??0;
+const viteSupportsBypassLock=viteMajor>8||(viteMajor===8&&viteMinor>=4);
 test.use({storageState:{cookies:[],origins:[]}});
 
 const changedMessage={
@@ -35,8 +41,9 @@ test.beforeAll(async()=>{
     portProbe.close(error=>error?reject(error):resolve());
   });
   ownerTestBaseUrl=`http://127.0.0.1:${ownerTestPort}`;
-  ownerTestVite=spawn(process.execPath,[resolve(process.cwd(),'node_modules/vite/bin/vite.js'),
-    '--host','127.0.0.1','--port',String(ownerTestPort),'--strictPort','--bypass-lock'],{
+  const viteArgs=['--host','127.0.0.1','--port',String(ownerTestPort),'--strictPort'];
+  if(viteSupportsBypassLock) viteArgs.push('--bypass-lock');
+  ownerTestVite=spawn(process.execPath,[resolve(process.cwd(),'node_modules/vite/bin/vite.js'),...viteArgs],{
     env:{...process.env,VITE_SUPABASE_DISABLED:'false',VITE_SUPABASE_URL:supabaseUrl,
       VITE_SUPABASE_PUBLISHABLE_KEY:publishableKey},
     stdio:['ignore','pipe','pipe'],
