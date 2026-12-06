@@ -114,13 +114,12 @@ psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectAcceptan
 psql -X -v ON_ERROR_STOP=1 -v g02_replay_fixture=1 -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
 test "$(psql -X -Atqc 'SELECT count(*)>0 FROM public.taxpay_correction_inquiries')" = t
 fingerprint > "$work/before.data"
+g04_transition=20261205130000_taxpay_correction_attribution_read_model.sql
 while IFS= read -r path; do
   test -f "$root/$path"
-  case "$path" in
-    */20261205130000_taxpay_correction_attribution_read_model.sql|*/20261205132500_taxpay_correction_assessment_year_consistency.sql)
-      continue
-      ;;
-  esac
+  # Keep the upgrade fixture immediately before G04, even as later migrations
+  # enter the candidate. Installing one first would make G04 out of order.
+  [[ "${path##*/}" < "$g04_transition" ]] || continue
   cp "$root/$path" "$path"
 done < "$work/new-migrations"
 supabase migration up --help >/dev/null
@@ -129,8 +128,10 @@ supabase migration up --help >/dev/null
 # The inventory check still requires every source version to be installed.
 supabase migration up --local --include-all
 inventory
-cp "$root/supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql" supabase/migrations/
-cp "$root/supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql" supabase/migrations/
+while IFS= read -r path; do
+  [[ "${path##*/}" < "$g04_transition" ]] && continue
+  cp "$root/$path" "$path"
+done < "$work/new-migrations"
 
 g04_history_sig='public.taxpay_demo_story1_history_page(text,text,timestamptz,uuid,integer)'
 g04_history_original="$work/g04-history-original.sql"
@@ -220,7 +221,7 @@ assert_g04_guard_rejects duplicate_crlf DUPLICATE_CRLF_BASELINE
 make_g04_history_fixture crlf
 snapshot_g04_routes "$work/g04-crlf-before.json"
 # Exercise the actual migration and inspect its result in an isolated transaction.
-g04_migration=supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql
+g04_migration="supabase/migrations/$g04_transition"
 test "$(tail -n 1 "$g04_migration")" = 'COMMIT;'
 {
   sed '$d' "$g04_migration"
