@@ -8,6 +8,8 @@ import withholdingTaxIllustration from '../../assets/taxpay-hero-withholding-v9.
 import travelTaxIllustration from '../../assets/taxpay-hero-travel-v9.webp';
 import { supabase } from '../../services/supabaseClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
+import { createCmsSnapshot } from '../../services/cmsSnapshot';
+import { latestCmsPublication, subscribeToCmsPublications } from '../../services/cmsPublicationNotices';
 
 const AUTOPLAY_INTERVAL_MS = 8_000;
 const SWIPE_THRESHOLD_PX = 45;
@@ -207,22 +209,7 @@ async function fetchPublishedBanners(): Promise<BannerSlide[]> {
   });
 }
 
-// One document-level snapshot, including an empty successful publication.
-// A failed initial attempt may only be retried by the explicit Retry action.
-let initialBannerAttempted = false;
-let bannerSnapshot: BannerSlide[] | undefined;
-let bannerRead: Promise<BannerSlide[]> | undefined;
-function readPublishedBanners(explicit: boolean): Promise<BannerSlide[]> {
-  if (bannerRead) return bannerRead;
-  if (!explicit && bannerSnapshot) return Promise.resolve(bannerSnapshot);
-  if (!explicit && initialBannerAttempted) return Promise.reject(new Error('Initial banner read already attempted'));
-  initialBannerAttempted = true;
-  if (!brandingReadsAllowed()) return Promise.reject(new Error('Branding temporarily unavailable'));
-  const task = fetchPublishedBanners().then(rows => { bannerSnapshot = rows; return rows; });
-  bannerRead = task;
-  void task.then(() => { if (bannerRead === task) bannerRead = undefined; }, () => { if (bannerRead === task) bannerRead = undefined; });
-  return task;
-}
+const publishedBanners = createCmsSnapshot(fetchPublishedBanners, brandingReadsAllowed);
 
 
 /** Slider 2 shares the published banner contract and controller. When a legacy
@@ -284,31 +271,33 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
 
   useEffect(() => {
     let active = true;
-    void readPublishedBanners(retryNonce > 0).then(next => {
-        if (!active) return;
-        const signature = JSON.stringify(next);
-        if (signature !== lastPublishedSignature.current) {
-          const firstPublication = lastPublishedSignature.current === null;
-          lastPublishedSignature.current = signature;
-          const keepId = activeBannerId.current;
-          setSlides(next);
-          setActiveIndex(index => {
-            // The bundled intro is a loading fallback, not a published order.
-            // On a cold visit at slide zero, honor the actual first SQL row.
-            if (firstPublication && index === 0) return 0;
-            const retained = next.findIndex(slide => slide.id === keepId);
-            return retained >= 0 ? retained : Math.min(index, Math.max(0, next.length - 1));
-          });
-        }
-        setBannerStatus(next.length ? 'ready' : 'unavailable');
-      }).catch(() => {
-        if (!active) return;
-        noteBrandingResponse(undefined, true);
-        // Never replace the latest known published artwork with an empty error
-        // panel due to temporary service failure. Healthy SQL can still unpublish.
-        setBannerStatus('ready');
-      });
-    return () => { active = false; };
+    const showPublication = (next: BannerSlide[]) => {
+      if (!active) return;
+      const signature = JSON.stringify(next);
+      if (signature !== lastPublishedSignature.current) {
+        const firstPublication = lastPublishedSignature.current === null;
+        lastPublishedSignature.current = signature;
+        const keepId = activeBannerId.current;
+        setSlides(next);
+        setActiveIndex(index => {
+          // Honor the first SQL row on a cold visit, then retain the active slide by ID.
+          if (firstPublication && index === 0) return 0;
+          const retained = next.findIndex(slide => slide.id === keepId);
+          return retained >= 0 ? retained : Math.min(index, Math.max(0, next.length - 1));
+        });
+      }
+      setBannerStatus(next.length ? 'ready' : 'unavailable');
+    };
+    const stopSnapshot = publishedBanners.subscribe(showPublication);
+    const stopNotices = subscribeToCmsPublications('banner', publishedBanners.invalidate);
+    publishedBanners.invalidate(latestCmsPublication('banner'));
+    void publishedBanners.read(retryNonce > 0).then(showPublication).catch(() => {
+      if (!active) return;
+      noteBrandingResponse(undefined, true);
+      // Retain the latest verified artwork during a service failure.
+      setBannerStatus('ready');
+    });
+    return () => { active = false; stopNotices(); stopSnapshot(); };
   }, [retryNonce]);
 
   useEffect(() => {
