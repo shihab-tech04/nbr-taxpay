@@ -1,6 +1,7 @@
 import {matchesReceivedPaymentRegisterStatus,receivedPaymentRegisterStatusOptions,type ReceivedPaymentRegisterStatusFilter} from '../../services/receivedPaymentRegisterStatus';
 import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState,listDisconnectedRecipientCases} from '../../services/disconnectedRecipientNotices';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
 import React,{useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -311,8 +312,8 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
               date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{receivedPaymentNoticePresentation(row,language).dateTime}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
               by:row=><TransactionPartyCell language={language} parties={row.payerName?[{name:row.payerName}]:[]}/>,
               for:row=><TransactionPartyCell language={language} parties={[{name:boundProfile&&row.recipientTin===boundProfile.tin?(bn?boundProfile.nameBn:boundProfile.nameEn):receivedPaymentAccountLabel(language),tin:row.recipientTin}]}/>,
-              status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className="inline-flex max-w-full rounded-full border border-taxpay-border px-2.5 py-1 text-sm font-medium text-taxpay-text" data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-sm text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,
-              amount:row=><p className="font-semibold whitespace-nowrap">{receivedPaymentNoticePresentation(row,language).amount}</p>
+              status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className={tableStatusBadgeClass(correctionFor(row)?'PENDING':row.paymentStatus)} data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-sm text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,
+              amount:row=><p className="font-semibold tabular-nums whitespace-nowrap">{receivedPaymentNoticePresentation(row,language).amount}</p>
             }}/>}
 
     {current.status==='ready'&&<TaxPayTablePagination page={currentPage} perPage={perPage} total={filtered.length}

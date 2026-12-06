@@ -12,14 +12,14 @@
 .taxpayer-login-input-wrap input {
   width: 100%;
   min-height: 60px;
-  border: 1px solid #bdc6d1;
+  border: 1px solid var(--color-taxpay-border, #e1e6ee);
   border-radius: 12px;
-  background: white;
+  background: var(--color-taxpay-surface, #ffffff);
   padding: 12px 18px 12px 42px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-taxpay-text);
 }
-.taxpayer-login-input-wrap input::placeholder { color: #7d8797; }
+.taxpayer-login-input-wrap input::placeholder { color: var(--color-taxpay-muted, #5f6b7a); }
 .taxpayer-login-password-wrap input { padding-right: 55px; }
 .taxpayer-login-password-toggle {
   position: absolute;
@@ -44,7 +44,7 @@
   column-gap: 12px;
   row-gap: 8px;
   padding: 16px 0 30px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .taxpayer-login-recovery-row button {
   border: 0;
@@ -57,30 +57,30 @@
 .taxpayer-login-email-entry { margin: .5rem 0 1rem; text-align: center; }
 .taxpayer-login-email-entry button {
   min-height: 44px; padding: .55rem .8rem; border: 0; background: transparent;
-  color: var(--color-taxpay-primary); font: inherit; font-weight: 650;
+  color: var(--color-taxpay-primary); font: inherit; font-weight: 600;
 }
 .taxpayer-login-email-entry button:hover { text-decoration: underline; }
 .taxpayer-login-email-entry button:focus-visible {
-  outline: 3px solid var(--color-taxpay-primary); outline-offset: 2px; border-radius: 4px;
+  outline: 2px solid var(--color-taxpay-primary); outline-offset: 2px; border-radius: 4px;
 }
 .taxpayer-login-recovery {
   padding: 12px 14px;
   margin: -16px 0 22px;
   color: var(--color-taxpay-text);
-  background: #eef4fc;
-  border: 1px solid #cfdef3;
+  background: var(--color-taxpay-light, #eaf2ff);
+  border: 1px solid var(--color-taxpay-border, #e1e6ee);
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .taxpayer-login-input-wrap input:focus-visible,
 .taxpayer-login-password-toggle:focus-visible,
 .taxpayer-login-recovery-row button:focus-visible,
 .tax-service-choice__continue:focus-visible {
-  outline: 3px solid #97baf0;
+  outline: 2px solid var(--color-taxpay-primary, #2c5ead);
   outline-offset: 2px;
 }
 .taxpayer-login-input-wrap input[aria-invalid="true"] { border-color: var(--color-taxpay-error); }
-.taxpayer-login-error { margin: -12px 0 14px; font-size: 13px; color: var(--color-taxpay-error); }
+.taxpayer-login-error { margin: -12px 0 14px; font-size: 14px; color: var(--color-taxpay-error); }
 
 /* Account access inside the Pay Tax journey shares the parent's single modal shell.
    Reuse all login-field styles without drawing a nested card or backdrop. */
@@ -178,17 +178,17 @@
   font-size: 14px;
 }
 .taxpayer-login-suggestions [role="option"] span + span {
-  color: #596579;
-  font-size: 13px;
+  color: var(--color-taxpay-muted, #5f6b7a);
+  font-size: 14px;
   text-align: right;
 }
 .taxpayer-login-suggestions [role="option"]:hover,
 .taxpayer-login-suggestion--active {
-  background: #edf4fc;
+  background: var(--color-taxpay-light, #eaf2ff);
 }
 .taxpayer-login-suggestions__empty {
   padding: 12px;
-  color: #596579;
+  color: var(--color-taxpay-muted, #5f6b7a);
   font-size: 14px;
 }
 @media (max-width: 375px) {

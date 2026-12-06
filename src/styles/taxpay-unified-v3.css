@@ -106,21 +106,21 @@
   border:1px solid #b8c8d7;
   border-radius:9px;
   background:#fff;
-  color:#264761;
-  font-size:13px;
-  font-weight:650;
+  color:var(--color-taxpay-dark,#1e4484);
+  font-size:14px;
+  font-weight:600;
   cursor:pointer;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__add:hover:not(:disabled) {
-  background:#f3f7fa;border-color:#8ca4b9;
+  background:var(--color-taxpay-light,#eaf2ff);border-color:var(--color-taxpay-primary,#2c5ead);
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__add:focus-visible {
-  outline:2px solid #085587;outline-offset:2px;
+  outline:2px solid var(--color-taxpay-primary,#2c5ead);outline-offset:2px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__add:disabled {
   opacity:.55;cursor:not-allowed;background:#f5f6f8;
 }
-.payment-flow-embedded--unified .unified-taxpayer-workspace__error {margin:10px 0;color:#ad4539;font-size:12px}
+.payment-flow-embedded--unified .unified-taxpayer-workspace__error {margin:10px 0;color:#b91c1c;font-size:14px}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__rail-title {
   margin:0;
   min-height:52px;
@@ -130,8 +130,8 @@
   gap:10px;
   border-bottom:1px solid #dbe3ef;
   background:#fafbfc;
-  color:#22354d;
-  font-weight:750;
+  color:var(--color-taxpay-text,#172033);
+  font-weight:700;
   font-size:14px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__rail-title span {
@@ -504,7 +504,7 @@
   background:#f8fafb;
 }
 .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 [data-head-row] input[type="checkbox"] {
-  accent-color:#085587;
+  accent-color:var(--color-taxpay-primary,#2c5ead);
 }
 .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 .other-tax-year-allocation {
   background:#fff;box-shadow:none;

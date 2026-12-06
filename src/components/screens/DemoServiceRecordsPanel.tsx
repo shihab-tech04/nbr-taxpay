@@ -1,4 +1,5 @@
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import React from 'react';
 import { ServiceCategoryTag } from '../ui/ServiceCategoryTag';
@@ -30,13 +31,6 @@ const stateLabels: Record<DemoServiceRecordState, Bilingual> = {
   FAILED: { en: 'Failed', bn: 'ব্যর্থ' },
   REVERSED: { en: 'Reversed', bn: 'প্রত্যাবর্তিত' },
   REVIEW_REQUIRED: { en: 'Review required', bn: 'পর্যালোচনা প্রয়োজন' },
-};
-const stateStyles: Record<DemoServiceRecordState, string> = {
-  SIMULATED: 'border-blue-200 bg-blue-50 text-blue-800',
-  PENDING: 'border-amber-200 bg-amber-50 text-amber-900',
-  FAILED: 'border-rose-200 bg-rose-50 text-rose-900',
-  REVERSED: 'border-slate-200 bg-slate-100 text-slate-700',
-  REVIEW_REQUIRED: 'border-violet-200 bg-violet-50 text-violet-900',
 };
 const reviewStates: ReadonlySet<DemoServiceRecordState> = new Set([
   'PENDING', 'FAILED', 'REVERSED', 'REVIEW_REQUIRED',
@@ -136,7 +130,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
     },
   ];
   const renderState = (record: DemoSqlServiceRecord) => (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-sm font-medium ${stateStyles[record.state]}`}>
+    <span className={tableStatusBadgeClass(record.state)}>
       {label(stateLabels[record.state])}
     </span>
   );
@@ -296,7 +290,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                     by:record=><TransactionPartyCell language={language} parties={record.participantRole==='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
                     for:record=><TransactionPartyCell language={language} parties={record.participantRole!=='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
                     status:record=>renderState(record),
-                    amount:record=><p className="font-semibold whitespace-nowrap">{amount(record.amountMinor,locale)}</p>
+                    amount:record=><p className="font-semibold tabular-nums whitespace-nowrap">{amount(record.amountMinor,locale)}</p>
                   }}/>
               </div>
             </>

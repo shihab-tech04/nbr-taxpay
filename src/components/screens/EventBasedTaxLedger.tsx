@@ -1,4 +1,5 @@
 import {ledgerDisplayParties,maskTransactionTin} from '../../services/transactionTableSummary';
+import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
 import {TaxPayTablePanel,TaxPayTableControls,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayTablePagination} from '../ui/TaxPayDataTable';
 import React, {useEffect, useMemo, useState} from 'react';
@@ -353,7 +354,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         date:e=><div className="space-y-1"><LedgerDateTime value={e.occurredAt} language={language}/><p className="text-sm text-taxpay-muted">{e.assessmentYear||unavailable(language)}</p></div>,
         by:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).by}/>,
         for:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).for}/>,
-        status:e=><div className="space-y-1"><p>{simulationPresentation&&e.status==='SCENARIO_POSTED'?t('Simulated posting','সিমুলেশন পোস্টিং'):e.status||unavailable(language)}</p>{e.creditEvidenceStatus&&<p className="text-sm text-taxpay-muted">{e.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official posting','স্বতন্ত্র সরকারি পোস্টিং'):t('Credit not verified','ক্রেডিট যাচাই হয়নি')}</p>}</div>,
+        status:e=><div className="space-y-1">{e.status?<span className={tableStatusBadgeClass(e.status)}>{simulationPresentation&&e.status==='SCENARIO_POSTED'?t('Simulated posting','সিমুলেশন পোস্টিং'):e.status}</span>:<p className="text-taxpay-muted">{unavailable(language)}</p>}{e.creditEvidenceStatus&&<p className="text-sm text-taxpay-muted">{e.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official posting','স্বতন্ত্র সরকারি পোস্টিং'):t('Credit not verified','ক্রেডিট যাচাই হয়নি')}</p>}</div>,
         amount:e=><div className="space-y-1"><p className="font-semibold tabular-nums">{e.effectMinor!==null?money(Math.abs(e.effectMinor),language):e.amountMinor!==null?money(e.amountMinor,language):'—'}</p>{e.effectMinor!==null&&e.effectMinor!==0&&<p className="text-sm text-taxpay-muted">{e.effectMinor>0?t('Debit','ডেবিট'):t('Credit','ক্রেডিট')}</p>}</div>
       }}/>}
     </TaxPayTablePanel>

@@ -11,19 +11,19 @@
   gap: .5rem;
   min-height: 44px;
   padding: .6rem .9rem;
-  border: 1px solid var(--citizen-primary, #085587);
+  border: 1px solid var(--citizen-primary, #2c5ead);
   border-radius: .55rem;
-  background: var(--citizen-primary, #085587);
+  background: var(--citizen-primary, #2c5ead);
   color: #fff;
   font: 500 .875rem/1.4 Poppins, system-ui, sans-serif;
   cursor: pointer;
 }
-.public-guide-action:hover { background: var(--citizen-primary-dark, #06456f); }
+.public-guide-action:hover { background: var(--citizen-primary-dark, #1e4484); }
 .public-guide-action:focus-visible,
 .public-guide-source a:focus-visible,
 .public-glossary input:focus-visible,
 .public-glossary select:focus-visible {
-  outline: 3px solid var(--citizen-primary, #085587);
+  outline: 3px solid var(--citizen-primary, #2c5ead);
   outline-offset: 2px;
 }
 .public-guide-source-links {
@@ -36,12 +36,12 @@
 .public-guide-source-note { flex-basis: 100%; }
 
 .public-glossary {
-  --citizen-primary: var(--color-taxpay-primary, #085587);
-  --citizen-primary-dark: var(--color-taxpay-dark, #06456f);
-  --citizen-primary-light: var(--color-taxpay-light, #eaf3fb);
-  --citizen-border: var(--color-taxpay-border, #d7e0e8);
-  --citizen-text: var(--color-taxpay-text, #18364b);
-  --citizen-muted: var(--color-taxpay-muted, #536878);
+  --citizen-primary: var(--color-taxpay-primary, #2c5ead);
+  --citizen-primary-dark: var(--color-taxpay-dark, #1e4484);
+  --citizen-primary-light: var(--color-taxpay-light, #eaf2ff);
+  --citizen-border: var(--color-taxpay-border, #e1e6ee);
+  --citizen-text: var(--color-taxpay-text, #172033);
+  --citizen-muted: var(--color-taxpay-muted, #5f6b7a);
   width: min(100% - 2rem, 64rem);
   margin: 0 auto;
   padding: 1rem 0 6rem;

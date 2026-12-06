@@ -15,15 +15,15 @@
   --color-taxpay-surface-subtle: #F0F2F5;
   --color-taxpay-border: #E4E6EB;
   --color-taxpay-text: #050505;
-  --color-taxpay-muted: #65676B;
+  --color-taxpay-muted: #5F6B7A;
   --taxpay-shadow-control: 0 1px rgb(0 0 0 / 5%);
   --taxpay-shadow-card: 0 1px rgb(0 0 0 / 5%);
   --taxpay-radius-control: 12px;
   --taxpay-radius-card: 16px;
-  --font-text: 'Noto Sans', 'Noto Sans Bengali', system-ui, sans-serif;
-  --font-numeric: 'Noto Sans', 'Noto Sans Bengali', system-ui, sans-serif;
-  --sobaike-control-focus: #3A7CA5;
-  --sobaike-surface-hover: #E4E6EB;
+  --font-text: 'Poppins', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-numeric: 'IBM Plex Mono', 'Poppins', 'Noto Sans Bengali', monospace;
+  --sobaike-control-focus: var(--color-taxpay-primary, #2C5EAD);
+  --sobaike-surface-hover: var(--color-taxpay-background, #F0F2F5);
   --sobaike-type-body: 16px;
   --sobaike-type-meta: 14px;
   --sobaike-type-action: 14px;
@@ -35,8 +35,8 @@
   color: var(--color-taxpay-text);
 }
 .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)[lang="bn"] {
-  --font-text: 'Noto Sans Bengali', 'Noto Sans', system-ui, sans-serif;
-  --font-numeric: 'Noto Sans Bengali', 'Noto Sans', system-ui, sans-serif;
+  --font-text: 'Noto Sans Bengali', 'Poppins', system-ui, sans-serif;
+  --font-numeric: 'IBM Plex Mono', 'Noto Sans Bengali', 'Poppins', monospace;
   font-family: var(--font-text);
   line-height: 1.65;
 }
@@ -107,12 +107,18 @@
   color: var(--color-taxpay-text);
   background: var(--color-taxpay-background);
 }
-.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button[aria-current="page"] {
-  background: var(--color-taxpay-surface);
-  border-color: var(--color-taxpay-border);
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button:hover > svg {
   color: var(--color-taxpay-text);
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button[aria-current="page"] {
+  background: var(--color-taxpay-light, #EAF2FF);
+  border-color: color-mix(in srgb, var(--color-taxpay-primary, #2C5EAD) 24%, transparent);
+  color: var(--color-taxpay-dark, #1E4484);
   font-weight: 600;
   box-shadow: none;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button[aria-current="page"] > svg {
+  color: var(--color-taxpay-primary, #2C5EAD);
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail-bottom {
   border-color: var(--color-taxpay-border);
@@ -468,9 +474,12 @@
     color: var(--color-taxpay-text);
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item[aria-current="page"] {
-    background: var(--color-taxpay-surface);
-    color: var(--color-taxpay-text);
-    font-weight: 700;
+    background: var(--color-taxpay-light);
+    color: var(--color-taxpay-dark);
+    font-weight: 600;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item[aria-current="page"] svg {
+    color: var(--color-taxpay-primary);
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-pay--expanded {
     width: calc((100vw - 16px) / 4 - 8px);
