@@ -1,5 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {spawn,type ChildProcess} from 'node:child_process';
+import {createServer,type AddressInfo} from 'node:net';
 import {resolve} from 'node:path';
 import {chooseBeneficiaryOption} from './beneficiarySearchableSelect';
 
@@ -12,8 +13,10 @@ const changedMessage={
 const beneficiarySessionId='11111111-1111-4111-8111-111111111111';
 const profileStorageKey='korbritto.demo-profile-session.v1';
 const profileUserKey='taxpay-taxpayer-preview-user';
-const ownerTestBaseUrl='http://127.0.0.1:4174';
+let ownerTestBaseUrl='';
 let ownerTestVite:ChildProcess|null=null;
+let ownerTestViteError:Error|null=null;
+let ownerTestViteOutput='';
 
 test.beforeAll(async()=>{
   test.setTimeout(60_000);
@@ -21,23 +24,43 @@ test.beforeAll(async()=>{
   const publishableKey=process.env.TAXPAY_LOCAL_SUPABASE_ANON_KEY;
   if(!supabaseUrl||!publishableKey)
     throw new Error('The beneficiary owner-session browser gate requires the disposable local Supabase endpoint.');
+  const portProbe=createServer();
+  await new Promise<void>((resolve,reject)=>{
+    portProbe.once('error',reject);
+    portProbe.listen(0,'127.0.0.1',resolve);
+  });
+  const address=portProbe.address() as AddressInfo;
+  const ownerTestPort=address.port;
+  await new Promise<void>((resolve,reject)=>{
+    portProbe.close(error=>error?reject(error):resolve());
+  });
+  ownerTestBaseUrl=`http://127.0.0.1:${ownerTestPort}`;
   ownerTestVite=spawn(process.execPath,[resolve(process.cwd(),'node_modules/vite/bin/vite.js'),
-    '--host','127.0.0.1','--port','4174','--strictPort'],{
+    '--host','127.0.0.1','--port',String(ownerTestPort),'--strictPort'],{
     env:{...process.env,VITE_SUPABASE_DISABLED:'false',VITE_SUPABASE_URL:supabaseUrl,
       VITE_SUPABASE_PUBLISHABLE_KEY:publishableKey},
-    stdio:'ignore',
+    stdio:['ignore','pipe','pipe'],
   });
+  ownerTestViteError=null;
+  const captureViteOutput=(chunk:Buffer)=>{
+    ownerTestViteOutput=(ownerTestViteOutput+chunk.toString()).slice(-4000);
+  };
+  ownerTestVite.on('error',error=>{ownerTestViteError=error;});
+  ownerTestVite.stdout?.on('data',captureViteOutput);
+  ownerTestVite.stderr?.on('data',captureViteOutput);
   const deadline=Date.now()+30_000;
   while(Date.now()<deadline){
+    if(ownerTestViteError)
+      throw new Error(`The isolated beneficiary Vite server could not start: ${ownerTestViteError.message}.${ownerTestViteOutput.trim()?` ${ownerTestViteOutput.trim()}`:''}`);
     if(ownerTestVite.exitCode!==null)
-      throw new Error(`The isolated beneficiary Vite server exited with ${ownerTestVite.exitCode}.`);
+      throw new Error(`The isolated beneficiary Vite server exited with ${ownerTestVite.exitCode}.${ownerTestViteOutput.trim()?` ${ownerTestViteOutput.trim()}`:''}`);
     try{
       const response=await fetch(ownerTestBaseUrl);
       if(response.ok)return;
     }catch{/* Wait for Vite to finish binding the isolated port. */}
     await new Promise(resolve=>setTimeout(resolve,250));
   }
-  throw new Error('The isolated beneficiary Vite server did not become ready on port 4174.');
+  throw new Error(`The isolated beneficiary Vite server did not become ready on port ${ownerTestPort}.${ownerTestViteOutput.trim()?` ${ownerTestViteOutput.trim()}`:''}`);
 });
 
 test.afterAll(async()=>{
