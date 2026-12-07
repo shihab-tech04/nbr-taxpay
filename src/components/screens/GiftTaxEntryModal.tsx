@@ -27,7 +27,6 @@ import {Pencil} from 'lucide-react';
 import {SearchableSelect} from '../ui/SearchableSelect';
 import {beneficiaryChoiceParts} from '../../services/beneficiaryClassificationChoice';
 import {BENEFICIARY_RELATIONS,beneficiaryTagLabel,beneficiaryFinalTagLabel,validBeneficiaryClassification} from '../../services/beneficiaryTags';
-import {SelectedIdentityRail} from '../ui/SelectedIdentityRail';
 import {TaxpayerTinLookup, TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';
 import {lookupSampleTaxpayer} from '../../services/sampleTaxpayerLookup';
 import {maskTinForDisplay} from '../../services/tinDisplay';
@@ -36,6 +35,7 @@ import {amountInTakaWords} from '../../services/amountInWords';
 import {giftTaxBreakdown, parseGiftValue} from '../../services/giftTaxEstimate';
 import {GiftTaxSlabBreakdown} from './GiftTaxSlabBreakdown';
 import {giftRelationshipEligibility, giftRelationshipConfirmationKey, sampleRelationshipExemptionApplies} from '../../services/giftTaxRelationshipEligibility';
+import {deriveCandidateDeclaration, initialDoneeEditDeclaration, resolveDoneeCommitDeclaration, resolveDonorSaveEffects} from '../../services/giftTaxStep1State';
 import {giftTaxAssessmentYear,validGiftDate} from '../../services/giftTaxDate';
 import '../../styles/taxpay-unified-v3.css';
 // Gift Tax can open directly from signed-in navigation, without the public chooser.
@@ -135,6 +135,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const [confirmedRelationshipKey, setConfirmedRelationshipKey] = useState<string|null>(null);
   const [declaredRole,setDeclaredRole]=useState<GiftTaxDeclaredRole>('donor');
   const [claimRequested,setClaimRequested]=useState(false);
+  const [candidateClaimRequested,setCandidateClaimRequested]=useState(false);
   const [editing, setEditing] = useState<Record<Party, boolean>>({donor: false, donee: false});
   const [lastRemoved, setLastRemoved] = useState<{
     party: Party; person: Person; doneeChoice: string; doneeOther: string;
@@ -185,6 +186,13 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const relationshipEligibility = giftRelationshipEligibility(committedDoneeClass.tag, committedDoneeClass.relationship, committedDoneeOther);
   const confirmationKey = giftRelationshipConfirmationKey(added.donor?.tin, added.donee?.tin, committedDoneeClass.tag, committedDoneeClass.relationship, committedDoneeOther);
   const relationshipExempt = claimRequested && sampleRelationshipExemptionApplies(confirmationKey, confirmedRelationshipKey);
+  const candidateDeclaration = deriveCandidateDeclaration({
+    donorTin: added.donor?.tin,
+    candidateDoneeTin: searched.donee?.tin,
+    doneeChoice,
+    doneeOther,
+    candidateClaimRequested,
+  });
   const declaredRoleLabel=giftTaxDeclaredRoleLabel(declaredRole,language);
   const facilitating=declaredRole==='facilitator';
   const payerLabels=giftTaxPayerLabels(declaredRole,language);
@@ -201,6 +209,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const changeClaim=(requested:boolean)=>{
     setClaimRequested(requested);
     setConfirmedRelationshipKey(requested&&confirmationKey!==null?confirmationKey:null);
+    setCandidateClaimRequested(requested);
   };
   const changeDeclaredRole=(role:GiftTaxDeclaredRole)=>{
     if(role===declaredRole)return;
@@ -315,18 +324,26 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     // Editing a candidate never destroys the already-added person.
     if (!editing[party]) setAdded(current => ({...current, [party]: null}));
     setLookupError(current => ({...current, [party]: ''}));
-    if (party === 'donee') {setDoneeChoice(''); setDoneeOther('');}
+    if (party === 'donee') {setDoneeChoice(''); setDoneeOther(''); setCandidateClaimRequested(false);}
   };
   const beginEdit = (party: Party) => {
     const current = added[party];
     if (!current) return;
     setEditing(states => ({...states, [party]: true}));
     setTinInput(values => ({...values, [party]: current.tin}));
-    setSearched(values => ({...values, [party]: null}));
+    setSearched(values => ({...values, [party]: party === 'donee' ? current : null}));
     setLookupError(values => ({...values, [party]: ''}));
     if (party === 'donee') {
       setDoneeChoice(committedDoneeChoice);
       setDoneeOther(committedDoneeOther);
+      setCandidateClaimRequested(initialDoneeEditDeclaration({
+        donorTin: added.donor?.tin,
+        committedDoneeTin: current.tin,
+        committedDoneeChoice,
+        committedDoneeOther,
+        claimRequested,
+        confirmedRelationshipKey,
+      }));
     }
   };
   const cancelEdit = (party: Party) => {
@@ -337,12 +354,20 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if (party === 'donee') {
       setDoneeChoice(committedDoneeChoice);
       setDoneeOther(committedDoneeOther);
+      setCandidateClaimRequested(initialDoneeEditDeclaration({
+        donorTin: added.donor?.tin,
+        committedDoneeTin: added.donee?.tin,
+        committedDoneeChoice,
+        committedDoneeOther,
+        claimRequested,
+        confirmedRelationshipKey,
+      }));
     }
   };
   const removeParty = (party: Party) => {
     const current = added[party];
     if (!current) return;
-    setConfirmedRelationshipKey(null);setClaimRequested(false);
+    setConfirmedRelationshipKey(null);setClaimRequested(false);setCandidateClaimRequested(false);
     setLastRemoved({party, person: current,
       doneeChoice: committedDoneeChoice, doneeOther: committedDoneeOther});
     setAdded(values => ({...values, [party]: null}));
@@ -363,13 +388,16 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     if (!lastRemoved) return;
     const {party, person, doneeChoice: choice, doneeOther: other} = lastRemoved;
     const opposite = party === 'donor' ? 'donee' : 'donor';
-    // Undo must never overwrite a newly added party or restore duplicate identities.
+    // Undo must never overwrite a newly added party, restore duplicate identities, or restore a stale exemption claim.
     if (added[party] || added[opposite]?.tin === person.tin) {setLastRemoved(null); return;}
     setAdded(values => ({...values, [party]: person}));
     setTinInput(values => ({...values, [party]: person.tin}));
     setEditing(values => ({...values, [party]: false}));
     setSearched(values => ({...values, [party]: null}));
     setLookupError(values => ({...values, [party]: ''}));
+    setClaimRequested(false);
+    setConfirmedRelationshipKey(null);
+    setCandidateClaimRequested(false);
     if (party === 'donee') {
       setDoneeChoice(choice); setDoneeOther(other);
       setCommittedDoneeChoice(choice); setCommittedDoneeOther(other);
@@ -379,10 +407,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   const searchTin = (party: Party) => {
     const tin = tinInput[party];
     if (!/^\d{12}$/.test(tin)) {
+      if (party === 'donee') setCandidateClaimRequested(false);
       setLookupError(current => ({...current, [party]: t('Enter a valid 12-digit TIN.', 'বৈধ ১২ সংখ্যার টিআইএন লিখুন।')}));
       return;
     }
     const found = lookupSampleTaxpayer(tin);
+    if (party === 'donee' && (!found || tin !== searched.donee?.tin)) {
+      setCandidateClaimRequested(false);
+    }
     setSearched(current => ({...current, [party]: found ? {tin, name: bn ? found.nameBn : found.nameEn} : null}));
     setLookupError(current => ({
       ...current,
@@ -401,25 +433,46 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       setLookupError(current => ({...current, [party]: t('Donor and donee must be different people.', 'দাতা ও গ্রহীতা পৃথক ব্যক্তি হতে হবে।')}));
       return;
     }
-    setConfirmedRelationshipKey(null);setClaimRequested(false);
-    if(party==='donor'&&added.donor?.tin!==match.tin&&declaredRole==='donor'){
-      setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);setPayerLookupSearchedTin('');
-    }
-    const donorChanged=party==='donor'&&added.donor?.tin!==match.tin&&Boolean(added.donee);
-    if(donorChanged){
-      setCommittedDoneeChoice('');setCommittedDoneeOther('');
-      setDoneeChoice('');setDoneeOther('');
-      setSearched(current=>({...current,donee:added.donee}));
-      setTinInput(current=>({...current,donee:added.donee?.tin??''}));
-    }
-    setAdded(current => ({...current, [party]: match}));
-    setEditing(states => ({...states, [party]: false,...(donorChanged?{donee:true}:{})}));
-    // Preserve recovery of the other party unless the new selection makes it invalid.
-    setLastRemoved(current => current && current.party !== party && current.person.tin !== match.tin ? current : null);
-    if (party === 'donee') {
+    if (party === 'donor') {
+      const donorEffects = resolveDonorSaveEffects({
+        previousDonorTin: added.donor?.tin,
+        nextDonorTin: match.tin,
+        hasCommittedDonee: Boolean(added.donee),
+      });
+      if (donorEffects.clearDeclaration) {
+        setConfirmedRelationshipKey(null);
+        setClaimRequested(false);
+        setCandidateClaimRequested(false);
+      }
+      if (donorEffects.donorChanged && declaredRole === 'donor') {
+        setPayerName('');setPayerTin('');setReceiptPhone('');setReceiptEmail('');setPayerLookup(null);setPayerLookupSearchedTin('');
+      }
+      if (donorEffects.requireDoneeReconfirmation) {
+        setCommittedDoneeChoice('');setCommittedDoneeOther('');
+        setDoneeChoice('');setDoneeOther('');
+        setCandidateClaimRequested(false);
+        setSearched(current=>({...current,donee:added.donee}));
+        setTinInput(current=>({...current,donee:added.donee?.tin??''}));
+      }
+      setAdded(current => ({...current, donor: match}));
+      setEditing(states => ({...states, donor: false, ...(donorEffects.requireDoneeReconfirmation ? {donee: true} : {})}));
+    } else {
+      const resolved = resolveDoneeCommitDeclaration({
+        donorTin: added.donor?.tin,
+        candidateDoneeTin: match.tin,
+        doneeChoice,
+        doneeOther,
+        candidateClaimRequested,
+      });
       setCommittedDoneeChoice(doneeChoice);
       setCommittedDoneeOther(doneeOther);
+      setClaimRequested(resolved.claimRequested);
+      setConfirmedRelationshipKey(resolved.confirmedRelationshipKey);
+      setAdded(current => ({...current, donee: match}));
+      setEditing(states => ({...states, donee: false}));
     }
+    // Preserve recovery of the other party unless the new selection makes it invalid.
+    setLastRemoved(current => current && current.party !== party && current.person.tin !== match.tin ? current : null);
     setLookupError(current => ({...current, [party]: ''}));
   };
   const continueToDetails = () => {
@@ -579,40 +632,23 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     <dt className="text-sm text-slate-600">{label}</dt>
     <dd className="min-w-0 break-words text-right text-sm font-semibold text-slate-900">{value}</dd>
   </div>;
-  const partyDisplay = (party: Party, removable = false) => {
-    const value = added[party];
-    if (!value) return null;
-    const title = party === 'donor' ? t('Donor', 'দাতা') : t('Donee', 'গ্রহীতা');
-    return <div className={'unified-taxpayer-workspace__person gift-tax-identity-card gift-tax-identity-card--'+party}
-      data-testid={'gift-added-'+party}>
-      <div className="unified-taxpayer-workspace__person-main gift-tax-identity-card__row">
-        <span className="unified-taxpayer-workspace__avatar" aria-hidden="true">
-          {party === 'donor' ? t('D', 'দ') : t('R', 'গ')}
-        </span>
-        <div className="unified-taxpayer-workspace__person-copy gift-tax-identity-card__copy">
-          <strong data-testid={'gift-masked-name-'+party}>{selectedNameMask(value.name)}</strong>
-          <small>{maskTinForDisplay(value.tin)}</small>
-          {party === 'donee' && committedDoneeChoice && <span className="gift-tax-identity-card__relationship">{beneficiaryFinalTagLabel(committedDoneeClass.tag || null, committedDoneeClass.relationship || null, language, committedDoneeOther) ?? doneeClassLabel}</span>}
-        </div>
-        {removable && <button type="button" className="unified-taxpayer-workspace__remove gift-tax-identity-card__remove"
-          aria-label={t('Remove ', 'সরান: ') + title} title={t('Remove from this payment', 'এই পেমেন্ট থেকে সরান')}
-          onClick={() => removeParty(party)}><Trash2 size={17} aria-hidden="true" /></button>}
-      </div>
-    </div>;
-  };
-  const identityRole = (party: Party) => <section className={'gift-tax-role-group gift-tax-role-group--'+party}
-    data-testid={'gift-rail-'+party}>
-    <div className="gift-tax-role-group__header">
-      <h3 className="gift-tax-role-group__title">{party === 'donor' ? t('Donor', 'দাতা') : t('Donee', 'গ্রহীতা')}</h3>
-      <span className="gift-tax-role-group__status">{added[party] ? t('Added', 'যোগ হয়েছে') : t('Pending', 'অপেক্ষমাণ')}</span>
+  const undoBanner = lastRemoved ? (
+    <div className="gift-tax-undo-banner" data-testid="gift-tax-undo-banner">
+      <button type="button" className="gift-tax-undo" onClick={undoRemoval} data-testid="gift-tax-undo">
+        {t('Undo removal of ', 'ফিরিয়ে আনুন: ')}
+        {lastRemoved.party === 'donor' ? t('donor', 'দাতা') : t('donee', 'গ্রহীতা')}
+      </button>
     </div>
-    {added[party] ? partyDisplay(party,true)
-      : <p className="gift-tax-role-group__empty">{party === 'donor' ? t('No donor added yet', 'এখনো দাতা যোগ করা হয়নি') : t('No donee added yet', 'এখনো গ্রহীতা যোগ করা হয়নি')}</p>}
-  </section>;
+  ) : null;
+  const doneeSectionVisible = Boolean(added.donor && !editing.donor);
   const partyLookup = (party: Party) => {
     const confirmed = added[party];
     const match = searched[party];
     const title = party === 'donor' ? t('Donor', 'দাতা') : t('Donee', 'গ্রহীতা');
+    const showUndoInSection = lastRemoved && (
+      (party === 'donor' && (lastRemoved.party === 'donor' || !doneeSectionVisible)) ||
+      (party === 'donee' && lastRemoved.party === 'donee' && doneeSectionVisible)
+    );
     return <section className="gift-tax-person-section" data-testid={'gift-' + party + '-section'}>
       <h2 className="unified-taxpayer-workspace__heading">
         {confirmed && !editing[party]
@@ -623,13 +659,40 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       </h2>
       {(!confirmed || editing[party]) && <p className="unified-taxpayer-workspace__subheading">
         {editing[party]
-          ? t('Search for a replacement, or cancel to keep the current person.', 'নতুন ব্যক্তি খুঁজুন, অথবা আগের ব্যক্তিকে রাখতে বাতিল করুন।')
+          ? (party === 'donee'
+              ? t('Update details below, search a new TIN, or cancel to keep the current donee.', 'নিচের তথ্য হালনাগাদ করুন, নতুন টিআইএন খুঁজুন অথবা আগের গ্রহীতাকে রাখতে বাতিল করুন।')
+              : t('Search for a replacement, or cancel to keep the current person.', 'নতুন ব্যক্তি খুঁজুন, অথবা আগের ব্যক্তিকে রাখতে বাতিল করুন।'))
           : t('Enter a TIN and search.', 'টিআইএন লিখে অনুসন্ধান করুন।')}
       </p>}
+      {showUndoInSection && undoBanner}
       {confirmed && !editing[party] ? <div className="gift-tax-confirmed-person" data-testid={'gift-confirmed-' + party}>
         <div className="gift-tax-confirmed-person__content">
-          <div className="min-w-0"><strong className="block break-words" data-testid={'gift-confirmed-name-'+party}>{selectedNameMask(confirmed.name)}</strong><span className="text-sm">{maskTinForDisplay(confirmed.tin)}</span></div>
-          <button type="button" className={secondaryClass} onClick={() => beginEdit(party)}>{t('Change','পরিবর্তন করুন')}</button>
+          <div className="gift-tax-confirmed-person__identity">
+            <strong className="block break-words" data-testid={'gift-confirmed-name-'+party}>{selectedNameMask(confirmed.name)}</strong>
+            <span className="block text-sm text-slate-600">{maskTinForDisplay(confirmed.tin)}</span>
+            {party === 'donee' && committedDoneeChoice && <div className="gift-tax-confirmed-person__meta">
+              <span className="gift-tax-confirmed-person__relationship" data-testid="gift-committed-relationship">
+                {beneficiaryFinalTagLabel(committedDoneeClass.tag || null, committedDoneeClass.relationship || null, language, committedDoneeOther) ?? doneeClassLabel}
+              </span>
+              <div className="gift-tax-confirmed-person__exemption" data-testid="gift-committed-exemption">
+                <span>{eligibilityLabel}</span>
+                <span>{t('Exemption claim: ', 'অব্যাহতির দাবি: ')}<strong>{claimStatusLabel}</strong></span>
+              </div>
+            </div>}
+          </div>
+          <div className="gift-tax-confirmed-person__actions">
+            <button type="button" className={secondaryClass} onClick={() => beginEdit(party)}>{t('Change','পরিবর্তন করুন')}</button>
+            {party === 'donee' && claimRequested && <button type="button" className={secondaryClass}
+              data-testid="gift-withdraw-exemption" onClick={() => changeClaim(false)}>
+              {t('Withdraw claim', 'দাবি প্রত্যাহার')}
+            </button>}
+            <button type="button" className={secondaryClass + ' gift-tax-confirmed-person__remove'}
+              aria-label={t('Remove ', 'সরান: ') + title} title={t('Remove from this payment', 'এই পেমেন্ট থেকে সরান')}
+              onClick={() => removeParty(party)}>
+              <Trash2 size={16} aria-hidden="true" />
+              <span>{t('Remove', 'সরান')}</span>
+            </button>
+          </div>
         </div>
       </div> : <>
         {editing[party] && <div className="gift-tax-editing-notice" role="status">
@@ -657,14 +720,19 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
             <TaxpayerTinSearchResultCard language={language} tin={match.tin} name={match.name}
               classification={demoTaxpayerCardClassificationLabel(match.tin, language)}
               testId={'gift-' + party + '-result'}
-              {...(party === 'donor' ? {onAdd: () => addParty(party), canAdd: true, addLabel: t('Add donor', 'দাতা যোগ করুন')} : {})} />
+              {...(party === 'donor' ? {onAdd: () => addParty(party), canAdd: true, addLabel: editing.donor ? t('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : t('Add donor', 'দাতা যোগ করুন')} : {})} />
             {party === 'donee' && <div className="gift-tax-donee-completion" data-testid="gift-donee-classification">
               <label htmlFor="gift-donee-relationship" className="gift-tax-field-label">
                 {t('Donee’s relationship to the donor', 'দাতার সঙ্গে গ্রহীতার সম্পর্ক')} *
               </label>
               <SearchableSelect id="gift-donee-relationship" required viewportPortal
                 ariaLabel={t('Donee tag / relationship', 'গ্রহীতার ট্যাগ / সম্পর্ক')}
-                value={doneeChoice} onChange={value => {setDoneeChoice(value);setDoneeOther('');setLookupError(current => ({...current,donee:''}));}}
+                value={doneeChoice} onChange={value => {
+                  if (value !== doneeChoice) setCandidateClaimRequested(false);
+                  setDoneeChoice(value);
+                  setDoneeOther('');
+                  setLookupError(current => ({...current,donee:''}));
+                }}
                 options={doneeOptions} placeholder={t('Select a tag or relationship', 'ট্যাগ বা সম্পর্ক নির্বাচন করুন')}
                 searchPlaceholder={t('Search relationships', 'সম্পর্ক খুঁজুন')}
                 className="gift-tax-relationship-trigger" />
@@ -672,18 +740,39 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                 <label htmlFor="gift-donee-other" className="gift-tax-field-label">{t('Specify relationship', 'সম্পর্ক লিখুন')} *</label>
                 <input id="gift-donee-other" className={inputClass} maxLength={80} value={doneeOther}
                   required aria-invalid={doneeOther.trim().length === 0}
-                  onChange={event => {setDoneeOther(event.target.value);setLookupError(current => ({...current,donee:''}));}} />
+                  onChange={event => {
+                    setDoneeOther(event.target.value);
+                    setCandidateClaimRequested(false);
+                    setLookupError(current => ({...current,donee:''}));
+                  }} />
               </div>}
+              {doneeClassValid && <GiftTaxRoleExemptionControls
+                mode="exemption"
+                language={language}
+                role={declaredRole}
+                onRoleChange={changeDeclaredRole}
+                claimRequested={candidateClaimRequested}
+                onClaimChange={requested => setCandidateClaimRequested(requested)}
+                eligibility={candidateDeclaration.eligibility}
+                confirmed={candidateDeclaration.candidateConfirmed}
+                canConfirm={candidateDeclaration.canConfirm}
+                onConfirm={() => setCandidateClaimRequested(current => !current)}
+              />}
               <div className="gift-tax-donee-completion__footer">
                 <p className="gift-tax-donee-completion__helper" role="status" data-testid="gift-donee-next-step">
                   {doneeClassValid
-                    ? t('Relationship selected. Add this person to your payment.', 'সম্পর্ক নির্বাচন হয়েছে। এই ব্যক্তিকে পেমেন্টে যোগ করুন।')
+                    ? (editing.donee
+                        ? t('Relationship selected. Save changes to continue.', 'সম্পর্ক নির্বাচন হয়েছে। এগোতে পরিবর্তন সংরক্ষণ করুন।')
+                        : t('Relationship selected. Add this person to your payment.', 'সম্পর্ক নির্বাচন হয়েছে। এই ব্যক্তিকে পেমেন্টে যোগ করুন।'))
                     : doneeChoice === 'others'
                       ? t('Enter the relationship above to continue.', 'এগোতে উপরে সম্পর্ক লিখুন।')
                       : t('Select a relationship above to enable Add donee.', 'গ্রহীতা যোগ করতে উপরে সম্পর্ক নির্বাচন করুন।')}
                 </p>
                 <button type="button" className="gift-tax-action gift-tax-action--primary gift-tax-add-donee" disabled={!doneeClassValid}
-                  onClick={() => addParty('donee')}>{t('Add donee', 'গ্রহীতা যোগ করুন')}<ArrowRight size={16} aria-hidden="true" /></button>
+                  onClick={() => addParty('donee')}>
+                  {editing.donee ? t('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : t('Add donee', 'গ্রহীতা যোগ করুন')}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
               </div>
             </div>}
             <p className="gift-tax-lookup-notice">
@@ -694,8 +783,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       </>}
     </section>;
   };
-  // Use exactly the same payment-stage column structure as the approved
-  // UnifiedTaxpayerWorkspace. The shared identity rail owns the right surface.
+  // Use the approved unified payment container; Step 1 is single column (760px), Step 2 keeps the 60:40 summary rail.
   const workspace = (testId: string, content: React.ReactNode, rail: React.ReactNode) =>
     <div className="payment-flow-embedded payment-flow-embedded--unified gift-tax-workspace"
       data-testid={testId}>
@@ -709,7 +797,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       </div>
     </div>;
 
-  const selectedCount = Number(Boolean(added.donor)) + Number(Boolean(added.donee));
   const progressTotal=step===2&&journey?journey.stages.length:(payerStageUsed||(step===5&&!remarksReturnToPreview))?4:3;
   const progressCurrent=step===5?3:step===3?progressTotal:step;
   const roleControls=(mode:'role'|'exemption')=><GiftTaxRoleExemptionControls mode={mode} language={language} role={declaredRole} onRoleChange={changeDeclaredRole} claimRequested={claimRequested} onClaimChange={changeClaim} eligibility={relationshipEligibility} confirmed={relationshipExempt} canConfirm={confirmationKey!==null} onConfirm={toggleRelationshipConfirmation}/>;
@@ -717,7 +804,14 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     : step === 5 ? contactHeading : step === 3 ? (checkoutOpen ? t('Payment channel','পেমেন্ট চ্যানেল')
       : t('Final preview','চূড়ান্ত পর্যালোচনা')) : t('Gift tax','দানকর')}
     ariaLabel={t('Gift tax', 'দানকর')} service="gift"
-    className={'gift-tax-dialog taxpay-v5-locked' + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')}
+    className={
+      'gift-tax-dialog taxpay-v5-locked' +
+      (step === 1 ? ' gift-tax-entry-stage' : '') +
+      (step === 2 ? ' gift-tax-details-stage' : '') +
+      (step >= 3 ? ' gift-tax-approved-stage' : '') +
+      (step === 5 ? ' gift-tax-payer-stage' : '') +
+      (step === 4 ? ' gift-tax-result-stage' : '')
+    }
     progress={step === 4 || (step === 3 && checkoutOpen) ? undefined : {current: progressCurrent, total: progressTotal, label: t('Steps', 'ধাপ'),
       subtitle: signedIn ? t('Gift tax', 'দানকর') : t('Walk-in payment', 'ওয়াক-ইন পেমেন্ট'),
       accessibilityLabel: t('Payment progress', 'পেমেন্টের অগ্রগতি'),
@@ -759,22 +853,9 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     {step === 1 && workspace('gift-tax-entry-form',
       <>{signedIn&&profileLoading&&<p role="status" className="gift-tax-lookup-notice">{t('Loading your donor profile…','দাতার প্রোফাইল লোড হচ্ছে…')}</p>}
         {signedIn&&!profileLoading&&!ownTin&&!ownDonor&&<p className="gift-tax-lookup-notice" role="status">{t('Your linked donor profile is unavailable. Use the existing TIN search to review a sample record.','সংযুক্ত দাতা প্রোফাইল পাওয়া যায়নি। নমুনা তথ্য দেখতে বিদ্যমান টিআইএন অনুসন্ধান করুন।')}</p>}
-        {!(signedIn&&profileLoading)&&partyLookup('donor')}{added.donor&&!editing.donor&&partyLookup('donee')}
+        {!(signedIn&&profileLoading)&&partyLookup('donor')}{doneeSectionVisible&&partyLookup('donee')}
       </>,
-      <SelectedIdentityRail prefix="unified-taxpayer-workspace"
-        className="gift-tax-aside payment-form-summary" testId="gift-tax-identity-rail"
-        label={t('Donor & donee in this payment', 'এই পেমেন্টের দাতা ও গ্রহীতা')}
-        count={selectedCount} countTestId="gift-tax-selected-count" announceCount
-        emptyLabel={t('No donor or donee added', 'কোনো দাতা বা গ্রহীতা যোগ করা হয়নি')}>
-        {selectedCount > 0 && <div className="gift-tax-rail-roles">
-          {identityRole('donor')}{identityRole('donee')}
-        </div>}
-        {lastRemoved && <button type="button" className="gift-tax-undo"
-          onClick={undoRemoval} data-testid="gift-tax-undo">
-          {t('Undo removal of ', 'ফিরিয়ে আনুন: ')}
-          {lastRemoved.party === 'donor' ? t('donor', 'দাতা') : t('donee', 'গ্রহীতা')}
-        </button>}
-      </SelectedIdentityRail>
+      null
     )}
     {step === 2 && workspace('gift-tax-details-form',
       <>
@@ -798,7 +879,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         </div>
         {formError && !invalidGiftField && <p role="alert" className="unified-taxpayer-workspace__error">{formError}</p>}
         <p className="gift-tax-lookup-notice">{t('Where applicable, the estimate assumes the annual ৳20,000 allowance is available. Prior gifts and official exemption eligibility are not verified.', 'প্রযোজ্য ক্ষেত্রে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরে হিসাব করা হয়। আগের দান ও সরকারি অব্যাহতির যোগ্যতা যাচাই করা হয়নি।')}</p>
-        {roleControls('exemption')}
       </>,
       <aside className="unified-taxpayer-workspace__rail gift-tax-aside payment-form-summary"
         data-testid="gift-tax-payment-summary">

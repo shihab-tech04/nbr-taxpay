@@ -308,9 +308,12 @@ test('Gift Tax Final Preview (dynamic 3/4 stages, masked parties, attribution) a
     await page.setViewportSize(vp);
     await assertModalScrollGeometry(page, gift, { allowHorizontalTables: true });
   }
-  // Toggle exemption to verify dynamic 3-stage zero-tax behavior omits Facilitator Details card
-  await giftReview.getByRole('button', { name: 'দানের তথ্য সম্পাদনা' }).click();
-  await gift.getByTestId('gift-tax-claim-exemption').check();
+  // Toggle exemption in Step 1 to verify dynamic 3-stage zero-tax behavior omits Facilitator Details card
+  await giftReview.getByRole('button', { name: 'দাতা / গ্রহীতা' }).click();
+  await donee.getByRole('button', { name: 'পরিবর্তন করুন' }).click();
+  await donee.getByTestId('gift-tax-claim-exemption').check();
+  await donee.getByRole('button', { name: 'পরিবর্তন সংরক্ষণ করুন' }).click();
+  await gift.getByRole('button', { name: 'দান ও করের তথ্যে এগিয়ে যান' }).click();
   await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuemax', '3');
   await gift.getByRole('button', { name: 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' }).click();
   await expect(giftReview.getByTestId('gift-preview-payable')).toHaveText('৳ ০.০০');
