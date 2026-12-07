@@ -1,0 +1,28 @@
+{
+  "gate": "D0_BRAND_PALETTE_LOCK",
+  "passed": true,
+  "baselineTokenCount": 173,
+  "checkedFiles": [
+    "src/index.css",
+    "src/styles/taxpayer-sobaike-parity.css",
+    "src/styles/taxpay-design-transfer.css",
+    "src/styles/taxpay-unified-table.css",
+    "src/styles/payment-certificate-document.css",
+    "src/styles/taxpay-modal-system.css",
+    "src/styles/taxpay-category-directory.css"
+  ],
+  "prohibitedHexChecked": [
+    "#4548A5"
+  ],
+  "prohibitedMatches": [],
+  "violations": [],
+  "fileHashes": {
+    "src/index.css": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+    "src/styles/taxpayer-sobaike-parity.css": "3838b9902a75a8690a8906627a37d6b18b6303c6bea1025920a11bd42c28019b",
+    "src/styles/taxpay-design-transfer.css": "535bf8200792f8d42fb6bb7bd10329a6133e55b92fa3677ac25780afbd971cdb",
+    "src/styles/taxpay-unified-table.css": "544e44a2de0e4f7517335a0f9e229bfa0a69a647dbecdcb4d0f1305609e4eb58",
+    "src/styles/payment-certificate-document.css": "8b9461587c5738f78f4c8782e04957382410f6d77849c66f14cae7d576ee18dd",
+    "src/styles/taxpay-modal-system.css": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+    "src/styles/taxpay-category-directory.css": "1562ba9df91a3dadeb63ed0c888197274f7d6d2be876c69ea41653861be7d255"
+  }
+}

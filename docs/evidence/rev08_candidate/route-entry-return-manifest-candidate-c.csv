@@ -1,0 +1,45 @@
+type,id,url_pattern,category,private_gated,component,query_params,disposition,trigger_count
+route,home-2,?action=home-2,public,false,"PublicLanding (home2Shell)","lang",RETAIN_CANONICAL,19
+route,user_guide,?action=user_guide,public,false,"PublicUserGuide","category;lang",RETAIN_ACTIVE,11
+route,secure_workspace,?action=secure_workspace,protected_contextual,false,"SecureWorkspace","draftCategory;returnTo;lang",RETAIN_REQUIRED,9
+route,head_catalogue,?action=head_catalogue,public_catalogue,false,"HeadCatalogue","lang",RETAIN_REQUIRED,2
+route,guest,?action=guest,payment_flow,false,"GuestPayment (withholding=false)","initialCategory;lang",RETAIN_REQUIRED_CNP04,2
+route,guestwh,?action=guestwh,payment_flow,false,"GuestPayment (withholding=true)","lang",RETAIN_REQUIRED_CNP04,2
+route,travel,?action=travel,payment_flow,false,"TravelTax","lang",RETAIN_REQUIRED_CNP04,2
+route,verify,?action=verify,public_receipt_overlay,false,"PublicServiceModal(status) over PublicLanding","lang",RETAIN_ACTIVE,8
+route,incident,?action=incident,public,false,"PublicReport","lang",RETAIN_ACTIVE,5
+route,architecture,?action=architecture,dev_diagnostic,false,"ArchitectureView","lang",RETAIN_COMPAT_CNP02,2
+route,taxpayer_home,?action=taxpayer_home,private_workspace,true,"User1DemoExperience | TaxpayerDashboard","demoUser;lang",RETAIN_CANONICAL_OVERVIEW,13
+route,dashboard,?action=dashboard,alias_private,true,"User1DemoExperience | TaxpayerDashboard (alias of taxpayer_home)","lang",RETAIN_COMPAT_ALIAS,1
+route,wizard,?action=wizard,private_payment_wrapper,true,"PaymentWizard","initialCategory;lang",RETAIN_REQUIRED_CNP04,1
+route,history,?action=history,private_workspace,true,"PaymentHistory | User1DemoExperience","activityView=received;trackPayment=1;categoryFilter;monthFilter;reviewStatuses;lang",RETAIN_CANONICAL_ACTIVITY,17
+route,payment_details,?action=payment_details,public_or_private_receipt_overlay,true,"TaxPayModal + PaymentDetailView over PublicLanding","demoReceipt;transactionId;docAction;returnTo;lang",RETAIN_REQUIRED,2
+route,ledger,?action=ledger,private_workspace,true,"TaxLedger | User1DemoExperience","lang",RETAIN_ACTIVE,6
+route,journey,?action=journey,private_workspace,true,"TaxJourney | User1DemoExperience","lang",RETAIN_ACTIVE,5
+route,certificates,?action=certificates,private_workspace,true,"CertificatesView | User1DemoExperience","lang",RETAIN_ACTIVE_DUAL_REVIEW_CONTEXT,7
+route,corrections,?action=corrections,private_workspace,true,"CorrectionInquiries | CorrectionRequests | PreviewReceivedPaymentReport | User1DemoExperience","correctionYear;lang",RETAIN_ACTIVE,27
+route,notifications,?action=notifications,private_legacy_session,true,"NotificationsView","lang",RETAIN_COMPAT_CNP05,1
+route,payment_notifications,?action=payment_notifications,session_vs_account_inbox,false,"AccountCenter(notifications) | NotificationsView","lang",RETAIN_REQUIRED_CNP05,1
+route,account_notifications,?action=account_notifications,private_workspace,true,"AccountCenter(notifications) | NotificationsView | User1DemoExperience","lang",RETAIN_ACTIVE,4
+route,account_profile,?action=account_profile,private_workspace,true,"UnifiedTaxpayerProfilePage | AccountCenter(profile) | User1DemoExperience","lang",RETAIN_ACTIVE,4
+route,account_settings,?action=account_settings,private_workspace,true,"AccountCenter(settings) | User1DemoExperience","lang",RETAIN_ACTIVE,2
+route,manage_authorization,?action=manage_authorization,private_contextual_only,true,"ManageAuthorization","lang",RETAIN_ROUTE_HIDE_OPTIONAL_MENU_SHORTCUT_ONLY,4
+route,beneficiaries,?action=beneficiaries,private_workspace,true,"Beneficiaries | User1DemoExperience","lang",RETAIN_ACTIVE,12
+route,services,?action=services,private_workspace,true,"PaymentServicesPage | User1DemoExperience","lang",RETAIN_ACTIVE,5
+route,taxpayer_login,?action=taxpayer_login,auth_overlay,false,"TaxpayerLoginDialog over PublicLanding","lang",RETAIN_CANONICAL_LOGIN,11
+route,office_login,?action=office_login,alias_auth_overlay,false,"TaxpayerLoginDialog over PublicLanding (compat alias)","lang",RETAIN_COMPAT_ALIAS,1
+route,ontology,?action=ontology,dev_diagnostic,false,"OntologyView","lang",RETAIN_COMPAT_CNP02,3
+route,glossary,?action=glossary,public_knowledge,false,"GlossaryView","lang",RETAIN_ACTIVE,3
+route,guidance,?action=guidance,alias_public,false,"PublicUserGuide (alias of user_guide)","category;lang",RETAIN_COMPAT_ALIAS,2
+office_alias,officer_home,?action=officer_home->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,taxpayer_360,?action=taxpayer_360->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,payment_search,?action=payment_search->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,correction_queue,?action=correction_queue->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,case_management,?action=case_management->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,incident_investigation,?action=incident_investigation->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,offline_evidence,?action=offline_evidence->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,audit_trail,?action=audit_trail->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,intelligence,?action=intelligence->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+office_alias,monitoring,?action=monitoring->home-2,retired_office_alias,false,PublicLanding (home-2 fallback),,RETAIN_SAFE_HOME2_FALLBACK,0
+public_preview_html,public/taxpayer-dashboard-preview.html,/taxpayer-dashboard-preview.html,public_html_preview,false,".github/workflows/pages.yml:1076 PREVIEW_URL release check",,RETAIN_REQUIRED_WORK_OWNED,1
+public_preview_html,public/travel-tax-ui-preview.html,/travel-tax-ui-preview.html,public_html_preview,false,"tests/e2e/travel-tax-2026-journeys.spec.ts:1216,1246",,RETAIN_REQUIRED_WORK_OWNED,1

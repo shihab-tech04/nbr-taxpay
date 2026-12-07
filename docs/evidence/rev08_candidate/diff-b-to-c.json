@@ -1,0 +1,27 @@
+{
+  "comparison": "B -> C",
+  "generatedAt": "2026-12-07T08:13:33.531Z",
+  "addedCount": 0,
+  "removedCount": 0,
+  "modifiedCount": 2,
+  "frozenViolationsCount": 0,
+  "added": [],
+  "removed": [],
+  "modified": [
+    {
+      "path": "src/components/layout/CitizenNavigation.tsx",
+      "beforeSha256": "91111c4411bc126a42d881e026a23a0c11623815997c51b4babfe3a77c8aef09",
+      "afterSha256": "593cd2ca68851f45c0907683433c494b984cb77caab0de6315c9996fc72d2042",
+      "beforeBytes": 27047,
+      "afterBytes": 27405
+    },
+    {
+      "path": "src/components/layout/TaxpayerReferenceRail.tsx",
+      "beforeSha256": "f1ee926bca9c3890b478328620f47fa04a35e0c5c844cadb3247ba82270ecfbd",
+      "afterSha256": "61ad1b9cf239752a76a1b77c19415338161ba1ac3f520e8fcfec69216af3bd3d",
+      "beforeBytes": 9307,
+      "afterBytes": 9333
+    }
+  ],
+  "frozenViolations": []
+}
