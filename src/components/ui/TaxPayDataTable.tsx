@@ -77,13 +77,13 @@ export function TaxPayOfficeRegisterToolbar({
   const defaultFilter=bn?'ফিল্টার':'Filter';
   return <header className="taxpay-office-register__toolbar" data-testid={testId??"taxpay-office-register-toolbar"}>
     <div className="taxpay-office-register__identity">
-      <div>
+      <div className="taxpay-office-register__title-row">
         <h2 id={id} className="taxpay-office-register__title">{title}</h2>
-        {description&&<p className="taxpay-office-register__description">{description}</p>}
+        <span className="taxpay-office-register__count" role="status" aria-live="polite">
+          {count}{total!==undefined&&total!==count?' / '+total:''} {countLabel}
+        </span>
       </div>
-      <span className="taxpay-office-register__count" role="status" aria-live="polite">
-        {count}{total!==undefined&&total!==count?' / '+total:''} {countLabel}
-      </span>
+      {description&&<p className="taxpay-office-register__description">{description}</p>}
     </div>
     <div className="taxpay-office-register__actions">
       {onSearchChange&&<label className="taxpay-office-register__search" title={searchLabel??defaultSearch}>

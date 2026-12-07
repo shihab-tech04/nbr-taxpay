@@ -1,0 +1,32 @@
+
+Running 26 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 1280 (8.3s)
+  ✓   2 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity bn 375 (7.2s)
+  ✓   3 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 320 (7.8s)
+  ✓   4 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:237:1 › Gift Tax uses the same approved payment footer action as Taxpayer Information (5.2s)
+  ✓   5 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:254:1 › GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow (16.4s)
+  ✓   6 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in en (7.5s)
+  ✓   7 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in bn (8.0s)
+  ✓   8 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:167:3 › notification record rows share the same four-column header and mobile card contract in en (2.7s)
+  ✓   9 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:167:3 › notification record rows share the same four-column header and mobile card contract in bn (2.4s)
+  ✓  10 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:213:3 › signed-in preview Transactions shows Convay columns and complete details in en (4.4s)
+  ✓  11 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:213:3 › signed-in preview Transactions shows Convay columns and complete details in bn (4.4s)
+  -  12 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:300:1 › Office-style record workspaces fill laptop width without hiding transaction columns
+  ✓  13 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.6s)
+  -  14 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state
+  -  15 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1439px without changing 1440px+ anchors or duplicating Pay
+  -  16 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:115:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  ✓  17 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:161:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation (10.1s)
+  ✓  18 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:207:1 › private drafts receive reference inputs while backend remains disabled on Pages (2.8s)
+  ✓  19 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:222:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.4s)
+  -  20 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:235:1 › taxpayer ledger table and mobile labels follow the EN/BN selector
+  ✓  21 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:249:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (6.3s)
+  ✓  22 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:265:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (4.1s)
+  ✓  23 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:282:1 › Public homepage omits retired steps and FAQ but retains record search (2.0s)
+  ✓  24 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:289:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (2.1s)
+  ✓  25 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:297:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (1.7s)
+  ✓  26 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:304:1 › Taxpayer navigation offers keyboard skip to main content (3.3s)
+
+  5 skipped
+  21 passed (2.0m)
