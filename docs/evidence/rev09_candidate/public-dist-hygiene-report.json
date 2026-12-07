@@ -1,0 +1,9 @@
+{
+  "gate": "PUBLIC_AND_DIST_HYGIENE",
+  "passed": true,
+  "publicHtmls": [
+    "taxpayer-dashboard-preview.html",
+    "travel-tax-ui-preview.html"
+  ],
+  "leaks": []
+}

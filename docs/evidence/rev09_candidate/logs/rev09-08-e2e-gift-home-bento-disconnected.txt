@@ -1,0 +1,216 @@
+
+Running 31 tests using 1 worker
+
+  ✘   1 [desktop-1280] › tests/e2e/citizen-copy-cleanup.spec.ts:6:1 › taxpayer dashboard contains no repeated demonstration badges, tooltips or captions (10.4s)
+  ✓   2 [desktop-1280] › tests/e2e/citizen-copy-cleanup.spec.ts:27:1 › ten user1 routes avoid repetitive example labels and keep relevant year controls (11.2s)
+  ✓   3 [desktop-1280] › tests/e2e/citizen-copy-cleanup.spec.ts:51:1 › retired connection-status page is replaced by two entry choices with preserved tax purpose coverage (2.3s)
+  ✓   4 [desktop-1280] › tests/e2e/citizen-copy-cleanup.spec.ts:61:1 › read-only receipt remains clearly non-official even after copy reduction (2.4s)
+  ✓   5 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:7:3 › Other Tax routes to Gift Tax payer-role journey in en (6.0s)
+  ✓   6 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:167:3 › Gift Tax does not accept missing or duplicated identities in en (5.9s)
+  ✓   7 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:7:3 › Other Tax routes to Gift Tax payer-role journey in bn (7.0s)
+  ✓   8 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:167:3 › Gift Tax does not accept missing or duplicated identities in bn (6.3s)
+  ✓   9 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:220:1 › Gift Tax Others needs a description and close uses the shared walk-in confirmation (6.0s)
+  ✓  10 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:252:3 › Gift Tax edit/Cancel/Undo never silently drops a selected identity (en) (5.2s)
+  ✓  11 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:293:3 › Gift Tax date errors and relationship popup keyboard are accessible (en) (6.3s)
+  ✓  12 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:252:3 › Gift Tax edit/Cancel/Undo never silently drops a selected identity (bn) (5.4s)
+  ✓  13 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:293:3 › Gift Tax date errors and relationship popup keyboard are accessible (bn) (6.0s)
+  ✓  14 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor zero result en (6.3s)
+  ✘  15 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor positive result en (13.3s)
+  ✓  16 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor zero result bn (6.6s)
+  ✘  17 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor positive result bn (13.6s)
+  ✓  18 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:463:1 › Group 14: logged-out facilitator TIN lookup feedback, validation errors, and donor removal hygiene (10.5s)
+  -  19 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:560:1 › GIFT-01: verified authenticated session fails closed without sample-review notice or Close preview button
+  ✓  20 [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:681:1 › GT01/GT02 Step 1 candidate/committed declaration transitions, Cancel, donor replacement, and Undo hygiene (7.3s)
+  ✓  21 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 1280 (5.8s)
+  ✓  22 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity bn 375 (5.5s)
+  ✓  23 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 320 (5.6s)
+  ✓  24 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:237:1 › Gift Tax uses the same approved payment footer action as Taxpayer Information (4.3s)
+  ✓  25 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:254:1 › GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow (11.3s)
+  ✓  26 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:78:1 › G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in place to canonical ?action=home-2 (16.7s)
+  ✓  27 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:119:1 › G03-04: all retired Office management route aliases resolve to canonical ?action=home-2 without Office shell (14.3s)
+  ✘  28 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:129:1 › G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns to Home2, transaction discard confirms, and direct public receipts close to Home2 (33.8s)
+  ✘  29 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:284:1 › G03-03 & G03-05: signed-in desktop & mobile brand navigation, private receipt return, logout, and failed-logout retry (10.9s)
+  ✓  30 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:328:1 › G03-08 & G03-09: Back/Forward/Reload and real taxpayRoute/taxpayParams/taxpaySampleRole history-state sanitization (4.3s)
+  ✓  31 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:385:1 › G03-10, G03-11 & G03-12: 9-viewport EN/BN matrix, keyboard accessibility, and non-home CSS sanity (33.9s)
+
+
+  1) [desktop-1280] › tests/e2e/citizen-copy-cleanup.spec.ts:6:1 › taxpayer dashboard contains no repeated demonstration badges, tooltips or captions 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('user1-synthetic-workspace').getByRole('heading', { name: 'By payment service' })
+    Expected: 0
+    Received: 1
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('user1-synthetic-workspace').getByRole('heading', { name: 'By payment service' }) with timeout 8000ms
+      - waiting for getByTestId('user1-synthetic-workspace').getByRole('heading', { name: 'By payment service' })
+        20 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      12 |   await expect(main.locator('summary[aria-label="About Sample"]')).toHaveCount(0);
+      13 |   expect(await main.innerText()).not.toMatch(banned);
+    > 14 |   await expect(main.getByRole('heading',{name:'By payment service'})).toHaveCount(0);
+         |                                                                       ^
+      15 |   await expect(main.getByRole('heading',{name:'Monthly activity'})).toHaveCount(0);
+      16 |   await expect(main.getByRole('heading',{name:'What needs your attention?'})).toHaveCount(0);
+      17 |   await expect(main.getByRole('heading',{name:'Current tax position'})).toHaveCount(0);
+        at /app/applet/tests/e2e/citizen-copy-cleanup.spec.ts:14:71
+
+    Error Context: test-results/citizen-copy-cleanup-taxpa-28944-badges-tooltips-or-captions-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/citizen-copy-cleanup-taxpa-28944-badges-tooltips-or-captions-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/citizen-copy-cleanup-taxpa-28944-badges-tooltips-or-captions-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor positive result en 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Gift Tax' }).getByTestId('gift-tax-payment-result')
+    Expected substring: "Payment record saved"
+    Received string:    "Payment synchronization pendingAmount৳ 2,72,000Payment referenceSIM-GIFT-8442142c-94e0-41b7-a8d4-0511fa7888c1Payment progress and referencesTax event IDNot issued — sample onlyPayment transaction IDNot issued — sample onlyPayment referenceSIM-GIFT-8442142c-94e0-41b7-a8d4-0511fa7888c1Amount৳ 2,72,000Donor (tax-liable)User 1 · 111*********Through / DoneeUser 2 · 222*********✓Simulation submission prepared·Waiting for Taxpayer SQL and Office readbackThe original transaction is not yet fully verified. Retry synchronization with the same reference; do not submit another payment.Check status"
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Gift Tax' }).getByTestId('gift-tax-payment-result') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'Gift Tax' }).getByTestId('gift-tax-payment-result')
+        20 × locator resolved to <section aria-live="polite" class="payment-lifecycle" aria-label="Gift Tax payment result" data-testid="gift-tax-payment-result">…</section>
+           - unexpected value "Payment synchronization pendingAmount৳ 2,72,000Payment referenceSIM-GIFT-8442142c-94e0-41b7-a8d4-0511fa7888c1Payment progress and referencesTax event IDNot issued — sample onlyPayment transaction IDNot issued — sample onlyPayment referenceSIM-GIFT-8442142c-94e0-41b7-a8d4-0511fa7888c1Amount৳ 2,72,000Donor (tax-liable)User 1 · 111*********Through / DoneeUser 2 · 222*********✓Simulation submission prepared·Waiting for Taxpayer SQL and Office readbackThe original transaction is not yet fully verified. Retry synchronization with the same reference; do not submit another payment.Check status"
+
+
+      426 |       await gift.getByRole('button',{name:bn?'নমুনা পেমেন্ট নিশ্চিত করুন':'Confirm sample payment'}).click();
+      427 |       const result=gift.getByTestId('gift-tax-payment-result');
+    > 428 |       await expect(result).toContainText(bn?'পেমেন্ট রেকর্ড সংরক্ষিত':'Payment record saved');
+          |                            ^
+      429 |       await expect(result).toContainText('SIM-GIFT-');
+      430 |       const savedTransactions=(await disconnectedStore()).transactions.filter(tx=>tx.service==='GIFT_TAX');
+      431 |       expect(savedTransactions).toHaveLength(1);
+        at /app/applet/tests/e2e/gift-tax-entry.spec.ts:428:28
+
+    Error Context: test-results/gift-tax-entry-Gift-Tax-lo-a8a84-in-donor-positive-result-en-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/gift-tax-entry-Gift-Tax-lo-a8a84-in-donor-positive-result-en-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/gift-tax-entry-Gift-Tax-lo-a8a84-in-donor-positive-result-en-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor positive result bn 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'দানকর' }).getByTestId('gift-tax-payment-result')
+    Expected substring: "পেমেন্ট রেকর্ড সংরক্ষিত"
+    Received string:    "পেমেন্ট সিঙ্ক অপেক্ষমাণমোট পরিশোধ৳ ২,৭২,০০০পেমেন্ট রেফারেন্সSIM-GIFT-af376ee1-fa11-483e-80ee-984472b780daপেমেন্টের অগ্রগতি ও রেফারেন্সকর ইভেন্ট আইডিইস্যু হয়নি — শুধু নমুনাপেমেন্ট ট্রানজেকশন আইডিইস্যু হয়নি — শুধু নমুনাপেমেন্ট রেফারেন্সSIM-GIFT-af376ee1-fa11-483e-80ee-984472b780daমোট অর্থ৳ ২,৭২,০০০দাতা (করদায়ী)ইউজার 1 · 111*********মাধ্যম / গ্রহীতাইউজার 2 · 222*********✓নমুনা পেমেন্ট প্রস্তুত·করদাতা SQL এবং অফিস যাচাইয়ের অপেক্ষায়মূল লেনদেনের সিঙ্ক যাচাই হয়নি। একই রেফারেন্সে আবার চেষ্টা করুন; নতুন পেমেন্ট করবেন না।অবস্থা দেখুন"
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'দানকর' }).getByTestId('gift-tax-payment-result') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'দানকর' }).getByTestId('gift-tax-payment-result')
+        20 × locator resolved to <section aria-live="polite" class="payment-lifecycle" aria-label="দানকর পেমেন্টের ফলাফল" data-testid="gift-tax-payment-result">…</section>
+           - unexpected value "পেমেন্ট সিঙ্ক অপেক্ষমাণমোট পরিশোধ৳ ২,৭২,০০০পেমেন্ট রেফারেন্সSIM-GIFT-af376ee1-fa11-483e-80ee-984472b780daপেমেন্টের অগ্রগতি ও রেফারেন্সকর ইভেন্ট আইডিইস্যু হয়নি — শুধু নমুনাপেমেন্ট ট্রানজেকশন আইডিইস্যু হয়নি — শুধু নমুনাপেমেন্ট রেফারেন্সSIM-GIFT-af376ee1-fa11-483e-80ee-984472b780daমোট অর্থ৳ ২,৭২,০০০দাতা (করদায়ী)ইউজার 1 · 111*********মাধ্যম / গ্রহীতাইউজার 2 · 222*********✓নমুনা পেমেন্ট প্রস্তুত·করদাতা SQL এবং অফিস যাচাইয়ের অপেক্ষায়মূল লেনদেনের সিঙ্ক যাচাই হয়নি। একই রেফারেন্সে আবার চেষ্টা করুন; নতুন পেমেন্ট করবেন না।অবস্থা দেখুন"
+
+
+      426 |       await gift.getByRole('button',{name:bn?'নমুনা পেমেন্ট নিশ্চিত করুন':'Confirm sample payment'}).click();
+      427 |       const result=gift.getByTestId('gift-tax-payment-result');
+    > 428 |       await expect(result).toContainText(bn?'পেমেন্ট রেকর্ড সংরক্ষিত':'Payment record saved');
+          |                            ^
+      429 |       await expect(result).toContainText('SIM-GIFT-');
+      430 |       const savedTransactions=(await disconnectedStore()).transactions.filter(tx=>tx.service==='GIFT_TAX');
+      431 |       expect(savedTransactions).toHaveLength(1);
+        at /app/applet/tests/e2e/gift-tax-entry.spec.ts:428:28
+
+    Error Context: test-results/gift-tax-entry-Gift-Tax-lo-c9780-in-donor-positive-result-bn-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/gift-tax-entry-Gift-Tax-lo-c9780-in-donor-positive-result-bn-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/gift-tax-entry-Gift-Tax-lo-c9780-in-donor-positive-result-bn-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:129:1 › G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns to Home2, transaction discard confirms, and direct public receipts close to Home2 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('main').locator('.receipt-view__paper')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('main').locator('.receipt-view__paper') with timeout 15000ms
+      - waiting for locator('main').locator('.receipt-view__paper')
+
+
+      255 |   await travelMain.getByLabel(/I confirm the travel information/).check();
+      256 |   await travelMain.getByRole('button', { name: 'Confirm sample payment' }).click();
+    > 257 |   await expect(travelMain.locator('.receipt-view__paper')).toBeVisible({ timeout: 15000 });
+          |                                                            ^
+      258 |   const standaloneBackBtn = travelMain.getByRole('button', { name: 'Back to home', exact: true });
+      259 |   await expect(standaloneBackBtn).toBeVisible();
+      260 |   await expect(travelMain.getByRole('button', { name: 'Back to confirmation', exact: true })).toHaveCount(0);
+        at /app/applet/tests/e2e/group03-single-homepage-acceptance.spec.ts:257:60
+
+    Error Context: test-results/group03-single-homepage-ac-8804e-lic-receipts-close-to-Home2-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/group03-single-homepage-ac-8804e-lic-receipts-close-to-Home2-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/group03-single-homepage-ac-8804e-lic-receipts-close-to-Home2-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:284:1 › G03-03 & G03-05: signed-in desktop & mobile brand navigation, private receipt return, logout, and failed-logout retry 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('user1-synthetic-workspace')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('user1-synthetic-workspace') with timeout 8000ms
+      - waiting for getByTestId('user1-synthetic-workspace')
+
+
+      69 |   await dialog.locator('#taxpayer-login-password').fill('user1');
+      70 |   await dialog.getByTestId('taxpayer-login-submit').click();
+    > 71 |   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
+         |                                                               ^
+      72 | }
+      73 |
+      74 | test.beforeEach(async ({ page }) => {
+        at signInPreviewUser1 (/app/applet/tests/e2e/group03-single-homepage-acceptance.spec.ts:71:63)
+        at /app/applet/tests/e2e/group03-single-homepage-acceptance.spec.ts:286:3
+
+    Error Context: test-results/group03-single-homepage-ac-0bc17-out-and-failed-logout-retry-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/group03-single-homepage-ac-0bc17-out-and-failed-logout-retry-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/group03-single-homepage-ac-0bc17-out-and-failed-logout-retry-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [desktop-1280] › tests/e2e/citizen-copy-cleanup.spec.ts:6:1 › taxpayer dashboard contains no repeated demonstration badges, tooltips or captions 
+    [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor positive result en 
+    [desktop-1280] › tests/e2e/gift-tax-entry.spec.ts:353:3 › Gift Tax local walk-in donor positive result bn 
+    [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:129:1 › G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns to Home2, transaction discard confirms, and direct public receipts close to Home2 
+    [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:284:1 › G03-03 & G03-05: signed-in desktop & mobile brand navigation, private receipt return, logout, and failed-logout retry 
+  1 skipped
+  25 passed (4.9m)

@@ -115,7 +115,7 @@ export function TaxpayerReferenceRail() {
       </div>
       <div className="taxpayer-reference-rail-bottom">
         <button type="button" onClick={() => navigate('account_profile')}
-          aria-current={currentRoute === 'account_profile' ? 'page' : undefined}>
+          aria-current={currentRoute === 'account_profile' || currentRoute === 'account_settings' ? 'page' : undefined}>
           <CircleUserRound size={17} aria-hidden={true} />
           <span>{bn ? 'প্রোফাইল' : 'Profile'}</span>
         </button>

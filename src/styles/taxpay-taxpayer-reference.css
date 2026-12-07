@@ -563,7 +563,7 @@
   border:1px solid var(--color-taxpay-border);background:var(--color-taxpay-background);
 }
 .taxpay-taxpayer-reference .taxpay-auth-approval p,
-.taxpay-taxpayer-reference .taxpay-auth-confirm p {font-size:13px;color:var(--color-taxpay-text);line-height:1.6;}
+.taxpay-taxpayer-reference .taxpay-auth-confirm p {font-size:14px;color:var(--color-taxpay-text);line-height:1.6;}
 .taxpay-taxpayer-reference .taxpay-auth-confirm__actions {justify-content:flex-end;}
 .taxpay-taxpayer-reference .taxpay-auth-actions {margin-top:14px;}
 .taxpay-taxpayer-reference .taxpay-auth-empty {
@@ -584,7 +584,7 @@
   .taxpay-taxpayer-reference .taxpay-auth-confirm__actions {flex-wrap:nowrap;}
   .taxpay-taxpayer-reference .taxpay-auth-confirm__actions > button {flex:0 1 auto;min-width:0;padding-inline:11px;}
 }
-.taxpay-taxpayer-reference .taxpayer-account-notices p {margin-top:7px;color:var(--color-taxpay-muted);font-size:12px;}
+.taxpay-taxpayer-reference .taxpayer-account-notices p {margin-top:7px;color:var(--color-taxpay-muted);font-size:14px;}
 .taxpay-taxpayer-reference .citizen-dialog-signout {
   width:100%;min-height:44px;margin:6px 0 12px;padding:9px 12px;
   border:1px solid var(--color-taxpay-border);border-radius:9px;
@@ -592,7 +592,7 @@
 }
 @media (max-width:520px) {
   .taxpay-taxpayer-reference .taxpayer-account-facts > div {grid-template-columns:1fr;gap:4px;}
-  .taxpay-taxpayer-reference .taxpayer-account-tabs button {font-size:12px;padding:8px;}
+  .taxpay-taxpayer-reference .taxpayer-account-tabs button {font-size:14px;padding:8px 10px;}
 }
 
 
@@ -1054,9 +1054,8 @@
   }
 }
 @media(min-width:1440px) {
-  .taxpay-taxpayer-reference .taxpayer-account-tabs { display:none; }
-  /* Authorization directions are functional tabs, not redundant account-page links. */
-  .taxpay-taxpayer-reference .taxpay-authorization .taxpayer-account-tabs { display:flex; }
+  /* Keep Profile / Profile settings / Notifications tabs accessible across all desktop widths. */
+  .taxpay-taxpayer-reference .taxpayer-account-tabs { display:flex; }
 }
 .tax-service-choice__saved-drafts {
   display:inline-flex; align-items:center; gap:8px; min-height:42px;

@@ -1,0 +1,100 @@
+
+Running 24 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:30:1 › M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-group table system in EN and BN (13.1s)
+  ✓   2 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:228:1 › B + C + D + E: Unified workspace page width, integrated table frames, short-height modal usability, and BN accessible copy (32.0s)
+  ✓   3 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:401:1 › M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage (1.7m)
+  ✓   4 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:585:1 › HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top-edge fade, hides mobile dots/arrows, and keeps desktop controls (15.6s)
+  ✓   5 [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:5:1 › User1 dashboard omits the redundant register and lengthy data notice but preserves Activity records (2.4s)
+  ✓   6 [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:25:1 › User1 bento retains the approved blue surface and keyboard-operable service bars (2.1s)
+  -   7 [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:42:1 › User1 preview preserves its own responsive reading width and narrow-screen access
+  ✓   8 [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:71:1 › All taxpayer inner pages preserve responsive access without a full-width sample warning (48.5s)
+  ✘   9 [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:103:1 › both signed-in taxpayer profiles use the available width capped at 1300px (10.6s)
+  ✘  10 [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:132:1 › Phase 8 keeps English and Bengali signed-in navigation without overflow (10.4s)
+  ✓  11 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (3.7s)
+  ✓  12 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state (3.9s)
+  ✓  13 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1439px without changing 1440px+ anchors or duplicating Pay (4.3s)
+  -  14 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:115:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  -  15 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:161:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation
+  ✓  16 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:207:1 › private drafts receive reference inputs while backend remains disabled on Pages (2.3s)
+  ✓  17 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:222:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (2.6s)
+  ✓  18 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:235:1 › taxpayer ledger table and mobile labels follow the EN/BN selector (3.8s)
+  ✓  19 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:249:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (5.8s)
+  ✓  20 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:265:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (3.1s)
+  ✓  21 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:282:1 › Public homepage omits retired steps and FAQ but retains record search (1.5s)
+  ✓  22 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:289:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (1.6s)
+  ✓  23 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:297:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (1.4s)
+  ✓  24 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:304:1 › Taxpayer navigation offers keyboard skip to main content (2.7s)
+
+
+  1) [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:103:1 › both signed-in taxpayer profiles use the available width capped at 1300px 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Overview' })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Overview' }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: 'Overview' })
+
+
+      109 |     await page.getByLabel('Password',{exact:true}).fill(account);
+      110 |     await page.getByRole('button',{name:'Login',exact:true}).click();
+    > 111 |     await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+          |                                                               ^
+      112 |     for (const viewport of [1280,1399,1400,1401,1440,1600,1920,2560]) {
+      113 |       await page.setViewportSize({width:viewport,height:900});
+      114 |       const size = await page.evaluate(() => {
+        at /app/applet/tests/e2e/taxpayer-layout-1150.spec.ts:111:63
+
+    Error Context: test-results/taxpayer-layout-1150-both--3c8ab-able-width-capped-at-1300px-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/taxpayer-layout-1150-both--3c8ab-able-width-capped-at-1300px-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/taxpayer-layout-1150-both--3c8ab-able-width-capped-at-1300px-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:132:1 › Phase 8 keeps English and Bengali signed-in navigation without overflow 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.taxpay-citizen-shell.taxpay-authenticated-content')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.taxpay-citizen-shell.taxpay-authenticated-content') with timeout 8000ms
+      - waiting for locator('.taxpay-citizen-shell.taxpay-authenticated-content')
+
+
+      139 |   await page.locator('#taxpayer-login-password').fill('user1');
+      140 |   await page.getByRole('button',{name:'Login',exact:true}).click();
+    > 141 |   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();
+          |                                                                                    ^
+      142 |   for (const language of ['en', 'bn']) {
+      143 |     for (const width of [375, 1280, 1400, 1920]) {
+      144 |       await page.setViewportSize({width, height:900});
+        at /app/applet/tests/e2e/taxpayer-layout-1150.spec.ts:141:84
+
+    Error Context: test-results/taxpayer-layout-1150-Phase-15a8f-navigation-without-overflow-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/taxpayer-layout-1150-Phase-15a8f-navigation-without-overflow-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/taxpayer-layout-1150-Phase-15a8f-navigation-without-overflow-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:103:1 › both signed-in taxpayer profiles use the available width capped at 1300px 
+    [desktop-1280] › tests/e2e/taxpayer-layout-1150.spec.ts:132:1 › Phase 8 keeps English and Bengali signed-in navigation without overflow 
+  3 skipped
+  19 passed (4.7m)

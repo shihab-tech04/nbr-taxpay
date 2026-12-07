@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: Gift Tax accepts a real past Dhaka calendar day and leap day
+ok 1 - Gift Tax accepts a real past Dhaka calendar day and leap day
+  ---
+  duration_ms: 1.577566
+  type: 'test'
+  ...
+# Subtest: Gift Tax rejects impossible, future, malformed or timezone-shifted dates
+ok 2 - Gift Tax rejects impossible, future, malformed or timezone-shifted dates
+  ---
+  duration_ms: 0.341113
+  type: 'test'
+  ...
+# Subtest: R05 sample assessment year matches the established SQL receipt projection across the July boundary
+ok 3 - R05 sample assessment year matches the established SQL receipt projection across the July boundary
+  ---
+  duration_ms: 0.189459
+  type: 'test'
+  ...
+# Subtest: Gift Tax estimate uses Tk 20,000 annual allowance and progressive source-document brackets
+ok 4 - Gift Tax estimate uses Tk 20,000 annual allowance and progressive source-document brackets
+  ---
+  duration_ms: 1.377678
+  type: 'test'
+  ...
+# Subtest: Gift Tax amount input rejects fractional paisa, negatives and unsafe amounts
+ok 5 - Gift Tax amount input rejects fractional paisa, negatives and unsafe amounts
+  ---
+  duration_ms: 0.372133
+  type: 'test'
+  ...
+# Subtest: R04 statutory breakdown reconciles every paisa with the existing sample estimate
+ok 6 - R04 statutory breakdown reconciles every paisa with the existing sample estimate
+  ---
+  duration_ms: 2.054983
+  type: 'test'
+  ...
+# Subtest: R04 relationship exemption and annual allowance do not stack or silently assume verified prior gifts
+ok 7 - R04 relationship exemption and annual allowance do not stack or silently assume verified prior gifts
+  ---
+  duration_ms: 0.411946
+  type: 'test'
+  ...
+# Subtest: zero tax skips payer and remarks
+ok 8 - zero tax skips payer and remarks
+  ---
+  duration_ms: 3.106442
+  type: 'test'
+  ...
+# Subtest: every positive-tax journey collects the declared role and receipt details
+ok 9 - every positive-tax journey collects the declared role and receipt details
+  ---
+  duration_ms: 0.319627
+  type: 'test'
+  ...
+# Subtest: invalid or missing calculations never enable either completion action
+ok 10 - invalid or missing calculations never enable either completion action
+  ---
+  duration_ms: 0.390733
+  type: 'test'
+  ...
+# Subtest: recalculation from positive to zero or zero to positive recalculates stage and action
+ok 11 - recalculation from positive to zero or zero to positive recalculates stage and action
+  ---
+  duration_ms: 0.375735
+  type: 'test'
+  ...
+# Subtest: logged-in donor matching signed-in identity uses read-only verified fields
+ok 12 - logged-in donor matching signed-in identity uses read-only verified fields
+  ---
+  duration_ms: 1.271091
+  type: 'test'
+  ...
+# Subtest: logged-in donor never assumes signed-in user equals a different selected donor
+ok 13 - logged-in donor never assumes signed-in user equals a different selected donor
+  ---
+  duration_ms: 0.251175
+  type: 'test'
+  ...
+# Subtest: logged-out donor keeps retrieved identity read-only and missing contacts editable
+ok 14 - logged-out donor keeps retrieved identity read-only and missing contacts editable
+  ---
+  duration_ms: 0.183038
+  type: 'test'
+  ...
+# Subtest: logged-in facilitator with complete verified registration renders read-only account details
+ok 15 - logged-in facilitator with complete verified registration renders read-only account details
+  ---
+  duration_ms: 2.556197
+  type: 'test'
+  ...
+# Subtest: logged-in facilitator with partial verified registration keeps verified identity read-only and missing mobile editable
+ok 16 - logged-in facilitator with partial verified registration keeps verified identity read-only and missing mobile editable
+  ---
+  duration_ms: 0.42516
+  type: 'test'
+  ...
+# Subtest: logged-in facilitator without authoritative registration binding reports unavailability and never shows donor identity
+ok 17 - logged-in facilitator without authoritative registration binding reports unavailability and never shows donor identity
+  ---
+  duration_ms: 0.210882
+  type: 'test'
+  ...
+# Subtest: logged-out facilitator uses empty manual fields
+ok 18 - logged-out facilitator uses empty manual fields
+  ---
+  duration_ms: 0.39204
+  type: 'test'
+  ...
+# Subtest: giftTaxPayerLabels returns distinct donor and facilitator labels in EN and BN
+ok 19 - giftTaxPayerLabels returns distinct donor and facilitator labels in EN and BN
+  ---
+  duration_ms: 0.314889
+  type: 'test'
+  ...
+# Subtest: syncGiftTaxPayerDraft clears stale contact values on mismatch or unavailable facilitator binding while preserving editable inputs
+ok 20 - syncGiftTaxPayerDraft clears stale contact values on mismatch or unavailable facilitator binding while preserving editable inputs
+  ---
+  duration_ms: 0.770493
+  type: 'test'
+  ...
+# Subtest: Gift Tax gateway fails closed; a simulated payment never creates money, receipt or donor credit
+ok 21 - Gift Tax gateway fails closed; a simulated payment never creates money, receipt or donor credit
+  ---
+  duration_ms: 2.608272
+  type: 'test'
+  ...
+# Subtest: Pending and failed records never unlock receipts, downloads or official tax credit
+ok 22 - Pending and failed records never unlock receipts, downloads or official tax credit
+  ---
+  duration_ms: 0.229764
+  type: 'test'
+  ...
+# Subtest: A mismatched, incomplete or non-official settlement cannot unlock documents
+ok 23 - A mismatched, incomplete or non-official settlement cannot unlock documents
+  ---
+  duration_ms: 0.365334
+  type: 'test'
+  ...
+# Subtest: Gift Tax uses the existing three meaningful synthetic gateway outcomes with no official credits
+ok 24 - Gift Tax uses the existing three meaningful synthetic gateway outcomes with no official credits
+  ---
+  duration_ms: 1.39369
+  type: 'test'
+  ...
+# Subtest: Gift Tax simulated success is distinct from settlement and never validates as an official credit
+ok 25 - Gift Tax simulated success is distinct from settlement and never validates as an official credit
+  ---
+  duration_ms: 0.30852
+  type: 'test'
+  ...
+# Subtest: Gift Tax sample document is restricted to zero review or matched synthetic receipt
+ok 26 - Gift Tax sample document is restricted to zero review or matched synthetic receipt
+  ---
+  duration_ms: 1.135421
+  type: 'test'
+  ...
+# Subtest: Section 4(1)(h) names only the specific supported relations; generic sibling tag requires clarification
+ok 27 - Section 4(1)(h) names only the specific supported relations; generic sibling tag requires clarification
+  ---
+  duration_ms: 1.430907
+  type: 'test'
+  ...
+# Subtest: Zero sample estimate requires confirmation matching two distinct valid TINs and eligible relationship
+ok 28 - Zero sample estimate requires confirmation matching two distinct valid TINs and eligible relationship
+  ---
+  duration_ms: 0.742478
+  type: 'test'
+  ...
+# Subtest: local Gift receipt keeps service, AY, three independent parties and exact remarks
+ok 29 - local Gift receipt keeps service, AY, three independent parties and exact remarks
+  ---
+  duration_ms: 2.467501
+  type: 'test'
+  ...
+# Subtest: optional payer TIN is not invented from donor; June date keeps prior AY
+ok 30 - optional payer TIN is not invented from donor; June date keeps prior AY
+  ---
+  duration_ms: 0.371146
+  type: 'test'
+  ...
+# Subtest: signed-in success never falls back to local receipt; authoritative snapshot is returned unchanged
+ok 31 - signed-in success never falls back to local receipt; authoritative snapshot is returned unchanged
+  ---
+  duration_ms: 0.773192
+  type: 'test'
+  ...
+# Subtest: invalid sample gift calendar date never produces a locally fabricated receipt
+ok 32 - invalid sample gift calendar date never produces a locally fabricated receipt
+  ---
+  duration_ms: 0.23065
+  type: 'test'
+  ...
+# Subtest: Gift Tax SQL payload, owner binding, receipt identity and amount reconcile
+ok 33 - Gift Tax SQL payload, owner binding, receipt identity and amount reconcile
+  ---
+  duration_ms: 6.502394
+  type: 'test'
+  ...
+# Subtest: R03 declared role and claim remain in local recovery but never alter authorized SQL payer mode, receipt or amount
+ok 34 - R03 declared role and claim remain in local recovery but never alter authorized SQL payer mode, receipt or amount
+  ---
+  duration_ms: 0.869338
+  type: 'test'
+  ...
+# Subtest: Gift Tax recovery preserves the same input, method and key only for the matching fictional account and session
+ok 35 - Gift Tax recovery preserves the same input, method and key only for the matching fictional account and session
+  ---
+  duration_ms: 0.44429
+  type: 'test'
+  ...
+# Subtest: guest Gift Tax journal is scoped to the opaque session, not a profile or a different session
+ok 36 - guest Gift Tax journal is scoped to the opaque session, not a profile or a different session
+  ---
+  duration_ms: 0.414959
+  type: 'test'
+  ...
+# Subtest: disconnected Gift Tax uses the shared fixture allocation and records payer and donor projections idempotently
+ok 37 - disconnected Gift Tax uses the shared fixture allocation and records payer and donor projections idempotently
+  ---
+  duration_ms: 3.090121
+  type: 'test'
+  ...
+# Subtest: disconnected Gift Tax guest payments stay guest-owned and do not notify an unrelated payer account
+ok 38 - disconnected Gift Tax guest payments stay guest-owned and do not notify an unrelated payer account
+  ---
+  duration_ms: 0.392933
+  type: 'test'
+  ...
+# Subtest: disconnected Gift Tax failures and bank cancellations never create completed donor notices; failed intent can retry once
+ok 39 - disconnected Gift Tax failures and bank cancellations never create completed donor notices; failed intent can retry once
+  ---
+  duration_ms: 0.715794
+  type: 'test'
+  ...
+# Subtest: unknown Gift Tax donor TINs keep jurisdiction and recipient projection unavailable
+ok 40 - unknown Gift Tax donor TINs keep jurisdiction and recipient projection unavailable
+  ---
+  duration_ms: 0.221895
+  type: 'test'
+  ...
+# Subtest: deriveCandidateDeclaration distinguishes eligible, full-sibling, non-qualifying, and invalid candidate inputs
+ok 41 - deriveCandidateDeclaration distinguishes eligible, full-sibling, non-qualifying, and invalid candidate inputs
+  ---
+  duration_ms: 1.614411
+  type: 'test'
+  ...
+# Subtest: resolveDoneeCommitDeclaration commits qualifying claim atomically and prevents non-qualifying or unclaimed exemption
+ok 42 - resolveDoneeCommitDeclaration commits qualifying claim atomically and prevents non-qualifying or unclaimed exemption
+  ---
+  duration_ms: 0.512453
+  type: 'test'
+  ...
+# Subtest: initialDoneeEditDeclaration preserves exact pair declaration and rejects stale or mismatched confirmation keys
+ok 43 - initialDoneeEditDeclaration preserves exact pair declaration and rejects stale or mismatched confirmation keys
+  ---
+  duration_ms: 0.479232
+  type: 'test'
+  ...
+# Subtest: resolveDonorSaveEffects requires reconfirmation and clears declaration when donor changes, while keeping unchanged donor
+ok 44 - resolveDonorSaveEffects requires reconfirmation and clears declaration when donor changes, while keeping unchanged donor
+  ---
+  duration_ms: 2.366405
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1338.281475
