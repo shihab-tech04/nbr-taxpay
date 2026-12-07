@@ -275,7 +275,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
               <LockKeyhole size={18} aria-hidden="true" />
               <input ref={otpRef} id="taxpayer-login-demo-otp" data-testid="demo-otp-input" type="text"
                 inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}"
-                aria-invalid={error==='invalid_otp'} aria-describedby={error==='invalid_otp'?'taxpayer-login-error':undefined} value={otpCode}
+                aria-invalid={error==='invalid_otp'} aria-describedby={error==='invalid_otp'||error==='unavailable'?'taxpayer-login-error':undefined} value={otpCode}
                 onChange={event=>{setOtpCode(event.target.value.replace(/\D/g,'').slice(0,6));setError(null);}} />
             </div>
           </div>

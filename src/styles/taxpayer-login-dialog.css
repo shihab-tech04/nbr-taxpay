@@ -80,7 +80,14 @@
   outline-offset: 2px;
 }
 .taxpayer-login-input-wrap input[aria-invalid="true"] { border-color: var(--color-taxpay-error); }
-.taxpayer-login-error { margin: -12px 0 14px; font-size: 14px; color: var(--color-taxpay-error); }
+.taxpayer-login-error {
+  margin: 8px 0 14px;
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--color-taxpay-error);
+}
 
 /* Account access inside the Pay Tax journey shares the parent's single modal shell.
    Reuse all login-field styles without drawing a nested card or backdrop. */

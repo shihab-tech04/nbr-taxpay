@@ -235,9 +235,17 @@ export function CitizenNavigation() {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previousOverflow; previous?.focus(); };
   }, [overlayOpen]);
 
+  const taxpayerActivityRoutes = new Set(['history', 'journey', 'corrections', 'verify']);
+  const isCurrentAction = (item: CitizenAction) => {
+    if (item.category && routeParams.category !== item.category) return false;
+    if (currentRoute === item.route) return true;
+    if (isTaxpayer && item.route === 'taxpayer_home' && currentRoute === 'dashboard') return true;
+    if (isTaxpayer && item.route === 'history' && taxpayerActivityRoutes.has(currentRoute)) return true;
+    return false;
+  };
   const action = (item: CitizenAction) => (
     <button key={item.route+':'+(item.category??'')} type="button" onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={isCurrentAction(item) ? 'page' : undefined}
       className="citizen-nav-link">{label(item)}</button>
   );
   const menuAction = (item: CitizenAction) => {
@@ -251,7 +259,7 @@ export function CitizenNavigation() {
       : item.route === 'head_catalogue' ? List : item.route === 'incident' ? ShieldAlert : CircleHelp;
     return <button key={item.route+':'+(item.category??'')} type="button"
       onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={isCurrentAction(item) ? 'page' : undefined}
       className={item.route === 'account_settings' ? 'citizen-dialog__link citizen-dialog__desktop-only' : 'citizen-dialog__link'}>
       <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
       <span>{label(item)}</span>
@@ -300,7 +308,7 @@ export function CitizenNavigation() {
               item.route === 'verify' ? Receipt : item.route === 'history' ? Activity : CircleHelp;
             return (
               <button type="button" key={item.route} onClick={()=>go(item.route, item.category ? {category:item.category} : {})}
-                aria-current={currentRoute === item.route ? 'page' : undefined}
+                aria-current={isCurrentAction(item) ? 'page' : undefined}
                 className="citizen-bottom-nav__item">
                 <Icon size={20} aria-hidden="true"/>
                 <span>{label(item)}</span>

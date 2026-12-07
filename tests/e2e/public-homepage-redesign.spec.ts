@@ -374,9 +374,8 @@ test('retired Home 3 Bengali URL normalizes to canonical Home 2 while preserving
   await expect(home.getByRole('contentinfo').getByRole('link', {name: 'Home 3', exact: true})).toHaveCount(0);
 });
 
-test('Home 2 uses one section heading, a quiet dashboard button and white payment search card', async ({page})=>{
+test('Home 2 retains its heading, one header login action and white payment search card without a duplicate dashboard button', async ({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
-  const desktop=(page.viewportSize()?.width??1280)>=960;
   for(const lang of ['en','bn']){
     await page.goto('/?action=home-2&lang='+lang);
     const root=page.getByTestId('home2-root');
@@ -388,16 +387,15 @@ test('Home 2 uses one section heading, a quiet dashboard button and white paymen
     }
     await expect(root.getByTestId('home2-record-heading').locator('..')).toHaveCSS('background-color','rgb(255, 255, 255)');
     await expect(root.getByTestId('home2-reference')).toBeVisible();
-    const dashboard=root.getByTestId('home2-dashboard-action');
-    if(desktop){
-      await expect(dashboard).toBeVisible();
-      await expect(dashboard).toHaveCSS('background-color','rgb(255, 255, 255)');
-      await expect(dashboard).toHaveText(lang==='en'?'Login to your dashboard':'ড্যাশবোর্ড দেখতে লগইন করুন');
-      const button=await dashboard.boundingBox();
-      expect(button!.height).toBeGreaterThanOrEqual(40);
-      await dashboard.focus();
-      await expect(dashboard).toBeFocused();
-    } else await expect(dashboard).toHaveCount(0);
+    await expect(root.getByTestId('home2-dashboard-action')).toHaveCount(0);
+    for (const removed of ['Login to your dashboard','ড্যাশবোর্ড দেখতে লগইন করুন','Open dashboard','ড্যাশবোর্ড দেখুন']) {
+      await expect(root.getByRole('button',{name:removed,exact:true})).toHaveCount(0);
+    }
+    const login=root.getByRole('banner').getByRole('button',{name:lang==='en'?'Login':'লগইন',exact:true});
+    await expect(login).toHaveCount(1);
+    await expect(login).toBeVisible();
+    await login.focus();
+    await expect(login).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }
 });

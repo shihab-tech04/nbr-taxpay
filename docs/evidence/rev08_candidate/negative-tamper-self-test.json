@@ -1,0 +1,77 @@
+{
+  "gate": "NEGATIVE_TAMPER_SELF_TEST",
+  "passed": true,
+  "cases": [
+    {
+      "caseId": "TAMPER_01_PROTOTYPE_PURPLE_4548A5",
+      "expectedRejection": true,
+      "verifierPassed": false,
+      "detectedViolations": [
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-primary=#2C5EAD",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-dark=#1E4484",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-light=#EAF2FF",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-background=#F0F2F5",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-surface=#FFFFFF",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-border=#E1E6EE",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-text=#172033",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-muted=#5F6B7A",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-success=#238636",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-warning=#D97706",
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-error=#C62828",
+        "PROHIBITED_PROTOTYPE_PURPLE_4548A5:src/index.css (synthetic tamper)"
+      ]
+    },
+    {
+      "caseId": "TAMPER_02_FROZEN_SERVICE_SHA256_MUTATION",
+      "expectedRejection": true,
+      "verifierPassed": false,
+      "detectedViolations": [
+        {
+          "path": "src/services/taxState.tsx",
+          "reason": "FROZEN_FILE_HASH_MISMATCH",
+          "baselineSha256": "5a2867d8c93ccf7581fc1f61b76ba5ebdd695605fd133e8d21e4ee60a38e8492",
+          "candidateSha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+        }
+      ]
+    },
+    {
+      "caseId": "TAMPER_03_D33_DASHBOARD_INTERNALS_MUTATION",
+      "expectedRejection": true,
+      "verifierPassed": false,
+      "detectedDiffs": [
+        {
+          "type": "SOURCE_ASSERTION_MISMATCH",
+          "key": "verifiedExternalTaxPositionReadyLockedFalse",
+          "baseline": true,
+          "candidate": false
+        },
+        {
+          "type": "SCENARIO_STRUCTURE_MISMATCH",
+          "scenario": "User1DemoExperience_populated_desktop-1280",
+          "baselineSummaryMetrics": 3,
+          "candidateSummaryMetrics": 0,
+          "baselineDash02": {
+            "hasPaymentAnalytics": true,
+            "hasServiceBreakdown": true,
+            "hasRoleBreakdown": true,
+            "hasBeneficiaryBreakdown": true,
+            "hasRankedBeneficiaries": true,
+            "hasRecipientSnapshot": true,
+            "wrappedInCollapsibleSummaryCount": 0,
+            "authenticatedOverviewBentoGuardHidden": true
+          },
+          "candidateDash02": {
+            "hasPaymentAnalytics": true,
+            "hasServiceBreakdown": true,
+            "hasRoleBreakdown": true,
+            "hasBeneficiaryBreakdown": true,
+            "hasRankedBeneficiaries": true,
+            "hasRecipientSnapshot": true,
+            "wrappedInCollapsibleSummaryCount": 0,
+            "authenticatedOverviewBentoGuardHidden": true
+          }
+        }
+      ]
+    }
+  ]
+}

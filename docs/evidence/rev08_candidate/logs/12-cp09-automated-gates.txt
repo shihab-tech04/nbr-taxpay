@@ -1,0 +1,8 @@
+{
+  "allPassed": true,
+  "d0": true,
+  "g04": true,
+  "d33": true,
+  "g02a": true,
+  "negativeTamperSelfTest": true
+}

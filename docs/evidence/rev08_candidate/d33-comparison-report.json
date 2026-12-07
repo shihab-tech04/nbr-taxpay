@@ -1,0 +1,7 @@
+{
+  "gate": "D3_3_DASHBOARD_PRESERVATION",
+  "passed": true,
+  "scenariosChecked": 4,
+  "sourceAssertionsChecked": 7,
+  "diffs": []
+}

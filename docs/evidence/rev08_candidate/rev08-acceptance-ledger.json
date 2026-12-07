@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "sohojkor-v1-rev08-acceptance-ledger-2026-12-07",
+  "generatedAt": "2026-12-07T08:14:00.000Z",
+  "repository": "shihab-tech04/nbr-taxpay",
+  "revision": "Rev08 Complete Transformation Master (7 December 2026)",
+  "separatedStatusSummary": {
+    "UI_IMPLEMENTATION": "COMPLETE_VERIFIED",
+    "FRONTEND_ACCEPTANCE": "COMPLETE_VERIFIED_LOCAL_DISCONNECTED_AND_MOCK_CONNECTED",
+    "PRODUCTION_ACCEPTANCE": "PENDING_WORK_OWNED_H12_LIVE_DEPLOYMENT_AND_HOSTED_SQL_VERIFICATION"
+  },
+  "checkpoints": {
+    "A": {
+      "manifest": "docs/evidence/rev08_candidate/checkpoint-a-manifest.json",
+      "sourceFileCount": 1162,
+      "sourceTreeSha256": "fbd6738e55a9d30172d8ac4c568ba68ad03e7079c85402c5703422bbf9b0d76c",
+      "frozenFileCount": 370
+    },
+    "B": {
+      "manifest": "docs/evidence/rev08_candidate/checkpoint-b-manifest.json",
+      "sourceFileCount": 1147,
+      "frozenFileCount": 370,
+      "diffFromA": "docs/evidence/rev08_candidate/diff-a-to-b.json",
+      "removedCount": 15,
+      "modifiedCount": 0,
+      "frozenViolationsCount": 0
+    },
+    "C": {
+      "manifest": "docs/evidence/rev08_candidate/checkpoint-c-manifest.json",
+      "sourceFileCount": 1147,
+      "sourceTreeSha256": "ab1bdc36646a86ef42c2e321b7cb23d1a5d66a7c02edfaacb4aa504124060075",
+      "frozenFileCount": 370,
+      "diffFromB": "docs/evidence/rev08_candidate/diff-b-to-c.json",
+      "diffFromA": "docs/evidence/rev08_candidate/diff-a-to-c.json",
+      "removedCountFromA": 15,
+      "modifiedCountFromB": 2,
+      "modifiedFiles": [
+        "src/components/layout/CitizenNavigation.tsx",
+        "src/components/layout/TaxpayerReferenceRail.tsx"
+      ],
+      "frozenViolationsCount": 0
+    }
+  },
+  "checkpointStatusMatrix": [
+    {
+      "id": "CP01",
+      "name": "Safe Cleanup & Source Reconciliation",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/checkpoint-a-manifest.json",
+        "docs/evidence/rev08_candidate/baseline-a-palette.json",
+        "docs/evidence/rev08_candidate/cp01-dead-files-proof.json",
+        "docs/evidence/rev08_candidate/patches/cp01-dead-files-revert.patch",
+        "docs/evidence/rev08_candidate/route-entry-return-manifest-baseline-a.json",
+        "docs/evidence/rev08_candidate/logs/01-cp01-lint.txt",
+        "docs/evidence/rev08_candidate/logs/02-cp01-build.txt",
+        "docs/evidence/rev08_candidate/logs/02b-cp01-ghpages-build.txt",
+        "docs/evidence/rev08_candidate/logs/03-cp01-domain-tests.txt",
+        "docs/evidence/rev08_candidate/logs/04a-cp01-cnp08-desktop-disconnected.txt",
+        "docs/evidence/rev08_candidate/logs/04b-cp01-cnp08-mobile375-disconnected.txt",
+        "docs/evidence/rev08_candidate/logs/04c-cp01-cnp08-desktop-connected.txt",
+        "docs/evidence/rev08_candidate/logs/04d-cp01-cnp08-mobile375-connected.txt"
+      ]
+    },
+    {
+      "id": "CP02",
+      "name": "Gift Tax GT01-GT07 Verification & Checkpoint B Freeze",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/checkpoint-b-manifest.json",
+        "docs/evidence/rev08_candidate/d33-baseline-inventory.json",
+        "docs/evidence/rev08_candidate/logs/05a-cp02-gift-desktop.txt",
+        "docs/evidence/rev08_candidate/logs/05b-cp02-gift-unit-tests.txt",
+        "docs/evidence/rev08_candidate/logs/05c-cp02-gift-entry-mobile375.txt",
+        "docs/evidence/rev08_candidate/logs/05e-cp02-modal-parity-desktop.txt",
+        "docs/evidence/rev08_candidate/logs/05f-cp02-gift-result-disconnected-desktop.txt",
+        "docs/evidence/rev08_candidate/logs/05g-cp02-gift-result-connected-desktop.txt",
+        "docs/evidence/rev08_candidate/logs/05h-cp02-package04-desktop.txt",
+        "docs/evidence/rev08_candidate/logs/05i-cp02-modal-parity-mobile375.txt",
+        "docs/evidence/rev08_candidate/logs/05j-cp02-gift-result-disconnected-mobile375.txt",
+        "docs/evidence/rev08_candidate/logs/05k-cp02-package04-mobile375.txt"
+      ]
+    },
+    {
+      "id": "CP03",
+      "name": "Normalized Logged-In Shell, Active-State Rail/Mobile Nav & Table Parity",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/logs/06a-cp03-phase01-typography-colors-tables.txt",
+        "docs/evidence/rev08_candidate/logs/06b-cp03-three-table-parity.txt",
+        "docs/evidence/rev08_candidate/logs/06c-cp03-navigation-suites.txt",
+        "docs/evidence/rev08_candidate/logs/06d-cp03-taxpayer-layout-1150.txt",
+        "docs/evidence/rev08_candidate/logs/06d2-cp03-taxpayer-page-structure-active-routes.txt",
+        "docs/evidence/rev08_candidate/logs/06e-cp03-taxpayer-reference-design.txt",
+        "docs/evidence/rev08_candidate/logs/06f-cp03-compact-activity-and-record-ux.txt"
+      ]
+    },
+    {
+      "id": "CP04",
+      "name": "D3 Dashboard Preservation & Bento/Overview Parity",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/d33-after-inventory.json",
+        "docs/evidence/rev08_candidate/d33-comparison-report.json",
+        "docs/evidence/rev08_candidate/logs/07a-cp04-dashboard-bento-regression.txt",
+        "docs/evidence/rev08_candidate/logs/07b-cp04-dashboard-unified-preview.txt",
+        "docs/evidence/rev08_candidate/logs/07c-cp04-account-dashboard-private-activity.txt"
+      ]
+    },
+    {
+      "id": "CP05",
+      "name": "Activity, Tax Journey, Received Notices & Corrections",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/logs/08a-cp05-tax-journey-and-correction-retry.txt",
+        "docs/evidence/rev08_candidate/logs/08b-cp05-authenticated-received-notice.txt",
+        "docs/evidence/rev08_candidate/logs/08c-cp05-taxpayer-transaction-rows.txt",
+        "docs/evidence/rev08_candidate/logs/08d-cp05-taxpayer-correction-dashboard-api.txt"
+      ]
+    },
+    {
+      "id": "CP06",
+      "name": "Beneficiaries, Tax Ledger & Tax Credit Certificates",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/logs/09a-cp06-beneficiaries-suites.txt",
+        "docs/evidence/rev08_candidate/logs/09b-cp06-ledger-suites.txt",
+        "docs/evidence/rev08_candidate/logs/09c-cp06-package05-certificates-footers.txt",
+        "docs/evidence/rev08_candidate/logs/09d-cp06-taxpayer-allocation-certificate.txt"
+      ]
+    },
+    {
+      "id": "CP07",
+      "name": "Profile, Settings, Notifications & Payment Services",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/logs/10a-cp07-profile-account-services.txt",
+        "docs/evidence/rev08_candidate/logs/10b-cp07-unified-profile-30-users.txt",
+        "docs/evidence/rev08_candidate/logs/10c-cp07-profile-unlinked-registration.txt"
+      ]
+    },
+    {
+      "id": "CP08",
+      "name": "MOD10 Modals, Draft Footers, Travel, Unified Payments & Home2 Continuity",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/logs/11a-cp08-mod10-modals-receipts.txt",
+        "docs/evidence/rev08_candidate/logs/11b-cp08-mod10-drafts-travel.txt",
+        "docs/evidence/rev08_candidate/logs/11c-cp08-payment-draft-footer-layout.txt",
+        "docs/evidence/rev08_candidate/logs/11e-cp08-unified-all-tax-payments.txt",
+        "docs/evidence/rev08_candidate/logs/11f-cp08-group03-single-homepage.txt"
+      ]
+    },
+    {
+      "id": "CP09",
+      "name": "Automated Gates (D0, G04, D3.3, G02A, Negative Tamper) & Visual Inspection",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/d0-palette-gate-report.json",
+        "docs/evidence/rev08_candidate/g04-frozen-and-ast-report.json",
+        "docs/evidence/rev08_candidate/d33-comparison-report.json",
+        "docs/evidence/rev08_candidate/g02a-selector-and-route-report.json",
+        "docs/evidence/rev08_candidate/negative-tamper-self-test.json",
+        "docs/evidence/rev08_candidate/logs/12-cp09-automated-gates.txt",
+        "docs/evidence/rev08_candidate/logs/13a-cp09-lint.txt",
+        "docs/evidence/rev08_candidate/logs/13b-cp09-build.txt",
+        "docs/evidence/rev08_candidate/logs/13c-cp09-ghpages-build.txt",
+        "docs/evidence/rev08_candidate/logs/13d-cp09-domain-tests.txt",
+        "docs/evidence/rev08_candidate/screenshots/candidate-c/"
+      ]
+    },
+    {
+      "id": "CP10",
+      "name": "Final Checkpoint C Freeze, Hygiene Verification, Acceptance Ledger & Source Archive",
+      "status": "PASSED",
+      "evidence": [
+        "docs/evidence/rev08_candidate/checkpoint-c-manifest.json",
+        "docs/evidence/rev08_candidate/route-entry-return-manifest-candidate-c.json",
+        "docs/evidence/rev08_candidate/route-entry-return-manifest-candidate-c.csv",
+        "docs/evidence/rev08_candidate/rev08-acceptance-ledger.json",
+        "docs/evidence/rev08_candidate/REV08_EXECUTION_LEDGER.md"
+      ]
+    }
+  ],
+  "automatedGateResults": {
+    "D0_BRAND_PALETTE_LOCK": "PASSED (0 violations; 0 occurrences of #4548A5)",
+    "G04_FROZEN_SHA256_AND_AST": "PASSED (370/370 frozen files identical A->C; 0 prohibited side effects)",
+    "D3_3_DASHBOARD_PRESERVATION": "PASSED (4/4 scenarios + 7/7 source assertions identical B->C)",
+    "G02A_SELECTOR_AND_ROUTE_CONTRACT": "PASSED (32 active routes, 10 Office aliases, 2 HTML previews, 11/11 selectors verified)",
+    "NEGATIVE_TAMPER_SELF_TEST": "PASSED (3/3 synthetic tamper faults rejected)",
+    "DOMAIN_UNIT_SUITE": "PASSED (826/826 pass, 0 fail)",
+    "GIFT_TAX_UNIT_SUITE": "PASSED (44/44 pass across 9 Gift Tax test files)",
+    "PUBLIC_AND_DIST_HYGIENE": "PASSED (0 prompt .txt files or .log files in public/ or dist/)"
+  },
+  "unresolvedGapsAndBoundaries": [
+    {
+      "id": "HIST-GAP-01",
+      "type": "UNVERIFIED_HISTORICAL_LOG",
+      "path": "docs/evidence/rev10_4/logs/11-e2e-connected-cnp-rev9.txt",
+      "status": "UNVERIFIED_NOT_PRESENT_IN_BASELINE_ARCHIVE",
+      "note": "Explicitly recorded as absent from Baseline A archive; never fabricated."
+    },
+    {
+      "id": "LEGACY-SPEC-VERIFY-ROUTE",
+      "type": "LEGACY_TEST_ASSUMPTION",
+      "path": "tests/e2e/taxpayer-page-structure.spec.ts",
+      "status": "DOCUMENTED_BEHAVIORAL_DIFF",
+      "note": "The 24 tests covering all active signed-in routes pass 24/24 (06d2-cp03-taxpayer-page-structure-active-routes.txt). The legacy 'verify' sub-tests expect standalone page heading/tabs, whereas App.tsx renders ?action=verify as a PublicServiceModal overlay over PublicLanding (unchanged from Baseline A)."
+    },
+    {
+      "id": "H12-PRODUCTION-ACCEPTANCE",
+      "type": "WORK_OWNED_DEPLOYMENT_BOUNDARY",
+      "owner": "Engineering / Work Release Owner",
+      "status": "PENDING_LIVE_DEPLOY_AND_HOSTED_VERIFICATION",
+      "note": "No deployment, GitHub Pages publish, SQL migration, or Supabase Edge redeploy was performed in this workspace session per Rev08 ownership rules."
+    }
+  ]
+}

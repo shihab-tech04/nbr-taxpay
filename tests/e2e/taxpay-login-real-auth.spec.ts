@@ -58,3 +58,65 @@ test('TaxPay retains a separate authenticated email access screen',async({page},
   await expect(page.getByRole('heading',{name:'Secure Korbritto workspace'})).toBeVisible();
   await expect(page.locator('.office-auth')).toHaveCount(0);
 });
+
+// Exercise the real preview-session client against an intercepted backend, not
+// production. A valid public demo code must never fabricate a saved profile.
+for(const language of ['en','bn'] as const){
+  test(`valid first demo code retains OTP and a readable backend error until a successful retry (${language})`,async({page})=>{
+    const bn=language==='bn';
+    await page.addInitScript(()=>localStorage.removeItem('korbritto.demo-login-otp.v1:user2'));
+    const settings={paymentSessionId:'00000000-0000-4000-8000-000000000002',language,selectedListId:null};
+    let attempts=0;
+    const authGrants:string[]=[];
+    page.on('request',request=>{if(/\/auth\/v1\/token/.test(new URL(request.url()).pathname))authGrants.push(request.url());});
+    await page.route('**/functions/v1/taxpay-guest-beneficiaries',async route=>{
+      const body=route.request().postDataJSON() as {action?:string;userId?:string;password?:string};
+      let data:unknown;
+      if(body.action==='demo-login'){
+        expect(body.userId).toBe('user2');
+        expect(body.password).toBe('user2');
+        attempts++;
+        if(attempts===1)return route.fulfill({status:503,contentType:'application/json',body:'{"success":false,"code":"SERVICE_UNAVAILABLE"}'});
+        data={...settings,profileId:'user2',capability:'E'.repeat(43)};
+      }else if(body.action==='demo-settings')data=settings;
+      else if(body.action==='open')data={active:true};
+      else if(body.action==='lists'||body.action==='people'||body.action==='payment-draft-list')data=[];
+      else throw Error('Unexpected preview endpoint action: '+body.action);
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
+    });
+    await page.goto('/?action=taxpayer_login&lang='+language);
+    const dialog=page.getByRole('dialog');
+    await dialog.locator('#taxpayer-login-user-id').fill('user2');
+    await dialog.locator('#taxpayer-login-password').fill('user2');
+    const submit=dialog.getByTestId('taxpayer-login-submit');
+    await submit.click();
+    const otp=dialog.getByTestId('demo-otp-input');
+    await expect(otp).toBeVisible();
+    await otp.fill('111111');
+    await submit.click();
+    const alert=dialog.locator('#taxpayer-login-error');
+    await expect(alert).toHaveText(bn?'আপনার প্রোফাইল লোড করা যায়নি। আবার চেষ্টা করুন।':'Could not load your saved profile. Please retry.');
+    await expect(otp).toHaveValue('111111');
+    await expect(otp).toHaveAttribute('aria-invalid','false');
+    await expect(otp).toHaveAttribute('aria-describedby','taxpayer-login-error');
+    await expect(submit).toBeEnabled();
+    await alert.scrollIntoViewIfNeeded();
+    await expect.poll(async()=>dialog.evaluate(element=>{
+      const input=element.querySelector('#taxpayer-login-demo-otp')!.getBoundingClientRect();
+      const error=element.querySelector('#taxpayer-login-error')!.getBoundingClientRect();
+      const footer=element.querySelector('.taxpay-modal__footer')!.getBoundingClientRect();
+      const body=element.querySelector('.taxpay-modal__body')!.getBoundingClientRect();
+      return error.top>=input.bottom+4 && error.bottom<=footer.top+1 && error.top>=body.top-1 && error.bottom<=body.bottom+1;
+    })).toBe(true);
+    expect(attempts).toBe(1);
+    expect(await page.evaluate(()=>({profile:sessionStorage.getItem('taxpay-taxpayer-preview-user'),session:sessionStorage.getItem('korbritto.demo-profile-session.v1'),otp:localStorage.getItem('korbritto.demo-login-otp.v1:user2')}))).toEqual({profile:null,session:null,otp:null});
+    await expect(page).toHaveURL(/action=taxpayer_login/);
+    await submit.click();
+    await expect(page).toHaveURL(/action=taxpayer_home/);
+    expect(attempts).toBe(2);
+    expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user2');
+    expect(await page.evaluate(()=>localStorage.getItem('korbritto.demo-login-otp.v1:user2'))).toBe('complete');
+    expect(authGrants).toEqual([]);
+  });
+}
+

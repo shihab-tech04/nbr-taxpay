@@ -20,7 +20,7 @@ const links: RailLink[] = [
   { route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি', Icon: Bell }
 ];
 
-const activityRoutes = new Set(['history', 'verify']);
+const activityRoutes = new Set(['history', 'journey', 'corrections', 'verify']);
 
 /** Taxpayer-only desktop layout. Demo navigation is not a verified-taxpayer entitlement. */
 export function TaxpayerReferenceRail() {
