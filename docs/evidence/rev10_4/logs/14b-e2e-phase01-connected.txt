@@ -1,0 +1,15 @@
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=desktop-1280 --workers=1 tests/e2e/phase01-typography-colors-tables.spec.ts
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:30:1 › M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-group table system in EN and BN (9.5s)
+  ✓  2 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:228:1 › B + C + D + E: Unified workspace page width, integrated table frames, short-height modal usability, and BN accessible copy (23.4s)
+  ✓  3 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:401:1 › M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage (1.3m)
+  ✓  4 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:585:1 › HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top-edge fade, hides mobile dots/arrows, and keeps desktop controls (11.5s)
+
+  4 passed (2.1m)
+
+EXIT_CODE: 0

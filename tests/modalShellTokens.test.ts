@@ -21,9 +21,7 @@ const RETIRED_DEAD_FILES = [
   'src/components/screens/Taxpayer360.tsx',
 ];
 
-const REQUIRED_WIDTH_TOKENS: Record<string, string> = {
-  '--taxpay-modal-width-confirm': '440px',
-  '--taxpay-modal-width-compact': '520px',
+const REQUIRED_ACTIVE_WIDTH_TOKENS: Record<string, string> = {
   '--taxpay-modal-width-standard-sm': '640px',
   '--taxpay-modal-width-login': '700px',
   '--taxpay-modal-width-standard-md': '720px',
@@ -31,10 +29,37 @@ const REQUIRED_WIDTH_TOKENS: Record<string, string> = {
   '--taxpay-modal-width-receipt-sm': '840px',
   '--taxpay-modal-width-detail': '880px',
   '--taxpay-modal-width-status': '920px',
+  '--taxpay-modal-width-parity': '1024px',
   '--taxpay-modal-width-workspace': '1140px',
   '--taxpay-modal-width-travel': '1160px',
   '--taxpay-modal-width-wide': '1392px',
 };
+
+const EXPECTED_CONSUMER_BINDINGS: Array<{ file: string; token: string }> = [
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-backdrop' },
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-standard-sm' },
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-login' },
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-default' },
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-receipt-sm' },
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-status' },
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-parity' },
+  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-travel' },
+  { file: 'src/styles/taxpayer-login-dialog.css', token: '--taxpay-modal-width-login' },
+  { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-standard-md' },
+  { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-travel' },
+  { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-wide' },
+  { file: 'src/styles/other-tax-modal.css', token: '--taxpay-modal-width-default' },
+  { file: 'src/styles/other-tax-modal.css', token: '--taxpay-modal-width-travel' },
+  { file: 'src/styles/taxpay-parallel-taxpayer-draft.css', token: '--taxpay-modal-width-workspace' },
+  { file: 'src/styles/taxpay-unified-v3.css', token: '--taxpay-modal-width-travel' },
+  { file: 'src/styles/taxpay-unified-v3.css', token: '--taxpay-modal-width-default' },
+  { file: 'src/styles/taxpay-taxpayer-reference.css', token: '--taxpay-modal-width-detail' },
+  { file: 'src/styles/taxpay-taxpayer-reference.css', token: '--taxpay-modal-border-ref' },
+  { file: 'src/styles/taxpay-mobile-bottom-sheets.css', token: '--taxpay-modal-border-ref' },
+  { file: 'src/styles/taxpay-mobile-bottom-sheets.css', token: '--taxpay-modal-radius-sheet' },
+  { file: 'src/styles/taxpay-design-transfer.css', token: '--taxpay-modal-radius-desktop' },
+  { file: 'src/styles/taxpay-design-transfer.css', token: '--taxpay-modal-shadow' },
+];
 
 test('authoritative modal token sheet exists, is imported before citizen styles, and locks approved V1 tokens', () => {
   const indexCss = read('src/index.css');
@@ -44,6 +69,8 @@ test('authoritative modal token sheet exists, is imported before citizen styles,
   assert.ok(modalImportPos < citizenImportPos, 'taxpay-modal-system.css must load before taxpay-citizen.css');
 
   const tokensCss = read('src/styles/taxpay-modal-system.css');
+  assert.match(tokensCss, /--taxpay-modal-backdrop:\s*rgb\(15 23 42 \/ 56%\);/);
+  assert.match(tokensCss, /--taxpay-modal-border-ref:\s*var\(--color-taxpay-border,\s*#E1E6EE\);/);
   assert.match(tokensCss, /--taxpay-modal-radius-desktop:\s*24px;/);
   assert.match(tokensCss, /--taxpay-modal-radius-sheet:\s*18px 18px 0 0;/);
   assert.match(tokensCss, /--taxpay-modal-close-size:\s*44px;/);
@@ -54,7 +81,7 @@ test('authoritative modal token sheet exists, is imported before citizen styles,
   assert.match(tokensCss, /--taxpay-modal-header-min-height-mobile:\s*64px;/);
   assert.match(tokensCss, /--taxpay-modal-footer-min-height-mobile:\s*64px;/);
 
-  for (const [token, value] of Object.entries(REQUIRED_WIDTH_TOKENS)) {
+  for (const [token, value] of Object.entries(REQUIRED_ACTIVE_WIDTH_TOKENS)) {
     assert.match(
       tokensCss,
       new RegExp(`${token}:\\s*${value};`),
@@ -63,7 +90,28 @@ test('authoritative modal token sheet exists, is imported before citizen styles,
   }
 });
 
-test('dead superseded Travel 1000px and Transaction Detail overlay/576px rules remain removed', () => {
+test('every --taxpay-modal-* token declared in taxpay-modal-system.css is actually consumed via var() in consumer CSS', () => {
+  const tokensCss = read('src/styles/taxpay-modal-system.css');
+  const declared = [...new Set([...tokensCss.matchAll(/(--taxpay-modal-[a-z0-9-]+)\s*:/g)].map(m => m[1]))];
+  assert.ok(declared.length > 0, 'Expected modal tokens to be declared');
+
+  const stylesDir = path.join(root, 'src/styles');
+  const consumerContents = fs
+    .readdirSync(stylesDir)
+    .filter(f => f.endsWith('.css') && f !== 'taxpay-modal-system.css')
+    .map(f => fs.readFileSync(path.join(stylesDir, f), 'utf8'))
+    .join('\n');
+
+  const unused = declared.filter(tok => !new RegExp(`var\\(${tok}\\b`).test(consumerContents));
+  assert.deepEqual(unused, [], `Unused modal tokens found in taxpay-modal-system.css: ${unused.join(', ')}`);
+
+  for (const { file, token } of EXPECTED_CONSUMER_BINDINGS) {
+    const css = read(file);
+    assert.match(css, new RegExp(`var\\(${token}\\b`), `Expected ${file} to consume ${token}`);
+  }
+});
+
+test('dead superseded Travel 1000px and all legacy Transaction Detail overlay/576px rules remain removed', () => {
   const citizenCss = read('src/styles/taxpay-citizen.css');
   assert.doesNotMatch(
     citizenCss,
@@ -84,14 +132,21 @@ test('dead superseded Travel 1000px and Transaction Detail overlay/576px rules r
   );
   assert.doesNotMatch(
     refCss,
-    /\.taxpay-taxpayer-reference\s+\.taxpayer-transaction-detail\s*\{[^}]*max-width:\s*576px/s,
-    'Superseded 576px transaction detail rule must stay removed',
+    /576px/,
+    'All superseded 576px transaction detail rules must stay removed from taxpay-taxpayer-reference.css',
   );
   assert.match(
     refCss,
     /\.taxpay-citizen-shell\s+\.taxpay-modal\.taxpayer-transaction-detail\s*\{[^}]*var\(--taxpay-modal-width-detail\)/s,
     'Active transaction detail modal width must bind to --taxpay-modal-width-detail (880px)',
   );
+});
+
+test('mobile bottom sheets bind border directly to --taxpay-modal-border-ref to preserve var(--color-taxpay-border) cascade', () => {
+  const sheetCss = read('src/styles/taxpay-mobile-bottom-sheets.css');
+  const matches = sheetCss.match(/border:\s*1px solid var\(--taxpay-modal-border-ref\);/g) || [];
+  assert.equal(matches.length, 2, 'Both mobile modal bottom-sheet rules must use var(--taxpay-modal-border-ref)');
+  assert.doesNotMatch(sheetCss, /var\(--taxpay-modal-border\)/, 'Mobile sheet must not depend on --citizen-border alias');
 });
 
 test('frozen TaxPayModal and modalStack runtime contract attributes and sheet boundary stay intact', () => {

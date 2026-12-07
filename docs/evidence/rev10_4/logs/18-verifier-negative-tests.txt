@@ -1,0 +1,288 @@
+TIMESTAMP_UTC=2026-12-06T19:59:53Z
+VERIFIER=docs/evidence/rev10_4/verify-tree-digest.mjs
+NODE_VERSION=v22.23.5
+
+=== POSITIVE_CLEAN_EXTRACTION_WITHOUT_BUN_LOCK ===
+{
+  "status": "VERIFIED_OK",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/base",
+  "errorCount": 0,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1202,
+  "fullTreeIncludingEvidenceSha256": "8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1202
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 0,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": true,
+  "registerSha256": "eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e",
+  "inventorySha256": "45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418",
+  "errors": []
+}
+RC=0
+
+=== NEGATIVE_1_REMOVED_RAW_LOG ===
+{
+  "status": "VERIFICATION_FAILED",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/t1",
+  "errorCount": 7,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1201,
+  "fullTreeIncludingEvidenceSha256": "d80b7589dbb28fe311a32c37e68ba7ba1714bca169f5c2acb39d2b230f8715c9",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1201
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 0,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": false,
+  "registerSha256": "eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e",
+  "inventorySha256": "45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418",
+  "errors": [
+    "candidateFullTreeIncludingEvidence.fileCount mismatch: register=1202 actual=1201",
+    "candidateFullTreeIncludingEvidence.treeSha256 mismatch: register=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=d80b7589dbb28fe311a32c37e68ba7ba1714bca169f5c2acb39d2b230f8715c9",
+    "archive-inventory.json fullTreeIncludingEvidence.fileCount mismatch: inventory=1202 actual=1201",
+    "archive-inventory.json fullTreeIncludingEvidence.treeSha256 mismatch: inventory=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=d80b7589dbb28fe311a32c37e68ba7ba1714bca169f5c2acb39d2b230f8715c9",
+    "archive-inventory.json fullTreeIncludingEvidence lists file missing on disk: docs/evidence/rev10_4/logs/02-lint.txt",
+    "Missing raw log artifact: docs/evidence/rev10_4/logs/02-lint.txt",
+    "external-hashes.json fullTreeIncludingEvidenceSha256 mismatch: expected=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=d80b7589dbb28fe311a32c37e68ba7ba1714bca169f5c2acb39d2b230f8715c9"
+  ]
+}
+RC=1
+
+=== NEGATIVE_2A_ALTERED_SCREENSHOT ===
+{
+  "status": "VERIFICATION_FAILED",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/t2a",
+  "errorCount": 7,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1202,
+  "fullTreeIncludingEvidenceSha256": "ecabe5ac9c75e95104cafc7f28aaa245d9580a31aee7bade2dd05ffb236192eb",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1202
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 0,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": false,
+  "registerSha256": "eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e",
+  "inventorySha256": "45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418",
+  "errors": [
+    "candidateFullTreeIncludingEvidence.treeSha256 mismatch: register=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=ecabe5ac9c75e95104cafc7f28aaa245d9580a31aee7bade2dd05ffb236192eb",
+    "archive-inventory.json fullTreeIncludingEvidence.treeSha256 mismatch: inventory=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=ecabe5ac9c75e95104cafc7f28aaa245d9580a31aee7bade2dd05ffb236192eb",
+    "archive-inventory.json fullTreeIncludingEvidence byte-size mismatch for docs/evidence/rev10_4/screenshots/candidate/rev104-cand-home2-1440.png: inventory=342251 actual=342252",
+    "archive-inventory.json fullTreeIncludingEvidence sha256 mismatch for docs/evidence/rev10_4/screenshots/candidate/rev104-cand-home2-1440.png: inventory=82335ea7fd979058d5bbbf5e46e0446b3a2f09351dfb33345382fb81b9f05a14 actual=2a5794785d07573fc50fbca08e244119a5469b3977362a40b696e6aa3eaae789",
+    "SHA mismatch for screenshot(candidate): docs/evidence/rev10_4/screenshots/candidate/rev104-cand-home2-1440.png (expected=82335ea7fd979058d5bbbf5e46e0446b3a2f09351dfb33345382fb81b9f05a14 actual=2a5794785d07573fc50fbca08e244119a5469b3977362a40b696e6aa3eaae789)",
+    "Byte-size mismatch for screenshot(candidate): docs/evidence/rev10_4/screenshots/candidate/rev104-cand-home2-1440.png (expected=342251 actual=342252)",
+    "external-hashes.json fullTreeIncludingEvidenceSha256 mismatch: expected=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=ecabe5ac9c75e95104cafc7f28aaa245d9580a31aee7bade2dd05ffb236192eb"
+  ]
+}
+RC=1
+
+=== NEGATIVE_2B_ALTERED_PATCH ===
+{
+  "status": "VERIFICATION_FAILED",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/t2b",
+  "errorCount": 11,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1202,
+  "fullTreeIncludingEvidenceSha256": "20df78a91af54630a71fd80835195d12fd9ffb4d142ff5a7852a095d9fd0c743",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1202
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 0,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": false,
+  "registerSha256": "eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e",
+  "inventorySha256": "45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418",
+  "errors": [
+    "candidateFullTreeIncludingEvidence.treeSha256 mismatch: register=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=20df78a91af54630a71fd80835195d12fd9ffb4d142ff5a7852a095d9fd0c743",
+    "archive-inventory.json fullTreeIncludingEvidence.treeSha256 mismatch: inventory=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=20df78a91af54630a71fd80835195d12fd9ffb4d142ff5a7852a095d9fd0c743",
+    "archive-inventory.json fullTreeIncludingEvidence byte-size mismatch for docs/evidence/rev10_4/patches/mod-slice-2-revert.patch: inventory=24879 actual=24889",
+    "archive-inventory.json fullTreeIncludingEvidence sha256 mismatch for docs/evidence/rev10_4/patches/mod-slice-2-revert.patch: inventory=d37bc8da07cda5bd9a18f3532062ca8f92f4d579540d2a3722858a0b9ee55cf1 actual=6f91160179c19048383f00d4dabd711eef6e6bde67c593b64d2bd38121645361",
+    "SHA mismatch for patch artifact: docs/evidence/rev10_4/patches/mod-slice-2-revert.patch (expected=d37bc8da07cda5bd9a18f3532062ca8f92f4d579540d2a3722858a0b9ee55cf1 actual=6f91160179c19048383f00d4dabd711eef6e6bde67c593b64d2bd38121645361)",
+    "Byte-size mismatch for patch artifact: docs/evidence/rev10_4/patches/mod-slice-2-revert.patch (expected=24879 actual=24889)",
+    "SHA mismatch for modalPackage.revertPatch: docs/evidence/rev10_4/patches/mod-slice-2-revert.patch (expected=d37bc8da07cda5bd9a18f3532062ca8f92f4d579540d2a3722858a0b9ee55cf1 actual=6f91160179c19048383f00d4dabd711eef6e6bde67c593b64d2bd38121645361)",
+    "Byte-size mismatch for modalPackage.revertPatch: docs/evidence/rev10_4/patches/mod-slice-2-revert.patch (expected=24879 actual=24889)",
+    "SHA mismatch for modal slice MOD-SLICE-2 revertPatch: docs/evidence/rev10_4/patches/mod-slice-2-revert.patch (expected=d37bc8da07cda5bd9a18f3532062ca8f92f4d579540d2a3722858a0b9ee55cf1 actual=6f91160179c19048383f00d4dabd711eef6e6bde67c593b64d2bd38121645361)",
+    "Byte-size mismatch for modal slice MOD-SLICE-2 revertPatch: docs/evidence/rev10_4/patches/mod-slice-2-revert.patch (expected=24879 actual=24889)",
+    "external-hashes.json fullTreeIncludingEvidenceSha256 mismatch: expected=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=20df78a91af54630a71fd80835195d12fd9ffb4d142ff5a7852a095d9fd0c743"
+  ]
+}
+RC=1
+
+=== NEGATIVE_3_ALTERED_SOURCE_FILE ===
+{
+  "status": "VERIFICATION_FAILED",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/t3",
+  "errorCount": 13,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "ad02902ec36b5f9f642ce85f9d463e9ad48f0f6dfe0d0d3e3b9eb32cefdf39bd",
+  "fullTreeIncludingEvidenceFileCount": 1202,
+  "fullTreeIncludingEvidenceSha256": "84e6b410ef03b00f844fb70d71d3f80b5e15ae691507852d58e5014898ad2b9f",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1202
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 0,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": false,
+  "registerSha256": "eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e",
+  "inventorySha256": "45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418",
+  "errors": [
+    "register.source.treeSha256 mismatch: register=b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5 actual=ad02902ec36b5f9f642ce85f9d463e9ad48f0f6dfe0d0d3e3b9eb32cefdf39bd",
+    "candidateSourceTree.treeSha256 mismatch: register=b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5 actual=ad02902ec36b5f9f642ce85f9d463e9ad48f0f6dfe0d0d3e3b9eb32cefdf39bd",
+    "candidateFullTreeIncludingEvidence.treeSha256 mismatch: register=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=84e6b410ef03b00f844fb70d71d3f80b5e15ae691507852d58e5014898ad2b9f",
+    "archive-inventory.json sourceTree.treeSha256 mismatch: inventory=b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5 actual=ad02902ec36b5f9f642ce85f9d463e9ad48f0f6dfe0d0d3e3b9eb32cefdf39bd",
+    "archive-inventory.json sourceTree byte-size mismatch for src/styles/taxpay-modal-system.css: inventory=3625 actual=3639",
+    "archive-inventory.json sourceTree sha256 mismatch for src/styles/taxpay-modal-system.css: inventory=2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da actual=3547689e22080634e144ab3c89f09fd73572c14c0ce350251f5839388e2f86dd",
+    "archive-inventory.json fullTreeIncludingEvidence.treeSha256 mismatch: inventory=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=84e6b410ef03b00f844fb70d71d3f80b5e15ae691507852d58e5014898ad2b9f",
+    "archive-inventory.json fullTreeIncludingEvidence byte-size mismatch for src/styles/taxpay-modal-system.css: inventory=3625 actual=3639",
+    "archive-inventory.json fullTreeIncludingEvidence sha256 mismatch for src/styles/taxpay-modal-system.css: inventory=2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da actual=3547689e22080634e144ab3c89f09fd73572c14c0ce350251f5839388e2f86dd",
+    "SHA mismatch for added file: src/styles/taxpay-modal-system.css (expected=2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da actual=3547689e22080634e144ab3c89f09fd73572c14c0ce350251f5839388e2f86dd)",
+    "Byte-size mismatch for added file: src/styles/taxpay-modal-system.css (expected=3625 actual=3639)",
+    "external-hashes.json sourceTreeSha256 mismatch: expected=b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5 actual=ad02902ec36b5f9f642ce85f9d463e9ad48f0f6dfe0d0d3e3b9eb32cefdf39bd",
+    "external-hashes.json fullTreeIncludingEvidenceSha256 mismatch: expected=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=84e6b410ef03b00f844fb70d71d3f80b5e15ae691507852d58e5014898ad2b9f"
+  ]
+}
+RC=1
+
+=== NEGATIVE_4A_STALE_INVENTORY_DIGEST ===
+{
+  "status": "VERIFICATION_FAILED",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/t4a",
+  "errorCount": 3,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1202,
+  "fullTreeIncludingEvidenceSha256": "8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1202
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 0,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": false,
+  "registerSha256": "eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e",
+  "inventorySha256": "6bb482ecc5eb0b53a7fb718dd939549176ec60b4e71f8328a00d8fad18fbed62",
+  "errors": [
+    "archive-inventory.json sourceTree sha256 mismatch for .env.example: inventory=0000000000000000000000000000000000000000000000000000000000000000 actual=50d404f0495cbd560da8ab3f79d2a1c6a2f6a186834d6c451c2c6f9545b6d859",
+    "SHA mismatch for external-hashes entry: docs/evidence/rev10_4/archive-inventory.json (expected=45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418 actual=6bb482ecc5eb0b53a7fb718dd939549176ec60b4e71f8328a00d8fad18fbed62)",
+    "Byte-size mismatch for external-hashes entry: docs/evidence/rev10_4/archive-inventory.json (expected=446846 actual=343745)"
+  ]
+}
+RC=1
+
+=== NEGATIVE_4B_STALE_REGISTER_SOURCE_DIGEST ===
+{
+  "status": "VERIFICATION_FAILED",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/t4b",
+  "errorCount": 3,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1202,
+  "fullTreeIncludingEvidenceSha256": "8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1202
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 0,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": false,
+  "registerSha256": "598b0dd0101123e594ccb98881f886599a11e89d332c485cc00a05442e58d467",
+  "inventorySha256": "45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418",
+  "errors": [
+    "register.source.treeSha256 mismatch: register=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff actual=b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+    "SHA mismatch for external-hashes entry: docs/acceptance-register-2026-12-06.json (expected=eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e actual=598b0dd0101123e594ccb98881f886599a11e89d332c485cc00a05442e58d467)",
+    "Byte-size mismatch for external-hashes entry: docs/acceptance-register-2026-12-06.json (expected=334704 actual=274597)"
+  ]
+}
+RC=1
+
+=== NEGATIVE_5_STRAY_GITIGNORED_DOT_LOG_FILE ===
+{
+  "status": "VERIFICATION_FAILED",
+  "verifierRevision": "rev10.4-hardened",
+  "root": "/tmp/rev10_4_neg_57509/t5",
+  "errorCount": 7,
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1203,
+  "fullTreeIncludingEvidenceSha256": "16703cfd46782c4d03a5e42ed6ed7b7330087973c06f75926b3cda27125836e8",
+  "checkedInventoryEntries": {
+    "sourceTree": 1136,
+    "fullTreeIncludingEvidence": 1203
+  },
+  "checkedRawLogs": 37,
+  "checkedScreenshots": 20,
+  "checkedPatchArtifacts": 5,
+  "strayEvidenceDotLogFiles": 1,
+  "bunLockPresentOnDisk": false,
+  "publicPromptFiles": 0,
+  "distPromptFiles": 0,
+  "externalManifestVerified": false,
+  "registerSha256": "eac9b7f0feb2f1924b03861d142274fa10859b0ee2cfaecf39e21e5b7061936e",
+  "inventorySha256": "45051d93c26c266e286785229971404d859b093746e2376fdc1f5ee057320418",
+  "errors": [
+    "Disallowed .gitignore-ignored *.log files under docs/evidence/: docs/evidence/rev10_4/logs/stray-ignored.log",
+    "candidateFullTreeIncludingEvidence.fileCount mismatch: register=1202 actual=1203",
+    "candidateFullTreeIncludingEvidence.treeSha256 mismatch: register=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=16703cfd46782c4d03a5e42ed6ed7b7330087973c06f75926b3cda27125836e8",
+    "archive-inventory.json fullTreeIncludingEvidence.fileCount mismatch: inventory=1202 actual=1203",
+    "archive-inventory.json fullTreeIncludingEvidence.treeSha256 mismatch: inventory=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=16703cfd46782c4d03a5e42ed6ed7b7330087973c06f75926b3cda27125836e8",
+    "archive-inventory.json fullTreeIncludingEvidence missing disk file: docs/evidence/rev10_4/logs/stray-ignored.log",
+    "external-hashes.json fullTreeIncludingEvidenceSha256 mismatch: expected=8fd37e677eaf65bfb08d1b52551bd785c051c2ca67098e69bec2309a7ab4c5af actual=16703cfd46782c4d03a5e42ed6ed7b7330087973c06f75926b3cda27125836e8"
+  ]
+}
+RC=1
+
+SUMMARY_NONZERO_CHECKS: t1=1 t2a=1 t2b=1 t3=1 t4a=1 t4b=1 t5=1
+ALL_NEGATIVE_TAMPER_TESTS=PASS (7/7 exited nonzero)

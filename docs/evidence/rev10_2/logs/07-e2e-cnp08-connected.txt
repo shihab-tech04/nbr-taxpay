@@ -1,0 +1,59 @@
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=desktop-1280 --workers=2 tests/e2e/connected-simulation-navigation.spec.ts tests/e2e/receipt-session-recovery.spec.ts tests/e2e/secure-workspace-draft-resume.spec.ts
+
+
+Running 13 tests using 2 workers
+
+  -   1 [desktop-1280] › tests/e2e/connected-simulation-navigation.spec.ts:3:1 › Anonymous fictional payment entry requires authenticated profile before any SQL operation
+  -   3 [desktop-1280] › tests/e2e/connected-simulation-navigation.spec.ts:23:1 › Anonymous notifications never call protected SQL and offer secure sign-in
+  ✓   2 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:56:1 › status lookup restores a same-session simulated receipt after a page reload (4.6s)
+  ✓   5 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:70:1 › a matching reference does not expose a receipt with the wrong mobile (2.4s)
+  ✓   6 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:80:1 › F-129 / US-050 rejects a same-session receipt whose saved amount or service differs from the SQL payment (2.5s)
+  ✘   4 [desktop-1280] › tests/e2e/secure-workspace-draft-resume.spec.ts:8:1 › authenticated owner resumes and updates a private draft in Bengali without overflow (10.2s)
+  ✓   7 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:119:1 › backend outage is not misreported as a missing receipt (2.4s)
+  ✓   8 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:131:1 › US-050 recovery preserves entered reference across an outage and retries the original receipt (2.5s)
+  ✓   9 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:192:1 › F-129 US-050 capability-backed original reference opens the saved receipt after refresh (3.9s)
+  ✓  10 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:214:1 › F-129 US-050 valid profile wrong-mobile 404 denies without falling through to another session (2.3s)
+  ✓  11 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:237:1 › F-129 US-050 source outage keeps reference for retry, never fabricates a missing receipt (2.8s)
+  ✓  12 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:261:1 › F-129 US-050 older Edge 404 preserves existing same-session receipt/mobile recovery (2.7s)
+  ✓  13 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:280:1 › a source amount mismatch never returns a receipt from the saved snapshot (2.3s)
+
+
+  1) [desktop-1280] › tests/e2e/secure-workspace-draft-resume.spec.ts:8:1 › authenticated owner resumes and updates a private draft in Bengali without overflow 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Logged-in application user' })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Logged-in application user' }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: 'Logged-in application user' })
+
+
+      84 |
+      85 |   await page.goto('/?action=secure_workspace');
+    > 86 |   await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
+         |                                                                                   ^
+      87 |   await setWorkspaceLanguage(page, 'bn');
+      88 |   await expect(page.getByRole('heading', { name: 'লগইন করা অ্যাপ ব্যবহারকারী' })).toBeVisible();
+      89 |   await page.getByLabel('নির্ধারণ বছরের লেবেল (যাচাই করা হয়নি)').fill('2030-31');
+        at /app/applet/tests/e2e/secure-workspace-draft-resume.spec.ts:86:83
+
+    Error Context: test-results/secure-workspace-draft-res-a430c-in-Bengali-without-overflow-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/secure-workspace-draft-res-a430c-in-Bengali-without-overflow-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/secure-workspace-draft-res-a430c-in-Bengali-without-overflow-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-1280] › tests/e2e/secure-workspace-draft-resume.spec.ts:8:1 › authenticated owner resumes and updates a private draft in Bengali without overflow 
+  2 skipped
+  10 passed (30.5s)

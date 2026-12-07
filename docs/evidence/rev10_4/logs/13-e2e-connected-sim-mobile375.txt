@@ -1,0 +1,16 @@
+# COMMAND: PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://simulation-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- --project=mobile-375 --workers=1 tests/e2e/connected-simulation-navigation.spec.ts
+# TIMESTAMP_UTC: 2026-12-06T19:41:28Z
+# NODE: v22.23.5
+--- STDOUT/STDERR ---
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=mobile-375 --workers=1 tests/e2e/connected-simulation-navigation.spec.ts
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 [mobile-375] › tests/e2e/connected-simulation-navigation.spec.ts:3:1 › Anonymous fictional payment entry requires authenticated profile before any SQL operation (2.5s)
+  ✓  2 [mobile-375] › tests/e2e/connected-simulation-navigation.spec.ts:23:1 › Anonymous notifications never call protected SQL and offer secure sign-in (1.5s)
+
+  2 passed (5.6s)
+--- EXIT_CODE: 0 ---

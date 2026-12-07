@@ -1,0 +1,1461 @@
+{
+  "schemaVersion": "sohojkor-taxpayer-v1-rev10.4-baseline-b",
+  "frozenAtUtc": "2026-12-06T19:18:16.402Z",
+  "baselineA_historicalRef": {
+    "archive": "nbr-taxpay (4).zip",
+    "sha256": "6dc6092d9d5ce93f9035c08dd8b4b52e418f3854e4e6b9142b2a9ee94df43fe4"
+  },
+  "baselineB_authoritative": {
+    "archive": "nbr-taxpay (5)(1).zip",
+    "archiveSha256": "a922e18230ef9ea49c49e042a74db8cc44079b78fa6b14e06ed5cb88ec49eb6d",
+    "verifiedExportedSourceCount": 1136,
+    "verifiedExportedSourceDigest": "091b8e1e64a84182b678bd4b8d1e24156b0a9e3835a892b040a63c3bbdd2b8c4",
+    "bunLockWorkspaceOnly": {
+      "path": "bun.lock",
+      "bytes": 71272,
+      "sha256": "9e347368ddb2eb9e943f39cfbef4e1dd8cadf992b4dc85704d0a29c76e633649",
+      "note": "Untracked runtime lockfile present in AI Studio container and stripped by ZIP exporter; untouched and excluded from portable source digest."
+    }
+  },
+  "uploadedPromptDeleted": {
+    "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_Rev10_4_Final_Execution__1__13066fa6.txt",
+    "bytes": 88775,
+    "sha256": "13066fa66daf2b3ae7afde1b2e8fb7f7620828a45d38cf0b4a970c3b5d3d5208",
+    "removedBeforeEdit": true
+  },
+  "rev10_2LogsConvertedToTxt": {
+    "count": 19,
+    "reason": ".gitignore line 6 ignores *.log; preserving identical raw bytes as .txt prevents exporter loss.",
+    "files": [
+      {
+        "old": "docs/evidence/rev10_2/logs/01-baseline-targeted-unit.log",
+        "new": "docs/evidence/rev10_2/logs/01-baseline-targeted-unit.txt",
+        "bytes": 11815,
+        "sha256": "0686375986f37b7455355b113eca9a60c75fe4b1a19b5a650bb04f72723b177a"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/02-lint.log",
+        "new": "docs/evidence/rev10_2/logs/02-lint.txt",
+        "bytes": 46,
+        "sha256": "e6c39c181e1d7ad35d3e673afe95bf7c631c30aab584e28cec73b1f309da5eca"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/03-build.log",
+        "new": "docs/evidence/rev10_2/logs/03-build.txt",
+        "bytes": 13476,
+        "sha256": "6116de3e6d6974c961df44425a20638460a7a18682e2247871cd1ac53526c299"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/04-domain-tests.log",
+        "new": "docs/evidence/rev10_2/logs/04-domain-tests.txt",
+        "bytes": 193838,
+        "sha256": "36c979835f0a3de4d7eedfc246e6f444dda26a1eebc298bbd15f8b1563621a1d"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/05-playwright-discovery.log",
+        "new": "docs/evidence/rev10_2/logs/05-playwright-discovery.txt",
+        "bytes": 451734,
+        "sha256": "6b3ef453b7a4f2868a8b448b16c49ba24fa09ca4826a543046cf38a2b81a2fae"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/06-e2e-cnp08-disconnected.log",
+        "new": "docs/evidence/rev10_2/logs/06-e2e-cnp08-disconnected.txt",
+        "bytes": 27802,
+        "sha256": "e94f20340e4694ac99155b2abf3b02e1049063411c1c4ba7a13309dc2f1a5aa1"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/07-e2e-cnp08-connected.log",
+        "new": "docs/evidence/rev10_2/logs/07-e2e-cnp08-connected.txt",
+        "bytes": 4889,
+        "sha256": "78e6eddb0ee7b17096c7e0350720ff2a35d99a9ac0f03288dd78c3f01f4363cb"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/07b-e2e-secure-workspace.log",
+        "new": "docs/evidence/rev10_2/logs/07b-e2e-secure-workspace.txt",
+        "bytes": 392,
+        "sha256": "8530704c374fa3c8b4f84b2eb386000840d39001327ed76d5c999f8c27a469fc"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/07c-e2e-connected-sim-mobile.log",
+        "new": "docs/evidence/rev10_2/logs/07c-e2e-connected-sim-mobile.txt",
+        "bytes": 565,
+        "sha256": "aea01433cbd01b3788d3823de8d9b2c2dc6ddee3eee487c16d456bf2aabd0932"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/08-e2e-mod10-disconnected.log",
+        "new": "docs/evidence/rev10_2/logs/08-e2e-mod10-disconnected.txt",
+        "bytes": 5952,
+        "sha256": "eccead9f07495157ee9fbb7e2aa196c243ce3da03721379af335b2cf47961d52"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/09-e2e-mod10-drafts-travel.log",
+        "new": "docs/evidence/rev10_2/logs/09-e2e-mod10-drafts-travel.txt",
+        "bytes": 3088,
+        "sha256": "3277e65aee5840d1c7e15ec3116aecf25f237ab5fbc12ff62926cc3cb6efd835"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/09b-e2e-mod10-mobile375.log",
+        "new": "docs/evidence/rev10_2/logs/09b-e2e-mod10-mobile375.txt",
+        "bytes": 2378,
+        "sha256": "63710ebf4a0b9350fadc1bded7a66b8c5d1d7faa1df02b795256a84cb304ccc3"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/10-e2e-rev9-regression.log",
+        "new": "docs/evidence/rev10_2/logs/10-e2e-rev9-regression.txt",
+        "bytes": 33056,
+        "sha256": "793b5368dbd493be2e0d36dd162d1b05df24fb1cf5166c15ef5eed86e0cd9398"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/10b-e2e-rev9-connected.log",
+        "new": "docs/evidence/rev10_2/logs/10b-e2e-rev9-connected.txt",
+        "bytes": 2668,
+        "sha256": "dc80fdf48cc734536e0d12870d37cbec7734abb600ab11bd0849a2a12e0221f1"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/11-static-preview-check.log",
+        "new": "docs/evidence/rev10_2/logs/11-static-preview-check.txt",
+        "bytes": 1138,
+        "sha256": "5cc11f71764b74642c73a54c956300e384ca03ecaf26cb4e771b42e197e00df1"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/11b-basepath-build.log",
+        "new": "docs/evidence/rev10_2/logs/11b-basepath-build.txt",
+        "bytes": 17282,
+        "sha256": "5a78eb9b190fcf7d95e3f6d5c66efabb0b7f70eaecc7bb3c107cd143b6aede32"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/12-candidate-geometry-call1.log",
+        "new": "docs/evidence/rev10_2/logs/12-candidate-geometry-call1.txt",
+        "bytes": 4116,
+        "sha256": "abcf18e80a3851172c8193e10d5e97e9b4bb66842b094a1b4b2cd26991655332"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/13-candidate-geometry-call2.log",
+        "new": "docs/evidence/rev10_2/logs/13-candidate-geometry-call2.txt",
+        "bytes": 3015,
+        "sha256": "cff21531d95723510c4d751c63983ab9fd9d1f0a3af238114c3791375ac799cc"
+      },
+      {
+        "old": "docs/evidence/rev10_2/logs/14-candidate-geometry-call3.log",
+        "new": "docs/evidence/rev10_2/logs/14-candidate-geometry-call3.txt",
+        "bytes": 828,
+        "sha256": "b7354bdd45efd1d89d29ec55f9a7b0222efa7e966a16abc5f573f3601eac7337"
+      }
+    ]
+  },
+  "modalReachabilityAudit": {
+    "totalInstances": 46,
+    "uniqueConsumers": 35,
+    "reachableFromAppGraph": 45,
+    "unimportedTestFixtures": [
+      "ParallelTaxpayerDraftDialog#modal-1"
+    ],
+    "instances": [
+      {
+        "stableId": "src/App#modal-1",
+        "file": "src/App.tsx",
+        "line": 305,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "src/components/common/ReceiptView#modal-1",
+        "file": "src/components/common/ReceiptView.tsx",
+        "line": 253,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "AccountBeneficiaryHistory#modal-1",
+        "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+        "line": 308,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "AccountReviewHistory#modal-1",
+        "file": "src/components/screens/AccountReviewHistory.tsx",
+        "line": 128,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "grid gap-3 sm:grid-cols-2",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "AccountSqlPaymentJourney#modal-1",
+        "file": "src/components/screens/AccountSqlPaymentJourney.tsx",
+        "line": 153,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "AuthenticatedReceivedPaymentPopup#modal-1",
+        "file": "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx",
+        "line": 44,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-authorization-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "AuthorizationRequestPopup#modal-1",
+        "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+        "line": 89,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-authorization-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "AuthorizationRequestPopup#modal-2",
+        "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+        "line": 137,
+        "callSiteIndex": 2,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-authorization-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "Beneficiaries#modal-1",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 945,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal beneficiary-choice-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "Beneficiaries#modal-2",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 964,
+        "callSiteIndex": 2,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "Beneficiaries#modal-3",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 973,
+        "callSiteIndex": 3,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "Beneficiaries#modal-4",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 986,
+        "callSiteIndex": 4,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "Beneficiaries#modal-5",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 998,
+        "callSiteIndex": 5,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "Beneficiaries#modal-6",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 1104,
+        "callSiteIndex": 6,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "Beneficiaries#modal-7",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 1140,
+        "callSiteIndex": 7,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "Beneficiaries#modal-8",
+        "file": "src/components/screens/Beneficiaries.tsx",
+        "line": 1151,
+        "callSiteIndex": 8,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "beneficiary-workflow-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "BeneficiaryProfile#modal-1",
+        "file": "src/components/screens/BeneficiaryProfile.tsx",
+        "line": 244,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "CertificatesView#modal-1",
+        "file": "src/components/screens/CertificatesView.tsx",
+        "line": 211,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal certificate-summary-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "CertificatesView#modal-2",
+        "file": "src/components/screens/CertificatesView.tsx",
+        "line": 337,
+        "callSiteIndex": 2,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "CorrectionInquiries#modal-1",
+        "file": "src/components/screens/CorrectionInquiries.tsx",
+        "line": 335,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "break-all font-semibold",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "CorrectionRequests#modal-1",
+        "file": "src/components/screens/CorrectionRequests.tsx",
+        "line": 525,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "grid gap-3 sm:grid-cols-2",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "DashboardPaymentDrafts#modal-1",
+        "file": "src/components/screens/DashboardPaymentDrafts.tsx",
+        "line": 204,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "flex flex-wrap justify-end gap-2",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "DemoPaymentActivity#modal-1",
+        "file": "src/components/screens/DemoPaymentActivity.tsx",
+        "line": 517,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "DemoServiceRecordsPanel#modal-1",
+        "file": "src/components/screens/DemoServiceRecordsPanel.tsx",
+        "line": 221,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "flex flex-wrap items-start justify-between gap-3",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "EventBasedTaxLedger#modal-1",
+        "file": "src/components/screens/EventBasedTaxLedger.tsx",
+        "line": 369,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "GiftTaxEntryModal#modal-1",
+        "file": "src/components/screens/GiftTaxEntryModal.tsx",
+        "line": 716,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "gift",
+        "classNameProp": "'gift-tax-dialog taxpay-v5-locked' + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')",
+        "hasProgressProp": true,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "NotificationsView#modal-1",
+        "file": "src/components/screens/NotificationsView.tsx",
+        "line": 388,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "ParallelTaxpayerDraftDialog#modal-1",
+        "file": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+        "line": 222,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": false,
+        "reachabilityClass": "UNIMPORTED_TEST_FIXTURE",
+        "serviceProp": "parallel-taxpayer-draft",
+        "classNameProp": "parallel-taxpayer-draft-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "ParityRegisterModal#modal-1",
+        "file": "src/components/screens/ParityRegisterModal.tsx",
+        "line": 294,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpay-parity-dialog",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "PaymentHistory#modal-1",
+        "file": "src/components/screens/PaymentHistory.tsx",
+        "line": 208,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "PaymentServiceChoiceDialog#modal-1",
+        "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+        "line": 303,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": null,
+        "hasProgressProp": true,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "PaymentWizard#modal-1",
+        "file": "src/components/screens/PaymentWizard.tsx",
+        "line": 271,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "PreviewCorrectionNotifications#modal-1",
+        "file": "src/components/screens/PreviewCorrectionNotifications.tsx",
+        "line": 39,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "flex flex-wrap gap-2 justify-end w-full",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "PreviewDashboardBento#modal-1",
+        "file": "src/components/screens/PreviewDashboardBento.tsx",
+        "line": 498,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "PreviewReceivedPaymentReport#modal-1",
+        "file": "src/components/screens/PreviewReceivedPaymentReport.tsx",
+        "line": 60,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "receipt-view__actions receipt-view__actions--unified",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "PublicServiceModal#modal-1",
+        "file": "src/components/screens/PublicServiceModal.tsx",
+        "line": 25,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "other-tax",
+        "classNameProp": "space-y-3",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "PublicServiceModal#modal-2",
+        "file": "src/components/screens/PublicServiceModal.tsx",
+        "line": 45,
+        "callSiteIndex": 2,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "ReceivedPaymentCardsModal#modal-1",
+        "file": "src/components/screens/ReceivedPaymentCardsModal.tsx",
+        "line": 116,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "active&&receipt&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal received-payment-cards-modal'",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "ReceivedPaymentNoticeRegister#modal-1",
+        "file": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+        "line": 325,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "sr-only",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "RecoveredStoryHistory#modal-1",
+        "file": "src/components/screens/RecoveredStoryHistory.tsx",
+        "line": 139,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "status",
+        "classNameProp": "receipt-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "SessionPaymentNotifications#modal-1",
+        "file": "src/components/screens/SessionPaymentNotifications.tsx",
+        "line": 84,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "space-y-3",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "TaxJourney#modal-1",
+        "file": "src/components/screens/TaxJourney.tsx",
+        "line": 275,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "TaxLedger#modal-1",
+        "file": "src/components/screens/TaxLedger.tsx",
+        "line": 205,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "TaxpayerLoginDialog#modal-1",
+        "file": "src/components/screens/TaxpayerLoginDialog.tsx",
+        "line": 300,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": "login",
+        "classNameProp": "taxpayer-login-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      },
+      {
+        "stableId": "User1DemoExperience#modal-1",
+        "file": "src/components/screens/User1DemoExperience.tsx",
+        "line": 1116,
+        "callSiteIndex": 1,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-transaction-detail",
+        "hasProgressProp": false,
+        "hasHideFooterProp": true
+      },
+      {
+        "stableId": "User1DemoExperience#modal-2",
+        "file": "src/components/screens/User1DemoExperience.tsx",
+        "line": 1157,
+        "callSiteIndex": 2,
+        "reachableFromAppGraph": true,
+        "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+        "serviceProp": null,
+        "classNameProp": "taxpayer-correction-modal",
+        "hasProgressProp": false,
+        "hasHideFooterProp": false
+      }
+    ]
+  },
+  "routeSourceTriggerAudit": {
+    "home-2": {
+      "sourceTriggers": [
+        "src/App.tsx:133",
+        "src/App.tsx:171",
+        "src/App.tsx:255",
+        "src/App.tsx:304",
+        "src/App.tsx:314",
+        "src/App.tsx:317",
+        "src/components/layout/CitizenFooter.tsx:14",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:55",
+        "src/components/layout/CitizenFooter.tsx:58"
+      ],
+      "testFileCount": 32,
+      "sampleTestFiles": [
+        "tests/accountCenterPreviewLogout.test.ts",
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/amar-kor-brand.spec.ts",
+        "tests/e2e/banner-cms-sql-sync.spec.ts",
+        "tests/e2e/beneficiaries-real-local.spec.ts",
+        "tests/e2e/beneficiary-deeplink-login.spec.ts"
+      ]
+    },
+    "user_guide": {
+      "sourceTriggers": [
+        "src/App.tsx:134",
+        "src/App.tsx:175",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:23",
+        "src/components/layout/CitizenFooter.tsx:24",
+        "src/components/layout/CitizenFooter.tsx:52",
+        "src/components/layout/CitizenFooter.tsx:61",
+        "src/components/layout/CitizenNavigation.tsx:15",
+        "src/components/layout/PublicHelpChat.tsx:127",
+        "src/components/layout/PublicHomeHeader.tsx:92"
+      ],
+      "testFileCount": 17,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/banner-cms-sql-sync.spec.ts",
+        "tests/e2e/citizen-closure.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/mobile-public-shell-parity.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts"
+      ]
+    },
+    "secure_workspace": {
+      "sourceTriggers": [
+        "src/App.tsx:139",
+        "src/App.tsx:178",
+        "src/App.tsx:301",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:147",
+        "src/components/screens/AccountReviewHistory.tsx:145",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:19",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:63",
+        "src/components/screens/AuthorizationRequestPopup.tsx:73",
+        "src/components/screens/GuestPayment.tsx:2736"
+      ],
+      "testFileCount": 20,
+      "sampleTestFiles": [
+        "tests/beneficiaryRecoverySafety.test.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/backend-boundary.spec.ts",
+        "tests/e2e/beneficiary-deeplink-login.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+        "tests/e2e/public-backend-disabled.spec.ts"
+      ]
+    },
+    "head_catalogue": {
+      "sourceTriggers": [
+        "src/App.tsx:180",
+        "src/components/layout/CitizenNavigation.tsx:38",
+        "src/components/layout/CitizenNavigation.tsx:251",
+        "src/services/routeContract.ts:6"
+      ],
+      "testFileCount": 4,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/head-catalogue.spec.ts",
+        "tests/e2e/inapp-simulation-notification.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts"
+      ]
+    },
+    "guest": {
+      "sourceTriggers": [
+        "src/App.tsx:127",
+        "src/App.tsx:182",
+        "src/App.tsx:293",
+        "src/components/layout/CitizenNavigation.tsx:40",
+        "src/components/layout/Footer.tsx:39",
+        "src/components/screens/GuestPayment.tsx:652",
+        "src/components/screens/ParallelTaxpayerDraftDialog.tsx:83",
+        "src/components/screens/ParityRegisterModal.tsx:33",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:82",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:87"
+      ],
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/accountPaymentFormDrafts.test.ts",
+        "tests/disconnectedDemoRepository.test.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/beneficiary-xlsx-import.spec.ts",
+        "tests/e2e/citizen-closure.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts"
+      ]
+    },
+    "guestwh": {
+      "sourceTriggers": [
+        "src/App.tsx:127",
+        "src/App.tsx:184",
+        "src/components/layout/CitizenNavigation.tsx:40",
+        "src/components/layout/Footer.tsx:44",
+        "src/components/screens/ParityRegisterModal.tsx:42",
+        "src/services/routeContract.ts:6"
+      ],
+      "testFileCount": 2,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/routeContract.test.ts"
+      ]
+    },
+    "travel": {
+      "sourceTriggers": [
+        "src/App.tsx:127",
+        "src/App.tsx:186",
+        "src/components/layout/CitizenNavigation.tsx:40",
+        "src/components/layout/Footer.tsx:49",
+        "src/components/screens/DemoServiceRecordsPanel.tsx:120",
+        "src/components/screens/ParityRegisterModal.tsx:51",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:377",
+        "src/components/screens/PublicHeroCarousel.tsx:78",
+        "src/components/screens/PublicServiceModal.tsx:14",
+        "src/components/screens/PublicServiceModal.tsx:21"
+      ],
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/activityPaymentPayer.test.ts",
+        "tests/dashboardBentoAnalytics.test.ts",
+        "tests/e2e/backend-boundary.spec.ts",
+        "tests/e2e/banner-cms-sql-sync.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts"
+      ]
+    },
+    "verify": {
+      "sourceTriggers": [
+        "src/App.tsx:63",
+        "src/App.tsx:126",
+        "src/App.tsx:188",
+        "src/App.tsx:303",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:22",
+        "src/components/layout/CitizenFooter.tsx:51",
+        "src/components/layout/CitizenNavigation.tsx:14",
+        "src/components/layout/CitizenNavigation.tsx:246",
+        "src/components/layout/CitizenNavigation.tsx:300"
+      ],
+      "testFileCount": 17,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+        "tests/e2e/public-guest-guide.spec.ts",
+        "tests/e2e/public-homepage-redesign.spec.ts",
+        "tests/e2e/public-search-discovery.spec.ts"
+      ]
+    },
+    "incident": {
+      "sourceTriggers": [
+        "src/App.tsx:133",
+        "src/App.tsx:190",
+        "src/App.tsx:263",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:53",
+        "src/components/layout/CitizenNavigation.tsx:37",
+        "src/components/layout/CitizenNavigation.tsx:251",
+        "src/components/layout/Footer.tsx:59",
+        "src/components/screens/Home2Layout.tsx:26",
+        "src/components/screens/ParityRegisterModal.tsx:69"
+      ],
+      "testFileCount": 8,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/public-approved-width.spec.ts",
+        "tests/e2e/public-guest-guide.spec.ts",
+        "tests/e2e/public-home-quick-access.spec.ts",
+        "tests/e2e/public-homepage-redesign.spec.ts"
+      ]
+    },
+    "architecture": {
+      "sourceTriggers": [
+        "src/App.tsx:192",
+        "src/components/layout/Footer.tsx:117",
+        "src/components/screens/ParityRegisterModal.tsx:78",
+        "src/services/routeContract.ts:7"
+      ],
+      "testFileCount": 0,
+      "sampleTestFiles": []
+    },
+    "taxpayer_home": {
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:111",
+        "src/App.tsx:196",
+        "src/App.tsx:275",
+        "src/App.tsx:279",
+        "src/App.tsx:294",
+        "src/components/layout/CitizenNavigation.tsx:18",
+        "src/components/layout/CitizenNavigation.tsx:91",
+        "src/components/layout/CitizenNavigation.tsx:244",
+        "src/components/layout/Footer.tsx:64"
+      ],
+      "testFileCount": 64,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiary-spending-filter.spec.ts",
+        "tests/e2e/citizen-closure.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts"
+      ]
+    },
+    "dashboard": {
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:198",
+        "src/components/layout/TaxpayerReferenceRail.tsx:108",
+        "src/components/screens/ParityRegisterModal.tsx:98",
+        "src/components/screens/PaymentDetailView.tsx:64",
+        "src/components/screens/PreviewDashboardBento.tsx:497",
+        "src/components/screens/ReceivedPaymentNoticeRegister.tsx:71",
+        "src/components/screens/ReceivedPaymentNoticeRegister.tsx:239",
+        "src/components/screens/TaxpayerDashboard.tsx:299",
+        "src/components/screens/User1DemoExperience.tsx:126"
+      ],
+      "testFileCount": 5,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/taxpayer-layout-1150.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/production/production-auth-boundary.spec.ts",
+        "tests/routeContract.test.ts"
+      ]
+    },
+    "wizard": {
+      "sourceTriggers": [
+        "src/App.tsx:60",
+        "src/App.tsx:200",
+        "src/components/layout/CitizenNavigation.tsx:112",
+        "src/components/layout/CitizenNavigation.tsx:296",
+        "src/components/layout/CitizenNavigation.tsx:313",
+        "src/components/layout/TaxpayerReferenceRail.tsx:95",
+        "src/components/screens/ParityRegisterModal.tsx:107",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:203",
+        "src/services/privateRoutePolicy.ts:4",
+        "src/services/routeContract.ts:8"
+      ],
+      "testFileCount": 5,
+      "sampleTestFiles": [
+        "tests/accountActivity.test.ts",
+        "tests/e2e/package04-payment-preview-and-travel.spec.ts",
+        "tests/e2e/payment-progress-states.spec.ts",
+        "tests/e2e/simulation-receipt-safety.spec.ts",
+        "tests/privateRoutePolicy.test.ts"
+      ]
+    },
+    "history": {
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:202",
+        "src/App.tsx:292",
+        "src/components/common/ReceiptView.tsx:255",
+        "src/components/layout/CitizenNavigation.tsx:19",
+        "src/components/layout/CitizenNavigation.tsx:245",
+        "src/components/layout/CitizenNavigation.tsx:300",
+        "src/components/layout/TaxpayerPageStructure.tsx:5",
+        "src/components/layout/TaxpayerPageStructure.tsx:6"
+      ],
+      "testFileCount": 45,
+      "sampleTestFiles": [
+        "tests/e2e/account-beneficiary-history-date-filter.spec.ts",
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-history-save-beneficiary.spec.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/authenticated-received-notice-mount.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiary-activity-metadata.spec.ts"
+      ]
+    },
+    "payment_details": {
+      "sourceTriggers": [
+        "src/App.tsx:60",
+        "src/App.tsx:117",
+        "src/App.tsx:126",
+        "src/App.tsx:204",
+        "src/components/common/CertificateVerification.tsx:10",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/screens/ParityRegisterModal.tsx:125",
+        "src/services/confirmedPaymentCertificate.ts:618",
+        "src/services/privateRoutePolicy.ts:19",
+        "src/services/routeContract.ts:8"
+      ],
+      "testFileCount": 9,
+      "sampleTestFiles": [
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+        "tests/e2e/shared-certificate.spec.ts",
+        "tests/e2e/taxpayer-account-integrity.spec.ts",
+        "tests/e2e/taxpayer-allocation-certificate.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/routeContract.test.ts"
+      ]
+    },
+    "ledger": {
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:206",
+        "src/components/layout/CitizenNavigation.tsx:20",
+        "src/components/layout/CitizenNavigation.tsx:245",
+        "src/components/layout/CitizenNavigation.tsx:299",
+        "src/components/layout/TaxpayerReferenceRail.tsx:18",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:210",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:19",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:86"
+      ],
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/event-based-ledger-payment-history.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/screenshot-ux-repair.spec.ts"
+      ]
+    },
+    "journey": {
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:208",
+        "src/components/layout/CitizenNavigation.tsx:29",
+        "src/components/layout/CitizenNavigation.tsx:248",
+        "src/components/layout/TaxpayerPageStructure.tsx:7",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:209",
+        "src/components/screens/ParityRegisterModal.tsx:143",
+        "src/components/screens/PreviewDashboardBento.tsx:64"
+      ],
+      "testFileCount": 10,
+      "sampleTestFiles": [
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/taxpayer-layout-1150.spec.ts",
+        "tests/e2e/taxpayer-page-structure.spec.ts",
+        "tests/e2e/ux-writing.spec.ts"
+      ]
+    },
+    "certificates": {
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:210",
+        "src/components/layout/CitizenNavigation.tsx:24",
+        "src/components/layout/CitizenNavigation.tsx:247",
+        "src/components/layout/TaxpayerPageStructure.tsx:9",
+        "src/components/layout/TaxpayerReferenceRail.tsx:19",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:211",
+        "src/components/screens/Home2Layout.tsx:28"
+      ],
+      "testFileCount": 12,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/public-home-quick-access.spec.ts",
+        "tests/e2e/public-homepage-redesign.spec.ts",
+        "tests/e2e/taxpay-real-typography-contract.spec.ts",
+        "tests/e2e/taxpay-record-page-ux.spec.ts",
+        "tests/e2e/taxpayer-account-integrity.spec.ts",
+        "tests/e2e/taxpayer-allocation-certificate.spec.ts"
+      ]
+    },
+    "corrections": {
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:158",
+        "src/App.tsx:212",
+        "src/components/layout/CitizenNavigation.tsx:247",
+        "src/components/layout/TaxpayerPageStructure.tsx:8",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:148",
+        "src/components/screens/AccountActivitySummary.tsx:203",
+        "src/components/screens/AccountActivitySummary.tsx:212"
+      ],
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/demo-profile-persistence-real-local.spec.ts",
+        "tests/e2e/disconnected-recipient-correction.spec.ts",
+        "tests/e2e/disconnected-recipient-popup.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts"
+      ]
+    },
+    "notifications": {
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:219",
+        "src/App.tsx:224",
+        "src/App.tsx:226",
+        "src/components/screens/AccountCenter.tsx:20",
+        "src/components/screens/AccountCenter.tsx:196",
+        "src/components/screens/AccountCenter.tsx:346",
+        "src/components/screens/AccountCenter.tsx:350",
+        "src/components/screens/AccountCenter.tsx:351",
+        "src/components/screens/AccountCenter.tsx:392"
+      ],
+      "testFileCount": 12,
+      "sampleTestFiles": [
+        "tests/authenticatedTaxPayRecordParity.test.ts",
+        "tests/e2e/connected-simulation-navigation.spec.ts",
+        "tests/e2e/inapp-simulation-notification.spec.ts",
+        "tests/e2e/preview-recipient-report.spec.ts",
+        "tests/e2e/sim-private-real-local.spec.ts",
+        "tests/e2e/taxpay-notification-register-ux.spec.ts",
+        "tests/e2e/taxpay-office-complete-local.spec.ts",
+        "tests/e2e/taxpay-office-private-review-local.spec.ts"
+      ]
+    },
+    "payment_notifications": {
+      "sourceTriggers": [
+        "src/App.tsx:221",
+        "src/services/routeContract.ts:9"
+      ],
+      "testFileCount": 1,
+      "sampleTestFiles": [
+        "tests/e2e/inapp-simulation-notification.spec.ts"
+      ]
+    },
+    "account_notifications": {
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:159",
+        "src/App.tsx:161",
+        "src/App.tsx:225",
+        "src/components/layout/CitizenNavigation.tsx:25",
+        "src/components/layout/CitizenNavigation.tsx:89",
+        "src/components/layout/CitizenNavigation.tsx:248",
+        "src/components/layout/PublicHomeHeader.tsx:107",
+        "src/components/layout/TaxpayerReferenceRail.tsx:20",
+        "src/components/layout/TaxpayerReferenceRail.tsx:111"
+      ],
+      "testFileCount": 14,
+      "sampleTestFiles": [
+        "tests/authenticatedTaxPayRecordParity.test.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/demo-profile-persistence-real-local.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/secure-workspace-real-local.spec.ts",
+        "tests/e2e/taxpay-office-private-review-local.spec.ts"
+      ]
+    },
+    "account_profile": {
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:166",
+        "src/App.tsx:227",
+        "src/components/layout/CitizenNavigation.tsx:33",
+        "src/components/layout/CitizenNavigation.tsx:249",
+        "src/components/layout/PublicHomeHeader.tsx:119",
+        "src/components/layout/TaxpayerReferenceRail.tsx:117",
+        "src/components/layout/TaxpayerReferenceRail.tsx:118",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:237"
+      ],
+      "testFileCount": 23,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiaries-real-local.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/demo-profile-persistence-real-local.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts"
+      ]
+    },
+    "account_settings": {
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:229",
+        "src/components/layout/CitizenNavigation.tsx:34",
+        "src/components/layout/CitizenNavigation.tsx:249",
+        "src/components/layout/CitizenNavigation.tsx:255",
+        "src/components/layout/PublicHomeHeader.tsx:120",
+        "src/components/screens/AccountCenter.tsx:254",
+        "src/components/screens/User1DemoExperience.tsx:607",
+        "src/components/screens/User1DemoExperience.tsx:609",
+        "src/components/screens/User1DemoExperience.tsx:1105"
+      ],
+      "testFileCount": 11,
+      "sampleTestFiles": [
+        "tests/accountActivity.test.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/preview-profile-pending-save.spec.ts",
+        "tests/e2e/taxpayer-account-center.spec.ts",
+        "tests/e2e/taxpayer-layout-1150.spec.ts",
+        "tests/e2e/taxpayer-page-structure.spec.ts"
+      ]
+    },
+    "manage_authorization": {
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:231",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:214",
+        "src/components/screens/AuthorizationRequestPopup.tsx:135",
+        "src/components/screens/NotificationsView.tsx:292",
+        "src/services/privateRoutePolicy.ts:6",
+        "src/services/routeContract.ts:10",
+        "src/services/routeContract.ts:146"
+      ],
+      "testFileCount": 7,
+      "sampleTestFiles": [
+        "tests/beneficiariesNavigation.test.ts",
+        "tests/e2e/manage-authorization-desktop.spec.ts",
+        "tests/e2e/screenshot-ux-repair.spec.ts",
+        "tests/e2e/taxpayer-auth-search-ux-regression.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/routeContract.test.ts",
+        "tests/secureWorkspacePolicy.test.ts"
+      ]
+    },
+    "beneficiaries": {
+      "sourceTriggers": [
+        "src/App.tsx:114",
+        "src/App.tsx:124",
+        "src/App.tsx:233",
+        "src/App.tsx:272",
+        "src/components/layout/CitizenNavigation.tsx:32",
+        "src/components/layout/CitizenNavigation.tsx:250",
+        "src/components/layout/TaxpayerReferenceRail.tsx:16",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:213",
+        "src/components/screens/AccountBeneficiaryHistory.tsx:315"
+      ],
+      "testFileCount": 32,
+      "sampleTestFiles": [
+        "tests/accountActivity.test.ts",
+        "tests/accountViewPreferences.test.ts",
+        "tests/beneficiariesNavigation.test.ts",
+        "tests/beneficiaryRecoverySafety.test.ts",
+        "tests/e2e/account-history-save-beneficiary.spec.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts"
+      ]
+    },
+    "services": {
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:235",
+        "src/components/layout/CitizenNavigation.tsx:28",
+        "src/components/layout/CitizenNavigation.tsx:246",
+        "src/components/layout/Footer.tsx:137",
+        "src/components/screens/DemoServiceRecordsPanel.tsx:213",
+        "src/components/screens/ParityRegisterModal.tsx:179",
+        "src/components/screens/TaxpayerDashboard.tsx:106",
+        "src/services/demoNextActions.ts:64",
+        "src/services/demoNextActions.ts:65"
+      ],
+      "testFileCount": 4,
+      "sampleTestFiles": [
+        "tests/demoNextActions.test.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/production/production-auth-boundary.spec.ts"
+      ]
+    },
+    "taxpayer_login": {
+      "sourceTriggers": [
+        "src/App.tsx:128",
+        "src/App.tsx:149",
+        "src/App.tsx:151",
+        "src/App.tsx:172",
+        "src/App.tsx:283",
+        "src/components/layout/CitizenNavigation.tsx:406",
+        "src/components/layout/PublicHomeHeader.tsx:9",
+        "src/components/screens/AccountCenter.tsx:394",
+        "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx:42",
+        "src/components/screens/AuthorizationRequestPopup.tsx:82"
+      ],
+      "testFileCount": 48,
+      "sampleTestFiles": [
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiary-deeplink-login.spec.ts",
+        "tests/e2e/beneficiary-profile-timeline.spec.ts",
+        "tests/e2e/beneficiary-spending-filter.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/connected-simulation-navigation.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ]
+    },
+    "office_login": {
+      "sourceTriggers": [
+        "src/App.tsx:128",
+        "src/App.tsx:149",
+        "src/App.tsx:151",
+        "src/App.tsx:173",
+        "src/services/routeContract.ts:10",
+        "src/services/taxState.tsx:286",
+        "src/services/taxState.tsx:295",
+        "src/services/taxState.tsx:308"
+      ],
+      "testFileCount": 4,
+      "sampleTestFiles": [
+        "tests/e2e/amar-kor-brand.spec.ts",
+        "tests/e2e/office-login-entry.spec.ts",
+        "tests/routeContract.test.ts",
+        "tests/secureWorkspacePolicy.test.ts"
+      ]
+    },
+    "ontology": {
+      "sourceTriggers": [
+        "src/App.tsx:239",
+        "src/components/layout/Footer.tsx:122",
+        "src/components/screens/ArchitectureView.tsx:168",
+        "src/components/screens/ParityRegisterModal.tsx:282",
+        "src/services/routeContract.ts:10"
+      ],
+      "testFileCount": 1,
+      "sampleTestFiles": [
+        "tests/e2e/navigation-integrity.spec.ts"
+      ]
+    },
+    "glossary": {
+      "sourceTriggers": [
+        "src/App.tsx:241",
+        "src/components/layout/Footer.tsx:127",
+        "src/components/screens/PublicUserGuide.tsx:81",
+        "src/services/routeContract.ts:10"
+      ],
+      "testFileCount": 2,
+      "sampleTestFiles": [
+        "tests/e2e/public-guest-guide.spec.ts",
+        "tests/e2e/public-guidance-p3.spec.ts"
+      ]
+    },
+    "guidance": {
+      "sourceTriggers": [
+        "src/App.tsx:134",
+        "src/App.tsx:176",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/Footer.tsx:132",
+        "src/components/layout/PublicHomeHeader.tsx:93",
+        "src/services/routeContract.ts:10"
+      ],
+      "testFileCount": 3,
+      "sampleTestFiles": [
+        "tests/e2e/backend-boundary.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/public-financial-safety.spec.ts"
+      ]
+    }
+  },
+  "modSlice2BaselineHashes": [
+    {
+      "path": "src/styles/taxpay-modal-system.css",
+      "bytes": 3184,
+      "sha256": "34e54fb26ba3ee3be52ffe29472030f4262ba6b2acbb938e1851dc0293eaf1ab"
+    },
+    {
+      "path": "src/styles/taxpay-citizen.css",
+      "bytes": 203791,
+      "sha256": "72a8f362f97846522f435a0960319a228243edbefb65a29080f01e28d627eeb4"
+    },
+    {
+      "path": "src/styles/taxpay-taxpayer-reference.css",
+      "bytes": 60593,
+      "sha256": "40e4a169a669321bcc62c9e09849717efb7adc8fe2679b511d2886cc16340f8f"
+    },
+    {
+      "path": "src/styles/taxpay-mobile-bottom-sheets.css",
+      "bytes": 6843,
+      "sha256": "35f1b0afc761845666e8d248cd53c27604d99551002f38a869ed970188bfd010"
+    },
+    {
+      "path": "src/styles/taxpayer-login-dialog.css",
+      "bytes": 6488,
+      "sha256": "d04777b28a3983015c77efa3e084e776154a78bfd0d535773aff4ccae1bb13f4"
+    },
+    {
+      "path": "src/styles/taxpay-service-choice.css",
+      "bytes": 159596,
+      "sha256": "80345c950d4f577a8577ee262f92f64e09eb1f35b503eacb8230d69ec7bd16cc"
+    },
+    {
+      "path": "src/styles/other-tax-modal.css",
+      "bytes": 20629,
+      "sha256": "b3e4867d6338eddc9ebb089246c9012bdd7ca3febb161d74f7d943ff8facf20e"
+    },
+    {
+      "path": "src/styles/taxpay-parallel-taxpayer-draft.css",
+      "bytes": 13636,
+      "sha256": "fe7d9078ecf0af7b23d556844f54cedffe4105e066a8c66c83e4f8972619cd25"
+    },
+    {
+      "path": "src/styles/taxpay-unified-v3.css",
+      "bytes": 53681,
+      "sha256": "5573456cdef85d5ae80a7e4d96f18cf44e7a82178e172e3e1ecb09779fe424b3"
+    },
+    {
+      "path": "tests/modalShellTokens.test.ts",
+      "bytes": 5472,
+      "sha256": "3791125d0544071964cc885171b56c00200281001ef401186490c8e0cf1f5b15"
+    }
+  ]
+}

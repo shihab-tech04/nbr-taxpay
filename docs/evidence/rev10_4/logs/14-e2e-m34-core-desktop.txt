@@ -1,0 +1,62 @@
+# COMMAND: PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers VITE_SUPABASE_DISABLED=true npm run test:e2e -- --project=desktop-1280 --workers=2 tests/e2e/phase01-typography-colors-tables.spec.ts tests/e2e/group03-single-homepage-acceptance.spec.ts
+# TIMESTAMP_UTC: 2026-12-06T19:41:34Z
+# NODE: v22.23.5
+--- STDOUT/STDERR ---
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=desktop-1280 --workers=2 tests/e2e/phase01-typography-colors-tables.spec.ts tests/e2e/group03-single-homepage-acceptance.spec.ts
+
+
+Running 10 tests using 2 workers
+
+  ✓   2 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:30:1 › M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-group table system in EN and BN (15.9s)
+  ✓   1 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:78:1 › G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in place to canonical ?action=home-2 (18.6s)
+  ✓   4 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:119:1 › G03-04: all retired Office management route aliases resolve to canonical ?action=home-2 without Office shell (24.9s)
+  ✓   5 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:129:1 › G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns to Home2, transaction discard confirms, and direct public receipts close to Home2 (20.1s)
+  ✓   3 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:228:1 › B + C + D + E: Unified workspace page width, integrated table frames, short-height modal usability, and BN accessible copy (48.7s)
+  ✓   6 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:284:1 › G03-03 & G03-05: signed-in desktop & mobile brand navigation, private receipt return, logout, and failed-logout retry (11.9s)
+  ✓   8 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:328:1 › G03-08 & G03-09: Back/Forward/Reload and real taxpayRoute/taxpayParams/taxpaySampleRole history-state sanitization (3.3s)
+  ✘   7 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:401:1 › M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage (18.6s)
+  ✓  10 [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:585:1 › HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top-edge fade, hides mobile dots/arrows, and keeps desktop controls (26.3s)
+  ✓   9 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:385:1 › G03-10, G03-11 & G03-12: 9-viewport EN/BN matrix, keyboard accessibility, and non-home CSS sanity (35.5s)
+
+
+  1) [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:401:1 › M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('dashboard-overview-total')
+    Expected substring: "1,200"
+    Received string:    "৳0"
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('dashboard-overview-total') with timeout 8000ms
+      - waiting for getByTestId('dashboard-overview-total')
+        20 × locator resolved to <strong class="tabular-nums" data-testid="dashboard-overview-total">৳0</strong>
+           - unexpected value "৳0"
+
+
+      569 |       if (route.includes('action=taxpayer_home')) {
+      570 |         await expect(page.getByTestId('dashboard-unified-preview')).toHaveAttribute('data-account-id', 'user2');
+    > 571 |         await expect(page.getByTestId('dashboard-overview-total')).toContainText('1,200');
+          |                                                                    ^
+      572 |       } else if (route.includes('action=history') || route.includes('action=journey')) {
+      573 |         await expect(page.locator('main')).toContainText('U2-PHASE01-01');
+      574 |       } else if (route.includes('action=account_profile')) {
+        at /app/applet/tests/e2e/phase01-typography-colors-tables.spec.ts:571:68
+
+    Error Context: test-results/phase01-typography-colors--e3091-lti-page-non-User1-coverage-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/phase01-typography-colors--e3091-lti-page-non-User1-coverage-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/phase01-typography-colors--e3091-lti-page-non-User1-coverage-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:401:1 › M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage 
+  9 passed (1.9m)
+--- EXIT_CODE: 1 ---

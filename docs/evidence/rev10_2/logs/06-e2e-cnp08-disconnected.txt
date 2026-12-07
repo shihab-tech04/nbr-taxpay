@@ -1,0 +1,362 @@
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=desktop-1280 --workers=2 tests/e2e/navigation-integrity.spec.ts tests/e2e/citizen-navigation.spec.ts tests/e2e/office-login-entry.spec.ts tests/e2e/receipt-session-recovery.spec.ts tests/e2e/secure-workspace-draft-resume.spec.ts
+
+
+Running 44 tests using 2 workers
+
+  ✓   2 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:5:1 › public hero opens payment while standalone receipt search stays accessible (3.3s)
+  ✓   3 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:25:1 › guest cannot directly open taxpayer ledger or account activity (3.0s)
+  -   4 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:35:1 › logged-out and signed-in mobile headers share the approved white shell without exposing account routes
+  ✓   1 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:7:1 › public header, user-guide topics, footer links, language and browser history reach their intended destinations (7.8s)
+  ✓   5 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:70:1 › public mobile menu uses the shared signed-in sheet without account-only items (1.8s)
+  -   7 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:85:1 › public information header and sections fit all requested widths
+  ✓   8 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:128:1 › payment flow suppresses global pay and preserves bilingual step guidance (1.8s)
+  -   9 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:136:1 › citizen navigation has no automated serious accessibility violations
+  ✓   6 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:51:1 › public footer utility links open their actual destinations without copying the top navigation (4.3s)
+  ✓  10 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:145:1 › public guide remains reachable through the active desktop or mobile navigation (3.2s)
+  ✓  12 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:156:1 › leaving an active payment through the logo confirms before discarding entered details (3.2s)
+  -  13 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:179:1 › taxpayer persistent mobile navigation remains usable at six audited widths
+  ✓  11 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:73:1 › public payment and receipt actions reach their dedicated flows (8.4s)
+  ✓  14 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:220:1 › public header centers icons within the approved width and routes to User Guide (3.4s)
+  -  16 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:242:1 › public mobile menu opens guide and report in EN/BN without exposing private navigation
+  -  17 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:258:1 › taxpayer mobile header, persistent dock and two-tier full-width menu are accessible
+  ✓  15 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:110:1 › legacy tracking links retain the sample Transactions workspace without separate lookup (2.6s)
+  ✓  18 [desktop-1280] › tests/e2e/office-login-entry.spec.ts:3:1 › the former Office login deep link now opens the Sohojkor taxpayer popup (2.4s)
+  ✓  20 [desktop-1280] › tests/e2e/office-login-entry.spec.ts:16:1 › login popup preserves Bengali interface and returns to taxpayer dashboard (3.0s)
+  ✓  19 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:123:1 › Bengali sample Transactions remains searchable without tracking tab (7.1s)
+  ✓  22 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:134:1 › missing transaction searches do not launch private or public lookup (3.1s)
+  ✓  23 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:146:1 › public missing-record reports keep their existing incident destination (4.7s)
+  ✘  21 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:56:1 › status lookup restores a same-session simulated receipt after a page reload (12.4s)
+  ✓  24 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:182:1 › guest navigation has no notification bell and keeps contextual payment choices in the modal (4.7s)
+  ✓  25 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:70:1 › a matching reference does not expose a receipt with the wrong mobile (3.3s)
+  ✓  26 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:199:1 › taxpayer desktop rail keeps compact primary navigation and its menu routes (5.1s)
+  ✓  28 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:240:1 › desktop sidebar Pay Tax action opens service choice then the embedded payment form (3.2s)
+  ✓  29 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:263:1 › desktop guest account access keeps the existing payment type chooser (1.5s)
+  -  30 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:275:1 › taxpayer mobile menu and payment action link to the correct routes in both languages
+  -  31 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:302:1 › taxpayer mobile menu matches the compact desktop destinations and keeps exit last
+  ✓  32 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:334:1 › unknown destination falls back to Home without leaving an incorrect URL (1.2s)
+  ✘  27 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:80:1 › F-129 / US-050 rejects a same-session receipt whose saved amount or service differs from the SQL payment (11.8s)
+  ✓  33 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:340:1 › a sample taxpayer preview restores only its own browser-history entry (3.9s)
+  ✓  35 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:354:1 › TaxPay rejects Office Management destinations at every direct route entry (7.4s)
+  ✘  34 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:119:1 › backend outage is not misreported as a missing receipt (11.7s)
+  ✓  36 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:366:1 › Taxpayer receipt inspection is modal, preserves its deep link and returns to activity (5.4s)
+  ✓  38 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:391:1 › ontology choices are keyboard-operable (3.8s)
+  ✘  37 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:131:1 › US-050 recovery preserves entered reference across an outage and retries the original receipt (11.6s)
+  ✘  39 [desktop-1280] › tests/e2e/secure-workspace-draft-resume.spec.ts:8:1 › authenticated owner resumes and updates a private draft in Bengali without overflow (10.5s)
+  ✘  40 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:192:1 › F-129 US-050 capability-backed original reference opens the saved receipt after refresh (12.2s)
+  ✓  41 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:214:1 › F-129 US-050 valid profile wrong-mobile 404 denies without falling through to another session (2.6s)
+  ✘  42 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:237:1 › F-129 US-050 source outage keeps reference for retry, never fabricates a missing receipt (10.6s)
+  ✘  43 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:261:1 › F-129 US-050 older Edge 404 preserves existing same-session receipt/mobile recovery (10.7s)
+  ✘  44 [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:280:1 › a source amount mismatch never returns a receipt from the saved snapshot (10.8s)
+
+
+  1) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:56:1 › status lookup restores a same-session simulated receipt after a page reload 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.receipt-view')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.receipt-view') with timeout 8000ms
+      - waiting for locator('.receipt-view')
+
+
+      61 |   await page.getByRole('textbox', { name: 'Receipt mobile number' }).fill(mobile);
+      62 |   await page.getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('button', { name: 'Search records' }).click();
+    > 63 |   await expect(page.locator('.receipt-view')).toBeVisible();
+         |                                               ^
+      64 |   await expect(page.locator('.receipt-view')).toContainText(reference);
+      65 |   // The receipt is recovered without reintroducing the redundant status/credit badges.
+      66 |   await expect(page.locator('.receipt-view__status')).toHaveCount(0);
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:63:47
+
+    Error Context: test-results/receipt-session-recovery-s-34564-receipt-after-a-page-reload-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-s-34564-receipt-after-a-page-reload-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-s-34564-receipt-after-a-page-reload-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:80:1 › F-129 / US-050 rejects a same-session receipt whose saved amount or service differs from the SQL payment 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert')
+    Expected substring: "Saved session records are temporarily unavailable"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert')
+
+
+       95 |   await dialog.getByRole('textbox', { name: 'Receipt mobile number' }).fill(mobile);
+       96 |   await dialog.getByRole('button', { name: 'Search records' }).click();
+    >  97 |   await expect(dialog.getByRole('alert')).toContainText('Saved session records are temporarily unavailable');
+          |                                           ^
+       98 |   await expect(dialog.getByRole('heading', { name: 'No matching record' })).toHaveCount(0);
+       99 |   await expect(dialog.locator('.receipt-view')).toHaveCount(0);
+      100 |
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:97:43
+
+    Error Context: test-results/receipt-session-recovery-F-42e5d-iffers-from-the-SQL-payment-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-F-42e5d-iffers-from-the-SQL-payment-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-F-42e5d-iffers-from-the-SQL-payment-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:119:1 › backend outage is not misreported as a missing receipt 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "Saved session records are temporarily unavailable"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 8000ms
+      - waiting for getByRole('alert')
+
+
+      125 |   await page.getByRole('textbox', { name: 'Receipt mobile number' }).fill(mobile);
+      126 |   await page.getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('button', { name: 'Search records' }).click();
+    > 127 |   await expect(page.getByRole('alert')).toContainText('Saved session records are temporarily unavailable');
+          |                                         ^
+      128 |   await expect(page.getByRole('heading', { name: 'No matching record' })).toHaveCount(0);
+      129 | });
+      130 |
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:127:41
+
+    Error Context: test-results/receipt-session-recovery-b-d1aab-ported-as-a-missing-receipt-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-b-d1aab-ported-as-a-missing-receipt-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-b-d1aab-ported-as-a-missing-receipt-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:131:1 › US-050 recovery preserves entered reference across an outage and retries the original receipt 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert')
+    Expected substring: "Saved session records are temporarily unavailable"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert')
+
+
+      145 |   await mobileField.fill(mobile);
+      146 |   await dialog.getByRole('button', { name: 'Search records' }).click();
+    > 147 |   await expect(dialog.getByRole('alert')).toContainText('Saved session records are temporarily unavailable');
+          |                                           ^
+      148 |   await expect(dialog.getByRole('heading', { name: 'No matching record' })).toHaveCount(0);
+      149 |   await expect(referenceField).toHaveValue(reference);
+      150 |   await expect(mobileField).toHaveValue(mobile);
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:147:43
+
+    Error Context: test-results/receipt-session-recovery-U-4d495-etries-the-original-receipt-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-U-4d495-etries-the-original-receipt-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-U-4d495-etries-the-original-receipt-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:192:1 › F-129 US-050 capability-backed original reference opens the saved receipt after refresh 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Payment status & receipt' }).locator('.receipt-view__paper')
+    Expected substring: "ACS-2026-99887766"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Payment status & receipt' }).locator('.receipt-view__paper') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'Payment status & receipt' }).locator('.receipt-view__paper')
+
+
+      207 |   await dialog.getByRole('textbox',{name:'Challan, token or transaction reference'}).fill(reference);
+      208 |   await dialog.getByRole('button',{name:'Search records'}).click();
+    > 209 |   await expect(dialog.locator('.receipt-view__paper')).toContainText(reference);
+          |                                                        ^
+      210 |   await expect(dialog.locator('.receipt-view__paper')).toContainText('12,500');
+      211 |   expect(reads).toEqual(['GET']);
+      212 | });
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:209:56
+
+    Error Context: test-results/receipt-session-recovery-F-d15e6-saved-receipt-after-refresh-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-F-d15e6-saved-receipt-after-refresh-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-F-d15e6-saved-receipt-after-refresh-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:237:1 › F-129 US-050 source outage keeps reference for retry, never fabricates a missing receipt 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'Payment status & receipt' }).getByRole('alert')
+
+
+      250 |   await input.fill(reference);
+      251 |   await dialog.getByRole('button',{name:'Search records'}).click();
+    > 252 |   await expect(dialog.getByRole('alert')).toBeVisible();
+          |                                           ^
+      253 |   await expect(dialog.getByRole('heading',{name:'No matching record'})).toHaveCount(0);
+      254 |   await expect(input).toHaveValue(reference);
+      255 |   await dialog.getByRole('button',{name:'Search records'}).click();
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:252:43
+
+    Error Context: test-results/receipt-session-recovery-F-2cc25-abricates-a-missing-receipt-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-F-2cc25-abricates-a-missing-receipt-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-F-2cc25-abricates-a-missing-receipt-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:261:1 › F-129 US-050 older Edge 404 preserves existing same-session receipt/mobile recovery 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Payment status & receipt' }).locator('.receipt-view__paper')
+    Expected substring: "ACS-2026-99887766"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Payment status & receipt' }).locator('.receipt-view__paper') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'Payment status & receipt' }).locator('.receipt-view__paper')
+
+
+      274 |   await dialog.getByRole('textbox',{name:'Receipt mobile number'}).fill(mobile);
+      275 |   await dialog.getByRole('button',{name:'Search records'}).click();
+    > 276 |   await expect(dialog.locator('.receipt-view__paper')).toContainText(reference);
+          |                                                        ^
+      277 |   expect(oldRouteReads).toBe(2); // ambiguous 404 + version-safe probe
+      278 | });
+      279 |
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:276:56
+
+    Error Context: test-results/receipt-session-recovery-F-e59f6-ion-receipt-mobile-recovery-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-F-e59f6-ion-receipt-mobile-recovery-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-F-e59f6-ion-receipt-mobile-recovery-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:280:1 › a source amount mismatch never returns a receipt from the saved snapshot 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "Saved session records are temporarily unavailable"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 8000ms
+      - waiting for getByRole('alert')
+
+
+      285 |   await page.getByRole('dialog', { name: 'Payment status & receipt' })
+      286 |     .getByRole('button', { name: 'Search records' }).click();
+    > 287 |   await expect(page.getByRole('alert')).toContainText('Saved session records are temporarily unavailable');
+          |                                         ^
+      288 |   await expect(page.locator('.receipt-view')).toHaveCount(0);
+      289 |   await expect(page.getByRole('heading', { name: 'No matching record' })).toHaveCount(0);
+      290 | });
+        at /app/applet/tests/e2e/receipt-session-recovery.spec.ts:287:41
+
+    Error Context: test-results/receipt-session-recovery-a-976fa-ipt-from-the-saved-snapshot-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/receipt-session-recovery-a-976fa-ipt-from-the-saved-snapshot-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/receipt-session-recovery-a-976fa-ipt-from-the-saved-snapshot-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [desktop-1280] › tests/e2e/secure-workspace-draft-resume.spec.ts:8:1 › authenticated owner resumes and updates a private draft in Bengali without overflow 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Logged-in application user' })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Logged-in application user' }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: 'Logged-in application user' })
+
+
+      84 |
+      85 |   await page.goto('/?action=secure_workspace');
+    > 86 |   await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
+         |                                                                                   ^
+      87 |   await setWorkspaceLanguage(page, 'bn');
+      88 |   await expect(page.getByRole('heading', { name: 'লগইন করা অ্যাপ ব্যবহারকারী' })).toBeVisible();
+      89 |   await page.getByLabel('নির্ধারণ বছরের লেবেল (যাচাই করা হয়নি)').fill('2030-31');
+        at /app/applet/tests/e2e/secure-workspace-draft-resume.spec.ts:86:83
+
+    Error Context: test-results/secure-workspace-draft-res-a430c-in-Bengali-without-overflow-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/secure-workspace-draft-res-a430c-in-Bengali-without-overflow-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/secure-workspace-draft-res-a430c-in-Bengali-without-overflow-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9 failed
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:56:1 › status lookup restores a same-session simulated receipt after a page reload 
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:80:1 › F-129 / US-050 rejects a same-session receipt whose saved amount or service differs from the SQL payment 
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:119:1 › backend outage is not misreported as a missing receipt 
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:131:1 › US-050 recovery preserves entered reference across an outage and retries the original receipt 
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:192:1 › F-129 US-050 capability-backed original reference opens the saved receipt after refresh 
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:237:1 › F-129 US-050 source outage keeps reference for retry, never fabricates a missing receipt 
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:261:1 › F-129 US-050 older Edge 404 preserves existing same-session receipt/mobile recovery 
+    [desktop-1280] › tests/e2e/receipt-session-recovery.spec.ts:280:1 › a source amount mismatch never returns a receipt from the saved snapshot 
+    [desktop-1280] › tests/e2e/secure-workspace-draft-resume.spec.ts:8:1 › authenticated owner resumes and updates a private draft in Bengali without overflow 
+  8 skipped
+  27 passed (2.2m)

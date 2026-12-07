@@ -1,0 +1,303 @@
+TAP version 13
+# Subtest: Beneficiaries stays in the signed-in taxpayer shell and is absent from guest navigation
+ok 1 - Beneficiaries stays in the signed-in taxpayer shell and is absent from guest navigation
+  ---
+  duration_ms: 40.958654
+  type: 'test'
+  ...
+# Subtest: all account-private beneficiary rows load beyond the first 1,000 in deterministic pages
+ok 2 - all account-private beneficiary rows load beyond the first 1,000 in deterministic pages
+  ---
+  duration_ms: 3.785522
+  type: 'test'
+  ...
+# Subtest: Beneficiaries uses shared controls without the retired two-card page structure
+ok 3 - Beneficiaries uses shared controls without the retired two-card page structure
+  ---
+  duration_ms: 3.407968
+  type: 'test'
+  ...
+# Subtest: saved-beneficiary payment action uses shared controls outside the account-only authorization shell
+ok 4 - saved-beneficiary payment action uses shared controls outside the account-only authorization shell
+  ---
+  duration_ms: 0.850315
+  type: 'test'
+  ...
+# Subtest: combined payments reconcile by recipient and assessment year, not entire batch total
+ok 5 - combined payments reconcile by recipient and assessment year, not entire batch total
+  ---
+  duration_ms: 1.875982
+  type: 'test'
+  ...
+# Subtest: source tabs never mix sample scenarios with account SQL, and service filters use allocations
+ok 6 - source tabs never mix sample scenarios with account SQL, and service filters use allocations
+  ---
+  duration_ms: 0.504174
+  type: 'test'
+  ...
+# Subtest: incomplete historical receipts and repeated SQL readbacks do not manufacture extra credits
+ok 7 - incomplete historical receipts and repeated SQL readbacks do not manufacture extra credits
+  ---
+  duration_ms: 0.277388
+  type: 'test'
+  ...
+# Subtest: display percentages stay bounded and minor-unit arithmetic remains exact
+ok 8 - display percentages stay bounded and minor-unit arithmetic remains exact
+  ---
+  duration_ms: 40.329705
+  type: 'test'
+  ...
+# Subtest: overview selects recorded data first, otherwise explicitly identified examples
+ok 9 - overview selects recorded data first, otherwise explicitly identified examples
+  ---
+  duration_ms: 0.605043
+  type: 'test'
+  ...
+# Subtest: unclassified amounts distinguish known untagged recipients from missing recipients
+ok 10 - unclassified amounts distinguish known untagged recipients from missing recipients
+  ---
+  duration_ms: 0.408178
+  type: 'test'
+  ...
+# Subtest: ranking by recipient counts combined receipts once across payment heads
+ok 11 - ranking by recipient counts combined receipts once across payment heads
+  ---
+  duration_ms: 0.516567
+  type: 'test'
+  ...
+# Subtest: ranked beneficiaries are never fabricated from missing recipient IDs or example payments
+ok 12 - ranked beneficiaries are never fabricated from missing recipient IDs or example payments
+  ---
+  duration_ms: 0.334697
+  type: 'test'
+  ...
+# Subtest: chart-to-history drilldown requires the same year, service, recipient and relationship allocation
+ok 13 - chart-to-history drilldown requires the same year, service, recipient and relationship allocation
+  ---
+  duration_ms: 0.762831
+  type: 'test'
+  ...
+# Subtest: analytics view-state contract reserves zero only for confirmed empty results, never unavailable data
+ok 14 - analytics view-state contract reserves zero only for confirmed empty results, never unavailable data
+  ---
+  duration_ms: 0.591333
+  type: 'test'
+  ...
+# Subtest: modalStack controller & z-index
+    # Subtest: tracks LIFO stacking order and topmost modal
+    ok 1 - tracks LIFO stacking order and topmost modal
+      ---
+      duration_ms: 1.791719
+      type: 'test'
+      ...
+    # Subtest: clamps stacked z-index below auth overlays (1150)
+    ok 2 - clamps stacked z-index below auth overlays (1150)
+      ---
+      duration_ms: 0.136441
+      type: 'test'
+      ...
+    1..2
+ok 15 - modalStack controller & z-index
+  ---
+  duration_ms: 2.689494
+  type: 'suite'
+  ...
+# Subtest: acquireModalScrollLock
+    # Subtest: ref-counts nested scroll locks and restores exact original styles when last modal closes
+    ok 1 - ref-counts nested scroll locks and restores exact original styles when last modal closes
+      ---
+      duration_ms: 0.242963
+      type: 'test'
+      ...
+    1..1
+ok 16 - acquireModalScrollLock
+  ---
+  duration_ms: 0.349144
+  type: 'suite'
+  ...
+# Subtest: syncModalInert
+    # Subtest: marks background chrome inert, respects pre-existing inert, isolates covered modal, and restores on close
+    ok 1 - marks background chrome inert, respects pre-existing inert, isolates covered modal, and restores on close
+      ---
+      duration_ms: 0.72208
+      type: 'test'
+      ...
+    # Subtest: isolates a blocking confirmation inside <main> or inside a modal without exempting background siblings
+    ok 2 - isolates a blocking confirmation inside <main> or inside a modal without exempting background siblings
+      ---
+      duration_ms: 0.556906
+      type: 'test'
+      ...
+    1..2
+ok 17 - syncModalInert
+  ---
+  duration_ms: 1.537841
+  type: 'suite'
+  ...
+# Subtest: sub-overlay detection & focus trap resolution
+    # Subtest: detects blocking document sub-overlays, nested alertdialogs, and external portal popups
+    ok 1 - detects blocking document sub-overlays, nested alertdialogs, and external portal popups
+      ---
+      duration_ms: 0.384184
+      type: 'test'
+      ...
+    # Subtest: filters hidden/inert controls and wraps Tab/Shift+Tab inside the modal
+    ok 2 - filters hidden/inert controls and wraps Tab/Shift+Tab inside the modal
+      ---
+      duration_ms: 0.376114
+      type: 'test'
+      ...
+    1..2
+ok 18 - sub-overlay detection & focus trap resolution
+  ---
+  duration_ms: 1.087206
+  type: 'suite'
+  ...
+# Subtest: Group 26 & 28 modal, card, and notification certificate footer contracts
+    # Subtest: keeps ReceivedPaymentCardsModal top-close-only on card list with Dhaka timestamp, item count, and right-aligned Report/View certificate buttons
+    ok 1 - keeps ReceivedPaymentCardsModal top-close-only on card list with Dhaka timestamp, item count, and right-aligned Report/View certificate buttons
+      ---
+      duration_ms: 0.565643
+      type: 'test'
+      ...
+    # Subtest: keeps notification certificate footer unified right-aligned (Report + Download secondary left of Apply primary) and register detail modal single-owner
+    ok 2 - keeps notification certificate footer unified right-aligned (Report + Download secondary left of Apply primary) and register detail modal single-owner
+      ---
+      duration_ms: 1.190232
+      type: 'test'
+      ...
+    # Subtest: maintains portal, keyboard, scroll-lock, safe-area, mobile icon-only secondary footer actions, >= 14px footer font sizes, and print modal rules
+    ok 3 - maintains portal, keyboard, scroll-lock, safe-area, mobile icon-only secondary footer actions, >= 14px footer font sizes, and print modal rules
+      ---
+      duration_ms: 2.168198
+      type: 'test'
+      ...
+    1..3
+ok 19 - Group 26 & 28 modal, card, and notification certificate footer contracts
+  ---
+  duration_ms: 4.109073
+  type: 'suite'
+  ...
+# Subtest: Pay Tax modal responsive container is attached to modal body once
+ok 20 - Pay Tax modal responsive container is attached to modal body once
+  ---
+  duration_ms: 1.350439
+  type: 'test'
+  ...
+# Subtest: embedded Pay Tax flow is NOT itself a layout query container
+ok 21 - embedded Pay Tax flow is NOT itself a layout query container
+  ---
+  duration_ms: 0.414252
+  type: 'test'
+  ...
+# Subtest: a published visitor must sign in for every private taxpayer route
+ok 22 - a published visitor must sign in for every private taxpayer route
+  ---
+  duration_ms: 0.893307
+  type: 'test'
+  ...
+# Subtest: Beneficiaries requires sign-in just like neighboring account-only routes
+ok 23 - Beneficiaries requires sign-in just like neighboring account-only routes
+  ---
+  duration_ms: 0.163558
+  type: 'test'
+  ...
+# Subtest: local sample review remains testable, while authorized accounts may enter the shell
+ok 24 - local sample review remains testable, while authorized accounts may enter the shell
+  ---
+  duration_ms: 0.164893
+  type: 'test'
+  ...
+# Subtest: the TaxPay route contract matches its public and taxpayer app router
+ok 25 - the TaxPay route contract matches its public and taxpayer app router
+  ---
+  duration_ms: 2.64049
+  type: 'test'
+  ...
+# Subtest: standard home navigation and URL normalization resolve all retired/missing/invalid home URLs to canonical home-2
+ok 26 - standard home navigation and URL normalization resolve all retired/missing/invalid home URLs to canonical home-2
+  ---
+  duration_ms: 1.340092
+  type: 'test'
+  ...
+# Subtest: published route-to-component index covers every registered screen with an existing file
+ok 27 - published route-to-component index covers every registered screen with an existing file
+  ---
+  duration_ms: 0.871651
+  type: 'test'
+  ...
+# Subtest: literal navigation calls never refer to an unregistered screen
+ok 28 - literal navigation calls never refer to an unregistered screen
+  ---
+  duration_ms: 20.994954
+  type: 'test'
+  ...
+# Subtest: navigational context survives deep links, clears across unrelated routes and excludes payment details
+ok 29 - navigational context survives deep links, clears across unrelated routes and excludes payment details
+  ---
+  duration_ms: 0.588948
+  type: 'test'
+  ...
+# Subtest: receipt origin remains a safe, reloadable list route and cannot become an arbitrary redirect
+ok 30 - receipt origin remains a safe, reloadable list route and cannot become an arbitrary redirect
+  ---
+  duration_ms: 0.453716
+  type: 'test'
+  ...
+# Subtest: public synthetic receipt deep links restore only known fixtures and never private record identifiers
+ok 31 - public synthetic receipt deep links restore only known fixtures and never private record identifiers
+  ---
+  duration_ms: 0.253497
+  type: 'test'
+  ...
+# Subtest: Beneficiaries is a safe return destination after verified account sign-in
+ok 32 - Beneficiaries is a safe return destination after verified account sign-in
+  ---
+  duration_ms: 0.343991
+  type: 'test'
+  ...
+# Subtest: dashboard month chart links keep exact safe calendar month through reload but never leak to other routes
+ok 33 - dashboard month chart links keep exact safe calendar month through reload but never leak to other routes
+  ---
+  duration_ms: 0.476527
+  type: 'test'
+  ...
+# Subtest: received activity is a reloadable private history view and clears on navigation
+ok 34 - received activity is a reloadable private history view and clears on navigation
+  ---
+  duration_ms: 0.496908
+  type: 'test'
+  ...
+# Subtest: Home 2 is the sole homepage shell variant across overlays and legacy routes
+ok 35 - Home 2 is the sole homepage shell variant across overlays and legacy routes
+  ---
+  duration_ms: 0.273238
+  type: 'test'
+  ...
+# Subtest: permanent Group 03 single-homepage lock: Home1 and Home3 implementations and assets are completely removed
+ok 36 - permanent Group 03 single-homepage lock: Home1 and Home3 implementations and assets are completely removed
+  ---
+  duration_ms: 48.872383
+  type: 'test'
+  ...
+# Subtest: EN and BN Login and Logout labels stay aligned across public headers, navigation, account center, and login dialog
+ok 37 - EN and BN Login and Logout labels stay aligned across public headers, navigation, account center, and login dialog
+  ---
+  duration_ms: 0.906476
+  type: 'test'
+  ...
+# Subtest: standalone TravelTax and PaymentDetailView pass truthful destination back labels to ReceiptView
+ok 38 - standalone TravelTax and PaymentDetailView pass truthful destination back labels to ReceiptView
+  ---
+  duration_ms: 1.016092
+  type: 'test'
+  ...
+1..38
+# tests 43
+# suites 5
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 730.569356
