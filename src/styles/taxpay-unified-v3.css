@@ -1151,6 +1151,7 @@
 
 /* Gift Tax result uses the same approved walk-in payment-lifecycle + separate
  * challan action + account-benefits cards. A result is not a 1160px editor. */
+.taxpay-citizen-shell .taxpay-modal.gift-tax-approved-stage.gift-tax-payer-stage,
 .taxpay-citizen-shell .taxpay-modal.gift-tax-approved-stage.gift-tax-result-stage {
   width:min(var(--taxpay-modal-width-default),calc(100vw - 32px));
   max-width:var(--taxpay-modal-width-default);
@@ -1224,6 +1225,7 @@
   overflow-wrap:anywhere;
 }
 @media(max-width:650px){
+  .taxpay-citizen-shell .taxpay-modal.gift-tax-approved-stage.gift-tax-payer-stage,
   .taxpay-citizen-shell .taxpay-modal.gift-tax-approved-stage.gift-tax-result-stage{
     width:100vw;
     max-width:none;

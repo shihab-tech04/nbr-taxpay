@@ -1,18 +1,41 @@
-/* WS02: Gift Tax-only responsive geometry. Leave shared modal and other payments unchanged. */
-@media (min-width: 901px) {
+/* Gift Tax-only Step 2 calculation layout (60:40 original V1 proportions) and entry spacing. */
+@media (min-width: 801px) {
   .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .payment-flow-embedded__content > .payment-form-layout {
-    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+    gap: 0;
+  }
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-aside {
+    border-top: 0;
+    border-left: 1px solid var(--citizen-border, #dce5f0);
+  }
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-summary-lines.payment-form-summary__rows {
+    grid-template-columns: minmax(0, 1fr);
   }
   .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-entry-form"] .payment-form-layout__sections {
-    display: flex; flex-direction: column; gap: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
   }
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__content { min-width: 0; }
 .taxpay-citizen-shell .gift-tax-preview .gift-tax-approved-extra dd { overflow-wrap: anywhere; }
 
 /* Keep Gift Tax calculation details and read-only Assessment year accessible
- * on mobile (<= 800px) using compact rows without changing desktop 55:45 layout. */
+ * when stacked (<= 800px) without breaking desktop 60:40 layout. */
 @media (max-width: 800px) {
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .payment-flow-embedded__content > .payment-form-layout {
+    display: block;
+  }
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-main {
+    padding: 18px 16px;
+  }
+  .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-aside {
+    border-left: 0;
+    border-top: 1px solid var(--citizen-border, #dce5f0);
+    margin-top: 0;
+    border-radius: 0;
+  }
   .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-summary-lines.payment-form-summary__rows {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -27,7 +27,7 @@ interface Props {
  */
 export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRequested,onClaimChange,eligibility,confirmed,canConfirm,onConfirm,mode='both'}:Props){
   const t=(en:string,bn:string)=>language==='bn'?bn:en;
-  return <section className="gift-tax-person-section" data-testid="gift-tax-role-exemption">
+  return <section className={'gift-tax-person-section'+(mode==='exemption'?' gift-tax-exemption-section':'')} data-testid="gift-tax-role-exemption">
     {mode!=='exemption'&&<fieldset className="min-w-0 border-0 p-0 m-0">
       <legend className="gift-tax-field-label">{t('Who are you acting as?','আপনি কোন ভূমিকায় আছেন?')} *</legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2" data-testid="gift-tax-declared-role">
@@ -44,12 +44,12 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
     {mode==='both'&&<p className="gift-tax-lookup-notice">{t('Your declared role does not verify payer identity or change account authorization.','আপনার ঘোষিত ভূমিকা পরিশোধকারীর পরিচয় যাচাই করে না বা অ্যাকাউন্টের অনুমতি পরিবর্তন করে না।')}</p>}
     {mode!=='role'&&<fieldset className="min-w-0 border-0 p-0 m-0">
       <legend className="gift-tax-field-label">{t('Tax exemption','কর অব্যাহতি')}</legend>
-      <div className="flex items-center gap-1 mt-2">
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input type="checkbox" className="shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
+      <div className="flex items-start gap-1 mt-2">
+        <label className="flex items-start gap-2 text-sm cursor-pointer min-w-0">
+          <input type="checkbox" className="mt-0.5 shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
             checked={claimRequested} onChange={e=>onClaimChange(e.target.checked)}
-            aria-controls={mode==='both'?'gift-tax-exemption-conditions':undefined}/>
-          <span>{t('Claim exemption','অব্যাহতি দাবি করুন')}{mode==='exemption'&&canConfirm&&<small className="block text-xs">{eligibility==='full_sibling_required'?t('I declare the donee is the donor’s full sibling (sample only).','ঘোষণা করছি গ্রহীতা দাতার আপন ভাই বা বোন (শুধু নমুনা)।'):t('I declare the selected donor–donee relationship is true (sample only).','ঘোষণা করছি নির্বাচিত দাতা–গ্রহীতার সম্পর্ক সত্য (শুধু নমুনা)।')}</small>}</span>
+            aria-controls={claimRequested?'gift-tax-exemption-conditions':undefined}/>
+          <span className="min-w-0">{t('Claim exemption','অব্যাহতি দাবি করুন')}{mode==='exemption'&&canConfirm&&<small className="block text-sm text-slate-600 mt-0.5">{eligibility==='full_sibling_required'?t('I declare the donee is the donor’s full sibling (sample only).','ঘোষণা করছি গ্রহীতা দাতার আপন ভাই বা বোন (শুধু নমুনা)।'):t('I declare the selected donor–donee relationship is true (sample only).','ঘোষণা করছি নির্বাচিত দাতা–গ্রহীতার সম্পর্ক সত্য (শুধু নমুনা)।')}</small>}</span>
         </label>
         <PaymentHeadLawInfo language={language} information={{
           label:t('Claim exemption','অব্যাহতি দাবি করুন'),
@@ -62,6 +62,14 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
             <span className="block mt-2">{t('Sample only — not an official exemption determination.','শুধু নমুনা — সরকারি অব্যাহতির সিদ্ধান্ত নয়।')}</span></>
         }}/>
       </div>
+      {mode==='exemption'&&claimRequested&&<div id="gift-tax-exemption-conditions" className="text-sm mt-2">
+        <p role="status" data-testid="gift-tax-claim-status" className="text-slate-700">
+          {confirmed
+            ? t('Qualifying relationship declared for sample estimate (0%).','নমুনা হিসাবের জন্য যোগ্য সম্পর্ক ঘোষিত হয়েছে (০%)।')
+            : t('The selected relationship does not establish this exemption. The standard estimate remains applicable.','নির্বাচিত সম্পর্ক এই অব্যাহতি প্রতিষ্ঠা করে না। সাধারণ আনুমানিক হিসাব প্রযোজ্য থাকবে।')}
+        </p>
+        <p className="gift-tax-lookup-notice mt-1">{t('Sample only — not an official exemption determination.','শুধু নমুনা — সরকারি অব্যাহতির সিদ্ধান্ত নয়।')} <a href={GIFT_RELATIONSHIP_LAW_URL} target="_blank" rel="noopener noreferrer">{t('Read law','আইন দেখুন')}</a></p>
+      </div>}
       {mode==='both'&&<div id="gift-tax-exemption-conditions" hidden={!claimRequested} className="text-sm">
         {claimRequested&&<>
           <p className="mt-2" role="status" data-testid="gift-tax-claim-status">{confirmed?t('Qualifying relationship confirmed — sample estimate 0%.','যোগ্য সম্পর্ক নিশ্চিত — নমুনা আনুমানিক কর ০%।'):eligibility==='full_sibling_required'?t('Confirm that the donee is a full brother or sister.','গ্রহীতা আপন ভাই বা বোন বলে নিশ্চিত করুন।'):canConfirm?t('Confirmation is required before the sample exemption is applied.','নমুনা অব্যাহতি প্রযোজ্য করার আগে নিশ্চিতকরণ প্রয়োজন।'):t('The selected relationship does not establish this exemption. The standard estimate remains applicable.','নির্বাচিত সম্পর্ক এই অব্যাহতি প্রতিষ্ঠা করে না। সাধারণ আনুমানিক হিসাব প্রযোজ্য থাকবে।')}</p>
