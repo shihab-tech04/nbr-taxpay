@@ -1,0 +1,10 @@
+# COMMAND: npm run lint
+# TIMESTAMP_UTC: 2026-12-06T19:21:12Z
+# NODE: v22.23.5
+# CWD: /app/applet
+--- STDOUT/STDERR ---
+
+> nbr-tax-payment@0.0.0 lint
+> tsc --noEmit
+
+--- EXIT_CODE: 0 ---

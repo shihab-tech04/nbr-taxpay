@@ -24,7 +24,7 @@
     min-height:0;
     height:auto !important;
     max-height:var(--taxpay-modal-max-height-sheet);
-    border:1px solid var(--taxpay-modal-border);
+    border:1px solid var(--taxpay-modal-border-ref);
     border-bottom:0;
     border-radius:var(--taxpay-modal-radius-sheet);
     overflow:hidden;
@@ -35,7 +35,7 @@
     min-height:0;
     height:auto !important;
     max-height:var(--taxpay-modal-max-height-sheet);
-    border:1px solid var(--taxpay-modal-border);
+    border:1px solid var(--taxpay-modal-border-ref);
     border-bottom:0;
     border-radius:var(--taxpay-modal-radius-sheet);
   }

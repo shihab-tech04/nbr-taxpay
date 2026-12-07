@@ -1,9 +1,9 @@
 /* Separate parallel payment-entry draft. No approved payment/Home selectors are modified. */
 .taxpay-citizen-shell .taxpay-modal[data-public-service="parallel-taxpayer-draft"] {
-  width: min(100%, 1140px);
+  width: min(100%, var(--taxpay-modal-width-workspace));
   max-height: min(94dvh, 930px);
-  border-radius: var(--taxpay-radius-modal);
-  box-shadow: var(--taxpay-shadow-modal);
+  border-radius: var(--taxpay-modal-radius-desktop);
+  box-shadow: var(--taxpay-modal-shadow);
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="parallel-taxpayer-draft"] .taxpay-modal__body {
   padding: 22px 24px;

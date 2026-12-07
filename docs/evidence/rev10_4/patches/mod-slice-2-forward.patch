@@ -1,0 +1,431 @@
+diff --git a/src/styles/taxpay-modal-system.css b/src/styles/taxpay-modal-system.css
+--- a/src/styles/taxpay-modal-system.css
++++ b/src/styles/taxpay-modal-system.css
+@@ -1,13 +1,18 @@
+-/* Authoritative V1 shared <TaxPayModal> shell design tokens (MOD-SLICE-1).
++/* Authoritative V1 shared <TaxPayModal> shell design tokens (MOD-SLICE-1 + MOD-SLICE-2).
+    Single source of truth for backdrop, surface, border, radius, elevation,
+-   header/footer heights, safe-area caps, action targets, and named widths.
+-   Values strictly match the approved pre-edit V1 computed boxes (0px change). */
++   header/footer heights, safe-area caps, action targets, and named modal widths.
++   Every token declared here is actively consumed via var() in consumer CSS with
++   0.00px visual delta against approved V1 computed geometry.
++   Nested confirmation alertdialogs (440px draft exit, 520px walk-in discard) live
++   in untouched PaymentServiceChoiceDialog.tsx as Tailwind max-w-* utilities and are
++   tracked separately in the independent-overlay / allowed-difference register. */
+ 
+ :root {
+   /* Core modal chrome tokens */
+-  --taxpay-modal-backdrop: rgba(15, 23, 42, 0.56);
++  --taxpay-modal-backdrop: rgb(15 23 42 / 56%);
+   --taxpay-modal-surface: #FFFFFF;
+   --taxpay-modal-border: #E1E6EE;
++  --taxpay-modal-border-ref: var(--color-taxpay-border, #E1E6EE);
+   --taxpay-modal-radius-base: 1rem;
+   --taxpay-modal-radius-desktop: 24px;
+   --taxpay-modal-radius-sheet: 18px 18px 0 0;
+@@ -49,9 +54,7 @@
+   --taxpay-modal-action-min-height: 44px;
+   --taxpay-modal-action-min-width: 96px;
+ 
+-  /* Approved V1 named modal width scale (12 locked widths) */
+-  --taxpay-modal-width-confirm: 440px;
+-  --taxpay-modal-width-compact: 520px;
++  /* Approved V1 named <TaxPayModal> width tokens (11 active CSS-owned widths) */
+   --taxpay-modal-width-standard-sm: 640px;
+   --taxpay-modal-width-login: 700px;
+   --taxpay-modal-width-standard-md: 720px;
+@@ -59,6 +62,7 @@
+   --taxpay-modal-width-receipt-sm: 840px;
+   --taxpay-modal-width-detail: 880px;
+   --taxpay-modal-width-status: 920px;
++  --taxpay-modal-width-parity: 1024px;
+   --taxpay-modal-width-workspace: 1140px;
+   --taxpay-modal-width-travel: 1160px;
+   --taxpay-modal-width-wide: 1392px;
+@@ -67,6 +71,7 @@
+ .taxpay-citizen-shell {
+   --taxpay-modal-surface: var(--citizen-surface, #FFFFFF);
+   --taxpay-modal-border: var(--citizen-border, #E1E6EE);
++  --taxpay-modal-border-ref: var(--color-taxpay-border, #E1E6EE);
+   --taxpay-modal-radius-desktop: var(--citizen-radius-modal, 24px);
+   --taxpay-modal-radius-control: var(--citizen-radius-control, 12px);
+   --taxpay-modal-shadow: var(--citizen-shadow-modal, 0 6px 20px rgb(0 0 0 / 12%));
+diff --git a/src/styles/taxpay-citizen.css b/src/styles/taxpay-citizen.css
+--- a/src/styles/taxpay-citizen.css
++++ b/src/styles/taxpay-citizen.css
+@@ -888,7 +888,7 @@
+ .public-information-hub .citizen-hub-section__heading{align-items:center;}
+ .public-more-link{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;border:1px solid var(--citizen-border);background:var(--citizen-surface);color:var(--citizen-primary-dark);border-radius:.55rem;padding:.6rem .8rem;font-size:.78rem;font-weight:750;white-space:nowrap;}
+ .public-more-link:hover{background:var(--citizen-primary-light);}
+-.public-service-overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:clamp(.5rem,3vw,1.5rem);background:rgb(15 23 42 / 56%);overscroll-behavior:contain;}
++.public-service-overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:clamp(.5rem,3vw,1.5rem);background:var(--taxpay-modal-backdrop);overscroll-behavior:contain;}
+ .public-service-dialog{width:min(100%,1000px);max-height:calc(100dvh - 2rem);display:flex;flex-direction:column;min-width:0;background:var(--citizen-surface);border:1px solid var(--citizen-border);border-radius:1rem;box-shadow:var(--taxpay-shadow-modal);overflow:hidden;}
+ .public-service-dialog__header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.35rem;border-bottom:1px solid var(--citizen-border);}
+ .public-service-dialog__header p{color:var(--citizen-muted);font-size:.73rem;margin-bottom:.25rem;}
+@@ -2555,7 +2555,7 @@
+ 
+ 
+ /* Receipt modal: one fixed header, one document, one persistent action footer. */
+-.taxpay-citizen-shell .taxpay-modal.receipt-modal{width:min(100%,920px);max-height:calc(100dvh - 2rem)}
++.taxpay-citizen-shell .taxpay-modal.receipt-modal{width:min(100%,var(--taxpay-modal-width-status));max-height:var(--taxpay-modal-max-height)}
+ .taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__header{flex:none;min-height:72px;padding:1rem 1.4rem;border-bottom:1px solid var(--citizen-border)}
+ .taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__title{font-size:20px;line-height:1.4;font-weight:700;letter-spacing:-.02em}
+ .taxpay-citizen-shell .taxpay-modal.receipt-modal .taxpay-modal__body{flex:1;min-height:0;overflow-y:auto;padding:1.4rem 1.65rem}
+@@ -2580,7 +2580,7 @@
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;width:100%;min-width:0}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action-group{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:inherit;margin:0;width:auto;flex:0 1 auto;min-width:0}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--unified .receipt-view__action{flex:0 0 auto;min-height:44px;min-width:0;padding:.55rem .95rem;font-size:14px;white-space:nowrap}
+-.taxpay-citizen-shell .taxpay-modal:has(.receipt-view__actions--register){width:min(100%,840px);max-width:840px}
++.taxpay-citizen-shell .taxpay-modal:has(.receipt-view__actions--register){width:min(100%,var(--taxpay-modal-width-receipt-sm));max-width:var(--taxpay-modal-width-receipt-sm)}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register{gap:6px}
+ .taxpay-citizen-shell .taxpay-modal .receipt-view__actions--register .receipt-view__action{min-width:0;gap:.35rem;padding:.45rem .6rem;font-size:14px}
+ @media(max-width:860px){
+@@ -2637,10 +2637,10 @@
+ 
+ /* The same shared TaxPayModal shell also covers login, consent and the route register. */
+ .taxpay-citizen-shell .taxpay-modal.taxpayer-authorization-modal {
+-  width: min(100%, 640px);
++  width: min(100%, var(--taxpay-modal-width-standard-sm));
+ }
+ .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
+-  width: min(100%, 700px);
++  width: min(100%, var(--taxpay-modal-width-login));
+   max-height: min(94dvh, 860px);
+ }
+ .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__header {
+@@ -2738,7 +2738,7 @@
+   }
+ }
+ .taxpay-citizen-shell .taxpay-modal.taxpay-parity-dialog {
+-  width: min(100%, 1024px);
++  width: min(100%, var(--taxpay-modal-width-parity));
+ }
+ .taxpay-citizen-shell .taxpay-parity-dialog .taxpay-modal__body table {
+   min-width: 760px;
+@@ -2748,7 +2748,7 @@
+    The form's independent scrollbar and payment-calculation sidebar must not survive
+    the transition from the payment wizard to its completed receipt. */
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded) {
+-  width: min(100%, 920px);
++  width: min(100%, var(--taxpay-modal-width-status));
+ }
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(> .taxpay-modal__body > .receipt-view--embedded) .taxpay-modal__body {
+   display: block;
+@@ -3721,7 +3721,7 @@
+    Receipt/certificate documents retain their existing independent shell. */
+ @media screen {
+   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"]:has([data-testid="travel-payment-result"]) {
+-    width:min(100%,1160px);height:auto;min-height:0;
++    width:min(100%,var(--taxpay-modal-width-travel));height:auto;min-height:0;
+     max-height:min(92dvh,950px);display:flex;flex-direction:column;
+     transition:none;
+   }
+diff --git a/src/styles/taxpay-taxpayer-reference.css b/src/styles/taxpay-taxpayer-reference.css
+--- a/src/styles/taxpay-taxpayer-reference.css
++++ b/src/styles/taxpay-taxpayer-reference.css
+@@ -1078,12 +1078,8 @@
+ .taxpay-taxpayer-reference .taxpayer-transaction-detail__close {grid-column:3;grid-row:1;}
+ @media(max-width:440px) {.taxpay-taxpayer-reference .taxpayer-transaction-detail__heading {grid-template-columns:40px minmax(0,1fr) 40px;gap:.5rem;}}
+ 
+-/* Shared modal shell for read-only taxpayer transaction details. */
+-.taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail {
+-  width: min(100%, 576px);
+-  height: auto;
+-  max-height: min(85dvh, 750px);
+-}
++/* Shared modal shell body overflow for read-only taxpayer transaction details
++   (authoritative 880px width and mobile sheet sizing live below). */
+ .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail .taxpay-modal__body {
+   overflow-y: auto;
+ }
+@@ -1091,19 +1087,6 @@
+   padding: 0;
+   overflow: visible;
+ }
+-@media (max-width: 650px) {
+-  .taxpay-citizen-shell .taxpay-modal__overlay:has(.taxpayer-transaction-detail) {
+-    align-items: center;
+-    padding: 1rem;
+-  }
+-  .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail {
+-    width: min(100%, 576px);
+-    height: auto;
+-    max-height: 85dvh;
+-    border: 1px solid var(--citizen-border);
+-    border-radius: var(--taxpay-radius-modal);
+-  }
+-}
+ 
+ /* Tax Ledger / Activity screenshot corrections, 2026-11-02.
+    Narrowly scoped to these existing views; shared design tokens remain unchanged. */
+@@ -1212,7 +1195,7 @@
+     width:100%;
+     max-width:none;
+     max-height:85dvh;
+-    border:1px solid var(--color-taxpay-border);
++    border:1px solid var(--taxpay-modal-border-ref);
+     border-bottom:0;
+     border-radius:16px 16px 0 0;
+   }
+diff --git a/src/styles/taxpay-mobile-bottom-sheets.css b/src/styles/taxpay-mobile-bottom-sheets.css
+--- a/src/styles/taxpay-mobile-bottom-sheets.css
++++ b/src/styles/taxpay-mobile-bottom-sheets.css
+@@ -24,7 +24,7 @@
+     min-height:0;
+     height:auto !important;
+     max-height:var(--taxpay-modal-max-height-sheet);
+-    border:1px solid var(--taxpay-modal-border);
++    border:1px solid var(--taxpay-modal-border-ref);
+     border-bottom:0;
+     border-radius:var(--taxpay-modal-radius-sheet);
+     overflow:hidden;
+@@ -35,7 +35,7 @@
+     min-height:0;
+     height:auto !important;
+     max-height:var(--taxpay-modal-max-height-sheet);
+-    border:1px solid var(--taxpay-modal-border);
++    border:1px solid var(--taxpay-modal-border-ref);
+     border-bottom:0;
+     border-radius:var(--taxpay-modal-radius-sheet);
+   }
+diff --git a/src/styles/taxpayer-login-dialog.css b/src/styles/taxpayer-login-dialog.css
+--- a/src/styles/taxpayer-login-dialog.css
++++ b/src/styles/taxpayer-login-dialog.css
+@@ -112,7 +112,7 @@
+ 
+ /* Shared sign-in modal layout: the trigger must not change its footer or fields. */
+ .taxpay-citizen-shell .taxpay-modal.taxpayer-login-modal {
+-  width: min(100%, 700px);
++  width: min(100%, var(--taxpay-modal-width-login));
+ }
+ .taxpay-citizen-shell .taxpay-modal.taxpayer-login-modal .taxpay-modal__body {
+   padding: 1.25rem 1.35rem;
+diff --git a/src/styles/taxpay-service-choice.css b/src/styles/taxpay-service-choice.css
+--- a/src/styles/taxpay-service-choice.css
++++ b/src/styles/taxpay-service-choice.css
+@@ -1,15 +1,15 @@
+ /* Service choice and account breakpoint precede the four payment steps. */
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="payment-choice"] {
+   /* Two decisions fit a compact dialog; do not inherit the old 8-card width. */
+-  width: min(100%, 720px);
+-  border-radius: var(--taxpay-radius-modal);
+-  box-shadow: var(--taxpay-shadow-modal);
++  width: min(100%, var(--taxpay-modal-width-standard-md));
++  border-radius: var(--taxpay-modal-radius-desktop);
++  box-shadow: var(--taxpay-modal-shadow);
+ }
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="payment-choice"] .taxpay-modal__title {
+   font-family: inherit;
+ }
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="payment-choice"]:has(.payment-flow-embedded) {
+-  width: min(100%, 1160px);
++  width: min(100%, var(--taxpay-modal-width-travel));
+   /* Short payment steps shrink to their content instead of leaving an empty page. */
+   height: auto;
+   max-height: min(92dvh, 950px);
+@@ -1082,7 +1082,7 @@
+ /* Four-stage payment modal — applied to both account and walk-in flows only. */
+ .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"] {
+   /* One width token for the Pay Tax and Travel Tax payment workflows. */
+-  --taxpay-payment-stage-width: 1160px;
++  --taxpay-payment-stage-width: var(--taxpay-modal-width-travel);
+   width: min(var(--taxpay-payment-stage-width), calc(100% - 32px));
+   height: min(90dvh, 900px);
+   max-height: 90dvh;
+@@ -2730,7 +2730,7 @@
+ .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .payment-form-draft-controls__save{background:var(--other-tax-lock-white);color:var(--citizen-primary);border-color:var(--other-tax-lock-draft-border);}
+ .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .payment-form-draft-controls__save:hover:not(:disabled){background:var(--other-tax-lock-draft-hover);}
+ @media(min-width:801px){
+-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]){--taxpay-payment-stage-width:1392px;width:min(1392px,calc(100% - 38px));height:min(875px,calc(100dvh - 36px));max-height:calc(100dvh - 36px);}
++.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]){--taxpay-payment-stage-width:var(--taxpay-modal-width-wide);width:min(var(--taxpay-modal-width-wide),calc(100% - 38px));height:min(875px,calc(100dvh - 36px));max-height:calc(100dvh - 36px);}
+ .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .taxpay-modal__body{overflow:hidden;}
+ .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .payment-flow-embedded__content{grid-template-columns:minmax(0,3fr) minmax(0,2fr);}
+ .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-layout__sections{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--other-tax-lock-scrollbar) transparent;scrollbar-gutter:stable;}
+diff --git a/src/styles/other-tax-modal.css b/src/styles/other-tax-modal.css
+--- a/src/styles/other-tax-modal.css
++++ b/src/styles/other-tax-modal.css
+@@ -1,6 +1,6 @@
+ /* Existing Other Tax chooser — outside the Gift Tax payment stage. */
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="other-tax"] {
+-  width: min(100%, 760px);
++  width: min(100%, var(--taxpay-modal-width-default));
+ }
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="other-tax"] .taxpay-modal__header .taxpay-modal__title {
+   text-align: left;
+@@ -14,7 +14,7 @@
+  */
+ @media (min-width: 651px) {
+   .taxpay-citizen-shell .taxpay-modal[data-public-service="gift"] {
+-    width: min(100%, 1160px);
++    width: min(100%, var(--taxpay-modal-width-travel));
+     height: auto;
+     min-height: 0;
+     max-height: min(90dvh, 800px);
+diff --git a/src/styles/taxpay-parallel-taxpayer-draft.css b/src/styles/taxpay-parallel-taxpayer-draft.css
+--- a/src/styles/taxpay-parallel-taxpayer-draft.css
++++ b/src/styles/taxpay-parallel-taxpayer-draft.css
+@@ -1,9 +1,9 @@
+ /* Separate parallel payment-entry draft. No approved payment/Home selectors are modified. */
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="parallel-taxpayer-draft"] {
+-  width: min(100%, 1140px);
++  width: min(100%, var(--taxpay-modal-width-workspace));
+   max-height: min(94dvh, 930px);
+-  border-radius: var(--taxpay-radius-modal);
+-  box-shadow: var(--taxpay-shadow-modal);
++  border-radius: var(--taxpay-modal-radius-desktop);
++  box-shadow: var(--taxpay-modal-shadow);
+ }
+ .taxpay-citizen-shell .taxpay-modal[data-public-service="parallel-taxpayer-draft"] .taxpay-modal__body {
+   padding: 22px 24px;
+diff --git a/src/styles/taxpay-unified-v3.css b/src/styles/taxpay-unified-v3.css
+--- a/src/styles/taxpay-unified-v3.css
++++ b/src/styles/taxpay-unified-v3.css
+@@ -903,8 +903,8 @@
+  * full-width Taxpayer walk-in panels, never the identity-stage split rail.
+  * Deliberately scoped: no shared Pay Tax, Travel Tax or Nadia overrides. */
+ .taxpay-citizen-shell .taxpay-modal.gift-tax-approved-stage {
+-  width:min(1160px,calc(100vw - 32px));
+-  max-width:1160px;
++  width:min(var(--taxpay-modal-width-travel),calc(100vw - 32px));
++  max-width:var(--taxpay-modal-width-travel);
+   max-height:min(94dvh,960px);
+   min-height:0;
+   height:auto;
+@@ -1152,8 +1152,8 @@
+ /* Gift Tax result uses the same approved walk-in payment-lifecycle + separate
+  * challan action + account-benefits cards. A result is not a 1160px editor. */
+ .taxpay-citizen-shell .taxpay-modal.gift-tax-approved-stage.gift-tax-result-stage {
+-  width:min(760px,calc(100vw - 32px));
+-  max-width:760px;
++  width:min(var(--taxpay-modal-width-default),calc(100vw - 32px));
++  max-width:var(--taxpay-modal-width-default);
+   height:auto;
+   min-height:0;
+   max-height:calc(100dvh - 32px);
+diff --git a/tests/modalShellTokens.test.ts b/tests/modalShellTokens.test.ts
+--- a/tests/modalShellTokens.test.ts
++++ b/tests/modalShellTokens.test.ts
+@@ -21,9 +21,7 @@
+   'src/components/screens/Taxpayer360.tsx',
+ ];
+ 
+-const REQUIRED_WIDTH_TOKENS: Record<string, string> = {
+-  '--taxpay-modal-width-confirm': '440px',
+-  '--taxpay-modal-width-compact': '520px',
++const REQUIRED_ACTIVE_WIDTH_TOKENS: Record<string, string> = {
+   '--taxpay-modal-width-standard-sm': '640px',
+   '--taxpay-modal-width-login': '700px',
+   '--taxpay-modal-width-standard-md': '720px',
+@@ -31,11 +29,38 @@
+   '--taxpay-modal-width-receipt-sm': '840px',
+   '--taxpay-modal-width-detail': '880px',
+   '--taxpay-modal-width-status': '920px',
++  '--taxpay-modal-width-parity': '1024px',
+   '--taxpay-modal-width-workspace': '1140px',
+   '--taxpay-modal-width-travel': '1160px',
+   '--taxpay-modal-width-wide': '1392px',
+ };
+ 
++const EXPECTED_CONSUMER_BINDINGS: Array<{ file: string; token: string }> = [
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-backdrop' },
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-standard-sm' },
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-login' },
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-default' },
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-receipt-sm' },
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-status' },
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-parity' },
++  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-travel' },
++  { file: 'src/styles/taxpayer-login-dialog.css', token: '--taxpay-modal-width-login' },
++  { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-standard-md' },
++  { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-travel' },
++  { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-wide' },
++  { file: 'src/styles/other-tax-modal.css', token: '--taxpay-modal-width-default' },
++  { file: 'src/styles/other-tax-modal.css', token: '--taxpay-modal-width-travel' },
++  { file: 'src/styles/taxpay-parallel-taxpayer-draft.css', token: '--taxpay-modal-width-workspace' },
++  { file: 'src/styles/taxpay-unified-v3.css', token: '--taxpay-modal-width-travel' },
++  { file: 'src/styles/taxpay-unified-v3.css', token: '--taxpay-modal-width-default' },
++  { file: 'src/styles/taxpay-taxpayer-reference.css', token: '--taxpay-modal-width-detail' },
++  { file: 'src/styles/taxpay-taxpayer-reference.css', token: '--taxpay-modal-border-ref' },
++  { file: 'src/styles/taxpay-mobile-bottom-sheets.css', token: '--taxpay-modal-border-ref' },
++  { file: 'src/styles/taxpay-mobile-bottom-sheets.css', token: '--taxpay-modal-radius-sheet' },
++  { file: 'src/styles/taxpay-design-transfer.css', token: '--taxpay-modal-radius-desktop' },
++  { file: 'src/styles/taxpay-design-transfer.css', token: '--taxpay-modal-shadow' },
++];
++
+ test('authoritative modal token sheet exists, is imported before citizen styles, and locks approved V1 tokens', () => {
+   const indexCss = read('src/index.css');
+   const modalImportPos = indexCss.indexOf('@import "./styles/taxpay-modal-system.css";');
+@@ -44,6 +69,8 @@
+   assert.ok(modalImportPos < citizenImportPos, 'taxpay-modal-system.css must load before taxpay-citizen.css');
+ 
+   const tokensCss = read('src/styles/taxpay-modal-system.css');
++  assert.match(tokensCss, /--taxpay-modal-backdrop:\s*rgb\(15 23 42 \/ 56%\);/);
++  assert.match(tokensCss, /--taxpay-modal-border-ref:\s*var\(--color-taxpay-border,\s*#E1E6EE\);/);
+   assert.match(tokensCss, /--taxpay-modal-radius-desktop:\s*24px;/);
+   assert.match(tokensCss, /--taxpay-modal-radius-sheet:\s*18px 18px 0 0;/);
+   assert.match(tokensCss, /--taxpay-modal-close-size:\s*44px;/);
+@@ -54,7 +81,7 @@
+   assert.match(tokensCss, /--taxpay-modal-header-min-height-mobile:\s*64px;/);
+   assert.match(tokensCss, /--taxpay-modal-footer-min-height-mobile:\s*64px;/);
+ 
+-  for (const [token, value] of Object.entries(REQUIRED_WIDTH_TOKENS)) {
++  for (const [token, value] of Object.entries(REQUIRED_ACTIVE_WIDTH_TOKENS)) {
+     assert.match(
+       tokensCss,
+       new RegExp(`${token}:\\s*${value};`),
+@@ -63,7 +90,28 @@
+   }
+ });
+ 
+-test('dead superseded Travel 1000px and Transaction Detail overlay/576px rules remain removed', () => {
++test('every --taxpay-modal-* token declared in taxpay-modal-system.css is actually consumed via var() in consumer CSS', () => {
++  const tokensCss = read('src/styles/taxpay-modal-system.css');
++  const declared = [...new Set([...tokensCss.matchAll(/(--taxpay-modal-[a-z0-9-]+)\s*:/g)].map(m => m[1]))];
++  assert.ok(declared.length > 0, 'Expected modal tokens to be declared');
++
++  const stylesDir = path.join(root, 'src/styles');
++  const consumerContents = fs
++    .readdirSync(stylesDir)
++    .filter(f => f.endsWith('.css') && f !== 'taxpay-modal-system.css')
++    .map(f => fs.readFileSync(path.join(stylesDir, f), 'utf8'))
++    .join('\n');
++
++  const unused = declared.filter(tok => !new RegExp(`var\\(${tok}\\b`).test(consumerContents));
++  assert.deepEqual(unused, [], `Unused modal tokens found in taxpay-modal-system.css: ${unused.join(', ')}`);
++
++  for (const { file, token } of EXPECTED_CONSUMER_BINDINGS) {
++    const css = read(file);
++    assert.match(css, new RegExp(`var\\(${token}\\b`), `Expected ${file} to consume ${token}`);
++  }
++});
++
++test('dead superseded Travel 1000px and all legacy Transaction Detail overlay/576px rules remain removed', () => {
+   const citizenCss = read('src/styles/taxpay-citizen.css');
+   assert.doesNotMatch(
+     citizenCss,
+@@ -84,8 +132,8 @@
+   );
+   assert.doesNotMatch(
+     refCss,
+-    /\.taxpay-taxpayer-reference\s+\.taxpayer-transaction-detail\s*\{[^}]*max-width:\s*576px/s,
+-    'Superseded 576px transaction detail rule must stay removed',
++    /576px/,
++    'All superseded 576px transaction detail rules must stay removed from taxpay-taxpayer-reference.css',
+   );
+   assert.match(
+     refCss,
+@@ -94,6 +142,13 @@
+   );
+ });
+ 
++test('mobile bottom sheets bind border directly to --taxpay-modal-border-ref to preserve var(--color-taxpay-border) cascade', () => {
++  const sheetCss = read('src/styles/taxpay-mobile-bottom-sheets.css');
++  const matches = sheetCss.match(/border:\s*1px solid var\(--taxpay-modal-border-ref\);/g) || [];
++  assert.equal(matches.length, 2, 'Both mobile modal bottom-sheet rules must use var(--taxpay-modal-border-ref)');
++  assert.doesNotMatch(sheetCss, /var\(--taxpay-modal-border\)/, 'Mobile sheet must not depend on --citizen-border alias');
++});
++
+ test('frozen TaxPayModal and modalStack runtime contract attributes and sheet boundary stay intact', () => {
+   const modalTsx = read('src/components/ui/TaxPayModal.tsx');
+   for (const marker of [
