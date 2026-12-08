@@ -22,6 +22,7 @@ import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageS
 import {PaymentLifecycleDetails} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {formatUiDateTime} from '../../utils/timeFormat';
 import {
   simulationUsers,simulationCategories,simulationCategoryLabels,loadSimulationHistory,submitSimulatedPayment,
   parseSimulatedAmount,formatSimulatedAmount,getBoundSimulationUser,getPrivateSimulationHistory,submitPrivateSimulationPayment,getDemoStoryPaymentHistory,
@@ -313,9 +314,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   // Anonymous simulator RPCs were revoked. Fail closed with an explicit sign-in
   // journey, rather than attempting a permanently rejected public transaction.
   if(!authenticatedUser&&!previewMode)return <div className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
-    <h1 className="text-2xl font-bold text-taxpay-text">{txt('Login to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}</h1>
-    <p className="text-sm text-taxpay-muted">{txt('Login with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
-    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Login','লগইন')}</button>
+    <h1 className="text-2xl font-bold text-taxpay-text">{txt('Log in to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}</h1>
+    <p className="text-sm text-taxpay-muted">{txt('Log in with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
+    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Log in','লগইন')}</button>
   </div>;
   if(privateMode&&!id)return <div className="mx-auto max-w-5xl space-y-3 p-6">
     <h1 className="text-xl font-semibold text-taxpay-text">{txt('Protected payment account','সুরক্ষিত পেমেন্ট অ্যাকাউন্ট')}</h1>
@@ -392,9 +393,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       <p className="mt-1 text-sm text-taxpay-muted">{txt('Combine your own and other beneficiaries, categories and years in one atomic transaction.','একটি লেনদেনে নিজের ও অন্যের, একাধিক খাত ও একাধিক করবর্ষের বরাদ্দ রাখুন।')}</p>
       {payAgainSource&&<p role="status" data-testid="pay-again-copy-status" className="mb-3 rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm text-taxpay-dark">
         {txt('Copied from','কপি করা হয়েছে')} <strong className="break-all">{payAgainSource}</strong>.
-        {' '}{txt('Original payment unchanged. Review each amount and tax year.','আগের পেমেন্ট অপরিবর্তিত। প্রতিটি পরিমাণ ও করবর্ষ যাচাই করুন।')}
+        {' '}{txt('Original payment unchanged. Review each amount and assessment year.','আগের পেমেন্ট অপরিবর্তিত। প্রতিটি পরিমাণ ও করবর্ষ যাচাই করুন।')}
         {lines.some(l=>!l.assessmentYear)&&<span className="mt-1 block font-medium">
-          {txt(lines.filter(l=>!l.assessmentYear).length+' tax years require selection.',
+          {txt(lines.filter(l=>!l.assessmentYear).length+' assessment years require selection.',
             lines.filter(l=>!l.assessmentYear).length+'টি করবর্ষ আলাদাভাবে নির্বাচন করতে হবে।')}
         </span>}
       </p>}
@@ -504,7 +505,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
           cells={{
            head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]} reference={tx.id}/>,
-           date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{Number.isFinite(Date.parse(tx.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(tx.createdAt)):txt('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,
+           date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{formatUiDateTime(tx.createdAt,language,{fallback:txt('Not recorded','তথ্য নেই')})}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>({name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)}))}/>,
            status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-xs text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,

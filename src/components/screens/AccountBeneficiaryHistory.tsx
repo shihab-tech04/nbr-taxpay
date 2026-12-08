@@ -18,6 +18,7 @@ import {paymentDateInRange} from '../../services/paymentDateFilter';
 import {buildAccountBeneficiaryHistoryCsv} from '../../services/accountBeneficiaryHistoryCsv';
 import {accountBeneficiaryPaymentReferences,displayAccountBeneficiaryPaymentReference} from '../../services/accountBeneficiaryHistoryReferences';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 type StoredHistoryFilters={
   search:string;
@@ -294,7 +295,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         mobileTestId="beneficiary-payment-mobile-cards" onViewRow={setSelected}
         cells={{
           head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode?formatSourceHeadSection(row.economicCode,'economic-code'):undefined} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
-          date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
+          date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{formatUiDateTime(row.receipt.createdAt,language)}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
           by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
           for:row=><TransactionPartyCell language={language} parties={[personParty(row)]}/>,
           status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,

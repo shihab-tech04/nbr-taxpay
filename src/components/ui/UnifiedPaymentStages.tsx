@@ -55,7 +55,7 @@ export function WalkInResultBenefits({ language, onSignIn, onSkip }: { language:
       <li>{language === 'bn' ? 'পেমেন্টের ইতিহাস অনুসরণ করুন' : 'Track payment history'}</li>
     </ul>
     <div className="walkin-result-benefits__actions">
-      <button type="button" className="walkin-postpayment-login__signin" onClick={onSignIn}>{language === 'bn' ? 'লগইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" /></button>
+      <button type="button" className="walkin-postpayment-login__signin" onClick={onSignIn}>{language === 'bn' ? 'লগইন' : 'Log in'} <ArrowRight size={16} aria-hidden="true" /></button>
       <button type="button" className="walkin-postpayment-login__skip" onClick={onSkip}>{language === 'bn' ? 'লগইন ছাড়াই চালিয়ে যান' : 'Continue without login'}</button>
     </div>
     <p>{language === 'bn' ? 'এই ওয়াক-ইন পেমেন্ট স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।' : 'This walk-in payment is not automatically linked to an account.'}</p>

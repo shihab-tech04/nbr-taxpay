@@ -16,6 +16,7 @@ import {activePreviewSession} from '../../services/previewAccountSession';
 import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import type { ChallanReceipt } from '../../types/tax';
 import {TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 type CertificatePreview = 'ANNUAL_PAYMENT' | 'WITHHOLDING_PROOF' | 'TRAVEL_CLEARANCE';
 
@@ -197,7 +198,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
            onViewRow={row=>openDocument(row.receipt)}
            cells={{
              head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode ? formatSourceHeadSection(row.economicCode, 'economic-code') : undefined} reference={row.paymentId}/>,
-             date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(row.receipt.createdAt))}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
+             date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{formatUiDateTime(row.receipt.createdAt,language)}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
              by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
              for:row=><TransactionPartyCell language={language} parties={[{name:row.beneficiaryName,tin:row.taxpayerTin}]}/>,
              status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,

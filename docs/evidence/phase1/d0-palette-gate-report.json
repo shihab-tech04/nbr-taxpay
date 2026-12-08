@@ -1,0 +1,34 @@
+{
+  "gate": "D0_BRAND_PALETTE_LOCK",
+  "passed": true,
+  "rootTokens": {
+    "--color-taxpay-primary": "#2C5EAD",
+    "--color-taxpay-dark": "#1E4484",
+    "--color-taxpay-light": "#EAF2FF",
+    "--color-taxpay-primary-hover": "#24549D",
+    "--color-taxpay-primary-active": "#1B427D",
+    "--color-taxpay-secondary": "#5CA8D8",
+    "--color-taxpay-accent": "#F4C95D",
+    "--color-taxpay-background": "#F0F2F5",
+    "--color-taxpay-surface-subtle": "#F7F9FC",
+    "--color-taxpay-surface": "#FFFFFF",
+    "--color-taxpay-border": "#E1E6EE",
+    "--color-taxpay-text": "#172033",
+    "--color-taxpay-muted": "#5F6B7A",
+    "--color-taxpay-success": "#238636",
+    "--color-taxpay-warning": "#D97706",
+    "--color-taxpay-error": "#C62828"
+  },
+  "parityScope": {
+    "#F0F2F5": true,
+    "#FFFFFF": true,
+    "#E4E6EB": true,
+    "#050505": true,
+    "#5F6B7A": true
+  },
+  "prohibitedHexChecked": [
+    "#4548A5"
+  ],
+  "prohibitedMatches": [],
+  "violations": []
+}

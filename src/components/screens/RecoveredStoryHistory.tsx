@@ -15,6 +15,7 @@ import {TaxPayTableState} from '../ui/TaxPayDataTable';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
 import type {DemoUserId} from '../../data/demoUsers';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 function receiptFor(payment:OwnedStoryPayment):ChallanReceipt|null{
   try{return makeConfirmedReceipt(payment);}catch{return null;}
@@ -119,7 +120,7 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
       mobileTestId="recovered-story-payment-cards" onViewRow={setSelected}
       cells={{
         head:p=>{const receipt=receiptFor(p);return <TransactionSummaryCell language={language} values={[...new Set(receipt?.allocationItems?.length?receipt.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):receipt?.items.map(a=>a.headNameEn)||[p.service.replaceAll('_',' ')])]} secondary={recordedActivityCategoryLabel(p.service,language)} reference={p.id}/>;},
-        date:p=>{const receipt=receiptFor(p);return <div className="space-y-1"><time dateTime={p.createdAt}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(p.createdAt))}</time><TransactionSummaryCell language={language} values={[...new Set(receipt?.allocationItems?.length?receipt.allocationItems.map(a=>a.assessmentYear):receipt&&receipt.paymentCategory!=='TRAVEL_TAX'?[receipt.assessmentYear]:[])]}/></div>;},
+        date:p=>{const receipt=receiptFor(p);return <div className="space-y-1"><time dateTime={p.createdAt}>{formatUiDateTime(p.createdAt,language)}</time><TransactionSummaryCell language={language} values={[...new Set(receipt?.allocationItems?.length?receipt.allocationItems.map(a=>a.assessmentYear):receipt&&receipt.paymentCategory!=='TRAVEL_TAX'?[receipt.assessmentYear]:[])]}/></div>;},
         by:p=>{const receipt=receiptFor(p);return <TransactionPartyCell language={language} parties={receipt?.payerName?[{name:receipt.payerName,tin:receipt.payerTin}]:[]}/>;},
         for:p=>{const receipt=receiptFor(p);return <TransactionPartyCell language={language} parties={receipt?receiptParties(receipt,language):[]}/>;},
         status:p=><p>{paymentStatusLabel(p.status,language,true)}</p>,

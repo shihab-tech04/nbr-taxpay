@@ -23,6 +23,7 @@ import {CorrectionRequests} from './CorrectionRequests';
 import type {ChallanReceipt} from '../../types/tax';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {DEMO_USERS} from '../../data/demoUsers';
+import {formatUiDateTime} from '../../utils/timeFormat';
 import {User1TaxpayerProfile} from './User1TaxpayerProfile';
 import {TaxpayerTinInformation} from './TaxpayerTinInformation';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
@@ -54,8 +55,8 @@ const normalizeAY=(input:string)=>{
 };
 const taxYears = [
   {year:'2025-2026',liability:180000,description:'Salary and professional income'},
-  {year:'2024-2025',liability:125000,description:'Previous income-tax year'},
-  {year:'2023-2024',liability:90000,description:'Earlier income-tax year'}
+  {year:'2024-2025',liability:125000,description:'Previous assessment year'},
+  {year:'2023-2024',liability:90000,description:'Earlier assessment year'}
 ] as const;
 const events:readonly RecordItem[] = [
   {id:'U1-001',year:'2025-2026',date:'2025-09-30',kind:'tds',amount:27000,state:'POSTED',title:'Salary withholding',detail:'Salary withholding entry',channel:'Employer channel (unverified)',ref:'DEMO-ETDS-SAL-01'},
@@ -508,7 +509,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         date:(item:RecordItem)=><div className="space-y-1">
           <time dateTime={item.occurredAt??item.date} className="block font-normal">
             {item.occurredAt&&Number.isFinite(Date.parse(item.occurredAt))
-              ?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(item.occurredAt))
+              ?formatUiDateTime(item.occurredAt,language)
               :formatDate(item.date)}
           </time>
           <TransactionSummaryCell language={language} values={item.kind==='travel'?[]:(item.years??[item.year]).filter(value=>value!=='—')}/>

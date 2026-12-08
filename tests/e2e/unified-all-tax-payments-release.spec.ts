@@ -73,7 +73,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     };
     await add('222222222222');
     await expect(dialog.getByTestId('unified-taxpayer-count')).toHaveText('1');
-    await expect(dialog.getByTestId('unified-taxpayer-workspace')).toContainText('User 2');
+    await expect(dialog.getByTestId('unified-taxpayer-workspace')).toContainText('Us** 2');
     await add('333333333333');
     await expect(dialog.getByTestId('unified-taxpayer-count')).toHaveText('2');
     await expect(dialog.getByTestId('unified-taxpayer-workspace')).toBeVisible();
@@ -204,7 +204,7 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(dialog.getByTestId('unified-v5-payer-result')).toHaveCount(0);
     await payerLookup.locator('#guest-payer-tin').fill('111111111111');
     await payerLookup.getByRole('button', {name: 'Search payer TIN'}).click();
-    await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('User 1');
+    await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Us** 1');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Individual');
     await expect(dialog.getByRole('group', {name: 'Facilitator details'})).toContainText('Facilitator name');
     await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone');

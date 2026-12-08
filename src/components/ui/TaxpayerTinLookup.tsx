@@ -3,6 +3,7 @@ import { Eye, EyeOff, Plus, Search, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { SAMPLE_TIN_SUGGESTIONS } from '../../data/sampleTinSuggestions';
 import { maskTinForDisplay } from '../../services/tinDisplay';
+import { maskLookupDisplayName } from '../../utils/nameMask';
 
 /**
  * Shared TaxPay TIN → taxpayer-name entry pattern.
@@ -336,7 +337,7 @@ export function TaxpayerTinSearchResultCard({
     role="group" aria-live="polite" aria-atomic="true" aria-label={identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর বিবরণ' : 'Facilitator details') : (bn ? 'করদাতার অনুসন্ধান ফলাফল' : 'Taxpayer search result')}>
     <dl data-testid={summaryTestId}>
       <div><dt>{identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর নাম' : 'Facilitator name') : (bn ? 'করদাতার নাম' : 'Taxpayer name')}</dt><dd className="unified-v5-profile-name">
-        <strong>{name}</strong>{classification && <span> · {classification}</span>}
+        <strong>{maskLookupDisplayName(name)}</strong>{classification && <span> · {classification}</span>}
       </dd></div>
       <div><dt>{bn ? 'টিআইএন' : 'TIN'}</dt><dd className="unified-taxpayer-workspace__masked">
         {revealed ? tin : masked}

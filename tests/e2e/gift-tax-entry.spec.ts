@@ -517,7 +517,7 @@ test('Group 14: logged-out facilitator TIN lookup feedback, validation errors, a
   await payer.getByRole('button', {name: 'Search facilitator TIN'}).click();
   const tinResult = payer.getByTestId('gift-facilitator-tin-result');
   await expect(tinResult).toBeVisible();
-  await expect(tinResult).toContainText('User 3');
+  await expect(tinResult).toContainText('Us** 3');
   await expect(tinResult).toContainText('333*********');
   await expect(payer.locator('#gift-review-payer-name')).toHaveValue('Custom Facilitator');
 

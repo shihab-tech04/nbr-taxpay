@@ -182,7 +182,7 @@ export function SearchableSelect({
             {groupStart&&<li role="presentation" className="px-3 pb-1 pt-3 text-sm font-semibold uppercase tracking-wide text-taxpay-primary">{option.group}</li>}
             <li id={id+'-option-'+index} role="option" data-option-value={option.value} aria-selected={value===option.value}
               aria-disabled={option.disabled||undefined}
-              className={'flex min-h-10 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition-colors '+
+              className={'flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition-colors '+
                 (option.disabled?'cursor-not-allowed opacity-50 ':'hover:bg-taxpay-light ')+
                 (active===index?'bg-taxpay-light ':'')+
                 (value===option.value?'text-taxpay-primary':'text-taxpay-text')}

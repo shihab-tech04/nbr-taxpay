@@ -1801,12 +1801,12 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   <strong>{language === 'bn' ? 'আপনার পেমেন্ট রেকর্ড পরে দেখতে চান?' : 'Want easier access to your payment history?'}</strong>
                   <p>{language === 'bn'
                     ? 'লগইন করে পেমেন্টের ইতিহাস, সংরক্ষিত চালান, উপলব্ধ রসিদ ও আগের রেকর্ড দেখতে পারবেন। এই ওয়াক-ইন রসিদ স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।'
-                    : 'Login to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
+                    : 'Log in to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
                 </div>
                 <div className="walkin-postpayment-login__actions">
                   <button type="button" className="walkin-postpayment-login__signin"
                     onClick={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}>
-                    {language === 'bn' ? 'লগইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" />
+                    {language === 'bn' ? 'লগইন' : 'Log in'} <ArrowRight size={16} aria-hidden="true" />
                   </button>
                   <button type="button" className="walkin-postpayment-login__skip"
                     onClick={() => setSkipPostPaymentLogin(true)}>

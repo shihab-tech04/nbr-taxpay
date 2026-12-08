@@ -212,7 +212,7 @@ test('taxpayer desktop rail keeps compact primary navigation and its menu routes
   await expect(rail.locator('.taxpayer-reference-links > button')).toHaveCount(6);
   await expect(rail.locator('.taxpayer-reference-links > button').nth(1)).toHaveText('Beneficiaries');
   const bottom=rail.locator('.taxpayer-reference-rail-bottom');
-  await expect(bottom.getByRole('button')).toHaveCount(3);
+  await expect(bottom.getByRole('button')).toHaveCount(4);
   await expect(bottom.getByRole('button').first()).toHaveText('Profile');
   await expect(bottom.getByRole('button').last()).toHaveText('Exit workspace');
   for(const [label,route] of [
@@ -283,7 +283,7 @@ test('taxpayer mobile menu and payment action link to the correct routes in both
   await open();
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Tax Ledger'}).click();
   await expect(page).toHaveURL(/action=ledger/);
-  await page.getByRole('button',{name:'Pay — select payment type'}).click();
+  await page.getByRole('button',{name:'Pay tax',exact:true}).click();
   await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   const services=page.getByRole('dialog',{name:'Pay Tax'});
   await enterTaxPayService(services, 'TAX_WITH_RETURN');
@@ -310,15 +310,15 @@ test('taxpayer mobile menu matches the compact desktop destinations and keeps ex
   for(const [label,route] of destinations){
     await page.getByRole('button',{name:'Open menu'}).first().click();
     const dialog=page.getByRole('dialog',{name:'Services & menu'});
-    await expect(dialog.locator('.citizen-dialog__link:visible')).toHaveCount(10);
+    await expect(dialog.locator('.citizen-dialog__link:visible')).toHaveCount(13);
     await expect(dialog.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
     await expect(dialog.getByRole('button',{name:'Gift tax',exact:true})).toBeVisible();
-    await expect(dialog.getByRole('button',{name:'Tax Credit Certificates'})).toBeVisible();
+    await expect(dialog.getByRole('button',{name:'Tax credit certificates'})).toBeVisible();
     await expect(dialog.getByRole('button',{name:'Correction Requests'})).toHaveCount(0);
     await expect(dialog.getByRole('button',{name:'Beneficiaries'})).toBeVisible();
-    await expect(dialog.getByRole('button',{name:'Payment services'})).toHaveCount(0);
+    await expect(dialog.getByRole('button',{name:'Payment services'})).toBeVisible();
     await expect(dialog.getByRole('button',{name:'Help'})).toHaveCount(0);
-    await expect(dialog.getByRole('button',{name:'Profile settings'})).toHaveCount(0);
+    await expect(dialog.getByRole('button',{name:'Profile settings'})).toBeVisible();
     await dialog.getByRole('button',{name:label,exact:true}).first().click();
     await expect(page).toHaveURL(new RegExp('action='+route+'(?:&|$)'));
     await expect(page.locator('main h1').first()).toBeVisible();

@@ -9,6 +9,7 @@ import {
   type PaymentFormDraft, type PaymentDraftActor, type PaymentDraftService, paymentDraftOwnerScope,
 } from '../../services/accountPaymentFormDrafts';
 import { GUEST_DRAFT_OWNER_CHANGED_EVENT } from '../../services/guestBeneficiaries';
+import { formatUiDateTime } from '../../utils/timeFormat';
 
 type Props = {
   service: PaymentDraftService;
@@ -281,7 +282,7 @@ export const AccountPaymentDraftControls: React.FC<Props> = ({
             <div className="min-w-0">
               <p className="text-sm font-medium text-taxpay-dark">{bn ? 'পেমেন্ট খসড়া' : 'Payment draft'}</p>
               <p className="text-xs text-slate-600">
-                {bn ? 'সর্বশেষ সংরক্ষণ:' : 'Last saved:'} {new Date(row.updated_at).toLocaleString(bn ? 'bn-BD' : 'en-BD')}
+                {bn ? 'সর্বশেষ সংরক্ষণ:' : 'Last saved:'} {formatUiDateTime(row.updated_at, language)}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

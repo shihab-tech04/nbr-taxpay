@@ -159,5 +159,5 @@ test('every signed-in payment history uses visible Convay column hierarchy, not 
  assert.match(bound,/onViewRow=\{setSelectedPayment\}/);
  assert.match(css,/table\.taxpay-convay-signed-in-table thead th/);
  assert.match(css,/table\.taxpay-convay-signed-in-table tbody td/);
- assert.match(css,/table\.taxpay-convay-signed-in-table tbody tr:nth-child\(even\)/);
+ assert.match(css,/table\.taxpay-convay-signed-in-table tbody tr:hover/);
 });

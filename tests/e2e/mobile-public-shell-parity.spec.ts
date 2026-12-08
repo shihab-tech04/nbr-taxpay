@@ -66,7 +66,7 @@ test('guest mobile uses the approved signed-in navigation geometry without expos
   await menu.click();
   const sheet=page.getByRole('dialog',{name:'Services & menu'});
   await expect(sheet.getByRole('navigation',{name:'Services navigation'})).toBeVisible();
-  await expect(sheet.getByRole('button',{name:'Login'})).toBeVisible();
+  await expect(sheet.getByRole('button',{name:'Log in'})).toBeVisible();
   await expect(sheet.getByRole('button',{name:'বাংলা'})).toBeVisible();
   await expect(sheet.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
   await sheet.getByRole('button',{name:'বাংলা'}).click();
@@ -360,7 +360,7 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
   await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home'})).toBeVisible();
   await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
   await expect(header.getByRole('link',{name:'Sohojkor home'})).toBeVisible();
-  await expect(header.getByRole('link',{name:'Login'})).toBeVisible();
+  await expect(header.getByRole('link',{name:'Log in'})).toBeVisible();
   await expect(header.getByRole('button',{name:'বাংলা'})).toBeVisible();
   await expect(page.locator('.taxpay-public-mobile-navigation .citizen-header')).toBeHidden();
   await expect(page.getByRole('navigation',{name:'Mobile primary navigation'})).toBeHidden();

@@ -20,15 +20,15 @@ test('preview sign-out does not add an email login or alter the frozen login for
   assert.match(login,/id="taxpayer-login-password"/);
 });
 
-test('account-center sign-out uses approved bilingual Logout labels and preserves Exit workspace wording',()=>{
+test('account-center sign-out uses approved bilingual Log out labels and preserves Exit workspace wording',()=>{
   const screen=readFileSync('src/components/screens/AccountCenter.tsx','utf8');
-  assert.match(screen,/logout: 'Logout'/);
+  assert.match(screen,/logout: 'Log out'/);
   assert.match(screen,/logout: 'লগআউট'/);
   assert.match(screen,/exitDemo: 'Exit workspace'/);
   assert.match(screen,/exitDemo: 'ওয়ার্কস্পেস থেকে বের হন'/);
   assert.match(screen,/onClick=\{signOut\}/);
   const rail = readFileSync('src/components/layout/TaxpayerReferenceRail.tsx','utf8');
-  assert.match(rail,/bn \? 'লগআউট' : 'Logout'/);
+  assert.match(rail,/bn \? 'লগআউট' : 'Log out'/);
   assert.match(rail,/bn \? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace'/);
   assert.match(rail,/onClick=\{logout\}/);
 });

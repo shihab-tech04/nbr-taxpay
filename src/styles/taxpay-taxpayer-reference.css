@@ -1137,16 +1137,17 @@
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] th {
   white-space:normal;
-  padding:14px 12px;
-  font-weight:600;
+  padding:4px 10px;
+  font-size:14px;
+  font-weight:400;
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] td {
-  padding:13px 12px;
+  padding:12px 10px;
   vertical-align:middle;
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] tbody tr:hover,
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] tbody tr:focus-within {
-  background:var(--color-taxpay-light);
+  background:var(--taxpay-table-hover, #f1f6ff);
 }
 /* The shared read-only modal is wide enough for three fact columns,
    but its fixed header and one scrollable body remain intact. */

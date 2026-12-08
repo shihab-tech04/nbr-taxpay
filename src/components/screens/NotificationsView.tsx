@@ -18,6 +18,7 @@ import {isCurrentNoticeOwner,type NoticeOwnerIdentity} from '../../services/noti
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {simulationCategoryLabels,type SimulationTransaction} from '../../contracts/paymentSimulationContract';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 /** In-app notifications backed by the SAME SQL event rows as the officer ledger. */
 export const NotificationsView:React.FC=()=>{
@@ -287,7 +288,7 @@ export const NotificationsView:React.FC=()=>{
                 {' · '}{label('Valid for 15 minutes from issue','পাঠানোর পর ১৫ মিনিট কার্যকর')}</p>}
           </div>},
           {key:'status',header:label('Status','অবস্থা'),renderCell:r=><p className={tableStatusBadgeClass(r.status)}>{authorizationStatus(r.status)}</p>},
-          {key:'requested',header:label('Requested','অনুরোধের সময়'),renderCell:r=><time dateTime={new Date(r.requestedAt).toISOString()} className="text-sm text-taxpay-muted">{new Date(r.requestedAt).toLocaleString(bn?'bn-BD':'en-GB')}</time>},
+          {key:'requested',header:label('Requested','অনুরোধের সময়'),renderCell:r=><time dateTime={new Date(r.requestedAt).toISOString()} className="text-sm text-taxpay-muted">{formatUiDateTime(r.requestedAt,language)}</time>},
           {key:'actions',header:label('Actions','কার্যক্রম'),renderCell:()=><button type="button" className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
             onClick={()=>navigate('manage_authorization')}>{label('Review authorization','অনুমোদন দেখুন')}</button>}
         ]}/>}
@@ -330,9 +331,9 @@ export const NotificationsView:React.FC=()=>{
   // use their own session-scoped SQL notification feed without logging in.
   const hasGuestPayment=guestNotices.length>0 || (()=>{try{return sessionStorage.getItem('taxpay-guest-story-payment')==='true';}catch{return false;}})();
   if(!authenticatedUser&&!hasGuestPayment)return <div className="mx-auto max-w-4xl space-y-3 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
-    <h1 className="text-2xl font-bold text-taxpay-text">{label('Login to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে লগইন করুন')}</h1>
-    <p className="text-sm text-taxpay-muted">{label('Login with your assigned account to view notifications.','বিজ্ঞপ্তি দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
-    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{label('Login','লগইন')}</button>
+    <h1 className="text-2xl font-bold text-taxpay-text">{label('Log in to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে লগইন করুন')}</h1>
+    <p className="text-sm text-taxpay-muted">{label('Log in with your assigned account to view notifications.','বিজ্ঞপ্তি দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
+    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{label('Log in','লগইন')}</button>
   </div>;
   if(!authenticatedUser)return <div className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}/>
@@ -345,7 +346,7 @@ export const NotificationsView:React.FC=()=>{
             {key:'update',header:label('Update','হালনাগাদ'),renderCell:()=><h2 className="text-sm font-semibold text-taxpay-text">{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</h2>},
             {key:'amount',header:label('Amount (৳)','পরিমাণ (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:n=><p className="font-semibold tabular-nums text-taxpay-text">{label('Amount','পরিমাণ')}: {formatSimulatedAmount(n.amountMinor,language)}</p>},
             {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:n=><p className="break-all text-sm text-taxpay-muted">{n.paymentId}</p>},
-            {key:'date',header:label('Recorded','সংরক্ষণের সময়'),renderCell:n=><time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{new Date(n.createdAt).toLocaleString(bn?'bn-BD':'en-GB')}</time>}
+            {key:'date',header:label('Recorded','সংরক্ষণের সময়'),renderCell:n=><time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{formatUiDateTime(n.createdAt,language)}</time>}
           ]}/>}
     </section>
   </div>;
@@ -374,7 +375,7 @@ export const NotificationsView:React.FC=()=>{
               :<p className="text-sm text-taxpay-muted">{label('Amount not verified','পরিমাণ যাচাই করা যায়নি')}</p>},
             {key:'reference',header:label('Reference and date','রেফারেন্স ও তারিখ'),renderCell:n=><div>
               <p className="break-all text-sm text-taxpay-muted">{n.transactionId}</p>
-              <time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{new Date(n.createdAt).toLocaleString(bn?'bn-BD':'en-GB')}</time>
+              <time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{formatUiDateTime(n.createdAt,language)}</time>
             </div>},
             {key:'action',header:label('Actions','কার্যক্রম'),renderCell:n=><div className="flex flex-col gap-2 sm:flex-row">
               <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary"

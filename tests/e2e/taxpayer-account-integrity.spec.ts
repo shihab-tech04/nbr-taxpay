@@ -27,8 +27,8 @@ test('other URL-selected fictional accounts do not inherit shared financial bala
   await expect(page.getByTestId('event-tax-ledger')).toContainText('Not verified');
   await expect(page.getByText('৳ 1,49,500')).toHaveCount(0);
   await page.goto('/?action=history&demoUser=user2');
-  await expect(page.getByRole('heading',{name:'Login to manage payments'})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Login',exact:true}).filter({visible:true}).first()).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Log in to manage payments'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Log in',exact:true}).filter({visible:true}).first()).toBeVisible();
   await page.goto('/?action=certificates&demoUser=user2');
   await expect(page.getByRole('heading',{name:'Receipts & payment records'})).toBeVisible();
   // Certificate totals now belong inside the shared document modal, not the list page.

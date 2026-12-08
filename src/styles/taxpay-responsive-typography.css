@@ -84,9 +84,14 @@
   line-height: 1.5;
 }
 .taxpay-citizen-shell table.taxpay-unified-table,
-.taxpay-citizen-shell .taxpay-unified-table :is(thead th, tbody td) {
+.taxpay-citizen-shell .taxpay-unified-table tbody td {
   font-size: var(--taxpay-font-body);
   line-height: 1.5;
+}
+.taxpay-citizen-shell .taxpay-unified-table thead th {
+  font-size: var(--taxpay-font-meta, .875rem);
+  font-weight: 400;
+  line-height: 1.4;
 }
 .taxpay-citizen-shell .taxpay-table-viewport {
   max-width: 100%;
@@ -265,10 +270,16 @@
   line-height: 1.5;
 }
 .taxpay-citizen-shell .taxpay-data-table table.taxpay-unified-table,
-.taxpay-citizen-shell .taxpay-data-table table.taxpay-unified-table :is(th,td),
-.taxpay-citizen-shell.taxpay-taxpayer-reference .taxpayer-workspace table:not(.taxpay-official-document) :is(th,td) {
+.taxpay-citizen-shell .taxpay-data-table table.taxpay-unified-table tbody td,
+.taxpay-citizen-shell.taxpay-taxpayer-reference .taxpayer-workspace table:not(.taxpay-official-document) tbody td {
   font-size: var(--taxpay-font-body);
   line-height: 1.5;
+}
+.taxpay-citizen-shell .taxpay-data-table table.taxpay-unified-table thead th,
+.taxpay-citizen-shell.taxpay-taxpayer-reference .taxpayer-workspace table:not(.taxpay-official-document) thead th {
+  font-size: var(--taxpay-font-meta, .875rem);
+  font-weight: 400;
+  line-height: 1.4;
 }
 .taxpay-citizen-shell :is(.taxpay-mobile-table-cards,.taxpay-table-state) :is(dt,dd,p,button) {
   font-size: var(--taxpay-font-body);
@@ -383,9 +394,9 @@
 .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)
   :is(table.taxpay-unified-table thead th,
       .taxpay-record-list__columns .taxpay-record-list__heading) {
-  font-size: var(--taxpayer-reading-size);
-  font-weight: var(--taxpayer-emphasis-weight);
-  line-height: 1.5;
+  font-size: var(--taxpay-font-meta, .875rem);
+  font-weight: var(--taxpayer-reading-weight);
+  line-height: 1.4;
 }
 .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)
   table.taxpay-unified-table tbody td {
@@ -473,7 +484,7 @@
   .public-home-login-link, .citizen-nav-link, .public-home-language,
   .tax-service-choice__continue,
   .taxpay-record-toolbar__controls button, .taxpay-record-toolbar__retry,
-  .taxpay-table-tabs > button, .taxpay-unified-table thead th,
+  .taxpay-table-tabs > button,
   .taxpay-mobile-table-cards dt, .payment-form-section__body label,
   .payment-form-section__body legend, .payment-flow-embedded label,
   .payment-flow-embedded legend, .taxpay-type-label, .taxpay-type-action
@@ -513,7 +524,8 @@
 /* The signed-in register uses a specificity-frozen shared table selector.
  * Match that real selector so the semantic heading/body weights apply. */
 .taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table thead th {
-  font-weight: var(--taxpay-weight-action, 600);
+  font-size: var(--taxpay-font-meta, .875rem);
+  font-weight: var(--taxpay-weight-reading, 400);
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table tbody td {
   font-weight: var(--taxpay-weight-reading, 400);

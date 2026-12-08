@@ -114,7 +114,7 @@ for(const language of ['en','bn'] as const){
       await expect(fallback).toContainText(language==='bn'?'নমুনা প্রোফাইল':'sample profiles');
       await fallback.getByRole('button',{name:language==='bn'?'এই করদাতাকে নিশ্চিত করুন':'Confirm this taxpayer',exact:true}).click();
       const selected=picker.getByTestId('one-time-tin-selection');
-      await expect(selected).toContainText(language==='bn'?'ইউজার 1':'User 1');
+      await expect(selected).toContainText(language==='bn'?'ইউ** 1':'Us** 1');
       await expect(selected).toContainText('111*********');
       await expect(selected).toContainText(language==='bn'?'সংরক্ষিত নয়':'Not saved to your beneficiary lists');
       await expect(dialog.getByTestId('authorized-taxpayer-choices')).toHaveCount(0);

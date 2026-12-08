@@ -71,9 +71,9 @@ const I18N = {
   en: {
     profile: 'Profile', settings: 'Profile settings', notifications: 'Notifications',
     intro: 'Application account · e-TIN not linked',
-    guest: 'Login to view your account.',
+    guest: 'Log in to view your account.',
     demo: 'Profile', demoNotice: 'Account details',
-    unavailable: 'Login is currently unavailable.',
+    unavailable: 'Log in is currently unavailable.',
     email: 'Account email', name: 'Display name', joined: 'Account created', verified: 'Email confirmed', noName: 'Not set',
     unverified: 'Not confirmed', accountId: 'Application account ID', save: 'Save preferences', saving: 'Saving…',
     preferences: 'Preferences', language: 'Interface language', alertsEnabled: 'Show my in-app draft notifications',
@@ -90,7 +90,7 @@ const I18N = {
     retry: 'Retry', markRead: 'Mark all as viewed', viewed: 'Viewed', new: 'New', draft: 'Draft saved',
     draftCaption: 'No payment made.', settingsSaved: 'Preferences saved to your application account.',
     readSaved: 'Notification viewing status saved to your account.', saveFailed: 'Could not save. Please retry.',
-    logout: 'Logout', logoutFailed: 'Logout failed. Your account may still be logged in.',
+    logout: 'Log out', logoutFailed: 'Log out failed. Your account may still be logged in.',
     loggedOut: 'Logged out of this browser session.', accountAccess: 'Account login', exitDemo: 'Exit workspace',
     english: 'English', bangla: 'বাংলা', off: 'In-app notifications are turned off in this account. You can enable them under Profile settings.',
     consent: 'Changes apply to this account only.'

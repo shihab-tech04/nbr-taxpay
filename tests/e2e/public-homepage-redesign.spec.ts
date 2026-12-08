@@ -587,13 +587,13 @@ test('Home 2 Payment History reference card preserves its single action and fits
     const root=page.getByTestId('home2-root');
     const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment history':'পেমেন্টের ইতিহাস',exact:true})});
     await expect(card).toBeVisible();
-    await expect(card).toContainText(lang==='en'?'Past payments, tax years and payment certificates.':'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।');
-    await expect(card).not.toContainText(lang==='en'?'Past payments, tax years and receipts.':'আগের পেমেন্ট, করবর্ষ ও রসিদ।');
+    await expect(card).toContainText(lang==='en'?'Past payments, assessment years and payment certificates.':'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।');
+    await expect(card).not.toContainText(lang==='en'?'Past payments, assessment years and receipts.':'আগের পেমেন্ট, করবর্ষ ও রসিদ।');
     const panel=card.getByTestId('home2-history-record-info');
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
     const rows=panel.getByTestId('home2-history-record-row');
     await expect(rows).toHaveCount(3);
-    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Tax year & type','Grouped for easy reference'],['Payment certificate','View available payment certificates']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
+    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Assessment year & type','Grouped for easy reference'],['Payment certificate','View available payment certificates']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
     for(let i=0;i<3;i++){
       await expect(rows.nth(i)).toContainText(expected[i][0]);
       await expect(rows.nth(i)).toContainText(expected[i][1]);

@@ -6,12 +6,13 @@ import {collectBeneficiaryPages} from '../src/services/beneficiaries';
 
 test('Beneficiaries stays in the signed-in taxpayer shell and is absent from guest navigation',()=>{
   const navigation=readFileSync('src/components/layout/CitizenNavigation.tsx','utf8');
+  const contract=readFileSync('src/components/layout/taxpayerNavContract.ts','utf8');
   const guestLinks=navigation.slice(navigation.indexOf('const guestLinks:'),navigation.indexOf('const taxpayerLinks:'));
   const accountLinks=navigation.slice(navigation.indexOf('const accountLinks:'),navigation.indexOf('const guestServiceLinks:'));
-  assert.doesNotMatch(guestLinks,/\{\s*route:\s*'beneficiaries'/);
-  assert.match(accountLinks,/\{\s*route:\s*'beneficiaries'/);
+  assert.doesNotMatch(guestLinks,/\{\s*(?:id:\s*'beneficiaries',\s*)?route:\s*'beneficiaries'/);
+  assert.match(accountLinks + '\n' + contract,/\{\s*(?:id:\s*'beneficiaries',\s*)?route:\s*'beneficiaries'/);
   const rail=readFileSync('src/components/layout/TaxpayerReferenceRail.tsx','utf8');
-  assert.match(rail,/\{\s*route:\s*'beneficiaries'/);
+  assert.match(rail + '\n' + contract,/\{\s*(?:id:\s*'beneficiaries',\s*)?route:\s*'beneficiaries'/);
   const router=readFileSync('src\/App.tsx','utf8');
   assert.match(router,/privateTaxpayerRoute && !privateSampleGate/);
   assert.match(router,/taxpayerReference && !transactionRoute && <TaxpayerReferenceRail \/>/);
