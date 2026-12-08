@@ -1,0 +1,134 @@
+{
+  "viewports": [
+    {
+      "width": 320,
+      "height": 720,
+      "overflowX": 0
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "overflowX": 0
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "overflowX": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflowX": 0
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "overflowX": 0
+    },
+    {
+      "width": 649,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 650,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 651,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflowX": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "overflowX": 0
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "overflowX": 0
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "overflowX": 0
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflowX": 0
+    },
+    {
+      "width": 1280,
+      "height": 600,
+      "overflowX": 0
+    },
+    {
+      "width": 375,
+      "height": 600,
+      "overflowX": 0
+    }
+  ],
+  "modals": {
+    "login1440": {
+      "width": 700,
+      "height": 441.171875,
+      "maxWidth": "none",
+      "borderRadius": "24px",
+      "opacity": "1"
+    },
+    "login390": {
+      "width": 390,
+      "height": 435.359375,
+      "bottom": 844,
+      "viewportH": 844
+    },
+    "verify1440": {
+      "width": 920,
+      "height": 481.328125
+    }
+  },
+  "boundary650": {
+    "649": {
+      "width": 649,
+      "borderRadius": "18px 18px 0px 0px",
+      "isSheetWidth": true
+    },
+    "650": {
+      "width": 650,
+      "borderRadius": "18px 18px 0px 0px",
+      "isSheetWidth": true
+    },
+    "651": {
+      "width": 618.453125,
+      "borderRadius": "24px",
+      "isSheetWidth": false
+    }
+  },
+  "escapeTest": {
+    "closedOnEscape": true
+  },
+  "walkinModals": {
+    "payIncomeTax1440": {
+      "width": 1160,
+      "height": 510.84375,
+      "tokenWidthWide": "1392px",
+      "tokenWidthMedium": "",
+      "tokenWidthParity": "1024px"
+    }
+  },
+  "consoleErrorCount": 0,
+  "consoleErrors": []
+}

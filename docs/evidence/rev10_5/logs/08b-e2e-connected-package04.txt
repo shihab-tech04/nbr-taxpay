@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/package04-payment-preview-and-travel.spec.ts:72:1 › PaymentWizard Step 3 aligns with PaymentReviewDetails, PaymentReviewTotal, PaymentPayerDetails, edits/recalculates, and fits desktop/mobile cleanly (3.7s)
+  ✓  2 [desktop-1280] › tests/e2e/package04-payment-preview-and-travel.spec.ts:135:1 › Travel Tax 2026-27 assessment year flows end-to-end from Final Preview to submitted payload and PaymentCertificateDocument in EN & BN (8.1s)
+  ✓  3 [desktop-1280] › tests/e2e/package04-payment-preview-and-travel.spec.ts:201:1 › Travel Tax 5-passenger Final Preview stays single-scroll without nested scrollbars across EN & BN desktop/mobile viewports (21.0s)
+  ✓  4 [desktop-1280] › tests/e2e/package04-payment-preview-and-travel.spec.ts:268:1 › Gift Tax Final Preview (dynamic 3/4 stages, masked parties, attribution) and GuestPayment (legacy + unified) fit EN & BN desktop/mobile with single scroll (23.6s)
+
+  4 passed (58.9s)

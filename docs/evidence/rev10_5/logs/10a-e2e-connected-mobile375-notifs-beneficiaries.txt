@@ -1,0 +1,16 @@
+
+Running 11 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/beneficiary-profile-timeline.spec.ts:5:1 › beneficiary profile shows only this payer’s allocations, filters and returns to the unchanged list (10.7s)
+  ✓   2 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:61:1 › in-app notice shows the exact SQL amount and says no funds moved (2.2s)
+  ✓   3 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:71:1 › in-app notice fails closed if stored payment amount cannot be verified (2.0s)
+  ✓   4 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:88:1 › preview account notifications show only the payer’s recorded simulation amounts (2.2s)
+  ✓   5 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:123:1 › beneficiary in-app notification shows only allocated demo amount, not payer total (2.2s)
+  ✓   6 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:171:1 › preview account also shows this browser session SQL payment notice (2.3s)
+  ✓   7 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:190:1 › guest hides notification actions while session-only payment events retain direct receipt access (3.7s)
+  ✓   8 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:235:3 › notification registers preserve actions, filters, amounts and mobile containment in en (2.7s)
+  ✓   9 [mobile-375] › tests/e2e/inapp-simulation-notification.spec.ts:235:3 › notification registers preserve actions, filters, amounts and mobile containment in bn (2.8s)
+  ✓  10 [mobile-375] › tests/e2e/taxpay-notification-register-ux.spec.ts:30:3 › notification registers preserve actions, filters, amounts and mobile containment in en (2.7s)
+  ✓  11 [mobile-375] › tests/e2e/taxpay-notification-register-ux.spec.ts:30:3 › notification registers preserve actions, filters, amounts and mobile containment in bn (2.9s)
+
+  11 passed (39.0s)

@@ -1,10 +1,10 @@
 HTTP 200 http://127.0.0.1:4174/
-HTTP 200 http://127.0.0.1:4174/?action=home-2
 HTTP 200 http://127.0.0.1:4174/?action=landing
-HTTP 200 http://127.0.0.1:4174/?action=dashboard
-HTTP 200 http://127.0.0.1:4174/?action=guidance
-HTTP 200 http://127.0.0.1:4174/?action=office_login
+HTTP 200 http://127.0.0.1:4174/?action=home-2
+HTTP 200 http://127.0.0.1:4174/?action=home-3
 HTTP 200 http://127.0.0.1:4174/?action=taxpayer_login
+HTTP 200 http://127.0.0.1:4174/?action=office_login
+HTTP 200 http://127.0.0.1:4174/?action=help_desk
 HTTP 200 http://127.0.0.1:4174/?action=user_guide
 HTTP 200 http://127.0.0.1:4174/?action=verify
 HTTP 200 http://127.0.0.1:4174/?action=taxpayer_home

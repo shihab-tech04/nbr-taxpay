@@ -1,0 +1,16 @@
+
+Running 10 tests using 1 worker
+
+  -   1 [mobile-320] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:62:3 › all 30 preview accounts use the exact same approved 24-field profile template in EN on desktop
+  -   2 [mobile-320] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:62:3 › all 30 preview accounts use the exact same approved 24-field profile template in BN on desktop
+  ✓   3 [mobile-320] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:80:1 › small screens cover all 30 accounts in Bengali and English without overflow (1.4m)
+  -   4 [mobile-320] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:92:1 › mid-size mobile widths (390px and 430px) preserve the 24-field profile template across all 30 accounts in EN and BN
+  -   5 [mobile-320] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:106:1 › unsupported preview profile IDs fail closed without rendering user1 profile
+  -   6 [mobile-375] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:62:3 › all 30 preview accounts use the exact same approved 24-field profile template in EN on desktop
+  -   7 [mobile-375] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:62:3 › all 30 preview accounts use the exact same approved 24-field profile template in BN on desktop
+  ✓   8 [mobile-375] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:80:1 › small screens cover all 30 accounts in Bengali and English without overflow (1.3m)
+  -   9 [mobile-375] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:92:1 › mid-size mobile widths (390px and 430px) preserve the 24-field profile template across all 30 accounts in EN and BN
+  -  10 [mobile-375] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:106:1 › unsupported preview profile IDs fail closed without rendering user1 profile
+
+  8 skipped
+  2 passed (2.8m)

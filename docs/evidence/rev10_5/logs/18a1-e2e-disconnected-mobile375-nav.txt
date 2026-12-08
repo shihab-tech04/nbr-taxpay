@@ -1,0 +1,51 @@
+
+Running 45 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:5:1 › public hero opens payment while standalone receipt search stays accessible (3.7s)
+  ✓   2 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:25:1 › guest cannot directly open taxpayer ledger or account activity (3.4s)
+  ✓   3 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:35:1 › logged-out and signed-in mobile headers share the approved white shell without exposing account routes (6.3s)
+  ✓   4 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:70:1 › public mobile menu uses the shared signed-in sheet without account-only items (2.1s)
+  -   5 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:85:1 › public information header and sections fit all requested widths
+  ✓   6 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:128:1 › payment flow suppresses global pay and preserves bilingual step guidance (2.1s)
+  ✓   7 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:136:1 › citizen navigation has no automated serious accessibility violations (3.4s)
+  ✓   8 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:145:1 › public guide remains reachable through the active desktop or mobile navigation (2.4s)
+  ✓   9 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:156:1 › leaving an active payment through the logo confirms before discarding entered details (2.7s)
+  -  10 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:179:1 › taxpayer persistent mobile navigation remains usable at six audited widths
+  -  11 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:221:1 › public header centers icons within the approved width and routes to User Guide
+  ✓  12 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:243:1 › public mobile menu opens guide and report in EN/BN without exposing private navigation (3.3s)
+  ✓  13 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:259:1 › taxpayer mobile header, persistent dock and two-tier full-width menu are accessible (3.9s)
+  ✓  14 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:7:1 › public header, user-guide topics, footer links, language and browser history reach their intended destinations (9.2s)
+  ✓  15 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:51:1 › public footer utility links open their actual destinations without copying the top navigation (5.6s)
+  ✓  16 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:73:1 › public payment and receipt actions reach their dedicated flows (10.5s)
+  ✓  17 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:110:1 › legacy tracking links retain the sample Transactions workspace without separate lookup (2.7s)
+  ✓  18 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:123:1 › Bengali sample Transactions remains searchable without tracking tab (2.4s)
+  ✓  19 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:134:1 › missing transaction searches do not launch private or public lookup (2.3s)
+  ✓  20 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:146:1 › public missing-record reports keep their existing incident destination (7.1s)
+  ✓  21 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:182:1 › guest navigation has no notification bell and keeps contextual payment choices in the modal (4.5s)
+  -  22 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:199:1 › taxpayer desktop rail keeps compact primary navigation and its menu routes
+  -  23 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:240:1 › desktop sidebar Pay Tax action opens service choice then the embedded payment form
+  -  24 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:263:1 › desktop guest account access keeps the existing payment type chooser
+  ✓  25 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:275:1 › taxpayer mobile menu and payment action link to the correct routes in both languages (6.2s)
+  ✓  26 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:302:1 › taxpayer mobile menu matches the compact desktop destinations and keeps exit last (6.4s)
+  ✓  27 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:335:1 › unknown destination falls back to Home without leaving an incorrect URL (1.7s)
+  ✓  28 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:341:1 › a sample taxpayer preview restores only its own browser-history entry (4.9s)
+  ✓  29 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:355:1 › TaxPay rejects Office Management destinations at every direct route entry (10.4s)
+  ✓  30 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:367:1 › Taxpayer receipt inspection is modal, preserves its deep link and returns to activity (6.2s)
+  ✓  31 [mobile-375] › tests/e2e/navigation-integrity.spec.ts:392:1 › ontology choices are keyboard-operable (1.8s)
+  ✓  32 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.3s)
+  -  33 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state
+  -  34 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1439px without changing 1440px+ anchors or duplicating Pay
+  -  35 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:115:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  ✓  36 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:161:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation (10.3s)
+  ✓  37 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:214:1 › private drafts receive reference inputs while backend remains disabled on Pages (3.0s)
+  ✓  38 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:229:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.3s)
+  -  39 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:242:1 › taxpayer ledger table and mobile labels follow the EN/BN selector
+  ✓  40 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:256:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (6.1s)
+  ✓  41 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:272:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (3.8s)
+  ✓  42 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:289:1 › Public homepage omits retired steps and FAQ but retains record search (1.9s)
+  ✓  43 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:296:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (1.9s)
+  ✓  44 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:304:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (1.8s)
+  ✓  45 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:311:1 › Taxpayer navigation offers keyboard skip to main content (2.9s)
+
+  10 skipped
+  35 passed (2.7m)

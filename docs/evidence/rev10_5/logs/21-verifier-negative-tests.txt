@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-08T16:22:30.957Z",
+  "verifierScript": "docs/evidence/rev10_5/verify-tree-digest-rev10_5.mjs",
+  "allNegativeCasesExitedNonZero": true,
+  "cleanDisposableCopyWithoutBunLockStatus": "VERIFIED_OK",
+  "cleanDisposableCopyErrorCount": 0,
+  "cases": [
+    {
+      "caseId": "TAMPER-01",
+      "description": "Modify 1 byte in src/components/layout/CitizenNavigation.tsx",
+      "expectedNonZeroExit": true,
+      "actualExitCode": 1,
+      "passedNegativeTest": true,
+      "errorCount": 16,
+      "sampleErrors": [
+        "register.source.treeSha256 mismatch: register=85c90220b76cd546d40765474bbdee7a8ebf0f54d9b8d7859c5b951234f4fca0 actual=00b198a1c5d13abf9d51ed139863cd3a9643394196797e6c2764a00283a60649",
+        "candidateSourceTree.treeSha256 mismatch: register=85c90220b76cd546d40765474bbdee7a8ebf0f54d9b8d7859c5b951234f4fca0 actual=00b198a1c5d13abf9d51ed139863cd3a9643394196797e6c2764a00283a60649",
+        "candidateFullTreeIncludingEvidence.treeSha256 mismatch: register=f7ec928b85ec5bd7614b60e31d48b55162dcc2b91569a3bacb460b34ff34c3e3 actual=b6fd0238245ad89d864c3e16fec25bdf9ec4c30498f7fe81e3352d8208fc7a34"
+      ]
+    },
+    {
+      "caseId": "TAMPER-02",
+      "description": "Create disallowed .gitignore-ignored *.log file under docs/evidence/",
+      "expectedNonZeroExit": true,
+      "actualExitCode": 1,
+      "passedNegativeTest": true,
+      "errorCount": 10,
+      "sampleErrors": [
+        "Disallowed .gitignore-ignored *.log files under docs/evidence/: docs/evidence/rev10_5/logs/stray-ignored.log",
+        "candidateFullTreeIncludingEvidence.fileCount mismatch: register=1342 actual=1343",
+        "candidateFullTreeIncludingEvidence.treeSha256 mismatch: register=f7ec928b85ec5bd7614b60e31d48b55162dcc2b91569a3bacb460b34ff34c3e3 actual=19743c111bbc7ce65c81e059b354b74c6478f5c5398cebb8607815ffa2ec7542"
+      ]
+    },
+    {
+      "caseId": "TAMPER-03",
+      "description": "Plant internal prompt .txt file in public/",
+      "expectedNonZeroExit": true,
+      "actualExitCode": 1,
+      "passedNegativeTest": true,
+      "errorCount": 18,
+      "sampleErrors": [
+        "register.source.treeFileCount mismatch: register=1225 actual=1226",
+        "register.source.treeSha256 mismatch: register=85c90220b76cd546d40765474bbdee7a8ebf0f54d9b8d7859c5b951234f4fca0 actual=113965c9eb5fbc2cd556e9ecfad4fa63a3ff437d38dcd066bae2e2dd8263075c",
+        "candidateSourceTree.fileCount mismatch: register=1225 actual=1226"
+      ]
+    },
+    {
+      "caseId": "TAMPER-04",
+      "description": "Delete retained required fixture public/travel-tax-ui-preview.html",
+      "expectedNonZeroExit": true,
+      "actualExitCode": 1,
+      "passedNegativeTest": true,
+      "errorCount": 19,
+      "sampleErrors": [
+        "register.source.treeFileCount mismatch: register=1225 actual=1224",
+        "register.source.treeSha256 mismatch: register=85c90220b76cd546d40765474bbdee7a8ebf0f54d9b8d7859c5b951234f4fca0 actual=90d799c23ac59cb1bb502b6fa29c0959d9177c9dba73107eb30ce7d02c374317",
+        "candidateSourceTree.fileCount mismatch: register=1225 actual=1224"
+      ]
+    },
+    {
+      "caseId": "TAMPER-05",
+      "description": "Tamper acceptance-register-rev10_5.json (caught by external-hashes.json)",
+      "expectedNonZeroExit": true,
+      "actualExitCode": 1,
+      "passedNegativeTest": true,
+      "errorCount": 2,
+      "sampleErrors": [
+        "SHA mismatch for external-hashes entry: docs/evidence/rev10_5/acceptance-register-rev10_5.json (expected=cd73e0a119b34d04b0966fd57c7bdd0962a07350e5e6fc9416fbc58006ee1733 actual=c00c2f076f1436da11eb42575096d31761f3aa4f8846449d3538371ac8504a47)",
+        "Byte-size mismatch for external-hashes entry: docs/evidence/rev10_5/acceptance-register-rev10_5.json (expected=348494 actual=348495)"
+      ]
+    }
+  ]
+}

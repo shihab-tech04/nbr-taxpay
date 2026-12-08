@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:98:3 › Gift Tax shared simulated payment, sample receipt and edit recovery en 1600 signed in (25.1s)
+  ✓  2 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:98:3 › Gift Tax shared simulated payment, sample receipt and edit recovery bn 1600 signed in (24.9s)
+  ✓  3 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:98:3 › Gift Tax shared simulated payment, sample receipt and edit recovery en 375 signed in (19.2s)
+  ✓  4 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:98:3 › Gift Tax shared simulated payment, sample receipt and edit recovery bn 375 signed in (19.9s)
+
+  4 passed (1.5m)

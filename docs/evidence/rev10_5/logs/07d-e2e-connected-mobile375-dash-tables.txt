@@ -1,0 +1,22 @@
+
+Running 16 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/connected-simulation-navigation.spec.ts:3:1 › Anonymous fictional payment entry requires authenticated profile before any SQL operation (4.3s)
+  ✓   2 [mobile-375] › tests/e2e/connected-simulation-navigation.spec.ts:23:1 › Anonymous notifications never call protected SQL and offer secure sign-in (2.3s)
+  ✓   3 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:49:3 › recipient-first dashboard keeps the approved structure with an empty user2 (4.2s)
+  ✓   4 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:49:3 › recipient-first dashboard keeps the approved structure with an empty user30 (4.1s)
+  ✓   5 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:85:1 › recipient-only dashboard keeps both breakdown cards visible and separates received allocations from payer totals (4.1s)
+  -   6 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:132:1 › new-account completed activity changes data inside the same layout
+  -   7 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:163:1 › unavailable and loading history must keep both breakdown cards visible without fake zeros
+  ✓   8 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:212:1 › User2 real preview History renderer preserves recorded dedicated-service categories (9.2s)
+  ✓   9 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:254:1 › external saved-recipient TIN stays masked across Activity, filters and payment details (5.3s)
+  ✓  10 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in en (7.3s)
+  ✓  11 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in bn (7.2s)
+  ✓  12 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:167:3 › notification record rows share the same four-column header and mobile card contract in en (2.3s)
+  ✓  13 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:167:3 › notification record rows share the same four-column header and mobile card contract in bn (2.5s)
+  ✓  14 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:213:3 › signed-in preview Transactions shows Convay columns and complete details in en (4.5s)
+  ✓  15 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:213:3 › signed-in preview Transactions shows Convay columns and complete details in bn (4.5s)
+  -  16 [mobile-375] › tests/e2e/taxpay-three-table-parity.spec.ts:300:1 › Office-style record workspaces fill laptop width without hiding transaction columns
+
+  3 skipped
+  13 passed (1.1m)

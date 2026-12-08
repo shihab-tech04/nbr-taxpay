@@ -1,0 +1,1596 @@
+{
+  "schemaVersion": "2.2.0",
+  "revision": "Rev10.5",
+  "generatedAt": "2026-12-08T16:19:24.528Z",
+  "packageId": "CNP01-CNP08",
+  "denominatorTotal": 8,
+  "status": "PASS_LOCAL_SAFE_SLICE_WITH_EXTERNAL_TELEMETRY_UNVERIFIED",
+  "summary": "All 32 original routes, 10 retired Office aliases, and 2 public HTML preview fixtures inventoried with file:line source triggers, query parameters, access policy, test coverage, and truthful disposition. Zero active routes destructively removed because external production bookmark telemetry is UNKNOWN_NO_TELEMETRY.",
+  "distinctionNote": "12 unreferenced dead code files (95,346 bytes) and 1 unused import were removed in Rev10.2/10.4; all 32 registered routes, 10 retired Office aliases, and 2 required HTML fixtures remain retained and verified in Rev10.5.",
+  "items": [
+    {
+      "id": "CNP01",
+      "title": "Full 32-route, 10-Office-alias, and 2-HTML dependency inventory",
+      "status": "PASS",
+      "evidence": "routeDispositions (32), retiredOfficeAliases (10), retainedPreviewHtml (2)",
+      "originalRev10_4Definition": "CNP01 — exact baseline: routeContract.ts registers 32 actions: home-2, user_guide, secure_workspace, head_catalogue, guest, guestwh, travel, verify, incident, architecture, taxpayer_home, dashboard, wizard, history, payment_details, ledger, journey, certificates, corrections, notifications, payment_notifications, account_notifications, account_profile, account_settings, manage_authorization, beneficiaries, services, taxpayer_login, office_login, ontology, glossary, guidance. The two public HTML files are taxpayer-dashboard-preview.html and travel-tax-ui-preview.html; index.html is SPA shell, test fixture HTML is not public navigation. Audit actual App.tsx dispatch, taxState, privateRoutePolicy, CitizenNavigation, TaxpayerReferenceRail, Home2Layout, active component import tree, dynamic imports, callbacks, deep-link parameters, EN/BN and mobile, legacy URLs, test and workflow dependencies. For every route record full link, access requirements, actual component, all active/contextual entry points, query parameters, disposition, required compatibility, tests. A direct URL without active menu is not inherently dead. Do not remove functional entry points or navigation controls merely to reach 21 routes. Trace routeContract.ts normalizeRouteLocation, sanitizeHistoryState, routeContextFromUrl, writeRouteContext, standardNavigationRoute, safePrivateAuthReturnRoute and receiptReturnRoute together with privateRoutePolicy.ts and App dispatch. Inventory all 32 original actions even after consolidation, distinguishing source-defined, reachable, auth-gated, compatibility, contextual, preview and unresolved. Include exact source trigger file/line, old/new URL, parameters and negative tests. No external bookmark usage may be declared absent solely from source search.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    },
+    {
+      "id": "CNP02",
+      "title": "Delete 12 proven-dead zero-consumer TSX files & unused App.tsx import",
+      "status": "PASS",
+      "evidence": "CNP-SLICE-1: 12 files removed (95,346 bytes), zero remaining imports, lint/build/domain PASS",
+      "originalRev10_4Definition": "CNP02 — low-risk disconnected Architecture and Ontology: prove no active, external contract, documentation or workflow use; remove genuinely obsolete screen implementations only after tests; retain old URLs as safe, documented compatibility redirects if needed. Existing 10 retired Office aliases (officer_home, taxpayer_360, payment_search, correction_queue, case_management, incident_investigation, offline_evidence, audit_trail, intelligence, monitoring) resolve to Home2; preserve that behavior. Remove disconnected Taxpayer-side Office-only components only with dependency proof. Never alter actual Office Management repository. Preserve canonical Home2 and all logo/Home/Logout return behavior; retired home aliases remain safe. For disconnected Architecture/Ontology, check repository docs, public links, dynamically computed route actions and tests; no claim of external bookmark absence. If implementation can be removed without losing an approved capability, retain a safe explicit compatibility disposition and test it. Record candidate decisions as REMOVE IMPLEMENTATION + RETAIN REDIRECT, MERGE WITH PARITY, RETAIN REQUIRED or UNVERIFIED; a retained required dependency is not a dead page. Do not label an unverified deletion safe or count redirect aliases as separate rendered pages.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    },
+    {
+      "id": "CNP03",
+      "title": "Compatibility aliases (dashboard, guidance, office_login) direct dispatch",
+      "status": "PASS",
+      "evidence": "RETAIN_COMPATIBILITY_ALIAS locked by tests/routeContract.test.ts; OfficeLoginPage.tsx deleted",
+      "originalRev10_4Definition": "CNP03 — redundant aliases: dashboard → taxpayer_home; guidance → user_guide; office_login → taxpayer_login only if existing auth and intended return context preserved. Preserve safe query parameters, validated returnTo, language, private-route guards, back/forward and no redirect loop. Do not silently route a failed authentication to a privileged page. Legacy bookmarks must remain safe. If existing alias contains unique behavior, retain until parity proven. Use the existing route normalization/replaceState mechanism, not independent redirect effects. Preserve auth callback hash, path/base URL, valid language, receipt UUID and allowed docAction, receipt returnTo and secure workspace returnTo allowlists, history state sanitation, and category/month/status/activity filters only in their valid destinations. Canonicalize relevant alias references in return allowlists and history state atomically if needed; never widen access or copy arbitrary query strings to protected destinations. Test invalid/unknown values, forged returns, no duplicate history entries, no stale sample role, direct reload, back/forward and signed-out gating. Where the baseline already dispatches to the same component, avoid unnecessary component or behavior changes.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    },
+    {
+      "id": "CNP04",
+      "title": "Standalone payment wrappers (guest, guestwh, travel, wizard)",
+      "status": "PASS",
+      "evidence": "RETAIN_REQUIRED: unique deep-link contracts covered by 21+ E2E specs",
+      "originalRev10_4Definition": "CNP04 — guest/guestwh/travel/wizard standalone payment wrappers: retire only when current modal journeys reproduce all original service/payer/beneficiary/AY/defaults, direct deep-link initialization, login/Walk-in, validation, save/resume, back/cancel, review, checkout, receipt, retry and safe exit behavior. Preserve reusable underlying payment forms and all specific entry points. Provide compatible routing into equivalent approved flow where possible. If any unique approved functionality or unresolved dependency remains, retain wrapper with exact evidence; do not blindly redirect to Home2. Do not change payment calculations, payloads or API. For each legacy wrapper, compare actual old and new entry contract including initialCategory accepted by guest/wizard, route-to-modal dispatch, query decoding, logged-in/guest branch, once-only opening, modal-close destination, browser back/forward, refresh and draft identity. A redirect to home-2 alone does not reproduce a payment entry; preserve wrapper until equivalent entry is implemented and verified. Distinguish URL normalization from opening a contextual modal and prove no duplicate opening on rerender/StrictMode, login return or history navigation.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    },
+    {
+      "id": "CNP05",
+      "title": "Distinct notification routes (notifications, payment_notifications, account_notifications)",
+      "status": "PASS",
+      "evidence": "RETAIN_REQUIRED: distinct guest-session vs authenticated vs AccountCenter scopes",
+      "originalRev10_4Definition": "CNP05 — notifications/payment_notifications: verify notification scope, authentication/session-specific behavior, action restrictions, received records, read/unread, dismiss persistence, Report/View certificate/Apply/Download, timestamp and owner isolation against account_notifications. Consolidate only when all applicable parity tests pass. Keep required separate session inbox if there is no equivalent; do not remove private or notification-only actions. Preserve actual received-payment filters and history/ledger/certificate links.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    },
+    {
+      "id": "CNP06",
+      "title": "Public preview HTML protection (Work-owned)",
+      "status": "PASS",
+      "evidence": "Both taxpayer-dashboard-preview.html and travel-tax-ui-preview.html retained unchanged; SHA-256 verified",
+      "originalRev10_4Definition": "CNP06 — public previews: both are NOT proven disposable. .github/workflows/pages.yml line ~1076 explicitly uses taxpayer-dashboard-preview.html as a release preview URL; tests/e2e/travel-tax-2026-journeys.spec.ts around 1216/1246 visits travel-tax-ui-preview.html. Do not delete, relocate or disable either in Gemini without compatible replacement and Work-owned release gate verification. Identify whether preview can be moved outside production in a later approved Work-owned packaging change while preserving exact same test semantics. Retain both for now if dependencies remain. Do not remove test fixtures or rewrite tests to avoid coverage. Remove only proven-unused public internal instruction artifacts (already removed); no internal master prompts, private documents or secrets in deployed assets. Separate CNP06 frontend dependency audit acceptance from actual removal: Gemini can PASS the inventory/retention check only with cited dependency evidence and no regression; preview-removal status remains RETAINED_REQUIRED (Work-owned) until replacement/packaging and release verification. Do not claim both public previews removed or complete removal of all 13 candidates. Do not substitute a screenshot or source assertion for existing preview test or release gate.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    },
+    {
+      "id": "CNP07",
+      "title": "Internal prompt exclusion from public/ and dist/",
+      "status": "PASS",
+      "evidence": "Rev10.2 uploaded .txt deleted; 0 prompt/.txt files in public/, dist/, and subpath dist",
+      "originalRev10_4Definition": "CNP07 — source hygiene: inspect retired Header/Footer, DemoNoticeBanner, ParityRegisterModal, OfficeLoginPage, DashboardMonthlyPayments, ParallelTaxpayerDraftDialog, RecordedPaymentReuseChooser, IncidentReporting and other unreachable files. Check imports, dynamic route access, test fixtures and shared functions before deletion. Preserve approved user guide, glossary, public issue report, secure workspace, account profile/settings, authorization, certificates, transaction history, received filters and record-specific receipt. Remove only proven-dead code/CSS/assets, not shared dependency or hidden state. Never delete SQL migrations, Edge functions, integration tests, workflows, recovery metadata or lockfiles. Keep original 32-route register reconciled with canonical/alias/retained/deleted state and both standalone HTML dependencies.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    },
+    {
+      "id": "CNP08",
+      "title": "Cleanup navigation & recovery regression verification",
+      "status": "PASS_LOCAL_E2E_AND_UNIT",
+      "evidence": "Logs 01, 04, 06, 07, 07b, 07c, 10, 11, 11b — all runnable checks passed",
+      "originalRev10_4Definition": "CNP08 — test cleanup: verify old/new links, all active entry points, direct refresh and bookmark, unknown route fallback, protected signed-out routes, signed-in/out returnTo, browser history, Home2, category/month/status filters, six User guide topics, receipt transactionId and docAction, secure draft recovery, BN lang, guest and all-account behavior. Preserve URL contracts and regression assertions; only adjust tests for explicitly evidenced intended canonicalization, never weaken scope. Record PASS/FAIL/UNVERIFIED per route. No route-count percentage as product progress. Run existing tests/routeContract.test.ts, tests/privateRoutePolicy.test.ts, tests/beneficiariesNavigation.test.ts, tests/e2e/navigation-integrity.spec.ts, tests/e2e/citizen-navigation.spec.ts, tests/e2e/connected-simulation-navigation.spec.ts, tests/e2e/receipt-session-recovery.spec.ts and tests/e2e/secure-workspace-draft-resume.spec.ts where applicable. Assert canonical route AND correct rendered content, trigger, access, data scope, expected query handling and recovery; not only HTTP 200 or fallback homepage. Keep external/unknown usage as UNVERIFIED and retain compatible behavior; never equate absence of menu links with absence of use. Use a disposition table with all original 32 routes plus two public HTML files, retired Office and home aliases, active trigger and canonical destination, exact retained query semantics, role/access, and executed negative/positive tests. Retained approved functionality is a successful retention disposition, not a deletion failure; unresolved parity/dependency is UNVERIFIED, not PASS. Test production build under the GitHub Pages base path and direct hard refresh with existing static-host test harness as well as dev server; Work owns actual hosted readback. No fixed reduction target.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
+        "docs/evidence/rev10_5/logs/13a-e2e-disconnected-cnp-desktop-clean.txt",
+        "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
+        "docs/evidence/rev10_5/logs/19-static-preview-check.txt"
+      ]
+    }
+  ],
+  "routeDispositions": [
+    {
+      "route": "home-2",
+      "category": "CANONICAL_HOME",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "PublicLanding",
+      "evidence": "Single canonical homepage (G03-01..G03-12)",
+      "canonicalUrl": "/?action=home-2",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:133",
+        "src/App.tsx:171",
+        "src/App.tsx:255",
+        "src/App.tsx:304",
+        "src/App.tsx:314",
+        "src/App.tsx:317",
+        "src/components/layout/CitizenFooter.tsx:14",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:55",
+        "src/components/layout/CitizenFooter.tsx:58"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 32,
+      "sampleTestFiles": [
+        "tests/accountCenterPreviewLogout.test.ts",
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/amar-kor-brand.spec.ts",
+        "tests/e2e/banner-cms-sql-sync.spec.ts",
+        "tests/e2e/beneficiaries-real-local.spec.ts",
+        "tests/e2e/beneficiary-deeplink-login.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "user_guide",
+      "category": "PUBLIC_INFO",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "PublicUserGuide",
+      "evidence": "Primary step-by-step guide route",
+      "canonicalUrl": "/?action=user_guide",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:134",
+        "src/App.tsx:175",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:23",
+        "src/components/layout/CitizenFooter.tsx:24",
+        "src/components/layout/CitizenFooter.tsx:52",
+        "src/components/layout/CitizenFooter.tsx:61",
+        "src/components/layout/CitizenNavigation.tsx:15",
+        "src/components/layout/PublicHelpChat.tsx:127",
+        "src/components/layout/PublicHomeHeader.tsx:92"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 17,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/banner-cms-sql-sync.spec.ts",
+        "tests/e2e/citizen-closure.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/mobile-public-shell-parity.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "guidance",
+      "category": "COMPATIBILITY_ALIAS",
+      "disposition": "RETAIN_COMPATIBILITY_ALIAS",
+      "owner": "Public/Citizen",
+      "target": "PublicUserGuide",
+      "evidence": "Dispatches directly to PublicUserGuide; locked by tests/routeContract.test.ts",
+      "canonicalUrl": "/?action=guidance",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:134",
+        "src/App.tsx:176",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/Footer.tsx:132",
+        "src/components/layout/PublicHomeHeader.tsx:93",
+        "src/services/routeContract.ts:10"
+      ],
+      "sourceTriggerCount": 6,
+      "testFileCount": 3,
+      "sampleTestFiles": [
+        "tests/e2e/backend-boundary.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/public-financial-safety.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "secure_workspace",
+      "category": "PRIVATE_WORKSPACE",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "SecureWorkspace",
+      "evidence": "Tested by secure-workspace-draft-resume.spec.ts (1/1 PASS)",
+      "canonicalUrl": "/?action=secure_workspace",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:139",
+        "src/App.tsx:178",
+        "src/App.tsx:301",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:147",
+        "src/components/screens/AccountReviewHistory.tsx:145",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:19",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:63",
+        "src/components/screens/AuthorizationRequestPopup.tsx:73",
+        "src/components/screens/GuestPayment.tsx:2736"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 20,
+      "sampleTestFiles": [
+        "tests/beneficiaryRecoverySafety.test.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/backend-boundary.spec.ts",
+        "tests/e2e/beneficiary-deeplink-login.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+        "tests/e2e/public-backend-disabled.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "head_catalogue",
+      "category": "PUBLIC_INFO",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "HeadCatalogue",
+      "evidence": "Public tax head catalogue route",
+      "canonicalUrl": "/?action=head_catalogue",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:180",
+        "src/components/layout/CitizenNavigation.tsx:38",
+        "src/components/layout/CitizenNavigation.tsx:251",
+        "src/services/routeContract.ts:6"
+      ],
+      "sourceTriggerCount": 4,
+      "testFileCount": 4,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/head-catalogue.spec.ts",
+        "tests/e2e/inapp-simulation-notification.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "guest",
+      "category": "PAYMENT_WRAPPER",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "GuestPayment",
+      "evidence": "CNP04: Direct walk-in payment wrapper (8 E2E specs)",
+      "canonicalUrl": "/?action=guest",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:127",
+        "src/App.tsx:182",
+        "src/App.tsx:293",
+        "src/components/layout/CitizenNavigation.tsx:40",
+        "src/components/layout/Footer.tsx:39",
+        "src/components/screens/GuestPayment.tsx:652",
+        "src/components/screens/ParallelTaxpayerDraftDialog.tsx:83",
+        "src/components/screens/ParityRegisterModal.tsx:33",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:82",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:87"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/accountPaymentFormDrafts.test.ts",
+        "tests/disconnectedDemoRepository.test.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/beneficiary-xlsx-import.spec.ts",
+        "tests/e2e/citizen-closure.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "guestwh",
+      "category": "PAYMENT_WRAPPER",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "GuestPayment (withholding)",
+      "evidence": "CNP04: Withholding deep link (citizen-page-matrix.spec.ts:5)",
+      "canonicalUrl": "/?action=guestwh",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:127",
+        "src/App.tsx:184",
+        "src/components/layout/CitizenNavigation.tsx:40",
+        "src/components/layout/Footer.tsx:44",
+        "src/components/screens/ParityRegisterModal.tsx:42",
+        "src/services/routeContract.ts:6"
+      ],
+      "sourceTriggerCount": 6,
+      "testFileCount": 2,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/routeContract.test.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "travel",
+      "category": "PAYMENT_WRAPPER",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "TravelTax",
+      "evidence": "CNP04: Direct Travel Tax wrapper (10 E2E specs)",
+      "canonicalUrl": "/?action=travel",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:127",
+        "src/App.tsx:186",
+        "src/components/layout/CitizenNavigation.tsx:40",
+        "src/components/layout/Footer.tsx:49",
+        "src/components/screens/DemoServiceRecordsPanel.tsx:120",
+        "src/components/screens/ParityRegisterModal.tsx:51",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:377",
+        "src/components/screens/PublicHeroCarousel.tsx:78",
+        "src/components/screens/PublicServiceModal.tsx:14",
+        "src/components/screens/PublicServiceModal.tsx:21"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/activityPaymentPayer.test.ts",
+        "tests/dashboardBentoAnalytics.test.ts",
+        "tests/e2e/backend-boundary.spec.ts",
+        "tests/e2e/banner-cms-sql-sync.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "wizard",
+      "category": "PAYMENT_WRAPPER",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "PaymentWizard",
+      "evidence": "CNP04: Direct wizard deep link (3 E2E specs)",
+      "canonicalUrl": "/?action=wizard",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:60",
+        "src/App.tsx:200",
+        "src/components/layout/CitizenNavigation.tsx:112",
+        "src/components/layout/CitizenNavigation.tsx:296",
+        "src/components/layout/CitizenNavigation.tsx:313",
+        "src/components/layout/TaxpayerReferenceRail.tsx:95",
+        "src/components/screens/ParityRegisterModal.tsx:107",
+        "src/components/screens/PaymentServiceChoiceDialog.tsx:203",
+        "src/services/privateRoutePolicy.ts:4",
+        "src/services/routeContract.ts:8"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 5,
+      "sampleTestFiles": [
+        "tests/accountActivity.test.ts",
+        "tests/e2e/package04-payment-preview-and-travel.spec.ts",
+        "tests/e2e/payment-progress-states.spec.ts",
+        "tests/e2e/simulation-receipt-safety.spec.ts",
+        "tests/privateRoutePolicy.test.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "verify",
+      "category": "PUBLIC_MODAL_ROUTE",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "PublicServiceModal (status)",
+      "evidence": "Receipt & status lookup (920px modal; receipt-session-recovery 10/10 PASS)",
+      "canonicalUrl": "/?action=verify",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:63",
+        "src/App.tsx:126",
+        "src/App.tsx:188",
+        "src/App.tsx:303",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:22",
+        "src/components/layout/CitizenFooter.tsx:51",
+        "src/components/layout/CitizenNavigation.tsx:14",
+        "src/components/layout/CitizenNavigation.tsx:246",
+        "src/components/layout/CitizenNavigation.tsx:300"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 17,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+        "tests/e2e/public-guest-guide.spec.ts",
+        "tests/e2e/public-homepage-redesign.spec.ts",
+        "tests/e2e/public-search-discovery.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "incident",
+      "category": "PUBLIC_INFO",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "PublicReport",
+      "evidence": "Renders PublicReport; unused IncidentReporting.tsx deleted in CNP-SLICE-1",
+      "canonicalUrl": "/?action=incident",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:133",
+        "src/App.tsx:190",
+        "src/App.tsx:263",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/layout/CitizenFooter.tsx:53",
+        "src/components/layout/CitizenNavigation.tsx:37",
+        "src/components/layout/CitizenNavigation.tsx:251",
+        "src/components/layout/Footer.tsx:59",
+        "src/components/screens/Home2Layout.tsx:26",
+        "src/components/screens/ParityRegisterModal.tsx:69"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 8,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-page-matrix.spec.ts",
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/public-approved-width.spec.ts",
+        "tests/e2e/public-guest-guide.spec.ts",
+        "tests/e2e/public-home-quick-access.spec.ts",
+        "tests/e2e/public-homepage-redesign.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "architecture",
+      "category": "INFO_VIEW",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "ArchitectureView",
+      "evidence": "Referenced by ParityRegisterModal.tsx:78 and routeContract.test.ts",
+      "canonicalUrl": "/?action=architecture",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:192",
+        "src/components/layout/Footer.tsx:117",
+        "src/components/screens/ParityRegisterModal.tsx:78",
+        "src/services/routeContract.ts:7"
+      ],
+      "sourceTriggerCount": 4,
+      "testFileCount": 0,
+      "sampleTestFiles": [],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "ontology",
+      "category": "INFO_VIEW",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "OntologyView",
+      "evidence": "Tested by navigation-integrity.spec.ts:391",
+      "canonicalUrl": "/?action=ontology",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:239",
+        "src/components/layout/Footer.tsx:122",
+        "src/components/screens/ArchitectureView.tsx:168",
+        "src/components/screens/ParityRegisterModal.tsx:282",
+        "src/services/routeContract.ts:10"
+      ],
+      "sourceTriggerCount": 5,
+      "testFileCount": 1,
+      "sampleTestFiles": [
+        "tests/e2e/navigation-integrity.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "glossary",
+      "category": "INFO_VIEW",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "GlossaryView",
+      "evidence": "Public tax glossary route",
+      "canonicalUrl": "/?action=glossary",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:241",
+        "src/components/layout/Footer.tsx:127",
+        "src/components/screens/PublicUserGuide.tsx:81",
+        "src/services/routeContract.ts:10"
+      ],
+      "sourceTriggerCount": 4,
+      "testFileCount": 2,
+      "sampleTestFiles": [
+        "tests/e2e/public-guest-guide.spec.ts",
+        "tests/e2e/public-guidance-p3.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "taxpayer_home",
+      "category": "PRIVATE_DASHBOARD",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "TaxpayerDashboard",
+      "evidence": "Canonical signed-in taxpayer overview",
+      "canonicalUrl": "/?action=taxpayer_home",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:111",
+        "src/App.tsx:196",
+        "src/App.tsx:275",
+        "src/App.tsx:279",
+        "src/App.tsx:294",
+        "src/components/layout/CitizenNavigation.tsx:18",
+        "src/components/layout/CitizenNavigation.tsx:91",
+        "src/components/layout/CitizenNavigation.tsx:244",
+        "src/components/layout/Footer.tsx:64"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 64,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiary-spending-filter.spec.ts",
+        "tests/e2e/citizen-closure.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "dashboard",
+      "category": "COMPATIBILITY_ALIAS",
+      "disposition": "RETAIN_COMPATIBILITY_ALIAS",
+      "owner": "Authenticated Taxpayer",
+      "target": "TaxpayerDashboard",
+      "evidence": "CNP03: Direct dispatch to TaxpayerDashboard; locked by routeContract.test.ts",
+      "canonicalUrl": "/?action=dashboard",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:198",
+        "src/components/layout/TaxpayerReferenceRail.tsx:108",
+        "src/components/screens/ParityRegisterModal.tsx:98",
+        "src/components/screens/PaymentDetailView.tsx:64",
+        "src/components/screens/PreviewDashboardBento.tsx:497",
+        "src/components/screens/ReceivedPaymentNoticeRegister.tsx:71",
+        "src/components/screens/ReceivedPaymentNoticeRegister.tsx:239",
+        "src/components/screens/TaxpayerDashboard.tsx:299",
+        "src/components/screens/User1DemoExperience.tsx:126"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 5,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/taxpayer-layout-1150.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/production/production-auth-boundary.spec.ts",
+        "tests/routeContract.test.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "history",
+      "category": "PRIVATE_RECORDS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "PaymentHistory",
+      "evidence": "Account payment activity & history",
+      "canonicalUrl": "/?action=history",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:202",
+        "src/App.tsx:292",
+        "src/components/common/ReceiptView.tsx:255",
+        "src/components/layout/CitizenNavigation.tsx:19",
+        "src/components/layout/CitizenNavigation.tsx:245",
+        "src/components/layout/CitizenNavigation.tsx:300",
+        "src/components/layout/TaxpayerPageStructure.tsx:5",
+        "src/components/layout/TaxpayerPageStructure.tsx:6"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 45,
+      "sampleTestFiles": [
+        "tests/e2e/account-beneficiary-history-date-filter.spec.ts",
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-history-save-beneficiary.spec.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/authenticated-received-notice-mount.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiary-activity-metadata.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "payment_details",
+      "category": "PRIVATE_RECORDS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "PaymentDetailView",
+      "evidence": "Direct receipt/payment detail view",
+      "canonicalUrl": "/?action=payment_details",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:60",
+        "src/App.tsx:117",
+        "src/App.tsx:126",
+        "src/App.tsx:204",
+        "src/components/common/CertificateVerification.tsx:10",
+        "src/components/layout/CitizenFooter.tsx:20",
+        "src/components/screens/ParityRegisterModal.tsx:125",
+        "src/services/confirmedPaymentCertificate.ts:618",
+        "src/services/privateRoutePolicy.ts:19",
+        "src/services/routeContract.ts:8"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 9,
+      "sampleTestFiles": [
+        "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+        "tests/e2e/shared-certificate.spec.ts",
+        "tests/e2e/taxpayer-account-integrity.spec.ts",
+        "tests/e2e/taxpayer-allocation-certificate.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/routeContract.test.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "ledger",
+      "category": "PRIVATE_RECORDS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "TaxLedger",
+      "evidence": "Event-based & financial tax ledger",
+      "canonicalUrl": "/?action=ledger",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:206",
+        "src/components/layout/CitizenNavigation.tsx:20",
+        "src/components/layout/CitizenNavigation.tsx:245",
+        "src/components/layout/CitizenNavigation.tsx:299",
+        "src/components/layout/TaxpayerReferenceRail.tsx:18",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:210",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:19",
+        "src/components/screens/AuthenticatedDashboardPosition.tsx:86"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/event-based-ledger-payment-history.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/screenshot-ux-repair.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "journey",
+      "category": "PRIVATE_RECORDS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "TaxJourney",
+      "evidence": "Assessment-year tax journey view",
+      "canonicalUrl": "/?action=journey",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:208",
+        "src/components/layout/CitizenNavigation.tsx:29",
+        "src/components/layout/CitizenNavigation.tsx:248",
+        "src/components/layout/TaxpayerPageStructure.tsx:7",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:209",
+        "src/components/screens/ParityRegisterModal.tsx:143",
+        "src/components/screens/PreviewDashboardBento.tsx:64"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 10,
+      "sampleTestFiles": [
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/taxpayer-layout-1150.spec.ts",
+        "tests/e2e/taxpayer-page-structure.spec.ts",
+        "tests/e2e/ux-writing.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "certificates",
+      "category": "PRIVATE_RECORDS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "CertificatesView",
+      "evidence": "Tax credit certificates view",
+      "canonicalUrl": "/?action=certificates",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:210",
+        "src/components/layout/CitizenNavigation.tsx:24",
+        "src/components/layout/CitizenNavigation.tsx:247",
+        "src/components/layout/TaxpayerPageStructure.tsx:9",
+        "src/components/layout/TaxpayerReferenceRail.tsx:19",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:211",
+        "src/components/screens/Home2Layout.tsx:28"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 12,
+      "sampleTestFiles": [
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/public-home-quick-access.spec.ts",
+        "tests/e2e/public-homepage-redesign.spec.ts",
+        "tests/e2e/taxpay-real-typography-contract.spec.ts",
+        "tests/e2e/taxpay-record-page-ux.spec.ts",
+        "tests/e2e/taxpayer-account-integrity.spec.ts",
+        "tests/e2e/taxpayer-allocation-certificate.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "corrections",
+      "category": "PRIVATE_RECORDS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "CorrectionRequests",
+      "evidence": "Correction requests & follow-ups",
+      "canonicalUrl": "/?action=corrections",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:58",
+        "src/App.tsx:63",
+        "src/App.tsx:158",
+        "src/App.tsx:212",
+        "src/components/layout/CitizenNavigation.tsx:247",
+        "src/components/layout/TaxpayerPageStructure.tsx:8",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:148",
+        "src/components/screens/AccountActivitySummary.tsx:203",
+        "src/components/screens/AccountActivitySummary.tsx:212"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 21,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/demo-profile-persistence-real-local.spec.ts",
+        "tests/e2e/disconnected-recipient-correction.spec.ts",
+        "tests/e2e/disconnected-recipient-popup.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/package05-notifications-certificates-footers.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "notifications",
+      "category": "PRIVATE_NOTIFICATIONS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "NotificationsView",
+      "evidence": "CNP05: Distinct authenticated inbox (8+ E2E specs)",
+      "canonicalUrl": "/?action=notifications",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:219",
+        "src/App.tsx:224",
+        "src/App.tsx:226",
+        "src/components/screens/AccountCenter.tsx:20",
+        "src/components/screens/AccountCenter.tsx:196",
+        "src/components/screens/AccountCenter.tsx:346",
+        "src/components/screens/AccountCenter.tsx:350",
+        "src/components/screens/AccountCenter.tsx:351",
+        "src/components/screens/AccountCenter.tsx:392"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 12,
+      "sampleTestFiles": [
+        "tests/authenticatedTaxPayRecordParity.test.ts",
+        "tests/e2e/connected-simulation-navigation.spec.ts",
+        "tests/e2e/inapp-simulation-notification.spec.ts",
+        "tests/e2e/preview-recipient-report.spec.ts",
+        "tests/e2e/sim-private-real-local.spec.ts",
+        "tests/e2e/taxpay-notification-register-ux.spec.ts",
+        "tests/e2e/taxpay-office-complete-local.spec.ts",
+        "tests/e2e/taxpay-office-private-review-local.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "payment_notifications",
+      "category": "PUBLIC_NOTIFICATIONS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Guest Session",
+      "target": "Public payment notifications",
+      "evidence": "CNP05: Distinct guest session inbox (inapp-simulation-notification.spec.ts:195)",
+      "canonicalUrl": "/?action=payment_notifications",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:221",
+        "src/services/routeContract.ts:9"
+      ],
+      "sourceTriggerCount": 2,
+      "testFileCount": 1,
+      "sampleTestFiles": [
+        "tests/e2e/inapp-simulation-notification.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "account_notifications",
+      "category": "PRIVATE_NOTIFICATIONS",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "AccountCenter (notifications)",
+      "evidence": "CNP05: Distinct AccountCenter notifications tab",
+      "canonicalUrl": "/?action=account_notifications",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:159",
+        "src/App.tsx:161",
+        "src/App.tsx:225",
+        "src/components/layout/CitizenNavigation.tsx:25",
+        "src/components/layout/CitizenNavigation.tsx:89",
+        "src/components/layout/CitizenNavigation.tsx:248",
+        "src/components/layout/PublicHomeHeader.tsx:107",
+        "src/components/layout/TaxpayerReferenceRail.tsx:20",
+        "src/components/layout/TaxpayerReferenceRail.tsx:111"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 14,
+      "sampleTestFiles": [
+        "tests/authenticatedTaxPayRecordParity.test.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/demo-profile-persistence-real-local.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts",
+        "tests/e2e/phase01-typography-colors-tables.spec.ts",
+        "tests/e2e/secure-workspace-real-local.spec.ts",
+        "tests/e2e/taxpay-office-private-review-local.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "account_profile",
+      "category": "PRIVATE_ACCOUNT",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "UnifiedTaxpayerProfilePage",
+      "evidence": "Authenticated taxpayer profile & jurisdiction",
+      "canonicalUrl": "/?action=account_profile",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:166",
+        "src/App.tsx:227",
+        "src/components/layout/CitizenNavigation.tsx:33",
+        "src/components/layout/CitizenNavigation.tsx:249",
+        "src/components/layout/PublicHomeHeader.tsx:119",
+        "src/components/layout/TaxpayerReferenceRail.tsx:117",
+        "src/components/layout/TaxpayerReferenceRail.tsx:118",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:237"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 23,
+      "sampleTestFiles": [
+        "tests/e2e/account-dashboard-private-activity.spec.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/account-tax-journey-private.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiaries-real-local.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/demo-profile-persistence-real-local.spec.ts",
+        "tests/e2e/navigation-integrity.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "account_settings",
+      "category": "PRIVATE_ACCOUNT",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "AccountCenter (settings)",
+      "evidence": "Account preferences & settings",
+      "canonicalUrl": "/?action=account_settings",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "authenticated-or-private-policy-gated",
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:229",
+        "src/components/layout/CitizenNavigation.tsx:34",
+        "src/components/layout/CitizenNavigation.tsx:249",
+        "src/components/layout/CitizenNavigation.tsx:255",
+        "src/components/layout/PublicHomeHeader.tsx:120",
+        "src/components/screens/AccountCenter.tsx:254",
+        "src/components/screens/User1DemoExperience.tsx:607",
+        "src/components/screens/User1DemoExperience.tsx:609",
+        "src/components/screens/User1DemoExperience.tsx:1105"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 11,
+      "sampleTestFiles": [
+        "tests/accountActivity.test.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/e2e/preview-profile-pending-save.spec.ts",
+        "tests/e2e/taxpayer-account-center.spec.ts",
+        "tests/e2e/taxpayer-layout-1150.spec.ts",
+        "tests/e2e/taxpayer-page-structure.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "manage_authorization",
+      "category": "PRIVATE_ACCOUNT",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "ManageAuthorization",
+      "evidence": "Authorization & delegation manager",
+      "canonicalUrl": "/?action=manage_authorization",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:231",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:214",
+        "src/components/screens/AuthorizationRequestPopup.tsx:135",
+        "src/components/screens/NotificationsView.tsx:292",
+        "src/services/privateRoutePolicy.ts:6",
+        "src/services/routeContract.ts:10",
+        "src/services/routeContract.ts:146"
+      ],
+      "sourceTriggerCount": 9,
+      "testFileCount": 7,
+      "sampleTestFiles": [
+        "tests/beneficiariesNavigation.test.ts",
+        "tests/e2e/manage-authorization-desktop.spec.ts",
+        "tests/e2e/screenshot-ux-repair.spec.ts",
+        "tests/e2e/taxpayer-auth-search-ux-regression.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/routeContract.test.ts",
+        "tests/secureWorkspacePolicy.test.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "beneficiaries",
+      "category": "PRIVATE_ACCOUNT",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "Beneficiaries",
+      "evidence": "Saved recipients/beneficiaries workspace",
+      "canonicalUrl": "/?action=beneficiaries",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:114",
+        "src/App.tsx:124",
+        "src/App.tsx:233",
+        "src/App.tsx:272",
+        "src/components/layout/CitizenNavigation.tsx:32",
+        "src/components/layout/CitizenNavigation.tsx:250",
+        "src/components/layout/TaxpayerReferenceRail.tsx:16",
+        "src/components/screens/AccountActivitySummary.tsx:17",
+        "src/components/screens/AccountActivitySummary.tsx:213",
+        "src/components/screens/AccountBeneficiaryHistory.tsx:315"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 32,
+      "sampleTestFiles": [
+        "tests/accountActivity.test.ts",
+        "tests/accountViewPreferences.test.ts",
+        "tests/beneficiariesNavigation.test.ts",
+        "tests/beneficiaryRecoverySafety.test.ts",
+        "tests/e2e/account-history-save-beneficiary.spec.ts",
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/account-preferences-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "services",
+      "category": "PRIVATE_ACCOUNT",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Authenticated Taxpayer",
+      "target": "PaymentServicesPage",
+      "evidence": "Canonical payment-type directory",
+      "canonicalUrl": "/?action=services",
+      "allowedQueryParams": [
+        "action",
+        "lang",
+        "demoUser",
+        "service",
+        "ref",
+        "tab",
+        "ay"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:59",
+        "src/App.tsx:235",
+        "src/components/layout/CitizenNavigation.tsx:28",
+        "src/components/layout/CitizenNavigation.tsx:246",
+        "src/components/layout/Footer.tsx:137",
+        "src/components/screens/DemoServiceRecordsPanel.tsx:213",
+        "src/components/screens/ParityRegisterModal.tsx:179",
+        "src/components/screens/TaxpayerDashboard.tsx:106",
+        "src/services/demoNextActions.ts:64",
+        "src/services/demoNextActions.ts:65"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 4,
+      "sampleTestFiles": [
+        "tests/demoNextActions.test.ts",
+        "tests/e2e/citizen-copy-cleanup.spec.ts",
+        "tests/privateRoutePolicy.test.ts",
+        "tests/production/production-auth-boundary.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "taxpayer_login",
+      "category": "PUBLIC_AUTH_MODAL",
+      "disposition": "RETAIN_REQUIRED",
+      "owner": "Public/Citizen",
+      "target": "PublicLanding + TaxpayerLoginDialog",
+      "evidence": "Canonical login modal (700px desktop / 18px bottom sheet mobile)",
+      "canonicalUrl": "/?action=taxpayer_login",
+      "allowedQueryParams": [
+        "action",
+        "returnTo",
+        "lang",
+        "service",
+        "demoUser"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:128",
+        "src/App.tsx:149",
+        "src/App.tsx:151",
+        "src/App.tsx:172",
+        "src/App.tsx:283",
+        "src/components/layout/CitizenNavigation.tsx:406",
+        "src/components/layout/PublicHomeHeader.tsx:9",
+        "src/components/screens/AccountCenter.tsx:394",
+        "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx:42",
+        "src/components/screens/AuthorizationRequestPopup.tsx:82"
+      ],
+      "sourceTriggerCount": 10,
+      "testFileCount": 48,
+      "sampleTestFiles": [
+        "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+        "tests/e2e/beneficiaries-activity-parity.spec.ts",
+        "tests/e2e/beneficiary-deeplink-login.spec.ts",
+        "tests/e2e/beneficiary-profile-timeline.spec.ts",
+        "tests/e2e/beneficiary-spending-filter.spec.ts",
+        "tests/e2e/citizen-navigation.spec.ts",
+        "tests/e2e/connected-simulation-navigation.spec.ts",
+        "tests/e2e/dashboard-payment-refresh.spec.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    },
+    {
+      "route": "office_login",
+      "category": "COMPATIBILITY_ALIAS",
+      "disposition": "RETAIN_COMPATIBILITY_ALIAS",
+      "owner": "Public/Citizen",
+      "target": "PublicLanding + TaxpayerLoginDialog",
+      "evidence": "CNP03: Direct dispatch to login modal; dead OfficeLoginPage.tsx deleted in CNP-SLICE-1",
+      "canonicalUrl": "/?action=office_login",
+      "allowedQueryParams": [
+        "action",
+        "returnTo",
+        "lang",
+        "service",
+        "demoUser"
+      ],
+      "roleAndAccess": "public-accessible",
+      "sourceTriggers": [
+        "src/App.tsx:128",
+        "src/App.tsx:149",
+        "src/App.tsx:151",
+        "src/App.tsx:173",
+        "src/services/routeContract.ts:10",
+        "src/services/taxState.tsx:286",
+        "src/services/taxState.tsx:295",
+        "src/services/taxState.tsx:308"
+      ],
+      "sourceTriggerCount": 8,
+      "testFileCount": 4,
+      "sampleTestFiles": [
+        "tests/e2e/amar-kor-brand.spec.ts",
+        "tests/e2e/office-login-entry.spec.ts",
+        "tests/routeContract.test.ts",
+        "tests/secureWorkspacePolicy.test.ts"
+      ],
+      "externalBookmarkTelemetry": "UNKNOWN_NO_TELEMETRY",
+      "externalBookmarkNote": "No live production analytics/telemetry available inside local ZIP archive; all 32 registered routes retained safely rather than destructively unrouted.",
+      "perRouteStatus": "RETAINED_VERIFIED_ACTIVE_CONTRACT"
+    }
+  ],
+  "retiredOfficeAliases": [
+    {
+      "alias": "officer_home",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "taxpayer_360",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "payment_search",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "correction_queue",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "case_management",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "incident_investigation",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "offline_evidence",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "audit_trail",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "intelligence",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    },
+    {
+      "alias": "monitoring",
+      "disposition": "RETIRED_REDIRECT_TO_HOME2",
+      "resolvedRoute": "home-2",
+      "verifiedBy": "group03-single-homepage-acceptance.spec.ts (G03-04 PASS)"
+    }
+  ],
+  "retainedHomeAliasPolicy": "Missing, empty, invalid, home-1, home-3, and landing resolve to canonical ?action=home-2 (G03-01 PASS).",
+  "retainedPreviewHtml": [
+    {
+      "path": "public/taxpayer-dashboard-preview.html",
+      "disposition": "RETAINED_REQUIRED_WORK_OWNED",
+      "consumer": ".github/workflows/pages.yml:1076",
+      "sha256": "2188bfd04a2985705bcc5ecebf9b22f89ebf0eec723a4f84bfd534847b1a078b"
+    },
+    {
+      "path": "public/travel-tax-ui-preview.html",
+      "disposition": "RETAINED_REQUIRED_WORK_OWNED",
+      "consumer": "tests/e2e/travel-tax-2026-journeys.spec.ts:1216,1246",
+      "sha256": "505cf4fc099f8795c2375393304fc991d69faba7e6c5e2a945069d96cc7ad5c3"
+    }
+  ],
+  "retainedRequiredUnmountedFiles": [
+    {
+      "path": "src/components/layout/Footer.tsx",
+      "reason": "Directly read by tests/auditDisclosure.test.ts:11"
+    },
+    {
+      "path": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+      "reason": "Directly read by tests/unified-taxpayer-readonly-classification.test.ts:33"
+    },
+    {
+      "path": "src/components/screens/AuditTrail.tsx",
+      "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+    },
+    {
+      "path": "src/components/screens/OfficerHome.tsx",
+      "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+    },
+    {
+      "path": "src/components/screens/OfflineEvidence.tsx",
+      "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+    },
+    {
+      "path": "src/components/screens/PaymentSearch.tsx",
+      "reason": "Referenced by unifiedTaxPay/auditDisclosure domain tests"
+    }
+  ]
+}

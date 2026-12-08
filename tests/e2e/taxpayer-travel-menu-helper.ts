@@ -26,7 +26,7 @@ export async function openTaxpayerPayTax(page:Page):Promise<void>{
     await rail.getByRole('button',{name:'Pay Tax menu'}).click();
     await rail.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   }else{
-    await page.getByRole('button',{name:'Pay tax'}).click();
+    await page.getByRole('button',{name:'Pay — select payment type'}).click();
     await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   }
 }

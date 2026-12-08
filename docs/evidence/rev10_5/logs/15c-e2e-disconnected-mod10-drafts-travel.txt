@@ -1,0 +1,22 @@
+
+Running 15 tests using 1 worker
+
+  -   1 [desktop-1280] › tests/e2e/payment-draft-footer-layout.spec.ts:7:3 › signed-in payment footer keeps Save Draft left and Continue right without Drafts at 320px
+  -   2 [desktop-1280] › tests/e2e/payment-draft-footer-layout.spec.ts:7:3 › signed-in payment footer keeps Save Draft left and Continue right without Drafts at 375px
+PAYMENT_FOOTER_GEOMETRY {"width":1280,"left":{"x":83,"y":714,"width":123,"height":46},"right":{"x":883,"y":714,"width":314,"height":46},"bar":{"x":61,"y":700.5,"width":1158,"height":72}}
+  ✓   3 [desktop-1280] › tests/e2e/payment-draft-footer-layout.spec.ts:7:3 › signed-in payment footer keeps Save Draft left and Continue right without Drafts at 1280px (9.7s)
+  ✓   4 [desktop-1280] › tests/e2e/payment-draft-footer-layout.spec.ts:75:1 › Pay Tax header reserves the Back column without overlapping the title in EN/BN (7.5s)
+  ✓   5 [desktop-1280] › tests/e2e/payment-draft-footer-layout.spec.ts:135:1 › draft-eligible account payment protects backdrop, Escape and X at every payment breakpoint (9.3s)
+  ✓   6 [desktop-1280] › tests/e2e/payment-draft-footer-layout.spec.ts:218:1 › signed-out guest payment uses the one reusable X-discard confirmation (6.1s)
+  ✓   7 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:4:1 › account sign-in preserves tax and payer selections and resumes payment Step 1 (7.2s)
+  ✓   8 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:42:1 › guest payment bypasses login and continues to the standard four steps (5.1s)
+  ✓   9 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:56:1 › payment account login preserves payer and access on Back, errors and close (6.5s)
+  ✓  10 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:92:1 › progressive tax and access decisions stay on the same modal and require all choices (4.9s)
+  -  11 [desktop-1280] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:48:2 › public hero and taxpayer Travel Tax share modal + approved draft footer at 320px
+  -  12 [desktop-1280] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:48:2 › public hero and taxpayer Travel Tax share modal + approved draft footer at 375px
+  ✓  13 [desktop-1280] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:48:2 › public hero and taxpayer Travel Tax share modal + approved draft footer at 1280px (11.2s)
+  -  14 [desktop-1280] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:79:1 › Bengali Travel Tax retains identical stage heading and single primary footer action
+  ✓  15 [desktop-1280] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:91:1 › Travel Tax passport lookup is full-width on tablet and phone without changing desktop pairing (6.8s)
+
+  5 skipped
+  10 passed (1.3m)
