@@ -4,7 +4,7 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
   await page.goto('/?action=landing');
   const home2=page.getByTestId('home2-root');
   await expect(home2).toBeVisible();
-  await home2.getByRole('banner').getByRole('button',{name:'Login',exact:true}).click();
+  await home2.getByRole('banner').getByRole('button',{name:'Log in',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveClass(/taxpay-modal/);
@@ -121,7 +121,7 @@ test('all ten matching ID/password pairs open their own taxpayer dashboard and p
     await expect(profile.locator('[data-profile-field]')).toHaveCount(24);
     // The same template, not an obsolete generic badge, belongs to all users.
     if(id!==1) await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
-    await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
+    await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Log out'}).click();
     await expect(page.getByTestId('home2-root')).toBeVisible();
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   }
@@ -141,7 +141,7 @@ test('refresh keeps selected preview identity without turning URL into authentic
   await page.reload();
   await expect(page.getByRole('heading',{name:'Your tax overview',exact:true})).toBeVisible();
   await expect(page).not.toHaveURL(/demoUser=/);
-  await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
+  await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Log out'}).click();
   await page.goto('/?action=account_profile');
   if(process.env.WS06_COMPILED_DEMO==='true'){
     // Production explicitly denies private deep links after logout; the

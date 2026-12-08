@@ -94,7 +94,7 @@ async function openSignedInUnifiedOtherTax(
   await expect(login).toHaveCount(0);
 
   await page.goto(`/?action=taxpayer_home&lang=${language}`);
-  const pay = page.getByRole('button', { name: bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type' });
+  const pay = page.getByRole('button', { name: bn ? 'কর পরিশোধ' : 'Pay tax' });
   const viewport = page.viewportSize();
   if (viewport && viewport.width > 900 && !(await pay.isVisible())) {
     await page.setViewportSize({ width: 900, height: viewport.height });

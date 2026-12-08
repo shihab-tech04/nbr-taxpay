@@ -14,7 +14,7 @@ export const SECURE_WORKSPACE_COPY = {
     emailPlaceholder: 'you@example.com',
     sendSignInLink: 'Email login link',
     signedInTitle: 'Logged-in application user',
-    signOut: 'Logout',
+    signOut: 'Log out',
     draftHeading: 'Save a private planning draft',
     editingDraftNotice: 'Editing a saved draft.',
     draftStorageNotice: 'Only you can view your saved drafts.',

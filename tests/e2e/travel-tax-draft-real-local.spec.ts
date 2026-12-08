@@ -149,7 +149,7 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     // User ID sign-out/sign-in cycle, not only after a refresh in one session.
     await owner.setViewportSize({ width: 1600, height: 900 });
     const signOut = owner.locator('.taxpayer-reference-rail-bottom')
-      .getByRole('button', { name: 'Logout', exact: true });
+      .getByRole('button', { name: 'Log out', exact: true });
     await expect(signOut).toBeVisible();
     await signOut.click();
     await signIn(owner, 'user27');

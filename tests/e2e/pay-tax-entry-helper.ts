@@ -26,7 +26,7 @@ export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
     await expect(dialog).toBeVisible();
     return dialog;
   }
-  const payAction = page.getByRole('button', { name: /^(Pay — select payment type|কর পরিশোধের ধরন নির্বাচন)$/ });
+  const payAction = page.getByRole('button', { name: /^(Pay tax|কর পরিশোধ|Pay — select payment type|কর পরিশোধের ধরন নির্বাচন)$/ });
   const originalViewport = page.viewportSize();
   const restoreDesktopViewport = originalViewport !== null && originalViewport.width > 900;
   // The persistent guest Pay action is a mobile control. Open it at its real

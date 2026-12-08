@@ -370,7 +370,7 @@ for(const language of ['en','bn'] as const){
       // Sign out through the existing account screen, then re-enter the same owner
       // session while keeping the opaque guest session that was claimed above.
       await page.goto('/?action=account_profile&lang='+language);
-      const signOut=page.locator('#main-content').getByRole('button',{name:language==='bn'?/লগআউট/:/Logout/});
+      const signOut=page.locator('#main-content').getByRole('button',{name:language==='bn'?'লগআউট':'Log out',exact:true});
       await expect(signOut).toBeVisible();
       await signOut.click();
       await expect(page).toHaveURL(/(?:[?&]action=home-2|\/$)/);

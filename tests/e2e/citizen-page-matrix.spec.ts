@@ -6,7 +6,7 @@ const publicRoutes=['landing','guest','guestwh','travel','verify','incident','gu
 const privateRoutes={
   taxpayer_home: {kind:'home',button:''},
   dashboard: {kind:'home',button:''},
-  wizard: {kind:'pay',button:'Pay — select payment type'},
+  wizard: {kind:'pay',button:'Pay tax'},
   history: {kind:'button',button:'Open transaction history'},
   ledger: {kind:'button',button:'Check tax ledger'},
   journey: {kind:'button',button:'Full payment journey'},
