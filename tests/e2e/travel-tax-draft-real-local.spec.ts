@@ -171,11 +171,14 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     // Use the existing desktop language control at its supported 1600px rail breakpoint,
     // then recover the same owner-scoped SQL draft in Bengali on a phone-sized viewport.
     await owner.setViewportSize({ width: 1600, height: 900 });
-    // The rail's accessible name changes with the selected language. Keep the test locator structural
-    // so it still points to the same approved control after the interface changes to Bengali.
+    // Resolve the actual bilingual control by accessible name, not its old
+    // ordinal position (Profile settings now occupies that position).
     const desktopRail = owner.locator('.taxpayer-reference-rail');
     await expect(desktopRail).toHaveAttribute('aria-label', 'Taxpayer desktop navigation');
-    const languageSwitcher = desktopRail.locator('.taxpayer-reference-rail-bottom').getByRole('button').nth(1);
+    const accountFooter = desktopRail.locator('.taxpayer-reference-rail-bottom');
+    await expect(accountFooter.getByRole('button',{name:'Profile settings',exact:true})).toBeVisible();
+    const languageSwitcher = accountFooter.getByRole('button',{name:/^(?:Language|ভাষা)\s*(?:বাংলা|English)$/});
+    await expect(languageSwitcher).toHaveCount(1);
     await expect(languageSwitcher).toContainText('Language');
     await languageSwitcher.click();
     await expect(desktopRail).toHaveAttribute('aria-label', 'করদাতা ডেস্কটপ নেভিগেশন');
