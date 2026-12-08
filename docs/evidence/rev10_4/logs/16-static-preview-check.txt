@@ -1,0 +1,19 @@
+# COMMAND: vite preview dist/ on 127.0.0.1:4175
+# TIMESTAMP_UTC: 2026-12-06T19:44:17Z
+# NODE: v22.23.5
+GET / -> HTTP 200
+GET /?action=home-2 -> HTTP 200
+GET /?action=user_guide -> HTTP 200
+GET /?action=guidance -> HTTP 200
+GET /?action=office_login -> HTTP 200
+GET /?action=taxpayer_login -> HTTP 200
+GET /?action=verify -> HTTP 200
+GET /?action=travel -> HTTP 200
+GET /?action=guest -> HTTP 200
+GET /?action=taxpayer_home&demoUser=user1 -> HTTP 200
+GET /taxpayer-dashboard-preview.html -> HTTP 200
+GET /travel-tax-ui-preview.html -> HTTP 200
+dist/assets/aistudio: ABSENT (OK)
+PUBLIC_PROMPT_TXT_COUNT=0
+DIST_PROMPT_TXT_COUNT=0
+--- EXIT_CODE: 0 ---

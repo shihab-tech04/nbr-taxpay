@@ -175,7 +175,7 @@ test('verified profile shows owner-scoped activity, linked scenario allocations 
   await expect(phase.getByText('Already covered').first()).toBeVisible();
   await expect(phase.getByText('Still remaining').first()).toBeVisible();
   await expect(phase.getByRole('button',{name:'Check tax ledger'})).toBeVisible();
-  for (const heading of ['Quick actions','How your tax is covered','By tax year','Already covered','Tax summary for this year']) {
+  for (const heading of ['Quick actions','How your tax is covered','By assessment year','Already covered','Tax summary for this year']) {
     await expect(phase.getByRole('heading',{name:heading})).toBeVisible();
   }
   await expect(phase.getByRole('heading',{name:'Monthly activity'})).toHaveCount(0);

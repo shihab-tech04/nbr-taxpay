@@ -132,15 +132,15 @@ export const AuthenticatedDashboardPosition: React.FC<{
     <section className={panel} aria-label={tr('Tax summary by year','করবর্ষ অনুযায়ী করের সারসংক্ষেপ')}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-taxpay-text">{tr('By tax year','করবর্ষ অনুযায়ী')}</h2>
+          <h2 className="text-base font-semibold text-taxpay-text">{tr('By assessment year','করবর্ষ অনুযায়ী')}</h2>
           <p className="mt-1 text-sm text-taxpay-muted">{tr('Select a year to update the summary and recent activity. Unverified amounts remain blank.','করবর্ষ নির্বাচন করলে সারসংক্ষেপ ও সাম্প্রতিক কার্যক্রম হালনাগাদ হবে। যাচাই হয়নি এমন পরিমাণ ফাঁকা থাকবে।')}</p>
         </div>
         <span className="text-sm text-taxpay-muted">{exampleMode?tr('Example figures only','শুধু উদাহরণের পরিমাণ'):tr('Tax balances not verified yet','কর ব্যালেন্স এখনও যাচাই হয়নি')}</span>
       </div>
-      <div className="taxpay-table-viewport mt-3" role="region" aria-label={tr('Tax-year table scroll area','করবর্ষের তালিকা স্ক্রল')} tabIndex={0}>
+      <div className="taxpay-table-viewport mt-3" role="region" aria-label={tr('Assessment-year table scroll area','করবর্ষের তালিকা স্ক্রল')} tabIndex={0}>
         <TaxPayUnifiedTable className="taxpay-unified-table min-w-[660px] w-full text-left text-sm">
           <thead><tr>
-            {[tr('Tax year','করবর্ষ'),tr('Total tax','মোট আয়কর'),tr('Deducted / paid early','উৎসে কাটা বা অগ্রিম কর'),tr('Direct tax paid','সরাসরি পরিশোধিত কর'),tr('Still remaining','এখনও বাকি কর')].map((heading,index)=>
+            {[tr('Assessment year','করবর্ষ'),tr('Total tax','মোট আয়কর'),tr('Deducted / paid early','উৎসে কাটা বা অগ্রিম কর'),tr('Direct tax paid','সরাসরি পরিশোধিত কর'),tr('Still remaining','এখনও বাকি কর')].map((heading,index)=>
               <th key={heading} scope="col" className={'px-3 py-3 '+(index?'text-right':'')}>{heading}</th>)}
           </tr></thead>
           <tbody>{visibleYears.map(item=><tr key={item} className="border-b border-taxpay-border">

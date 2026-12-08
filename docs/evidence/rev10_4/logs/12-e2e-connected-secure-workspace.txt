@@ -1,0 +1,15 @@
+# COMMAND: PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers VITE_SUPABASE_DISABLED=false VITE_SUPABASE_URL=https://nbr-taxpay-test.invalid VITE_SUPABASE_PUBLISHABLE_KEY=synthetic-public-test-key npm run test:e2e -- --project=desktop-1280 --workers=1 tests/e2e/secure-workspace-draft-resume.spec.ts
+# TIMESTAMP_UTC: 2026-12-06T19:41:23Z
+# NODE: v22.23.5
+--- STDOUT/STDERR ---
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=desktop-1280 --workers=1 tests/e2e/secure-workspace-draft-resume.spec.ts
+
+
+Running 1 test using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/secure-workspace-draft-resume.spec.ts:8:1 › authenticated owner resumes and updates a private draft in Bengali without overflow (2.0s)
+
+  1 passed (3.7s)
+--- EXIT_CODE: 0 ---

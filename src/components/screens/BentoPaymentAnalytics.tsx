@@ -1,9 +1,11 @@
 import React,{useEffect,useState} from 'react';
 import '../../styles/taxpay-dashboard-interactive.css';
-import {ArrowRight} from 'lucide-react';
+import {ArrowRight,RefreshCcw} from 'lucide-react';
 import {
   DASHBOARD_SERVICE_KEYS,DASHBOARD_TAG_KEYS,
   projectDashboardChartRecords,chooseDashboardChartSource,formatDashboardChartMoney,dashboardChartPercentage,
+  resolveDashboardAnalyticsViewState,
+  type DashboardAnalyticsLoadState,
   type DashboardChartRecord,type DashboardChartService,type DashboardChartTag,
   type DashboardChartSource,type DashboardRecipientProfile
 } from './dashboardBentoAnalytics';
@@ -30,15 +32,19 @@ export const BentoPaymentAnalytics:React.FC<{
   year:string;
   ownerTin:string;
   language:'en'|'bn';
+  loadState?:DashboardAnalyticsLoadState;
+  isRefreshing?:boolean;
+  hasReceivedOnly?:boolean;
   sourceLoadError?:boolean;
   allowExamples?:boolean;
   previewOnlyExamples?:boolean;
   selectedSource?:DashboardChartSource;
   onSourceChange?:(source:DashboardChartSource)=>void;
+  onRetry?:()=>void;
   onManageBeneficiaries?:()=>void;
   onOpenBeneficiary?:(tin:string)=>void;
   onOpenHistory:(tag?:DashboardChartTag,service?:DashboardChartService|'all',recipientTin?:string)=>void;
-}>=({records,people,year,ownerTin,language,sourceLoadError,allowExamples=false,previewOnlyExamples=false,selectedSource,onSourceChange,onManageBeneficiaries,onOpenBeneficiary,onOpenHistory})=>{
+}>=({records,people,year,ownerTin,language,loadState,isRefreshing=false,hasReceivedOnly=false,sourceLoadError,allowExamples=false,previewOnlyExamples=false,selectedSource,onSourceChange,onRetry,onManageBeneficiaries,onOpenBeneficiary,onOpenHistory})=>{
   const bn=language==='bn';
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   // The signed-in overview has one trustworthy source: the account's recorded
@@ -63,50 +69,124 @@ export const BentoPaymentAnalytics:React.FC<{
   useEffect(()=>{setService('all');setTag(null);},[year]);
   const all=source==='example'&&examples?examples:recorded;
   const filtered=projectDashboardChartRecords(records,year,source,people,ownerTin,service);
+  const effectiveState=resolveDashboardAnalyticsViewState({
+    loadState:source==='example'?'ready':loadState,
+    sourceLoadError:source==='recorded'&&Boolean(sourceLoadError),
+    hasPayerData:all.totalMinor>0n,
+    hasReceivedOnly:source==='recorded'&&hasReceivedOnly
+  });
+  const {viewState,isUnavailable}=effectiveState;
+  // Never display partial or stale payer figures while identity/history is unavailable.
+  const hasData=!isUnavailable&&all.totalMinor>0n;
+  const hasFilteredData=!isUnavailable&&filtered.totalMinor>0n;
   // The unassigned category contains no meaningful relationship distribution;
   // explain the missing classification rather than presenting a 100% grey chart.
-  const onlyUnclassified=filtered.totalMinor>0n&&
+  const onlyUnclassified=hasFilteredData&&
     !filtered.byTag.some(item=>item.key!=='unassigned'&&item.amountMinor>0n);
   const money=(minor:bigint)=>formatDashboardChartMoney(minor,language);
-  const hasData=all.totalMinor>0n;
   const selectedTag=tag===null?null:filtered.byTag.find(item=>item.key===tag);
-  const topBeneficiaries=filtered.byBeneficiary.filter(item=>!tag||item.tag===tag).slice(0,5);
+  const topBeneficiaries=hasFilteredData?filtered.byBeneficiary.filter(item=>!tag||item.tag===tag).slice(0,5):[];
   const topMax=topBeneficiaries[0]?.amountMinor??0n;
   const displayedBeneficiaryTotal=beneficiaryView==='top'&&selectedTag
     ?selectedTag.amountMinor:filtered.totalMinor;
   // Role breakdown is strictly payer-initiated: received payments have a
   // different ownership boundary and are never added to the payer denominator.
-  const selfMinor=all.byTag.find(item=>item.key==='own')?.amountMinor??0n;
-  const unknownRecipientMinor=all.unclassified.recipientMissingMinor;
-  const forOthersMinor=all.totalMinor-selfMinor-unknownRecipientMinor;
+  const selfMinor=hasData?(all.byTag.find(item=>item.key==='own')?.amountMinor??0n):0n;
+  const unknownRecipientMinor=hasData?all.unclassified.recipientMissingMinor:0n;
+  const forOthersMinor=hasData?all.totalMinor-selfMinor-unknownRecipientMinor:0n;
   const rolePercent=(minor:bigint)=>dashboardChartPercentage(minor,all.totalMinor);
-  const rankedPeople=filtered.byBeneficiary.filter(person=>person.tin!==ownerTin).slice(0,5);
+  const rankedPeople=hasFilteredData?filtered.byBeneficiary.filter(person=>person.tin!==ownerTin).slice(0,5):[];
   const rankedMax=rankedPeople[0]?.amountMinor??0n;
   const maskedTin=(tin:string)=>'••••'+tin.slice(-4);
-  // A missing account projection must not turn into a fictional dashboard.
-  // Keep its next step visible rather than rendering four empty giant cards.
-  if(!hasData&&!allowExamples&&!previewOnlyExamples)return <section className="taxpay-bento-analytics" aria-labelledby="dashboard-payment-analytics-title"
-    data-testid="dashboard-payment-analytics" data-chart-source="recorded" data-empty="true">
-    <div className="taxpay-bento-analytics__header">
-      <div>
-        <h2 id="dashboard-payment-analytics-title">{tr('Payment recipients','পেমেন্টের প্রাপক')}</h2>
-        <p>{tr('Account-linked allocations for the selected assessment year. Not official tax credits.',
-          'নির্বাচিত করবর্ষে অ্যাকাউন্টের বরাদ্দ তথ্য। সরকারি কর ক্রেডিট নয়।')}</p>
-      </div>
-    </div>
-    <p className="taxpay-bento-analytics__empty" role={sourceLoadError?'alert':'status'}>
-      {sourceLoadError
-        ?tr('Payment records could not be loaded. Please retry later. No sample figures are shown.',
-          'পেমেন্ট রেকর্ড লোড হয়নি। পরে আবার চেষ্টা করুন। কোনো নমুনা পরিমাণ দেখানো হচ্ছে না।')
-        :tr('No itemized account payments to chart for this year. Your payment history may contain older records.',
-          'এই করবর্ষে চার্টে দেখানোর মতো অ্যাকাউন্টের পেমেন্ট বরাদ্দ নেই। পুরনো রেকর্ড পেমেন্টের ইতিহাসে থাকতে পারে।')}
-    </p>
-    <button type="button" className="taxpay-bento-analytics__link" onClick={()=>onOpenHistory(undefined,'all')}>
-      {tr('View payment history','পেমেন্টের ইতিহাস দেখুন')}<ArrowRight size={16} aria-hidden="true"/>
-    </button>
-  </section>;
+  const filteredSelfMinor=hasFilteredData?(filtered.byTag.find(item=>item.key==='own')?.amountMinor??0n):0n;
+  const filteredMissingMinor=hasFilteredData?filtered.unclassified.recipientMissingMinor:0n;
+  const filteredOthersMinor=hasFilteredData?filtered.totalMinor-filteredSelfMinor-filteredMissingMinor:0n;
+  const knownRecipientPct=hasFilteredData
+    ?dashboardChartPercentage(filtered.totalMinor-filtered.unclassified.recipientMissingMinor,filtered.totalMinor)
+    :0;
+  const formattedPct=(pct:number)=>new Intl.NumberFormat(bn?'bn-BD':'en-BD',{maximumFractionDigits:2}).format(pct)+'%';
+  const formatSnapshotFigure=(minor:bigint)=>isUnavailable?'—':money(minor);
+  const isBusy=effectiveState.loadState==='loading'||effectiveState.loadState==='pending_identity'||isRefreshing;
+
+  const relationshipStateNotice=():{role:'alert'|'status';text:string}|null=>{
+    if(hasData)return null;
+    switch(viewState){
+      case 'loading':
+        return {role:'status',text:tr('Loading relationships…','সম্পর্কের তথ্য লোড হচ্ছে…')};
+      case 'pending_identity':
+        return {role:'status',text:tr('Verifying account identity before loading payment relationships…','পেমেন্ট সম্পর্কের তথ্য লোড করার আগে অ্যাকাউন্ট যাচাই হচ্ছে…')};
+      case 'error':
+        return {role:'alert',text:tr('Payment relationships unavailable. Payment records could not be loaded.','পেমেন্ট সম্পর্কের তথ্য পাওয়া যায়নি। পেমেন্ট রেকর্ড লোড হয়নি।')};
+      case 'recipient_only':
+        return {role:'status',text:tr('No payment relationships initiated by you for this year. Payments received on your behalf are separate and are not included in payer totals.','এই করবর্ষে আপনার শুরু করা কোনো পেমেন্ট সম্পর্ক নেই। আপনার পক্ষে প্রাপ্ত পেমেন্ট পৃথক রাখা হয় এবং পরিশোধকারীর মোটে যুক্ত হয় না।')};
+      default:
+        return {role:'status',text:tr('No payment relationships yet. Relationships will appear after you make a payment for this assessment year.','এখনও কোনো পেমেন্ট সম্পর্ক নেই। এই করবর্ষে পেমেন্ট করার পর সম্পর্কগুলো এখানে দেখা যাবে।')};
+    }
+  };
+  const rankedEmptyNotice=():{role:'alert'|'status';text:string}=>{
+    if(hasData){
+      return {role:'status',text:tr('No identifiable third-party beneficiaries in the selected records.',
+        'নির্বাচিত রেকর্ডে শনাক্তযোগ্য অন্য কোনো উপকারভোগী নেই।')};
+    }
+    switch(viewState){
+      case 'loading':
+        return {role:'status',text:tr('Loading recipients…','প্রাপকের তথ্য লোড হচ্ছে…')};
+      case 'pending_identity':
+        return {role:'status',text:tr('Verifying account identity before loading recipients…','প্রাপকের তথ্য লোড করার আগে অ্যাকাউন্ট যাচাই হচ্ছে…')};
+      case 'error':
+        return {role:'alert',text:tr('Payment recipients unavailable. Payment records could not be loaded.','পেমেন্টের প্রাপকের তথ্য পাওয়া যায়নি। পেমেন্ট রেকর্ড লোড হয়নি।')};
+      case 'recipient_only':
+        return {role:'status',text:tr('No beneficiaries paid by you for this year. Allocations paid on your behalf appear under received payments.','এই করবর্ষে অন্য কারও জন্য আপনার কোনো পেমেন্ট নেই। আপনার পক্ষে পরিশোধিত বরাদ্দ প্রাপ্ত পেমেন্টে দেখানো হয়েছে।')};
+      default:
+        return {role:'status',text:source==='recorded'&&allowExamples
+          ?tr('No identifiable third-party beneficiaries in the selected records.',
+            'নির্বাচিত রেকর্ডে শনাক্তযোগ্য অন্য কোনো উপকারভোগী নেই।')
+          :tr('No beneficiaries to show. Your highest-paid beneficiaries will appear here.',
+            'দেখানোর মতো উপকারভোগী নেই। যাদের জন্য সবচেয়ে বেশি পরিশোধ করেছেন তাঁরা এখানে দেখানো হবে।')};
+    }
+  };
+  const serviceEmptyNotice=():{role:'alert'|'status';text:string}=>{
+    switch(viewState){
+      case 'loading':
+        return {role:'status',text:tr('Loading payment service breakdown…','পেমেন্টের ধরন অনুযায়ী বিবরণ লোড হচ্ছে…')};
+      case 'pending_identity':
+        return {role:'status',text:tr('Verifying account identity before loading payment services…','পেমেন্টের ধরন লোড করার আগে অ্যাকাউন্ট যাচাই হচ্ছে…')};
+      case 'error':
+        return {role:'alert',text:tr('Payment service breakdown unavailable. Recorded payments could not be loaded.','পেমেন্টের ধরন অনুযায়ী বিবরণ পাওয়া যায়নি। সংরক্ষিত পেমেন্ট লোড হয়নি।')};
+      case 'recipient_only':
+        return {role:'status',text:tr('No itemized account payments initiated by you for this year. Payments received on your behalf are kept separate from payer service totals.','এই করবর্ষে আপনার শুরু করা কোনো পৃথক পেমেন্ট বরাদ্দ নেই। আপনার পক্ষে প্রাপ্ত পেমেন্ট পরিশোধকারীর সেবার মোট থেকে পৃথক রাখা হয়।')};
+      default:
+        return {role:'status',text:source==='recorded'&&allowExamples
+          ?tr('No itemized recorded payments for this year. Select Examples to view the sample scenario.',
+            'এই করবর্ষের সংরক্ষিত পেমেন্টের পৃথক বরাদ্দ নেই। স্থানীয় নমুনা দেখতে নমুনা বাছুন।')
+          :tr('No itemized account payments for this year. Your payment history may contain older records.',
+            'এই করবর্ষে অ্যাকাউন্টের পৃথক পেমেন্ট বরাদ্দ নেই। পুরনো রেকর্ড পেমেন্টের ইতিহাসে থাকতে পারে।')};
+    }
+  };
+  const roleEmptyNotice=():{role:'alert'|'status';text:string}=>{
+    switch(viewState){
+      case 'loading':
+        return {role:'status',text:tr('Loading payer allocation breakdown…','পরিশোধকারীর বরাদ্দ বিবরণ লোড হচ্ছে…')};
+      case 'pending_identity':
+        return {role:'status',text:tr('Verifying account identity before loading payer allocations…','পরিশোধকারীর বরাদ্দ লোড করার আগে অ্যাকাউন্ট যাচাই হচ্ছে…')};
+      case 'error':
+        return {role:'alert',text:tr('Payer allocation breakdown unavailable. Recorded payments could not be loaded.','পরিশোধকারীর বরাদ্দ বিবরণ পাওয়া যায়নি। সংরক্ষিত পেমেন্ট লোড হয়নি।')};
+      case 'recipient_only':
+        return {role:'status',text:tr('No payer allocations initiated by you for this year. Received allocations paid on your behalf remain separate.','এই করবর্ষে আপনার শুরু করা পরিশোধকারীর কোনো বরাদ্দ নেই। আপনার পক্ষে প্রাপ্ত বরাদ্দ পৃথকভাবে দেখানো হয়েছে।')};
+      default:
+        return {role:'status',text:tr('No payer allocations to chart for this year.','এই করবর্ষে দেখানোর মতো পরিশোধকারীর বরাদ্দ নেই।')};
+    }
+  };
+  const relNotice=relationshipStateNotice();
+  const rankNotice=rankedEmptyNotice();
+  const svcNotice=serviceEmptyNotice();
+  const payerRoleNotice=roleEmptyNotice();
+
   return <section className="taxpay-bento-analytics" aria-labelledby="dashboard-payment-analytics-title"
-    data-testid="dashboard-payment-analytics" data-chart-source={source}>
+    data-testid="dashboard-payment-analytics" data-chart-source={source}
+    data-analytics-state={viewState}
+    data-empty={!hasData&&!allowExamples&&!previewOnlyExamples?'true':undefined}
+    aria-busy={isBusy||undefined}>
     <div className="taxpay-bento-analytics__header">
       <div>
         <h2 id="dashboard-payment-analytics-title">{tr('Payment recipients','পেমেন্টের প্রাপক')}</h2>
@@ -119,20 +199,28 @@ export const BentoPaymentAnalytics:React.FC<{
           :tr('Account-linked allocations for the selected assessment year. Not official tax credits.',
             'নির্বাচিত করবর্ষে অ্যাকাউন্টের বরাদ্দ তথ্য। সরকারি কর ক্রেডিট নয়।')}</p>
       </div>
-      {allowExamples&&!previewOnlyExamples&&<div className="taxpay-bento-analytics__sources" role="group"
-        aria-label={tr('Payment data source','পেমেন্ট তথ্যের উৎস')} data-testid="dashboard-chart-source">
-        <button type="button" aria-pressed={source==='recorded'} onClick={()=>selectSource('recorded')}>
-          {tr('Recorded','সংরক্ষিত')}
-        </button>
-        <button type="button" aria-pressed={source==='example'} onClick={()=>selectSource('example')}>
-          {tr('Examples','নমুনা')}
-        </button>
-      </div>}
+      <div className="flex flex-wrap items-center gap-2">
+        {isRefreshing&&viewState!=='loading'&&<span role="status" className="text-xs font-medium text-taxpay-muted">
+          {tr('Refreshing payment records…','পেমেন্ট রেকর্ড হালনাগাদ হচ্ছে…')}
+        </span>}
+        {allowExamples&&!previewOnlyExamples&&<div className="taxpay-bento-analytics__sources" role="group"
+          aria-label={tr('Payment data source','পেমেন্ট তথ্যের উৎস')} data-testid="dashboard-chart-source">
+          <button type="button" aria-pressed={source==='recorded'} onClick={()=>selectSource('recorded')}>
+            {tr('Recorded','সংরক্ষিত')}
+          </button>
+          <button type="button" aria-pressed={source==='example'} onClick={()=>selectSource('example')}>
+            {tr('Examples','নমুনা')}
+          </button>
+        </div>}
+      </div>
     </div>
-    {sourceLoadError&&<p role="alert" className="taxpay-bento-analytics__warning">
-      {tr('Recorded payments could not be loaded. No sample figures are shown.',
-        'সংরক্ষিত পেমেন্ট লোড হয়নি। কোনো নমুনা পরিমাণ দেখানো হচ্ছে না।')}
-    </p>}
+    {viewState==='error'&&<div role="alert" className="taxpay-bento-analytics__warning flex flex-wrap items-center justify-between gap-2">
+      <span>{tr('Recorded payments could not be loaded. No sample figures are shown.',
+        'সংরক্ষিত পেমেন্ট লোড হয়নি। কোনো নমুনা পরিমাণ দেখানো হচ্ছে না।')}</span>
+      {onRetry&&<button type="button" className="taxpay-bento-analytics__clear" data-testid="dashboard-analytics-retry" onClick={onRetry}>
+        <RefreshCcw size={15} aria-hidden="true"/>{tr('Retry','আবার চেষ্টা করুন')}
+      </button>}
+    </div>}
     <div className="taxpay-bento-analytics__cards">
       <section className="taxpay-bento-analytics__card" data-testid="dashboard-beneficiary-breakdown"
         aria-labelledby="dashboard-beneficiary-breakdown-title">
@@ -141,23 +229,24 @@ export const BentoPaymentAnalytics:React.FC<{
             <h3 id="dashboard-beneficiary-breakdown-title">{tr('Payment relationships','পেমেন্টের সম্পর্ক')}</h3>
             <p>{service==='all'?tr('All payment services','সব ধরনের পেমেন্ট'):SERVICE_LABELS[service][language]}</p>
           </div>
-          <strong className="taxpay-bento-analytics__total tabular-nums">{filtered.totalMinor>0n?money(displayedBeneficiaryTotal):'—'}</strong>
+          <strong className="taxpay-bento-analytics__total tabular-nums">{hasFilteredData?money(displayedBeneficiaryTotal):'—'}</strong>
         </div>
       <div className="taxpay-recipient-snapshot" data-testid="dashboard-recipient-snapshot">
         <div className="taxpay-recipient-snapshot__progress">
-          <div><strong>{dashboardChartPercentage(filtered.totalMinor-filtered.unclassified.recipientMissingMinor,filtered.totalMinor)}%</strong>
+          <div><strong className="tabular-nums">{isUnavailable?'—':formattedPct(knownRecipientPct)}</strong>
             <span>{tr('with a recorded recipient','প্রাপক নথিভুক্ত আছে')}</span></div>
           <div className="taxpay-recipient-snapshot__bar" role="img" aria-label={tr('Share with a recorded recipient','প্রাপকের তথ্যসহ পেমেন্টের অনুপাত')}>
-            <span style={{width:dashboardChartPercentage(filtered.totalMinor-filtered.unclassified.recipientMissingMinor,filtered.totalMinor)+'%'}}/>
+            <span style={{width:(isUnavailable?0:knownRecipientPct)+'%'}}/>
           </div>
         </div>
         <dl className="taxpay-recipient-snapshot__figures">
-          <div><dt>{tr('Other taxpayers','অন্য করদাতা')}</dt><dd>{money(filtered.totalMinor-(filtered.byTag.find(item=>item.key==='own')?.amountMinor??0n)-filtered.unclassified.recipientMissingMinor)}</dd></div>
-          <div><dt>{tr('Not recorded','নথিভুক্ত নয়')}</dt><dd>{money(filtered.unclassified.recipientMissingMinor)}</dd></div>
-          <div><dt>{tr('For myself','নিজের জন্য')}</dt><dd>{money(filtered.byTag.find(item=>item.key==='own')?.amountMinor??0n)}</dd></div>
+          <div><dt>{tr('Other taxpayers','অন্য করদাতা')}</dt><dd className="tabular-nums">{formatSnapshotFigure(filteredOthersMinor)}</dd></div>
+          <div><dt>{tr('Not recorded','নথিভুক্ত নয়')}</dt><dd className="tabular-nums">{formatSnapshotFigure(filteredMissingMinor)}</dd></div>
+          <div><dt>{tr('For myself','নিজের জন্য')}</dt><dd className="tabular-nums">{formatSnapshotFigure(filteredSelfMinor)}</dd></div>
         </dl>
-        {filtered.unclassified.recipientKnownMinor>0n&&
+        {hasFilteredData&&filtered.unclassified.recipientKnownMinor>0n&&
           <p className="taxpay-recipient-snapshot__notice">{tr('Some recipients have no saved relationship yet. Add a relationship for clearer reporting.','কিছু প্রাপকের সংরক্ষিত সম্পর্ক নেই। আরও স্পষ্ট তথ্যের জন্য সম্পর্ক যোগ করুন।')}</p>}
+        {relNotice&&<p className="taxpay-bento-analytics__empty" role={relNotice.role}>{relNotice.text}</p>}
       </div>
         <details className="taxpay-recipient-extra" data-testid="dashboard-recipient-advanced">
           <summary>{tr('Relationship filters and details','সম্পর্কের ফিল্টার ও বিস্তারিত')}</summary>
@@ -178,7 +267,7 @@ export const BentoPaymentAnalytics:React.FC<{
           data-testid="dashboard-reset-filters">
           {tr('Reset chart filters','চার্ট ফিল্টার মুছুন')}
         </button>}
-        {filtered.totalMinor>0n&&beneficiaryView==='top'&&<label className="taxpay-bento-analytics__relation-filter">
+        {hasFilteredData&&beneficiaryView==='top'&&<label className="taxpay-bento-analytics__relation-filter">
           <span>{tr('Relationship','সম্পর্ক')}</span>
           <select aria-label={tr('Filter top beneficiaries by relationship','সম্পর্ক অনুযায়ী শীর্ষ উপকারভোগী ফিল্টার')}
             value={tag??'all'} onChange={event=>setTag(event.target.value==='all'?null:event.target.value as DashboardChartTag)}>
@@ -186,7 +275,7 @@ export const BentoPaymentAnalytics:React.FC<{
             {DASHBOARD_TAG_KEYS.map(key=><option key={key} value={key}>{TAG_LABELS[key][language]}</option>)}
           </select>
         </label>}
-        {filtered.totalMinor>0n&&beneficiaryView==='relationships'?<>
+        {hasFilteredData&&beneficiaryView==='relationships'?<>
           {onlyUnclassified&&<p className="taxpay-bento-analytics__unclassified-intro" role="status">
             {tr('No saved relationships match these payments. Review the unmatched amounts below.',
               'এই পেমেন্টগুলোর সঙ্গে সংরক্ষিত কোনো সম্পর্ক মেলেনি। নিচে শ্রেণিবিহীন পরিমাণ দেখুন।')}
@@ -231,7 +320,7 @@ export const BentoPaymentAnalytics:React.FC<{
                 </button>}
             </div>}
         </>:null}
-        {filtered.totalMinor>0n&&beneficiaryView==='tags'&&
+        {hasFilteredData&&beneficiaryView==='tags'&&
           <div className="taxpay-bento-analytics__bars" role="group" aria-label={tr('Saved beneficiary tag allocations','সংরক্ষিত উপকারভোগী ট্যাগের বরাদ্দ')}
             data-testid="dashboard-beneficiary-tags-chart">
             {[...filtered.byTag].filter(item=>item.amountMinor>0n).sort((a,b)=>a.amountMinor>b.amountMinor?-1:a.amountMinor<b.amountMinor?1:0).map(item=>
@@ -245,7 +334,7 @@ export const BentoPaymentAnalytics:React.FC<{
                 </span>
               </button>)}
           </div>}
-        {filtered.totalMinor>0n&&beneficiaryView==='top'&&<>
+        {hasFilteredData&&beneficiaryView==='top'&&<>
           {topBeneficiaries.length?<div className="taxpay-bento-analytics__top-list" role="group"
             aria-label={tr('Top five beneficiaries by payment amount','অর্থের পরিমাণ অনুযায়ী শীর্ষ পাঁচ উপকারভোগী')}
             data-testid="dashboard-top-beneficiaries">
@@ -286,13 +375,18 @@ export const BentoPaymentAnalytics:React.FC<{
             <ArrowRight size={16} aria-hidden="true"/>
           </button>}
         </>}
-        {filtered.totalMinor>0n&&<button type="button" className="taxpay-bento-analytics__link"
+        {hasFilteredData&&<button type="button" className="taxpay-bento-analytics__link"
           onClick={()=>onOpenHistory(tag??undefined,service)}>
           {tr('View payment records','পেমেন্টের রেকর্ড দেখুন')}
           <ArrowRight size={16} aria-hidden="true"/>
         </button>}
-        {!filtered.totalMinor&&<p role="status" className="taxpay-bento-analytics__empty">{tr(
-          'No beneficiary allocations for this selection.','এই বাছাইয়ের জন্য কোনো উপকারভোগী বরাদ্দ নেই।')}</p>}
+        {!hasFilteredData&&<p role={isUnavailable&&viewState==='error'?'alert':'status'} className="taxpay-bento-analytics__empty">
+          {viewState==='error'
+            ?tr('Beneficiary allocations are unavailable until payment records load.','পেমেন্ট রেকর্ড লোড না হওয়া পর্যন্ত উপকারভোগীর বরাদ্দ পাওয়া যাচ্ছে না।')
+            :viewState==='loading'||viewState==='pending_identity'
+              ?tr('Loading beneficiary allocations…','উপকারভোগীর বরাদ্দ লোড হচ্ছে…')
+              :tr('No beneficiary allocations for this selection.','এই বাছাইয়ের জন্য কোনো উপকারভোগী বরাদ্দ নেই।')}
+        </p>}
         </details>
       </section>
 
@@ -324,11 +418,10 @@ export const BentoPaymentAnalytics:React.FC<{
               </span>
             </button>;
           })}
-        </div>:<p className="taxpay-bento-analytics__empty" role="status">
-          {tr('No identifiable third-party beneficiaries in the selected records.',
-            'নির্বাচিত রেকর্ডে শনাক্তযোগ্য অন্য কোনো উপকারভোগী নেই।')}
+        </div>:<p className="taxpay-bento-analytics__empty" role={rankNotice.role}>
+          {rankNotice.text}
         </p>}
-        {filtered.unclassified.recipientMissingMinor>0n&&<p className="taxpay-bento-analytics__footnote">
+        {hasFilteredData&&filtered.unclassified.recipientMissingMinor>0n&&<p className="taxpay-bento-analytics__footnote">
           {tr('Unranked payments without a recorded recipient','নথিভুক্ত প্রাপক না থাকায় তালিকার বাইরে')}
           {' · '}{money(filtered.unclassified.recipientMissingMinor)}
         </p>}
@@ -370,11 +463,8 @@ export const BentoPaymentAnalytics:React.FC<{
             onClick={()=>{setService('all');setTag(null);}}>
             {tr('Show all payment services','সব পেমেন্টের ধরন দেখুন')}
           </button>}
-        </div>:<p role="status" className="taxpay-bento-analytics__empty">{source==='recorded'&&allowExamples
-          ?tr('No itemized recorded payments for this year. Select Examples to view the sample scenario.',
-            'এই করবর্ষের সংরক্ষিত পেমেন্টের পৃথক বরাদ্দ নেই। স্থানীয় নমুনা দেখতে নমুনা বাছুন।')
-          :tr('No itemized account payments for this year.','এই করবর্ষে অ্যাকাউন্টের পৃথক পেমেন্ট বরাদ্দ নেই।')}</p>}
-        {source==='recorded'&&all.omittedRecords>0&&
+        </div>:<p role={svcNotice.role} className="taxpay-bento-analytics__empty">{svcNotice.text}</p>}
+        {!isUnavailable&&source==='recorded'&&all.omittedRecords>0&&
           <p className="taxpay-bento-analytics__footnote" role="status">
             {tr('Some historical records lack itemized allocations and are excluded from these totals.',
               'কিছু পুরনো রেকর্ডে পৃথক বরাদ্দ নেই; এগুলো এই মোট হিসাব থেকে বাদ রাখা হয়েছে।')}
@@ -412,8 +502,8 @@ export const BentoPaymentAnalytics:React.FC<{
               <dd className="tabular-nums">{money(row.minor)}</dd>
             </div>)}
           </dl>
-        </div>:<p className="taxpay-bento-analytics__empty" role="status">
-          {tr('No payer allocations to chart for this year.','এই করবর্ষে দেখানোর মতো পরিশোধকারীর বরাদ্দ নেই।')}
+        </div>:<p className="taxpay-bento-analytics__empty" role={payerRoleNotice.role}>
+          {payerRoleNotice.text}
         </p>}
         <p className="taxpay-bento-analytics__footnote">
           {tr('Payments received from other people are separate from my spending. View Activity for received payments.',

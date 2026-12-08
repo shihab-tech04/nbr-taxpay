@@ -3,7 +3,7 @@ export type Lang = 'en' | 'bn'
 const en = {
   meta: { title: 'Sohojkor · Income tax payments' },
   nav: { home: 'Home', guide: 'User guide', guideShort: 'Guide', report: 'Report', help: 'Help' },
-  login: 'Login',
+  login: 'Log in',
   langSwitch: 'বাংলা',
   langSwitchLabel: 'বাংলা · Switch to Bangla',
   eyebrow: 'Income tax, simplified',
@@ -43,7 +43,7 @@ const en = {
     guide: 'Read the guide',
     chat: 'Chat with us',
   },
-  section: { eyebrow: 'Services', title: 'Everything in one place', body: 'Pay, organise and track your taxes.', cta: 'Login to your dashboard' },
+  section: { eyebrow: 'Services', title: 'Everything in one place', body: 'Pay, organise and track your taxes.', cta: 'Log in to your dashboard' },
   features: {
     all: {
       title: 'All tax payments',
@@ -52,11 +52,11 @@ const en = {
       chips: ['Yourself', 'Family', 'Clients'],
       steps: ['Choose tax type', 'Pay securely', 'Review payment details'],
     },
-    history: { title: 'Payment history', body: 'Past payments, tax years and payment certificates.', taxYear: 'Tax year',
+    history: { title: 'Payment history', body: 'Past payments, assessment years and payment certificates.', taxYear: 'Assessment year',
       includes: 'Each record includes',
       records: [
         { title: 'Date & amount', body: 'Every payment you have made' },
-        { title: 'Tax year & type', body: 'Grouped for easy reference' },
+        { title: 'Assessment year & type', body: 'Grouped for easy reference' },
         { title: 'Payment certificate', body: 'View available payment certificates' },
       ],
     },

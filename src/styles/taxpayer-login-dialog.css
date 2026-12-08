@@ -80,7 +80,7 @@
   outline-offset: 2px;
 }
 .taxpayer-login-input-wrap input[aria-invalid="true"] { border-color: var(--color-taxpay-error); }
-.taxpayer-login-error { margin: -12px 0 14px; font-size: 14px; color: var(--color-taxpay-error); }
+.taxpayer-login-error { margin: 12px 0 4px; font-size: 14px; line-height: 1.45; color: var(--color-taxpay-error); }
 
 /* Account access inside the Pay Tax journey shares the parent's single modal shell.
    Reuse all login-field styles without drawing a nested card or backdrop. */
@@ -112,7 +112,7 @@
 
 /* Shared sign-in modal layout: the trigger must not change its footer or fields. */
 .taxpay-citizen-shell .taxpay-modal.taxpayer-login-modal {
-  width: min(100%, 700px);
+  width: min(100%, var(--taxpay-modal-width-login));
 }
 .taxpay-citizen-shell .taxpay-modal.taxpayer-login-modal .taxpay-modal__body {
   padding: 1.25rem 1.35rem;

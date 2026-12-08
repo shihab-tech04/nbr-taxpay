@@ -1,11 +1,17 @@
 import {useCorrectionNotices} from '../../services/previewCorrections';
 import React, { useEffect, useRef, useState } from 'react';
-import { Activity, Bell, BookOpen, CircleHelp, CreditCard, FileCheck2, Globe2, Home, List, LogOut, Menu, Plus, Receipt, RotateCcw, Route, Settings2, ShieldAlert, ShieldCheck, UserRound, UsersRound, X } from 'lucide-react';
+import { Activity, Bell, BookOpen, CircleHelp, CreditCard, FileCheck2, Globe2, Home, List, LogOut, Menu, Plus, Receipt, RotateCcw, Route, Settings2, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
 import { UserRole } from '../../types/tax';
 import { SiteLogo } from './SiteLogo';
+import {
+  MOBILE_TAXPAYER_DOCK_SLOTS,
+  isDrawerRouteActive,
+  isMobileDockSlotActive,
+} from './taxpayerNavContract';
+
 const GiftTaxServiceModal = React.lazy(() => import('../screens/GiftTaxEntryModal').then(module => ({default: module.GiftTaxEntryModal})));
 
 type CitizenAction = { route: string; en: string; bn: string; category?: string };
@@ -74,7 +80,7 @@ export function CitizenNavigation() {
       setUserRole('GUEST');
       // A full public reload discards any account-scoped in-memory state and closed-dialog remnants.
       window.location.assign(canonicalHomeUrl(import.meta.env.BASE_URL, language));
-    } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Logout failed. Please retry.'); }
+    } catch { setSignOutError(language === 'bn' ? 'লগআউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Log out failed. Please retry.'); }
     finally { setSigningOut(false); }
   };
   // An application session is sufficient for account navigation, not for tax-credit entitlement.
@@ -235,9 +241,17 @@ export function CitizenNavigation() {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previousOverflow; previous?.focus(); };
   }, [overlayOpen]);
 
+  const taxpayerActivityRoutes = new Set(['history', 'journey', 'corrections', 'verify']);
+  const isCurrentAction = (item: CitizenAction) => {
+    if (item.category && routeParams.category !== item.category) return false;
+    if (currentRoute === item.route) return true;
+    if (isTaxpayer && item.route === 'taxpayer_home' && currentRoute === 'dashboard') return true;
+    if (isTaxpayer && item.route === 'history' && taxpayerActivityRoutes.has(currentRoute)) return true;
+    return false;
+  };
   const action = (item: CitizenAction) => (
     <button key={item.route+':'+(item.category??'')} type="button" onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={isCurrentAction(item) ? 'page' : undefined}
       className="citizen-nav-link">{label(item)}</button>
   );
   const menuAction = (item: CitizenAction) => {
@@ -251,7 +265,7 @@ export function CitizenNavigation() {
       : item.route === 'head_catalogue' ? List : item.route === 'incident' ? ShieldAlert : CircleHelp;
     return <button key={item.route+':'+(item.category??'')} type="button"
       onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={currentRoute === item.route && (!item.category || routeParams.category === item.category) ? 'page' : undefined}
+      aria-current={isDrawerRouteActive(item, currentRoute, routeParams, isTaxpayer) ? 'page' : undefined}
       className={item.route === 'account_settings' ? 'citizen-dialog__link citizen-dialog__desktop-only' : 'citizen-dialog__link'}>
       <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
       <span>{label(item)}</span>
@@ -295,19 +309,74 @@ export function CitizenNavigation() {
       </header>
       {!inTransaction && currentRoute !== 'wizard' && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen && (
         <nav className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
-          {links.map(item => {
-            const Icon = item.route === home ? Home : item.route === 'ledger' ? BookOpen :
-              item.route === 'verify' ? Receipt : item.route === 'history' ? Activity : CircleHelp;
-            return (
-              <button type="button" key={item.route} onClick={()=>go(item.route, item.category ? {category:item.category} : {})}
-                aria-current={currentRoute === item.route ? 'page' : undefined}
-                className="citizen-bottom-nav__item">
-                <Icon size={20} aria-hidden="true"/>
-                <span>{label(item)}</span>
-              </button>
-            );
-          })}
-          <span aria-hidden="true" className="citizen-bottom-nav__pay-space"/>
+          {isTaxpayer ? (
+            MOBILE_TAXPAYER_DOCK_SLOTS.map(slot => {
+              if (slot.kind === 'pay') {
+                return (
+                  <button
+                    key={slot.id}
+                    ref={payButtonRef}
+                    type="button"
+                    onClick={openPay}
+                    aria-haspopup="menu"
+                    aria-expanded={payPopoverOpen}
+                    aria-controls="citizen-pay-popover"
+                    className="citizen-bottom-nav__item citizen-bottom-nav__item--pay"
+                    data-mobile-dock-pay="true"
+                  >
+                    <Plus size={20} aria-hidden="true" />
+                    <span>{bn ? slot.bn : slot.en}</span>
+                  </button>
+                );
+              }
+              if (slot.kind === 'more') {
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => setMenuOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={menuOpen}
+                    aria-current={isMobileDockSlotActive(slot.id, currentRoute) ? 'page' : undefined}
+                    className="citizen-bottom-nav__item"
+                    data-mobile-dock-more="true"
+                  >
+                    <Menu size={20} aria-hidden="true" />
+                    <span>{bn ? slot.bn : slot.en}</span>
+                  </button>
+                );
+              }
+              const Icon = slot.id === 'overview' ? Home : slot.id === 'activity' ? Activity : UsersRound;
+              return (
+                <button
+                  key={slot.id}
+                  type="button"
+                  onClick={() => slot.route && go(slot.route)}
+                  aria-current={isMobileDockSlotActive(slot.id, currentRoute) ? 'page' : undefined}
+                  className="citizen-bottom-nav__item"
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{bn ? slot.bn : slot.en}</span>
+                </button>
+              );
+            })
+          ) : (
+            <>
+              {links.map(item => {
+                const Icon = item.route === home ? Home : item.route === 'ledger' ? BookOpen :
+                  item.route === 'verify' ? Receipt : item.route === 'history' ? Activity : CircleHelp;
+                return (
+                  <button type="button" key={item.route} onClick={()=>go(item.route, item.category ? {category:item.category} : {})}
+                    aria-current={isCurrentAction(item) ? 'page' : undefined}
+                    className="citizen-bottom-nav__item">
+                    <Icon size={20} aria-hidden="true"/>
+                    <span>{label(item)}</span>
+                  </button>
+                );
+              })}
+              <span aria-hidden="true" className="citizen-bottom-nav__pay-space"/>
+            </>
+          )}
         </nav>
       )}
       {!inTransaction && currentRoute !== 'wizard' && compact && !overlayOpen && !isPaymentServiceChoiceOpen && (
@@ -320,11 +389,10 @@ export function CitizenNavigation() {
             aria-label={bn ? 'মূল পাতা' : 'Home'}><Home aria-hidden="true"/></button>}
         </div>
       )}
-      {showPay && !overlayOpen && (
-        <button ref={payButtonRef} type="button" className={`${compact ? "citizen-pay citizen-pay--compact" : "citizen-pay citizen-pay--expanded"}${!isTaxpayer ? " citizen-pay--guest-floating" : ""}`} onClick={openPay}
-          aria-haspopup={isTaxpayer ? 'menu' : undefined} aria-expanded={isTaxpayer ? payPopoverOpen : undefined} aria-controls={isTaxpayer ? 'citizen-pay-popover' : undefined}
+      {showPay && !overlayOpen && !isTaxpayer && (
+        <button ref={payButtonRef} type="button" className={`${compact ? "citizen-pay citizen-pay--compact" : "citizen-pay citizen-pay--expanded"} citizen-pay--guest-floating`} onClick={openPay}
           aria-label={bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type'}>
-          <Plus aria-hidden="true" size={22}/><span>{!isTaxpayer ? (bn ? 'কর পরিশোধ' : 'Pay now') : (bn ? 'পরিশোধ' : 'Pay')}</span>
+          <Plus aria-hidden="true" size={22}/><span>{bn ? 'কর পরিশোধ' : 'Pay now'}</span>
         </button>
       )}
       {showPay && !overlayOpen && isTaxpayer && payPopoverOpen && (
@@ -400,10 +468,10 @@ export function CitizenNavigation() {
                   {applicationUser || previewAccount || (isTaxpayer && !demoUser) ? (
                     <button type="button" className="citizen-dialog-signout" onClick={logOut} disabled={signingOut}>
                       <LogOut size={18} aria-hidden="true" />
-                      {applicationUser || previewAccount ? (bn ? 'লগআউট' : 'Logout') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
+                      {applicationUser || previewAccount ? (bn ? 'লগআউট' : 'Log out') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
                     </button>
                   ) : (
-                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'লগইন' : 'Login'}</button>
+                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'লগইন' : 'Log in'}</button>
                   )}
                   {signOutError && <p role="alert" className="citizen-dialog__notice">{signOutError}</p>}
                 </section>

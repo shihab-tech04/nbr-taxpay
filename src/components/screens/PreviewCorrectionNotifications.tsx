@@ -5,6 +5,7 @@ import {UiButton} from '../ui/Controls';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {listReceivedPaymentNotices} from '../../services/demoReceivedPaymentNotices';
 import {queueReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
+import {formatUiDateTime} from '../../utils/timeFormat';
 export function PreviewCorrectionNotifications(){
  const {previewAccount,language,navigate}=useTaxState();
  const notices=useCorrectionNotices(previewAccount?.id??null,true);
@@ -31,7 +32,7 @@ export function PreviewCorrectionNotifications(){
  {notices.phase==='loading'?<p role="status">{tr('Loading notifications…','বিজ্ঞপ্তি লোড হচ্ছে…')}</p>:notices.phase==='error'?<p role="alert">{tr('Correction notifications unavailable. Try again.','বিজ্ঞপ্তি পাওয়া যায়নি। আবার চেষ্টা করুন।')}</p>:notices.items.length===0?<p role="status">{tr('No correction notifications yet.','এখনো সংশোধনের বিজ্ঞপ্তি নেই।')}</p>:<ul className="divide-y divide-taxpay-border">
  {notices.items.map(n=><li key={n.eventId} className="py-3 space-y-2">
  <div className="flex flex-wrap items-center justify-between gap-2"><p className={n.isRead?"text-sm font-medium":"text-sm font-semibold"}>{correctionNoticeTitle(n.code,language)}</p></div>
- <p className="text-sm break-all">{n.reference} · {new Date(n.createdAt).toLocaleString(language==='bn'?'bn-BD':'en-GB')}</p>
+ <p className="text-sm break-all">{n.reference} · {formatUiDateTime(n.createdAt,language)}</p>
  {n.detail&&<p className="text-sm break-words">{n.detail}</p>}
  <UiButton type="button" variant="outline" disabled={busy!==null} onClick={()=>{setSelected({owner:previewAccount.id,eventId:n.eventId});setError(false);}}>{tr('Details','বিস্তারিত')}</UiButton>
  </li>)}</ul>}
@@ -39,6 +40,6 @@ export function PreviewCorrectionNotifications(){
  {detail&&<TaxPayModal title={correctionNoticeTitle(detail.code,language)} ariaLabel={tr('Notification details','বিজ্ঞপ্তির বিস্তারিত')} onClose={()=>{if(!busy)setSelected(null);}} footer={<div className="flex flex-wrap gap-2 justify-end w-full">
  <UiButton type="button" variant="outline" disabled={busy!==null} onClick={async()=>{setBusy(detail.eventId);setError(false);try{await markCorrectionNoticeRead(detail.eventId,!detail.isRead);notices.retry();}catch{setError(true);}finally{setBusy(null);}}}>{detail.isRead?tr('Mark as unread','অপঠিত হিসেবে চিহ্নিত করুন'):tr('Mark as read','পঠিত হিসেবে চিহ্নিত করুন')}</UiButton>
  <UiButton type="button" disabled={busy!==null} onClick={()=>void openNotice(detail.requestId,detail.reference,detail.code)}>{detail.code.startsWith('REPORT_')?tr('View report','রিপোর্ট দেখুন'):tr('View correction','সংশোধন দেখুন')}</UiButton>
- </div>}><div className="space-y-3"><p className="break-all text-sm">{detail.reference} · <time dateTime={detail.createdAt}>{new Date(detail.createdAt).toLocaleString(language==='bn'?'bn-BD':'en-GB')}</time></p>{detail.detail&&<p className="break-words">{detail.detail}</p>}{error&&<p role="alert">{tr('Could not complete the notification action. Please retry.','বিজ্ঞপ্তির কার্যক্রম সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।')}</p>}</div></TaxPayModal>}
+ </div>}><div className="space-y-3"><p className="break-all text-sm">{detail.reference} · <time dateTime={detail.createdAt}>{formatUiDateTime(detail.createdAt,language)}</time></p>{detail.detail&&<p className="break-words">{detail.detail}</p>}{error&&<p role="alert">{tr('Could not complete the notification action. Please retry.','বিজ্ঞপ্তির কার্যক্রম সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।')}</p>}</div></TaxPayModal>}
  </section>;
 }

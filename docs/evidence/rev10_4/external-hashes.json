@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "2.1.0",
+  "generatedAt": "2026-12-06T19:59:57.793Z",
+  "revision": "rev10.4",
+  "note": "Non-self-referential manifest hashing generated acceptance artifacts excluded from the deterministic tree digest. Never hashes itself.",
+  "sourceTreeFileCount": 1136,
+  "sourceTreeSha256": "b0ca52c19999721e192ea814627f54ac2b77e66ad5d921fabbea0ced0f252ca5",
+  "fullTreeIncludingEvidenceFileCount": 1203,
+  "fullTreeIncludingEvidenceSha256": "3d96a936f1d477d36e54f9d106435eaec6a77422a8ccdd9f115b1d2e2cabf824",
+  "files": {
+    "docs/acceptance-register-2026-12-06.json": {
+      "bytes": 335820,
+      "sha256": "e1b3f891385165786317be38f6918a0a75ee40461dc512204405297c1a6db0ef"
+    },
+    "docs/evidence/rev10_4/archive-inventory.json": {
+      "bytes": 447049,
+      "sha256": "ca6000a0a3b08302f04d1e25bd3ddec894d7b064e47cd61c083a419c414a231c"
+    },
+    "docs/evidence/rev10_4/verify-tree-digest.mjs": {
+      "bytes": 20524,
+      "sha256": "79a619e7e5a3a6a941e62d8b350ccfa2c7d9c6dcb4095b18080ba82debd5578e"
+    }
+  }
+}

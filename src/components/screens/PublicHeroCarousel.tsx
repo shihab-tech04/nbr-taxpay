@@ -55,7 +55,7 @@ const defaultSlides = [
     mobileHeadingBn: 'অগ্রিম আয়কর',
     descriptionEn: 'Making an advance income tax payment? Select the assessment year, enter the amount and review the details before paying.',
     descriptionBn: 'অগ্রিম আয়কর দিতে চান? করবর্ষ ও টাকার পরিমাণ নির্বাচন করে পরিশোধের আগে তথ্য মিলিয়ে নিন।',
-    mobileDescriptionEn: 'Pay ahead for your tax year.',
+    mobileDescriptionEn: 'Pay ahead for your assessment year.',
     mobileDescriptionBn: 'করবর্ষ বেছে অগ্রিম কর দিন।',
     actionEn: 'Pay advance income tax',
     actionBn: 'অগ্রিম আয়কর পরিশোধ',

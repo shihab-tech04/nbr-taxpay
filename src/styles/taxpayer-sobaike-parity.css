@@ -138,6 +138,15 @@
   background: var(--color-taxpay-background);
   color: var(--color-taxpay-text);
 }
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail-bottom button[aria-current="page"] {
+  background: var(--color-taxpay-light, #EAF2FF);
+  border-color: color-mix(in srgb, var(--color-taxpay-primary, #2C5EAD) 24%, transparent);
+  color: var(--color-taxpay-dark, #1E4484);
+  font-weight: 600;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail-bottom button[aria-current="page"] > svg {
+  color: var(--color-taxpay-primary, #2C5EAD);
+}
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail-bottom strong {
   background: var(--color-taxpay-background);
   color: var(--color-taxpay-text);
@@ -264,10 +273,12 @@
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-dashboard-kpi :is(p,[class~="tabular-nums"]) {
   font-family: var(--font-text);
 }
-.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-dashboard-kpi [class~="text-2xl"] {
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-dashboard-kpi [class~="text-2xl"],
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace :is(article, [data-testid="event-tax-ledger"]) p.tabular-nums[class~="text-xl"] {
   font-size: 24px;
   line-height: 32px;
   font-weight: 600;
+  letter-spacing: -0.015em;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace [class~="bg-slate-50"],
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace [class~="bg-taxpay-background"] {
@@ -463,11 +474,18 @@
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item {
     min-height: 52px;
-    padding: 4px;
+    padding: 4px 2px;
     border-radius: 12px;
     font-size: 12px;
     line-height: 16px;
+    text-align: center;
     color: var(--color-taxpay-muted);
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item:hover {
     background: var(--color-taxpay-background);
@@ -649,4 +667,56 @@
     display:block;
   }
 
+  /* P1-07..11: Signed-in 5-cell mobile bottom dock (Overview, Activity, Pay tax, Beneficiaries, More). */
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 4px 6px max(4px, env(safe-area-inset-bottom));
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item--pay {
+    background: var(--color-taxpay-primary, #2C5EAD);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item--pay svg {
+    color: #FFFFFF;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item--pay:hover {
+    background: var(--color-taxpay-primary-hover, #244E91);
+    color: #FFFFFF;
+  }
 }
+
+/* P1-01..06: Separated 4-block desktop left rail on #F0F2F5 canvas. */
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail {
+  padding: 12px;
+  gap: 10px;
+  border-right: 0;
+  background: transparent;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block {
+  background: var(--color-taxpay-surface, #FFFFFF);
+  border: 1px solid var(--color-taxpay-border, #E4E6EB);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: var(--taxpay-shadow-card, 0 1px rgb(0 0 0 / 5%));
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block .taxpayer-reference-main-action {
+  margin: 0;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--footer.taxpayer-reference-rail-bottom {
+  border-top: 1px solid var(--color-taxpay-border, #E4E6EB);
+  padding: 10px;
+  gap: 8px;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button[aria-current="page"],
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail-bottom button[aria-current="page"] {
+  border-left: 3px solid var(--color-taxpay-primary, #2C5EAD);
+}
+

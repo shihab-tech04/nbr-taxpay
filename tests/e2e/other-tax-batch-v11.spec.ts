@@ -138,7 +138,7 @@ test('M03: unmatched searched TIN can be explicitly added without identity verif
   await first.getByRole('button',{name:'Search',exact:true}).click();
   await expect(first.locator('#other-tax-primary-name')).toHaveValue('User 1');
   await expect(first.getByTestId('searched-taxpayer-card')).toBeVisible();
-  await expect(first.getByTestId('searched-taxpayer-card')).toContainText('User 1');
+  await expect(first.getByTestId('searched-taxpayer-card')).toContainText('Us** 1');
   await first.getByRole('button',{name:'Add taxpayer'}).click();
   await expect(first.getByTestId('confirmed-taxpayer-card')).toContainText('111*********');
 

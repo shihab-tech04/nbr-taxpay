@@ -12,6 +12,7 @@ import {
   type PaymentFormDraft, type PaymentDraftActor, paymentDraftOwnerScope,
 } from '../../services/accountPaymentFormDrafts';
 import { assertResumablePaymentDraft } from './PaymentDraftEntryGate';
+import { formatUiDateTime } from '../../utils/timeFormat';
 
 type Catalog = {
   ownerKey: string;
@@ -159,7 +160,7 @@ export const DashboardPaymentDrafts: React.FC<{
 
   const loading = !catalogOwnerMatches || catalog.status === 'loading';
   const viewed=catalogOwnerMatches&&viewedDraft?.owner===ownerKey&&viewedDraft.generation===requestGeneration?catalog.rows.find(row=>row.id===viewedDraft.id):undefined;
-  const draftDate=(value:string)=>Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(value)):tr('Not recorded','তথ্য নেই');
+  const draftDate=(value:string)=>formatUiDateTime(value,language,{fallback:tr('Not recorded','তথ্য নেই')});
 
   return <section id="dashboard-payment-drafts" tabIndex={-1} data-testid="dashboard-payment-drafts" aria-labelledby="dashboard-payment-drafts-title"
     className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">

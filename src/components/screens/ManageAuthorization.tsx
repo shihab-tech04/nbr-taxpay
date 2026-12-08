@@ -163,8 +163,8 @@ export function ManageAuthorization() {
       <h2>{tr('Account authorization', 'অ্যাকাউন্ট অনুমোদন')}</h2>
       <p>{applicationUser
         ? tr('Authorization management is not available for this account yet.', 'এই অ্যাকাউন্টে এখনো অনুমোদন পরিচালনার সুবিধা নেই।')
-        : tr('Login with an eligible account to manage payment authorizations.', 'পেমেন্টের অনুমোদন পরিচালনা করতে উপযুক্ত অ্যাকাউন্ট দিয়ে লগইন করুন।')}</p>
-      {!applicationUser && <button type="button" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Login', 'লগইন')}</button>}
+        : tr('Log in with an eligible account to manage payment authorizations.', 'পেমেন্টের অনুমোদন পরিচালনা করতে উপযুক্ত অ্যাকাউন্ট দিয়ে লগইন করুন।')}</p>
+      {!applicationUser && <button type="button" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Log in', 'লগইন')}</button>}
     </section> : <section className="taxpayer-account-panel">
       <div className="taxpay-auth-heading-row">
         <div>

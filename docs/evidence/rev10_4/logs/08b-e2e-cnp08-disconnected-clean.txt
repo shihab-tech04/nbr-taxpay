@@ -1,0 +1,48 @@
+# COMMAND: PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers VITE_SUPABASE_DISABLED=true npm run test:e2e -- --project=desktop-1280 --workers=1 tests/e2e/navigation-integrity.spec.ts tests/e2e/citizen-navigation.spec.ts tests/e2e/office-login-entry.spec.ts
+# TIMESTAMP_UTC: 2026-12-06T19:25:52Z
+# NODE: v22.23.5
+--- STDOUT/STDERR ---
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=desktop-1280 --workers=1 tests/e2e/navigation-integrity.spec.ts tests/e2e/citizen-navigation.spec.ts tests/e2e/office-login-entry.spec.ts
+
+
+Running 33 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:5:1 › public hero opens payment while standalone receipt search stays accessible (2.4s)
+  ✓   2 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:25:1 › guest cannot directly open taxpayer ledger or account activity (2.6s)
+  -   3 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:35:1 › logged-out and signed-in mobile headers share the approved white shell without exposing account routes
+  ✓   4 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:70:1 › public mobile menu uses the shared signed-in sheet without account-only items (1.4s)
+  -   5 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:85:1 › public information header and sections fit all requested widths
+  ✓   6 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:128:1 › payment flow suppresses global pay and preserves bilingual step guidance (1.5s)
+  -   7 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:136:1 › citizen navigation has no automated serious accessibility violations
+  ✓   8 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:145:1 › public guide remains reachable through the active desktop or mobile navigation (2.6s)
+  ✓   9 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:156:1 › leaving an active payment through the logo confirms before discarding entered details (1.9s)
+  -  10 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:179:1 › taxpayer persistent mobile navigation remains usable at six audited widths
+  ✓  11 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:220:1 › public header centers icons within the approved width and routes to User Guide (3.1s)
+  -  12 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:242:1 › public mobile menu opens guide and report in EN/BN without exposing private navigation
+  -  13 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:258:1 › taxpayer mobile header, persistent dock and two-tier full-width menu are accessible
+  ✓  14 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:7:1 › public header, user-guide topics, footer links, language and browser history reach their intended destinations (5.5s)
+  ✓  15 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:51:1 › public footer utility links open their actual destinations without copying the top navigation (3.3s)
+  ✓  16 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:73:1 › public payment and receipt actions reach their dedicated flows (6.3s)
+  ✓  17 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:110:1 › legacy tracking links retain the sample Transactions workspace without separate lookup (1.7s)
+  ✓  18 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:123:1 › Bengali sample Transactions remains searchable without tracking tab (1.5s)
+  ✓  19 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:134:1 › missing transaction searches do not launch private or public lookup (1.6s)
+  ✓  20 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:146:1 › public missing-record reports keep their existing incident destination (5.1s)
+  ✓  21 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:182:1 › guest navigation has no notification bell and keeps contextual payment choices in the modal (3.5s)
+  ✓  22 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:199:1 › taxpayer desktop rail keeps compact primary navigation and its menu routes (3.8s)
+  ✓  23 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:240:1 › desktop sidebar Pay Tax action opens service choice then the embedded payment form (3.3s)
+  ✓  24 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:263:1 › desktop guest account access keeps the existing payment type chooser (1.6s)
+  -  25 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:275:1 › taxpayer mobile menu and payment action link to the correct routes in both languages
+  -  26 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:302:1 › taxpayer mobile menu matches the compact desktop destinations and keeps exit last
+  ✓  27 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:334:1 › unknown destination falls back to Home without leaving an incorrect URL (1.1s)
+  ✓  28 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:340:1 › a sample taxpayer preview restores only its own browser-history entry (3.0s)
+  ✓  29 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:354:1 › TaxPay rejects Office Management destinations at every direct route entry (6.1s)
+  ✓  30 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:366:1 › Taxpayer receipt inspection is modal, preserves its deep link and returns to activity (5.1s)
+  ✓  31 [desktop-1280] › tests/e2e/navigation-integrity.spec.ts:391:1 › ontology choices are keyboard-operable (1.3s)
+  ✓  32 [desktop-1280] › tests/e2e/office-login-entry.spec.ts:3:1 › the former Office login deep link now opens the Sohojkor taxpayer popup (1.8s)
+  ✓  33 [desktop-1280] › tests/e2e/office-login-entry.spec.ts:16:1 › login popup preserves Bengali interface and returns to taxpayer dashboard (3.0s)
+
+  8 skipped
+  25 passed (1.3m)
+--- EXIT_CODE: 0 ---

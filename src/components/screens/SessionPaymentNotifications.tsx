@@ -6,6 +6,7 @@ import { getStoryNotices, getStorySessionPayments } from '../../services/simulat
 import { reconcileStoryPaymentNotices, type VerifiedStoryPaymentNotice } from '../../services/storyNotificationReconciliation';
 import { formatSimulatedAmount } from '../../services/simulatedPaymentsApi';
 import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 /** The browser-session payment inbox is separate from authenticated tax identity.
  * It reads the existing SQL notification and matching SQL payment every time;
@@ -75,7 +76,7 @@ export const SessionPaymentNotifications: React.FC<{ language: 'en' | 'bn' }> = 
             onViewRow={notice=>setSelectedId(notice.id)}
             cells={{
               head:notice=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(notice.service,language)]} reference={notice.paymentId}/>,
-              date:notice=><time dateTime={notice.createdAt}>{new Date(notice.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>,
+              date:notice=><time dateTime={notice.createdAt}>{formatUiDateTime(notice.createdAt,language)}</time>,
               by:()=> <TransactionPartyCell language={language} parties={[]}/>,
               for:()=> <TransactionPartyCell language={language} parties={[]}/>,
               status:()=> <p>{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</p>,
@@ -85,7 +86,7 @@ export const SessionPaymentNotifications: React.FC<{ language: 'en' | 'bn' }> = 
           <div className="space-y-3">
             <p className="break-all">{label('Reference','রেফারেন্স')}: {selected.paymentId}</p>
             <p>{recordedActivityCategoryLabel(selected.service,language)}</p>
-            <time dateTime={selected.createdAt}>{new Date(selected.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>
+            <time dateTime={selected.createdAt}>{formatUiDateTime(selected.createdAt,language)}</time>
             <p className="font-semibold">{formatSimulatedAmount(selected.amountMinor,language)}</p>
             <p>{label('Settlement and tax credit are not confirmed.','নিষ্পত্তি ও কর ক্রেডিট নিশ্চিত হয়নি।')}</p>
           </div>

@@ -1,0 +1,130 @@
+=== HOME_INFO ===
+### Result
+{
+  "url": "http://localhost:3000/?action=home-2",
+  "overflow": 0,
+  "mains": 1,
+  "lang": "en",
+  "font": "Poppins, \"Noto Sans Bengali\", system-ui, -apple-system, sans-serif",
+  "tokenDefaultWidth": "760px",
+  "tokenTravelWidth": "1160px",
+  "tokenDetailWidth": "880px",
+  "tokenRadiusDesktop": "24px",
+  "tokenRadiusSheet": "18px 18px 0 0"
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ((() => ({
+  url: location.href,
+  overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  mains: document.querySelectorAll("main").length,
+  lang: document.querySelector(".taxpay-citizen-shell")?.getAttribute("lang") || document.documentElement.lang,
+  font: getComputedStyle(document.body).fontFamily,
+  tokenDefaultWidth: getComputedStyle(document.documentElement).getPropertyValue("--taxpay-modal-width-default").trim(),
+  tokenTravelWidth: getComputedStyle(document.documentElement).getPropertyValue("--taxpay-modal-width-travel").trim(),
+  tokenDetailWidth: getComputedStyle(document.documentElement).getPropertyValue("--taxpay-modal-width-detail").trim(),
+  tokenRadiusDesktop: getComputedStyle(document.documentElement).getPropertyValue("--taxpay-modal-radius-desktop").trim(),
+  tokenRadiusSheet: getComputedStyle(document.documentElement).getPropertyValue("--taxpay-modal-radius-sheet").trim()
+}))())');
+```
+=== LOGIN_1440 ===
+### Result
+{
+  "width": 700,
+  "height": 441.17,
+  "maxHeight": "868px",
+  "radius": "24px",
+  "border": "1px solid rgb(225, 230, 238)",
+  "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+  "bg": "rgb(255, 255, 255)",
+  "backdrop": "rgba(15, 23, 42, 0.56)",
+  "headerH": 77,
+  "bodyOverflowY": "auto",
+  "bodyPad": "20px 21.6px",
+  "footerH": 74.59,
+  "service": "login",
+  "topmost": "true",
+  "modalId": "present"
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ((() => {
+  const m = document.querySelector(".taxpay-modal");
+  const ov = document.querySelector(".taxpay-modal__overlay");
+  const h = m?.querySelector(".taxpay-modal__header");
+  const b = m?.querySelector(".taxpay-modal__body");
+  const f = m?.querySelector(".taxpay-modal__footer");
+  const mr = m?.getBoundingClientRect();
+  const cs = m ? getComputedStyle(m) : null;
+  const ovs = ov ? getComputedStyle(ov) : null;
+  const bs = b ? getComputedStyle(b) : null;
+  return {
+    width: mr ? Number(mr.width.toFixed(2)) : null,
+    height: mr ? Number(mr.height.toFixed(2)) : null,
+    maxHeight: cs?.maxHeight,
+    radius: cs?.borderRadius,
+    border: cs?.borderTop,
+    shadow: cs?.boxShadow,
+    bg: cs?.backgroundColor,
+    backdrop: ovs?.backgroundColor,
+    headerH: h ? Number(h.getBoundingClientRect().height.toFixed(2)) : null,
+    bodyOverflowY: bs?.overflowY,
+    bodyPad: bs?.padding,
+    footerH: f ? Number(f.getBoundingClientRect().height.toFixed(2)) : null,
+    service: m?.getAttribute("data-public-service"),
+    topmost: ov?.getAttribute("data-modal-topmost"),
+    modalId: ov?.getAttribute("data-modal-id") ? "present" : "missing"
+  };
+})())');
+```
+=== MATRIX ===
+
+320x640: {
+360x740: {
+375x812: {
+390x844: {
+430x932: {
+649x800: {
+650x800: {
+651x800: {
+768x1024: {
+1024x768: {
+1280x800: {
+1280x600: {
+1440x900: {
+1920x1080: {
+=== ESC_CLOSED_MODALS_COUNT ===
+### Result
+1
+### Ran Playwright code
+```js
+await page.evaluate('() => (document.querySelectorAll(".taxpay-modal").length)');
+```
+=== VERIFY_1440 ===
+### Result
+{
+  "width": 920,
+  "height": 481.33,
+  "radius": "24px",
+  "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+  "service": "status"
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ((() => {
+  const m = document.querySelector(".taxpay-modal");
+  const r = m?.getBoundingClientRect();
+  const cs = m ? getComputedStyle(m) : null;
+  return {
+    width: r ? Number(r.width.toFixed(2)) : null,
+    height: r ? Number(r.height.toFixed(2)) : null,
+    radius: cs?.borderRadius,
+    shadow: cs?.boxShadow,
+    service: m?.getAttribute("data-public-service")
+  };
+})())');
+```
+=== CONSOLE_ERRORS ===
+### Result
+Total messages: 3 (Errors: 0, Warnings: 0)
+Returning 0 messages for level "error"

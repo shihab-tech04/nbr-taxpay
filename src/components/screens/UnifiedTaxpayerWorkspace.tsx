@@ -1,4 +1,5 @@
 import { maskTinForDisplay } from '../../services/tinDisplay';
+import { maskDisplayName } from '../../utils/nameMask';
 import React, { useState } from 'react';
 import { Search, Trash2 } from 'lucide-react';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
@@ -120,11 +121,12 @@ export function UnifiedTaxpayerWorkspace({
           const confirming = pendingRemoval === person.id;
           const personType=account?account.classification(person.tin):demoIncomeTaxTypeForTin(person.tin);
           const personTypeLabel=taxpayerCardClassificationLabel(personType,language);
+          const visibleName = person.tin === account?.own?.tin ? person.name : maskDisplayName(person.name);
           return <div key={person.id} className="unified-taxpayer-workspace__person">
             <div className="unified-taxpayer-workspace__person-main">
               <span className="unified-taxpayer-workspace__avatar" aria-hidden="true">{index+1}</span>
-              <div className="unified-taxpayer-workspace__person-copy"><strong>{person.name}{personTypeLabel && <span> · {personTypeLabel}</span>}</strong><small>{mask(person.tin)}</small></div>
-              <button className="unified-taxpayer-workspace__remove" aria-label={tx('Remove ', 'সরান ') + person.name}
+              <div className="unified-taxpayer-workspace__person-copy"><strong>{visibleName}{personTypeLabel && <span> · {personTypeLabel}</span>}</strong><small>{mask(person.tin)}</small></div>
+              <button className="unified-taxpayer-workspace__remove" aria-label={tx('Remove ', 'সরান ') + visibleName}
                 title={tx('Remove taxpayer', 'করদাতা সরান')} type="button"
                 onClick={()=>count ? setPendingRemoval(person.id):onRemove(person.id)}><Trash2 size={17}/></button>
             </div>

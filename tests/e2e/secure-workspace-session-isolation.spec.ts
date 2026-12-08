@@ -174,7 +174,7 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   await expect(page.getByRole('dialog')).toContainText('Reason provided: PRIVATE-OWNER-A-INQUIRY');
   await page.keyboard.press('Escape');
 
-  await page.locator('#main-content').getByRole('button', { name: 'Logout' }).click();
+  await page.locator('#main-content').getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Logged out on this browser. The server could not confirm revoking the session:' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Login with email', exact:true })).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);
@@ -187,7 +187,7 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   await page.goto(callbackUrl(makeSession(userA), 1));
   await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   await expect(page.getByText('PRIVATE-OWNER-A-DRAFT')).toBeVisible();
-  await page.locator('#main-content').getByRole('button', { name: 'Logout' }).click();
+  await page.locator('#main-content').getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   await expect(page.getByText(/PRIVATE-OWNER-A-/)).toHaveCount(0);

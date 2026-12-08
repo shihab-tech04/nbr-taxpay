@@ -1,0 +1,22 @@
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=mobile-375 --workers=2 tests/e2e/payment-draft-footer-layout.spec.ts tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts
+
+
+Running 11 tests using 2 workers
+
+  -   2 [mobile-375] › tests/e2e/payment-draft-footer-layout.spec.ts:7:3 › signed-in payment footer keeps Save Draft left and Continue right without Drafts at 320px
+  -   1 [mobile-375] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:48:2 › public hero and taxpayer Travel Tax share modal + approved draft footer at 320px
+PAYMENT_FOOTER_GEOMETRY {"width":375,"left":{"x":13,"y":792,"width":111,"height":46},"right":{"x":251,"y":792,"width":111,"height":46},"bar":{"x":1,"y":725,"width":373,"height":125}}
+  ✓   3 [mobile-375] › tests/e2e/payment-draft-footer-layout.spec.ts:7:3 › signed-in payment footer keeps Save Draft left and Continue right without Drafts at 375px (8.4s)
+  -   5 [mobile-375] › tests/e2e/payment-draft-footer-layout.spec.ts:7:3 › signed-in payment footer keeps Save Draft left and Continue right without Drafts at 1280px
+  ✓   4 [mobile-375] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:48:2 › public hero and taxpayer Travel Tax share modal + approved draft footer at 375px (9.8s)
+  -   7 [mobile-375] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:48:2 › public hero and taxpayer Travel Tax share modal + approved draft footer at 1280px
+  ✓   6 [mobile-375] › tests/e2e/payment-draft-footer-layout.spec.ts:75:1 › Pay Tax header reserves the Back column without overlapping the title in EN/BN (5.4s)
+  ✓   8 [mobile-375] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:79:1 › Bengali Travel Tax retains identical stage heading and single primary footer action (5.0s)
+  -  10 [mobile-375] › tests/e2e/travel-tax-shared-modal-draft-footer.spec.ts:91:1 › Travel Tax passport lookup is full-width on tablet and phone without changing desktop pairing
+  ✓   9 [mobile-375] › tests/e2e/payment-draft-footer-layout.spec.ts:135:1 › draft-eligible account payment protects backdrop, Escape and X at every payment breakpoint (6.1s)
+  ✓  11 [mobile-375] › tests/e2e/payment-draft-footer-layout.spec.ts:218:1 › signed-out guest payment uses the one reusable X-discard confirmation (3.3s)
+
+  5 skipped
+  6 passed (25.7s)

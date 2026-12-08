@@ -10,6 +10,7 @@ import {readReceivedPaymentCaseIntent,clearReceivedPaymentCaseIntent,receivedAll
 import {UiButton,UiInput,UiTextarea,UiSelect} from '../ui/Controls';
 import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {useTaxState} from '../../services/taxState';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 type Row=Readonly<{
  inquiry_id:string; original_reference:string; case_kind:CorrectionCaseKind; evidence_state:string; created_at:string;
@@ -326,7 +327,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
           onViewRow={r=>setViewedInquiry({owner:authenticatedUserId,id:r.inquiry_id})}
           cells={{
             head:r=><TransactionSummaryCell language={language} values={[r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection]} secondary={r.original_reference}/>,
-            date:r=><time className="text-sm" dateTime={r.created_at}>{Number.isFinite(Date.parse(r.created_at))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.created_at)):labels.statusUnavailable}</time>,
+            date:r=><time className="text-sm" dateTime={r.created_at}>{formatUiDateTime(r.created_at,language,{fallback:labels.statusUnavailable})}</time>,
             by:()=> <TransactionPartyCell language={language} parties={[]}/>,
             for:()=> <TransactionPartyCell language={language} parties={[]}/>,
             status:r=><div aria-live="polite"><p className="font-semibold">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p><p className="text-sm text-taxpay-muted">{r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p></div>,

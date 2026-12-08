@@ -1,0 +1,103 @@
+{
+  "comparison": "A -> C",
+  "generatedAt": "2026-12-07T08:13:33.660Z",
+  "addedCount": 0,
+  "removedCount": 15,
+  "modifiedCount": 2,
+  "frozenViolationsCount": 0,
+  "added": [],
+  "removed": [
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Gift_Tax_UI_Only_Master_3421d4c1.txt",
+      "sha256": "3421d4c19dc36d6c23e20176bdf448f9242f30fcae64546948f837a12e6fc833",
+      "bytes": 21273
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_02_of_02__1__a5e97665.txt",
+      "sha256": "a5e97665bc4ad82c6fe331117715ec3d6bd1b6779ba8182febc5f19f688fd9bb",
+      "bytes": 14895
+    },
+    {
+      "path": "public/assets/aistudio/Sohojkor_V1_Gemini_Master_02_of_02_a5e97665.txt",
+      "sha256": "a5e97665bc4ad82c6fe331117715ec3d6bd1b6779ba8182febc5f19f688fd9bb",
+      "bytes": 14895
+    },
+    {
+      "path": "src/components/layout/DemoNoticeBanner.tsx",
+      "sha256": "25004fb90da448bbe165a8a71fc470bb08563794b9a6687f19cae91c4186e58f",
+      "bytes": 1363
+    },
+    {
+      "path": "src/components/layout/Header.tsx",
+      "sha256": "15fb313b4faf22b002ce088cde88e444b50ed636492677097391a960e4e84897",
+      "bytes": 15433
+    },
+    {
+      "path": "src/components/screens/CaseManagement.tsx",
+      "sha256": "92583ab376998b390908df18ee59ea195e7d57a2766765bc83f0332f1a879ef4",
+      "bytes": 4297
+    },
+    {
+      "path": "src/components/screens/CorrectionQueue.tsx",
+      "sha256": "119dba58888669097370b6e4797643212fe02efa0c16f7ad345dde9d7845f8bc",
+      "bytes": 11534
+    },
+    {
+      "path": "src/components/screens/DashboardMonthlyPayments.tsx",
+      "sha256": "55223a98206bdf436ef450f11ef88cd1bdf745b904c0f73a353d021803ccfdc7",
+      "bytes": 4201
+    },
+    {
+      "path": "src/components/screens/IncidentInvestigation.tsx",
+      "sha256": "c8a61ecd084a9b6c62244896e9e6fc762e485fbdf34fcab92b6027ce8f77023f",
+      "bytes": 7038
+    },
+    {
+      "path": "src/components/screens/IncidentReporting.tsx",
+      "sha256": "ba469697db13ec429912fb1084d8736c5b1969da391a2860076249fffb66afbf",
+      "bytes": 10935
+    },
+    {
+      "path": "src/components/screens/IntelligenceScreen.tsx",
+      "sha256": "02677781733835fb3c45c8eca8f40f26150c9de5c4f0d1e51bb1cc937c95cf26",
+      "bytes": 5778
+    },
+    {
+      "path": "src/components/screens/MonitoringScreen.tsx",
+      "sha256": "f0a6edb28557d3a1905bfadd07811033ad2dff7a1d8fdf942cd2a713eebc32ff",
+      "bytes": 4403
+    },
+    {
+      "path": "src/components/screens/OfficeLoginPage.tsx",
+      "sha256": "4072844525875ff1f688f787b2aae52e8b5f2ad173d80a53c12b5f0a3e06be55",
+      "bytes": 14412
+    },
+    {
+      "path": "src/components/screens/RecordedPaymentReuseChooser.tsx",
+      "sha256": "fd2dabd269d95da5a338cce59437b3456f8a16cdcfb3cc89bcc06fde8f77e14e",
+      "bytes": 6890
+    },
+    {
+      "path": "src/components/screens/Taxpayer360.tsx",
+      "sha256": "280e27ef4b9538e43e0eacd2fb0be2272c3152f7b97c4b0f24e992d59ba627d3",
+      "bytes": 9062
+    }
+  ],
+  "modified": [
+    {
+      "path": "src/components/layout/CitizenNavigation.tsx",
+      "beforeSha256": "91111c4411bc126a42d881e026a23a0c11623815997c51b4babfe3a77c8aef09",
+      "afterSha256": "593cd2ca68851f45c0907683433c494b984cb77caab0de6315c9996fc72d2042",
+      "beforeBytes": 27047,
+      "afterBytes": 27405
+    },
+    {
+      "path": "src/components/layout/TaxpayerReferenceRail.tsx",
+      "beforeSha256": "f1ee926bca9c3890b478328620f47fa04a35e0c5c844cadb3247ba82270ecfbd",
+      "afterSha256": "61ad1b9cf239752a76a1b77c19415338161ba1ac3f520e8fcfec69216af3bd3d",
+      "beforeBytes": 9307,
+      "afterBytes": 9333
+    }
+  ],
+  "frozenViolations": []
+}

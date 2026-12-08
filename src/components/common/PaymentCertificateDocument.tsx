@@ -6,6 +6,7 @@ import { CertificateDocumentFooter } from './CertificateDocumentFooter';
 import { UnreconciledPaymentDetails } from './UnreconciledPaymentDetails';
 import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
+import { formatUiDateTime } from '../../utils/timeFormat';
 import { buildPaymentCertificateModel, canViewPaymentCertificate, formatCertificateLineReferences, isValidLocalSampleCertificateModel, type PaymentCertificateModel } from '../../services/paymentCertificateModel';
 import '../../styles/payment-certificate-document.css';
 
@@ -40,9 +41,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
     </article>
   );
 
-  const paymentDate = new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka',
-  }).format(new Date(model.paymentDate));
+  const paymentDate = formatUiDateTime(model.paymentDate, language);
   const labels = bn ? {
     title: model.localPreview?'নমুনা পেমেন্ট সনদ':'পেমেন্ট সনদ',
     certificateRef: 'সনদ রেফারেন্স',

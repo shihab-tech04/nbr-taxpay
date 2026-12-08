@@ -563,7 +563,7 @@
   border:1px solid var(--color-taxpay-border);background:var(--color-taxpay-background);
 }
 .taxpay-taxpayer-reference .taxpay-auth-approval p,
-.taxpay-taxpayer-reference .taxpay-auth-confirm p {font-size:13px;color:var(--color-taxpay-text);line-height:1.6;}
+.taxpay-taxpayer-reference .taxpay-auth-confirm p {font-size:14px;color:var(--color-taxpay-text);line-height:1.6;}
 .taxpay-taxpayer-reference .taxpay-auth-confirm__actions {justify-content:flex-end;}
 .taxpay-taxpayer-reference .taxpay-auth-actions {margin-top:14px;}
 .taxpay-taxpayer-reference .taxpay-auth-empty {
@@ -584,7 +584,7 @@
   .taxpay-taxpayer-reference .taxpay-auth-confirm__actions {flex-wrap:nowrap;}
   .taxpay-taxpayer-reference .taxpay-auth-confirm__actions > button {flex:0 1 auto;min-width:0;padding-inline:11px;}
 }
-.taxpay-taxpayer-reference .taxpayer-account-notices p {margin-top:7px;color:var(--color-taxpay-muted);font-size:12px;}
+.taxpay-taxpayer-reference .taxpayer-account-notices p {margin-top:7px;color:var(--color-taxpay-muted);font-size:14px;}
 .taxpay-taxpayer-reference .citizen-dialog-signout {
   width:100%;min-height:44px;margin:6px 0 12px;padding:9px 12px;
   border:1px solid var(--color-taxpay-border);border-radius:9px;
@@ -592,7 +592,7 @@
 }
 @media (max-width:520px) {
   .taxpay-taxpayer-reference .taxpayer-account-facts > div {grid-template-columns:1fr;gap:4px;}
-  .taxpay-taxpayer-reference .taxpayer-account-tabs button {font-size:12px;padding:8px;}
+  .taxpay-taxpayer-reference .taxpayer-account-tabs button {font-size:14px;padding:8px 10px;}
 }
 
 
@@ -900,15 +900,6 @@
 .taxpay-taxpayer-reference .taxpayer-transaction-row__action {
   justify-self:end; white-space:nowrap;
 }
-.taxpay-taxpayer-reference .taxpayer-transaction-detail__overlay {
-  position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
-  padding:16px;background:rgba(15,23,42,.6);
-}
-.taxpay-taxpayer-reference .taxpayer-transaction-detail {
-  display:flex;flex-direction:column;min-width:0;width:100%;max-width:576px;
-  max-height:85dvh;overflow:hidden;border-radius:16px;background:white;
-  box-shadow:var(--taxpay-shadow-modal,0 6px 20px rgba(0,0,0,.12));
-}
 .taxpay-taxpayer-reference .taxpayer-transaction-detail__heading {
   display:flex;flex:0 0 auto;justify-content:space-between;align-items:flex-start;gap:16px;
   padding:18px 20px;border-bottom:1px solid var(--color-taxpay-border);
@@ -969,8 +960,6 @@
 @media(max-width:440px) {
   .taxpay-taxpayer-reference .taxpayer-transaction-filters {grid-template-columns:minmax(0,1fr);}
   .taxpay-taxpayer-reference .taxpayer-transaction-filter--search {grid-column:auto;}
-  .taxpay-taxpayer-reference .taxpayer-transaction-detail__overlay {align-items:flex-end;padding:0;}
-  .taxpay-taxpayer-reference .taxpayer-transaction-detail {max-width:none;max-height:min(88dvh,850px);height:auto;border-radius:16px 16px 0 0;}
   .taxpay-taxpayer-reference .taxpayer-transaction-detail__heading {padding:14px 16px;}
   .taxpay-taxpayer-reference .taxpayer-transaction-detail__body {padding:0 16px calc(20px + env(safe-area-inset-bottom));}
   .taxpay-taxpayer-reference .taxpayer-transaction-detail__facts {grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px;margin-top:18px;}
@@ -1065,9 +1054,8 @@
   }
 }
 @media(min-width:1440px) {
-  .taxpay-taxpayer-reference .taxpayer-account-tabs { display:none; }
-  /* Authorization directions are functional tabs, not redundant account-page links. */
-  .taxpay-taxpayer-reference .taxpay-authorization .taxpayer-account-tabs { display:flex; }
+  /* Keep Profile / Profile settings / Notifications tabs accessible across all desktop widths. */
+  .taxpay-taxpayer-reference .taxpayer-account-tabs { display:flex; }
 }
 .tax-service-choice__saved-drafts {
   display:inline-flex; align-items:center; gap:8px; min-height:42px;
@@ -1089,31 +1077,14 @@
 .taxpay-taxpayer-reference .taxpayer-transaction-detail__close {grid-column:3;grid-row:1;}
 @media(max-width:440px) {.taxpay-taxpayer-reference .taxpayer-transaction-detail__heading {grid-template-columns:40px minmax(0,1fr) 40px;gap:.5rem;}}
 
-/* Shared modal shell for read-only taxpayer transaction details. */
-.taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail {
-  width: min(100%, 576px);
-  height: auto;
-  max-height: min(85dvh, 750px);
-}
+/* Shared modal shell body overflow for read-only taxpayer transaction details
+   (authoritative 880px width and mobile sheet sizing live below). */
 .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail .taxpay-modal__body {
   overflow-y: auto;
 }
 .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail .taxpayer-transaction-detail__body {
   padding: 0;
   overflow: visible;
-}
-@media (max-width: 650px) {
-  .taxpay-citizen-shell .taxpay-modal__overlay:has(.taxpayer-transaction-detail) {
-    align-items: center;
-    padding: 1rem;
-  }
-  .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail {
-    width: min(100%, 576px);
-    height: auto;
-    max-height: 85dvh;
-    border: 1px solid var(--citizen-border);
-    border-radius: var(--taxpay-radius-modal);
-  }
 }
 
 /* Tax Ledger / Activity screenshot corrections, 2026-11-02.
@@ -1166,23 +1137,24 @@
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] th {
   white-space:normal;
-  padding:14px 12px;
-  font-weight:600;
+  padding:4px 10px;
+  font-size:14px;
+  font-weight:400;
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] td {
-  padding:13px 12px;
+  padding:12px 10px;
   vertical-align:middle;
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] tbody tr:hover,
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] tbody tr:focus-within {
-  background:var(--color-taxpay-light);
+  background:var(--taxpay-table-hover, #f1f6ff);
 }
 /* The shared read-only modal is wide enough for three fact columns,
    but its fixed header and one scrollable body remain intact. */
 .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail {
-  width:min(calc(100vw - 40px),880px);
-  max-width:880px;
-  max-height:calc(100dvh - 48px);
+  width:min(calc(100vw - 40px),var(--taxpay-modal-width-detail));
+  max-width:var(--taxpay-modal-width-detail);
+  max-height:var(--taxpay-modal-max-height-detail);
 }
 .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail .taxpay-modal__body {
   min-height:0;
@@ -1223,7 +1195,7 @@
     width:100%;
     max-width:none;
     max-height:85dvh;
-    border:1px solid var(--color-taxpay-border);
+    border:1px solid var(--taxpay-modal-border-ref);
     border-bottom:0;
     border-radius:16px 16px 0 0;
   }

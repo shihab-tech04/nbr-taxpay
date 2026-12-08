@@ -1,0 +1,65 @@
+{
+  "gate": "G02A_SELECTOR_AND_ROUTE_CONTRACT",
+  "passed": true,
+  "registeredRoutesCount": 32,
+  "retiredOfficeAliasesCount": 10,
+  "publicPreviewHtmlCount": 2,
+  "selectorChecks": [
+    {
+      "id": "taxpayer-reference-rail",
+      "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+      "present": true
+    },
+    {
+      "id": "citizen-bottom-nav",
+      "file": "src/components/layout/CitizenNavigation.tsx",
+      "present": true
+    },
+    {
+      "id": "dashboard-unified-preview",
+      "file": "src/components/screens/PreviewDashboardBento.tsx",
+      "present": true
+    },
+    {
+      "id": "dashboard-payment-analytics",
+      "file": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "present": true
+    },
+    {
+      "id": "dashboard-service-breakdown",
+      "file": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "present": true
+    },
+    {
+      "id": "dashboard-role-breakdown",
+      "file": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "present": true
+    },
+    {
+      "id": "beneficiary-records",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "present": true
+    },
+    {
+      "id": "signed-in-payment-activity",
+      "file": "src/components/screens/DemoPaymentActivity.tsx",
+      "present": true
+    },
+    {
+      "id": "taxpay-unified-table",
+      "file": "src/components/ui/TaxPayDataTable.tsx",
+      "present": true
+    },
+    {
+      "id": "gift-tax-payment-summary",
+      "file": "src/components/screens/GiftTaxEntryModal.tsx",
+      "present": true
+    },
+    {
+      "id": "gift-tax-result-workspace",
+      "file": "src/components/screens/GiftTaxEntryModal.tsx",
+      "present": true
+    }
+  ],
+  "missingSelectors": []
+}

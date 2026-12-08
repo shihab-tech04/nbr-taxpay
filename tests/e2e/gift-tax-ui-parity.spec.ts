@@ -33,11 +33,12 @@ for (const sample of [
     const editor = gift.locator('.unified-taxpayer-workspace__editor');
     const rail = gift.locator('.unified-taxpayer-workspace__rail');
     await expect(editor).toHaveCount(1);
-    await expect(rail).toHaveCount(1);
-    await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('0');
-    await expect(gift.getByTestId('gift-tax-identity-rail')).toContainText(bn ? 'কোনো দাতা বা গ্রহীতা যোগ করা হয়নি' : 'No donor or donee added');
+    await expect(rail).toHaveCount(0);
+    await expect(gift.getByTestId('gift-tax-selected-count')).toHaveCount(0);
+    await expect(gift.getByTestId('gift-tax-identity-rail')).toHaveCount(0);
     await expect(gift.locator('.unified-taxpayer-workspace__empty')).toHaveCount(1);
     await expect(gift.getByTestId('gift-donee-section')).toHaveCount(0);
+    await expect(gift.getByTestId('language-switcher')).toHaveCount(0);
     const bounds = await gift.evaluate(element => {
       const rect = element.getBoundingClientRect();
       const body = element.querySelector('.taxpay-modal__body')?.getBoundingClientRect();
@@ -52,8 +53,15 @@ for (const sample of [
       };
     });
     if (sample.width > 650) {
-      expect(bounds.width).toBeCloseTo(Math.min(1160, sample.width - 32), 0);
+      expect(bounds.width).toBeCloseTo(Math.min(760, sample.width - 32), 0);
       expect(bounds.height).toBeLessThanOrEqual(Math.min(sample.height * .9, 800) + 1);
+      const [editorRect, bodyRect] = await Promise.all([
+        editor.boundingBox(), gift.locator('.taxpay-modal__body').boundingBox(),
+      ]);
+      expect(editorRect && bodyRect).toBeTruthy();
+      if (editorRect && bodyRect) {
+        expect(editorRect.width).toBeGreaterThan(bodyRect.width - 64);
+      }
     } else {
       // The shared mobile sheet is content-sized, bottom-anchored and capped by the safe viewport.
       expect(bounds.width).toBeCloseTo(sample.width, 0);
@@ -65,19 +73,6 @@ for (const sample of [
       expect(bounds.bodyBottom).toBeLessThanOrEqual(bounds.footerTop+1);
       expect(bounds.footerBottom).toBeCloseTo(bounds.bottom, 0);
     }
-    if (sample.width > 900) {
-      const [editorRect, railRect, bodyRect] = await Promise.all([
-        editor.boundingBox(), rail.boundingBox(), gift.locator('.taxpay-modal__body').boundingBox(),
-      ]);
-      expect(editorRect && railRect && bodyRect).toBeTruthy();
-      if (editorRect && railRect && bodyRect) {
-        // No inset card/gap: full-height rail meets the editor at its edge.
-        expect(Math.abs(editorRect.x + editorRect.width - railRect.x)).toBeLessThanOrEqual(2);
-        expect(Math.abs(bodyRect.x + bodyRect.width - (railRect.x + railRect.width))).toBeLessThanOrEqual(2);
-        expect(Math.abs(editorRect.y - railRect.y)).toBeLessThanOrEqual(2);
-      }
-    }
-
 
     // TinyFish suggested clicking the digit row closed Gift Tax; verify a real
     // trusted pointer interaction rather than treating browser-agent inference as proof.
@@ -99,31 +94,46 @@ for (const sample of [
     await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/i}).click();
     await donee.locator('#gift-donee-relationship').click();
     await page.getByRole('option', {name: bn ? 'বাবা' : 'Father'}).click();
+    await expect(donee.getByTestId('gift-tax-claim-exemption')).toBeVisible();
+    const [relBox, claimBox, addBtnBox] = await Promise.all([
+      donee.locator('#gift-donee-relationship').boundingBox(),
+      donee.getByTestId('gift-tax-claim-exemption').boundingBox(),
+      donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).boundingBox(),
+    ]);
+    expect(relBox && claimBox && addBtnBox).toBeTruthy();
+    if (relBox && claimBox && addBtnBox) {
+      expect(claimBox.y).toBeGreaterThan(relBox.y);
+      expect(addBtnBox.y).toBeGreaterThan(claimBox.y);
+    }
     await expect(donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'})).toBeEnabled();
     await donee.getByRole('button', {name: bn ? 'গ্রহীতা যোগ করুন' : 'Add Donee'}).click();
 
-    await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('2');
-    await expect(gift.getByTestId('gift-added-donee')).toContainText(bn ? 'বাবা' : 'Father');
+    await expect(gift.getByTestId('gift-confirmed-donee')).toContainText(bn ? 'বাবা' : 'Father');
     const header = gift.locator('.taxpay-modal__title');
     await expect(header).toHaveCSS('text-align', 'left');
-    await expect(gift.locator('.gift-tax-aside').first()).toHaveClass(/payment-form-summary/);
     const continueButton = gift.getByRole('button', {name: bn ? 'দান ও করের তথ্যে এগিয়ে যান' : 'Continue to Gift & Tax Information'});
     await expect(continueButton).toBeEnabled();
     await continueButton.click();
     const details = gift.getByTestId('gift-tax-details-form');
     await expect(details).toBeVisible();
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '2');
-    // Revised gift information has date, amount, derived AY and one claim control.
+    // Revised gift information has date, amount, derived AY and NO interactive exemption control.
     await expect(details.locator('.gift-tax-field-control')).toHaveCount(2);
     expect(await details.locator('.gift-tax-field-control').evaluateAll(fields => fields.map(field => field.id))).toEqual(['gift-tax-date', 'gift-tax-amount']);
     await expect(details.getByTestId('gift-tax-payment-summary').getByTestId('gift-details-assessment-year')).toBeVisible();
     await expect(details.locator('.gift-tax-main').getByTestId('gift-details-assessment-year')).toHaveCount(0);
-    await expect(details.getByTestId('gift-tax-claim-exemption')).toBeVisible();
+    await expect(details.getByTestId('gift-tax-claim-exemption')).toHaveCount(0);
     await expect(details.locator('#gift-tax-description,#gift-tax-remarks,#gift-review-payer-name')).toHaveCount(0);
-    if(sample.width>900){
-      const left=await details.locator('.gift-tax-main').boundingBox(),right=await details.getByTestId('gift-tax-payment-summary').boundingBox();
-      expect(left&&right).toBeTruthy();
-      expect(left!.width/(left!.width+right!.width)).toBeCloseTo(0.55,1);
+    if (sample.width > 650) {
+      const detailsWidth = await gift.evaluate(el => el.getBoundingClientRect().width);
+      expect(detailsWidth).toBeCloseTo(Math.min(1160, sample.width - 32), 0);
+    }
+    if (sample.width >= 801) {
+      const left = await details.locator('.gift-tax-main').boundingBox();
+      const right = await details.getByTestId('gift-tax-payment-summary').boundingBox();
+      expect(left && right).toBeTruthy();
+      expect(left!.width / (left!.width + right!.width)).toBeCloseTo(0.6, 1);
+      expect(Math.abs(left!.x + left!.width - right!.x)).toBeLessThanOrEqual(2);
     }
     await expect(details.locator('#gift-tax-amount')).toHaveCSS('font-size', '16px');
     await expect(gift.getByTestId('gift-tax-payment-summary')).toHaveClass(/payment-form-summary/);
@@ -161,23 +171,37 @@ for (const sample of [
     await expect(slab.getByTestId('gift-slab-tax-20')).toHaveText(money(200000));
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveText(money(625000));
     await details.locator('#gift-tax-amount').fill('2500000');
-    const claim=gift.getByTestId('gift-tax-claim-exemption');
-    await claim.check();
+    // Verify Step 1 exemption claim carries through to Step 2 summary and withdrawal resets cleanly
+    await gift.getByRole('button', {name: bn ? 'আগের দানকর স্ক্রিনে ফিরুন' : 'Back to previous Gift Tax screen'}).click();
+    await donee.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
+    await donee.getByTestId('gift-tax-claim-exemption').check();
+    await donee.getByRole('button', {name: bn ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save changes'}).click();
+    await continueButton.click();
+    await toggle.click();
     await expect(slab.getByTestId('gift-tax-slab-exempt-rate')).toBeVisible();
     await expect(summary.getByTestId('gift-summary-exempt')).toHaveText(money(2500000));
     await expect(summary.getByTestId('gift-summary-taxable')).toHaveText(money(0));
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveText(money(0));
-    await claim.uncheck();
+    await gift.getByRole('button', {name: bn ? 'আগের দানকর স্ক্রিনে ফিরুন' : 'Back to previous Gift Tax screen'}).click();
+    await donee.getByTestId('gift-withdraw-exemption').click();
+    await continueButton.click();
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveText(money(272000));
     expect(await gift.locator('.taxpay-modal__body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
-    await toggle.click();
     await expect(firstSlabRate).toBeHidden();
     await gift.getByRole('button', {name: bn ? 'পরিশোধকারীর তথ্যে এগিয়ে যান' : 'Continue to Payer Details'}).click();
     await expect(gift.getByTestId('gift-tax-payer-stage')).toBeVisible();
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '3');
+    if (sample.width > 650) {
+      const payerWidth = await gift.evaluate(el => el.getBoundingClientRect().width);
+      expect(payerWidth).toBeCloseTo(Math.min(760, sample.width - 32), 0);
+    }
     await gift.locator('#gift-review-phone').fill('01712345678');
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
+    if (sample.width > 650) {
+      const previewWidth = await gift.evaluate(el => el.getBoundingClientRect().width);
+      expect(previewWidth).toBeCloseTo(Math.min(1160, sample.width - 32), 0);
+    }
     const minTableFontPx = await gift.getByTestId('gift-tax-review').locator('table th, table td').evaluateAll(nodes =>
       Math.min(...nodes.map(node => parseFloat(getComputedStyle(node).fontSize) || 0)),
     );
@@ -226,3 +250,119 @@ test('Gift Tax uses the same approved payment footer action as Taxpayer Informat
     expect(buttonRect.width).toBeGreaterThan(footerRect.width - 80);
   }
 });
+
+test('GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow', async ({page}) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.setViewportSize({width: 1440, height: 900});
+  const gift = await openGiftTax(page, 'en');
+
+  const checkStageAtViewports = async (
+    expectedDesktopWidth: number,
+    options: {checkSplit?: boolean; checkFooter?: boolean} = {},
+  ) => {
+    const viewports = [
+      {width: 1920, height: 1080},
+      {width: 1280, height: 850},
+      {width: 1280, height: 600},
+      {width: 1024, height: 768},
+      {width: 901, height: 800},
+      {width: 900, height: 800},
+      {width: 801, height: 800},
+      {width: 800, height: 800},
+      {width: 768, height: 800},
+      {width: 651, height: 800},
+      {width: 650, height: 800},
+      {width: 649, height: 800},
+      {width: 430, height: 812},
+      {width: 390, height: 844},
+      {width: 375, height: 812},
+      {width: 360, height: 780},
+      {width: 320, height: 680},
+    ];
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      const metrics = await gift.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        const body = el.querySelector('.taxpay-modal__body');
+        const footer = el.querySelector('.taxpay-modal__footer');
+        const main = el.querySelector('.gift-tax-main');
+        const aside = el.querySelector('.gift-tax-aside');
+        const langButtons = el.querySelectorAll('[data-testid="language-switcher"], .language-switcher');
+        return {
+          modalW: rect.width,
+          modalH: rect.height,
+          vh: window.innerHeight,
+          docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+          bodyOverflow: body ? body.scrollWidth - body.clientWidth : 0,
+          footerBottom: footer ? footer.getBoundingClientRect().bottom : rect.bottom,
+          mainW: main ? main.getBoundingClientRect().width : 0,
+          asideW: aside ? aside.getBoundingClientRect().width : 0,
+          langCount: langButtons.length,
+        };
+      });
+      expect(metrics.langCount, 'No language switcher inside Gift modal').toBe(0);
+      expect(metrics.docOverflow, `Doc overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
+      expect(metrics.bodyOverflow, `Modal body overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
+      if (vp.width > 650) {
+        const expectedCap = Math.min(vp.width - 32, vp.width - 2 * Math.min(24, Math.max(9.6, vp.width * 0.025)));
+        expect(metrics.modalW, `Desktop modal width at ${vp.width}`).toBeCloseTo(Math.min(expectedDesktopWidth, expectedCap), 0);
+      } else {
+        expect(metrics.modalW, `Mobile modal width at ${vp.width}`).toBeCloseTo(vp.width, 0);
+      }
+      if (options.checkFooter !== false) {
+        expect(metrics.footerBottom, `Footer reachable at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(metrics.vh + 1);
+      }
+      if (options.checkSplit && vp.width >= 801) {
+        expect(metrics.mainW / (metrics.mainW + metrics.asideW), `60:40 ratio at ${vp.width}`).toBeCloseTo(0.6, 1);
+      }
+      if (options.checkSplit && vp.width <= 800) {
+        expect(metrics.mainW, `Single column main width at ${vp.width}`).toBeCloseTo(metrics.asideW, 0);
+      }
+    }
+    await page.setViewportSize({width: 1440, height: 900});
+  };
+
+  // Stage 1: 760px
+  await checkStageAtViewports(760);
+
+  const donor = gift.getByTestId('gift-donor-section');
+  await donor.locator('#gift-donor-tin').fill('111111111111');
+  await donor.getByRole('button', {name: /Search Donor/i}).click();
+  await donor.getByRole('button', {name: 'Add Donor'}).click();
+  const donee = gift.getByTestId('gift-donee-section');
+  await donee.locator('#gift-donee-tin').fill('222222222222');
+  await donee.getByRole('button', {name: /Search Donee/i}).click();
+  await donee.locator('#gift-donee-relationship').click();
+  await page.getByRole('option', {name: 'Father', exact: true}).click();
+  await donee.getByRole('button', {name: 'Add Donee'}).click();
+  await gift.getByRole('button', {name: 'Continue to Gift & Tax Information'}).click();
+
+  // Stage 2: 1160px + 60:40 >= 801px, stacked <= 800px
+  await checkStageAtViewports(1160, {checkSplit: true});
+  await gift.locator('#gift-tax-date').fill('2025-01-15');
+  await gift.locator('#gift-tax-amount').fill('2500000');
+  await gift.getByRole('button', {name: 'Continue to Payer Details'}).click();
+
+  // Stage 5 (Payer details): 760px
+  await checkStageAtViewports(760);
+  await gift.locator('#gift-review-phone').fill('01712345678');
+  await gift.getByRole('button', {name: 'Continue to Final Preview'}).click();
+
+  // Stage 3 Preview: 1160px
+  await checkStageAtViewports(1160);
+  await gift.getByRole('button', {name: 'Make Payment'}).click();
+
+  // Stage 3 Checkout: 1160px
+  await checkStageAtViewports(1160);
+  await gift.getByRole('button', {name: 'Pay online'}).click();
+  await gift.getByRole('button', {name: 'Mobile banking'}).click();
+  await gift.getByRole('radio', {name: 'bKash'}).check();
+  await gift.locator('.payment-review__ack input[type=checkbox]').check();
+  await gift.getByRole('button', {name: 'Confirm sample payment'}).click();
+
+  // Stage 4 Result: 760px (no footer)
+  await expect(gift.getByTestId('gift-tax-payment-result')).toBeVisible();
+  await checkStageAtViewports(760, {checkFooter: false});
+});
+

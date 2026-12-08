@@ -1,0 +1,32 @@
+=== FULL 14-VIEWPORT MATRIX (taxpayer_login) ===
+
+"{\"vp\":\"320x640\",\"rectW\":320,\"rectH\":468.95,\"radius\":\"18px 18px 0px 0px\",\"alignItems\":\"flex-end\",\"headerH\":82.59,\"footerH\":72.19,\"overflow\":0}"
+"{\"vp\":\"360x740\",\"rectW\":360,\"rectH\":435.36,\"radius\":\"18px 18px 0px 0px\",\"alignItems\":\"flex-end\",\"headerH\":82.59,\"footerH\":72.19,\"overflow\":0}"
+"{\"vp\":\"375x812\",\"rectW\":375,\"rectH\":435.36,\"radius\":\"18px 18px 0px 0px\",\"alignItems\":\"flex-end\",\"headerH\":82.59,\"footerH\":72.19,\"overflow\":0}"
+"{\"vp\":\"390x844\",\"rectW\":390,\"rectH\":435.36,\"radius\":\"18px 18px 0px 0px\",\"alignItems\":\"flex-end\",\"headerH\":82.59,\"footerH\":72.19,\"overflow\":0}"
+"{\"vp\":\"430x932\",\"rectW\":430,\"rectH\":435.36,\"radius\":\"18px 18px 0px 0px\",\"alignItems\":\"flex-end\",\"headerH\":82.59,\"footerH\":72.19,\"overflow\":0}"
+"{\"vp\":\"649x800\",\"rectW\":649,\"rectH\":423.36,\"radius\":\"18px 18px 0px 0px\",\"alignItems\":\"flex-end\",\"headerH\":70.59,\"footerH\":72.19,\"overflow\":0}"
+"{\"vp\":\"650x800\",\"rectW\":650,\"rectH\":423.36,\"radius\":\"18px 18px 0px 0px\",\"alignItems\":\"flex-end\",\"headerH\":70.59,\"footerH\":72.19,\"overflow\":0}"
+"{\"vp\":\"651x800\",\"rectW\":618.47,\"rectH\":441.17,\"radius\":\"24px\",\"alignItems\":\"center\",\"headerH\":77,\"footerH\":74.59,\"overflow\":0}"
+"{\"vp\":\"768x1024\",\"rectW\":700,\"rectH\":441.17,\"radius\":\"24px\",\"alignItems\":\"center\",\"headerH\":77,\"footerH\":74.59,\"overflow\":0}"
+"{\"vp\":\"1024x768\",\"rectW\":700,\"rectH\":441.17,\"radius\":\"24px\",\"alignItems\":\"center\",\"headerH\":77,\"footerH\":74.59,\"overflow\":0}"
+"{\"vp\":\"1280x800\",\"rectW\":700,\"rectH\":441.17,\"radius\":\"24px\",\"alignItems\":\"center\",\"headerH\":77,\"footerH\":74.59,\"overflow\":0}"
+"{\"vp\":\"1280x600\",\"rectW\":700,\"rectH\":418.77,\"radius\":\"24px\",\"alignItems\":\"center\",\"headerH\":64.19,\"footerH\":65,\"overflow\":0}"
+"{\"vp\":\"1440x900\",\"rectW\":700,\"rectH\":441.17,\"radius\":\"24px\",\"alignItems\":\"center\",\"headerH\":77,\"footerH\":74.59,\"overflow\":0}"
+"{\"vp\":\"1920x1080\",\"rectW\":700,\"rectH\":441.17,\"radius\":\"24px\",\"alignItems\":\"center\",\"headerH\":77,\"footerH\":74.59,\"overflow\":0}"
+=== ESCAPE_SEQUENCE ===
+after_esc_1=1 after_esc_2=0
+=== VERIFY_STYLE ===
+"{\"opacity\":\"1\",\"bg\":\"rgb(255, 255, 255)\",\"bodyBg\":\"rgb(255, 255, 255)\",\"filter\":\"none\",\"w\":920}"
+=== HOME2_BN_1440 ===
+"{\"lang\":\"bn\",\"overflow\":0,\"mains\":1}"
+=== TRAVEL_MODAL_1440 ===
+"{\"service\":\"login\",\"width\":700,\"height\":538,\"radius\":\"24px\"}"
+=== DASHBOARD_USER1_1440 ===
+"{\"url\":\"http://localhost:3000/?action=taxpayer_home&demoUser=user1\",\"mains\":1,\"overflow\":0,\"heading\":\"Your tax overview\"}"
+=== TX_DETAIL_MODAL_1440 ===
+"{\"className\":null,\"width\":null,\"height\":null,\"radius\":null,\"maxWidth\":null}"
+=== CONSOLE_ERRORS ===
+### Result
+Total messages: 3 (Errors: 0, Warnings: 0)
+Returning 0 messages for level "error"

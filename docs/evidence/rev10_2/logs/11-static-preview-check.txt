@@ -1,0 +1,32 @@
+Testing built dist/ via vite preview on 127.0.0.1:4174
+GET / -> HTTP 200
+GET /?action=home-2 -> HTTP 200
+GET /?action=user_guide -> HTTP 200
+GET /?action=office_login -> HTTP 200
+GET /?action=verify -> HTTP 200
+GET /?action=travel -> HTTP 200
+GET /?action=guest -> HTTP 200
+GET /?action=taxpayer_home&demoUser=user1 -> HTTP 200
+GET /taxpayer-dashboard-preview.html -> HTTP 200
+GET /travel-tax-ui-preview.html -> HTTP 200
+Checking deleted prompt asset absent from dist/:
+dist/assets/aistudio: ABSENT (OK)
+Public directory listing:
+public
+public/branding
+public/branding/published
+public/branding/published/banner-advance.png
+public/branding/published/banner-intro.jpg
+public/branding/published/banner-return.png
+public/branding/published/banner-travel.png
+public/branding/published/banner-withholding.png
+public/branding/published/sohojkor-logo-v18.jpg
+public/favicon.svg
+public/office-auth
+public/office-auth/office-slide-file-returns.jpg
+public/office-auth/office-slide-stay-updated.jpg
+public/office-auth/office-slide-track-approvals.jpg
+public/taxpayer-dashboard-preview.html
+public/travel-tax-ui-preview.html
+Dist txt/prompt count:
+0

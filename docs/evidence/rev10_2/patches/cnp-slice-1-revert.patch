@@ -1,0 +1,1920 @@
+diff --git a/src/components/screens/IncidentReporting.tsx b/src/components/screens/IncidentReporting.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/IncidentReporting.tsx
+@@ -0,0 +1,262 @@
++import React, { useState } from 'react';
++import { 
++  AlertTriangle, 
++  Send, 
++  CheckCircle2, 
++  Clock, 
++  FileText, 
++  Phone, 
++  User, 
++  CreditCard,
++  Building2,
++  Info
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++import { IncidentReport } from '../../types/tax';
++import { formatCurrency } from '../../services/numberFormat';
++
++export const IncidentReporting: React.FC = () => {
++  const { language, incidents, addIncidentReport } = useTaxState();
++
++  const [reporterName, setReporterName] = useState('');
++  const [reporterContact, setReporterContact] = useState('');
++  const [category, setCategory] = useState<IncidentReport['category']>('PAYMENT_DEBITED_NO_CHALLAN');
++  const [transactionReference, setTransactionReference] = useState('');
++  const [amount, setAmount] = useState<number>(5000);
++  const [gateway, setGateway] = useState('bKash MFS');
++  const [description, setDescription] = useState('');
++
++  const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
++  const [error, setError] = useState('');
++
++  const handleSubmit = (e: React.FormEvent) => {
++    e.preventDefault();
++    if (!reporterName.trim() || !reporterContact.trim() || !transactionReference.trim()) {
++      setError('Please provide your name, phone number, and bank/gateway transaction reference.');
++      return;
++    }
++    setError('');
++
++    const ticketNo = addIncidentReport({
++      reporterName,
++      reporterContact,
++      category,
++      transactionReference,
++      amount,
++      gateway,
++      description
++    });
++
++    setSubmittedTicket(ticketNo);
++    // Reset form
++    setReporterName('');
++    setReporterContact('');
++    setTransactionReference('');
++    setDescription('');
++  };
++
++  return (
++    <div className="max-w-4xl mx-auto space-y-8 pb-12">
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
++        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 mb-5">
++          <div className="w-10 h-10 rounded-lg bg-rose-100 text-rose-800 flex items-center justify-center">
++            <AlertTriangle className="w-5 h-5" />
++          </div>
++          <div>
++            <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
++              Citizen Incident & Payment Discrepancy Reporting
++            </h1>
++            <p className="text-xs text-slate-500">
++              Report funds deducted without an A-Challan, gateway timeouts, or typographical TIN attribution errors for priority revenue officer triage.
++            </p>
++          </div>
++        </div>
++
++        {submittedTicket && (
++          <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-taxpay-dark space-y-1">
++            <div className="flex items-center gap-2 font-bold text-sm text-emerald-800">
++              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
++              <span>Incident Ticket Logged: {submittedTicket}</span>
++            </div>
++            <p className="text-xs text-emerald-700">
++              Your report has been queued for immediate investigation by the Treasury Gateway Reconciliation Cell. You will receive an SMS status notification once the clearing batch is checked.
++            </p>
++          </div>
++        )}
++
++        {error && (
++          <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
++            {error}
++          </div>
++        )}
++
++        <form onSubmit={handleSubmit} className="space-y-5">
++          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
++            <div>
++              <label className="block font-semibold text-slate-700 mb-1">
++                Citizen / Payer Full Name *
++              </label>
++              <input
++                type="text"
++                placeholder="e.g. Mohammad Kabir"
++                value={reporterName}
++                onChange={(e) => setReporterName(e.target.value)}
++                className="w-full px-3 py-2 rounded-lg border border-slate-300"
++              />
++            </div>
++
++            <div>
++              <label className="block font-semibold text-slate-700 mb-1">
++                Contact Mobile Number *
++              </label>
++              <input
++                type="text"
++                placeholder="+880 1712-XXXXXX"
++                value={reporterContact}
++                onChange={(e) => setReporterContact(e.target.value)}
++                className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono-plex"
++              />
++            </div>
++
++            <div>
++              <label className="block font-semibold text-slate-700 mb-1">
++                Discrepancy Category *
++              </label>
++              <select
++                value={category}
++                onChange={(e) => setCategory(e.target.value as any)}
++                className="w-full px-3 py-2 rounded-lg border border-slate-300 font-medium"
++              >
++                <option value="PAYMENT_DEBITED_NO_CHALLAN">Bank/MFS Debited But No A-Challan Generated</option>
++                <option value="WRONG_TIN_ATTRIBUTION">Payment Attributed to Typographical Wrong TIN</option>
++                <option value="GATEWAY_TIMEOUT">Gateway Timeout / Network Error during Checkout</option>
++                <option value="UNAUTHORIZED_SUBMISSION">Unauthorized Representative Payment Submission</option>
++                <option value="OTHER">Other Technical or Settlement Issue</option>
++              </select>
++            </div>
++
++            <div>
++              <label className="block font-semibold text-slate-700 mb-1">
++                Payment Channel / Gateway *
++              </label>
++              <select
++                value={gateway}
++                onChange={(e) => setGateway(e.target.value)}
++                className="w-full px-3 py-2 rounded-lg border border-slate-300"
++              >
++                <option value="bKash MFS">bKash MFS Direct</option>
++                <option value="Nagad Postal MFS">Nagad Postal Service</option>
++                <option value="Rocket (DBBL)">Rocket (Dutch-Bangla Bank)</option>
++                <option value="Sonali Bank e-Sheba">Sonali Bank e-Sheba / ACS</option>
++                <option value="Visa / MasterCard">Credit/Debit Card Switch</option>
++                <option value="BEFTN / RTGS">BEFTN Bank Transfer</option>
++              </select>
++            </div>
++
++            <div>
++              <label className="block font-semibold text-slate-700 mb-1">
++                Gateway Txn ID or Bank Debit Reference *
++              </label>
++              <input
++                type="text"
++                placeholder="Transaction or bank reference"
++                value={transactionReference}
++                onChange={(e) => setTransactionReference(e.target.value)}
++                className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono-plex"
++              />
++            </div>
++
++            <div>
++              <label className="block font-semibold text-slate-700 mb-1">
++                Debited Amount (৳) *
++              </label>
++              <input
++                type="number"
++                min="1"
++                value={amount}
++                onChange={(e) => setAmount(Number(e.target.value))}
++                className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono-plex font-bold"
++              />
++            </div>
++          </div>
++
++          <div>
++            <label className="block font-semibold text-slate-700 text-xs mb-1">
++              Incident Description & Details
++            </label>
++            <textarea
++              rows={3}
++              placeholder="Describe the exact sequence of events, error messages, and browser behavior..."
++              value={description}
++              onChange={(e) => setDescription(e.target.value)}
++              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"
++            />
++          </div>
++
++          <div className="flex justify-end">
++            <button
++              type="submit"
++              className="px-6 py-2.5 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-lg text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
++            >
++              <Send className="w-4 h-4" />
++              <span>Submit Incident Report</span>
++            </button>
++          </div>
++        </form>
++      </div>
++
++      {/* Existing Logged Incidents */}
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
++        <h3 className="font-serif-fraunces font-bold text-lg text-slate-900">
++          Recent Incident Triage Log
++        </h3>
++
++        <div className="space-y-3">
++          {incidents.map((inc) => (
++            <div key={inc.id} className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-2">
++              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
++                <div className="flex items-center gap-2">
++                  <span className="font-mono-plex font-bold text-slate-900">{inc.incidentNumber}</span>
++                  <span className="text-slate-400">•</span>
++                  <span className="text-slate-500">{inc.reportDate}</span>
++                </div>
++                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
++                  inc.status === 'RECONCILED' ? 'bg-emerald-100 text-emerald-800' :
++                  inc.status === 'INVESTIGATING' ? 'bg-amber-100 text-amber-800' :
++                  'bg-blue-100 text-blue-800'
++                }`}>
++                  {inc.status}
++                </span>
++              </div>
++
++              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
++                <div>
++                  <span className="text-slate-500 block">Reporter:</span>
++                  <span className="font-medium text-slate-800">{inc.reporterName} ({inc.reporterContact})</span>
++                </div>
++                <div>
++                  <span className="text-slate-500 block">Txn Reference:</span>
++                  <span className="font-mono-plex text-slate-800">{inc.transactionReference}</span>
++                </div>
++                <div>
++                  <span className="text-slate-500 block">Gateway & Amount:</span>
++                  <span className="font-medium text-slate-800">{inc.gateway} — {formatCurrency(inc.amount, language)}</span>
++                </div>
++              </div>
++
++              <p className="text-slate-600 bg-white p-2 rounded border border-slate-200 text-[11px]">
++                {inc.description}
++              </p>
++
++              {inc.officerFindings && (
++                <div className="p-2 rounded bg-emerald-50 border border-emerald-200 text-[11px] text-taxpay-dark">
++                  <strong>Officer Resolution Findings:</strong> {inc.officerFindings}
++                </div>
++              )}
++            </div>
++          ))}
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/layout/DemoNoticeBanner.tsx b/src/components/layout/DemoNoticeBanner.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/layout/DemoNoticeBanner.tsx
+@@ -0,0 +1,33 @@
++import React from 'react';
++import { AlertTriangle, ShieldCheck } from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++import { UI_STRINGS } from '../../services/localization';
++
++export const DemoNoticeBanner: React.FC = () => {
++  const { language, setIsParityModalOpen } = useTaxState();
++  const t = UI_STRINGS[language];
++
++  return (
++    <div className="no-print bg-amber-500/15 border-b border-amber-500/30 text-amber-950 px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
++      <div className="flex items-center gap-2">
++        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
++        <span className="font-semibold tracking-wide">
++          {t.demoNotice}
++        </span>
++      </div>
++      <div className="flex items-center gap-3">
++        <button
++          onClick={() => setIsParityModalOpen(true)}
++          className="underline hover:text-amber-800 font-medium cursor-pointer inline-flex items-center gap-1"
++        >
++          <ShieldCheck className="w-3.5 h-3.5" />
++          <span>v11 Route Parity Register (29/29)</span>
++        </button>
++        <span className="text-amber-800/80">|</span>
++        <span className="font-mono text-[11px] text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded border border-amber-300">
++          SHA-256: f99f15...da7b
++        </span>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/layout/Header.tsx b/src/components/layout/Header.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/layout/Header.tsx
+@@ -0,0 +1,335 @@
++import React, { useState } from 'react';
++import { 
++  Building2, 
++  Globe2, 
++  UserCheck, 
++  Menu, 
++  X, 
++  CreditCard, 
++  ShieldAlert, 
++  Search, 
++  FileCheck2, 
++  Landmark, 
++  Users, 
++  Layers, 
++  Compass, 
++  HelpCircle,
++  BookOpen
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++import { UI_STRINGS } from '../../services/localization';
++import { UserRole } from '../../types/tax';
++
++export const Header: React.FC = () => {
++  const { 
++    currentRoute, 
++    navigate, 
++    language, 
++    setLanguage, 
++    userRole, 
++    setUserRole, 
++    setIsParityModalOpen 
++  } = useTaxState();
++  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
++  const [navDropdown, setNavDropdown] = useState<'NONE' | 'PUBLIC' | 'TAXPAYER' | 'OFFICER' | 'REFERENCE'>('NONE');
++
++  const t = UI_STRINGS[language];
++
++  const handleRoleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
++    const role = e.target.value as UserRole;
++    setUserRole(role);
++    if (role.startsWith('OFFICER') || role === 'COMMISSIONER_ADMIN') {
++      navigate('officer_home');
++    } else if (role.startsWith('TAXPAYER') || role === 'WITHHOLDING_AGENT') {
++      navigate('taxpayer_home');
++    } else {
++      navigate('home-2');
++    }
++  };
++
++  const navItemClass = (active: boolean) =>
++    `px-3 py-2 text-sm font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer ${
++      active
++        ? 'bg-emerald-800 text-amber-300 shadow-inner'
++        : 'text-emerald-100 hover:bg-emerald-800/60 hover:text-white'
++    }`;
++
++  return (
++    <header className="no-print bg-emerald-950 text-white shadow-lg sticky top-0 z-40 border-b border-emerald-800">
++      {/* Top Bar: Gov Emblem, Title & Global Controls */}
++      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
++        <div className="flex flex-wrap items-center justify-between gap-4">
++          {/* Logo & Emblem Brand */}
++          <button type="button"
++            onClick={() => navigate('home-2')}
++            aria-label={language === 'bn' ? 'TaxPay মূল পাতা' : 'TaxPay home'}
++            className="flex min-h-11 items-center gap-3.5 cursor-pointer group text-left rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
++          >
++            <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 via-emerald-600 to-emerald-800 p-0.5 shadow-md flex items-center justify-center">
++              <div className="w-full h-full rounded-full bg-emerald-950 flex items-center justify-center border border-amber-400/40">
++                <Landmark className="w-6 h-6 text-amber-400 group-hover:scale-105 transition-transform" />
++              </div>
++            </div>
++            <div>
++              <div className="flex items-center gap-2">
++                <span className="font-serif-fraunces text-xl font-bold tracking-tight text-white group-hover:text-amber-300 transition-colors">
++                  {t.portalTitle}
++                </span>
++                <span className="hidden md:inline-block text-[10px] bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-400/30 uppercase tracking-widest font-mono">
++                  v11
++                </span>
++              </div>
++              <p className="text-xs text-emerald-200/90 font-medium">
++                {t.portalSubtitle}
++              </p>
++            </div>
++          </button>
++
++          {/* Right Utility: Language Switcher, Role Simulator, Parity Register */}
++          <div className="flex min-w-0 max-w-full items-center flex-wrap gap-2.5">
++            {/* Language Switcher */}
++            <div className="flex items-center bg-emerald-900/80 rounded-md p-0.5 border border-emerald-700/60 text-xs">
++              <button
++                onClick={() => setLanguage('en')}
++                aria-pressed={language === 'en'}
++                className={`min-h-11 px-2.5 py-1 rounded font-semibold transition-colors cursor-pointer ${
++                  language === 'en' ? 'bg-amber-400 text-emerald-950' : 'text-emerald-200 hover:text-white'
++                }`}
++              >
++                EN
++              </button>
++              <button
++                onClick={() => setLanguage('bn')}
++                aria-pressed={language === 'bn'}
++                className={`min-h-11 px-2.5 py-1 rounded font-bengali font-semibold transition-colors cursor-pointer ${
++                  language === 'bn' ? 'bg-amber-400 text-emerald-950' : 'text-emerald-200 hover:text-white'
++                }`}
++              >
++                বাংলা
++              </button>
++            </div>
++
++            {/* Simulated User / Officer Role Switcher */}
++            <div className="flex min-w-0 max-w-full items-center gap-1.5 bg-emerald-900/90 rounded-md px-2.5 py-1 border border-emerald-700/70 text-xs">
++              <UserCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
++              <select
++                aria-label={language === 'bn' ? 'নমুনা প্রোফাইল নির্বাচন; অ্যাকাউন্ট অ্যাক্সেস নয়' : 'Sample profile selector — not account access'}
++                value={userRole}
++                onChange={handleRoleChange}
++                className="min-w-0 max-w-full bg-transparent text-emerald-100 font-medium text-xs focus:outline-none cursor-pointer pr-1"
++              >
++                <option value="GUEST" className="bg-emerald-950 text-white">Public Guest</option>
++                <option value="TAXPAYER_INDIVIDUAL" className="bg-emerald-950 text-white">Individual Taxpayer (Md. Tariqul)</option>
++                <option value="TAXPAYER_CORPORATE" className="bg-emerald-950 text-white">Corporate Taxpayer (Bengal Tech)</option>
++                <option value="WITHHOLDING_AGENT" className="bg-emerald-950 text-white">Withholding Agent (Padma Rail)</option>
++                <option value="OFFICER_MAKER" className="bg-emerald-950 text-amber-300">Example Revenue Officer (Maker - ACT)</option>
++                <option value="OFFICER_REVIEWER" className="bg-emerald-950 text-amber-300">Example Inspecting Officer (Reviewer - JCT)</option>
++                <option value="OFFICER_APPROVER" className="bg-emerald-950 text-amber-300">Example Commissioner (Approver)</option>
++                <option value="COMMISSIONER_ADMIN" className="bg-emerald-950 text-amber-300">Example System Admin / LTU Directorate</option>
++              </select>
++            </div>
++
++            <button
++              onClick={() => navigate('secure_workspace')}
++              className="px-3 py-1.5 rounded-md border border-amber-400/40 text-amber-300 text-xs font-semibold hover:bg-emerald-900"
++              aria-current={currentRoute === 'secure_workspace' ? 'page' : undefined}
++            >
++              Secure workspace
++            </button>
++
++            {/* Parity Modal Button */}
++            <button
++              onClick={() => setIsParityModalOpen(true)}
++              className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded border border-amber-400/40 text-xs font-medium cursor-pointer"
++            >
++              <FileCheck2 className="w-3.5 h-3.5" />
++              <span>Parity Register (29/29)</span>
++            </button>
++
++            {/* Mobile Hamburger */}
++            <button
++              type="button"
++              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
++              aria-label={language === 'bn' ? 'মোবাইল নেভিগেশন' : 'Mobile navigation'}
++              aria-expanded={mobileMenuOpen}
++              aria-controls="taxpay-mobile-menu"
++              className="md:hidden min-h-11 min-w-11 p-2 rounded-md text-emerald-200 hover:text-white hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
++            >
++              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
++            </button>
++          </div>
++        </div>
++      </div>
++
++      {/* Main Navigation Bar (Desktop) */}
++      <div className="hidden md:block bg-emerald-900 border-t border-emerald-800/80">
++        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
++          <nav className="flex items-center justify-between py-1.5 gap-2">
++            {/* Left Nav Group */}
++            <div className="flex items-center gap-1">
++              <button 
++                onClick={() => navigate('home-2')}
++                className={navItemClass(currentRoute === 'home-2')}
++              >
++                {t.navPublicHome}
++              </button>
++
++              <button 
++                onClick={() => navigate('guest')}
++                className={navItemClass(currentRoute === 'guest')}
++              >
++                {t.navGuestPay}
++              </button>
++
++              <button 
++                onClick={() => navigate('guestwh')}
++                className={navItemClass(currentRoute === 'guestwh')}
++              >
++                {t.navWithholding}
++              </button>
++
++              <button 
++                onClick={() => navigate('travel')}
++                className={navItemClass(currentRoute === 'travel')}
++              >
++                {t.navTravelTax}
++              </button>
++
++              <button 
++                onClick={() => navigate('verify')}
++                className={navItemClass(currentRoute === 'verify')}
++              >
++                {t.navVerifyReceipt}
++              </button>
++
++              <button 
++                onClick={() => navigate('incident')}
++                className={navItemClass(currentRoute === 'incident')}
++              >
++                {t.navReportIncident}
++              </button>
++
++              {/* Taxpayer Dropdown/Direct */}
++              <button 
++                onClick={() => navigate('taxpayer_home')}
++                className={navItemClass(['taxpayer_home', 'dashboard', 'wizard', 'history', 'payment_details', 'ledger', 'journey', 'certificates', 'corrections', 'notifications', 'services'].includes(currentRoute))}
++              >
++                <Users className="w-3.5 h-3.5 text-amber-400" />
++                <span>{t.navTaxpayerPortal}</span>
++              </button>
++
++              {/* Officer Workspace */}
++              <button 
++                onClick={() => navigate('officer_home')}
++                className={navItemClass(['officer_home', 'taxpayer_360', 'payment_search', 'correction_queue', 'case_management', 'incident_investigation', 'offline_evidence', 'audit_trail', 'intelligence', 'monitoring'].includes(currentRoute))}
++              >
++                <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
++                <span>{t.navOfficerWorkspace}</span>
++              </button>
++
++              {/* Knowledge / Architecture */}
++              <button 
++                onClick={() => navigate('architecture')}
++                className={navItemClass(['architecture', 'ontology', 'glossary', 'guidance'].includes(currentRoute))}
++              >
++                <Layers className="w-3.5 h-3.5 text-emerald-300" />
++                <span>{t.navArchitecture}</span>
++              </button>
++            </div>
++
++            {/* Quick Action Pay Button */}
++            <div>
++              <button
++                onClick={() => navigate('wizard')}
++                className="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold px-3.5 py-1.5 rounded-md text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer font-serif-fraunces"
++              >
++                <CreditCard className="w-3.5 h-3.5 text-emerald-950" />
++                <span>{t.btnPayNow}</span>
++              </button>
++            </div>
++          </nav>
++        </div>
++      </div>
++
++      {/* Mobile Drawer Navigation */}
++      {mobileMenuOpen && (
++        <div id="taxpay-mobile-menu" className="md:hidden bg-emerald-900 border-t border-emerald-800 px-4 py-4 space-y-2">
++          <div className="grid grid-cols-2 gap-2 pb-3 border-b border-emerald-800">
++            <button
++              onClick={() => { navigate('home-2'); setMobileMenuOpen(false); }}
++              className="text-left px-3 py-2 text-sm rounded bg-emerald-950/60 text-white"
++            >
++              {t.navPublicHome}
++            </button>
++            <button
++              onClick={() => { navigate('guest'); setMobileMenuOpen(false); }}
++              className="text-left px-3 py-2 text-sm rounded bg-emerald-950/60 text-white"
++            >
++              {t.navGuestPay}
++            </button>
++            <button
++              onClick={() => { navigate('guestwh'); setMobileMenuOpen(false); }}
++              className="text-left px-3 py-2 text-sm rounded bg-emerald-950/60 text-white"
++            >
++              {t.navWithholding}
++            </button>
++            <button
++              onClick={() => { navigate('travel'); setMobileMenuOpen(false); }}
++              className="text-left px-3 py-2 text-sm rounded bg-emerald-950/60 text-white"
++            >
++              {t.navTravelTax}
++            </button>
++            <button
++              onClick={() => { navigate('verify'); setMobileMenuOpen(false); }}
++              className="text-left px-3 py-2 text-sm rounded bg-emerald-950/60 text-white"
++            >
++              {t.navVerifyReceipt}
++            </button>
++            <button
++              onClick={() => { navigate('incident'); setMobileMenuOpen(false); }}
++              className="text-left px-3 py-2 text-sm rounded bg-emerald-950/60 text-white"
++            >
++              {t.navReportIncident}
++            </button>
++          </div>
++
++          <div className="pt-2">
++            <div className="text-xs uppercase font-bold text-amber-400 mb-1">Portals & Workspaces</div>
++            <div className="space-y-1">
++              <button
++                onClick={() => { navigate('taxpayer_home'); setMobileMenuOpen(false); }}
++                className="w-full text-left px-3 py-2 text-sm rounded hover:bg-emerald-800 flex items-center justify-between text-white"
++              >
++                <span>Taxpayer Portal Home</span>
++                <span className="text-xs text-amber-300">11 Screens</span>
++              </button>
++              <button
++                onClick={() => { navigate('officer_home'); setMobileMenuOpen(false); }}
++                className="w-full text-left px-3 py-2 text-sm rounded hover:bg-emerald-800 flex items-center justify-between text-white"
++              >
++                <span>Officer Workspace</span>
++                <span className="text-xs text-amber-300">10 Screens</span>
++              </button>
++              <button
++                onClick={() => { navigate('architecture'); setMobileMenuOpen(false); }}
++                className="w-full text-left px-3 py-2 text-sm rounded hover:bg-emerald-800 flex items-center justify-between text-white"
++              >
++                <span>Architecture & Models</span>
++                <span className="text-xs text-amber-300">4 Views</span>
++              </button>
++            </div>
++          </div>
++
++          <div className="pt-3 border-t border-emerald-800">
++            <button
++              onClick={() => { setIsParityModalOpen(true); setMobileMenuOpen(false); }}
++              className="w-full text-center py-2 bg-amber-400 text-emerald-950 font-bold rounded text-sm"
++            >
++              View Route Parity Register (29/29)
++            </button>
++          </div>
++        </div>
++      )}
++    </header>
++  );
++};
+diff --git a/src/components/screens/DashboardMonthlyPayments.tsx b/src/components/screens/DashboardMonthlyPayments.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/DashboardMonthlyPayments.tsx
+@@ -0,0 +1,55 @@
++import React from 'react';
++
++type RecordedPayment = { date: string; amount: number };
++type Props = {
++  payments: readonly RecordedPayment[];
++  assessmentYear: string;
++  language: 'en' | 'bn';
++};
++
++/**
++ * Calendar-date analytics from the existing selected-year recorded payment list.
++ * Only the parent-supplied settled direct/advance/travel payments are counted;
++ * withholding, requests, pending and failed attempts are never added.
++ */
++export function DashboardMonthlyPayments({payments,assessmentYear,language}:Props) {
++  const bn=language==='bn';
++  const tr=(en:string,bnText:string)=>bn?bnText:en;
++  const money=(n:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-BD',{maximumFractionDigits:0}).format(n);
++  const dated=payments.filter(item=>/^20\d{2}-(0[1-9]|1[0-2])-\d{2}$/.test(item.date)
++    && Number.isFinite(item.amount) && item.amount>=0);
++  const latest=dated.map(item=>item.date).sort().at(-1);
++  const latestDate=latest?new Date(latest+'T00:00:00Z'):null;
++  const months=latestDate?Array.from({length:6},(_,index)=>{
++    const d=new Date(Date.UTC(latestDate.getUTCFullYear(),latestDate.getUTCMonth()-(5-index),1));
++    const key=d.toISOString().slice(0,7);
++    const amount=dated.filter(item=>item.date.startsWith(key)).reduce((sum,item)=>sum+item.amount,0);
++    const label=new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{month:'short',timeZone:'UTC'}).format(d);
++    return {key,label,amount};
++  }):[];
++  const maximum=Math.max(1,...months.map(item=>item.amount));
++  const total=months.reduce((sum,item)=>sum+item.amount,0);
++  return <section className="taxpay-monthly-card" aria-labelledby="dashboard-monthly-title"
++    data-testid="dashboard-monthly-payments">
++    <div className="taxpay-monthly-card__heading">
++      <div>
++        <h2 id="dashboard-monthly-title">{tr('Recorded payments by month','মাস অনুযায়ী নথিভুক্ত পেমেন্ট')}</h2>
++        <p>{tr('Calendar months · selected assessment year','ক্যালেন্ডার মাস · নির্বাচিত করবর্ষ')} {assessmentYear}</p>
++      </div>
++      {months.length>0&&<strong className="taxpay-monthly-card__total" aria-label={tr('Last six months total: ','শেষ ছয় মাসে মোট: ')+money(total)}>{money(total)}</strong>}
++    </div>
++    {months.length ? <>
++      <div className="taxpay-monthly-card__plot" role="img" data-testid="monthly-payment-bars"
++        aria-label={tr('Recorded payments for the six calendar months ending ','শেষ ছয় ক্যালেন্ডার মাসে নথিভুক্ত পেমেন্ট, শেষ মাস ')+latest!.slice(0,7)+': '+months.map(item=>item.key+' '+money(item.amount)).join(', ')}>
++        {months.map(item=><div className="taxpay-monthly-card__month" key={item.key}
++          data-month={item.key} data-amount={item.amount}>
++          <span className="taxpay-monthly-card__bar-space" aria-hidden="true">
++            <span className="taxpay-monthly-card__bar" style={{height:item.amount>0?Math.max(4,item.amount/maximum*100)+'%':'0%'}}/>
++          </span>
++          <span className="taxpay-monthly-card__month-label">{item.label}</span>
++        </div>)}
++      </div>
++      <p className="taxpay-monthly-card__note">{tr('Shows example entries and stored scenario transactions in the selected assessment year, for these six calendar months only. Not a Treasury-confirmed balance or tax credit; travel tax remains separate.','নির্বাচিত করবর্ষের এই ছয় ক্যালেন্ডার মাসে নমুনা এন্ট্রি এবং সংরক্ষিত সিনারিও লেনদেন দেখানো হয়েছে। এটি ট্রেজারি-নিশ্চিত ব্যালেন্স বা কর ক্রেডিট নয়; ভ্রমণ কর পৃথক।')}</p>
++    </> : <p className="taxpay-monthly-card__empty" role="status">{tr('No recorded direct, advance or travel payments for this year.','এই করবর্ষে নথিভুক্ত সরাসরি, অগ্রিম বা ভ্রমণ কর নেই।')}</p>}
++  </section>;
++}
+diff --git a/src/components/screens/OfficeLoginPage.tsx b/src/components/screens/OfficeLoginPage.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/OfficeLoginPage.tsx
+@@ -0,0 +1,131 @@
++import React, {useEffect, useState} from 'react';
++import '../../styles/office-auth-source.css';
++import {BookOpen, Globe2, Landmark} from 'lucide-react';
++import {sampleJourneysEnabled,useTaxState} from '../../services/taxState';
++import {getDemoUser} from '../../data/demoUsers';
++import {useAccountIdentity} from '../../services/accountIdentity';
++import {supabase} from '../../services/supabaseClient';
++import {authRedirectUrl} from '../../services/secureWorkspacePolicy';
++import {configureLoginPersistence} from '../../services/taxpayAuthStorage';
++import {OfficeThemeProvider} from '../office-ui/OfficeTheme';
++import {OfficeSourceLoginSlider} from '../office-ui/auth/OfficeSourceLoginSlider';
++import {OfficeModal, OfficeButton} from '../office-ui/OfficeControls';
++import { taxpayerBrandName } from '../../config/brand';
++
++// Layout, login hierarchy, copy positions, image carousel and controls are
++// source-grounded in OfficeManagement/LoginPage, LoginForm and LoginSlider.
++// TaxPay has independent authentication; never borrow an Office Management session.
++const STRINGS={
++ en:{brand:'Korbritto',subtitle:'Tax Payment Workspace',heading:'Welcome back',intro:'Sign in to access your workspace.',id:'User ID or email',idHint:'user1 or your account email',pw:'Password',pwHint:'Enter your password',remember:'Remember me',forgot:'Forgot password?',submit:'Sign in',help:'Help & User Guide',demoButton:'Back to Korbritto',guideTitle:'Help & User Guide',guideCopy:'Use user1–user30 without a password to explore an example account. For your own account, enter its email address and password.',guideClose:'Close',preview:'Example account access: user1–user30 · no password needed',missingEmail:'Enter your account email address to continue.',missingPassword:'Enter your password.',authUnavailable:'Account sign-in is unavailable right now. Please try again later.',invalidCredentials:'Sign-in failed. Check your email and password.',recoverySent:'If an account exists for this email, password reset instructions will arrive by email.',recoveryFailed:'Could not send the reset email. Please try again.',reset:'Set new password',resetConfirm:'Save new password',resetDone:'Password updated. Your account is ready.',resetFailed:'Could not update your password. Please retry.',signedIn:'You are signed in.',continue:'Open my dashboard',slides:[['Review payment steps','Find the payment workflow and supporting information.'],['Understand payment status','Browse the payment status and receipt information screens.'],['Stay informed','Find updates, records and guidance in one place.']]},
++ bn:{brand:'করবৃত্ত',subtitle:'কর পরিশোধ ওয়ার্কস্পেস',heading:'স্বাগতম',intro:'আপনার ওয়ার্কস্পেসে প্রবেশ করতে সাইন ইন করুন।',id:'ইউজার আইডি বা ইমেইল',idHint:'user1 অথবা অ্যাকাউন্ট ইমেইল',pw:'পাসওয়ার্ড',pwHint:'পাসওয়ার্ড লিখুন',remember:'মনে রাখুন',forgot:'পাসওয়ার্ড ভুলে গেছেন?',submit:'সাইন ইন',help:'সহায়িকা',demoButton:'করবৃত্তে ফিরুন',guideTitle:'সহায়িকা',guideCopy:'নমুনা অ্যাকাউন্ট দেখতে পাসওয়ার্ড ছাড়াই user1–user30 লিখুন। নিজের অ্যাকাউন্টের জন্য ইমেইল ও পাসওয়ার্ড দিন।',guideClose:'বন্ধ করুন',preview:'অ্যাকাউন্টের উদাহরণ: user1–user30 · পাসওয়ার্ড লাগবে না',missingEmail:'অ্যাকাউন্টের ইমেইল ঠিকানা লিখুন।',missingPassword:'পাসওয়ার্ড লিখুন।',authUnavailable:'অ্যাকাউন্টে সাইন ইন আপাতত সম্ভব নয়। পরে চেষ্টা করুন।',invalidCredentials:'সাইন ইন ব্যর্থ। ইমেইল ও পাসওয়ার্ড যাচাই করুন।',recoverySent:'এই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলের নির্দেশনা পাঠানো হবে।',recoveryFailed:'পাসওয়ার্ড বদলের ইমেইল পাঠানো যায়নি। আবার চেষ্টা করুন।',reset:'নতুন পাসওয়ার্ড দিন',resetConfirm:'নতুন পাসওয়ার্ড সংরক্ষণ',resetDone:'পাসওয়ার্ড পরিবর্তন হয়েছে। অ্যাকাউন্ট প্রস্তুত।',resetFailed:'পাসওয়ার্ড পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।',signedIn:'আপনি সাইন ইন করেছেন।',continue:'আমার ড্যাশবোর্ড খুলুন',slides:[['কর পরিশোধের ধাপ দেখুন','কর পরিশোধের প্রক্রিয়া ও প্রয়োজনীয় তথ্য দেখুন।'],['পরিশোধের অবস্থা বুঝুন','পরিশোধের অবস্থা ও রসিদের তথ্য দেখুন।'],['তথ্য জানুন','রেকর্ড, নির্দেশিকা ও আপডেট এক জায়গায় দেখুন।']]}
++} as const;
++const IMAGES=['office-auth/office-slide-file-returns.jpg','office-auth/office-slide-track-approvals.jpg','office-auth/office-slide-stay-updated.jpg'];
++
++function OfficeSourceLogin(){
++ const {language,setLanguage,navigate,setUserRole}=useTaxState();
++ const t=STRINGS[language==='bn'?'bn':'en'];
++ const [helpOpen,setHelpOpen]=useState(false);
++ const [loginId,setLoginId]=useState('');
++ const [password,setPassword]=useState('');
++ const [remember,setRemember]=useState(true);
++ const [busy,setBusy]=useState(false);
++ const [message,setMessage]=useState<{error:boolean;text:string}|null>(null);
++ const [recoveryMode,setRecoveryMode]=useState(()=>new URLSearchParams(window.location.search).get('reset')==='1');
++ const {user,loading}=useAccountIdentity();
++ // Fictional, password-free sample identities are for local UX review only.
++ // Published sign-in must never present them as real account access.
++ const previewUser=sampleJourneysEnabled?getDemoUser(loginId.trim().toLowerCase()):null;
++ const loginLabel=sampleJourneysEnabled?t.id:(language==='bn'?'অ্যাকাউন্ট ইমেইল':'Account email address');
++ const loginHint=sampleJourneysEnabled?t.idHint:(language==='bn'?'অ্যাকাউন্ট ইমেইল':'Account email');
++ const guideCopy=sampleJourneysEnabled?t.guideCopy:(language==='bn'?'আপনার অ্যাকাউন্ট ইমেইল ও পাসওয়ার্ড লিখুন। পাসওয়ার্ড ভুলে গেলে রিসেট লিংক ব্যবহার করুন।':'Enter your account email and password. Use the password reset link if you cannot sign in.');
++ const slides=t.slides.map((item,i)=>({headline:item[0],text:item[1],image:`${import.meta.env.BASE_URL}${IMAGES[i]}`}));
++ useEffect(()=>{
++  const {data}=supabase?.auth.onAuthStateChange(event=>{
++    if(event==='PASSWORD_RECOVERY')setRecoveryMode(true);
++  })??{data:null};
++  return()=>data?.subscription.unsubscribe();
++ },[]);
++ const signIn=async(event:React.FormEvent)=>{
++  event.preventDefault();
++  if(busy)return;
++  setMessage(null);
++  if(user){navigate('taxpayer_home');return;}
++  if(previewUser){
++    const url=new URL(import.meta.env.BASE_URL,window.location.origin);
++    url.searchParams.set('action','taxpayer_home');
++    url.searchParams.set('demoUser',previewUser.id);
++    if(language==='bn')url.searchParams.set('lang','bn');
++    window.location.assign(url.toString());
++    return;
++  }
++  if(!loginId.trim()||!loginId.includes('@')){setMessage({error:true,text:t.missingEmail});return;}
++  if(!password){setMessage({error:true,text:t.missingPassword});return;}
++  if(!supabase){setMessage({error:true,text:t.authUnavailable});return;}
++  setBusy(true);
++  try{
++    configureLoginPersistence(remember);
++    const {data,error}=await supabase.auth.signInWithPassword({email:loginId.trim(),password});
++    if(error||!data.session?.user){setMessage({error:true,text:t.invalidCredentials});return;}
++    setPassword('');
++    setUserRole('GUEST');
++    navigate('taxpayer_home');
++  }catch{setMessage({error:true,text:t.authUnavailable});}
++  finally{setBusy(false);}
++ };
++ const requestReset=async()=>{
++  if(busy)return;
++  if(!loginId.trim().includes('@')){setMessage({error:true,text:t.missingEmail});return;}
++  if(!supabase){setMessage({error:true,text:t.authUnavailable});return;}
++  setBusy(true);setMessage(null);
++  try{
++    const redirect=new URL(authRedirectUrl(window.location.origin,import.meta.env.BASE_URL));
++    redirect.searchParams.set('action','office_login');redirect.searchParams.set('reset','1');
++    const {error}=await supabase.auth.resetPasswordForEmail(loginId.trim(),{redirectTo:redirect.toString()});
++    setMessage({error:Boolean(error),text:error?t.recoveryFailed:t.recoverySent});
++  }catch{setMessage({error:true,text:t.recoveryFailed});}
++  finally{setBusy(false);}
++ };
++ const updatePassword=async(event:React.FormEvent)=>{
++  event.preventDefault();
++  if(!user||!supabase){setMessage({error:true,text:t.authUnavailable});return;}
++  if(password.length<8){setMessage({error:true,text:language==='bn'?'অন্তত ৮ অক্ষরের পাসওয়ার্ড দিন।':'Use a password with at least 8 characters.'});return;}
++  setBusy(true);setMessage(null);
++  try{
++    const {error}=await supabase.auth.updateUser({password});
++    if(error){setMessage({error:true,text:t.resetFailed});return;}
++    setPassword('');setRecoveryMode(false);
++    const url=new URL(window.location.href);url.searchParams.delete('reset');
++    window.history.replaceState(window.history.state,'',url.toString());
++    navigate('taxpayer_home');
++  }catch{setMessage({error:true,text:t.resetFailed});}
++  finally{setBusy(false);}
++ };
++ return <main className="office-auth" aria-label={language==='bn'?'করবৃত্ত লগইন':'Korbritto sign in'}>
++  <div className="office-auth-layout">
++   <section className="login-brand-panel" aria-label={language==='bn'?'করবৃত্ত পরিচিতি':'Korbritto introduction'}><OfficeSourceLoginSlider slides={slides}/></section>
++   <section className="login-form-wrapper">
++    <div className="login-form-brand-row">
++     <div className="login-form-brand-copy"><h2 className="login-form-brand-title">{taxpayerBrandName(language)}</h2><p className="login-form-brand-subtitle">{t.subtitle}</p></div>
++     <div className="office-auth-brand-mark" aria-label={language==='bn'?'করবৃত্ত লোগো':'Korbritto logo'}><Landmark size={27} aria-hidden="true"/></div>
++    </div>
++    <div className="login-form-card">
++     <div className="office-auth-form-content">
++      <div className="office-auth-title-row"><div><h1 className="office-auth-title">{t.heading}</h1><p className="office-auth-subtitle">{t.intro}</p></div><button type="button" className="login-form-manual-btn" onClick={()=>setHelpOpen(true)}><BookOpen size={16} aria-hidden="true"/><span>{t.help}</span></button></div>
++      <form className="office-auth-fields" onSubmit={recoveryMode?updatePassword:signIn} noValidate>
++       {(!user&&!recoveryMode)&&<div><label className="login-form-label" htmlFor="office-login-user-id">{loginLabel}</label><input className="login-form-input" id="office-login-user-id" placeholder={loginHint} autoComplete="username" autoCapitalize="none" spellCheck={false} value={loginId} onChange={event=>setLoginId(event.target.value)} disabled={busy||loading}/></div>}
++       {(!user||recoveryMode)&&<div><label className="login-form-label" htmlFor="office-login-password">{recoveryMode?t.reset:t.pw}</label><input className="login-form-input" id="office-login-password" type="password" minLength={recoveryMode?8:undefined} placeholder={t.pwHint} autoComplete={recoveryMode?'new-password':'current-password'} value={password} onChange={event=>setPassword(event.target.value)} disabled={busy||loading||(!recoveryMode&&Boolean(previewUser))}/></div>}
++       {!user&&!recoveryMode&&<><div className="office-auth-form-meta"><label className="office-auth-remember"><input type="checkbox" checked={remember} onChange={event=>setRemember(event.target.checked)} disabled={busy||loading}/> <span>{t.remember}</span></label><button type="button" className="login-form-link" onClick={requestReset} disabled={busy||loading}>{t.forgot}</button></div>{sampleJourneysEnabled&&<p className="text-xs text-slate-600" id="taxpay-id-help">{t.preview}</p>}</>}
++       <button type="submit" className="login-form-submit" disabled={busy||loading}>{user&&!recoveryMode?t.continue:recoveryMode?t.resetConfirm:t.submit}</button>
++       {user&&!recoveryMode&&<p role="status" className="text-sm text-slate-600">{t.signedIn}</p>}
++       {message&&<p role={message.error?'alert':'status'} className={`office-login-feedback ${message.error?'text-red-700':'text-blue-800'}`}>{message.text}</p>}
++      </form>
++     </div>
++    </div>
++    <div className="login-public-access"><button type="button" className="login-public-access__btn" onClick={()=>navigate('home-2')}><Globe2 size={16} aria-hidden="true"/>{language==='bn'?'করবৃত্ত-এ ফিরুন':'Back to Korbritto'}</button></div>
++    <div className="office-auth-language" role="group" aria-label="Language"><button type="button" onClick={()=>setLanguage('en')} aria-pressed={language==='en'}>EN</button><button type="button" onClick={()=>setLanguage('bn')} aria-pressed={language==='bn'}>বাংলা</button></div>
++   </section>
++  </div>
++  <OfficeModal open={helpOpen} title={t.guideTitle} onClose={()=>setHelpOpen(false)} footer={<OfficeButton onClick={()=>setHelpOpen(false)}>{t.guideClose}</OfficeButton>}><p>{guideCopy}</p></OfficeModal>
++ </main>;
++}
++export function OfficeLoginPage(){return <OfficeThemeProvider><OfficeSourceLogin/></OfficeThemeProvider>}
+diff --git a/src/components/screens/RecordedPaymentReuseChooser.tsx b/src/components/screens/RecordedPaymentReuseChooser.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/RecordedPaymentReuseChooser.tsx
+@@ -0,0 +1,114 @@
++import React,{useEffect,useMemo,useState} from 'react';
++import {getDetailedStorySessionPayments,type OwnedStoryPayment} from '../../services/story1AccountPaymentHistory';
++import {makeConfirmedReceipt} from '../../services/confirmedPaymentCertificate';
++import {oneChoicePerRecordedParent,reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReuse';
++import {useTaxState} from '../../services/taxState';
++import {activePreviewSession} from '../../services/previewAccountSession';
++import {getDemoUser,type DemoUserId} from '../../data/demoUsers';
++
++/** A deliberate, inline choice inside the existing Pay Again modal.
++ * Never adds a second History panel beneath the approved Transactions register.
++ * Only a verified SQL session payment, never a fictional storybook row, is reusable.
++ */
++export function RecordedPaymentReuseChooser({profileId,language,onReuse}:{
++ profileId:DemoUserId;language:'en'|'bn';onReuse:()=>void
++}){
++ const {startPaymentReuse}=useTaxState();
++ const [revision,setRevision]=useState(0);
++ const [state,setState]=useState<{status:'loading'|'ready'|'error';rows:OwnedStoryPayment[]}>({
++   status:'loading',rows:[]
++ });
++ const [reuseError,setReuseError]=useState('');
++ const tr=(en:string,bn:string)=>language==='bn'?bn:en;
++ useEffect(()=>{
++   let active=true;
++   setState({status:'loading',rows:[]});setReuseError('');
++   void getDetailedStorySessionPayments().then(rows=>{
++     if(active)setState({status:'ready',rows});
++   }).catch(()=>{
++     if(active)setState({status:'error',rows:[]});
++   });
++   return()=>{active=false;};
++ },[profileId,revision]);
++ const records=useMemo(()=>oneChoicePerRecordedParent(state.rows,payment=>{
++   try { return makeConfirmedReceipt(payment).batchId; }
++   catch { return undefined; }
++ }).map(payment=>{
++   let copy:PaymentReuse|null=null;
++   let displayId=payment.id;
++   let displayAmountMinor:number|null=payment.amountMinor;
++   try{
++     const chosen=makeConfirmedReceipt(payment);
++     displayId=chosen.batchId??payment.id;
++     if(chosen.batchId) displayAmountMinor=null;
++     const peers=state.rows.flatMap(other=>{
++       try {
++         const receipt=makeConfirmedReceipt(other);
++         return chosen.batchId
++           ? (receipt.batchId===chosen.batchId?[receipt]:[])
++           : (other.id===payment.id?[receipt]:[]);
++       } catch {
++         // A malformed unrelated row must not block a valid recorded payment.
++         // Missing members of the chosen batch still fail completeness checks.
++         return [];
++       }
++     });
++     copy=reuseRecordedPayment(peers,profileId,getDemoUser(profileId)?.tin??null,displayId);
++     if(chosen.batchId){
++       // Show the complete original batch amount only after every immutable
++       // receipt row has passed the existing reconstruction validator.
++       const total=peers.reduce((sum,receipt)=>sum+Math.round(receipt.totalAmount*100),0);
++       if(!Number.isSafeInteger(total)||total<=0)throw Error('Incomplete original batch total');
++       displayAmountMinor=total;
++     }
++   }catch{copy=null;/* Incomplete historic receipts cannot establish a new payment. */}
++   return {payment,copy,displayId,displayAmountMinor};
++ }),[state.rows,profileId]);
++ const reuse=(copy:PaymentReuse)=>{
++   setReuseError('');
++   if(activePreviewSession()?.profileId!==profileId){
++     setReuseError(tr('Login to the original payer account before repeating a payment.',
++       'আবার পরিশোধের আগে মূল পরিশোধকারীর অ্যাকাউন্টে লগইন করুন।'));
++     return;
++   }
++   onReuse();
++   startPaymentReuse(copy);
++ };
++ return <section aria-label={tr('Recorded payment choices','সংরক্ষিত পেমেন্ট নির্বাচন')}>
++   <p className="mb-3 text-sm text-taxpay-muted">{tr(
++     'Choose a complete, verified recorded payment. Illustrative transaction examples cannot be copied as paid records.',
++     'সম্পূর্ণ যাচাইকৃত সংরক্ষিত পেমেন্ট নির্বাচন করুন। নমুনা লেনদেনকে পরিশোধিত রেকর্ড ধরে কপি করা যাবে না।')}</p>
++   {reuseError&&<p role="alert" className="mb-3 text-sm text-taxpay-error">{reuseError}</p>}
++   {state.status==='loading'&&<p role="status" className="py-3 text-sm text-taxpay-muted">
++     {tr('Loading recorded payments…','সংরক্ষিত পেমেন্ট লোড হচ্ছে…')}</p>}
++   {state.status==='error'&&<div role="alert" className="space-y-2">
++     <p>{tr('Recorded payments could not be verified.','সংরক্ষিত পেমেন্ট যাচাই করা যাচ্ছে না।')}</p>
++     <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3"
++       onClick={()=>setRevision(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>
++   </div>}
++   {state.status==='ready'&&records.length===0&&<p role="status" className="py-3 text-sm text-taxpay-muted">
++     {tr('No recorded payments are available for this account.',
++       'এই অ্যাকাউন্টের জন্য কোনো সংরক্ষিত পেমেন্ট পাওয়া যায়নি।')}</p>}
++   {state.status==='ready'&&records.length>0&&<ul className="divide-y divide-taxpay-border">
++     {records.map(({payment,copy,displayId,displayAmountMinor})=><li key={payment.id}
++       className="flex flex-wrap items-center justify-between gap-3 py-3">
++       <div className="min-w-0">
++         <p className="break-all text-sm font-medium">{displayId}</p>
++         <p className="text-xs text-taxpay-muted">{payment.service.replaceAll('_',' ')} · {new Intl.DateTimeFormat(
++           language==='bn'?'bn-BD':'en-BD',{dateStyle:'medium'}).format(new Date(payment.createdAt))}</p>
++         <p className="font-semibold tabular-nums">{displayAmountMinor===null
++           ? tr('Original batch amount unavailable','মূল ব্যাচের পরিমাণ পাওয়া যায়নি')
++           : '৳ '+(displayAmountMinor/100).toLocaleString(
++               language==='bn'?'bn-BD':'en-BD',{minimumFractionDigits:2,maximumFractionDigits:2})}</p>
++       </div>
++       <button type="button" data-testid="recovered-pay-again"
++         disabled={!copy} title={!copy?tr('Complete original payment details unavailable',
++           'মূল পেমেন্টের সম্পূর্ণ বিবরণ পাওয়া যায়নি'):undefined}
++         onClick={()=>copy&&reuse(copy)}
++         className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary disabled:cursor-not-allowed disabled:opacity-50">
++         {tr('Pay again','আবার পরিশোধ')}
++       </button>
++     </li>)}
++   </ul>}
++ </section>;
++}
+diff --git a/src/components/screens/CaseManagement.tsx b/src/components/screens/CaseManagement.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/CaseManagement.tsx
+@@ -0,0 +1,103 @@
++import React, { useState } from 'react';
++import { 
++  Briefcase, 
++  Search, 
++  Calendar, 
++  Clock, 
++  AlertCircle, 
++  CheckCircle2, 
++  Building2, 
++  FileText,
++  ShieldAlert,
++  ArrowRight
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++import { formatCurrency } from '../../services/numberFormat';
++
++export const CaseManagement: React.FC = () => {
++  const { cases, language } = useTaxState();
++  const [stageFilter, setStageFilter] = useState('ALL');
++
++  const filteredCases = cases.filter(c => stageFilter === 'ALL' || c.stage === stageFilter);
++
++  return (
++    <div className="max-w-5xl mx-auto space-y-6 pb-12">
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
++        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 mb-5">
++          <div className="w-10 h-10 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center">
++            <Briefcase className="w-5 h-5" />
++          </div>
++          <div>
++            <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
++              Revenue Audit & Dispute Case Management
++            </h1>
++            <p className="text-xs text-slate-500">
++              Proceedings under Section 214 assessment scrutiny, Commissioner (Appeals), Taxes Appellate Tribunal, and High Court.
++            </p>
++          </div>
++        </div>
++
++        {/* Filter Tabs */}
++        <div className="flex flex-wrap gap-2 mb-6 text-xs">
++          {['ALL', 'ASSESSMENT_ORDER', 'TRIBUNAL', 'APPEAL_COMMISSIONER'].map(st => (
++            <button
++              key={st}
++              onClick={() => setStageFilter(st)}
++              className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
++                stageFilter === st
++                  ? 'bg-purple-900 text-white'
++                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
++              }`}
++            >
++              {st.replace(/_/g, ' ')}
++            </button>
++          ))}
++        </div>
++
++        {/* Case Dossiers */}
++        <div className="space-y-4">
++          {filteredCases.map(cs => (
++            <div key={cs.caseId} className="p-5 rounded-xl border border-slate-200 bg-white shadow-sm text-xs space-y-3">
++              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
++                <div className="space-y-0.5">
++                  <div className="flex items-center gap-2">
++                    <span className="font-mono-plex font-bold text-sm text-slate-900">{cs.caseId}</span>
++                    <span className="text-slate-400">•</span>
++                    <span className="font-semibold text-slate-800">{cs.taxpayerName}</span>
++                    <span className="font-mono text-slate-500">({cs.tin})</span>
++                  </div>
++                  <div className="text-[11px] text-slate-500">
++                    Assessment Year: <strong>{cs.assessmentYear}</strong> | Due Date: {cs.dueDate}
++                  </div>
++                </div>
++
++                <div className="flex items-center gap-2">
++                  <span className="font-mono-plex font-bold text-sm text-rose-800 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">
++                    Disputed: {formatCurrency(cs.disputedAmount, language)}
++                  </span>
++                  <span className="px-2 py-1 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
++                    {cs.status}
++                  </span>
++                </div>
++              </div>
++
++              <div className="p-3 rounded-lg bg-slate-50 text-slate-700 space-y-1">
++                <strong>Subject Matter & Contested Issue:</strong>
++                <p className="text-slate-600 leading-relaxed">{cs.issue}</p>
++              </div>
++
++              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
++                <div>
++                  Assigned Revenue Officer: <strong className="text-slate-800">{cs.assignedOfficer}</strong>
++                </div>
++                <div>
++                  Statutory Proceeding Stage: <strong className="text-purple-900">{cs.stage}</strong>
++                </div>
++              </div>
++            </div>
++          ))}
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/screens/CorrectionQueue.tsx b/src/components/screens/CorrectionQueue.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/CorrectionQueue.tsx
+@@ -0,0 +1,239 @@
++import React, { useState } from 'react';
++import { 
++  FileCheck2, 
++  CheckCircle2, 
++  AlertCircle, 
++  Clock, 
++  ShieldCheck, 
++  UserCheck, 
++  ArrowRight,
++  XCircle,
++  FileText,
++  Lock
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++
++export const CorrectionQueue: React.FC = () => {
++  const { corrections, userRole, advanceCorrectionWorkflow, setUserRole } = useTaxState();
++  const [remarks, setRemarks] = useState('');
++  const [actionTicketId, setActionTicketId] = useState<string | null>(null);
++
++  const canReview = userRole === 'OFFICER_REVIEWER' || userRole === 'OFFICER_APPROVER' || userRole === 'COMMISSIONER_ADMIN';
++  const canApprove = userRole === 'OFFICER_APPROVER' || userRole === 'COMMISSIONER_ADMIN';
++
++  const handleEndorse = (ticketId: string) => {
++    if (!remarks.trim()) {
++      alert('Please enter reviewer endorsement remarks.');
++      return;
++    }
++    advanceCorrectionWorkflow(ticketId, 'REVIEWER_CHECKED', remarks);
++    setRemarks('');
++    setActionTicketId(null);
++  };
++
++  const handleApprove = (ticketId: string) => {
++    if (!remarks.trim()) {
++      alert('Please enter statutory sanction order remarks.');
++      return;
++    }
++    advanceCorrectionWorkflow(ticketId, 'APPROVER_FINALIZED', remarks);
++    setRemarks('');
++    setActionTicketId(null);
++  };
++
++  const handleReject = (ticketId: string) => {
++    if (!remarks.trim()) {
++      alert('Please enter statutory rejection grounds.');
++      return;
++    }
++    advanceCorrectionWorkflow(ticketId, 'REJECTED', remarks);
++    setRemarks('');
++    setActionTicketId(null);
++  };
++
++  return (
++    <div className="max-w-5xl mx-auto space-y-6 pb-12">
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
++        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-5">
++          <div className="flex items-center gap-3">
++            <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
++              <FileCheck2 className="w-5 h-5" />
++            </div>
++            <div>
++              <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
++                Maker-Reviewer-Approver (M-R-A) Correction Queue
++              </h1>
++              <p className="text-xs text-slate-500">
++                Statutory three-tier segregation of duties for tax payment ledger rectification and assessment year migration.
++              </p>
++            </div>
++          </div>
++
++          <div className="flex items-center gap-2 text-xs">
++            <span className="text-slate-500">Active Officer Role:</span>
++            <span className="font-bold px-2.5 py-1 rounded bg-emerald-950 text-amber-300 font-mono">
++              {userRole}
++            </span>
++          </div>
++        </div>
++
++        {/* Segregation Rule Notice */}
++        <div className="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
++          <div className="flex items-center gap-2 font-bold text-slate-900">
++            <ShieldCheck className="w-4 h-4 text-emerald-700" />
++            <span>Statutory Segregation of Duties Control:</span>
++          </div>
++          <p className="text-slate-600 leading-relaxed">
++            • <strong>Maker (Assistant Commissioner):</strong> Submits clerical mismatch findings.<br />
++            • <strong>Reviewer (Inspecting Joint Commissioner):</strong> Validates return status & endorses.<br />
++            • <strong>Approver (Commissioner of Taxes):</strong> Exercises Section 296 administrative power to sanction ledger migration.
++          </p>
++          <div className="pt-1 flex items-center gap-2">
++            <span className="text-slate-500 text-[11px]">Simulate role for testing:</span>
++            <button
++              onClick={() => setUserRole('OFFICER_REVIEWER')}
++              className="text-[11px] underline font-semibold text-emerald-800 hover:text-emerald-950 cursor-pointer"
++            >
++              Switch to Reviewer
++            </button>
++            <span className="text-slate-300">|</span>
++            <button
++              onClick={() => setUserRole('OFFICER_APPROVER')}
++              className="text-[11px] underline font-semibold text-emerald-800 hover:text-emerald-950 cursor-pointer"
++            >
++              Switch to Approver
++            </button>
++          </div>
++        </div>
++
++        {/* Correction Tickets List */}
++        <div className="space-y-4">
++          {corrections.map((corr) => {
++            const isTargeted = actionTicketId === corr.id;
++
++            return (
++              <div key={corr.id} className="p-5 rounded-xl border border-slate-200 bg-white shadow-sm text-xs space-y-3">
++                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
++                  <div className="space-y-0.5">
++                    <div className="flex items-center gap-2">
++                      <span className="font-mono-plex font-bold text-sm text-slate-900">{corr.ticketNo}</span>
++                      <span className="text-slate-400">•</span>
++                      <span className="font-mono-plex font-bold text-emerald-900">{corr.challanNo}</span>
++                    </div>
++                    <div className="text-[11px] text-slate-500">
++                      Taxpayer: <strong className="text-slate-800">{corr.taxpayerName}</strong> (TIN: {corr.taxpayerTin})
++                    </div>
++                  </div>
++
++                  <span className={`px-2.5 py-1 rounded text-xs font-bold ${
++                    corr.workflowStage === 'APPROVER_FINALIZED' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
++                    corr.workflowStage === 'REVIEWER_CHECKED' ? 'bg-indigo-100 text-indigo-800 border border-indigo-300' :
++                    corr.workflowStage === 'REJECTED' ? 'bg-rose-100 text-rose-800 border border-rose-300' :
++                    'bg-amber-100 text-amber-800 border border-amber-300'
++                  }`}>
++                    {corr.workflowStage}
++                  </span>
++                </div>
++
++                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg">
++                  <div>
++                    <span className="text-slate-500 block text-[11px]">Requested Amendment:</span>
++                    <strong className="text-slate-800">AY {corr.currentAssessmentYear}</strong> ➔ <strong className="text-emerald-800 font-bold">AY {corr.proposedAssessmentYear}</strong>
++                  </div>
++                  <div>
++                    <span className="text-slate-500 block text-[11px]">Jurisdiction Migration:</span>
++                    <span>{corr.currentCircle} ➔ {corr.proposedCircle}</span>
++                  </div>
++                </div>
++
++                <p className="text-slate-600 bg-white p-2 rounded border border-slate-200 text-[11px]">
++                  <strong>Reason:</strong> {corr.reason}
++                </p>
++
++                {/* Audit trail of remarks */}
++                <div className="space-y-1 text-[11px] text-slate-600">
++                  {corr.makerRemarks && <div>• <strong>Maker Remarks:</strong> {corr.makerRemarks}</div>}
++                  {corr.reviewerRemarks && <div>• <strong>Reviewer Remarks:</strong> {corr.reviewerRemarks}</div>}
++                  {corr.approverRemarks && <div className="text-emerald-800 font-semibold">• <strong>Approver Sanction:</strong> {corr.approverRemarks}</div>}
++                </div>
++
++                {/* Action Area for Reviewer and Approver */}
++                {corr.workflowStage !== 'APPROVER_FINALIZED' && corr.workflowStage !== 'REJECTED' && (
++                  <div className="pt-3 border-t border-slate-200">
++                    {isTargeted ? (
++                      <div className="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-300">
++                        <label className="block font-bold text-slate-800">
++                          Officer Statutory Remarks / Order Reference:
++                        </label>
++                        <input
++                          type="text"
++                          placeholder="Enter statutory grounds or order number..."
++                          value={remarks}
++                          onChange={(e) => setRemarks(e.target.value)}
++                          className="w-full px-3 py-1.5 rounded border border-slate-300 bg-white text-xs"
++                        />
++                        <div className="flex gap-2 justify-end pt-1">
++                          <button
++                            onClick={() => setActionTicketId(null)}
++                            className="px-3 py-1 rounded bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer font-medium"
++                          >
++                            Cancel
++                          </button>
++
++                          {corr.workflowStage === 'MAKER_SUBMITTED' && canReview && (
++                            <button
++                              onClick={() => handleEndorse(corr.id)}
++                              className="px-4 py-1 rounded bg-indigo-700 hover:bg-indigo-800 text-white font-bold cursor-pointer"
++                            >
++                              Endorse to Approver
++                            </button>
++                          )}
++
++                          {corr.workflowStage === 'REVIEWER_CHECKED' && canApprove && (
++                            <>
++                              <button
++                                onClick={() => handleReject(corr.id)}
++                                className="px-3 py-1 rounded bg-rose-700 hover:bg-rose-800 text-white font-bold cursor-pointer"
++                              >
++                                Reject
++                              </button>
++                              <button
++                                onClick={() => handleApprove(corr.id)}
++                                className="px-4 py-1 rounded bg-emerald-800 hover:bg-emerald-900 text-white font-bold cursor-pointer"
++                              >
++                                Sanction & Re-Attribute Challan
++                              </button>
++                            </>
++                          )}
++                        </div>
++                      </div>
++                    ) : (
++                      <div className="flex justify-end gap-2">
++                        {corr.workflowStage === 'MAKER_SUBMITTED' && (
++                          <button
++                            onClick={() => setActionTicketId(corr.id)}
++                            className="px-3 py-1 rounded bg-indigo-50 border border-indigo-200 text-indigo-900 font-semibold hover:bg-indigo-100 cursor-pointer"
++                          >
++                            Review & Endorse
++                          </button>
++                        )}
++                        {corr.workflowStage === 'REVIEWER_CHECKED' && (
++                          <button
++                            onClick={() => setActionTicketId(corr.id)}
++                            className="px-3 py-1 rounded bg-emerald-50 border border-emerald-300 text-emerald-950 font-bold hover:bg-emerald-100 cursor-pointer"
++                          >
++                            Approver Sanction Action
++                          </button>
++                        )}
++                      </div>
++                    )}
++                  </div>
++                )}
++              </div>
++            );
++          })}
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/screens/IncidentInvestigation.tsx b/src/components/screens/IncidentInvestigation.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/IncidentInvestigation.tsx
+@@ -0,0 +1,150 @@
++import React, { useState } from 'react';
++import { 
++  AlertTriangle, 
++  Search, 
++  CheckCircle2, 
++  Clock, 
++  FileText, 
++  ArrowRight,
++  ShieldAlert,
++  Send
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++import { formatCurrency } from '../../services/numberFormat';
++
++export const IncidentInvestigation: React.FC = () => {
++  const { incidents, language, logAuditAction } = useTaxState();
++  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
++  const [findings, setFindings] = useState('');
++  const [reconciledTickets, setReconciledTickets] = useState<Record<string, string>>({});
++
++  const handleResolve = (id: string) => {
++    if (!findings.trim()) {
++      alert('Please specify officer investigation findings.');
++      return;
++    }
++    setReconciledTickets(prev => ({ ...prev, [id]: findings }));
++    logAuditAction('INCIDENT_RESOLVED', id, `Incident resolved with findings: ${findings}`);
++    setFindings('');
++    setSelectedIncidentId(null);
++  };
++
++  return (
++    <div className="max-w-5xl mx-auto space-y-6 pb-12">
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
++        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 mb-5">
++          <div className="w-10 h-10 rounded-lg bg-rose-100 text-rose-800 flex items-center justify-center">
++            <AlertTriangle className="w-5 h-5" />
++          </div>
++          <div>
++            <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
++              Gateway Settlement Incident Investigation & Triage
++            </h1>
++            <p className="text-xs text-slate-500">
++              Revenue Officer investigation console for citizen payment discrepancies, timed out MFS debits, and wrong TIN allocations.
++            </p>
++          </div>
++        </div>
++
++        <div className="space-y-4">
++          {incidents.map((inc) => {
++            const isReconciled = Boolean(reconciledTickets[inc.id]) || inc.status === 'RECONCILED';
++            const currentFindings = reconciledTickets[inc.id] || inc.officerFindings;
++            const isEditing = selectedIncidentId === inc.id;
++
++            return (
++              <div key={inc.id} className="p-5 rounded-xl border border-slate-200 bg-white text-xs space-y-3">
++                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
++                  <div className="space-y-0.5">
++                    <div className="flex items-center gap-2">
++                      <span className="font-mono-plex font-bold text-sm text-slate-900">{inc.incidentNumber}</span>
++                      <span className="text-slate-400">•</span>
++                      <span className="font-medium text-slate-800">{inc.reporterName}</span>
++                      <span className="text-slate-500 font-mono">({inc.reporterContact})</span>
++                    </div>
++                    <div className="text-[11px] text-slate-500">
++                      Reported: {inc.reportDate} | Channel: <strong>{inc.gateway}</strong>
++                    </div>
++                  </div>
++
++                  <div className="flex items-center gap-2">
++                    <span className="font-mono-plex font-bold text-slate-900">
++                      {formatCurrency(inc.amount, language)}
++                    </span>
++                    <span className={`px-2.5 py-1 rounded text-xs font-bold ${
++                      isReconciled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
++                    }`}>
++                      {isReconciled ? 'RECONCILED' : inc.status}
++                    </span>
++                  </div>
++                </div>
++
++                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-lg text-slate-700">
++                  <div>
++                    <span className="text-slate-500 block text-[11px]">Txn Reference:</span>
++                    <strong className="font-mono-plex">{inc.transactionReference}</strong>
++                  </div>
++                  <div>
++                    <span className="text-slate-500 block text-[11px]">Category:</span>
++                    <span>{inc.category.replace(/_/g, ' ')}</span>
++                  </div>
++                </div>
++
++                <p className="text-slate-600 bg-white p-2.5 rounded border border-slate-200 leading-relaxed">
++                  {inc.description}
++                </p>
++
++                {currentFindings && (
++                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950">
++                    <strong className="block text-[11px] text-emerald-900">Officer Resolution Record:</strong>
++                    <p className="mt-0.5">{currentFindings}</p>
++                  </div>
++                )}
++
++                {!isReconciled && (
++                  <div className="pt-2 flex justify-end">
++                    {isEditing ? (
++                      <div className="w-full space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-300">
++                        <label className="block font-semibold text-slate-800">
++                          Enter Settlement & Clearing Investigation Findings:
++                        </label>
++                        <textarea
++                          rows={2}
++                          placeholder="State matching bank batch ID, manual A-Challan token re-generation, or fund refund status..."
++                          value={findings}
++                          onChange={(e) => setFindings(e.target.value)}
++                          className="w-full px-3 py-1.5 rounded border border-slate-300 bg-white text-xs"
++                        />
++                        <div className="flex justify-end gap-2">
++                          <button
++                            onClick={() => setSelectedIncidentId(null)}
++                            className="px-3 py-1 rounded bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer font-medium"
++                          >
++                            Cancel
++                          </button>
++                          <button
++                            onClick={() => handleResolve(inc.id)}
++                            className="px-4 py-1 rounded bg-emerald-800 hover:bg-emerald-900 text-white font-bold cursor-pointer"
++                          >
++                            Mark Reconciled & Issue Challan
++                          </button>
++                        </div>
++                      </div>
++                    ) : (
++                      <button
++                        onClick={() => setSelectedIncidentId(inc.id)}
++                        className="px-3.5 py-1.5 rounded bg-emerald-900 hover:bg-emerald-950 text-amber-300 font-semibold cursor-pointer"
++                      >
++                        Investigate & Reconcile
++                      </button>
++                    )}
++                  </div>
++                )}
++              </div>
++            );
++          })}
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/screens/IntelligenceScreen.tsx b/src/components/screens/IntelligenceScreen.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/IntelligenceScreen.tsx
+@@ -0,0 +1,134 @@
++import React, { useState } from 'react';
++import { 
++  BrainCircuit, 
++  AlertTriangle, 
++  TrendingUp, 
++  ShieldAlert, 
++  Search, 
++  ArrowRight,
++  CheckCircle2,
++  Filter
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++import { formatCurrency } from '../../services/numberFormat';
++
++export const IntelligenceScreen: React.FC = () => {
++  const { language } = useTaxState();
++
++  const anomalies = [
++    {
++      id: 'ANOM-2026-081',
++      tin: 'DEMO-TIN-001',
++      taxpayerName: 'Md. Tariqul Islam Chowdhury',
++      type: 'TDS_MISMATCH',
++      severity: 'MEDIUM',
++      detectedDiscrepancy: 'e-TDS deducted by clients totals ৳ 1,20,000; however return declared gross receipts reflect ৳ 80,000 difference.',
++      potentialYield: 47400,
++      confidenceScore: 94,
++      action: 'Issued Demand Notice DN-2023-164-90'
++    },
++    {
++      id: 'ANOM-2026-094',
++      tin: 'DEMO-TIN-002',
++      taxpayerName: 'Bengal Tech Innovations Ltd.',
++      type: 'BIN_TURNOVER_VARIANCE',
++      severity: 'HIGH',
++      detectedDiscrepancy: 'VAT Return monthly sales reported ৳ 12.4 Cr; whereas Section 173 Return sales declared ৳ 9.1 Cr.',
++      potentialYield: 825000,
++      confidenceScore: 98,
++      action: 'Flagged for Section 213 Comprehensive Audit'
++    },
++    {
++      id: 'ANOM-2026-102',
++      tin: 'DEMO-TIN-003',
++      taxpayerName: 'Padma Bridge Railway Corp',
++      type: 'WITHHOLDING_DEPOSIT_TIMING',
++      severity: 'LOW',
++      detectedDiscrepancy: 'TDS deducted on August payroll deposited on 24 September (8 days past statutory timeline). Simple interest applicable.',
++      potentialYield: 15400,
++      confidenceScore: 89,
++      action: 'Notice under Section 271'
++    }
++  ];
++
++  return (
++    <div className="max-w-5xl mx-auto space-y-6 pb-12">
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
++        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 mb-5">
++          <div className="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center">
++            <BrainCircuit className="w-5 h-5" />
++          </div>
++          <div>
++            <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
++              Revenue Intelligence & Anomaly Analytics
++            </h1>
++            <p className="text-xs text-slate-500">
++              Automated data cross-matching between e-TDS withholding scrolls, bank transactions, and annual return filings.
++            </p>
++          </div>
++        </div>
++
++        {/* Intelligence Metric Cards */}
++        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 text-xs">
++          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
++            <span className="text-slate-500 block">Total Cross-System Mismatches:</span>
++            <span className="font-mono-plex font-bold text-xl text-slate-900 mt-1 block">3 Active Flags</span>
++            <span className="text-[10px] text-slate-400">Taxes Zone-08 Surveillance</span>
++          </div>
++
++          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
++            <span className="text-slate-500 block">Potential Revenue Yield:</span>
++            <span className="font-mono-plex font-bold text-xl text-emerald-900 mt-1 block">
++              ৳ 8,87,800
++            </span>
++            <span className="text-[10px] text-emerald-700">Identified Unassessed Tax</span>
++          </div>
++
++          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
++            <span className="text-slate-500 block">Algorithm Confidence:</span>
++            <span className="font-mono-plex font-bold text-xl text-indigo-900 mt-1 block">94.8% Average</span>
++            <span className="text-[10px] text-indigo-700">Deterministic Cross-Match</span>
++          </div>
++        </div>
++
++        {/* Anomaly Cases */}
++        <div className="space-y-4">
++          {anomalies.map(anom => (
++            <div key={anom.id} className="p-5 rounded-xl border border-slate-200 bg-white text-xs space-y-2">
++              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
++                <div className="flex items-center gap-2">
++                  <span className="font-mono-plex font-bold text-sm text-slate-900">{anom.id}</span>
++                  <span className="text-slate-400">•</span>
++                  <span className="font-bold text-slate-800">{anom.taxpayerName}</span>
++                  <span className="font-mono text-slate-500">({anom.tin})</span>
++                </div>
++
++                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
++                  anom.severity === 'HIGH' ? 'bg-rose-100 text-rose-800 border border-rose-300' :
++                  anom.severity === 'MEDIUM' ? 'bg-amber-100 text-amber-800 border border-amber-300' :
++                  'bg-blue-100 text-blue-800'
++                }`}>
++                  {anom.severity} PRIORITY
++                </span>
++              </div>
++
++              <div className="p-3 bg-slate-50 rounded-lg text-slate-700">
++                <strong>Anomaly Detail:</strong>
++                <p className="mt-0.5 text-slate-600 leading-relaxed">{anom.detectedDiscrepancy}</p>
++              </div>
++
++              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1">
++                <div>
++                  Potential Tax Yield: <strong className="font-mono-plex text-emerald-900">{formatCurrency(anom.potentialYield, language)}</strong>
++                </div>
++                <div className="text-indigo-950 font-semibold">
++                  Officer Action: {anom.action}
++                </div>
++              </div>
++            </div>
++          ))}
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/screens/MonitoringScreen.tsx b/src/components/screens/MonitoringScreen.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/MonitoringScreen.tsx
+@@ -0,0 +1,90 @@
++import React from 'react';
++import { 
++  Activity, 
++  CheckCircle2, 
++  AlertTriangle, 
++  Clock, 
++  Server, 
++  ShieldCheck, 
++  Radio,
++  ArrowRight
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++
++export const MonitoringScreen: React.FC = () => {
++  const { gatewayHealth } = useTaxState();
++
++  return (
++    <div className="max-w-5xl mx-auto space-y-6 pb-12">
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
++        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 mb-5">
++          <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
++            <Activity className="w-5 h-5" />
++          </div>
++          <div>
++            <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
++              Payment Gateway SLA & Infrastructure Health Monitoring
++            </h1>
++            <p className="text-xs text-slate-500">
++              Live telemetry and latency indicators for all interconnected commercial banks, MFS aggregators, and the central Treasury switch.
++            </p>
++          </div>
++        </div>
++
++        {/* Global SLA Summary */}
++        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 text-xs">
++          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
++            <span className="text-slate-500 block">Overall Network Uptime:</span>
++            <span className="font-mono-plex font-bold text-xl text-emerald-800 mt-1 block">99.89%</span>
++            <span className="text-[10px] text-slate-400">Past 30 Rolling Days</span>
++          </div>
++          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
++            <span className="text-slate-500 block">Average Response Latency:</span>
++            <span className="font-mono-plex font-bold text-xl text-slate-900 mt-1 block">312 ms</span>
++            <span className="text-[10px] text-emerald-700">Within Optimal SLA</span>
++          </div>
++          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
++            <span className="text-slate-500 block">Active Gateways:</span>
++            <span className="font-mono-plex font-bold text-xl text-emerald-900 mt-1 block">6 Systems</span>
++            <span className="text-[10px] text-slate-400">All Connected</span>
++          </div>
++          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
++            <span className="text-slate-500 block">Real-Time Incidents:</span>
++            <span className="font-mono-plex font-bold text-xl text-amber-700 mt-1 block">3 Active</span>
++            <span className="text-[10px] text-amber-800">Under Investigation</span>
++          </div>
++        </div>
++
++        {/* Individual Gateway Health Rows */}
++        <div className="space-y-3">
++          {gatewayHealth.map(gw => (
++            <div key={gw.id} className="p-4 rounded-xl border border-slate-200 bg-white text-xs flex flex-wrap items-center justify-between gap-3 shadow-xs">
++              <div className="space-y-1">
++                <div className="flex items-center gap-2">
++                  <span className={`w-2.5 h-2.5 rounded-full ${gw.status === 'OPTIMAL' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
++                  <h3 className="font-bold text-sm text-slate-900">{gw.gatewayName}</h3>
++                </div>
++                <div className="flex items-center gap-4 text-[11px] text-slate-500 font-mono">
++                  <span>Latency: <strong className="text-slate-700">{gw.avgLatencyMs} ms</strong></span>
++                  <span>24h Success Rate: <strong className="text-emerald-800">{gw.successRate24h}%</strong></span>
++                  <span>Uptime: {gw.uptime24h}%</span>
++                </div>
++              </div>
++
++              <div className="flex items-center gap-3">
++                <span className={`px-2.5 py-1 rounded text-xs font-bold ${
++                  gw.status === 'OPTIMAL' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'
++                }`}>
++                  {gw.status}
++                </span>
++                <span className="text-[10px] text-slate-400 font-mono">
++                  Heartbeat: {gw.lastHeartbeat}
++                </span>
++              </div>
++            </div>
++          ))}
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/screens/Taxpayer360.tsx b/src/components/screens/Taxpayer360.tsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/screens/Taxpayer360.tsx
+@@ -0,0 +1,203 @@
++import React, { useState } from 'react';
++import { 
++  Users, 
++  Search, 
++  Building2, 
++  ShieldCheck, 
++  CreditCard, 
++  FileText, 
++  AlertCircle,
++  Briefcase,
++  MapPin,
++  Calendar,
++  CheckCircle2
++} from 'lucide-react';
++import { useTaxState } from '../../services/taxState';
++import { DEMO_TAXPAYERS } from '../../data/mockData';
++import { formatCurrency } from '../../services/numberFormat';
++import { CATEGORY_LABELS } from '../../data/paymentHeads';
++import { ServiceCategoryTag } from '../ui/ServiceCategoryTag';
++
++export const Taxpayer360: React.FC = () => {
++  const { receipts, ledgerEntries, cases, selectReceipt, language } = useTaxState();
++  const [tinQuery, setTinQuery] = useState('');
++  const [selectedKey, setSelectedKey] = useState<string>('INDIVIDUAL_REGULAR');
++
++  const profile = DEMO_TAXPAYERS[selectedKey] || DEMO_TAXPAYERS['INDIVIDUAL_REGULAR'];
++  const userReceipts = receipts.filter(r => r.payerTin === profile.tin);
++  const userCases = cases.filter(c => c.tin === profile.tin);
++
++  const handleSearch = (e: React.FormEvent) => {
++    e.preventDefault();
++    const foundEntry = Object.entries(DEMO_TAXPAYERS).find(([_, p]) => p.tin === tinQuery.trim());
++    if (foundEntry) {
++      setSelectedKey(foundEntry[0]);
++    }
++  };
++
++  return (
++    <div className="max-w-5xl mx-auto space-y-6 pb-12">
++      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
++        <div className="flex items-center gap-3 border-b border-slate-200 pb-4 mb-5">
++          <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
++            <Users className="w-5 h-5" />
++          </div>
++          <div>
++            <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
++              Taxpayer 360° Comprehensive Profile
++            </h1>
++            <p className="text-xs text-slate-500">
++              Holistic revenue officer dossier integrating master TIN registration, linked A-Challans, ledger balances, and assessment cases.
++            </p>
++          </div>
++        </div>
++
++        {/* Search Bar */}
++        <form onSubmit={handleSearch} className="flex gap-2 mb-6">
++          <input
++            type="text"
++            placeholder="Search by 12-digit e-TIN..."
++            value={tinQuery}
++            onChange={(e) => setTinQuery(e.target.value)}
++            className="flex-1 px-4 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 font-mono-plex"
++          />
++          <button
++            type="submit"
++            className="px-5 py-2 bg-emerald-900 text-amber-300 font-bold rounded-lg text-xs sm:text-sm cursor-pointer shadow-sm"
++          >
++            Load Dossier
++          </button>
++        </form>
++
++        {/* Quick Sample Selector */}
++        <div className="flex flex-wrap items-center gap-2 mb-6 text-xs text-slate-500">
++          <span>Preset Profiles:</span>
++          {Object.entries(DEMO_TAXPAYERS).map(([k, p]) => (
++            <button
++              key={k}
++              type="button"
++              onClick={() => {
++                setSelectedKey(k);
++                setTinQuery(p.tin);
++              }}
++              className={`px-2.5 py-1 rounded border text-[11px] cursor-pointer ${
++                selectedKey === k ? 'bg-emerald-900 text-white border-emerald-900' : 'bg-slate-100 text-slate-700'
++              }`}
++            >
++              {p.nameEn} ({p.tin})
++            </button>
++          ))}
++        </div>
++
++        {/* Dossier Header Card */}
++        <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-4">
++          <div className="flex flex-wrap items-center justify-between gap-3">
++            <div>
++              <div className="flex items-center gap-2">
++                <h2 className="font-serif-fraunces font-bold text-lg text-slate-900">
++                  {profile.nameEn}
++                </h2>
++                <span className="font-mono text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">
++                  {profile.type}
++                </span>
++              </div>
++              <div className="text-[11px] text-slate-500 font-bengali">{profile.nameBn}</div>
++            </div>
++
++            <div className="flex items-center gap-3 font-mono">
++              <div>
++                <span className="text-slate-400 block text-[10px]">TIN:</span>
++                <strong className="text-emerald-900 text-sm">{profile.tin}</strong>
++              </div>
++              {profile.nid && (
++                <div>
++                  <span className="text-slate-400 block text-[10px]">NID:</span>
++                  <strong className="text-slate-800 text-sm">{profile.nid}</strong>
++                </div>
++              )}
++            </div>
++          </div>
++
++          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-200 pt-3">
++            <div>
++              <span className="text-slate-400 block">Jurisdiction:</span>
++              <strong className="text-slate-800">{profile.taxZone}</strong>
++              <div className="text-slate-600">{profile.taxCircle}</div>
++            </div>
++            <div>
++              <span className="text-slate-400 block">Contact Particulars:</span>
++              <span className="text-slate-800">{profile.phone}</span>
++              <div className="text-slate-600">{profile.email}</div>
++            </div>
++            <div>
++              <span className="text-slate-400 block">Representative Scope:</span>
++              {profile.representativeScope?.isAuthorized ? (
++                <div className="text-amber-800 font-medium">
++                  Authorized: {profile.representativeScope.representativeName}
++                  <div className="text-[10px] text-slate-500">Exp: {profile.representativeScope.mandateExpiryDate}</div>
++                </div>
++              ) : (
++                <span className="text-slate-600">Direct Taxpayer Self-Management</span>
++              )}
++            </div>
++          </div>
++        </div>
++      </div>
++
++      {/* Linked Challans & Cases */}
++      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
++        {/* Linked Challans */}
++        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
++          <h3 className="font-serif-fraunces font-bold text-base text-slate-900">
++            Treasury A-Challans Linked to TIN ({userReceipts.length})
++          </h3>
++          <div className="space-y-2 text-xs max-h-72 overflow-y-auto">
++            {userReceipts.map(rcpt => (
++              <button
++                key={rcpt.id} 
++                type="button"
++                onClick={() => selectReceipt(rcpt.id)}
++                className="block w-full text-left p-3 rounded-lg border border-slate-200 hover:border-emerald-700 bg-slate-50 cursor-pointer space-y-1"
++              >
++                <span className="flex items-center justify-between">
++                  <span className="font-mono-plex font-bold text-emerald-950">{rcpt.challanNo}</span>
++                  <span className="font-mono-plex font-bold text-slate-900">{formatCurrency(rcpt.totalAmount, language)}</span>
++                </span>
++                <span className="flex items-center justify-between text-[11px] text-slate-500">
++                  <span><ServiceCategoryTag code={rcpt.paymentCategory}>{CATEGORY_LABELS[rcpt.paymentCategory]?.[language] ?? rcpt.paymentCategory}</ServiceCategoryTag> (AY {rcpt.assessmentYear})</span>
++                  <span className="text-emerald-700 font-semibold">{rcpt.treasuryStatus}</span>
++                </span>
++              </button>
++            ))}
++          </div>
++        </div>
++
++        {/* Active Cases / Demands */}
++        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
++          <h3 className="font-serif-fraunces font-bold text-base text-slate-900">
++            Assessment Disputes & Notices ({userCases.length})
++          </h3>
++          <div className="space-y-2 text-xs">
++            {userCases.length === 0 ? (
++              <p className="text-slate-500 text-xs">No active dispute proceedings for this taxpayer.</p>
++            ) : (
++              userCases.map(cs => (
++                <div key={cs.caseId} className="p-3 rounded-lg border border-amber-200 bg-amber-50/60 space-y-1">
++                  <div className="flex items-center justify-between">
++                    <span className="font-mono-plex font-bold text-slate-900">{cs.caseId}</span>
++                    <span className="font-mono-plex font-bold text-rose-800">{formatCurrency(cs.disputedAmount, language)}</span>
++                  </div>
++                  <div className="text-[11px] text-slate-700">{cs.issue}</div>
++                  <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1">
++                    <span>Stage: <strong>{cs.stage}</strong></span>
++                    <span className="font-semibold text-amber-800">{cs.status}</span>
++                  </div>
++                </div>
++              ))
++            )}
++          </div>
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/App.tsx b/src/App.tsx
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -11,6 +11,7 @@
+ // Screens
+ import { PublicLanding } from './components/screens/PublicLanding';
+ import { receiptModalCloseRoute, resolveHomeShellVariant, safePrivateAuthReturnRoute } from './services/routeContract';
++import { IncidentReporting } from './components/screens/IncidentReporting';
+ import { user1DemoRoutes } from './config/user1DemoRoutes';
+ import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/privateRoutePolicy';
+ import { validCertificateTransactionId } from './services/transactionId';

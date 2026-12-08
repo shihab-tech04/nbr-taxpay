@@ -1,0 +1,9 @@
+{
+  "gate": "D0_BRAND_PALETTE_LOCK",
+  "passed": true,
+  "prohibitedHexChecked": [
+    "#4548A5"
+  ],
+  "prohibitedMatches": [],
+  "violations": []
+}

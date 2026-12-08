@@ -5,6 +5,7 @@ import {
   listPaymentFormDrafts, type PaymentDraftActor, type PaymentDraftService,
   type PaymentFormDraft,
 } from '../../services/accountPaymentFormDrafts';
+import { formatUiDateTime } from '../../utils/timeFormat';
 
 type DraftEntryMode = 'choice' | 'list' | 'new';
 
@@ -167,10 +168,7 @@ export function PaymentDraftEntryGate({
             const payer = draft.service === 'TRAVEL_TAX' ? tr('Travel tax', 'ভ্রমণ কর')
               : draft.form_payload.forSelf === true ? tr('My Tax Liability', 'আমার করদায়')
                 : tr('Another taxpayer', 'অন্য করদাতা');
-            const date = new Date(draft.updated_at);
-            const updated = Number.isNaN(date.getTime()) ? draft.updated_at
-              : new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-BD',
-                { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' }).format(date);
+            const updated = formatUiDateTime(draft.updated_at, language, { fallback: draft.updated_at });
             return <button type="button" key={draft.id} className="tax-service-choice__card"
               data-draft-id={draft.id} disabled={resuming !== null}
               onClick={() => void resume(draft)}>

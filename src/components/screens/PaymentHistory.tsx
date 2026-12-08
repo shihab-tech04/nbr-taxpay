@@ -18,6 +18,7 @@ import { formatCurrency } from '../../services/numberFormat';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import type { ChallanReceipt, PaymentCategory, Language } from '../../types/tax';
 import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {formatUiDateTime} from '../../utils/timeFormat';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
 
@@ -192,7 +193,7 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
             ariaLabel={label('Payment records','পেমেন্টের তথ্য')} onViewRow={r=>selectReceipt(r.id)}
             cells={{
               head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)} reference={r.challanNo}/>,
-              date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):label('Not recorded','তথ্য নেই')}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
+              date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{formatUiDateTime(r.createdAt,language,{fallback:label('Not recorded','তথ্য নেই')})}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
               by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
               for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
               status:r=><p>{treasuryLabel(r)}</p>,

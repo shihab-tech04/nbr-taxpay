@@ -6,6 +6,7 @@ import { beneficiaryFinalTagLabel, type BeneficiaryRelation } from '../../servic
 import { MASTER_PAYMENT_HEADS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { groupReceiptAllocations } from '../../services/receiptAllocationGroups';
 import { classifySourceHeadReference, formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { formatUiDateTime } from '../../utils/timeFormat';
 import type { ChallanReceipt, Language } from '../../types/tax';
 type GiftDetails = {doneeName:string;doneeTin:string;relationship:string;giftAmount:number;giftDate:string;description:string;remarks:string};
 interface Props {receipt:ChallanReceipt;language:Language;giftSimulationDetails?:GiftDetails;simulationServiceName?:string}
@@ -14,8 +15,8 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
   const bn=language==='bn';
   const embedded=true;
   const travelPreview=receipt.paymentCategory==='TRAVEL_TAX'&&!!receipt.isSimulatedDemo;
-  const recordedAt=new Date(receipt.completedAt||receipt.createdAt);
-  const readableDate=Number.isNaN(recordedAt.getTime())?(receipt.completedAt||receipt.createdAt||'—'):new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(recordedAt);
+  const recordedAt=receipt.completedAt||receipt.createdAt;
+  const readableDate=formatUiDateTime(recordedAt,language,{fallback:recordedAt||'—'});
   const gift=receipt.giftDetails;
   const giftSimulationDetails=giftSimulationDetailsProp??(gift&&receipt.paymentCategory==='GIFT_TAX'?{
     doneeName:gift.donee.name,doneeTin:gift.donee.tin,relationship:beneficiaryFinalTagLabel(gift.donee.tag,gift.donee.relationship as BeneficiaryRelation|null,language,gift.donee.otherLabel)??'—',

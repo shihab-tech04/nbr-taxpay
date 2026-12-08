@@ -1,4 +1,5 @@
 import { maskTinForDisplay } from '../../services/tinDisplay';
+import { maskDisplayName } from '../../utils/nameMask';
 import React, {useEffect, useRef, useState} from 'react';
 import {ChevronDown, ChevronRight} from 'lucide-react';
 import {UiButton} from '../ui/Controls';
@@ -230,7 +231,7 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
     {!loading&&!checkingIdentity&&!error&&selectedFallback&&<div className="rounded-lg border border-taxpay-border bg-white p-3" data-testid="one-time-tin-selection">
         <p className="font-semibold text-taxpay-text">{tr('One-time taxpayer','একবারের জন্য নির্বাচিত করদাতা')}</p>
         <p className="mt-1 text-sm font-medium text-taxpay-text">
-          {selectedFallback.name}
+          {maskDisplayName(selectedFallback.name)}
           {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language) && (
             <span className="font-normal text-taxpay-muted"> · {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language)}</span>
           )}

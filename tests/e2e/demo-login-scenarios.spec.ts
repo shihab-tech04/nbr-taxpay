@@ -114,9 +114,14 @@ test('User 1 login keeps the bento Overview and financial sources after refresh'
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'What needs your attention?'})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Current tax position'})).toHaveCount(0);
-  // A genuine sign-in must never be replaced by synthetic dashboard totals.
+  // A genuine sign-in must never be replaced by synthetic dashboard totals,
+  // while keeping both shared breakdown cards directly visible without disclosure.
   await expect(page.getByRole('heading',{name:'Payment recipients'})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'By payment service'})).toHaveCount(0);
+  await expect(page.getByTestId('dashboard-payment-extra').locator('details, summary')).toHaveCount(0);
+  await expect(page.getByTestId('dashboard-service-breakdown')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'By payment service'})).toBeVisible();
+  await expect(page.getByTestId('dashboard-role-breakdown')).toBeVisible();
+  await expect(page.getByTestId('dashboard-payment-analytics')).not.toContainText('113,500');
   await expect(page.getByRole('heading',{name:'Beneficiary Breakdown'})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Monthly activity'})).toHaveCount(0);
   await expect(page.locator('.taxpay-bento-position')).toHaveCount(0);

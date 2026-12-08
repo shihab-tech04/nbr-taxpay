@@ -1,0 +1,29 @@
+{
+  "gate": "G04_FROZEN_SHA256_AND_AST",
+  "passed": true,
+  "checkpointATreeSha256": "fbd6738e55a9d30172d8ac4c568ba68ad03e7079c85402c5703422bbf9b0d76c",
+  "checkpointBTreeSha256": "75647b00234187dfb526c03053b79b1c7ba4d940ce36dd8a58255ef122c5d369",
+  "checkpointCTreeSha256": "ab1bdc36646a86ef42c2e321b7cb23d1a5d66a7c02edfaacb4aa504124060075",
+  "frozenFilesChecked": 370,
+  "frozenViolations": [],
+  "modifiedFilesBToC": [
+    "src/components/layout/CitizenNavigation.tsx",
+    "src/components/layout/TaxpayerReferenceRail.tsx"
+  ],
+  "astChecks": [
+    {
+      "path": "src/components/layout/CitizenNavigation.tsx",
+      "hasFetch": false,
+      "hasSupabase": false,
+      "hasStorageWrite": false,
+      "passed": true
+    },
+    {
+      "path": "src/components/layout/TaxpayerReferenceRail.tsx",
+      "hasFetch": false,
+      "hasSupabase": false,
+      "hasStorageWrite": false,
+      "passed": true
+    }
+  ]
+}

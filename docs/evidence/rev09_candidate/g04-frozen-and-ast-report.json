@@ -1,0 +1,88 @@
+{
+  "gate": "G04_FROZEN_SHA256_AND_AST",
+  "passed": true,
+  "baselineTreeSha256": "ab1bdc36646a86ef42c2e321b7cb23d1a5d66a7c02edfaacb4aa504124060075",
+  "finalTreeSha256": "7484f77366841e13ae44d81cc6ce62c1abbc68701b87a8298b4e5d229ba6d264",
+  "rev09FrozenFilesChecked": 374,
+  "rev08HistoricalFrozenChecked": 370,
+  "addedCount": 0,
+  "removedCount": 0,
+  "modifiedCount": 5,
+  "added": [],
+  "removed": [],
+  "modified": [
+    {
+      "path": "src/components/layout/TaxpayerReferenceRail.tsx",
+      "beforeSha256": "61ad1b9cf239752a76a1b77c19415338161ba1ac3f520e8fcfec69216af3bd3d",
+      "afterSha256": "174d68ac1175ac65f75c6c2f252e93f5611c9e4c18cc2a4209764524d3b16218",
+      "beforeBytes": 9333,
+      "afterBytes": 9372
+    },
+    {
+      "path": "src/components/ui/TaxPayDataTable.tsx",
+      "beforeSha256": "f9e965992026a536759ece3b8fd5e092f2f437d8f1b9f62aa56baec1eb9a5de2",
+      "afterSha256": "817b4cf40c81724161c0ada73e3ffbc13910fc8ec32617f985108c600d6f326a",
+      "beforeBytes": 21119,
+      "afterBytes": 21169
+    },
+    {
+      "path": "src/styles/taxpay-taxpayer-reference.css",
+      "beforeSha256": "97d52841a067a55f48885f1e7b78fa434c2286faff3e6d90c7ce0a1405cb6dac",
+      "afterSha256": "6193e84f5d2c9ad0373842fb4cd8bfc4dc794603c66c65c0838ed6f9548dbff8",
+      "beforeBytes": 60138,
+      "afterBytes": 60062
+    },
+    {
+      "path": "src/styles/taxpay-unified-table.css",
+      "beforeSha256": "544e44a2de0e4f7517335a0f9e229bfa0a69a647dbecdcb4d0f1305609e4eb58",
+      "afterSha256": "2bd205b50c17339c639ec0f34b65b711871baed6f9dbd71cfab3b4e8f20eb7a2",
+      "beforeBytes": 98293,
+      "afterBytes": 99207
+    },
+    {
+      "path": "src/styles/taxpayer-sobaike-parity.css",
+      "beforeSha256": "3838b9902a75a8690a8906627a37d6b18b6303c6bea1025920a11bd42c28019b",
+      "afterSha256": "871232ffb6d0342b1e01601cd03bd95feaee8d989bdb85a6559e8e311326d739",
+      "beforeBytes": 26805,
+      "afterBytes": 27702
+    }
+  ],
+  "astChecks": [
+    {
+      "path": "src/components/layout/TaxpayerReferenceRail.tsx",
+      "hasFetch": false,
+      "hasSupabase": false,
+      "hasStorageWrite": false,
+      "passed": true
+    },
+    {
+      "path": "src/components/ui/TaxPayDataTable.tsx",
+      "hasFetch": false,
+      "hasSupabase": false,
+      "hasStorageWrite": false,
+      "passed": true
+    },
+    {
+      "path": "src/styles/taxpay-taxpayer-reference.css",
+      "hasFetch": false,
+      "hasSupabase": false,
+      "hasStorageWrite": false,
+      "passed": true
+    },
+    {
+      "path": "src/styles/taxpay-unified-table.css",
+      "hasFetch": false,
+      "hasSupabase": false,
+      "hasStorageWrite": false,
+      "passed": true
+    },
+    {
+      "path": "src/styles/taxpayer-sobaike-parity.css",
+      "hasFetch": false,
+      "hasSupabase": false,
+      "hasStorageWrite": false,
+      "passed": true
+    }
+  ],
+  "frozenViolations": []
+}

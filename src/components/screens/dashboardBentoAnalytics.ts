@@ -5,6 +5,37 @@ import type {Beneficiary} from '../../services/beneficiaries';
 export type DashboardChartSource='recorded'|'example';
 export type DashboardChartService='income'|'tds'|'ait'|'other'|'travel';
 export type DashboardChartTag=PaymentTagGroup|'own';
+export type DashboardAnalyticsLoadState='loading'|'pending_identity'|'error'|'ready';
+export type DashboardAnalyticsViewState='loading'|'pending_identity'|'error'|'empty'|'recipient_only'|'populated';
+
+export function resolveDashboardAnalyticsViewState(params:{
+  loadState?:DashboardAnalyticsLoadState;
+  sourceLoadError?:boolean;
+  hasPayerData:boolean;
+  hasReceivedOnly?:boolean;
+}):{
+  loadState:DashboardAnalyticsLoadState;
+  viewState:DashboardAnalyticsViewState;
+  showZeroForEmpty:boolean;
+  isUnavailable:boolean;
+}{
+  if(params.sourceLoadError||params.loadState==='error'){
+    return {loadState:'error',viewState:'error',showZeroForEmpty:false,isUnavailable:true};
+  }
+  if(params.loadState==='pending_identity'){
+    return {loadState:'pending_identity',viewState:'pending_identity',showZeroForEmpty:false,isUnavailable:true};
+  }
+  if(params.loadState==='loading'){
+    return {loadState:'loading',viewState:'loading',showZeroForEmpty:false,isUnavailable:true};
+  }
+  if(params.hasPayerData){
+    return {loadState:'ready',viewState:'populated',showZeroForEmpty:false,isUnavailable:false};
+  }
+  if(params.hasReceivedOnly){
+    return {loadState:'ready',viewState:'recipient_only',showZeroForEmpty:true,isUnavailable:false};
+  }
+  return {loadState:'ready',viewState:'empty',showZeroForEmpty:true,isUnavailable:false};
+}
 
 export type DashboardRecipientProfile=Pick<Beneficiary,'tin'|'tag'|'relationship'> & Partial<Pick<Beneficiary,'display_name'>>;
 export type DashboardTopBeneficiary={

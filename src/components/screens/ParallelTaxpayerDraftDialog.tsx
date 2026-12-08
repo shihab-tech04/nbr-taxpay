@@ -1,4 +1,5 @@
 import { maskTinForDisplay } from '../../services/tinDisplay';
+import { maskDisplayName } from '../../utils/nameMask';
 // Reuse the already approved payment head form and modal styles.
 import '../../styles/taxpay-service-choice.css';
 import '../../styles/taxpay-payment-form.css';
@@ -303,24 +304,26 @@ export function ParallelTaxpayerDraftDialog({ onClose }: { onClose: () => void }
                 <thead><tr><th scope="col">{t('Taxpayer', 'করদাতা')}</th>
                   <th scope="col">{t('TIN', 'টিআইএন')}</th>
                   <th scope="col">{t('Action', 'পদক্ষেপ')}</th></tr></thead>
-                <tbody>{taxpayers.map(person => <tr key={person.tin}>
-                  <td data-label={t('Taxpayer', 'করদাতা')}>{bn ? person.nameBn : person.nameEn}</td>
+                <tbody>{taxpayers.map(person => {
+                  const maskedName = maskDisplayName(bn ? person.nameBn : person.nameEn);
+                  return <tr key={person.tin}>
+                  <td data-label={t('Taxpayer', 'করদাতা')}>{maskedName}</td>
                   <td data-label={t('TIN', 'টিআইএন')}><div className="parallel-taxpayer-draft__tin-cell">
                     <span className="parallel-taxpayer-draft__mono">{revealed.includes(person.tin)
                       ? person.tin : maskedTin(person.tin)}</span>
                     <button type="button" className="parallel-taxpayer-draft__icon-button"
                       onClick={() => toggleTin(person.tin)}
-                      aria-label={(revealed.includes(person.tin) ? t('Hide TIN', 'টিআইএন লুকান') : t('Reveal TIN', 'টিআইএন দেখান')) + ': ' + (bn ? person.nameBn : person.nameEn)}
-                      title={(revealed.includes(person.tin) ? t('Hide TIN', 'টিআইএন লুকান') : t('Reveal TIN', 'টিআইএন দেখান')) + ': ' + (bn ? person.nameBn : person.nameEn)}>
+                      aria-label={(revealed.includes(person.tin) ? t('Hide TIN', 'টিআইএন লুকান') : t('Reveal TIN', 'টিআইএন দেখান')) + ': ' + maskedName}
+                      title={(revealed.includes(person.tin) ? t('Hide TIN', 'টিআইএন লুকান') : t('Reveal TIN', 'টিআইএন দেখান')) + ': ' + maskedName}>
                       {revealed.includes(person.tin) ? <EyeOff size={16}/> : <Eye size={16}/>}
                     </button>
                   </div></td>
                   <td data-label={t('Action', 'পদক্ষেপ')}><button type="button"
                     className="parallel-taxpayer-draft__delete" onClick={() => deleteTaxpayer(person.tin)}
-                    aria-label={t('Remove taxpayer', 'করদাতা বাদ দিন') + ': ' + (bn ? person.nameBn : person.nameEn)}>
+                    aria-label={t('Remove taxpayer', 'করদাতা বাদ দিন') + ': ' + maskedName}>
                     <Trash2 size={16} aria-hidden="true"/> {t('Delete', 'বাদ দিন')}
                   </button></td>
-                </tr>)}</tbody>
+                </tr>; })}</tbody>
               </table>
             </div>}
             {lastRemoved && <div className="parallel-taxpayer-draft__undo" role="status">
@@ -349,8 +352,8 @@ export function ParallelTaxpayerDraftDialog({ onClose }: { onClose: () => void }
           <table className="parallel-taxpayer-draft__table">
             <thead><tr><th>{t('Taxpayer', 'করদাতা')}</th><th>{t('Head / year', 'খাত / করবর্ষ')}</th><th>{t('Amount (৳)', 'পরিমাণ (৳)')}</th></tr></thead>
             <tbody>{lines.map(line => <tr key={line.id}>
-              <td>{bn ? taxpayers.find(person=>person.tin===line.taxpayerId)?.nameBn :
-                taxpayers.find(person=>person.tin===line.taxpayerId)?.nameEn}</td>
+              <td>{maskDisplayName(bn ? taxpayers.find(person=>person.tin===line.taxpayerId)?.nameBn :
+                taxpayers.find(person=>person.tin===line.taxpayerId)?.nameEn)}</td>
               <td>{bn ? otherTaxAllocationHead(line.headId)?.nameBn : otherTaxAllocationHead(line.headId)?.nameEn}
                 <span className="parallel-taxpayer-draft__review-year"> · {line.assessmentYear}</span></td>
               <td>{line.amount}</td>

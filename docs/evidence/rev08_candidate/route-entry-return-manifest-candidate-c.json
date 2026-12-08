@@ -1,0 +1,1517 @@
+{
+  "generatedAt": "2026-12-07T08:13:32.878Z",
+  "registeredRoutesCount": 32,
+  "retiredOfficeAliasesCount": 10,
+  "publicPreviewHtmlCount": 2,
+  "registeredRoutes": [
+    {
+      "action": "home-2",
+      "urlPattern": "?action=home-2",
+      "category": "public",
+      "component": "PublicLanding (home2Shell)",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_CANONICAL",
+      "triggerCount": 19,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 171,
+          "snippet": "case 'home-2':"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 304,
+          "snippet": "? <PublicServiceModal service=\"status\" onClose={() => navigate('home-2')} />"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 314,
+          "snippet": "{loginOverlay && <React.Suspense fallback={<p role=\"status\">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDi"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 317,
+          "snippet": "onClose={() => navigate('home-2')}"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 13,
+          "snippet": "{ route: 'home-2', en: 'Home', bn: 'মূল পাতা' },"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 65,
+          "snippet": "navigate('home-2');"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 74,
+          "snippet": "} else { setUserRole('GUEST'); navigate('home-2'); }"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 92,
+          "snippet": "<button className=\"taxpayer-reference-brand\" type=\"button\" onClick={() => navigate('home-2')}>"
+        },
+        {
+          "file": "src/components/screens/AccountCenter.tsx",
+          "line": 303,
+          "snippet": "navigate('home-2');"
+        },
+        {
+          "file": "src/components/screens/AccountCenter.tsx",
+          "line": 396,
+          "snippet": "if (!previewAccount) { setUserRole('GUEST'); navigate('home-2'); return; }"
+        },
+        {
+          "file": "src/components/screens/HeadCatalogue.tsx",
+          "line": 78,
+          "snippet": "<button type=\"button\" onClick={() => navigate('home-2')}"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 21,
+          "snippet": "case 'home': navigate('home-2'); break;"
+        },
+        {
+          "file": "src/components/screens/ReceiptLookup.tsx",
+          "line": 256,
+          "snippet": "if (embedded) navigate('home-2');"
+        },
+        {
+          "file": "src/components/screens/SecureWorkspace.tsx",
+          "line": 367,
+          "snippet": "navigate('home-2');"
+        },
+        {
+          "file": "src/components/screens/SecureWorkspace.tsx",
+          "line": 387,
+          "snippet": "<button type=\"button\" onClick={() => navigate('home-2')}"
+        },
+        {
+          "file": "src/components/screens/TaxpayerLoginDialog.tsx",
+          "line": 135,
+          "snippet": "const close = () => onClose ? onClose() : navigate('home-2');"
+        },
+        {
+          "file": "src/components/screens/TravelTax.tsx",
+          "line": 1459,
+          "snippet": "<ReceiptView receipt={createdReceipt} embedded onBack={() => navigate('home-2')}"
+        },
+        {
+          "file": "src/components/screens/home2/HeaderBrand.tsx",
+          "line": 11,
+          "snippet": "event.preventDefault();navigate('home-2');"
+        },
+        {
+          "file": "src/services/taxState.tsx",
+          "line": 401,
+          "snippet": "navigate('home-2');"
+        }
+      ]
+    },
+    {
+      "action": "user_guide",
+      "urlPattern": "?action=user_guide",
+      "category": "public",
+      "component": "PublicUserGuide",
+      "privateRouteGated": false,
+      "queryParams": [
+        "category",
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 11,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 175,
+          "snippet": "case 'user_guide':"
+        },
+        {
+          "file": "src/components/layout/CitizenFooter.tsx",
+          "line": 23,
+          "snippet": "<button onClick={()=>navigate('user_guide',{category:'records'})} type=\"button\">{bn?'রসিদ ও সংশোধন':'Receipts & corrections'}</button>"
+        },
+        {
+          "file": "src/components/layout/CitizenFooter.tsx",
+          "line": 24,
+          "snippet": "{!signedIn && <button onClick={()=>navigate('user_guide',{category:'security'})} type=\"button\">{bn?'নিরাপত্তা ও সহায়তা':'Security & support'"
+        },
+        {
+          "file": "src/components/layout/CitizenFooter.tsx",
+          "line": 52,
+          "snippet": "{route:'user_guide',en:'Help',bn:'সহায়তা'},"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 15,
+          "snippet": "{ route: 'user_guide', category:'security', en: 'Help', bn: 'সহায়তা' }"
+        },
+        {
+          "file": "src/components/layout/PublicHelpChat.tsx",
+          "line": 127,
+          "snippet": "<a className=\"public-help-more\" href={import.meta.env.BASE_URL+'?action=user_guide&lang='+language+"
+        },
+        {
+          "file": "src/components/layout/PublicHomeHeader.tsx",
+          "line": 92,
+          "snippet": "<a href={import.meta.env.BASE_URL + '?action=user_guide' + (bn ? '&lang=bn' : '')}"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 25,
+          "snippet": "case 'guide': navigate('user_guide'); break;"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 33,
+          "snippet": "case 'receipts': navigate('user_guide',{category:'records'});break;"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 34,
+          "snippet": "case 'security': navigate('user_guide',{category:'security'});break;"
+        },
+        {
+          "file": "src/components/screens/PublicUserGuide.tsx",
+          "line": 30,
+          "snippet": "navigate('user_guide',{category:id});"
+        }
+      ]
+    },
+    {
+      "action": "secure_workspace",
+      "urlPattern": "?action=secure_workspace",
+      "category": "protected_contextual",
+      "component": "SecureWorkspace",
+      "privateRouteGated": false,
+      "queryParams": [
+        "draftCategory",
+        "returnTo",
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED",
+      "triggerCount": 9,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 178,
+          "snippet": "case 'secure_workspace':"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 147,
+          "snippet": "{id:'drafts',label:tr('Saved drafts','সংরক্ষিত খসড়া'),count:visible.counts?.drafts??null,route:'secure_workspace' as const},"
+        },
+        {
+          "file": "src/components/screens/AccountReviewHistory.tsx",
+          "line": 145,
+          "snippet": "<button type=\"button\" onClick={()=>navigate('secure_workspace')} className=\"min-h-11 rounded-lg border border-taxpay-border bg-white px-3 te"
+        },
+        {
+          "file": "src/components/screens/AuthenticatedDashboardPosition.tsx",
+          "line": 19,
+          "snippet": "onNavigate: (route:'secure_workspace'|'corrections'|'history'|'ledger')=>void;"
+        },
+        {
+          "file": "src/components/screens/AuthenticatedDashboardPosition.tsx",
+          "line": 63,
+          "snippet": "{en:'Requests & drafts',bn:'অনুরোধ ও খসড়া',route:'secure_workspace'},"
+        },
+        {
+          "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+          "line": 73,
+          "snippet": "else navigate('secure_workspace',{returnTo:'corrections'});"
+        },
+        {
+          "file": "src/components/screens/GuestPayment.tsx",
+          "line": 2736,
+          "snippet": "<button type=\"button\" onClick={() => navigate('secure_workspace', { draftCategory: category })}"
+        },
+        {
+          "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+          "line": 511,
+          "snippet": "onClick={() => { close(); navigate('secure_workspace'); }}>"
+        },
+        {
+          "file": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+          "line": 152,
+          "snippet": "else navigate('secure_workspace',{returnTo:'corrections'});"
+        }
+      ]
+    },
+    {
+      "action": "head_catalogue",
+      "urlPattern": "?action=head_catalogue",
+      "category": "public_catalogue",
+      "component": "HeadCatalogue",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 180,
+          "snippet": "case 'head_catalogue':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 38,
+          "snippet": "{ route:'head_catalogue',en:'Payment head catalogue',bn:'কর খাতের তালিকা' }"
+        }
+      ]
+    },
+    {
+      "action": "guest",
+      "urlPattern": "?action=guest",
+      "category": "payment_flow",
+      "component": "GuestPayment (withholding=false)",
+      "privateRouteGated": false,
+      "queryParams": [
+        "initialCategory",
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED_CNP04",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 182,
+          "snippet": "case 'guest':"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 39,
+          "snippet": "<button onClick={() => navigate('guest')} className=\"hover:text-amber-400 transition-colors\">"
+        }
+      ]
+    },
+    {
+      "action": "guestwh",
+      "urlPattern": "?action=guestwh",
+      "category": "payment_flow",
+      "component": "GuestPayment (withholding=true)",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED_CNP04",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 184,
+          "snippet": "case 'guestwh':"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 44,
+          "snippet": "<button onClick={() => navigate('guestwh')} className=\"hover:text-amber-400 transition-colors\">"
+        }
+      ]
+    },
+    {
+      "action": "travel",
+      "urlPattern": "?action=travel",
+      "category": "payment_flow",
+      "component": "TravelTax",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED_CNP04",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 186,
+          "snippet": "case 'travel':"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 49,
+          "snippet": "<button onClick={() => navigate('travel')} className=\"hover:text-amber-400 transition-colors\">"
+        }
+      ]
+    },
+    {
+      "action": "verify",
+      "urlPattern": "?action=verify",
+      "category": "public_receipt_overlay",
+      "component": "PublicServiceModal(status) over PublicLanding",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 8,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 188,
+          "snippet": "case 'verify':"
+        },
+        {
+          "file": "src/components/layout/CitizenFooter.tsx",
+          "line": 22,
+          "snippet": "<button onClick={()=>navigate('verify')} type=\"button\">{bn?'পেমেন্টের অবস্থা ও রসিদ':'Payment status & receipt'}</button>"
+        },
+        {
+          "file": "src/components/layout/CitizenFooter.tsx",
+          "line": 51,
+          "snippet": "{route:'verify',en:'Payment status & receipt lookup',bn:'পেমেন্টের অবস্থা ও রসিদ'},"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 14,
+          "snippet": "{ route: 'verify', en: 'Payment status', bn: 'পেমেন্টের অবস্থা' },"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 54,
+          "snippet": "<button onClick={() => navigate('verify')} className=\"hover:text-amber-400 transition-colors\">"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 32,
+          "snippet": "case 'status': navigate('verify');break;"
+        },
+        {
+          "file": "src/components/screens/PublicLanding.tsx",
+          "line": 20,
+          "snippet": "navigate('verify', { initialReference: reference });"
+        },
+        {
+          "file": "src/components/screens/PublicUserGuide.tsx",
+          "line": 59,
+          "snippet": "if(category==='status'||category==='records') return [{id:'records',label:['Find a payment record','পেমেন্ট রেকর্ড খুঁজুন'] as Pair,run:()=>"
+        }
+      ]
+    },
+    {
+      "action": "incident",
+      "urlPattern": "?action=incident",
+      "category": "public",
+      "component": "PublicReport",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 5,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 190,
+          "snippet": "case 'incident':"
+        },
+        {
+          "file": "src/components/layout/CitizenFooter.tsx",
+          "line": 53,
+          "snippet": "{route:'incident',en:'Report a security concern',bn:'নিরাপত্তা সমস্যা জানান'},"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 37,
+          "snippet": "{ route:'incident',en:'Security reporting',bn:'নিরাপত্তা অভিযোগ' },"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 59,
+          "snippet": "<button onClick={() => navigate('incident')} className=\"hover:text-amber-400 transition-colors\">"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 26,
+          "snippet": "case 'report': navigate('incident'); break;"
+        }
+      ]
+    },
+    {
+      "action": "architecture",
+      "urlPattern": "?action=architecture",
+      "category": "dev_diagnostic",
+      "component": "ArchitectureView",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_COMPAT_CNP02",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 192,
+          "snippet": "case 'architecture':"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 117,
+          "snippet": "<button onClick={() => navigate('architecture')} className=\"hover:text-amber-400 transition-colors\">"
+        }
+      ]
+    },
+    {
+      "action": "taxpayer_home",
+      "urlPattern": "?action=taxpayer_home",
+      "category": "private_workspace",
+      "component": "User1DemoExperience | TaxpayerDashboard",
+      "privateRouteGated": true,
+      "queryParams": [
+        "demoUser",
+        "lang"
+      ],
+      "disposition": "RETAIN_CANONICAL_OVERVIEW",
+      "triggerCount": 13,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 196,
+          "snippet": "case 'taxpayer_home':"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 275,
+          "snippet": "onClick={() => { setUserRole('TAXPAYER_INDIVIDUAL'); navigate('taxpayer_home'); }}>"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 279,
+          "snippet": "href={language === 'bn' ? '?action=taxpayer_home&demoUser=user1&lang=bn' : '?action=taxpayer_home&demoUser=user1'}>"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 294,
+          "snippet": "language={language} onBack={()=>navigate('taxpayer_home')}>"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 18,
+          "snippet": "{ route: 'taxpayer_home', en: 'Overview', bn: 'সংক্ষিপ্ত বিবরণ' },"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 64,
+          "snippet": "<button onClick={() => navigate('taxpayer_home')} className=\"hover:text-amber-400 transition-colors\">"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 15,
+          "snippet": "{ route: 'taxpayer_home', en: 'Overview', bn: 'সংক্ষিপ্ত বিবরণ', Icon: Home },"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 30,
+          "snippet": "case 'drafts': navigate('taxpayer_home');break;"
+        },
+        {
+          "file": "src/components/screens/PaymentWizard.tsx",
+          "line": 276,
+          "snippet": "onClose={() => navigate('taxpayer_home')}"
+        },
+        {
+          "file": "src/components/screens/SecureWorkspace.tsx",
+          "line": 406,
+          "snippet": "href={bn ? '?action=taxpayer_home&demoUser=user1&lang=bn' : '?action=taxpayer_home&demoUser=user1'}>"
+        },
+        {
+          "file": "src/components/screens/SecureWorkspace.tsx",
+          "line": 433,
+          "snippet": "<div className=\"flex flex-wrap gap-2\"><button type=\"button\" onClick={()=>navigate('taxpayer_home')} className=\"min-h-11 border border-blue-7"
+        },
+        {
+          "file": "src/components/screens/TaxpayerLoginDialog.tsx",
+          "line": 167,
+          "snippet": "else if(!preservePaymentJourney)navigate('taxpayer_home');"
+        },
+        {
+          "file": "src/services/taxState.tsx",
+          "line": 386,
+          "snippet": "if (!options?.preserveRoute) navigate('taxpayer_home');"
+        }
+      ]
+    },
+    {
+      "action": "dashboard",
+      "urlPattern": "?action=dashboard",
+      "category": "alias_private",
+      "component": "User1DemoExperience | TaxpayerDashboard (alias of taxpayer_home)",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_COMPAT_ALIAS",
+      "triggerCount": 1,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 198,
+          "snippet": "case 'dashboard':"
+        }
+      ]
+    },
+    {
+      "action": "wizard",
+      "urlPattern": "?action=wizard",
+      "category": "private_payment_wrapper",
+      "component": "PaymentWizard",
+      "privateRouteGated": true,
+      "queryParams": [
+        "initialCategory",
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED_CNP04",
+      "triggerCount": 1,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 200,
+          "snippet": "case 'wizard':"
+        }
+      ]
+    },
+    {
+      "action": "history",
+      "urlPattern": "?action=history",
+      "category": "private_workspace",
+      "component": "PaymentHistory | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "activityView=received",
+        "trackPayment=1",
+        "categoryFilter",
+        "monthFilter",
+        "reviewStatuses",
+        "lang"
+      ],
+      "disposition": "RETAIN_CANONICAL_ACTIVITY",
+      "triggerCount": 17,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 202,
+          "snippet": "case 'history':"
+        },
+        {
+          "file": "src/components/common/ReceiptView.tsx",
+          "line": 255,
+          "snippet": "onClose={onBack ?? (() => navigate('history'))}>"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 19,
+          "snippet": "{ route: 'history', en: 'Activity', bn: 'লেনদেন' },"
+        },
+        {
+          "file": "src/components/layout/TaxpayerPageStructure.tsx",
+          "line": 5,
+          "snippet": "{ route: 'history', en: 'Transactions', bn: 'লেনদেনসমূহ', view: 'transactions' },"
+        },
+        {
+          "file": "src/components/layout/TaxpayerPageStructure.tsx",
+          "line": 6,
+          "snippet": "{ route: 'history', en: 'Received payments', bn: 'প্রাপ্ত পেমেন্ট', view: 'received' },"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 17,
+          "snippet": "{ route: 'history', en: 'Activity', bn: 'লেনদেন', Icon: Activity },"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 146,
+          "snippet": "{id:'completed',label:tr('Completed payments','সম্পন্ন পেমেন্ট'),count:completedCount,route:'history' as const},"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 208,
+          "snippet": "{route:'history' as const,label:tr('Payment history','পেমেন্টের ইতিহাস')},"
+        },
+        {
+          "file": "src/components/screens/AuthenticatedDashboardPosition.tsx",
+          "line": 65,
+          "snippet": "{en:'Payment history',bn:'পেমেন্টের ইতিহাস',route:'history'},"
+        },
+        {
+          "file": "src/components/screens/Beneficiaries.tsx",
+          "line": 739,
+          "snippet": "if(routeParams.returnTo==='history'){setProfileSelection(null);navigate('history');return;}"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 29,
+          "snippet": "case 'history': case 'again': navigate('history');break;"
+        },
+        {
+          "file": "src/components/screens/PreviewDashboardBento.tsx",
+          "line": 53,
+          "snippet": "onNavigate:(route:'history'|'corrections'|'beneficiaries')=>void;"
+        },
+        {
+          "file": "src/components/screens/TaxpayerDashboard.tsx",
+          "line": 277,
+          "snippet": "<button type=\"button\" className=\"inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-s"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 292,
+          "snippet": "const openReview=(states:State[])=>navigate('history',{reviewStatuses:states});"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 640,
+          "snippet": "const openOverviewPayments=()=>navigate('history',{"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 752,
+          "snippet": "<a href=\"?action=history\" className=\"taxpay-overview-feature__action\" onClick={event=>{event.preventDefault();openOverviewPayments();}}>"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 881,
+          "snippet": "onOpenHistory={(tag,service,recipientTin)=>navigate('history',{"
+        }
+      ]
+    },
+    {
+      "action": "payment_details",
+      "urlPattern": "?action=payment_details",
+      "category": "public_or_private_receipt_overlay",
+      "component": "TaxPayModal + PaymentDetailView over PublicLanding",
+      "privateRouteGated": true,
+      "queryParams": [
+        "demoReceipt",
+        "transactionId",
+        "docAction",
+        "returnTo",
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 204,
+          "snippet": "case 'payment_details':"
+        },
+        {
+          "file": "src/services/taxState.tsx",
+          "line": 407,
+          "snippet": "navigate('payment_details', {"
+        }
+      ]
+    },
+    {
+      "action": "ledger",
+      "urlPattern": "?action=ledger",
+      "category": "private_workspace",
+      "component": "TaxLedger | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 6,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 206,
+          "snippet": "case 'ledger':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 20,
+          "snippet": "{ route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার' }"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 18,
+          "snippet": "{ route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার', Icon: BookOpen },"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 210,
+          "snippet": "{route:'ledger' as const,label:tr('Tax ledger','কর লেজার')},"
+        },
+        {
+          "file": "src/components/screens/TaxpayerDashboard.tsx",
+          "line": 213,
+          "snippet": "<button className=\"inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-blue-900 underline underline-offset-2\" type=\"button\" o"
+        },
+        {
+          "file": "src/components/screens/TaxpayerDashboard.tsx",
+          "line": 239,
+          "snippet": "<button className=\"mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800\" type=\"button\" onClick={()=>navigate('le"
+        }
+      ]
+    },
+    {
+      "action": "journey",
+      "urlPattern": "?action=journey",
+      "category": "private_workspace",
+      "component": "TaxJourney | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 5,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 208,
+          "snippet": "case 'journey':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 29,
+          "snippet": "{ route: 'journey', en: 'Tax journey', bn: 'কর যাত্রা' }"
+        },
+        {
+          "file": "src/components/layout/TaxpayerPageStructure.tsx",
+          "line": 7,
+          "snippet": "{ route: 'journey', en: 'Tax journey', bn: 'কর যাত্রা' },"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 209,
+          "snippet": "{route:'journey' as const,label:tr('My tax journey','আমার কর যাত্রা')},"
+        },
+        {
+          "file": "src/components/screens/TaxpayerDashboard.tsx",
+          "line": 252,
+          "snippet": "<button className=\"mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800\" type=\"button\" onClick={()=>navigate('jo"
+        }
+      ]
+    },
+    {
+      "action": "certificates",
+      "urlPattern": "?action=certificates",
+      "category": "private_workspace",
+      "component": "CertificatesView | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE_DUAL_REVIEW_CONTEXT",
+      "triggerCount": 7,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 210,
+          "snippet": "case 'certificates':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 24,
+          "snippet": "{ route: 'certificates', en: 'Tax credit certificates', bn: 'কর ক্রেডিট সনদপত্র' },"
+        },
+        {
+          "file": "src/components/layout/TaxpayerPageStructure.tsx",
+          "line": 9,
+          "snippet": "{ route: 'certificates', en: 'Receipts & certificates', bn: 'রসিদ ও সনদপত্র' },"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 19,
+          "snippet": "{ route: 'certificates', en: 'Tax credit certificates', bn: 'কর ক্রেডিট সনদপত্র', Icon: FileCheck2 },"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 211,
+          "snippet": "{route:'certificates' as const,label:tr('Certificates & documents','সনদ ও নথি')},"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 28,
+          "snippet": "case 'certificates': navigate(signedIn?'certificates':'verify');break;"
+        },
+        {
+          "file": "src/components/screens/TaxpayerDashboard.tsx",
+          "line": 243,
+          "snippet": "<button className=\"mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-800\" type=\"button\" onClick={()=>navigate('ce"
+        }
+      ]
+    },
+    {
+      "action": "corrections",
+      "urlPattern": "?action=corrections",
+      "category": "private_workspace",
+      "component": "CorrectionInquiries | CorrectionRequests | PreviewReceivedPaymentReport | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "correctionYear",
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 27,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 212,
+          "snippet": "case 'corrections':"
+        },
+        {
+          "file": "src/components/layout/TaxpayerPageStructure.tsx",
+          "line": 8,
+          "snippet": "{ route: 'corrections', en: 'Issues & corrections', bn: 'সমস্যা ও সংশোধন' },"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 148,
+          "snippet": "{id:'corrections',label:tr('Correction requests','সংশোধনের আবেদন'),count:visible.counts?.correctionInquiries??null,route:'corrections' as co"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 212,
+          "snippet": "{route:'corrections' as const,label:tr('Corrections','সংশোধন')},"
+        },
+        {
+          "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+          "line": 146,
+          "snippet": "navigate('corrections',{originalReference:row.receipt.challanNo});"
+        },
+        {
+          "file": "src/components/screens/AccountCenter.tsx",
+          "line": 496,
+          "snippet": "onClick={()=>navigate('corrections',{inquiryId:item.correction_inquiry_id})}>{reference}</button>"
+        },
+        {
+          "file": "src/components/screens/AccountReviewHistory.tsx",
+          "line": 147,
+          "snippet": "<button type=\"button\" onClick={()=>navigate('corrections')} className=\"min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm"
+        },
+        {
+          "file": "src/components/screens/AccountSqlPaymentJourney.tsx",
+          "line": 158,
+          "snippet": "navigate('corrections',{originalReference:reference});}}/>"
+        },
+        {
+          "file": "src/components/screens/AuthenticatedDashboardPosition.tsx",
+          "line": 64,
+          "snippet": "{en:'Correction inquiries',bn:'সংশোধনের অনুসন্ধান',route:'corrections'},"
+        },
+        {
+          "file": "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx",
+          "line": 52,
+          "snippet": "try{queueReceivedPaymentCaseIntent(row,kind);setCaseError('');navigate('corrections');}"
+        },
+        {
+          "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+          "line": 72,
+          "snippet": "if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(authenticatedUser),disconnectedRecipientMode()))navigate('corrections');"
+        },
+        {
+          "file": "src/components/screens/BeneficiaryProfile.tsx",
+          "line": 254,
+          "snippet": "setSelection(null);navigate('corrections',{originalReference:reference,"
+        },
+        {
+          "file": "src/components/screens/CertificatesView.tsx",
+          "line": 346,
+          "snippet": "navigate('corrections',{originalReference:reference,applyForCorrection:Boolean(previewAccount)});}:undefined}/>"
+        },
+        {
+          "file": "src/components/screens/DemoPaymentActivity.tsx",
+          "line": 538,
+          "snippet": "<button type=\"button\" onClick={()=>{const reference=selectedPayment.id;setSelectedPayment(null);navigate('corrections',{originalReference:re"
+        },
+        {
+          "file": "src/components/screens/GuestPayment.tsx",
+          "line": 1822,
+          "snippet": "navigate('corrections',{originalReference:createdReceipt.challanNo,"
+        },
+        {
+          "file": "src/components/screens/Home2Layout.tsx",
+          "line": 31,
+          "snippet": "case 'corrections': navigate('corrections');break;"
+        },
+        {
+          "file": "src/components/screens/PreviewCorrectionNotifications.tsx",
+          "line": 17,
+          "snippet": "if(!code.startsWith('REPORT_')){navigate('corrections',{correctionRequestId:requestId,originalReference:reference});return;}"
+        },
+        {
+          "file": "src/components/screens/PreviewCorrectionNotifications.tsx",
+          "line": 26,
+          "snippet": "navigate('corrections',{reportReturn:'account_notifications'});"
+        },
+        {
+          "file": "src/components/screens/PreviewDashboardBento.tsx",
+          "line": 515,
+          "snippet": "onApplyForCorrection={index===0?()=>{const reference=receipt.challanNo;journeyLookupSeq.current+=1;setSelectedJourney(null);navigate('correc"
+        },
+        {
+          "file": "src/components/screens/PreviewDashboardBento.tsx",
+          "line": 525,
+          "snippet": "onClick={()=>{const reference=selectedJourney.record.reference;journeyLookupSeq.current+=1;setSelectedJourney(null);navigate('corrections',{"
+        },
+        {
+          "file": "src/components/screens/ReceiptLookup.tsx",
+          "line": 259,
+          "snippet": "onApplyForCorrection={verifiedOwnerReceipt ? () => navigate('corrections',{"
+        },
+        {
+          "file": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+          "line": 151,
+          "snippet": "if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(authenticatedUser),local))navigate('corrections');"
+        },
+        {
+          "file": "src/components/screens/RecoveredStoryHistory.tsx",
+          "line": 98,
+          "snippet": "navigate('corrections',{applyForCorrection:true,originalReference:reference});"
+        },
+        {
+          "file": "src/components/screens/TravelTax.tsx",
+          "line": 1126,
+          "snippet": "navigate('corrections',{originalReference:createdReceipt.challanNo,applyForCorrection:Boolean(previewAccount)});"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 694,
+          "snippet": "<button type=\"button\" className=\"taxpay-bento-hero__review self-end min-h-10 px-2 text-sm font-medium text-taxpay-primary hover:underline fo"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 811,
+          "snippet": "<button type=\"button\" className={action} onClick={()=>navigate('corrections')}>{tr('View requests','আবেদন দেখুন')}<ArrowRight size={15} aria"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 1166,
+          "snippet": "onViewRequests={()=>{setCorrectionTarget(null);setCorrectionYear('all');navigate('corrections');}}"
+        }
+      ]
+    },
+    {
+      "action": "notifications",
+      "urlPattern": "?action=notifications",
+      "category": "private_legacy_session",
+      "component": "NotificationsView",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_COMPAT_CNP05",
+      "triggerCount": 1,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 219,
+          "snippet": "case 'notifications':"
+        }
+      ]
+    },
+    {
+      "action": "payment_notifications",
+      "urlPattern": "?action=payment_notifications",
+      "category": "session_vs_account_inbox",
+      "component": "AccountCenter(notifications) | NotificationsView",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_REQUIRED_CNP05",
+      "triggerCount": 1,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 221,
+          "snippet": "case 'payment_notifications':"
+        }
+      ]
+    },
+    {
+      "action": "account_notifications",
+      "urlPattern": "?action=account_notifications",
+      "category": "private_workspace",
+      "component": "AccountCenter(notifications) | NotificationsView | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 4,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 159,
+          "snippet": "if(reportIntent?.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&previewAccount)return <PreviewReceivedPaymentReport key={previewAccount.id+reportI"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 225,
+          "snippet": "case 'account_notifications':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 25,
+          "snippet": "{ route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি' }"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 20,
+          "snippet": "{ route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি', Icon: Bell }"
+        }
+      ]
+    },
+    {
+      "action": "account_profile",
+      "urlPattern": "?action=account_profile",
+      "category": "private_workspace",
+      "component": "UnifiedTaxpayerProfilePage | AccountCenter(profile) | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 4,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 227,
+          "snippet": "case 'account_profile':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 33,
+          "snippet": "{ route: 'account_profile', en: 'Profile', bn: 'প্রোফাইল' },"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 117,
+          "snippet": "<button type=\"button\" onClick={() => navigate('account_profile')}"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 1096,
+          "snippet": "<button type=\"button\" className={action+' mt-3'} onClick={()=>navigate('account_profile')}>{tr('View profile','প্রোফাইল দেখুন')}<ArrowRight "
+        }
+      ]
+    },
+    {
+      "action": "account_settings",
+      "urlPattern": "?action=account_settings",
+      "category": "private_workspace",
+      "component": "AccountCenter(settings) | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 229,
+          "snippet": "case 'account_settings':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 34,
+          "snippet": "{ route: 'account_settings', en: 'Profile settings', bn: 'প্রোফাইল সেটিংস' }"
+        }
+      ]
+    },
+    {
+      "action": "manage_authorization",
+      "urlPattern": "?action=manage_authorization",
+      "category": "private_contextual_only",
+      "component": "ManageAuthorization",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ROUTE_HIDE_OPTIONAL_MENU_SHORTCUT_ONLY",
+      "triggerCount": 4,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 231,
+          "snippet": "case 'manage_authorization':"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 214,
+          "snippet": "{route:'manage_authorization' as const,label:tr('Manage authorization','অনুমোদন পরিচালনা')},"
+        },
+        {
+          "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+          "line": 135,
+          "snippet": "navigate('manage_authorization');"
+        },
+        {
+          "file": "src/components/screens/NotificationsView.tsx",
+          "line": 292,
+          "snippet": "onClick={()=>navigate('manage_authorization')}>{label('Review authorization','অনুমোদন দেখুন')}</button>}"
+        }
+      ]
+    },
+    {
+      "action": "beneficiaries",
+      "urlPattern": "?action=beneficiaries",
+      "category": "private_workspace",
+      "component": "Beneficiaries | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 12,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 233,
+          "snippet": "case 'beneficiaries':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 32,
+          "snippet": "{ route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী' },"
+        },
+        {
+          "file": "src/components/layout/TaxpayerReferenceRail.tsx",
+          "line": 16,
+          "snippet": "{ route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী', Icon: UsersRound },"
+        },
+        {
+          "file": "src/components/screens/AccountActivitySummary.tsx",
+          "line": 213,
+          "snippet": "{route:'beneficiaries' as const,label:tr('Saved beneficiaries','সংরক্ষিত উপকারভোগী')},"
+        },
+        {
+          "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+          "line": 315,
+          "snippet": "{savedPerson(selected.taxpayerTin)&&<button type=\"button\" aria-label={tr('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+pers"
+        },
+        {
+          "file": "src/components/screens/DemoPaymentActivity.tsx",
+          "line": 182,
+          "snippet": "onClick={event=>{event.stopPropagation();navigate('beneficiaries',{openBeneficiaryTin:person!.tin,returnTo:'history'});}}"
+        },
+        {
+          "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+          "line": 139,
+          "snippet": "const close = () => { if (onDismiss) onDismiss(); else setPaymentServiceChoiceOpen(false); if(manageAfterClose.current){manageAfterClose.cur"
+        },
+        {
+          "file": "src/components/screens/SavedBeneficiaryPicker.tsx",
+          "line": 155,
+          "snippet": "const manage=()=>{if(onManage){onManage();return;}setPaymentServiceChoiceOpen(false);navigate('beneficiaries');};"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 176,
+          "snippet": "?<button type=\"button\" onClick={event=>{event.stopPropagation();navigate('beneficiaries',{openBeneficiaryTin:person.tin,returnTo:'history'})"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 877,
+          "snippet": "onManageBeneficiaries={()=>navigate('beneficiaries')}"
+        },
+        {
+          "file": "src/components/screens/User1DemoExperience.tsx",
+          "line": 878,
+          "snippet": "onOpenBeneficiary={tin=>navigate('beneficiaries',{"
+        },
+        {
+          "file": "src/services/taxState.tsx",
+          "line": 323,
+          "snippet": "navigate('beneficiaries');"
+        }
+      ]
+    },
+    {
+      "action": "services",
+      "urlPattern": "?action=services",
+      "category": "private_workspace",
+      "component": "PaymentServicesPage | User1DemoExperience",
+      "privateRouteGated": true,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 5,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 235,
+          "snippet": "case 'services':"
+        },
+        {
+          "file": "src/components/layout/CitizenNavigation.tsx",
+          "line": 28,
+          "snippet": "{ route: 'services', en: 'Payment services', bn: 'কর পরিশোধ সেবা' },"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 137,
+          "snippet": "<button onClick={() => navigate('services')} className=\"hover:text-amber-400 transition-colors\">"
+        },
+        {
+          "file": "src/components/screens/DemoServiceRecordsPanel.tsx",
+          "line": 213,
+          "snippet": "onClick={() => nextActionDestination(action) === 'record' ? setSelectedRecordId(action.id) : navigate('services')}>"
+        },
+        {
+          "file": "src/components/screens/TaxpayerDashboard.tsx",
+          "line": 106,
+          "snippet": "<button type=\"button\" className={button} onClick={()=>navigate('services')}>{tr('View payment services','পরিশোধ সেবাসমূহ দেখুন')}<ArrowRight"
+        }
+      ]
+    },
+    {
+      "action": "taxpayer_login",
+      "urlPattern": "?action=taxpayer_login",
+      "category": "auth_overlay",
+      "component": "TaxpayerLoginDialog over PublicLanding",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_CANONICAL_LOGIN",
+      "triggerCount": 11,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 172,
+          "snippet": "case 'taxpayer_login':"
+        },
+        {
+          "file": "src/App.tsx",
+          "line": 283,
+          "snippet": "onClick={() => navigate('taxpayer_login')}>"
+        },
+        {
+          "file": "src/components/screens/AccountCenter.tsx",
+          "line": 394,
+          "snippet": "{!previewAccount && <button type=\"button\" onClick={() => navigate('taxpayer_login')}>{t.accountAccess}</button>}"
+        },
+        {
+          "file": "src/components/screens/DemoPaymentActivity.tsx",
+          "line": 318,
+          "snippet": "<button type=\"button\" className=\"min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white\" onClick={()=>navigate('taxpayer_login'"
+        },
+        {
+          "file": "src/components/screens/GiftTaxEntryModal.tsx",
+          "line": 1202,
+          "snippet": "onLogin={()=>{dismissGiftTaxPending(guestSimulation);onClose();navigate('taxpayer_login');}}/>"
+        },
+        {
+          "file": "src/components/screens/GuestPayment.tsx",
+          "line": 1808,
+          "snippet": "onClick={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}>"
+        },
+        {
+          "file": "src/components/screens/GuestPayment.tsx",
+          "line": 1915,
+          "snippet": "<WalkInResultBenefits language={language} onSignIn={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }} onSkip={() =>"
+        },
+        {
+          "file": "src/components/screens/ManageAuthorization.tsx",
+          "line": 167,
+          "snippet": "{!applicationUser && <button type=\"button\" className=\"taxpay-auth-primary\" onClick={() => navigate('taxpayer_login')}>{tr('Login', 'লগইন')}<"
+        },
+        {
+          "file": "src/components/screens/NotificationsView.tsx",
+          "line": 335,
+          "snippet": "<button type=\"button\" className=\"min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white\" onClick={()=>navigate('taxpayer_login'"
+        },
+        {
+          "file": "src/components/screens/SecureWorkspace.tsx",
+          "line": 402,
+          "snippet": "href={bn ? '?action=taxpayer_login&lang=bn' : '?action=taxpayer_login'}>"
+        },
+        {
+          "file": "src/components/screens/TravelTax.tsx",
+          "line": 1151,
+          "snippet": "onSignIn={() => { setPaymentServiceChoiceOpen(false); navigate('taxpayer_login'); }}"
+        }
+      ]
+    },
+    {
+      "action": "office_login",
+      "urlPattern": "?action=office_login",
+      "category": "alias_auth_overlay",
+      "component": "TaxpayerLoginDialog over PublicLanding (compat alias)",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_COMPAT_ALIAS",
+      "triggerCount": 1,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 173,
+          "snippet": "case 'office_login':"
+        }
+      ]
+    },
+    {
+      "action": "ontology",
+      "urlPattern": "?action=ontology",
+      "category": "dev_diagnostic",
+      "component": "OntologyView",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_COMPAT_CNP02",
+      "triggerCount": 3,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 239,
+          "snippet": "case 'ontology':"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 122,
+          "snippet": "<button onClick={() => navigate('ontology')} className=\"hover:text-amber-400 transition-colors\">"
+        },
+        {
+          "file": "src/components/screens/ArchitectureView.tsx",
+          "line": 168,
+          "snippet": "onClick={() => navigate('ontology')}"
+        }
+      ]
+    },
+    {
+      "action": "glossary",
+      "urlPattern": "?action=glossary",
+      "category": "public_knowledge",
+      "component": "GlossaryView",
+      "privateRouteGated": false,
+      "queryParams": [
+        "lang"
+      ],
+      "disposition": "RETAIN_ACTIVE",
+      "triggerCount": 3,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 241,
+          "snippet": "case 'glossary':"
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 127,
+          "snippet": "<button onClick={() => navigate('glossary')} className=\"hover:text-amber-400 transition-colors\">"
+        },
+        {
+          "file": "src/components/screens/PublicUserGuide.tsx",
+          "line": 81,
+          "snippet": "<a href={import.meta.env.BASE_URL+'?action=glossary&lang='+language} onClick={event=>{event.preventDefault();navigate('glossary');}}>{bn?'কর"
+        }
+      ]
+    },
+    {
+      "action": "guidance",
+      "urlPattern": "?action=guidance",
+      "category": "alias_public",
+      "component": "PublicUserGuide (alias of user_guide)",
+      "privateRouteGated": false,
+      "queryParams": [
+        "category",
+        "lang"
+      ],
+      "disposition": "RETAIN_COMPAT_ALIAS",
+      "triggerCount": 2,
+      "triggers": [
+        {
+          "file": "src/App.tsx",
+          "line": 176,
+          "snippet": "case 'guidance': // Legacy help bookmarks use the maintained user guide."
+        },
+        {
+          "file": "src/components/layout/Footer.tsx",
+          "line": 132,
+          "snippet": "<button onClick={() => navigate('guidance')} className=\"hover:text-amber-400 transition-colors\">"
+        }
+      ]
+    }
+  ],
+  "retiredOfficeAliases": [
+    {
+      "alias": "officer_home",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "taxpayer_360",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "payment_search",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "correction_queue",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "case_management",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "incident_investigation",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "offline_evidence",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "audit_trail",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "intelligence",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    },
+    {
+      "alias": "monitoring",
+      "resolvedRoute": "home-2",
+      "mechanism": "routeContract.ts validRoute -> officeManagementAliases resolves to CANONICAL_HOME_ROUTE",
+      "disposition": "RETAIN_SAFE_HOME2_FALLBACK"
+    }
+  ],
+  "publicHtmlPreviews": [
+    {
+      "path": "public/taxpayer-dashboard-preview.html",
+      "dependency": ".github/workflows/pages.yml:1076 PREVIEW_URL release check",
+      "disposition": "RETAIN_REQUIRED_WORK_OWNED"
+    },
+    {
+      "path": "public/travel-tax-ui-preview.html",
+      "dependency": "tests/e2e/travel-tax-2026-journeys.spec.ts:1216,1246",
+      "disposition": "RETAIN_REQUIRED_WORK_OWNED"
+    }
+  ]
+}

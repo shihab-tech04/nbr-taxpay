@@ -16,6 +16,7 @@ import {assertPreviewDashboardOwnerScope} from '../../services/previewDashboardP
 import {transactionBeneficiaryFallback} from '../../services/transactionTableSummary';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 type LoadState={uid:string|null;phase:'loading'|'ready'|'error';events:AccountJourneyItem[]};
 
@@ -306,7 +307,7 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
   const years=useMemo(()=>[...new Set(state.events.map(item=>item.assessmentYear))].sort((a,b)=>b.localeCompare(a)),[state.events]);
   const selectedYear=year==='all'||years.includes(year)?year:'all';
   const visible=state.events.filter(item=>selectedYear==='all'||item.assessmentYear===selectedYear);
-  const date=(at:string)=>new Intl.DateTimeFormat(bn?'bn-BD':'en-BD',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(at));
+  const date=(at:string)=>formatUiDateTime(at,language);
   const status=(code:string)=>{
     const labels:Record<string,[string,string]>={
       SUBMITTED_FOR_REVIEW:['Submitted for review','পর্যালোচনার জন্য জমা'],

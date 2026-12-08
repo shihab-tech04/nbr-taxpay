@@ -77,13 +77,13 @@ export function TaxPayOfficeRegisterToolbar({
   const defaultFilter=bn?'ফিল্টার':'Filter';
   return <header className="taxpay-office-register__toolbar" data-testid={testId??"taxpay-office-register-toolbar"}>
     <div className="taxpay-office-register__identity">
-      <div>
+      <div className="taxpay-office-register__title-row">
         <h2 id={id} className="taxpay-office-register__title">{title}</h2>
-        {description&&<p className="taxpay-office-register__description">{description}</p>}
+        <span className="taxpay-office-register__count" role="status" aria-live="polite">
+          {count}{total!==undefined&&total!==count?' / '+total:''} {countLabel}
+        </span>
       </div>
-      <span className="taxpay-office-register__count" role="status" aria-live="polite">
-        {count}{total!==undefined&&total!==count?' / '+total:''} {countLabel}
-      </span>
+      {description&&<p className="taxpay-office-register__description">{description}</p>}
     </div>
     <div className="taxpay-office-register__actions">
       {onSearchChange&&<label className="taxpay-office-register__search" title={searchLabel??defaultSearch}>
@@ -188,7 +188,7 @@ export function TaxPayTablePagination({page,perPage,total,onPageChange,labels,al
     </span>
     <div className="taxpay-table-pagination__controls flex-wrap">
       {pageSizes?.length&&onPerPageChange?<label className="inline-flex items-center gap-2 text-sm text-taxpay-muted">{resolvedRowsPerPage}
-        <select value={perPage} onChange={event=>{const size=Number(event.target.value);if(pageSizes.includes(size))onPerPageChange(size);}} className="min-h-10 rounded-lg border border-taxpay-border bg-white px-2 text-taxpay-text">
+        <select value={perPage} onChange={event=>{const size=Number(event.target.value);if(pageSizes.includes(size))onPerPageChange(size);}} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-2 text-taxpay-text">
           {pageSizes.map(size=><option key={size} value={size}>{size}</option>)}
         </select>
       </label>:null}
@@ -307,8 +307,8 @@ export function TaxPayDataGrid<Row>({
   const retryText=bn?'আবার চেষ্টা করুন':'Retry';
   if(variant==='ledger'||variant==='tabular') {
     const desktopTable = <TaxPayUnifiedTable aria-label={ariaLabel} data-testid={testId}
-      className={merge(variant==='ledger'?'taxpay-unified-table hidden min-w-[840px] w-full text-left text-sm md:table':'taxpay-unified-table hidden min-w-full w-full text-left text-sm md:table',className)}>
-      <thead><tr>{columns.map(column=><th scope="col" key={column.key} data-column-key={column.key} className={merge('p-3',column.headerClassName)}>{column.headerContent??column.header}</th>)}</tr></thead>
+      className={merge(variant==='ledger'?'taxpay-unified-table hidden min-w-[840px] w-full text-left md:table':'taxpay-unified-table hidden min-w-full w-full text-left md:table',className)}>
+      <thead><tr>{columns.map(column=><th scope="col" key={column.key} data-column-key={column.key} className={merge('px-2.5 py-1',column.headerClassName)}>{column.headerContent??column.header}</th>)}</tr></thead>
       <tbody>{rows.map(row=><tr key={getRowKey(row)} className={getRowClassName?.(row)??'hover:bg-taxpay-light'}
         data-selected={isSelected?.(row)?'true':'false'}
         data-clickable-row={onViewRow?'true':undefined} tabIndex={onViewRow?0:undefined}

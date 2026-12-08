@@ -1,0 +1,65 @@
+{
+  "revision": "Rev09",
+  "generatedAt": "2026-12-07T02:10:00Z",
+  "repository": "shihab-tech04/nbr-taxpay",
+  "referenceHtml": {
+    "archivedPath": "docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html",
+    "sha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd",
+    "removedFromPublicAndDist": true
+  },
+  "inputProvenanceNote": "Only Sohojkor_V1_Complete_Workspace_Simulation_Rev07__1__520443d6.html was attached in the current turn; no separate Rev09 .txt prompt or d2fcb137 ZIP existed in the workspace. Executed directly on the reconciled baseline against the archived Rev07 HTML reference and full automated gates.",
+  "status": {
+    "UI_IMPLEMENTATION": "COMPLETE",
+    "FRONTEND_ACCEPTANCE": "PASSED",
+    "PRODUCTION_ACCEPTANCE_H12": "DEFERRED_WORK_OWNED"
+  },
+  "manifests": {
+    "baselineTreeSha256": "ab1bdc36646a86ef42c2e321b7cb23d1a5d66a7c02edfaacb4aa504124060075",
+    "finalTreeSha256": "7484f77366841e13ae44d81cc6ce62c1abbc68701b87a8298b4e5d229ba6d264",
+    "sourceFileCount": 1147,
+    "rev09FrozenFilesChecked": 374,
+    "rev08HistoricalFrozenFilesChecked": 370,
+    "frozenViolations": 0
+  },
+  "modifiedFiles": [
+    "src/components/layout/TaxpayerReferenceRail.tsx",
+    "src/components/ui/TaxPayDataTable.tsx",
+    "src/styles/taxpay-taxpayer-reference.css",
+    "src/styles/taxpay-unified-table.css",
+    "src/styles/taxpayer-sobaike-parity.css"
+  ],
+  "gates": {
+    "D0_BRAND_PALETTE_LOCK": "PASS",
+    "G04_FROZEN_SHA256_AND_AST": "PASS",
+    "PUBLIC_AND_DIST_HYGIENE": "PASS",
+    "G02A_SELECTOR_AND_ROUTE_CONTRACT": "PASS",
+    "NEGATIVE_TAMPER_SELF_TEST": "PASS (3/3 rejected)"
+  },
+  "verificationSuites": {
+    "lint": { "status": "PASS", "log": "docs/evidence/rev09_candidate/logs/rev09-01-lint.txt" },
+    "buildStandard": { "status": "PASS", "log": "docs/evidence/rev09_candidate/logs/rev09-02-build.txt" },
+    "buildGithubPages": { "status": "PASS", "log": "docs/evidence/rev09_candidate/logs/rev09-03-ghpages-build.txt" },
+    "domainUnitTests": { "passed": 826, "failed": 0, "log": "docs/evidence/rev09_candidate/logs/rev09-04-domain-tests.txt" },
+    "giftTaxUnitTests": { "passed": 44, "failed": 0, "log": "docs/evidence/rev09_candidate/logs/rev09-05-gift-tax-unit.txt" },
+    "e2eConnectedTablesBeneficiaries": { "passed": 16, "failed": 0, "log": "docs/evidence/rev09_candidate/logs/rev09-09b-e2e-connected-tables-beneficiaries.txt" },
+    "e2eConnectedCnp08Rev9": { "passed": 17, "skipped": 2, "failed": 0, "log": "docs/evidence/rev09_candidate/logs/rev09-10-e2e-connected-cnp08-rev9.txt" },
+    "e2eMobile375Connected": { "passed": 21, "skipped": 5, "failed": 0, "log": "docs/evidence/rev09_candidate/logs/rev09-12-e2e-mobile375-connected.txt" },
+    "e2ePostFixTables": { "passed": 7, "failed": 0, "log": "docs/evidence/rev09_candidate/logs/rev09-13-e2e-post-fix-tables.txt" },
+    "browserVisualVerification": {
+      "status": "PASS",
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "maxHorizontalOverflowPx": 0,
+      "screenshots": [
+        "docs/evidence/rev09_candidate/screenshots/overview-desktop.png",
+        "docs/evidence/rev09_candidate/screenshots/activity-desktop.png",
+        "docs/evidence/rev09_candidate/screenshots/certificates-desktop.png",
+        "docs/evidence/rev09_candidate/screenshots/corrections-desktop.png",
+        "docs/evidence/rev09_candidate/screenshots/ledger-desktop.png",
+        "docs/evidence/rev09_candidate/screenshots/profile-desktop.png",
+        "docs/evidence/rev09_candidate/screenshots/overview-mobile-bn.png",
+        "docs/evidence/rev09_candidate/screenshots/ledger-mobile-375.png"
+      ]
+    }
+  }
+}
