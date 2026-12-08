@@ -1,0 +1,165 @@
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 2210 modules transformed.
+
+(!) outDir /tmp/rev10_5_basepath_dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../tmp/rev10_5_basepath_dist/index.html                                             2.35 kB │ gzip:   0.90 kB
+../../tmp/rev10_5_basepath_dist/assets/nbr-original-ws01-4c_PXR7V.png                 53.96 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-hero-withholding-v9-DG2_Unqk.webp       69.72 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-hero-intro-v9-DLbVTOnh.webp             70.35 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-hero-return-v9-C3QOjir5.webp            71.68 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-hero-advance-v9-B5lM4q_I.webp           72.74 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-hero-travel-v9-BDuwVv15.webp            83.64 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentDraftEntryGate-CFC87dz6.css              0.76 kB │ gzip:   0.25 kB
+../../tmp/rev10_5_basepath_dist/assets/ReceiptView-BlSWQAWX.css                        1.55 kB │ gzip:   0.45 kB
+../../tmp/rev10_5_basepath_dist/assets/public-guide-p3-B0k7SnuI.css                    4.07 kB │ gzip:   1.04 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxpayerDashboard-CEAX2YCo.css                  8.98 kB │ gzip:   1.88 kB
+../../tmp/rev10_5_basepath_dist/assets/GuestPayment-DnfSv8ga.css                      10.09 kB │ gzip:   1.76 kB
+../../tmp/rev10_5_basepath_dist/assets/payment-certificate-document-Cfj6TVdd.css      11.61 kB │ gzip:   1.85 kB
+../../tmp/rev10_5_basepath_dist/assets/GiftTaxEntryModal-iIxyP0u-.css                 21.64 kB │ gzip:   3.69 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-unified-v3-CdnvkyxW.css                 46.90 kB │ gzip:   6.15 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-payment-form-DUJVw1iv.css               47.09 kB │ gzip:   7.78 kB
+../../tmp/rev10_5_basepath_dist/assets/BentoPaymentAnalytics-BZeUy69N.css             72.97 kB │ gzip:   8.94 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-unified-table-BfBrFRD3.css              80.67 kB │ gzip:   8.99 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-service-choice-BnL1JwS6.css            132.71 kB │ gzip:  15.31 kB
+../../tmp/rev10_5_basepath_dist/assets/index-BW1PNAoF.css                            405.42 kB │ gzip:  59.39 kB
+../../tmp/rev10_5_basepath_dist/assets/check-BGR2MlNU.js                               0.11 kB │ gzip:   0.13 kB
+../../tmp/rev10_5_basepath_dist/assets/beneficiaryAutoRefresh-Bdv4COVe.js              0.13 kB │ gzip:   0.13 kB
+../../tmp/rev10_5_basepath_dist/assets/tinDisplay-CpGYhPqS.js                          0.13 kB │ gzip:   0.12 kB
+../../tmp/rev10_5_basepath_dist/assets/arrow-left-DyHYeA-d.js                          0.15 kB │ gzip:   0.15 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpay-unified-v3-SWPfUL5C.js                   0.15 kB │ gzip:   0.13 kB
+../../tmp/rev10_5_basepath_dist/assets/clock-3-D2kijyvx.js                             0.15 kB │ gzip:   0.16 kB
+../../tmp/rev10_5_basepath_dist/assets/circle-check-DC_Iy4sO.js                        0.16 kB │ gzip:   0.16 kB
+../../tmp/rev10_5_basepath_dist/assets/circle-check-big-ByhbW9UP.js                    0.18 kB │ gzip:   0.17 kB
+../../tmp/rev10_5_basepath_dist/assets/smartphone-Bm2l0Ha2.js                          0.18 kB │ gzip:   0.17 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpayerEvidence-Brl1MZ4p.js                    0.19 kB │ gzip:   0.18 kB
+../../tmp/rev10_5_basepath_dist/assets/info-C6BAhxEb.js                                0.19 kB │ gzip:   0.17 kB
+../../tmp/rev10_5_basepath_dist/assets/lock-BFU4YxpR.js                                0.19 kB │ gzip:   0.18 kB
+../../tmp/rev10_5_basepath_dist/assets/download-BKiTPzpw.js                            0.22 kB │ gzip:   0.18 kB
+../../tmp/rev10_5_basepath_dist/assets/officeCorrectionClaim-Mdf400xX.js               0.22 kB │ gzip:   0.17 kB
+../../tmp/rev10_5_basepath_dist/assets/copy-C9Cbazdg.js                                0.22 kB │ gzip:   0.20 kB
+../../tmp/rev10_5_basepath_dist/assets/circle-alert-Ba0Fj7WW.js                        0.23 kB │ gzip:   0.18 kB
+../../tmp/rev10_5_basepath_dist/assets/paymentHistoryRefresh-wqPGRpgz.js               0.25 kB │ gzip:   0.19 kB
+../../tmp/rev10_5_basepath_dist/assets/pencil-CVzXEI7y.js                              0.26 kB │ gzip:   0.21 kB
+../../tmp/rev10_5_basepath_dist/assets/refresh-ccw-CLy7jXtC.js                         0.31 kB │ gzip:   0.21 kB
+../../tmp/rev10_5_basepath_dist/assets/refresh-cw-CCD3YKV0.js                          0.31 kB │ gzip:   0.21 kB
+../../tmp/rev10_5_basepath_dist/assets/sampleTinSuggestions-B0uVUA4m.js                0.31 kB │ gzip:   0.23 kB
+../../tmp/rev10_5_basepath_dist/assets/trash-2-jx1DWstk.js                             0.31 kB │ gzip:   0.20 kB
+../../tmp/rev10_5_basepath_dist/assets/network-B2_hQJRU.js                             0.37 kB │ gzip:   0.22 kB
+../../tmp/rev10_5_basepath_dist/assets/landmark-CqUOhmOm.js                            0.38 kB │ gzip:   0.25 kB
+../../tmp/rev10_5_basepath_dist/assets/numberFormat-EI65Mlcm.js                        0.39 kB │ gzip:   0.28 kB
+../../tmp/rev10_5_basepath_dist/assets/demoTaxpayerCatalogue-BY3Fa5as.js               0.42 kB │ gzip:   0.31 kB
+../../tmp/rev10_5_basepath_dist/assets/sampleTaxpayerLookup-4j2imvHr.js                0.46 kB │ gzip:   0.32 kB
+../../tmp/rev10_5_basepath_dist/assets/publicBackend-BD_Nh1gw.js                       0.46 kB │ gzip:   0.29 kB
+../../tmp/rev10_5_basepath_dist/assets/calendar-days-eWzpVJJ3.js                       0.48 kB │ gzip:   0.25 kB
+../../tmp/rev10_5_basepath_dist/assets/activityRecordedCategory-DUSv2qwr.js            0.52 kB │ gzip:   0.35 kB
+../../tmp/rev10_5_basepath_dist/assets/accountReviewHistory-lQxlByff.js                0.62 kB │ gzip:   0.42 kB
+../../tmp/rev10_5_basepath_dist/assets/eye-Dc8Cza78.js                                 0.62 kB │ gzip:   0.33 kB
+../../tmp/rev10_5_basepath_dist/assets/beneficiaryPaymentTags-Dnxh2F0k.js              0.65 kB │ gzip:   0.38 kB
+../../tmp/rev10_5_basepath_dist/assets/rolldown-runtime-hePW80VL.js                    0.71 kB │ gzip:   0.42 kB
+../../tmp/rev10_5_basepath_dist/assets/timeFormat-BwWmeZ5y.js                          0.75 kB │ gzip:   0.41 kB
+../../tmp/rev10_5_basepath_dist/assets/paymentDateFilter-Bas-B-we.js                   0.78 kB │ gzip:   0.50 kB
+../../tmp/rev10_5_basepath_dist/assets/payAgain-CUVwwGlU.js                            1.15 kB │ gzip:   0.61 kB
+../../tmp/rev10_5_basepath_dist/assets/UnifiedTaxpayerProfilePage-DfE0GBVw.js          1.17 kB │ gzip:   0.66 kB
+../../tmp/rev10_5_basepath_dist/assets/paymentAccountProfile-DT62WRsS.js               1.36 kB │ gzip:   0.66 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxpayerPageStructure-DNdmOqV9.js               1.96 kB │ gzip:   0.89 kB
+../../tmp/rev10_5_basepath_dist/assets/authenticatedRegistrationProfile-DpktMdkc.js    2.08 kB │ gzip:   0.91 kB
+../../tmp/rev10_5_basepath_dist/assets/paymentStatusDisplay-i-z0A8gP.js                2.13 kB │ gzip:   0.94 kB
+../../tmp/rev10_5_basepath_dist/assets/Controls-CGPkivVg.js                            2.22 kB │ gzip:   0.82 kB
+../../tmp/rev10_5_basepath_dist/assets/previewDashboardProjection-BIYGpJfS.js          2.28 kB │ gzip:   0.90 kB
+../../tmp/rev10_5_basepath_dist/assets/tableStatusGroup-DgTlCMrT.js                    2.33 kB │ gzip:   0.94 kB
+../../tmp/rev10_5_basepath_dist/assets/correctionAttributionReadback-DwGm7V2r.js       2.75 kB │ gzip:   1.11 kB
+../../tmp/rev10_5_basepath_dist/assets/amountInWords-Bg9cKuyL.js                       3.07 kB │ gzip:   1.07 kB
+../../tmp/rev10_5_basepath_dist/assets/MaskedProfileValue-BtYS2ros.js                  3.13 kB │ gzip:   1.34 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentServicesPage-B_oDz_v8.js                 3.42 kB │ gzip:   1.32 kB
+../../tmp/rev10_5_basepath_dist/assets/payment-certificate-document-HUposRcX.js        3.56 kB │ gzip:   1.57 kB
+../../tmp/rev10_5_basepath_dist/assets/simulatedPaymentsApi-CV8SHJ2Y.js                3.63 kB │ gzip:   1.74 kB
+../../tmp/rev10_5_basepath_dist/assets/demoSqlProfiles-B3t4Tx05.js                     3.88 kB │ gzip:   1.60 kB
+../../tmp/rev10_5_basepath_dist/assets/receiptDocumentExport-CaSN-KFx.js               3.98 kB │ gzip:   2.00 kB
+../../tmp/rev10_5_basepath_dist/assets/WalkInDiscardConfirmation-BvRTJjqg.js           4.12 kB │ gzip:   1.60 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentDetailView-DEVJwPdW.js                   4.45 kB │ gzip:   1.85 kB
+../../tmp/rev10_5_basepath_dist/assets/PublicReport-DGNJ3BNY.js                        4.51 kB │ gzip:   1.31 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxPayTransactionGrid-p-wWACz8.js               4.80 kB │ gzip:   1.76 kB
+../../tmp/rev10_5_basepath_dist/assets/taxpayerRegistrationProfile-md5M-Rjn.js         5.19 kB │ gzip:   1.94 kB
+../../tmp/rev10_5_basepath_dist/assets/story1AccountPaymentHistory-2m7FKUGu.js         5.24 kB │ gzip:   2.10 kB
+../../tmp/rev10_5_basepath_dist/assets/beneficiaries-CO1akaSD.js                       5.76 kB │ gzip:   1.91 kB
+../../tmp/rev10_5_basepath_dist/assets/guestBeneficiaries-DAOyiA2S.js                  6.13 kB │ gzip:   2.41 kB
+../../tmp/rev10_5_basepath_dist/assets/PreviewCorrectionNotifications-D3dEfkhG.js      6.24 kB │ gzip:   2.06 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentRemarksField-CDXpU8A7.js                 6.49 kB │ gzip:   2.43 kB
+../../tmp/rev10_5_basepath_dist/assets/ReceivedPaymentNoticeDetails-DWCoRywG.js        6.50 kB │ gzip:   1.16 kB
+../../tmp/rev10_5_basepath_dist/assets/accountPaymentFormDrafts-CNe5p5RK.js            6.61 kB │ gzip:   2.34 kB
+../../tmp/rev10_5_basepath_dist/assets/recipientPaymentActivity-cNtfLO4o.js            6.79 kB │ gzip:   2.72 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentMethodSelector-3w4kh8ay.js               7.59 kB │ gzip:   2.15 kB
+../../tmp/rev10_5_basepath_dist/assets/beneficiaryClassificationChoice-Csn1tSzH.js     7.97 kB │ gzip:   2.92 kB
+../../tmp/rev10_5_basepath_dist/assets/hostedDemoAuthorizations-DliHUiYZ.js            8.30 kB │ gzip:   2.91 kB
+../../tmp/rev10_5_basepath_dist/assets/demoReceivedPaymentNotices-CYW5fyLp.js          8.43 kB │ gzip:   3.32 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentDraftEntryGate-CPoLhuGM.js              10.10 kB │ gzip:   2.90 kB
+../../tmp/rev10_5_basepath_dist/assets/PreviewReceivedPaymentReport-CPz6TgPL.js       10.14 kB │ gzip:   3.40 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxLedger-bv2KO9rc.js                          11.06 kB │ gzip:   3.92 kB
+../../tmp/rev10_5_basepath_dist/assets/UnifiedPaymentStages-3JZ_GIb-.js               11.66 kB │ gzip:   2.85 kB
+../../tmp/rev10_5_basepath_dist/assets/disconnectedRecipientNotices-C82BZ82n.js       12.88 kB │ gzip:   4.33 kB
+../../tmp/rev10_5_basepath_dist/assets/SelectedIdentityRail-B2ujMnnw.js               12.96 kB │ gzip:   3.97 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxPayModal-1ZnqiSbh.js                        13.33 kB │ gzip:   4.34 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxpayerLoginDialog-BVJm5xK1.js                13.66 kB │ gzip:   4.39 kB
+../../tmp/rev10_5_basepath_dist/assets/paymentReuse-BqPVbJ6N.js                       13.70 kB │ gzip:   4.75 kB
+../../tmp/rev10_5_basepath_dist/assets/demoIncomeTaxType-CKGA-_wQ.js                  13.73 kB │ gzip:   4.61 kB
+../../tmp/rev10_5_basepath_dist/assets/previewAccountSession-DvYuoBAk.js              14.00 kB │ gzip:   3.27 kB
+../../tmp/rev10_5_basepath_dist/assets/ArchitectureView-Bi4HXIDB.js                   14.08 kB │ gzip:   3.17 kB
+../../tmp/rev10_5_basepath_dist/assets/ParityRegisterModal-BY9MnrM-.js                15.50 kB │ gzip:   4.50 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentFormLayout-DFJb3w8R.js                  15.58 kB │ gzip:   3.41 kB
+../../tmp/rev10_5_basepath_dist/assets/PublicServiceModal-BCCC2BJX.js                 15.67 kB │ gzip:   4.49 kB
+../../tmp/rev10_5_basepath_dist/assets/OntologyView-yRyhW1dx.js                       15.86 kB │ gzip:   4.95 kB
+../../tmp/rev10_5_basepath_dist/assets/User1TaxpayerProfile-Gu6FH-n6.js               16.89 kB │ gzip:   5.24 kB
+../../tmp/rev10_5_basepath_dist/assets/GlossaryView-BHSmxhAZ.js                       17.00 kB │ gzip:   4.73 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxPayDataTable-CxfsFkS3.js                    17.86 kB │ gzip:   4.44 kB
+../../tmp/rev10_5_basepath_dist/assets/HeadCatalogue-CmLziaXC.js                      18.15 kB │ gzip:   5.05 kB
+../../tmp/rev10_5_basepath_dist/assets/confirmedPaymentCertificate-BHRNCUh1.js        19.76 kB │ gzip:   5.83 kB
+../../tmp/rev10_5_basepath_dist/assets/PublicUserGuide-BsiI4uGu.js                    21.30 kB │ gzip:   5.51 kB
+../../tmp/rev10_5_basepath_dist/assets/simulatedPaymentStory-DTdQ0sS5.js              21.61 kB │ gzip:   6.37 kB
+../../tmp/rev10_5_basepath_dist/assets/DemoServiceRecordsPanel-DrurXFBT.js            22.44 kB │ gzip:   5.97 kB
+../../tmp/rev10_5_basepath_dist/assets/publicGuideContent-CeGvprA8.js                 23.35 kB │ gzip:   5.40 kB
+../../tmp/rev10_5_basepath_dist/assets/CertificatesView-CFrYKkbd.js                   25.58 kB │ gzip:   5.92 kB
+../../tmp/rev10_5_basepath_dist/assets/ManageAuthorization-ugANhXTN.js                26.17 kB │ gzip:   6.56 kB
+../../tmp/rev10_5_basepath_dist/assets/jsx-dev-runtime-zjkzv-QE.js                    26.21 kB │ gzip:   8.36 kB
+../../tmp/rev10_5_basepath_dist/assets/ReceivedPaymentNoticeRegister-97YNSbsE.js      28.10 kB │ gzip:   8.14 kB
+../../tmp/rev10_5_basepath_dist/assets/NotificationsView-DGK5ngVJ.js                  28.54 kB │ gzip:   7.05 kB
+../../tmp/rev10_5_basepath_dist/assets/purify.es-BZxk_wWO.js                          29.02 kB │ gzip:  11.45 kB
+../../tmp/rev10_5_basepath_dist/assets/AuthorizationRequestPopup-B9P_MgiT.js          31.45 kB │ gzip:   8.42 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentWizard-BS10VUpJ.js                      34.85 kB │ gzip:   8.17 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentServiceChoiceDialog-ByLI6QFR.js         35.12 kB │ gzip:   9.48 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxJourney-X8iWjag2.js                         36.18 kB │ gzip:   8.21 kB
+../../tmp/rev10_5_basepath_dist/assets/CorrectionInquiries-B6opOb7b.js                36.44 kB │ gzip:   9.79 kB
+../../tmp/rev10_5_basepath_dist/assets/CorrectionRequests-BsX8q72W.js                 37.43 kB │ gzip:   9.66 kB
+../../tmp/rev10_5_basepath_dist/assets/DemoPaymentActivity-DoHbrJgv.js                41.00 kB │ gzip:  10.47 kB
+../../tmp/rev10_5_basepath_dist/assets/EventBasedTaxLedger-X_sYg_fr.js                46.03 kB │ gzip:  10.89 kB
+../../tmp/rev10_5_basepath_dist/assets/AccountCenter-DC6R_phe.js                      57.98 kB │ gzip:  13.52 kB
+../../tmp/rev10_5_basepath_dist/assets/SecureWorkspace-JLDRsDKn.js                    58.31 kB │ gzip:  14.30 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentHistory-DodBLtMB.js                     58.63 kB │ gzip:  14.14 kB
+../../tmp/rev10_5_basepath_dist/assets/BentoPaymentAnalytics-Cxsid_o8.js              63.18 kB │ gzip:  13.24 kB
+../../tmp/rev10_5_basepath_dist/assets/PaymentHeadLawInfo-C0PaaKyW.js                 63.52 kB │ gzip:  13.78 kB
+../../tmp/rev10_5_basepath_dist/assets/v11PaymentOptions-C-xok7K1.js                  70.14 kB │ gzip:  13.79 kB
+../../tmp/rev10_5_basepath_dist/assets/v11SourceHeads-QqEXGeiM.js                     78.36 kB │ gzip:  13.80 kB
+../../tmp/rev10_5_basepath_dist/assets/User1DemoExperience-CLReYugl.js                94.55 kB │ gzip:  22.83 kB
+../../tmp/rev10_5_basepath_dist/assets/TravelTax-DtHlntfF.js                          95.22 kB │ gzip:  21.43 kB
+../../tmp/rev10_5_basepath_dist/assets/ReceiptView-BPRyhcvR.js                       111.35 kB │ gzip:  26.16 kB
+../../tmp/rev10_5_basepath_dist/assets/Beneficiaries-D3uO8VZR.js                     118.72 kB │ gzip:  26.55 kB
+../../tmp/rev10_5_basepath_dist/assets/TaxpayerDashboard-Bim5jQbd.js                 128.38 kB │ gzip:  27.28 kB
+../../tmp/rev10_5_basepath_dist/assets/GiftTaxEntryModal-D2oR30-j.js                 145.04 kB │ gzip:  33.49 kB
+../../tmp/rev10_5_basepath_dist/assets/index.es-BumM5y4Q.js                          151.42 kB │ gzip:  48.90 kB
+../../tmp/rev10_5_basepath_dist/assets/html2canvas-RNS1Rx5I.js                       199.46 kB │ gzip:  46.77 kB
+../../tmp/rev10_5_basepath_dist/assets/supabaseClient-CX1ajvb7.js                    214.76 kB │ gzip:  55.30 kB
+../../tmp/rev10_5_basepath_dist/assets/html2canvas-pro.esm-DFpeqWg2.js               218.52 kB │ gzip:  67.03 kB
+../../tmp/rev10_5_basepath_dist/assets/GuestPayment-Ca1nNNGc.js                      241.46 kB │ gzip:  60.24 kB
+../../tmp/rev10_5_basepath_dist/assets/jspdf.es.min-DHj0FyCi.js                      399.71 kB │ gzip: 129.91 kB
+../../tmp/rev10_5_basepath_dist/assets/index-DnOqPoJL.js                             657.45 kB │ gzip: 186.90 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.72s

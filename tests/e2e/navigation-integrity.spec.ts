@@ -283,7 +283,7 @@ test('taxpayer mobile menu and payment action link to the correct routes in both
   await open();
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Tax Ledger'}).click();
   await expect(page).toHaveURL(/action=ledger/);
-  await page.getByRole('button',{name:'Pay tax',exact:true}).click();
+  await page.getByRole('button',{name:'Pay — select payment type'}).click();
   await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
   const services=page.getByRole('dialog',{name:'Pay Tax'});
   await enterTaxPayService(services, 'TAX_WITH_RETURN');

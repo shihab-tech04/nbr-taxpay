@@ -470,6 +470,11 @@ table.taxpay-unified-table {
   background: var(--color-taxpay-background, #f0f2f5);
   list-style: none;
 }
+@media (min-width: 768px) {
+  .taxpay-taxpayer-reference .beneficiary-directory__table > ul.taxpay-mobile-table-cards[class~="md:hidden"] {
+    display: none;
+  }
+}
 .taxpay-taxpayer-reference .beneficiary-directory__table .beneficiary-directory__row {
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(0,320px);
@@ -594,7 +599,8 @@ table.taxpay-unified-table {
 @media print {
   /* Keep official receipt and certificate print contracts outside table styling. */
   .receipt-view__financial-table, .receipt-view__table {print-color-adjust:exact;}
-  .taxpay-mobile-table-cards {display:none;}
+  .taxpay-mobile-table-cards,
+  .taxpay-taxpayer-reference .beneficiary-directory__table > ul.taxpay-mobile-table-cards {display:none;}
   .taxpay-unified-table {display:table;}
 }
 

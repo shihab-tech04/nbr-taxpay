@@ -206,7 +206,8 @@ test('taxpayer persistent mobile navigation remains usable at six audited widths
       await expect(header).toBeVisible();
       const bottomNav=page.locator('.citizen-bottom-nav');
       await expect(bottomNav).toBeVisible();
-      for(const name of ['Overview','Activity','Pay tax','Beneficiaries','More']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+      for(const name of ['Overview','Activity','Beneficiaries','More']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+      await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
       await expect(page.locator('.citizen-corners')).toHaveCount(0);
       await page.screenshot({path:'test-results/screenshots/taxpayer-persistent-'+width+'.png',fullPage:false});
     } else {
@@ -293,7 +294,8 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await expect(header).not.toHaveAttribute('inert','');
  const bottomNav=page.locator('.citizen-bottom-nav');
  await expect(bottomNav).toBeVisible();
- for(const name of ['Overview','Activity','Pay tax','Beneficiaries','More'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+ for(const name of ['Overview','Activity','Beneficiaries','More'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+ await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
  await expect(page.locator('.citizen-corners')).toHaveCount(0);
  await expect(bottomNav.locator('.citizen-bottom-nav__item--pay')).toBeVisible();
 });

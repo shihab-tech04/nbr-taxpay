@@ -318,6 +318,7 @@ export function CitizenNavigation() {
                     ref={payButtonRef}
                     type="button"
                     onClick={openPay}
+                    aria-label={bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type'}
                     aria-haspopup="menu"
                     aria-expanded={payPopoverOpen}
                     aria-controls="citizen-pay-popover"
