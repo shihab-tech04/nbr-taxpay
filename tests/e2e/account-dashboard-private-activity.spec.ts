@@ -764,7 +764,7 @@ test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserv
 });
 
 
-test('Phase 8 logged-in main content uses available width capped at 1300px above 1400px, keeping rail and public pages unchanged',async({page},info)=>{
+test('Phase 1 logged-in main content fills the bounded shell, keeping public pages unchanged',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','One browser checks its own explicit responsive viewports');
   await mockPrivateAccount(page,'user1');
   for(const width of [1399,1400,1440,1920]){
@@ -789,9 +789,9 @@ test('Phase 8 logged-in main content uses available width capped at 1300px above
           overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
       });
       expect(measure.authenticated).toBe(true);
-      expect(Math.abs(measure.mainLeft-measure.railRight),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.mainLeft-measure.railRight-32),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
       expect(measure.area).toBeGreaterThan(0);
-      const expected=width>1400 ? Math.min(1300,measure.area) : measure.area;
+      const expected=measure.area;
       expect(Math.abs(measure.content-expected),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
       expect(Math.abs(measure.leftInset-measure.rightInset)).toBeLessThanOrEqual(2);
       expect(measure.overflow).toBeLessThanOrEqual(2);

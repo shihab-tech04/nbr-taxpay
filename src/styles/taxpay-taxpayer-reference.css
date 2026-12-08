@@ -83,7 +83,7 @@
 /* Reference desktop shell: fixed left rail and a centered reading workspace. */
 .taxpayer-reference-rail {
   display: none;
-  width: 240px;
+  width: 224px;
   padding: 20px 16px;
   background: var(--color-taxpay-surface);
   border-right: 1px solid var(--color-taxpay-border);
@@ -322,53 +322,55 @@
 .taxpay-taxpayer-reference .taxpay-payment-wizard button { min-height: 44px; border-radius: 9px; }
 .taxpay-taxpayer-reference .taxpay-payment-wizard [aria-current="step"] { background: var(--color-taxpay-secondary); border-color: var(--color-taxpay-secondary); color: white; }
 
-/* Responsive bridge between the approved 320px mobile dock (<=900px)
-   and the unchanged 1440px+ reference sidebar. The 1440px rule below
-   remains authoritative; no public/guest/Officer or payment UI changes. */
-@media (min-width: 901px) and (max-width: 1439px) {
+/* D1 desktop shell: one geometry owner. Public and payment flows remain isolated. */
+@media (min-width: 901px) {
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) {
-    --taxpay-adaptive-rail-width: clamp(180px, 17vw, 239px);
+    --taxpay-rail-width: 224px;
+    --taxpay-rail-gutter: 32px;
+    --taxpay-shell-edge: max(16px, calc((100% - 1752px) / 2 + 16px));
+    --taxpay-main-width: calc(min(100%, 1752px) - 32px - var(--taxpay-rail-width) - var(--taxpay-rail-gutter));
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: auto auto minmax(72px, 1fr) auto;
     position: fixed;
-    inset: 0 auto 0 0;
-    width: var(--taxpay-adaptive-rail-width);
-    height: 100dvh;
+    inset: 16px auto 16px var(--taxpay-shell-edge);
+    width: var(--taxpay-rail-width);
+    height: calc(100dvh - 32px);
     z-index: 35;
-    justify-content: space-between;
     overflow-y: auto;
   }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header {
-    display: none;
-  }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow):has(.taxpayer-reference-main-action) .citizen-pay {
-    display: none;
-  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header { display: none; }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow):has(.taxpayer-reference-main-action) .citizen-pay { display: none; }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main {
-    width: calc(100% - var(--taxpay-adaptive-rail-width));
+    width: var(--taxpay-main-width);
     max-width: none;
-    margin-left: var(--taxpay-adaptive-rail-width);
-    margin-right: 0;
-    padding: 24px clamp(16px, 2.2vw, 32px) 40px;
+    margin-left: calc(var(--taxpay-shell-edge) + var(--taxpay-rail-width) + var(--taxpay-rail-gutter));
+    margin-right: auto;
+    padding: 36px 0 40px;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main > * {
     width: 100%;
-    max-width: 1150px;
+    max-width: 100%;
     min-width: 0;
     margin-inline: auto;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > .citizen-footer {
-    margin-left: var(--taxpay-adaptive-rail-width);
+    width: var(--taxpay-main-width);
+    margin-left: calc(var(--taxpay-shell-edge) + var(--taxpay-rail-width) + var(--taxpay-rail-gutter));
+  }
+}
+@media (min-width: 901px) and (max-width: 1000px) {
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) {
+    --taxpay-rail-width: 196px;
+    --taxpay-rail-gutter: 20px;
   }
 }
 @media (min-width: 901px) and (max-width: 1199px) {
-  .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail { padding: 16px 10px; }
   .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-wordmark { width: 150px; }
   .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button {
-    gap: 9px;
-    padding: 8px 9px;
+    gap: 12px;
+    padding: 8px;
     font-size: var(--taxpay-type-body, 16px);
   }
   .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-main-action {
@@ -385,43 +387,6 @@
   }
 }
 
-/* No changes to Guest, public-payment widgets or Officer globally. */
-@media (min-width: 1440px) {
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail {
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 35;
-    height: 100dvh;
-    justify-content: space-between;
-    overflow-y: auto;
-  }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header { display: none; }
-  /* The existing Pay action moves into the desktop rail; no duplicate floating CTA. */
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow):has(.taxpayer-reference-main-action) .citizen-pay { display: none; }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main {
-    width: calc(100% - 240px);
-    max-width: none;
-    margin-left: 240px;
-    margin-right: 0;
-    padding: 24px 32px 40px;
-  }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main > * {
-    width: 100%;
-    max-width: 1150px;
-    min-width: 0;
-    margin-inline: auto;
-  }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > .citizen-footer {
-    margin-left: 240px;
-  }
-}
-@media (min-width: 1536px) {
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail { width: 250px; }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main { margin-left: 250px; width: calc(100% - 250px); }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > .citizen-footer { margin-left: 250px; }
-}
 @media (max-width: 767px) {
   /* Report-composer-like full-width mobile form with an independently safe
    * bottom action area. Preserve the existing business steps and validations. */
@@ -1224,10 +1189,8 @@
 }
 .taxpayer-reference-pay-option:focus-visible { outline-color:var(--color-taxpay-primary); }
 
-/* Unified signed-in taxpayer workspace width across all equivalent pages
-   (authenticated and preview): uses full available area up to 1400px, and
-   centers cleanly at 1300px above 1400px. Rail, guest routes, login gate,
-   payment wizards, and modal dialogs retain their own layouts. */
+/* D1 shared workspace fills the bounded outer shell. Specific forms and
+   document viewers retain their own reading widths. */
 @media (min-width: 901px) {
   .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main#main-content > :not(.citizen-account-gate) {
     width: 100%;
@@ -1237,13 +1200,8 @@
   }
 }
 
-/* Cap the centered content at 1300px only above 1400px viewport width. */
+/* Preserve existing specialized secure/account reading limits. */
 @media (min-width: 1401px) {
-  .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main#main-content > :not(.citizen-account-gate) {
-    max-width: 1300px;
-  }
-
-  /* Existing 1150px account wrappers align to the same 1300px workspace edge. */
   .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) :is(.taxpayer-reference-secure, .taxpayer-account-center) {
     width: 100%;
     max-width: 1300px;
