@@ -30,3 +30,21 @@ test('maskLookupDisplayName keeps explicit not-provided placeholders readable', 
   assert.equal(maskLookupDisplayName('দেওয়া হয়নি'), 'দেওয়া হয়নি');
   assert.equal(maskLookupDisplayName('User 1'), 'Us** 1');
 });
+
+test('approved examples and already-masked display names remain stable', () => {
+  for (const [name, masked] of [['Shihab','Sh**ab'],['Abdullah','Ab****ah'],['Rahman','Ra**an']]) {
+    assert.equal(maskLookupDisplayName(name), masked);
+    assert.equal(maskLookupDisplayName(masked), masked);
+  }
+});
+
+test('without Intl.Segmenter, ASCII remains readable but Unicode fails closed', () => {
+  const original = Object.getOwnPropertyDescriptor(Intl, 'Segmenter')!;
+  try {
+    Object.defineProperty(Intl, 'Segmenter', { ...original, value: undefined });
+    assert.equal(maskDisplayName('Shihab'), 'Sh**ab');
+    assert.equal(maskDisplayName('ইউজার ১০'), '****');
+  } finally {
+    Object.defineProperty(Intl, 'Segmenter', original);
+  }
+});

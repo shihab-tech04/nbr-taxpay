@@ -16,6 +16,8 @@ function formatClock(date: Date, language: Language, options: Intl.DateTimeForma
 export interface TimeFormatOptions {
   timeZone?: string;
   fallback?: string;
+  /** Retain numeric calendar date and seconds for existing notice/export displays. */
+  numericDateWithSeconds?: boolean;
 }
 
 export function formatUiDateOnly(
@@ -60,8 +62,9 @@ export function formatUiDateTime(
   if (!Number.isFinite(date.getTime())) return fallback;
 
   return formatClock(date, language, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    ...(options?.numericDateWithSeconds
+      ? { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' } as const
+      : { dateStyle: 'medium', timeStyle: 'short' } as const),
     hour12: true,
     timeZone: options?.timeZone ?? DEFAULT_TIME_ZONE,
   });

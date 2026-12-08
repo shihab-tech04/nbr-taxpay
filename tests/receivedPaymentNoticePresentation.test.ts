@@ -6,7 +6,7 @@ const notice:ReceivedPaymentNotice={eventId:'event',paymentId:'00000000-0000-000
 test('confirmed simulated success exposes recipient allocation and localized service, payer and time',()=>{
  const en=receivedPaymentNoticePresentation(notice,'en');
  assert.equal(en.title,'A payment has been made on your behalf.');
- assert.equal(en.category,'Gift Tax');assert.equal(en.payer,'Example payer');assert.equal(en.year,'2026-27');assert.equal(en.amount,'৳ 1,250.5');assert.equal(en.reference,'REF-1');assert.match(en.dateTime,/26\/11\/2026, 05:30:00/);assert.equal(en.status,'Completed (simulated)');
+ assert.equal(en.category,'Gift Tax');assert.equal(en.payer,'Example payer');assert.equal(en.year,'2026-27');assert.equal(en.amount,'৳ 1,250.5');assert.equal(en.reference,'REF-1');assert.match(en.dateTime,/^26\/11\/2026, 05:30:00\sAM$/);assert.equal(en.status,'Completed (simulated)');
  const bn=receivedPaymentNoticePresentation(notice,'bn');assert.equal(bn.category,'দানকর');assert.equal(bn.amount,'৳ ১,২৫০.৫');assert.equal(bn.status,'সম্পন্ন (সিমুলেটেড)');
 });
 test('legacy notices do not invent payer, service or completion; payment ID remains stable fallback',()=>{
@@ -39,4 +39,12 @@ test('recipient head uses persisted compatible catalogue ID, never guesses missi
   assert.equal(receivedPaymentHeadLabel({serviceCode:'GIFT_TAX',headId:'121'},'en'),'Not available');
   assert.equal(receivedPaymentHeadLabel({serviceCode:'ADVANCE_TAX',headId:null},'bn'),'পাওয়া যায়নি');
   assert.equal(receivedPaymentAccountLabel('en'),'Your account');
+});
+
+test('notice timestamp keeps the Dhaka day and seconds in both locales and handles invalid data',()=>{
+ const bn=receivedPaymentNoticePresentation(notice,'bn');
+ const expected=new Intl.DateTimeFormat('bn-BD',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'Asia/Dhaka'}).format(new Date(notice.createdAt));
+ assert.equal(bn.dateTime,expected);
+ assert.equal(receivedPaymentNoticePresentation({...notice,createdAt:'invalid'},'en').dateTime,'—');
+ assert.equal(receivedNoticeDhakaDay(notice.createdAt),'2026-11-26');
 });

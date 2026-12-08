@@ -52,7 +52,10 @@ test('mobile split Pay popup keeps approved dock visible and exposes all three j
  await page.goto(demo);
  const dock=page.getByRole('navigation',{name:'Mobile primary navigation'});
  await expect(dock).toBeVisible();
- await page.getByRole('button',{name:'Pay tax'}).click();
+ const pay=dock.getByRole('button',{name:'Pay — select payment type',exact:true});
+ await expect(pay).toBeVisible();
+ await expect(pay).toHaveText('Pay tax');
+ await pay.click();
  const menu=page.getByRole('menu',{name:'Payment options'});
  await expect(menu).toBeVisible();
  await expect(menu.getByRole('menuitem',{name:'Pay Income Tax',exact:true})).toBeVisible();
