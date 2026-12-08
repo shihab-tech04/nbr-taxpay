@@ -327,10 +327,8 @@ begin
  if v_id is null or v_id::text is distinct from p_command->>'messageId' or v_payment_id is null or v_actor is null
  or v_role is distinct from 'SUPER_ADMIN' or v_actor is distinct from 'a05f8fc6-a134-4a43-9b94-54881d858783'::uuid or v_reference is null or length(v_reference) not between 6 and 80
  or v_tin is null or v_tin !~ '^[0-9]{12,13}$' or v_reason is null or length(v_reason) not between 10 and 1000
- or v_outcome is null or length(v_outcome) not between 10 and 600
- or (v_evidence is null and not (p_command ? 'typedCorrection'))
- or (v_evidence is not null and (length(btrim(v_evidence)) not between 10 and 2000 or octet_length(v_evidence)>8000))
- or octet_length(v_reason)>4000 then raise exception 'INVALID_OFFICE_INITIATION'; end if;
+ or v_outcome is null or length(v_outcome) not between 10 and 600 or v_evidence is null
+ or length(btrim(v_evidence)) not between 10 and 2000 or octet_length(v_evidence)>8000 then raise exception 'INVALID_OFFICE_INITIATION'; end if;
  select * into v_p from demo_payment.story_payments where id=v_payment_id;
  if not found then return jsonb_build_object('messageId',v_id,'stored',false,'sourceAbsent',true); end if;
  if v_p.status is distinct from 'SIMULATED_SUCCESS' or v_p.data->>'origin' is distinct from 'TAXPAY_UI'
