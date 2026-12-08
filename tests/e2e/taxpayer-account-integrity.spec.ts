@@ -55,8 +55,14 @@ test('sample correction picker never lists another payer and does not claim offi
   await page.getByRole('button',{name:'Open transaction history'}).click();
   await page.getByRole('navigation',{name:'Activity sections'}).getByRole('button',{name:'Issues & corrections'}).click();
   await expect(page.getByRole('heading',{name:'Tax payment challan correction requests'})).toBeVisible();
-  const picker=page.getByLabel('Select A-Challan for Rectification *');
+  const picker=page.getByLabel('Payment reference *');
   await expect(picker.locator('option')).toHaveCount(3);
+  const form=page.getByTestId('correction-request-form');
+  await expect(form.getByRole('group',{name:'Payment details',exact:true})).toBeVisible();
+  await expect(form.getByRole('group',{name:'Requested changes',exact:true})).toBeVisible();
+  await expect(form.getByRole('group',{name:'Reason and supporting evidence',exact:true})).toBeVisible();
+  await expect(form.locator('#correction-tin')).toHaveAttribute('readonly','');
+  await expect(form.locator('#correction-allocation')).toBeVisible();
   await expect(picker.locator('option',{hasText:'AC-2025-09-DEMO-REF-005'})).toHaveCount(0);
   await picker.selectOption('AC-2025-06-DEMO-REF-003');
   await expect(page.getByLabel('Current Assessment Year')).toHaveValue('2025-2026');

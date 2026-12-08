@@ -552,7 +552,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await expect(workspace).toBeVisible();
     await expect(workspace.getByRole('combobox',{name:/Assessment year|করবর্ষ/})).toHaveValue('2023-2024');
     const row=(reference:string)=>page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:reference});
-    const form=()=>page.getByRole('dialog',{name:/^(Apply for correction|সংশোধনের আবেদন)$/});
+    const form=()=>page.getByRole('dialog',{name:/^(Request payment correction|পরিশোধ সংশোধনের আবেদন)$/});
     for(const reference of ['DEMO-PAY-23-01','DEMO-AIT-23-01','DEMO-ETDS-23-01']){
       await row(reference).click();
       const action=page.getByTestId('historical-detail-apply-correction');
@@ -564,6 +564,9 @@ test('User1 historical Activity exposes all three correction entries and persist
       await expect(dialog.locator('#correction-current-year')).toHaveValue('2023-2024');
       await expect(dialog.locator('#correction-current-circle')).toHaveValue('');
       await expect(dialog.locator('#correction-current-head')).toHaveValue('');
+      await expect(dialog.locator('#correction-current-circle')).toHaveAttribute('placeholder','Not recorded');
+      await expect(dialog.locator('#correction-current-head')).toHaveAttribute('placeholder','Not recorded');
+      await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toBeVisible();
       await dialog.getByRole('button',{name:/Close correction form|সংশোধনের ফরম বন্ধ করুন/}).click();
       await expect(dialog).toHaveCount(0);
     }
