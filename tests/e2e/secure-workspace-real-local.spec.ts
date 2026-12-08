@@ -155,7 +155,8 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Log out' }).click();
   await expect(pageB.getByTestId('home2-root')).toBeVisible();
   await pageB.goto('/?action=account_profile');
-  await expect(pageB.getByText('Login to view your account.')).toBeVisible();
+  await expect(pageB.getByText('Log in to view your account.', {exact:true})).toBeVisible();
+  await expect(pageB.getByText('SYNTHETIC-OWNER-A-PERSISTENCE')).toHaveCount(0);
 
   await contextB.close();
   await contextA.close();
