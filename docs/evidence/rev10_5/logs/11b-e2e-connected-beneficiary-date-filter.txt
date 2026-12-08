@@ -1,0 +1,79 @@
+
+Running 4 tests using 1 worker
+
+  ✘  1 [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (en) (11.1s)
+  ✘  2 [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (bn) (11.0s)
+  ✓  3 [desktop-1280] › tests/e2e/beneficiary-spending-filter.spec.ts:3:1 › profile-scoped tags reconcile dashboard family/friends/clients and filter Activity (9.4s)
+  ✓  4 [desktop-1280] › tests/e2e/beneficiary-spending-filter.spec.ts:61:1 › unclassified saved beneficiary payments remain unassigned with an actionable secondary repair path (6.7s)
+
+
+  1) [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (en) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('beneficiary-payment-history')
+    Expected substring: "Beneficiary A"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('beneficiary-payment-history') with timeout 8000ms
+      - waiting for getByTestId('beneficiary-payment-history')
+
+
+      78 |       ?history.locator('table tbody tr')
+      79 |       :history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li');
+    > 80 |     await expect(history).toContainText('Beneficiary A');
+         |                           ^
+      81 |     await expect(history).toContainText('Beneficiary B');
+      82 |     await expect(history).toContainText('Beneficiary C');
+      83 |     await history.getByRole('button',{name:language==='bn'?'ফিল্টার':'Filter',exact:true}).click();
+        at /app/applet/tests/e2e/account-beneficiary-history-date-filter.spec.ts:80:27
+
+    Error Context: test-results/account-beneficiary-histor-17499-with-its-source-payment-en--desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/account-beneficiary-histor-17499-with-its-source-payment-en--desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/account-beneficiary-histor-17499-with-its-source-payment-en--desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (bn) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('beneficiary-payment-history')
+    Expected substring: "Beneficiary A"
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('beneficiary-payment-history') with timeout 8000ms
+      - waiting for getByTestId('beneficiary-payment-history')
+
+
+      78 |       ?history.locator('table tbody tr')
+      79 |       :history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li');
+    > 80 |     await expect(history).toContainText('Beneficiary A');
+         |                           ^
+      81 |     await expect(history).toContainText('Beneficiary B');
+      82 |     await expect(history).toContainText('Beneficiary C');
+      83 |     await history.getByRole('button',{name:language==='bn'?'ফিল্টার':'Filter',exact:true}).click();
+        at /app/applet/tests/e2e/account-beneficiary-history-date-filter.spec.ts:80:27
+
+    Error Context: test-results/account-beneficiary-histor-a9b3f-with-its-source-payment-bn--desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/account-beneficiary-histor-a9b3f-with-its-source-payment-bn--desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/account-beneficiary-histor-a9b3f-with-its-source-payment-bn--desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (en) 
+    [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (bn) 
+  2 passed (44.8s)

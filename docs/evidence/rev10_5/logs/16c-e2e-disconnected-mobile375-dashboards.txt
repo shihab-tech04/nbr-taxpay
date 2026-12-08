@@ -1,0 +1,39 @@
+
+> nbr-tax-payment@0.0.0 test:e2e
+> playwright test --config playwright.config.ts --project=mobile-375 --workers=1 tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts tests/e2e/user1-dashboard-financial-ux.spec.ts tests/e2e/user1-dashboard-ux-cleanup.spec.ts tests/e2e/dashboard-bento-layout-regression.spec.ts tests/e2e/disconnected-recipient-dashboard-activity.spec.ts
+
+
+Running 29 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/dashboard-bento-layout-regression.spec.ts:5:1 › reference dashboard is recipient-first with a responsive hero and accessible follow-ups (9.9s)
+  ✓   2 [mobile-375] › tests/e2e/dashboard-bento-layout-regression.spec.ts:61:1 › beneficiary charts retain real source isolation, tags, top five and history actions (3.1s)
+  ✓   3 [mobile-375] › tests/e2e/dashboard-bento-layout-regression.spec.ts:81:1 › public account overview never falls back to fictional totals, even when selected year lacks data (2.9s)
+  ✓   4 [mobile-375] › tests/e2e/dashboard-bento-layout-regression.spec.ts:102:1 › empty recorded dashboard keeps zero values honest and follow-up tabs usable (6.9s)
+  ✓   5 [mobile-375] › tests/e2e/dashboard-bento-layout-regression.spec.ts:136:1 › public overview opens the current assessment year and preserves explicit year selection (9.6s)
+  ✓   6 [mobile-375] › tests/e2e/disconnected-recipient-dashboard-activity.spec.ts:14:2 › preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state (en) (11.9s)
+  ✓   7 [mobile-375] › tests/e2e/disconnected-recipient-dashboard-activity.spec.ts:14:2 › preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state (bn) (11.4s)
+  -   8 [mobile-375] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:5:1 › Overview keeps compact metrics, saved drafts, corrections and interactive bento reports
+  -   9 [mobile-375] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:31:1 › Saved Drafts zero-state offers accessible feedback without losing the existing entry point
+  -  10 [mobile-375] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:45:1 › changing assessment year updates the new chart totals without retaining the previous year
+  ✓  11 [mobile-375] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:58:1 › interactive chart cards, summary and corrections stay contained across responsive widths (9.6s)
+  ✓  12 [mobile-375] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:80:1 › Bangla chart headings and source tabs remain accessible and interactive (2.9s)
+  -  13 [mobile-375] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:92:1 › 2025-2026 overview defaults to available example charts, never imaginary recorded allocations
+  ✓  14 [mobile-375] › tests/e2e/user1-dashboard-financial-ux.spec.ts:5:1 › bento analytics never display unverified tax-liability charts and separate recorded payments from examples (3.2s)
+  ✓  15 [mobile-375] › tests/e2e/user1-dashboard-financial-ux.spec.ts:32:1 › dashboard shows the three requested counters with working destinations (5.0s)
+  ✓  16 [mobile-375] › tests/e2e/user1-dashboard-financial-ux.spec.ts:47:1 › interactive service bars and beneficiary categories support keyboard and selected-year filters (3.3s)
+  -  17 [mobile-375] › tests/e2e/user1-dashboard-financial-ux.spec.ts:70:1 › desktop navigation consolidates duplicate Overview/Tax summary and groups account routes
+  ✓  18 [mobile-375] › tests/e2e/user1-dashboard-financial-ux.spec.ts:91:1 › interactive bento charts and existing payment actions remain responsive from 320px to wide desktop (24.6s)
+  -  19 [mobile-375] › tests/e2e/user1-dashboard-financial-ux.spec.ts:112:1 › bento keeps approved summary, analytics and side-by-side journey/continuation order
+  ✓  20 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:6:1 › Overview hides unverified external tax position and keeps drafts, corrections and useful bento charts (2.6s)
+  ✓  21 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:24:1 › Overview links recent payments to Activity and filters interactive beneficiary breakdowns (3.0s)
+  ✓  22 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:40:1 › unavailable external-data cards leave no blank grid rows (2.3s)
+  ✓  23 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:51:1 › assessment-year selector includes current year and Travel Tax retains its existing modal (3.2s)
+  ✓  24 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:62:1 › mobile and desktop interactive bento charts stay within viewport and remain usable (15.7s)
+  ✓  25 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:79:1 › signed-in workspace mirrors Sobaike Public design tokens without changing Korbritto primary (2.9s)
+  ✓  26 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:139:1 › dashboard only: calm card surfaces preserve action contrast and mobile containment (4.3s)
+  ✓  27 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:158:1 › Overview uses task-first bento sections with independently sized interactive charts (2.4s)
+  ✓  28 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:186:1 › selected assessment year updates recent activity and source-isolated spending (5.0s)
+  ✓  29 [mobile-375] › tests/e2e/user1-dashboard-ux-cleanup.spec.ts:203:1 › selecting a service interactively filters beneficiary amounts without mutating ledger data (2.8s)
+
+  6 skipped
+  23 passed (2.5m)

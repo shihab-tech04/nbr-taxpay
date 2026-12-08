@@ -65,7 +65,8 @@ try {
       await search.click();
       const result=modal.getByTestId('unified-taxpayer-search-result');
       await expect(result).toBeVisible();
-      await expect(result).toContainText(locale==='bn'?'ইউজার 3':'User 3');
+      await expect(result.getByText(locale==='bn'?'ইউ** 3':'Us** 3',{exact:true})).toBeVisible();
+      await expect(result).not.toContainText(locale==='bn'?'ইউজার 3':'User 3');
       await expect(result).toContainText('333*********');
       await expect(result).not.toContainText('333333333333');
       await expect(result.getByRole('button',{name:/copy|কপি/i})).toHaveCount(0);

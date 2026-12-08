@@ -121,7 +121,7 @@ for(const sample of [
         const rail=page.getByRole('complementary',{name:bn?'করদাতা ডেস্কটপ নেভিগেশন':'Taxpayer desktop navigation'});
         await rail.getByRole('button',{name:bn?'লেনদেন':'Activity',exact:true}).click();
         await rail.getByRole('button',{name:bn?'কর পরিশোধের মেনু':'Pay Tax menu'}).click();
-      }else await page.getByRole('button',{name:bn?'কর পরিশোধ':'Pay tax'}).click();
+      }else await page.getByRole('button',{name:bn?'কর পরিশোধ':'Pay — select payment type'}).click();
       const menu=page.getByRole('menu',{name:bn?(sample.width>=1600?'কর পরিশোধের বিকল্প':'পরিশোধের ধরন'):'Payment options'});
       await expect(menu.getByRole('menuitem')).toHaveText(bn?['আয়কর পরিশোধ করুন','ভ্রমণ কর','দানকর']:['Pay Income Tax','Travel tax','Gift tax']);
       await menu.getByRole('menuitem',{name:bn?'দানকর':'Gift tax',exact:true}).click();
@@ -605,7 +605,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
     const rail=page.getByRole('complementary',{name:t('Taxpayer desktop navigation','করদাতা ডেস্কটপ নেভিগেশন')});
     await rail.getByRole('button',{name:t('Activity','লেনদেন'),exact:true}).click();
     await rail.getByRole('button',{name:t('Pay Tax menu','কর পরিশোধের মেনু')}).click();
-   }else await page.getByRole('button',{name:t('Pay tax','কর পরিশোধ')}).click();
+   }else await page.getByRole('button',{name:t('Pay — select payment type','কর পরিশোধ')}).click();
    await page.getByRole('menuitem',{name:t('Gift tax','দানকর'),exact:true}).click();
   };
   await openGift();

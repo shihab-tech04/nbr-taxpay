@@ -1,0 +1,21 @@
+
+Running 16 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in donor distinct identity, zero and positive result en (15.4s)
+  ✓   2 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in donor distinct identity, zero and positive result en with verified contacts (18.9s)
+  ✓   3 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in facilitator distinct identity, zero and positive result en (11.5s)
+  ✓   4 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in facilitator distinct identity, zero and positive result en with verified contacts (18.2s)
+  ✓   5 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in donor distinct identity, zero and positive result bn (15.3s)
+  ✓   6 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in donor distinct identity, zero and positive result bn with verified contacts (17.8s)
+  ✓   7 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in facilitator distinct identity, zero and positive result bn (12.1s)
+  ✓   8 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:590:2 › Gift Tax signed in facilitator distinct identity, zero and positive result bn with verified contacts (19.5s)
+  ✓   9 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest donor BKASH en (18.5s)
+  ✓  10 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest donor BANK_BRANCH en (21.3s)
+  ✓  11 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest facilitator BKASH en (17.8s)
+  ✓  12 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest facilitator BANK_BRANCH en (23.2s)
+  ✓  13 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest donor BKASH bn (18.7s)
+  ✓  14 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest donor BANK_BRANCH bn (23.1s)
+  ✓  15 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest facilitator BKASH bn (18.7s)
+  ✓  16 [desktop-1280] › tests/e2e/gift-tax-payment-result.spec.ts:808:2 › Gift Tax connected guest facilitator BANK_BRANCH bn (23.2s)
+
+  16 passed (5.0m)

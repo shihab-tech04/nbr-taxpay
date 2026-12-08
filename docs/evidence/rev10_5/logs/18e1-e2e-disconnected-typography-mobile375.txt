@@ -1,0 +1,12 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:25:1 › public homepage uses balanced lighter type roles without crowding footer in EN/BN (39.9s)
+  ✓  2 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:54:1 › real payment chooser, stage titles and form controls are readable at narrow widths (30.7s)
+  -  3 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:79:1 › real authenticated history keeps 16px tabular headers and cells
+  ✓  4 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:100:1 › public semantic font weights stay hierarchical across EN/BN phones, tablets and desktops (23.3s)
+  -  5 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:125:1 › real taxpayer history preserves label/record weight contrast
+  -  6 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:144:1 › signed-in headings and navigation retain semantic hierarchy on every viewport in EN and BN
+
+  3 skipped
+  3 passed (1.6m)

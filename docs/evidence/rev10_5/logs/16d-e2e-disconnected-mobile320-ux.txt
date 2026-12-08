@@ -1,0 +1,33 @@
+
+Running 27 tests using 1 worker
+
+  -   1 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:5:3 › first fictional account sign-in requires the demo OTP before opening the account (en, desktop-1280)
+  -   2 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:5:3 › first fictional account sign-in requires the demo OTP before opening the account (en, mobile-375)
+  -   3 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:5:3 › first fictional account sign-in requires the demo OTP before opening the account (bn, desktop-1280)
+  -   4 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:5:3 › first fictional account sign-in requires the demo OTP before opening the account (bn, mobile-375)
+  -   5 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:49:1 › all ten matching User ID and password pairs open their own account views
+  -   6 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:78:1 › legacy scenario URLs never reveal fictitious accounts or trigger hosted services
+  -   7 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:92:1 › legacy URL offers account access without fabricated sign-out
+  ✓   8 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:107:1 › User 1 login keeps the bento Overview and financial sources after refresh (5.5s)
+  ✓   9 [mobile-320] › tests/e2e/demo-login-scenarios.spec.ts:136:1 › signed-in menu uses the approved Log out wording in English and Bengali (4.2s)
+  ✓  10 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.3s)
+  -  11 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state
+  -  12 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1439px without changing 1440px+ anchors or duplicating Pay
+  ✓  13 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:115:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap (23.7s)
+  -  14 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:161:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation
+  ✓  15 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:214:1 › private drafts receive reference inputs while backend remains disabled on Pages (3.0s)
+  ✓  16 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:229:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.1s)
+  -  17 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:242:1 › taxpayer ledger table and mobile labels follow the EN/BN selector
+  ✓  18 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:256:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (6.0s)
+  ✓  19 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:272:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (4.1s)
+  ✓  20 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:289:1 › Public homepage omits retired steps and FAQ but retains record search (2.1s)
+  ✓  21 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:296:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (2.1s)
+  ✓  22 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:304:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (1.8s)
+  ✓  23 [mobile-320] › tests/e2e/taxpayer-reference-design.spec.ts:311:1 › Taxpayer navigation offers keyboard skip to main content (2.7s)
+  -  24 [mobile-320] › tests/e2e/ux-writing.spec.ts:5:1 › taxpayer dashboard uses compact labels, no backend essays and no invented tax balance
+  -  25 [mobile-320] › tests/e2e/ux-writing.spec.ts:36:1 › tax journey has no fabricated completed legal obligations, dates or Treasury credit
+  ✓  26 [mobile-320] › tests/e2e/ux-writing.spec.ts:78:1 › public information copy is concise and bilingual while preserving payment safety (4.2s)
+  -  27 [mobile-320] › tests/e2e/ux-writing.spec.ts:98:1 › portaled SearchableSelect options, ledger filters and legal tooltips maintain >= 14px readability
+
+  14 skipped
+  13 passed (1.2m)

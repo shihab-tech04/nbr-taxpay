@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/signed-in-payment-access.spec.ts:104:1 › AUTH-01: delayed verified auth session resolution never downgrades Home2 Other Tax or Pay Income Tax to Walk-in/Login (4.3s)
+
+  1 passed (6.8s)

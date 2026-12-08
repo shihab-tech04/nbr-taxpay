@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/package03-payment-forms-acceptance.spec.ts:118:1 › Group 22 & Group 24: removes obsolete notice inputs, enforces 450-char remarks with round-trip, and formats section vs economic codes cleanly (14.2s)
+  ✓  2 [desktop-1280] › tests/e2e/package03-payment-forms-acceptance.spec.ts:186:1 › Group 23: frequently used payment heads retry from unavailable state, navigate by keyboard/Escape, format Asia/Dhaka date, and never auto-select (13.0s)
+  ✓  3 [desktop-1280] › tests/e2e/package03-payment-forms-acceptance.spec.ts:310:1 › Group 23: covers 0/1/5 frequent heads, Bengali UI, reduced motion, and 320–1440 responsive overlay arrow bounds (24.6s)
+  ✓  4 [desktop-1280] › tests/e2e/package03-payment-forms-acceptance.spec.ts:385:1 › Package 02 Closure (Groups 14 & 31) + Group 22: Gift Tax Donor/Donee cards display classification and remarks enforce 450-char single-alert rule (6.6s)
+
+  4 passed (1.0m)
