@@ -7,7 +7,7 @@ test('public page does not claim real payment processing or grant account roles'
  await expect(page.getByText('No government payments or challans are issued here.')).toHaveCount(0);
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
  await expect(page.locator('[data-benefit="payments"]')).toBeVisible();
- await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'})).toBeVisible();
+ await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in'})).toBeVisible();
  await expect(page.locator('#public-faq')).toBeHidden();
  await setWorkspaceLanguage(page,'bn');
  await expect(page.locator('#public-home-title')).toBeVisible();

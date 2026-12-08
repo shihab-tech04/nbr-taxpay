@@ -73,7 +73,7 @@ test('public mobile menu uses the shared signed-in sheet without account-only it
  await page.getByRole('button',{name:'Open menu'}).click();
  const nav=page.getByRole('dialog',{name:'Services & menu'});
  await expect(nav.getByRole('navigation',{name:'Services navigation'}).getByRole('button',{name:'Help'})).toBeVisible();
- await expect(nav.getByRole('button',{name:'Login'})).toBeVisible();
+ await expect(nav.getByRole('button',{name:'Log in'})).toBeVisible();
  await expect(nav.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
  await nav.getByRole('button',{name:'বাংলা'}).click();
@@ -91,7 +91,7 @@ test('public information header and sections fit all requested widths',async({pa
   await expect(page.getByTestId('home2-root').getByRole('banner')).toBeVisible();
   await expect(page.getByTestId('home2-sohojkor-logo')).toBeVisible();
   await expect(page.locator('#public-home-title')).toBeVisible();
-  await expect(page.locator('.home2-slider2__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
+  await expect(page.locator('.home2-slider2__actions').getByRole('link',{name:'Log in'})).toHaveCount(0);
   const heroActions=page.locator('.home2-slider2__actions');
   const pay=await page.getByTestId('home2-pay').boundingBox();
   const travel=await page.getByTestId('home2-other').boundingBox();
@@ -150,7 +150,7 @@ test('public guide remains reachable through the active desktop or mobile naviga
    await page.getByTestId('home2-card-guide-action').click();
  }
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
- await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
+ await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Log in'})).toHaveCount(0);
 });
 
 test('leaving an active payment through the logo confirms before discarding entered details', async ({page}) => {
@@ -206,7 +206,7 @@ test('taxpayer persistent mobile navigation remains usable at six audited widths
       await expect(header).toBeVisible();
       const bottomNav=page.locator('.citizen-bottom-nav');
       await expect(bottomNav).toBeVisible();
-      for(const name of ['Overview','Activity','Tax Ledger']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+      for(const name of ['Overview','Activity','Pay tax','Beneficiaries','More']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
       await expect(page.locator('.citizen-corners')).toHaveCount(0);
       await page.screenshot({path:'test-results/screenshots/taxpayer-persistent-'+width+'.png',fullPage:false});
     } else {
@@ -222,11 +222,11 @@ test('public header centers icons within the approved width and routes to User G
  await page.setViewportSize({width:1600,height:900});
  await page.goto('/?action=landing');
  const home2Header=page.getByTestId('home2-root').getByRole('banner');
- await expect(home2Header.getByRole('button',{name:'Login'})).toBeVisible();
+ await expect(home2Header.getByRole('button',{name:'Log in'})).toBeVisible();
  await page.getByTestId('home2-card-guide-action').click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  const home=page.locator('.public-home-brand');
- const login=page.locator('.public-home-header__tools').getByRole('link',{name:'Login'});
+ const login=page.locator('.public-home-header__tools').getByRole('link',{name:'Log in'});
  await expect(home).toHaveAttribute('href',/\?action=home-2/);
  await expect(login).toBeVisible();
  await expect(login).toHaveAttribute('href','?action=taxpayer_login');
@@ -247,7 +247,7 @@ test('public mobile menu opens guide and report in EN/BN without exposing privat
  await expect(page.locator('.public-home-header')).toBeHidden();
  await page.getByRole('button',{name:'Open menu'}).click();
  const next=page.getByRole('dialog',{name:'Services & menu'});
- await expect(next.getByRole('button',{name:'Login'})).toBeVisible();
+ await expect(next.getByRole('button',{name:'Log in'})).toBeVisible();
  await next.getByRole('button',{name:'বাংলা'}).click();
  const bnMenu=page.getByRole('dialog',{name:'সেবা ও মেনু'});
  await expect(bnMenu.getByRole('button',{name:'সহায়তা'})).toBeVisible();
@@ -293,9 +293,9 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await expect(header).not.toHaveAttribute('inert','');
  const bottomNav=page.locator('.citizen-bottom-nav');
  await expect(bottomNav).toBeVisible();
- for(const name of ['Overview','Activity','Tax Ledger'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+ for(const name of ['Overview','Activity','Pay tax','Beneficiaries','More'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
  await expect(page.locator('.citizen-corners')).toHaveCount(0);
- await expect(page.locator('.citizen-pay--expanded')).toBeVisible();
+ await expect(bottomNav.locator('.citizen-bottom-nav__item--pay')).toBeVisible();
 });
 
 // Banner-dependent browser checks use explicitly published CMS rows;

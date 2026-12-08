@@ -64,7 +64,7 @@ for(const width of [320,375,1280]) {
     await rail.getByRole('button',{name:'Pay Tax menu'}).click();
     await rail.getByRole('menuitem',{name:'Travel Tax'}).click();
   }else{
-    await page.getByRole('button',{name:'Pay — select payment type'}).click();
+    await page.getByRole('button',{name:'Pay tax'}).click();
     await page.getByRole('menuitem',{name:'Travel Tax'}).click();
   }
   const accountModal=page.getByRole('dialog',{name:'Travel tax'});

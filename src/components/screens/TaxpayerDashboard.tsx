@@ -18,6 +18,7 @@ import { taxpayerGreeting, isReturningTaxpayer } from '../../services/taxpayerGr
 import { AccountActivitySummary } from './AccountActivitySummary';
 import {PreviewBeneficiarySpending} from './PreviewBeneficiarySpending';
 import {TaxpayerFinancialKpi} from './TaxpayerFinancialKpi';
+import {formatUiDateTime} from '../../utils/timeFormat';
 import {AuthenticatedDashboardPosition} from './AuthenticatedDashboardPosition';
 import {CorrectionInquiries} from './CorrectionInquiries';
 import { DashboardPaymentDrafts } from './DashboardPaymentDrafts';
@@ -284,7 +285,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
           onViewRow={r=>selectReceipt(r.id)}
           cells={{
             head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>language==='bn'?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={serviceName(r.paymentCategory)} reference={r.challanNo}/>,
-            date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):'—'}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
+            date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{formatUiDateTime(r.createdAt,language)}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
             by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
             for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
             status:r=><span className={tableStatusBadgeClass(r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? 'NOT_VERIFIED' : r.treasuryStatus)}>{r.isSimulatedDemo && (r.treasuryStatus === 'TREASURY_SCROLLED' || r.treasuryStatus === 'GATEWAY_SUCCESS') ? tr('Treasury status not verified','ট্রেজারির অবস্থা যাচাই হয়নি') : paymentStatusLabel(r.treasuryStatus,language,Boolean(r.isSimulatedDemo))}</span>,

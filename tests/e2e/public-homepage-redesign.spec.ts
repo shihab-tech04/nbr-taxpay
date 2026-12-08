@@ -388,10 +388,10 @@ test('Home 2 retains its heading, one header login action and white payment sear
     await expect(root.getByTestId('home2-record-heading').locator('..')).toHaveCSS('background-color','rgb(255, 255, 255)');
     await expect(root.getByTestId('home2-reference')).toBeVisible();
     await expect(root.getByTestId('home2-dashboard-action')).toHaveCount(0);
-    for (const removed of ['Login to your dashboard','ড্যাশবোর্ড দেখতে লগইন করুন','Open dashboard','ড্যাশবোর্ড দেখুন']) {
+    for (const removed of ['Login to your dashboard','Log in to your dashboard','ড্যাশবোর্ড দেখতে লগইন করুন','Open dashboard','ড্যাশবোর্ড দেখুন']) {
       await expect(root.getByRole('button',{name:removed,exact:true})).toHaveCount(0);
     }
-    const login=root.getByRole('banner').getByRole('button',{name:lang==='en'?'Login':'লগইন',exact:true});
+    const login=root.getByRole('banner').getByRole('button',{name:lang==='en'?'Log in':'লগইন',exact:true});
     await expect(login).toHaveCount(1);
     await expect(login).toBeVisible();
     await login.focus();
@@ -585,13 +585,13 @@ test('Home 2 Payment History reference card preserves its single action and fits
     const root=page.getByTestId('home2-root');
     const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment history':'পেমেন্টের ইতিহাস',exact:true})});
     await expect(card).toBeVisible();
-    await expect(card).toContainText(lang==='en'?'Past payments, tax years and payment certificates.':'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।');
-    await expect(card).not.toContainText(lang==='en'?'Past payments, tax years and receipts.':'আগের পেমেন্ট, করবর্ষ ও রসিদ।');
+    await expect(card).toContainText(lang==='en'?'Past payments, assessment years and payment certificates.':'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।');
+    await expect(card).not.toContainText(lang==='en'?'Past payments, assessment years and receipts.':'আগের পেমেন্ট, করবর্ষ ও রসিদ।');
     const panel=card.getByTestId('home2-history-record-info');
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
     const rows=panel.getByTestId('home2-history-record-row');
     await expect(rows).toHaveCount(3);
-    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Tax year & type','Grouped for easy reference'],['Payment certificate','View available payment certificates']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
+    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Assessment year & type','Grouped for easy reference'],['Payment certificate','View available payment certificates']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
     for(let i=0;i<3;i++){
       await expect(rows.nth(i)).toContainText(expected[i][0]);
       await expect(rows.nth(i)).toContainText(expected[i][1]);

@@ -650,7 +650,7 @@ test('parallel taxpayer entry preserves real tax heads and allocations through a
       await draft.getByRole('button', {name:'Search taxpayer TIN'}).click();
     };
     await searchFor('111111111111');
-    await expect(draft.getByTestId('parallel-taxpayer-search-result')).toContainText('User 1');
+    await expect(draft.getByTestId('parallel-taxpayer-search-result')).toContainText('Us** 1');
     await expect(draft.getByTestId('parallel-taxpayer-search-result')).toHaveCSS('border-top-style', 'solid');
     await expect(draft.getByTestId('parallel-taxpayer-search-result')).toHaveCSS('border-left-width', '1px');
     await expect(draft.getByTestId('parallel-taxpayer-search-result')).toHaveCSS('border-bottom-width', '1px');
@@ -670,7 +670,7 @@ test('parallel taxpayer entry preserves real tax heads and allocations through a
     }
     // Parallel list is intentionally reveal-only; no Copy action exists.
     await expect(draft.getByRole('button', {name:'Copy TIN'})).toHaveCount(0);
-    await expect(draft.getByRole('button', {name:'Reveal TIN: User 1'})).toHaveCount(1);
+    await expect(draft.getByRole('button', {name:'Reveal TIN: Us** 1'})).toHaveCount(1);
     const sections = draft.locator('.parallel-taxpayer-draft__panel');
     const bodyBox = await draft.locator('.taxpay-modal__body').boundingBox();
     const rightBox = await sections.nth(1).boundingBox();
@@ -694,7 +694,7 @@ test('parallel taxpayer entry preserves real tax heads and allocations through a
     await expect(draft.getByTestId('parallel-add-taxpayer')).toBeDisabled();
     await searchFor('222222222222');
     await draft.getByTestId('parallel-add-taxpayer').click();
-    await draft.getByRole('button', {name:'Remove taxpayer: User 1'}).click();
+    await draft.getByRole('button', {name:'Remove taxpayer: Us** 1'}).click();
     await expect(draft.getByRole('button', {name:'Undo remove taxpayer'})).toBeVisible();
     await draft.getByRole('button', {name:'Undo remove taxpayer'}).click();
     await expect(draft.getByRole('table').locator('tbody tr')).toHaveCount(2);
@@ -708,7 +708,7 @@ test('parallel taxpayer entry preserves real tax heads and allocations through a
     await expect(taxpayerTabs.nth(1)).not.toHaveAttribute('title', /222222222222/);
     // Returning to one taxpayer correctly hides multi-taxpayer tabs.
     await draft.locator('.parallel-taxpayer-draft__secondary').click();
-    await draft.getByRole('button', {name:'Remove taxpayer: User 1'}).click();
+    await draft.getByRole('button', {name:'Remove taxpayer: Us** 1'}).click();
     await expect(draft.getByRole('table').locator('tbody tr')).toHaveCount(1);
     await draft.getByTestId('parallel-taxpayer-continue').click();
     heads = draft.getByTestId('parallel-tax-head-boundary');

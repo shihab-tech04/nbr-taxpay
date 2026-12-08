@@ -144,7 +144,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   expect(afterDelete.status).toBe(200);
   expect(await afterDelete.json()).toEqual([]);
 
-  await otherTab.getByRole('button', { name: 'Logout' }).click();
+  await otherTab.getByRole('button', { name: 'Log out' }).click();
   await expect(otherTab).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(otherTab.getByTestId('home2-root')).toBeVisible();
   await expect(otherTab.getByText('SYNTHETIC-OWNER-A-PERSISTENCE')).toHaveCount(0);
@@ -152,7 +152,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await pageB.goto('/?action=account_profile');
   await expect(pageB.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
   await pageB.getByRole('button', { name: 'Open menu' }).click();
-  await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Logout' }).click();
+  await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Log out' }).click();
   await expect(pageB.getByTestId('home2-root')).toBeVisible();
   await pageB.goto('/?action=account_profile');
   await expect(pageB.getByText('Login to view your account.')).toBeVisible();

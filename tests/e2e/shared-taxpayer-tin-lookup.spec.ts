@@ -26,7 +26,7 @@ test('shared TIN/name card is used by normal guest payment, with lookup and clea
   await expect(card.locator('#guest-taxpayer-name')).toHaveValue('User 1');
   const preview = card.getByTestId('searched-taxpayer-card');
   await expect(preview).toBeVisible();
-  await expect(preview).toContainText('User 1');
+  await expect(preview).toContainText('Us** 1');
   await expect(preview).toContainText('111*********');
   await preview.getByRole('button',{name:'Reveal TIN'}).click();
   await expect(preview).toContainText('111111111111');
@@ -75,7 +75,7 @@ test('every additional Other Tax taxpayer reveals a details review and keeps cle
   await expect(primary.getByRole('button', { name: 'Add taxpayer' })).toBeVisible();
   await expect(list.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);
   await primary.getByRole('button', { name: 'Add taxpayer' }).click();
-  await expect(primary.getByTestId('confirmed-taxpayer-summary')).toContainText('User 1');
+  await expect(primary.getByTestId('confirmed-taxpayer-summary')).toContainText('Us** 1');
 
   await list.getByRole('button', { name: 'Add another taxpayer' }).click();
   const additional = list.getByTestId('other-tax-taxpayer').last();
@@ -138,7 +138,7 @@ test('Other Tax follows search, review, add taxpayer, then add another; duplicat
   await additional.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(additional.locator('input[id^="other-tax-name-"]')).toHaveValue('User 2');
   await additional.getByRole('button', { name: 'Add taxpayer' }).click();
-  await expect(additional.getByTestId('confirmed-taxpayer-summary')).toContainText('User 2');
+  await expect(additional.getByTestId('confirmed-taxpayer-summary')).toContainText('Us** 2');
   await expect(list.getByRole('button', { name: 'Add another taxpayer' })).toBeVisible();
   await primary.getByRole('button', { name: 'Edit' }).click();
   await expect(list.getByRole('button', { name: 'Add another taxpayer' })).toHaveCount(0);

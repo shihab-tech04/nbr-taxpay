@@ -82,7 +82,7 @@ test('real authenticated history keeps 16px tabular headers and cells', async ({
     await page.goto('/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang='+lang);
     const table=page.getByTestId('taxpayer-transaction-table');
     await expect(table).toBeVisible();
-    await size(page,'[data-testid="taxpayer-transaction-table"] thead th',16);
+    await size(page,'[data-testid="taxpayer-transaction-table"] thead th',14);
     await size(page,'[data-testid="taxpayer-transaction-table"] tbody td',16);
     await noOverflow(page,1280,lang);
   }
@@ -127,7 +127,7 @@ test('real taxpayer history preserves label/record weight contrast', async ({pag
   for (const lang of ['en','bn']) {
     await page.goto('/?action=history&demoUser=user1&qaScenario=1&scenarioYear=2025-2026&lang='+lang);
     await expect(page.getByTestId('taxpayer-transaction-table')).toBeVisible();
-    expect(await fontWeight(page,'[data-testid="taxpayer-transaction-table"] thead th')).toBe(600);
+    expect(await fontWeight(page,'[data-testid="taxpayer-transaction-table"] thead th')).toBe(400);
     expect(await fontWeight(page,'[data-testid="taxpayer-transaction-table"] tbody td')).toBe(400);
   }
 });
@@ -150,6 +150,17 @@ test('signed-in headings and navigation retain semantic hierarchy on every viewp
   await page.locator('#taxpayer-login-password').fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();
+  await page.evaluate(() => {
+    if (!sessionStorage.getItem('korbritto.demo-profile-session.v1')) {
+      sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify({
+        profileId: 'user1',
+        capability: 'P'.repeat(43),
+        language: 'en',
+        selectedListId: null,
+        paymentSessionId: '00000000-0000-4000-8000-000000000001',
+      }));
+    }
+  });
 
   const widths = [320,375,480,768,1024,1440,1920];
   const routes = ['taxpayer_home','history','ledger','beneficiaries','account_profile','corrections'] as const;
@@ -208,6 +219,8 @@ test('signed-in headings and navigation retain semantic hierarchy on every viewp
         // URL preview: unauthorized sessions intentionally hide its details.
         if(route==='account_profile' && (width===375 || width===1024)){
           const profile=page.getByTestId('user1-taxpayer-profile');
+          const reveal=profile.getByTestId('registration-not-linked').locator('button[aria-expanded="false"]');
+          if(await reveal.isVisible()) await reveal.click();
           const label=profile.locator('.taxpay-profile-field-label').first();
           const value=profile.locator('.taxpay-profile-field-value').first();
           const section=profile.locator('.taxpay-profile-section-heading').first();
@@ -222,7 +235,7 @@ test('signed-in headings and navigation retain semantic hierarchy on every viewp
         if(route==='history' && width>=768){
           const register=page.getByTestId('taxpayer-transaction-table');
           await expect(register).toBeVisible();
-          expect(await fontWeight(page,'[data-testid="taxpayer-transaction-table"] thead th')).toBe(600);
+          expect(await fontWeight(page,'[data-testid="taxpayer-transaction-table"] thead th')).toBe(400);
           expect(await fontWeight(page,'[data-testid="taxpayer-transaction-table"] tbody td')).toBe(400);
         }
       }

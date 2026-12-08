@@ -52,7 +52,7 @@ test('mobile split Pay popup keeps approved dock visible and exposes all three j
  await page.goto(demo);
  const dock=page.getByRole('navigation',{name:'Mobile primary navigation'});
  await expect(dock).toBeVisible();
- await page.getByRole('button',{name:'Pay — select payment type'}).click();
+ await page.getByRole('button',{name:'Pay tax'}).click();
  const menu=page.getByRole('menu',{name:'Payment options'});
  await expect(menu).toBeVisible();
  await expect(menu.getByRole('menuitem',{name:'Pay Income Tax',exact:true})).toBeVisible();
@@ -84,7 +84,7 @@ test('Bengali labels and dashboard correction details stay on the account overvi
 test('Bengali Travel Tax menu enters passengers directly, not the income-tax payer selector',async({page},info)=>{
  test.skip(info.project.name!=='mobile-375','Bengali mobile route acceptance');
  await page.goto(demo+'&lang=bn');
- await page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন'}).click();
+ await page.getByRole('button',{name:'কর পরিশোধ'}).click();
  const menu=page.getByRole('menu',{name:'পরিশোধের ধরন'});
  await menu.getByRole('menuitem',{name:'ভ্রমণ কর'}).click();
  const travel=page.getByRole('dialog',{name:'ভ্রমণ কর'});

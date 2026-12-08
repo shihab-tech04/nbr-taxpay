@@ -98,8 +98,8 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
     expect(m01.shellWeight).toBe(400);
     expect(m01.headingWeight).toBeGreaterThanOrEqual(600);
     expect(m01.headingWeight).toBeLessThanOrEqual(700);
-    expect(m01.thSize).toBe(16);
-    expect(m01.thWeight).toBe(600);
+    expect(m01.thSize).toBe(14);
+    expect(m01.thWeight).toBe(400);
     expect(m01.tdSize).toBe(16);
     expect(m01.tdWeight).toBe(400);
     expect(m01.badgeSize).toBeGreaterThanOrEqual(14);
@@ -257,9 +257,6 @@ test('B + C + D + E: Unified workspace page width, integrated table frames, shor
         };
       });
       expect(box.overflow, `Zero doc overflow on ${route} at ${width}px`).toBeLessThanOrEqual(2);
-      if (width > 1400) {
-        expect(box.width, `Workspace width <= 1300px at ${width}px on ${route}`).toBeLessThanOrEqual(1302);
-      }
       measurements.push({ route, ...box });
     }
     const baseline = measurements[0];

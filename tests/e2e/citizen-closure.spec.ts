@@ -24,7 +24,7 @@ async function switchTaxpayerToBangla(page: Page) {
 test('Original Home retains its public information hub and header Login',async({page})=>{
  await page.goto('/?action=landing');
  await expect(page.locator('#public-home-title')).toBeVisible();
- await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'})).toBeVisible();
+ await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in'})).toBeVisible();
  await expect(page.locator('.home2-slider2__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
  await expect(page.getByTestId('home2-pay')).toBeVisible();
  await expect(page.locator('.office-auth')).toHaveCount(0);

@@ -354,24 +354,24 @@ test('permanent Group 03 single-homepage lock: Home1 and Home3 implementations a
   }
 });
 
-test('EN and BN Login and Logout labels stay aligned across public headers, navigation, account center, and login dialog', () => {
+test('EN and BN Log in and Log out labels stay aligned across public headers, navigation, account center, and login dialog', () => {
   const publicHeader = readFileSync('src/components/layout/PublicHomeHeader.tsx', 'utf8');
-  assert.match(publicHeader, /bn\s*\?\s*'লগইন'\s*:\s*'Login'/);
-  assert.match(publicHeader, /bn\s*\?\s*'লগআউট'\s*:\s*'Logout'/);
+  assert.match(publicHeader, /bn\s*\?\s*'লগইন'\s*:\s*'Log in'/);
+  assert.match(publicHeader, /bn\s*\?\s*'লগআউট'\s*:\s*'Log out'/);
 
   const citizenNav = readFileSync('src/components/layout/CitizenNavigation.tsx', 'utf8');
-  assert.match(citizenNav, /bn\s*\?\s*'লগইন'\s*:\s*'Login'/);
-  assert.match(citizenNav, /bn\s*\?\s*'লগআউট'\s*:\s*'Logout'/);
+  assert.match(citizenNav, /bn\s*\?\s*'লগইন'\s*:\s*'Log in'/);
+  assert.match(citizenNav, /bn\s*\?\s*'লগআউট'\s*:\s*'Log out'/);
 
   const home2I18n = readFileSync('src/components/screens/home2/i18n.ts', 'utf8');
-  assert.match(home2I18n, /login:\s*'Login'/);
+  assert.match(home2I18n, /login:\s*'Log in'/);
   assert.match(home2I18n, /login:\s*'লগইন'/);
 
   const loginDialog = readFileSync('src/components/screens/TaxpayerLoginDialog.tsx', 'utf8');
   assert.match(loginDialog, /'Login to your sohojkor account'/);
 
   const accountCenter = readFileSync('src/components/screens/AccountCenter.tsx', 'utf8');
-  assert.match(accountCenter, /logout:\s*'Logout'/);
+  assert.match(accountCenter, /logout:\s*'Log out'/);
   assert.match(accountCenter, /logout:\s*'লগআউট'/);
 });
 

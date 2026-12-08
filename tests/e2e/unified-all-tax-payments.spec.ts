@@ -37,7 +37,7 @@ test('v5 frozen Step 1: exactly twelve blocks, entity alongside name and selecte
   await expect(search).toHaveCSS('background-color','rgb(255, 255, 255)');
   await search.click();
   const result=modal.getByTestId('unified-taxpayer-search-result');
-  await expect(result.locator('.unified-v5-profile-name')).toContainText('User 2');
+  await expect(result.locator('.unified-v5-profile-name')).toContainText('Us** 2');
   await expect(result.locator('.unified-v5-profile-name')).toContainText('Individual');
   await expect(result.getByText('Income tax type')).toHaveCount(0);
   await expect(result.getByText('Taxpayer type')).toHaveCount(0);
@@ -48,7 +48,7 @@ test('v5 frozen Step 1: exactly twelve blocks, entity alongside name and selecte
   await add.click();
   await expect(modal.getByRole('button',{name:'Continue to Payment Head'})).toBeEnabled();
   await expect(modal.getByTestId('unified-taxpayer-count')).toHaveText('1');
-  await expect(modal.getByTestId('unified-taxpayer-workspace')).toContainText('User 2');
+  await expect(modal.getByTestId('unified-taxpayer-workspace')).toContainText('Us** 2');
 });
 
 test('v5 Return checkbox composes with other taxpayer/head and written final total', async ({page}) => {

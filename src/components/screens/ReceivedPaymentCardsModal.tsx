@@ -14,6 +14,7 @@ import {assertReceivedPaymentSampleCertificateScope,type ReceivedPaymentSampleCe
 import {receivedPaymentNoticePresentation} from '../../services/receivedPaymentNoticePresentation';
 import {V11_PAYMENT_OPTIONS} from '../../data/v11PaymentOptions';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 type Props={
   language:'en'|'bn';
@@ -134,7 +135,7 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,on
           {card.assessmentYears.length>0&&<div className="sm:flex sm:items-baseline sm:gap-1.5"><dt className="text-taxpay-muted">{tr('Assessment year','করবর্ষ')}</dt><dd>{card.assessmentYears.join(', ')}</dd></div>}
         </dl>
         <div className="flex flex-wrap justify-between gap-2 text-sm text-taxpay-muted">
-          <time dateTime={card.createdAt}>{new Date(card.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'})}</time>
+          <time dateTime={card.createdAt}>{formatUiDateTime(card.createdAt,language,{timeZone:'Asia/Dhaka'})}</time>
           {!card.completed&&<span>{tr('Recorded — settlement not confirmed','নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়')}</span>}
           <span data-testid="received-payment-card-item-count">{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(card.rows.length)}{bn?'টি কর আইটেম':card.rows.length===1?' tax item':' tax items'}</span>
         </div>

@@ -272,7 +272,7 @@ test('beneficiary suggestions match Other Tax and Search reveals the same taxpay
   const details=dialog.getByTestId('searched-taxpayer-card');
   await expect(details).toBeVisible();
   await expect(details).toContainText('Taxpayer name');
-  await expect(details).toContainText('User 10');
+  await expect(details).toContainText('Us***10');
   await expect(details).toContainText('000*********');
   await expect(lookup.locator('#beneficiary-name')).toHaveAttribute('readonly','');
   await expect(lookup.locator('.tin-lookup__name')).toBeHidden();
@@ -289,7 +289,7 @@ test('beneficiary suggestions match Other Tax and Search reveals the same taxpay
   await expect(dialog.getByRole('listbox',{name:'Sample TIN suggestions — not NBR verified'})).toHaveCount(0);
   await nextLookup.locator('#beneficiary-tin').fill('111111111111');
   await nextLookup.getByRole('button',{name:'Search',exact:true}).click();
-  await expect(dialog.getByTestId('searched-taxpayer-card')).toContainText('User 1');
+  await expect(dialog.getByTestId('searched-taxpayer-card')).toContainText('Us** 1');
   await nextLookup.getByRole('button',{name:'Clear TIN search'}).click();
   await expect(dialog.getByTestId('searched-taxpayer-card')).toHaveCount(0);
   await expect(nextLookup.locator('#beneficiary-name')).toHaveValue('');

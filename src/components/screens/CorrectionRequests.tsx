@@ -18,6 +18,7 @@ import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {formatUiDateTime} from '../../utils/timeFormat';
 import type {ChallanReceipt,CorrectionRequest} from '../../types/tax';
 import {listPreviewCorrections,submitPreviewCorrection,previewCorrectionStatus,type AppliedPreviewCorrection,type PreviewCorrectionRecord} from '../../services/previewCorrections';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -514,7 +515,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
             testId="preview-correction-table" mobileTestId="preview-correction-cards" onViewRow={c=>setViewedCase({owner:recordOwner,id:c.id})}
             cells={{
               head:c=>{return <TransactionSummaryCell language={language} values={[c.currentHeadCode||tr('Correction request','সংশোধনের আবেদন')]} secondary={c.ticketNo} reference={c.challanNo}/>;},
-              date:c=><div className="space-y-1"><time dateTime={c.requestDate}>{c.requestDate&&Number.isFinite(Date.parse(c.requestDate))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(c.requestDate)):tr('Not recorded','তথ্য নেই')}</time><p className="text-sm text-taxpay-muted">{c.currentAssessmentYear}</p></div>,
+              date:c=><div className="space-y-1"><time dateTime={c.requestDate}>{formatUiDateTime(c.requestDate,language,{fallback:tr('Not recorded','তথ্য নেই')})}</time><p className="text-sm text-taxpay-muted">{c.currentAssessmentYear}</p></div>,
               by:c=>{const receipt=caseReceipt(c);return <TransactionPartyCell language={language} parties={receipt?.payerName?[{name:receipt.payerName,tin:receipt.payerTin}]:[]}/>;},
               for:c=>{const receipt=caseReceipt(c);const allocation=receipt?.allocationItems?.find(a=>c.targetAllocationId&&a.allocationId===c.targetAllocationId)??(receipt?.allocationItems?.length===1?receipt.allocationItems[0]:undefined);return <TransactionPartyCell language={language} parties={allocation?[{name:allocation.taxpayerName,tin:allocation.taxpayerTin}]:receipt?.taxpayerName&&!receipt.allocationItems?.length?[{name:receipt.taxpayerName,tin:receipt.taxpayerTin}]:[]}/>;},
               status:c=><span className={tableStatusBadgeClass(c.reviewState??c.workflowStage)}>{caseStatusLabel(c)}</span>,
