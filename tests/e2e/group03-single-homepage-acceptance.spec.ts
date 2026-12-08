@@ -263,7 +263,7 @@ test('G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns t
   await expect(home2).toBeVisible();
 
   // 6. Login modal, verify modal, and Pay Income Tax journey remain intact
-  await home2.getByRole('banner').getByRole('button', { name: 'Login' }).click();
+  await home2.getByRole('banner').getByRole('button', { name: 'Log in' }).click();
   await expect(page).toHaveURL(/action=taxpayer_login/);
   await page.getByRole('dialog').getByRole('button', { name: /Close/i }).first().click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
@@ -299,15 +299,15 @@ test('G03-03 & G03-05: signed-in desktop & mobile brand navigation, private rece
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   const home2 = page.getByTestId('home2-root');
   await expect(home2.getByRole('banner').getByRole('button', { name: 'Dashboard' })).toBeVisible();
-  await expect(home2.getByRole('banner').getByRole('button', { name: 'Login' })).toHaveCount(0);
+  await expect(home2.getByRole('banner').getByRole('button', { name: 'Log in' })).toHaveCount(0);
   await home2.getByRole('banner').getByRole('button', { name: 'Dashboard' }).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
 
   // Desktop Logout returns to canonical Home2 signed out
-  await page.getByRole('complementary', { name: 'Taxpayer desktop navigation' }).getByRole('button', { name: 'Logout' }).click();
+  await page.getByRole('complementary', { name: 'Taxpayer desktop navigation' }).getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  await expect(home2.getByRole('banner').getByRole('button', { name: 'Login' })).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button', { name: 'Log in' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 
   // Mobile signed-in lifecycle (375x812): logo -> Home2 keeping session -> Dashboard -> mobile menu Logout -> Home2 signed out
@@ -319,9 +319,9 @@ test('G03-03 & G03-05: signed-in desktop & mobile brand navigation, private rece
   await home2.getByRole('banner').getByRole('button', { name: 'Dashboard' }).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Logout' }).click();
+  await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  await expect(home2.getByRole('banner').getByRole('button', { name: 'Login' })).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button', { name: 'Log in' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 });
 

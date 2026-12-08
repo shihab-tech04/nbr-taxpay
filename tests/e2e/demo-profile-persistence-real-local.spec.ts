@@ -16,6 +16,12 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
   if(api.protocol!=='http:'||!['localhost','127.0.0.1','[::1]'].includes(api.hostname))
     throw new Error('Refusing a hosted demo-profile persistence test.');
   const viewport=info.project.name.startsWith('mobile')?{width:375,height:812}:{width:1280,height:800};
+  const activityRow=(page:Page,reference:string)=>{
+    const rows=viewport.width===375
+      ?page.getByTestId('signed-in-payment-activity-cards').locator(':scope > li')
+      :page.getByTestId('signed-in-payment-activity-table').locator('tbody > tr');
+    return rows.filter({hasText:reference});
+  };
   // Keep the same fictional account pair for both viewport projects. The CI
   // command runs projects sequentially so the persisted selected-list setting
   // cannot race between desktop and mobile journeys.
@@ -80,7 +86,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
   const signOut=async(page:Page)=>{
     const rail=page.locator('.taxpayer-reference-rail-bottom');
     if(await rail.isVisible()){
-      await rail.getByRole('button',{name:/Logout|লগআউট/}).click();
+      await rail.getByRole('button',{name:/^(?:Log out|লগআউট)$/}).click();
     }else{
       const dialog=await openMobileAccountMenu(page);
       await dialog.locator('.citizen-dialog-signout').click();
@@ -186,6 +192,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     expect(profileReads[3].body.data.id).toBe(payment.body.requestId);
     await first.goto('/?action=history');
     await expect(first.getByTestId('signed-in-payment-activity')).toContainText(paymentReference);
+    await expect(activityRow(first,paymentReference).getByText('৳123.45',{exact:true})).toBeVisible();
 
     // Exercise the actual correction button, API and SQL-backed register
     // against the disposable saved payment, including no-op rejection.
@@ -234,7 +241,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     await expect(second.getByTestId('beneficiary-records')).toContainText(personName);
     await second.goto('/?action=history');
     await expect(second.getByTestId('signed-in-payment-activity')).toContainText(paymentReference);
-    await expect(second.getByTestId('signed-in-payment-activity')).toContainText('123.45');
+    await expect(activityRow(second,paymentReference).getByText('৳১২৩.৪৫',{exact:true})).toBeVisible();
     await second.reload();
     await expect(second.getByTestId('signed-in-payment-activity')).toContainText(paymentReference);
     await second.goto('/?action=corrections');

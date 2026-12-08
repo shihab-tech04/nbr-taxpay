@@ -94,16 +94,20 @@ async function openSignedInUnifiedOtherTax(
   await expect(login).toHaveCount(0);
 
   await page.goto(`/?action=taxpayer_home&lang=${language}`);
-  const pay = page.getByRole('button', { name: bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type' });
-  const viewport = page.viewportSize();
-  if (viewport && viewport.width > 900 && !(await pay.isVisible())) {
-    await page.setViewportSize({ width: 900, height: viewport.height });
-  }
+  // Use the current visible desktop rail or mobile dock. Their Bengali
+  // menu names differ, so scope the menu to the actual trigger's surface.
+  const rail = page.locator('.taxpayer-reference-rail');
+  const desktop = (page.viewportSize()?.width ?? 1280) > 900;
+  const pay = desktop
+    ? rail.getByRole('button',{name:bn?'কর পরিশোধের মেনু':'Pay tax menu',exact:true})
+    : page.locator('[data-mobile-dock-pay="true"]');
+  await expect(pay).toBeVisible();
   await pay.click();
-  await page.getByRole('menu', { name: bn ? 'পরিশোধের ধরন' : 'Payment options' })
-    .getByRole('menuitem', { name: bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax', exact: true })
-    .click();
-  if (viewport) await page.setViewportSize(viewport);
+  const menu = desktop
+    ? rail.getByRole('menu',{name:bn?'কর পরিশোধের বিকল্প':'Payment options',exact:true})
+    : page.getByRole('menu',{name:bn?'পরিশোধের ধরন':'Payment options',exact:true});
+  await expect(menu).toBeVisible();
+  await menu.getByRole('menuitem',{name:bn?'আয়কর পরিশোধ করুন':'Pay Income Tax',exact:true}).click();
   const dialog = page.getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' });
   await dialog.getByRole('button', { name: bn ? 'নতুন কর পরিশোধ শুরু করুন' : 'Start new Tax payment' }).click();
   await dialog.getByTestId('unified-account-own').getByRole('checkbox').check();

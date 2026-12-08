@@ -96,11 +96,11 @@ test('legacy URL offers account access without fabricated sign-out',async({page}
  await page.getByRole('button',{name:'Open menu'}).click();
  const dialog=page.getByRole('dialog',{name:'Services & menu'});
  await expect(dialog.getByRole('button',{name:'Exit demonstration account'})).toHaveCount(0);
- await dialog.getByRole('button',{name:'Login'}).click();
+ await dialog.getByRole('button',{name:'Log in'}).click();
  await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
  await expect(page).not.toHaveURL(/demoUser=/);
  await page.goto('/?action=landing');
- await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'}))
+ await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in'}))
    .toBeVisible();
 });
 
@@ -133,7 +133,7 @@ test('User 1 login keeps the bento Overview and financial sources after refresh'
 });
 
 
-test('signed-in menu uses the approved Logout wording in English and Bengali',async({page},info)=>{
+test('signed-in menu uses the approved Log out wording in English and Bengali',async({page},info)=>{
  test.skip(info.project.name!=='mobile-320','One compact mobile run verifies the shared bilingual account menu');
  const authorizationActors=new Set<string>();
  await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',async route=>{
@@ -153,7 +153,7 @@ test('signed-in menu uses the approved Logout wording in English and Bengali',as
  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user1');
  await page.locator('.citizen-header').getByRole('button',{name:'Open menu'}).click();
  const menu=page.getByRole('dialog',{name:'Services & menu'});
- await expect(menu.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
+ await expect(menu.getByRole('button',{name:'Log out',exact:true})).toBeVisible();
  await expect(menu.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
  await menu.getByRole('button',{name:'বাংলা'}).click();
  const bnMenu=page.getByRole('dialog',{name:'সেবা ও মেনু'});

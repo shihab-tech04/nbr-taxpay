@@ -459,11 +459,11 @@ for(const entry of ['row','profile','bulk'] as const){
     const workspace=dialog.getByTestId('unified-taxpayer-workspace');
     await expect(workspace).toBeVisible();
     await expect(workspace.getByTestId('unified-taxpayer-count')).toHaveText(entry==='bulk'?'2':'1');
-    await expect(workspace.locator('.unified-taxpayer-workspace__person').filter({hasText:'User2'})).toHaveCount(1);
+    await expect(workspace.locator('.unified-taxpayer-workspace__person').filter({hasText:'Us*r2'})).toHaveCount(1);
     await expect(workspace.getByTestId('unified-account-own').getByRole('checkbox')).not.toBeChecked();
     await expect(workspace.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select User2'})).toBeChecked();
     if(entry==='bulk'){
-      await expect(workspace.locator('.unified-taxpayer-workspace__person').filter({hasText:'Shihab'})).toHaveCount(1);
+      await expect(workspace.locator('.unified-taxpayer-workspace__person').filter({hasText:'Sh**ab'})).toHaveCount(1);
       await expect(workspace.getByTestId('saved-beneficiary-picker').getByRole('checkbox',{name:'Select Shihab'})).toBeChecked();
     }else{
       await expect(dialog.getByRole('button',{name:'Continue to payment head'})).toBeEnabled();

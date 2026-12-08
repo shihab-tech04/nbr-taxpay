@@ -78,13 +78,27 @@ test('WS03 verified law tooltip hover, keyboard and touch does not resize row',a
   // Playwright waits for a stable hit target, but the pre-hover geometry must
   // also be measured after the shared modal entrance animation has settled.
   await button.scrollIntoViewIfNeeded();
+  await detail.evaluate(async element=>{
+    // Entrance transforms can keep changing by fractions of a pixel after the
+    // hit target becomes actionable. Wait for finite ancestor animations.
+    const animations: Animation[]=[];
+    for(let node: Element|null=element;node;node=node.parentElement){
+      animations.push(...node.getAnimations().filter(animation=>{
+        const end=animation.effect?.getComputedTiming().endTime;
+        return end!==undefined&&Number.isFinite(end)&&animation.playState==='running';
+      }));
+    }
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>undefined)));
+  });
   let previous=await detail.boundingBox();
+  let consecutive=0;
   await expect.poll(async()=>{
     const current=await detail.boundingBox();
-    const stable=Boolean(current&&previous&&['x','y','width','height'].every(key=>Math.abs(current[key as keyof typeof current]-previous![key as keyof typeof previous])<0.05));
+    const stable=Boolean(current&&previous&&['x','y','width','height'].every(key=>current[key as keyof typeof current]===previous![key as keyof typeof previous]));
     previous=current;
-    return stable;
-  },{intervals:[100,150,250]}).toBe(true);
+    consecutive=stable?consecutive+1:0;
+    return consecutive;
+  },{intervals:[100,150,250]}).toBeGreaterThanOrEqual(3);
   const before=await detail.boundingBox();
   await button.hover();
   await expect(page.getByRole('tooltip')).toBeVisible();

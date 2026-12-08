@@ -11,7 +11,7 @@ test('public hero opens receipt lookup and its Travel Tax banner starts the jour
  page.on('request',r=>{if(new URL(r.url()).hostname.endsWith('.supabase.co'))hosted.push(r.url());});
  await page.goto('/?action=landing');
  const header=page.getByTestId('home2-root').getByRole('banner');
- await expect(header.getByRole('button',{name:'Login'})).toBeVisible();
+ await expect(header.getByRole('button',{name:'Log in'})).toBeVisible();
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
  const homeSearch=page.getByTestId('home2-reference');
  await expect(homeSearch).toBeVisible();

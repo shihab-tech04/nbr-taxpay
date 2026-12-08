@@ -266,7 +266,7 @@ export function CitizenNavigation() {
     return <button key={item.route+':'+(item.category??'')} type="button"
       onClick={() => go(item.route, item.category ? {category:item.category} : {})}
       aria-current={isDrawerRouteActive(item, currentRoute, routeParams, isTaxpayer) ? 'page' : undefined}
-      className={item.route === 'account_settings' ? 'citizen-dialog__link citizen-dialog__desktop-only' : 'citizen-dialog__link'}>
+      className="citizen-dialog__link">
       <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
       <span>{label(item)}</span>
     </button>;
@@ -446,7 +446,7 @@ export function CitizenNavigation() {
                       </button>
                     </div>
                   </div>}
-                  {isTaxpayer ? <div className="citizen-dialog__desktop-only">
+                  {isTaxpayer ? <div>
                     <p className="citizen-dialog__section-label">{bn ? 'সেবা' : 'Services'}</p>
                     <div className="citizen-dialog__links">{serviceLinks.map(menuAction)}</div>
                   </div> : <>

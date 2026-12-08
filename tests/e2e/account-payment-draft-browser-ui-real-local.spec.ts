@@ -406,8 +406,18 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
     await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
 
-    // Opening Pay Tax from the sidebar must also keep both the sidebar and
-    // saved draft cards unchanged, including the background mobile Pay action.
+    // Preserve the sidebar and saved draft cards. The approved five-slot
+    // mobile dock replaces the retired floating Pay button and is suppressed
+    // during a payment modal; it must recover after closing the modal.
+    const mobilePay = page.locator('[data-mobile-dock-pay="true"]');
+    const activePayment = page.getByRole('dialog', {name:'Pay Tax'});
+    const checkRecoveredDock = async () => {
+      await expect(activePayment).toHaveCount(0);
+      await page.evaluate(() => window.scrollTo(0,0));
+      await expect(mobilePay).toBeVisible();
+      await expect(mobilePay).toBeEnabled();
+      await expect(page.getByRole('navigation',{name:'Mobile primary navigation'}).locator('.citizen-bottom-nav__item')).toHaveCount(5);
+    };
     if (page.viewportSize()!.width > 900) {
       await desktopPay.click();
       await page.locator('.taxpayer-reference-rail').getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
@@ -416,21 +426,22 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
       await expect(desktopPay).toBeVisible();
       await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
       await page.setViewportSize({ width: 375, height: 812 });
-      await expect(page.locator('.citizen-pay')).toBeVisible();
+      await expect(mobilePay).toHaveCount(0);
       await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
       await page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Close payment services' }).click();
+      await checkRecoveredDock();
     } else {
-      const mobilePay = page.locator('.citizen-pay');
-      await expect(mobilePay).toBeVisible();
+      await checkRecoveredDock();
       await mobilePay.click();
       await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
       await expect(page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Continue from draft' })).toBeVisible();
-      await expect(mobilePay).toBeVisible();
+      await expect(mobilePay).toHaveCount(0);
       await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
       await page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Close payment services' }).click();
+      await checkRecoveredDock();
     }
     const matching = workspace.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="' + id + '"]:visible');
     await expect(matching).toBeVisible();

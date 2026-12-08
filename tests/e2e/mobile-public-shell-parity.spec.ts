@@ -377,5 +377,5 @@ test('signed-in mobile continues to use its existing private shell after login',
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await expect(page.locator('.citizen-header')).toBeVisible();
   await expect(page.locator('.taxpay-public-mobile-navigation')).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'Pay — select payment type'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Pay tax'})).toBeVisible();
 });

@@ -24,9 +24,14 @@ test('parallel Walk-in accepts approved 13-digit demo payer and recovers from SQ
   const payer=dialog.getByTestId('walkin-payer-tin');
   await payer.locator('#guest-payer-tin').fill('1111111111111');
   await payer.getByRole('button',{name:'Search payer TIN'}).click();
-  await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Md. Arif Rahman');
+  const result=dialog.getByTestId('unified-v5-payer-result');
+  await expect(result).toContainText('Md***********an');
+  await expect(result).toContainText('111**********');
+  await expect(result).not.toContainText('Md. Arif Rahman');
+  await expect(result).not.toContainText('1111111111111');
   await payer.getByRole('button',{name:'Confirm payer'}).click();
   await expect(dialog.locator('#guest-payer-name')).toHaveValue('Md. Arif Rahman');
+  await expect(dialog.locator('#guest-payer-name')).toHaveAttribute('readonly','');
   await dialog.locator('#guest-phone').fill('01712345678');
 
   let paymentPosts=0;

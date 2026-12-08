@@ -47,7 +47,7 @@ try{
       url.searchParams.set('action','home-2');
       url.searchParams.set('lang',sample.lang);
       await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:45000});
-      const hero=page.getByTestId('home2-desktop-hero');
+      const hero=page.getByTestId('home2-root');
       await hero.getByRole('button',{name:bn?'অন্যান্য কর':'Other Tax'}).click();
       const access=page.locator('.taxpay-modal[data-public-service="login"]');
       await expect(access).toBeVisible({timeout:20000});
@@ -60,6 +60,7 @@ try{
       await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute(
         'aria-label',bn?'পেমেন্টের অগ্রগতি':'Payment progress');
       const modalBox=await gift.boundingBox();
+      if(!mobile&&modalBox&&Math.abs(modalBox.width-760)>2)throw new Error('Step 1 must use the 760px payment modal');
       if(!modalBox)throw new Error('Gift Tax production dialog has no bounds');
       if(mobile&&Math.abs(modalBox.width-sample.width)>2) {
         throw new Error('Mobile Gift Tax modal does not fill viewport: '+JSON.stringify(modalBox));
@@ -76,7 +77,8 @@ try{
       await donor.getByRole('button',{name:bn?'খুঁজুন: দাতার তথ্য':'Search donor information'}).click();
       await expect(gift.getByTestId('gift-donor-result')).toBeVisible();
       await donor.getByRole('button',{name:bn?'দাতা যোগ করুন':'Add donor'}).click();
-      await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('1');
+      await expect(gift.getByTestId('gift-tax-identity-rail')).toHaveCount(0);
+      await expect(gift.getByTestId('gift-tax-selected-count')).toHaveCount(0);
       await donee.locator('#gift-donee-tin').fill('222222222222');
       await donee.getByRole('button',{name:bn?'খুঁজুন: গ্রহীতার তথ্য':'Search donee information'}).click();
       await expect(gift.getByTestId('gift-donee-result')).toBeVisible();
@@ -92,14 +94,15 @@ try{
       }
       await page.getByRole('option',{name:bn?'বাবা':'Father'}).click();
       await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add donee'}).click();
-      await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('2');
-      await expect(gift.getByTestId('gift-rail-donor')).toBeVisible();
-      await expect(gift.getByTestId('gift-rail-donee')).toContainText(bn?'বাবা':'Father');
+      await expect(gift.getByTestId('gift-tax-identity-rail')).toHaveCount(0);
+      await expect(gift.getByTestId('gift-tax-selected-count')).toHaveCount(0);
+      await expect(donee.getByTestId('gift-committed-relationship')).toContainText(bn?'বাবা':'Father');
+      await expect(donee.getByTestId('gift-committed-exemption')).toContainText(bn?'দাবি করা হয়নি':'Not claimed');
       await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
       await expect(donee.getByTestId('gift-confirmed-donee')).toBeVisible();
       for(const [party,tin] of [['donor','111*********'],['donee','222*********']]){
         await expect(gift.getByTestId('gift-confirmed-name-'+party)).toHaveText(bn?'ই*** *':'U*** *');
-        await expect(gift.getByTestId('gift-masked-name-'+party)).toHaveText(bn?'ই*** *':'U*** *');
+        await expect(gift.getByTestId('gift-confirmed-name-'+party)).toHaveCount(1);
         await expect(gift.getByTestId('gift-confirmed-'+party)).toContainText(tin);
       }
       await expect(gift.locator('.taxpay-modal__title')).toHaveText(bn?'দানকর':'Gift tax');
@@ -127,7 +130,7 @@ try{
       if(sample.name==='desktop-en'){
         await donor.getByRole('button',{name:'Change'}).click();
         await donor.locator('#gift-donor-tin').fill('333333333333');
-        await expect(gift.getByTestId('gift-tax-selected-count')).toHaveText('2');
+        await expect(donee).toHaveCount(0);
         await donor.getByRole('button',{name:'Cancel editing'}).click();
         await expect(donor.getByTestId('gift-confirmed-donor')).toBeVisible();
       }
@@ -140,8 +143,11 @@ try{
       await gift.getByRole('button',{name:bn?'সরান: গ্রহীতা':'Remove Donee',exact:true}).click();
       await expect(nextDetails).toBeDisabled();
       await gift.getByTestId('gift-tax-undo').click();
-      await nextDetails.click();
-      const controls=gift.getByTestId('gift-tax-role-exemption');
+      const editDonee=()=>donee.getByRole('button',{name:bn?'পরিবর্তন করুন':'Change'}).click();
+      const saveDonee=()=>donee.getByRole('button',{name:bn?'পরিবর্তন সংরক্ষণ করুন':'Save changes'}).click();
+      const backToIdentity=()=>gift.getByRole('button',{name:bn?'আগের দানকর স্ক্রিনে ফিরুন':'Back to previous Gift Tax screen'}).click();
+      await editDonee();
+      const controls=donee.getByTestId('gift-tax-role-exemption');
       const claim=controls.getByTestId('gift-tax-claim-exemption');
       await expect(controls.getByRole('radio')).toHaveCount(0);
       await expect(controls.locator('#gift-tax-exemption-conditions')).toHaveCount(0);
@@ -158,11 +164,29 @@ try{
       await page.keyboard.press('Escape');
       await expect(tip).toHaveCount(0);
       await claim.check();
-      await expect(gift.getByTestId('gift-claim-summary')).toHaveText(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only');
+      await saveDonee();
+      await expect(donee.getByTestId('gift-committed-exemption')).toContainText(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only');
       await gift.screenshot({path:'test-results/live-gift-tax-claim-'+sample.name+'.png',animations:'disabled'});
-      await claim.uncheck();
+      await donee.getByTestId('gift-withdraw-exemption').click();
+      await expect(donee.getByTestId('gift-committed-exemption')).toContainText(bn?'দাবি করা হয়নি':'Not claimed');
+      await nextDetails.click();
+      await expect(gift.getByTestId('gift-tax-claim-exemption')).toHaveCount(0);
+      const commitExemption=async requested=>{
+        await backToIdentity();
+        if(requested){await editDonee();await claim.check();await saveDonee();}
+        else await donee.getByTestId('gift-withdraw-exemption').click();
+        await expect(donee.getByTestId('gift-committed-exemption')).toContainText(requested?(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only'):(bn?'দাবি করা হয়নি':'Not claimed'));
+        await nextDetails.click();
+        await expect(gift.getByTestId('gift-tax-claim-exemption')).toHaveCount(0);
+      };
       const details=gift.getByTestId('gift-tax-details-form');
       await expect(details).toBeVisible();
+      if(!mobile){
+        const wide=await gift.boundingBox();
+        if(!wide||Math.abs(wide.width-1160)>2)throw new Error('Step 2 must use the 1160px payment modal');
+        const columns=await details.locator('.payment-form-layout').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat));
+        if(columns.length!==2||Math.abs(columns[0]/(columns[0]+columns[1])-.6)>.015)throw new Error('Step 2 must retain the approved 60:40 columns');
+      }
       const slab=gift.getByTestId('gift-tax-slab-breakdown');
       const slabToggle=slab.locator('summary');
       const firstSlab=slab.getByTestId('gift-slab-rate-5');
@@ -345,11 +369,10 @@ try{
       // R02: verify the legally qualified sample scenario and reversible calculation.
       await gift.getByRole('button',{name:bn?'দানের তথ্য সম্পাদনা':'Edit gift information'}).click();
       const exemption=gift.getByTestId('gift-exemption-summary');
-      const confirm=claim;
       const estimate=gift.getByTestId('gift-tax-estimate');
-      await expect(claim).not.toBeChecked();
+      await expect(gift.getByTestId('gift-claim-summary')).toHaveText(bn?'দাবি করা হয়নি':'Not claimed');
       await expect(estimate).toContainText(bn?'২,৭২,০০০':'2,72,000');
-      await confirm.check();
+      await commitExemption(true);
       await expect(exemption).toContainText(bn?'০%':'0%');
       await expect(estimate).toHaveText(bn?'৳ ০.০০':'৳ 0.00');
       await slabToggle.click();
@@ -357,12 +380,11 @@ try{
       await expect(summary.getByTestId('gift-summary-exempt')).toHaveText(money(2500000));
       await expect(summary.getByTestId('gift-summary-taxable')).toHaveText(money(0));
       await expect(total).toHaveText(money(0));
-      await confirm.uncheck();
+      await commitExemption(false);
       await expect(estimate).toContainText(bn?'২,৭২,০০০':'2,72,000');
       await expect(total).toHaveText(money(272000));
-      await slabToggle.click();
       await expect(firstSlab).toBeHidden();
-      await confirm.check();
+      await commitExemption(true);
       await gift.getByRole('button',{name:bn?'চূড়ান্ত পর্যালোচনায় এগিয়ে যান':'Continue to final preview'}).click();
       await expect(gift.getByTestId('gift-exemption-preview')).toContainText(bn?'০%':'0%');
       await expect(gift.getByTestId('gift-claim-preview')).toHaveText(bn?'শুধু নমুনার জন্য নিশ্চিত':'Confirmed for sample only');
@@ -426,28 +448,29 @@ try{
       watchWrites=false;
       if(financialWrites.length)throw new Error('Zero-tax sample review initiated financial writes');
       await gift.getByRole('button',{name:bn?'দাতা / গ্রহীতা':'Donor / Donee',exact:true}).click();
-      await donee.getByRole('button',{name:bn?'পরিবর্তন করুন':'Change'}).click();
-      await donee.getByRole('button',{name:bn?'খুঁজুন: গ্রহীতার তথ্য':'Search donee information'}).click();
-      await donee.locator('#gift-donee-relationship').click();
+      await editDonee();
+      await expect(claim).toBeChecked();
+      await classification.click();
       await page.getByRole('option',{name:bn?'ভাইবোন':'Siblings',exact:true}).click();
-      await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add donee'}).click();
+      await expect(claim).not.toBeChecked();
+      await saveDonee();
       await nextDetails.click();
       await expect(exemption).toContainText(bn?'আপন ভাই বা বোন':'Full brother or sister declaration required');
       await expect(estimate).toContainText(bn?'২,৭২,০০০':'2,72,000');
-      await confirm.check();
+      await commitExemption(true);
       await expect(exemption).toContainText(bn?'০%':'0%');
-      await gift.getByRole('button',{name:bn?'আগের দানকর স্ক্রিনে ফিরুন':'Back to previous Gift Tax screen'}).click();
-      await donee.getByRole('button',{name:bn?'পরিবর্তন করুন':'Change'}).click();
-      await donee.getByRole('button',{name:bn?'খুঁজুন: গ্রহীতার তথ্য':'Search donee information'}).click();
-      await donee.locator('#gift-donee-relationship').click();
+      await backToIdentity();
+      await editDonee();
+      await classification.click();
       await page.getByRole('option',{name:bn?'বন্ধু':'Friends',exact:true}).click();
-      await donee.getByRole('button',{name:bn?'গ্রহীতা যোগ করুন':'Add donee'}).click();
-      await nextDetails.click();
       await expect(claim).not.toBeChecked();
       await claim.check();
+      await expect(controls.getByTestId('gift-relationship-confirm-entry')).toHaveCount(0);
+      await saveDonee();
+      await nextDetails.click();
+      await expect(gift.getByTestId('gift-tax-claim-exemption')).toHaveCount(0);
       await expect(gift.getByTestId('gift-claim-summary')).toContainText(bn?'প্রযোজ্য হয়নি':'not applied');
       await expect(exemption).toContainText(bn?'অব্যাহতি প্রতিষ্ঠিত নয়':'exemption not established');
-      await expect(controls.getByTestId('gift-relationship-confirm-entry')).toHaveCount(0);
       await expect(estimate).toContainText(bn?'২,৭২,০০০':'2,72,000');
       if(await body.evaluate(element=>element.scrollWidth-element.clientWidth)>2)throw new Error('R02 details horizontal overflow');
       console.log('PASS: deployed R05 final preview, masked identities, explicit unverified jurisdiction, assessment-year boundary, reconciled rates/totals and payer/remarks retention '+sample.name);
@@ -568,8 +591,12 @@ try{
     await expect(donee).toHaveCount(0);
     await donor.locator('#gift-donor-tin').fill('333333333333');
     await donor.getByRole('button',{name:bn?'খুঁজুন: দাতার তথ্য':'Search donor information'}).click();
-    await donor.getByRole('button',{name:bn?'দাতা যোগ করুন':'Add donor'}).click();
-    if(!(await donee.getByTestId('gift-confirmed-donee').count()))await addDonee();
+    await donor.getByRole('button',{name:bn?'পরিবর্তন সংরক্ষণ করুন':'Save changes'}).click();
+    await expect(donee.getByTestId('gift-confirmed-donee')).toHaveCount(0);
+    await donee.locator('#gift-donee-relationship').click();
+    await accountPage.getByRole('option',{name:bn?'বাবা':'Father',exact:true}).click();
+    await expect(donee.getByTestId('gift-tax-claim-exemption')).not.toBeChecked();
+    await donee.getByRole('button',{name:bn?'পরিবর্তন সংরক্ষণ করুন':'Save changes'}).click();
     const facilitated=await details('facilitator');
     if(facilitated){
       await expect(facilitated.getByTestId('gift-role-preview')).toHaveText(bn?'সহায়তাকারী':'Facilitator');

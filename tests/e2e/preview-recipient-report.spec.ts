@@ -85,7 +85,7 @@ for(const language of ['en','bn'] as const){
   const rail=page.getByRole('complementary',{name:tr('Taxpayer desktop navigation','করদাতা ডেস্কটপ নেভিগেশন')});
   const desktopMenu=rail.getByRole('button',{name:tr('Pay Tax menu','কর পরিশোধের মেনু')});
   if(await desktopMenu.isVisible())await desktopMenu.click();
-  else await page.getByRole('button',{name:tr('Pay — select payment type','কর পরিশোধের ধরন নির্বাচন')}).click();
+  else await page.getByRole('button',{name:tr('Pay tax','কর পরিশোধ')}).click();
   await page.getByRole('menuitem',{name:tr('Gift tax','দানকর'),exact:true}).click();
   const gift=page.getByTestId('gift-tax-entry-form');
   await expect(gift).toBeVisible();

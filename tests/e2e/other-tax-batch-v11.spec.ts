@@ -70,7 +70,7 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     await page.goto('/?action=taxpayer_home');
     // Open the actual signed-in Pay Tax action, even when the dashboard has
     // no draft rows or its follow-up panel is showing requests.
-    const pay = page.getByRole('button',{name:'Pay — select payment type'});
+    const pay = page.getByRole('button',{name:'Pay tax'});
     const viewport=page.viewportSize();
     if (viewport && viewport.width>900 && !(await pay.isVisible())) await page.setViewportSize({width:900,height:viewport.height});
     await pay.click();
@@ -973,7 +973,7 @@ test('F-039 signed-in Other Tax combines a saved beneficiary with a confirmed on
 
   await oneTime.locator('#other-tax-one-time-tin').fill('444444444444');
   await oneTime.getByRole('button',{name:'Search one-time taxpayer'}).click();
-  await expect(oneTime.getByTestId('one-time-taxpayer-preview')).toContainText('User 4');
+  await expect(oneTime.getByTestId('one-time-taxpayer-preview')).toContainText('Us** 4');
   await oneTime.getByRole('button',{name:'Add to this payment'}).click();
   await expect(oneTime.getByTestId('confirmed-one-time-taxpayer')).toContainText('444*********');
   // T03: cancel the one-time addition and retry without changing saved payees
