@@ -79,8 +79,8 @@ test('desktop navigation consolidates duplicate Overview/Tax summary and groups 
   const account=rail.locator('.taxpayer-reference-rail-bottom');
   await expect(rail.locator('.taxpayer-reference-account')).toHaveCount(0);
   await expect(account.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
-  await expect(account.getByRole('button',{name:'Profile settings'})).toHaveCount(0);
-  await expect(account.getByRole('button')).toHaveCount(3);
+  await expect(account.getByRole('button',{name:'Profile settings',exact:true})).toBeVisible();
+  await expect(account.getByRole('button')).toHaveCount(4);
   await expect(account.getByRole('button',{name:'Account access'})).toHaveCount(0);
   await expect(account.getByRole('button',{name:'Help',exact:true})).toHaveCount(0);
   await expect(account.getByRole('button').last()).toContainText('Exit workspace');

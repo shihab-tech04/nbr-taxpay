@@ -142,7 +142,7 @@ test('both login entry points use the identical reusable login modal variant', a
 
 test('homepage Login and payment journey account login use the same modal chrome', async ({ page }) => {
   await page.goto('/?action=landing');
-  await page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'}).click();
+  await page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in'}).click();
   const standalone=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(standalone.locator('.taxpay-modal__header')).toBeVisible();
   await expect(standalone.locator('.taxpay-modal__body .taxpayer-login-dialog--embedded')).toBeVisible();

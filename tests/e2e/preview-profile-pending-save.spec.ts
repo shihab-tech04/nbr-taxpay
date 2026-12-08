@@ -64,12 +64,12 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   // The approved desktop rail must also await SQL preference confirmation.
   rejectSettingWrites=true;
   await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:/ভাষা/}).click();
-  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
+  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Log out',exact:true}).click();
   await expect(page.locator('.taxpayer-reference-rail-bottom').getByRole('alert'))
     .toContainText('Retry logging out');
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
   rejectSettingWrites=false;
-  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Logout',exact:true}).click();
+  await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:'Log out',exact:true}).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(persistedLanguage).toBe('en');

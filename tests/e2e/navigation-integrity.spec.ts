@@ -305,7 +305,8 @@ test('taxpayer mobile menu matches the compact desktop destinations and keeps ex
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   const destinations=[
     ['Overview','taxpayer_home'],['Activity','history'],['Tax ledger','ledger'],
-    ['Notifications','account_notifications'],['Profile','account_profile']
+    ['Notifications','account_notifications'],['Profile','account_profile'],
+    ['Profile settings','account_settings'],['Payment services','services'],['Tax journey','journey']
   ] as const;
   for(const [label,route] of destinations){
     await page.getByRole('button',{name:'Open menu'}).first().click();

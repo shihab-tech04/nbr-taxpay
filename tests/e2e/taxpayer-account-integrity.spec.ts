@@ -12,7 +12,10 @@ test('generic taxpayer preview shows the same payer receipts in dashboard and ac
   await expect(page.getByText('AC-2025-06-DEMO-REF-003').filter({visible:true}).first()).toBeVisible();
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   if (await rail.isVisible()) await rail.getByRole('button',{name:'Tax ledger',exact:true}).click();
-  else await page.getByRole('button',{name:'Tax ledger',exact:true}).filter({visible:true}).first().click();
+  else {
+    await page.getByRole('navigation',{name:'Mobile primary navigation'}).getByRole('button',{name:'More',exact:true}).click();
+    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Tax ledger',exact:true}).click();
+  }
   await expect(page.getByRole('heading',{name:'Tax ledger'})).toBeVisible();
   await expect(page.getByTestId('event-tax-ledger')).toBeVisible();
   await expect(page.getByTestId('event-tax-ledger')).toContainText('Not verified');

@@ -161,3 +161,13 @@ test('every signed-in payment history uses visible Convay column hierarchy, not 
  assert.match(css,/table\.taxpay-convay-signed-in-table tbody td/);
  assert.match(css,/table\.taxpay-convay-signed-in-table tbody tr:hover/);
 });
+
+
+test('legacy list styling cannot override the shared desktop mobile-card visibility boundary',()=>{
+ const css=read('src/styles/taxpay-unified-table.css');
+ for(const selector of ['.taxpay-taxpayer-reference .beneficiary-directory__table > ul','.taxpay-taxpayer-reference .taxpayer-transaction-list > ul']){
+  assert.ok(css.includes(selector+':not(.taxpay-mobile-table-cards) { display: grid; }'));
+  const declaration=css.split(selector+' {')[1]?.split('}')[0]??'';
+  assert.doesNotMatch(declaration,/display\s*:/,'responsive mobile cards must retain the shared visibility rule');
+ }
+});

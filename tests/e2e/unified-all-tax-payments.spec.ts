@@ -149,7 +149,8 @@ test('v5 withholding-role sample profiles use their explicit read-only classific
   await modal.getByTestId('unified-tin-input').fill('909000000021');
   await modal.getByRole('button', {name:'Search taxpayer TIN'}).click();
   const first = modal.getByTestId('unified-taxpayer-search-result');
-  await expect(first).toContainText('Taxpayer Account 21');
+  await expect(first).toContainText('Ta' + '*'.repeat(15) + '21');
+  await expect(first).not.toContainText('Taxpayer Account 21');
   await expect(first.locator('.unified-v5-profile-name')).toContainText('Individual');
   await expect(first).not.toContainText('Income tax type is not confirmed for this sample profile.');
   await expect(first.getByRole('button', {name:'Add taxpayer'})).toBeEnabled();
@@ -158,7 +159,8 @@ test('v5 withholding-role sample profiles use their explicit read-only classific
   await modal.getByTestId('unified-tin-input').fill('909000000028');
   await modal.getByRole('button', {name:'Search taxpayer TIN'}).click();
   const second = modal.getByTestId('unified-taxpayer-search-result');
-  await expect(second).toContainText('Taxpayer Account 28');
+  await expect(second).toContainText('Ta' + '*'.repeat(15) + '28');
+  await expect(second).not.toContainText('Taxpayer Account 28');
   await expect(second.locator('.unified-v5-profile-name')).toContainText('Company');
   await expect(second).not.toContainText('Income tax type is not confirmed for this sample profile.');
   await expect(second.getByRole('button', {name:'Add taxpayer'})).toBeEnabled();
@@ -234,7 +236,8 @@ test('Group 31: signed-in Accounts 21 and 28 show automatic read-only classifica
   await modal.getByTestId('unified-tin-input').fill('909000000028');
   await modal.getByRole('button', {name: 'Search taxpayer TIN'}).click();
   const searched28 = modal.getByTestId('unified-taxpayer-search-result');
-  await expect(searched28).toContainText('Taxpayer Account 28');
+  await expect(searched28).toContainText('Ta' + '*'.repeat(15) + '28');
+  await expect(searched28).not.toContainText('Taxpayer Account 28');
   await expect(searched28).toContainText('Company');
   await expect(searched28).not.toContainText('Individual');
 

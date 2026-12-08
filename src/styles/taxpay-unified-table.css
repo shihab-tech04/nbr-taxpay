@@ -460,8 +460,8 @@ table.taxpay-unified-table {
   font-size: 14px;
   font-weight: 400;
 }
+.taxpay-taxpayer-reference .beneficiary-directory__table > ul:not(.taxpay-mobile-table-cards) { display: grid; }
 .taxpay-taxpayer-reference .beneficiary-directory__table > ul {
-  display: grid;
   gap: 2px;
   padding: 0;
   margin: 0;
@@ -503,8 +503,8 @@ table.taxpay-unified-table {
   font-size: 14px;
   font-weight: 400;
 }
+.taxpay-taxpayer-reference .taxpayer-transaction-list > ul:not(.taxpay-mobile-table-cards) { display: grid; }
 .taxpay-taxpayer-reference .taxpayer-transaction-list > ul {
-  display: grid;
   gap: 2px;
   overflow: hidden;
   border: 1px solid var(--taxpay-table-border, #e1e6ee);
