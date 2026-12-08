@@ -663,7 +663,7 @@ test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top
       expect(mobileAudit.btnHeights[1]).toBeGreaterThanOrEqual(44);
       expect(mobileAudit.docOverflow).toBeLessThanOrEqual(2);
       if (lang === 'en') {
-        expect(mobileAudit.btnLabels[0]).toContain('Pay Income Tax');
+        expect(mobileAudit.btnLabels[0]).toContain('Pay income tax');
         expect(mobileAudit.btnLabels[1]).toContain('Other Tax');
       }
     }

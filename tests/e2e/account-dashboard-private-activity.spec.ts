@@ -650,7 +650,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   const pay=page.getByRole('button',{name:'Pay — select payment type',exact:true});
   await pay.click();
   const menu=page.getByRole('menu',{name:'Payment options'});
-  const payTax=menu.getByRole('menuitem',{name:'Pay Income Tax'});
+  const payTax=menu.getByRole('menuitem',{name:'Pay income tax'});
   const travel=menu.getByRole('menuitem',{name:'Travel tax'});
   const gift=menu.getByRole('menuitem',{name:'Gift tax'});
   await expect(menu.getByRole('menuitem')).toHaveCount(3);

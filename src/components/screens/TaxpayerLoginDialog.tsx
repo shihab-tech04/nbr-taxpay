@@ -287,7 +287,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         </p>}
         {error && <p id="taxpayer-login-error" className="taxpayer-login-error" role="alert">
           {error === 'already_signed_in'
-            ? (bn ? 'আগে বর্তমান অ্যাকাউন্ট থেকে লগআউট করুন।' : 'Logout of the current account before switching users.')
+            ? (bn ? 'আগে বর্তমান অ্যাকাউন্ট থেকে লগআউট করুন।' : 'Log out of the current account before switching users.')
             : error === 'unavailable'
               ? (bn ? 'আপনার প্রোফাইল লোড করা যায়নি। আবার চেষ্টা করুন।' : 'Could not load your saved profile. Please retry.')
               : error==='invalid_otp'

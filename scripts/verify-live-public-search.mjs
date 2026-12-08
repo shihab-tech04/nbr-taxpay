@@ -23,9 +23,9 @@ try {
     const home2 = page.getByTestId('home2-root');
     await expect(home2).toBeVisible({ timeout: 30_000 });
     const hero = page.getByRole('region', { name: 'Tax payment service banners' });
-    const pay = hero.getByRole('button', { name: 'Pay Income Tax', exact: true });
+    const pay = hero.getByRole('button', { name: 'Pay income tax', exact: true });
     await expect(pay).toBeVisible();
-    await expect(pay).toContainText('Pay Income Tax');
+    await expect(pay).toContainText('Pay income tax');
     await pay.click();
     const access = page.getByRole('dialog', { name: 'Pay Tax' });
     await expect(access).toBeVisible();

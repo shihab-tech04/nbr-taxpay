@@ -182,7 +182,7 @@ test('taxpayer mobile header and Services menu keep desktop surface and readable
     await expect(nav.getByText('Support',{exact:true})).toHaveCount(0);
     const items = nav.locator('.citizen-dialog__link:visible');
     await expect(items).toHaveCount(13);
-    await expect(nav.getByRole('button',{name:'Pay Income Tax',exact:true})).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Pay income tax',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Tax ledger',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Activity',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();

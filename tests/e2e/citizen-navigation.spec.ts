@@ -310,17 +310,24 @@ test('Phase 1 private mobile dock wraps bilingual labels and reserves its measur
  const shell=page.locator('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)');
  const header=shell.locator('.citizen-header');
  const dock=shell.locator('.citizen-bottom-nav');
+ await expect(header.getByRole('button',{name:'Open profile',exact:true})).toBeVisible();
+ await header.getByRole('button',{name:'Open profile',exact:true}).click();
+ await expect(page).toHaveURL(/action=account_profile(?:&|$)/);
+ await dock.getByRole('button',{name:'Overview',exact:true}).click();
+ await expect(page).toHaveURL(/action=taxpayer_home(?:&|$)/);
  for (const lang of ['en','bn']) {
    if (lang==='bn') {
-     await header.getByRole('button',{name:'Open menu'}).click();
-     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
-     await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
+     await header.getByRole('button',{name:'বাংলা',exact:true}).click();
+     await expect(header.getByRole('button',{name:'প্রোফাইল খুলুন',exact:true})).toBeVisible();
    }
    await expect(shell).toHaveAttribute('lang',lang);
    for (const [width,height] of [[320,720],[359,720],[360,720],[375,812],[390,844],[430,932],[600,800],[650,800],[651,800],[768,900],[900,900],[640,360]]) {
      await page.setViewportSize({width,height});
      await expect(dock).toBeVisible();
      await expect(dock.locator('button')).toHaveCount(5);
+     const headerTargets=await header.locator('button:visible').evaluateAll(buttons=>buttons.map(button=>{const box=button.getBoundingClientRect();return {width:box.width,height:box.height};}));
+     expect(headerTargets).toHaveLength(5);
+     for(const target of headerTargets){expect(target.width).toBeGreaterThanOrEqual(44);expect(target.height).toBeGreaterThanOrEqual(44);}
      await expect.poll(async()=>await shell.evaluate(el=>{
        const nav=el.querySelector('.citizen-bottom-nav') as HTMLElement;
        const main=el.querySelector('main') as HTMLElement;

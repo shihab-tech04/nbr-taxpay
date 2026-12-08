@@ -437,6 +437,41 @@
     min-height: calc(68px + env(safe-area-inset-top));
     padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
   }
+  /* Private header uses the existing language action and route handler. Public and payment headers are unchanged. */
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private {
+    grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px;
+    gap: 4px;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-header__utilities {
+    display: contents;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private :is(.citizen-language,.citizen-header__profile) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    padding: 4px;
+    font-size: 14px;
+    border: 1px solid var(--color-taxpay-border);
+    border-radius: 12px;
+    background: var(--color-taxpay-surface);
+    color: var(--color-taxpay-text);
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private :is(.citizen-language,.citizen-header__profile):hover {
+    background: var(--sobaike-surface-hover);
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-language > svg {
+    display: none;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-brand {
+    max-width: 100%;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-brand__wordmark {
+    max-width: 100%;
+    object-fit: contain;
+  }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main {
     padding: 16px 16px calc(var(--taxpay-rendered-dock-height, calc(76px + env(safe-area-inset-bottom))) + 24px);
   }

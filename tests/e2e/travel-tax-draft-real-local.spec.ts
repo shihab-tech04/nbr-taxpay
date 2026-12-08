@@ -152,6 +152,10 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
       .getByRole('button', { name: 'Log out', exact: true });
     await expect(signOut).toBeVisible();
     await signOut.click();
+    // Sign-out flushes pending preferences asynchronously; require actual completion before relogin.
+    await expect(owner.getByTestId('home2-root')).toBeVisible();
+    await expect(owner.locator('.taxpayer-reference-rail-bottom')).toHaveCount(0);
+    expect(savedSqlDraft('user27', draftId!, savedPassengerId)).toEqual(initialSqlDraft);
     await signIn(owner, 'user27');
     const reauthenticatedDraft = owner.getByTestId('dashboard-payment-drafts')
       .locator('[data-draft-id="' + draftId + '"]:visible');
