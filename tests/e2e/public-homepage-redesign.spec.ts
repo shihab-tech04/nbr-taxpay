@@ -115,7 +115,7 @@ test('mobile banner preserves all five conceptual illustrations and fixed paymen
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
   await expect(carousel).toHaveAttribute('data-active-slide', '1');
-  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
   await expect(carousel.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
@@ -692,7 +692,7 @@ test('Home 2 mobile income-tax shortcut uses approved bilingual copy and preserv
       await page.goto('/?action=home-2&lang='+lang);
       const root=page.getByTestId('home2-root');
       const nav=root.getByRole('navigation',{name:lang==='en'?'Home':'হোম',exact:true});
-      const action=nav.getByRole('button',{name:lang==='en'?'Pay Income Tax':'আয়কর পরিশোধ করুন',exact:true});
+      const action=nav.getByRole('button',{name:lang==='en'?'Pay income tax':'আয়কর পরিশোধ করুন',exact:true});
       await expect(action).toBeVisible();
       const bounds=await action.boundingBox();
       const navBounds=await nav.boundingBox();

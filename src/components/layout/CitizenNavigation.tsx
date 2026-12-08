@@ -1,5 +1,5 @@
 import {useCorrectionNotices} from '../../services/previewCorrections';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Activity, Bell, BookOpen, CircleHelp, CreditCard, FileCheck2, Globe2, Home, List, LogOut, Menu, Plus, Receipt, RotateCcw, Route, Settings2, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
@@ -46,7 +46,7 @@ const guestServiceLinks: CitizenAction[] = [
 const transactionRoutes = new Set(['guest', 'guestwh', 'travel']);
 const taxpayerRoles: UserRole[] = ['TAXPAYER_INDIVIDUAL', 'TAXPAYER_CORPORATE', 'WITHHOLDING_AGENT'];
 
-export function CitizenNavigation() {
+export function CitizenNavigation({ privateWorkspace = false }: { privateWorkspace?: boolean } = {}) {
   const { currentRoute, routeParams, navigate, language, setLanguage, userRole, setUserRole, demoUser, previewAccount, logoutPreviewAccount, isPaymentServiceChoiceOpen, setPaymentServiceChoiceOpen, openPaymentServiceChoice, openAllTaxPayments } = useTaxState();
   const correctionNotices=useCorrectionNotices(previewAccount?.id??null);
   const { user: applicationUser } = useAccountIdentity();
@@ -93,6 +93,7 @@ export function CitizenNavigation() {
   // remain available through payment-status and receipt flows, not a guest bell.
   const showNotifications = isTaxpayer;
   const notificationRoute = 'account_notifications';
+  const privateHeader = privateWorkspace && isTaxpayer;
   const inTransaction = transactionRoutes.has(currentRoute);
   const home = isTaxpayer ? 'taxpayer_home' : 'home-2';
   const links = isTaxpayer ? taxpayerLinks : guestLinks;
@@ -105,6 +106,7 @@ export function CitizenNavigation() {
   const [giftTaxOpen, setGiftTaxOpen] = useState(false);
   const payPopoverRef = useRef<HTMLDivElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
   const [inputFocused, setInputFocused] = useState(false);
   const inputFocusedRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -219,6 +221,27 @@ export function CitizenNavigation() {
   }, [inTransaction,isTaxpayer]);
 
   const overlayOpen = menuOpen;
+  const dockMounted = !inTransaction && currentRoute !== 'wizard' && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen;
+  // Measure the existing private dock, including wrapped labels and safe-area padding.
+  // This is presentation-only: no route, session, focus or payment state changes.
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!isTaxpayer || !dockMounted || !dock) return;
+    const shell = dock.closest<HTMLElement>('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)');
+    if (!shell) return;
+    const syncClearance = () => {
+      const height = Math.ceil(dock.getBoundingClientRect().height);
+      if (height > 0) shell.style.setProperty('--taxpay-rendered-dock-height', `${height}px`);
+      else shell.style.removeProperty('--taxpay-rendered-dock-height');
+    };
+    syncClearance();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(syncClearance);
+    observer?.observe(dock);
+    return () => {
+      observer?.disconnect();
+      shell.style.removeProperty('--taxpay-rendered-dock-height');
+    };
+  }, [dockMounted, isTaxpayer, currentRoute]);
   useEffect(() => {
     if (!overlayOpen) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -271,15 +294,18 @@ export function CitizenNavigation() {
       <span>{label(item)}</span>
     </button>;
   };
+  const headerLanguageControl = <button type="button" className="citizen-language citizen-desktop-control" onClick={() => setLanguage(bn ? 'en' : 'bn')}
+    title={bn ? 'Switch to English' : 'বাংলায় দেখুন'}><Globe2 size={16} aria-hidden="true"/>{bn ? 'EN' : 'বাংলা'}</button>;
   return (
     <>
       <a className="public-home-skip-link" href="#main-content">{bn ? 'মূল কনটেন্টে যান' : 'Skip to main content'}</a>
       <header inert={compact && !inTransaction} className={compact && !inTransaction ? 'citizen-header citizen-header--hidden' : 'citizen-header'}>
-        <div className={inTransaction ? "citizen-header__inner" : "citizen-header__inner citizen-header__inner--standard"}>
+        <div className={inTransaction ? "citizen-header__inner" : `citizen-header__inner citizen-header__inner--standard${privateHeader ? " citizen-header__inner--private" : ""}`}>
           {!inTransaction && <button type="button" className="citizen-mobile-menu-trigger" onClick={() => setMenuOpen(true)}
             aria-label={bn ? "মেনু খুলুন" : "Open menu"} aria-haspopup="dialog" aria-expanded={menuOpen}>
             <Menu size={23} aria-hidden="true" />
           </button>}
+          {!inTransaction && privateHeader && headerLanguageControl}
           <button type="button" className="citizen-brand" onClick={goHome}
             aria-label={bn ? 'সহজকর মূল পাতা' : 'Sohojkor home'}>
             <SiteLogo className="citizen-brand__wordmark" alt="" aria-hidden="true" />
@@ -298,8 +324,8 @@ export function CitizenNavigation() {
               <div className="citizen-header__utilities">
                 {showNotifications && <button type="button" className="citizen-header__notification gap-0.5 leading-none" onClick={() => go(notificationRoute)}
                   aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={20} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-sm font-semibold leading-none" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
-                <button type="button" className="citizen-language citizen-desktop-control" onClick={() => setLanguage(bn ? 'en' : 'bn')}
-                  title={bn ? 'Switch to English' : 'বাংলায় দেখুন'}><Globe2 size={16} aria-hidden="true"/>{bn ? 'EN' : 'বাংলা'}</button>
+                {privateHeader ? <button type="button" className="citizen-header__profile citizen-desktop-control" onClick={() => go('account_profile')}
+                  aria-label={bn ? 'প্রোফাইল খুলুন' : 'Open profile'}><UserRound size={20} aria-hidden="true"/></button> : headerLanguageControl}
                 <button type="button" className="citizen-menu-open citizen-desktop-control" onClick={() => setMenuOpen(true)}
                   aria-label={bn ? 'মেনু খুলুন' : 'Open menu'} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={22} aria-hidden="true"/></button>
               </div>
@@ -307,8 +333,8 @@ export function CitizenNavigation() {
           )}
         </div>
       </header>
-      {!inTransaction && currentRoute !== 'wizard' && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen && (
-        <nav className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
+      {dockMounted && (
+        <nav ref={dockRef} className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
           {isTaxpayer ? (
             MOBILE_TAXPAYER_DOCK_SLOTS.map(slot => {
               if (slot.kind === 'pay') {
@@ -411,7 +437,7 @@ export function CitizenNavigation() {
             options[target]?.focus();
           }}>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openAccountIncomeTax();}}>
-            <Plus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}
+            <Plus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
             <Route size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}
@@ -437,7 +463,7 @@ export function CitizenNavigation() {
                     <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay tax'}</p>
                     <div className="citizen-dialog__links">
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openAccountIncomeTax();}}>
-                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}</span>
+                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
                         <Route size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>

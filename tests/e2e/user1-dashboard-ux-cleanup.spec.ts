@@ -109,7 +109,7 @@ test('signed-in workspace mirrors Sobaike Public design tokens without changing 
   expect(desktop.font).toContain('Noto Sans');
   expect(desktop.page).toBe('rgb(240, 242, 245)');
   expect(desktop.ink).toBe('rgb(5, 5, 5)');
-  expect(desktop.railWidth).toBe('250px');
+  expect(desktop.railWidth).toBe('224px');
   expect(parseFloat(desktop.headingFont)).toBeGreaterThanOrEqual(28);
   expect(desktop.cardBorder).toBe('rgb(228, 230, 235)');
   expect(desktop.cardRadius).toBe('16px');

@@ -9,7 +9,8 @@ function segmentGraphemes(input: string): string[] {
     const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
     return [...segmenter.segment(input)].map((part) => part.segment);
   }
-  return [...input];
+  // Without a grapheme segmenter, do not reveal partial Unicode clusters.
+  return /^[\x20-\x7E]+$/.test(input) ? [...input] : [];
 }
 
 export function maskDisplayName(raw: string | null | undefined): string {

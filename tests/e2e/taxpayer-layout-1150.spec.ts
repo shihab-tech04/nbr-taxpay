@@ -58,7 +58,7 @@ test('User1 preview preserves its own responsive reading width and narrow-screen
     expect(dims.overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
     expect(dims.width,'too wide at '+width).toBeLessThanOrEqual(width);
     if (width >= 901) {
-      const targetWidth = width > 1400 ? Math.min(dims.available, 1300) : dims.available;
+      const targetWidth = dims.available;
       expect(Math.abs(dims.width - targetWidth),'preview workspace width at '+width).toBeLessThanOrEqual(2);
     }
     if (width<=390) {
@@ -92,7 +92,7 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
       });
       expect(dims.overflow,route+' overflow at '+width).toBeLessThanOrEqual(2);
       if (width >= 901) {
-        const targetWidth = width > 1400 ? Math.min(dims.available, 1300) : dims.available;
+        const targetWidth = dims.available;
         expect(Math.abs(dims.content - targetWidth),route+' unified preview workspace width at '+width).toBeLessThanOrEqual(2);
       }
       await expect(page.getByText(/SYNTHETIC USER1 DATA/)).toHaveCount(0);
@@ -100,7 +100,7 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
   }
 });
 
-test('both signed-in taxpayer profiles use the available width capped at 1300px', async ({page},info) => {
+test('both signed-in taxpayer profiles fill the bounded 1752px outer shell', async ({page},info) => {
   test.skip(info.project.name !== 'desktop-1280', 'One worker checks both signed-in profiles and breakpoints');
   test.setTimeout(120000);
   for (const account of ['user1','user2']) {
@@ -122,9 +122,9 @@ test('both signed-in taxpayer profiles use the available width capped at 1300px'
         };
       });
       expect(size.overflow,`${account} overflow at ${viewport}px`).toBeLessThanOrEqual(2);
-      const expected = Math.min(size.available, viewport > 1400 ? 1300 : Number.POSITIVE_INFINITY);
+      const expected = size.available;
       expect(Math.abs(size.content - expected),`${account} responsive width at ${viewport}px`).toBeLessThanOrEqual(2);
-      expect(size.content,`${account} exceeds the 1300px cap at ${viewport}px`).toBeLessThanOrEqual(1300);
+      expect(size.content,`${account} exceeds the bounded workspace at ${viewport}px`).toBeLessThanOrEqual(Math.min(viewport, 1752) - 32 - 224 - 32);
     }
   }
 });

@@ -60,7 +60,7 @@
   color: var(--color-taxpay-text);
 }
 
-/* Sobaike's fixed 240 / 250 / 260px rail, 20px inset, 44px interactions. */
+/* Existing signed-in surface and 44px interaction roles. */
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail {
   padding: 20px 16px;
   border-right: 1px solid var(--color-taxpay-border);
@@ -153,11 +153,8 @@
   border: 1px solid var(--color-taxpay-border);
 }
 
-/* Unified signed-in workspace width: equivalent pages (Overview, Activity,
- * Ledger, Beneficiaries, Certificates, Notifications, Journey, Profile,
- * Corrections) align to the same responsive edges. Below 1401px, use the
- * available main content width; above 1400px, center within 1300px. */
-@media (max-width:1400px) {
+/* Shared workspace fills the available content area at every viewport. */
+
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main > :not(.citizen-account-gate),
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace {
     width: 100%;
@@ -165,27 +162,10 @@
     min-width: 0;
     margin-inline: auto;
   }
-}
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace {
   font-family: var(--font-text);
   color: var(--color-taxpay-text);
   line-height: 1.625;
-}
-@media (min-width: 1401px) {
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main {
-    padding-inline: clamp(24px, 2.5vw, 48px);
-  }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main > :not(.citizen-account-gate) {
-    width: 100%;
-    max-width: 1300px;
-    min-width: 0;
-    margin-inline: auto;
-  }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace {
-    width: 100%;
-    max-width: 1300px;
-    margin-inline: auto;
-  }
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace [class~="text-slate-500"],
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace [class~="text-slate-600"] {
@@ -338,11 +318,6 @@
   border-color: var(--color-taxpay-border);
   border-radius: var(--taxpay-radius-card);
 }
-@media (min-width: 1440px) {
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main {
-    padding: 24px 24px 40px;
-  }
-}
 @media (max-width: 767px) {
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) {
     --sobaike-type-body: 14px;
@@ -458,14 +433,58 @@
   :is(.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow), .taxpay-citizen-shell.taxpay-public-mobile-shell) :is(.citizen-mobile-menu-trigger,.citizen-header__notification):hover {
     background: var(--sobaike-surface-hover);
   }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--standard {
+    min-height: calc(68px + env(safe-area-inset-top));
+    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  }
+  /* Private header uses the existing language action and route handler. Public and payment headers are unchanged. */
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private {
+    grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px;
+    gap: 4px;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-header__utilities {
+    display: contents;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private :is(.citizen-language,.citizen-header__profile) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    padding: 4px;
+    font-size: 14px;
+    border: 1px solid var(--color-taxpay-border);
+    border-radius: 12px;
+    background: var(--color-taxpay-surface);
+    color: var(--color-taxpay-text);
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private :is(.citizen-language,.citizen-header__profile):hover {
+    background: var(--sobaike-surface-hover);
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-language > svg {
+    display: none;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-brand {
+    max-width: 100%;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header__inner--private .citizen-brand__wordmark {
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) > main {
+    padding: 16px 16px calc(var(--taxpay-rendered-dock-height, calc(76px + env(safe-area-inset-bottom))) + 24px);
+  }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav {
     position: fixed;
     display: grid;
-    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    align-items: stretch;
+    gap: 2px;
     inset: auto 0 0;
     width: 100%;
-    min-height: 64px;
-    padding: 0 8px max(0px,env(safe-area-inset-bottom));
+    min-height: calc(76px + env(safe-area-inset-bottom));
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
     border: 0;
     border-top: 1px solid var(--color-taxpay-border);
     border-radius: 0;
@@ -473,19 +492,28 @@
     box-shadow: none;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item {
-    min-height: 52px;
+    min-height: 44px;
     padding: 4px 2px;
     border-radius: 12px;
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 14px;
+    line-height: 18px;
     text-align: center;
     color: var(--color-taxpay-muted);
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item > span {
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item > svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-pay-popover {
+    bottom: calc(var(--taxpay-rendered-dock-height, calc(76px + env(safe-area-inset-bottom))) + 12px);
+    max-height: max(44px, calc(100dvh - var(--taxpay-rendered-dock-height, calc(76px + env(safe-area-inset-bottom))) - 92px - env(safe-area-inset-top)));
+    overflow-y: auto;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item:hover {
     background: var(--color-taxpay-background);
@@ -667,12 +695,7 @@
     display:block;
   }
 
-  /* P1-07..11: Signed-in 5-cell mobile bottom dock (Overview, Activity, Pay tax, Beneficiaries, More). */
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2px;
-    padding: 4px 6px max(4px, env(safe-area-inset-bottom));
-  }
+  /* Existing primary action treatment for the signed-in central dock cell. */
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item--pay {
     background: var(--color-taxpay-primary, #2C5EAD);
     color: #FFFFFF;
@@ -687,32 +710,64 @@
   }
 }
 
+@media (max-width: 359px) {
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) :is(.citizen-header__inner--standard, main#main-content) { padding-inline: 12px; }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) :is(.citizen-header__inner--standard, main#main-content) { padding-inline: 24px; }
+}
+
 /* P1-01..06: Separated 4-block desktop left rail on #F0F2F5 canvas. */
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail {
-  padding: 12px;
-  gap: 10px;
+  padding: 0;
+  gap: 12px;
   border-right: 0;
   background: transparent;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__top {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
+  display: contents;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block {
   background: var(--color-taxpay-surface, #FFFFFF);
   border: 1px solid var(--color-taxpay-border, #E4E6EB);
-  border-radius: 12px;
-  padding: 10px;
+  border-radius: var(--taxpay-radius-card);
+  padding: 12px;
+  min-width: 0;
   box-shadow: var(--taxpay-shadow-card, 0 1px rgb(0 0 0 / 5%));
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--brand {
+  grid-row: 1;
+  padding: 20px 16px;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--brand .taxpayer-reference-brand {
+  padding: 0;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--pay {
+  grid-row: 2;
+  padding: 0;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--nav {
+  grid-row: 3;
+  overflow-y: auto;
+  min-height: 0;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--footer {
+  grid-row: 4;
+}
+/* Preserve readable wrapped labels and fixed icon sizes at 196px. */
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail :is(.taxpayer-reference-main-action, .taxpayer-reference-links button, .taxpayer-reference-rail-bottom button) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-main-action > svg {
+  flex-shrink: 0;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block .taxpayer-reference-main-action {
   margin: 0;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--footer.taxpayer-reference-rail-bottom {
   border-top: 1px solid var(--color-taxpay-border, #E4E6EB);
-  padding: 10px;
+  padding: 12px;
   gap: 8px;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button[aria-current="page"],

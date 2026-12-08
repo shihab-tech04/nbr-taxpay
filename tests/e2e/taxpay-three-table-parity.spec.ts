@@ -1,5 +1,5 @@
 import {chooseBeneficiaryOption} from './beneficiarySearchableSelect';
-import {expect,test,type Page} from '@playwright/test';
+import {expect,test,type Page,type Locator} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 
 /** Same shared record model: four-column activity, two-column beneficiaries and ten-column ledger.
@@ -35,6 +35,31 @@ async function beneficiaryFixture(page:Page){
         created_at:timestamp,updated_at:timestamp}]:[];
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
   });
+}
+/** Rev02 replaces fixed 64/76px rows with content-driven rows and 44px action targets. */
+async function expectCompactDesktopRecord(row:Locator, context:string){
+  const geometry=await row.evaluate(element=>{
+    const table=element.closest('table')!;
+    const cells=Array.from(element.querySelectorAll(':scope > td'));
+    const headers=Array.from(table.querySelectorAll('thead th'));
+    const describe=(cell:Element)=>{const style=getComputedStyle(cell);return {padding:style.padding,size:style.fontSize,weight:style.fontWeight};};
+    const targets=Array.from(element.querySelectorAll('button, a[href], [role="button"]')).filter(control=>control.getBoundingClientRect().width>0&&control.getBoundingClientRect().height>0).map(control=>{const rect=control.getBoundingClientRect();return {width:rect.width,height:rect.height};});
+    return {cells:cells.map(describe),headers:headers.map(describe),targets,
+      spacing:getComputedStyle(table).borderSpacing,
+      firstRadius:getComputedStyle(cells[0]).borderTopLeftRadius,
+      lastRadius:getComputedStyle(cells[cells.length-1]).borderTopRightRadius,
+      firstHeaderRadius:getComputedStyle(headers[0]).borderTopLeftRadius,
+      lastHeaderRadius:getComputedStyle(headers[headers.length-1]).borderTopRightRadius,
+      rowHeight:element.getBoundingClientRect().height};
+  });
+  expect(geometry.cells.length,context+' body cells').toBeGreaterThan(0);
+  expect(geometry.headers.length,context+' headers').toBe(geometry.cells.length);
+  for(const cell of geometry.cells)expect(cell,context+' body typography and padding').toEqual({padding:'4px',size:'16px',weight:'400'});
+  for(const head of geometry.headers)expect(head,context+' header typography and padding').toEqual({padding:'4px',size:'14px',weight:'400'});
+  expect(geometry.spacing,context+' row separation').toBe('0px 2px');
+  for(const radius of [geometry.firstRadius,geometry.lastRadius,geometry.firstHeaderRadius,geometry.lastHeaderRadius])expect(radius,context+' corners').toBe('4px');
+  expect(geometry.rowHeight,context+' interactive row clearance').toBeGreaterThanOrEqual(44);
+  for(const target of geometry.targets){expect(target.width,context+' target width').toBeGreaterThanOrEqual(44);expect(target.height,context+' target height').toBeGreaterThanOrEqual(44);}
 }
 for(const language of ['en','bn'] as const){
   test('three screenshot-reported tables use matching rendered tokens in '+language,async({page},info)=>{
@@ -140,7 +165,7 @@ for(const language of ['en','bn'] as const){
         return parseFloat(getComputedStyle(cell??element).fontSize);
       });
       expect(textSize,view+' primary record typography').toBeGreaterThanOrEqual(16);
-      if(desktop)expect(style.rowHeight,view+' row rhythm').toBeGreaterThanOrEqual(64);
+      if(desktop)await expectCompactDesktopRecord(row,view);
       else expect(style.borderRadius,view+' card corners').not.toBe('0px');
       observations.push({view,background:style.background,fontSize:style.fontSize,
         color:style.color,borderRadius:style.borderRadius,rowHeight:style.rowHeight});
@@ -197,7 +222,7 @@ for(const language of ['en','bn'] as const){
     expect(overflow).toBeLessThanOrEqual(2);
     if(desktop){
       await expect(tables.first()).toBeVisible();
-      expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(76);
+      await expectCompactDesktopRecord(row,'notifications');
     } else {
       await expect(tables.first()).toBeHidden();
       await expect(page.locator('ul.taxpay-mobile-table-cards:visible')).toHaveCount(2);

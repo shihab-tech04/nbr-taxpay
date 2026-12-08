@@ -4,7 +4,7 @@ export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
   const rail = page.locator('.taxpayer-reference-rail');
   if (await rail.isVisible().catch(() => false)) {
     await rail.getByRole('button', { name: /Pay Tax menu|কর পরিশোধের মেনু/i }).click();
-    await rail.getByRole('menuitem', { name: /^(?:Pay Income Tax|আয়কর পরিশোধ করুন)$/ }).click();
+    await rail.getByRole('menuitem', { name: /^(?:Pay income tax|আয়কর পরিশোধ করুন)$/ }).click();
     const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
     await expect(dialog).toBeVisible();
     return dialog;
@@ -38,7 +38,7 @@ export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
   await payAction.click();
   const menu = page.getByRole('menu', { name: /Payment options|পরিশোধের ধরন/ });
   if (await menu.isVisible().catch(() => false)) {
-    await menu.getByRole('menuitem', { name: /^(?:Pay Income Tax|আয়কর পরিশোধ করুন)$/ }).click();
+    await menu.getByRole('menuitem', { name: /^(?:Pay income tax|আয়কর পরিশোধ করুন)$/ }).click();
   }
   const dialog = page.getByRole('dialog', { name: /Pay Tax|কর পরিশোধ/i });
   await expect(dialog).toBeVisible();

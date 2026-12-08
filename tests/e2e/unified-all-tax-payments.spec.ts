@@ -209,7 +209,7 @@ test('Group 31: signed-in Accounts 21 and 28 show automatic read-only classifica
 
   const openSignedInPayTax = async () => {
     await page.getByRole('complementary', {name: 'Taxpayer desktop navigation'}).getByRole('button', {name: 'Pay Tax'}).click();
-    await page.getByRole('menuitem', {name: 'Pay Income Tax'}).click();
+    await page.getByRole('menuitem', {name: 'Pay income tax'}).click();
     const dialog = page.getByRole('dialog', {name: 'Pay Tax'});
     const startNew = dialog.getByRole('button', {name: 'Start new Tax payment'});
     const workspace = dialog.getByTestId('unified-taxpayer-workspace');

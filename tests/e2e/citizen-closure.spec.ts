@@ -80,7 +80,7 @@ test('public mobile keeps routes in the menu and uses a top-right Help icon with
  const home2Dock=page.getByTestId('home2-root').getByRole('navigation',{name:'Home'});
  await expect(home2Dock).toBeVisible();
  await expect(home2Dock.getByRole('button',{name:'Home'})).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Pay Income Tax'})).toBeVisible();
+ await expect(home2Dock.getByRole('button',{name:'Pay income tax'})).toBeVisible();
  await expect(home2Dock.getByRole('button',{name:'Guide'})).toBeVisible();
  await expect(home2Dock.getByRole('button',{name:'Report'})).toBeVisible();
  await expect(page.getByTestId('home2-help-trigger')).toBeVisible();

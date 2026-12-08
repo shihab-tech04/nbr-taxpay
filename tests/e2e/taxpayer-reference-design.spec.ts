@@ -69,7 +69,7 @@ test('reference desktop rail preserves contextual demo routes and selected state
   await expect(page.getByRole('button',{name:'Manage taxpayer authorizations'})).toHaveCount(0);
   await rail.getByRole('button',{name:'Overview',exact:true}).click();
   const main = page.locator('main');
-  expect(await main.evaluate(el => Math.round(el.getBoundingClientRect().left))).toBe(250);
+  expect(await main.evaluate(el => Math.round(el.getBoundingClientRect().left))).toBe(272);
   await page.screenshot({path:'test-results/screenshots/taxpayer-reference-desktop-1600.png',fullPage:false});
   await rail.getByRole('button',{name:'Tax ledger'}).click();
   await expect(rail.getByRole('button',{name:'Tax ledger'})).toHaveAttribute('aria-current','page');
@@ -80,29 +80,36 @@ test('reference desktop rail preserves contextual demo routes and selected state
   await expect(page.locator('.taxpay-taxpayer-reference')).toBeVisible();
 });
 
-test('approved desktop rail adapts between 901px and 1439px without changing 1440px+ anchors or duplicating Pay',async({page},info)=>{
+test('approved floating desktop rail and bounded shell preserve routes and single Pay action',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','One responsive desktop rail matrix');
   await page.setViewportSize({width:1600,height:900});
   await openSampleTaxpayer(page);
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
-  for (const width of [901,1024,1199,1200,1280,1366,1439,1440,1600,1920,2048]) {
+  for (const width of [901,1000,1001,1024,1199,1200,1280,1366,1439,1440,1600,1752,1920,2048]) {
     await page.setViewportSize({width,height:900});
-    const expectedRailWidth = width < 1440
-      ? Math.min(239, Math.max(180, width * 0.17))
-      : width >= 1536 ? 250 : 240;
+    const expectedRailWidth = width <= 1000 ? 196 : 224;
+    const expectedGutter = width <= 1000 ? 20 : 32;
+    const outerInset = 16 + Math.max(0, (width - 1752) / 2);
     const railBox = await rail.boundingBox();
     expect(railBox,'rail is visible at '+width).not.toBeNull();
     expect(Math.abs(railBox!.width - expectedRailWidth),'rail width at '+width).toBeLessThanOrEqual(1);
     const mainBox = await page.locator('#main-content').boundingBox();
     expect(mainBox,'main remains visible at '+width).not.toBeNull();
-    expect(Math.abs(mainBox!.x - railBox!.width),'main starts after rail at '+width).toBeLessThanOrEqual(2);
+    expect(Math.abs(railBox!.x - outerInset),'rail outer inset at '+width).toBeLessThanOrEqual(2);
+    expect(Math.abs(railBox!.y - 16),'rail top inset at '+width).toBeLessThanOrEqual(2);
+    expect(Math.abs(railBox!.height - 868),'rail bottom inset at '+width).toBeLessThanOrEqual(2);
+    expect(Math.abs(mainBox!.x - railBox!.x - railBox!.width - expectedGutter),'rail-to-main gutter at '+width).toBeLessThanOrEqual(2);
+    expect(Math.abs(mainBox!.x + mainBox!.width - (width - outerInset)),'right outer inset at '+width).toBeLessThanOrEqual(2);
+    await expect(rail.locator('[data-rail-block]')).toHaveCount(4);
+    expect(await rail.locator('[data-rail-block]').evaluateAll(blocks=>blocks.map(block=>block.getAttribute('data-rail-block')))).toEqual(['brand','pay-cta','primary-nav','account-footer']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
       'no horizontal overflow at '+width).toBeLessThanOrEqual(2);
     await expect(page.locator('.citizen-header')).toBeHidden();
     await expect(rail.locator('.taxpayer-reference-main-action')).toBeVisible();
     await expect(rail.getByRole('button',{name:'Overview',exact:true}))
       .toHaveCSS('font-size', '16px');
-    if (width < 1200) await expect(rail).toHaveCSS('padding-left','10px');
+    await expect(rail).toHaveCSS('padding-left','0px');
+    await expect(rail).toHaveCSS('gap','12px');
     await expect(rail.getByRole('button',{name:'Overview',exact:true})).toHaveCSS('box-shadow','none');
     await expect(page.locator('.citizen-pay')).toBeHidden();
     const overflow=await rail.evaluate(el=>el.scrollWidth-el.clientWidth);
@@ -175,7 +182,7 @@ test('taxpayer mobile header and Services menu keep desktop surface and readable
     await expect(nav.getByText('Support',{exact:true})).toHaveCount(0);
     const items = nav.locator('.citizen-dialog__link:visible');
     await expect(items).toHaveCount(13);
-    await expect(nav.getByRole('button',{name:'Pay Income Tax',exact:true})).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Pay income tax',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Tax ledger',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Activity',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
