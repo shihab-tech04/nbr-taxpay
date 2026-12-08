@@ -300,6 +300,62 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await expect(bottomNav.locator('.citizen-bottom-nav__item--pay')).toBeVisible();
 });
 
+
+test('Phase 1 private mobile dock wraps bilingual labels and reserves its measured height', async ({page},info)=>{
+ test.skip(info.project.name!=='mobile-375','One browser executes the explicit mobile and tablet width matrix');
+ test.setTimeout(120000);
+ await page.setViewportSize({width:375,height:812});
+ await page.goto('/?action=taxpayer_home');
+ await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
+ const shell=page.locator('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)');
+ const header=shell.locator('.citizen-header');
+ const dock=shell.locator('.citizen-bottom-nav');
+ for (const lang of ['en','bn']) {
+   if (lang==='bn') {
+     await header.getByRole('button',{name:'Open menu'}).click();
+     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
+     await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
+   }
+   await expect(shell).toHaveAttribute('lang',lang);
+   for (const [width,height] of [[320,720],[359,720],[360,720],[375,812],[390,844],[430,932],[600,800],[650,800],[651,800],[768,900],[900,900],[640,360]]) {
+     await page.setViewportSize({width,height});
+     await expect(dock).toBeVisible();
+     await expect(dock.locator('button')).toHaveCount(5);
+     await expect.poll(async()=>await shell.evaluate(el=>{
+       const nav=el.querySelector('.citizen-bottom-nav') as HTMLElement;
+       const main=el.querySelector('main') as HTMLElement;
+       return parseFloat(getComputedStyle(main).paddingBottom)-Math.ceil(nav.getBoundingClientRect().height);
+     })).toBe(24);
+     const result=await shell.evaluate(el=>{
+       const nav=el.querySelector('.citizen-bottom-nav') as HTMLElement;
+       const bar=el.querySelector('.citizen-header') as HTMLElement;
+       const main=el.querySelector('main') as HTMLElement;
+       return {height:nav.getBoundingClientRect().height,header:bar.getBoundingClientRect().height,
+         inset:parseFloat(getComputedStyle(main).paddingLeft),
+         overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+         cells:Array.from(nav.querySelectorAll('button')).map(button=>{
+           const box=button.getBoundingClientRect();
+           const label=button.querySelector('span') as HTMLElement;
+           const icon=button.querySelector('svg')!;
+           return {width:box.width,height:box.height,font:parseFloat(getComputedStyle(button).fontSize),
+             icon:icon.getBoundingClientRect().width,labelOverflow:label.scrollWidth-label.clientWidth};
+         })};
+     });
+     expect(result.height).toBeGreaterThanOrEqual(76);
+     expect(result.header).toBeGreaterThanOrEqual(68);
+     expect(result.inset).toBe(width<=359?12:width>=600?24:16);
+     expect(result.overflow).toBeLessThanOrEqual(1);
+     for (const cell of result.cells) {
+       expect(cell.width).toBeGreaterThanOrEqual(44);
+       expect(cell.height).toBeGreaterThanOrEqual(44);
+       expect(cell.font).toBeGreaterThanOrEqual(14);
+       expect(cell.icon).toBe(22);
+       expect(cell.labelOverflow).toBeLessThanOrEqual(1);
+     }
+   }
+ }
+});
+
 // Banner-dependent browser checks use explicitly published CMS rows;
 // unavailable CMS must not revive unpublished bundled artwork.
 test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });

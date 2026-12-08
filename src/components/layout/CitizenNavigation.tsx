@@ -1,5 +1,5 @@
 import {useCorrectionNotices} from '../../services/previewCorrections';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Activity, Bell, BookOpen, CircleHelp, CreditCard, FileCheck2, Globe2, Home, List, LogOut, Menu, Plus, Receipt, RotateCcw, Route, Settings2, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
@@ -105,6 +105,7 @@ export function CitizenNavigation() {
   const [giftTaxOpen, setGiftTaxOpen] = useState(false);
   const payPopoverRef = useRef<HTMLDivElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
+  const dockRef = useRef<HTMLElement>(null);
   const [inputFocused, setInputFocused] = useState(false);
   const inputFocusedRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -219,6 +220,27 @@ export function CitizenNavigation() {
   }, [inTransaction,isTaxpayer]);
 
   const overlayOpen = menuOpen;
+  const dockMounted = !inTransaction && currentRoute !== 'wizard' && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen;
+  // Measure the existing private dock, including wrapped labels and safe-area padding.
+  // This is presentation-only: no route, session, focus or payment state changes.
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!isTaxpayer || !dockMounted || !dock) return;
+    const shell = dock.closest<HTMLElement>('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)');
+    if (!shell) return;
+    const syncClearance = () => {
+      const height = Math.ceil(dock.getBoundingClientRect().height);
+      if (height > 0) shell.style.setProperty('--taxpay-rendered-dock-height', `${height}px`);
+      else shell.style.removeProperty('--taxpay-rendered-dock-height');
+    };
+    syncClearance();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(syncClearance);
+    observer?.observe(dock);
+    return () => {
+      observer?.disconnect();
+      shell.style.removeProperty('--taxpay-rendered-dock-height');
+    };
+  }, [dockMounted, isTaxpayer, currentRoute]);
   useEffect(() => {
     if (!overlayOpen) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -307,8 +329,8 @@ export function CitizenNavigation() {
           )}
         </div>
       </header>
-      {!inTransaction && currentRoute !== 'wizard' && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen && (
-        <nav className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
+      {dockMounted && (
+        <nav ref={dockRef} className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
           {isTaxpayer ? (
             MOBILE_TAXPAYER_DOCK_SLOTS.map(slot => {
               if (slot.kind === 'pay') {
