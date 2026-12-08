@@ -40,3 +40,24 @@ test('formatUiDateTime and formatUiTimeOnly handle invalid or empty inputs grace
   assert.equal(formatUiTimeOnly('2026-10-24', 'en'), '—');
   assert.match(formatUiTimeOnly('2026-04-15T08:30:00Z', 'en'), /2:30\s*(pm|PM)/);
 });
+
+test('English day periods are uppercase without changing the selected time zone or Bengali output', () => {
+  assert.match(formatUiTimeOnly('2026-04-15T06:00:00Z', 'en'), /^12:00\sPM$/);
+  assert.match(formatUiTimeOnly('2026-04-14T18:00:00Z', 'en'), /^12:00\sAM$/);
+  assert.match(formatUiTimeOnly('2026-04-15T06:00:00Z', 'en', { timeZone: 'UTC' }), /^0?6:00\sAM$/);
+  assert.match(formatUiDateTime('2026-04-15T08:30:00Z', 'en'), /2:30\s*PM$/);
+  const date = new Date('2026-04-15T08:30:00Z');
+  const bn = new Intl.DateTimeFormat('bn-BD', {timeStyle:'short',hour12:true,timeZone:'Asia/Dhaka'}).format(date);
+  assert.equal(formatUiTimeOnly(date, 'bn'), bn);
+  assert.equal(date.toISOString(), '2026-04-15T08:30:00.000Z');
+});
+
+test('invalid calendar-only values fail closed instead of rolling into another financial date', () => {
+  for (const language of ['en','bn'] as const) {
+    assert.equal(formatUiDateOnly('2026-02-31', language), '—');
+    assert.equal(formatUiDateTime('2025-02-29', language, { fallback: 'Unavailable' }), 'Unavailable');
+    assert.equal(formatUiTimeOnly('2024-02-29', language), '—');
+    assert.notEqual(formatUiDateOnly('2024-02-29', language), '—');
+    assert.equal(formatUiDateOnly('2024-02-29', language, {timeZone:'America/Los_Angeles'}), formatUiDateOnly('2024-02-29', language));
+  }
+});
