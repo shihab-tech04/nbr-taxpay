@@ -99,8 +99,13 @@ try {
         if(await analytics.getAttribute('data-empty')==='true'){
           await expect(analytics.getByText(/No itemized account payments|চার্টে দেখানোর মতো/)).toBeVisible();
         }else{
-          await expect(page.getByTestId('dashboard-beneficiary-breakdown')).toBeVisible();
-          await expect(page.getByRole('heading',{name:/Payment relationships|পেমেন্টের সম্পর্ক/})).toBeVisible();
+          const beneficiaryBreakdown = analytics.getByTestId('dashboard-beneficiary-breakdown');
+          const roleBreakdown = analytics.getByTestId('dashboard-role-breakdown');
+          const relationshipHeading = /^(Payment relationships|পেমেন্টের সম্পর্ক)$/;
+          for (const breakdown of [beneficiaryBreakdown, roleBreakdown]) {
+            await expect(breakdown).toBeVisible();
+            await expect(breakdown.getByRole('heading',{name:relationshipHeading})).toBeVisible();
+          }
         }
         await expect(workspace.getByText(/DEMO-PAY-|DEMO-ETDS-|DEMO-REFUND-/)).toHaveCount(0);
         await expect(workspace.getByRole('heading',{name:/^(My tax journey|আমার কর যাত্রা)$/})).toBeVisible();
