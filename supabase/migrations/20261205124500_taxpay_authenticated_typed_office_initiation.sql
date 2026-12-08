@@ -2,6 +2,11 @@
 -- No authenticated identity impersonation, financial writes, or new roles.
 BEGIN;
 ALTER TABLE payment_sync.office_initiated_correction_inbox ADD COLUMN typed_command jsonb, ADD COLUMN validated_projection jsonb;
+-- No evidence is fabricated for a typed correction. Legacy envelopes retain
+-- the existing evidence requirement, including their existing length checks.
+ALTER TABLE payment_sync.office_initiated_correction_inbox ALTER COLUMN evidence_note DROP NOT NULL;
+ALTER TABLE payment_sync.office_initiated_correction_inbox ADD CONSTRAINT taxpay_office_evidence_or_typed
+ CHECK (evidence_note IS NOT NULL OR typed_command IS NOT NULL);
 ALTER TABLE payment_sync.office_initiated_correction_inbox ADD CONSTRAINT taxpay_office_typed_inbox_shape CHECK (
  (typed_command IS NULL AND validated_projection IS NULL) OR (
   (jsonb_typeof(typed_command)='object') IS TRUE AND (jsonb_typeof(validated_projection)='object') IS TRUE
@@ -180,8 +185,9 @@ BEGIN
     OR v_tin IS NULL OR v_tin !~ '^[0-9]{12,13}$'
     OR v_reason IS NULL OR char_length(v_reason) NOT BETWEEN 10 AND 1000
     OR v_outcome IS NULL OR char_length(v_outcome) NOT BETWEEN 10 AND 600
-    OR v_note IS NULL OR char_length(btrim(v_note)) NOT BETWEEN 10 AND 2000
-    OR octet_length(v_note)>8000 OR v_role NOT IN ('MAKER','APPROVER','SUPER_ADMIN') THEN
+    OR (v_note IS NULL AND NOT (p_command ? 'typedCorrection'))
+    OR (v_note IS NOT NULL AND (char_length(btrim(v_note)) NOT BETWEEN 10 AND 2000 OR octet_length(v_note)>8000))
+    OR octet_length(v_reason)>4000 OR v_role NOT IN ('MAKER','APPROVER','SUPER_ADMIN') THEN
   RAISE EXCEPTION 'INVALID_SIGNED_OFFICE_CORRECTION_FIELDS';
  END IF;
  BEGIN
@@ -455,8 +461,10 @@ begin
  or v_role is distinct from 'SUPER_ADMIN' or v_actor is distinct from 'a05f8fc6-a134-4a43-9b94-54881d858783'::uuid or v_reference is null or length(v_reference) not between 6 and 80
  or v_tin is null or v_tin !~ '^[0-9]{12,13}$'
  or v_reason is null or length(v_reason) not between 10 and 1000
- or v_outcome is null or length(v_outcome) not between 10 and 600 or v_evidence is null
- or length(btrim(v_evidence)) not between 10 and 2000 or octet_length(v_evidence)>8000 then raise exception 'INVALID_OFFICE_INITIATION'; end if;
+ or v_outcome is null or length(v_outcome) not between 10 and 600
+ or (v_evidence is null and not (p_command ? 'typedCorrection'))
+ or (v_evidence is not null and (length(btrim(v_evidence)) not between 10 and 2000 or octet_length(v_evidence)>8000))
+ or octet_length(v_reason)>4000 then raise exception 'INVALID_OFFICE_INITIATION'; end if;
  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_id::text,0));
  IF EXISTS(SELECT 1 FROM payment_sync.office_initiated_correction_inbox q WHERE q.case_id=v_id)
  THEN RETURN public.taxpay_correction_receive_office_initiation(p_command); END IF;

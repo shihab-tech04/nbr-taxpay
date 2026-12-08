@@ -27,8 +27,8 @@ INSERT INTO g02_typed_office_fixture
 SELECT id,jsonb_build_object('schemaVersion','1.0.0','commandType','OFFICE_CORRECTION_INITIATED','origin','OFFICE_SQL',
  'messageId',id,'requestId',id,'sourcePaymentId','80000000-0000-4000-8000-000000000041','originalReference','SYN-REF-003',
  'taxpayerTin','909000000030','officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN',
- 'reason','Verified exact authenticated typed correction','requestedOutcome','Correct authorized attribution fields',
- 'evidenceNote','Disposable verified original payment evidence','occurredAt',now(),'sourceProject','v2','simulationOnly',true,
+ 'reason','Verified exact authenticated typed correction','requestedOutcome','Assessment year: 2026-2027; Circle: Circle B; Payment head: HEAD-B',
+ 'evidenceNote',NULL::text,'occurredAt',now(),'sourceProject','v2','simulationOnly',true,
  'typedCorrection',jsonb_build_object('allocationIndex',0,'allocationId','ws3-parent-owner-line','currentAY','2025-2026',
  'currentCircle','Circle A','currentHeadCode','HEAD-A','proposedAY','2026-2027','proposedCircle','Circle B','proposedHeadCode','HEAD-B')),
  jsonb_build_object('paymentId','80000000-0000-4000-8000-000000000041','allocationIndex',0,'allocationId','ws3-parent-owner-line',
@@ -51,6 +51,7 @@ DECLARE c jsonb;bad record;ack jsonb;
 BEGIN
  SELECT command INTO c FROM g02_typed_office_fixture;
  FOR bad IN SELECT * FROM (VALUES
+  (c-'typedCorrection','INVALID_SIGNED_OFFICE_CORRECTION_FIELDS'),
   (c||'{"officerUid":"90000000-0000-4000-8000-000000000090"}'::jsonb,'INVALID_OFFICE_TYPED_CORRECTION_ACTOR'),
   (c||'{"officerRole":"MAKER"}'::jsonb,'INVALID_OFFICE_TYPED_CORRECTION_ACTOR'),
   (c||'{"sourceProject":"original"}'::jsonb,'CORRECTION_SOURCE_NOT_VERIFIED'),
@@ -79,7 +80,7 @@ END; $receive_typed$;
 RESET ROLE;
 DO $pending_typed$ BEGIN
  IF (SELECT count(*) FROM payment_sync.office_initiated_correction_inbox i JOIN g02_typed_office_fixture f USING(case_id)
-  WHERE i.claimed_by IS NULL AND i.typed_command=f.command AND i.validated_projection=f.expected)<>1
+  WHERE i.claimed_by IS NULL AND i.typed_command=f.command AND i.validated_projection=f.expected AND i.evidence_note IS NULL)<>1
   OR EXISTS(SELECT 1 FROM public.taxpay_correction_inquiries i JOIN g02_typed_office_fixture f ON f.case_id=i.inquiry_id)
   THEN RAISE EXCEPTION 'Private typed inbox mismatch'; END IF;
 END; $pending_typed$;
@@ -102,7 +103,8 @@ SELECT public.taxpay_claim_office_initiated_corrections(20);
 DO $owner_claim$ BEGIN
  IF (SELECT count(*) FROM public.taxpay_correction_inquiries i JOIN g02_typed_office_fixture f ON f.case_id=i.inquiry_id
  WHERE i.requester_uid=auth.uid() AND i.origin_system='OFFICE_SQL' AND i.office_review_state='APPROVED'
-  AND i.applied_correction=f.expected AND i.office_typed_correction=f.command->'typedCorrection')<>1 THEN
+  AND i.applied_correction=f.expected AND i.office_typed_correction=f.command->'typedCorrection'
+  AND i.evidence_note IS NULL AND i.requested_outcome=f.command->>'requestedOutcome')<>1 THEN
   RAISE EXCEPTION 'Typed Office authenticated owner projection missing'; END IF;
  IF (SELECT count(*) FROM public.taxpay_correction_my_history(50) h JOIN g02_typed_office_fixture f ON f.case_id=h.inquiry_id
   WHERE h.event_kind='OFFICE_INITIATED' AND h.actor_role='SUPER_ADMIN' AND h.next_state='APPROVED'

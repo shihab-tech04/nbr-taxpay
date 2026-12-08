@@ -457,8 +457,12 @@ BEGIN
  'messageId','90000000-0000-4000-8000-000000000081','requestId','90000000-0000-4000-8000-000000000081',
  'sourcePaymentId','90000000-0000-4000-8000-000000000082','originalReference','SYN-TYPED-082','taxpayerTin','909000000030',
  'officerUid','a05f8fc6-a134-4a43-9b94-54881d858783','officerRole','SUPER_ADMIN','reason','Verified typed correction reason',
- 'requestedOutcome','Correct the assessment year','evidenceNote','Verified evidence note','occurredAt',now(),'sourceProject','v2','simulationOnly',true,
+ 'requestedOutcome','Assessment year: 2026-2027','evidenceNote',NULL::text,'occurredAt',now(),'sourceProject','v2','simulationOnly',true,
  'typedCorrection','{"allocationIndex":0,"allocationId":"typed-owner-line","currentAY":"2025-2026","currentCircle":"Circle A","currentHeadCode":"HEAD-A","proposedAY":"2026-2027","proposedCircle":"Circle A","proposedHeadCode":"HEAD-A"}'::jsonb);
+ BEGIN
+  PERFORM public.taxpay_demo_correction_office_initiation(cmd-'typedCorrection');
+  RAISE EXCEPTION 'TEST_UNEXPECTED_LEGACY_NO_EVIDENCE';
+ EXCEPTION WHEN OTHERS THEN IF SQLERRM IS DISTINCT FROM 'INVALID_OFFICE_INITIATION' THEN RAISE; END IF; END;
  got:=public.taxpay_demo_correction_office_initiation(cmd);
  again:=public.taxpay_demo_correction_office_initiation(cmd);
  IF got IS DISTINCT FROM again OR got->>'reviewState' IS DISTINCT FROM 'APPROVED'
