@@ -1156,7 +1156,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     </TaxPayModal>}
     {correctionTarget && canApplyCorrection(correctionTarget) ? (
       <TaxPayModal
-        title={tr('Apply for correction','সংশোধনের আবেদন')}
+        title={tr('Request payment correction','পরিশোধ সংশোধনের আবেদন')}
         onClose={() => setCorrectionTarget(null)}
         closeIconLabel={tr('Close correction form','সংশোধনের ফরম বন্ধ করুন')}
         footer={<></>}
@@ -1164,6 +1164,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       >
         <CorrectionRequests
           embedded
+          onCancel={()=>setCorrectionTarget(null)}
           onViewRequests={()=>{setCorrectionTarget(null);setCorrectionYear('all');navigate('corrections');}}
           recordedReceipts={correctionTarget.sql?.receipts??[]}
           historicalRecords={correctionTarget.sql?[]:historicalCorrectionRecords}
