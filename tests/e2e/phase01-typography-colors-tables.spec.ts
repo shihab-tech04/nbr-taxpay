@@ -43,7 +43,7 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
       await document.fonts.ready;
     });
 
-    // M01: Loaded font family, 16px base, 400 body, 600 header, >=14px readable secondary/badge text, tabular-nums
+    // M01: Loaded font family, 16px base, 400 body, 14px/400 table header, >=14px readable secondary/badge text, tabular-nums
     const m01 = await page.evaluate((expectedLang) => {
       const shell = document.querySelector<HTMLElement>('.taxpay-citizen-shell');
       const table = document.querySelector<HTMLElement>('[data-testid="taxpayer-transaction-table"]');
@@ -80,6 +80,13 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
         tdColor: tdCs.color,
         tdWeight: Number(tdCs.fontWeight),
         tdSize: parseFloat(tdCs.fontSize),
+        thPadding: thCs.padding,
+        tdPadding: tdCs.padding,
+        thRadius: thCs.borderTopLeftRadius,
+        tdRadius: tdCs.borderTopLeftRadius,
+        rowGap: getComputedStyle(table).borderSpacing,
+        rowHeight: td.parentElement!.getBoundingClientRect().height,
+        tableOverflow: table.parentElement!.scrollWidth - table.parentElement!.clientWidth,
         amountAlign: amountCs.textAlign,
         amountVariant: amountCs.fontVariantNumeric,
         badgeSize: parseFloat(badgeCs.fontSize),
@@ -102,6 +109,13 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
     expect(m01.thWeight).toBe(400);
     expect(m01.tdSize).toBe(16);
     expect(m01.tdWeight).toBe(400);
+    expect(m01.thPadding).toBe('4px');
+    expect(m01.tdPadding).toBe('4px');
+    expect(m01.thRadius).toBe('4px');
+    expect(m01.tdRadius).toBe('4px');
+    expect(m01.rowGap).toBe('0px 2px');
+    expect(m01.rowHeight).toBeGreaterThanOrEqual(44);
+    expect(m01.tableOverflow).toBeLessThanOrEqual(1);
     expect(m01.badgeSize).toBeGreaterThanOrEqual(14);
     expect(m01.metaSize).toBeGreaterThanOrEqual(14);
     expect(m01.amountAlign).toBe('right');
