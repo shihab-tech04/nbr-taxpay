@@ -202,7 +202,7 @@ table.taxpay-unified-table {
   font-size: var(--taxpay-type-body);
   line-height: 1.5;
 }
-.taxpay-table-viewport > table.taxpay-unified-table:where(:not(.taxpay-universal-transaction-table)) {min-width:max-content;}
+.taxpay-table-viewport > table.taxpay-unified-table {min-width:max-content;}
 /* Mobile ledger uses the same one-surface-per-record treatment as Activity and
  * Beneficiaries. The desktop 10-column scrolling table keeps its panel. */
 @media (max-width: 767px) {

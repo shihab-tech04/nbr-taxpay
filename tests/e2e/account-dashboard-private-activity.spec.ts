@@ -766,6 +766,9 @@ test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserv
 
 test('Phase 1 Rev05 logged-in main content fills the centered 1752px shell with approved rail spacing and unchanged public pages',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','One browser checks its own explicit responsive viewports');
+  // Twenty language/viewport combinations with screenshot attachments need the same
+  // bounded runtime budget as the other complete responsive matrices.
+  test.setTimeout(120_000);
   await mockPrivateAccount(page,'user1');
   for(const width of [901,1000,1001,1399,1400,1440,1600,1752,1920,2560]){
     for(const lang of ['en','bn'] as const){
