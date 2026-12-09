@@ -50,12 +50,43 @@ function classifyPair(en, bn, relFile, line) {
   }
   if (
     /^[A-Z][a-z]+(?:\s+[A-Z][a-z]+){2,}$/.test(en) &&
-    en !== 'Pay Income Tax' &&
+    !/^(?:Pay Income Tax|Pay income tax)$/.test(en) &&
     !/National Board of Revenue|Income Tax|Value Added Tax|Travel Tax|Gift Tax|Withholding Tax|Sonali Bank/.test(en)
   ) {
     notes.push('Title-case candidate for sentence-case check');
   }
   return notes.join('; ');
+}
+
+const TECHNICAL_NON_COPY_EXACT = new Set([
+  'font-bengali',
+  'text-taxpay-muted',
+  'text-taxpay-text',
+  'bg-white',
+  'sr-only',
+  'en-GB',
+  'bn-BD',
+  'en-BD',
+  'en-US',
+  'en',
+  'bn',
+  'UTC',
+  'Asia/Dhaka',
+]);
+
+function isNonVisibleTechnicalString(value) {
+  if (!value) return false;
+  if (TECHNICAL_NON_COPY_EXACT.has(value)) return true;
+  if (/^(?:https?:\/\/|mailto:|tel:|data:|\/[a-z0-9/_-]+|\?[a-z0-9_=&-]+)$/i.test(value)) return true;
+  if (/^var\(--[a-z0-9-]+\)$/i.test(value) || /^['"][^'"]+['"](?:,\s*['"]?[^'"]+['"]?)+$/.test(value)) return true;
+  const tokens = value.split(/\s+/).filter(Boolean);
+  if (
+    tokens.length >= 1 &&
+    tokens.every((tok) => TECHNICAL_NON_COPY_EXACT.has(tok) || (/^[a-z0-9:._\-[\]/]+$/i.test(tok) && /[-:]/.test(tok)))
+  ) {
+    return true;
+  }
+  return false;
 }
 
 function extractTranslationPairs() {
@@ -69,6 +100,8 @@ function extractTranslationPairs() {
     if (en.length > 260 || bn.length > 260) return;
     if (!LATIN_CHAR.test(en) && !BENGALI_CHAR.test(bn)) return;
     if (/^[0-9\s.,:/-]+$/.test(en)) return;
+    if (isNonVisibleTechnicalString(en) && !bn) return;
+    if (isNonVisibleTechnicalString(en) && isNonVisibleTechnicalString(bn)) return;
     const key = `${en}|||${bn}`;
     if (!seen.has(key)) {
       seen.set(key, {

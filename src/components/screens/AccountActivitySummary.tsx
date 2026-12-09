@@ -13,6 +13,7 @@ import type {PrivateDashboardPaymentActivity} from '../../services/privateDashbo
 import {simulationCategories, simulationCategoryLabels, type SimulationCategory, type SimulationUser} from '../../contracts/paymentSimulationContract';
 import {filterPrivateDashboardTransactionsByYear,selectCompletedPayerDashboardTransactions,summarizePrivateDashboardPaymentTotals,type DashboardSimulationTransaction} from '../../services/accountDashboardProjection';
 import {DashboardScenarioTrends} from './DashboardScenarioTrends';
+import {formatUiDateOnly} from '../../utils/timeFormat';
 
 type DashboardRoute = 'secure_workspace'|'corrections'|'account_notifications'|'account_profile'|'history'|'journey'|'ledger'|'certificates'|'beneficiaries'|'manage_authorization';
 type Props = {
@@ -190,8 +191,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     ?tr('Payer and recipient','পরিশোধকারী ও প্রাপক')
     :transaction.participantView==='payer'?tr('Payment initiated by this profile','এই প্রোফাইল থেকে শুরু')
       :tr('Allocated to this profile','এই প্রোফাইলে বরাদ্দ');
-  const dateLabel=(value:string)=>new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
-    {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(value));
+  const dateLabel=(value:string)=>formatUiDateOnly(value,language,{timeZone:'UTC'});
   const scenarioAmountLabel=(minor:bigint)=>{
     const locale=bn?'bn-BD':'en-BD';
     const taka=new Intl.NumberFormat(locale).format(minor/100n);

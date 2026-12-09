@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+[1/6] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN
+[2/6] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:263:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry
+[3/6] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:425:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form
+[4/6] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN
+[5/6] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:263:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry
+[6/6] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:425:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form
+  2 skipped
+  4 passed (22.5s)

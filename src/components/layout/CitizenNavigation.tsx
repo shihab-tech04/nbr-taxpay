@@ -447,7 +447,7 @@ export function CitizenNavigation() {
             options[target]?.focus();
           }}>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openAccountIncomeTax();}}>
-            <Plus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}
+            <Plus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
             <Route size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}
@@ -473,7 +473,7 @@ export function CitizenNavigation() {
                     <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay tax'}</p>
                     <div className="citizen-dialog__links">
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openAccountIncomeTax();}}>
-                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay Income Tax'}</span>
+                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
                         <Route size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>

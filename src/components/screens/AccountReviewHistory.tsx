@@ -8,6 +8,7 @@ import {TaxpayerActivityTabs,TaxpayerPageHeading} from '../layout/TaxpayerPageSt
 import {formattedReviewAmount,safeReviewStatus} from '../../services/accountReviewHistory';
 import {AccountBeneficiaryHistory} from './AccountBeneficiaryHistory';
 import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
+import {formatUiDateOnly} from '../../utils/timeFormat';
 
 type Row={
   id:string;owner_uid:string;category:string;assessment_year:string;
@@ -62,7 +63,7 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
   const years=[...new Set(state.rows.map(row=>row.assessment_year))].filter(Boolean).sort((a,b)=>b.localeCompare(a));
   const visible=state.rows.filter(row=>(selectedYear==='all'||row.assessment_year===selectedYear)&&
     (!needle||[row.id,row.category,row.assessment_year,row.request_status].some(value=>value.toLocaleLowerCase().includes(needle))));
-  const formatDate=(raw:string)=>new Intl.DateTimeFormat(bn?'bn-BD':'en-BD',{dateStyle:'medium'}).format(new Date(raw));
+  const formatDate=(raw:string)=>formatUiDateOnly(raw,language);
 
   return <div className="mx-auto max-w-7xl space-y-4 pb-12">
     <TaxpayerPageHeading title={tr('My submitted requests','আমার জমা দেওয়া অনুরোধ')}

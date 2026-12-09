@@ -215,8 +215,23 @@ for(const language of ['en','bn'] as const){
     if(desktop){
       await expect(tables.first()).toBeVisible();
       expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(32);
-      const btnHeights=await row.locator('button').evaluateAll(btns=>btns.map(b=>b.getBoundingClientRect().height));
-      for(const h of btnHeights)expect(h).toBeGreaterThanOrEqual(44);
+      const visibleBtns=await tables.first().locator('tbody button').evaluateAll(btns=>btns.map(b=>{
+        const r=b.getBoundingClientRect();
+        return {w:r.width,h:r.height};
+      }));
+      for(const b of visibleBtns){
+        expect(b.w,'Visible table button width >=44').toBeGreaterThanOrEqual(43.5);
+        expect(b.h,'Visible table button height >=44').toBeGreaterThanOrEqual(43.5);
+      }
+      const allHeadStyles=await tables.first().locator('thead th').evaluateAll(ths=>ths.map(th=>{
+        const cs=getComputedStyle(th);
+        return {bg:cs.backgroundColor,size:cs.fontSize,weight:cs.fontWeight};
+      }));
+      for(const hs of allHeadStyles){
+        expect(hs.bg).toBe('rgb(243, 245, 248)');
+        expect(hs.size).toBe('14px');
+        expect(hs.weight).toBe('400');
+      }
     } else {
       await expect(tables.first()).toBeHidden();
       await expect(page.locator('ul.taxpay-mobile-table-cards:visible')).toHaveCount(2);

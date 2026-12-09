@@ -18,7 +18,7 @@ import {isCurrentNoticeOwner,type NoticeOwnerIdentity} from '../../services/noti
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {simulationCategoryLabels,type SimulationTransaction} from '../../contracts/paymentSimulationContract';
-import {formatUiDateTime} from '../../utils/timeFormat';
+import {formatUiDateOnly,formatUiDateTime} from '../../utils/timeFormat';
 
 /** In-app notifications backed by the SAME SQL event rows as the officer ledger. */
 export const NotificationsView:React.FC=()=>{
@@ -319,7 +319,7 @@ export const NotificationsView:React.FC=()=>{
              <span className={tableStatusBadgeClass(p.state)}>{p.state==='SIMULATED'
              ?label('Recorded','সংরক্ষিত'):String(p.state).replaceAll('_',' ').toLowerCase()}</span>
              <time dateTime={p.createdAt} className="block text-sm">
-               {new Date(p.createdAt).toLocaleDateString(bn?'bn-BD':'en-GB',{dateStyle:'medium'})}
+               {formatUiDateOnly(p.createdAt,language)}
              </time>
            </div>}
          ]}/>}

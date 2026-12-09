@@ -45,12 +45,12 @@ for (const [index, service] of serviceCatalog.entries()) {
     await expect(active).toHaveCount(1);
     if (service.code) await expect(active).toHaveAttribute('data-payment-service', service.code);
     else await expect(active).not.toHaveAttribute('data-payment-service');
-    await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+    await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
     await expect(carousel.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
     await expect(carousel.locator('.home2-slider2__actions button')).toHaveCount(2);
     await expect(carousel.locator('.public-hero-carousel__gift-link')).toHaveCount(0);
 
-    await carousel.getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
+    await carousel.getByRole('button', { name: 'Pay income tax', exact: true }).click();
     const modal = page.getByRole('dialog', { name: 'Pay Tax' });
     await expect(modal).toBeVisible();
     await expect(modal.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
@@ -72,7 +72,7 @@ test('Source Tax image keeps the generic Pay Tax entry', async ({ page }) => {
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
   const active = carousel.locator('[data-testid="slider2-artwork"][data-active="true"]');
   await expect(active).toHaveAttribute('data-payment-service', 'SOURCE_TAX_DEPOSIT');
-  await carousel.getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
+  await carousel.getByRole('button', { name: 'Pay income tax', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(0);

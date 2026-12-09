@@ -4,9 +4,14 @@ const UNMASKED_LOOKUP_PLACEHOLDERS = new Set([
   'দেওয়া হয়নি',
 ]);
 
-const FALLBACK_GRAPHEME_CLUSTER = /\P{M}\p{M}*(?:(?:\u09CD|\u200D|\u200C)\P{M}\p{M}*)*/gu;
+// Matches extended grapheme clusters accurately when Intl.Segmenter is unavailable:
+// CRLF, regional-indicator flag pairs, ZWJ/modifier pictographs, Bengali conjunct chains,
+// and generic base + combining/variation/ZWJ marks. Uncertain strings fail closed in callers.
+const FALLBACK_GRAPHEME_CLUSTER =
+  /\r\n|(?:\p{Regional_Indicator}{2})|(?:\p{Extended_Pictographic}(?:[\uFE0E\uFE0F\p{Emoji_Modifier}\p{M}\u200C])*(?:\u200D\p{Extended_Pictographic}(?:[\uFE0E\uFE0F\p{Emoji_Modifier}\p{M}\u200C])*)*)|(?:[\u0995-\u09B9\u09DC-\u09DF\u09CE](?:[\p{M}\u200D]*(?:\u09CD\u200D?[\u0995-\u09B9\u09DC-\u09DF\u09CE]))*[\p{M}\u200C\u200D\uFE0E\uFE0F]*)|(?:[^\p{M}\u200C\u200D\r\n][\p{M}\u200C\u200D\uFE0E\uFE0F]*)/gu;
 
 export function segmentGraphemes(input: string): string[] {
+  if (!input) return [];
   if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
     const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
     return [...segmenter.segment(input)].map((part) => part.segment);

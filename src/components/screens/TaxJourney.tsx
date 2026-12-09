@@ -16,7 +16,7 @@ import {assertPreviewDashboardOwnerScope} from '../../services/previewDashboardP
 import {transactionBeneficiaryFallback} from '../../services/transactionTableSummary';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
-import {formatUiDateTime} from '../../utils/timeFormat';
+import {formatUiDateOnly,formatUiDateTime} from '../../utils/timeFormat';
 
 type LoadState={uid:string|null;phase:'loading'|'ready'|'error';events:AccountJourneyItem[]};
 
@@ -182,8 +182,7 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
     return [...map.entries()];
   },[displayed]);
 
-  const formatDate=(date:string)=>new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
-    {day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dhaka'}).format(new Date(date));
+  const formatDate=(date:string)=>formatUiDateOnly(date,language,{timeZone:'Asia/Dhaka'});
   const money=(minor:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-BD',
     {minimumFractionDigits:2,maximumFractionDigits:2}).format(minor/100);
   const stateLabel=(s:string)=>s==='SIMULATED'?tr('Recorded','নথিভুক্ত'):s.replaceAll('_',' ').toLowerCase();

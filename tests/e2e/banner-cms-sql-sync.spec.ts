@@ -92,7 +92,7 @@ test('CMS outage never resurrects unpublished bundled artwork and payment action
   await expect(page.locator('.public-hero-carousel__image-layer')).toHaveCount(5);
   await expect(fallback.locator('[data-banner-service="intro"] img'))
     .toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
-  await expect(fallback.getByRole('button', { name: 'Pay Income Tax' })).toBeVisible();
+  await expect(fallback.getByRole('button', { name: 'Pay income tax' })).toBeVisible();
   await expect(fallback.getByRole('button', { name: 'Other Tax' })).toBeVisible();
 
   cmsAvailable = true;
@@ -552,9 +552,9 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     rows=banners.map(row=>row.id==='intro'?{...row,action_en:'Pay Tax',action_bn:'কর পরিশোধ'}:row);
     await page.goto('/?action='+action+'&lang=en');
     const frame=page.getByRole('region',{name:'Tax payment service banners'});
-    const primary=frame.getByRole('button',{name:'Pay Income Tax',exact:true});
+    const primary=frame.getByRole('button',{name:'Pay income tax',exact:true});
     await expect(primary).toBeVisible();
-    await expect(primary).toContainText('Pay Income Tax');
+    await expect(primary).toContainText('Pay income tax');
     if(action==='home-2') {
       await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toHaveCount(1);
       await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
@@ -599,7 +599,7 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     if(action==='home-2')await page.getByRole('button',{name:'Switch to English',exact:true}).click();
     else await setWorkspaceLanguage(page,'en');
     await expect(primary).toBeVisible();
-    await expect(primary).toContainText('Pay Income Tax');
+    await expect(primary).toContainText('Pay income tax');
     await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();
   }
 });

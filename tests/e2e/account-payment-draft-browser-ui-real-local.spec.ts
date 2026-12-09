@@ -420,7 +420,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     };
     if (page.viewportSize()!.width > 900) {
       await desktopPay.click();
-      await page.locator('.taxpayer-reference-rail').getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
+      await page.locator('.taxpayer-reference-rail').getByRole('menuitem',{name:'Pay income tax',exact:true}).click();
       await expect(page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Continue from draft' })).toBeVisible();
       await expect(desktopPay).toBeVisible();
@@ -434,7 +434,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     } else {
       await checkRecoveredDock();
       await mobilePay.click();
-      await page.getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
+      await page.getByRole('menuitem',{name:'Pay income tax',exact:true}).click();
       await expect(page.getByRole('dialog', { name: 'Pay Tax' })
         .getByRole('button', { name: 'Continue from draft' })).toBeVisible();
       await expect(mobilePay).toHaveCount(0);
