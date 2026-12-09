@@ -650,7 +650,16 @@ jobs:
             "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;"
           psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f \
             "$OFFICE_DIR/tests/integration/officeMigrationAuthPrerequisite.sql"
+          # Replay historical three-officer journeys against their predecessor schema
+          # before exercising the forward-only direct Super Admin upgrade. This
+          # is a disposable test database, never a hosted rollback or omission.
+          DIRECT_SQL=supabase/migrations/20261204130000_office_direct_super_admin_correction.sql
+          TYPED_SQL=supabase/migrations/20261209030001_office_typed_correction_form_contract.sql
           while IFS= read -r migration; do
+            case "$migration" in
+              "$OFFICE_DIR/$DIRECT_SQL"|"$OFFICE_DIR/$TYPED_SQL")
+                echo "Defer $(basename "$migration") until historical predecessor tests complete"; continue ;;
+            esac
             psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$migration" >/dev/null
           done < <(find "$OFFICE_DIR/supabase/migrations" -maxdepth 1 -name '*.sql' -type f | sort)
           node tests/integration/pairedTaxpayerOfficeSql.mjs
@@ -739,8 +748,22 @@ jobs:
           git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
           git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
           test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
-          psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
-          WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 WS03_COMBINED_RELEASE=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          # The immutable direct migration is identical in the release train.
+          # Apply it exactly once after predecessor acceptance, even after Office Main advances.
+          if [ -f "$OFFICE_DIR/$DIRECT_SQL" ]; then
+            cmp "$OFFICE_DIR/$DIRECT_SQL" "$DIRECT_OFFICE_DIR/$DIRECT_SQL"
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$OFFICE_DIR/$DIRECT_SQL"
+          else
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeSuperAdminDirectCandidate.sql"
+          fi
+          # The canonical typed form is a forward upgrade. Never replay the earlier migration.
+          if [ -f "$OFFICE_DIR/$TYPED_SQL" ]; then
+            test -f "$OFFICE_DIR/$DIRECT_SQL"
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$OFFICE_DIR/$TYPED_SQL"
+            WS3_V7_OFFICE_SOURCE="$OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 WS03_COMBINED_RELEASE=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          else
+            WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 WS03_COMBINED_RELEASE=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
+          fi
           # Recover signed source-provenance acceptance from #1069; use the exact paired Office source above.
           WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" node tests/integration/ws3StoryMirrorProofHttp.mjs
           WS3_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS3_TEST_TAXPAY_SOURCE=v2 node tests/integration/ws3StoryMirrorProofHttp.mjs
