@@ -264,16 +264,27 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  const header=page.locator('.citizen-header');
  await expect(header.getByRole('button',{name:'Open menu'})).toBeVisible();
  await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
+ await expect(header.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
+ await expect(header.getByRole('button',{name:'বাংলা',exact:true})).toBeVisible();
  const bounds=await page.evaluate(()=>{
    const bar=document.querySelector('.citizen-header')!.getBoundingClientRect();
    const menu=document.querySelector('.citizen-mobile-menu-trigger')!.getBoundingClientRect();
    const brand=document.querySelector('.citizen-brand')!.getBoundingClientRect();
    const notice=document.querySelector('.citizen-header__notification')!.getBoundingClientRect();
-   return {menuX:menu.x,brandCenter:brand.x+brand.width/2,barCenter:bar.x+bar.width/2,noticeX:notice.x};
+   const profile=document.querySelector('.citizen-header__profile')!.getBoundingClientRect();
+   const lang=document.querySelector('.citizen-header__language')!.getBoundingClientRect();
+   return {barHeight:bar.height,barRight:bar.right,menu,brand,notice,profile,lang};
  });
- expect(bounds.menuX).toBeLessThan(bounds.brandCenter);
- expect(Math.abs(bounds.brandCenter-bounds.barCenter)).toBeLessThanOrEqual(3);
- expect(bounds.noticeX).toBeGreaterThan(bounds.brandCenter);
+ expect(bounds.barHeight).toBeGreaterThanOrEqual(68);
+ expect(bounds.menu.right).toBeLessThanOrEqual(bounds.brand.left+1);
+ expect(bounds.brand.right).toBeLessThanOrEqual(bounds.notice.left+1);
+ expect(bounds.notice.right).toBeLessThanOrEqual(bounds.profile.left+1);
+ expect(bounds.profile.right).toBeLessThanOrEqual(bounds.lang.left+1);
+ expect(bounds.lang.right).toBeLessThanOrEqual(bounds.barRight+1);
+ for (const rect of [bounds.menu, bounds.notice, bounds.profile, bounds.lang]) {
+   expect(rect.width).toBeGreaterThanOrEqual(44);
+   expect(rect.height).toBeGreaterThanOrEqual(44);
+ }
  await header.getByRole('button',{name:'Open menu'}).click();
  const dialog=page.getByRole('dialog',{name:'Services & menu'});
  await expect(dialog).toBeVisible();

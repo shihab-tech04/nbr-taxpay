@@ -9,6 +9,7 @@ import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
 import type {Language} from '../../types/tax';
 import {EXTERNAL_LEDGER_SOURCES} from '../../services/externalLedgerRecords';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
+import {formatUiDateOnly, formatUiDateTime, formatUiTimeOnly} from '../../utils/timeFormat';
 
 /** Read-only event projection. Monetary effects exist only when the source explicitly
  * supplies a tax-account posting; a payment attempt or receipt is not a credit. */
@@ -106,18 +107,13 @@ export function ledgerEventClass(code:string): typeof filters[number][0] {
 const money=(minor:number,language:Language)=>'৳ '+new Intl.NumberFormat(language==='bn'?'bn-BD':'en-BD',{
   minimumFractionDigits:minor%100===0?0:2,maximumFractionDigits:2
 }).format(minor/100);
-const dateTime=(value:string,language:Language)=>{
-  const d=new Date(value);
-  return Number.isFinite(d.getTime())
-    ? new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short'}).format(d)
-    : '—';
-};
+const dateTime=(value:string,language:Language)=>formatUiDateTime(value,language);
 const LedgerDateTime=({value,language}:{value:string;language:Language})=>{
-  const date=new Date(value);
-  if(!Number.isFinite(date.getTime()))return <>—</>;
-  const locale=language==='bn'?'bn-BD':'en-GB';
-  return <><span className="block">{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'Asia/Dhaka'}).format(date)}</span>
-    <span className="block text-taxpay-muted">{new Intl.DateTimeFormat(locale,{timeStyle:'short',timeZone:'Asia/Dhaka'}).format(date)}</span></>;
+  const formattedDate=formatUiDateOnly(value,language);
+  if(formattedDate==='—')return <>—</>;
+  const formattedTime=formatUiTimeOnly(value,language);
+  return <><span className="block">{formattedDate}</span>
+    {formattedTime!=='—'&&<span className="block text-taxpay-muted">{formattedTime}</span>}</>;
 };
 const pair=(en:string,bn:string,language:Language)=>language==='bn'?bn:en;
 const unavailable=(language:Language)=>pair('Not available','পাওয়া যায়নি',language);

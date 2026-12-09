@@ -66,6 +66,7 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
         .getPropertyValue('--color-taxpay-primary')
         .trim()
         .toLowerCase();
+      const tableCs = getComputedStyle(table);
       return {
         langAttr: shell.getAttribute('lang'),
         expectedLang,
@@ -77,9 +78,14 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
         thColor: thCs.color,
         thWeight: Number(thCs.fontWeight),
         thSize: parseFloat(thCs.fontSize),
+        thPad: [thCs.paddingTop, thCs.paddingRight, thCs.paddingBottom, thCs.paddingLeft],
+        thRadius: thCs.borderTopLeftRadius,
         tdColor: tdCs.color,
         tdWeight: Number(tdCs.fontWeight),
         tdSize: parseFloat(tdCs.fontSize),
+        tdPad: [tdCs.paddingTop, tdCs.paddingRight, tdCs.paddingBottom, tdCs.paddingLeft],
+        tdRadius: tdCs.borderTopLeftRadius,
+        borderSpacing: tableCs.borderSpacing,
         amountAlign: amountCs.textAlign,
         amountVariant: amountCs.fontVariantNumeric,
         badgeSize: parseFloat(badgeCs.fontSize),
@@ -100,8 +106,13 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
     expect(m01.headingWeight).toBeLessThanOrEqual(700);
     expect(m01.thSize).toBe(14);
     expect(m01.thWeight).toBe(400);
+    expect(m01.thPad).toEqual(['4px', '4px', '4px', '4px']);
+    expect(m01.thRadius).toBe('4px');
     expect(m01.tdSize).toBe(16);
     expect(m01.tdWeight).toBe(400);
+    expect(m01.tdPad).toEqual(['4px', '4px', '4px', '4px']);
+    expect(m01.tdRadius).toBe('4px');
+    expect(m01.borderSpacing).toBe('0px 2px');
     expect(m01.badgeSize).toBeGreaterThanOrEqual(14);
     expect(m01.metaSize).toBeGreaterThanOrEqual(14);
     expect(m01.amountAlign).toBe('right');

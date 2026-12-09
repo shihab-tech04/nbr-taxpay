@@ -107,13 +107,23 @@ for(const language of ['en','bn'] as const){
         const head=desktop?scope?.querySelector('table.taxpay-unified-table thead th'):null;
         const record=desktop?scope?.querySelector('table.taxpay-unified-table tbody tr')
           :scope?.querySelector('.taxpay-mobile-table-card');
+        const cell=desktop?record?.querySelector('td'):null;
+        const table=desktop?scope?.querySelector('table.taxpay-unified-table'):null;
         if(!record||(desktop&&!head))throw Error('Missing rendered '+view+' grid');
         const h=head?getComputedStyle(head):null;
         const r=getComputedStyle(record);
+        const c=cell?getComputedStyle(cell):null;
+        const t=table?getComputedStyle(table):null;
         return {
           background:h?.backgroundColor??r.backgroundColor,
           fontSize:h?.fontSize??r.fontSize,
+          fontWeight:h?.fontWeight??r.fontWeight,
           color:h?.color??r.color,
+          headPad:[h?.paddingTop,h?.paddingRight,h?.paddingBottom,h?.paddingLeft],
+          headRadius:h?.borderTopLeftRadius,
+          cellPad:[c?.paddingTop,c?.paddingRight,c?.paddingBottom,c?.paddingLeft],
+          cellRadius:c?.borderTopLeftRadius,
+          borderSpacing:t?.borderSpacing,
           borderRadius:desktop?'desktop':r.borderTopLeftRadius,
           rowHeight:record.getBoundingClientRect().height,
           overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth
@@ -134,13 +144,20 @@ for(const language of ['en','bn'] as const){
         expect(scroll.width,view+' table viewport has usable width').toBeGreaterThan(200);
         expect(scroll.width,view+' table fits the app viewport').toBeLessThanOrEqual(scroll.viewportWidth);
         expect(scroll.overflowX,view+' uses its own horizontal scroll').toBe('auto');
+        expect(style.fontSize,view+' P1-C header font size').toBe('14px');
+        expect(style.fontWeight,view+' P1-C header font weight').toBe('400');
+        expect(style.headPad,view+' P1-C header 4px padding').toEqual(['4px','4px','4px','4px']);
+        expect(style.headRadius,view+' P1-C header 4px corner radius').toBe('4px');
+        expect(style.cellPad,view+' P1-C body cell 4px padding').toEqual(['4px','4px','4px','4px']);
+        expect(style.cellRadius,view+' P1-C body cell 4px corner radius').toBe('4px');
+        expect(style.borderSpacing,view+' P1-C 2px vertical row spacing').toBe('0px 2px');
       }
       const textSize=await row.evaluate(element=>{
         const cell=element.matches('tr')?element.querySelector('td'):element;
         return parseFloat(getComputedStyle(cell??element).fontSize);
       });
       expect(textSize,view+' primary record typography').toBeGreaterThanOrEqual(16);
-      if(desktop)expect(style.rowHeight,view+' row rhythm').toBeGreaterThanOrEqual(64);
+      if(desktop)expect(style.rowHeight,view+' content-driven row height').toBeGreaterThanOrEqual(32);
       else expect(style.borderRadius,view+' card corners').not.toBe('0px');
       observations.push({view,background:style.background,fontSize:style.fontSize,
         color:style.color,borderRadius:style.borderRadius,rowHeight:style.rowHeight});
@@ -197,7 +214,9 @@ for(const language of ['en','bn'] as const){
     expect(overflow).toBeLessThanOrEqual(2);
     if(desktop){
       await expect(tables.first()).toBeVisible();
-      expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(76);
+      expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(32);
+      const btnHeights=await row.locator('button').evaluateAll(btns=>btns.map(b=>b.getBoundingClientRect().height));
+      for(const h of btnHeights)expect(h).toBeGreaterThanOrEqual(44);
     } else {
       await expect(tables.first()).toBeHidden();
       await expect(page.locator('ul.taxpay-mobile-table-cards:visible')).toHaveCount(2);

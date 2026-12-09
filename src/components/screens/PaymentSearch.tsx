@@ -16,6 +16,7 @@ import {
 import { useTaxState } from '../../services/taxState';
 import { formatCurrency } from '../../services/numberFormat';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
+import { formatUiDateTime } from '../../utils/timeFormat';
 
 export const PaymentSearch: React.FC = () => {
   const { receipts, selectReceipt, language } = useTaxState();
@@ -112,7 +113,7 @@ export const PaymentSearch: React.FC = () => {
             testId="payment-search-table" mobileTestId="payment-search-mobile-cards" onViewRow={r=>selectReceipt(r.id)}
             cells={{
               head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>language==='bn'?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={r.challanNo}/>,
-              date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{Number.isFinite(Date.parse(r.createdAt))?new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dhaka'}).format(new Date(r.createdAt)):'—'}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
+              date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{formatUiDateTime(r.createdAt,language)}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
               by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
               for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
               status:r=><p>{paymentStatusLabel(r.treasuryStatus,language,Boolean(r.isSimulatedDemo))}</p>,
