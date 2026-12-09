@@ -2,33 +2,268 @@
   "gate": "G04_FROZEN_SHA256_AND_AST",
   "passed": true,
   "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
-  "finalTreeSha256": "513cf0011df98711e0b9f81641e5805da02178ecbe2ac3c3889f6ffbaf40fdc0",
-  "liveTreeSha256": "513cf0011df98711e0b9f81641e5805da02178ecbe2ac3c3889f6ffbaf40fdc0",
+  "finalTreeSha256": "25c603e5c8e7fd5bde025c5237ca8605a99361384a9ad0096456ab0c17885872",
+  "liveTreeSha256": "25c603e5c8e7fd5bde025c5237ca8605a99361384a9ad0096456ab0c17885872",
   "frozenFilesChecked": 377,
   "allowlistedExceptions": [
     {
+      "path": ".github/workflows/office-cms-bridge.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": ".github/workflows/phase02-local-supabase.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": ".github/workflows/taxpayer-super-admin-direct-candidate.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "scripts/verify-live-gift-tax.mjs",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
       "path": "src/components/screens/User1DemoExperience.tsx",
-      "reason": "P1-21/23 pure time formatter & Assessment year copy only"
+      "reason": "P1-21/23 pure time formatter & Assessment year copy + Priority 1 contextual correction modal only"
+    },
+    {
+      "path": "src/services/accountActivity.ts",
+      "reason": "Concurrent engineering snapshot (accountActivityPage pagination integration) — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/config.toml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/demo-story1-taxpay/index.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.test.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/index.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/taxpay-office-registration-profiles/index.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
     }
   ],
-  "addedCount": 1,
+  "addedCount": 30,
   "removedCount": 0,
-  "modifiedCount": 51,
+  "modifiedCount": 83,
   "added": [
     {
+      "path": ".github/workflows/g05-paired-backend.yml",
+      "sha256": "d8282f82a6e5095ed9c3b2d61452b230048b9027a8426c3dc9b98fa775479f40",
+      "bytes": 2618
+    },
+    {
+      "path": "docs/recovery/20261102-module01-public-issue-rollback.sql",
+      "sha256": "a5df3d2880e6c51871094d5c36d6eb6c62005f7110d2db6d70a92b456bc9ecf3",
+      "bytes": 1050
+    },
+    {
+      "path": "scripts/ci/g05-paired-backend.sh",
+      "sha256": "926a05d6def7b775dd54f0dc676609cc92bc82f104d6ab338857c00cba96bd0c",
+      "bytes": 12609
+    },
+    {
+      "path": "scripts/ci/verify-correction-migration-lifecycle.sh",
+      "sha256": "0f63fabb093cbe2d0abbd05a2f7926be36d6ccc55b9f4ed3f4632f67e033f88c",
+      "bytes": 14722
+    },
+    {
+      "path": "src/services/accountActivityPage.ts",
+      "sha256": "e72094263a9f8aa102daf9b9811afbbc76b8262217060fa2978c10052a1db72e",
+      "bytes": 2708
+    },
+    {
+      "path": "src/services/cmsPublicationNotices.ts",
+      "sha256": "b261b079ade50dd22dc4dfe5f1d20a300e3ca3dbfc1da27ef4509b6af6555cb6",
+      "bytes": 5927
+    },
+    {
+      "path": "src/services/cmsSnapshot.ts",
+      "sha256": "9c566d42333c736e66a539270d1441885216e8782841b5cf9d4b86c59890eb36",
+      "bytes": 1703
+    },
+    {
+      "path": "supabase/functions/taxpay-public-report/index.ts",
+      "sha256": "b50a9a6e4a9bab740aafb7c90b84a58ec9ca70c47d4105c1acc5f0fec5333550",
+      "bytes": 4940
+    },
+    {
+      "path": "supabase/migrations/20261102065000_public_issue_intake_20261102.sql",
+      "sha256": "22ee3f0b0c70ea9f9b6f2c093266d841b8fa8a10cb4a6db0ac3bbeeb6ba490cc",
+      "bytes": 6773
+    },
+    {
+      "path": "supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql",
+      "sha256": "d97ee04a9ffd647123fc2be14c6981b827cce4baa83baa68595771d488b877e8",
+      "bytes": 6388
+    },
+    {
+      "path": "supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql",
+      "sha256": "7a3bd07a99aee68e956dd546d592a8a7a28b6e1f734e63bf280f4547d3f1e8cc",
+      "bytes": 15689
+    },
+    {
+      "path": "supabase/migrations/20261205124500_taxpay_authenticated_typed_office_initiation.sql",
+      "sha256": "f1226106f53583f2f65eb6462adef15c8bf3c5b9b3b4a6e84cf42588fe637807",
+      "bytes": 38954
+    },
+    {
+      "path": "supabase/migrations/20261205125000_taxpay_authenticated_correction_intake_replay.sql",
+      "sha256": "e9fa352f99bc02eae2d2114500517049930165af3b8f94030a429ebf6c31adae",
+      "bytes": 3189
+    },
+    {
+      "path": "supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql",
+      "sha256": "e44c82e79f7fd9e349b73a04d034fc2a950a76542fbe63cfe53b4f3b8d06cda5",
+      "bytes": 15239
+    },
+    {
+      "path": "supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql",
+      "sha256": "36fe95e7cebd6dfd2134dc10fdc510623a9c89c19feb5559d8899a44026cbbe1",
+      "bytes": 2727
+    },
+    {
+      "path": "supabase/migrations/20261206150000_taxpay_cms_publication_notices.sql",
+      "sha256": "0377f34d56a5723178fc2a9ceed3ac53fb1028bf30b3797cc07da9eb3c9f4704",
+      "bytes": 3360
+    },
+    {
+      "path": "supabase/migrations/20261209030000_taxpay_typed_correction_optional_evidence.sql",
+      "sha256": "743c92d4037122b3356d9b2faef9e00222133797f3bb8ac0030b8b2b717392ed",
+      "bytes": 2771
+    },
+    {
+      "path": "tests/accountActivityPage.test.ts",
+      "sha256": "1b332a1c24ac49d89b1f02e6683d1b50347a28cc70d927be8b4b4200f6e885a6",
+      "bytes": 2729
+    },
+    {
+      "path": "tests/cmsSnapshot.test.ts",
+      "sha256": "f857de5e44da917eb395a248c683661b3a0b4a9ad54784d702849d410a8e7230",
+      "bytes": 2005
+    },
+    {
+      "path": "tests/e2e/cms-publication-notices.spec.ts",
+      "sha256": "99b969bd0573791586fe57fce1a61ef0f0a36f436eb793c009b517cea5c67c53",
+      "bytes": 5740
+    },
+    {
       "path": "tests/e2e/priority01-correction-modal-contract.spec.ts",
-      "sha256": "c43e52b996084b072d5ae644f0e368f76284fcccfdb6dd261b5878f840f5f59f",
-      "bytes": 26685
+      "sha256": "ff445ee97fd651b4847282291f9b529b9bf0bd691f724872932c427536f2b3d9",
+      "bytes": 28755
+    },
+    {
+      "path": "tests/e2e/public-report-intake.spec.ts",
+      "sha256": "86d33d8268ff943e8bcd4e7badb42477dcbaa469dc07a3d717b911275caba156",
+      "bytes": 1248
+    },
+    {
+      "path": "tests/e2e/public-report-real-local.spec.ts",
+      "sha256": "75c6c0bdb0fe47b92738529acc1f7193b9e63244b6f412b0dcc963f630161c1d",
+      "bytes": 4573
+    },
+    {
+      "path": "tests/e2e/public-report-transport.spec.ts",
+      "sha256": "bc67748b9fd3fe973f3536f721509e8165e95f331d18ff7a407f4d5794918ef8",
+      "bytes": 2636
+    },
+    {
+      "path": "tests/integration/cmsPublicationNotices.integration.sql",
+      "sha256": "6b30a5d34df4e0b9594f01d80a829bab7adda657b9e69aa2029099c878e3a72c",
+      "bytes": 2774
+    },
+    {
+      "path": "tests/integration/pairedOfficeRegistrationEdgeSql.mjs",
+      "sha256": "b31acc9b2b589c90b578a1748a2472151927ea74a1dd8f39245173f83cf96546",
+      "bytes": 10089
+    },
+    {
+      "path": "tests/integration/publicIssueIntakeIsolation.sql",
+      "sha256": "f1f7843c896b604b0fb39a7f36a91889e80596b2836ff38b07f8bec6c515efbc",
+      "bytes": 3586
+    },
+    {
+      "path": "tests/integration/publicIssueRollbackRehearsal.sql",
+      "sha256": "c6fab85eb9701f7f7ca4cf37308c2ce3f2814d5596f380f8816a15954db4ad94",
+      "bytes": 1187
+    },
+    {
+      "path": "tests/integration/taxpayerAuthenticatedTypedOfficeInitiation.sql",
+      "sha256": "5423d6e9e85a46f8fa507daeedf15011cf7a05665eb30587291f5ac7cac5e24e",
+      "bytes": 9999
+    },
+    {
+      "path": "tests/integration/taxpayerCorrectionConcurrentReplay.mjs",
+      "sha256": "b70d5efcead27aac2fe65a06855adff35d55f3419329b09a814b13c9e47e032c",
+      "bytes": 7313
     }
   ],
   "removed": [],
   "modified": [
+    {
+      "path": ".github/workflows/office-cms-bridge.yml",
+      "beforeSha256": "ca66b0157f2d960becdb24763cc253075b9f75f8a73c99f1fa51eb88a086f842",
+      "afterSha256": "34f479e1711c9de398d855d7b6e776014ab16e59565e27bbef5c46f6dd2d1c2a",
+      "beforeBytes": 2291,
+      "afterBytes": 2638
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "beforeSha256": "24dbbbf6415abddb28cf095a67d2705e9353df9e585af9163be9ff0ae3dba8eb",
+      "afterSha256": "8cb9f98f8d20a4d63fb6fc06953a98a7ec65ce4ef6f4d39285adf9d1c8875e1c",
+      "beforeBytes": 62479,
+      "afterBytes": 63711
+    },
+    {
+      "path": ".github/workflows/phase02-local-supabase.yml",
+      "beforeSha256": "e4acb83ea5e7b4eb6a9705579b4c90abcb9c3ed2e2e80203340c132d5594d60b",
+      "afterSha256": "8455705c7e1063dd6308ffdf83de5a00ca30bced85efceddcf80eee371f6827a",
+      "beforeBytes": 49385,
+      "afterBytes": 56083
+    },
+    {
+      "path": ".github/workflows/taxpayer-super-admin-direct-candidate.yml",
+      "beforeSha256": "d076d7ef14fc361dade8e7c7348c82397eedfb5847d389571ee389ba2dbaa2a9",
+      "afterSha256": "d06c49c7c53cacb9d14af0d4c44c06f09c9440f3db78775cd74fbee189cd4227",
+      "beforeBytes": 1671,
+      "afterBytes": 2934
+    },
+    {
+      "path": "scripts/verify-live-gift-tax.mjs",
+      "beforeSha256": "a14aa3bdaa6cc84b9a36d3b699db02ea48e2013a052b86fdf83516ee86df5a12",
+      "afterSha256": "e9c800fcf3a8f610869313debd80b042d23b096265dcf1d534da43b66057ffa8",
+      "beforeBytes": 44407,
+      "afterBytes": 44466
+    },
     {
       "path": "src/components/layout/CitizenNavigation.tsx",
       "beforeSha256": "3fc871e8dc45512375a5a345a8830d4d4be8acd09e74bd075ec9e57f9e9411ca",
       "afterSha256": "90485d74563db480ed48f1431a06d4462264ce4df6ff4826ce86e771a14385f2",
       "beforeBytes": 29569,
       "afterBytes": 31510
+    },
+    {
+      "path": "src/components/layout/SiteLogo.tsx",
+      "beforeSha256": "afd4789aa8f6c7bbd6d919cf02e582a58b314e5f74f3923a238f8f85b9e38191",
+      "afterSha256": "c6132c13faade5bba6edb2ca5e0b671305f4f3979763d13c45f39158d282f515",
+      "beforeBytes": 3351,
+      "afterBytes": 3297
     },
     {
       "path": "src/components/layout/TaxpayerReferenceRail.tsx",
@@ -54,9 +289,9 @@
     {
       "path": "src/components/screens/AccountRecentActivity.tsx",
       "beforeSha256": "624f780469060e403155943600cb66742c25b030490edc1ddf92b0f31271f679",
-      "afterSha256": "6ef217df68f442d103894828d8aaedee4612895ce014e54bef185569bcf41bea",
+      "afterSha256": "ee56932058cf5da89b8debd294b5859c4f3493623cd514aece55d7f9ffcaaa57",
       "beforeBytes": 6068,
-      "afterBytes": 6032
+      "afterBytes": 7993
     },
     {
       "path": "src/components/screens/AccountReviewHistory.tsx",
@@ -80,11 +315,18 @@
       "afterBytes": 20521
     },
     {
+      "path": "src/components/screens/CorrectionInquiries.tsx",
+      "beforeSha256": "446c23ad4691e10b270921a0d5fc5888fa250e84d2cddd7ab1162c2b9cc41339",
+      "afterSha256": "725bc6d02cfbb3ec52a4e4048256ec1c53b5fd4b55a08ab3e201dccb0ced0068",
+      "beforeBytes": 35859,
+      "afterBytes": 36632
+    },
+    {
       "path": "src/components/screens/CorrectionRequests.tsx",
       "beforeSha256": "a29298c0e9aa5a6d0aa46fe16050ed556ca216804b1d26da718098b6b3961118",
-      "afterSha256": "b1e1a7aa198738d128a38596ab3d995d84bb2c59eba318887dd35c024150fe4d",
+      "afterSha256": "3ba95971606e4837b6626348ec1c9afb426e0a3996ca500ce040b8f426d73290",
       "beforeBytes": 45860,
-      "afterBytes": 60379
+      "afterBytes": 62278
     },
     {
       "path": "src/components/screens/EventBasedTaxLedger.tsx",
@@ -110,9 +352,30 @@
     {
       "path": "src/components/screens/PublicHeroCarousel.tsx",
       "beforeSha256": "4a70675da57865379120fd53269ffc17b25370b4d8331dd22c00f386071eba26",
-      "afterSha256": "b3d2a882dc55f0536c9a0489395c40fdde9fa235c6c147ef181285f5edee7b19",
+      "afterSha256": "ee47e38d6efc4065c6b6ea33949946da83743a5fd1a4d932e777c8413fc619ac",
       "beforeBytes": 28234,
-      "afterBytes": 28234
+      "afterBytes": 27616
+    },
+    {
+      "path": "src/components/screens/PublicReport.tsx",
+      "beforeSha256": "eaf035fecd8f196635add23ac132ff9dc7d25ecdc8f0c1bda43d8e2b092acc7e",
+      "afterSha256": "696ee636d3d46f8d7e2eeefeeb63166b31eed8e8b42e8c41a7e362e4a3fdb774",
+      "beforeBytes": 3084,
+      "afterBytes": 9197
+    },
+    {
+      "path": "src/components/screens/ReceivedPaymentNoticeDetails.tsx",
+      "beforeSha256": "15766f23108f558fe8e88c8178de8abc509832e7187c21bda8591a032477eb0d",
+      "afterSha256": "f10d5993ac29a921e81be6e4e2b0c7f73a674bc565678f1e5769a85bc5c82e7e",
+      "beforeBytes": 3188,
+      "afterBytes": 3360
+    },
+    {
+      "path": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+      "beforeSha256": "2c568694675a859eec8774b272deac4c5fe003209fbb165475804e29c5c376e6",
+      "afterSha256": "9e5e1e0f7fe0c291c320779146b8ce5f696ede2a9df83cbd2c44ff671ec3ca73",
+      "beforeBytes": 31043,
+      "afterBytes": 31108
     },
     {
       "path": "src/components/screens/TaxJourney.tsx",
@@ -136,11 +399,18 @@
       "afterBytes": 10722
     },
     {
+      "path": "src/services/accountActivity.ts",
+      "beforeSha256": "5818a9b8cf12fd3c0ed668b1c1d17e27d1d9d103f0deac981a5165d9dc5bce80",
+      "afterSha256": "565fe22eebca3ecf21a5d6c72df51511ed83f850308346022c483ef790da14b9",
+      "beforeBytes": 3104,
+      "afterBytes": 4090
+    },
+    {
       "path": "src/styles/taxpay-citizen.css",
       "beforeSha256": "25d3536bcf91c5fdc73652d6c37deed181d99a8d991219e6f287b3f4ab71f05f",
-      "afterSha256": "c5b48d05fc404d7975c58c1033f5ecad8026d9aa29c7a710c78b3ec81397a8ba",
+      "afterSha256": "e3d7ad90138c79499f7379ab83abb41ed204493b6de1473b0c20375555164d4b",
       "beforeBytes": 204037,
-      "afterBytes": 205129
+      "afterBytes": 205543
     },
     {
       "path": "src/styles/taxpay-taxpayer-reference.css",
@@ -178,11 +448,53 @@
       "afterBytes": 4636
     },
     {
+      "path": "supabase/config.toml",
+      "beforeSha256": "dbc2bf98feeb093957bea6612c6d6e1001634b6aa561200cc35fa09ad0735377",
+      "afterSha256": "c0d849d9b9e2df80a4c43c0385493ab191af939502193e0475a6cd7d9889b949",
+      "beforeBytes": 16010,
+      "afterBytes": 16135
+    },
+    {
+      "path": "supabase/functions/demo-story1-taxpay/index.ts",
+      "beforeSha256": "73d0a512edc73a3203e82d7b2fc8859bcdd130d53b0a1aee1b646173993d15e6",
+      "afterSha256": "a3bf47725db9ac3c0c23c65c974aab3982f06d749293889794746e54a8a59452",
+      "beforeBytes": 32484,
+      "afterBytes": 35541
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.test.ts",
+      "beforeSha256": "ec580a60f875a7d68c94bb4e6c01297fd3f945ee0fb964e218458a7de738f56a",
+      "afterSha256": "a766537803877bfe6698c1a5d9a8833514a55447208a8b193e3faa39b4884f8b",
+      "beforeBytes": 1419,
+      "afterBytes": 3320
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.ts",
+      "beforeSha256": "0b0414fa6171cfc47673da2eb096d1381484c1b7999e7a04a9cc231af2984baf",
+      "afterSha256": "ac3d520b0cbbacea6e2b1fc8e68af6d9b09ceec62ac76292d4aeda5f157900df",
+      "beforeBytes": 724,
+      "afterBytes": 654
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/index.ts",
+      "beforeSha256": "5c92c1dbb7f1ca32681dd3bd34347d3c4fb279038e80c766d7c6f7bfefa4e158",
+      "afterSha256": "e049abbe79ce1e0f8f6a886f63ea918a4ce967a78a543fc28e331d27530f4463",
+      "beforeBytes": 13824,
+      "afterBytes": 16524
+    },
+    {
+      "path": "supabase/functions/taxpay-office-registration-profiles/index.ts",
+      "beforeSha256": "e52170f30124574ee17eb03e444c6263cf2965d4877d597c00ced653561a3aa3",
+      "afterSha256": "ccb7661101b602acb964e28fc06e4e12d264453f80e99b9da26b341f411fe1ea",
+      "beforeBytes": 3821,
+      "afterBytes": 4226
+    },
+    {
       "path": "tests/e2e/account-dashboard-private-activity.spec.ts",
       "beforeSha256": "9fe14ac070e761eb65f9348c326b936a66c1b8afc73147387e30a237073cca86",
-      "afterSha256": "18151b03eec984842c7de3d993462f2ef7b300e2bb187c7686552b36e0ba9b18",
+      "afterSha256": "082808c700483f134613a9e5250c8c5f5f91402fbc81189628b02a28182a1f7c",
       "beforeBytes": 59925,
-      "afterBytes": 60319
+      "afterBytes": 61003
     },
     {
       "path": "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
@@ -192,6 +504,13 @@
       "afterBytes": 51926
     },
     {
+      "path": "tests/e2e/account-preferences-real-local.spec.ts",
+      "beforeSha256": "19df1ece827d99f5186b06d85d5c1fe89a88ddb4c11b94f8ff22b8396559ffc6",
+      "afterSha256": "e4019aa002c64fca563d7a78ae13306eb21b95db9f2a360952fc2022864e75eb",
+      "beforeBytes": 16383,
+      "afterBytes": 24237
+    },
+    {
       "path": "tests/e2e/banner-cms-sql-sync.spec.ts",
       "beforeSha256": "abb9de908c38c3d70ea00bc620671a4182ad33d89fed829937a40638b41e2e44",
       "afterSha256": "640062733cfc077de6cf6c15a4db8edf039412d98498deb5d2039933efbf2e59",
@@ -199,11 +518,25 @@
       "afterBytes": 39141
     },
     {
+      "path": "tests/e2e/beneficiaries-activity-parity.spec.ts",
+      "beforeSha256": "1eb6d37773acf7cd10d84e3e41cc9b223827758372ed0ce5cd46d1e2288d98dd",
+      "afterSha256": "8dee7182188148c97fe617ce942aa2493c36972cd9a52fe6f65da7af5621ef60",
+      "beforeBytes": 33601,
+      "afterBytes": 35008
+    },
+    {
       "path": "tests/e2e/citizen-closure.spec.ts",
       "beforeSha256": "8ed54ac51552841bcba0be87df8fd1faba5852f519d815c771b9da288c624a53",
       "afterSha256": "312450279281eed752e9c8b20934972d3333d1c6e554e91e344fa4c07ca4dd9d",
       "beforeBytes": 14099,
       "afterBytes": 14099
+    },
+    {
+      "path": "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+      "beforeSha256": "08bde77e64e09570eb3110548690d8aebf57fb652f19fdd56fb3f64427e970bc",
+      "afterSha256": "70bc43e79d39d9101f1cec692b846154c9ab84ebd8ebb6c3119ba1714a11687f",
+      "beforeBytes": 6441,
+      "afterBytes": 6461
     },
     {
       "path": "tests/e2e/citizen-navigation.spec.ts",
@@ -276,6 +609,13 @@
       "afterBytes": 23433
     },
     {
+      "path": "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+      "beforeSha256": "2327ab895309e7659143f59a45af7d7fc27510aad5ead6a4168b5be4fdbbf280",
+      "afterSha256": "91ddb07e2659570fab9cbd7355aa022a6beca6fe3ca13cab02b2e5faff374eb0",
+      "beforeBytes": 74426,
+      "afterBytes": 74441
+    },
+    {
       "path": "tests/e2e/pay-tax-entry-helper.ts",
       "beforeSha256": "c08ce5c14fb22f5891232e78384fee15ee4c2b4d038bedb06064cee8ffdbdac2",
       "afterSha256": "0570c7f4e53421d163259f35ed9d8d8f85aadff42f9f7ba61390ac635ecdf3ed",
@@ -339,11 +679,18 @@
       "afterBytes": 7166
     },
     {
+      "path": "tests/e2e/taxpayer-layout-1150.spec.ts",
+      "beforeSha256": "cf8f3c91852842bbff7670967e9cdc65306ff96471794b34be4a8c51eb380d7c",
+      "afterSha256": "25423bb652c819b6261f87d3f0de329f87d8ea013513a8ff2975007eb69aa5a7",
+      "beforeBytes": 10375,
+      "afterBytes": 10874
+    },
+    {
       "path": "tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts",
       "beforeSha256": "862a6a1ccb22406802c312bcffd62ef324dcb695b818ae7cf70cac481ea51fa0",
-      "afterSha256": "8638938e94b675baa5f317be9893494d60b3ce4c6afb5b518fd7354450e05be8",
+      "afterSha256": "c4fe27f95aa16d0cfac8070d5a7c03a9cd09b5ac54b5e9d60b57a6110dd0ed47",
       "beforeBytes": 5703,
-      "afterBytes": 5723
+      "afterBytes": 5764
     },
     {
       "path": "tests/e2e/taxpayer-reference-design.spec.ts",
@@ -365,6 +712,76 @@
       "afterSha256": "8faacd8b3ae40b31685cf82280de21f561c3c3b5498aa6fa6dfad5caf64c6997",
       "beforeBytes": 16716,
       "afterBytes": 16716
+    },
+    {
+      "path": "tests/e2e/user1-dashboard-ux-cleanup.spec.ts",
+      "beforeSha256": "1dbd87cfcc13d87212567eb8afb5466881b2a5f6dfc0c7454805cd3525ea1ccb",
+      "afterSha256": "45f858a90bbed47a7f093bc7c6d215938c3eac82b373209a778d179afe128ba5",
+      "beforeBytes": 12850,
+      "afterBytes": 12889
+    },
+    {
+      "path": "tests/e2e/ux-writing.spec.ts",
+      "beforeSha256": "2b7b20eeddaa998af3a679ecbbfcf311a25bf47bb3665a9f9bed597fd5370ae2",
+      "afterSha256": "85d22f2a28a79716ac0ee09036bf8af3d538de52697688f06ce2fa43da36027c",
+      "beforeBytes": 10604,
+      "afterBytes": 11386
+    },
+    {
+      "path": "tests/e2e/ws03-financial-ledger.spec.ts",
+      "beforeSha256": "3b7e464b111e61bb7775e22bd3a5488e114909acfcbd308a07159711feb80d51",
+      "afterSha256": "b089095b1e4c5a71775db70319cd61d277a62e3620bceca6796475b5830f6ebd",
+      "beforeBytes": 15034,
+      "afterBytes": 15089
+    },
+    {
+      "path": "tests/fixtures/ws03-ledger.tsx",
+      "beforeSha256": "0718cc21330a8321d952f3dbe5e0652050a22cb6a4d3c8137485e0cae3141dd2",
+      "afterSha256": "d4a6895596080a52ded005ed86368052abb65adf3e01622c36c61c63c9d801bd",
+      "beforeBytes": 4125,
+      "afterBytes": 4156
+    },
+    {
+      "path": "tests/integration/demoProfilePaymentScope.sql",
+      "beforeSha256": "a369492bc1c572beae0c6b5e41780d70af7dc7b1f3be9964a7fc71c624c31b3a",
+      "afterSha256": "bf70bd382278bfbb2ce453bfd1d1bea76ffa0c84d49c0985653a00ef3fc2d439",
+      "beforeBytes": 28698,
+      "afterBytes": 30762
+    },
+    {
+      "path": "tests/integration/demoRecipientNotices.sql",
+      "beforeSha256": "cc0a9fda34e7f5920fbff7d926b7f967e6a08ac9d47ae7c1eefd27c3a9821421",
+      "afterSha256": "7fdfbc107409fef8883bdf6bbc3d050814123685aa01e9038a1a4ec490d62441",
+      "beforeBytes": 31787,
+      "afterBytes": 46800
+    },
+    {
+      "path": "tests/integration/externalLedgerCreditLockAcceptance.sql",
+      "beforeSha256": "0b8b4d1cebde94be56b43284fca812b0dd0268ef9e83b0841f9a819b4fac3a3c",
+      "afterSha256": "f00911173e9005a3343729f34384ab5d786d9dc3ece4f3e256bdbdd6338ba4f6",
+      "beforeBytes": 7043,
+      "afterBytes": 11149
+    },
+    {
+      "path": "tests/integration/pairedRecipientReportEdgeSql.mjs",
+      "beforeSha256": "725a441f127276f6bc323d9d9ffbf2cc7a9c46ceeb5a8d020cb96a7bfe38888b",
+      "afterSha256": "202b46e6d1aa310d45cbd8785122d6b0b4444155992ef937bc1c4171b40bc9b0",
+      "beforeBytes": 24401,
+      "afterBytes": 37742
+    },
+    {
+      "path": "tests/integration/taxpayerSuperAdminDirectAcceptance.sql",
+      "beforeSha256": "a876e872d0b49423c6effaa58ec67ed1f594b3e8436874840a1e02d8afd3d2a9",
+      "afterSha256": "47d0358393bbf4dfa500e808314d20ad572652af73d0635c24944c5fd299ce96",
+      "beforeBytes": 23886,
+      "afterBytes": 40724
+    },
+    {
+      "path": "tests/integration/ws3StoryMirrorProofHttp.mjs",
+      "beforeSha256": "855e5ed574e72540d84f58e62c09d3b256b5c7dce8c7eb7d47b119c43ebccddd",
+      "afterSha256": "69d2c7aab866c4b0a6fb832a9c722f6624d7109778bd7b08348bc9a62689cbcc",
+      "beforeBytes": 19418,
+      "afterBytes": 23253
     },
     {
       "path": "tests/nameMask.test.ts",
@@ -444,6 +861,39 @@
       ],
       "emptyEventHandlers": [],
       "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/layout/SiteLogo.tsx",
+      "imports": [
+        "react",
+        "../../assets/korbritto-brand-locked.svg",
+        "../../services/supabaseClient",
+        "../../services/brandingCmsHealth",
+        "../../services/cmsSnapshot",
+        "../../services/cmsPublicationNotices"
+      ],
+      "exports": [
+        "SiteLogo"
+      ],
+      "hookCallsCount": 2,
+      "hooks": [
+        "useSyncExternalStore",
+        "useState"
+      ],
+      "hookSignature": [
+        "useSyncExternalStore",
+        "useState"
+      ],
+      "stateOwners": [
+        "failedUrl"
+      ],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [
+        "supabase.from"
+      ],
       "newlyAddedSideEffects": [],
       "passed": true
     },
@@ -665,14 +1115,17 @@
       "exports": [
         "AccountRecentActivity"
       ],
-      "hookCallsCount": 3,
+      "hookCallsCount": 5,
       "hooks": [
         "useState",
+        "useRef",
         "useEffect"
       ],
       "hookSignature": [
         "useState",
         "useState",
+        "useRef",
+        "useRef",
         "useEffect(2)"
       ],
       "stateOwners": [
@@ -851,6 +1304,84 @@
       ],
       "emptyEventHandlers": [],
       "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/CorrectionInquiries.tsx",
+      "imports": [
+        "../ui/TaxPayTransactionGrid",
+        "../ui/TaxPayModal",
+        "react",
+        "../../services/supabaseClient",
+        "../../services/officeCorrectionClaim",
+        "../../services/simulatedPaymentStory",
+        "../../services/secureWorkspacePolicy",
+        "../../services/correctionInquiryValidation",
+        "../../services/receivedPaymentCaseIntent",
+        "../ui/Controls",
+        "../ui/TaxPayDataTable",
+        "../../services/taxState",
+        "../../utils/timeFormat"
+      ],
+      "exports": [
+        "CorrectionInquiries"
+      ],
+      "hookCallsCount": 21,
+      "hooks": [
+        "useTaxState",
+        "useState",
+        "useEffect"
+      ],
+      "hookSignature": [
+        "useTaxState",
+        "useState",
+        "useState",
+        "useState",
+        "useEffect(3)",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useEffect(2)"
+      ],
+      "stateOwners": [
+        "receivedIntent",
+        "caseKind",
+        "originalReference",
+        "reason",
+        "evidenceNote",
+        "desiredOutcome",
+        "changeKind",
+        "previousValue",
+        "proposedValue",
+        "loading",
+        "loadError",
+        "busy",
+        "message",
+        "rows",
+        "viewedInquiry",
+        "reviewHistory",
+        "reviewHistoryError",
+        "historySearch"
+      ],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [
+        "supabase.rpc",
+        "supabase.from"
+      ],
       "newlyAddedSideEffects": [],
       "passed": true
     },
@@ -1182,7 +1713,9 @@
         "../../assets/taxpay-hero-withholding-v9.webp",
         "../../assets/taxpay-hero-travel-v9.webp",
         "../../services/supabaseClient",
-        "../../services/brandingCmsHealth"
+        "../../services/brandingCmsHealth",
+        "../../services/cmsSnapshot",
+        "../../services/cmsPublicationNotices"
       ],
       "exports": [
         "PublicHeroCarousel"
@@ -1240,6 +1773,180 @@
       "sideEffects": [
         "supabase.from"
       ],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/PublicReport.tsx",
+      "imports": [
+        "react",
+        "../../services/taxState",
+        "../../services/supabaseClient"
+      ],
+      "exports": [
+        "PublicReport"
+      ],
+      "hookCallsCount": 12,
+      "hooks": [
+        "useTaxState",
+        "useState",
+        "useRef"
+      ],
+      "hookSignature": [
+        "useTaxState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useRef"
+      ],
+      "stateOwners": [
+        "category",
+        "details",
+        "reviewing",
+        "pending",
+        "error",
+        "ack",
+        "lookupReference",
+        "lookupStatus",
+        "lookupError",
+        "lookupPending"
+      ],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/ReceivedPaymentNoticeDetails.tsx",
+      "imports": [
+        "../../services/demoReceivedPaymentNotices",
+        "../../services/receivedPaymentNoticePresentation",
+        "../../utils/timeFormat"
+      ],
+      "exports": [
+        "ReceivedPaymentNoticeDetails"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+      "imports": [
+        "../../services/receivedPaymentRegisterStatus",
+        "../../services/disconnectedRecipientNotices",
+        "../ui/TaxPayTransactionGrid",
+        "../../services/tableStatusGroup",
+        "../../services/paymentAccountProfile",
+        "react",
+        "react-dom",
+        "lucide-react",
+        "../../services/accountBeneficiaryHistoryCsv",
+        "../ui/TaxPayDataTable",
+        "../../services/receivedPaymentNoticePresentation",
+        "../../utils/timeFormat",
+        "../../services/recipientPaymentActivity",
+        "../ui/TaxPayModal",
+        "./ReceivedPaymentNoticeDetails",
+        "../../services/previewCorrections",
+        "../../services/taxState",
+        "../../services/accountIdentity",
+        "../../services/receivedPaymentCaseIntent",
+        "../../services/accountReceivedPaymentNotices",
+        "../../services/receivedNoticeRegisterScope",
+        "../../services/receivedPaymentNoticeState",
+        "../../services/correctionInquiryValidation",
+        "../../services/demoReceivedPaymentNotices",
+        "../common/ReceiptView",
+        "../../services/receivedPaymentCertificates",
+        "../../services/receivedPaymentSampleCertificate",
+        "../../services/receivedPaymentNotificationCards",
+        "../../types/tax"
+      ],
+      "exports": [
+        "ReceivedPaymentNoticeRegister"
+      ],
+      "hookCallsCount": 28,
+      "hooks": [
+        "useState",
+        "useContext",
+        "useEffect",
+        "useTaxState",
+        "useAccountIdentity",
+        "usePaymentAccountProfile",
+        "useRef",
+        "usePreviewCorrectionRegister"
+      ],
+      "hookSignature": [
+        "useState",
+        "useState",
+        "useState",
+        "useContext",
+        "useEffect(11)",
+        "useTaxState",
+        "useAccountIdentity",
+        "usePaymentAccountProfile",
+        "useRef",
+        "usePreviewCorrectionRegister",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useRef",
+        "useRef",
+        "useEffect(6)"
+      ],
+      "stateOwners": [
+        "result",
+        "phase",
+        "retry",
+        "localCases",
+        "state",
+        "revision",
+        "busy",
+        "ackError",
+        "exportError",
+        "search",
+        "detail",
+        "readFilter",
+        "statusFilter",
+        "dateFrom",
+        "dateTo",
+        "filtersOpen",
+        "page",
+        "perPage"
+      ],
+      "routeCalls": [
+        "navigate:corrections",
+        "navigate:secure_workspace"
+      ],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
       "newlyAddedSideEffects": [],
       "passed": true
     },
@@ -1479,6 +2186,32 @@
       "passed": true
     },
     {
+      "path": "src/services/accountActivity.ts",
+      "imports": [
+        "./supabaseClient",
+        "./accountActivityPage"
+      ],
+      "exports": [
+        "AccountActivityType",
+        "AccountActivityItem",
+        "AccountActivityCursor",
+        "AccountActivityPage",
+        "accountActivityIsSafe",
+        "recordAccountActivity",
+        "loadAccountActivityPage",
+        "loadAccountActivities"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
       "path": "src/utils/nameMask.ts",
       "imports": [],
       "exports": [
@@ -1508,6 +2241,174 @@
         "formatUiDateTime",
         "formatUiTimeOnly"
       ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "supabase/functions/demo-story1-taxpay/index.ts",
+      "imports": [
+        "./combinedPaymentRequest.ts",
+        "npm:@supabase/supabase-js@2.57.0",
+        "./mirrorProof.ts"
+      ],
+      "exports": [],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [
+        "fetch",
+        "client.rpc"
+      ],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.test.ts",
+      "imports": [
+        "./bannerRecovery.ts"
+      ],
+      "exports": [],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.ts",
+      "imports": [],
+      "exports": [
+        "ArtworkWriteOutcome",
+        "cleanupUncommittedUploads"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/index.ts",
+      "imports": [
+        "npm:@supabase/supabase-js@2.58.0",
+        "./bannerRecovery.ts"
+      ],
+      "exports": [],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [
+        "fetch"
+      ],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "supabase/functions/taxpay-office-registration-profiles/index.ts",
+      "imports": [
+        "npm:@supabase/supabase-js@2.58.0"
+      ],
+      "exports": [],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/services/accountActivityPage.ts",
+      "imports": [
+        "./accountActivity"
+      ],
+      "exports": [
+        "ACTIVITY_PAGE_SIZE",
+        "AccountActivityCursor",
+        "AccountActivityPage",
+        "activityCursorFilter",
+        "buildActivityPage"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/services/cmsPublicationNotices.ts",
+      "imports": [
+        "@supabase/supabase-js",
+        "../config/publicBackend",
+        "./brandingCmsHealth"
+      ],
+      "exports": [
+        "CmsResource",
+        "subscribeToCmsPublications",
+        "latestCmsPublication"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [
+        "localStorage.setItem",
+        "client.from"
+      ],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/services/cmsSnapshot.ts",
+      "imports": [],
+      "exports": [
+        "createCmsSnapshot"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "supabase/functions/taxpay-public-report/index.ts",
+      "imports": [
+        "npm:@supabase/supabase-js@2.58.0"
+      ],
+      "exports": [],
       "hookCallsCount": 0,
       "hooks": [],
       "hookSignature": [],

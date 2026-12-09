@@ -1,11 +1,45 @@
 
-Running 6 tests using 1 worker
+Running 8 tests using 2 workers
 
-[1/6] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN
-[2/6] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:263:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry
-[3/6] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:425:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form
-[4/6] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN
-[5/6] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:263:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry
-[6/6] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:425:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form
-  2 skipped
-  4 passed (22.5s)
+  ✓  1 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (10.6s)
+  ✓  3 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:263:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (8.5s)
+  ✓  4 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:424:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (5.4s)
+  ✓  5 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:482:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (4.9s)
+  ✘  2 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (30.8s)
+  ✓  6 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:263:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (7.2s)
+  ✓  7 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:424:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (4.1s)
+  ✓  8 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:482:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (3.7s)
+
+
+  1) [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Request payment correction' }).locator('.taxpay-modal__footer').getByRole('button', { name: 'Cancel' })
+        - locator resolved to <button type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary aria-[busy=true]:cursor-wait aria-[busy=true]:opacity-75 disabled:cursor-not-allowed disabled:opacity-50 border border-taxpay-border bg-taxpay-surface text-taxpay-primary hover:bg-taxpay-light active:bg-[#dce8fb] ">Cancel</button>
+
+
+      243 |
+      244 |     // Footer Cancel closes cleanly
+    > 245 |     await footerCancel.click();
+          |                        ^
+      246 |     await expect(modal).toHaveCount(0);
+      247 |
+      248 |     // Switch to 320px and BN check on mobile via language toggle
+        at /app/applet/tests/e2e/priority01-correction-modal-contract.spec.ts:245:24
+
+    Error Context: test-results/priority01-correction-moda-1400b--validation-Cancel-in-EN-BN-mobile-375/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/priority01-correction-moda-1400b--validation-Cancel-in-EN-BN-mobile-375/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/priority01-correction-moda-1400b--validation-Cancel-in-EN-BN-mobile-375/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN 
+  7 passed (52.6s)

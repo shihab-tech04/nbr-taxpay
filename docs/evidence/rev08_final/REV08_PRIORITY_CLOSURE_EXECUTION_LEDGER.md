@@ -4,7 +4,7 @@
 - **Execution Timestamp:** `2026-12-09T05:10:00Z`
 - **Local Runtime:** Node `v22.23.5` (pinned `.node-version` `24.21.0` CI & physical mobile hardware reported `UNVERIFIED`)
 - **Reconstructed Baseline Tree SHA-256 (`RECONSTRUCTED_FROM_ZIP12_BYTES`):** `1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3` (`1153` source files, `377` frozen files; original missing Rev05 pre-edit baseline manifest reported `UNVERIFIED` per `1A.A`)
-- **Final Candidate Source Tree SHA-256:** `513cf0011df98711e0b9f81641e5805da02178ecbe2ac3c3889f6ffbaf40fdc0` (`1154` source files, `377` frozen files)
+- **Final Candidate Source Tree SHA-256:** `25c603e5c8e7fd5bde025c5237ca8605a99361384a9ad0096456ab0c17885872` (`1183` source files, `388` frozen files)
 - **Design Reference HTML (`Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html`) SHA-256:** `520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd`
 
 ---
@@ -72,7 +72,7 @@
 | **G06** | Shared Time/Date Formatting (`formatUiDateOnly`, `formatUiDateTime`, `formatUiTimeOnly`) | **PASS** | `src/utils/timeFormat.ts`, `tests/timeFormat.test.ts` |
 | **G07** | UX Writing Sentence Case (`Pay income tax`, `Assessment year`) & Bilingual Inventory (`3032` pairs, `0` review flags) | **PASS** | `tests/e2e/ux-writing.spec.ts`, `docs/evidence/phase1/phase1-translation-inventory.csv`, `.xlsx` |
 | **G08** | Responsive Viewport Matrix (`320px–1920px`, `900/901px` rail boundary, `0` horizontal overflow) | **PASS** | `tests/e2e/citizen-navigation.spec.ts`, `tests/e2e/ws03-financial-ledger.spec.ts` |
-| **G09** | Domain Unit Suite (`840/840` PASS), TypeScript Lint (`0` errors), Production & GitHub Pages Builds | **PASS** | `docs/evidence/rev08_final/logs/01-domain-tests.txt`, `02-lint.txt`, `03-build.txt`, `04-ghpages-build.txt` |
+| **G09** | Domain Unit Suite (`847/847` PASS), TypeScript Lint (`0` errors), Production & GitHub Pages Builds | **PASS** | `docs/evidence/rev08_final/logs/01-domain-tests.txt`, `02-lint.txt`, `03-build.txt`, `04-ghpages-build.txt` |
 | **G10** | Clean Source Archive Packaging, Public/Dist Hygiene & Honest Pinned-Runtime Reporting | **PASS** (Local) / **UNVERIFIED** (Node `24.21.0` CI & physical mobile hardware) | `docs/evidence/phase1/public-dist-hygiene-report.json`, `docs/evidence/rev08_final/sohojkor-v1-rev08-priority-closure-clean-source.zip.sha256` |
 | **RA01–RA11** | Scope isolation, frozen business/SQL/Auth boundaries, D0 palette, D1 shell, D2 tables, D3 dashboard freeze, masking, time formatters, bilingual inventory, AST/tamper audit, clean archive | **PASS** | Verified by `phase1-audit.mjs verify` and raw logs `00`–`06` |
 | **RA12** | Pinned Node `24.21.0` CI workflow, live Supabase SQL/Auth/Edge runtime, physical iOS Safari / Android Chrome / screen-reader hardware | **UNVERIFIED** | Container runs Node `v22.23.5`; external CI & hardware remain ChatGPT-owned |
@@ -130,7 +130,7 @@
    - Updated visible `'Pay Income Tax'` action copy to `'Pay income tax'`, regenerated `phase1-translation-inventory.csv` and `.xlsx` (`3032` pairs, `0` review-flagged rows, `0` `font-bengali` false positives), and delegated inline date-only formatters across logged-in views to `formatUiDateOnly` in `src/utils/timeFormat.ts`.
    - Enforced mobile bottom dock horizontal icon row alignment (`align-items: stretch` on `.citizen-bottom-nav`, `0px` vertical icon spread at `320px`) and `AY -> Date -> Time` vertical column order in `EventBasedTaxLedger.tsx:350` (`P2-07` / `P2-G06`).
 3. **Priority 03 (Uniform Modal Design Across Taxpayer V1 — Appendix D):** Verified all `MOD01..MOD12` and `P3-10..20` modal contracts, `11` width tokens in `src/styles/taxpay-modal-system.css`, frozen `TaxPayModal.tsx` (`0` byte delta), `<=650px` bottom-sheet breakpoint, and all modal E2E suites.
-4. **Final Verification & Clean Source Archive:** Verified `840/840` domain tests, `0` TypeScript lint errors, production & GitHub Pages builds, `phase1-audit.mjs verify` (`allPassed: true`, `d0: true`, `g04: true`, `hygiene: true`, `negativeTamperSelfTest: true`), and packaged one clean source ZIP at `docs/evidence/rev08_final/sohojkor-v1-rev08-priority-closure-clean-source.zip`.
+4. **Final Verification & Clean Source Archive:** Verified `847/847` domain tests, `0` TypeScript lint errors, production & GitHub Pages builds, `phase1-audit.mjs verify` (`allPassed: true`, `d0: true`, `g04: true`, `hygiene: true`, `negativeTamperSelfTest: true`), and packaged one clean source ZIP at `docs/evidence/rev08_final/sohojkor-v1-rev08-priority-closure-clean-source.zip`.
 
 ### RESUME FROM HERE (ChatGPT / Release Owner Handoff)
 1. Reconcile the single clean source archive `docs/evidence/rev08_final/sohojkor-v1-rev08-priority-closure-clean-source.zip` against authoritative `Main` and run the pinned Node `24.21.0` CI workflow.

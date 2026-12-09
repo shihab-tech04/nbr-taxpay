@@ -1,12 +1,12 @@
 {
   "checkpoint": "FINAL",
-  "capturedAt": "2026-12-09T05:04:56.290Z",
+  "capturedAt": "2026-12-09T09:03:34.646Z",
   "nodeVersion": "v22.23.5",
   "designReferencePath": "docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html",
   "designReferenceSha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd",
   "sourceTree": {
-    "fileCount": 1154,
-    "treeSha256": "513cf0011df98711e0b9f81641e5805da02178ecbe2ac3c3889f6ffbaf40fdc0",
+    "fileCount": 1183,
+    "treeSha256": "25c603e5c8e7fd5bde025c5237ca8605a99361384a9ad0096456ab0c17885872",
     "entries": [
       {
         "path": ".env.example",
@@ -29,6 +29,11 @@
         "sha256": "a7403e2bd33005ba016226475c31a71b21a341544a6743bc79c23068790ca0c0"
       },
       {
+        "path": ".github/workflows/g05-paired-backend.yml",
+        "bytes": 2618,
+        "sha256": "d8282f82a6e5095ed9c3b2d61452b230048b9027a8426c3dc9b98fa775479f40"
+      },
+      {
         "path": ".github/workflows/live-ledger-acceptance.yml",
         "bytes": 1514,
         "sha256": "bd052c5bb8659d95d3ca79c7aa60322c20813453aa74b62137cd8d8091ca0d2d"
@@ -40,8 +45,8 @@
       },
       {
         "path": ".github/workflows/office-cms-bridge.yml",
-        "bytes": 2291,
-        "sha256": "ca66b0157f2d960becdb24763cc253075b9f75f8a73c99f1fa51eb88a086f842"
+        "bytes": 2638,
+        "sha256": "34f479e1711c9de398d855d7b6e776014ab16e59565e27bbef5c46f6dd2d1c2a"
       },
       {
         "path": ".github/workflows/other-tax-batch-v11.yml",
@@ -50,13 +55,13 @@
       },
       {
         "path": ".github/workflows/pages.yml",
-        "bytes": 62479,
-        "sha256": "24dbbbf6415abddb28cf095a67d2705e9353df9e585af9163be9ff0ae3dba8eb"
+        "bytes": 63711,
+        "sha256": "8cb9f98f8d20a4d63fb6fc06953a98a7ec65ce4ef6f4d39285adf9d1c8875e1c"
       },
       {
         "path": ".github/workflows/phase02-local-supabase.yml",
-        "bytes": 49385,
-        "sha256": "e4acb83ea5e7b4eb6a9705579b4c90abcb9c3ed2e2e80203340c132d5594d60b"
+        "bytes": 56083,
+        "sha256": "8455705c7e1063dd6308ffdf83de5a00ca30bced85efceddcf80eee371f6827a"
       },
       {
         "path": ".github/workflows/phase4-reconciliation.yml",
@@ -120,8 +125,8 @@
       },
       {
         "path": ".github/workflows/taxpayer-super-admin-direct-candidate.yml",
-        "bytes": 1671,
-        "sha256": "d076d7ef14fc361dade8e7c7348c82397eedfb5847d389571ee389ba2dbaa2a9"
+        "bytes": 2934,
+        "sha256": "d06c49c7c53cacb9d14af0d4c44c06f09c9440f3db78775cd74fbee189cd4227"
       },
       {
         "path": ".github/workflows/taxpayer-v953-f178-remarks.yml",
@@ -454,6 +459,11 @@
         "sha256": "b27789b03b9d8c4e1dbb167d64083c4d4eded93a02b791db2c209bc995458dac"
       },
       {
+        "path": "docs/recovery/20261102-module01-public-issue-rollback.sql",
+        "bytes": 1050,
+        "sha256": "a5df3d2880e6c51871094d5c36d6eb6c62005f7110d2db6d70a92b456bc9ecf3"
+      },
+      {
         "path": "docs/release/requirements-catalogue-2026-10-31.json",
         "bytes": 174991,
         "sha256": "58a68eb09e1375c04d8f83496ffa25e77ef48531a076dfb0db67923eb245b9da"
@@ -619,6 +629,11 @@
         "sha256": "0f701afb3c81db0d6fac0b12ff09cec81babec614716463bd96eb10b455d43da"
       },
       {
+        "path": "scripts/ci/g05-paired-backend.sh",
+        "bytes": 12609,
+        "sha256": "926a05d6def7b775dd54f0dc676609cc92bc82f104d6ab338857c00cba96bd0c"
+      },
+      {
         "path": "scripts/ci/hybrid-cutover-gate.mjs",
         "bytes": 6772,
         "sha256": "cfcf0e7f8fb518dec251bb6cac87971c5357a661abb01958f8e48c334d23b4f5"
@@ -734,6 +749,11 @@
         "sha256": "429041048934d78f02e173ef3813508d0903dd3e1a4f8edffe988636b36057c4"
       },
       {
+        "path": "scripts/ci/verify-correction-migration-lifecycle.sh",
+        "bytes": 14722,
+        "sha256": "0f63fabb093cbe2d0abbd05a2f7926be36d6ccc55b9f4ed3f4632f67e033f88c"
+      },
+      {
         "path": "scripts/ci/verify-hosted-recipient-notice-feed.mjs",
         "bytes": 6353,
         "sha256": "700f662cf11ccf1a1eea75f5c7836069e0e68be511dfe4950fc237e36429dbab"
@@ -760,8 +780,8 @@
       },
       {
         "path": "scripts/verify-live-gift-tax.mjs",
-        "bytes": 44407,
-        "sha256": "a14aa3bdaa6cc84b9a36d3b699db02ea48e2013a052b86fdf83516ee86df5a12"
+        "bytes": 44466,
+        "sha256": "e9c800fcf3a8f610869313debd80b042d23b096265dcf1d534da43b66057ffa8"
       },
       {
         "path": "scripts/verify-live-ledger.mjs",
@@ -1100,8 +1120,8 @@
       },
       {
         "path": "src/components/layout/SiteLogo.tsx",
-        "bytes": 3351,
-        "sha256": "afd4789aa8f6c7bbd6d919cf02e582a58b314e5f74f3923a238f8f85b9e38191"
+        "bytes": 3297,
+        "sha256": "c6132c13faade5bba6edb2ca5e0b671305f4f3979763d13c45f39158d282f515"
       },
       {
         "path": "src/components/layout/TaxpayerPageStructure.tsx",
@@ -1165,8 +1185,8 @@
       },
       {
         "path": "src/components/screens/AccountRecentActivity.tsx",
-        "bytes": 6032,
-        "sha256": "6ef217df68f442d103894828d8aaedee4612895ce014e54bef185569bcf41bea"
+        "bytes": 7993,
+        "sha256": "ee56932058cf5da89b8debd294b5859c4f3493623cd514aece55d7f9ffcaaa57"
       },
       {
         "path": "src/components/screens/AccountReviewHistory.tsx",
@@ -1230,13 +1250,13 @@
       },
       {
         "path": "src/components/screens/CorrectionInquiries.tsx",
-        "bytes": 35859,
-        "sha256": "446c23ad4691e10b270921a0d5fc5888fa250e84d2cddd7ab1162c2b9cc41339"
+        "bytes": 36632,
+        "sha256": "725bc6d02cfbb3ec52a4e4048256ec1c53b5fd4b55a08ab3e201dccb0ced0068"
       },
       {
         "path": "src/components/screens/CorrectionRequests.tsx",
-        "bytes": 60379,
-        "sha256": "b1e1a7aa198738d128a38596ab3d995d84bb2c59eba318887dd35c024150fe4d"
+        "bytes": 62278,
+        "sha256": "3ba95971606e4837b6626348ec1c9afb426e0a3996ca500ce040b8f426d73290"
       },
       {
         "path": "src/components/screens/DashboardPaymentDrafts.tsx",
@@ -1415,8 +1435,8 @@
       },
       {
         "path": "src/components/screens/PublicHeroCarousel.tsx",
-        "bytes": 28234,
-        "sha256": "b3d2a882dc55f0536c9a0489395c40fdde9fa235c6c147ef181285f5edee7b19"
+        "bytes": 27616,
+        "sha256": "ee47e38d6efc4065c6b6ea33949946da83743a5fd1a4d932e777c8413fc619ac"
       },
       {
         "path": "src/components/screens/PublicLanding.tsx",
@@ -1425,8 +1445,8 @@
       },
       {
         "path": "src/components/screens/PublicReport.tsx",
-        "bytes": 3084,
-        "sha256": "eaf035fecd8f196635add23ac132ff9dc7d25ecdc8f0c1bda43d8e2b092acc7e"
+        "bytes": 9197,
+        "sha256": "696ee636d3d46f8d7e2eeefeeb63166b31eed8e8b42e8c41a7e362e4a3fdb774"
       },
       {
         "path": "src/components/screens/PublicServiceModal.tsx",
@@ -1450,13 +1470,13 @@
       },
       {
         "path": "src/components/screens/ReceivedPaymentNoticeDetails.tsx",
-        "bytes": 3188,
-        "sha256": "15766f23108f558fe8e88c8178de8abc509832e7187c21bda8591a032477eb0d"
+        "bytes": 3360,
+        "sha256": "f10d5993ac29a921e81be6e4e2b0c7f73a674bc565678f1e5769a85bc5c82e7e"
       },
       {
         "path": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
-        "bytes": 31043,
-        "sha256": "2c568694675a859eec8774b272deac4c5fe003209fbb165475804e29c5c376e6"
+        "bytes": 31108,
+        "sha256": "9e5e1e0f7fe0c291c320779146b8ce5f696ede2a9df83cbd2c44ff671ec3ca73"
       },
       {
         "path": "src/components/screens/RecoveredStoryHistory.tsx",
@@ -1845,13 +1865,18 @@
       },
       {
         "path": "src/services/accountActivity.ts",
-        "bytes": 3104,
-        "sha256": "5818a9b8cf12fd3c0ed668b1c1d17e27d1d9d103f0deac981a5165d9dc5bce80"
+        "bytes": 4090,
+        "sha256": "565fe22eebca3ecf21a5d6c72df51511ed83f850308346022c483ef790da14b9"
       },
       {
         "path": "src/services/accountActivityCounts.ts",
         "bytes": 442,
         "sha256": "659e3f7b53864c1f9dafdb672275e8c95481333041577137a464cb3d1424fbb6"
+      },
+      {
+        "path": "src/services/accountActivityPage.ts",
+        "bytes": 2708,
+        "sha256": "e72094263a9f8aa102daf9b9811afbbc76b8262217060fa2978c10052a1db72e"
       },
       {
         "path": "src/services/accountBeneficiaryHistoryCsv.ts",
@@ -1997,6 +2022,16 @@
         "path": "src/services/challanRemarks.ts",
         "bytes": 7174,
         "sha256": "fec9eb23e7a28a0b8ce9f30d34708e037cae07a6c4b5c2b1db989f0f88e70124"
+      },
+      {
+        "path": "src/services/cmsPublicationNotices.ts",
+        "bytes": 5927,
+        "sha256": "b261b079ade50dd22dc4dfe5f1d20a300e3ca3dbfc1da27ef4509b6af6555cb6"
+      },
+      {
+        "path": "src/services/cmsSnapshot.ts",
+        "bytes": 1703,
+        "sha256": "9c566d42333c736e66a539270d1441885216e8782841b5cf9d4b86c59890eb36"
       },
       {
         "path": "src/services/confirmedPaymentCertificate.ts",
@@ -2585,8 +2620,8 @@
       },
       {
         "path": "src/styles/taxpay-citizen.css",
-        "bytes": 205129,
-        "sha256": "c5b48d05fc404d7975c58c1033f5ecad8026d9aa29c7a710c78b3ec81397a8ba"
+        "bytes": 205543,
+        "sha256": "e3d7ad90138c79499f7379ab83abb41ed204493b6de1473b0c20375555164d4b"
       },
       {
         "path": "src/styles/taxpay-dashboard-bento.css",
@@ -2715,8 +2750,8 @@
       },
       {
         "path": "supabase/config.toml",
-        "bytes": 16010,
-        "sha256": "dbc2bf98feeb093957bea6612c6d6e1001634b6aa561200cc35fa09ad0735377"
+        "bytes": 16135,
+        "sha256": "c0d849d9b9e2df80a4c43c0385493ab191af939502193e0475a6cd7d9889b949"
       },
       {
         "path": "supabase/functions/demo-story1-taxpay/combinedPaymentRequest.ts",
@@ -2725,8 +2760,8 @@
       },
       {
         "path": "supabase/functions/demo-story1-taxpay/index.ts",
-        "bytes": 32484,
-        "sha256": "73d0a512edc73a3203e82d7b2fc8859bcdd130d53b0a1aee1b646173993d15e6"
+        "bytes": 35541,
+        "sha256": "a3bf47725db9ac3c0c23c65c974aab3982f06d749293889794746e54a8a59452"
       },
       {
         "path": "supabase/functions/demo-story1-taxpay/mirrorProof.ts",
@@ -2735,18 +2770,18 @@
       },
       {
         "path": "supabase/functions/office-cms-publish/bannerRecovery.test.ts",
-        "bytes": 1419,
-        "sha256": "ec580a60f875a7d68c94bb4e6c01297fd3f945ee0fb964e218458a7de738f56a"
+        "bytes": 3320,
+        "sha256": "a766537803877bfe6698c1a5d9a8833514a55447208a8b193e3faa39b4884f8b"
       },
       {
         "path": "supabase/functions/office-cms-publish/bannerRecovery.ts",
-        "bytes": 724,
-        "sha256": "0b0414fa6171cfc47673da2eb096d1381484c1b7999e7a04a9cc231af2984baf"
+        "bytes": 654,
+        "sha256": "ac3d520b0cbbacea6e2b1fc8e68af6d9b09ceec62ac76292d4aeda5f157900df"
       },
       {
         "path": "supabase/functions/office-cms-publish/index.ts",
-        "bytes": 13824,
-        "sha256": "5c92c1dbb7f1ca32681dd3bd34347d3c4fb279038e80c766d7c6f7bfefa4e158"
+        "bytes": 16524,
+        "sha256": "e049abbe79ce1e0f8f6a886f63ea918a4ce967a78a543fc28e331d27530f4463"
       },
       {
         "path": "supabase/functions/payment-command-bridge/index.ts",
@@ -2775,8 +2810,13 @@
       },
       {
         "path": "supabase/functions/taxpay-office-registration-profiles/index.ts",
-        "bytes": 3821,
-        "sha256": "e52170f30124574ee17eb03e444c6263cf2965d4877d597c00ced653561a3aa3"
+        "bytes": 4226,
+        "sha256": "ccb7661101b602acb964e28fc06e4e12d264453f80e99b9da26b341f411fe1ea"
+      },
+      {
+        "path": "supabase/functions/taxpay-public-report/index.ts",
+        "bytes": 4940,
+        "sha256": "b50a9a6e4a9bab740aafb7c90b84a58ec9ca70c47d4105c1acc5f0fec5333550"
       },
       {
         "path": "supabase/hosted_migration_history/20261013061400_lock_legacy_anonymous_simulator_20261013.sql",
@@ -3052,6 +3092,11 @@
         "path": "supabase/migrations/20261102063722_taxpay_story1_owner_beneficiary_payment_history.sql",
         "bytes": 3414,
         "sha256": "5b674a843a707ebc3a9cf9a2b87abef038230b89866e17c36225c2b16434d013"
+      },
+      {
+        "path": "supabase/migrations/20261102065000_public_issue_intake_20261102.sql",
+        "bytes": 6773,
+        "sha256": "22ee3f0b0c70ea9f9b6f2c093266d841b8fa8a10cb4a6db0ac3bbeeb6ba490cc"
       },
       {
         "path": "supabase/migrations/20261103070024_taxpay_beneficiary_fixed_tags_20261103.sql",
@@ -3464,6 +3509,46 @@
         "sha256": "89cf5bd48327e823a3908b22487f38b56fc6c2932d7affde46b3dfe6ba12ef83"
       },
       {
+        "path": "supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql",
+        "bytes": 6388,
+        "sha256": "d97ee04a9ffd647123fc2be14c6981b827cce4baa83baa68595771d488b877e8"
+      },
+      {
+        "path": "supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql",
+        "bytes": 15689,
+        "sha256": "7a3bd07a99aee68e956dd546d592a8a7a28b6e1f734e63bf280f4547d3f1e8cc"
+      },
+      {
+        "path": "supabase/migrations/20261205124500_taxpay_authenticated_typed_office_initiation.sql",
+        "bytes": 38954,
+        "sha256": "f1226106f53583f2f65eb6462adef15c8bf3c5b9b3b4a6e84cf42588fe637807"
+      },
+      {
+        "path": "supabase/migrations/20261205125000_taxpay_authenticated_correction_intake_replay.sql",
+        "bytes": 3189,
+        "sha256": "e9fa352f99bc02eae2d2114500517049930165af3b8f94030a429ebf6c31adae"
+      },
+      {
+        "path": "supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql",
+        "bytes": 15239,
+        "sha256": "e44c82e79f7fd9e349b73a04d034fc2a950a76542fbe63cfe53b4f3b8d06cda5"
+      },
+      {
+        "path": "supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql",
+        "bytes": 2727,
+        "sha256": "36fe95e7cebd6dfd2134dc10fdc510623a9c89c19feb5559d8899a44026cbbe1"
+      },
+      {
+        "path": "supabase/migrations/20261206150000_taxpay_cms_publication_notices.sql",
+        "bytes": 3360,
+        "sha256": "0377f34d56a5723178fc2a9ceed3ac53fb1028bf30b3797cc07da9eb3c9f4704"
+      },
+      {
+        "path": "supabase/migrations/20261209030000_taxpay_typed_correction_optional_evidence.sql",
+        "bytes": 2771,
+        "sha256": "743c92d4037122b3356d9b2faef9e00222133797f3bb8ac0030b8b2b717392ed"
+      },
+      {
         "path": "supabase/recovery/20261108_demo_saved_beneficiary_payment_guard_rollback.sql",
         "bytes": 1912,
         "sha256": "7613a8f9cf01533fea1fa34da296b695fa8fb80f2708306474032a43d08a95f5"
@@ -3507,6 +3592,11 @@
         "path": "tests/accountActivityCounts.test.ts",
         "bytes": 504,
         "sha256": "6139bb2744381fc856d499d0ff1068ddda3a4e1893b79177f3ff821f12a90a98"
+      },
+      {
+        "path": "tests/accountActivityPage.test.ts",
+        "bytes": 2729,
+        "sha256": "1b332a1c24ac49d89b1f02e6683d1b50347a28cc70d927be8b4b4200f6e885a6"
       },
       {
         "path": "tests/accountBeneficiaryHistoryCsv.test.ts",
@@ -3704,6 +3794,11 @@
         "sha256": "5784cacca88179d17adb84722a0b7929f6fe61c0f54e01f215e1b79e6562dde9"
       },
       {
+        "path": "tests/cmsSnapshot.test.ts",
+        "bytes": 2005,
+        "sha256": "f857de5e44da917eb395a248c683661b3a0b4a9ad54784d702849d410a8e7230"
+      },
+      {
         "path": "tests/combinedAllocationCapacity.test.ts",
         "bytes": 763,
         "sha256": "49bac64d70b4cee0ffcd57ac5edb23fa3537ee5e14ced6002a5290019b897c2d"
@@ -3830,8 +3925,8 @@
       },
       {
         "path": "tests/e2e/account-dashboard-private-activity.spec.ts",
-        "bytes": 60319,
-        "sha256": "18151b03eec984842c7de3d993462f2ef7b300e2bb187c7686552b36e0ba9b18"
+        "bytes": 61003,
+        "sha256": "082808c700483f134613a9e5250c8c5f5f91402fbc81189628b02a28182a1f7c"
       },
       {
         "path": "tests/e2e/account-draft-footer-assertion.ts",
@@ -3855,8 +3950,8 @@
       },
       {
         "path": "tests/e2e/account-preferences-real-local.spec.ts",
-        "bytes": 16383,
-        "sha256": "19df1ece827d99f5186b06d85d5c1fe89a88ddb4c11b94f8ff22b8396559ffc6"
+        "bytes": 24237,
+        "sha256": "e4019aa002c64fca563d7a78ae13306eb21b95db9f2a360952fc2022864e75eb"
       },
       {
         "path": "tests/e2e/account-tax-journey-private.spec.ts",
@@ -3890,8 +3985,8 @@
       },
       {
         "path": "tests/e2e/beneficiaries-activity-parity.spec.ts",
-        "bytes": 33601,
-        "sha256": "1eb6d37773acf7cd10d84e3e41cc9b223827758372ed0ce5cd46d1e2288d98dd"
+        "bytes": 35008,
+        "sha256": "8dee7182188148c97fe617ce942aa2493c36972cd9a52fe6f65da7af5621ef60"
       },
       {
         "path": "tests/e2e/beneficiaries-bulk-remove.spec.ts",
@@ -3980,8 +4075,8 @@
       },
       {
         "path": "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
-        "bytes": 6441,
-        "sha256": "08bde77e64e09570eb3110548690d8aebf57fb652f19fdd56fb3f64427e970bc"
+        "bytes": 6461,
+        "sha256": "70bc43e79d39d9101f1cec692b846154c9ab84ebd8ebb6c3119ba1714a11687f"
       },
       {
         "path": "tests/e2e/citizen-navigation.spec.ts",
@@ -3992,6 +4087,11 @@
         "path": "tests/e2e/citizen-page-matrix.spec.ts",
         "bytes": 3937,
         "sha256": "1d5136381e524d478bbe4b2635aae3d64d8adb3fecdc8b0c8fc7fe22e63e5af7"
+      },
+      {
+        "path": "tests/e2e/cms-publication-notices.spec.ts",
+        "bytes": 5740,
+        "sha256": "99b969bd0573791586fe57fce1a61ef0f0a36f436eb793c009b517cea5c67c53"
       },
       {
         "path": "tests/e2e/conditional-first-login-notices.spec.ts",
@@ -4225,8 +4325,8 @@
       },
       {
         "path": "tests/e2e/package05-notifications-certificates-footers.spec.ts",
-        "bytes": 74426,
-        "sha256": "2327ab895309e7659143f59a45af7d7fc27510aad5ead6a4168b5be4fdbbf280"
+        "bytes": 74441,
+        "sha256": "91ddb07e2659570fab9cbd7355aa022a6beca6fe3ca13cab02b2e5faff374eb0"
       },
       {
         "path": "tests/e2e/parallel-walkin-payer-sql-recovery.spec.ts",
@@ -4345,8 +4445,8 @@
       },
       {
         "path": "tests/e2e/priority01-correction-modal-contract.spec.ts",
-        "bytes": 26685,
-        "sha256": "c43e52b996084b072d5ae644f0e368f76284fcccfdb6dd261b5878f840f5f59f"
+        "bytes": 28755,
+        "sha256": "ff445ee97fd651b4847282291f9b529b9bf0bd691f724872932c427536f2b3d9"
       },
       {
         "path": "tests/e2e/profile-unlinked-registration.spec.ts",
@@ -4402,6 +4502,21 @@
         "path": "tests/e2e/public-homepage-redesign.spec.ts",
         "bytes": 49291,
         "sha256": "3989221667d25d58cd3b5e4ca9cd3a4933bf79c721259c5fef54dc6eb43558bd"
+      },
+      {
+        "path": "tests/e2e/public-report-intake.spec.ts",
+        "bytes": 1248,
+        "sha256": "86d33d8268ff943e8bcd4e7badb42477dcbaa469dc07a3d717b911275caba156"
+      },
+      {
+        "path": "tests/e2e/public-report-real-local.spec.ts",
+        "bytes": 4573,
+        "sha256": "75c6c0bdb0fe47b92738529acc1f7193b9e63244b6f412b0dcc963f630161c1d"
+      },
+      {
+        "path": "tests/e2e/public-report-transport.spec.ts",
+        "bytes": 2636,
+        "sha256": "bc67748b9fd3fe973f3536f721509e8165e95f331d18ff7a407f4d5794918ef8"
       },
       {
         "path": "tests/e2e/public-search-discovery.spec.ts",
@@ -4595,8 +4710,8 @@
       },
       {
         "path": "tests/e2e/taxpayer-layout-1150.spec.ts",
-        "bytes": 10375,
-        "sha256": "cf8f3c91852842bbff7670967e9cdc65306ff96471794b34be4a8c51eb380d7c"
+        "bytes": 10874,
+        "sha256": "25423bb652c819b6261f87d3f0de329f87d8ea013513a8ff2975007eb69aa5a7"
       },
       {
         "path": "tests/e2e/taxpayer-login-popup.spec.ts",
@@ -4615,8 +4730,8 @@
       },
       {
         "path": "tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts",
-        "bytes": 5723,
-        "sha256": "8638938e94b675baa5f317be9893494d60b3ce4c6afb5b518fd7354450e05be8"
+        "bytes": 5764,
+        "sha256": "c4fe27f95aa16d0cfac8070d5a7c03a9cd09b5ac54b5e9d60b57a6110dd0ed47"
       },
       {
         "path": "tests/e2e/taxpayer-reference-design.spec.ts",
@@ -4720,8 +4835,8 @@
       },
       {
         "path": "tests/e2e/user1-dashboard-ux-cleanup.spec.ts",
-        "bytes": 12850,
-        "sha256": "1dbd87cfcc13d87212567eb8afb5466881b2a5f6dfc0c7454805cd3525ea1ccb"
+        "bytes": 12889,
+        "sha256": "45f858a90bbed47a7f093bc7c6d215938c3eac82b373209a778d179afe128ba5"
       },
       {
         "path": "tests/e2e/user1-scenario.spec.ts",
@@ -4730,8 +4845,8 @@
       },
       {
         "path": "tests/e2e/ux-writing.spec.ts",
-        "bytes": 10604,
-        "sha256": "2b7b20eeddaa998af3a679ecbbfcf311a25bf47bb3665a9f9bed597fd5370ae2"
+        "bytes": 11386,
+        "sha256": "85d22f2a28a79716ac0ee09036bf8af3d538de52697688f06ce2fa43da36027c"
       },
       {
         "path": "tests/e2e/v11-form-input-parity.spec.ts",
@@ -4765,8 +4880,8 @@
       },
       {
         "path": "tests/e2e/ws03-financial-ledger.spec.ts",
-        "bytes": 15034,
-        "sha256": "3b7e464b111e61bb7775e22bd3a5488e114909acfcbd308a07159711feb80d51"
+        "bytes": 15089,
+        "sha256": "b089095b1e4c5a71775db70319cd61d277a62e3620bceca6796475b5830f6ebd"
       },
       {
         "path": "tests/e2e/ws1-browser-origin-evidence.ts",
@@ -4835,8 +4950,8 @@
       },
       {
         "path": "tests/fixtures/ws03-ledger.tsx",
-        "bytes": 4125,
-        "sha256": "0718cc21330a8321d952f3dbe5e0652050a22cb6a4d3c8137485e0cae3141dd2"
+        "bytes": 4156,
+        "sha256": "d4a6895596080a52ded005ed86368052abb65adf3e01622c36c61c63c9d801bd"
       },
       {
         "path": "tests/frequentPaymentHeadShortcuts.test.ts",
@@ -4934,6 +5049,11 @@
         "sha256": "b1d491a51c97a2c4a83e30186f3fcbeffee76c722e40120cffefb1e633c79947"
       },
       {
+        "path": "tests/integration/cmsPublicationNotices.integration.sql",
+        "bytes": 2774,
+        "sha256": "6b30a5d34df4e0b9594f01d80a829bab7adda657b9e69aa2029099c878e3a72c"
+      },
+      {
         "path": "tests/integration/cmsVerifiedAdminAccess.sql",
         "bytes": 3038,
         "sha256": "843fe45c5e42d0772d27c7bd03a9fbe6f1288ce39d168deb4a93c4ca92c802a4"
@@ -4960,13 +5080,13 @@
       },
       {
         "path": "tests/integration/demoProfilePaymentScope.sql",
-        "bytes": 28698,
-        "sha256": "a369492bc1c572beae0c6b5e41780d70af7dc7b1f3be9964a7fc71c624c31b3a"
+        "bytes": 30762,
+        "sha256": "bf70bd382278bfbb2ce453bfd1d1bea76ffa0c84d49c0985653a00ef3fc2d439"
       },
       {
         "path": "tests/integration/demoRecipientNotices.sql",
-        "bytes": 31787,
-        "sha256": "cc0a9fda34e7f5920fbff7d926b7f967e6a08ac9d47ae7c1eefd27c3a9821421"
+        "bytes": 46800,
+        "sha256": "7fdfbc107409fef8883bdf6bbc3d050814123685aa01e9038a1a4ec490d62441"
       },
       {
         "path": "tests/integration/expireGuestReferenceCapability.mjs",
@@ -4975,8 +5095,8 @@
       },
       {
         "path": "tests/integration/externalLedgerCreditLockAcceptance.sql",
-        "bytes": 7043,
-        "sha256": "0b8b4d1cebde94be56b43284fca812b0dd0268ef9e83b0841f9a819b4fac3a3c"
+        "bytes": 11149,
+        "sha256": "f00911173e9005a3343729f34384ab5d786d9dc3ece4f3e256bdbdd6338ba4f6"
       },
       {
         "path": "tests/integration/f137CombinationMatrix.mjs",
@@ -5069,14 +5189,19 @@
         "sha256": "6723da083c2a79402911d761cb4a05c28baeef37bf177715bf1ae5fa22ff90ed"
       },
       {
+        "path": "tests/integration/pairedOfficeRegistrationEdgeSql.mjs",
+        "bytes": 10089,
+        "sha256": "b31acc9b2b589c90b578a1748a2472151927ea74a1dd8f39245173f83cf96546"
+      },
+      {
         "path": "tests/integration/pairedOfficeUiReadback.mjs",
         "bytes": 21262,
         "sha256": "aeede87eaf8c459473137efe6f014e7c1a24194829e1ab8f955f54d5df92618c"
       },
       {
         "path": "tests/integration/pairedRecipientReportEdgeSql.mjs",
-        "bytes": 24401,
-        "sha256": "725a441f127276f6bc323d9d9ffbf2cc7a9c46ceeb5a8d020cb96a7bfe38888b"
+        "bytes": 37742,
+        "sha256": "202b46e6d1aa310d45cbd8785122d6b0b4444155992ef937bc1c4171b40bc9b0"
       },
       {
         "path": "tests/integration/pairedTaxpayerOfficeEdgeSql.mjs",
@@ -5097,6 +5222,16 @@
         "path": "tests/integration/previewProfileNonemptyPersistence.sql",
         "bytes": 5991,
         "sha256": "af2adf951bbe93f304d8abf677ca0313b2455fd5e8f1dcf22d0e229854f2f0d7"
+      },
+      {
+        "path": "tests/integration/publicIssueIntakeIsolation.sql",
+        "bytes": 3586,
+        "sha256": "f1f7843c896b604b0fb39a7f36a91889e80596b2836ff38b07f8bec6c515efbc"
+      },
+      {
+        "path": "tests/integration/publicIssueRollbackRehearsal.sql",
+        "bytes": 1187,
+        "sha256": "c6fab85eb9701f7f7ca4cf37308c2ce3f2814d5596f380f8816a15954db4ad94"
       },
       {
         "path": "tests/integration/recipientImmediatePreviousDefinitions.sql",
@@ -5134,9 +5269,19 @@
         "sha256": "91b457ad570fa4ffc12fe63b62731ed847883373fcb09dcbc4baee20422e943c"
       },
       {
+        "path": "tests/integration/taxpayerAuthenticatedTypedOfficeInitiation.sql",
+        "bytes": 9999,
+        "sha256": "5423d6e9e85a46f8fa507daeedf15011cf7a05665eb30587291f5ac7cac5e24e"
+      },
+      {
+        "path": "tests/integration/taxpayerCorrectionConcurrentReplay.mjs",
+        "bytes": 7313,
+        "sha256": "b70d5efcead27aac2fe65a06855adff35d55f3419329b09a814b13c9e47e032c"
+      },
+      {
         "path": "tests/integration/taxpayerSuperAdminDirectAcceptance.sql",
-        "bytes": 23886,
-        "sha256": "a876e872d0b49423c6effaa58ec67ed1f594b3e8436874840a1e02d8afd3d2a9"
+        "bytes": 40724,
+        "sha256": "47d0358393bbf4dfa500e808314d20ad572652af73d0635c24944c5fd299ce96"
       },
       {
         "path": "tests/integration/taxpayerSuperAdminDirectCandidate.sql",
@@ -5205,8 +5350,8 @@
       },
       {
         "path": "tests/integration/ws3StoryMirrorProofHttp.mjs",
-        "bytes": 19418,
-        "sha256": "855e5ed574e72540d84f58e62c09d3b256b5c7dce8c7eb7d47b119c43ebccddd"
+        "bytes": 23253,
+        "sha256": "69d2c7aab866c4b0a6fb832a9c722f6624d7109778bd7b08348bc9a62689cbcc"
       },
       {
         "path": "tests/integration/ws3User1IsolatedScenarioMatrix.sql",
@@ -5797,6 +5942,11 @@
       "sha256": "a7403e2bd33005ba016226475c31a71b21a341544a6743bc79c23068790ca0c0"
     },
     {
+      "path": ".github/workflows/g05-paired-backend.yml",
+      "bytes": 2618,
+      "sha256": "d8282f82a6e5095ed9c3b2d61452b230048b9027a8426c3dc9b98fa775479f40"
+    },
+    {
       "path": ".github/workflows/live-ledger-acceptance.yml",
       "bytes": 1514,
       "sha256": "bd052c5bb8659d95d3ca79c7aa60322c20813453aa74b62137cd8d8091ca0d2d"
@@ -5808,8 +5958,8 @@
     },
     {
       "path": ".github/workflows/office-cms-bridge.yml",
-      "bytes": 2291,
-      "sha256": "ca66b0157f2d960becdb24763cc253075b9f75f8a73c99f1fa51eb88a086f842"
+      "bytes": 2638,
+      "sha256": "34f479e1711c9de398d855d7b6e776014ab16e59565e27bbef5c46f6dd2d1c2a"
     },
     {
       "path": ".github/workflows/other-tax-batch-v11.yml",
@@ -5818,13 +5968,13 @@
     },
     {
       "path": ".github/workflows/pages.yml",
-      "bytes": 62479,
-      "sha256": "24dbbbf6415abddb28cf095a67d2705e9353df9e585af9163be9ff0ae3dba8eb"
+      "bytes": 63711,
+      "sha256": "8cb9f98f8d20a4d63fb6fc06953a98a7ec65ce4ef6f4d39285adf9d1c8875e1c"
     },
     {
       "path": ".github/workflows/phase02-local-supabase.yml",
-      "bytes": 49385,
-      "sha256": "e4acb83ea5e7b4eb6a9705579b4c90abcb9c3ed2e2e80203340c132d5594d60b"
+      "bytes": 56083,
+      "sha256": "8455705c7e1063dd6308ffdf83de5a00ca30bced85efceddcf80eee371f6827a"
     },
     {
       "path": ".github/workflows/phase4-reconciliation.yml",
@@ -5888,8 +6038,8 @@
     },
     {
       "path": ".github/workflows/taxpayer-super-admin-direct-candidate.yml",
-      "bytes": 1671,
-      "sha256": "d076d7ef14fc361dade8e7c7348c82397eedfb5847d389571ee389ba2dbaa2a9"
+      "bytes": 2934,
+      "sha256": "d06c49c7c53cacb9d14af0d4c44c06f09c9440f3db78775cd74fbee189cd4227"
     },
     {
       "path": ".github/workflows/taxpayer-v953-f178-remarks.yml",
@@ -5988,8 +6138,8 @@
     },
     {
       "path": "scripts/verify-live-gift-tax.mjs",
-      "bytes": 44407,
-      "sha256": "a14aa3bdaa6cc84b9a36d3b699db02ea48e2013a052b86fdf83516ee86df5a12"
+      "bytes": 44466,
+      "sha256": "e9c800fcf3a8f610869313debd80b042d23b096265dcf1d534da43b66057ffa8"
     },
     {
       "path": "src/components/screens/BentoPaymentAnalytics.tsx",
@@ -6148,13 +6298,18 @@
     },
     {
       "path": "src/services/accountActivity.ts",
-      "bytes": 3104,
-      "sha256": "5818a9b8cf12fd3c0ed668b1c1d17e27d1d9d103f0deac981a5165d9dc5bce80"
+      "bytes": 4090,
+      "sha256": "565fe22eebca3ecf21a5d6c72df51511ed83f850308346022c483ef790da14b9"
     },
     {
       "path": "src/services/accountActivityCounts.ts",
       "bytes": 442,
       "sha256": "659e3f7b53864c1f9dafdb672275e8c95481333041577137a464cb3d1424fbb6"
+    },
+    {
+      "path": "src/services/accountActivityPage.ts",
+      "bytes": 2708,
+      "sha256": "e72094263a9f8aa102daf9b9811afbbc76b8262217060fa2978c10052a1db72e"
     },
     {
       "path": "src/services/accountBeneficiaryHistoryCsv.ts",
@@ -6300,6 +6455,16 @@
       "path": "src/services/challanRemarks.ts",
       "bytes": 7174,
       "sha256": "fec9eb23e7a28a0b8ce9f30d34708e037cae07a6c4b5c2b1db989f0f88e70124"
+    },
+    {
+      "path": "src/services/cmsPublicationNotices.ts",
+      "bytes": 5927,
+      "sha256": "b261b079ade50dd22dc4dfe5f1d20a300e3ca3dbfc1da27ef4509b6af6555cb6"
+    },
+    {
+      "path": "src/services/cmsSnapshot.ts",
+      "bytes": 1703,
+      "sha256": "9c566d42333c736e66a539270d1441885216e8782841b5cf9d4b86c59890eb36"
     },
     {
       "path": "src/services/confirmedPaymentCertificate.ts",
@@ -6873,8 +7038,8 @@
     },
     {
       "path": "supabase/config.toml",
-      "bytes": 16010,
-      "sha256": "dbc2bf98feeb093957bea6612c6d6e1001634b6aa561200cc35fa09ad0735377"
+      "bytes": 16135,
+      "sha256": "c0d849d9b9e2df80a4c43c0385493ab191af939502193e0475a6cd7d9889b949"
     },
     {
       "path": "supabase/functions/demo-story1-taxpay/combinedPaymentRequest.ts",
@@ -6883,8 +7048,8 @@
     },
     {
       "path": "supabase/functions/demo-story1-taxpay/index.ts",
-      "bytes": 32484,
-      "sha256": "73d0a512edc73a3203e82d7b2fc8859bcdd130d53b0a1aee1b646173993d15e6"
+      "bytes": 35541,
+      "sha256": "a3bf47725db9ac3c0c23c65c974aab3982f06d749293889794746e54a8a59452"
     },
     {
       "path": "supabase/functions/demo-story1-taxpay/mirrorProof.ts",
@@ -6893,18 +7058,18 @@
     },
     {
       "path": "supabase/functions/office-cms-publish/bannerRecovery.test.ts",
-      "bytes": 1419,
-      "sha256": "ec580a60f875a7d68c94bb4e6c01297fd3f945ee0fb964e218458a7de738f56a"
+      "bytes": 3320,
+      "sha256": "a766537803877bfe6698c1a5d9a8833514a55447208a8b193e3faa39b4884f8b"
     },
     {
       "path": "supabase/functions/office-cms-publish/bannerRecovery.ts",
-      "bytes": 724,
-      "sha256": "0b0414fa6171cfc47673da2eb096d1381484c1b7999e7a04a9cc231af2984baf"
+      "bytes": 654,
+      "sha256": "ac3d520b0cbbacea6e2b1fc8e68af6d9b09ceec62ac76292d4aeda5f157900df"
     },
     {
       "path": "supabase/functions/office-cms-publish/index.ts",
-      "bytes": 13824,
-      "sha256": "5c92c1dbb7f1ca32681dd3bd34347d3c4fb279038e80c766d7c6f7bfefa4e158"
+      "bytes": 16524,
+      "sha256": "e049abbe79ce1e0f8f6a886f63ea918a4ce967a78a543fc28e331d27530f4463"
     },
     {
       "path": "supabase/functions/payment-command-bridge/index.ts",
@@ -6933,8 +7098,13 @@
     },
     {
       "path": "supabase/functions/taxpay-office-registration-profiles/index.ts",
-      "bytes": 3821,
-      "sha256": "e52170f30124574ee17eb03e444c6263cf2965d4877d597c00ced653561a3aa3"
+      "bytes": 4226,
+      "sha256": "ccb7661101b602acb964e28fc06e4e12d264453f80e99b9da26b341f411fe1ea"
+    },
+    {
+      "path": "supabase/functions/taxpay-public-report/index.ts",
+      "bytes": 4940,
+      "sha256": "b50a9a6e4a9bab740aafb7c90b84a58ec9ca70c47d4105c1acc5f0fec5333550"
     },
     {
       "path": "supabase/hosted_migration_history/20261013061400_lock_legacy_anonymous_simulator_20261013.sql",
@@ -7210,6 +7380,11 @@
       "path": "supabase/migrations/20261102063722_taxpay_story1_owner_beneficiary_payment_history.sql",
       "bytes": 3414,
       "sha256": "5b674a843a707ebc3a9cf9a2b87abef038230b89866e17c36225c2b16434d013"
+    },
+    {
+      "path": "supabase/migrations/20261102065000_public_issue_intake_20261102.sql",
+      "bytes": 6773,
+      "sha256": "22ee3f0b0c70ea9f9b6f2c093266d841b8fa8a10cb4a6db0ac3bbeeb6ba490cc"
     },
     {
       "path": "supabase/migrations/20261103070024_taxpay_beneficiary_fixed_tags_20261103.sql",
@@ -7620,6 +7795,46 @@
       "path": "supabase/migrations/20261204130000_taxpay_direct_super_admin_correction.sql",
       "bytes": 34575,
       "sha256": "89cf5bd48327e823a3908b22487f38b56fc6c2932d7affde46b3dfe6ba12ef83"
+    },
+    {
+      "path": "supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql",
+      "bytes": 6388,
+      "sha256": "d97ee04a9ffd647123fc2be14c6981b827cce4baa83baa68595771d488b877e8"
+    },
+    {
+      "path": "supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql",
+      "bytes": 15689,
+      "sha256": "7a3bd07a99aee68e956dd546d592a8a7a28b6e1f734e63bf280f4547d3f1e8cc"
+    },
+    {
+      "path": "supabase/migrations/20261205124500_taxpay_authenticated_typed_office_initiation.sql",
+      "bytes": 38954,
+      "sha256": "f1226106f53583f2f65eb6462adef15c8bf3c5b9b3b4a6e84cf42588fe637807"
+    },
+    {
+      "path": "supabase/migrations/20261205125000_taxpay_authenticated_correction_intake_replay.sql",
+      "bytes": 3189,
+      "sha256": "e9fa352f99bc02eae2d2114500517049930165af3b8f94030a429ebf6c31adae"
+    },
+    {
+      "path": "supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql",
+      "bytes": 15239,
+      "sha256": "e44c82e79f7fd9e349b73a04d034fc2a950a76542fbe63cfe53b4f3b8d06cda5"
+    },
+    {
+      "path": "supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql",
+      "bytes": 2727,
+      "sha256": "36fe95e7cebd6dfd2134dc10fdc510623a9c89c19feb5559d8899a44026cbbe1"
+    },
+    {
+      "path": "supabase/migrations/20261206150000_taxpay_cms_publication_notices.sql",
+      "bytes": 3360,
+      "sha256": "0377f34d56a5723178fc2a9ceed3ac53fb1028bf30b3797cc07da9eb3c9f4704"
+    },
+    {
+      "path": "supabase/migrations/20261209030000_taxpay_typed_correction_optional_evidence.sql",
+      "bytes": 2771,
+      "sha256": "743c92d4037122b3356d9b2faef9e00222133797f3bb8ac0030b8b2b717392ed"
     },
     {
       "path": "supabase/recovery/20261108_demo_saved_beneficiary_payment_guard_rollback.sql",

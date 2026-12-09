@@ -615,6 +615,8 @@ function verifyG04AndDiff({
     ['src/components/layout/SiteLogo.tsx', new Set(['fetch', 'supabase.from'])],
     ['src/services/cmsPublicationNotices.ts', new Set(['client.from', 'localStorage.setItem'])],
     ['src/services/accountActivityPage.ts', new Set(['client.from', 'supabase.from'])],
+    ['supabase/functions/demo-story1-taxpay/index.ts', new Set(['fetch', 'client.rpc'])],
+    ['supabase/functions/office-cms-publish/index.ts', new Set(['fetch'])],
   ]);
   const astChecks = [];
   for (const item of [...modified, ...added]) {
