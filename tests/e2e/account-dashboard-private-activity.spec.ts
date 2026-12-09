@@ -596,9 +596,9 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await page.goto('/?action=taxpayer_home&lang=en');
   await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
   const nav=page.getByRole('navigation',{name:'Mobile primary navigation'});
-  const pay=page.getByRole('button',{name:'Pay tax',exact:true});
+  const pay=page.getByRole('button',{name:'Pay — select payment type',exact:true});
   await expect(nav).toBeVisible();
-  for(const name of ['Overview','Activity','Pay tax','Beneficiaries','More']){
+  for(const name of ['Overview','Activity','Pay — select payment type','Beneficiaries','More']){
     await expect(nav.getByRole('button',{name,exact:true})).toBeVisible();
   }
   await expect(pay).toBeVisible();
@@ -613,25 +613,25 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await setWorkspaceLanguage(page,'bn');
   const banglaNav=page.getByRole('navigation',{name:'মোবাইল প্রধান নেভিগেশন'});
   await expect(banglaNav).toBeVisible();
-  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধ','উপকারভোগী','আরও']){
+  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধের ধরন নির্বাচন','উপকারভোগী','আরও']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();
   }
   await exerciseScroll(440);
   await expect(banglaNav).toBeVisible();
-  await expect(page.getByRole('button',{name:'কর পরিশোধ',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
   await page.reload();
   await expect(banglaNav).toBeVisible();
-  await expect(page.getByRole('button',{name:'কর পরিশোধ',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
 
   // The smallest supported viewport must keep the same approved taxpayer dock,
   // even after scroll compaction and a persisted language/session refresh.
   await page.setViewportSize({width:320,height:812});
   await exerciseScroll(440);
   await expect(banglaNav).toBeVisible();
-  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধ','উপকারভোগী','আরও']){
+  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধের ধরন নির্বাচন','উপকারভোগী','আরও']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();
   }
-  await expect(page.getByRole('button',{name:'কর পরিশোধ',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
   await expect(page.locator('header.citizen-header--hidden')).toHaveCount(0);
   await expect(page.locator('.citizen-corner--bottom-left')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -642,7 +642,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   await mockPrivateAccount(page,'user1');
   await page.goto('/?action=taxpayer_home&lang=en');
   await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
-  const pay=page.getByRole('button',{name:'Pay tax',exact:true});
+  const pay=page.getByRole('button',{name:'Pay — select payment type',exact:true});
   await pay.click();
   const menu=page.getByRole('menu',{name:'Payment options'});
   const payTax=menu.getByRole('menuitem',{name:'Pay Income Tax'});
@@ -667,7 +667,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   await expect(pay).toBeFocused();
 
   await setWorkspaceLanguage(page,'bn');
-  const banglaPay=page.getByRole('button',{name:'কর পরিশোধ',exact:true});
+  const banglaPay=page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true});
   await banglaPay.click();
   const banglaMenu=page.getByRole('menu',{name:'পরিশোধের ধরন'});
   await expect(banglaMenu.getByRole('menuitem',{name:'আয়কর পরিশোধ করুন'})).toBeFocused();
@@ -764,10 +764,13 @@ test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserv
 });
 
 
-test('Phase 8 logged-in main content uses available width capped at 1300px above 1400px, keeping rail and public pages unchanged',async({page},info)=>{
+test('Phase 1 Rev05 logged-in main content fills the centered 1752px shell with approved rail spacing and unchanged public pages',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','One browser checks its own explicit responsive viewports');
+  // Twenty language/viewport combinations with screenshot attachments need the same
+  // bounded runtime budget as the other complete responsive matrices.
+  test.setTimeout(120_000);
   await mockPrivateAccount(page,'user1');
-  for(const width of [1399,1400,1440,1920]){
+  for(const width of [901,1000,1001,1399,1400,1440,1600,1752,1920,2560]){
     for(const lang of ['en','bn'] as const){
       await page.setViewportSize({width,height:900});
       await page.goto('/?action=taxpayer_home&lang='+lang);
@@ -783,17 +786,25 @@ test('Phase 8 logged-in main content uses available width capped at 1300px above
         const inner=content.getBoundingClientRect();
         const nav=rail.getBoundingClientRect();
         return {authenticated:shell.classList.contains('taxpay-authenticated-content'),
-          area,content:inner.width,mainLeft:rect.left,railRight:nav.right,
+          area,content:inner.width,mainLeft:rect.left,railRight:nav.right,railWidth:nav.width,railLeft:nav.left,mainRight:rect.right,
           leftInset:inner.left-rect.left-parseFloat(padding.paddingLeft),
           rightInset:rect.right-parseFloat(padding.paddingRight)-inner.right,
           overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
       });
       expect(measure.authenticated).toBe(true);
-      expect(Math.abs(measure.mainLeft-measure.railRight),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
+      const railWidth=width<=1000?196:224;
+      const gutter=width<=1000?20:32;
+      const inset=Math.max(16,(width-1720)/2);
+      expect(Math.abs(measure.railWidth-railWidth),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.mainLeft-measure.railRight-gutter),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.railLeft-inset)).toBeLessThanOrEqual(2);
+      expect(Math.abs(width-measure.mainRight-inset)).toBeLessThanOrEqual(2);
       expect(measure.area).toBeGreaterThan(0);
-      const expected=width>1400 ? Math.min(1300,measure.area) : measure.area;
+      const expected=Math.min(width,1752)-32-railWidth-gutter;
+      expect(Math.abs(measure.area-expected)).toBeLessThanOrEqual(2);
       expect(Math.abs(measure.content-expected),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
-      expect(Math.abs(measure.leftInset-measure.rightInset)).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.leftInset)).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.rightInset)).toBeLessThanOrEqual(2);
       expect(measure.overflow).toBeLessThanOrEqual(2);
       await expect(page.locator('.taxpayer-reference-rail')).toBeVisible();
       // Save actual Playwright-rendered evidence from the exact integrated head,

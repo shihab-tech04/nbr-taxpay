@@ -120,12 +120,31 @@ for(const language of ['en','bn'] as const){
       const row=el.querySelector('table.taxpay-unified-table tbody tr')||el.querySelector('ul.taxpay-mobile-table-cards li');
       return {borderRadius:getComputedStyle(el).borderRadius,
         headerMinHeight:header?header.getBoundingClientRect().height:0,
+        headerFont:header?getComputedStyle(header).fontSize:'',
+        headerWeight:header?getComputedStyle(header).fontWeight:'',
+        headerLineHeight:header?parseFloat(getComputedStyle(header).lineHeight):0,
+        headerPadding:header?[getComputedStyle(header).paddingTop,getComputedStyle(header).paddingRight,getComputedStyle(header).paddingBottom,getComputedStyle(header).paddingLeft]:[],
         rowBackground:row?getComputedStyle(row).backgroundColor:'transparent'};
     });
     expect(theme.borderRadius).not.toBe('0px');
     // Hidden desktop <thead> has zero layout height at mobile widths.
     // Assert the shared header on desktop, and the record-card touch targets on mobile.
-    if(page.viewportSize()!.width>=768)expect(theme.headerMinHeight).toBeGreaterThanOrEqual(44);
+    if(page.viewportSize()!.width>=768){
+      // Rev05 compact desktop headers use content height, not a fixed 44px row.
+      // Keep the 44px requirement on real action controls and preserve mobile touch checks.
+      expect(theme.headerFont).toBe('14px');
+      expect(theme.headerWeight).toBe('400');
+      expect(theme.headerPadding).toEqual(['4px','4px','4px','4px']);
+      expect(theme.headerMinHeight).toBeGreaterThanOrEqual(theme.headerLineHeight+7);
+      const selectAll=directory.locator('thead').getByRole('checkbox',{name:t('Select all visible beneficiaries','দেখানো সব উপকারভোগী নির্বাচন')});
+      await expect(selectAll).toBeVisible();
+      await selectAll.focus();
+      await expect(selectAll).toBeFocused();
+      for(const action of [t('Edit','সম্পাদনা'),t('Make payment','পেমেন্ট করুন')]){
+        const button=rows.first().getByRole('button',{name:action,exact:true});
+        expect((await button.boundingBox())?.height,action+' desktop control').toBeGreaterThanOrEqual(44);
+      }
+    }
     else {
       const paymentButton=rows.first().getByRole('button',{name:t('Make payment','পেমেন্ট করুন')});
       const actionGroup=rows.first().locator('.taxpay-mobile-table-card__actions');

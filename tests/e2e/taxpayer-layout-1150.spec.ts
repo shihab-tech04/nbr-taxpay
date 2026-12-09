@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 const url = (route: string) => '/?action=' + route + '&demoUser=user1&qaScenario=1';
+// Phase 1 Rev05 approved geometry: 16px inset, 1752px shell cap,
+// 196/20px rail/gap at 901–1000, 224/32px above. No inner 1300px cap.
+const phase1MainWidth = (viewport: number) => Math.min(viewport, 1752) - 32 - (viewport <= 1000 ? 196 + 20 : 224 + 32);
 
 test('User1 dashboard omits the redundant register and lengthy data notice but preserves Activity records', async ({page}) => {
   await page.goto(url('taxpayer_home'));
@@ -58,7 +61,8 @@ test('User1 preview preserves its own responsive reading width and narrow-screen
     expect(dims.overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
     expect(dims.width,'too wide at '+width).toBeLessThanOrEqual(width);
     if (width >= 901) {
-      const targetWidth = width > 1400 ? Math.min(dims.available, 1300) : dims.available;
+      const targetWidth = phase1MainWidth(width);
+      expect(Math.abs(dims.available - targetWidth), 'approved shell track at '+width).toBeLessThanOrEqual(2);
       expect(Math.abs(dims.width - targetWidth),'preview workspace width at '+width).toBeLessThanOrEqual(2);
     }
     if (width<=390) {
@@ -92,7 +96,8 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
       });
       expect(dims.overflow,route+' overflow at '+width).toBeLessThanOrEqual(2);
       if (width >= 901) {
-        const targetWidth = width > 1400 ? Math.min(dims.available, 1300) : dims.available;
+        const targetWidth = phase1MainWidth(width);
+      expect(Math.abs(dims.available - targetWidth), 'approved shell track at '+width).toBeLessThanOrEqual(2);
         expect(Math.abs(dims.content - targetWidth),route+' unified preview workspace width at '+width).toBeLessThanOrEqual(2);
       }
       await expect(page.getByText(/SYNTHETIC USER1 DATA/)).toHaveCount(0);
@@ -100,7 +105,7 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
   }
 });
 
-test('both signed-in taxpayer profiles use the available width capped at 1300px', async ({page},info) => {
+test('both signed-in taxpayer profiles fill the approved centered 1752px shell main track', async ({page},info) => {
   test.skip(info.project.name !== 'desktop-1280', 'One worker checks both signed-in profiles and breakpoints');
   test.setTimeout(120000);
   for (const account of ['user1','user2']) {
@@ -122,9 +127,10 @@ test('both signed-in taxpayer profiles use the available width capped at 1300px'
         };
       });
       expect(size.overflow,`${account} overflow at ${viewport}px`).toBeLessThanOrEqual(2);
-      const expected = Math.min(size.available, viewport > 1400 ? 1300 : Number.POSITIVE_INFINITY);
+      const expected = phase1MainWidth(viewport);
+      expect(Math.abs(size.available - expected),`${account} shell main track at ${viewport}px`).toBeLessThanOrEqual(2);
       expect(Math.abs(size.content - expected),`${account} responsive width at ${viewport}px`).toBeLessThanOrEqual(2);
-      expect(size.content,`${account} exceeds the 1300px cap at ${viewport}px`).toBeLessThanOrEqual(1300);
+      expect(size.content,`${account} exceeds approved shell main track at ${viewport}px`).toBeLessThanOrEqual(expected+2);
     }
   }
 });

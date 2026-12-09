@@ -3,15 +3,27 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'supabase/migrations/20261204130000_taxpay_direct_super_admin_correction.sql'
+      - 'supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql'
+      - 'supabase/functions/demo-story1-taxpay/index.ts'
+      - 'tests/integration/pairedCorrectionOfficeSql.mjs'
       - 'tests/integration/taxpayerSuperAdminDirectCandidate.sql'
       - 'tests/integration/taxpayerSuperAdminDirectAcceptance.sql'
+      - 'tests/integration/taxpayerCorrectionConcurrentReplay.mjs'
+      - 'supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql'
+      - 'supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql'
+      - 'supabase/migrations/20261205124500_taxpay_authenticated_typed_office_initiation.sql'
+      - 'supabase/migrations/20261205125000_taxpay_authenticated_correction_intake_replay.sql'
+      - 'supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql'
+      - 'tests/integration/taxpayerAuthenticatedTypedOfficeInitiation.sql'
+      - 'scripts/ci/verify-correction-migration-lifecycle.sh'
       - '.github/workflows/taxpayer-super-admin-direct-candidate.yml'
 permissions:
   contents: read
 jobs:
   direct-taxpayer-receiver:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
@@ -24,6 +36,11 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/isolate-local-supabase.py
           supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Verify ordered clean install and predecessor upgrade (SQL-27)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci/verify-correction-migration-lifecycle.sh
       - name: Run new direct receiver contract on local source only
         run: |
           set -euo pipefail
@@ -33,6 +50,7 @@ jobs:
           pg_isready
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectCandidate.sql
           psql -X -v ON_ERROR_STOP=1 -f tests/integration/taxpayerSuperAdminDirectAcceptance.sql
+          G02_DISPOSABLE_SQL=1 node tests/integration/taxpayerCorrectionConcurrentReplay.mjs
       - name: Remove only the disposable local project
         if: always()
         run: supabase stop --no-backup

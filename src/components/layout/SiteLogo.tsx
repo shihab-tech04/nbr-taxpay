@@ -2,68 +2,58 @@ import { useSyncExternalStore, useState, type ImgHTMLAttributes } from 'react';
 import defaultWordmark from '../../assets/korbritto-brand-locked.svg';
 import { supabase } from '../../services/supabaseClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
+import { createCmsSnapshot } from '../../services/cmsSnapshot';
+import { latestCmsPublication, subscribeToCmsPublications } from '../../services/cmsPublicationNotices';
 
 // One shared logo source for the public header/footer and taxpayer navigation.
 // A static bundled image keeps every shell usable while the CMS is offline.
 const lastPublishedLogo = `${import.meta.env.BASE_URL}branding/published/sohojkor-logo-v18.jpg`;
 let logoUrl = lastPublishedLogo;
 let latestVersion = -1;
-let refreshSerial = 0;
-let initialReadAttempted = false;
-let activeRefresh: Promise<void> | null = null;
 const subscribers = new Set<() => void>();
+let stopLogoUpdates: (() => void) | undefined;
 
 function snapshot() { return logoUrl; }
 
-// One document-scoped initial read, shared by every logo slot. A fresh visit
-// loads the current publication; ordinary remounts never initiate another read.
-async function refreshLogo(): Promise<void> {
-  if (activeRefresh) return activeRefresh;
-  if (initialReadAttempted || !supabase) return;
-  initialReadAttempted = true;
-  if (!brandingReadsAllowed()) return;
-  const serial = ++refreshSerial;
-  const request = (async () => {
-    try {
-      const { data, error, status } = await supabase.from('taxpay_site_logo')
-        .select('image_path,version').eq('id', 'primary').maybeSingle();
-      noteBrandingResponse(status, Boolean(error));
-      if (error || !data || serial < refreshSerial) return;
-      const version = Number(data.version);
-      if (!Number.isFinite(version) || version < latestVersion) return;
-      latestVersion = version;
-      // A version bump must replace an image even when an Office upload reuses
-      // the same object path. Existing versioned asset paths still work.
-      const url = data.image_path
-        ? data.image_path === 'logos/04d6e79e-ab94-4303-97b7-0faa0d945362.jpg'
-          ? lastPublishedLogo
-          : supabase.storage.from('taxpay-branding').getPublicUrl(data.image_path).data.publicUrl
-        : defaultWordmark;
-      const next = data.image_path
-        ? url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(String(version))
-        : defaultWordmark;
-      if (next !== logoUrl) {
-        logoUrl = next;
-        subscribers.forEach(subscriber => subscriber());
-      }
-    } catch {
-      noteBrandingResponse(undefined, true);
-      // Keep the last approved image on a transient CMS/network failure.
-    }
-  })();
-  activeRefresh = request;
-  try {
-    await request;
-  } finally {
-    activeRefresh = null;
-  }
+async function fetchPublishedLogo() {
+  if (!supabase) return { url: logoUrl, version: latestVersion };
+  const { data, error, status } = await supabase.from('taxpay_site_logo')
+    .select('image_path,version').eq('id', 'primary').maybeSingle();
+  noteBrandingResponse(status, Boolean(error));
+  if (error) throw error;
+  const version = Number(data?.version);
+  if (!data || !Number.isSafeInteger(version) || version < latestVersion) return { url: logoUrl, version: latestVersion };
+  if (!data.image_path) return { url: defaultWordmark, version };
+  const url = data.image_path === 'logos/04d6e79e-ab94-4303-97b7-0faa0d945362.jpg'
+    ? lastPublishedLogo
+    : supabase.storage.from('taxpay-branding').getPublicUrl(data.image_path).data.publicUrl;
+  return { url: url + (url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(String(version)), version };
+}
+
+const publishedLogo = createCmsSnapshot(fetchPublishedLogo, brandingReadsAllowed);
+
+function showLogo({ url, version }: Awaited<ReturnType<typeof fetchPublishedLogo>>) {
+  latestVersion = version;
+  if (url === logoUrl) return;
+  logoUrl = url;
+  subscribers.forEach(listener => listener());
 }
 
 function subscribe(subscriber: () => void) {
   subscribers.add(subscriber);
-  void refreshLogo();
+  if (!stopLogoUpdates) {
+    const stopSnapshot = publishedLogo.subscribe(showLogo);
+    const stopNotices = subscribeToCmsPublications('logo', publishedLogo.invalidate);
+    publishedLogo.invalidate(latestCmsPublication('logo'));
+    void publishedLogo.read().then(showLogo).catch(() => { /* Keep the last approved logo. */ });
+    stopLogoUpdates = () => { stopNotices(); stopSnapshot(); };
+  }
   return () => {
     subscribers.delete(subscriber);
+    if (!subscribers.size) {
+      stopLogoUpdates?.();
+      stopLogoUpdates = undefined;
+    }
   };
 }
 

@@ -8,6 +8,8 @@ on:
       - 'tests/integration/officeCmsBridge.integration.sql'
       - 'supabase/migrations/*site_logo*.sql'
       - 'tests/integration/cmsLogoDimensions.integration.sql'
+      - 'supabase/migrations/*taxpay_cms_publication_notices.sql'
+      - 'tests/integration/cmsPublicationNotices.integration.sql'
       - '.github/workflows/office-cms-bridge.yml'
   workflow_dispatch:
 permissions:
@@ -39,6 +41,8 @@ jobs:
         run: psql -X -v ON_ERROR_STOP=1 -f tests/integration/officeCmsBridge.integration.sql
       - name: Verify approved logo crop against the migrated SQL constraint
         run: psql -X -v ON_ERROR_STOP=1 -f tests/integration/cmsLogoDimensions.integration.sql
+      - name: Verify committed public CMS change notices and role boundaries
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/integration/cmsPublicationNotices.integration.sql
   edge-types:
     if: (github.event_name != 'pull_request' || github.event.pull_request.draft != true || github.event.pull_request.base.ref != 'main' || startsWith(github.head_ref, 'ws5/'))
     runs-on: ubuntu-latest
@@ -50,5 +54,5 @@ jobs:
       - name: Typecheck the Office Auth bearer-token bridge
         run: |
           mkdir -p "$RUNNER_TEMP/office-cms-publish-isolated"
-          cp supabase/functions/office-cms-publish/index.ts "$RUNNER_TEMP/office-cms-publish-isolated/index.ts"
-          (cd "$RUNNER_TEMP/office-cms-publish-isolated" && deno check index.ts)
+          cp supabase/functions/office-cms-publish/*.ts "$RUNNER_TEMP/office-cms-publish-isolated/"
+          (cd "$RUNNER_TEMP/office-cms-publish-isolated" && deno check index.ts && deno test --allow-read=. bannerRecovery.test.ts)

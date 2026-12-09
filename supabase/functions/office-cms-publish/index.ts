@@ -1,6 +1,7 @@
 // TaxPay writes originate only from this server-side integration.
 // The authenticated user belongs to the independent Office Supabase project.
 import { createClient } from 'npm:@supabase/supabase-js@2.58.0';
+import { cleanupUncommittedUploads, type ArtworkWriteOutcome } from './bannerRecovery.ts';
 
 const OFFICE_URL = 'https://ihbtabrvmyiwikqqbhrf.supabase.co';
 const OFFICE_PUBLIC_KEY = 'sb_publishable_PyxzQzcf77wnlJQFepowrA_0MfhqGd5';
@@ -50,26 +51,36 @@ async function readImage(v: FormDataEntryValue|null):Promise<File|null> {
   if (!(v.type==='image/png'?png:jpg)) fail('Image format does not match its contents');
   return v;
 }
-async function upload(db:ReturnType<typeof serviceClient>, bucket:'taxpay-branding'|'taxpay-banners',path:string,file:File) {
+async function upload(db:ReturnType<typeof serviceClient>, bucket:'taxpay-branding'|'taxpay-banners',path:string,file:File,uploads:string[]) {
   const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
   if(error) throw error;
+  uploads.push(path);
   const publicUrl = db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   const check=await fetch(publicUrl,{method:'GET',headers:{Range:'bytes=0-23'}}).catch(()=>null);
   if(!check?.ok) fail('Uploaded image is not publicly accessible',502);
   return path;
 }
 async function removeUnused(db:ReturnType<typeof serviceClient>,bucket:'taxpay-branding'|'taxpay-banners',paths:string[]) {
-  if(!paths.length) return;
-  if(bucket==='taxpay-branding') {
-    const {data}=await db.from('taxpay_site_logo').select('image_path').eq('id','primary').single();
-    const unused=paths.filter(p=>p!==data?.image_path);
-    if(unused.length) await db.storage.from(bucket).remove(unused);
-  } else {
-    const {data,error}=await db.from('taxpay_site_banners').select('desktop_image_path,mobile_image_path');
-    if(error) return;
-    const unused=paths.filter(p=>!(data||[]).some(row=>row.desktop_image_path===p || row.mobile_image_path===p));
-    if(unused.length) await db.storage.from(bucket).remove(unused);
+  const unused:string[]=[];
+  for(const path of paths) {
+    if(bucket==='taxpay-branding') {
+      // Only fresh uploads from this request reach cleanup. Previously published
+      // logos are retained, including when the editor restores the bundled logo.
+      const {data,error}=await db.from('taxpay_site_logo').select('image_path').eq('id','primary').single();
+      if(error || !data) return;
+      if(data.image_path!==path) unused.push(path);
+      continue;
+    }
+    const current=await db.from('taxpay_site_banners').select('id')
+      .or(`desktop_image_path.eq.${path},mobile_image_path.eq.${path}`).limit(1);
+    if(current.error || !current.data) return;
+    if(current.data.length) continue;
+    const history=await db.from('taxpay_site_banner_history').select('audit_id')
+      .or(`prior_record->>desktop_image_path.eq.${path},prior_record->>mobile_image_path.eq.${path},next_record->>desktop_image_path.eq.${path},next_record->>mobile_image_path.eq.${path}`).limit(1);
+    if(history.error || !history.data) return;
+    if(!history.data.length) unused.push(path);
   }
+  if(unused.length) await db.storage.from(bucket).remove(unused);
 }
 
 // Keep only high-contrast, light-background palettes from the verified Office publisher.
@@ -152,6 +163,27 @@ Deno.serve(async(req:Request)=>{
     const body=await req.formData();
     const action=str(body.get('action'));
     if(action==='status') return response({authorized:true,officeUid},200,origin);
+    if(action==='list-public-reports') {
+      const {data,error}=await db.from('taxpay_public_issue_reports')
+        .select('id,category,details,status,review_note,submitted_at,updated_at')
+        .order('submitted_at',{ascending:false}).limit(200);
+      if(error) throw error;
+      return response({reports:data||[]},200,origin);
+    }
+    if(action==='review-public-report') {
+      const id=str(body.get('reportId')),expected=str(body.get('expectedUpdatedAt'));
+      const status=str(body.get('status')),note=str(body.get('note'));
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ||
+         !expected || !Number.isFinite(Date.parse(expected)) ||
+         !['received','in_review','resolved','closed'].includes(status) || note.length>500)
+        fail('Invalid report review');
+      const {data,error}=await db.rpc('taxpay_review_public_issue',{
+        p_id:id,p_expected_updated_at:expected,p_status:status,p_note:note,p_office_uid:officeUid,
+      });
+      if(error) {if(error.code==='40001') fail('This report changed in another session. Refresh before retrying.',409);throw error;}
+      if(!data || data.id!==id || data.status!==status) fail('Report review read-back failed',502);
+      return response({report:data},200,origin);
+    }
     if(action==='list-banners') {
       const {data,error}=await db.from('taxpay_site_banners').select('*').order('sort_order').order('id');
       if(error) throw error;
@@ -165,21 +197,38 @@ Deno.serve(async(req:Request)=>{
       if(old.data.version!==expected) fail('Logo changed in another session. Refresh before publishing',409);
       const file=action==='publish-logo'?await readImage(body.get('image')):null;
       if(action==='publish-logo' && !file) fail('Select a cropped logo');
-      let path:string|null=null;let committed=false;
+      const uploads:string[]=[];
+      let outcome:ArtworkWriteOutcome='not-attempted';
       try {
-        if(file) path=await upload(db,'taxpay-branding','logos/'+crypto.randomUUID()+(file.type==='image/png'?'.png':'.jpg'),file);
+        const path=file
+          ? await upload(db,'taxpay-branding','logos/'+crypto.randomUUID()+(file.type==='image/png'?'.png':'.jpg'),file,uploads)
+          : null;
         const width=file?1469:null, height=file?496:null;
+        outcome='uncertain';
         const {data,error}=await db.from('taxpay_site_logo')
           .update({image_path:path,image_width:width,image_height:height})
           .eq('id','primary').eq('version',expected).select('*').maybeSingle();
-        if(error) throw error;
-        if(!data || data.version!==expected+1 || data.image_path!==path) fail('Logo changed before SQL commit',409);
-        committed=true;
+        if(error) {
+          if(error.code==='40001' || error.code==='PT409') {
+            outcome='rejected';
+            fail('Logo changed before SQL commit',409);
+          }
+          throw error;
+        }
+        if(!data) {
+          // A successful conditional update reporting zero rows did not commit a logo change.
+          outcome='rejected';
+          fail('Logo changed before SQL commit',409);
+        }
+        if(data.version!==expected+1 || data.image_path!==path) fail('Logo changed before SQL commit',409);
+        outcome='committed';
         const {data:confirmed,error:readErr}=await db.from('taxpay_site_logo').select('*').eq('id','primary').single();
         if(readErr || confirmed?.version!==data.version || confirmed?.image_path!==path) fail('Logo SQL read-back failed',502);
-        await removeUnused(db,'taxpay-branding',[old.data.image_path].filter(Boolean));
         return response({logo:confirmed},200,origin);
-      }catch(e){if(!committed && path) await removeUnused(db,'taxpay-branding',[path]);throw e;}
+      }catch(e){
+        await cleanupUncommittedUploads(outcome, uploads, paths => removeUnused(db,'taxpay-branding',paths));
+        throw e;
+      }
     }
     if(action==='publish-banner') {
       let raw:Record<string,unknown>;
@@ -192,28 +241,38 @@ Deno.serve(async(req:Request)=>{
       if(!Number.isSafeInteger(position)||position<1||position>1000) fail('Invalid banner position');
       const {data:prior}=await db.from('taxpay_site_banners').select('*').eq('id',raw!.id).maybeSingle();
       if((prior?.version??null)!==expected) fail('Banner changed in another session',409);
-      const uploads:string[]=[];let committed=false;
+      const uploads:string[]=[];let outcome:ArtworkWriteOutcome='not-attempted';
       try {
         for (const device of ['desktop','mobile'] as const) {
           const file=await readImage(body.get(device));
           if(!file) continue;
           const path='banners/'+raw!.id+'/'+crypto.randomUUID()+(file.type==='image/png'?'.png':'.jpg');
-          await upload(db,'taxpay-banners',path,file);
-          uploads.push(path);
+          await upload(db,'taxpay-banners',path,file,uploads);
           raw![device+'_image_path']=path;
         }
+        // A lost RPC response does not prove that the SQL transaction failed.
+        outcome='uncertain';
         const {data,error}=await db.rpc('taxpay_office_save_banner',{
           p_banner:raw!,p_expected_version:expected,p_position:position,
         });
-        if(error) {if(error.code==='40001' || error.code==='PT409') fail('Banner changed in another session',409);throw error;}
-        committed=true;
+        if(error) {
+          if(error.code==='40001' || error.code==='PT409') {
+            outcome='rejected'; // explicit SQL rollback, not a transport failure
+            fail('Banner changed in another session',409);
+          }
+          throw error;
+        }
+        outcome='committed';
         const {data:confirmed,error:checkErr}=await db.from('taxpay_site_banners').select('*').eq('id',raw!.id).single();
         if(checkErr || !confirmed || confirmed.version!==data?.version || confirmed.sort_order!==position-1)
           fail('Banner SQL read-back failed',502);
-        if(prior) await removeUnused(db,'taxpay-banners',[prior.desktop_image_path,prior.mobile_image_path]
-          .filter((p):p is string=>!!p && p!==confirmed.desktop_image_path && p!==confirmed.mobile_image_path));
+        // The SQL history retains the previous revision. Its artwork must
+        // remain available for approved recovery; never delete committed art.
         return response({banner:confirmed},200,origin);
-      } catch(e) {if(!committed) await removeUnused(db,'taxpay-banners',uploads);throw e;}
+      } catch(e) {
+        await cleanupUncommittedUploads(outcome, uploads, paths => removeUnused(db,'taxpay-banners',paths));
+        throw e;
+      }
     }
     if(action==='delete-banner') {
       const id=str(body.get('bannerId')),version=Number(body.get('expectedVersion'));
@@ -224,7 +283,8 @@ Deno.serve(async(req:Request)=>{
       const {data,error}=await db.from('taxpay_site_banners').delete().eq('id',id).eq('version',version).select('id').maybeSingle();
       if(error) throw error;
       if(!data) fail('Banner changed in another session',409);
-      await removeUnused(db,'taxpay-banners',[prior.desktop_image_path,prior.mobile_image_path].filter(Boolean));
+      // Removing the banner from the published list must not destroy the
+      // artwork referenced by the durable DELETE history snapshot.
       return response({removed:id},200,origin);
     }
     return response({error:'Unknown CMS operation'},400,origin);

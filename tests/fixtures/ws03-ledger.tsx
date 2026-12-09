@@ -37,4 +37,4 @@ if(new URLSearchParams(location.search).get('case')==='layout-order'){
   const pending:TaxAccountEvent[]=rows.slice(0,3).map((e,i)=>({...e,id:'pending-'+i,title:'Recorded-only '+i,code:'PAYMENT_PENDING',effectMinor:null,balanceAfterMinor:null,status:'PENDING',creditEvidenceStatus:'RECORDED_ONLY'}));
   events.splice(0,events.length,...rows.slice().reverse(),...pending.slice().reverse());
 }
-createRoot(document.getElementById('root')!).render(<div className="taxpay-taxpayer-reference taxpay-citizen-shell"><div className="taxpayer-workspace min-w-0 max-w-full p-4"><EventBasedTaxLedger events={events} language={language} financialPresentation financialBalanceVerified/></div></div>);
+createRoot(document.getElementById('root')!).render(<div className="taxpay-taxpayer-reference taxpay-citizen-shell"><main id="main-content"><div className="taxpayer-workspace min-w-0 max-w-full p-4"><EventBasedTaxLedger events={events} language={language} financialPresentation financialBalanceVerified/></div></main></div>);

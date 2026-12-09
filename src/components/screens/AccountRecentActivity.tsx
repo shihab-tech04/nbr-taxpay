@@ -1,5 +1,5 @@
-import React,{useEffect,useState} from 'react';
-import {loadAccountActivities,type AccountActivityItem,type AccountActivityType} from '../../services/accountActivity';
+import React,{useEffect,useRef,useState} from 'react';
+import {loadAccountActivityPage,type AccountActivityCursor,type AccountActivityItem,type AccountActivityType} from '../../services/accountActivity';
 import {formatUiDateTime} from '../../utils/timeFormat';
 
 const labels:Record<AccountActivityType,{en:string;bn:string}>={
@@ -34,22 +34,49 @@ const routeLabels:Record<string,{en:string;bn:string}>={
 };
 
 export function AccountRecentActivity({ownerUid,language}:{ownerUid:string;language:'en'|'bn'}){
-  const [state,setState]=useState<{owner:string|null;loading:boolean;rows:AccountActivityItem[];error:boolean}>(
-    {owner:null,loading:true,rows:[],error:false});
+  type ActivityState={owner:string|null;loading:boolean;rows:AccountActivityItem[];error:boolean;
+    nextCursor:AccountActivityCursor|null;loadingOlder:boolean;olderError:boolean};
+  const empty=(owner:string|null,loading=true):ActivityState=>({owner,loading,rows:[],error:false,
+    nextCursor:null,loadingOlder:false,olderError:false});
+  const [state,setState]=useState<ActivityState>(()=>empty(null));
   const [revision,setRevision]=useState(0);
+  const generation=useRef(0);
+  const olderRequest=useRef<number|null>(null);
   useEffect(()=>{
-    let active=true;
-    setState({owner:ownerUid,loading:true,rows:[],error:false});
-    loadAccountActivities(ownerUid).then(rows=>{
-      if(active)setState({owner:ownerUid,loading:false,rows,error:false});
+    const request=++generation.current;
+    olderRequest.current=null;
+    setState(empty(ownerUid));
+    loadAccountActivityPage(ownerUid).then(page=>{
+      if(generation.current===request)setState({...empty(ownerUid,false),...page});
     }).catch(()=>{
-      if(active)setState({owner:ownerUid,loading:false,rows:[],error:true});
+      if(generation.current===request)setState({...empty(ownerUid,false),error:true});
     });
-    return()=>{active=false;};
+    return()=>{generation.current++;};
   },[ownerUid,revision]);
+  const loadOlder=async()=>{
+    if(state.owner!==ownerUid||!state.nextCursor||olderRequest.current!==null)return;
+    const request=generation.current;
+    olderRequest.current=request;
+    const cursor=state.nextCursor;
+    setState(prev=>({...prev,loadingOlder:true,olderError:false}));
+    try{
+      const page=await loadAccountActivityPage(ownerUid,cursor);
+      if(generation.current!==request)return;
+      setState(prev=>{
+        if(prev.owner!==ownerUid||prev.nextCursor?.id!==cursor.id)return prev;
+        const known=new Set(prev.rows.map(row=>row.id));
+        if(page.rows.some(row=>known.has(row.id)))return {...prev,loadingOlder:false,olderError:true};
+        return {...prev,rows:[...prev.rows,...page.rows],nextCursor:page.nextCursor,loadingOlder:false};
+      });
+    }catch{
+      if(generation.current===request)setState(prev=>({...prev,loadingOlder:false,olderError:true}));
+    }finally{
+      if(olderRequest.current===request)olderRequest.current=null;
+    }
+  };
 
   const bn=language==='bn';
-  const current=state.owner===ownerUid?state:{owner:null,loading:true,rows:[],error:false};
+  const current=state.owner===ownerUid?state:empty(null);
   const retry=bn?'আবার চেষ্টা':'Retry';
   const routeName=(route:string)=>routeLabels[route]?.[language]??route.replaceAll('_',' ');
   return <section className="taxpayer-account-panel" aria-labelledby="account-recent-activity">
@@ -67,10 +94,17 @@ export function AccountRecentActivity({ownerUid,language}:{ownerUid:string;langu
         :current.rows.length===0
           ?<p role="status">{bn?'এখনো কোনো সংরক্ষিত কার্যক্রম নেই।':'No saved activity yet.'}</p>
           :<ul className="space-y-2" aria-label={bn?'সাম্প্রতিক কার্যক্রম':'Recent account activity'}>
-              {current.rows.map(row=><li key={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm">
+              {current.rows.map(row=><li key={row.id} data-activity-id={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm">
                 <span>{labels[row.event_type][language]}{row.route?' · '+routeName(row.route):''}</span>
                 <time dateTime={row.occurred_at}>{formatUiDateTime(row.occurred_at,language)}</time>
               </li>)}
             </ul>}
+    {!current.loading&&!current.error&&current.nextCursor&&<div className="mt-3">
+      {current.olderError&&<p role="alert">{bn?'আগের কার্যক্রম লোড করা যায়নি।':'Could not load older activity.'}</p>}
+      <button type="button" disabled={current.loadingOlder} onClick={()=>void loadOlder()}>
+        {current.loadingOlder?(bn?'লোড হচ্ছে…':'Loading…'):current.olderError?retry:
+          (bn?'আগের কার্যক্রম দেখুন':'Show older activity')}
+      </button>
+    </div>}
   </section>;
 }
