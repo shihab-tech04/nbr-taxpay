@@ -241,48 +241,57 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
  const matchingRows=rows.filter(r=>(!selectedInquiryId||r.inquiry_id===selectedInquiryId)&&(!needle || [r.original_reference,r.reason,r.requested_outcome,r.evidence_note??'',r.evidence_state,
   r.office_review_state??''].some(value=>value.toLocaleLowerCase().includes(needle))));
  const focusedCaseExists=selectedInquiryId!==null&&rows.some(row=>row.inquiry_id===selectedInquiryId);
- const form=<form onSubmit={submit} className="space-y-4">
-   {!embedded&&<label className="block text-sm font-semibold text-slate-800">{labels.caseType}
-    <UiSelect value={caseKind} onChange={e=>setCaseKind(e.target.value as CorrectionCaseKind)} className="mt-2" data-testid="correction-case-type">
-     <option value="CORRECTION_REVIEW">{labels.caseCorrection}</option>
-     <option value="UNSOLICITED_PAYMENT_REPORT">{labels.caseUnsolicited}</option>
-    </UiSelect>
-   </label>}
-   <label className="block text-sm font-semibold text-slate-800">{labels.ref}
-    <UiInput required minLength={6} maxLength={80} value={originalReference}
-     onChange={e=>{if(!lockOriginalReference)setOriginalReference(e.target.value);}}
-     readOnly={lockOriginalReference} aria-readonly={lockOriginalReference||undefined}
-     data-testid="correction-original-reference"
-     className="mt-2" placeholder="e.g. TPAY-REF-123456" autoComplete="off"/>
-   </label>
-   <label className="block text-sm font-semibold text-slate-800">{caseKind==='UNSOLICITED_PAYMENT_REPORT'?labels.reportReason:labels.reason}
-    <UiTextarea required minLength={10} maxLength={1000} rows={3} value={reason} onChange={e=>setReason(e.target.value)} className="mt-2"/>
-   </label>
-   <label className="block text-sm font-semibold text-slate-800">{labels.outcome}
-    <UiTextarea required minLength={10} maxLength={600} rows={3} value={desiredOutcome} onChange={e=>setDesiredOutcome(e.target.value)} className="mt-2"/>
-   </label>
-   <label className="block text-sm font-semibold text-slate-800">{labels.evidenceNote}
-    <UiTextarea maxLength={4000} rows={3} value={evidenceNote}
-     onChange={e=>setEvidenceNote(e.target.value)} className="mt-2"
-     data-testid="correction-supporting-evidence"/>
-   </label>
-   <label className="block text-sm font-semibold text-slate-800">{labels.select}
-    <UiSelect value={changeKind} onChange={e=>{setChangeKind(e.target.value as ProposedAttributionField|'');setPreviousValue('');setProposedValue('');}} className="mt-2">
-     <option value="">{labels.none}</option>
-     <option value="ASSESSMENT_YEAR">{language==='bn'?'করবর্ষ':'Assessment year'}</option>
-     <option value="CIRCLE">{language==='bn'?'কর সার্কেল':'Circle'}</option>
-     <option value="PAYMENT_HEAD">{language==='bn'?'কর খাত':'Payment head'}</option>
-     <option value="ATTRIBUTION">{language==='bn'?'পরিশোধের পরিচিতি':'Payment attribution'}</option>
-    </UiSelect>
-   </label>
-   {changeKind&&<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <label className="block text-sm font-semibold text-slate-800">{labels.old}
-     <UiInput required maxLength={120} value={previousValue} onChange={e=>setPreviousValue(e.target.value)} className="mt-2"/>
+ const form=<form onSubmit={submit} className="taxpay-correction-form space-y-5">
+   <fieldset className="taxpay-correction-group space-y-3">
+    <legend className="taxpay-correction-group__legend">{language==='bn'?'পরিশোধের বিবরণ':'Payment details'}</legend>
+    {!embedded&&<label className="block text-sm font-semibold text-slate-800">{labels.caseType}
+     <UiSelect value={caseKind} onChange={e=>setCaseKind(e.target.value as CorrectionCaseKind)} className="mt-2" data-testid="correction-case-type">
+      <option value="CORRECTION_REVIEW">{labels.caseCorrection}</option>
+      <option value="UNSOLICITED_PAYMENT_REPORT">{labels.caseUnsolicited}</option>
+     </UiSelect>
+    </label>}
+    <label className="block text-sm font-semibold text-slate-800">{labels.ref}
+     <UiInput required minLength={6} maxLength={80} value={originalReference}
+      onChange={e=>{if(!lockOriginalReference)setOriginalReference(e.target.value);}}
+      readOnly={lockOriginalReference} aria-readonly={lockOriginalReference||undefined}
+      data-testid="correction-original-reference"
+      className="mt-2" placeholder="e.g. TPAY-REF-123456" autoComplete="off"/>
     </label>
-    <label className="block text-sm font-semibold text-slate-800">{labels.newValue}
-     <UiInput required maxLength={120} value={proposedValue} onChange={e=>setProposedValue(e.target.value)} className="mt-2"/>
+   </fieldset>
+   <fieldset className="taxpay-correction-group space-y-3">
+    <legend className="taxpay-correction-group__legend">{language==='bn'?'কারণ ও সমর্থনকারী প্রমাণ':'Reason and supporting evidence'}</legend>
+    <label className="block text-sm font-semibold text-slate-800">{caseKind==='UNSOLICITED_PAYMENT_REPORT'?labels.reportReason:labels.reason}
+     <UiTextarea required minLength={10} maxLength={1000} rows={3} value={reason} onChange={e=>setReason(e.target.value)} className="mt-2"/>
     </label>
-   </div>}
+    <label className="block text-sm font-semibold text-slate-800">{labels.outcome}
+     <UiTextarea required minLength={10} maxLength={600} rows={3} value={desiredOutcome} onChange={e=>setDesiredOutcome(e.target.value)} className="mt-2"/>
+    </label>
+    <label className="block text-sm font-semibold text-slate-800">{labels.evidenceNote}
+     <UiTextarea maxLength={4000} rows={3} value={evidenceNote}
+      onChange={e=>setEvidenceNote(e.target.value)} className="mt-2"
+      data-testid="correction-supporting-evidence"/>
+    </label>
+   </fieldset>
+   <fieldset className="taxpay-correction-group space-y-3">
+    <legend className="taxpay-correction-group__legend">{language==='bn'?'প্রস্তাবিত সংশোধন':'Requested changes'}</legend>
+    <label className="block text-sm font-semibold text-slate-800">{labels.select}
+     <UiSelect value={changeKind} onChange={e=>{setChangeKind(e.target.value as ProposedAttributionField|'');setPreviousValue('');setProposedValue('');}} className="mt-2">
+      <option value="">{labels.none}</option>
+      <option value="ASSESSMENT_YEAR">{language==='bn'?'করবর্ষ':'Assessment year'}</option>
+      <option value="CIRCLE">{language==='bn'?'কর সার্কেল':'Circle'}</option>
+      <option value="PAYMENT_HEAD">{language==='bn'?'কর খাত':'Payment head'}</option>
+      <option value="ATTRIBUTION">{language==='bn'?'পরিশোধের পরিচিতি':'Payment attribution'}</option>
+     </UiSelect>
+    </label>
+    {changeKind&&<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+     <label className="block text-sm font-semibold text-slate-800">{labels.old}
+      <UiInput required maxLength={120} value={previousValue} onChange={e=>setPreviousValue(e.target.value)} className="mt-2"/>
+     </label>
+     <label className="block text-sm font-semibold text-slate-800">{labels.newValue}
+      <UiInput required maxLength={120} value={proposedValue} onChange={e=>setProposedValue(e.target.value)} className="mt-2"/>
+     </label>
+    </div>}
+   </fieldset>
    <UiButton type="submit" disabled={busy}>{labels.submit}</UiButton>
   </form>;
  return <section id={dashboard?'dashboard-correction-requests':undefined} tabIndex={dashboard?-1:undefined}

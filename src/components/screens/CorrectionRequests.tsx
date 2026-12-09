@@ -131,7 +131,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     document.addEventListener('visibilitychange',refreshVisible);
     return()=>{active=false;window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',refreshVisible);};
   },[disconnectedMode,demoUser?.id,historyRetry]);
-  const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && r.payerTin===c.taxpayerTin));
+  const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && (r.payerTin===c.taxpayerTin || r.taxpayerTin===c.taxpayerTin || r.allocationItems?.some(a=>a.taxpayerTin===c.taxpayerTin))));
   const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
   type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null;appliedCorrection?:AppliedPreviewCorrection|null};
   const visibleCorrections:VisibleCorrection[]=serverMode
@@ -184,31 +184,50 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     (!challanNo&&!preferredReference&&!routeReference?visibleReceipts[0]:undefined);
   const selectedChallanNo = selectedHistorical?.reference??selectedReceipt?.challanNo??'';
   const allocations=selectedReceipt?.allocationItems??[];
+  const indexedAllocations=allocations.map((allocation,originalIndex)=>({allocation,originalIndex}));
   const contextualAllocationIndex=contextualAllocationId
     ?allocations.findIndex(a=>a.allocationId===contextualAllocationId)
     :-1;
   const [allocationIndex,setAllocationIndex]=useState(contextualAllocationIndex>=0?String(contextualAllocationIndex):'');
   const selectedIndex=allocations.length===1?0:allocationIndex===''?-1:Number(allocationIndex);
-  const selectedAllocation=allocations[selectedIndex];
+  const selectedAllocation=selectedIndex>=0?allocations[selectedIndex]:undefined;
   const requiresAllocation=allocations.length>1;
   const pendingAllocation=requiresAllocation&&!selectedAllocation;
   const unavailablePlaceholder=pendingAllocation
     ?tr('Select an allocation first','প্রথমে পরিশোধের অংশ নির্বাচন করুন')
     :tr('Not recorded','তথ্য নেই');
-  const rawSourceTin=selectedHistorical
+  const rawSourceTin=selectedHistorical||pendingAllocation
     ?''
-    :selectedAllocation?.taxpayerTin??(requiresAllocation?'':selectedReceipt?.taxpayerTin??'');
+    :selectedAllocation?.taxpayerTin?.trim()||(requiresAllocation?'':selectedReceipt?.taxpayerTin?.trim()??'');
   const displayedTin=formatCorrectionTin(rawSourceTin);
-  const currentAY = selectedHistorical?.year??selectedAllocation?.assessmentYear??(requiresAllocation?'':selectedReceipt?.assessmentYear??'');
+  const parentAuthoritativeAY=(()=>{
+    const rawParent=selectedReceipt?.assessmentYear?.trim()??'';
+    if(!rawParent||rawParent==='—'||rawParent.includes(','))return '';
+    if(!requiresAllocation)return rawParent;
+    const distinctAllocationYears=new Set(allocations.map(a=>a.assessmentYear?.trim()).filter((y):y is string=>Boolean(y&&y!=='—')));
+    return distinctAllocationYears.size===0||(distinctAllocationYears.size===1&&distinctAllocationYears.has(rawParent))?rawParent:'';
+  })();
+  const rawCurrentAY=selectedHistorical?.year??
+    (pendingAllocation?'':(selectedAllocation?.assessmentYear?.trim()&&selectedAllocation.assessmentYear.trim()!=='—'?selectedAllocation.assessmentYear.trim():parentAuthoritativeAY));
+  const currentAY = rawCurrentAY==='—'?'':rawCurrentAY;
   const [proposedAY, setProposedAY] = useState('');
   const rawSourceCircle=selectedHistorical||pendingAllocation
     ?''
     :selectedAllocation?.taxCircle??selectedReceipt?.taxCircle??'';
   const currentCircle = rawSourceCircle.trim()==='—'?'':rawSourceCircle.trim();
   const [proposedCircle, setProposedCircle] = useState('');
-  const currentHeadCode = selectedHistorical
+  const currentHeadCode = selectedHistorical||pendingAllocation
     ?''
-    :selectedAllocation?.economicCode ?? (requiresAllocation?'':selectedReceipt?.items?.[0]?.economicCode??'');
+    :selectedAllocation?.economicCode?.trim() ||
+     (selectedIndex>=0&&selectedReceipt?.reusableAccountingLines?.length===allocations.length
+       ?selectedReceipt.reusableAccountingLines[selectedIndex]?.economicCode?.trim()??''
+       :'') ||
+     (selectedIndex>=0&&selectedReceipt?.items?.length===allocations.length
+       ?selectedReceipt.items[selectedIndex]?.economicCode?.trim()??''
+       :'') ||
+     (!requiresAllocation&&selectedReceipt?.items?.length===1
+       ?selectedReceipt.items[0]?.economicCode?.trim()??''
+       :'');
   const [proposedHeadCode, setProposedHeadCode] = useState('');
   const proposedHead = proposedHeadCode || currentHeadCode;
   const effectiveAY=proposedAY||currentAY;
@@ -350,12 +369,17 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         setProposedAY('');setProposedCircle('');setProposedHeadCode('');
         return;
       }
-      const sourceTin=selectedAllocation?.taxpayerTin||selectedReceipt?.taxpayerTin||taxpayerProfile.tin;
+      const sourceTin=(selectedAllocation?.taxpayerTin??(!requiresAllocation?selectedReceipt?.taxpayerTin:''))?.trim()??'';
+      const sourceTaxpayerName=(selectedAllocation?.taxpayerName??(!requiresAllocation?selectedReceipt?.taxpayerName:''))?.trim()??'';
+      if(!sourceTin){
+        const msg=tr('The selected payment record has no recorded taxpayer e-TIN for attribution.','নির্বাচিত পরিশোধ রেকর্ডে করদাতার কোনো ই-টিআইএন নথিভুক্ত নেই।');
+        setFieldErrors({challan:msg});setError(msg);focusControl(challanRef.current);return;
+      }
       const ticketNo = addCorrectionRequest({
         challanNo: selectedChallanNo,
         ...(selectedAllocation?{targetAllocationIndex:selectedIndex,...(selectedAllocation.allocationId?{targetAllocationId:selectedAllocation.allocationId}:{})}:{}),
         taxpayerTin: sourceTin,
-        taxpayerName: selectedAllocation?.taxpayerName||selectedReceipt?.taxpayerName||taxpayerProfile.nameEn,
+        taxpayerName: sourceTaxpayerName || tr('Not recorded','তথ্য নেই'),
         requestedBy: `${taxpayerProfile.nameEn} (Self)`,
         requestDate: new Date().toISOString().split('T')[0],
         currentAssessmentYear: currentAY,
@@ -509,7 +533,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                       }}
                     >
                       <option value="">{tr('Select a payment allocation','পরিশোধের অংশ নির্বাচন করুন')}</option>
-                      {allocations.map((a,originalIndex)=>(
+                      {indexedAllocations.map(({allocation:a,originalIndex})=>(
                         <option key={a.allocationId??originalIndex} value={originalIndex}>
                           {formatAllocationText(a)}
                         </option>
