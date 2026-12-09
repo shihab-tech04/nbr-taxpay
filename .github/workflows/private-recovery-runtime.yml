@@ -1,0 +1,35 @@
+name: Private recovery portable PostgreSQL runtime
+on:
+  push:
+    branches: [recovery/local-postgres-runtime-20261209]
+    paths: ['.github/workflows/private-recovery-runtime.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Export only official PostgreSQL runtime; no production data or credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull postgres:17-alpine
+          docker run --rm --network none postgres:17-alpine postgres --version | tee POSTGRES_VERSION
+          grep -E 'PostgreSQL\) 17\.' POSTGRES_VERSION
+          docker image inspect --format '{{json .RepoDigests}}' postgres:17-alpine > IMAGE_DIGEST
+          id="$(docker create --network none postgres:17-alpine)"
+          trap 'docker rm "$id" >/dev/null' EXIT
+          docker export "$id" | gzip -1 > postgres-rootfs.tar.gz
+          sha256sum postgres-rootfs.tar.gz POSTGRES_VERSION IMAGE_DIGEST > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isolated-postgresql17-runtime
+          path: |
+            postgres-rootfs.tar.gz
+            POSTGRES_VERSION
+            IMAGE_DIGEST
+            SHA256SUMS
+          retention-days: 1
+          compression-level: 0
