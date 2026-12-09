@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (en) (6.7s)
+  ✓  2 [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (bn) (5.9s)
+
+  2 passed (13.5s)

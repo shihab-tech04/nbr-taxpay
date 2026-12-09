@@ -4,12 +4,18 @@ const UNMASKED_LOOKUP_PLACEHOLDERS = new Set([
   'দেওয়া হয়নি',
 ]);
 
-function segmentGraphemes(input: string): string[] {
+const FALLBACK_GRAPHEME_CLUSTER = /\P{M}\p{M}*(?:(?:\u09CD|\u200D|\u200C)\P{M}\p{M}*)*/gu;
+
+export function segmentGraphemes(input: string): string[] {
   if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
     const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
     return [...segmenter.segment(input)].map((part) => part.segment);
   }
-  return [...input];
+  const clusters = input.match(FALLBACK_GRAPHEME_CLUSTER);
+  if (!clusters || clusters.join('') !== input) {
+    return [];
+  }
+  return clusters;
 }
 
 export function maskDisplayName(raw: string | null | undefined): string {

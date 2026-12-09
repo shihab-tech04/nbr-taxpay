@@ -1,62 +1,82 @@
 {
   "gate": "NEGATIVE_TAMPER_SELF_TEST",
   "passed": true,
+  "positiveControlPassed": true,
   "cases": [
     {
-      "caseId": "TAMPER_01_PROTOTYPE_PURPLE_4548A5",
-      "expectedRejection": true,
-      "verifierPassed": false,
-      "detectedViolations": [
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-primary=#2C5EAD",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-dark=#1E4484",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-light=#EAF2FF",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-primary-hover=#24549D",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-primary-active=#1B427D",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-secondary=#5CA8D8",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-accent=#F4C95D",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-background=#F0F2F5",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-surface-subtle=#F7F9FC",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-surface=#FFFFFF",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-border=#E1E6EE",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-text=#172033",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-muted=#5F6B7A",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-success=#238636",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-warning=#D97706",
-        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-error=#C62828",
-        "PROHIBITED_PROTOTYPE_PURPLE_4548A5:src/index.css (synthetic tamper)"
-      ]
-    },
-    {
-      "caseId": "TAMPER_02_FROZEN_SERVICE_SHA256_MUTATION",
+      "caseId": "TAMPER_01_FROZEN_FILE_BYTE_MUTATION",
       "expectedRejection": true,
       "verifierPassed": false,
       "detectedViolations": [
         {
-          "path": "src/components/screens/TaxpayerDashboard.tsx",
-          "reason": "FROZEN_FILE_HASH_MISMATCH",
-          "baselineSha256": "0c83f0226ec6abca81452c56898196641c68280d406d547450775078c6425445",
-          "finalSha256": "8225b4d7a76b4c852888ec699183d489979b8d69f59ceaac88d8b99d6cb2fd2f"
-        },
-        {
-          "path": "src/components/screens/User1DemoExperience.tsx",
-          "reason": "FROZEN_FILE_HASH_MISMATCH",
-          "baselineSha256": "4d0cace8612fdb00168efa8835321d95902e75abbe975dbd1a12e7eaeb8639cb",
-          "finalSha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a"
+          "path": "src/services/taxState.tsx",
+          "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+          "manifestSha256": "5a2867d8c93ccf7581fc1f61b76ba5ebdd695605fd133e8d21e4ee60a38e8492",
+          "liveSha256": "9d437ef61c0b20ee4775797698ccfe2be84c101f4eec41af4025a29108d84013"
         },
         {
           "path": "src/services/taxState.tsx",
-          "reason": "FROZEN_FILE_HASH_MISMATCH",
-          "baselineSha256": "08a1333b2bedde1f2b85d12607c32cb54a09f734682780981d56cd4073a4d2a6",
-          "finalSha256": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+          "reason": "FROZEN_FILE_HASH_MISMATCH_ON_DISK",
+          "baselineSha256": "5a2867d8c93ccf7581fc1f61b76ba5ebdd695605fd133e8d21e4ee60a38e8492",
+          "liveSha256": "9d437ef61c0b20ee4775797698ccfe2be84c101f4eec41af4025a29108d84013"
         }
       ]
     },
     {
-      "caseId": "TAMPER_03_PROTOTYPE_PUBLIC_HTML_LEAK",
+      "caseId": "TAMPER_02_UNEXPECTED_PUBLIC_TXT_ASSET",
       "expectedRejection": true,
       "verifierPassed": false,
       "detectedLeaks": [
-        "public/assets/aistudio/simulated-prototype-leak.html"
+        "public/__tamper_probe_rev05.txt"
+      ]
+    },
+    {
+      "caseId": "TAMPER_03_MISSING_MANIFEST_PATH",
+      "expectedRejection": true,
+      "verifierPassed": false,
+      "detectedViolations": [
+        {
+          "path": "src/components/layout/CitizenNavigation.tsx",
+          "reason": "MISSING_FROM_FINAL_MANIFEST",
+          "liveSha256": "9322ea8443dc8d2afd9c209d3e2d1eb39a7ff16ee2e2ef85f5578eff9b946616"
+        }
+      ]
+    },
+    {
+      "caseId": "TAMPER_04_ALTERED_MANIFEST_RECORD",
+      "expectedRejection": true,
+      "verifierPassed": false,
+      "detectedViolations": [
+        {
+          "path": "src/components/layout/CitizenNavigation.tsx",
+          "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+          "manifestSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "liveSha256": "9322ea8443dc8d2afd9c209d3e2d1eb39a7ff16ee2e2ef85f5578eff9b946616"
+        }
+      ]
+    },
+    {
+      "caseId": "TAMPER_05_PROTECTED_HANDLER_AST_MUTATION",
+      "expectedRejection": true,
+      "verifierPassed": false,
+      "detectedViolations": [
+        {
+          "path": "src/components/layout/CitizenNavigation.tsx",
+          "reason": "PROTECTED_HANDLER_NOOP_MUTATION_IN_AST",
+          "emptyEventHandlers": [
+            "onClick"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "TAMPER_06_PALETTE_TOKEN_HEX_MUTATION",
+      "expectedRejection": true,
+      "verifierPassed": false,
+      "detectedViolations": [
+        "MISSING_OR_ALTERED_ROOT_TOKEN:--color-taxpay-primary=#2C5EAD",
+        "BASELINE_ROOT_TOKEN_DRIFT:--color-taxpay-primary:#2C5EAD->MISSING_OR_ALTERED",
+        "PROHIBITED_PROTOTYPE_PURPLE_4548A5:src/index.css (tamper)"
       ]
     }
   ]

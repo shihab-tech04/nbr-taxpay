@@ -211,7 +211,6 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     {route:'certificates' as const,label:tr('Certificates & documents','সনদ ও নথি')},
     {route:'corrections' as const,label:tr('Corrections','সংশোধন')},
     {route:'beneficiaries' as const,label:tr('Saved beneficiaries','সংরক্ষিত উপকারভোগী')},
-    {route:'manage_authorization' as const,label:tr('Manage authorization','অনুমোদন পরিচালনা')},
   ];
   const linkedScenarioUser=visibleScenario.phase==='linked'&&visibleScenario.profileId
     ?getDemoUser(visibleScenario.profileId):null;

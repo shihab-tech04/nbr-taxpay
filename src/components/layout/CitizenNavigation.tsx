@@ -7,6 +7,7 @@ import { canonicalHomeUrl } from '../../services/routeContract';
 import { UserRole } from '../../types/tax';
 import { SiteLogo } from './SiteLogo';
 import {
+  DESKTOP_NOTIFICATION_ROUTES,
   MOBILE_TAXPAYER_DOCK_SLOTS,
   isDrawerRouteActive,
   isMobileDockSlotActive,
@@ -105,6 +106,7 @@ export function CitizenNavigation() {
   const [giftTaxOpen, setGiftTaxOpen] = useState(false);
   const payPopoverRef = useRef<HTMLDivElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
+  const bottomNavRef = useRef<HTMLElement>(null);
   const [inputFocused, setInputFocused] = useState(false);
   const inputFocusedRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -241,6 +243,36 @@ export function CitizenNavigation() {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previousOverflow; previous?.focus(); };
   }, [overlayOpen]);
 
+  useEffect(() => {
+    const nav = bottomNavRef.current;
+    const shell = nav?.closest<HTMLElement>('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)') ?? null;
+    if (!nav || !shell || !isTaxpayer || inTransaction || currentRoute === 'wizard') {
+      shell?.style.removeProperty('--taxpay-mobile-dock-clearance');
+      return;
+    }
+    const updateClearance = () => {
+      if (window.innerWidth > 900) {
+        shell.style.removeProperty('--taxpay-mobile-dock-clearance');
+        return;
+      }
+      const height = Math.ceil(nav.getBoundingClientRect().height);
+      if (height > 0) {
+        shell.style.setProperty('--taxpay-mobile-dock-clearance', `${height + 24}px`);
+      } else {
+        shell.style.removeProperty('--taxpay-mobile-dock-clearance');
+      }
+    };
+    updateClearance();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updateClearance) : null;
+    observer?.observe(nav);
+    window.addEventListener('resize', updateClearance);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateClearance);
+      shell.style.removeProperty('--taxpay-mobile-dock-clearance');
+    };
+  }, [isTaxpayer, inTransaction, currentRoute, language, overlayOpen, isPaymentServiceChoiceOpen, compact]);
+
   const taxpayerActivityRoutes = new Set(['history', 'journey', 'corrections', 'verify']);
   const isCurrentAction = (item: CitizenAction) => {
     if (item.category && routeParams.category !== item.category) return false;
@@ -297,8 +329,12 @@ export function CitizenNavigation() {
               </nav>
               <div className="citizen-header__utilities">
                 {showNotifications && <button type="button" className="citizen-header__notification gap-0.5 leading-none" onClick={() => go(notificationRoute)}
-                  aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={20} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-sm font-semibold leading-none" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
-                <button type="button" className="citizen-language citizen-desktop-control" onClick={() => setLanguage(bn ? 'en' : 'bn')}
+                  aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}
+                  aria-current={DESKTOP_NOTIFICATION_ROUTES.has(currentRoute) ? 'page' : undefined}><Bell size={20} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-sm font-semibold leading-none" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
+                {isTaxpayer && <button type="button" className="citizen-header__profile" onClick={() => go('account_profile')}
+                  aria-label={bn ? 'প্রোফাইল' : 'Profile'} title={bn ? 'প্রোফাইল' : 'Profile'}
+                  aria-current={currentRoute === 'account_profile' ? 'page' : undefined}><UserRound size={19} aria-hidden="true" /></button>}
+                <button type="button" className={`citizen-language ${isTaxpayer ? 'citizen-header__language' : 'citizen-desktop-control'}`} onClick={() => setLanguage(bn ? 'en' : 'bn')}
                   title={bn ? 'Switch to English' : 'বাংলায় দেখুন'}><Globe2 size={16} aria-hidden="true"/>{bn ? 'EN' : 'বাংলা'}</button>
                 <button type="button" className="citizen-menu-open citizen-desktop-control" onClick={() => setMenuOpen(true)}
                   aria-label={bn ? 'মেনু খুলুন' : 'Open menu'} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={22} aria-hidden="true"/></button>
@@ -308,7 +344,7 @@ export function CitizenNavigation() {
         </div>
       </header>
       {!inTransaction && currentRoute !== 'wizard' && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen && (
-        <nav className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
+        <nav ref={bottomNavRef} className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
           {isTaxpayer ? (
             MOBILE_TAXPAYER_DOCK_SLOTS.map(slot => {
               if (slot.kind === 'pay') {
@@ -325,7 +361,7 @@ export function CitizenNavigation() {
                     className="citizen-bottom-nav__item citizen-bottom-nav__item--pay"
                     data-mobile-dock-pay="true"
                   >
-                    <Plus size={20} aria-hidden="true" />
+                    <Plus size={22} aria-hidden="true" />
                     <span>{bn ? slot.bn : slot.en}</span>
                   </button>
                 );
@@ -342,7 +378,7 @@ export function CitizenNavigation() {
                     className="citizen-bottom-nav__item"
                     data-mobile-dock-more="true"
                   >
-                    <Menu size={20} aria-hidden="true" />
+                    <Menu size={22} aria-hidden="true" />
                     <span>{bn ? slot.bn : slot.en}</span>
                   </button>
                 );
@@ -356,7 +392,7 @@ export function CitizenNavigation() {
                   aria-current={isMobileDockSlotActive(slot.id, currentRoute) ? 'page' : undefined}
                   className="citizen-bottom-nav__item"
                 >
-                  <Icon size={20} aria-hidden="true" />
+                  <Icon size={22} aria-hidden="true" />
                   <span>{bn ? slot.bn : slot.en}</span>
                 </button>
               );

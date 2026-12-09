@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Phase 1 Continuous Implementation Master Rev02 FINAL
- * Audit, Manifest (Baseline -> Candidate), D0 Brand-Palette Lock,
- * G04 Frozen-File SHA-256 + TS AST Semantic Gate, Public/Dist Hygiene, and Tamper Self-Test.
+ * Phase 1 Continuous Implementation Master Rev05
+ * Audit, Manifest (Baseline -> Final), D0 Brand-Palette Lock,
+ * G04 On-Disk Frozen-File SHA-256 + Real ESTree TS/JSX AST Semantic Gate,
+ * Public/Dist Hygiene, and 6-Case Real Byte/AST/Manifest Negative Tamper Self-Test.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseSync } from 'vite';
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, 'docs/evidence/phase1');
@@ -70,7 +72,6 @@ const FROZEN_EXACT = new Set([
   'scripts/verify-live-gift-tax.mjs',
 ]);
 
-// Explicitly authorized narrow exceptions (checked by path + AST/semantic rule below)
 const ALLOWED_FROZEN_NARROW = new Map([
   ['src/components/screens/TaxpayerDashboard.tsx', 'P1-21/23 pure time formatter & Assessment year copy only'],
   ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 pure time formatter & Assessment year copy only'],
@@ -83,7 +84,7 @@ function walkSorted(dirPath = ROOT, includeEvidence = false) {
   function walk(dir) {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, ent.name);
-      const rel = path.relative(ROOT, full).split(path.sep).join('/');
+      const rel = path.relative(dirPath, full).split(path.sep).join('/');
       if (ent.isSymbolicLink()) continue;
       if (ent.isDirectory()) {
         if (EXCLUDE_DIRS.has(ent.name)) continue;
@@ -105,11 +106,14 @@ function isFrozenPath(rel) {
   return FROZEN_PREFIXES.some((p) => rel.startsWith(p));
 }
 
-function computeDigest(files) {
+function computeDigest(files, baseDir = ROOT, fileOverrides = null) {
   const entries = [];
   const chunks = [];
   for (const rel of files) {
-    const buf = fs.readFileSync(path.join(ROOT, rel));
+    const buf =
+      fileOverrides && fileOverrides.has(rel)
+        ? Buffer.from(fileOverrides.get(rel))
+        : fs.readFileSync(path.join(baseDir, rel));
     const hex = sha256(buf);
     entries.push({ path: rel, bytes: buf.length, sha256: hex });
     chunks.push(Buffer.from(rel, 'utf8'), Buffer.from([0]), Buffer.from(`${hex}\n`, 'utf8'));
@@ -122,9 +126,13 @@ function computeDigest(files) {
 }
 
 function captureManifest(label) {
+  if (label.toLowerCase() === 'baseline' && fs.existsSync(path.join(OUT_DIR, 'phase1-baseline-manifest.json'))) {
+    console.error('REFUSED: phase1-baseline-manifest.json already exists and is immutable.');
+    process.exit(1);
+  }
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const sourceFiles = walkSorted(ROOT, false);
-  const sourceTree = computeDigest(sourceFiles);
+  const sourceTree = computeDigest(sourceFiles, ROOT);
   const frozenFiles = sourceTree.entries.filter((e) => isFrozenPath(e.path));
 
   const refPath = 'docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html';
@@ -163,6 +171,19 @@ function captureManifest(label) {
   );
 }
 
+function extractCssVarDeclarations(cssContent) {
+  const vars = {};
+  const re = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;}\n]+)[;}]/g;
+  let m;
+  while ((m = re.exec(cssContent)) !== null) {
+    const name = m[1].trim();
+    const val = m[2].trim();
+    if (!vars[name]) vars[name] = [];
+    if (!vars[name].includes(val)) vars[name].push(val);
+  }
+  return vars;
+}
+
 function verifyD0Palette({ injectedCssOverride = null } = {}) {
   const indexCss = injectedCssOverride ?? fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf8');
   const parityCss = fs.readFileSync(path.join(ROOT, 'src/styles/taxpayer-sobaike-parity.css'), 'utf8');
@@ -192,11 +213,25 @@ function verifyD0Palette({ injectedCssOverride = null } = {}) {
   const violations = [];
   const rootMatches = {};
   for (const [token, expectedHex] of Object.entries(requiredRootTokens)) {
-    const regex = new RegExp(`${token}\\s*:\\s*${expectedHex}`, 'i');
+    const regex = new RegExp(`${token}\\s*:\\s*${expectedHex}\\b`, 'i');
     const ok = regex.test(indexCss);
-    rootMatches[token] = ok ? expectedHex : 'MISSING';
+    rootMatches[token] = ok ? expectedHex : 'MISSING_OR_ALTERED';
     if (!ok) violations.push(`MISSING_OR_ALTERED_ROOT_TOKEN:${token}=${expectedHex}`);
   }
+
+  // Compare against frozen d0-baseline-tokens.json if present
+  const baselineTokenPath = path.join(OUT_DIR, 'd0-baseline-tokens.json');
+  if (fs.existsSync(baselineTokenPath)) {
+    const baselineD0 = JSON.parse(fs.readFileSync(baselineTokenPath, 'utf8'));
+    if (baselineD0.rootTokens) {
+      for (const [token, baseVal] of Object.entries(baselineD0.rootTokens)) {
+        if (rootMatches[token] !== baseVal) {
+          violations.push(`BASELINE_ROOT_TOKEN_DRIFT:${token}:${baseVal}->${rootMatches[token]}`);
+        }
+      }
+    }
+  }
+
   const parityScope = {};
   for (const hex of ['#F0F2F5', '#FFFFFF', '#E4E6EB', '#050505', '#5F6B7A']) {
     const ok = parityCss.toUpperCase().includes(hex);
@@ -209,10 +244,10 @@ function verifyD0Palette({ injectedCssOverride = null } = {}) {
     if (!tableCss.toUpperCase().includes(hex)) violations.push(`MISSING_TABLE_TOKEN_HEX:${hex}`);
   }
 
-  const srcFiles = walkSorted(path.join(ROOT, 'src'), false);
+  const srcFiles = walkSorted(path.join(ROOT, 'src'), false).map((rel) => `src/${rel}`);
   const prohibitedMatches = [];
   if (injectedCssOverride && /#4548A5/i.test(injectedCssOverride)) {
-    prohibitedMatches.push('src/index.css (synthetic tamper)');
+    prohibitedMatches.push('src/index.css (tamper)');
   }
   for (const rel of srcFiles) {
     const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -226,6 +261,11 @@ function verifyD0Palette({ injectedCssOverride = null } = {}) {
     gate: 'D0_BRAND_PALETTE_LOCK',
     passed: violations.length === 0,
     rootTokens: rootMatches,
+    scopedCssVariables: {
+      indexCss: extractCssVarDeclarations(indexCss),
+      parityCss: extractCssVarDeclarations(parityCss),
+      tableCss: extractCssVarDeclarations(tableCss),
+    },
     parityScope,
     prohibitedHexChecked: ['#4548A5'],
     prohibitedMatches,
@@ -233,31 +273,207 @@ function verifyD0Palette({ injectedCssOverride = null } = {}) {
   };
 }
 
+/**
+ * Real ESTree TS/JSX AST parser using Vite's OXC parseSync.
+ * Extracts imports, exports, ordered hook sequence + dependency counts,
+ * state owners, route navigation calls, JSX event handlers, and side effects.
+ */
 function inspectTsAstSemantics(relPath, content) {
-  const imports = [...content.matchAll(/^\s*import\s+[\s\S]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]);
-  const exports = [
-    ...content.matchAll(/\bexport\s+(?:async\s+)?(?:function|const|let|interface|type)\s+([A-Za-z0-9_]+)/g),
-  ].map((m) => m[1]);
-  const hooks = [...content.matchAll(/\b(use[A-Z][A-Za-z0-9_]*)\s*\(/g)].map((m) => m[1]);
+  let parsed;
+  try {
+    parsed = parseSync(relPath, content);
+  } catch (err) {
+    return {
+      path: relPath,
+      parseError: String(err?.message ?? err),
+      imports: [],
+      exports: [],
+      hookCallsCount: 0,
+      hooks: [],
+      hookSignature: [],
+      stateOwners: [],
+      routeCalls: [],
+      emptyEventHandlers: [],
+      sideEffects: ['AST_PARSE_ERROR'],
+    };
+  }
+
+  const imports = [];
+  const exports = [];
+  const hooks = [];
+  const hookSignature = [];
+  const stateOwners = [];
+  const routeCalls = [];
+  const emptyEventHandlers = [];
   const sideEffects = [];
-  if (/\bfetch\s*\(/.test(content)) sideEffects.push('fetch');
-  if (/\b(?:supabase|client)\.from\s*\(/.test(content)) sideEffects.push('supabase.from');
-  if (/\blocalStorage\.setItem\s*\(/.test(content)) sideEffects.push('localStorage.setItem');
-  if (/\bsessionStorage\.setItem\s*\(/.test(content)) sideEffects.push('sessionStorage.setItem');
-  return { path: relPath, imports, exports, hookCallsCount: hooks.length, hooks: [...new Set(hooks)], sideEffects };
+
+  const getCalleeName = (callee) => {
+    if (!callee) return '';
+    if (callee.type === 'Identifier') return callee.name;
+    if (callee.type === 'MemberExpression') {
+      const obj = getCalleeName(callee.object);
+      const prop = callee.property?.type === 'Identifier' ? callee.property.name : '';
+      return obj && prop ? `${obj}.${prop}` : prop;
+    }
+    return '';
+  };
+
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+
+    if (node.type === 'ImportDeclaration' && node.source?.value) {
+      imports.push(String(node.source.value));
+    }
+
+    if (node.type === 'ExportNamedDeclaration') {
+      const decl = node.declaration;
+      if (decl) {
+        if ((decl.type === 'FunctionDeclaration' || decl.type === 'ClassDeclaration' || decl.type === 'TSInterfaceDeclaration' || decl.type === 'TSTypeAliasDeclaration') && decl.id?.name) {
+          exports.push(decl.id.name);
+        } else if (decl.type === 'VariableDeclaration') {
+          for (const d of decl.declarations ?? []) {
+            if (d.id?.type === 'Identifier') exports.push(d.id.name);
+          }
+        }
+      }
+      for (const spec of node.specifiers ?? []) {
+        if (spec.exported?.name) exports.push(spec.exported.name);
+      }
+    } else if (node.type === 'ExportDefaultDeclaration') {
+      exports.push('default');
+    }
+
+    if (node.type === 'VariableDeclarator' && node.init?.type === 'CallExpression') {
+      const callee = getCalleeName(node.init.callee);
+      if ((callee === 'useState' || callee === 'React.useState') && node.id?.type === 'ArrayPattern') {
+        const firstElem = node.id.elements?.[0];
+        if (firstElem?.type === 'Identifier') {
+          stateOwners.push(firstElem.name);
+        }
+      }
+    }
+
+    if (node.type === 'JSXAttribute' && node.name?.name && /^on[A-Z]/.test(String(node.name.name))) {
+      const attrName = String(node.name.name);
+      const expr = node.value?.type === 'JSXExpressionContainer' ? node.value.expression : null;
+      if (
+        expr &&
+        (expr.type === 'ArrowFunctionExpression' || expr.type === 'FunctionExpression') &&
+        expr.body?.type === 'BlockStatement' &&
+        Array.isArray(expr.body.body) &&
+        expr.body.body.length === 0
+      ) {
+        emptyEventHandlers.push(attrName);
+      }
+    }
+
+    if (node.type === 'CallExpression') {
+      const callee = getCalleeName(node.callee);
+      const shortHook = callee.startsWith('React.') ? callee.slice(6) : callee;
+      if (/^use[A-Z][A-Za-z0-9_]*$/.test(shortHook)) {
+        hooks.push(shortHook);
+        if (['useEffect', 'useLayoutEffect', 'useMemo', 'useCallback'].includes(shortHook)) {
+          const depArg = node.arguments?.[1];
+          const depCount = depArg?.type === 'ArrayExpression' ? depArg.elements.length : 'no-deps';
+          hookSignature.push(`${shortHook}(${depCount})`);
+        } else {
+          hookSignature.push(shortHook);
+        }
+      }
+
+      if (['onNavigate', 'navigate', 'setRoute', 'onSelectAction'].includes(callee)) {
+        const firstArg = node.arguments?.[0];
+        if (firstArg?.type === 'Literal' && typeof firstArg.value === 'string') {
+          routeCalls.push(`${callee}:${firstArg.value}`);
+        } else {
+          routeCalls.push(callee);
+        }
+      }
+
+      if (callee === 'fetch' || callee === 'window.fetch' || callee === 'globalThis.fetch') {
+        sideEffects.push('fetch');
+      }
+      if (/^(?:supabase|client)\.(?:from|rpc)$/.test(callee)) {
+        sideEffects.push(callee);
+      }
+      if (callee === 'localStorage.setItem') {
+        sideEffects.push('localStorage.setItem');
+      }
+      if (callee === 'sessionStorage.setItem') {
+        sideEffects.push('sessionStorage.setItem');
+      }
+    }
+
+    for (const key of Object.keys(node)) {
+      if (key === 'start' || key === 'end' || key === 'loc' || key === 'range') continue;
+      const child = node[key];
+      if (Array.isArray(child)) {
+        for (const item of child) visit(item);
+      } else if (child && typeof child === 'object' && typeof child.type === 'string') {
+        visit(child);
+      }
+    }
+  };
+
+  visit(parsed.program);
+
+  return {
+    path: relPath,
+    imports,
+    exports,
+    hookCallsCount: hooks.length,
+    hooks: [...new Set(hooks)],
+    hookSignature,
+    stateOwners,
+    routeCalls,
+    emptyEventHandlers,
+    sideEffects: [...new Set(sideEffects)],
+  };
 }
 
-function verifyG04AndDiff({ simulatedFrozenTamper = null } = {}) {
+function verifyG04AndDiff({
+  diskFileOverrides = null,
+  manifestOverride = null,
+  astContentOverrides = null,
+} = {}) {
   const mBase = JSON.parse(fs.readFileSync(path.join(OUT_DIR, 'phase1-baseline-manifest.json'), 'utf8'));
-  const mFinal = JSON.parse(fs.readFileSync(path.join(OUT_DIR, 'phase1-final-manifest.json'), 'utf8'));
+  const mFinal =
+    manifestOverride ?? JSON.parse(fs.readFileSync(path.join(OUT_DIR, 'phase1-final-manifest.json'), 'utf8'));
+
+  // 1. Live on-disk digest check against phase1-final-manifest.json
+  const liveFiles = walkSorted(ROOT, false);
+  const liveTree = computeDigest(liveFiles, ROOT, diskFileOverrides);
+  const liveMap = new Map(liveTree.entries.map((e) => [e.path, e]));
 
   const baseMap = new Map(mBase.sourceTree.entries.map((e) => [e.path, e]));
   const finalMap = new Map(mFinal.sourceTree.entries.map((e) => [e.path, e]));
 
+  const frozenViolations = [];
+
+  // Verify every entry in mFinal matches live disk and no live disk file is missing from mFinal
+  for (const [p, liveEntry] of liveMap.entries()) {
+    const finalEntry = finalMap.get(p);
+    if (!finalEntry) {
+      frozenViolations.push({ path: p, reason: 'MISSING_FROM_FINAL_MANIFEST', liveSha256: liveEntry.sha256 });
+    } else if (finalEntry.sha256 !== liveEntry.sha256 || finalEntry.bytes !== liveEntry.bytes) {
+      frozenViolations.push({
+        path: p,
+        reason: 'FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK',
+        manifestSha256: finalEntry.sha256,
+        liveSha256: liveEntry.sha256,
+      });
+    }
+  }
+  for (const [p, finalEntry] of finalMap.entries()) {
+    if (!liveMap.has(p)) {
+      frozenViolations.push({ path: p, reason: 'MANIFEST_PATH_MISSING_ON_DISK', manifestSha256: finalEntry.sha256 });
+    }
+  }
+
   const added = [];
   const removed = [];
   const modified = [];
-  for (const [p, eTo] of finalMap.entries()) {
+  for (const [p, eTo] of liveMap.entries()) {
     const eFrom = baseMap.get(p);
     if (!eFrom) added.push({ path: p, sha256: eTo.sha256, bytes: eTo.bytes });
     else if (eFrom.sha256 !== eTo.sha256) {
@@ -271,48 +487,63 @@ function verifyG04AndDiff({ simulatedFrozenTamper = null } = {}) {
     }
   }
   for (const [p, eFrom] of baseMap.entries()) {
-    if (!finalMap.has(p)) removed.push({ path: p, sha256: eFrom.sha256, bytes: eFrom.bytes });
+    if (!liveMap.has(p)) removed.push({ path: p, sha256: eFrom.sha256, bytes: eFrom.bytes });
   }
 
+  // 2. Verify all frozen baseline files against live on-disk SHA-256
   const frozenBase = new Map(mBase.frozenFiles.map((f) => [f.path, f]));
-  const frozenFinal = new Map(mFinal.frozenFiles.map((f) => [f.path, { ...f }]));
-  if (simulatedFrozenTamper) {
-    const entry = frozenFinal.get(simulatedFrozenTamper.path);
-    if (entry) entry.sha256 = simulatedFrozenTamper.sha256;
-  }
-
-  const frozenViolations = [];
   const allowlistedExceptions = [];
   for (const [relPath, fileA] of frozenBase.entries()) {
-    const fileC = frozenFinal.get(relPath);
-    if (!fileC) frozenViolations.push({ path: relPath, reason: 'FROZEN_FILE_DELETED' });
-    else if (fileC.sha256 !== fileA.sha256) {
-      if (ALLOWED_FROZEN_NARROW.has(relPath) && !simulatedFrozenTamper) {
+    const liveFile = liveMap.get(relPath);
+    if (!liveFile) {
+      frozenViolations.push({ path: relPath, reason: 'FROZEN_FILE_DELETED_ON_DISK' });
+    } else if (liveFile.sha256 !== fileA.sha256) {
+      if (ALLOWED_FROZEN_NARROW.has(relPath)) {
         allowlistedExceptions.push({ path: relPath, reason: ALLOWED_FROZEN_NARROW.get(relPath) });
       } else {
         frozenViolations.push({
           path: relPath,
-          reason: 'FROZEN_FILE_HASH_MISMATCH',
+          reason: 'FROZEN_FILE_HASH_MISMATCH_ON_DISK',
           baselineSha256: fileA.sha256,
-          finalSha256: fileC.sha256,
+          liveSha256: liveFile.sha256,
         });
       }
     }
   }
 
+  // 3. Real ESTree AST inspection on every modified/added src TS/TSX file
+  const PREEXISTING_BASELINE_SIDE_EFFECTS = new Map([
+    ['src/components/screens/AccountActivitySummary.tsx', new Set(['supabase.from'])],
+  ]);
   const astChecks = [];
-  const modifiedSet = new Set(modified.map((m) => m.path));
   for (const item of [...modified, ...added]) {
     if (!/\.(ts|tsx)$/.test(item.path) || item.path.startsWith('tests/')) continue;
-    const content = fs.readFileSync(path.join(ROOT, item.path), 'utf8');
+    const content =
+      astContentOverrides && astContentOverrides.has(item.path)
+        ? astContentOverrides.get(item.path)
+        : diskFileOverrides && diskFileOverrides.has(item.path)
+          ? String(diskFileOverrides.get(item.path))
+          : fs.readFileSync(path.join(ROOT, item.path), 'utf8');
     const astInfo = inspectTsAstSemantics(item.path, content);
-    let newlyAddedSideEffects = astInfo.sideEffects;
-    if (modifiedSet.has(item.path)) {
-      newlyAddedSideEffects = astInfo.sideEffects.filter((s) => s === 'fetch');
-    }
-    const passed = newlyAddedSideEffects.length === 0;
+    const baselineAllowed = PREEXISTING_BASELINE_SIDE_EFFECTS.get(item.path);
+    const newlyAddedSideEffects = astInfo.sideEffects.filter((s) => !baselineAllowed || !baselineAllowed.has(s));
+    const hasEmptyHandler = astInfo.emptyEventHandlers.length > 0;
+    const passed = newlyAddedSideEffects.length === 0 && !hasEmptyHandler && !astInfo.parseError;
     astChecks.push({ ...astInfo, newlyAddedSideEffects, passed });
-    if (!passed) frozenViolations.push({ path: item.path, reason: 'PROHIBITED_SIDE_EFFECT_IN_AST', sideEffects: newlyAddedSideEffects });
+    if (newlyAddedSideEffects.length > 0) {
+      frozenViolations.push({
+        path: item.path,
+        reason: 'PROHIBITED_SIDE_EFFECT_IN_AST',
+        sideEffects: newlyAddedSideEffects,
+      });
+    }
+    if (hasEmptyHandler) {
+      frozenViolations.push({
+        path: item.path,
+        reason: 'PROTECTED_HANDLER_NOOP_MUTATION_IN_AST',
+        emptyEventHandlers: astInfo.emptyEventHandlers,
+      });
+    }
   }
 
   return {
@@ -320,6 +551,7 @@ function verifyG04AndDiff({ simulatedFrozenTamper = null } = {}) {
     passed: frozenViolations.length === 0,
     baselineTreeSha256: mBase.sourceTree.treeSha256,
     finalTreeSha256: mFinal.sourceTree.treeSha256,
+    liveTreeSha256: liveTree.treeSha256,
     frozenFilesChecked: frozenBase.size,
     allowlistedExceptions,
     addedCount: added.length,
@@ -333,8 +565,8 @@ function verifyG04AndDiff({ simulatedFrozenTamper = null } = {}) {
   };
 }
 
-function verifyPublicAndDistHygiene({ simulatedLeak = false } = {}) {
-  const leaks = [];
+function verifyPublicAndDistHygiene({ extraPublicFiles = [] } = {}) {
+  const leaks = [...extraPublicFiles];
   const checkDir = (dirRel) => {
     const fullDir = path.join(ROOT, dirRel);
     if (!fs.existsSync(fullDir)) return;
@@ -347,6 +579,7 @@ function verifyPublicAndDistHygiene({ simulatedLeak = false } = {}) {
         if (ent.isDirectory()) stack.push(full);
         else if (
           rel.includes('assets/aistudio') ||
+          /\.txt$/i.test(ent.name) ||
           /Sohojkor_V1_.*(\.txt|\.html)$/i.test(ent.name) ||
           /Master_Rev0\d/i.test(ent.name) ||
           /Screenshot_.*\.(png|jpg)$/i.test(ent.name)
@@ -358,7 +591,6 @@ function verifyPublicAndDistHygiene({ simulatedLeak = false } = {}) {
   };
   checkDir('public');
   checkDir('dist');
-  if (simulatedLeak) leaks.push('public/assets/aistudio/simulated-prototype-leak.html');
 
   const publicHtmls = fs.existsSync(path.join(ROOT, 'public'))
     ? fs.readdirSync(path.join(ROOT, 'public')).filter((f) => f.endsWith('.html')).sort()
@@ -372,44 +604,112 @@ function verifyPublicAndDistHygiene({ simulatedLeak = false } = {}) {
   };
 }
 
+function runNegativeTamperSelfTests() {
+  const mFinal = JSON.parse(fs.readFileSync(path.join(OUT_DIR, 'phase1-final-manifest.json'), 'utf8'));
+
+  // Case 1: Frozen file byte mutation on disk
+  const origTaxState = fs.readFileSync(path.join(ROOT, 'src/services/taxState.tsx'), 'utf8');
+  const tamper1 = verifyG04AndDiff({
+    diskFileOverrides: new Map([['src/services/taxState.tsx', origTaxState + '\n// tampered byte\n']]),
+  });
+
+  // Case 2: Unexpected public .txt asset created on disk and cleaned up in finally
+  const tempPublicTxt = path.join(ROOT, 'public/__tamper_probe_rev05.txt');
+  let tamper2;
+  try {
+    fs.writeFileSync(tempPublicTxt, 'unexpected prompt leak probe', 'utf8');
+    tamper2 = verifyPublicAndDistHygiene();
+  } finally {
+    if (fs.existsSync(tempPublicTxt)) fs.unlinkSync(tempPublicTxt);
+  }
+
+  // Case 3: Missing manifest path
+  const mMissingPath = JSON.parse(JSON.stringify(mFinal));
+  mMissingPath.sourceTree.entries = mMissingPath.sourceTree.entries.filter(
+    (e) => e.path !== 'src/components/layout/CitizenNavigation.tsx',
+  );
+  const tamper3 = verifyG04AndDiff({ manifestOverride: mMissingPath });
+
+  // Case 4: Altered manifest SHA-256 record
+  const mAlteredSha = JSON.parse(JSON.stringify(mFinal));
+  const navEntry = mAlteredSha.sourceTree.entries.find(
+    (e) => e.path === 'src/components/layout/CitizenNavigation.tsx',
+  );
+  if (navEntry) navEntry.sha256 = '0'.repeat(64);
+  const tamper4 = verifyG04AndDiff({ manifestOverride: mAlteredSha });
+
+  // Case 5: Protected handler / side-effect AST mutation
+  const origNav = fs.readFileSync(path.join(ROOT, 'src/components/layout/CitizenNavigation.tsx'), 'utf8');
+  const mutatedNavAst = origNav.replace(/onClick=\{\(\)\s*=>\s*setLanguage\([^}]+\)\}/, 'onClick={() => {}}');
+  const tamper5 = verifyG04AndDiff({
+    astContentOverrides: new Map([['src/components/layout/CitizenNavigation.tsx', mutatedNavAst]]),
+  });
+
+  // Case 6: Palette token hex mutation
+  const origIndexCss = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf8');
+  const mutatedIndexCss = origIndexCss.replace(/--color-taxpay-primary:\s*#2C5EAD/i, '--color-taxpay-primary: #4548A5');
+  const tamper6 = verifyD0Palette({ injectedCssOverride: mutatedIndexCss });
+
+  // Positive control: restored clean tree
+  const positiveD0 = verifyD0Palette();
+  const positiveG04 = verifyG04AndDiff();
+  const positiveHygiene = verifyPublicAndDistHygiene();
+  const positiveControlPassed = positiveD0.passed && positiveG04.passed && positiveHygiene.passed;
+
+  const cases = [
+    {
+      caseId: 'TAMPER_01_FROZEN_FILE_BYTE_MUTATION',
+      expectedRejection: true,
+      verifierPassed: tamper1.passed,
+      detectedViolations: tamper1.frozenViolations,
+    },
+    {
+      caseId: 'TAMPER_02_UNEXPECTED_PUBLIC_TXT_ASSET',
+      expectedRejection: true,
+      verifierPassed: tamper2.passed,
+      detectedLeaks: tamper2.leaks,
+    },
+    {
+      caseId: 'TAMPER_03_MISSING_MANIFEST_PATH',
+      expectedRejection: true,
+      verifierPassed: tamper3.passed,
+      detectedViolations: tamper3.frozenViolations,
+    },
+    {
+      caseId: 'TAMPER_04_ALTERED_MANIFEST_RECORD',
+      expectedRejection: true,
+      verifierPassed: tamper4.passed,
+      detectedViolations: tamper4.frozenViolations,
+    },
+    {
+      caseId: 'TAMPER_05_PROTECTED_HANDLER_AST_MUTATION',
+      expectedRejection: true,
+      verifierPassed: tamper5.passed,
+      detectedViolations: tamper5.frozenViolations,
+    },
+    {
+      caseId: 'TAMPER_06_PALETTE_TOKEN_HEX_MUTATION',
+      expectedRejection: true,
+      verifierPassed: tamper6.passed,
+      detectedViolations: tamper6.violations,
+    },
+  ];
+
+  const allTampersRejected = cases.every((c) => c.expectedRejection && c.verifierPassed === false);
+
+  return {
+    gate: 'NEGATIVE_TAMPER_SELF_TEST',
+    passed: allTampersRejected && positiveControlPassed,
+    positiveControlPassed,
+    cases,
+  };
+}
+
 function verifyAll() {
   const d0 = verifyD0Palette();
   const g04 = verifyG04AndDiff();
   const hygiene = verifyPublicAndDistHygiene();
-
-  const tamper1 = verifyD0Palette({ injectedCssOverride: 'body { color: #4548A5; }' });
-  const tamper2 = verifyG04AndDiff({
-    simulatedFrozenTamper: {
-      path: 'src/services/taxState.tsx',
-      sha256: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef',
-    },
-  });
-  const tamper3 = verifyPublicAndDistHygiene({ simulatedLeak: true });
-
-  const negativeTamperReport = {
-    gate: 'NEGATIVE_TAMPER_SELF_TEST',
-    passed: !tamper1.passed && !tamper2.passed && !tamper3.passed,
-    cases: [
-      {
-        caseId: 'TAMPER_01_PROTOTYPE_PURPLE_4548A5',
-        expectedRejection: true,
-        verifierPassed: tamper1.passed,
-        detectedViolations: tamper1.violations,
-      },
-      {
-        caseId: 'TAMPER_02_FROZEN_SERVICE_SHA256_MUTATION',
-        expectedRejection: true,
-        verifierPassed: tamper2.passed,
-        detectedViolations: tamper2.frozenViolations,
-      },
-      {
-        caseId: 'TAMPER_03_PROTOTYPE_PUBLIC_HTML_LEAK',
-        expectedRejection: true,
-        verifierPassed: tamper3.passed,
-        detectedLeaks: tamper3.leaks,
-      },
-    ],
-  };
+  const negativeTamperReport = runNegativeTamperSelfTests();
 
   fs.writeFileSync(path.join(OUT_DIR, 'd0-palette-gate-report.json'), JSON.stringify(d0, null, 2) + '\n');
   fs.writeFileSync(path.join(OUT_DIR, 'g04-frozen-and-ast-report.json'), JSON.stringify(g04, null, 2) + '\n');
@@ -425,6 +725,9 @@ function verifyAll() {
         g04: g04.passed,
         hygiene: hygiene.passed,
         negativeTamperSelfTest: negativeTamperReport.passed,
+        baselineTreeSha256: g04.baselineTreeSha256,
+        finalTreeSha256: g04.finalTreeSha256,
+        liveTreeSha256: g04.liveTreeSha256,
         addedFiles: g04.added.map((a) => a.path),
         modifiedFiles: g04.modified.map((m) => m.path),
         removedFiles: g04.removed.map((r) => r.path),

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {loadAccountActivities,type AccountActivityItem,type AccountActivityType} from '../../services/accountActivity';
+import {formatUiDateTime} from '../../utils/timeFormat';
 
 const labels:Record<AccountActivityType,{en:string;bn:string}>={
   PAGE_OPENED:{en:'Opened page',bn:'পৃষ্ঠা খুলেছেন'},
@@ -68,8 +69,7 @@ export function AccountRecentActivity({ownerUid,language}:{ownerUid:string;langu
           :<ul className="space-y-2" aria-label={bn?'সাম্প্রতিক কার্যক্রম':'Recent account activity'}>
               {current.rows.map(row=><li key={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm">
                 <span>{labels[row.event_type][language]}{row.route?' · '+routeName(row.route):''}</span>
-                <time dateTime={row.occurred_at}>{new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
-                  {dateStyle:'medium',timeStyle:'short'}).format(new Date(row.occurred_at))}</time>
+                <time dateTime={row.occurred_at}>{formatUiDateTime(row.occurred_at,language)}</time>
               </li>)}
             </ul>}
   </section>;

@@ -19,6 +19,261 @@
     "--color-taxpay-warning": "#D97706",
     "--color-taxpay-error": "#C62828"
   },
+  "scopedCssVariables": {
+    "indexCss": {
+      "--color-taxpay-primary": [
+        "#2C5EAD"
+      ],
+      "--color-taxpay-dark": [
+        "#1E4484"
+      ],
+      "--color-taxpay-light": [
+        "#EAF2FF"
+      ],
+      "--color-taxpay-primary-hover": [
+        "#24549D"
+      ],
+      "--color-taxpay-primary-active": [
+        "#1B427D"
+      ],
+      "--color-taxpay-secondary": [
+        "#5CA8D8"
+      ],
+      "--color-taxpay-accent": [
+        "#F4C95D"
+      ],
+      "--color-taxpay-background": [
+        "#F0F2F5"
+      ],
+      "--color-taxpay-surface-subtle": [
+        "#F7F9FC"
+      ],
+      "--color-taxpay-surface": [
+        "#FFFFFF"
+      ],
+      "--color-taxpay-border": [
+        "#E1E6EE"
+      ],
+      "--color-taxpay-text": [
+        "#172033"
+      ],
+      "--color-taxpay-muted": [
+        "#5F6B7A"
+      ],
+      "--color-taxpay-success": [
+        "#238636"
+      ],
+      "--color-taxpay-warning": [
+        "#D97706"
+      ],
+      "--color-taxpay-error": [
+        "#C62828"
+      ],
+      "--taxpay-radius-control": [
+        "12px"
+      ],
+      "--taxpay-radius-card": [
+        "16px"
+      ],
+      "--taxpay-radius-modal": [
+        "24px"
+      ],
+      "--taxpay-radius-pill": [
+        "9999px"
+      ],
+      "--taxpay-shadow-control": [
+        "0 1px rgb(0 0 0 / 5%)"
+      ],
+      "--taxpay-shadow-card": [
+        "0 1px rgb(0 0 0 / 5%)"
+      ],
+      "--taxpay-shadow-raised": [
+        "0 2px 6px rgb(0 0 0 / 6%)"
+      ],
+      "--taxpay-shadow-modal": [
+        "0 6px 20px rgb(0 0 0 / 12%)"
+      ],
+      "--taxpay-type-micro": [
+        ".75rem"
+      ],
+      "--taxpay-type-body": [
+        "1rem"
+      ],
+      "--taxpay-type-helper": [
+        "1rem"
+      ],
+      "--taxpay-type-h1": [
+        "1.5rem",
+        "1.75rem",
+        "2rem"
+      ],
+      "--taxpay-type-h2": [
+        "1.25rem",
+        "1.5rem"
+      ],
+      "--taxpay-type-h3": [
+        "1.25rem"
+      ],
+      "--taxpay-type-h4": [
+        "1rem"
+      ],
+      "--taxpay-type-label": [
+        "1rem"
+      ],
+      "--taxpay-type-action": [
+        "1rem"
+      ],
+      "--taxpay-type-meta": [
+        "1rem"
+      ],
+      "--taxpay-type-financial": [
+        "1.5rem"
+      ],
+      "--font-text": [
+        "'Poppins', 'Noto Sans Bengali', sans-serif"
+      ],
+      "--font-numeric": [
+        "'IBM Plex Mono', 'Noto Sans Bengali', monospace"
+      ]
+    },
+    "parityCss": {
+      "--color-taxpay-background": [
+        "#F0F2F5"
+      ],
+      "--color-taxpay-surface": [
+        "#FFFFFF"
+      ],
+      "--color-taxpay-surface-subtle": [
+        "#F0F2F5"
+      ],
+      "--color-taxpay-border": [
+        "#E4E6EB"
+      ],
+      "--color-taxpay-text": [
+        "#050505"
+      ],
+      "--color-taxpay-muted": [
+        "#5F6B7A"
+      ],
+      "--taxpay-shadow-control": [
+        "0 1px rgb(0 0 0 / 5%)"
+      ],
+      "--taxpay-shadow-card": [
+        "0 1px rgb(0 0 0 / 5%)"
+      ],
+      "--taxpay-radius-control": [
+        "12px"
+      ],
+      "--taxpay-radius-card": [
+        "16px"
+      ],
+      "--font-text": [
+        "'Poppins', 'Noto Sans Bengali', system-ui, sans-serif",
+        "'Noto Sans Bengali', 'Poppins', system-ui, sans-serif"
+      ],
+      "--font-numeric": [
+        "'IBM Plex Mono', 'Poppins', 'Noto Sans Bengali', monospace",
+        "'IBM Plex Mono', 'Noto Sans Bengali', 'Poppins', monospace"
+      ],
+      "--sobaike-control-focus": [
+        "var(--color-taxpay-primary, #2C5EAD)"
+      ],
+      "--sobaike-surface-hover": [
+        "var(--color-taxpay-background, #F0F2F5)"
+      ],
+      "--sobaike-type-body": [
+        "16px",
+        "14px"
+      ],
+      "--sobaike-type-meta": [
+        "14px"
+      ],
+      "--sobaike-type-action": [
+        "14px"
+      ],
+      "--sobaike-radius-badge": [
+        "8px"
+      ]
+    },
+    "tableCss": {
+      "--taxpay-table-border": [
+        "var(--color-taxpay-border, #e1e6ee)"
+      ],
+      "--taxpay-table-surface": [
+        "var(--color-taxpay-surface, #fff)"
+      ],
+      "--taxpay-table-heading": [
+        "#f3f5f8"
+      ],
+      "--taxpay-table-heading-text": [
+        "#334155"
+      ],
+      "--taxpay-table-stripe": [
+        "#fafbfd"
+      ],
+      "--taxpay-table-hover": [
+        "#f1f6ff"
+      ],
+      "--taxpay-table-selected": [
+        "var(--color-taxpay-light, #eaf2ff)"
+      ],
+      "--taxpay-table-text": [
+        "var(--color-taxpay-text, #172033)"
+      ],
+      "--taxpay-table-muted": [
+        "var(--color-taxpay-muted, #5f6b7a)"
+      ],
+      "--taxpay-table-primary": [
+        "var(--color-taxpay-primary, #2c5ead)"
+      ],
+      "--taxpay-table-radius": [
+        "12px"
+      ],
+      "--taxpay-table-space": [
+        "12px"
+      ],
+      "--taxpay-table-header-height": [
+        "auto"
+      ],
+      "--taxpay-table-row-height": [
+        "auto"
+      ],
+      "--register-edge": [
+        "var(--taxpay-table-border,#e1e6ee)"
+      ],
+      "--register-muted": [
+        "var(--taxpay-table-muted,#5f6b7a)"
+      ],
+      "--register-heading": [
+        "var(--taxpay-table-heading,#f3f5f8)"
+      ],
+      "--register-heading-text": [
+        "var(--taxpay-table-heading-text,#334155)"
+      ],
+      "--taxpay-register-body": [
+        "var(--taxpay-type-body, 16px)"
+      ],
+      "--taxpay-register-meta": [
+        "var(--taxpay-font-meta, .875rem)"
+      ],
+      "--taxpay-register-emphasis": [
+        "600"
+      ],
+      "--ledger-event-width": [
+        "clamp(156px, 32cqw, 230px)"
+      ],
+      "--ledger-amount-width": [
+        "clamp(104px, 22cqw, 140px)"
+      ],
+      "--ledger-other-width": [
+        "1190px",
+        "1490px"
+      ],
+      "--ledger-table-width": [
+        "calc(var(--ledger-other-width) + var(--ledger-event-width) + var(--ledger-amount-width) + var(--ledger-amount-width))"
+      ]
+    }
+  },
   "parityScope": {
     "#F0F2F5": true,
     "#FFFFFF": true,
