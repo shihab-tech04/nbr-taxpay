@@ -596,9 +596,9 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await page.goto('/?action=taxpayer_home&lang=en');
   await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
   const nav=page.getByRole('navigation',{name:'Mobile primary navigation'});
-  const pay=page.getByRole('button',{name:'Pay tax',exact:true});
+  const pay=page.getByRole('button',{name:'Pay — select payment type',exact:true});
   await expect(nav).toBeVisible();
-  for(const name of ['Overview','Activity','Pay tax','Beneficiaries','More']){
+  for(const name of ['Overview','Activity','Pay — select payment type','Beneficiaries','More']){
     await expect(nav.getByRole('button',{name,exact:true})).toBeVisible();
   }
   await expect(pay).toBeVisible();
@@ -613,25 +613,25 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await setWorkspaceLanguage(page,'bn');
   const banglaNav=page.getByRole('navigation',{name:'মোবাইল প্রধান নেভিগেশন'});
   await expect(banglaNav).toBeVisible();
-  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধ','উপকারভোগী','আরও']){
+  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধের ধরন নির্বাচন','উপকারভোগী','আরও']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();
   }
   await exerciseScroll(440);
   await expect(banglaNav).toBeVisible();
-  await expect(page.getByRole('button',{name:'কর পরিশোধ',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
   await page.reload();
   await expect(banglaNav).toBeVisible();
-  await expect(page.getByRole('button',{name:'কর পরিশোধ',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
 
   // The smallest supported viewport must keep the same approved taxpayer dock,
   // even after scroll compaction and a persisted language/session refresh.
   await page.setViewportSize({width:320,height:812});
   await exerciseScroll(440);
   await expect(banglaNav).toBeVisible();
-  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধ','উপকারভোগী','আরও']){
+  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধের ধরন নির্বাচন','উপকারভোগী','আরও']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();
   }
-  await expect(page.getByRole('button',{name:'কর পরিশোধ',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
   await expect(page.locator('header.citizen-header--hidden')).toHaveCount(0);
   await expect(page.locator('.citizen-corner--bottom-left')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -642,7 +642,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   await mockPrivateAccount(page,'user1');
   await page.goto('/?action=taxpayer_home&lang=en');
   await expect(page.getByTestId('account-workflow-summary')).toBeVisible();
-  const pay=page.getByRole('button',{name:'Pay tax',exact:true});
+  const pay=page.getByRole('button',{name:'Pay — select payment type',exact:true});
   await pay.click();
   const menu=page.getByRole('menu',{name:'Payment options'});
   const payTax=menu.getByRole('menuitem',{name:'Pay Income Tax'});
@@ -667,7 +667,7 @@ test('F-123 signed-in Pay menu has predictable EN/BN arrow, Home/End and Escape 
   await expect(pay).toBeFocused();
 
   await setWorkspaceLanguage(page,'bn');
-  const banglaPay=page.getByRole('button',{name:'কর পরিশোধ',exact:true});
+  const banglaPay=page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true});
   await banglaPay.click();
   const banglaMenu=page.getByRole('menu',{name:'পরিশোধের ধরন'});
   await expect(banglaMenu.getByRole('menuitem',{name:'আয়কর পরিশোধ করুন'})).toBeFocused();
