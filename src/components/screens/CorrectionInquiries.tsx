@@ -241,7 +241,8 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
  const matchingRows=rows.filter(r=>(!selectedInquiryId||r.inquiry_id===selectedInquiryId)&&(!needle || [r.original_reference,r.reason,r.requested_outcome,r.evidence_note??'',r.evidence_state,
   r.office_review_state??''].some(value=>value.toLocaleLowerCase().includes(needle))));
  const focusedCaseExists=selectedInquiryId!==null&&rows.some(row=>row.inquiry_id===selectedInquiryId);
- const form=<form onSubmit={submit} className="taxpay-correction-form space-y-5">
+  const reasonCount=Array.from(reason).length;
+  const form=<form onSubmit={submit} className="taxpay-correction-form space-y-5">
    <fieldset className="taxpay-correction-group space-y-3">
     <legend className="taxpay-correction-group__legend">{language==='bn'?'পরিশোধের বিবরণ':'Payment details'}</legend>
     {!embedded&&<label className="block text-sm font-semibold text-slate-800">{labels.caseType}
@@ -256,20 +257,6 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
       readOnly={lockOriginalReference} aria-readonly={lockOriginalReference||undefined}
       data-testid="correction-original-reference"
       className="mt-2" placeholder="e.g. TPAY-REF-123456" autoComplete="off"/>
-    </label>
-   </fieldset>
-   <fieldset className="taxpay-correction-group space-y-3">
-    <legend className="taxpay-correction-group__legend">{language==='bn'?'কারণ ও সমর্থনকারী প্রমাণ':'Reason and supporting evidence'}</legend>
-    <label className="block text-sm font-semibold text-slate-800">{caseKind==='UNSOLICITED_PAYMENT_REPORT'?labels.reportReason:labels.reason}
-     <UiTextarea required minLength={10} maxLength={1000} rows={3} value={reason} onChange={e=>setReason(e.target.value)} className="mt-2"/>
-    </label>
-    <label className="block text-sm font-semibold text-slate-800">{labels.outcome}
-     <UiTextarea required minLength={10} maxLength={600} rows={3} value={desiredOutcome} onChange={e=>setDesiredOutcome(e.target.value)} className="mt-2"/>
-    </label>
-    <label className="block text-sm font-semibold text-slate-800">{labels.evidenceNote}
-     <UiTextarea maxLength={4000} rows={3} value={evidenceNote}
-      onChange={e=>setEvidenceNote(e.target.value)} className="mt-2"
-      data-testid="correction-supporting-evidence"/>
     </label>
    </fieldset>
    <fieldset className="taxpay-correction-group space-y-3">
@@ -291,6 +278,26 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
       <UiInput required maxLength={120} value={proposedValue} onChange={e=>setProposedValue(e.target.value)} className="mt-2"/>
      </label>
     </div>}
+   </fieldset>
+   <fieldset className="taxpay-correction-group space-y-3">
+    <legend className="taxpay-correction-group__legend">{language==='bn'?'কারণ ও সমর্থনকারী প্রমাণ':'Reason and supporting evidence'}</legend>
+    <div>
+     <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <label htmlFor="auth-correction-reason" className="block text-sm font-semibold text-slate-800">{caseKind==='UNSOLICITED_PAYMENT_REPORT'?labels.reportReason:labels.reason}</label>
+      <span className="text-xs text-taxpay-muted tabular-nums">
+       {language==='bn'?`${reasonCount.toLocaleString('bn-BD')}/১,০০০ অক্ষর`:`${reasonCount}/1,000 characters`}
+      </span>
+     </div>
+     <UiTextarea id="auth-correction-reason" required minLength={10} maxLength={1000} rows={3} value={reason} onChange={e=>setReason(e.target.value)} className="mt-2"/>
+    </div>
+    <label className="block text-sm font-semibold text-slate-800">{labels.outcome}
+     <UiTextarea required minLength={10} maxLength={600} rows={3} value={desiredOutcome} onChange={e=>setDesiredOutcome(e.target.value)} className="mt-2"/>
+    </label>
+    <label className="block text-sm font-semibold text-slate-800">{labels.evidenceNote}
+     <UiTextarea maxLength={4000} rows={3} value={evidenceNote}
+      onChange={e=>setEvidenceNote(e.target.value)} className="mt-2"
+      data-testid="correction-supporting-evidence"/>
+    </label>
    </fieldset>
    <UiButton type="submit" disabled={busy}>{labels.submit}</UiButton>
   </form>;

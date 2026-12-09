@@ -2,8 +2,8 @@
   "gate": "G04_FROZEN_SHA256_AND_AST",
   "passed": true,
   "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
-  "finalTreeSha256": "25c603e5c8e7fd5bde025c5237ca8605a99361384a9ad0096456ab0c17885872",
-  "liveTreeSha256": "25c603e5c8e7fd5bde025c5237ca8605a99361384a9ad0096456ab0c17885872",
+  "finalTreeSha256": "ee163770d8f07eec8f07e2c7b8ee092f51b432ef4fae7e5a0c66c2993cbfe4a9",
+  "liveTreeSha256": "ee163770d8f07eec8f07e2c7b8ee092f51b432ef4fae7e5a0c66c2993cbfe4a9",
   "frozenFilesChecked": 377,
   "allowlistedExceptions": [
     {
@@ -59,9 +59,9 @@
       "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
     }
   ],
-  "addedCount": 30,
+  "addedCount": 32,
   "removedCount": 0,
-  "modifiedCount": 83,
+  "modifiedCount": 85,
   "added": [
     {
       "path": ".github/workflows/g05-paired-backend.yml",
@@ -97,6 +97,11 @@
       "path": "src/services/cmsSnapshot.ts",
       "sha256": "9c566d42333c736e66a539270d1441885216e8782841b5cf9d4b86c59890eb36",
       "bytes": 1703
+    },
+    {
+      "path": "src/utils/correctionAttribution.ts",
+      "sha256": "30e9fb70ca30a6aea0e252ede21c4bcc2472fa78e13d4c27a392241ccceb7fd1",
+      "bytes": 10614
     },
     {
       "path": "supabase/functions/taxpay-public-report/index.ts",
@@ -159,14 +164,19 @@
       "bytes": 2005
     },
     {
+      "path": "tests/correctionAttribution.test.ts",
+      "sha256": "5bc3cbabd6dcf6d036e557e85e73a8b58bb7f842dba619a3119499500fa772a0",
+      "bytes": 12534
+    },
+    {
       "path": "tests/e2e/cms-publication-notices.spec.ts",
       "sha256": "99b969bd0573791586fe57fce1a61ef0f0a36f436eb793c009b517cea5c67c53",
       "bytes": 5740
     },
     {
       "path": "tests/e2e/priority01-correction-modal-contract.spec.ts",
-      "sha256": "ff445ee97fd651b4847282291f9b529b9bf0bd691f724872932c427536f2b3d9",
-      "bytes": 28755
+      "sha256": "c894aed2e6a5be51384a9d9290e55ccbf03e496251e74437f48fc765695dbfe8",
+      "bytes": 33096
     },
     {
       "path": "tests/e2e/public-report-intake.spec.ts",
@@ -226,9 +236,9 @@
     {
       "path": ".github/workflows/pages.yml",
       "beforeSha256": "24dbbbf6415abddb28cf095a67d2705e9353df9e585af9163be9ff0ae3dba8eb",
-      "afterSha256": "8cb9f98f8d20a4d63fb6fc06953a98a7ec65ce4ef6f4d39285adf9d1c8875e1c",
+      "afterSha256": "49a5a4152ddeddf6878b7130aae43814c896f2a0642d443fe55b745bde4ad813",
       "beforeBytes": 62479,
-      "afterBytes": 63711
+      "afterBytes": 64141
     },
     {
       "path": ".github/workflows/phase02-local-supabase.yml",
@@ -250,6 +260,13 @@
       "afterSha256": "e9c800fcf3a8f610869313debd80b042d23b096265dcf1d534da43b66057ffa8",
       "beforeBytes": 44407,
       "afterBytes": 44466
+    },
+    {
+      "path": "scripts/verify-live-ledger.mjs",
+      "beforeSha256": "88aea696b199c54aa3557b8431baf5e1ef43564bd4a6215aa3a6ed9e1ed44ac9",
+      "afterSha256": "d02fae37e25281980832f3d094b89d1b40ac77085d4ccc7390842e87809eef98",
+      "beforeBytes": 21449,
+      "afterBytes": 21558
     },
     {
       "path": "src/components/layout/CitizenNavigation.tsx",
@@ -317,16 +334,16 @@
     {
       "path": "src/components/screens/CorrectionInquiries.tsx",
       "beforeSha256": "446c23ad4691e10b270921a0d5fc5888fa250e84d2cddd7ab1162c2b9cc41339",
-      "afterSha256": "725bc6d02cfbb3ec52a4e4048256ec1c53b5fd4b55a08ab3e201dccb0ced0068",
+      "afterSha256": "c401407170f3ae99f26807ad61b32db013dfab954ee6fbe1f45e5b6ce1f73b6e",
       "beforeBytes": 35859,
-      "afterBytes": 36632
+      "afterBytes": 37054
     },
     {
       "path": "src/components/screens/CorrectionRequests.tsx",
       "beforeSha256": "a29298c0e9aa5a6d0aa46fe16050ed556ca216804b1d26da718098b6b3961118",
-      "afterSha256": "3ba95971606e4837b6626348ec1c9afb426e0a3996ca500ce040b8f426d73290",
+      "afterSha256": "5a09192cfa6ba5a9095119d9068107f0540d12830cf3aafbe708d4e77a31cb74",
       "beforeBytes": 45860,
-      "afterBytes": 62278
+      "afterBytes": 61395
     },
     {
       "path": "src/components/screens/EventBasedTaxLedger.tsx",
@@ -387,9 +404,9 @@
     {
       "path": "src/components/screens/User1DemoExperience.tsx",
       "beforeSha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a",
-      "afterSha256": "da85d915c49c0c955af9dcf5d8d191a04b555c765ca25972235ec9c3a107490d",
+      "afterSha256": "d447658bd0c9f62bffacbc18d6c19e94c9e8816e2d7fb0a0d3f9f11c620e324a",
       "beforeBytes": 109577,
-      "afterBytes": 109655
+      "afterBytes": 110649
     },
     {
       "path": "src/components/screens/home2/i18n.ts",
@@ -509,6 +526,13 @@
       "afterSha256": "e4019aa002c64fca563d7a78ae13306eb21b95db9f2a360952fc2022864e75eb",
       "beforeBytes": 16383,
       "afterBytes": 24237
+    },
+    {
+      "path": "tests/e2e/authenticated-received-notice-mount.spec.ts",
+      "beforeSha256": "57964b2c25434b19808e2af19204e7c8283fef47dda2bcb75791d9b9b532846a",
+      "afterSha256": "bfcb1a0ce4114c5b3369ecf8998c2a876b5e7ae16254fc98b8f0ab42a0e7407a",
+      "beforeBytes": 17567,
+      "afterBytes": 17683
     },
     {
       "path": "tests/e2e/banner-cms-sql-sync.spec.ts",
@@ -688,9 +712,9 @@
     {
       "path": "tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts",
       "beforeSha256": "862a6a1ccb22406802c312bcffd62ef324dcb695b818ae7cf70cac481ea51fa0",
-      "afterSha256": "c4fe27f95aa16d0cfac8070d5a7c03a9cd09b5ac54b5e9d60b57a6110dd0ed47",
+      "afterSha256": "049674ec718c4c7d249aad58e3e13bdfa4bfbddb724273c5b061299376f2cd9f",
       "beforeBytes": 5703,
-      "afterBytes": 5764
+      "afterBytes": 5867
     },
     {
       "path": "tests/e2e/taxpayer-reference-design.spec.ts",
@@ -1407,6 +1431,7 @@
         "../../services/tinDisplay",
         "../ui/TaxPayDataTable",
         "../../utils/timeFormat",
+        "../../utils/correctionAttribution",
         "../../types/tax",
         "../../services/previewCorrections",
         "../../services/previewAccountSession",
@@ -2059,12 +2084,13 @@
         "user1DemoRoutes",
         "User1DemoExperience"
       ],
-      "hookCallsCount": 45,
+      "hookCallsCount": 47,
       "hooks": [
         "useTaxState",
         "usePreviewCorrectionRegister",
         "useState",
         "useEffect",
+        "useRef",
         "useMemo"
       ],
       "hookSignature": [
@@ -2103,6 +2129,8 @@
         "useState",
         "useState",
         "useState",
+        "useRef",
+        "useRef",
         "useState",
         "useState",
         "useState",
@@ -2392,6 +2420,27 @@
       "imports": [],
       "exports": [
         "createCmsSnapshot"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/utils/correctionAttribution.ts",
+      "imports": [
+        "../types/tax"
+      ],
+      "exports": [
+        "HistoricalCorrectionSource",
+        "ResolvedCorrectionAttribution",
+        "resolveCorrectionSourceAttribution",
+        "filterOwnedLocalCorrections"
       ],
       "hookCallsCount": 0,
       "hooks": [],

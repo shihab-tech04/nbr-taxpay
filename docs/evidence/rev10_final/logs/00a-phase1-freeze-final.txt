@@ -1,0 +1,7 @@
+{
+  "checkpoint": "FINAL",
+  "fileCount": 1185,
+  "treeSha256": "ee163770d8f07eec8f07e2c7b8ee092f51b432ef4fae7e5a0c66c2993cbfe4a9",
+  "frozenFileCount": 391,
+  "designReferenceSha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd"
+}

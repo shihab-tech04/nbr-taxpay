@@ -1,0 +1,57 @@
+
+Running 8 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, legacy) (8.8s)
+  ✓  2 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, gift) (7.5s)
+  ✘  3 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, certificate) (16.9s)
+  ✓  4 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, legacy) (8.9s)
+  ✓  5 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, gift) (8.2s)
+  ✓  6 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, certificate) (13.3s)
+  ✓  7 [desktop-1280] › tests/e2e/preview-recipient-report.spec.ts:9:2 › fictional recipient sees completed allocations only and can view its sample certificate before reporting (en) (25.3s)
+  ✓  8 [desktop-1280] › tests/e2e/preview-recipient-report.spec.ts:9:2 › fictional recipient sees completed allocations only and can view its sample certificate before reporting (bn) (25.1s)
+
+
+  1) [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, certificate) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Payment details' }).getByTestId('payment-certificate-document')
+    Expected substring: "1 Aug 2026, 02:00 pm"
+    Received string:    "Payment certificateOther Tax PaymentAssessment year: 2026-27Total amount৳ 280Certificate referenceSK-PC-00000000-0000-4000-8000-000000000501Payment referenceFIXTURE-01Payment date1 Aug 2026, 02:00 PMPaid byPaid by:Recorded payerPayment service:Other Tax PaymentPayment method:bKashAssessment year:2026-27Recipients and payment allocationsTaxpayer / e-TINTax head / descriptionAssessment yearAllocated amountRecipient fixture111111111111Advance Tax642026-27৳ 280Total amount৳ 280Recipient fixture111111111111Tax head / descriptionAdvance Tax64Assessment year2026-27Allocated amount৳ 280Total amount৳ 280Record type: Simulated payment.This Sohojkor payment certificate records the linked payment. It is not a government tax-credit certificate or proof of bank or Treasury settlement.No Treasury scroll issuedScan to open the linked record. An authorized account or original payment session is required; this does not establish official authenticity or settlement.Open authorized payment recordSK-PC-00000000-0000-4000-8000-000000000501"
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Payment details' }).getByTestId('payment-certificate-document') with timeout 8000ms
+      - waiting for getByRole('dialog', { name: 'Payment details' }).getByTestId('payment-certificate-document')
+        20 × locator resolved to <article aria-label="Payment certificate" data-testid="payment-certificate-document" class="payment-certificate-document space-y-4">…</article>
+           - unexpected value "Payment certificateOther Tax PaymentAssessment year: 2026-27Total amount৳ 280Certificate referenceSK-PC-00000000-0000-4000-8000-000000000501Payment referenceFIXTURE-01Payment date1 Aug 2026, 02:00 PMPaid byPaid by:Recorded payerPayment service:Other Tax PaymentPayment method:bKashAssessment year:2026-27Recipients and payment allocationsTaxpayer / e-TINTax head / descriptionAssessment yearAllocated amountRecipient fixture111111111111Advance Tax642026-27৳ 280Total amount৳ 280Recipient fixture111111111111Tax head / descriptionAdvance Tax64Assessment year2026-27Allocated amount৳ 280Total amount৳ 280Record type: Simulated payment.This Sohojkor payment certificate records the linked payment. It is not a government tax-credit certificate or proof of bank or Treasury settlement.No Treasury scroll issuedScan to open the linked record. An authorized account or original payment session is required; this does not establish official authenticity or settlement.Open authorized payment recordSK-PC-00000000-0000-4000-8000-000000000501"
+
+
+      166 |       await expect(document).toContainText('bKash');
+      167 |       await expect(document).toContainText(fixture!.assessmentYear);
+    > 168 |       await expect(document).toContainText(new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',hour12:true,timeZone:'Asia/Dhaka'}).format(new Date(fixture!.createdAt)));
+          |                              ^
+      169 |       await expect(document.getByTestId('payment-certificate-total')).toHaveText(amount);
+      170 |       const line=document.getByTestId('payment-certificate-line-row');
+      171 |       await expect(line).toHaveCount(1);
+        at /app/applet/tests/e2e/authenticated-received-notice-mount.spec.ts:168:30
+
+    Error Context: test-results/authenticated-received-not-afac0-t-dismissal-en-certificate--desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/authenticated-received-not-afac0-t-dismissal-en-certificate--desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/authenticated-received-not-afac0-t-dismissal-en-certificate--desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, certificate) 
+  7 passed (2.0m)
+
+Running 1 test using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, certificate) (11.8s)
+
+  1 passed (14.2s)

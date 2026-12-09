@@ -1,0 +1,91 @@
+
+Running 8 tests using 1 worker
+
+Mock Story1 list: {"recovered":false,"items":0,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":false,"items":0,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":false,"items":0,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":false,"items":0,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":false,"items":0,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+  ✘  1 [desktop-1280] › tests/e2e/legacy-story-payment-recovery.spec.ts:7:1 › prior-browser Story1 recovery preserves original data without duplicating Activity panels (13.2s)
+  ✘  2 [desktop-1280] › tests/e2e/secure-workspace-correction-retry.spec.ts:8:1 › owner can recover a failed private inquiry history load without duplicating a saved inquiry (10.1s)
+  ✓  3 [desktop-1280] › tests/e2e/taxpayer-correction-dashboard-api.spec.ts:3:1 › connected User1 correction dashboard uses authoritative all-year history and refreshes newly submitted requests (8.6s)
+  ✓  4 [desktop-1280] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:5:1 › desktop Pay Tax is an overlay that keeps navigation positions stable and closes with Escape (3.3s)
+  ✓  5 [desktop-1280] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:32:1 › desktop Travel Tax is a different payment selection and outside click dismisses dropdown (3.4s)
+  -  6 [desktop-1280] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:50:1 › mobile split Pay popup keeps approved dock visible and exposes all three journeys
+  -  7 [desktop-1280] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:77:1 › Bengali labels and dashboard correction details stay on the account overview
+  -  8 [desktop-1280] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:87:1 › Bengali Travel Tax menu enters passengers directly, not the income-tax payer selector
+
+
+  1) [desktop-1280] › tests/e2e/legacy-story-payment-recovery.spec.ts:7:1 › prior-browser Story1 recovery preserves original data without duplicating Activity panels 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Transaction history' })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Transaction history' }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: 'Transaction history' })
+        - waiting for navigation to finish...
+        - navigated to "http://127.0.0.1:4173/?action=history"
+
+
+      227 |   // not on the generic payment screen that this profile never visits.
+      228 |   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
+    > 229 |   await expect(page.getByRole('heading',{name:'Transaction history'})).toBeVisible();
+          |                                                                        ^
+      230 |   await expect(page.getByRole('button',{name:'Restore earlier payments'})).toBeVisible();
+      231 |   const recovery=page.locator('section[aria-label="Recover earlier saved payments"]');
+      232 |   await page.getByRole('button',{name:'Restore earlier payments'}).click();
+        at /app/applet/tests/e2e/legacy-story-payment-recovery.spec.ts:229:72
+
+    Error Context: test-results/legacy-story-payment-recov-daab2-duplicating-Activity-panels-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/legacy-story-payment-recov-daab2-duplicating-Activity-panels-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/legacy-story-payment-recov-daab2-duplicating-Activity-panels-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/secure-workspace-correction-retry.spec.ts:8:1 › owner can recover a failed private inquiry history load without duplicating a saved inquiry 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: getByRole('heading', { name: 'Request a review of an original reference' })
+    Expected pattern: /text-taxpay-text/
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveClass" getByRole('heading', { name: 'Request a review of an original reference' }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: 'Request a review of an original reference' })
+
+
+      129 |   await page.goto('/?action=secure_workspace');
+      130 |   const inquiryHeading=page.getByRole('heading',{name:'Request a review of an original reference'});
+    > 131 |   await expect(inquiryHeading).toHaveClass(/text-taxpay-text/);
+          |                                ^
+      132 |   await expect(inquiryHeading).not.toHaveClass(/font-serif-fraunces|text-emerald/);
+      133 |   await expect(page.getByRole('heading',{name:'My review inquiries'})).toHaveClass(/text-taxpay-text/);
+      134 |   const history = page.getByRole('region', { name: 'My review inquiries' });
+        at /app/applet/tests/e2e/secure-workspace-correction-retry.spec.ts:131:32
+
+    Error Context: test-results/secure-workspace-correctio-a430a-duplicating-a-saved-inquiry-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/secure-workspace-correctio-a430a-duplicating-a-saved-inquiry-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/secure-workspace-correctio-a430a-duplicating-a-saved-inquiry-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-1280] › tests/e2e/legacy-story-payment-recovery.spec.ts:7:1 › prior-browser Story1 recovery preserves original data without duplicating Activity panels 
+    [desktop-1280] › tests/e2e/secure-workspace-correction-retry.spec.ts:8:1 › owner can recover a failed private inquiry history load without duplicating a saved inquiry 
+  3 skipped
+  3 passed (45.9s)

@@ -2,7 +2,7 @@ import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import {PreviewCorrectionNotifications} from './PreviewCorrectionNotifications';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
 import {TaxPayCompactCellList,TaxPayUnifiedTable,TaxPayTableControls,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,type TransactionParty} from '../ui/TaxPayTransactionGrid';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {maskTransactionPassport} from '../../services/transactionTableSummary';
@@ -293,8 +293,27 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   const openReview=(states:State[])=>navigate('history',{reviewStatuses:states});
   const [query,setQuery]=useState('');
   const [historyPage,setHistoryPage]=useState(1);
-  const [selected,setSelected]=useState<RecordItem|null>(null);
+  const [selected,setSelectedState]=useState<RecordItem|null>(null);
   const [correctionTarget,setCorrectionTarget]=useState<RecordItem|null>(null);
+  const detailOpenerRef=useRef<HTMLElement|null>(null);
+  const correctionOpenerRef=useRef<HTMLElement|null>(null);
+  const setSelected=(item:RecordItem|null)=>{
+    if(item){
+      const active=document.activeElement instanceof HTMLElement?document.activeElement:null;
+      if(active&&!active.closest('.taxpay-modal__overlay'))detailOpenerRef.current=active;
+    }
+    setSelectedState(item);
+  };
+  const closeCorrectionModal=()=>{
+    setCorrectionTarget(null);
+    const opener=correctionOpenerRef.current;
+    correctionOpenerRef.current=null;
+    if(opener?.isConnected){
+      window.requestAnimationFrame(()=>{
+        if(opener.isConnected)opener.focus({preventScroll:true});
+      });
+    }
+  };
   const [sqlPayments,setSqlPayments]=useState<OwnedStoryPayment[]>([]);
   const [sqlLoadError,setSqlLoadError]=useState(false);
   const [sqlLoading,setSqlLoading]=useState(authorizedPreviewScenario);
@@ -463,6 +482,9 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     // A route hint never authorizes a correction. Only a currently owned SQL
     // receipt can be offered; the existing request form validates its source.
     if(!authorizedPreviewScenario||!(item.sql?.receipts.length||(!item.sql&&historicalCorrectionRecords.some(x=>x.reference===item.ref))))return;
+    const fallback=document.activeElement instanceof HTMLElement&&!document.activeElement.closest('.taxpay-modal__overlay')
+      ?document.activeElement:null;
+    correctionOpenerRef.current=detailOpenerRef.current?.isConnected?detailOpenerRef.current:fallback;
     setSelected(null);
     setCorrectionTarget(item);
   };
@@ -1157,15 +1179,15 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     {correctionTarget && canApplyCorrection(correctionTarget) ? (
       <TaxPayModal
         title={tr('Request payment correction','পরিশোধ সংশোধনের আবেদন')}
-        onClose={() => setCorrectionTarget(null)}
+        onClose={closeCorrectionModal}
         closeIconLabel={tr('Close correction form','সংশোধনের ফরম বন্ধ করুন')}
         footer={<></>}
         className="taxpayer-correction-modal"
       >
         <CorrectionRequests
           embedded
-          onCancel={() => setCorrectionTarget(null)}
-          onViewRequests={()=>{setCorrectionTarget(null);setCorrectionYear('all');navigate('corrections');}}
+          onCancel={closeCorrectionModal}
+          onViewRequests={()=>{setCorrectionTarget(null);correctionOpenerRef.current=null;setCorrectionYear('all');navigate('corrections');}}
           recordedReceipts={correctionTarget.sql?.receipts??[]}
           historicalRecords={correctionTarget.sql?[]:historicalCorrectionRecords}
           preferredReference={correctionTarget.sql?.receipts[0]?.challanNo??correctionTarget.ref}

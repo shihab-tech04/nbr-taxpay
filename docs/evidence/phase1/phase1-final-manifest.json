@@ -1,12 +1,12 @@
 {
   "checkpoint": "FINAL",
-  "capturedAt": "2026-12-09T09:03:34.646Z",
+  "capturedAt": "2026-12-09T12:19:33.492Z",
   "nodeVersion": "v22.23.5",
   "designReferencePath": "docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html",
   "designReferenceSha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd",
   "sourceTree": {
-    "fileCount": 1183,
-    "treeSha256": "25c603e5c8e7fd5bde025c5237ca8605a99361384a9ad0096456ab0c17885872",
+    "fileCount": 1185,
+    "treeSha256": "ee163770d8f07eec8f07e2c7b8ee092f51b432ef4fae7e5a0c66c2993cbfe4a9",
     "entries": [
       {
         "path": ".env.example",
@@ -55,8 +55,8 @@
       },
       {
         "path": ".github/workflows/pages.yml",
-        "bytes": 63711,
-        "sha256": "8cb9f98f8d20a4d63fb6fc06953a98a7ec65ce4ef6f4d39285adf9d1c8875e1c"
+        "bytes": 64141,
+        "sha256": "49a5a4152ddeddf6878b7130aae43814c896f2a0642d443fe55b745bde4ad813"
       },
       {
         "path": ".github/workflows/phase02-local-supabase.yml",
@@ -785,8 +785,8 @@
       },
       {
         "path": "scripts/verify-live-ledger.mjs",
-        "bytes": 21449,
-        "sha256": "88aea696b199c54aa3557b8431baf5e1ef43564bd4a6215aa3a6ed9e1ed44ac9"
+        "bytes": 21558,
+        "sha256": "d02fae37e25281980832f3d094b89d1b40ac77085d4ccc7390842e87809eef98"
       },
       {
         "path": "scripts/verify-live-master-tin.mjs",
@@ -1250,13 +1250,13 @@
       },
       {
         "path": "src/components/screens/CorrectionInquiries.tsx",
-        "bytes": 36632,
-        "sha256": "725bc6d02cfbb3ec52a4e4048256ec1c53b5fd4b55a08ab3e201dccb0ced0068"
+        "bytes": 37054,
+        "sha256": "c401407170f3ae99f26807ad61b32db013dfab954ee6fbe1f45e5b6ce1f73b6e"
       },
       {
         "path": "src/components/screens/CorrectionRequests.tsx",
-        "bytes": 62278,
-        "sha256": "3ba95971606e4837b6626348ec1c9afb426e0a3996ca500ce040b8f426d73290"
+        "bytes": 61395,
+        "sha256": "5a09192cfa6ba5a9095119d9068107f0540d12830cf3aafbe708d4e77a31cb74"
       },
       {
         "path": "src/components/screens/DashboardPaymentDrafts.tsx",
@@ -1560,8 +1560,8 @@
       },
       {
         "path": "src/components/screens/User1DemoExperience.tsx",
-        "bytes": 109655,
-        "sha256": "da85d915c49c0c955af9dcf5d8d191a04b555c765ca25972235ec9c3a107490d"
+        "bytes": 110649,
+        "sha256": "d447658bd0c9f62bffacbc18d6c19e94c9e8816e2d7fb0a0d3f9f11c620e324a"
       },
       {
         "path": "src/components/screens/User1TaxpayerProfile.tsx",
@@ -2719,6 +2719,11 @@
         "sha256": "4fab500ea38e4c6d2f350c19e10956a2a31015bb8842360661528c7d4ddab90a"
       },
       {
+        "path": "src/utils/correctionAttribution.ts",
+        "bytes": 10614,
+        "sha256": "30e9fb70ca30a6aea0e252ede21c4bcc2472fa78e13d4c27a392241ccceb7fd1"
+      },
+      {
         "path": "src/utils/nameMask.ts",
         "bytes": 2052,
         "sha256": "b7410f79c6ca4002a55e5821edee9cc960ba3481b4ecf001489ae38bf4de3066"
@@ -3819,6 +3824,11 @@
         "sha256": "a5452b6efe7bc4c1b537c7f7cface68430f92e8bca60b6e908811188d25b023e"
       },
       {
+        "path": "tests/correctionAttribution.test.ts",
+        "bytes": 12534,
+        "sha256": "5bc3cbabd6dcf6d036e557e85e73a8b58bb7f842dba619a3119499500fa772a0"
+      },
+      {
         "path": "tests/correctionAttributionReadback.test.ts",
         "bytes": 3125,
         "sha256": "d9719626d7fbe7b3cc9c9e974a6bd978098e036b0c7565f619eaf9848e1f30f0"
@@ -3965,8 +3975,8 @@
       },
       {
         "path": "tests/e2e/authenticated-received-notice-mount.spec.ts",
-        "bytes": 17567,
-        "sha256": "57964b2c25434b19808e2af19204e7c8283fef47dda2bcb75791d9b9b532846a"
+        "bytes": 17683,
+        "sha256": "bfcb1a0ce4114c5b3369ecf8998c2a876b5e7ae16254fc98b8f0ab42a0e7407a"
       },
       {
         "path": "tests/e2e/backend-boundary.spec.ts",
@@ -4445,8 +4455,8 @@
       },
       {
         "path": "tests/e2e/priority01-correction-modal-contract.spec.ts",
-        "bytes": 28755,
-        "sha256": "ff445ee97fd651b4847282291f9b529b9bf0bd691f724872932c427536f2b3d9"
+        "bytes": 33096,
+        "sha256": "c894aed2e6a5be51384a9d9290e55ccbf03e496251e74437f48fc765695dbfe8"
       },
       {
         "path": "tests/e2e/profile-unlinked-registration.spec.ts",
@@ -4730,8 +4740,8 @@
       },
       {
         "path": "tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts",
-        "bytes": 5764,
-        "sha256": "c4fe27f95aa16d0cfac8070d5a7c03a9cd09b5ac54b5e9d60b57a6110dd0ed47"
+        "bytes": 5867,
+        "sha256": "049674ec718c4c7d249aad58e3e13bdfa4bfbddb724273c5b061299376f2cd9f"
       },
       {
         "path": "tests/e2e/taxpayer-reference-design.spec.ts",
@@ -5968,8 +5978,8 @@
     },
     {
       "path": ".github/workflows/pages.yml",
-      "bytes": 63711,
-      "sha256": "8cb9f98f8d20a4d63fb6fc06953a98a7ec65ce4ef6f4d39285adf9d1c8875e1c"
+      "bytes": 64141,
+      "sha256": "49a5a4152ddeddf6878b7130aae43814c896f2a0642d443fe55b745bde4ad813"
     },
     {
       "path": ".github/workflows/phase02-local-supabase.yml",
@@ -6163,8 +6173,8 @@
     },
     {
       "path": "src/components/screens/User1DemoExperience.tsx",
-      "bytes": 109655,
-      "sha256": "da85d915c49c0c955af9dcf5d8d191a04b555c765ca25972235ec9c3a107490d"
+      "bytes": 110649,
+      "sha256": "d447658bd0c9f62bffacbc18d6c19e94c9e8816e2d7fb0a0d3f9f11c620e324a"
     },
     {
       "path": "src/components/ui/TaxPayModal.tsx",

@@ -1,0 +1,123 @@
+
+Running 11 tests using 1 worker
+
+  ✘   1 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in en (14.7s)
+  ✘   2 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in bn (14.5s)
+  ✓   3 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:184:3 › notification record rows share the same four-column header and mobile card contract in en (2.5s)
+  ✓   4 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:184:3 › notification record rows share the same four-column header and mobile card contract in bn (2.4s)
+  ✓   5 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:247:3 › signed-in preview Transactions shows Convay columns and complete details in en (4.0s)
+  ✓   6 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:247:3 › signed-in preview Transactions shows Convay columns and complete details in bn (4.0s)
+  ✘   7 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:334:1 › Office-style record workspaces fill laptop width without hiding transaction columns (10.2s)
+  -   8 [desktop-1280] › tests/e2e/ux-writing.spec.ts:4:1 › taxpayer dashboard uses compact labels, no backend essays and no invented tax balance
+  ✓   9 [desktop-1280] › tests/e2e/ux-writing.spec.ts:35:1 › tax journey has no fabricated completed legal obligations, dates or Treasury credit (27.4s)
+  -  10 [desktop-1280] › tests/e2e/ux-writing.spec.ts:77:1 › public information copy is concise and bilingual while preserving payment safety
+  ✓  11 [desktop-1280] › tests/e2e/ux-writing.spec.ts:97:1 › portaled SearchableSelect options, ledger filters and legal tooltips maintain >= 14px readability (12.5s)
+
+
+  1) [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in en 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('beneficiary-records')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('beneficiary-records') with timeout 8000ms
+      - waiting for getByTestId('beneficiary-records')
+
+
+      48 |         :view==='history'?page.locator('.taxpayer-transaction-panel')
+      49 |         :page.getByTestId('beneficiary-records');
+    > 50 |       await expect(root).toBeVisible();
+         |                          ^
+      51 |       const header=desktop?root.locator('table.taxpay-unified-table thead th').first():null;
+      52 |       const row=desktop?root.locator('table.taxpay-unified-table tbody tr').first()
+      53 |         :root.locator('.taxpay-mobile-table-card').first();
+        at /app/applet/tests/e2e/taxpay-three-table-parity.spec.ts:50:26
+
+    Error Context: test-results/taxpay-three-table-parity--f4e1b-ching-rendered-tokens-in-en-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/taxpay-three-table-parity--f4e1b-ching-rendered-tokens-in-en-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/taxpay-three-table-parity--f4e1b-ching-rendered-tokens-in-en-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in bn 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('beneficiary-records')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('beneficiary-records') with timeout 8000ms
+      - waiting for getByTestId('beneficiary-records')
+
+
+      48 |         :view==='history'?page.locator('.taxpayer-transaction-panel')
+      49 |         :page.getByTestId('beneficiary-records');
+    > 50 |       await expect(root).toBeVisible();
+         |                          ^
+      51 |       const header=desktop?root.locator('table.taxpay-unified-table thead th').first():null;
+      52 |       const row=desktop?root.locator('table.taxpay-unified-table tbody tr').first()
+      53 |         :root.locator('.taxpay-mobile-table-card').first();
+        at /app/applet/tests/e2e/taxpay-three-table-parity.spec.ts:50:26
+
+    Error Context: test-results/taxpay-three-table-parity--34b76-ching-rendered-tokens-in-bn-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/taxpay-three-table-parity--34b76-ching-rendered-tokens-in-bn-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/taxpay-three-table-parity--34b76-ching-rendered-tokens-in-bn-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:334:1 › Office-style record workspaces fill laptop width without hiding transaction columns 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('beneficiary-records').locator('tbody tr').first().locator('td:nth-child(2)').getByRole('button')
+    Expected: 2
+    Received: 0
+    Timeout:  8000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('beneficiary-records').locator('tbody tr').first().locator('td:nth-child(2)').getByRole('button') with timeout 8000ms
+      - waiting for getByTestId('beneficiary-records').locator('tbody tr').first().locator('td:nth-child(2)').getByRole('button')
+        20 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      362 |       const actionCell=page.getByTestId('beneficiary-records').locator('tbody tr').first().locator('td:nth-child(2)');
+      363 |       const buttons=actionCell.getByRole('button');
+    > 364 |       await expect(buttons).toHaveCount(2);
+          |                             ^
+      365 |       const tops=await buttons.evaluateAll(nodes=>nodes.map(node=>Math.round(node.getBoundingClientRect().top)));
+      366 |       expect(Math.max(...tops)-Math.min(...tops),'Beneficiary actions should fit one desktop row').toBeLessThanOrEqual(8);
+      367 |     }
+        at /app/applet/tests/e2e/taxpay-three-table-parity.spec.ts:364:29
+
+    Error Context: test-results/taxpay-three-table-parity--cf949--hiding-transaction-columns-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/taxpay-three-table-parity--cf949--hiding-transaction-columns-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/taxpay-three-table-parity--cf949--hiding-transaction-columns-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in en 
+    [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in bn 
+    [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:334:1 › Office-style record workspaces fill laptop width without hiding transaction columns 
+  2 skipped
+  6 passed (1.6m)

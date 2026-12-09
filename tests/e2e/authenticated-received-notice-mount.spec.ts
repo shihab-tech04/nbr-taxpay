@@ -165,7 +165,8 @@ for (const language of ['en', 'bn'] as const) {
       await expect(document).toContainText('Recorded payer');
       await expect(document).toContainText('bKash');
       await expect(document).toContainText(fixture!.assessmentYear);
-      await expect(document).toContainText(new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',hour12:true,timeZone:'Asia/Dhaka'}).format(new Date(fixture!.createdAt)));
+      const expectedTimestamp=new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',hour12:true,timeZone:'Asia/Dhaka'}).format(new Date(fixture!.createdAt)).replace(/\b([ap])\.?m\.?\b/gi,(_,p:string)=>`${p.toUpperCase()}M`);
+      await expect(document).toContainText(expectedTimestamp);
       await expect(document.getByTestId('payment-certificate-total')).toHaveText(amount);
       const line=document.getByTestId('payment-certificate-line-row');
       await expect(line).toHaveCount(1);

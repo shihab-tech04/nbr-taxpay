@@ -1,0 +1,22 @@
+
+Running 1 test using 1 worker
+
+Mock Story1 list: {"recovered":false,"items":0,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Direct browser payment list probe: {"status":200,"body":{"success":true,"simulationOnly":true,"data":{"items":[{"id":"00000000-0000-4000-8000-000000030003","service":"OTHER_TAX_PAYMENT","amountMinor":10000,"status":"SIMULATED_SUCCESS","createdAt":"2026-11-05T12:00:00Z"},{"id":"00000000-0000-4000-8000-000000030004","service":"TAX_WITH_RETURN","amountMinor":2500000,"status":"SIMULATED_SUCCESS","createdAt":"2026-10-26T12:00:00Z"},{"id":"00000000-0000-4000-8000-000000030005","service":"TAX_WITH_RETURN","amountMinor":5000,"status":"SIMULATED_SUCCESS","createdAt":"2026-10-18T12:00:00Z"},{"id":"00000000-0000-4000-8000-000000030006","service":"ADVANCE_TAX","amountMinor":6500,"status":"SIMULATED_SUCCESS","createdAt":"2026-10-17T12:00:00Z"},{"id":"00000000-0000-4000-8000-000000030007","service":"TRAVEL_TAX","amountMinor":100000,"status":"SIMULATED_SUCCESS","createdAt":"2026-11-05T12:00:00Z"}],"total":5,"page":1,"perPage":100}}}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+Mock Story1 list: {"recovered":true,"items":5,"pathname":"/functions/v1/demo-story1-taxpay/payments","session":"00000000-0000-4000-8000-000000010001"}
+  ✓  1 [desktop-1280] › tests/e2e/legacy-story-payment-recovery.spec.ts:7:1 › prior-browser Story1 recovery preserves original data without duplicating Activity panels (37.4s)
+
+  1 passed (41.0s)

@@ -1,0 +1,62 @@
+
+Running 20 tests using 1 worker
+
+  -   1 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:5:1 › sample taxpayer can navigate a fictional profile and personal settings without impersonating a login
+  ✓   2 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:27:1 › profile and notification routes protect private data; legacy Office links return to public TaxPay (5.2s)
+  ✓   3 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:43:1 › desktop taxpayer rail keeps profile and language above its final sign-out control (3.8s)
+  ✘   4 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:74:1 › a signed-in account returning to public home sees notification and profile controls, then signs out (10.9s)
+  -   5 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:120:1 › signed-in public mobile uses the existing private-style header, shared sheet and account actions
+  -   6 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:156:1 › account UI retains no horizontal overflow at six mobile and desktop widths
+  -   7 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:173:1 › mobile Services & menu sign-out is readable and actually ends the preview session
+  ✓   8 [desktop-1280] › tests/e2e/user1-dashboard-financial-ux.spec.ts:5:1 › bento analytics never display unverified tax-liability charts and separate recorded payments from examples (2.7s)
+  ✓   9 [desktop-1280] › tests/e2e/user1-dashboard-financial-ux.spec.ts:32:1 › dashboard shows the three requested counters with working destinations (3.7s)
+  ✓  10 [desktop-1280] › tests/e2e/user1-dashboard-financial-ux.spec.ts:47:1 › interactive service bars and beneficiary categories support keyboard and selected-year filters (2.9s)
+  ✓  11 [desktop-1280] › tests/e2e/user1-dashboard-financial-ux.spec.ts:70:1 › desktop navigation consolidates duplicate Overview/Tax summary and groups account routes (2.3s)
+  -  12 [desktop-1280] › tests/e2e/user1-dashboard-financial-ux.spec.ts:91:1 › interactive bento charts and existing payment actions remain responsive from 320px to wide desktop
+  ✓  13 [desktop-1280] › tests/e2e/user1-dashboard-financial-ux.spec.ts:112:1 › bento keeps approved summary, analytics and side-by-side journey/continuation order (10.0s)
+  ✓  14 [desktop-1280] › tests/e2e/ws03-financial-ledger.spec.ts:6:1 › WS03 six columns, financial-only records, pagination, filters, details and null/zero (2.6s)
+  ✓  15 [desktop-1280] › tests/e2e/ws03-financial-ledger.spec.ts:36:1 › WS03 EN/BN financial ledger does not horizontally overflow desktop (3.2s)
+  ✓  16 [desktop-1280] › tests/e2e/ws03-financial-ledger.spec.ts:50:1 › WS03 pagination resets and lifecycle retains recorded-only references (2.3s)
+  ✓  17 [desktop-1280] › tests/e2e/ws03-financial-ledger.spec.ts:71:1 › WS03 verified law tooltip hover, keyboard and touch does not resize row (4.9s)
+  ✓  18 [desktop-1280] › tests/e2e/ws03-financial-ledger.spec.ts:125:1 › WS03 financial categories include only confirmed postings and preserve non-financial history (2.9s)
+  ✓  19 [desktop-1280] › tests/e2e/ws03-financial-ledger.spec.ts:155:1 › WS03 TL-09 long bilingual heads and large amounts fit populated desktop and mobile (6.3s)
+  ✓  20 [desktop-1280] › tests/e2e/ws03-financial-ledger.spec.ts:189:1 › WS03 TL-12 chronological sorting, equal times, filtering, pagination and refresh (15.6s)
+
+
+  1) [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:74:1 › a signed-in account returning to public home sees notification and profile controls, then signs out 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Overview' })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Overview' }) with timeout 8000ms
+      - waiting for getByRole('heading', { name: 'Overview' })
+
+
+      79 |   await page.getByLabel('Password',{exact:true}).fill('user1');
+      80 |   await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
+    > 81 |   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+         |                                                             ^
+      82 |   await page.locator('.taxpayer-reference-brand').click();
+      83 |   await expect(page).toHaveURL(/action=home-2/);
+      84 |   const home2=page.getByTestId('home2-root');
+        at /app/applet/tests/e2e/taxpayer-account-center.spec.ts:81:61
+
+    Error Context: test-results/taxpayer-account-center-a--029c7-ile-controls-then-signs-out-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/taxpayer-account-center-a--029c7-ile-controls-then-signs-out-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/taxpayer-account-center-a--029c7-ile-controls-then-signs-out-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:74:1 › a signed-in account returning to public home sees notification and profile controls, then signs out 
+  5 skipped
+  14 passed (1.4m)

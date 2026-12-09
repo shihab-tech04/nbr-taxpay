@@ -1,0 +1,57 @@
+=== secure-workspace-correction-retry (nbr-taxpay-test.invalid) ===
+
+Running 1 test using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/secure-workspace-correction-retry.spec.ts:8:1 › owner can recover a failed private inquiry history load without duplicating a saved inquiry (19.2s)
+
+  1 passed (21.6s)
+=== legacy-story-payment-recovery (default hosted mock url) ===
+
+Running 1 test using 1 worker
+
+  ✘  1 [desktop-1280] › tests/e2e/legacy-story-payment-recovery.spec.ts:7:1 › prior-browser Story1 recovery preserves original data without duplicating Activity panels (11.5s)
+
+
+  1) [desktop-1280] › tests/e2e/legacy-story-payment-recovery.spec.ts:7:1 › prior-browser Story1 recovery preserves original data without duplicating Activity panels 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /action=taxpayer_home/
+    Received string:  "http://127.0.0.1:4173/?action=taxpayer_login"
+    Timeout: 8000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 8000ms
+        20 × locator resolved to <html lang="en">…</html>
+           - unexpected value "http://127.0.0.1:4173/?action=taxpayer_login"
+
+
+      212 |   await page.getByLabel('Password',{exact:true}).fill('user1');
+      213 |   await page.getByTestId('taxpayer-login-submit').click();
+    > 214 |   await expect(page).toHaveURL(/action=taxpayer_home/);
+          |                      ^
+      215 |   await page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'}).click();
+      216 |   await expect(page).toHaveURL(/action=history/);
+      217 |   const saved=await page.evaluate(()=>({
+        at /app/applet/tests/e2e/legacy-story-payment-recovery.spec.ts:214:22
+
+    Error Context: test-results/legacy-story-payment-recov-daab2-duplicating-Activity-panels-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/legacy-story-payment-recov-daab2-duplicating-Activity-panels-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/legacy-story-payment-recov-daab2-duplicating-Activity-panels-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-1280] › tests/e2e/legacy-story-payment-recovery.spec.ts:7:1 › prior-browser Story1 recovery preserves original data without duplicating Activity panels 
+=== disconnected-recipient-correction (disconnected mode) ===
+
+Running 2 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/disconnected-recipient-correction.spec.ts:16:2 › disconnected recipient correction stays on the exact allocation, persists and retries safely (en) (6.4s)
+  ✓  2 [desktop-1280] › tests/e2e/disconnected-recipient-correction.spec.ts:16:2 › disconnected recipient correction stays on the exact allocation, persists and retries safely (bn) (6.5s)
+
+  2 passed (15.9s)

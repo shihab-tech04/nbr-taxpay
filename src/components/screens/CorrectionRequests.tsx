@@ -21,6 +21,7 @@ import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {filterOwnedLocalCorrections,resolveCorrectionSourceAttribution} from '../../utils/correctionAttribution';
 import type {ChallanReceipt,CorrectionRequest} from '../../types/tax';
 import {listPreviewCorrections,submitPreviewCorrection,previewCorrectionStatus,type AppliedPreviewCorrection,type PreviewCorrectionRecord} from '../../services/previewCorrections';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -131,7 +132,13 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     document.addEventListener('visibilitychange',refreshVisible);
     return()=>{active=false;window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',refreshVisible);};
   },[disconnectedMode,demoUser?.id,historyRetry]);
-  const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo && (r.payerTin===c.taxpayerTin || r.taxpayerTin===c.taxpayerTin || r.allocationItems?.some(a=>a.taxpayerTin===c.taxpayerTin))));
+  const ownedLocalCorrectionIds = new Set(filterOwnedLocalCorrections({
+    corrections,
+    visibleReceipts,
+    ownerTin: taxpayerProfile.tin,
+    scopedAllocationId: localCorrectionSelection?.allocationId ?? null,
+  }).map(item=>item.id));
+  const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo)&&ownedLocalCorrectionIds.has(c.id));
   const recordOwner=serverMode?ownerKey:disconnectedMode?demoUser?.id??null:ownerKey;
   type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null;appliedCorrection?:AppliedPreviewCorrection|null};
   const visibleCorrections:VisibleCorrection[]=serverMode
@@ -185,49 +192,34 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const selectedChallanNo = selectedHistorical?.reference??selectedReceipt?.challanNo??'';
   const allocations=selectedReceipt?.allocationItems??[];
   const indexedAllocations=allocations.map((allocation,originalIndex)=>({allocation,originalIndex}));
-  const contextualAllocationIndex=contextualAllocationId
-    ?allocations.findIndex(a=>a.allocationId===contextualAllocationId)
+  const contextualAllocationIndex=contextualAllocationId.trim()
+    ?allocations.findIndex(a=>Boolean(a.allocationId)&&a.allocationId===contextualAllocationId.trim())
     :-1;
   const [allocationIndex,setAllocationIndex]=useState(contextualAllocationIndex>=0?String(contextualAllocationIndex):'');
-  const selectedIndex=allocations.length===1?0:allocationIndex===''?-1:Number(allocationIndex);
-  const selectedAllocation=selectedIndex>=0?allocations[selectedIndex]:undefined;
-  const requiresAllocation=allocations.length>1;
-  const pendingAllocation=requiresAllocation&&!selectedAllocation;
+  const resolvedAttribution=resolveCorrectionSourceAttribution({
+    selectedReceipt,
+    selectedHistorical,
+    contextualAllocationId,
+    allocationIndexInput:allocationIndex,
+  });
+  const {
+    invalidContextualAllocation,
+    requiresAllocation,
+    selectedIndex,
+    selectedAllocation,
+    pendingAllocation,
+    sourceTin:rawSourceTin,
+    sourceTaxpayerName:resolvedSourceTaxpayerName,
+    currentAY,
+    currentCircle,
+    currentHeadCode,
+  }=resolvedAttribution;
   const unavailablePlaceholder=pendingAllocation
     ?tr('Select an allocation first','প্রথমে পরিশোধের অংশ নির্বাচন করুন')
     :tr('Not recorded','তথ্য নেই');
-  const rawSourceTin=selectedHistorical||pendingAllocation
-    ?''
-    :selectedAllocation?.taxpayerTin?.trim()||(requiresAllocation?'':selectedReceipt?.taxpayerTin?.trim()??'');
   const displayedTin=formatCorrectionTin(rawSourceTin);
-  const parentAuthoritativeAY=(()=>{
-    const rawParent=selectedReceipt?.assessmentYear?.trim()??'';
-    if(!rawParent||rawParent==='—'||rawParent.includes(','))return '';
-    if(!requiresAllocation)return rawParent;
-    const distinctAllocationYears=new Set(allocations.map(a=>a.assessmentYear?.trim()).filter((y):y is string=>Boolean(y&&y!=='—')));
-    return distinctAllocationYears.size===0||(distinctAllocationYears.size===1&&distinctAllocationYears.has(rawParent))?rawParent:'';
-  })();
-  const rawCurrentAY=selectedHistorical?.year??
-    (pendingAllocation?'':(selectedAllocation?.assessmentYear?.trim()&&selectedAllocation.assessmentYear.trim()!=='—'?selectedAllocation.assessmentYear.trim():parentAuthoritativeAY));
-  const currentAY = rawCurrentAY==='—'?'':rawCurrentAY;
   const [proposedAY, setProposedAY] = useState('');
-  const rawSourceCircle=selectedHistorical||pendingAllocation
-    ?''
-    :selectedAllocation?.taxCircle??selectedReceipt?.taxCircle??'';
-  const currentCircle = rawSourceCircle.trim()==='—'?'':rawSourceCircle.trim();
   const [proposedCircle, setProposedCircle] = useState('');
-  const currentHeadCode = selectedHistorical||pendingAllocation
-    ?''
-    :selectedAllocation?.economicCode?.trim() ||
-     (selectedIndex>=0&&selectedReceipt?.reusableAccountingLines?.length===allocations.length
-       ?selectedReceipt.reusableAccountingLines[selectedIndex]?.economicCode?.trim()??''
-       :'') ||
-     (selectedIndex>=0&&selectedReceipt?.items?.length===allocations.length
-       ?selectedReceipt.items[selectedIndex]?.economicCode?.trim()??''
-       :'') ||
-     (!requiresAllocation&&selectedReceipt?.items?.length===1
-       ?selectedReceipt.items[0]?.economicCode?.trim()??''
-       :'');
   const [proposedHeadCode, setProposedHeadCode] = useState('');
   const proposedHead = proposedHeadCode || currentHeadCode;
   const effectiveAY=proposedAY||currentAY;
@@ -369,8 +361,8 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         setProposedAY('');setProposedCircle('');setProposedHeadCode('');
         return;
       }
-      const sourceTin=(selectedAllocation?.taxpayerTin??(!requiresAllocation?selectedReceipt?.taxpayerTin:''))?.trim()??'';
-      const sourceTaxpayerName=(selectedAllocation?.taxpayerName??(!requiresAllocation?selectedReceipt?.taxpayerName:''))?.trim()??'';
+      const sourceTin=rawSourceTin;
+      const sourceTaxpayerName=resolvedSourceTaxpayerName;
       if(!sourceTin){
         const msg=tr('The selected payment record has no recorded taxpayer e-TIN for attribution.','নির্বাচিত পরিশোধ রেকর্ডে করদাতার কোনো ই-টিআইএন নথিভুক্ত নেই।');
         setFieldErrors({challan:msg});setError(msg);focusControl(challanRef.current);return;
@@ -407,7 +399,8 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
   const formAvailable=!(serverMode&&receiptPhase==='loading'&&!selectedHistorical)&&
     !(serverMode&&receiptPhase==='error'&&!selectedHistorical&&!visibleHistorical.length)&&
     Boolean(visibleReceipts.length||visibleHistorical.length)&&
-    !missingRouteReference;
+    !missingRouteReference&&
+    !invalidContextualAllocation;
   const proposalsDisabled=busy||pendingAllocation||!formAvailable;
   const reasonCharCount=Array.from(reason).length;
   const submitDisabled=busy||!formAvailable||pendingAllocation;
@@ -450,6 +443,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
            :serverMode&&receiptPhase==='loading'&&!selectedHistorical?<p role="status" className="text-sm">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>
            :serverMode&&receiptPhase==='error'&&!selectedHistorical&&!visibleHistorical.length?<div role="alert" className="space-y-2 text-sm"><p>{tr('Payment records could not be loaded.','পেমেন্ট রেকর্ড লোড করা যায়নি।')}</p><UiButton variant="outline" type="button" onClick={()=>setReceiptRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>
            :missingRouteReference?<div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 space-y-2"><p>{tr('The selected payment reference is unavailable for correction in this account.','নির্বাচিত পরিশোধের রেফারেন্সটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।')}</p>{onCancel&&<UiButton type="button" variant="outline" onClick={onCancel}>{tr('Close','বন্ধ করুন')}</UiButton>}</div>
+           :invalidContextualAllocation?<div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 space-y-2"><p>{tr('The selected payment allocation is unavailable for correction in this account.','নির্বাচিত পরিশোধের অংশটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।')}</p>{onCancel&&<UiButton type="button" variant="outline" onClick={onCancel}>{tr('Close','বন্ধ করুন')}</UiButton>}</div>
           :(visibleReceipts.length||visibleHistorical.length) ? <form id={formId} onSubmit={handleSubmit} className="taxpay-correction-form space-y-5 text-base" aria-busy={busy} data-testid="correction-request-form" noValidate>
           <fieldset className="taxpay-correction-group">
             <legend className="taxpay-correction-group__legend">{tr('Payment details','পরিশোধের বিবরণ')}</legend>

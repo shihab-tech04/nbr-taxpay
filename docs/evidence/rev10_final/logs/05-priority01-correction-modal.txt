@@ -1,0 +1,13 @@
+
+Running 8 tests using 1 worker
+
+  ✓  1 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (6.0s)
+  ✓  2 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:283:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (5.2s)
+  ✓  3 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:444:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (3.7s)
+  ✓  4 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:554:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (2.5s)
+  ✓  5 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (5.6s)
+  ✓  6 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:283:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (5.5s)
+  ✓  7 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:444:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (3.0s)
+  ✓  8 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:554:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (2.3s)
+
+  8 passed (37.4s)

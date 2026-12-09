@@ -219,6 +219,12 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await expect(modal.locator('#correction-proposed-head')).toHaveValue('');
     await expect(footerSubmit).toBeEnabled();
 
+    // Validation: no-op proposal (all fields left "No change") fails and focuses Proposed assessment year
+    await modal.locator('#correction-reason').fill('Attempting no-op submission with valid reason length.');
+    await footerSubmit.click();
+    await expect(modal.getByRole('alert')).toContainText('Choose at least one different year, circle or payment head');
+    await expect(modal.locator('#correction-proposed-year')).toBeFocused();
+
     // Validation: short reason fails and retains entered proposal
     await modal.locator('#correction-proposed-circle').fill('Circle 99');
     await modal.locator('#correction-reason').fill('Too short');
@@ -226,6 +232,13 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await expect(modal.getByRole('alert')).toContainText('at least 10 characters');
     await expect(modal.locator('#correction-proposed-circle')).toHaveValue('Circle 99');
     await expect(modal.locator('#correction-reason')).toBeFocused();
+
+    // Verify footer Cancel stays completely inside viewport (no clipping on mobile-375 or desktop)
+    const cancelBox = await footerCancel.boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(cancelBox).not.toBeNull();
+    expect(cancelBox!.height).toBeGreaterThanOrEqual(44);
+    expect(cancelBox!.y + cancelBox!.height).toBeLessThanOrEqual(viewport.height + 1);
 
     // Valid submission preserves exact allocationIndex=1 and allocationId=alloc-multi-02
     const validReason = 'Correcting circle for Recipient Beta allocation.';
@@ -241,9 +254,10 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
       reason: validReason,
     });
 
-    // Footer Cancel closes cleanly
+    // Footer Cancel closes cleanly and restores focus to the originating transaction row/card
     await footerCancel.click();
     await expect(modal).toHaveCount(0);
+    await expect(row).toBeFocused();
 
     // Switch to 320px and BN check on mobile via language toggle
     if (mobile) {
@@ -255,8 +269,14 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
       const bnModal = page.getByRole('dialog', { name: 'পরিশোধ সংশোধনের আবেদন' });
       await expect(bnModal).toBeVisible();
       await expect(bnModal.locator('fieldset > legend')).toHaveText(['পরিশোধের বিবরণ', 'প্রস্তাবিত সংশোধন', 'কারণ ও সমর্থনকারী প্রমাণ']);
+      const bnCancel = bnModal.locator('.taxpay-modal__footer').getByRole('button', { name: 'বাতিল করুন' });
+      const bnCancelBox = await bnCancel.boundingBox();
+      expect(bnCancelBox).not.toBeNull();
+      expect(bnCancelBox!.y + bnCancelBox!.height).toBeLessThanOrEqual(741);
       const overflow320 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow320).toBeLessThanOrEqual(2);
+      await bnCancel.click();
+      await expect(bnModal).toHaveCount(0);
     }
   });
 
@@ -466,9 +486,45 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
       }
       await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: { total: 1, items: [item] } }) });
     });
+    const retryRequests: Array<Record<string, unknown>> = [];
+    let attempt = 0;
     await page.route(url => url.pathname.endsWith('/demo-story1-taxpay/corrections'), async route => {
       if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
-      await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: [] }) });
+      if (route.request().method() === 'GET') {
+        await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: [] }) });
+        return;
+      }
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      retryRequests.push(body);
+      attempt += 1;
+      if (attempt === 1) {
+        await route.fulfill({ status: 503, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'TEMPORARILY_UNAVAILABLE' }) });
+        return;
+      }
+      await route.fulfill({
+        status: 200, headers: API_HEADERS, contentType: 'application/json',
+        body: JSON.stringify({
+          success: true, simulationOnly: true,
+          data: {
+            id: '00000000-0000-4000-8000-000000009399',
+            paymentId,
+            originalReference: refNo,
+            allocationIndex: body.allocationIndex ?? 0,
+            allocationId: body.allocationId ?? 'alloc-u2-01',
+            currentAY: '2025-2026',
+            proposedAY: body.proposedAY ?? '',
+            currentCircle: 'Circle 02',
+            proposedCircle: body.proposedCircle ?? '',
+            currentHeadCode: '1-1141-0010-0101',
+            proposedHeadCode: body.proposedHeadCode ?? '',
+            reason: body.reason ?? '',
+            createdAt: '2026-12-09T10:00:00Z',
+            status: 'RECORDED',
+            officeSyncState: 'ACKNOWLEDGED',
+            reviewState: 'PENDING_OFFICER',
+          },
+        }),
+      });
     });
 
     await page.goto('/?action=corrections');
@@ -477,6 +533,22 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await expect(standaloneForm.locator('fieldset > legend')).toHaveText(['Payment details', 'Requested changes', 'Reason and supporting evidence']);
     await expect(standaloneForm.locator('#correction-challan')).toBeEnabled();
     await expect(standaloneForm.locator('#correction-challan')).toContainText(refNo);
+    await expect(standaloneForm.locator('#correction-tin')).toHaveValue('222**********');
+
+    // First submit fails (503) -> inputs retained; retry reuses identical requestKey
+    await standaloneForm.locator('#correction-proposed-circle').fill('Circle 15');
+    await standaloneForm.locator('#correction-reason').fill('User2 standalone correction retry idempotency test.');
+    await standaloneForm.getByRole('button', { name: 'Submit correction request' }).click();
+    await expect(page.locator('#correction-form-error')).toContainText('Your entries are preserved; retry to safely recover');
+    await expect(standaloneForm.locator('#correction-proposed-circle')).toHaveValue('Circle 15');
+    await expect(standaloneForm.locator('#correction-reason')).toHaveValue('User2 standalone correction retry idempotency test.');
+
+    await standaloneForm.getByRole('button', { name: 'Submit correction request' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Request recorded:' })).toBeVisible();
+    expect(retryRequests).toHaveLength(2);
+    expect(typeof retryRequests[0].requestKey).toBe('string');
+    expect(retryRequests[1].requestKey).toBe(retryRequests[0].requestKey);
+    expect(retryRequests[1].allocationId).toBe('alloc-u2-01');
   });
 
   test('authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract', async ({ page }) => {
@@ -518,9 +590,12 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await expect(authForm).toBeVisible();
     await expect(authForm.locator('fieldset > legend')).toHaveText([
       'Payment details',
-      'Reason and supporting evidence',
       'Requested changes',
+      'Reason and supporting evidence',
     ]);
     await expect(authForm.getByTestId('correction-case-type')).toHaveValue('CORRECTION_REVIEW');
+    // Unsolicited payment report option stays preserved separately alongside correction review
+    await authForm.getByTestId('correction-case-type').selectOption('UNSOLICITED_PAYMENT_REPORT');
+    await expect(authForm.getByTestId('correction-case-type')).toHaveValue('UNSOLICITED_PAYMENT_REPORT');
   });
 });

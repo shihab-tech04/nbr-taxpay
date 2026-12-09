@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/taxpayer-account-center.spec.ts:74:1 › a signed-in account returning to public home sees notification and profile controls, then signs out (11.7s)
+
+  1 passed (13.8s)

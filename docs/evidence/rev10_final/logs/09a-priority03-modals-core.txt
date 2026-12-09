@@ -1,0 +1,28 @@
+
+Running 23 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:3:1 › public payment status opens in the existing light-shell modal, not the legacy blue page (3.7s)
+  ✓   2 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:57:1 › receipt modal uses a readable desktop table, mobile cards, and isolated printing (3.2s)
+  ✓   3 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:79:1 › Bangla receipt lookup stays inside the same modal and keeps the standard close interaction (3.0s)
+  ✓   4 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:99:1 › receipt modal has exactly one action footer and a readable reference on each viewport (3.1s)
+  ✓   5 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:119:1 › retired Home3 URL normalizes to canonical Home2, opens receipt lookup modal over Home2 and closes to home-2 (4.0s)
+  ✓   6 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:4:1 › the approved single modal progressively reveals all three choice groups and one Continue (4.8s)
+  ✓   7 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:56:1 › standalone login uses shared modal chrome, left heading, Back and full-width footer (2.0s)
+  ✓   8 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:79:1 › both login entry points use the identical reusable login modal variant (6.7s)
+  ✓   9 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:143:1 › homepage Login and payment journey account login use the same modal chrome (7.9s)
+  ✓  10 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:176:1 › changing payer without leaving the modal retains tax type and account preference (4.5s)
+  ✓  11 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:190:1 › access cards align side by side on desktop and stack on mobile (4.5s)
+  ✓  12 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:225:1 › single modal expands when groups are revealed and respects reduced motion (4.1s)
+  ✓  13 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:242:1 › standalone sign-in Back returns to the public landing page without a second dialog (2.4s)
+  ✓  14 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:251:1 › Bengali Tax with Return choice displays the legal section number (3.5s)
+  ✓  15 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:3:1 › public Login opens the eTIN-style TaxPay-only popup; invalid credentials stay signed out (3.1s)
+  ✓  16 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:43:1 › user1-user30 selector filters, keyboard-selects, fills only QA credentials and dismisses (2.6s)
+  ✓  17 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:76:1 › Bangla account search matches a Bengali profile name and only fills synthetic QA credentials (2.3s)
+  ✓  18 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:93:1 › all ten matching ID/password pairs open their own taxpayer dashboard and profile, then sign out (38.4s)
+  ✓  19 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:132:1 › refresh keeps selected preview identity without turning URL into authentication (6.1s)
+  ✓  20 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:175:1 › empty and mismatched passwords cannot sign in even with a valid User ID (2.3s)
+  ✓  21 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:189:3 › clicking a demo account fills only its matching masked preview password (en) (2.9s)
+  ✓  22 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:189:3 › clicking a demo account fills only its matching masked preview password (bn) (3.0s)
+  ✓  23 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:222:1 › account options float without resizing the login form or footer (desktop and mobile) (5.7s)
+
+  23 passed (2.1m)

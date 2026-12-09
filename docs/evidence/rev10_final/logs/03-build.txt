@@ -1,0 +1,165 @@
+
+> nbr-tax-payment@0.0.0 build
+> vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 2214 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                             2.26 kB │ gzip:   0.90 kB
+dist/assets/nbr-original-ws01-4c_PXR7V.png                 53.96 kB
+dist/assets/taxpay-hero-withholding-v9-DG2_Unqk.webp       69.72 kB
+dist/assets/taxpay-hero-intro-v9-DLbVTOnh.webp             70.35 kB
+dist/assets/taxpay-hero-return-v9-C3QOjir5.webp            71.68 kB
+dist/assets/taxpay-hero-advance-v9-B5lM4q_I.webp           72.74 kB
+dist/assets/taxpay-hero-travel-v9-BDuwVv15.webp            83.64 kB
+dist/assets/PaymentDraftEntryGate-CFC87dz6.css              0.76 kB │ gzip:   0.25 kB
+dist/assets/ReceiptView-BlSWQAWX.css                        1.55 kB │ gzip:   0.45 kB
+dist/assets/public-guide-p3-B0k7SnuI.css                    4.07 kB │ gzip:   1.04 kB
+dist/assets/TaxpayerDashboard-CEAX2YCo.css                  8.98 kB │ gzip:   1.88 kB
+dist/assets/GuestPayment-DnfSv8ga.css                      10.09 kB │ gzip:   1.76 kB
+dist/assets/payment-certificate-document-Cfj6TVdd.css      11.61 kB │ gzip:   1.85 kB
+dist/assets/GiftTaxEntryModal-iIxyP0u-.css                 21.64 kB │ gzip:   3.69 kB
+dist/assets/taxpay-unified-v3-CdnvkyxW.css                 46.90 kB │ gzip:   6.15 kB
+dist/assets/taxpay-payment-form-DUJVw1iv.css               47.09 kB │ gzip:   7.78 kB
+dist/assets/BentoPaymentAnalytics-BZeUy69N.css             72.97 kB │ gzip:   8.94 kB
+dist/assets/taxpay-unified-table-Bwj9oir3.css              80.55 kB │ gzip:   8.93 kB
+dist/assets/taxpay-service-choice-BnL1JwS6.css            132.71 kB │ gzip:  15.31 kB
+dist/assets/index-i8thN1DP.css                            409.92 kB │ gzip:  60.07 kB
+dist/assets/check-DKt4oPK1.js                               0.11 kB │ gzip:   0.13 kB
+dist/assets/beneficiaryAutoRefresh-Bdv4COVe.js              0.13 kB │ gzip:   0.13 kB
+dist/assets/tinDisplay-CpGYhPqS.js                          0.13 kB │ gzip:   0.12 kB
+dist/assets/arrow-left-CRcwijSd.js                          0.15 kB │ gzip:   0.15 kB
+dist/assets/taxpay-unified-v3-SWPfUL5C.js                   0.15 kB │ gzip:   0.13 kB
+dist/assets/clock-3-DRKWsGrg.js                             0.15 kB │ gzip:   0.16 kB
+dist/assets/circle-check-Cp9pIa7d.js                        0.16 kB │ gzip:   0.16 kB
+dist/assets/circle-check-big-riI7wwLo.js                    0.18 kB │ gzip:   0.17 kB
+dist/assets/smartphone-C-UTOjdT.js                          0.18 kB │ gzip:   0.17 kB
+dist/assets/taxpayerEvidence-Brl1MZ4p.js                    0.19 kB │ gzip:   0.18 kB
+dist/assets/info-VqL4w58i.js                                0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-DDlZqq49.js                                0.19 kB │ gzip:   0.18 kB
+dist/assets/download-CAQxObjZ.js                            0.22 kB │ gzip:   0.18 kB
+dist/assets/officeCorrectionClaim-Mdf400xX.js               0.22 kB │ gzip:   0.17 kB
+dist/assets/copy-DDrctNHa.js                                0.22 kB │ gzip:   0.19 kB
+dist/assets/circle-alert-BT82yVuD.js                        0.23 kB │ gzip:   0.18 kB
+dist/assets/paymentHistoryRefresh-wqPGRpgz.js               0.25 kB │ gzip:   0.19 kB
+dist/assets/pencil-Dct_vuQO.js                              0.26 kB │ gzip:   0.21 kB
+dist/assets/refresh-ccw-BfeINtYl.js                         0.31 kB │ gzip:   0.21 kB
+dist/assets/refresh-cw-NY7LQ6h7.js                          0.31 kB │ gzip:   0.21 kB
+dist/assets/sampleTinSuggestions-B0uVUA4m.js                0.31 kB │ gzip:   0.23 kB
+dist/assets/trash-2-zIe53iv8.js                             0.31 kB │ gzip:   0.20 kB
+dist/assets/network-DlvyquWa.js                             0.37 kB │ gzip:   0.22 kB
+dist/assets/landmark-f1A5E95F.js                            0.38 kB │ gzip:   0.25 kB
+dist/assets/numberFormat-EI65Mlcm.js                        0.39 kB │ gzip:   0.28 kB
+dist/assets/demoTaxpayerCatalogue-Vqm2uhfj.js               0.42 kB │ gzip:   0.31 kB
+dist/assets/publicBackend-C08LCw7w.js                       0.45 kB │ gzip:   0.28 kB
+dist/assets/sampleTaxpayerLookup-0AeTHeU5.js                0.46 kB │ gzip:   0.32 kB
+dist/assets/calendar-days-DrXpcCpX.js                       0.48 kB │ gzip:   0.25 kB
+dist/assets/activityRecordedCategory-BS6WoucK.js            0.52 kB │ gzip:   0.35 kB
+dist/assets/accountReviewHistory-lQxlByff.js                0.62 kB │ gzip:   0.42 kB
+dist/assets/eye-CUeBM6W4.js                                 0.62 kB │ gzip:   0.33 kB
+dist/assets/beneficiaryPaymentTags-Dnxh2F0k.js              0.65 kB │ gzip:   0.38 kB
+dist/assets/rolldown-runtime-hePW80VL.js                    0.71 kB │ gzip:   0.42 kB
+dist/assets/paymentDateFilter-Bj4UgdX2.js                   0.78 kB │ gzip:   0.50 kB
+dist/assets/payAgain-CUVwwGlU.js                            1.15 kB │ gzip:   0.61 kB
+dist/assets/UnifiedTaxpayerProfilePage-BxYVEuKG.js          1.17 kB │ gzip:   0.66 kB
+dist/assets/paymentAccountProfile-Czb7K0N3.js               1.36 kB │ gzip:   0.66 kB
+dist/assets/timeFormat-BHy7Of_j.js                          1.91 kB │ gzip:   0.76 kB
+dist/assets/TaxpayerPageStructure-B41ljljH.js               1.96 kB │ gzip:   0.89 kB
+dist/assets/authenticatedRegistrationProfile-CpNBwg45.js    2.08 kB │ gzip:   0.91 kB
+dist/assets/paymentStatusDisplay-i-z0A8gP.js                2.13 kB │ gzip:   0.94 kB
+dist/assets/Controls-CGPkivVg.js                            2.22 kB │ gzip:   0.82 kB
+dist/assets/previewDashboardProjection-BIYGpJfS.js          2.28 kB │ gzip:   0.90 kB
+dist/assets/tableStatusGroup-DgTlCMrT.js                    2.33 kB │ gzip:   0.94 kB
+dist/assets/correctionAttributionReadback-DwGm7V2r.js       2.75 kB │ gzip:   1.11 kB
+dist/assets/amountInWords-Bg9cKuyL.js                       3.07 kB │ gzip:   1.07 kB
+dist/assets/MaskedProfileValue-DGTlXOZi.js                  3.13 kB │ gzip:   1.34 kB
+dist/assets/PaymentServicesPage-CNylUeCS.js                 3.42 kB │ gzip:   1.32 kB
+dist/assets/payment-certificate-document-Dlmo8Gq0.js        3.56 kB │ gzip:   1.56 kB
+dist/assets/simulatedPaymentsApi-DkFCNNsl.js                3.63 kB │ gzip:   1.74 kB
+dist/assets/demoSqlProfiles-Drg3TMAq.js                     3.88 kB │ gzip:   1.60 kB
+dist/assets/receiptDocumentExport-CHdSYQeU.js               3.98 kB │ gzip:   2.00 kB
+dist/assets/WalkInDiscardConfirmation-BREW8dsS.js           4.12 kB │ gzip:   1.60 kB
+dist/assets/PaymentDetailView-Be_pX9yw.js                   4.45 kB │ gzip:   1.85 kB
+dist/assets/TaxPayTransactionGrid-BPc8K7Ma.js               4.80 kB │ gzip:   1.76 kB
+dist/assets/taxpayerRegistrationProfile-DpZYM5mB.js         5.19 kB │ gzip:   1.95 kB
+dist/assets/story1AccountPaymentHistory-DgtjKYGd.js         5.24 kB │ gzip:   2.10 kB
+dist/assets/beneficiaries-Cy3I7HRh.js                       5.76 kB │ gzip:   1.91 kB
+dist/assets/guestBeneficiaries-yMK68Ycv.js                  6.13 kB │ gzip:   2.41 kB
+dist/assets/PreviewCorrectionNotifications-CvwXIuWQ.js      6.24 kB │ gzip:   2.06 kB
+dist/assets/PaymentRemarksField-CDXpU8A7.js                 6.49 kB │ gzip:   2.43 kB
+dist/assets/ReceivedPaymentNoticeDetails-B_JhpeoK.js        6.59 kB │ gzip:   1.22 kB
+dist/assets/accountPaymentFormDrafts-CstA8x2O.js            6.61 kB │ gzip:   2.34 kB
+dist/assets/recipientPaymentActivity-DR2vesi1.js            6.79 kB │ gzip:   2.73 kB
+dist/assets/PaymentMethodSelector-BAaG4YEB.js               7.59 kB │ gzip:   2.15 kB
+dist/assets/beneficiaryClassificationChoice-BZew6a5O.js     7.97 kB │ gzip:   2.91 kB
+dist/assets/hostedDemoAuthorizations-BkQJM1k5.js            8.30 kB │ gzip:   2.91 kB
+dist/assets/demoReceivedPaymentNotices-CzHmRYMj.js          8.43 kB │ gzip:   3.32 kB
+dist/assets/PaymentDraftEntryGate-ivjlr--W.js              10.10 kB │ gzip:   2.90 kB
+dist/assets/PreviewReceivedPaymentReport-P7x4giPx.js       10.14 kB │ gzip:   3.41 kB
+dist/assets/PublicReport-nr2yQOdM.js                       10.76 kB │ gzip:   2.88 kB
+dist/assets/TaxLedger-B6Bt7C6m.js                          11.06 kB │ gzip:   3.92 kB
+dist/assets/UnifiedPaymentStages-EBBjL-iw.js               11.66 kB │ gzip:   2.85 kB
+dist/assets/disconnectedRecipientNotices-DjgqU9OW.js       12.88 kB │ gzip:   4.33 kB
+dist/assets/SelectedIdentityRail-BaRuvopL.js               12.96 kB │ gzip:   3.97 kB
+dist/assets/TaxPayModal-Bh2WYL0o.js                        13.33 kB │ gzip:   4.34 kB
+dist/assets/TaxpayerLoginDialog-zkSjKzwk.js                13.68 kB │ gzip:   4.39 kB
+dist/assets/paymentReuse-CReCPOF9.js                       13.70 kB │ gzip:   4.75 kB
+dist/assets/previewAccountSession-DmbyJWQ7.js              14.00 kB │ gzip:   3.27 kB
+dist/assets/ArchitectureView-CnTocVYM.js                   14.08 kB │ gzip:   3.16 kB
+dist/assets/demoIncomeTaxType-CDzs4Fr7.js                  14.19 kB │ gzip:   4.80 kB
+dist/assets/ParityRegisterModal-COkvegjh.js                15.50 kB │ gzip:   4.50 kB
+dist/assets/PaymentFormLayout-GR2ew8MO.js                  15.58 kB │ gzip:   3.41 kB
+dist/assets/PublicServiceModal-DUGTwrba.js                 15.67 kB │ gzip:   4.49 kB
+dist/assets/OntologyView-CqPwoPW7.js                       15.86 kB │ gzip:   4.95 kB
+dist/assets/User1TaxpayerProfile-CDQjLcYj.js               16.89 kB │ gzip:   5.24 kB
+dist/assets/GlossaryView-BdeaDBRT.js                       17.00 kB │ gzip:   4.73 kB
+dist/assets/TaxPayDataTable-B9wzAuGW.js                    17.86 kB │ gzip:   4.44 kB
+dist/assets/HeadCatalogue-D84qwxtv.js                      18.15 kB │ gzip:   5.05 kB
+dist/assets/confirmedPaymentCertificate-BG1eT8qW.js        19.76 kB │ gzip:   5.83 kB
+dist/assets/PublicUserGuide-D9c2Pnex.js                    21.29 kB │ gzip:   5.50 kB
+dist/assets/simulatedPaymentStory-CWhsQsoD.js              21.61 kB │ gzip:   6.38 kB
+dist/assets/DemoServiceRecordsPanel-BhIXm-I4.js            22.44 kB │ gzip:   5.97 kB
+dist/assets/publicGuideContent-CeGvprA8.js                 23.35 kB │ gzip:   5.40 kB
+dist/assets/CertificatesView-BObJ1r9p.js                   25.58 kB │ gzip:   5.93 kB
+dist/assets/ManageAuthorization-DHtVEKwt.js                26.17 kB │ gzip:   6.56 kB
+dist/assets/jsx-dev-runtime-zjkzv-QE.js                    26.21 kB │ gzip:   8.36 kB
+dist/assets/ReceivedPaymentNoticeRegister-C5hh3IwV.js      28.18 kB │ gzip:   8.19 kB
+dist/assets/NotificationsView-Dt-jsfGv.js                  28.49 kB │ gzip:   7.01 kB
+dist/assets/purify.es-BZxk_wWO.js                          29.02 kB │ gzip:  11.45 kB
+dist/assets/AuthorizationRequestPopup-DOd-IuxU.js          31.45 kB │ gzip:   8.43 kB
+dist/assets/PaymentWizard-q7oafGbA.js                      34.85 kB │ gzip:   8.17 kB
+dist/assets/PaymentServiceChoiceDialog-PgueeE3j.js         35.12 kB │ gzip:   9.48 kB
+dist/assets/TaxJourney-CnwHNUDJ.js                         35.98 kB │ gzip:   8.18 kB
+dist/assets/CorrectionInquiries-j0TimrnF.js                38.14 kB │ gzip:  10.09 kB
+dist/assets/DemoPaymentActivity-qy7QW-0K.js                41.00 kB │ gzip:  10.47 kB
+dist/assets/EventBasedTaxLedger-C8rnKiNr.js                45.75 kB │ gzip:  10.85 kB
+dist/assets/CorrectionRequests-CVNDhSOq.js                 51.59 kB │ gzip:  12.70 kB
+dist/assets/SecureWorkspace-CVpSYwtC.js                    58.30 kB │ gzip:  14.29 kB
+dist/assets/PaymentHistory-UQ3aT9P2.js                     58.55 kB │ gzip:  14.12 kB
+dist/assets/AccountCenter-DOzHt2p0.js                      59.12 kB │ gzip:  13.82 kB
+dist/assets/BentoPaymentAnalytics-CufkaZn3.js              63.18 kB │ gzip:  13.24 kB
+dist/assets/PaymentHeadLawInfo-D2AbwVs9.js                 63.52 kB │ gzip:  13.78 kB
+dist/assets/v11PaymentOptions-C-xok7K1.js                  70.14 kB │ gzip:  13.79 kB
+dist/assets/v11SourceHeads-QqEXGeiM.js                     78.36 kB │ gzip:  13.80 kB
+dist/assets/User1DemoExperience-C9vOKYqF.js                95.15 kB │ gzip:  23.01 kB
+dist/assets/TravelTax-2_IfrKo7.js                          95.22 kB │ gzip:  21.43 kB
+dist/assets/ReceiptView-BALH6ElY.js                       111.34 kB │ gzip:  26.16 kB
+dist/assets/Beneficiaries-Cz8lKdWO.js                     118.68 kB │ gzip:  26.53 kB
+dist/assets/TaxpayerDashboard-dOTG6wgF.js                 128.18 kB │ gzip:  27.22 kB
+dist/assets/GiftTaxEntryModal-CxQpEIsk.js                 145.04 kB │ gzip:  33.49 kB
+dist/assets/index.es-D7BPm7UN.js                          151.42 kB │ gzip:  48.90 kB
+dist/assets/html2canvas-RNS1Rx5I.js                       199.46 kB │ gzip:  46.77 kB
+dist/assets/supabaseClient-qAo7xIGV.js                    214.76 kB │ gzip:  55.30 kB
+dist/assets/html2canvas-pro.esm-DFpeqWg2.js               218.52 kB │ gzip:  67.03 kB
+dist/assets/GuestPayment-Bh4n0Jxx.js                      241.46 kB │ gzip:  60.24 kB
+dist/assets/jspdf.es.min-C0iwlUVr.js                      399.71 kB │ gzip: 129.91 kB
+dist/assets/index-DoNnrNYB.js                             660.04 kB │ gzip: 188.12 kB
+
+✓ built in 2.82s
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.

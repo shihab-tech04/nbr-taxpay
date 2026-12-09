@@ -1,0 +1,12 @@
+{
+  "zipPath": "docs/evidence/rev10_final/sohojkor-v1-rev10-priority-closure-clean-source.zip",
+  "zipBytes": 38414259,
+  "zipSha256": "87dd4be98aab1119b597877e2739c404bcde9c7897dea36ef72571d4bf9a938f",
+  "totalZipEntries": 1430,
+  "crcTestPassed": true,
+  "forbiddenEntriesCount": 0,
+  "manifestEntriesVerified": 1185,
+  "manifestEntriesTotal": 1185,
+  "manifestTreeSha256": "ee163770d8f07eec8f07e2c7b8ee092f51b432ef4fae7e5a0c66c2993cbfe4a9",
+  "allPassed": true
+}
