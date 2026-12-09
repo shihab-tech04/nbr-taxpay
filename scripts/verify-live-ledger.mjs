@@ -94,7 +94,8 @@ try {
   const languageToggle = page.locator([
     'button.citizen-language:visible',
     'button.citizen-dialog-language:visible',
-    '.taxpayer-reference-rail-bottom button:nth-child(2):visible'
+    '.taxpayer-reference-rail-bottom button:has(> span:text-is("Language")):visible',
+    '.taxpayer-reference-rail-bottom button:has(> span:text-is("ভাষা")):visible'
   ].join(',')).first();
 
   let initialLanguage = null;
