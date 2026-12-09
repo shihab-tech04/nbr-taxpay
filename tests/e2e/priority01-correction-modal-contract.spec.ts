@@ -260,8 +260,7 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     }
   });
 
-  test('connected single-allocation vs historical parent-only payment states and standalone Activity entry', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop-1280', 'Desktop coverage for allocation states and standalone form');
+  test('connected single-allocation vs historical parent-only payment states and standalone Activity entry', async ({ page }) => {
     const singleId = '00000000-0000-4000-8000-000000009201';
     const singleRef = 'AC-2026-09-SINGLE-9201';
     const parentOnlyId = '00000000-0000-4000-8000-000000009202';
@@ -402,7 +401,7 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await page.goto('/?action=history');
 
     // Open single-allocation payment via Details -> Apply for Correction
-    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible').filter({ hasText: singleId }).click();
+    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({ hasText: singleId }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Apply for Correction' }).click();
     const modal = page.getByRole('dialog', { name: 'Request payment correction' });
     await expect(modal).toBeVisible();
@@ -412,7 +411,7 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await modal.locator('.taxpay-modal__footer').getByRole('button', { name: 'Cancel' }).click();
 
     // Open historical parent-only payment (0 allocations) -> explicit summary message
-    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible').filter({ hasText: parentOnlyId }).click();
+    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({ hasText: parentOnlyId }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Apply for Correction' }).click();
     await expect(modal).toBeVisible();
     await expect(modal.locator('#correction-allocation')).toHaveAttribute('placeholder', 'Not recorded — parent payment review only');
@@ -422,8 +421,7 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await modal.locator('.taxpay-modal__footer').getByRole('button', { name: 'Cancel' }).click();
   });
 
-  test('non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop-1280', 'Desktop standalone entry verification');
+  test('non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form', async ({ page }) => {
     const paymentId = '00000000-0000-4000-8000-000000009301';
     const refNo = 'AC-2026-09-U2-9301';
     await page.addInitScript(() => {
@@ -479,5 +477,50 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     await expect(standaloneForm.locator('fieldset > legend')).toHaveText(['Payment details', 'Requested changes', 'Reason and supporting evidence']);
     await expect(standaloneForm.locator('#correction-challan')).toBeEnabled();
     await expect(standaloneForm.locator('#correction-challan')).toContainText(refNo);
+  });
+
+  test('authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract', async ({ page }) => {
+    const supabaseUrl = process.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54321';
+    const storageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+    const owner = {
+      id: '00000000-0000-4000-8000-000000009401',
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: 'auth-corr@example.invalid',
+      app_metadata: { provider: 'email' },
+      user_metadata: {},
+      created_at: '2026-01-01T00:00:00Z',
+    };
+    const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+    const claims = Buffer.from(JSON.stringify({ sub: owner.id, aud: 'authenticated', exp: expiresAt })).toString('base64url');
+    const accessToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${claims}.fixture`;
+
+    await page.addInitScript(({ storageKey, owner, accessToken, expiresAt }) => {
+      localStorage.setItem(storageKey, JSON.stringify({
+        access_token: accessToken,
+        refresh_token: 'fixture-refresh',
+        expires_at: expiresAt,
+        user: owner,
+      }));
+    }, { storageKey, owner, accessToken, expiresAt });
+
+    await page.route(`${supabaseUrl}/**`, async route => {
+      const req = route.request();
+      const url = new URL(req.url());
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: API_HEADERS });
+      if (url.pathname === '/auth/v1/user') return route.fulfill({ json: owner, headers: API_HEADERS });
+      if (url.pathname === '/rest/v1/rpc/taxpay_claim_office_initiated_corrections') return route.fulfill({ json: 0, headers: API_HEADERS });
+      return route.fulfill({ json: [], headers: API_HEADERS });
+    });
+
+    await page.goto('/?action=corrections');
+    const authForm = page.locator('form.taxpay-correction-form');
+    await expect(authForm).toBeVisible();
+    await expect(authForm.locator('fieldset > legend')).toHaveText([
+      'Payment details',
+      'Reason and supporting evidence',
+      'Requested changes',
+    ]);
+    await expect(authForm.getByTestId('correction-case-type')).toHaveValue('CORRECTION_REVIEW');
   });
 });

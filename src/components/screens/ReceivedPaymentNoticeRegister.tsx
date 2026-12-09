@@ -9,6 +9,7 @@ import {Download} from 'lucide-react';
 import {buildReceivedPaymentRegisterCsv} from '../../services/accountBeneficiaryHistoryCsv';
 import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayActiveFilterChips,TaxPayTablePagination} from '../ui/TaxPayDataTable';
 import {receivedPaymentNoticePresentation,receivedPaymentHeadLabel,receivedPaymentAccountLabel} from '../../services/receivedPaymentNoticePresentation';
+import {formatUiDateTime} from '../../utils/timeFormat';
 import {projectRecipientPaymentActivity,formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
 import {TaxPayModal,TaxPayModalFooterTarget} from '../ui/TaxPayModal';
 import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
@@ -311,7 +312,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             getRowClassName={row=>row.isRead?'hover:bg-taxpay-light':'taxpay-transaction-unread hover:bg-taxpay-light'}
             cells={{
               head:row=><div data-testid="recipient-payment-head"><TransactionSummaryCell language={language} values={[receivedPaymentHeadLabel(row,language)]} secondary={receivedPaymentNoticePresentation(row,language).category} reference={row.receiptReference??row.paymentId}/></div>,
-              date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{receivedPaymentNoticePresentation(row,language).dateTime}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
+              date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{formatUiDateTime(row.createdAt,language,{timeZone:'Asia/Dhaka'})}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
               by:row=><TransactionPartyCell language={language} parties={row.payerName?[{name:row.payerName}]:[]}/>,
               for:row=><TransactionPartyCell language={language} parties={[{name:boundProfile&&row.recipientTin===boundProfile.tin?(bn?boundProfile.nameBn:boundProfile.nameEn):receivedPaymentAccountLabel(language),tin:row.recipientTin}]}/>,
               status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className={tableStatusBadgeClass(correctionFor(row)?'PENDING':row.paymentStatus)} data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-sm text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,

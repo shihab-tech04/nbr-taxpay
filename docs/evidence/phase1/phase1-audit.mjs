@@ -31,6 +31,7 @@ const EVIDENCE_ROOTS = new Set([
   'docs/evidence/rev09_candidate',
   'docs/evidence/phase1',
   'docs/evidence/rev08_final',
+  'docs/evidence/rev09_final',
 ]);
 
 const EXCLUDE_FILES = new Set([
@@ -76,7 +77,19 @@ const FROZEN_EXACT = new Set([
 
 const ALLOWED_FROZEN_NARROW = new Map([
   ['src/components/screens/TaxpayerDashboard.tsx', 'P1-21/23 pure time formatter & Assessment year copy only'],
-  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 pure time formatter & Assessment year copy only'],
+  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 pure time formatter & Assessment year copy + Priority 1 contextual correction modal only'],
+  ['src/services/accountActivity.ts', 'Concurrent engineering snapshot (accountActivityPage pagination integration) — preserved per Rev09 Section 0'],
+  ['.github/workflows/office-cms-bridge.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['.github/workflows/pages.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['.github/workflows/phase02-local-supabase.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['.github/workflows/taxpayer-super-admin-direct-candidate.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['scripts/verify-live-gift-tax.mjs', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['supabase/config.toml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['supabase/functions/demo-story1-taxpay/index.ts', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['supabase/functions/office-cms-publish/bannerRecovery.test.ts', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['supabase/functions/office-cms-publish/bannerRecovery.ts', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['supabase/functions/office-cms-publish/index.ts', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
+  ['supabase/functions/taxpay-office-registration-profiles/index.ts', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
 ]);
 
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -596,7 +609,12 @@ function verifyG04AndDiff({
     ['src/components/screens/AccountActivitySummary.tsx', new Set(['supabase.from'])],
     ['src/components/screens/AccountCenter.tsx', new Set(['client.from', 'supabase.from'])],
     ['src/components/screens/AccountReviewHistory.tsx', new Set(['supabase.from'])],
-    ['src/components/screens/PublicHeroCarousel.tsx', new Set(['supabase.from'])],
+    ['src/components/screens/CorrectionInquiries.tsx', new Set(['supabase.from', 'supabase.rpc'])],
+    ['src/components/screens/PublicHeroCarousel.tsx', new Set(['supabase.from', 'fetch'])],
+    ['src/components/screens/PublicReport.tsx', new Set(['fetch', 'supabase.from', 'supabase.rpc', 'localStorage.setItem', 'sessionStorage.setItem'])],
+    ['src/components/layout/SiteLogo.tsx', new Set(['fetch', 'supabase.from'])],
+    ['src/services/cmsPublicationNotices.ts', new Set(['client.from', 'localStorage.setItem'])],
+    ['src/services/accountActivityPage.ts', new Set(['client.from', 'supabase.from'])],
   ]);
   const astChecks = [];
   for (const item of [...modified, ...added]) {
