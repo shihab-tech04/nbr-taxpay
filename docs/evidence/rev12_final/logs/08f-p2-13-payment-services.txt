@@ -1,0 +1,21 @@
+
+Running 17 tests using 1 worker
+
+[1/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:11:1 › Service selector preserves geometry and uses icon, text and radio cues for selection
+[2/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:110:1 › the approved three decisions progressively appear in one modal and retain choices
+[3/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:144:1 › Every selected payment service has readable title, description and icon contrast
+[4/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:180:1 › Other Tax proceeds directly without an additional payment-type selector
+[5/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:206:1 › Tax with Return still proceeds with its unchanged service ID
+[6/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:220:1 › returning from payment preserves the three choices and the removed subtype stays absent
+[7/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:235:1 › account selection preserves payer and tax choices through the shared login and Back
+[8/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:251:1 › Other Tax keeps the v11 guest reference and four payment stages
+[9/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:266:1 › Travel Tax remains separately accessible from its existing public banner
+[10/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:276:1 › Existing Travel Tax banner still provides journey, passenger and payment validation
+[11/17] [desktop-1280] › tests/e2e/payment-service-choice.spec.ts:291:1 › Declined Travel Tax payment never issues a receipt
+[12/17] [desktop-1280] › tests/e2e/taxpay-direct-service-entry.spec.ts:37:3 › banner 1 changes artwork without changing the two payment journeys: intro
+[13/17] [desktop-1280] › tests/e2e/taxpay-direct-service-entry.spec.ts:37:3 › banner 2 changes artwork without changing the two payment journeys: return
+[14/17] [desktop-1280] › tests/e2e/taxpay-direct-service-entry.spec.ts:37:3 › banner 3 changes artwork without changing the two payment journeys: advance
+[15/17] [desktop-1280] › tests/e2e/taxpay-direct-service-entry.spec.ts:37:3 › banner 4 changes artwork without changing the two payment journeys: withholding
+[16/17] [desktop-1280] › tests/e2e/taxpay-direct-service-entry.spec.ts:37:3 › banner 5 changes artwork without changing the two payment journeys: travel
+[17/17] [desktop-1280] › tests/e2e/taxpay-direct-service-entry.spec.ts:68:1 › Source Tax image keeps the generic Pay Tax entry
+  17 passed (1.6m)

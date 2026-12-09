@@ -1,12 +1,12 @@
 {
   "checkpoint": "FINAL",
-  "capturedAt": "2026-12-09T12:19:33.492Z",
+  "capturedAt": "2026-12-09T13:34:30.949Z",
   "nodeVersion": "v22.23.5",
   "designReferencePath": "docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html",
   "designReferenceSha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd",
   "sourceTree": {
     "fileCount": 1185,
-    "treeSha256": "ee163770d8f07eec8f07e2c7b8ee092f51b432ef4fae7e5a0c66c2993cbfe4a9",
+    "treeSha256": "a5a159a0753937adf6fd2bf318873f117a6ba0974c3b574a7932cbea5a998a98",
     "entries": [
       {
         "path": ".env.example",
@@ -2720,8 +2720,8 @@
       },
       {
         "path": "src/utils/correctionAttribution.ts",
-        "bytes": 10614,
-        "sha256": "30e9fb70ca30a6aea0e252ede21c4bcc2472fa78e13d4c27a392241ccceb7fd1"
+        "bytes": 11327,
+        "sha256": "8aff92536ff853c11ecdaf614e127533e68de5aa875414036ef5254ecbf40b72"
       },
       {
         "path": "src/utils/nameMask.ts",
@@ -3825,8 +3825,8 @@
       },
       {
         "path": "tests/correctionAttribution.test.ts",
-        "bytes": 12534,
-        "sha256": "5bc3cbabd6dcf6d036e557e85e73a8b58bb7f842dba619a3119499500fa772a0"
+        "bytes": 24976,
+        "sha256": "a3acf60246bda6b395f95f2c9ce6943aeff94c808ef90d9a356de76070ab7e6f"
       },
       {
         "path": "tests/correctionAttributionReadback.test.ts",
@@ -4455,8 +4455,8 @@
       },
       {
         "path": "tests/e2e/priority01-correction-modal-contract.spec.ts",
-        "bytes": 33096,
-        "sha256": "c894aed2e6a5be51384a9d9290e55ccbf03e496251e74437f48fc765695dbfe8"
+        "bytes": 44431,
+        "sha256": "fa8c2d4bc47ae762cac5dc208635afe9e9bd1468f17126dc984e1b84d865a9c8"
       },
       {
         "path": "tests/e2e/profile-unlinked-registration.spec.ts",

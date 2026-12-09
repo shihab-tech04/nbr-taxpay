@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+[1/5] [mobile-375] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:5:1 › desktop Pay Tax is an overlay that keeps navigation positions stable and closes with Escape
+[2/5] [mobile-375] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:32:1 › desktop Travel Tax is a different payment selection and outside click dismisses dropdown
+[3/5] [mobile-375] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:50:1 › mobile split Pay popup keeps approved dock visible and exposes all three journeys
+[4/5] [mobile-375] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:77:1 › Bengali labels and dashboard correction details stay on the account overview
+[5/5] [mobile-375] › tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts:87:1 › Bengali Travel Tax menu enters passengers directly, not the income-tax payer selector
+  2 skipped
+  3 passed (11.5s)

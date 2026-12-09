@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: single allocation with empty source TIN never falls back to parent TIN (display == submit parity)
+ok 1 - single allocation with empty source TIN never falls back to parent TIN (display == submit parity)
+  ---
+  duration_ms: 2.231931
+  type: 'test'
+  ...
+# Subtest: invalid contextual allocation ID never falls back implicitly to first allocation (single or multi)
+ok 2 - invalid contextual allocation ID never falls back implicitly to first allocation (single or multi)
+  ---
+  duration_ms: 0.436745
+  type: 'test'
+  ...
+# Subtest: reordered accounting lines with equal length are bound by amount+head proof, not array index
+ok 3 - reordered accounting lines with equal length are bound by amount+head proof, not array index
+  ---
+  duration_ms: 0.544659
+  type: 'test'
+  ...
+# Subtest: mismatched accounting lines with equal array length return Not recorded (empty string)
+ok 4 - mismatched accounting lines with equal array length return Not recorded (empty string)
+  ---
+  duration_ms: 0.315874
+  type: 'test'
+  ...
+# Subtest: per-allocation circle provenance suppresses parent circle fallback when sibling allocation omits circle
+ok 5 - per-allocation circle provenance suppresses parent circle fallback when sibling allocation omits circle
+  ---
+  duration_ms: 0.3265
+  type: 'test'
+  ...
+# Subtest: parent-only payment (0 allocations) exposes parent TIN, circle, AY, and single-item head code
+ok 6 - parent-only payment (0 allocations) exposes parent TIN, circle, AY, and single-item head code
+  ---
+  duration_ms: 0.276809
+  type: 'test'
+  ...
+# Subtest: historical reference retains restricted parent-only review (no invented TIN, circle, or head)
+ok 7 - historical reference retains restricted parent-only review (no invented TIN, circle, or head)
+  ---
+  duration_ms: 0.322184
+  type: 'test'
+  ...
+# Subtest: filterOwnedLocalCorrections rejects blank TINs, cross-owner cases, and wrong allocation IDs
+ok 8 - filterOwnedLocalCorrections rejects blank TINs, cross-owner cases, and wrong allocation IDs
+  ---
+  duration_ms: 2.560011
+  type: 'test'
+  ...
+# Subtest: A1 reproduction: duplicate identical head/amount with reversed reusableAccountingLines returns empty (Not recorded), never positional CODE-B
+ok 9 - A1 reproduction: duplicate identical head/amount with reversed reusableAccountingLines returns empty (Not recorded), never positional CODE-B
+  ---
+  duration_ms: 0.749397
+  type: 'test'
+  ...
+# Subtest: A1: conflicting items vs reusableAccountingLines fails closed; duplicate same consistent code succeeds; missing code on matching line fails closed; direct allocation.economicCode wins
+ok 10 - A1: conflicting items vs reusableAccountingLines fails closed; duplicate same consistent code succeeds; missing code on matching line fails closed; direct allocation.economicCode wins
+  ---
+  duration_ms: 0.900271
+  type: 'test'
+  ...
+# Subtest: A2: multi-allocation receipt never guesses missing allocation AY or circle from parent receipt
+ok 11 - A2: multi-allocation receipt never guesses missing allocation AY or circle from parent receipt
+  ---
+  duration_ms: 0.291553
+  type: 'test'
+  ...
+# Subtest: A2: single-allocation documented shared parent circle/AY applies only when parent identity matches allocation (no cross-taxpayer or blank-TIN leakage)
+ok 12 - A2: single-allocation documented shared parent circle/AY applies only when parent identity matches allocation (no cross-taxpayer or blank-TIN leakage)
+  ---
+  duration_ms: 0.269231
+  type: 'test'
+  ...
+# Subtest: A2: filterOwnedLocalCorrections enforces owner isolation for non-User1 accounts even if unrelated receipts are passed
+ok 13 - A2: filterOwnedLocalCorrections enforces owner isolation for non-User1 accounts even if unrelated receipts are passed
+  ---
+  duration_ms: 0.325972
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 448.331909

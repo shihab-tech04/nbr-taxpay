@@ -1,0 +1,18 @@
+
+Running 13 tests using 1 worker
+
+[1/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:5:1 › public hero opens payment while standalone receipt search stays accessible
+[2/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:25:1 › guest cannot directly open taxpayer ledger or account activity
+[3/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:35:1 › logged-out and signed-in mobile headers share the approved white shell without exposing account routes
+[4/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:70:1 › public mobile menu uses the shared signed-in sheet without account-only items
+[5/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:85:1 › public information header and sections fit all requested widths
+[6/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:128:1 › payment flow suppresses global pay and preserves bilingual step guidance
+[7/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:136:1 › citizen navigation has no automated serious accessibility violations
+[8/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:145:1 › public guide remains reachable through the active desktop or mobile navigation
+[9/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:156:1 › leaving an active payment through the logo confirms before discarding entered details
+[10/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:179:1 › taxpayer persistent mobile navigation remains usable at audited phone, tablet, landscape and desktop widths
+[11/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:289:1 › public header centers icons within the approved width and routes to User Guide
+[12/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:311:1 › public mobile menu opens guide and report in EN/BN without exposing private navigation
+[13/13] [mobile-375] › tests/e2e/citizen-navigation.spec.ts:327:1 › taxpayer mobile header, persistent dock and two-tier full-width menu are accessible
+  3 skipped
+  10 passed (38.7s)

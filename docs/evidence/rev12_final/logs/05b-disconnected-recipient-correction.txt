@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [desktop-1280] › tests/e2e/disconnected-recipient-correction.spec.ts:16:2 › disconnected recipient correction stays on the exact allocation, persists and retries safely (en)
+[2/2] [desktop-1280] › tests/e2e/disconnected-recipient-correction.spec.ts:16:2 › disconnected recipient correction stays on the exact allocation, persists and retries safely (bn)
+  2 passed (17.4s)

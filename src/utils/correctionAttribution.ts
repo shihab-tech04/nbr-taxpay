@@ -39,39 +39,31 @@ const lineMatchesAllocation = (line: PaymentLineItem | undefined, allocation: Re
 const resolveVerifiedHeadCode = (
   receipt: ChallanReceipt | undefined,
   allocation: ReceiptAllocationItem | undefined,
-  selectedIndex: number,
   allocationsLength: number,
 ): string => {
   if (!receipt) return '';
   if (allocation) {
+    // 1. Prefer authoritative allocation-level economic code directly.
     const directCode = cleanField(allocation.economicCode);
     if (directCode) return directCode;
 
-    // Only accept a reusable accounting line when its proven 1-to-1 invariant
-    // (amountMinor + exact headNameEn) reconciles to the selected allocation.
-    const reusable = receipt.reusableAccountingLines;
-    if (reusable && selectedIndex >= 0 && selectedIndex < reusable.length) {
-      const candidate = reusable[selectedIndex];
-      const code = cleanField(candidate?.economicCode);
-      if (code && lineMatchesAllocation(candidate, allocation)) {
-        return code;
-      }
-    }
+    // 2. Never rely on positional array index matching (e.g. reusable[selectedIndex]).
+    // Accept a fallback code only when ALL matching accounting lines across eligible
+    // arrays have non-empty codes and unanimously agree on one single economic code.
+    const matchingLines = [
+      ...(receipt.reusableAccountingLines ?? []),
+      ...(receipt.items ?? []),
+    ].filter((line) => lineMatchesAllocation(line, allocation));
 
-    // Never assume items[selectedIndex] matches allocations[selectedIndex] from
-    // equal array lengths alone. Bind only when matching accounting lines
-    // unambiguously agree on one economic code for this allocation.
-    const items = receipt.items ?? [];
-    const matchedCodes = new Set(
-      items
-        .filter((item) => lineMatchesAllocation(item, allocation))
-        .map((item) => cleanField(item.economicCode))
-        .filter(Boolean),
-    );
-    if (matchedCodes.size === 1) {
-      return [...matchedCodes][0];
+    if (matchingLines.length === 0) return '';
+
+    const matchedCodes = new Set<string>();
+    for (const line of matchingLines) {
+      const code = cleanField(line.economicCode);
+      if (!code) return '';
+      matchedCodes.add(code);
     }
-    return '';
+    return matchedCodes.size === 1 ? [...matchedCodes][0] : '';
   }
 
   // Parent-only payment (0 allocations): authoritative only if a single item exists.
@@ -81,20 +73,31 @@ const resolveVerifiedHeadCode = (
   return '';
 };
 
-const resolveAuthoritativeParentAY = (
+const parentMatchesSingleAllocationIdentity = (
+  receipt: ChallanReceipt,
+  allocation: ReceiptAllocationItem,
+): boolean => {
+  const parentTin = cleanField(receipt.taxpayerTin);
+  const allocTin = cleanField(allocation.taxpayerTin);
+  return !parentTin || (Boolean(allocTin) && parentTin === allocTin);
+};
+
+const resolveAuthoritativeAY = (
   receipt: ChallanReceipt | undefined,
+  allocation: ReceiptAllocationItem | undefined,
   allocations: readonly ReceiptAllocationItem[],
 ): string => {
-  const rawParent = cleanField(receipt?.assessmentYear);
-  if (!rawParent || rawParent.includes(',')) return '';
-  if (allocations.length <= 1) return rawParent;
-  const distinctAllocationYears = new Set(
-    allocations.map((a) => cleanField(a.assessmentYear)).filter(Boolean),
-  );
-  return distinctAllocationYears.size === 0 ||
-    (distinctAllocationYears.size === 1 && distinctAllocationYears.has(rawParent))
-    ? rawParent
-    : '';
+  if (!receipt) return '';
+  const rawParent = cleanField(receipt.assessmentYear);
+  const singleParentAY = rawParent && !rawParent.includes(',') ? rawParent : '';
+  if (allocation) {
+    const directAY = cleanField(allocation.assessmentYear);
+    if (directAY && !directAY.includes(',')) return directAY;
+    // Multi-allocation receipts must never guess a missing allocation AY from parent.
+    if (allocations.length !== 1) return '';
+    return parentMatchesSingleAllocationIdentity(receipt, allocation) ? singleParentAY : '';
+  }
+  return allocations.length === 0 ? singleParentAY : '';
 };
 
 const resolveAuthoritativeCircle = (
@@ -103,19 +106,18 @@ const resolveAuthoritativeCircle = (
   allocations: readonly ReceiptAllocationItem[],
 ): string => {
   if (!receipt) return '';
+  const rawParent = cleanField(receipt.taxCircle);
+  const singleParentCircle = rawParent && !rawParent.includes(',') ? rawParent : '';
   if (allocation) {
     const directCircle = cleanField(allocation.taxCircle);
-    if (directCircle) return directCircle;
-    // If any allocation carries per-allocation circle provenance, never guess
-    // from the parent receipt for an allocation whose circle is missing.
-    if (allocations.some((item) => Boolean(cleanField(item.taxCircle)))) {
-      return '';
-    }
-    const parentCircle = cleanField(receipt.taxCircle);
-    return parentCircle && !parentCircle.includes(',') ? parentCircle : '';
+    if (directCircle && !directCircle.includes(',')) return directCircle;
+    // Multi-allocation receipts must never fall back to parent taxCircle (which may
+    // reflect only the first allocation or payer metadata). Retain parent fallback
+    // only on documented single-allocation receipts whose identity matches.
+    if (allocations.length !== 1) return '';
+    return parentMatchesSingleAllocationIdentity(receipt, allocation) ? singleParentCircle : '';
   }
-  const parentCircle = cleanField(receipt.taxCircle);
-  return parentCircle && !parentCircle.includes(',') ? parentCircle : '';
+  return allocations.length === 0 ? singleParentCircle : '';
 };
 
 export function resolveCorrectionSourceAttribution(params: {
@@ -201,16 +203,11 @@ export function resolveCorrectionSourceAttribution(params: {
       ? cleanField(selectedReceipt.taxpayerName)
       : '';
 
-  const parentAuthoritativeAY = resolveAuthoritativeParentAY(selectedReceipt, allocations);
-  const currentAY = selectedAllocation
-    ? cleanField(selectedAllocation.assessmentYear) || parentAuthoritativeAY
-    : parentAuthoritativeAY;
-
+  const currentAY = resolveAuthoritativeAY(selectedReceipt, selectedAllocation, allocations);
   const currentCircle = resolveAuthoritativeCircle(selectedReceipt, selectedAllocation, allocations);
   const currentHeadCode = resolveVerifiedHeadCode(
     selectedReceipt,
     selectedAllocation,
-    selectedIndex,
     allocations.length,
   );
 
@@ -240,6 +237,9 @@ export function filterOwnedLocalCorrections(params: {
   const cleanOwnerTin = cleanField(ownerTin);
   const cleanScopedAllocationId = cleanField(scopedAllocationId);
 
+  const isOwnerAuthorized = (r: ChallanReceipt, targetTin: string): boolean =>
+    !cleanOwnerTin || cleanField(r.payerTin) === cleanOwnerTin || targetTin === cleanOwnerTin;
+
   return corrections.filter((c) => {
     const challan = cleanField(c.challanNo);
     const caseTin = cleanField(c.taxpayerTin);
@@ -254,29 +254,36 @@ export function filterOwnedLocalCorrections(params: {
       if (cleanScopedAllocationId) {
         if (cleanField(c.targetAllocationId) !== cleanScopedAllocationId) return false;
         const matched = allocations.find((a) => cleanField(a.allocationId) === cleanScopedAllocationId);
-        return Boolean(matched && cleanField(matched.taxpayerTin) === caseTin);
+        const allocTin = cleanField(matched?.taxpayerTin);
+        return Boolean(matched && allocTin === caseTin && isOwnerAuthorized(r, allocTin));
       }
 
       if (cleanField(c.targetAllocationId)) {
         const matched = allocations.find((a) => cleanField(a.allocationId) === cleanField(c.targetAllocationId));
-        return Boolean(matched && cleanField(matched.taxpayerTin) === caseTin);
+        const allocTin = cleanField(matched?.taxpayerTin);
+        return Boolean(matched && allocTin === caseTin && isOwnerAuthorized(r, allocTin));
       }
 
       if (typeof c.targetAllocationIndex === 'number' && Number.isSafeInteger(c.targetAllocationIndex)) {
         const matched = allocations[c.targetAllocationIndex];
-        return Boolean(matched && cleanField(matched.taxpayerTin) === caseTin);
+        const allocTin = cleanField(matched?.taxpayerTin);
+        return Boolean(matched && allocTin === caseTin && isOwnerAuthorized(r, allocTin));
       }
 
       // Parent-only local correction (no target allocation recorded).
       if (allocations.length === 0) {
         const receiptTin = cleanField(r.taxpayerTin);
         const payerTin = cleanField(r.payerTin);
-        return receiptTin === caseTin || (Boolean(cleanOwnerTin) && payerTin === cleanOwnerTin && payerTin === caseTin);
+        return (
+          (receiptTin === caseTin && isOwnerAuthorized(r, receiptTin)) ||
+          (Boolean(cleanOwnerTin) && payerTin === cleanOwnerTin && payerTin === caseTin)
+        );
       }
 
       // Legacy untargeted local record on a single-allocation receipt where TIN matches that allocation.
       if (allocations.length === 1) {
-        return cleanField(allocations[0]?.taxpayerTin) === caseTin;
+        const allocTin = cleanField(allocations[0]?.taxpayerTin);
+        return allocTin === caseTin && isOwnerAuthorized(r, allocTin);
       }
 
       return false;

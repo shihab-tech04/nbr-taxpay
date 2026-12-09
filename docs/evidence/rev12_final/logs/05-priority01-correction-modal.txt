@@ -1,0 +1,15 @@
+
+Running 10 tests using 1 worker
+
+[1/10] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN
+[2/10] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:286:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry
+[3/10] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:447:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form
+[4/10] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:557:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract
+[5/10] [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:605:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds
+[6/10] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN
+[7/10] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:286:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry
+[8/10] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:447:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form
+[9/10] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:557:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract
+[10/10] [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:605:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds
+  1 skipped
+  9 passed (41.8s)

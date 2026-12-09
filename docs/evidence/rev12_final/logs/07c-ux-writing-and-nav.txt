@@ -1,0 +1,22 @@
+
+Running 17 tests using 1 worker
+
+[1/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:5:1 › public hero opens payment while standalone receipt search stays accessible
+[2/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:25:1 › guest cannot directly open taxpayer ledger or account activity
+[3/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:35:1 › logged-out and signed-in mobile headers share the approved white shell without exposing account routes
+[4/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:70:1 › public mobile menu uses the shared signed-in sheet without account-only items
+[5/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:85:1 › public information header and sections fit all requested widths
+[6/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:128:1 › payment flow suppresses global pay and preserves bilingual step guidance
+[7/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:136:1 › citizen navigation has no automated serious accessibility violations
+[8/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:145:1 › public guide remains reachable through the active desktop or mobile navigation
+[9/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:156:1 › leaving an active payment through the logo confirms before discarding entered details
+[10/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:179:1 › taxpayer persistent mobile navigation remains usable at audited phone, tablet, landscape and desktop widths
+[11/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:289:1 › public header centers icons within the approved width and routes to User Guide
+[12/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:311:1 › public mobile menu opens guide and report in EN/BN without exposing private navigation
+[13/17] [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:327:1 › taxpayer mobile header, persistent dock and two-tier full-width menu are accessible
+[14/17] [desktop-1280] › tests/e2e/ux-writing.spec.ts:4:1 › taxpayer dashboard uses compact labels, no backend essays and no invented tax balance
+[15/17] [desktop-1280] › tests/e2e/ux-writing.spec.ts:35:1 › tax journey has no fabricated completed legal obligations, dates or Treasury credit
+[16/17] [desktop-1280] › tests/e2e/ux-writing.spec.ts:77:1 › public information copy is concise and bilingual while preserving payment safety
+[17/17] [desktop-1280] › tests/e2e/ux-writing.spec.ts:97:1 › portaled SearchableSelect options, ledger filters and legal tooltips maintain >= 14px readability
+  8 skipped
+  9 passed (1.3m)

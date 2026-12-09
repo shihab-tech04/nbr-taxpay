@@ -1,0 +1,19 @@
+
+Running 15 tests using 1 worker
+
+[1/15] [desktop-1280] › tests/e2e/shared-taxpayer-tin-lookup.spec.ts:5:1 › shared TIN/name card is used by normal guest payment, with lookup and clear
+[2/15] [desktop-1280] › tests/e2e/shared-taxpayer-tin-lookup.spec.ts:45:1 › every additional Other Tax taxpayer reveals a details review and keeps clear-input behavior
+[3/15] [desktop-1280] › tests/e2e/shared-taxpayer-tin-lookup.spec.ts:96:1 › a valid Other Tax TIN remains addable when the optional name lookup has no match
+[4/15] [desktop-1280] › tests/e2e/shared-taxpayer-tin-lookup.spec.ts:113:1 › Other Tax follows search, review, add taxpayer, then add another; duplicates cannot be added
+[5/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 320px
+[6/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 375px
+[7/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 390px
+[8/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 420px
+[9/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 480px
+[10/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 650px
+[11/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 768px
+[12/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 1280px
+[13/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:9:3 › legacy guest TIN boxes stay usable at 1920px
+[14/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:56:3 › All Tax Payments reuses legible mobile search and masked result (en)
+[15/15] [desktop-1280] › tests/e2e/tin-master-visual-privacy.spec.ts:56:3 › All Tax Payments reuses legible mobile search and masked result (bn)
+  15 passed (1.4m)

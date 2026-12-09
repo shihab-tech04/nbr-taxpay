@@ -1,0 +1,8 @@
+
+Running 4 tests using 1 worker
+
+[1/4] [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:30:1 › M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-group table system in EN and BN
+[2/4] [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:261:1 › B + C + D + E: Unified workspace page width, integrated table frames, short-height modal usability, and BN accessible copy
+[3/4] [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:435:1 › M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover states, and multi-page non-User1 coverage
+[4/4] [desktop-1280] › tests/e2e/phase01-typography-colors-tables.spec.ts:619:1 › HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top-edge fade, hides mobile dots/arrows, and keeps desktop controls
+  4 passed (4.9m)

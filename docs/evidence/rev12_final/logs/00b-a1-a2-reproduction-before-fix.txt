@@ -1,0 +1,234 @@
+TAP version 13
+# Subtest: single allocation with empty source TIN never falls back to parent TIN (display == submit parity)
+ok 1 - single allocation with empty source TIN never falls back to parent TIN (display == submit parity)
+  ---
+  duration_ms: 3.829555
+  type: 'test'
+  ...
+# Subtest: invalid contextual allocation ID never falls back implicitly to first allocation (single or multi)
+ok 2 - invalid contextual allocation ID never falls back implicitly to first allocation (single or multi)
+  ---
+  duration_ms: 0.311558
+  type: 'test'
+  ...
+# Subtest: reordered accounting lines with equal length are bound by amount+head proof, not array index
+ok 3 - reordered accounting lines with equal length are bound by amount+head proof, not array index
+  ---
+  duration_ms: 0.579005
+  type: 'test'
+  ...
+# Subtest: mismatched accounting lines with equal array length return Not recorded (empty string)
+ok 4 - mismatched accounting lines with equal array length return Not recorded (empty string)
+  ---
+  duration_ms: 0.311692
+  type: 'test'
+  ...
+# Subtest: per-allocation circle provenance suppresses parent circle fallback when sibling allocation omits circle
+ok 5 - per-allocation circle provenance suppresses parent circle fallback when sibling allocation omits circle
+  ---
+  duration_ms: 0.286031
+  type: 'test'
+  ...
+# Subtest: parent-only payment (0 allocations) exposes parent TIN, circle, AY, and single-item head code
+ok 6 - parent-only payment (0 allocations) exposes parent TIN, circle, AY, and single-item head code
+  ---
+  duration_ms: 0.221148
+  type: 'test'
+  ...
+# Subtest: historical reference retains restricted parent-only review (no invented TIN, circle, or head)
+ok 7 - historical reference retains restricted parent-only review (no invented TIN, circle, or head)
+  ---
+  duration_ms: 0.347564
+  type: 'test'
+  ...
+# Subtest: filterOwnedLocalCorrections rejects blank TINs, cross-owner cases, and wrong allocation IDs
+ok 8 - filterOwnedLocalCorrections rejects blank TINs, cross-owner cases, and wrong allocation IDs
+  ---
+  duration_ms: 2.277279
+  type: 'test'
+  ...
+# Subtest: A1 reproduction: duplicate identical head/amount with reversed reusableAccountingLines returns empty (Not recorded), never positional CODE-B
+not ok 9 - A1 reproduction: duplicate identical head/amount with reversed reusableAccountingLines returns empty (Not recorded), never positional CODE-B
+  ---
+  duration_ms: 2.009036
+  type: 'test'
+  location: '/app/applet/tests/correctionAttribution.test.ts:413:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'CODE-B' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'CODE-B'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/app/applet/tests/correctionAttribution.test.ts:490:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A1: conflicting items vs reusableAccountingLines fails closed; duplicate same consistent code succeeds; missing code on matching line fails closed; direct allocation.economicCode wins
+not ok 10 - A1: conflicting items vs reusableAccountingLines fails closed; duplicate same consistent code succeeds; missing code on matching line fails closed; direct allocation.economicCode wins
+  ---
+  duration_ms: 1.076376
+  type: 'test'
+  location: '/app/applet/tests/correctionAttribution.test.ts:503:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'CODE-REUSABLE'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'CODE-REUSABLE'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/app/applet/tests/correctionAttribution.test.ts:543:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A2: multi-allocation receipt never guesses missing allocation AY or circle from parent receipt
+not ok 11 - A2: multi-allocation receipt never guesses missing allocation AY or circle from parent receipt
+  ---
+  duration_ms: 0.581776
+  type: 'test'
+  location: '/app/applet/tests/correctionAttribution.test.ts:671:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Circle 01 (First Allocation Only)'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'Circle 01 (First Allocation Only)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/app/applet/tests/correctionAttribution.test.ts:714:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A2: single-allocation documented shared parent circle/AY applies only when parent identity matches allocation (no cross-taxpayer or blank-TIN leakage)
+not ok 12 - A2: single-allocation documented shared parent circle/AY applies only when parent identity matches allocation (no cross-taxpayer or blank-TIN leakage)
+  ---
+  duration_ms: 0.369586
+  type: 'test'
+  location: '/app/applet/tests/correctionAttribution.test.ts:719:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Payer Circle 01'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'Payer Circle 01'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/app/applet/tests/correctionAttribution.test.ts:771:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A2: filterOwnedLocalCorrections enforces owner isolation for non-User1 accounts even if unrelated receipts are passed
+not ok 13 - A2: filterOwnedLocalCorrections enforces owner isolation for non-User1 accounts even if unrelated receipts are passed
+  ---
+  duration_ms: 1.448277
+  type: 'test'
+  location: '/app/applet/tests/correctionAttribution.test.ts:775:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     challanNo: 'AC-USER2-ONLY',
+    +     currentAssessmentYear: '2025-2026',
+    +     currentCircle: 'Circle 01',
+    +     currentHeadCode: '1-1141-0010-0101',
+    +     id: 'case-u2',
+    +     lastUpdated: '2026-12-09',
+    +     proposedAssessmentYear: '2024-2025',
+    +     proposedCircle: 'Circle 02',
+    +     proposedHeadCode: '1-1141-0010-0101',
+    +     reason: 'User 2 local correction test case.',
+    +     requestDate: '2026-12-09',
+    +     requestedBy: 'User 2',
+    +     targetAllocationId: 'alloc-u2',
+    +     taxpayerName: 'User 2',
+    +     taxpayerTin: '777777777777',
+    +     ticketNo: 'T-U2',
+    +     workflowStage: 'MAKER_SUBMITTED'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      id: 'case-u2'
+      ticketNo: 'T-U2'
+      challanNo: 'AC-USER2-ONLY'
+      targetAllocationId: 'alloc-u2'
+      taxpayerTin: '777777777777'
+      taxpayerName: 'User 2'
+      requestedBy: 'User 2'
+      requestDate: '2026-12-09'
+      lastUpdated: '2026-12-09'
+      currentAssessmentYear: '2025-2026'
+      proposedAssessmentYear: '2024-2025'
+      currentCircle: 'Circle 01'
+      proposedCircle: 'Circle 02'
+      currentHeadCode: '1-1141-0010-0101'
+      proposedHeadCode: '1-1141-0010-0101'
+      reason: 'User 2 local correction test case.'
+      workflowStage: 'MAKER_SUBMITTED'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/app/applet/tests/correctionAttribution.test.ts:819:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 8
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 482.233785

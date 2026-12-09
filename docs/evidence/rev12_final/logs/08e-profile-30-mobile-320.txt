@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] [mobile-320] › tests/e2e/unified-taxpayer-profile-30-users.spec.ts:80:1 › small screens cover all 30 accounts in Bengali and English without overflow
+  1 passed (1.4m)

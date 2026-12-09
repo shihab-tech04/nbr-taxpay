@@ -409,3 +409,424 @@ test('filterOwnedLocalCorrections rejects blank TINs, cross-owner cases, and wro
     ['valid-B'],
   );
 });
+
+test('A1 reproduction: duplicate identical head/amount with reversed reusableAccountingLines returns empty (Not recorded), never positional CODE-B', () => {
+  const receipt = baseReceipt({
+    totalAmount: 200,
+    items: [
+      {
+        headId: 101,
+        economicCode: 'CODE-A',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+      {
+        headId: 102,
+        economicCode: 'CODE-B',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+    ],
+    reusableAccountingLines: [
+      {
+        headId: 102,
+        economicCode: 'CODE-B',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+      {
+        headId: 101,
+        economicCode: 'CODE-A',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+    ],
+    allocationItems: [
+      {
+        allocationId: 'alloc-A',
+        taxpayerName: 'Taxpayer A',
+        taxpayerTin: '111222333444',
+        paymentServiceEn: 'Same head',
+        paymentServiceBn: 'একই খাত',
+        assessmentYear: '2025-2026',
+        amountMinor: 10000,
+      },
+      {
+        allocationId: 'alloc-B',
+        taxpayerName: 'Taxpayer B',
+        taxpayerTin: '555666777888',
+        paymentServiceEn: 'Same head',
+        paymentServiceBn: 'একই খাত',
+        assessmentYear: '2025-2026',
+        amountMinor: 10000,
+      },
+    ],
+  });
+
+  const resolvedA = resolveCorrectionSourceAttribution({
+    selectedReceipt: receipt,
+    selectedHistorical: undefined,
+    contextualAllocationId: 'alloc-A',
+    allocationIndexInput: '',
+  });
+  assert.equal(resolvedA.selectedIndex, 0);
+  assert.equal(resolvedA.sourceTin, '111222333444');
+  assert.equal(resolvedA.currentHeadCode, '');
+
+  const resolvedB = resolveCorrectionSourceAttribution({
+    selectedReceipt: receipt,
+    selectedHistorical: undefined,
+    contextualAllocationId: 'alloc-B',
+    allocationIndexInput: '',
+  });
+  assert.equal(resolvedB.selectedIndex, 1);
+  assert.equal(resolvedB.sourceTin, '555666777888');
+  assert.equal(resolvedB.currentHeadCode, '');
+});
+
+test('A1: conflicting items vs reusableAccountingLines fails closed; duplicate same consistent code succeeds; missing code on matching line fails closed; direct allocation.economicCode wins', () => {
+  const conflictingReceipt = baseReceipt({
+    totalAmount: 100,
+    items: [
+      {
+        headId: 1,
+        economicCode: 'CODE-ITEMS',
+        headNameEn: 'Shared Head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+    ],
+    reusableAccountingLines: [
+      {
+        headId: 1,
+        economicCode: 'CODE-REUSABLE',
+        headNameEn: 'Shared Head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+    ],
+    allocationItems: [
+      {
+        allocationId: 'alloc-conflict',
+        taxpayerName: 'Conflict User',
+        taxpayerTin: '222333444555',
+        paymentServiceEn: 'Shared Head',
+        paymentServiceBn: 'শেয়ার্ড খাত',
+        assessmentYear: '2025-2026',
+        amountMinor: 10000,
+      },
+    ],
+  });
+
+  assert.equal(
+    resolveCorrectionSourceAttribution({
+      selectedReceipt: conflictingReceipt,
+      selectedHistorical: undefined,
+      contextualAllocationId: 'alloc-conflict',
+      allocationIndexInput: '',
+    }).currentHeadCode,
+    '',
+  );
+
+  // Direct authoritative allocation.economicCode takes precedence even if arrays conflict
+  const directCodeReceipt = baseReceipt({
+    ...conflictingReceipt,
+    allocationItems: [
+      {
+        ...conflictingReceipt.allocationItems![0],
+        economicCode: '1-1141-0010-0101',
+      },
+    ],
+  });
+  assert.equal(
+    resolveCorrectionSourceAttribution({
+      selectedReceipt: directCodeReceipt,
+      selectedHistorical: undefined,
+      contextualAllocationId: 'alloc-conflict',
+      allocationIndexInput: '',
+    }).currentHeadCode,
+    '1-1141-0010-0101',
+  );
+
+  // Duplicate identical head/amount with ONE consistent code across all matching lines
+  const consistentDuplicateReceipt = baseReceipt({
+    totalAmount: 200,
+    items: [
+      {
+        headId: 1,
+        economicCode: 'CODE-SAME',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+      {
+        headId: 1,
+        economicCode: 'CODE-SAME',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+    ],
+    reusableAccountingLines: [
+      {
+        headId: 1,
+        economicCode: 'CODE-SAME',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+      {
+        headId: 1,
+        economicCode: 'CODE-SAME',
+        headNameEn: 'Same head',
+        taxAmount: 100,
+        penaltyAmount: 0,
+        surchargeAmount: 0,
+        interestAmount: 0,
+        totalAmount: 100,
+      },
+    ],
+    allocationItems: [
+      {
+        allocationId: 'alloc-dup-1',
+        taxpayerName: 'Taxpayer 1',
+        taxpayerTin: '111000111000',
+        paymentServiceEn: 'Same head',
+        paymentServiceBn: 'একই খাত',
+        assessmentYear: '2025-2026',
+        amountMinor: 10000,
+      },
+      {
+        allocationId: 'alloc-dup-2',
+        taxpayerName: 'Taxpayer 2',
+        taxpayerTin: '222000222000',
+        paymentServiceEn: 'Same head',
+        paymentServiceBn: 'একই খাত',
+        assessmentYear: '2025-2026',
+        amountMinor: 10000,
+      },
+    ],
+  });
+  assert.equal(
+    resolveCorrectionSourceAttribution({
+      selectedReceipt: consistentDuplicateReceipt,
+      selectedHistorical: undefined,
+      contextualAllocationId: 'alloc-dup-2',
+      allocationIndexInput: '',
+    }).currentHeadCode,
+    'CODE-SAME',
+  );
+
+  // One matching line has unknown/empty code while another has a code -> fail closed
+  const partialUnknownReceipt = baseReceipt({
+    ...consistentDuplicateReceipt,
+    items: [
+      consistentDuplicateReceipt.items[0],
+      { ...consistentDuplicateReceipt.items[1], economicCode: '' },
+    ],
+    reusableAccountingLines: undefined,
+  });
+  assert.equal(
+    resolveCorrectionSourceAttribution({
+      selectedReceipt: partialUnknownReceipt,
+      selectedHistorical: undefined,
+      contextualAllocationId: 'alloc-dup-1',
+      allocationIndexInput: '',
+    }).currentHeadCode,
+    '',
+  );
+});
+
+test('A2: multi-allocation receipt never guesses missing allocation AY or circle from parent receipt', () => {
+  const receipt = baseReceipt({
+    assessmentYear: '2025-2026',
+    taxCircle: 'Circle 01 (First Allocation Only)',
+    taxpayerTin: '555111222333',
+    allocationItems: [
+      {
+        allocationId: 'alloc-1',
+        taxpayerName: 'Alpha',
+        taxpayerTin: '555111222333',
+        paymentServiceEn: 'Head Alpha',
+        paymentServiceBn: 'খাত আলফা',
+        assessmentYear: '2025-2026',
+        amountMinor: 100000,
+        // No per-allocation taxCircle
+      },
+      {
+        allocationId: 'alloc-2',
+        taxpayerName: 'Beta',
+        taxpayerTin: '888444555666',
+        paymentServiceEn: 'Head Beta',
+        paymentServiceBn: 'খাত বিটা',
+        assessmentYear: '',
+        amountMinor: 100000,
+        // Neither taxCircle nor assessmentYear recorded
+      },
+    ],
+  });
+
+  const alloc0 = resolveCorrectionSourceAttribution({
+    selectedReceipt: receipt,
+    selectedHistorical: undefined,
+    contextualAllocationId: 'alloc-1',
+    allocationIndexInput: '',
+  });
+  const alloc1 = resolveCorrectionSourceAttribution({
+    selectedReceipt: receipt,
+    selectedHistorical: undefined,
+    contextualAllocationId: 'alloc-2',
+    allocationIndexInput: '',
+  });
+
+  assert.equal(alloc0.currentAY, '2025-2026');
+  assert.equal(alloc0.currentCircle, '');
+  assert.equal(alloc1.currentAY, '');
+  assert.equal(alloc1.currentCircle, '');
+});
+
+test('A2: single-allocation documented shared parent circle/AY applies only when parent identity matches allocation (no cross-taxpayer or blank-TIN leakage)', () => {
+  // Matches disconnectedRecipientNotices / disconnectedDemoStory single-allocation contract:
+  // receipt.taxpayerTin === allocation.taxpayerTin and parent holds the single allocation's circle
+  const matchingSingle = baseReceipt({
+    taxpayerTin: '444555666777',
+    taxCircle: 'Circle 22',
+    assessmentYear: '2025-2026',
+    allocationItems: [
+      {
+        allocationId: 'alloc-single',
+        taxpayerName: 'Single Recipient',
+        taxpayerTin: '444555666777',
+        paymentServiceEn: 'Head Alpha',
+        paymentServiceBn: 'খাত আলফা',
+        assessmentYear: '',
+        amountMinor: 200000,
+      },
+    ],
+  });
+  const resolvedMatching = resolveCorrectionSourceAttribution({
+    selectedReceipt: matchingSingle,
+    selectedHistorical: undefined,
+    contextualAllocationId: 'alloc-single',
+    allocationIndexInput: '',
+  });
+  assert.equal(resolvedMatching.currentCircle, 'Circle 22');
+  assert.equal(resolvedMatching.currentAY, '2025-2026');
+
+  // Mismatched parent TIN (e.g. payer TIN on parent vs different beneficiary TIN on allocation):
+  // never attribute parent circle/AY to a different taxpayer's allocation
+  const mismatchedSingle = baseReceipt({
+    taxpayerTin: '999999999999',
+    taxCircle: 'Payer Circle 01',
+    assessmentYear: '2025-2026',
+    allocationItems: [
+      {
+        allocationId: 'alloc-other',
+        taxpayerName: 'Different Beneficiary',
+        taxpayerTin: '444555666777',
+        paymentServiceEn: 'Head Alpha',
+        paymentServiceBn: 'খাত আলফা',
+        assessmentYear: '',
+        amountMinor: 200000,
+      },
+    ],
+  });
+  const resolvedMismatch = resolveCorrectionSourceAttribution({
+    selectedReceipt: mismatchedSingle,
+    selectedHistorical: undefined,
+    contextualAllocationId: 'alloc-other',
+    allocationIndexInput: '',
+  });
+  assert.equal(resolvedMismatch.currentCircle, '');
+  assert.equal(resolvedMismatch.currentAY, '');
+});
+
+test('A2: filterOwnedLocalCorrections enforces owner isolation for non-User1 accounts even if unrelated receipts are passed', () => {
+  const otherOwnerReceipt = baseReceipt({
+    challanNo: 'AC-USER2-ONLY',
+    payerTin: '777777777777',
+    taxpayerTin: '777777777777',
+    allocationItems: [
+      {
+        allocationId: 'alloc-u2',
+        taxpayerName: 'User 2',
+        taxpayerTin: '777777777777',
+        paymentServiceEn: 'Head Alpha',
+        paymentServiceBn: 'খাত আলফা',
+        assessmentYear: '2025-2026',
+        amountMinor: 200000,
+      },
+    ],
+  });
+
+  const user2Case: CorrectionRequest = {
+    id: 'case-u2',
+    ticketNo: 'T-U2',
+    challanNo: 'AC-USER2-ONLY',
+    targetAllocationId: 'alloc-u2',
+    taxpayerTin: '777777777777',
+    taxpayerName: 'User 2',
+    requestedBy: 'User 2',
+    requestDate: '2026-12-09',
+    lastUpdated: '2026-12-09',
+    currentAssessmentYear: '2025-2026',
+    proposedAssessmentYear: '2024-2025',
+    currentCircle: 'Circle 01',
+    proposedCircle: 'Circle 02',
+    currentHeadCode: '1-1141-0010-0101',
+    proposedHeadCode: '1-1141-0010-0101',
+    reason: 'User 2 local correction test case.',
+    workflowStage: 'MAKER_SUBMITTED',
+  };
+
+  // User 3 (TIN 333333333333) must NEVER see User 2's case
+  const user3Visible = filterOwnedLocalCorrections({
+    corrections: [user2Case],
+    visibleReceipts: [otherOwnerReceipt],
+    ownerTin: '333333333333',
+  });
+  assert.deepEqual(user3Visible, []);
+
+  // User 2 (TIN 777777777777) sees own case
+  const user2Visible = filterOwnedLocalCorrections({
+    corrections: [user2Case],
+    visibleReceipts: [otherOwnerReceipt],
+    ownerTin: '777777777777',
+  });
+  assert.deepEqual(
+    user2Visible.map((c) => c.id),
+    ['case-u2'],
+  );
+});
+

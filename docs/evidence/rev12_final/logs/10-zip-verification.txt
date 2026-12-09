@@ -1,0 +1,12 @@
+{
+  "zipPath": "docs/evidence/rev12_final/sohojkor-v1-rev12-priority-closure-clean-source.zip",
+  "zipSha256": "d38bf59f7693557975db584d4ccf69d5744e8dd79b4bedaa5f3ffb34c6540df4",
+  "zipBytes": 39171016,
+  "totalZipEntries": 1464,
+  "crcTest": "OK (testzip() is None)",
+  "manifestParity": "1185/1185 exact SHA-256 match",
+  "extractedAuditAllPassed": true,
+  "extractedFinalTreeSha256": "a5a159a0753937adf6fd2bf318873f117a6ba0974c3b574a7932cbea5a998a98",
+  "extractedLiveTreeSha256": "a5a159a0753937adf6fd2bf318873f117a6ba0974c3b574a7932cbea5a998a98",
+  "forbiddenArtifactCheck": "PASS (zero node_modules, dist, .git, .env, bun.lock, nested .zip, public/assets/aistudio)"
+}

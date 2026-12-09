@@ -209,11 +209,14 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(2);
 
-    // Selecting allocation 2 reveals Recipient Beta's masked TIN, AY 2024-2025, authorized receipt Circle & head caption
+    // Selecting allocation 2 reveals Recipient Beta's masked TIN, AY 2024-2025, head code & caption;
+    // because confirmedPaymentCertificate strips per-allocation taxCircle on multi-allocation receipts,
+    // current circle must NOT fall back to parent payer's Circle 01 (Rev12 A2).
     await modal.locator('#correction-allocation').selectOption('1');
     await expect(modal.locator('#correction-tin')).toHaveValue('888*********');
     await expect(modal.locator('#correction-current-year')).toHaveValue('2024-2025');
-    await expect(modal.locator('#correction-current-circle')).toHaveValue('Circle 01');
+    await expect(modal.locator('#correction-current-circle')).toHaveValue('');
+    await expect(modal.locator('#correction-current-circle')).toHaveAttribute('placeholder', 'Not recorded');
     await expect(modal.locator('#correction-current-head')).toHaveValue('1-1141-0010-0102');
     await expect(modal.locator('#correction-current-head-name')).toContainText(HEAD2_EN);
     await expect(modal.locator('#correction-proposed-head')).toHaveValue('');
@@ -597,5 +600,208 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     // Unsolicited payment report option stays preserved separately alongside correction review
     await authForm.getByTestId('correction-case-type').selectOption('UNSOLICITED_PAYMENT_REPORT');
     await expect(authForm.getByTestId('correction-case-type')).toHaveValue('UNSOLICITED_PAYMENT_REPORT');
+  });
+
+  test('Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1280', 'Run boundary & multi-viewport capture once on desktop-1280');
+    const paymentId = '00000000-0000-4000-8000-000000009501';
+    const refNo = 'AC-2026-09-AMBIG-9501';
+    const captureShots = process.env.REV12_CAPTURE_SHOTS === '1';
+
+    await page.addInitScript(() => {
+      sessionStorage.setItem('taxpay-taxpayer-preview-user', 'user1');
+      sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify({
+        profileId: 'user1',
+        capability: 'E'.repeat(43),
+        paymentSessionId: '00000000-0000-4000-8000-000000009500',
+        language: 'en',
+        selectedListId: null,
+      }));
+    });
+    await page.route('**/auth/v1/user', route => route.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"No session"}' }));
+
+    // Ambiguous duplicate head/amount receipt: allocations omit economicCode while
+    // receiptSnapshot.items has two identical head/amount lines with CODE-A and CODE-B.
+    const ambigItem = {
+      id: paymentId,
+      service: 'OTHER_TAX_PAYMENT',
+      amountMinor: 20000,
+      status: 'SIMULATED_SUCCESS',
+      createdAt: '2026-12-05T10:00:00Z',
+      details: {
+        payerName: 'Payer One',
+        payerTin: '999999999999',
+        taxpayerName: 'Payer One',
+        taxpayerTin: '999999999999',
+        taxCircle: 'Circle 01',
+        assessmentYear: '2025-2026',
+        paymentMethod: 'BKASH',
+        challanNo: refNo,
+        receiptReference: refNo,
+        allocations: [
+          { allocationId: 'alloc-ambig-A', taxpayerName: 'Taxpayer A', taxpayerTin: '111222333444', assessmentYear: '2025-2026', amountMinor: 10000, headId: 1 },
+          { allocationId: 'alloc-ambig-B', taxpayerName: 'Taxpayer B', taxpayerTin: '555666777888', assessmentYear: '2025-2026', amountMinor: 10000, headId: 1 },
+        ],
+        lines: [
+          { headId: 1, headNameEn: HEAD1_EN, taxAmount: 100, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 100 },
+          { headId: 1, headNameEn: HEAD1_EN, taxAmount: 100, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 100 },
+        ],
+        receiptSnapshot: {
+          id: 'rcpt-ambig-9501',
+          paymentTransactionId: paymentId,
+          paymentCategory: 'OTHER_TAX_PAYMENT',
+          challanNo: refNo,
+          tokenNumber: 'TOK-9501',
+          transactionDate: '2026-12-05T10:00:00Z',
+          assessmentYear: '2025-2026',
+          taxpayerTin: '999999999999',
+          taxpayerName: 'Payer One',
+          taxZone: 'Zone 1',
+          taxCircle: 'Circle 01',
+          payerName: 'Payer One',
+          payerTin: '999999999999',
+          gatewayTransactionId: paymentId,
+          paymentMethod: 'BKASH',
+          totalAmount: 200,
+          totalInWords: 'Two hundred taka only',
+          treasuryStatus: 'TREASURY_SCROLLED',
+          taxCreditStatus: 'PENDING_RECONCILIATION',
+          isSimulatedDemo: true,
+          items: [
+            { headId: 1, economicCode: 'CODE-A', headNameEn: HEAD1_EN, taxAmount: 100, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 100 },
+            { headId: 1, economicCode: 'CODE-B', headNameEn: HEAD1_EN, taxAmount: 100, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 100 },
+          ],
+          allocationItems: [
+            { allocationId: 'alloc-ambig-A', taxpayerName: 'Taxpayer A', taxpayerTin: '111222333444', paymentServiceEn: HEAD1_EN, paymentServiceBn: HEAD1_BN, assessmentYear: '2025-2026', amountMinor: 10000 },
+            { allocationId: 'alloc-ambig-B', taxpayerName: 'Taxpayer B', taxpayerTin: '555666777888', paymentServiceEn: HEAD1_EN, paymentServiceBn: HEAD1_BN, assessmentYear: '2025-2026', amountMinor: 10000 },
+          ],
+        },
+      },
+    };
+
+    await page.route(url => url.pathname.includes('/demo-story1-taxpay/payments'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      const urlPath = new URL(route.request().url()).pathname;
+      if (urlPath.endsWith('/payments/' + paymentId)) {
+        await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: { id: paymentId, status: 'SIMULATED_SUCCESS', createdAt: ambigItem.createdAt, data: ambigItem } }) });
+        return;
+      }
+      await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: { total: 1, items: [ambigItem] } }) });
+    });
+
+    await page.route(url => url.pathname.endsWith('/demo-story1-taxpay/corrections'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: [] }) });
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?action=history');
+    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible').filter({ hasText: paymentId }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Apply for Correction' }).click();
+
+    const modal = page.getByRole('dialog', { name: 'Request payment correction' });
+    await expect(modal).toBeVisible();
+    await modal.locator('#correction-allocation').selectOption('0');
+
+    // A1 + A2: Ambiguous duplicate lines + missing allocation circle show Not recorded, never CODE-B or Circle 01
+    await expect(modal.locator('#correction-tin')).toHaveValue('111*********');
+    await expect(modal.locator('#correction-current-year')).toHaveValue('2025-2026');
+    await expect(modal.locator('#correction-current-circle')).toHaveValue('');
+    await expect(modal.locator('#correction-current-circle')).toHaveAttribute('placeholder', 'Not recorded');
+    await expect(modal.locator('#correction-current-head')).toHaveValue('');
+    await expect(modal.locator('#correction-current-head')).toHaveAttribute('placeholder', 'Not recorded');
+
+    // Exact 10-field contract check (no extra outcome/evidence/upload fields)
+    await expect(modal.locator('fieldset > legend')).toHaveText([
+      'Payment details',
+      'Requested changes',
+      'Reason and supporting evidence',
+    ]);
+    await expect(modal.locator('input[type="file"]')).toHaveCount(0);
+    await expect(modal.locator('textarea')).toHaveCount(1);
+    for (const id of [
+      '#correction-challan',
+      '#correction-tin',
+      '#correction-allocation',
+      '#correction-current-year',
+      '#correction-proposed-year',
+      '#correction-current-circle',
+      '#correction-proposed-circle',
+      '#correction-current-head',
+      '#correction-proposed-head',
+      '#correction-reason',
+    ]) {
+      await expect(modal.locator(id)).toBeVisible();
+    }
+
+    if (captureShots) {
+      await page.screenshot({ path: 'docs/evidence/rev12_final/screenshots/rev12-correction-modal-desktop-en.png' });
+    }
+
+    // C2: Verify 649px / 650px bottom-sheet vs 651px centered modal boundary on the live correction dialog
+    const readSheetMetrics = () => page.evaluate(() => {
+      const dialog = document.querySelector('.taxpay-modal[role="dialog"]') as HTMLElement | null;
+      const overlay = dialog?.closest('.taxpay-modal__overlay') as HTMLElement | null;
+      const body = dialog?.querySelector('.taxpay-modal__body') as HTMLElement | null;
+      if (!dialog || !overlay || !body) return null;
+      const ovCs = getComputedStyle(overlay);
+      const dlgCs = getComputedStyle(dialog);
+      const rect = dialog.getBoundingClientRect();
+      return {
+        alignItems: ovCs.alignItems,
+        radiusBottomLeft: parseFloat(dlgCs.borderBottomLeftRadius),
+        radiusTopLeft: parseFloat(dlgCs.borderTopLeftRadius),
+        bottomGap: Math.round(window.innerHeight - rect.bottom),
+        widthDelta: Math.round(window.innerWidth - rect.width),
+        bodyOverflowY: getComputedStyle(body).overflowY,
+      };
+    });
+
+    for (const width of [649, 650]) {
+      await page.setViewportSize({ width, height: 844 });
+      const m = await readSheetMetrics();
+      expect(m).not.toBeNull();
+      expect(m!.alignItems).toBe('flex-end');
+      expect(m!.radiusBottomLeft).toBe(0);
+      expect(m!.radiusTopLeft).toBeGreaterThanOrEqual(16);
+      expect(m!.bottomGap).toBeLessThanOrEqual(2);
+      expect(m!.widthDelta).toBeLessThanOrEqual(2);
+      expect(['auto', 'scroll']).toContain(m!.bodyOverflowY);
+    }
+
+    await page.setViewportSize({ width: 651, height: 844 });
+    const m651 = await readSheetMetrics();
+    expect(m651).not.toBeNull();
+    expect(m651!.alignItems).toBe('center');
+    expect(m651!.radiusBottomLeft).toBeGreaterThanOrEqual(16);
+    expect(m651!.bottomGap).toBeGreaterThan(4);
+
+    if (captureShots) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({ path: 'docs/evidence/rev12_final/screenshots/rev12-correction-modal-mobile-en.png' });
+    }
+
+    // Switch to BN and verify exact Bengali dialog title, legends, placeholders, and screenshots
+    await modal.locator('.taxpay-modal__footer').getByRole('button', { name: 'Cancel' }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole('button', { name: /বাংলা/ }).first().click();
+    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible').filter({ hasText: paymentId }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'সংশোধনের আবেদন' }).click();
+    const bnModal = page.getByRole('dialog', { name: 'পরিশোধ সংশোধনের আবেদন' });
+    await expect(bnModal).toBeVisible();
+    await bnModal.locator('#correction-allocation').selectOption('0');
+    await expect(bnModal.locator('fieldset > legend')).toHaveText([
+      'পরিশোধের বিবরণ',
+      'প্রস্তাবিত সংশোধন',
+      'কারণ ও সমর্থনকারী প্রমাণ',
+    ]);
+    await expect(bnModal.locator('#correction-current-circle')).toHaveAttribute('placeholder', 'তথ্য নেই');
+    await expect(bnModal.locator('#correction-current-head')).toHaveAttribute('placeholder', 'তথ্য নেই');
+
+    if (captureShots) {
+      await page.screenshot({ path: 'docs/evidence/rev12_final/screenshots/rev12-correction-modal-desktop-bn.png' });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({ path: 'docs/evidence/rev12_final/screenshots/rev12-correction-modal-mobile-bn.png' });
+    }
   });
 });
