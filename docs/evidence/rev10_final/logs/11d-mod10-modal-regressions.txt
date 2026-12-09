@@ -1,0 +1,117 @@
+
+Running 14 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 1280 (7.7s)
+  ✓   2 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity bn 375 (7.4s)
+  ✓   3 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 320 (7.3s)
+  ✓   4 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:237:1 › Gift Tax uses the same approved payment footer action as Taxpayer Information (5.3s)
+  ✓   5 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:254:1 › GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow (15.3s)
+  ✓   6 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:4:1 › account sign-in preserves tax and payer selections and resumes payment Step 1 (7.5s)
+  ✓   7 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:42:1 › guest payment bypasses login and continues to the standard four steps (6.4s)
+  ✓   8 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:56:1 › payment account login preserves payer and access on Back, errors and close (7.3s)
+  ✓   9 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:92:1 › progressive tax and access decisions stay on the same modal and require all choices (5.3s)
+  ✓  10 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:6:1 › Travel Tax settled record shares modal and has only Download/Print without overlapping buttons (11.0s)
+  ✘  11 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:62:1 › Travel Tax progressive modal preserves passenger data and travel details through Back (8.6s)
+  ✘  12 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:98:1 › Travel Tax desktop and mobile calculation retain one total and Taka amount in words (9.6s)
+  ✘  13 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:128:1 › Tax with Return and Travel Tax stages keep identical dialog width at matched viewports (367ms)
+  ✘  14 [desktop-1280] › tests/e2e/walkin-challan-document-modal.spec.ts:33:1 › Walk-in Challan uses the one shared header and a single certificate without a document switcher (442ms)
+
+
+  1) [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:62:1 › Travel Tax progressive modal preserves passenger data and travel details through Back 
+
+    Error: browserContext.close: ENOENT: no such file or directory, open '/app/applet/test-results/.playwright-artifacts-0/traces/80085a1ef0e87654b207-bbebf36729fee75ddb58-recording20.network'
+
+    Error: ENOENT: no such file or directory, open '/app/applet/test-results/.playwright-artifacts-0/92fb152e7eb32bf9147699025a4e76ea.zip'
+
+    Error Context: test-results/travel-receipt-modal-parit-4c849-travel-details-through-Back-desktop-1280/error-context.md
+
+  2) [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:98:1 › Travel Tax desktop and mobile calculation retain one total and Taka amount in words 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: /Tax payment service banners|কর পরিশোধের সেবা ব্যানার/ }).or(locator('.public-hero-carousel')).first()
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: /Tax payment service banners|কর পরিশোধের সেবা ব্যানার/ }).or(locator('.public-hero-carousel')).first() with timeout 8000ms
+      - waiting for getByRole('region', { name: /Tax payment service banners|কর পরিশোধের সেবা ব্যানার/ }).or(locator('.public-hero-carousel')).first()
+
+
+       at public-travel-tax-entry.ts:11
+
+       9 |   } else {
+      10 |     const carousel = page.getByRole('region', { name: /Tax payment service banners|কর পরিশোধের সেবা ব্যানার/ }).or(page.locator('.public-hero-carousel')).first();
+    > 11 |     await expect(carousel).toBeVisible();
+         |                            ^
+      12 |     await carousel.getByRole('button', { name: /^(?:Other Tax|অন্যান্য কর)$/ }).click();
+      13 |   }
+      14 |   const chooser = page.getByTestId('other-tax-chooser');
+        at openTravelTaxFromBanner (/app/applet/tests/e2e/public-travel-tax-entry.ts:11:28)
+        at /app/applet/tests/e2e/travel-receipt-modal-parity.spec.ts:101:3
+
+    Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/app/applet/test-results/.playwright-artifacts-1/traces/80085a1ef0e87654b207-f2dc363a24d92cae7c3a-recording1.network' -> '/app/applet/test-results/.playwright-artifacts-1/traces/80085a1ef0e87654b207-f2dc363a24d92cae7c3a-recording1-pwnetcopy-1.network'
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, open '/app/applet/test-results/.playwright-artifacts-1/traces/80085a1ef0e87654b207-f2dc363a24d92cae7c3a.network'
+
+    Error: ENOENT: no such file or directory, open '/app/applet/test-results/.playwright-artifacts-1/294b57cbe64dda913a9ddc9c25432fe5.zip'
+
+  3) [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:128:1 › Tax with Return and Travel Tax stages keep identical dialog width at matched viewports 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4173/?action=landing
+    Call log:
+      - navigating to "http://127.0.0.1:4173/?action=landing", waiting until "load"
+
+
+      137 |   ]) {
+      138 |     await page.setViewportSize(viewport);
+    > 139 |     await page.goto('/?action=landing');
+          |                ^
+      140 |     await openLegacyTaxServiceChoice(page);
+      141 |     const payment = page.getByRole('dialog', {name: 'Pay Tax'});
+      142 |     await enterTaxPayService(payment, 'TAX_WITH_RETURN');
+        at /app/applet/tests/e2e/travel-receipt-modal-parity.spec.ts:139:16
+
+    Error Context: test-results/travel-receipt-modal-parit-fd9f2--width-at-matched-viewports-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/travel-receipt-modal-parit-fd9f2--width-at-matched-viewports-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/travel-receipt-modal-parit-fd9f2--width-at-matched-viewports-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [desktop-1280] › tests/e2e/walkin-challan-document-modal.spec.ts:33:1 › Walk-in Challan uses the one shared header and a single certificate without a document switcher 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4173/?action=landing&lang=en
+    Call log:
+      - navigating to "http://127.0.0.1:4173/?action=landing&lang=en", waiting until "load"
+
+
+      33 | test('Walk-in Challan uses the one shared header and a single certificate without a document switcher', async ({page}) => {
+      34 |   await stubRecordedPayment(page);
+    > 35 |   await page.goto('/?action=landing&lang=en');
+         |              ^
+      36 |   await page.locator('[data-benefit="payments"]').click();
+      37 |   const dialog = page.getByRole('dialog', {name: 'Pay Tax'});
+      38 |   await dialog.getByRole('button', {name: 'Walk-in Payment'}).click();
+        at /app/applet/tests/e2e/walkin-challan-document-modal.spec.ts:35:14
+
+    Error Context: test-results/walkin-challan-document-mo-29c4b-without-a-document-switcher-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/walkin-challan-document-mo-29c4b-without-a-document-switcher-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/walkin-challan-document-mo-29c4b-without-a-document-switcher-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:62:1 › Travel Tax progressive modal preserves passenger data and travel details through Back 
+    [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:98:1 › Travel Tax desktop and mobile calculation retain one total and Taka amount in words 
+    [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:128:1 › Tax with Return and Travel Tax stages keep identical dialog width at matched viewports 
+    [desktop-1280] › tests/e2e/walkin-challan-document-modal.spec.ts:33:1 › Walk-in Challan uses the one shared header and a single certificate without a document switcher 
+  10 passed (1.8m)

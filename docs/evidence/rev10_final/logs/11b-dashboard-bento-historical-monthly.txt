@@ -1,0 +1,30 @@
+
+Running 24 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/dashboard-bento-layout-regression.spec.ts:5:1 › reference dashboard is recipient-first with a responsive hero and accessible follow-ups (8.9s)
+  ✓   2 [desktop-1280] › tests/e2e/dashboard-bento-layout-regression.spec.ts:61:1 › beneficiary charts retain real source isolation, tags, top five and history actions (3.0s)
+  ✓   3 [desktop-1280] › tests/e2e/dashboard-bento-layout-regression.spec.ts:81:1 › public account overview never falls back to fictional totals, even when selected year lacks data (2.7s)
+  ✓   4 [desktop-1280] › tests/e2e/dashboard-bento-layout-regression.spec.ts:102:1 › empty recorded dashboard keeps zero values honest and follow-up tabs usable (7.0s)
+  ✓   5 [desktop-1280] › tests/e2e/dashboard-bento-layout-regression.spec.ts:136:1 › public overview opens the current assessment year and preserves explicit year selection (9.0s)
+  ✓   6 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:4:1 › dashboard year selector changes the original recorded payment view, never inventing tax position (2.4s)
+  ✓   7 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:15:1 › recent activity links to original transaction history without duplicate service panels (2.7s)
+  ✓   8 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:25:1 › service filter is keyboard accessible and updates selected beneficiary totals (2.6s)
+  ✓   9 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:44:1 › year filtering cannot promote example liabilities to official credit (2.4s)
+  ✓  10 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:56:1 › interactive bento cards fit a 320px mobile viewport (2.2s)
+  ✓  11 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:67:1 › Overview summary and charts use the same year/source, and unknown beneficiary tags have recovery (3.2s)
+  ✓  12 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:107:1 › Top five ranked beneficiaries show actual recipients and link to filtered payment history (2.9s)
+  ✓  13 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:131:1 › Top five honors service and relationship filters without inventing beneficiaries (3.2s)
+  ✓  14 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:154:1 › Top five chart stays accessible at 320px with Bengali labels (2.7s)
+  ✓  15 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:171:1 › returning from Top 5 clears the hidden relationship filter and restores the total (2.8s)
+  -  16 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:191:1 › authorized User1 with empty SQL reads never displays hardcoded payments or totals
+  ✓  17 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:294:1 › populated Overview uses full-width balanced KPIs and readable charts across screen widths (9.5s)
+  ✓  18 [desktop-1280] › tests/e2e/taxpayer-dashboard-historical-reference.spec.ts:352:1 › Overview KPIs retain values and actions with proper metric-card hierarchy (6.6s)
+  ✓  19 [desktop-1280] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:5:1 › Overview keeps compact metrics, saved drafts, corrections and interactive bento reports (3.4s)
+  ✓  20 [desktop-1280] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:31:1 › Saved Drafts zero-state offers accessible feedback without losing the existing entry point (2.5s)
+  ✓  21 [desktop-1280] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:45:1 › changing assessment year updates the new chart totals without retaining the previous year (2.4s)
+  -  22 [desktop-1280] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:58:1 › interactive chart cards, summary and corrections stay contained across responsive widths
+  -  23 [desktop-1280] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:80:1 › Bangla chart headings and source tabs remain accessible and interactive
+  ✓  24 [desktop-1280] › tests/e2e/taxpayer-dashboard-monthly-analytics.spec.ts:92:1 › 2025-2026 overview defaults to available example charts, never imaginary recorded allocations (2.8s)
+
+  3 skipped
+  21 passed (1.5m)

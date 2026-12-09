@@ -315,13 +315,16 @@ Office login,অফিস লগইন,Source: src/components/screens/AccountRec
 Tax terms,কর বিষয়ক শব্দ,Source: src/components/screens/AccountRecentActivity.tsx:32; Verified EN/BN pair
 Glossary,শব্দকোষ,Source: src/components/screens/AccountRecentActivity.tsx:32; Verified EN/BN pair
 Tax guidance,কর নির্দেশনা,Source: src/components/screens/AccountRecentActivity.tsx:33; Verified EN/BN pair
-Retry,আবার চেষ্টা,Source: src/components/screens/AccountRecentActivity.tsx:53; Verified EN/BN pair
-My recent activity,আমার সাম্প্রতিক কার্যক্রম,Source: src/components/screens/AccountRecentActivity.tsx:56; Verified EN/BN pair
-Saved page visits and account setting changes for this account. These entries do not confirm a payment.,এই অ্যাকাউন্টের সংরক্ষিত পৃষ্ঠা দেখা ও সেটিংস পরিবর্তন। এটি পেমেন্ট নিশ্চিতকরণ নয়।,Source: src/components/screens/AccountRecentActivity.tsx:57; Verified EN/BN pair
-Loading activity…,কার্যক্রম লোড হচ্ছে…,Source: src/components/screens/AccountRecentActivity.tsx:61; Verified EN/BN pair
-Could not load saved activity.,কার্যক্রম লোড করা যায়নি।,Source: src/components/screens/AccountRecentActivity.tsx:64; Verified EN/BN pair
-No saved activity yet.,এখনো কোনো সংরক্ষিত কার্যক্রম নেই।,Source: src/components/screens/AccountRecentActivity.tsx:68; Verified EN/BN pair
-Recent account activity,সাম্প্রতিক কার্যক্রম,Source: src/components/screens/AccountRecentActivity.tsx:69; Verified EN/BN pair
+Retry,আবার চেষ্টা,Source: src/components/screens/AccountRecentActivity.tsx:80; Verified EN/BN pair
+My recent activity,আমার সাম্প্রতিক কার্যক্রম,Source: src/components/screens/AccountRecentActivity.tsx:83; Verified EN/BN pair
+Saved page visits and account setting changes for this account. These entries do not confirm a payment.,এই অ্যাকাউন্টের সংরক্ষিত পৃষ্ঠা দেখা ও সেটিংস পরিবর্তন। এটি পেমেন্ট নিশ্চিতকরণ নয়।,Source: src/components/screens/AccountRecentActivity.tsx:84; Verified EN/BN pair
+Loading activity…,কার্যক্রম লোড হচ্ছে…,Source: src/components/screens/AccountRecentActivity.tsx:88; Verified EN/BN pair
+Could not load saved activity.,কার্যক্রম লোড করা যায়নি।,Source: src/components/screens/AccountRecentActivity.tsx:91; Verified EN/BN pair
+No saved activity yet.,এখনো কোনো সংরক্ষিত কার্যক্রম নেই।,Source: src/components/screens/AccountRecentActivity.tsx:95; Verified EN/BN pair
+Recent account activity,সাম্প্রতিক কার্যক্রম,Source: src/components/screens/AccountRecentActivity.tsx:96; Verified EN/BN pair
+Could not load older activity.,আগের কার্যক্রম লোড করা যায়নি।,Source: src/components/screens/AccountRecentActivity.tsx:103; Verified EN/BN pair
+Loading…,লোড হচ্ছে…,Source: src/components/screens/AccountRecentActivity.tsx:105; Verified EN/BN pair
+Show older activity,আগের কার্যক্রম দেখুন,Source: src/components/screens/AccountRecentActivity.tsx:106; Verified EN/BN pair
 Submitted for review,পর্যালোচনার জন্য জমা,Source: src/components/screens/AccountReviewHistory.tsx:20; Verified EN/BN pair
 Officer acknowledged,কর্মকর্তা গ্রহণ করেছেন,Source: src/components/screens/AccountReviewHistory.tsx:21; Verified EN/BN pair
 More information requested,অতিরিক্ত তথ্য চাওয়া হয়েছে,Source: src/components/screens/AccountReviewHistory.tsx:22; Verified EN/BN pair
@@ -720,7 +723,6 @@ Annual payment summary,বার্ষিক পেমেন্টের সা�
 Withholding deposit summary,উৎসে কর জমার সারসংক্ষেপ,Source: src/components/screens/CertificatesView.tsx:25; Verified EN/BN pair
 Travel tax payment summary,ভ্রমণ কর পেমেন্টের সারসংক্ষেপ,Source: src/components/screens/CertificatesView.tsx:26; Verified EN/BN pair
 View payment certificate,পেমেন্ট সনদ দেখুন,Source: src/components/screens/CertificatesView.tsx:62; Verified EN/BN pair
-Loading…,লোড হচ্ছে…,Source: src/components/screens/CertificatesView.tsx:103; Verified EN/BN pair
 Unavailable,পাওয়া যাচ্ছে না,Source: src/components/screens/CertificatesView.tsx:104; Verified EN/BN pair
 Payment total,পেমেন্টের মোট,Source: src/components/screens/CertificatesView.tsx:111; Verified EN/BN pair
 Treasury settlement,ট্রেজারি জমা,Source: src/components/screens/CertificatesView.tsx:113; Verified EN/BN pair
@@ -762,97 +764,99 @@ Transaction ID,লেনদেন আইডি,Source: src/components/screens/Ce
 Beneficiary / TIN,উপকারভোগী / টিআইএন,Source: src/components/screens/CertificatesView.tsx:307; Verified EN/BN pair
 Amount (৳),পরিমাণ (৳),Source: src/components/screens/CertificatesView.tsx:310; Verified EN/BN pair
 Document,নথি,Source: src/components/screens/CertificatesView.tsx:311; Verified EN/BN pair
-Circle,কর সার্কেল,Source: src/components/screens/CorrectionInquiries.tsx:273; Verified EN/BN pair
-Payment head,কর খাত,Source: src/components/screens/CorrectionInquiries.tsx:274; Verified EN/BN pair
-Payment attribution,পরিশোধের পরিচিতি,Source: src/components/screens/CorrectionInquiries.tsx:275; Verified EN/BN pair
-"View your account-linked requests, reasons and current review statuses here.","আপনার নিজের অ্যাকাউন্টের আবেদন, কারণ ও পর্যালোচনার অবস্থা এখানে দেখুন।",Source: src/components/screens/CorrectionInquiries.tsx:293; Verified EN/BN pair
-"The received-payment reference and request type are prefilled. Check the details, add your reason and submit. The server will verify account ownership.",প্রাপ্ত পেমেন্টের রেফারেন্স ও অনুরোধের ধরন পূরণ করা হয়েছে। তথ্য যাচাই করে কারণ লিখে জমা দিন। পেমেন্টের মালিকানা সার্ভার যাচাই করবে।,Source: src/components/screens/CorrectionInquiries.tsx:297; Verified EN/BN pair
-Search review inquiries,অনুসন্ধান খুঁজুন,Source: src/components/screens/CorrectionInquiries.tsx:314; Verified EN/BN pair
-"Find reference, reason or status",রেফারেন্স বা কারণ খুঁজুন,Source: src/components/screens/CorrectionInquiries.tsx:317; Verified EN/BN pair
-Inquiries,অনুসন্ধান,Source: src/components/screens/CorrectionInquiries.tsx:323; Verified EN/BN pair
-No review inquiries match this search.,কোনো মিল পাওয়া যায়নি।,Source: src/components/screens/CorrectionInquiries.tsx:324; Verified EN/BN pair
-Correction request details,সংশোধনের অনুরোধের বিস্তারিত,Source: src/components/screens/CorrectionInquiries.tsx:336; Verified EN/BN pair
-New correction request,নতুন সংশোধনের আবেদন করুন,Source: src/components/screens/CorrectionInquiries.tsx:385; Verified EN/BN pair
-Saved locally,স্থানীয়ভাবে সংরক্ষিত,Source: src/components/screens/CorrectionRequests.tsx:173; Verified EN/BN pair
-Select an allocation first,প্রথমে পরিশোধের অংশ নির্বাচন করুন,Source: src/components/screens/CorrectionRequests.tsx:196; Verified EN/BN pair
-Not recorded,তথ্য নেই,Source: src/components/screens/CorrectionRequests.tsx:197; Verified EN/BN pair
-Tax payment,কর পরিশোধ,Source: src/components/screens/CorrectionRequests.tsx:252; Verified EN/BN pair
-Select a payment reference.,একটি পরিশোধের রেফারেন্স নির্বাচন করুন।,Source: src/components/screens/CorrectionRequests.tsx:284; Verified EN/BN pair
-Select the exact payment allocation to correct.,সংশোধনের জন্য নির্দিষ্ট পরিশোধের অংশ নির্বাচন করুন।,Source: src/components/screens/CorrectionRequests.tsx:288; Verified EN/BN pair
-"Choose at least one different year, circle or payment head.","অন্তত একটি ভিন্ন করবর্ষ, সার্কেল বা কর খাত নির্বাচন করুন।",Source: src/components/screens/CorrectionRequests.tsx:295; Verified EN/BN pair
-Proposed circle must be 120 characters or fewer.,প্রস্তাবিত সার্কেল ১২০ অক্ষরের মধ্যে হতে হবে।,Source: src/components/screens/CorrectionRequests.tsx:299; Verified EN/BN pair
-Explain the correction in at least 10 characters.,সংশোধনের কারণ অন্তত ১০ অক্ষরে লিখুন।,Source: src/components/screens/CorrectionRequests.tsx:305; Verified EN/BN pair
-"Reason must be 1,000 characters or fewer.","সংশোধনের কারণ ১,০০০ অক্ষরের মধ্যে লিখুন।",Source: src/components/screens/CorrectionRequests.tsx:310; Verified EN/BN pair
-Reason must be 450 characters or fewer in local mode.,স্থানীয় মোডে সংশোধনের কারণ ৪৫০ অক্ষরের মধ্যে লিখুন।,Source: src/components/screens/CorrectionRequests.tsx:311; Verified EN/BN pair
-Could not confirm the request. Your entries are preserved; retry to safely recover the same request.,আবেদন নিশ্চিত করা যায়নি। আপনার তথ্য রাখা হয়েছে; একই আবেদন পুনরুদ্ধার করতে আবার চেষ্টা করুন।,Source: src/components/screens/CorrectionRequests.tsx:375; Verified EN/BN pair
-"Shorten the reason or proposed circle, then retry the local save.",কারণ বা প্রস্তাবিত সার্কেলের লেখা সংক্ষিপ্ত করে আবার স্থানীয়ভাবে সংরক্ষণ করুন।,Source: src/components/screens/CorrectionRequests.tsx:377; Verified EN/BN pair
-"Unable to save this local draft. Check your session and payment, then try again.",খসড়া সংরক্ষণ করা যায়নি। সেশন ও পরিশোধ যাচাই করে আবার চেষ্টা করুন।,Source: src/components/screens/CorrectionRequests.tsx:378; Verified EN/BN pair
-Submitting…,জমা হচ্ছে…,Source: src/components/screens/CorrectionRequests.tsx:392; Verified EN/BN pair
-Submit correction request,সংশোধনের আবেদন জমা দিন,Source: src/components/screens/CorrectionRequests.tsx:392; Verified EN/BN pair
-Save request locally,স্থানীয়ভাবে খসড়া সংরক্ষণ করুন,Source: src/components/screens/CorrectionRequests.tsx:392; Verified EN/BN pair
-Cancel,বাতিল করুন,Source: src/components/screens/CorrectionRequests.tsx:395; Verified EN/BN pair
-Tax payment challan correction requests,কর পরিশোধের চালান সংশোধনের আবেদন,Source: src/components/screens/CorrectionRequests.tsx:400; Verified EN/BN pair
-"Request a change to the assessment year, tax circle or payment head.","করবর্ষ, সার্কেল বা কর খাত সংশোধনের আবেদন করুন।",Source: src/components/screens/CorrectionRequests.tsx:401; Verified EN/BN pair
-Request payment correction,পরিশোধ সংশোধনের আবেদন,Source: src/components/screens/CorrectionRequests.tsx:404; Verified EN/BN pair
-Request recorded:,আবেদন নথিভুক্ত:,Source: src/components/screens/CorrectionRequests.tsx:409; Verified EN/BN pair
-Request saved locally:,স্থানীয় খসড়া সংরক্ষিত:,Source: src/components/screens/CorrectionRequests.tsx:409; Verified EN/BN pair
-Request recorded. Check the register for Office delivery and review status. No payment amount or ledger changed.,আবেদন নথিভুক্ত। অফিসে প্রেরণ ও পর্যালোচনার অবস্থা তালিকায় দেখুন। পরিশোধের পরিমাণ বা লেজার পরিবর্তিত হয়নি।,Source: src/components/screens/CorrectionRequests.tsx:412; Verified EN/BN pair
-Not submitted to NBR or an official review queue.,এনবিআর বা অফিসের পর্যালোচনায় জমা হয়নি।,Source: src/components/screens/CorrectionRequests.tsx:412; Verified EN/BN pair
-View correction requests,সংশোধনের আবেদন দেখুন,Source: src/components/screens/CorrectionRequests.tsx:414; Verified EN/BN pair
-The selected received payment is no longer available in this demo account. Return to Received payments and reopen it.,এই ডেমো অ্যাকাউন্টে নির্বাচিত প্রাপ্ত পেমেন্টটি আর পাওয়া যাচ্ছে না। প্রাপ্ত পেমেন্টে ফিরে গিয়ে আবার খুলুন।,Source: src/components/screens/CorrectionRequests.tsx:425; Verified EN/BN pair
-Payment records could not be loaded.,পেমেন্ট রেকর্ড লোড করা যায়নি।,Source: src/components/screens/CorrectionRequests.tsx:427; Verified EN/BN pair
-The selected payment reference is unavailable for correction in this account.,নির্বাচিত পরিশোধের রেফারেন্সটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।,Source: src/components/screens/CorrectionRequests.tsx:428; Verified EN/BN pair
-Payment details,পরিশোধের বিবরণ,Source: src/components/screens/CorrectionRequests.tsx:431; Verified EN/BN pair
-Payment reference *,পরিশোধের রেফারেন্স *,Source: src/components/screens/CorrectionRequests.tsx:435; Verified EN/BN pair
-Filter payment references,পরিশোধের রেফারেন্স খুঁজুন,Source: src/components/screens/CorrectionRequests.tsx:444; Verified EN/BN pair
-"Filter by reference, service or year","রেফারেন্স, সেবা বা করবর্ষ দিয়ে খুঁজুন",Source: src/components/screens/CorrectionRequests.tsx:445; Verified EN/BN pair
-Select a payment,পেমেন্ট নির্বাচন করুন,Source: src/components/screens/CorrectionRequests.tsx:466; Verified EN/BN pair
-Taxpayer e-TIN,করদাতার ই-টিআইএন,Source: src/components/screens/CorrectionRequests.tsx:479; Verified EN/BN pair
-Payment allocation *,পরিশোধের অংশ *,Source: src/components/screens/CorrectionRequests.tsx:495; Verified EN/BN pair
-Select a payment allocation,পরিশোধের অংশ নির্বাচন করুন,Source: src/components/screens/CorrectionRequests.tsx:511; Verified EN/BN pair
-Payment allocation,পরিশোধের অংশ,Source: src/components/screens/CorrectionRequests.tsx:523; Verified EN/BN pair
-Not recorded — historical reference review only,তথ্য নেই — শুধু পুরনো রেফারেন্স পর্যালোচনা,Source: src/components/screens/CorrectionRequests.tsx:543; Verified EN/BN pair
-Not recorded — parent payment review only,তথ্য নেই — শুধু মূল পরিশোধ পর্যালোচনা,Source: src/components/screens/CorrectionRequests.tsx:544; Verified EN/BN pair
-Requested changes,প্রস্তাবিত সংশোধন,Source: src/components/screens/CorrectionRequests.tsx:553; Verified EN/BN pair
-Change at least one value. Leave the other fields unchanged.,অন্তত একটি তথ্য সংশোধন করুন। অন্য তথ্য অপরিবর্তিত রাখুন।,Source: src/components/screens/CorrectionRequests.tsx:555; Verified EN/BN pair
-Current assessment year,বর্তমান করবর্ষ,Source: src/components/screens/CorrectionRequests.tsx:560; Verified EN/BN pair
-Proposed assessment year,প্রস্তাবিত করবর্ষ,Source: src/components/screens/CorrectionRequests.tsx:573; Verified EN/BN pair
-No change,পরিবর্তন নেই,Source: src/components/screens/CorrectionRequests.tsx:588; Verified EN/BN pair
-Current circle,বর্তমান সার্কেল,Source: src/components/screens/CorrectionRequests.tsx:597; Verified EN/BN pair
-Proposed circle,প্রস্তাবিত সার্কেল,Source: src/components/screens/CorrectionRequests.tsx:610; Verified EN/BN pair
-Current payment head,বর্তমান কর খাত,Source: src/components/screens/CorrectionRequests.tsx:631; Verified EN/BN pair
-Proposed payment head,প্রস্তাবিত কর খাত,Source: src/components/screens/CorrectionRequests.tsx:647; Verified EN/BN pair
-Sample catalogue options (unverified in local mode).,নমুনা কর খাতের তালিকা (স্থানীয় মোডে যাচাই হয়নি)।,Source: src/components/screens/CorrectionRequests.tsx:666; Verified EN/BN pair
-Reason and supporting evidence,কারণ ও সমর্থনকারী প্রমাণ,Source: src/components/screens/CorrectionRequests.tsx:673; Verified EN/BN pair
-Reason for correction *,সংশোধনের কারণ *,Source: src/components/screens/CorrectionRequests.tsx:677; Verified EN/BN pair
-Explain the error and provide any supporting evidence.,ভুলের কারণ ও সমর্থনকারী প্রমাণের বিবরণ লিখুন।,Source: src/components/screens/CorrectionRequests.tsx:691; Verified EN/BN pair
-"10–1,000 characters.","১০–১,০০০ অক্ষর।",Source: src/components/screens/CorrectionRequests.tsx:703; Verified EN/BN pair
-10–450 characters in local mode.,স্থানীয় মোডে ১০–৪৫০ অক্ষর।,Source: src/components/screens/CorrectionRequests.tsx:704; Verified EN/BN pair
-"Historical simulated reference: no verified receipt, circle or payment-head code is available. Office can review the request; no payment or tax credit is changed.","পুরনো সিমুলেটেড রেফারেন্স: যাচাইকৃত চালান, সার্কেল বা কর খাতের কোড নেই। অফিস আবেদন পর্যালোচনা করতে পারবে; কোনো পেমেন্ট বা কর ক্রেডিট পরিবর্তিত হবে না।",Source: src/components/screens/CorrectionRequests.tsx:710; Verified EN/BN pair
-This payment is simulated. Submitting a correction request does not change the original payment.,এটি একটি সিমুলেটেড পরিশোধ। সংশোধনের আবেদন জমা দিলে মূল পরিশোধ পরিবর্তিত হবে না।,Source: src/components/screens/CorrectionRequests.tsx:712; Verified EN/BN pair
-Saved locally in this browser only. This does not submit a correction request to the Office.,শুধু এই ব্রাউজারে স্থানীয়ভাবে সংরক্ষিত হবে। এটি অফিসে জমা হবে না।,Source: src/components/screens/CorrectionRequests.tsx:713; Verified EN/BN pair
-No payment records are available for correction.,সংশোধনের জন্য কোনো পেমেন্ট রেকর্ড নেই।,Source: src/components/screens/CorrectionRequests.tsx:715; Verified EN/BN pair
-Saved correction requests,সংরক্ষিত সংশোধনের অনুরোধ,Source: src/components/screens/CorrectionRequests.tsx:720; Verified EN/BN pair
-Requests,অনুরোধ,Source: src/components/screens/CorrectionRequests.tsx:727; Verified EN/BN pair
-Search correction requests,সংশোধনের অনুরোধ খুঁজুন,Source: src/components/screens/CorrectionRequests.tsx:731; Verified EN/BN pair
-"Search reference, reason or status","রেফারেন্স, কারণ বা অবস্থা খুঁজুন",Source: src/components/screens/CorrectionRequests.tsx:733; Verified EN/BN pair
-Refresh,রিফ্রেশ,Source: src/components/screens/CorrectionRequests.tsx:741; Verified EN/BN pair
-Loading correction requests…,আবেদন লোড হচ্ছে…,Source: src/components/screens/CorrectionRequests.tsx:747; Verified EN/BN pair
-Correction history unavailable.,আবেদনের ইতিহাস পাওয়া যাচ্ছে না।,Source: src/components/screens/CorrectionRequests.tsx:747; Verified EN/BN pair
-No requests match your filters.,নির্বাচিত ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি।,Source: src/components/screens/CorrectionRequests.tsx:748; Verified EN/BN pair
-No correction requests saved yet.,এখনো কোনো সংশোধনের অনুরোধ সংরক্ষিত হয়নি।,Source: src/components/screens/CorrectionRequests.tsx:749; Verified EN/BN pair
-Correction request history,সংশোধনের অনুরোধের ইতিহাস,Source: src/components/screens/CorrectionRequests.tsx:751; Verified EN/BN pair
-Correction request,সংশোধনের আবেদন,Source: src/components/screens/CorrectionRequests.tsx:754; Verified EN/BN pair
-requests,অনুরোধ,Source: src/components/screens/CorrectionRequests.tsx:762; Verified EN/BN pair
-Case / challan,বিষয় / চালান,Source: src/components/screens/CorrectionRequests.tsx:765; Verified EN/BN pair
-Recorded status,নথিভুক্ত অবস্থা,Source: src/components/screens/CorrectionRequests.tsx:766; Verified EN/BN pair
-Circle,সার্কেল,Source: src/components/screens/CorrectionRequests.tsx:768; Verified EN/BN pair
-Reason,কারণ,Source: src/components/screens/CorrectionRequests.tsx:770; Verified EN/BN pair
-Requested outcome,প্রত্যাশিত ফলাফল,Source: src/components/screens/CorrectionRequests.tsx:771; Verified EN/BN pair
-Evidence note,প্রমাণের বিবরণ,Source: src/components/screens/CorrectionRequests.tsx:772; Verified EN/BN pair
-Review note,পর্যালোচনার মন্তব্য,Source: src/components/screens/CorrectionRequests.tsx:773; Verified EN/BN pair
-Approved correction details,অনুমোদিত সংশোধনের বিবরণ,Source: src/components/screens/CorrectionRequests.tsx:776; Verified EN/BN pair
-Initiated by Office,অফিস থেকে শুরু হয়েছে,Source: src/components/screens/CorrectionRequests.tsx:785; Verified EN/BN pair
+Payment details,পরিশোধের বিবরণ,Source: src/components/screens/CorrectionInquiries.tsx:247; Verified EN/BN pair
+Requested changes,প্রস্তাবিত সংশোধন,Source: src/components/screens/CorrectionInquiries.tsx:263; Verified EN/BN pair
+Circle,কর সার্কেল,Source: src/components/screens/CorrectionInquiries.tsx:268; Verified EN/BN pair
+Payment head,কর খাত,Source: src/components/screens/CorrectionInquiries.tsx:269; Verified EN/BN pair
+Payment attribution,পরিশোধের পরিচিতি,Source: src/components/screens/CorrectionInquiries.tsx:270; Verified EN/BN pair
+Reason and supporting evidence,কারণ ও সমর্থনকারী প্রমাণ,Source: src/components/screens/CorrectionInquiries.tsx:283; Verified EN/BN pair
+"View your account-linked requests, reasons and current review statuses here.","আপনার নিজের অ্যাকাউন্টের আবেদন, কারণ ও পর্যালোচনার অবস্থা এখানে দেখুন।",Source: src/components/screens/CorrectionInquiries.tsx:309; Verified EN/BN pair
+"The received-payment reference and request type are prefilled. Check the details, add your reason and submit. The server will verify account ownership.",প্রাপ্ত পেমেন্টের রেফারেন্স ও অনুরোধের ধরন পূরণ করা হয়েছে। তথ্য যাচাই করে কারণ লিখে জমা দিন। পেমেন্টের মালিকানা সার্ভার যাচাই করবে।,Source: src/components/screens/CorrectionInquiries.tsx:313; Verified EN/BN pair
+Search review inquiries,অনুসন্ধান খুঁজুন,Source: src/components/screens/CorrectionInquiries.tsx:330; Verified EN/BN pair
+"Find reference, reason or status",রেফারেন্স বা কারণ খুঁজুন,Source: src/components/screens/CorrectionInquiries.tsx:333; Verified EN/BN pair
+Inquiries,অনুসন্ধান,Source: src/components/screens/CorrectionInquiries.tsx:339; Verified EN/BN pair
+No review inquiries match this search.,কোনো মিল পাওয়া যায়নি।,Source: src/components/screens/CorrectionInquiries.tsx:340; Verified EN/BN pair
+Correction request details,সংশোধনের অনুরোধের বিস্তারিত,Source: src/components/screens/CorrectionInquiries.tsx:352; Verified EN/BN pair
+New correction request,নতুন সংশোধনের আবেদন করুন,Source: src/components/screens/CorrectionInquiries.tsx:401; Verified EN/BN pair
+Saved locally,স্থানীয়ভাবে সংরক্ষিত,Source: src/components/screens/CorrectionRequests.tsx:180; Verified EN/BN pair
+Select an allocation first,প্রথমে পরিশোধের অংশ নির্বাচন করুন,Source: src/components/screens/CorrectionRequests.tsx:218; Verified EN/BN pair
+Not recorded,তথ্য নেই,Source: src/components/screens/CorrectionRequests.tsx:219; Verified EN/BN pair
+Tax payment,কর পরিশোধ,Source: src/components/screens/CorrectionRequests.tsx:263; Verified EN/BN pair
+Select a payment reference.,একটি পরিশোধের রেফারেন্স নির্বাচন করুন।,Source: src/components/screens/CorrectionRequests.tsx:295; Verified EN/BN pair
+Select the exact payment allocation to correct.,সংশোধনের জন্য নির্দিষ্ট পরিশোধের অংশ নির্বাচন করুন।,Source: src/components/screens/CorrectionRequests.tsx:299; Verified EN/BN pair
+"Choose at least one different year, circle or payment head.","অন্তত একটি ভিন্ন করবর্ষ, সার্কেল বা কর খাত নির্বাচন করুন।",Source: src/components/screens/CorrectionRequests.tsx:306; Verified EN/BN pair
+Proposed circle must be 120 characters or fewer.,প্রস্তাবিত সার্কেল ১২০ অক্ষরের মধ্যে হতে হবে।,Source: src/components/screens/CorrectionRequests.tsx:310; Verified EN/BN pair
+Explain the correction in at least 10 characters.,সংশোধনের কারণ অন্তত ১০ অক্ষরে লিখুন।,Source: src/components/screens/CorrectionRequests.tsx:316; Verified EN/BN pair
+"Reason must be 1,000 characters or fewer.","সংশোধনের কারণ ১,০০০ অক্ষরের মধ্যে লিখুন।",Source: src/components/screens/CorrectionRequests.tsx:321; Verified EN/BN pair
+Reason must be 450 characters or fewer in local mode.,স্থানীয় মোডে সংশোধনের কারণ ৪৫০ অক্ষরের মধ্যে লিখুন।,Source: src/components/screens/CorrectionRequests.tsx:322; Verified EN/BN pair
+The selected payment record has no recorded taxpayer e-TIN for attribution.,নির্বাচিত পরিশোধ রেকর্ডে করদাতার কোনো ই-টিআইএন নথিভুক্ত নেই।,Source: src/components/screens/CorrectionRequests.tsx:367; Verified EN/BN pair
+Could not confirm the request. Your entries are preserved; retry to safely recover the same request.,আবেদন নিশ্চিত করা যায়নি। আপনার তথ্য রাখা হয়েছে; একই আবেদন পুনরুদ্ধার করতে আবার চেষ্টা করুন।,Source: src/components/screens/CorrectionRequests.tsx:391; Verified EN/BN pair
+"Shorten the reason or proposed circle, then retry the local save.",কারণ বা প্রস্তাবিত সার্কেলের লেখা সংক্ষিপ্ত করে আবার স্থানীয়ভাবে সংরক্ষণ করুন।,Source: src/components/screens/CorrectionRequests.tsx:393; Verified EN/BN pair
+"Unable to save this local draft. Check your session and payment, then try again.",খসড়া সংরক্ষণ করা যায়নি। সেশন ও পরিশোধ যাচাই করে আবার চেষ্টা করুন।,Source: src/components/screens/CorrectionRequests.tsx:394; Verified EN/BN pair
+Submitting…,জমা হচ্ছে…,Source: src/components/screens/CorrectionRequests.tsx:409; Verified EN/BN pair
+Submit correction request,সংশোধনের আবেদন জমা দিন,Source: src/components/screens/CorrectionRequests.tsx:409; Verified EN/BN pair
+Save request locally,স্থানীয়ভাবে খসড়া সংরক্ষণ করুন,Source: src/components/screens/CorrectionRequests.tsx:409; Verified EN/BN pair
+Cancel,বাতিল করুন,Source: src/components/screens/CorrectionRequests.tsx:412; Verified EN/BN pair
+Tax payment challan correction requests,কর পরিশোধের চালান সংশোধনের আবেদন,Source: src/components/screens/CorrectionRequests.tsx:417; Verified EN/BN pair
+"Request a change to the assessment year, tax circle or payment head.","করবর্ষ, সার্কেল বা কর খাত সংশোধনের আবেদন করুন।",Source: src/components/screens/CorrectionRequests.tsx:418; Verified EN/BN pair
+Request payment correction,পরিশোধ সংশোধনের আবেদন,Source: src/components/screens/CorrectionRequests.tsx:421; Verified EN/BN pair
+Request recorded:,আবেদন নথিভুক্ত:,Source: src/components/screens/CorrectionRequests.tsx:426; Verified EN/BN pair
+Request saved locally:,স্থানীয় খসড়া সংরক্ষিত:,Source: src/components/screens/CorrectionRequests.tsx:426; Verified EN/BN pair
+Request recorded. Check the register for Office delivery and review status. No payment amount or ledger changed.,আবেদন নথিভুক্ত। অফিসে প্রেরণ ও পর্যালোচনার অবস্থা তালিকায় দেখুন। পরিশোধের পরিমাণ বা লেজার পরিবর্তিত হয়নি।,Source: src/components/screens/CorrectionRequests.tsx:429; Verified EN/BN pair
+Not submitted to NBR or an official review queue.,এনবিআর বা অফিসের পর্যালোচনায় জমা হয়নি।,Source: src/components/screens/CorrectionRequests.tsx:429; Verified EN/BN pair
+View correction requests,সংশোধনের আবেদন দেখুন,Source: src/components/screens/CorrectionRequests.tsx:431; Verified EN/BN pair
+The selected received payment is no longer available in this demo account. Return to Received payments and reopen it.,এই ডেমো অ্যাকাউন্টে নির্বাচিত প্রাপ্ত পেমেন্টটি আর পাওয়া যাচ্ছে না। প্রাপ্ত পেমেন্টে ফিরে গিয়ে আবার খুলুন।,Source: src/components/screens/CorrectionRequests.tsx:442; Verified EN/BN pair
+Payment records could not be loaded.,পেমেন্ট রেকর্ড লোড করা যায়নি।,Source: src/components/screens/CorrectionRequests.tsx:444; Verified EN/BN pair
+The selected payment reference is unavailable for correction in this account.,নির্বাচিত পরিশোধের রেফারেন্সটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।,Source: src/components/screens/CorrectionRequests.tsx:445; Verified EN/BN pair
+The selected payment allocation is unavailable for correction in this account.,নির্বাচিত পরিশোধের অংশটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।,Source: src/components/screens/CorrectionRequests.tsx:446; Verified EN/BN pair
+Payment reference *,পরিশোধের রেফারেন্স *,Source: src/components/screens/CorrectionRequests.tsx:453; Verified EN/BN pair
+Filter payment references,পরিশোধের রেফারেন্স খুঁজুন,Source: src/components/screens/CorrectionRequests.tsx:462; Verified EN/BN pair
+"Filter by reference, service or year","রেফারেন্স, সেবা বা করবর্ষ দিয়ে খুঁজুন",Source: src/components/screens/CorrectionRequests.tsx:463; Verified EN/BN pair
+Select a payment,পেমেন্ট নির্বাচন করুন,Source: src/components/screens/CorrectionRequests.tsx:484; Verified EN/BN pair
+Taxpayer e-TIN,করদাতার ই-টিআইএন,Source: src/components/screens/CorrectionRequests.tsx:497; Verified EN/BN pair
+Payment allocation *,পরিশোধের অংশ *,Source: src/components/screens/CorrectionRequests.tsx:513; Verified EN/BN pair
+Select a payment allocation,পরিশোধের অংশ নির্বাচন করুন,Source: src/components/screens/CorrectionRequests.tsx:529; Verified EN/BN pair
+Payment allocation,পরিশোধের অংশ,Source: src/components/screens/CorrectionRequests.tsx:541; Verified EN/BN pair
+Not recorded — historical reference review only,তথ্য নেই — শুধু পুরনো রেফারেন্স পর্যালোচনা,Source: src/components/screens/CorrectionRequests.tsx:561; Verified EN/BN pair
+Not recorded — parent payment review only,তথ্য নেই — শুধু মূল পরিশোধ পর্যালোচনা,Source: src/components/screens/CorrectionRequests.tsx:562; Verified EN/BN pair
+Change at least one value. Leave the other fields unchanged.,অন্তত একটি তথ্য সংশোধন করুন। অন্য তথ্য অপরিবর্তিত রাখুন।,Source: src/components/screens/CorrectionRequests.tsx:573; Verified EN/BN pair
+Current assessment year,বর্তমান করবর্ষ,Source: src/components/screens/CorrectionRequests.tsx:578; Verified EN/BN pair
+Proposed assessment year,প্রস্তাবিত করবর্ষ,Source: src/components/screens/CorrectionRequests.tsx:591; Verified EN/BN pair
+No change,পরিবর্তন নেই,Source: src/components/screens/CorrectionRequests.tsx:606; Verified EN/BN pair
+Current circle,বর্তমান সার্কেল,Source: src/components/screens/CorrectionRequests.tsx:615; Verified EN/BN pair
+Proposed circle,প্রস্তাবিত সার্কেল,Source: src/components/screens/CorrectionRequests.tsx:628; Verified EN/BN pair
+Current payment head,বর্তমান কর খাত,Source: src/components/screens/CorrectionRequests.tsx:649; Verified EN/BN pair
+Proposed payment head,প্রস্তাবিত কর খাত,Source: src/components/screens/CorrectionRequests.tsx:665; Verified EN/BN pair
+Sample catalogue options (unverified in local mode).,নমুনা কর খাতের তালিকা (স্থানীয় মোডে যাচাই হয়নি)।,Source: src/components/screens/CorrectionRequests.tsx:684; Verified EN/BN pair
+Reason for correction *,সংশোধনের কারণ *,Source: src/components/screens/CorrectionRequests.tsx:695; Verified EN/BN pair
+Explain the error and provide any supporting evidence.,ভুলের কারণ ও সমর্থনকারী প্রমাণের বিবরণ লিখুন।,Source: src/components/screens/CorrectionRequests.tsx:709; Verified EN/BN pair
+"10–1,000 characters.","১০–১,০০০ অক্ষর।",Source: src/components/screens/CorrectionRequests.tsx:721; Verified EN/BN pair
+10–450 characters in local mode.,স্থানীয় মোডে ১০–৪৫০ অক্ষর।,Source: src/components/screens/CorrectionRequests.tsx:722; Verified EN/BN pair
+"Historical simulated reference: no verified receipt, circle or payment-head code is available. Office can review the request; no payment or tax credit is changed.","পুরনো সিমুলেটেড রেফারেন্স: যাচাইকৃত চালান, সার্কেল বা কর খাতের কোড নেই। অফিস আবেদন পর্যালোচনা করতে পারবে; কোনো পেমেন্ট বা কর ক্রেডিট পরিবর্তিত হবে না।",Source: src/components/screens/CorrectionRequests.tsx:728; Verified EN/BN pair
+This payment is simulated. Submitting a correction request does not change the original payment.,এটি একটি সিমুলেটেড পরিশোধ। সংশোধনের আবেদন জমা দিলে মূল পরিশোধ পরিবর্তিত হবে না।,Source: src/components/screens/CorrectionRequests.tsx:730; Verified EN/BN pair
+Saved locally in this browser only. This does not submit a correction request to the Office.,শুধু এই ব্রাউজারে স্থানীয়ভাবে সংরক্ষিত হবে। এটি অফিসে জমা হবে না।,Source: src/components/screens/CorrectionRequests.tsx:731; Verified EN/BN pair
+No payment records are available for correction.,সংশোধনের জন্য কোনো পেমেন্ট রেকর্ড নেই।,Source: src/components/screens/CorrectionRequests.tsx:733; Verified EN/BN pair
+Saved correction requests,সংরক্ষিত সংশোধনের অনুরোধ,Source: src/components/screens/CorrectionRequests.tsx:738; Verified EN/BN pair
+Requests,অনুরোধ,Source: src/components/screens/CorrectionRequests.tsx:745; Verified EN/BN pair
+Search correction requests,সংশোধনের অনুরোধ খুঁজুন,Source: src/components/screens/CorrectionRequests.tsx:749; Verified EN/BN pair
+"Search reference, reason or status","রেফারেন্স, কারণ বা অবস্থা খুঁজুন",Source: src/components/screens/CorrectionRequests.tsx:751; Verified EN/BN pair
+Refresh,রিফ্রেশ,Source: src/components/screens/CorrectionRequests.tsx:759; Verified EN/BN pair
+Loading correction requests…,আবেদন লোড হচ্ছে…,Source: src/components/screens/CorrectionRequests.tsx:765; Verified EN/BN pair
+Correction history unavailable.,আবেদনের ইতিহাস পাওয়া যাচ্ছে না।,Source: src/components/screens/CorrectionRequests.tsx:765; Verified EN/BN pair
+No requests match your filters.,নির্বাচিত ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি।,Source: src/components/screens/CorrectionRequests.tsx:766; Verified EN/BN pair
+No correction requests saved yet.,এখনো কোনো সংশোধনের অনুরোধ সংরক্ষিত হয়নি।,Source: src/components/screens/CorrectionRequests.tsx:767; Verified EN/BN pair
+Correction request history,সংশোধনের অনুরোধের ইতিহাস,Source: src/components/screens/CorrectionRequests.tsx:769; Verified EN/BN pair
+Correction request,সংশোধনের আবেদন,Source: src/components/screens/CorrectionRequests.tsx:772; Verified EN/BN pair
+requests,অনুরোধ,Source: src/components/screens/CorrectionRequests.tsx:780; Verified EN/BN pair
+Case / challan,বিষয় / চালান,Source: src/components/screens/CorrectionRequests.tsx:783; Verified EN/BN pair
+Recorded status,নথিভুক্ত অবস্থা,Source: src/components/screens/CorrectionRequests.tsx:784; Verified EN/BN pair
+Circle,সার্কেল,Source: src/components/screens/CorrectionRequests.tsx:786; Verified EN/BN pair
+Reason,কারণ,Source: src/components/screens/CorrectionRequests.tsx:788; Verified EN/BN pair
+Requested outcome,প্রত্যাশিত ফলাফল,Source: src/components/screens/CorrectionRequests.tsx:789; Verified EN/BN pair
+Evidence note,প্রমাণের বিবরণ,Source: src/components/screens/CorrectionRequests.tsx:790; Verified EN/BN pair
+Review note,পর্যালোচনার মন্তব্য,Source: src/components/screens/CorrectionRequests.tsx:791; Verified EN/BN pair
+Approved correction details,অনুমোদিত সংশোধনের বিবরণ,Source: src/components/screens/CorrectionRequests.tsx:794; Verified EN/BN pair
+Initiated by Office,অফিস থেকে শুরু হয়েছে,Source: src/components/screens/CorrectionRequests.tsx:803; Verified EN/BN pair
 Saved payment drafts,সংরক্ষিত পেমেন্ট খসড়া,Source: src/components/screens/DashboardPaymentDrafts.tsx:101; Verified EN/BN pair
 Loading saved payment drafts…,সংরক্ষিত পেমেন্ট খসড়া লোড হচ্ছে…,Source: src/components/screens/DashboardPaymentDrafts.tsx:109; Verified EN/BN pair
 Login to view this account’s saved drafts.,এই অ্যাকাউন্টের সংরক্ষিত খসড়া দেখতে লগইন করুন।,Source: src/components/screens/DashboardPaymentDrafts.tsx:110; Verified EN/BN pair
@@ -1777,31 +1781,44 @@ Saved report reference — Office acknowledgement pending,সংরক্ষি�
 Submitted locally,স্থানীয়ভাবে জমা হয়েছে,Source: src/components/screens/PreviewReceivedPaymentReport.tsx:74; Verified EN/BN pair
 Unable to refresh status. Showing last confirmed details; retrying automatically.,অবস্থা হালনাগাদ করা যায়নি। সর্বশেষ নিশ্চিত তথ্য দেখানো হচ্ছে; স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে।,Source: src/components/screens/PreviewReceivedPaymentReport.tsx:74; Verified EN/BN pair
 Report could not be confirmed. Retry without creating another report.,রিপোর্ট নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।,Source: src/components/screens/PreviewReceivedPaymentReport.tsx:74; Verified EN/BN pair
-"Choose the payment you need, see what happens next, and keep the payment reference handy when you need it.","যে কর পরিশোধ করতে চান, সেই সেবাটি বেছে নিন। ধাপে ধাপে এগিয়ে পেমেন্টের তথ্য সংরক্ষণ করুন।",Source: src/components/screens/PublicHeroCarousel.tsx:17; Verified EN/BN pair
-Filing an income tax return and still have tax to pay? Make that payment here and keep its reference with your return.,রিটার্ন জমা দেওয়ার সময় কর পরিশোধ বাকি আছে? এখান থেকে সেই কর দিন এবং পেমেন্টের তথ্য রিটার্নের সঙ্গে রাখুন।,Source: src/components/screens/PublicHeroCarousel.tsx:32; Verified EN/BN pair
-"Making an advance income tax payment? Select the assessment year, enter the amount and review the details before paying.",অগ্রিম আয়কর দিতে চান? করবর্ষ ও টাকার পরিমাণ নির্বাচন করে পরিশোধের আগে তথ্য মিলিয়ে নিন।,Source: src/components/screens/PublicHeroCarousel.tsx:47; Verified EN/BN pair
-"Deducted tax from a salary or supplier bill, or collected tax on a transaction? Deposit that tax under the applicable payment category.","বেতন বা সরবরাহকারীর বিল থেকে কর কেটেছেন, কিংবা কোনো লেনদেনে কর আদায় করেছেন? প্রযোজ্য খাতে সেই কর জমা দিন।",Source: src/components/screens/PublicHeroCarousel.tsx:62; Verified EN/BN pair
-Travelling abroad? Choose the journey details and enter passenger information to check and pay the applicable travel tax.,বিদেশ ভ্রমণ করছেন? ভ্রমণ ও যাত্রীর তথ্য দিয়ে প্রযোজ্য ভ্রমণ কর যাচাই করে পরিশোধ করুন।,Source: src/components/screens/PublicHeroCarousel.tsx:77; Verified EN/BN pair
-Pay and Manage Your Taxes Digitally,ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন,Source: src/components/screens/PublicHeroCarousel.tsx:395; Verified EN/BN pair
-Banner navigation,ব্যানার পরিবর্তন করুন,Source: src/components/screens/PublicHeroCarousel.tsx:401; Verified EN/BN pair
-Previous slide,আগের স্লাইড,Source: src/components/screens/PublicHeroCarousel.tsx:403; Verified EN/BN pair
-Next slide,পরের স্লাইড,Source: src/components/screens/PublicHeroCarousel.tsx:411; Verified EN/BN pair
-Tax payment service banners,কর পরিশোধের সেবা ব্যানার,Source: src/components/screens/PublicHeroCarousel.tsx:425; Verified EN/BN pair
-Swipe or use the arrow keys to change banner images and colors.,ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন।,Source: src/components/screens/PublicHeroCarousel.tsx:426; Verified EN/BN pair
-Banner information is temporarily unavailable. Payment services are still accessible.,ব্যানারের তথ্য পাওয়া যাচ্ছে না। কর পরিশোধ সেবা চালু আছে।,Source: src/components/screens/PublicHeroCarousel.tsx:456; Verified EN/BN pair
-Retry banner loading,আবার চেষ্টা করুন,Source: src/components/screens/PublicHeroCarousel.tsx:465; Verified EN/BN pair
+"Choose the payment you need, see what happens next, and keep the payment reference handy when you need it.","যে কর পরিশোধ করতে চান, সেই সেবাটি বেছে নিন। ধাপে ধাপে এগিয়ে পেমেন্টের তথ্য সংরক্ষণ করুন।",Source: src/components/screens/PublicHeroCarousel.tsx:19; Verified EN/BN pair
+Filing an income tax return and still have tax to pay? Make that payment here and keep its reference with your return.,রিটার্ন জমা দেওয়ার সময় কর পরিশোধ বাকি আছে? এখান থেকে সেই কর দিন এবং পেমেন্টের তথ্য রিটার্নের সঙ্গে রাখুন।,Source: src/components/screens/PublicHeroCarousel.tsx:34; Verified EN/BN pair
+"Making an advance income tax payment? Select the assessment year, enter the amount and review the details before paying.",অগ্রিম আয়কর দিতে চান? করবর্ষ ও টাকার পরিমাণ নির্বাচন করে পরিশোধের আগে তথ্য মিলিয়ে নিন।,Source: src/components/screens/PublicHeroCarousel.tsx:49; Verified EN/BN pair
+"Deducted tax from a salary or supplier bill, or collected tax on a transaction? Deposit that tax under the applicable payment category.","বেতন বা সরবরাহকারীর বিল থেকে কর কেটেছেন, কিংবা কোনো লেনদেনে কর আদায় করেছেন? প্রযোজ্য খাতে সেই কর জমা দিন।",Source: src/components/screens/PublicHeroCarousel.tsx:64; Verified EN/BN pair
+Travelling abroad? Choose the journey details and enter passenger information to check and pay the applicable travel tax.,বিদেশ ভ্রমণ করছেন? ভ্রমণ ও যাত্রীর তথ্য দিয়ে প্রযোজ্য ভ্রমণ কর যাচাই করে পরিশোধ করুন।,Source: src/components/screens/PublicHeroCarousel.tsx:79; Verified EN/BN pair
+Pay and Manage Your Taxes Digitally,ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন,Source: src/components/screens/PublicHeroCarousel.tsx:384; Verified EN/BN pair
+Banner navigation,ব্যানার পরিবর্তন করুন,Source: src/components/screens/PublicHeroCarousel.tsx:390; Verified EN/BN pair
+Previous slide,আগের স্লাইড,Source: src/components/screens/PublicHeroCarousel.tsx:392; Verified EN/BN pair
+Next slide,পরের স্লাইড,Source: src/components/screens/PublicHeroCarousel.tsx:400; Verified EN/BN pair
+Tax payment service banners,কর পরিশোধের সেবা ব্যানার,Source: src/components/screens/PublicHeroCarousel.tsx:414; Verified EN/BN pair
+Swipe or use the arrow keys to change banner images and colors.,ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন।,Source: src/components/screens/PublicHeroCarousel.tsx:415; Verified EN/BN pair
+Banner information is temporarily unavailable. Payment services are still accessible.,ব্যানারের তথ্য পাওয়া যাচ্ছে না। কর পরিশোধ সেবা চালু আছে।,Source: src/components/screens/PublicHeroCarousel.tsx:445; Verified EN/BN pair
+Retry banner loading,আবার চেষ্টা করুন,Source: src/components/screens/PublicHeroCarousel.tsx:454; Verified EN/BN pair
 Loading service…,সেবা লোড হচ্ছে…,Source: src/components/screens/PublicLanding.tsx:26; Verified EN/BN pair
-Payment issue,পেমেন্টের সমস্যা,Source: src/components/screens/PublicReport.tsx:11; Verified EN/BN pair
-Receipt or reference,রেফারেন্স বা রসিদ,Source: src/components/screens/PublicReport.tsx:12; Verified EN/BN pair
-Security concern,নিরাপত্তা সমস্যা,Source: src/components/screens/PublicReport.tsx:13; Verified EN/BN pair
-Report a problem,সমস্যা জানান,Source: src/components/screens/PublicReport.tsx:18; Verified EN/BN pair
-"Describe an issue with a payment, receipt or account security.","পেমেন্ট, রসিদ বা নিরাপত্তা সংক্রান্ত সমস্যার বিবরণ দিন।",Source: src/components/screens/PublicReport.tsx:19; Verified EN/BN pair
-Review your details,আপনার বিবরণ যাচাই করুন,Source: src/components/screens/PublicReport.tsx:23; Verified EN/BN pair
-Issue type,সমস্যার ধরন,Source: src/components/screens/PublicReport.tsx:25; Verified EN/BN pair
-Short description,সংক্ষিপ্ত বিবরণ,Source: src/components/screens/PublicReport.tsx:26; Verified EN/BN pair
-Edit details,বিবরণ সম্পাদনা করুন,Source: src/components/screens/PublicReport.tsx:29; Verified EN/BN pair
-Describe what happened,সমস্যাটি সংক্ষেপে লিখুন,Source: src/components/screens/PublicReport.tsx:38; Verified EN/BN pair
-Review details,বিবরণ যাচাই করুন,Source: src/components/screens/PublicReport.tsx:40; Verified EN/BN pair
+Payment issue,পেমেন্টের সমস্যা,Source: src/components/screens/PublicReport.tsx:22; Verified EN/BN pair
+Receipt or reference,রেফারেন্স বা রসিদ,Source: src/components/screens/PublicReport.tsx:23; Verified EN/BN pair
+Security concern,নিরাপত্তা সমস্যা,Source: src/components/screens/PublicReport.tsx:24; Verified EN/BN pair
+Reporting is temporarily unavailable. Please try again later.,এখন রিপোর্ট পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।,Source: src/components/screens/PublicReport.tsx:32; Verified EN/BN pair
+Report not sent. Your details are still here; please retry.,রিপোর্ট পাঠানো যায়নি। তথ্য ঠিক রেখে আবার চেষ্টা করুন।,Source: src/components/screens/PublicReport.tsx:45; Verified EN/BN pair
+Enter a valid report reference.,সঠিক রিপোর্ট রেফারেন্স লিখুন।,Source: src/components/screens/PublicReport.tsx:53; Verified EN/BN pair
+Report status is temporarily unavailable.,এখন রিপোর্টের অবস্থা জানা যাচ্ছে না।,Source: src/components/screens/PublicReport.tsx:55; Verified EN/BN pair
+Could not check this report. Check the reference and retry.,রিপোর্টের অবস্থা জানা যায়নি। রেফারেন্স মিলিয়ে আবার চেষ্টা করুন।,Source: src/components/screens/PublicReport.tsx:68; Verified EN/BN pair
+Report a problem,সমস্যা জানান,Source: src/components/screens/PublicReport.tsx:73; Verified EN/BN pair
+"Describe an issue with a payment, receipt or account security.","পেমেন্ট, রসিদ বা নিরাপত্তা সংক্রান্ত সমস্যার বিবরণ দিন।",Source: src/components/screens/PublicReport.tsx:74; Verified EN/BN pair
+Report submitted,রিপোর্ট জমা হয়েছে,Source: src/components/screens/PublicReport.tsx:78; Verified EN/BN pair
+Save this reference for follow-up.,আপনার রেফারেন্স নম্বরটি সংরক্ষণ করুন।,Source: src/components/screens/PublicReport.tsx:79; Verified EN/BN pair
+Submitting a report does not verify or settle a payment.,রিপোর্ট জমা হওয়া মানে পেমেন্ট যাচাই বা নিষ্পত্তি হওয়া নয়।,Source: src/components/screens/PublicReport.tsx:81; Verified EN/BN pair
+New report,নতুন রিপোর্ট,Source: src/components/screens/PublicReport.tsx:82; Verified EN/BN pair
+Review your details,আপনার বিবরণ যাচাই করুন,Source: src/components/screens/PublicReport.tsx:84; Verified EN/BN pair
+Issue type,সমস্যার ধরন,Source: src/components/screens/PublicReport.tsx:86; Verified EN/BN pair
+Short description,সংক্ষিপ্ত বিবরণ,Source: src/components/screens/PublicReport.tsx:87; Verified EN/BN pair
+"Do not share passwords, PINs or one-time codes.","ব্যাংক পিন, পাসওয়ার্ড বা ওটিপি লিখবেন না।",Source: src/components/screens/PublicReport.tsx:89; Verified EN/BN pair
+Edit details,বিবরণ সম্পাদনা করুন,Source: src/components/screens/PublicReport.tsx:92; Verified EN/BN pair
+Describe what happened,সমস্যাটি সংক্ষেপে লিখুন,Source: src/components/screens/PublicReport.tsx:102; Verified EN/BN pair
+Review details,বিবরণ যাচাই করুন,Source: src/components/screens/PublicReport.tsx:104; Verified EN/BN pair
+Track a report,রিপোর্টের অবস্থা দেখুন,Source: src/components/screens/PublicReport.tsx:110; Verified EN/BN pair
+Current status:,বর্তমান অবস্থা:,Source: src/components/screens/PublicReport.tsx:116; Verified EN/BN pair
+Checking…,খোঁজা হচ্ছে…,Source: src/components/screens/PublicReport.tsx:118; Verified EN/BN pair
 Back to payment access,পেমেন্ট পদ্ধতি নির্বাচন করতে ফিরুন,Source: src/components/screens/PublicServiceModal.tsx:29; Verified EN/BN pair
 Select a tax type to continue.,পরবর্তী ধাপে যেতে করের ধরন নির্বাচন করুন।,Source: src/components/screens/PublicServiceModal.tsx:32; Verified EN/BN pair
 Continue through the existing travel tax journey.,বিদ্যমান ভ্রমণ কর প্রক্রিয়ায় যান।,Source: src/components/screens/PublicServiceModal.tsx:34; Verified EN/BN pair
@@ -1867,52 +1884,52 @@ Recorded — settlement not confirmed,নথিভুক্ত — নিষ্�
 View certificate,সনদ দেখুন,Source: src/components/screens/ReceivedPaymentCardsModal.tsx:144; Verified EN/BN pair
 Verifying certificate…,সনদ যাচাই করা হচ্ছে…,Source: src/components/screens/ReceivedPaymentCardsModal.tsx:148; Verified EN/BN pair
 A certificate is not available for this recorded payment. Review the verified payment details below.,এই নথিভুক্ত পেমেন্টের সনদ পাওয়া যাচ্ছে না। যাচাইকৃত পেমেন্টের বিবরণ দেখুন।,Source: src/components/screens/ReceivedPaymentCardsModal.tsx:150; Verified EN/BN pair
-Payment reference number,পেমেন্ট রেফারেন্স নম্বর,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:8; Verified EN/BN pair
-Payment date and time,পেমেন্টের তারিখ ও সময়,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:9; Verified EN/BN pair
-Payment amount,পেমেন্টের পরিমাণ,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:12; Verified EN/BN pair
-Date and time,তারিখ ও সময়,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:21; Verified EN/BN pair
-Could not verify the certificate.,সনদ যাচাই করা যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:52; Verified EN/BN pair
-A certificate is not available for this record.,এই রেকর্ডের সনদ পাওয়া যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:53; Verified EN/BN pair
-Read state could not be verified. Retry.,পঠিত অবস্থা নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:179; Verified EN/BN pair
-Received payment records are unavailable for this account.,এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:185; Verified EN/BN pair
-Completed,সম্পন্ন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:193; Verified EN/BN pair
-Initiated,শুরু হয়েছে,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:193; Verified EN/BN pair
-Report status,রিপোর্টের অবস্থা,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:196; Verified EN/BN pair
-Received payment notices,প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:199; Verified EN/BN pair
-Payments made on your behalf,আপনার পক্ষ থেকে করা পেমেন্ট,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:199; Verified EN/BN pair
-From,শুরু,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:212; Verified EN/BN pair
-To,শেষ,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:213; Verified EN/BN pair
-Confirming…,নিশ্চিত করা হচ্ছে…,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:228; Verified EN/BN pair
-Mark as unread,অপঠিত করুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:228; Verified EN/BN pair
-Mark as read,পঠিত করুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:228; Verified EN/BN pair
-"Saved recipient allocations, including notices already read. These are payment records, not Treasury settlement or tax credit.","ইতিমধ্যে পঠিত বিজ্ঞপ্তিসহ সংরক্ষিত প্রাপকের বরাদ্দ। এগুলো পেমেন্টের রেকর্ড, ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নয়।",Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:242; Verified EN/BN pair
-Payment records for amounts paid on your behalf. A recorded payment does not confirm Treasury settlement or tax credit.,আপনার পক্ষ থেকে পরিশোধ করা অর্থের পেমেন্ট রেকর্ড। পেমেন্ট রেকর্ড থাকলেই ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত হয় না।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:243; Verified EN/BN pair
-Notices,বিজ্ঞপ্তি,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:245; Verified EN/BN pair
-Allocations,বরাদ্দ,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:245; Verified EN/BN pair
-Find a received notice,প্রাপ্ত বিজ্ঞপ্তি খুঁজুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:247; Verified EN/BN pair
-Find a received payment,প্রাপ্ত পেমেন্ট খুঁজুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:247; Verified EN/BN pair
-"Reference, payer, tax type or year","রেফারেন্স, পেমেন্টকারী, করের ধরন বা করবর্ষ",Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:248; Verified EN/BN pair
-"Reference, facilitator, tax type or year","রেফারেন্স, সহায়তাকারী, করের ধরন বা করবর্ষ",Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:248; Verified EN/BN pair
-Export filtered received payments as CSV,ফিল্টার করা প্রাপ্ত পেমেন্ট CSV হিসেবে নিন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:251; Verified EN/BN pair
-Some allocation records conflict. Completed totals exclude them.,কিছু বরাদ্দের রেকর্ডে অমিল রয়েছে। সম্পন্ন মোট পরিমাণে সেগুলো বাদ দেওয়া হয়েছে।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:255; Verified EN/BN pair
-Completed payments received,প্রাপ্ত সম্পন্ন পেমেন্ট,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:257; Verified EN/BN pair
-Completed allocation total,সম্পন্ন বরাদ্দের মোট পরিমাণ,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:258; Verified EN/BN pair
-Received payment filters,প্রাপ্ত পেমেন্টের ফিল্টার,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:261; Verified EN/BN pair
-Read status,পঠিত অবস্থা,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:263; Verified EN/BN pair
-All notices,সব বিজ্ঞপ্তি,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:266; Verified EN/BN pair
-End date must be on or after start date.,শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:291; Verified EN/BN pair
-Loading received notices…,প্রাপ্ত বিজ্ঞপ্তি লোড হচ্ছে…,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:296; Verified EN/BN pair
-Loading received payments…,প্রাপ্ত পেমেন্ট লোড হচ্ছে…,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:296; Verified EN/BN pair
-Could not verify received notices.,প্রাপ্ত বিজ্ঞপ্তি যাচাই করা যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:299; Verified EN/BN pair
-Could not verify received payments.,প্রাপ্ত পেমেন্ট যাচাই করা যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:299; Verified EN/BN pair
-No received payments recorded.,এখনো প্রাপ্ত পেমেন্ট নেই।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:304; Verified EN/BN pair
-No received notices match these filters.,এই ফিল্টারে কোনো প্রাপ্ত বিজ্ঞপ্তি নেই।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:306; Verified EN/BN pair
-No received payments match these filters.,এই ফিল্টারে কোনো প্রাপ্ত পেমেন্ট নেই।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:306; Verified EN/BN pair
-Received payment register,প্রাপ্ত পেমেন্টের তালিকা,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:308; Verified EN/BN pair
-Requested for correction,সংশোধনের অনুরোধ করা হয়েছে,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:317; Verified EN/BN pair
-Rows per page,প্রতি পৃষ্ঠায় রেকর্ড,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:323; Verified EN/BN pair
-of,এর মধ্যে,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:324; Verified EN/BN pair
-Payment details,পেমেন্টের বিস্তারিত,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:325; Verified EN/BN pair
+Payment reference number,পেমেন্ট রেফারেন্স নম্বর,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:10; Verified EN/BN pair
+Payment date and time,পেমেন্টের তারিখ ও সময়,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:11; Verified EN/BN pair
+Payment amount,পেমেন্টের পরিমাণ,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:14; Verified EN/BN pair
+Date and time,তারিখ ও সময়,Source: src/components/screens/ReceivedPaymentNoticeDetails.tsx:23; Verified EN/BN pair
+Could not verify the certificate.,সনদ যাচাই করা যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:53; Verified EN/BN pair
+A certificate is not available for this record.,এই রেকর্ডের সনদ পাওয়া যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:54; Verified EN/BN pair
+Read state could not be verified. Retry.,পঠিত অবস্থা নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:180; Verified EN/BN pair
+Received payment records are unavailable for this account.,এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:186; Verified EN/BN pair
+Completed,সম্পন্ন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:194; Verified EN/BN pair
+Initiated,শুরু হয়েছে,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:194; Verified EN/BN pair
+Report status,রিপোর্টের অবস্থা,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:197; Verified EN/BN pair
+Received payment notices,প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:200; Verified EN/BN pair
+Payments made on your behalf,আপনার পক্ষ থেকে করা পেমেন্ট,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:200; Verified EN/BN pair
+From,শুরু,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:213; Verified EN/BN pair
+To,শেষ,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:214; Verified EN/BN pair
+Confirming…,নিশ্চিত করা হচ্ছে…,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:229; Verified EN/BN pair
+Mark as unread,অপঠিত করুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:229; Verified EN/BN pair
+Mark as read,পঠিত করুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:229; Verified EN/BN pair
+"Saved recipient allocations, including notices already read. These are payment records, not Treasury settlement or tax credit.","ইতিমধ্যে পঠিত বিজ্ঞপ্তিসহ সংরক্ষিত প্রাপকের বরাদ্দ। এগুলো পেমেন্টের রেকর্ড, ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নয়।",Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:243; Verified EN/BN pair
+Payment records for amounts paid on your behalf. A recorded payment does not confirm Treasury settlement or tax credit.,আপনার পক্ষ থেকে পরিশোধ করা অর্থের পেমেন্ট রেকর্ড। পেমেন্ট রেকর্ড থাকলেই ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত হয় না।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:244; Verified EN/BN pair
+Notices,বিজ্ঞপ্তি,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:246; Verified EN/BN pair
+Allocations,বরাদ্দ,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:246; Verified EN/BN pair
+Find a received notice,প্রাপ্ত বিজ্ঞপ্তি খুঁজুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:248; Verified EN/BN pair
+Find a received payment,প্রাপ্ত পেমেন্ট খুঁজুন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:248; Verified EN/BN pair
+"Reference, payer, tax type or year","রেফারেন্স, পেমেন্টকারী, করের ধরন বা করবর্ষ",Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:249; Verified EN/BN pair
+"Reference, facilitator, tax type or year","রেফারেন্স, সহায়তাকারী, করের ধরন বা করবর্ষ",Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:249; Verified EN/BN pair
+Export filtered received payments as CSV,ফিল্টার করা প্রাপ্ত পেমেন্ট CSV হিসেবে নিন,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:252; Verified EN/BN pair
+Some allocation records conflict. Completed totals exclude them.,কিছু বরাদ্দের রেকর্ডে অমিল রয়েছে। সম্পন্ন মোট পরিমাণে সেগুলো বাদ দেওয়া হয়েছে।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:256; Verified EN/BN pair
+Completed payments received,প্রাপ্ত সম্পন্ন পেমেন্ট,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:258; Verified EN/BN pair
+Completed allocation total,সম্পন্ন বরাদ্দের মোট পরিমাণ,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:259; Verified EN/BN pair
+Received payment filters,প্রাপ্ত পেমেন্টের ফিল্টার,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:262; Verified EN/BN pair
+Read status,পঠিত অবস্থা,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:264; Verified EN/BN pair
+All notices,সব বিজ্ঞপ্তি,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:267; Verified EN/BN pair
+End date must be on or after start date.,শেষের তারিখ শুরুর তারিখের আগে হতে পারে না।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:292; Verified EN/BN pair
+Loading received notices…,প্রাপ্ত বিজ্ঞপ্তি লোড হচ্ছে…,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:297; Verified EN/BN pair
+Loading received payments…,প্রাপ্ত পেমেন্ট লোড হচ্ছে…,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:297; Verified EN/BN pair
+Could not verify received notices.,প্রাপ্ত বিজ্ঞপ্তি যাচাই করা যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:300; Verified EN/BN pair
+Could not verify received payments.,প্রাপ্ত পেমেন্ট যাচাই করা যায়নি।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:300; Verified EN/BN pair
+No received payments recorded.,এখনো প্রাপ্ত পেমেন্ট নেই।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:305; Verified EN/BN pair
+No received notices match these filters.,এই ফিল্টারে কোনো প্রাপ্ত বিজ্ঞপ্তি নেই।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:307; Verified EN/BN pair
+No received payments match these filters.,এই ফিল্টারে কোনো প্রাপ্ত পেমেন্ট নেই।,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:307; Verified EN/BN pair
+Received payment register,প্রাপ্ত পেমেন্টের তালিকা,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:309; Verified EN/BN pair
+Requested for correction,সংশোধনের অনুরোধ করা হয়েছে,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:318; Verified EN/BN pair
+Rows per page,প্রতি পৃষ্ঠায় রেকর্ড,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:324; Verified EN/BN pair
+of,এর মধ্যে,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:325; Verified EN/BN pair
+Payment details,পেমেন্টের বিস্তারিত,Source: src/components/screens/ReceivedPaymentNoticeRegister.tsx:326; Verified EN/BN pair
 Login to the matching account before repeating a payment.,আগের পেমেন্ট আবার করতে সংশ্লিষ্ট অ্যাকাউন্টে লগইন করুন।,Source: src/components/screens/RecoveredStoryHistory.tsx:79; Verified EN/BN pair
 The original record does not contain a complete repeatable payment.,আগের রেকর্ডে পুনরায় পরিশোধের জন্য সম্পূর্ণ তথ্য নেই।,Source: src/components/screens/RecoveredStoryHistory.tsx:85; Verified EN/BN pair
 Loading recorded payments…,সংরক্ষিত পেমেন্ট লোড হচ্ছে…,Source: src/components/screens/RecoveredStoryHistory.tsx:106; Verified EN/BN pair
@@ -2255,100 +2272,100 @@ Tag not saved,ট্যাগ সংরক্ষিত নেই,Source: src/com
 Allocated,বরাদ্দ,Source: src/components/screens/User1DemoExperience.tsx:184; Verified EN/BN pair
 Paid for,যার কর পরিশোধ করা হয়েছে,Source: src/components/screens/User1DemoExperience.tsx:190; Verified EN/BN pair
 No beneficiary linked,উপকারভোগীর তথ্য সংযুক্ত নেই,Source: src/components/screens/User1DemoExperience.tsx:192; Verified EN/BN pair
-Not saved,সংরক্ষিত নেই,Source: src/components/screens/User1DemoExperience.tsx:530; Verified EN/BN pair
-Unknown assessment year,অজ্ঞাত করবর্ষ,Source: src/components/screens/User1DemoExperience.tsx:538; Verified EN/BN pair
-Transaction history,লেনদেনের ইতিহাস,Source: src/components/screens/User1DemoExperience.tsx:542; Verified EN/BN pair
-Search transaction reference,লেনদেন রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:544; Verified EN/BN pair
-"Search reference, beneficiary, tag or head","রেফারেন্স, উপকারভোগী, ট্যাগ বা খাত খুঁজুন",Source: src/components/screens/User1DemoExperience.tsx:545; Verified EN/BN pair
-Transaction category,লেনদেনের ধরন,Source: src/components/screens/User1DemoExperience.tsx:552; Verified EN/BN pair
-Calendar month,ক্যালেন্ডার মাস,Source: src/components/screens/User1DemoExperience.tsx:555; Verified EN/BN pair
-Transaction month,লেনদেনের মাস,Source: src/components/screens/User1DemoExperience.tsx:555; Verified EN/BN pair
-All months,সব মাস,Source: src/components/screens/User1DemoExperience.tsx:556; Verified EN/BN pair
-Transaction status,লেনদেনের অবস্থা,Source: src/components/screens/User1DemoExperience.tsx:558; Verified EN/BN pair
-Filter transactions by beneficiary,উপকারভোগী অনুযায়ী লেনদেন ফিল্টার,Source: src/components/screens/User1DemoExperience.tsx:562; Verified EN/BN pair
-Filter transactions by beneficiary tag,উপকারভোগীর ট্যাগ দিয়ে লেনদেন ফিল্টার,Source: src/components/screens/User1DemoExperience.tsx:569; Verified EN/BN pair
-Saved payments,সংরক্ষিত পেমেন্ট,Source: src/components/screens/User1DemoExperience.tsx:585; Verified EN/BN pair
-Examples,উদাহরণ,Source: src/components/screens/User1DemoExperience.tsx:585; Verified EN/BN pair
-Service:,সেবা:,Source: src/components/screens/User1DemoExperience.tsx:586; Verified EN/BN pair
-Completed only,শুধু সম্পন্ন,Source: src/components/screens/User1DemoExperience.tsx:587; Verified EN/BN pair
-Beneficiary:,উপকারভোগী:,Source: src/components/screens/User1DemoExperience.tsx:588; Verified EN/BN pair
-Saved beneficiary tags could not be loaded.,সংরক্ষিত উপকারভোগীর ট্যাগ লোড করা যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:590; Verified EN/BN pair
-Recorded payments could not be verified.,সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:592; Verified EN/BN pair
-Clear review filter,পর্যালোচনা ফিল্টার মুছুন,Source: src/components/screens/User1DemoExperience.tsx:597; Verified EN/BN pair
-Payment transactions,পেমেন্ট লেনদেন,Source: src/components/screens/User1DemoExperience.tsx:602; Verified EN/BN pair
-No transactions yet.,এখনও কোনো লেনদেন নেই।,Source: src/components/screens/User1DemoExperience.tsx:605; Verified EN/BN pair
-Corrections & exceptions,সংশোধন ও ব্যতিক্রম,Source: src/components/screens/User1DemoExperience.tsx:608; Verified EN/BN pair
-Advance tax,অগ্রিম কর,Source: src/components/screens/User1DemoExperience.tsx:630; Verified EN/BN pair
-Still remaining ·,অবশিষ্ট ·,Source: src/components/screens/User1DemoExperience.tsx:667; Verified EN/BN pair
-Tax recorded as covered,নথিভুক্ত কর সমন্বয়,Source: src/components/screens/User1DemoExperience.tsx:669; Verified EN/BN pair
-covered for this assessment year,এই করবর্ষে সমন্বিত,Source: src/components/screens/User1DemoExperience.tsx:673; Verified EN/BN pair
-Total tax,মোট কর,Source: src/components/screens/User1DemoExperience.tsx:676; Verified EN/BN pair
-Already covered,সমন্বিত,Source: src/components/screens/User1DemoExperience.tsx:677; Verified EN/BN pair
-What needs your attention?,কোন বিষয়গুলোতে নজর দেবেন?,Source: src/components/screens/User1DemoExperience.tsx:684; Verified EN/BN pair
-Review exceptions or start a payment.,ব্যতিক্রম দেখুন অথবা পেমেন্ট শুরু করুন।,Source: src/components/screens/User1DemoExperience.tsx:685; Verified EN/BN pair
-Review exceptions,ব্যতিক্রম দেখুন,Source: src/components/screens/User1DemoExperience.tsx:696; Verified EN/BN pair
-PAYMENT ACTIVITY,পেমেন্ট কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:704; Verified EN/BN pair
-Example activity (simulated) — not real payments or tax credits,উদাহরণভিত্তিক কার্যক্রম (সিমুলেশন) — প্রকৃত পেমেন্ট বা কর ক্রেডিট নয়,Source: src/components/screens/User1DemoExperience.tsx:709; Verified EN/BN pair
-Payments linked to this session — not verified tax credits,এই সেশনের পেমেন্ট — যাচাইকৃত কর ক্রেডিট নয়,Source: src/components/screens/User1DemoExperience.tsx:710; Verified EN/BN pair
-Latest payment activity,সর্বশেষ পেমেন্ট কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:719; Verified EN/BN pair
-Payer-initiated allocations for this assessment year,এই করবর্ষে আপনার শুরু করা পেমেন্ট বরাদ্দ,Source: src/components/screens/User1DemoExperience.tsx:720; Verified EN/BN pair
-Payment records could not be loaded,পেমেন্ট রেকর্ড লোড করা যায়নি,Source: src/components/screens/User1DemoExperience.tsx:722; Verified EN/BN pair
-No itemized payments for this year,এই করবর্ষে কোনো বিস্তারিত পেমেন্ট নেই,Source: src/components/screens/User1DemoExperience.tsx:723; Verified EN/BN pair
-Distribution of payer-initiated payment activity,আপনার শুরু করা পেমেন্টের বিভাজন,Source: src/components/screens/User1DemoExperience.tsx:727; Verified EN/BN pair
-Payment service amounts,পেমেন্টের ধরন অনুযায়ী পরিমাণ,Source: src/components/screens/User1DemoExperience.tsx:744; Verified EN/BN pair
-Draft count unavailable. Login or refresh to check again.,খসড়ার সংখ্যা পাওয়া যায়নি। লগইন করুন অথবা রিফ্রেশ করে আবার দেখুন।,Source: src/components/screens/User1DemoExperience.tsx:774; Verified EN/BN pair
-No saved drafts yet. Use Save Draft during a payment to continue it later.,এখনও সংরক্ষিত খসড়া নেই। পরে চালু করতে পেমেন্টের সময় খসড়া সংরক্ষণ করুন।,Source: src/components/screens/User1DemoExperience.tsx:775; Verified EN/BN pair
-Draft actions are unavailable in this view.,এই দৃশ্যে খসড়ার কাজ পাওয়া যাচ্ছে না।,Source: src/components/screens/User1DemoExperience.tsx:799; Verified EN/BN pair
-No correction requests yet.,এখনো কোনো সংশোধনের আবেদন নেই।,Source: src/components/screens/User1DemoExperience.tsx:811; Verified EN/BN pair
-Example requests and their displayed status.,উদাহরণভিত্তিক আবেদন ও প্রদর্শিত অবস্থা।,Source: src/components/screens/User1DemoExperience.tsx:815; Verified EN/BN pair
-Correction request status is not available for this session.,এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।,Source: src/components/screens/User1DemoExperience.tsx:816; Verified EN/BN pair
-View request details for,আবেদনের বিস্তারিত:,Source: src/components/screens/User1DemoExperience.tsx:826; Verified EN/BN pair
-No example requests for this assessment year.,এই করবর্ষে কোনো উদাহরণভিত্তিক আবেদন নেই।,Source: src/components/screens/User1DemoExperience.tsx:831; Verified EN/BN pair
-Example payer-initiated activity,উদাহরণভিত্তিক পরিশোধকারীর কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:843; Verified EN/BN pair
-Saved session payment activity,সংরক্ষিত সেশন পেমেন্ট কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:844; Verified EN/BN pair
-Latest transactions in selected year,নির্বাচিত করবর্ষের সাম্প্রতিক লেনদেন,Source: src/components/screens/User1DemoExperience.tsx:845; Verified EN/BN pair
-Details for,বিস্তারিত:,Source: src/components/screens/User1DemoExperience.tsx:854; Verified EN/BN pair
-Pay again,আবার পরিশোধ,Source: src/components/screens/User1DemoExperience.tsx:856; Verified EN/BN pair
-No completed payment activity for the selected assessment year.,নির্বাচিত করবর্ষে সম্পন্ন পেমেন্ট নেই।,Source: src/components/screens/User1DemoExperience.tsx:861; Verified EN/BN pair
-Account-linked payment records could not be loaded. No example activity is included in this overview.,অ্যাকাউন্টের পেমেন্ট রেকর্ড লোড হয়নি। এই বিবরণে কোনো নমুনা কার্যক্রম যুক্ত করা হয়নি।,Source: src/components/screens/User1DemoExperience.tsx:863; Verified EN/BN pair
-Opening liability,প্রাথমিক করদায়,Source: src/components/screens/User1DemoExperience.tsx:896; Verified EN/BN pair
-Opening assessment-year liability.,করবর্ষের প্রাথমিক দায়।,Source: src/components/screens/User1DemoExperience.tsx:901; Verified EN/BN pair
-Recorded,রেকর্ড হয়েছে,Source: src/components/screens/User1DemoExperience.tsx:935; Verified EN/BN pair
-Income Tax,আয়কর,Source: src/components/screens/User1DemoExperience.tsx:946; Verified EN/BN pair
-Fictional User1 scenario journal,কাল্পনিক User1 সিমুলেশন জার্নাল,Source: src/components/screens/User1DemoExperience.tsx:948; Contains mixed Latin acronym/term in Bengali text
-Assessment-year summary,করবর্ষের সারসংক্ষেপ,Source: src/components/screens/User1DemoExperience.tsx:952; Verified EN/BN pair
-Ledger data source,লেজারের তথ্যের উৎস,Source: src/components/screens/User1DemoExperience.tsx:959; Verified EN/BN pair
-Recorded account ledger,অ্যাকাউন্টের নথিভুক্ত লেজার,Source: src/components/screens/User1DemoExperience.tsx:960; Verified EN/BN pair
-Simulation only,শুধু সিমুলেশন,Source: src/components/screens/User1DemoExperience.tsx:961; Verified EN/BN pair
-No issuer-verified tax credit certificates are linked to this account. Payment records below are not issued tax credit certificates.,এই অ্যাকাউন্টে ইস্যুকারী কর্তৃপক্ষের যাচাইকৃত কর ক্রেডিট সনদপত্র নেই। নিচের পেমেন্ট রেকর্ড ইস্যুকৃত কর ক্রেডিট সনদপত্র নয়।,Source: src/components/screens/User1DemoExperience.tsx:979; Verified EN/BN pair
-Payment records and supporting references,পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স,Source: src/components/screens/User1DemoExperience.tsx:983; Verified EN/BN pair
-Open a record to check its payment details. A recorded entry is not itself an issued certificate.,পেমেন্টের বিস্তারিত দেখতে রেকর্ড খুলুন। নথিভুক্ত তথ্য নিজে কোনো ইস্যুকৃত সনদ নয়।,Source: src/components/screens/User1DemoExperience.tsx:984; Verified EN/BN pair
-Search payment references,পেমেন্ট রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:987; Verified EN/BN pair
-Search name or reference,নাম বা রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:988; Verified EN/BN pair
-No payment records match this search.,এই অনুসন্ধানে কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:996; Verified EN/BN pair
-No recorded payment references for this assessment year.,এই করবর্ষে কোনো পেমেন্ট রেফারেন্স নেই।,Source: src/components/screens/User1DemoExperience.tsx:996; Verified EN/BN pair
-Only verified payment records are shown. Correction status requires the account correction register.,শুধু যাচাইকৃত পেমেন্ট রেকর্ড দেখানো হচ্ছে। সংশোধনের অবস্থা দেখতে অ্যাকাউন্ট সংশোধন রেজিস্টার প্রয়োজন।,Source: src/components/screens/User1DemoExperience.tsx:1005; Verified EN/BN pair
-Cases requiring attention,যেসব বিষয়ে নজর দেওয়া প্রয়োজন,Source: src/components/screens/User1DemoExperience.tsx:1013; Verified EN/BN pair
-Review the recorded reason and status. These entries do not establish a tax credit.,নথিভুক্ত কারণ ও অবস্থা দেখুন। এসব এন্ট্রি কর ক্রেডিট নিশ্চিত করে না।,Source: src/components/screens/User1DemoExperience.tsx:1014; Verified EN/BN pair
-cases,বিষয়,Source: src/components/screens/User1DemoExperience.tsx:1015; Verified EN/BN pair
-Search case references,বিষয়ের রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:1017; Verified EN/BN pair
-Search case or reference,বিষয় বা রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:1018; Verified EN/BN pair
-Filter case status,বিষয়ের অবস্থা ফিল্টার,Source: src/components/screens/User1DemoExperience.tsx:1023; Verified EN/BN pair
-Correction and exception cases,সংশোধন ও ব্যতিক্রমের তালিকা,Source: src/components/screens/User1DemoExperience.tsx:1038; Verified EN/BN pair
-No cases match the selected filters.,নির্বাচিত ফিল্টারে কোনো বিষয় পাওয়া যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:1040; Verified EN/BN pair
-No unresolved or disputed records for this assessment year.,এই করবর্ষে কোনো অমীমাংসিত বা বিরোধপূর্ণ রেকর্ড নেই।,Source: src/components/screens/User1DemoExperience.tsx:1040; Verified EN/BN pair
-Correction register status unavailable.,সংশোধন রেজিস্টারের অবস্থা পাওয়া যাচ্ছে না।,Source: src/components/screens/User1DemoExperience.tsx:1040; Verified EN/BN pair
-"Recorded payment events only. An attempt, a saved receipt and a verified tax credit are different statuses.","শুধু নথিভুক্ত পেমেন্টের ঘটনা। পেমেন্ট প্রচেষ্টা, সংরক্ষিত রসিদ এবং যাচাইকৃত কর ক্রেডিট আলাদা অবস্থা।",Source: src/components/screens/User1DemoExperience.tsx:1057; Verified EN/BN pair
-Payment events in,এই বছরের পেমেন্ট ঘটনা:,Source: src/components/screens/User1DemoExperience.tsx:1064; Verified EN/BN pair
-View details for,বিস্তারিত দেখুন:,Source: src/components/screens/User1DemoExperience.tsx:1070; Verified EN/BN pair
-Recent updates,সাম্প্রতিক আপডেট,Source: src/components/screens/User1DemoExperience.tsx:1085; Verified EN/BN pair
-View reference,রেফারেন্স দেখুন,Source: src/components/screens/User1DemoExperience.tsx:1085; Verified EN/BN pair
-Display preferences,প্রদর্শনের পছন্দ,Source: src/components/screens/User1DemoExperience.tsx:1087; Verified EN/BN pair
-Interface language,ইন্টারফেসের ভাষা,Source: src/components/screens/User1DemoExperience.tsx:1090; Verified EN/BN pair
-Account information,অ্যাকাউন্টের তথ্য,Source: src/components/screens/User1DemoExperience.tsx:1096; Verified EN/BN pair
-Close transaction details,লেনদেনের বিস্তারিত বন্ধ করুন,Source: src/components/screens/User1DemoExperience.tsx:1120; Verified EN/BN pair
-Original allocations unavailable; payment cannot be repeated.,আগের বরাদ্দের তথ্য নেই; পেমেন্ট পুনরায় করা যাবে না।,Source: src/components/screens/User1DemoExperience.tsx:1134; Verified EN/BN pair
-Close correction form,সংশোধনের ফরম বন্ধ করুন,Source: src/components/screens/User1DemoExperience.tsx:1161; Verified EN/BN pair
+Not saved,সংরক্ষিত নেই,Source: src/components/screens/User1DemoExperience.tsx:552; Verified EN/BN pair
+Unknown assessment year,অজ্ঞাত করবর্ষ,Source: src/components/screens/User1DemoExperience.tsx:560; Verified EN/BN pair
+Transaction history,লেনদেনের ইতিহাস,Source: src/components/screens/User1DemoExperience.tsx:564; Verified EN/BN pair
+Search transaction reference,লেনদেন রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:566; Verified EN/BN pair
+"Search reference, beneficiary, tag or head","রেফারেন্স, উপকারভোগী, ট্যাগ বা খাত খুঁজুন",Source: src/components/screens/User1DemoExperience.tsx:567; Verified EN/BN pair
+Transaction category,লেনদেনের ধরন,Source: src/components/screens/User1DemoExperience.tsx:574; Verified EN/BN pair
+Calendar month,ক্যালেন্ডার মাস,Source: src/components/screens/User1DemoExperience.tsx:577; Verified EN/BN pair
+Transaction month,লেনদেনের মাস,Source: src/components/screens/User1DemoExperience.tsx:577; Verified EN/BN pair
+All months,সব মাস,Source: src/components/screens/User1DemoExperience.tsx:578; Verified EN/BN pair
+Transaction status,লেনদেনের অবস্থা,Source: src/components/screens/User1DemoExperience.tsx:580; Verified EN/BN pair
+Filter transactions by beneficiary,উপকারভোগী অনুযায়ী লেনদেন ফিল্টার,Source: src/components/screens/User1DemoExperience.tsx:584; Verified EN/BN pair
+Filter transactions by beneficiary tag,উপকারভোগীর ট্যাগ দিয়ে লেনদেন ফিল্টার,Source: src/components/screens/User1DemoExperience.tsx:591; Verified EN/BN pair
+Saved payments,সংরক্ষিত পেমেন্ট,Source: src/components/screens/User1DemoExperience.tsx:607; Verified EN/BN pair
+Examples,উদাহরণ,Source: src/components/screens/User1DemoExperience.tsx:607; Verified EN/BN pair
+Service:,সেবা:,Source: src/components/screens/User1DemoExperience.tsx:608; Verified EN/BN pair
+Completed only,শুধু সম্পন্ন,Source: src/components/screens/User1DemoExperience.tsx:609; Verified EN/BN pair
+Beneficiary:,উপকারভোগী:,Source: src/components/screens/User1DemoExperience.tsx:610; Verified EN/BN pair
+Saved beneficiary tags could not be loaded.,সংরক্ষিত উপকারভোগীর ট্যাগ লোড করা যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:612; Verified EN/BN pair
+Recorded payments could not be verified.,সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:614; Verified EN/BN pair
+Clear review filter,পর্যালোচনা ফিল্টার মুছুন,Source: src/components/screens/User1DemoExperience.tsx:619; Verified EN/BN pair
+Payment transactions,পেমেন্ট লেনদেন,Source: src/components/screens/User1DemoExperience.tsx:624; Verified EN/BN pair
+No transactions yet.,এখনও কোনো লেনদেন নেই।,Source: src/components/screens/User1DemoExperience.tsx:627; Verified EN/BN pair
+Corrections & exceptions,সংশোধন ও ব্যতিক্রম,Source: src/components/screens/User1DemoExperience.tsx:630; Verified EN/BN pair
+Advance tax,অগ্রিম কর,Source: src/components/screens/User1DemoExperience.tsx:652; Verified EN/BN pair
+Still remaining ·,অবশিষ্ট ·,Source: src/components/screens/User1DemoExperience.tsx:689; Verified EN/BN pair
+Tax recorded as covered,নথিভুক্ত কর সমন্বয়,Source: src/components/screens/User1DemoExperience.tsx:691; Verified EN/BN pair
+covered for this assessment year,এই করবর্ষে সমন্বিত,Source: src/components/screens/User1DemoExperience.tsx:695; Verified EN/BN pair
+Total tax,মোট কর,Source: src/components/screens/User1DemoExperience.tsx:698; Verified EN/BN pair
+Already covered,সমন্বিত,Source: src/components/screens/User1DemoExperience.tsx:699; Verified EN/BN pair
+What needs your attention?,কোন বিষয়গুলোতে নজর দেবেন?,Source: src/components/screens/User1DemoExperience.tsx:706; Verified EN/BN pair
+Review exceptions or start a payment.,ব্যতিক্রম দেখুন অথবা পেমেন্ট শুরু করুন।,Source: src/components/screens/User1DemoExperience.tsx:707; Verified EN/BN pair
+Review exceptions,ব্যতিক্রম দেখুন,Source: src/components/screens/User1DemoExperience.tsx:718; Verified EN/BN pair
+PAYMENT ACTIVITY,পেমেন্ট কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:726; Verified EN/BN pair
+Example activity (simulated) — not real payments or tax credits,উদাহরণভিত্তিক কার্যক্রম (সিমুলেশন) — প্রকৃত পেমেন্ট বা কর ক্রেডিট নয়,Source: src/components/screens/User1DemoExperience.tsx:731; Verified EN/BN pair
+Payments linked to this session — not verified tax credits,এই সেশনের পেমেন্ট — যাচাইকৃত কর ক্রেডিট নয়,Source: src/components/screens/User1DemoExperience.tsx:732; Verified EN/BN pair
+Latest payment activity,সর্বশেষ পেমেন্ট কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:741; Verified EN/BN pair
+Payer-initiated allocations for this assessment year,এই করবর্ষে আপনার শুরু করা পেমেন্ট বরাদ্দ,Source: src/components/screens/User1DemoExperience.tsx:742; Verified EN/BN pair
+Payment records could not be loaded,পেমেন্ট রেকর্ড লোড করা যায়নি,Source: src/components/screens/User1DemoExperience.tsx:744; Verified EN/BN pair
+No itemized payments for this year,এই করবর্ষে কোনো বিস্তারিত পেমেন্ট নেই,Source: src/components/screens/User1DemoExperience.tsx:745; Verified EN/BN pair
+Distribution of payer-initiated payment activity,আপনার শুরু করা পেমেন্টের বিভাজন,Source: src/components/screens/User1DemoExperience.tsx:749; Verified EN/BN pair
+Payment service amounts,পেমেন্টের ধরন অনুযায়ী পরিমাণ,Source: src/components/screens/User1DemoExperience.tsx:766; Verified EN/BN pair
+Draft count unavailable. Login or refresh to check again.,খসড়ার সংখ্যা পাওয়া যায়নি। লগইন করুন অথবা রিফ্রেশ করে আবার দেখুন।,Source: src/components/screens/User1DemoExperience.tsx:796; Verified EN/BN pair
+No saved drafts yet. Use Save Draft during a payment to continue it later.,এখনও সংরক্ষিত খসড়া নেই। পরে চালু করতে পেমেন্টের সময় খসড়া সংরক্ষণ করুন।,Source: src/components/screens/User1DemoExperience.tsx:797; Verified EN/BN pair
+Draft actions are unavailable in this view.,এই দৃশ্যে খসড়ার কাজ পাওয়া যাচ্ছে না।,Source: src/components/screens/User1DemoExperience.tsx:821; Verified EN/BN pair
+No correction requests yet.,এখনো কোনো সংশোধনের আবেদন নেই।,Source: src/components/screens/User1DemoExperience.tsx:833; Verified EN/BN pair
+Example requests and their displayed status.,উদাহরণভিত্তিক আবেদন ও প্রদর্শিত অবস্থা।,Source: src/components/screens/User1DemoExperience.tsx:837; Verified EN/BN pair
+Correction request status is not available for this session.,এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।,Source: src/components/screens/User1DemoExperience.tsx:838; Verified EN/BN pair
+View request details for,আবেদনের বিস্তারিত:,Source: src/components/screens/User1DemoExperience.tsx:848; Verified EN/BN pair
+No example requests for this assessment year.,এই করবর্ষে কোনো উদাহরণভিত্তিক আবেদন নেই।,Source: src/components/screens/User1DemoExperience.tsx:853; Verified EN/BN pair
+Example payer-initiated activity,উদাহরণভিত্তিক পরিশোধকারীর কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:865; Verified EN/BN pair
+Saved session payment activity,সংরক্ষিত সেশন পেমেন্ট কার্যক্রম,Source: src/components/screens/User1DemoExperience.tsx:866; Verified EN/BN pair
+Latest transactions in selected year,নির্বাচিত করবর্ষের সাম্প্রতিক লেনদেন,Source: src/components/screens/User1DemoExperience.tsx:867; Verified EN/BN pair
+Details for,বিস্তারিত:,Source: src/components/screens/User1DemoExperience.tsx:876; Verified EN/BN pair
+Pay again,আবার পরিশোধ,Source: src/components/screens/User1DemoExperience.tsx:878; Verified EN/BN pair
+No completed payment activity for the selected assessment year.,নির্বাচিত করবর্ষে সম্পন্ন পেমেন্ট নেই।,Source: src/components/screens/User1DemoExperience.tsx:883; Verified EN/BN pair
+Account-linked payment records could not be loaded. No example activity is included in this overview.,অ্যাকাউন্টের পেমেন্ট রেকর্ড লোড হয়নি। এই বিবরণে কোনো নমুনা কার্যক্রম যুক্ত করা হয়নি।,Source: src/components/screens/User1DemoExperience.tsx:885; Verified EN/BN pair
+Opening liability,প্রাথমিক করদায়,Source: src/components/screens/User1DemoExperience.tsx:918; Verified EN/BN pair
+Opening assessment-year liability.,করবর্ষের প্রাথমিক দায়।,Source: src/components/screens/User1DemoExperience.tsx:923; Verified EN/BN pair
+Recorded,রেকর্ড হয়েছে,Source: src/components/screens/User1DemoExperience.tsx:957; Verified EN/BN pair
+Income Tax,আয়কর,Source: src/components/screens/User1DemoExperience.tsx:968; Verified EN/BN pair
+Fictional User1 scenario journal,কাল্পনিক User1 সিমুলেশন জার্নাল,Source: src/components/screens/User1DemoExperience.tsx:970; Contains mixed Latin acronym/term in Bengali text
+Assessment-year summary,করবর্ষের সারসংক্ষেপ,Source: src/components/screens/User1DemoExperience.tsx:974; Verified EN/BN pair
+Ledger data source,লেজারের তথ্যের উৎস,Source: src/components/screens/User1DemoExperience.tsx:981; Verified EN/BN pair
+Recorded account ledger,অ্যাকাউন্টের নথিভুক্ত লেজার,Source: src/components/screens/User1DemoExperience.tsx:982; Verified EN/BN pair
+Simulation only,শুধু সিমুলেশন,Source: src/components/screens/User1DemoExperience.tsx:983; Verified EN/BN pair
+No issuer-verified tax credit certificates are linked to this account. Payment records below are not issued tax credit certificates.,এই অ্যাকাউন্টে ইস্যুকারী কর্তৃপক্ষের যাচাইকৃত কর ক্রেডিট সনদপত্র নেই। নিচের পেমেন্ট রেকর্ড ইস্যুকৃত কর ক্রেডিট সনদপত্র নয়।,Source: src/components/screens/User1DemoExperience.tsx:1001; Verified EN/BN pair
+Payment records and supporting references,পেমেন্ট রেকর্ড ও সহায়ক রেফারেন্স,Source: src/components/screens/User1DemoExperience.tsx:1005; Verified EN/BN pair
+Open a record to check its payment details. A recorded entry is not itself an issued certificate.,পেমেন্টের বিস্তারিত দেখতে রেকর্ড খুলুন। নথিভুক্ত তথ্য নিজে কোনো ইস্যুকৃত সনদ নয়।,Source: src/components/screens/User1DemoExperience.tsx:1006; Verified EN/BN pair
+Search payment references,পেমেন্ট রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:1009; Verified EN/BN pair
+Search name or reference,নাম বা রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:1010; Verified EN/BN pair
+No payment records match this search.,এই অনুসন্ধানে কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:1018; Verified EN/BN pair
+No recorded payment references for this assessment year.,এই করবর্ষে কোনো পেমেন্ট রেফারেন্স নেই।,Source: src/components/screens/User1DemoExperience.tsx:1018; Verified EN/BN pair
+Only verified payment records are shown. Correction status requires the account correction register.,শুধু যাচাইকৃত পেমেন্ট রেকর্ড দেখানো হচ্ছে। সংশোধনের অবস্থা দেখতে অ্যাকাউন্ট সংশোধন রেজিস্টার প্রয়োজন।,Source: src/components/screens/User1DemoExperience.tsx:1027; Verified EN/BN pair
+Cases requiring attention,যেসব বিষয়ে নজর দেওয়া প্রয়োজন,Source: src/components/screens/User1DemoExperience.tsx:1035; Verified EN/BN pair
+Review the recorded reason and status. These entries do not establish a tax credit.,নথিভুক্ত কারণ ও অবস্থা দেখুন। এসব এন্ট্রি কর ক্রেডিট নিশ্চিত করে না।,Source: src/components/screens/User1DemoExperience.tsx:1036; Verified EN/BN pair
+cases,বিষয়,Source: src/components/screens/User1DemoExperience.tsx:1037; Verified EN/BN pair
+Search case references,বিষয়ের রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:1039; Verified EN/BN pair
+Search case or reference,বিষয় বা রেফারেন্স খুঁজুন,Source: src/components/screens/User1DemoExperience.tsx:1040; Verified EN/BN pair
+Filter case status,বিষয়ের অবস্থা ফিল্টার,Source: src/components/screens/User1DemoExperience.tsx:1045; Verified EN/BN pair
+Correction and exception cases,সংশোধন ও ব্যতিক্রমের তালিকা,Source: src/components/screens/User1DemoExperience.tsx:1060; Verified EN/BN pair
+No cases match the selected filters.,নির্বাচিত ফিল্টারে কোনো বিষয় পাওয়া যায়নি।,Source: src/components/screens/User1DemoExperience.tsx:1062; Verified EN/BN pair
+No unresolved or disputed records for this assessment year.,এই করবর্ষে কোনো অমীমাংসিত বা বিরোধপূর্ণ রেকর্ড নেই।,Source: src/components/screens/User1DemoExperience.tsx:1062; Verified EN/BN pair
+Correction register status unavailable.,সংশোধন রেজিস্টারের অবস্থা পাওয়া যাচ্ছে না।,Source: src/components/screens/User1DemoExperience.tsx:1062; Verified EN/BN pair
+"Recorded payment events only. An attempt, a saved receipt and a verified tax credit are different statuses.","শুধু নথিভুক্ত পেমেন্টের ঘটনা। পেমেন্ট প্রচেষ্টা, সংরক্ষিত রসিদ এবং যাচাইকৃত কর ক্রেডিট আলাদা অবস্থা।",Source: src/components/screens/User1DemoExperience.tsx:1079; Verified EN/BN pair
+Payment events in,এই বছরের পেমেন্ট ঘটনা:,Source: src/components/screens/User1DemoExperience.tsx:1086; Verified EN/BN pair
+View details for,বিস্তারিত দেখুন:,Source: src/components/screens/User1DemoExperience.tsx:1092; Verified EN/BN pair
+Recent updates,সাম্প্রতিক আপডেট,Source: src/components/screens/User1DemoExperience.tsx:1107; Verified EN/BN pair
+View reference,রেফারেন্স দেখুন,Source: src/components/screens/User1DemoExperience.tsx:1107; Verified EN/BN pair
+Display preferences,প্রদর্শনের পছন্দ,Source: src/components/screens/User1DemoExperience.tsx:1109; Verified EN/BN pair
+Interface language,ইন্টারফেসের ভাষা,Source: src/components/screens/User1DemoExperience.tsx:1112; Verified EN/BN pair
+Account information,অ্যাকাউন্টের তথ্য,Source: src/components/screens/User1DemoExperience.tsx:1118; Verified EN/BN pair
+Close transaction details,লেনদেনের বিস্তারিত বন্ধ করুন,Source: src/components/screens/User1DemoExperience.tsx:1142; Verified EN/BN pair
+Original allocations unavailable; payment cannot be repeated.,আগের বরাদ্দের তথ্য নেই; পেমেন্ট পুনরায় করা যাবে না।,Source: src/components/screens/User1DemoExperience.tsx:1156; Verified EN/BN pair
+Close correction form,সংশোধনের ফরম বন্ধ করুন,Source: src/components/screens/User1DemoExperience.tsx:1183; Verified EN/BN pair
 Taxpayer profile is not available for this account.,এই অ্যাকাউন্টের জন্য করদাতার প্রোফাইল পাওয়া যায়নি।,Source: src/components/screens/User1TaxpayerProfile.tsx:157; Verified EN/BN pair
 Enter a payment reference.,রেফারেন্স লিখুন।,Source: src/components/screens/home2/shared.tsx:148; Verified EN/BN pair
 Saved drafts could not be loaded. Retry.,সংরক্ষিত খসড়া লোড করা যায়নি। আবার চেষ্টা করুন।,Source: src/components/ui/AccountPaymentDraftControls.tsx:129; Verified EN/BN pair

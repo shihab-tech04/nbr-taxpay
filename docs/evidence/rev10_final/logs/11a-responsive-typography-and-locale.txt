@@ -1,0 +1,78 @@
+
+Running 3 tests using 1 worker
+
+  ✘  1 [desktop-1280] › tests/e2e/secure-workspace-locale.spec.ts:4:1 › secure workspace sign-in copy stays localized and fits the viewport (10.8s)
+  ✘  2 [desktop-1280] › tests/e2e/secure-workspace-locale.spec.ts:73:1 › sign-in and localized workspace remain usable at all six Phase 02 widths (10.0s)
+  ✓  3 [desktop-1280] › tests/e2e/taxpay-responsive-typography.spec.ts:5:1 › citizen six-step typography responds without shrinking form text or overflowing (18.5s)
+
+
+  1) [desktop-1280] › tests/e2e/secure-workspace-locale.spec.ts:4:1 › secure workspace sign-in copy stays localized and fits the viewport 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('ইমেইলে লগইন লিংক পাঠানো হবে।')
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('ইমেইলে লগইন লিংক পাঠানো হবে।') with timeout 8000ms
+      - waiting for getByText('ইমেইলে লগইন লিংক পাঠানো হবে।')
+
+
+      19 |   await expect(workspace).toHaveAttribute('lang', 'bn');
+      20 |   await expect(page.getByRole('heading', { name: 'নিরাপদ করবৃত্ত ওয়ার্কস্পেস' })).toBeVisible();
+    > 21 |   await expect(page.getByText('ইমেইলে লগইন লিংক পাঠানো হবে।')).toBeVisible();
+         |                                                                ^
+      22 |   await expect(page.getByRole('textbox', { name: 'ইমেইল ঠিকানা' })).toBeVisible();
+      23 |   await expect(page.getByRole('button', { name: 'লগইন লিংক পাঠান' })).toBeVisible();
+      24 |   await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toHaveCount(0);
+        at /app/applet/tests/e2e/secure-workspace-locale.spec.ts:21:64
+
+    Error Context: test-results/secure-workspace-locale-se-eac22-lized-and-fits-the-viewport-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/secure-workspace-locale-se-eac22-lized-and-fits-the-viewport-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/secure-workspace-locale-se-eac22-lized-and-fits-the-viewport-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/secure-workspace-locale.spec.ts:73:1 › sign-in and localized workspace remain usable at all six Phase 02 widths 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('textbox', { name: 'Email address' })
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('textbox', { name: 'Email address' }) with timeout 8000ms
+      - waiting for getByRole('textbox', { name: 'Email address' })
+
+
+      82 |       await expect(section).toHaveAttribute('lang', mode);
+      83 |       const email = page.getByRole('textbox', { name: mode === 'bn' ? 'ইমেইল ঠিকানা' : 'Email address' });
+    > 84 |       await expect(email).toBeVisible();
+         |                           ^
+      85 |       await expect(email).toHaveAttribute('type', 'email');
+      86 |       await email.focus();
+      87 |       await expect(email).toBeFocused();
+        at /app/applet/tests/e2e/secure-workspace-locale.spec.ts:84:27
+
+    Error Context: test-results/secure-workspace-locale-si-edfe4--at-all-six-Phase-02-widths-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/secure-workspace-locale-si-edfe4--at-all-six-Phase-02-widths-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/secure-workspace-locale-si-edfe4--at-all-six-Phase-02-widths-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [desktop-1280] › tests/e2e/secure-workspace-locale.spec.ts:4:1 › secure workspace sign-in copy stays localized and fits the viewport 
+    [desktop-1280] › tests/e2e/secure-workspace-locale.spec.ts:73:1 › sign-in and localized workspace remain usable at all six Phase 02 widths 
+  1 passed (45.4s)
