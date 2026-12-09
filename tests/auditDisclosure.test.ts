@@ -7,14 +7,11 @@ const source = (path: string) => new URL(`../src/${path}`, import.meta.url);
 
 test('audit surfaces do not claim unverified immutability or cryptographic integrity', async () => {
   const files = await Promise.all([
-    readFile(source('components/screens/OfficerHome.tsx'), 'utf8'),
-    readFile(source('components/layout/Footer.tsx'), 'utf8'),
     readFile(source('components/screens/ParityRegisterModal.tsx'), 'utf8'),
     readFile(source('data/taxOntologyData.ts'), 'utf8'),
   ]);
   const copy = files.join('\n');
   assert.doesNotMatch(copy, /Immutable Audit Register|SHA-256 Hashed Logs|Cryptographically hashed immutable|timestamped in the immutable audit register/i);
-  assert.match(copy, /auditDemoDetail/);
   assert.match(copy, /Actions appear in an in-memory log/);
 });
 

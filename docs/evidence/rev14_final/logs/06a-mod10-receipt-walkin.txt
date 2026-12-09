@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/receipt-modal-unification.spec.ts:3:1 › public payment status opens in the existing light-shell modal, not the legacy blue page (4.0s)
+  ✓   2 [mobile-375] › tests/e2e/receipt-modal-unification.spec.ts:57:1 › receipt modal uses a readable desktop table, mobile cards, and isolated printing (3.4s)
+  ✓   3 [mobile-375] › tests/e2e/receipt-modal-unification.spec.ts:79:1 › Bangla receipt lookup stays inside the same modal and keeps the standard close interaction (3.1s)
+  ✓   4 [mobile-375] › tests/e2e/receipt-modal-unification.spec.ts:99:1 › receipt modal has exactly one action footer and a readable reference on each viewport (3.4s)
+  ✓   5 [mobile-375] › tests/e2e/receipt-modal-unification.spec.ts:119:1 › retired Home3 URL normalizes to canonical Home2, opens receipt lookup modal over Home2 and closes to home-2 (4.2s)
+  ✓   6 [mobile-375] › tests/e2e/walkin-challan-document-modal.spec.ts:33:1 › Walk-in Challan uses the one shared header and a single certificate without a document switcher (11.7s)
+  ✓   7 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:3:1 › public payment status opens in the existing light-shell modal, not the legacy blue page (3.8s)
+  ✓   8 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:57:1 › receipt modal uses a readable desktop table, mobile cards, and isolated printing (3.3s)
+  ✓   9 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:79:1 › Bangla receipt lookup stays inside the same modal and keeps the standard close interaction (3.3s)
+  ✓  10 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:99:1 › receipt modal has exactly one action footer and a readable reference on each viewport (3.6s)
+  ✓  11 [desktop-1280] › tests/e2e/receipt-modal-unification.spec.ts:119:1 › retired Home3 URL normalizes to canonical Home2, opens receipt lookup modal over Home2 and closes to home-2 (4.9s)
+  ✓  12 [desktop-1280] › tests/e2e/walkin-challan-document-modal.spec.ts:33:1 › Walk-in Challan uses the one shared header and a single certificate without a document switcher (11.5s)
+
+  12 passed (1.1m)

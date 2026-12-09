@@ -1,12 +1,12 @@
 {
   "checkpoint": "FINAL",
-  "capturedAt": "2026-12-09T13:34:30.949Z",
+  "capturedAt": "2026-12-09T15:38:40.897Z",
   "nodeVersion": "v22.23.5",
   "designReferencePath": "docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html",
   "designReferenceSha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd",
   "sourceTree": {
-    "fileCount": 1185,
-    "treeSha256": "a5a159a0753937adf6fd2bf318873f117a6ba0974c3b574a7932cbea5a998a98",
+    "fileCount": 1179,
+    "treeSha256": "5b2046537e164b9d6793e8e00ef7c988f8076c35391bced5369dd55b0bf2e5c7",
     "entries": [
       {
         "path": ".env.example",
@@ -1104,11 +1104,6 @@
         "sha256": "90485d74563db480ed48f1431a06d4462264ce4df6ff4826ce86e771a14385f2"
       },
       {
-        "path": "src/components/layout/Footer.tsx",
-        "bytes": 6644,
-        "sha256": "9da0d0910b2acc378d2ba3d36cd05b29ce1b8ac0a524ce3bddbf0accb0b1bc9f"
-      },
-      {
         "path": "src/components/layout/PublicHelpChat.tsx",
         "bytes": 8995,
         "sha256": "7b9d45ac4b8bc00f33762926f307936c177dee198b25b36aaca7a38a429411fa"
@@ -1204,14 +1199,9 @@
         "sha256": "b1531a34e02407cbf2e8c797b28932cca5938a093fa90a806129ba561205e053"
       },
       {
-        "path": "src/components/screens/AuditTrail.tsx",
-        "bytes": 4010,
-        "sha256": "bc8ebc37f8bed7317c09ece4333cf23e5d02a9698b39bef7fb6bedb62c573b6b"
-      },
-      {
         "path": "src/components/screens/AuthenticatedDashboardPosition.tsx",
-        "bytes": 18119,
-        "sha256": "c5c9ebf8b5e839b4abd3e43d9cb7d29056ee97c9ceccee3e7a023e3dd0efc50b"
+        "bytes": 18035,
+        "sha256": "e6f2c95d7f810a95a105d9568628181f134ae326da3ee0f42f381924b97f8c9a"
       },
       {
         "path": "src/components/screens/AuthenticatedHistorySwitch.tsx",
@@ -1230,8 +1220,8 @@
       },
       {
         "path": "src/components/screens/Beneficiaries.tsx",
-        "bytes": 100810,
-        "sha256": "d298884a68a9a4bda22668d5ef6eda86111a274f423d8fe69264ac3e3ac45a02"
+        "bytes": 100647,
+        "sha256": "5d1f68d537e61212ee681ad9e9b82188fff3cfa84cadb9771458a4def003dd40"
       },
       {
         "path": "src/components/screens/BeneficiaryProfile.tsx",
@@ -1340,18 +1330,8 @@
       },
       {
         "path": "src/components/screens/NotificationsView.tsx",
-        "bytes": 33214,
-        "sha256": "03e31d1d49157977830170f28768d430827969b20e9584152f87ad55c491616d"
-      },
-      {
-        "path": "src/components/screens/OfficerHome.tsx",
-        "bytes": 9484,
-        "sha256": "587defcc206cb5a1dfa65d2443fffa121483d11281010fba7ac2d972d497f7d7"
-      },
-      {
-        "path": "src/components/screens/OfflineEvidence.tsx",
-        "bytes": 8367,
-        "sha256": "e5ac23e5fba80bdb2c5ff75f2a422d6ab40c11884b9160d3ec4d8a8c91453233"
+        "bytes": 33293,
+        "sha256": "061df726fca06ae6a3c428dec2112b6fefb783a250b1e940387427867a003d10"
       },
       {
         "path": "src/components/screens/OntologyView.tsx",
@@ -1367,11 +1347,6 @@
         "path": "src/components/screens/OtherTaxTaxpayerList.tsx",
         "bytes": 17778,
         "sha256": "6eadcd5ca531379daa6fca0c294f041274a06fe535c54a6879b9e87a7e04e23a"
-      },
-      {
-        "path": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
-        "bytes": 24325,
-        "sha256": "9caab38d7630d8de5ae3f465bbd7604cb23e4bb8197130a25ff33027c073c18b"
       },
       {
         "path": "src/components/screens/ParityRegisterModal.tsx",
@@ -1392,11 +1367,6 @@
         "path": "src/components/screens/PaymentHistory.tsx",
         "bytes": 16394,
         "sha256": "eccc619f4c41d82a056400b3b2a0ebf05e8018478b98719bbbc90c458f0e4b79"
-      },
-      {
-        "path": "src/components/screens/PaymentSearch.tsx",
-        "bytes": 6292,
-        "sha256": "d3027d395906d1f57c53029747ea6ee18d7af606a9ca1306063e751c4584aa21"
       },
       {
         "path": "src/components/screens/PaymentServiceChoiceDialog.tsx",
@@ -2620,8 +2590,8 @@
       },
       {
         "path": "src/styles/taxpay-citizen.css",
-        "bytes": 205543,
-        "sha256": "e3d7ad90138c79499f7379ab83abb41ed204493b6de1473b0c20375555164d4b"
+        "bytes": 205602,
+        "sha256": "3a750369febe3a26ea2d1f754b364b8d7a51e561757b666bf7099a20fe2d0506"
       },
       {
         "path": "src/styles/taxpay-dashboard-bento.css",
@@ -2664,11 +2634,6 @@
         "sha256": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da"
       },
       {
-        "path": "src/styles/taxpay-parallel-taxpayer-draft.css",
-        "bytes": 13673,
-        "sha256": "bda89aa94ac29adb9c8744e19df2b53102aa7618d0eda5d9e4fececfa3f5b4d3"
-      },
-      {
         "path": "src/styles/taxpay-payment-form.css",
         "bytes": 53676,
         "sha256": "969e686b612197040f863672d28b1a07f721e69162cfc13459fa83d8fdacca44"
@@ -2680,13 +2645,13 @@
       },
       {
         "path": "src/styles/taxpay-service-choice.css",
-        "bytes": 159736,
-        "sha256": "3f28f404d6a95939520822578a4b067488d2ab25e899657c83f85b2d375c8479"
+        "bytes": 159864,
+        "sha256": "10f981cc9cf2e718b8a546fb76db9c0c07a7574cca62f5bd4c6f40c6dda9a357"
       },
       {
         "path": "src/styles/taxpay-taxpayer-reference.css",
-        "bytes": 59536,
-        "sha256": "4adf19774c0dac18bfb2faa4ae6788061b6eb7cbcb5830708d52d462a258bea5"
+        "bytes": 59608,
+        "sha256": "3a01529ade8a4de9b8ca3c951ba758539bc94767ca3b84058ff1aa41095ce88c"
       },
       {
         "path": "src/styles/taxpay-unified-table.css",
@@ -3680,8 +3645,8 @@
       },
       {
         "path": "tests/auditDisclosure.test.ts",
-        "bytes": 1438,
-        "sha256": "a1bd0d2c82878564892019906cbf3f778d3335431184e199ecdc794c05b582cf"
+        "bytes": 1267,
+        "sha256": "0831b948c970094b681f379755420e9953536a4f1bcd35dd1023ed3534932494"
       },
       {
         "path": "tests/authenticatedRegistrationProfile.test.ts",
@@ -4549,6 +4514,11 @@
         "sha256": "9c093b41fd5780e1817418cecb6b7caf69354dcc0226e4da73586eab10cee397"
       },
       {
+        "path": "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+        "bytes": 22247,
+        "sha256": "c530c9687d5b96cf4ac42932c57baf5f81399881c0c2ab427a624f1fa4aacdcc"
+      },
+      {
         "path": "tests/e2e/screenshot-ux-repair.spec.ts",
         "bytes": 15301,
         "sha256": "9203b7938a1aad0151eedcdc16b50fb9e529a3f4d97026a1412e6bdeb52a3f00"
@@ -5395,8 +5365,8 @@
       },
       {
         "path": "tests/modalShellTokens.test.ts",
-        "bytes": 9289,
-        "sha256": "563348fedb3a152bd47860b4cf18e429beb52fca50d11f29f040fd45ed3fa81e"
+        "bytes": 9843,
+        "sha256": "6d9c370772b425bb51a9e16e6feb72127eaa0a22e945772e1682f56d09c97afe"
       },
       {
         "path": "tests/modalStack.test.ts",
@@ -5660,8 +5630,8 @@
       },
       {
         "path": "tests/routeContract.test.ts",
-        "bytes": 21813,
-        "sha256": "8475b6e1f72bd547f3fda0f527dc16f5bcc1c4a58eb74175692526c8f403c058"
+        "bytes": 21768,
+        "sha256": "4e70250f210554eb13e9fd29a145f3f87448441fc7b703361b16f353fb660eff"
       },
       {
         "path": "tests/sampleTinSuggestions.test.ts",
@@ -5855,23 +5825,23 @@
       },
       {
         "path": "tests/unified-taxpayer-readonly-classification.test.ts",
-        "bytes": 2952,
-        "sha256": "2d06c7271ed8f2ceac15a22b53f18ca340c467ce65ab1af34454f98a2f4d73a0"
+        "bytes": 2887,
+        "sha256": "4ca4bddd500a896155fc31fe459c9818adbb919fa7a991412cc7e6039c41ed8b"
       },
       {
         "path": "tests/unifiedTaxPayRegisterMigration.test.ts",
-        "bytes": 4017,
-        "sha256": "5272efa997206ea87be4286218113bd9c8ff8cc658ff3f230e720a7a5d29860c"
+        "bytes": 3596,
+        "sha256": "899bbf3294e55d9e2715206936530698db36b065a7a1f385219cc6348306e4dd"
       },
       {
         "path": "tests/unifiedTaxPayScreenshotContract.test.ts",
-        "bytes": 2720,
-        "sha256": "57643e7989119a29cc5d17b7fb56588eca1904c15bbaf56e9e09c5e2e7d94085"
+        "bytes": 2626,
+        "sha256": "6b3c3e0287b8bd1adc7a9ad677aa613ad284ba03f87c110e356d830871e1ab66"
       },
       {
         "path": "tests/unifiedTaxPayTables.test.ts",
-        "bytes": 10565,
-        "sha256": "94ab0a10b6f79b8908d08977a9b2d4b080fcf438c50645cd27cfa3873c81ebe4"
+        "bytes": 10471,
+        "sha256": "101bc035e8197890d19e23cf0a2e853edf34e4ee2987a2de5f0258b98adda31a"
       },
       {
         "path": "tests/useReceivedPaymentCardFeed.test.ts",

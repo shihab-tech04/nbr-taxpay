@@ -34,6 +34,7 @@ const EVIDENCE_ROOTS = new Set([
   'docs/evidence/rev09_final',
   'docs/evidence/rev10_final',
   'docs/evidence/rev12_final',
+  'docs/evidence/rev14_final',
 ]);
 
 const EXCLUDE_FILES = new Set([

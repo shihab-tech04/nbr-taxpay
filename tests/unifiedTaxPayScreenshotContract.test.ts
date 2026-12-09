@@ -24,11 +24,11 @@ test('screenshots: ledger, transactions and beneficiaries use shared table compo
  assert.match(beneficiaries,/selectedIds\.includes\(person\.id\)/);
 });
 test('desktop table markup is semantic, and all existing record tables use the same component',()=>{
- const names=["AccountBeneficiaryHistory","AuditTrail","AuthenticatedDashboardPosition","Beneficiaries","DemoServiceRecordsPanel","EventBasedTaxLedger","OfflineEvidence","ParityRegisterModal","PaymentHistory","PaymentSearch","TaxpayerDashboard","TravelTax","User1DemoExperience"];
+ const names=["AccountBeneficiaryHistory","AuthenticatedDashboardPosition","Beneficiaries","DemoServiceRecordsPanel","EventBasedTaxLedger","ParityRegisterModal","PaymentHistory","TaxpayerDashboard","TravelTax","User1DemoExperience"];
  for(const name of names){
   const s=source('src/components/screens/'+name+'.tsx');
   assert.doesNotMatch(s,/<table\\b[^>]*taxpay-unified-table/);
-  if(["EventBasedTaxLedger","PaymentHistory","AccountBeneficiaryHistory","PaymentSearch","AuditTrail","Beneficiaries","User1DemoExperience","TaxpayerDashboard","DemoServiceRecordsPanel","OfflineEvidence"].includes(name))
+  if(["EventBasedTaxLedger","PaymentHistory","AccountBeneficiaryHistory","Beneficiaries","User1DemoExperience","TaxpayerDashboard","DemoServiceRecordsPanel"].includes(name))
     assert.match(s,/<TaxPay(?:DataGrid|TransactionGrid)/,name+" should define columns through the shared data grid");
   else assert.match(s,/<TaxPayUnifiedTable/);
  }

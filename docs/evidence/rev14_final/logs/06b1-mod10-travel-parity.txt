@@ -1,0 +1,13 @@
+
+Running 8 tests using 1 worker
+
+  ✓  1 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:6:1 › Travel Tax settled record shares modal and has only Download/Print without overlapping buttons (9.9s)
+  ✓  2 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:62:1 › Travel Tax progressive modal preserves passenger data and travel details through Back (7.7s)
+  ✓  3 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:98:1 › Travel Tax desktop and mobile calculation retain one total and Taka amount in words (7.1s)
+  ✓  4 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:128:1 › Tax with Return and Travel Tax stages keep identical dialog width at matched viewports (27.8s)
+  ✓  5 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:6:1 › Travel Tax settled record shares modal and has only Download/Print without overlapping buttons (10.6s)
+  ✓  6 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:62:1 › Travel Tax progressive modal preserves passenger data and travel details through Back (8.1s)
+  ✓  7 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:98:1 › Travel Tax desktop and mobile calculation retain one total and Taka amount in words (7.2s)
+  ✓  8 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:128:1 › Tax with Return and Travel Tax stages keep identical dialog width at matched viewports (29.0s)
+
+  8 passed (1.9m)

@@ -1,0 +1,26 @@
+
+Running 20 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in en on desktop and mobile (6.5s)
+  ✓   2 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in bn on desktop and mobile (6.6s)
+  -   3 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in en
+  -   4 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in bn
+  -   5 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:326:1 › User1 loads beneficiary tags for overview and Activity, not Profile or Settings
+  -   6 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:365:1 › signed-in Activity shows new payments across assessment years immediately and after reload
+  ✓   7 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary row opens the unified Taxpayer Information editor (7.7s)
+  ✓   8 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary profile opens the unified Taxpayer Information editor (7.4s)
+  ✓   9 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary bulk opens the unified Taxpayer Information editor (6.2s)
+  ✓  10 [mobile-375] › tests/e2e/secure-workspace-correction-retry.spec.ts:8:1 › owner can recover a failed private inquiry history load without duplicating a saved inquiry (19.0s)
+  ✓  11 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in en on desktop and mobile (6.9s)
+  ✓  12 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in bn on desktop and mobile (6.9s)
+  ✓  13 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in en (2.9s)
+  ✓  14 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in bn (3.0s)
+  ✓  15 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:326:1 › User1 loads beneficiary tags for overview and Activity, not Profile or Settings (11.4s)
+  ✓  16 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:365:1 › signed-in Activity shows new payments across assessment years immediately and after reload (21.1s)
+  ✓  17 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary row opens the unified Taxpayer Information editor (10.1s)
+  ✓  18 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary profile opens the unified Taxpayer Information editor (7.8s)
+  ✓  19 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary bulk opens the unified Taxpayer Information editor (6.6s)
+  ✓  20 [desktop-1280] › tests/e2e/secure-workspace-correction-retry.spec.ts:8:1 › owner can recover a failed private inquiry history load without duplicating a saved inquiry (18.8s)
+
+  4 skipped
+  16 passed (2.6m)

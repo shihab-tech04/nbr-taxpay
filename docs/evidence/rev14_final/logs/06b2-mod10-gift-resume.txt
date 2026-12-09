@@ -1,0 +1,23 @@
+
+Running 18 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 1280 (7.4s)
+  ✓   2 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity bn 375 (6.5s)
+  ✓   3 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 320 (6.1s)
+  ✓   4 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:237:1 › Gift Tax uses the same approved payment footer action as Taxpayer Information (4.2s)
+  ✓   5 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:254:1 › GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow (13.6s)
+  ✓   6 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:4:1 › account sign-in preserves tax and payer selections and resumes payment Step 1 (4.7s)
+  ✓   7 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:42:1 › guest payment bypasses login and continues to the standard four steps (3.7s)
+  ✓   8 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:56:1 › payment account login preserves payer and access on Back, errors and close (4.0s)
+  ✓   9 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:92:1 › progressive tax and access decisions stay on the same modal and require all choices (4.5s)
+  ✓  10 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 1280 (6.4s)
+  ✓  11 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity bn 375 (6.3s)
+  ✓  12 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 320 (6.1s)
+  ✓  13 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:237:1 › Gift Tax uses the same approved payment footer action as Taxpayer Information (5.1s)
+  ✓  14 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:254:1 › GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow (13.6s)
+  ✓  15 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:4:1 › account sign-in preserves tax and payer selections and resumes payment Step 1 (6.1s)
+  ✓  16 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:42:1 › guest payment bypasses login and continues to the standard four steps (4.9s)
+  ✓  17 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:56:1 › payment account login preserves payer and access on Back, errors and close (6.0s)
+  ✓  18 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:92:1 › progressive tax and access decisions stay on the same modal and require all choices (4.5s)
+
+  18 passed (2.0m)

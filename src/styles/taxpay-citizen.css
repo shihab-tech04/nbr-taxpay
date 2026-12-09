@@ -2944,9 +2944,9 @@
   .taxpay-citizen-shell .taxpay-modal.beneficiary-workflow-modal {
     width:100%;
     height:auto;
-    max-height:90dvh;
-    border-radius:1rem 1rem 0 0;
-    border:1px solid var(--citizen-border);
+    max-height:var(--taxpay-modal-max-height-sheet);
+    border-radius:var(--taxpay-modal-radius-sheet);
+    border:1px solid var(--taxpay-modal-border-ref);
     border-bottom:0;
   }
   .taxpay-citizen-shell .taxpay-modal.beneficiary-workflow-modal .taxpay-modal__body {

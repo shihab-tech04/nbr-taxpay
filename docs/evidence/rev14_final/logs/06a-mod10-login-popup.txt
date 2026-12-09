@@ -1,0 +1,24 @@
+
+Running 18 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:3:1 › public Login opens the eTIN-style TaxPay-only popup; invalid credentials stay signed out (3.4s)
+  ✓   2 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:43:1 › user1-user30 selector filters, keyboard-selects, fills only QA credentials and dismisses (2.8s)
+  ✓   3 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:76:1 › Bangla account search matches a Bengali profile name and only fills synthetic QA credentials (2.6s)
+  -   4 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:93:1 › all ten matching ID/password pairs open their own taxpayer dashboard and profile, then sign out
+  -   5 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:132:1 › refresh keeps selected preview identity without turning URL into authentication
+  -   6 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:175:1 › empty and mismatched passwords cannot sign in even with a valid User ID
+  ✓   7 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:189:3 › clicking a demo account fills only its matching masked preview password (en) (2.9s)
+  ✓   8 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:189:3 › clicking a demo account fills only its matching masked preview password (bn) (2.9s)
+  -   9 [mobile-375] › tests/e2e/taxpayer-login-popup.spec.ts:222:1 › account options float without resizing the login form or footer (desktop and mobile)
+  ✓  10 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:3:1 › public Login opens the eTIN-style TaxPay-only popup; invalid credentials stay signed out (3.9s)
+  ✓  11 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:43:1 › user1-user30 selector filters, keyboard-selects, fills only QA credentials and dismisses (3.2s)
+  ✓  12 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:76:1 › Bangla account search matches a Bengali profile name and only fills synthetic QA credentials (3.0s)
+  ✓  13 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:93:1 › all ten matching ID/password pairs open their own taxpayer dashboard and profile, then sign out (41.5s)
+  ✓  14 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:132:1 › refresh keeps selected preview identity without turning URL into authentication (6.8s)
+  ✓  15 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:175:1 › empty and mismatched passwords cannot sign in even with a valid User ID (2.5s)
+  ✓  16 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:189:3 › clicking a demo account fills only its matching masked preview password (en) (3.3s)
+  ✓  17 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:189:3 › clicking a demo account fills only its matching masked preview password (bn) (3.3s)
+  ✓  18 [desktop-1280] › tests/e2e/taxpayer-login-popup.spec.ts:222:1 › account options float without resizing the login form or footer (desktop and mobile) (6.2s)
+
+  4 skipped
+  14 passed (1.5m)

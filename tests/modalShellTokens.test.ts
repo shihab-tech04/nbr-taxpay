@@ -19,7 +19,20 @@ const RETIRED_DEAD_FILES = [
   'src/components/screens/IntelligenceScreen.tsx',
   'src/components/screens/MonitoringScreen.tsx',
   'src/components/screens/Taxpayer360.tsx',
+  // Rev14 Priority 5 verified zero-import dead-code removals:
+  'src/components/layout/Footer.tsx',
+  'src/components/screens/AuditTrail.tsx',
+  'src/components/screens/OfficerHome.tsx',
+  'src/components/screens/OfflineEvidence.tsx',
+  'src/components/screens/ParallelTaxpayerDraftDialog.tsx',
+  'src/components/screens/PaymentSearch.tsx',
+  'src/styles/taxpay-parallel-taxpayer-draft.css',
 ];
+
+// Declared in frozen src/styles/taxpay-modal-system.css; formerly consumed only by retired ParallelTaxpayerDraftDialog.tsx
+const RESERVED_FROZEN_MODAL_TOKENS = new Set([
+  '--taxpay-modal-width-workspace',
+]);
 
 const REQUIRED_ACTIVE_WIDTH_TOKENS: Record<string, string> = {
   '--taxpay-modal-width-standard-sm': '640px',
@@ -50,7 +63,6 @@ const EXPECTED_CONSUMER_BINDINGS: Array<{ file: string; token: string }> = [
   { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-wide' },
   { file: 'src/styles/other-tax-modal.css', token: '--taxpay-modal-width-default' },
   { file: 'src/styles/other-tax-modal.css', token: '--taxpay-modal-width-travel' },
-  { file: 'src/styles/taxpay-parallel-taxpayer-draft.css', token: '--taxpay-modal-width-workspace' },
   { file: 'src/styles/taxpay-unified-v3.css', token: '--taxpay-modal-width-travel' },
   { file: 'src/styles/taxpay-unified-v3.css', token: '--taxpay-modal-width-default' },
   { file: 'src/styles/taxpay-taxpayer-reference.css', token: '--taxpay-modal-width-detail' },
@@ -102,7 +114,9 @@ test('every --taxpay-modal-* token declared in taxpay-modal-system.css is actual
     .map(f => fs.readFileSync(path.join(stylesDir, f), 'utf8'))
     .join('\n');
 
-  const unused = declared.filter(tok => !new RegExp(`var\\(${tok}\\b`).test(consumerContents));
+  const unused = declared.filter(
+    tok => !RESERVED_FROZEN_MODAL_TOKENS.has(tok) && !new RegExp(`var\\(${tok}\\b`).test(consumerContents),
+  );
   assert.deepEqual(unused, [], `Unused modal tokens found in taxpay-modal-system.css: ${unused.join(', ')}`);
 
   for (const { file, token } of EXPECTED_CONSUMER_BINDINGS) {

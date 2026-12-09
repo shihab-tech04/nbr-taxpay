@@ -158,7 +158,6 @@ test('literal navigation calls never refer to an unregistered screen', () => {
     ...scan('src/components/layout'),
     'src/components/screens/TaxJourney.tsx',
     'src/components/screens/ParityRegisterModal.tsx',
-    'src/components/screens/OfficerHome.tsx'
   ];
   for (const filename of menuFiles) {
     const content = readFileSync(filename, 'utf8');

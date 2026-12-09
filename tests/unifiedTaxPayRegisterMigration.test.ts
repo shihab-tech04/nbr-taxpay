@@ -4,8 +4,8 @@ import test from 'node:test';
 
 const read=(screen:string)=>readFileSync('src/components/screens/'+screen+'.tsx','utf8');
 
-test('dashboard, service activity and offline evidence use one column-driven record source',()=>{
-  for(const screen of ['TaxpayerDashboard','DemoServiceRecordsPanel','OfflineEvidence']){
+test('dashboard and service activity use one column-driven record source',()=>{
+  for(const screen of ['TaxpayerDashboard','DemoServiceRecordsPanel']){
     const source=read(screen);
     assert.match(source, /<TaxPayDataGrid variant="tabular" rows=|<TaxPayTransactionGrid language=\{language\} rows=/,screen);
     assert.match(source, /renderMobileCard=|<TaxPayTransactionGrid/,screen+' must preserve mobile record representation');
@@ -32,13 +32,7 @@ test('service records retain owner-provided values, record inspection and langua
   assert.match(source,/ariaLabel=\{tr\('Service records'/);
 });
 
-test('offline evidence retains exact audit state and amounts without altering its form',()=>{
-  const source=read('OfflineEvidence');
-  assert.match(source,/mobileTestId="offline-evidence-mobile-cards"/);
-  assert.match(source,/formatCurrency\(item.amount,language\)/);
-  assert.match(source,/item.status==='VERIFIED_SCROLLED'/);
-  assert.match(source,/Verify & Sync with Ledger/);
-});
+
 
 
 test('signed-in Activity keeps the approved Transactions grid without extra history or SQL example sections',()=>{

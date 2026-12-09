@@ -26,8 +26,8 @@ test('one shared table stylesheet and React layout primitives own the table visu
 test('every record table uses the same presentation contract without deleting its content or actions',()=>{
   const recordScreens=[
     'PaymentHistory','AccountBeneficiaryHistory','EventBasedTaxLedger','TaxpayerDashboard',
-    'PaymentSearch','TravelTax','DemoServiceRecordsPanel','AuthenticatedDashboardPosition',
-    'User1DemoExperience','AuditTrail','OfflineEvidence','ParityRegisterModal',
+    'TravelTax','DemoServiceRecordsPanel','AuthenticatedDashboardPosition',
+    'User1DemoExperience','ParityRegisterModal',
   ];
   for(const screen of recordScreens){
     const source=read('src/components/screens/'+screen+'.tsx');
@@ -48,7 +48,7 @@ test('every record table uses the same presentation contract without deleting it
 
 test('mobile record cards keep the original actions and responsive contract',()=>{
   for(const screen of ['PaymentHistory','AccountBeneficiaryHistory','EventBasedTaxLedger',
-    'TaxpayerDashboard','PaymentSearch','DemoServiceRecordsPanel','AuditTrail','OfflineEvidence']){
+    'TaxpayerDashboard','DemoServiceRecordsPanel']){
     const source=read('src/components/screens/'+screen+'.tsx');
     assert.match(source,/taxpay-mobile-table-card|TaxPayMobileTableCard|renderMobileCard=|TaxPayTransactionGrid/,screen);
     assert.match(source,/md:hidden|renderMobileCard=|TaxPayTransactionGrid/,screen);

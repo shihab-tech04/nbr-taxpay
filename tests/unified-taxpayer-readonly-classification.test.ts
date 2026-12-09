@@ -30,7 +30,6 @@ test('all taxpayer card consumers share the single classification label helper w
     '../src/components/screens/GuestPayment.tsx',
     '../src/components/screens/OtherTaxTaxpayerList.tsx',
     '../src/components/screens/SavedBeneficiaryPicker.tsx',
-    '../src/components/screens/ParallelTaxpayerDraftDialog.tsx',
     '../src/components/screens/Beneficiaries.tsx',
     '../src/components/screens/ManageAuthorization.tsx',
   ];

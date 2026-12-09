@@ -143,7 +143,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
             {[tr('Assessment year','করবর্ষ'),tr('Total tax','মোট আয়কর'),tr('Deducted / paid early','উৎসে কাটা বা অগ্রিম কর'),tr('Direct tax paid','সরাসরি পরিশোধিত কর'),tr('Still remaining','এখনও বাকি কর')].map((heading,index)=>
               <th key={heading} scope="col" className={'px-3 py-3 '+(index?'text-right':'')}>{heading}</th>)}
           </tr></thead>
-          <tbody>{visibleYears.map(item=><tr key={item} className="border-b border-taxpay-border">
+          <tbody>{visibleYears.map(item=><tr key={item}>
             <td className="px-3 py-3"><button type="button" aria-pressed={item===year}
               className={'min-h-10 rounded-lg px-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary '+(item===year?'bg-taxpay-light text-taxpay-primary':'text-taxpay-text hover:bg-slate-50')}
               onClick={()=>onSelectYear(item)}>{item}</button></td>
@@ -170,7 +170,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
             </>}
           </div>
           <TaxPayUnifiedTable className="taxpay-unified-table mt-3 w-full text-sm" aria-label={tr('Posted credit components','সমন্বিত ক্রেডিটের অংশ')}>
-            <tbody>{credits.map(item=><tr className="border-b border-taxpay-border" key={item.en}>
+            <tbody>{credits.map(item=><tr key={item.en}>
               <th scope="row" className="py-3 text-left font-normal text-taxpay-muted">{tr(item.en,item.bn)}</th>
               <td className="py-3 text-right font-semibold tabular-nums">{money([sample.tds,sample.ait,sample.direct][credits.indexOf(item)])}</td>
             </tr>)}</tbody>

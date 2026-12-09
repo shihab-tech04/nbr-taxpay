@@ -1,0 +1,1212 @@
+{
+  "schemaVersion": "2.2.0",
+  "revision": "Rev14",
+  "generatedAt": "2026-12-09T15:35:41.260Z",
+  "packageId": "MOD01-MOD12",
+  "denominatorTotal": 12,
+  "status": "LOCAL_VERIFIED_FRONT_ONLY_WITH_EXTERNAL_HANDOFFS",
+  "summary": "Rev14 reconciled active modal registry: 45 active reachable <TaxPayModal> instances across 34 consumer files after deleting proven zero-import ParallelTaxpayerDraftDialog.tsx and taxpay-parallel-taxpayer-draft.css; 3 live CSS bugs fixed (44px close/back target under 560px, 650px sheet boundary on .taxpayer-transaction-detail, and 18px sheet radius + 90dvh max-height on .beneficiary-workflow-modal); multi-consumer 649/650/651 boundary, 320x568, 375x600, and uncovered MOD10 specs verified in local Chromium.",
+  "totalBaselineInstances": 45,
+  "uniqueConsumers": 34,
+  "reachableInstances": 45,
+  "retainedTestFixtureInstances": 0,
+  "reachabilityProofMethod": "BFS import-graph traversal from src/main.tsx & src/App.tsx (frozen in docs/evidence/rev10_4/pre-edit-baseline-b.json)",
+  "baselineInstances": [
+    {
+      "stableId": "src/App#modal-1",
+      "file": "src/App.tsx",
+      "line": 305,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "src/components/common/ReceiptView#modal-1",
+      "file": "src/components/common/ReceiptView.tsx",
+      "line": 253,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "AccountBeneficiaryHistory#modal-1",
+      "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+      "line": 308,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "AccountReviewHistory#modal-1",
+      "file": "src/components/screens/AccountReviewHistory.tsx",
+      "line": 128,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "grid gap-3 sm:grid-cols-2",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "AccountSqlPaymentJourney#modal-1",
+      "file": "src/components/screens/AccountSqlPaymentJourney.tsx",
+      "line": 153,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "AuthenticatedReceivedPaymentPopup#modal-1",
+      "file": "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx",
+      "line": 44,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-authorization-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "AuthorizationRequestPopup#modal-1",
+      "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+      "line": 89,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-authorization-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "AuthorizationRequestPopup#modal-2",
+      "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+      "line": 137,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-authorization-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "Beneficiaries#modal-1",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 945,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal beneficiary-choice-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "Beneficiaries#modal-2",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 964,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "Beneficiaries#modal-3",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 973,
+      "callSiteIndex": 3,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "Beneficiaries#modal-4",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 986,
+      "callSiteIndex": 4,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "Beneficiaries#modal-5",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 998,
+      "callSiteIndex": 5,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "Beneficiaries#modal-6",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 1104,
+      "callSiteIndex": 6,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "Beneficiaries#modal-7",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 1140,
+      "callSiteIndex": 7,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "Beneficiaries#modal-8",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 1151,
+      "callSiteIndex": 8,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "BeneficiaryProfile#modal-1",
+      "file": "src/components/screens/BeneficiaryProfile.tsx",
+      "line": 244,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "CertificatesView#modal-1",
+      "file": "src/components/screens/CertificatesView.tsx",
+      "line": 211,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal certificate-summary-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "CertificatesView#modal-2",
+      "file": "src/components/screens/CertificatesView.tsx",
+      "line": 337,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "CorrectionInquiries#modal-1",
+      "file": "src/components/screens/CorrectionInquiries.tsx",
+      "line": 335,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "break-all font-semibold",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "CorrectionRequests#modal-1",
+      "file": "src/components/screens/CorrectionRequests.tsx",
+      "line": 525,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "grid gap-3 sm:grid-cols-2",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "DashboardPaymentDrafts#modal-1",
+      "file": "src/components/screens/DashboardPaymentDrafts.tsx",
+      "line": 204,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "flex flex-wrap justify-end gap-2",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "DemoPaymentActivity#modal-1",
+      "file": "src/components/screens/DemoPaymentActivity.tsx",
+      "line": 517,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "DemoServiceRecordsPanel#modal-1",
+      "file": "src/components/screens/DemoServiceRecordsPanel.tsx",
+      "line": 221,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "flex flex-wrap items-start justify-between gap-3",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "EventBasedTaxLedger#modal-1",
+      "file": "src/components/screens/EventBasedTaxLedger.tsx",
+      "line": 369,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "GiftTaxEntryModal#modal-1",
+      "file": "src/components/screens/GiftTaxEntryModal.tsx",
+      "line": 716,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "gift",
+      "classNameProp": "'gift-tax-dialog taxpay-v5-locked' + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')",
+      "hasProgressProp": true,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "NotificationsView#modal-1",
+      "file": "src/components/screens/NotificationsView.tsx",
+      "line": 388,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "ParityRegisterModal#modal-1",
+      "file": "src/components/screens/ParityRegisterModal.tsx",
+      "line": 294,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpay-parity-dialog",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "PaymentHistory#modal-1",
+      "file": "src/components/screens/PaymentHistory.tsx",
+      "line": 208,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "PaymentServiceChoiceDialog#modal-1",
+      "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+      "line": 303,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": null,
+      "hasProgressProp": true,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "PaymentWizard#modal-1",
+      "file": "src/components/screens/PaymentWizard.tsx",
+      "line": 271,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "PreviewCorrectionNotifications#modal-1",
+      "file": "src/components/screens/PreviewCorrectionNotifications.tsx",
+      "line": 39,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "flex flex-wrap gap-2 justify-end w-full",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "PreviewDashboardBento#modal-1",
+      "file": "src/components/screens/PreviewDashboardBento.tsx",
+      "line": 498,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "PreviewReceivedPaymentReport#modal-1",
+      "file": "src/components/screens/PreviewReceivedPaymentReport.tsx",
+      "line": 60,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "receipt-view__actions receipt-view__actions--unified",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "PublicServiceModal#modal-1",
+      "file": "src/components/screens/PublicServiceModal.tsx",
+      "line": 25,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "other-tax",
+      "classNameProp": "space-y-3",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "PublicServiceModal#modal-2",
+      "file": "src/components/screens/PublicServiceModal.tsx",
+      "line": 45,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "ReceivedPaymentCardsModal#modal-1",
+      "file": "src/components/screens/ReceivedPaymentCardsModal.tsx",
+      "line": 116,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "active&&receipt&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal received-payment-cards-modal'",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "ReceivedPaymentNoticeRegister#modal-1",
+      "file": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+      "line": 325,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "sr-only",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "RecoveredStoryHistory#modal-1",
+      "file": "src/components/screens/RecoveredStoryHistory.tsx",
+      "line": 139,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "SessionPaymentNotifications#modal-1",
+      "file": "src/components/screens/SessionPaymentNotifications.tsx",
+      "line": 84,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "space-y-3",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "TaxJourney#modal-1",
+      "file": "src/components/screens/TaxJourney.tsx",
+      "line": 275,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "TaxLedger#modal-1",
+      "file": "src/components/screens/TaxLedger.tsx",
+      "line": 205,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "TaxpayerLoginDialog#modal-1",
+      "file": "src/components/screens/TaxpayerLoginDialog.tsx",
+      "line": 300,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "login",
+      "classNameProp": "taxpayer-login-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    },
+    {
+      "stableId": "User1DemoExperience#modal-1",
+      "file": "src/components/screens/User1DemoExperience.tsx",
+      "line": 1116,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true
+    },
+    {
+      "stableId": "User1DemoExperience#modal-2",
+      "file": "src/components/screens/User1DemoExperience.tsx",
+      "line": 1157,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-correction-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false
+    }
+  ],
+  "independentOverlaysClassified": [
+    {
+      "component": "src/components/layout/CitizenNavigation.tsx",
+      "role": "Mobile navigation drawer",
+      "forcedIntoTaxPayModal": false
+    },
+    {
+      "component": "src/components/layout/PublicHelpChat.tsx",
+      "role": "Help assistant sheet/panel",
+      "forcedIntoTaxPayModal": false
+    },
+    {
+      "component": "src/components/screens/Beneficiaries.tsx",
+      "role": "Inline beneficiary list picker menu",
+      "forcedIntoTaxPayModal": false
+    },
+    {
+      "component": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+      "role": "Nested payment-draft-exit confirmation alertdialog",
+      "forcedIntoTaxPayModal": false
+    },
+    {
+      "component": "src/components/screens/WalkInDiscardConfirmation.tsx",
+      "role": "Nested walkin-payment-exit-overlay confirmation",
+      "forcedIntoTaxPayModal": false
+    },
+    {
+      "component": "src/components/office-ui/OfficeControls.tsx",
+      "role": "Office-only dialog/drawer (unreachable from Taxpayer routes)",
+      "forcedIntoTaxPayModal": false
+    }
+  ],
+  "cssOwnershipMap": [
+    {
+      "path": "src/styles/other-tax-modal.css",
+      "modalSelectorHits": 11,
+      "bytes": 20629,
+      "sha256": "b3e4867d6338eddc9ebb089246c9012bdd7ca3febb161d74f7d943ff8facf20e"
+    },
+    {
+      "path": "src/styles/payment-certificate-document.css",
+      "modalSelectorHits": 4,
+      "bytes": 13236,
+      "sha256": "8b9461587c5738f78f4c8782e04957382410f6d77849c66f14cae7d576ee18dd"
+    },
+    {
+      "path": "src/styles/taxpay-citizen.css",
+      "modalSelectorHits": 372,
+      "bytes": 203791,
+      "sha256": "72a8f362f97846522f435a0960319a228243edbefb65a29080f01e28d627eeb4"
+    },
+    {
+      "path": "src/styles/taxpay-design-transfer.css",
+      "modalSelectorHits": 11,
+      "bytes": 9930,
+      "sha256": "535bf8200792f8d42fb6bb7bd10329a6133e55b92fa3677ac25780afbd971cdb"
+    },
+    {
+      "path": "src/styles/taxpay-draft-entry.css",
+      "modalSelectorHits": 5,
+      "bytes": 1145,
+      "sha256": "227bc0d095abee664885a9a088116fc5592be48d50712d1c82198f36856462fa"
+    },
+    {
+      "path": "src/styles/taxpay-form-labels.css",
+      "modalSelectorHits": 1,
+      "bytes": 17018,
+      "sha256": "c7cf38768d027172d2ad7a0fd0675709d1f62ba9e036ed262fc3ef5f05aacc41"
+    },
+    {
+      "path": "src/styles/taxpay-mobile-bottom-sheets.css",
+      "modalSelectorHits": 33,
+      "bytes": 6843,
+      "sha256": "35f1b0afc761845666e8d248cd53c27604d99551002f38a869ed970188bfd010"
+    },
+    {
+      "path": "src/styles/taxpay-modal-system.css",
+      "modalSelectorHits": 52,
+      "bytes": 3184,
+      "sha256": "34e54fb26ba3ee3be52ffe29472030f4262ba6b2acbb938e1851dc0293eaf1ab"
+    },
+    {
+      "path": "src/styles/taxpay-responsive-typography.css",
+      "modalSelectorHits": 32,
+      "bytes": 22147,
+      "sha256": "93ca540caef2d80f17b90766b44fe2671ed635c28754b5e84d00d2572b75ce09"
+    },
+    {
+      "path": "src/styles/taxpay-service-choice.css",
+      "modalSelectorHits": 470,
+      "bytes": 159596,
+      "sha256": "80345c950d4f577a8577ee262f92f64e09eb1f35b503eacb8230d69ec7bd16cc"
+    },
+    {
+      "path": "src/styles/taxpay-taxpayer-reference.css",
+      "modalSelectorHits": 56,
+      "bytes": 60593,
+      "sha256": "40e4a169a669321bcc62c9e09849717efb7adc8fe2679b511d2886cc16340f8f"
+    },
+    {
+      "path": "src/styles/taxpay-unified-v3.css",
+      "modalSelectorHits": 72,
+      "bytes": 53681,
+      "sha256": "5573456cdef85d5ae80a7e4d96f18cf44e7a82178e172e3e1ecb09779fe424b3"
+    },
+    {
+      "path": "src/styles/taxpayer-login-dialog.css",
+      "modalSelectorHits": 13,
+      "bytes": 6488,
+      "sha256": "d04777b28a3983015c77efa3e084e776154a78bfd0d535773aff4ccae1bb13f4"
+    },
+    {
+      "path": "src/styles/taxpayer-sobaike-parity.css",
+      "modalSelectorHits": 2,
+      "bytes": 26805,
+      "sha256": "3838b9902a75a8690a8906627a37d6b18b6303c6bea1025920a11bd42c28019b"
+    }
+  ],
+  "lockedWidthTokens": {
+    "activeCssOwnedCount": 11,
+    "unusedTokenCount": 0,
+    "tokens": {
+      "--taxpay-modal-width-standard-sm": "640px",
+      "--taxpay-modal-width-login": "700px",
+      "--taxpay-modal-width-standard-md": "720px",
+      "--taxpay-modal-width-default": "760px",
+      "--taxpay-modal-width-receipt-sm": "840px",
+      "--taxpay-modal-width-detail": "880px",
+      "--taxpay-modal-width-status": "920px",
+      "--taxpay-modal-width-parity": "1024px",
+      "--taxpay-modal-width-workspace": "1140px",
+      "--taxpay-modal-width-travel": "1160px",
+      "--taxpay-modal-width-wide": "1392px"
+    },
+    "removedUnusedTsxOnlyTokens": [
+      {
+        "token": "--taxpay-modal-width-confirm",
+        "value": "440px",
+        "reason": "Lives as Tailwind max-w-* utility in untouched PaymentServiceChoiceDialog.tsx nested alertdialog."
+      },
+      {
+        "token": "--taxpay-modal-width-compact",
+        "value": "520px",
+        "reason": "Lives as Tailwind max-w-* utility in untouched PaymentServiceChoiceDialog.tsx nested alertdialog."
+      }
+    ],
+    "borderCascadeProof": {
+      "token": "--taxpay-modal-border-ref",
+      "declaration": "var(--color-taxpay-border, #E1E6EE)",
+      "publicShellResolved": "#E1E6EE",
+      "sobaikeTaxpayerReferenceResolved": "#E4E6EB",
+      "nestedCertificateShadowAvoided": ".universal-certificate-capture { --citizen-border: #d4dce2; } in payment-certificate-document.css:84 does not shadow --taxpay-modal-border-ref."
+    }
+  },
+  "deadConflictsRemoved": [
+    {
+      "id": "CONF-01",
+      "file": "src/styles/taxpay-citizen.css",
+      "removedRule": ".taxpay-citizen-shell .taxpay-modal[data-public-service=\"travel\"] { width:min(100%, 1000px); }",
+      "authoritativeRule": "width:min(100%,var(--taxpay-modal-width-travel)) (1160px)",
+      "liveComputedWidthAfter": "1160px",
+      "visualDeltaPx": 0
+    },
+    {
+      "id": "CONF-02",
+      "file": "src/styles/taxpay-taxpayer-reference.css",
+      "removedRule": ".taxpay-taxpayer-reference .taxpayer-transaction-detail__overlay (0 TSX refs) & .taxpayer-transaction-detail { max-width:576px; border-radius:16px; } + mobile 440px duplicate",
+      "authoritativeRule": ".taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail { width:min(calc(100vw - 40px),var(--taxpay-modal-width-detail)); max-width:var(--taxpay-modal-width-detail); } (880px)",
+      "liveComputedWidthAfter": "880px",
+      "visualDeltaPx": 0
+    },
+    {
+      "slice": "MOD-SLICE-2",
+      "file": "src/styles/taxpay-taxpayer-reference.css",
+      "lines": "1082-1086 & 1094-1106 (pre-edit)",
+      "rule": "Second pair of dead superseded 576px desktop/mobile width rules overridden by 880px detail modal (L1171) and mobile bottom sheet (L1207-1218)",
+      "verifiedBy": "tests/modalShellTokens.test.ts (zero remaining 576px occurrences)"
+    }
+  ],
+  "mod06ExactBoundary649_650_651": {
+    "649": {
+      "width": 649,
+      "borderRadius": "18px 18px 0px 0px",
+      "isSheetWidth": true
+    },
+    "650": {
+      "width": 650,
+      "borderRadius": "18px 18px 0px 0px",
+      "isSheetWidth": true
+    },
+    "651": {
+      "width": 618.453125,
+      "borderRadius": "24px",
+      "isSheetWidth": false
+    }
+  },
+  "computedBoxComparison": {
+    "taxpayer_login_1440": {
+      "baseline": {
+        "width": 700,
+        "height": 441.17,
+        "maxHeight": "868px",
+        "radius": "24px",
+        "border": "1px solid rgb(225, 230, 238)",
+        "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+        "bg": "rgb(255, 255, 255)",
+        "backdrop": "rgba(15, 23, 42, 0.56)",
+        "headerH": 77,
+        "bodyOverflowY": "auto",
+        "bodyPad": "20px 21.6px",
+        "footerH": 74.59,
+        "service": "login"
+      },
+      "candidate": {
+        "width": 700,
+        "height": 441.17,
+        "maxHeight": "868px",
+        "radius": "24px",
+        "border": "1px solid rgb(225, 230, 238)",
+        "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+        "bg": "rgb(255, 255, 255)",
+        "backdrop": "rgba(15, 23, 42, 0.56)",
+        "headerH": 77,
+        "bodyOverflowY": "auto",
+        "bodyPad": "20px 21.6px",
+        "footerH": 74.59,
+        "service": "login"
+      },
+      "deltaPx": 0
+    },
+    "verify_status_1440": {
+      "baseline": {
+        "width": 920,
+        "height": 481.33,
+        "radius": "24px",
+        "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+        "service": "status"
+      },
+      "candidate": {
+        "width": 920,
+        "height": 481.33,
+        "radius": "24px",
+        "shadow": "rgba(0, 0, 0, 0.12) 0px 6px 20px 0px",
+        "service": "status",
+        "settledOpacity": "1"
+      },
+      "deltaPx": 0
+    },
+    "sheetBoundary_649_650_651": {
+      "649px": {
+        "rectW": 649,
+        "rectH": 423.36,
+        "radius": "18px 18px 0px 0px",
+        "alignItems": "flex-end",
+        "overflow": 0,
+        "deltaPx": 0
+      },
+      "650px": {
+        "rectW": 650,
+        "rectH": 423.36,
+        "radius": "18px 18px 0px 0px",
+        "alignItems": "flex-end",
+        "overflow": 0,
+        "deltaPx": 0
+      },
+      "651px": {
+        "rectW": 618.47,
+        "rectH": 441.17,
+        "radius": "24px",
+        "alignItems": "center",
+        "overflow": 0,
+        "deltaPx": 0
+      }
+    },
+    "shortHeight_1280x600": {
+      "rectW": 700,
+      "rectH": 418.77,
+      "headerH": 64.19,
+      "footerH": 65,
+      "overflow": 0
+    },
+    "liveStyleProbe_1440": {
+      "defaultModal": "760px",
+      "travelModal": "1160px",
+      "transactionDetailModal": "880px"
+    },
+    "rev10_5LiveProbe": {
+      "login1440": {
+        "width": 700,
+        "height": 441.171875,
+        "maxWidth": "none",
+        "borderRadius": "24px",
+        "opacity": "1"
+      },
+      "login390": {
+        "width": 390,
+        "height": 435.359375,
+        "bottom": 844,
+        "viewportH": 844
+      },
+      "verify1440": {
+        "width": 920,
+        "height": 481.328125
+      }
+    },
+    "rev10_5WalkinLiveProbe": {
+      "payIncomeTax1440": {
+        "width": 1160,
+        "height": 510.84375,
+        "tokenWidthWide": "1392px",
+        "tokenWidthMedium": "",
+        "tokenWidthParity": "1024px"
+      }
+    },
+    "rev10_5EscapeClose": {
+      "closedOnEscape": true
+    }
+  },
+  "viewportMatrix16": [
+    {
+      "width": 320,
+      "height": 720,
+      "overflowX": 0
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "overflowX": 0
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "overflowX": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflowX": 0
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "overflowX": 0
+    },
+    {
+      "width": 649,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 650,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 651,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflowX": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "overflowX": 0
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "overflowX": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "overflowX": 0
+    },
+    {
+      "width": 1600,
+      "height": 900,
+      "overflowX": 0
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflowX": 0
+    },
+    {
+      "width": 1280,
+      "height": 600,
+      "overflowX": 0
+    },
+    {
+      "width": 375,
+      "height": 600,
+      "overflowX": 0
+    }
+  ],
+  "allowedDifferencesRegister": [
+    "Travel Tax step 0 preserves full-height left-scroll / right-summary layout on mobile (<=650px) for multi-passenger collection.",
+    "Print stylesheet removes modal footer and header on embedded A-Challan receipt view for clean official certificate printing.",
+    "Login dialog opens combobox listbox on focus; first Escape dismisses listbox and second Escape dismisses dialog (WAI-ARIA combobox convention).",
+    "Short-height viewports (<=600px) tighten header min-height to 56px and footer min-height to 58px for body scroll room."
+  ],
+  "items": [
+    {
+      "id": "MOD01",
+      "title": "Complete 46-instance / 35-consumer TaxPayModal + independent overlay inventory",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD01 — baseline and consumer map: 35 known consumers are App, ReceiptView, AccountBeneficiaryHistory, AccountReviewHistory, AccountSqlPaymentJourney, AuthenticatedReceivedPaymentPopup, AuthorizationRequestPopup, BeneficiaryProfile, CertificatesView, CorrectionInquiries, DashboardPaymentDrafts, CorrectionRequests, DemoServiceRecordsPanel, DemoPaymentActivity, Beneficiaries (8), EventBasedTaxLedger, GiftTaxEntryModal, NotificationsView, ParallelTaxpayerDraftDialog, ParityRegisterModal, PaymentHistory, PaymentServiceChoiceDialog, PreviewCorrectionNotifications, PaymentWizard, PreviewReceivedPaymentReport, PublicServiceModal, PreviewDashboardBento, ReceivedPaymentCardsModal, ReceivedPaymentNoticeRegister, RecoveredStoryHistory, TaxJourney, SessionPaymentNotifications, TaxLedger, TaxpayerLoginDialog, User1DemoExperience. Refresh all actual JSX variants and independent alertdialogs; do not count hidden removed routes as active. Do not omit duplicate instances or conditional stages. Document retained exceptions and references. Explicitly classify independent overlays: CitizenNavigation.tsx citizen-menu-dialog, PublicHelpChat.tsx public-help-panel, Beneficiaries.tsx beneficiary-list-menu, PaymentServiceChoiceDialog.tsx payment-draft-exit alertdialog, WalkInDiscardConfirmation.tsx, and OfficeControls.tsx om-dialog/om-drawer if reachable. The first three are distinct navigation/help/picker interactions, not automatic shared financial-shell migrations. Also trace .taxpayer-login-backdrop and .tax-service-auth-overlay even if not expressed as a separate role=dialog. Record inactive Office-only overlays under cleanup; do not change Office repository or a live independent control merely to reach a numeric target.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD02",
+      "title": "Authoritative src/styles/taxpay-modal-system.css tokens imported before citizen CSS",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD02 — CSS ownership: common shell styles scattered across taxpay-citizen.css, taxpay-service-choice.css, taxpay-mobile-bottom-sheets.css, taxpayer-login-dialog.css, taxpay-unified-v3.css, taxpay-taxpayer-reference.css, other-tax-modal.css, taxpay-responsive-typography.css, taxpay-design-transfer.css, taxpay-form-labels.css, taxpay-draft-entry.css, payment-certificate-document.css, taxpay-parallel-taxpayer-draft.css. Establish one authoritative shared shell style location using existing tokens (may extract taxpay-modal-system.css if import order and specificity proven); consolidate duplicate common declarations, remove superseded ones only after parity; no additional override cascade or broad global selector leakage. Keep consumer-specific content layout CSS. Inspect :has(), @media, @container, order and computed style. Preserve print rules. Preserve Poppins/Noto Sans Bengali, brand palette, semantic tokens, 4px spacing and actual approved typography; don't change overall page UI. Protect the existing DOM and selector contracts: .taxpay-modal__overlay, .taxpay-modal, .public-service-overlay, .public-service-dialog, .taxpay-modal__header/__heading/__title/__body/__footer/__footer-actions, data-modal-id, data-modal-topmost, data-public-service, data-payment-stage and data-size-motion, portal host .taxpay-citizen-shell, and existing test IDs. Preserve stable React component identity/keys, refs, role/ARIA attributes and form relationships; no remount on variant/stage change solely for styling. Prefer existing shell class/service tokens; if introducing a typed presentation variant, keep defaults backwards-compatible and prove no effect on functional service identity.",
+      "rev10_4EvidenceNote": "100% active CSS token adoption across all 9 CSS files (11 active CSS-owned width tokens + backdrop + border-ref + chrome tokens; 0 unused tokens). Removed 2 unused TSX-Tailwind-only width tokens (440px/520px live in untouched PaymentServiceChoiceDialog.tsx) and removed second pair of dead superseded 576px rules in taxpay-taxpayer-reference.css (L1082-1086, L1094-1106). Verified by 6/6 modalShellTokens.test.ts and live Chromium token probes.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD03",
+      "title": "Remove dead Travel 1000px and Transaction Detail overlay/576px conflicts",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD03 — width, height and visual tokens: named/approved V1 variants, not one size. Source declarations: signed-in exit 440, Walk-in discard 520, authorization 640, login/received cards 700, service choice 720, standard and Other tax 760, transaction details 576/880 conflict, document 920, Travel 1000/1160 conflict, All Tax/Gift editor 1160, Gift result 760, parallel draft 1140, legacy facilitation up to 1392. These are source observations, not new dimensions or rendered measurements. Preserve approved actual geometry; resolve conflicts only after baseline evidence. Natural content height with max viewport and body scroll, preserve intentional fixed/full-height workspaces. Use existing 650px sheet breakpoint, safe areas, keyboard and actual mobile sizing; preserve approved desktop alignment. Keep expected borders/radius/shadow/backdrop and modal-only spacing. No global page redesign. No unnecessary pixel changes to already correct modals. Before editing publish a per-variant style contract from the approved V1 reference and actual computed baseline: width/max-width, height/max-height, padding/gap, header/footer heights, title/font/weight/line height, icon target, radius, border/shadow, backdrop, scroll owner and breakpoint. Specify target value or PRESERVE with evidence for each property. Existing approved behavior wins over historical suggested V2 values. Resolve an inconsistency only when the existing V1 design reference/token or explicit approved requirement supports the target; otherwise keep current geometry and flag unresolved design choice. Do not treat global screenshot similarity as approval for moving fields or changing hierarchy. For each common property define the authoritative source (existing approved V1 reference screenshot/spec/token and measured consumer), target value, precedence and permitted exceptions; use one named shell token/variant owner for equivalent contracts. If two measured values conflict and neither has authority, retain both as explicit unresolved design choices; do not invent an average or assert complete uniformity. Freeze the variant map before touching CSS. Record CSS import/order, matched rule origins, effective computed values including inline animated height and actual box geometry; verify any change to specificity, cascade or class membership across every affected consumer.",
+      "rev10_4EvidenceNote": "100% active CSS token adoption across all 9 CSS files (11 active CSS-owned width tokens + backdrop + border-ref + chrome tokens; 0 unused tokens). Removed 2 unused TSX-Tailwind-only width tokens (440px/520px live in untouched PaymentServiceChoiceDialog.tsx) and removed second pair of dead superseded 576px rules in taxpay-taxpayer-reference.css (L1082-1086, L1094-1106). Verified by 6/6 modalShellTokens.test.ts and live Chromium token probes.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD04",
+      "title": "Bind desktop/mobile modal shell chrome to single-source tokens (0.00px drift)",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD04 — header/progress: preserve existing title/subtitle alignment variants, close and back controls, labels, 44px affordances where approved, optional progress and contextual step count. Use shared shell presentation; do not introduce required header/footer/progress to consumers that intentionally lack them. Back and X callbacks, Escape/backdrop policies and payment state transitions must be identical. Preserve authentication step/resume and all service-specific progress stages. Do not modify financial or authorization logic.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD05",
+      "title": "Preserve all 12 locked V1 modal widths & document allowed-difference register",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD05 — footer: keep TaxPayModalFooterTarget/portals, mounting lifecycle, form association, labels, order, primary/secondary styles, pending/disabled/loading states, actual button semantics and exact contextual actions. Preserve footer-less dialogs, notification-only restricted actions, received cards top-close-only, Report/View certificate alignment and Apply/Download restrictions. Preserve Save Draft vs Walk-in Keep editing/Discard, Download/Print and document footer single ownership. No duplicate footer or hidden CTA; preserve existing one-pixel alignment acceptance after animation settles.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD06",
+      "title": "Verify 14-viewport matrix (320..1920), 649/650/651 boundary, and 1280x600 compact",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD06 — scrolling/responsive: one defined scroll owner per shell unless intentional passenger editor/document workspace. Preserve modal-body container query and one responsive container declaration; do not make embedded payment flow its own container. Preserve focus/scroll lock and keyboard/viewport resize, natural motionKey resize, reduced-motion, no horizontal clipping, full-height Travel passenger editor, approved responsive content order and summary. Validate actual computed body scroll and sticky footer with long EN/BN labels, tall forms, short viewport and virtual keyboard where supported. Do not add arbitrary fixed heights or force two columns in compact dialogs. Test exact 649/650/651 CSS-pixel widths at the mobile sheet boundary and each other discovered modal-affecting breakpoint at b-1/b/b+1; include 600px height, desktop zoom/reflow at 200% (or equivalent viewport plus text scaling), long labels, keyboard open/close on supported mobile browsers, orientation and safe-area where testable. Record actual engine and device limitations. On viewport/stage changes verify form values, focus, draft identity and scroll position/reset remain correct; footer remains reachable without clipping. Verify open/close restores pre-existing document overflow and nested child dismissal leaves parent locked, with no orphan overlay after route change. Preserve the current progress-stage scrollTop reset in TaxPayModal and existing natural-size ResizeObserver calculation, firstElementChild measurement, header/footer refs and portal insertion/resize behavior; test progressbar-present/absent, compact-to-tall and tall-to-compact transitions, late font/content load, footer portals appearing after mount, and viewport resize with unchanged workflow state. Do not modify measurement or stage logic just to normalize visual dimensions; fix only a reproduced presentation defect with focused regression evidence. At 649/650/651 compare CSS sheet rules with the component window.innerWidth <= 650 measurement boundary.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD07",
+      "title": "Freeze TaxPayModal.tsx, modalStack.ts, and paymentModalActivity.ts (0 byte delta)",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD07 — freeze functional dependencies: preserve modalStack.ts, paymentModalActivity.ts, PaymentDraftExitContext, caller-specific dismissal, initialFocusSelector, motionKey, hideFooter, external popup exemptions, scroll-lock restoration, focus trap/inert/stack/z-index and keyboard management; no rewrite of these mechanisms to obtain visual uniformity. Preserve nested confirmation overlays initially using shared visual tokens rather than replacing destructive logic; any later consolidation requires exact callback and lifecycle parity. Never suppress mandatory notice or permit notification interruption of active payment. Dropdowns, calendar/TIN suggestions and tooltip must not become blocking financial dialogs. Preserve BLOCKING_SUB_OVERLAY_SELECTOR (.taxpayer-login-backdrop, .tax-service-auth-overlay, payment-draft-exit-overlay and walkin-payment-exit-overlay test IDs) and EXTERNAL_MODAL_POPUP_SELECTOR ([data-searchable-popup-id], .taxpayer-tin-lookup__suggestions). For every actual dismissal path assert the correct callback and count: Back, X, Escape, backdrop, confirmation keep editing/save/discard, failed save, pending submit, child close and final parent close. Test focus trap forward/reverse, opener restore, inert background, LIFO stack, correct progress accessibility values, portal action ownership and deferred payment notices after last payment modal closes. Preserve route-specific expected behavior; do not make one universal dismissal policy.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD08",
+      "title": "Verify keyboard Escape sequence, focus ring, and nested overlay selectors",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD08 — payment/account groups: preserve login/OTP/account selection, auth pending/verified/expired, signed-out Walk-in, payment service selection, Other tax, All Tax, Travel/Gift, payer/beneficiary/TIN/AY, validation and review/summary, status, result and retry, drafts and recovery. Preserve approved form content, labels, calculations, steppers, layout and controls. Gift official unavailable fails closed; simulated outcome and truthful disclosure unchanged. Preserve all certificate/receipt/document rendering, A4 print/PDF, QR/recipient allocation, Download/Print and authorization. Preserve beneficiary add/edit/remove/import/profile, correction/report and received-payment details, account settings, authorization and transaction history. No SQL/API/business-rule changes.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD09",
+      "title": "Verify EN/BN bilingual parity and zero horizontal overflow across viewports",
+      "status": "PARTIAL_BASELINE_B_PASS_BASELINE_A_PARTIAL_UNVERIFIED",
+      "originalRev10_4Definition": "MOD09 — visual acceptance: before/after screenshots and computed bounding boxes, tokens, body/heading/footer spacing, scroll owners and visual diff, actual keyboard/focus and interactions for each applicable retained consumer/variant/state. EN/BN; 320/360/375/390/430/650 breakpoint boundaries/768/1024/1280/1440/1920, short-height 600px, supported themes and device capabilities. Use explicit viewport test cases, not claims from default Playwright projects. Capture same state/content and settled animation. Preserve approved differences and exception list with rationale/evidence. No blanket visual snapshots update. Any unintended form/content/layout/behavior change is FAIL; restore or smallest correct fix. Do not mark modal uniformity PASS from source counts alone. Use an explicit allowed-difference register keyed by consumer, stage, viewport, language, theme and changed shell property. Keep before/after captures with deterministic fixtures, identical fonts/data/viewport/scroll and settled animation. Compare protected content DOM, field order/labels/values, accessible names, action count/order and functional assertions. For unchanged geometry use existing strict test tolerances (including the existing one-pixel footer contract); do not relax them or invent a broad pixel tolerance. For intended shell changes verify the named target from MOD03 and document only that visual diff; reject unrelated page or content changes. Record each missing viewport/state/engine as UNVERIFIED rather than substituting source assertions. Run applicable accessibility checks using existing axe dependency; preserve accessible contrast/focus and no new violations. Use existing approved Playwright harness but ensure baseline and candidate run against separately identified, freshly started exact-source servers/builds; because playwright.config.ts permits reuseExistingServer outside CI, verify served source/build identity and no stale dev server, cache or service worker before capturing evidence. Record browser/engine, OS, Node, fonts, viewport CSS pixels, DPR, theme, language, fixtures, and commit/tree digest. Chromium mobile emulation is not physical mobile Safari or keyboard proof; mark unavailable cases UNVERIFIED, not N/A. No screenshots with real taxpayer data. For screenshot acceptance retain an unmodified baseline artifact; use deterministic synthetic data and mask only documented nondeterministic data regions, never shell geometry, action controls or affected content.",
+      "rev10_4EvidenceNote": "Matched settled Baseline B vs Rev10.4 Candidate pairs show 0.00px geometry delta (home2-1440 & login-390 byte-identical PNGs; login-1440 700x441.17 op=1; verify-1440 920x481.33 op=1; 14/14 viewports 0 overflowX). Uncaptured Baseline A settled states (home2-bn, dashboard-user1, travel, and mid-fade verify-1440) remain honestly marked UNVERIFIED.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD10",
+      "title": "Run all named modal E2E & unit regression suites with raw logs",
+      "status": "PASS_LOCAL_EXECUTION_HARDWARE_UNVERIFIED",
+      "originalRev10_4Definition": "MOD10 — regression: preserve and execute modalStack.test.ts, paymentModalContainerRegression.test.ts, taxpay-modal-reference-parity.spec.ts, payment-draft-footer-layout.spec.ts, payment-login-resume.spec.ts, travel-tax-shared-modal-draft-footer.spec.ts, travel-receipt-modal-parity.spec.ts, gift-tax-ui-parity.spec.ts, receipt-modal-unification.spec.ts, walkin-challan-document-modal.spec.ts, taxpayer-login-popup.spec.ts and other actual related tests. Check names exist in current tree; add narrowly targeted coverage for uncovered consumers, no test weakening or new parallel infrastructure. Test Escape/backdrop/cancel/discard, nested dialogs, focus restoration, auth resume, portal actions, EN/BN, dropdown clipping, notification suppression, document Print/Download, refresh and owner isolation. Preserve baseline 12/12 modal tests and 10/10 dashboard tests; exact final pass counts from execution only. Build a fixed applicable-case matrix before editing: for every active instance and distinct stage record all relevant roles/states, languages, size variants, breakpoints and theme cases, required interactions and existing/new test IDs. Use exhaustive checks for affected consumer/variant contracts, reuse parameterized fixtures to reduce duplicate setup, and document why any cross-product combination is genuinely inapplicable. Do not silently shrink the matrix or declare unexecuted cases passing. Ensure raw per-case results retain retries, failures, skips and discovery/execution counts; flaky retries require diagnosis and a clean rerun of affected scope. Test nested overlay opening and closing and notification queue after the last payment modal, including no duplicate draft/checkout or document action.",
+      "rev10_4EvidenceNote": "Fresh exact-candidate runs executed: 822/822 domain tests, desktop parity 32/32, drafts/travel desktop 10/10 (5 skipped), mobile-375 6/6 (5 skipped), connected suite 36/36, phase01 connected 4/4. Physical iOS Safari, Android Chrome, screen readers, Windows forced-colors, and Node 24.21.0 CI remain externalUnverifiedChecks.",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD11",
+      "title": "Before/after live Chromium screenshots and computed geometry critique",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD11 — staged migration: first common low-risk visual tokens, then size variant ownership, then header/footer presentation, then responsive overflow, then remaining eligible overlays. Every independently changed consumer must pass before migrating next risky group. Remove redundant CSS only after evidence. If visual baseline absent or a functional regression cannot be resolved, preserve original consumer and record precise unmet criterion; continue independently verified slices. No wholesale rewrite and no second modal system. Use isolated reversible slices with exact pre/post hashes and per-slice impact sets: test all affected consumers of a shared selector, not only the edited JSX. If a regression is introduced, revert the entire offending slice or fix/retest before continuing. Preserve ordinary page baselines and unrelated features. No accepted snapshot regeneration solely to hide a difference.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    },
+    {
+      "id": "MOD12",
+      "title": "Produce minimal reversible forward/revert patches and unit contract guard",
+      "status": "PASS",
+      "originalRev10_4Definition": "MOD12 — final register: map 46 baseline instances to retained/removed/merged and exact final count, all active variants and states, scope/trigger, old/new CSS owner, computed geometry, approved exception, evidence paths and per-consumer PASS/FAIL/UNVERIFIED. Separate code convergence from visual behavior and runtime acceptance. Target all applicable modal criteria PASS with zero unauthorized UI change, functional loss, introduced regression or backend modifications. Do not claim 100% until rendered acceptance and interaction evidence exist. Use stable instance IDs derived from source path and call-site/variant, with separate stable state IDs. For each row include expected and actual measured values, approved target/exception, exact screenshot/test/trace artifact and status; mark all applicable state rows, not just component names. Require zero unresolved active shared-shell migration failures for a claim of complete uniformity; retained intentional distinct overlays and approved visual exceptions are not failures if their own contracts pass. Report separately how many instances were retained, changed, consolidated or removed, how many state cases executed and which remain unverified. Provide a minimal revert patch for each independently safe slice.",
+      "rev10_4EvidenceNote": "",
+      "rev10_5VerificationLogs": [
+        "docs/evidence/rev10_5/logs/05-domain-tests.txt",
+        "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
+        "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
+        "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
+        "docs/evidence/rev10_5/logs/18a2-e2e-disconnected-mobile375-hero-ux-mod10.txt",
+        "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt"
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "sliceId": "MOD-SLICE-1",
+      "revision": "rev10.2",
+      "summary": "Introduced src/styles/taxpay-modal-system.css, bound primary shell tokens, removed dead 1000px override and first 576px pair (taxpay-taxpayer-reference.css:903-911,972-973).",
+      "forwardPatch": {
+        "path": "docs/evidence/rev10_2/patches/mod-slice-1-forward.patch",
+        "bytes": 20433,
+        "sha256": "ee609a623a07b31ec35cb88e25db82f57a0478d1574e4f24563f26431a2db796"
+      },
+      "revertPatch": {
+        "path": "docs/evidence/rev10_2/patches/mod-slice-1-revert.patch",
+        "bytes": 20433,
+        "sha256": "e191354e8d5b14d2a916398b72582d067db042afc4c8e9d555716d8c4c1eabb6"
+      }
+    },
+    {
+      "sliceId": "MOD-SLICE-2",
+      "revision": "rev10.4",
+      "summary": "100% active var(--taxpay-modal-*) adoption across all 9 modal stylesheets (0 unused tokens); removed 2 unused TSX-Tailwind-only width tokens (440px/520px); added --taxpay-modal-width-parity (1024px) and shadow-proof --taxpay-modal-border-ref; removed second dead superseded 576px pair (taxpay-taxpayer-reference.css:1082-1086,1094-1106); expanded modalShellTokens.test.ts to 6/6.",
+      "forwardPatch": {
+        "path": "docs/evidence/rev10_4/patches/mod-slice-2-forward.patch",
+        "bytes": 24879,
+        "sha256": "7d7c4bde6b954170725cc8415f691afe8f4bc749ec8f6418dbbb15acaa045cf4"
+      },
+      "revertPatch": {
+        "path": "docs/evidence/rev10_4/patches/mod-slice-2-revert.patch",
+        "bytes": 24879,
+        "sha256": "d37bc8da07cda5bd9a18f3532062ca8f92f4d579540d2a3722858a0b9ee55cf1"
+      }
+    }
+  ],
+  "retiredDeadModalFiles": [
+    {
+      "file": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+      "styleFile": "src/styles/taxpay-parallel-taxpayer-draft.css",
+      "retiredIn": "Rev14 Priority 5",
+      "reason": "Zero incoming imports from src/main.tsx or src/App.tsx; retired dead fixture and enforced in RETIRED_DEAD_FILES CI guard."
+    }
+  ],
+  "rev14CssFixes": [
+    {
+      "file": "src/styles/taxpay-service-choice.css",
+      "lines": "787-799",
+      "issue": "Shrank .taxpay-modal__close and .taxpay-modal__back to 40px below 560px",
+      "fix": "Bound both dimensions to var(--taxpay-modal-close-size, 44px)"
+    },
+    {
+      "file": "src/styles/taxpay-taxpayer-reference.css",
+      "lines": "1099, 1202-1228",
+      "issue": "Legacy @media(max-width:700px) fired early on .taxpayer-transaction-detail with 16px top radius, 2px bottom padding, and 40px tracks at 440px",
+      "fix": "Aligned breakpoint to @media(max-width:650px), var(--taxpay-modal-radius-sheet) (18px 18px 0 0), var(--taxpay-modal-max-height-sheet), padding 0, and 44px heading tracks"
+    },
+    {
+      "file": "src/styles/taxpay-citizen.css",
+      "lines": "2944-2951",
+      "issue": ".beneficiary-workflow-modal used 1rem (16px) top sheet radius and 90dvh max-height below 650px",
+      "fix": "Aligned to var(--taxpay-modal-radius-sheet) (18px 18px 0 0) and var(--taxpay-modal-max-height-sheet)"
+    }
+  ],
+  "rev14VerificationLogs": [
+    "docs/evidence/rev14_final/logs/01-domain-tests.txt",
+    "docs/evidence/rev14_final/logs/04-rev14-tables-dock-modals.txt",
+    "docs/evidence/rev14_final/logs/06a-mod10-receipt-walkin-login.txt",
+    "docs/evidence/rev14_final/logs/06a-mod10-login-popup.txt",
+    "docs/evidence/rev14_final/logs/06b1-mod10-travel-parity.txt",
+    "docs/evidence/rev14_final/logs/06b2-mod10-gift-resume.txt"
+  ]
+}

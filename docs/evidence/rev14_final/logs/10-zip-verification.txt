@@ -1,0 +1,8 @@
+zip_path: docs/evidence/rev14_final/sohojkor-v1-rev14-high-priority-closure-clean-source.zip
+zip_bytes: 39528836
+zip_sha256: 68ed493a1866b4a16795a3447bb11d7595db859e648730bd7a7fab089c651cf6
+file_count: 1488
+crc_testzip: None (PASS)
+per_file_sha256_mismatches: 0
+extracted_phase1_audit_allPassed: True
+extracted_finalTreeSha256: 5b2046537e164b9d6793e8e00ef7c988f8076c35391bced5369dd55b0bf2e5c7
