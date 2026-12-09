@@ -170,7 +170,7 @@ test('WS03 TL-09 long bilingual heads and large amounts fit populated desktop an
         const last=table.locator('thead [data-column-key="amount"]');
         await last.scrollIntoViewIfNeeded();
         const [pane,box]=await Promise.all([table.locator('..').boundingBox(),last.boundingBox()]);
-        expect(pane&&box&&box.x+box.width<=pane.x+pane.width+2).toBeTruthy();
+        expect(pane&&box&&box.x>=pane.x-2&&box.x+box.width<=pane.x+pane.width+2,JSON.stringify({lang,width,pane,box})).toBeTruthy();
         const clipped=await table.locator('tbody td').evaluateAll(cells=>cells.filter(c=>c.scrollWidth>c.clientWidth+2).map(c=>c.textContent));
         expect(clipped,lang+' '+width+' clipped cells').toEqual([]);
         const amounts=await table.locator('tbody [data-column-key="amount"]').evaluateAll(cells=>cells.map(c=>getComputedStyle(c).textAlign));

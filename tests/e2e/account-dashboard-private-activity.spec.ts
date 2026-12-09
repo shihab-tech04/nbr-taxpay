@@ -764,10 +764,10 @@ test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserv
 });
 
 
-test('Phase 8 logged-in main content uses available width capped at 1300px above 1400px, keeping rail and public pages unchanged',async({page},info)=>{
+test('Phase 1 Rev05 logged-in main content fills the centered 1752px shell with approved rail spacing and unchanged public pages',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','One browser checks its own explicit responsive viewports');
   await mockPrivateAccount(page,'user1');
-  for(const width of [1399,1400,1440,1920]){
+  for(const width of [901,1000,1001,1399,1400,1440,1600,1752,1920,2560]){
     for(const lang of ['en','bn'] as const){
       await page.setViewportSize({width,height:900});
       await page.goto('/?action=taxpayer_home&lang='+lang);
@@ -783,17 +783,25 @@ test('Phase 8 logged-in main content uses available width capped at 1300px above
         const inner=content.getBoundingClientRect();
         const nav=rail.getBoundingClientRect();
         return {authenticated:shell.classList.contains('taxpay-authenticated-content'),
-          area,content:inner.width,mainLeft:rect.left,railRight:nav.right,
+          area,content:inner.width,mainLeft:rect.left,railRight:nav.right,railWidth:nav.width,railLeft:nav.left,mainRight:rect.right,
           leftInset:inner.left-rect.left-parseFloat(padding.paddingLeft),
           rightInset:rect.right-parseFloat(padding.paddingRight)-inner.right,
           overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
       });
       expect(measure.authenticated).toBe(true);
-      expect(Math.abs(measure.mainLeft-measure.railRight),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
+      const railWidth=width<=1000?196:224;
+      const gutter=width<=1000?20:32;
+      const inset=Math.max(16,(width-1720)/2);
+      expect(Math.abs(measure.railWidth-railWidth),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.mainLeft-measure.railRight-gutter),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.railLeft-inset)).toBeLessThanOrEqual(2);
+      expect(Math.abs(width-measure.mainRight-inset)).toBeLessThanOrEqual(2);
       expect(measure.area).toBeGreaterThan(0);
-      const expected=width>1400 ? Math.min(1300,measure.area) : measure.area;
+      const expected=Math.min(width,1752)-32-railWidth-gutter;
+      expect(Math.abs(measure.area-expected)).toBeLessThanOrEqual(2);
       expect(Math.abs(measure.content-expected),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);
-      expect(Math.abs(measure.leftInset-measure.rightInset)).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.leftInset)).toBeLessThanOrEqual(2);
+      expect(Math.abs(measure.rightInset)).toBeLessThanOrEqual(2);
       expect(measure.overflow).toBeLessThanOrEqual(2);
       await expect(page.locator('.taxpayer-reference-rail')).toBeVisible();
       // Save actual Playwright-rendered evidence from the exact integrated head,
