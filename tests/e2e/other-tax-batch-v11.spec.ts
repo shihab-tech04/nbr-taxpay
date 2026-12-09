@@ -70,11 +70,11 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
     await page.goto('/?action=taxpayer_home');
     // Open the actual signed-in Pay Tax action, even when the dashboard has
     // no draft rows or its follow-up panel is showing requests.
-    const pay = page.getByRole('button',{name:'Pay tax'});
+    const pay = page.getByRole('button',{name:'Pay — select payment type'});
     const viewport=page.viewportSize();
     if (viewport && viewport.width>900 && !(await pay.isVisible())) await page.setViewportSize({width:900,height:viewport.height});
     await pay.click();
-    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay Income Tax',exact:true}).click();
+    await page.getByRole('menu',{name:'Payment options'}).getByRole('menuitem',{name:'Pay income tax',exact:true}).click();
     if(viewport) await page.setViewportSize(viewport);
     const dialog=page.getByRole('dialog',{name:'Pay Tax'});
     await dialog.getByRole('button',{name:'Start new Tax payment'}).click();

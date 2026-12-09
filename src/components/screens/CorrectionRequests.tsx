@@ -4,7 +4,7 @@ import {formatCurrency} from '../../services/numberFormat';
 import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import {createPortal} from 'react-dom';
 import {TaxPayModal,TaxPayModalFooterTarget} from '../ui/TaxPayModal';
-import {UiButton,UiSelect} from '../ui/Controls';
+import {UiButton,UiInput,UiSelect,UiTextarea} from '../ui/Controls';
 import {
   Send,
   CheckCircle2,
@@ -14,9 +14,11 @@ import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageS
 import { useTaxState } from '../../services/taxState';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { MASTER_PAYMENT_HEADS } from '../../data/paymentHeads';
+import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
 import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
+import { maskTinForDisplay } from '../../services/tinDisplay';
 import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import type {ChallanReceipt,CorrectionRequest} from '../../types/tax';
@@ -28,8 +30,15 @@ import {clearReceivedPaymentCaseIntent,readReceivedPaymentCaseIntent,type Receiv
 import {disconnectedRecipientMode,listDisconnectedRecipientCases,readDisconnectedRecipientCaseReceipt,readDisconnectedRecipientCorrectionSelection,submitDisconnectedRecipientCase} from '../../services/disconnectedRecipientNotices';
 
 type HistoricalCorrectionReference={reference:string;year:string;amount:number;title:string};
-export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipts?:readonly ChallanReceipt[];historicalRecords?:readonly HistoricalCorrectionReference[];preferredReference?:string;embedded?:boolean;historyOnly?:boolean;assessmentYear?:string;onViewRequests?:()=>void}> =
-  ({activityTabs=false,recordedReceipts=[],historicalRecords=[],preferredReference='',embedded=false,historyOnly=false,assessmentYear='all',onViewRequests}) => {
+type FieldErrorMap={challan?:string;allocation?:string;proposals?:string;reason?:string};
+const activeProposedHeads=MASTER_PAYMENT_HEADS.filter(head=>head.status!=='BLOCKED');
+const formatCorrectionTin=(rawTin:string)=>{
+  const trimmed=rawTin.trim();
+  if(!trimmed)return '';
+  return /^\d{10,17}$/.test(trimmed)?maskTinForDisplay(trimmed):trimmed;
+};
+export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipts?:readonly ChallanReceipt[];historicalRecords?:readonly HistoricalCorrectionReference[];preferredReference?:string;preferredAllocationId?:string;embedded?:boolean;historyOnly?:boolean;assessmentYear?:string;onViewRequests?:()=>void;onCancel?:()=>void}> =
+  ({activityTabs=false,recordedReceipts=[],historicalRecords=[],preferredReference='',preferredAllocationId='',embedded=false,historyOnly=false,assessmentYear='all',onViewRequests,onCancel}) => {
   const formId=useId();
   const footerTarget=useContext(TaxPayModalFooterTarget);
   const { corrections, receipts, taxpayerProfile, userRole, demoUser, addCorrectionRequest, language, previewAccount, routeParams } = useTaxState();
@@ -165,38 +174,97 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
 
   const routeReference=localCorrectionRequested?recipientCaseIntent!.originalReference.slice(0,80):
     typeof routeParams?.originalReference==='string'?routeParams.originalReference.slice(0,80):'';
+  const contextualAllocationId=(localCorrectionSelection?.allocationId??preferredAllocationId) ||
+    (typeof routeParams?.allocationId==='string'?routeParams.allocationId.trim():'');
   const [challanNo, setChallanNo] = useState(preferredReference||routeReference);
+  const [referenceSearch, setReferenceSearch] = useState('');
   const visibleHistorical=serverMode&&previewAccount?.id==='user1'?historicalRecords:[];
   const selectedHistorical=visibleHistorical.find(x=>x.reference===challanNo);
   const selectedReceipt = selectedHistorical?undefined:visibleReceipts.find(r=>r.challanNo===challanNo || r.paymentTransactionId===challanNo) ??
-    (!challanNo?visibleReceipts[0]:undefined);
+    (!challanNo&&!preferredReference&&!routeReference?visibleReceipts[0]:undefined);
   const selectedChallanNo = selectedHistorical?.reference??selectedReceipt?.challanNo??'';
   const allocations=selectedReceipt?.allocationItems??[];
-  const [allocationIndex,setAllocationIndex]=useState('');
+  const contextualAllocationIndex=contextualAllocationId
+    ?allocations.findIndex(a=>a.allocationId===contextualAllocationId)
+    :-1;
+  const [allocationIndex,setAllocationIndex]=useState(contextualAllocationIndex>=0?String(contextualAllocationIndex):'');
   const selectedIndex=allocations.length===1?0:allocationIndex===''?-1:Number(allocationIndex);
   const selectedAllocation=allocations[selectedIndex];
   const requiresAllocation=allocations.length>1;
+  const pendingAllocation=requiresAllocation&&!selectedAllocation;
+  const unavailablePlaceholder=pendingAllocation
+    ?tr('Select an allocation first','প্রথমে পরিশোধের অংশ নির্বাচন করুন')
+    :tr('Not recorded','তথ্য নেই');
+  const rawSourceTin=selectedHistorical
+    ?''
+    :selectedAllocation?.taxpayerTin??(requiresAllocation?'':selectedReceipt?.taxpayerTin??'');
+  const displayedTin=formatCorrectionTin(rawSourceTin);
   const currentAY = selectedHistorical?.year??selectedAllocation?.assessmentYear??(requiresAllocation?'':selectedReceipt?.assessmentYear??'');
   const [proposedAY, setProposedAY] = useState('');
-  const currentCircle = selectedReceipt?.taxCircle ?? '';
+  const rawSourceCircle=selectedHistorical||pendingAllocation
+    ?''
+    :selectedAllocation?.taxCircle??selectedReceipt?.taxCircle??'';
+  const currentCircle = rawSourceCircle.trim()==='—'?'':rawSourceCircle.trim();
   const [proposedCircle, setProposedCircle] = useState('');
-  const currentHeadCode = selectedAllocation?.economicCode ?? (requiresAllocation?'':selectedReceipt?.items?.[0]?.economicCode??'');
+  const currentHeadCode = selectedHistorical
+    ?''
+    :selectedAllocation?.economicCode ?? (requiresAllocation?'':selectedReceipt?.items?.[0]?.economicCode??'');
   const [proposedHeadCode, setProposedHeadCode] = useState('');
   const proposedHead = proposedHeadCode || currentHeadCode;
   const effectiveAY=proposedAY||currentAY;
   const effectiveCircle=proposedCircle.trim()||currentCircle;
+  const reasonMaxLength=serverMode?1000:450;
   const [busy,setBusy]=useState(false);
   const submitLock=useRef(false);
   const pendingSubmission=useRef<{fingerprint:string;key:string}|null>(null);
+  const challanRef=useRef<HTMLSelectElement>(null);
+  const allocationRef=useRef<HTMLSelectElement>(null);
+  const proposedYearRef=useRef<HTMLSelectElement>(null);
+  const reasonRef=useRef<HTMLTextAreaElement>(null);
   const [reason, setReason] = useState('');
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
   const [caseSearch,setCaseSearch]=useState(typeof routeParams?.correctionRequestId==='string'?routeParams.correctionRequestId:'');
   const [error, setError] = useState('');
+  const [fieldErrors,setFieldErrors]=useState<FieldErrorMap>({});
   useEffect(()=>{
-    setAllocationIndex('');setProposedAY('');setProposedCircle('');setProposedHeadCode('');
-    setReason('');setError('');setSubmittedTicket(null);
-  },[selectedChallanNo,ownerKey]);
+    const lockedIdx=contextualAllocationIndex>=0?String(contextualAllocationIndex):'';
+    setAllocationIndex(lockedIdx);setProposedAY('');setProposedCircle('');setProposedHeadCode('');
+    setReason('');setError('');setFieldErrors({});setSubmittedTicket(null);
+  },[selectedChallanNo,ownerKey,contextualAllocationIndex]);
   const normalizeYear=(year:string)=>year.trim().replace(/^(\d{4})-(\d{2})$/,(_,start:string,end:string)=>start+'-'+start.slice(0,2)+end);
+
+  const headNameForCode=(code:string,receipt?:ChallanReceipt):string=>{
+    const clean=code.trim();
+    if(!clean)return '';
+    const master=MASTER_PAYMENT_HEADS.find(h=>h.economicCode===clean);
+    if(master)return language==='bn'?master.nameBn:master.nameEn;
+    const v11=V11_PAYMENT_OPTIONS.find(h=>h.economicCode===clean);
+    if(v11)return language==='bn'?v11.nameBn:v11.nameEn;
+    const line=receipt?.items?.find(i=>i.economicCode===clean);
+    return line?.headNameEn??'';
+  };
+  const receiptDescription=(r:ChallanReceipt):string=>{
+    if(r.allocationItems?.length===1){
+      return language==='bn'?r.allocationItems[0].paymentServiceBn:r.allocationItems[0].paymentServiceEn;
+    }
+    if(r.items?.[0]?.headNameEn)return r.items[0].headNameEn;
+    if(r.items?.[0]?.economicCode)return headNameForCode(r.items[0].economicCode,r)||r.items[0].economicCode;
+    return tr('Tax payment','কর পরিশোধ');
+  };
+  const currentHeadName=headNameForCode(currentHeadCode,selectedReceipt);
+  const formatAllocationText=(a:NonNullable<ChallanReceipt['allocationItems']>[number])=>{
+    const serviceLabel=language==='bn'?a.paymentServiceBn:a.paymentServiceEn;
+    const tin=a.taxpayerTin?formatCorrectionTin(a.taxpayerTin):'';
+    const amountLabel=formatCurrency(a.amountMinor/100,language);
+    return `${a.taxpayerName}${tin?` (${tin})`:''} — ${serviceLabel} — ${a.assessmentYear} — ${amountLabel}`;
+  };
+
+  const isReferenceLocked=Boolean(preferredReference)||Boolean(localCorrectionSelection)||(Boolean(routeReference)&&Boolean(selectedHistorical||selectedReceipt));
+  const isAllocationLocked=Boolean(localCorrectionSelection)||(Boolean(preferredAllocationId)&&contextualAllocationIndex>=0);
+  const totalReferenceCount=visibleHistorical.length+visibleReceipts.length;
+  const normalizedRefNeedle=referenceSearch.trim().toLocaleLowerCase();
+  const filteredHistorical=visibleHistorical.filter(r=>!normalizedRefNeedle||r.reference===selectedChallanNo||[r.reference,r.title,r.year,String(r.amount)].some(v=>v.toLocaleLowerCase().includes(normalizedRefNeedle)));
+  const filteredReceipts=visibleReceipts.filter(r=>!normalizedRefNeedle||r.challanNo===selectedChallanNo||[r.challanNo,r.paymentTransactionId??'',receiptDescription(r),r.assessmentYear,String(r.totalAmount)].some(v=>v.toLocaleLowerCase().includes(normalizedRefNeedle)));
 
   const caseNeedle=caseSearch.trim().toLocaleLowerCase();
   const yearCases=displayedCorrections.filter(c=>assessmentYear==='all'||normalizeYear(c.currentAssessmentYear)===normalizeYear(assessmentYear));
@@ -204,23 +272,46 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     c.ticketNo,c.challanNo,c.simulationRecorded?previewCorrectionStatus(c,language):c.workflowStage,c.reason,c.currentAssessmentYear,c.proposedAssessmentYear
   ].some(value=>String(value??'').toLocaleLowerCase().includes(caseNeedle)));
 
+  const focusControl=(el:HTMLElement|null)=>{
+    window.requestAnimationFrame(()=>el?.focus());
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if(submitLock.current)return;
     setSubmittedTicket(null);
     if ((!selectedReceipt&&!selectedHistorical) || !selectedChallanNo) {
-      setError(tr('Select a payment reference.','একটি পেমেন্ট রেফারেন্স নির্বাচন করুন।'));return;
+      const msg=tr('Select a payment reference.','একটি পরিশোধের রেফারেন্স নির্বাচন করুন।');
+      setFieldErrors({challan:msg});setError(msg);focusControl(challanRef.current);return;
     }
     if(requiresAllocation && !selectedAllocation){
-      setError(tr('Select the exact payment allocation to correct.','সংশোধনের জন্য নির্দিষ্ট পরিশোধের বরাদ্দ নির্বাচন করুন।'));return;
+      const msg=tr('Select the exact payment allocation to correct.','সংশোধনের জন্য নির্দিষ্ট পরিশোধের অংশ নির্বাচন করুন।');
+      setFieldErrors({allocation:msg});setError(msg);focusControl(allocationRef.current);return;
     }
-    if(reason.trim().length<10){
-      setError(tr('Explain the correction in at least 10 characters.','সংশোধনের কারণ অন্তত ১০ অক্ষরে লিখুন।'));return;
+    const yearChanged=normalizeYear(currentAY)!==normalizeYear(effectiveAY);
+    const circleChanged=currentCircle!==effectiveCircle;
+    const headChanged=currentHeadCode!==proposedHead;
+    if (!yearChanged && !circleChanged && !headChanged) {
+      const msg=tr('Choose at least one different year, circle or payment head.','অন্তত একটি ভিন্ন করবর্ষ, সার্কেল বা কর খাত নির্বাচন করুন।');
+      setFieldErrors({proposals:msg});setError(msg);focusControl(proposedYearRef.current);return;
     }
-    if (normalizeYear(currentAY)===normalizeYear(effectiveAY) && currentCircle===effectiveCircle && currentHeadCode===proposedHead) {
-      setError(tr('Choose at least one different year, circle or payment head.','অন্তত একটি ভিন্ন করবর্ষ, সার্কেল বা কর খাত নির্বাচন করুন।'));return;
+    if(Array.from(proposedCircle.trim()).length>120){
+      const msg=tr('Proposed circle must be 120 characters or fewer.','প্রস্তাবিত সার্কেল ১২০ অক্ষরের মধ্যে হতে হবে।');
+      setFieldErrors({proposals:msg});setError(msg);return;
     }
-    submitLock.current=true;setBusy(true);setError('');
+    const trimmedReason=reason.trim();
+    const trimmedReasonLength=Array.from(trimmedReason).length;
+    if(trimmedReasonLength<10){
+      const msg=tr('Explain the correction in at least 10 characters.','সংশোধনের কারণ অন্তত ১০ অক্ষরে লিখুন।');
+      setFieldErrors({reason:msg});setError(msg);focusControl(reasonRef.current);return;
+    }
+    if(trimmedReasonLength>reasonMaxLength){
+      const msg=serverMode
+        ?tr('Reason must be 1,000 characters or fewer.','সংশোধনের কারণ ১,০০০ অক্ষরের মধ্যে লিখুন।')
+        :tr('Reason must be 450 characters or fewer in local mode.','স্থানীয় মোডে সংশোধনের কারণ ৪৫০ অক্ষরের মধ্যে লিখুন।');
+      setFieldErrors({reason:msg});setError(msg);focusControl(reasonRef.current);return;
+    }
+    submitLock.current=true;setBusy(true);setError('');setFieldErrors({});
     try{
       if(previewAccount && !serverMode&&!disconnectedMode)throw Error('Session expired');
       if(serverMode){
@@ -230,7 +321,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
           ...(selectedHistorical?{historicalReference:selectedHistorical.reference}:{}),
           allocationIndex:selectedAllocation?selectedIndex:null,
           allocationId:selectedAllocation?.allocationId??null,
-          proposedAY,proposedCircle:proposedCircle.trim(),proposedHeadCode,reason:reason.trim()
+          proposedAY,proposedCircle:proposedCircle.trim(),proposedHeadCode,reason:trimmedReason
         };
         const fingerprint=JSON.stringify([previewAccount?.id,payload]);
         if(pendingSubmission.current?.fingerprint!==fingerprint)
@@ -249,7 +340,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
            !demoUser?.id||!selectedAllocation||selectedAllocation.allocationId!==localCorrectionSelection.allocationId||
            selectedReceipt?.paymentTransactionId!==localCorrectionSelection.receipt.paymentTransactionId)
           throw Error('Selected recipient allocation is unavailable');
-        const saved=submitDisconnectedRecipientCase(demoUser.id,recipientCaseIntent,'RECIPIENT-CORRECTION',reason.trim(),{
+        const saved=submitDisconnectedRecipientCase(demoUser.id,recipientCaseIntent,'RECIPIENT-CORRECTION',trimmedReason,{
           proposedAY:effectiveAY,proposedCircle:effectiveCircle,proposedHeadCode:proposedHead
         });
         const refreshed=listDisconnectedRecipientCases(demoUser.id);
@@ -259,11 +350,12 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         setProposedAY('');setProposedCircle('');setProposedHeadCode('');
         return;
       }
+      const sourceTin=selectedAllocation?.taxpayerTin||selectedReceipt?.taxpayerTin||taxpayerProfile.tin;
       const ticketNo = addCorrectionRequest({
         challanNo: selectedChallanNo,
         ...(selectedAllocation?{targetAllocationIndex:selectedIndex,...(selectedAllocation.allocationId?{targetAllocationId:selectedAllocation.allocationId}:{})}:{}),
-        taxpayerTin: taxpayerProfile.tin,
-        taxpayerName: taxpayerProfile.nameEn,
+        taxpayerTin: sourceTin,
+        taxpayerName: selectedAllocation?.taxpayerName||selectedReceipt?.taxpayerName||taxpayerProfile.nameEn,
         requestedBy: `${taxpayerProfile.nameEn} (Self)`,
         requestDate: new Date().toISOString().split('T')[0],
         currentAssessmentYear: currentAY,
@@ -272,34 +364,44 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         proposedCircle:effectiveCircle,
         currentHeadCode,
         proposedHeadCode: proposedHead,
-        reason:reason.trim(),
+        reason:trimmedReason,
         workflowStage: 'MAKER_SUBMITTED',
         makerRemarks: 'Local sample request only. No official petition or Revenue Officer workflow initiated.'
       });
       setSubmittedTicket(ticketNo);setReason('');
       setProposedAY('');setProposedCircle('');setProposedHeadCode('');
-    }catch(error){
+    }catch(err){
       setError(serverMode
         ?tr('Could not confirm the request. Your entries are preserved; retry to safely recover the same request.','আবেদন নিশ্চিত করা যায়নি। আপনার তথ্য রাখা হয়েছে; একই আবেদন পুনরুদ্ধার করতে আবার চেষ্টা করুন।')
-        :localCorrectionRequested&&error instanceof Error&&error.message==='Local correction details exceed the repository limit'
+        :localCorrectionRequested&&err instanceof Error&&err.message==='Local correction details exceed the repository limit'
           ?tr('Shorten the reason or proposed circle, then retry the local save.','কারণ বা প্রস্তাবিত সার্কেলের লেখা সংক্ষিপ্ত করে আবার স্থানীয়ভাবে সংরক্ষণ করুন।')
           :tr('Unable to save this local draft. Check your session and payment, then try again.','খসড়া সংরক্ষণ করা যায়নি। সেশন ও পরিশোধ যাচাই করে আবার চেষ্টা করুন।'));
     }finally{submitLock.current=false;setBusy(false);}
   };
 
+  const missingRouteReference=Boolean((preferredReference||routeReference)&&!selectedReceipt&&!selectedHistorical);
   const formAvailable=!(serverMode&&receiptPhase==='loading'&&!selectedHistorical)&&
     !(serverMode&&receiptPhase==='error'&&!selectedHistorical&&!visibleHistorical.length)&&
-    Boolean(visibleReceipts.length||visibleHistorical.length);
-  const saveAction=<div className="receipt-view__actions receipt-view__actions--unified"><UiButton type="submit" form={formId} variant="primary" disabled={busy} className="gap-2">
+    Boolean(visibleReceipts.length||visibleHistorical.length)&&
+    !missingRouteReference;
+  const proposalsDisabled=busy||pendingAllocation||!formAvailable;
+  const reasonCharCount=Array.from(reason).length;
+  const submitDisabled=busy||!formAvailable||pendingAllocation;
+  const submitButton=<UiButton type="submit" form={formId} variant="primary" disabled={submitDisabled} className="gap-2">
     <Send size={16} aria-hidden="true"/>
     <span>{busy?tr('Submitting…','জমা হচ্ছে…'):serverMode?tr('Submit correction request','সংশোধনের আবেদন জমা দিন'):tr('Save request locally','স্থানীয়ভাবে খসড়া সংরক্ষণ করুন')}</span>
-  </UiButton></div>;
+  </UiButton>;
+  const saveAction=<div className="receipt-view__actions receipt-view__actions--unified">
+    {embedded&&onCancel&&<UiButton type="button" variant="outline" onClick={onCancel} disabled={busy}>{tr('Cancel','বাতিল করুন')}</UiButton>}
+    {submitButton}
+  </div>;
   return (
     <div className={embedded||historyOnly ? 'w-full min-w-0 space-y-4' : 'max-w-4xl mx-auto space-y-6 pb-12'}>
       {!embedded && !historyOnly && <TaxpayerPageHeading title={tr('Tax payment challan correction requests','কর পরিশোধের চালান সংশোধনের আবেদন')}
         description={tr('Request a change to the assessment year, tax circle or payment head.','করবর্ষ, সার্কেল বা কর খাত সংশোধনের আবেদন করুন।')} />}
       {!embedded && activityTabs && <TaxpayerActivityTabs />}
-      {!historyOnly&&<div className={embedded ? 'w-full min-w-0' : 'bg-white border border-slate-200 rounded-xl p-6 shadow-sm'}>
+      {!historyOnly&&<div className={embedded ? 'w-full min-w-0' : 'bg-white border border-taxpay-border rounded-xl p-6 shadow-sm'}>
+        {!embedded && <h2 className="text-lg font-semibold text-taxpay-text mb-4">{tr('Request payment correction','পরিশোধ সংশোধনের আবেদন')}</h2>}
         {submittedTicket && (
           <div role="status" className="mb-4 p-3 rounded-lg border border-taxpay-border bg-taxpay-light space-y-1">
             <div className="flex items-center gap-2 font-bold text-sm text-emerald-800">
@@ -314,7 +416,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         )}
 
         {error && (
-          <div role="alert" className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+          <div id="correction-form-error" role="alert" className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">
             {error}
           </div>
         )}
@@ -323,157 +425,292 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
         {localCorrectionRequested&&!localCorrectionSelection?<p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{tr('The selected received payment is no longer available in this demo account. Return to Received payments and reopen it.','এই ডেমো অ্যাকাউন্টে নির্বাচিত প্রাপ্ত পেমেন্টটি আর পাওয়া যাচ্ছে না। প্রাপ্ত পেমেন্টে ফিরে গিয়ে আবার খুলুন।')}</p>
            :serverMode&&receiptPhase==='loading'&&!selectedHistorical?<p role="status" className="text-sm">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>
            :serverMode&&receiptPhase==='error'&&!selectedHistorical&&!visibleHistorical.length?<div role="alert" className="space-y-2 text-sm"><p>{tr('Payment records could not be loaded.','পেমেন্ট রেকর্ড লোড করা যায়নি।')}</p><UiButton variant="outline" type="button" onClick={()=>setReceiptRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>
-          :(visibleReceipts.length||visibleHistorical.length) ? <form id={formId} onSubmit={handleSubmit} className="space-y-3 text-sm" aria-busy={busy} data-testid="correction-request-form">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+           :missingRouteReference?<div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 space-y-2"><p>{tr('The selected payment reference is unavailable for correction in this account.','নির্বাচিত পরিশোধের রেফারেন্সটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।')}</p>{onCancel&&<UiButton type="button" variant="outline" onClick={onCancel}>{tr('Close','বন্ধ করুন')}</UiButton>}</div>
+          :(visibleReceipts.length||visibleHistorical.length) ? <form id={formId} onSubmit={handleSubmit} className="taxpay-correction-form space-y-5 text-base" aria-busy={busy} data-testid="correction-request-form" noValidate>
+          <fieldset className="taxpay-correction-group">
+            <legend className="taxpay-correction-group__legend">{tr('Payment details','পরিশোধের বিবরণ')}</legend>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <label htmlFor="correction-challan" className="block text-sm font-semibold text-taxpay-text mb-1">
+                  {tr('Payment reference *','পরিশোধের রেফারেন্স *')}
+                </label>
+                {!isReferenceLocked&&totalReferenceCount>5&&(
+                  <div className="mb-2">
+                    <UiInput
+                      type="search"
+                      value={referenceSearch}
+                      disabled={busy}
+                      onChange={e=>setReferenceSearch(e.target.value)}
+                      aria-label={tr('Filter payment references','পরিশোধের রেফারেন্স খুঁজুন')}
+                      placeholder={tr('Filter by reference, service or year','রেফারেন্স, সেবা বা করবর্ষ দিয়ে খুঁজুন')}
+                    />
+                  </div>
+                )}
+                <UiSelect
+                  ref={challanRef}
+                  id="correction-challan"
+                  value={selectedChallanNo}
+                  aria-invalid={Boolean(fieldErrors.challan)}
+                  aria-describedby={fieldErrors.challan?'correction-challan-error':undefined}
+                  onChange={(e) => {
+                    setChallanNo(e.target.value);
+                    setProposedCircle('');
+                    setProposedAY('');
+                    setAllocationIndex('');
+                    setProposedHeadCode('');
+                    setFieldErrors({});
+                    setError('');
+                  }}
+                  disabled={isReferenceLocked||busy}
+                >
+                  {!selectedChallanNo&&<option value="" disabled>{tr('Select a payment','পেমেন্ট নির্বাচন করুন')}</option>}
+                  {filteredHistorical.map(r=><option key={r.reference} value={r.reference}>{r.reference} — {r.title} — {formatCurrency(r.amount,language)} ({r.year})</option>)}
+                  {filteredReceipts.map(r => (
+                    <option key={r.paymentTransactionId||r.id||r.challanNo} value={r.challanNo}>
+                      {r.challanNo} — {receiptDescription(r)} — {formatCurrency(r.totalAmount,language)} ({r.assessmentYear})
+                    </option>
+                  ))}
+                </UiSelect>
+                {fieldErrors.challan&&<p id="correction-challan-error" className="mt-1 text-xs font-medium text-rose-700">{fieldErrors.challan}</p>}
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="correction-tin" className="block text-sm font-semibold text-taxpay-text mb-1">
+                  {tr('Taxpayer e-TIN','করদাতার ই-টিআইএন')}
+                </label>
+                <UiInput
+                  id="correction-tin"
+                  type="text"
+                  readOnly
+                  value={displayedTin}
+                  placeholder={unavailablePlaceholder}
+                  className="font-mono-plex"
+                />
+              </div>
+
+              <div className="md:col-span-2 min-w-0">
+                {requiresAllocation?(
+                  <>
+                    <label htmlFor="correction-allocation" className="block text-sm font-semibold text-taxpay-text mb-1">
+                      {tr('Payment allocation *','পরিশোধের অংশ *')}
+                    </label>
+                    <UiSelect
+                      ref={allocationRef}
+                      id="correction-allocation"
+                      value={allocationIndex}
+                      disabled={busy||isAllocationLocked}
+                      aria-invalid={Boolean(fieldErrors.allocation)}
+                      aria-describedby={fieldErrors.allocation?'correction-allocation-error':undefined}
+                      onChange={e=>{
+                        setAllocationIndex(e.target.value);
+                        setProposedAY('');setProposedCircle('');setProposedHeadCode('');
+                        setFieldErrors(prev=>({...prev,allocation:undefined,proposals:undefined}));
+                        setError('');
+                      }}
+                    >
+                      <option value="">{tr('Select a payment allocation','পরিশোধের অংশ নির্বাচন করুন')}</option>
+                      {allocations.map((a,originalIndex)=>(
+                        <option key={a.allocationId??originalIndex} value={originalIndex}>
+                          {formatAllocationText(a)}
+                        </option>
+                      ))}
+                    </UiSelect>
+                    {fieldErrors.allocation&&<p id="correction-allocation-error" className="mt-1 text-xs font-medium text-rose-700">{fieldErrors.allocation}</p>}
+                  </>
+                ):allocations.length===1?(
+                  <>
+                    <label htmlFor="correction-allocation" className="block text-sm font-semibold text-taxpay-text mb-1">
+                      {tr('Payment allocation','পরিশোধের অংশ')}
+                    </label>
+                    <UiInput
+                      id="correction-allocation"
+                      type="text"
+                      readOnly
+                      value={formatAllocationText(allocations[0])}
+                    />
+                  </>
+                ):(
+                  <>
+                    <label htmlFor="correction-allocation" className="block text-sm font-semibold text-taxpay-text mb-1">
+                      {tr('Payment allocation','পরিশোধের অংশ')}
+                    </label>
+                    <UiInput
+                      id="correction-allocation"
+                      type="text"
+                      readOnly
+                      value=""
+                      placeholder={selectedHistorical
+                        ?tr('Not recorded — historical reference review only','তথ্য নেই — শুধু পুরনো রেফারেন্স পর্যালোচনা')
+                        :tr('Not recorded — parent payment review only','তথ্য নেই — শুধু মূল পরিশোধ পর্যালোচনা')}
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset className="taxpay-correction-group">
+            <legend className="taxpay-correction-group__legend">{tr('Requested changes','প্রস্তাবিত সংশোধন')}</legend>
+            <p className="text-sm text-taxpay-muted mb-3">
+              {tr('Change at least one value. Leave the other fields unchanged.','অন্তত একটি তথ্য সংশোধন করুন। অন্য তথ্য অপরিবর্তিত রাখুন।')}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <label htmlFor="correction-current-year" className="block text-sm font-semibold text-taxpay-text mb-1">
+                  {tr('Current assessment year','বর্তমান করবর্ষ')}
+                </label>
+                <UiInput
+                  id="correction-current-year"
+                  type="text"
+                  value={currentAY}
+                  placeholder={unavailablePlaceholder}
+                  readOnly
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="correction-proposed-year" className="block text-sm font-semibold text-taxpay-dark mb-1">
+                  {tr('Proposed assessment year','প্রস্তাবিত করবর্ষ')}
+                </label>
+                <UiSelect
+                  ref={proposedYearRef}
+                  id="correction-proposed-year"
+                  value={proposedAY}
+                  disabled={proposalsDisabled}
+                  aria-invalid={Boolean(fieldErrors.proposals)}
+                  aria-describedby={fieldErrors.proposals?'correction-proposals-error':undefined}
+                  onChange={(e) => {
+                    setProposedAY(e.target.value);
+                    setFieldErrors(prev=>({...prev,proposals:undefined}));
+                    setError('');
+                  }}
+                >
+                  <option value="">{tr('No change','পরিবর্তন নেই')}</option>
+                  {ASSESSMENT_YEARS.map(ay => (
+                    <option key={ay} value={ay}>{ay}</option>
+                  ))}
+                </UiSelect>
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="correction-current-circle" className="block text-sm font-semibold text-taxpay-text mb-1">
+                  {tr('Current circle','বর্তমান সার্কেল')}
+                </label>
+                <UiInput
+                  id="correction-current-circle"
+                  type="text"
+                  value={currentCircle}
+                  placeholder={unavailablePlaceholder}
+                  readOnly
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="correction-proposed-circle" className="block text-sm font-semibold text-taxpay-dark mb-1">
+                  {tr('Proposed circle','প্রস্তাবিত সার্কেল')}
+                </label>
+                <UiInput
+                  id="correction-proposed-circle"
+                  type="text"
+                  maxLength={120}
+                  value={proposedCircle}
+                  placeholder={tr('No change','পরিবর্তন নেই')}
+                  disabled={proposalsDisabled}
+                  aria-invalid={Boolean(fieldErrors.proposals)}
+                  aria-describedby={fieldErrors.proposals?'correction-proposals-error':undefined}
+                  onChange={(e) => {
+                    setProposedCircle(e.target.value);
+                    setFieldErrors(prev=>({...prev,proposals:undefined}));
+                    setError('');
+                  }}
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="correction-current-head" className="block text-sm font-semibold text-taxpay-text mb-1">
+                  {tr('Current payment head','বর্তমান কর খাত')}
+                </label>
+                <UiInput
+                  id="correction-current-head"
+                  type="text"
+                  value={currentHeadCode}
+                  placeholder={unavailablePlaceholder}
+                  readOnly
+                  className="font-mono-plex"
+                  aria-describedby={currentHeadName?'correction-current-head-name':undefined}
+                />
+                {currentHeadName&&<p id="correction-current-head-name" className="mt-1 text-xs text-taxpay-muted break-words">{currentHeadName}</p>}
+              </div>
+
+              <div className="min-w-0">
+                <label htmlFor="correction-proposed-head" className="block text-sm font-semibold text-taxpay-dark mb-1">
+                  {tr('Proposed payment head','প্রস্তাবিত কর খাত')}
+                </label>
+                <UiSelect
+                  id="correction-proposed-head"
+                  value={proposedHeadCode}
+                  disabled={proposalsDisabled}
+                  aria-invalid={Boolean(fieldErrors.proposals)}
+                  aria-describedby={[!serverMode?'correction-proposed-head-note':'',fieldErrors.proposals?'correction-proposals-error':''].filter(Boolean).join(' ')||undefined}
+                  onChange={(e) => {
+                    setProposedHeadCode(e.target.value);
+                    setFieldErrors(prev=>({...prev,proposals:undefined}));
+                    setError('');
+                  }}
+                >
+                  <option value="">{tr('No change','পরিবর্তন নেই')}</option>
+                  {activeProposedHeads.map(head => (
+                    <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode, 'economic-code')} — {language==='bn'?head.nameBn:head.nameEn}</option>
+                  ))}
+                </UiSelect>
+                {!serverMode&&<p id="correction-proposed-head-note" className="mt-1 text-xs text-taxpay-muted">{tr('Sample catalogue options (unverified in local mode).','নমুনা কর খাতের তালিকা (স্থানীয় মোডে যাচাই হয়নি)।')}</p>}
+              </div>
+            </div>
+            {fieldErrors.proposals&&<p id="correction-proposals-error" className="mt-2 text-xs font-medium text-rose-700">{fieldErrors.proposals}</p>}
+          </fieldset>
+
+          <fieldset className="taxpay-correction-group">
+            <legend className="taxpay-correction-group__legend">{tr('Reason and supporting evidence','কারণ ও সমর্থনকারী প্রমাণ')}</legend>
             <div>
-              <label htmlFor="correction-challan" className="block font-semibold text-slate-700 mb-1">
-                {visibleHistorical.length?tr('Select payment reference *','পেমেন্ট রেফারেন্স নির্বাচন করুন *'):tr('Select A-Challan for Rectification *','সংশোধনের জন্য এ-চালান নির্বাচন করুন *')}
-              </label>
-              <select
-                id="correction-challan"
-                value={selectedChallanNo}
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                <label htmlFor="correction-reason" className="block text-sm font-semibold text-taxpay-text">
+                  {tr('Reason for correction *','সংশোধনের কারণ *')}
+                </label>
+                <span className="text-xs text-taxpay-muted tabular-nums">
+                  {language==='bn'
+                    ?`${reasonCharCount.toLocaleString('bn-BD')}/${reasonMaxLength.toLocaleString('bn-BD')} অক্ষর`
+                    :`${reasonCharCount}/${reasonMaxLength} characters`}
+                </span>
+              </div>
+              <UiTextarea
+                ref={reasonRef}
+                id="correction-reason"
+                rows={3}
+                maxLength={reasonMaxLength}
+                disabled={busy}
+                placeholder={tr('Explain the error and provide any supporting evidence.','ভুলের কারণ ও সমর্থনকারী প্রমাণের বিবরণ লিখুন।')}
+                value={reason}
+                aria-invalid={Boolean(fieldErrors.reason)}
+                aria-describedby={['correction-reason-hint',fieldErrors.reason?'correction-reason-error':''].filter(Boolean).join(' ')}
                 onChange={(e) => {
-                  setChallanNo(e.target.value);
-                  setProposedCircle('');
-                  setProposedAY('');
-                  setAllocationIndex('');
-                  setProposedHeadCode('');
+                  setReason(e.target.value);
+                  setFieldErrors(prev=>({...prev,reason:undefined}));
+                  setError('');
                 }}
-                disabled={Boolean(preferredReference)||Boolean(localCorrectionSelection)||busy}
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm"
-              >
-                {!selectedChallanNo&&<option value="" disabled>{tr('Select a payment','পেমেন্ট নির্বাচন করুন')}</option>}
-                {visibleHistorical.map(r=><option key={r.reference} value={r.reference}>{r.reference} — {r.title} — ৳ {r.amount} ({r.year})</option>)}
-                {visibleReceipts.map(r => (
-                  <option key={r.paymentTransactionId||r.id||r.challanNo} value={r.challanNo}>
-                    {r.challanNo} — ৳ {r.totalAmount} ({r.assessmentYear})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="correction-tin" className="block font-semibold text-slate-700 mb-1">
-                {tr('Taxpayer e-TIN','করদাতার ই-টিআইএন')}
-              </label>
-              <input
-                id="correction-tin"
-                type="text"
-                disabled
-                value={selectedAllocation?.taxpayerTin||selectedReceipt?.taxpayerTin||selectedReceipt?.payerTin||taxpayerProfile.tin}
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 font-mono-plex text-slate-500"
               />
+              <p id="correction-reason-hint" className="mt-1 text-xs text-taxpay-muted">
+                {serverMode
+                  ?tr('10–1,000 characters.','১০–১,০০০ অক্ষর।')
+                  :tr('10–450 characters in local mode.','স্থানীয় মোডে ১০–৪৫০ অক্ষর।')}
+              </p>
+              {fieldErrors.reason&&<p id="correction-reason-error" className="mt-1 text-xs font-medium text-rose-700">{fieldErrors.reason}</p>}
             </div>
-
-            {requiresAllocation&&<label className="sm:col-span-2 block font-medium text-taxpay-text">
-              {tr('Payment allocation to correct','সংশোধনের জন্য পরিশোধের বরাদ্দ')}
-              <UiSelect className="mt-1" value={allocationIndex} disabled={busy} onChange={e=>{setAllocationIndex(e.target.value);setProposedAY('');setProposedCircle('');setProposedHeadCode('');setError('');}}>
-                <option value="">{tr('Select a payment allocation','পরিশোধের বরাদ্দ নির্বাচন করুন')}</option>
-                {allocations.map((a,i)=><option key={a.allocationId??i} value={i}>{a.taxpayerName} — {language==='bn'?a.paymentServiceBn:a.paymentServiceEn} — {a.assessmentYear} — ৳ {(a.amountMinor/100).toLocaleString('en-BD')}</option>)}
-              </UiSelect>
-            </label>}
-            <div>
-              <label htmlFor="correction-current-year" className="block font-semibold text-slate-700 mb-1">
-                {tr('Current assessment year','বর্তমান করবর্ষ')}
-              </label>
-              <input
-                id="correction-current-year"
-                value={currentAY}
-                readOnly
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 font-medium"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="correction-proposed-year" className="block font-semibold text-taxpay-dark mb-1">
-                {tr('Proposed correct assessment year','প্রস্তাবিত সঠিক করবর্ষ')}
-              </label>
-              <select
-                id="correction-proposed-year"
-                value={proposedAY}
-                disabled={busy||requiresAllocation&&!selectedAllocation}
-                onChange={(e) => setProposedAY(e.target.value)}
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm"
-              >
-                <option value="">{tr("No change","পরিবর্তন নেই")}</option>
-                {ASSESSMENT_YEARS.map(ay => (
-                  <option key={ay} value={ay}>{ay}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="correction-current-circle" className="block font-semibold text-slate-700 mb-1">
-                {tr('Current Circle','বর্তমান সার্কেল')}
-              </label>
-              <input
-                id="correction-current-circle"
-                type="text"
-                value={currentCircle}
-                readOnly
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="correction-proposed-circle" className="block font-semibold text-taxpay-dark mb-1">
-                {tr('Proposed Correct Circle','প্রস্তাবিত সঠিক সার্কেল')}
-              </label>
-              <input
-                id="correction-proposed-circle"
-                type="text"
-                value={proposedCircle}
-                placeholder={currentCircle||tr("No change","পরিবর্তন নেই")}
-                disabled={busy||requiresAllocation&&!selectedAllocation}
-                onChange={(e) => setProposedCircle(e.target.value)}
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="correction-current-head" className="block font-semibold text-slate-700 mb-1">
-                {tr('Current payment head','বর্তমান কর খাত')}
-              </label>
-              <input id="correction-current-head" value={currentHeadCode} readOnly
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 font-mono-plex" />
-            </div>
-            <div>
-              <label htmlFor="correction-proposed-head" className="block font-semibold text-taxpay-dark mb-1">
-                {serverMode?tr('Proposed payment head','প্রস্তাবিত কর খাত'):tr('Proposed payment head (unverified options)','প্রস্তাবিত কর খাত (যাচাই হয়নি)')}
-              </label>
-              <select id="correction-proposed-head" value={serverMode?proposedHeadCode:proposedHead}
-                disabled={busy||requiresAllocation&&!selectedAllocation}
-                onChange={(e) => setProposedHeadCode(e.target.value)}
-                className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm">
-                {serverMode&&<option value="">{tr("No change","পরিবর্তন নেই")}</option>}
-                {!serverMode&&currentHeadCode&&!MASTER_PAYMENT_HEADS.some(head=>head.status!=='BLOCKED'&&head.economicCode===currentHeadCode)&&<option value={currentHeadCode}>{formatSourceHeadSection(currentHeadCode, 'economic-code')}</option>}
-                {MASTER_PAYMENT_HEADS.filter(head => head.status !== 'BLOCKED').map(head => (
-                  <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode, 'economic-code')} — {language==='bn'?head.nameBn:head.nameEn}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="correction-reason" className="block font-semibold text-slate-700 mb-1">
-              {tr('Detailed Reason for Amendment & Supporting Evidence *','সংশোধনের বিস্তারিত কারণ ও সমর্থনকারী প্রমাণ *')}
-            </label>
-            <textarea
-              id="correction-reason"
-              rows={3}
-              maxLength={1000}
-              disabled={busy}
-              placeholder={tr('State the clerical error or reason for misattribution.','ভুলের কারণ বা সংশোধনের প্রয়োজন ব্যাখ্যা করুন।')}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="w-full min-h-11 min-w-0 px-3 py-2 rounded-lg border border-taxpay-border text-sm"
-            />
-          </div>
+          </fieldset>
 
           {selectedHistorical&&<p role="note" className="text-sm text-taxpay-muted">{tr('Historical simulated reference: no verified receipt, circle or payment-head code is available. Office can review the request; no payment or tax credit is changed.','পুরনো সিমুলেটেড রেফারেন্স: যাচাইকৃত চালান, সার্কেল বা কর খাতের কোড নেই। অফিস আবেদন পর্যালোচনা করতে পারবে; কোনো পেমেন্ট বা কর ক্রেডিট পরিবর্তিত হবে না।')}</p>}
           <p className="text-sm text-taxpay-muted">{serverMode
-            ?tr('Records a simulated correction request without changing the original payment.','মূল পরিশোধ পরিবর্তন ছাড়াই সিমুলেটেড সংশোধন আবেদন নথিভুক্ত হয়।')
-            :tr('Local draft only. This does not submit a request to the Office.','শুধু স্থানীয় খসড়া। এটি অফিসে জমা হবে না।')}</p>
+            ?tr('This payment is simulated. Submitting a correction request does not change the original payment.','এটি একটি সিমুলেটেড পরিশোধ। সংশোধনের আবেদন জমা দিলে মূল পরিশোধ পরিবর্তিত হবে না।')
+            :tr('Saved locally in this browser only. This does not submit a correction request to the Office.','শুধু এই ব্রাউজারে স্থানীয়ভাবে সংরক্ষিত হবে। এটি অফিসে জমা হবে না।')}</p>
           {!embedded&&<div className="flex justify-end">{saveAction}</div>}
         </form> : <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">{tr('No payment records are available for correction.','সংশোধনের জন্য কোনো পেমেন্ট রেকর্ড নেই।')}</p>}
       </div>}

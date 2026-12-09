@@ -16,6 +16,7 @@ import { SessionPaymentNotifications } from './SessionPaymentNotifications';
 import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {MaskedProfileValue,sensitiveProfileKind} from '../ui/MaskedProfileValue';
+import {formatUiDateOnly} from '../../utils/timeFormat';
 
 export type AccountPage = 'profile' | 'settings' | 'notifications';
 type DraftNotice = { id: string; owner_uid: string; created_at: string; category: string; assessment_year: string };
@@ -311,7 +312,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
 
   const date = (value?: string | null) => {
     if (!value || !Number.isFinite(Date.parse(value))) return '—';
-    return new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-GB', {day:'numeric',month:'short',year:'numeric'}).format(new Date(value));
+    return formatUiDateOnly(value, language);
   };
   const normalizedNotificationSearch=notificationSearch.trim().toLocaleLowerCase(language==='bn'?'bn-BD':'en-GB');
   const filteredReviewNotices=reviewNotices.filter(item=>

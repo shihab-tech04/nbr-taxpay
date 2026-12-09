@@ -194,13 +194,35 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
       const geo = await page.evaluate(() => {
         const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
         const vp = document.querySelector<HTMLElement>('[data-testid="event-tax-ledger"] .taxpay-table-viewport');
+        const allHeaders = [...document.querySelectorAll<HTMLElement>('[data-testid="event-ledger-table"] thead th')];
+        const allCells = [...document.querySelectorAll<HTMLElement>('[data-testid="event-ledger-table"] tbody td')];
+        const firstCells = [...document.querySelectorAll<HTMLElement>('[data-testid="event-ledger-table"] tbody td:first-child')];
+        const lastCells = [...document.querySelectorAll<HTMLElement>('[data-testid="event-ledger-table"] tbody td:last-child')];
+        const badHeader = allHeaders.find((h) => getComputedStyle(h).backgroundColor !== 'rgb(243, 245, 248)' || parseFloat(getComputedStyle(h).fontSize) !== 14);
+        const badCellFont = allCells.find((c) => parseFloat(getComputedStyle(c).fontSize) < 16);
+        const badCellRadius =
+          firstCells.find((c) => getComputedStyle(c).borderTopLeftRadius !== '4px') ??
+          lastCells.find((c) => getComputedStyle(c).borderTopRightRadius !== '4px');
+        const badCell = badCellFont ?? badCellRadius;
+        const btns = [...document.querySelectorAll<HTMLElement>('[data-testid="event-tax-ledger"] button:not([disabled])')]
+          .filter((b) => b.offsetParent !== null);
+        const badBtn = btns.find((b) => {
+          const r = b.getBoundingClientRect();
+          return r.width < 43.5 || r.height < 43.5;
+        });
         return {
           docOverflow,
           tableOverflow: vp ? vp.scrollWidth - vp.clientWidth : 0,
+          badHeader: badHeader?.textContent?.trim() ?? null,
+          badCell: badCell?.textContent?.trim() ?? null,
+          badBtn: badBtn ? `${badBtn.textContent?.trim()} (${Math.round(badBtn.getBoundingClientRect().width)}x${Math.round(badBtn.getBoundingClientRect().height)})` : null,
         };
       });
       expect(geo.docOverflow, `Ledger doc overflow at ${width}px (${lang})`).toBeLessThanOrEqual(2);
       expect(geo.tableOverflow, `Ledger 6-column table unnecessary overflow at ${width}px (${lang})`).toBeLessThanOrEqual(2);
+      expect(geo.badHeader, `Every ledger header matches 14px & #F3F5F8 at ${width}px`).toBeNull();
+      expect(geo.badCell, `Every ledger cell matches >=16px & 4px radius at ${width}px`).toBeNull();
+      expect(geo.badBtn, `Every visible ledger control >=44x44 at ${width}px`).toBeNull();
     }
 
     // Responsive mobile card verification across 320, 375, 390, 430, 768px
@@ -242,8 +264,8 @@ test('B + C + D + E: Unified workspace page width, integrated table frames, shor
 
   await mockActivitySql(page);
 
-  // B — Unified page width & edge alignment across equivalent signed-in workspace pages at 1280px and 1440px
-  for (const width of [1280, 1440]) {
+  // B — Unified page width, D1 boundary breakpoints (900/901/1000/1001/1280/1440/1600/1752) & edge alignment
+  for (const width of [901, 1000, 1001, 1280, 1440, 1600, 1752]) {
     await page.setViewportSize({ width, height: 900 });
     const routes = [
       '/?action=taxpayer_home&demoUser=user1&lang=en',
@@ -260,14 +282,18 @@ test('B + C + D + E: Unified workspace page width, integrated table frames, shor
       await expect(workspace).toBeVisible();
       const box = await workspace.evaluate((el) => {
         const rect = el.getBoundingClientRect();
+        const rail = document.querySelector<HTMLElement>('.taxpayer-reference-rail');
         return {
           left: Math.round(rect.left),
           right: Math.round(rect.right),
           width: Math.round(rect.width),
+          railWidth: rail ? Math.round(rail.getBoundingClientRect().width) : 0,
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
       expect(box.overflow, `Zero doc overflow on ${route} at ${width}px`).toBeLessThanOrEqual(2);
+      if (width <= 1000) expect(box.railWidth, `196px rail at ${width}px`).toBe(196);
+      else expect(box.railWidth, `224px rail at ${width}px`).toBe(224);
       measurements.push({ route, ...box });
     }
     const baseline = measurements[0];
@@ -660,7 +686,7 @@ test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top
       expect(mobileAudit.btnHeights[1]).toBeGreaterThanOrEqual(44);
       expect(mobileAudit.docOverflow).toBeLessThanOrEqual(2);
       if (lang === 'en') {
-        expect(mobileAudit.btnLabels[0]).toContain('Pay Income Tax');
+        expect(mobileAudit.btnLabels[0]).toContain('Pay income tax');
         expect(mobileAudit.btnLabels[1]).toContain('Other Tax');
       }
     }

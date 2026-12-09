@@ -13,6 +13,7 @@ import {ReceiptView} from '../common/ReceiptView';
 import {useTaxState} from '../../services/taxState';
 import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {activePreviewSession} from '../../services/previewAccountSession';
+import {formatUiDateOnly} from '../../utils/timeFormat';
 
 type Props={
   person:Beneficiary;ownerUid:string|null;previewId:SimulationUser|null;
@@ -82,8 +83,7 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
   const paidHeads=new Set(paidRows.map(row=>row.paymentHead)).size;
   const name=beneficiaryNameForDisplay(person.display_name,tr('Name not provided','নাম দেওয়া হয়নি'));
   const tag=beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label);
-  const date=(value:string)=>Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
-    {day:'2-digit',month:'short',year:'numeric'}).format(new Date(value)):'—';
+  const date=(value:string)=>Number.isFinite(Date.parse(value))?formatUiDateOnly(value,language,{day:'2-digit'}):'—';
   // A timeline is ordered by the date the payer actually made the payment.
   // Assessment years remain separate allocation metadata and filter values.
   const calendarYear=(value:string)=>Number.isFinite(Date.parse(value))?

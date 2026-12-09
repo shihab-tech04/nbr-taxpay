@@ -1,0 +1,483 @@
+import { expect, test } from '@playwright/test';
+
+const API_HEADERS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'apikey, content-type, x-taxpay-guest-capability',
+};
+
+const HEAD1_EN = 'Tax with Return - Individual Taxpayers (Section 173)';
+const HEAD1_BN = 'রিটার্নের সাথে প্রদেয় কর - ব্যক্তি করদাতা (ধারা ১৭৩)';
+const HEAD2_EN = 'Tax with Return - Company & Corporate Taxpayers (Section 173)';
+const HEAD2_BN = 'রিটার্নের সাথে প্রদেয় কর - কোম্পানি করদাতা (ধারা ১৭৩)';
+
+test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
+  test('connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1280' && info.project.name !== 'mobile-375', 'Verify desktop and 375 mobile viewports');
+    const mobile = info.project.name === 'mobile-375';
+    const paymentId = '00000000-0000-4000-8000-000000009101';
+    const refNo = 'AC-2026-09-MULTI-9101';
+    const allocation1Id = 'alloc-multi-01';
+    const allocation2Id = 'alloc-multi-02';
+    const postedPayloads: Array<Record<string, unknown>> = [];
+
+    await page.addInitScript(() => {
+      sessionStorage.setItem('taxpay-taxpayer-preview-user', 'user1');
+      sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify({
+        profileId: 'user1',
+        capability: 'B'.repeat(43),
+        paymentSessionId: '00000000-0000-4000-8000-000000009100',
+        language: 'en',
+        selectedListId: null,
+      }));
+    });
+
+    await page.route('**/auth/v1/user', route => route.fulfill({
+      status: 401, contentType: 'application/json', body: '{"message":"No session"}',
+    }));
+
+    const detailsPayload = {
+      payerName: 'Payer One',
+      payerTin: '999999999999',
+      taxpayerName: 'Payer One',
+      taxpayerTin: '999999999999',
+      taxCircle: 'Circle 01',
+      assessmentYear: '2025-2026',
+      paymentMethod: 'BKASH',
+      challanNo: refNo,
+      allocationContractVersion: 5,
+      allocations: [
+        {
+          allocationId: allocation1Id,
+          taxpayerName: 'Recipient Alpha',
+          taxpayerTin: '555111222333',
+          paymentServiceEn: HEAD1_EN,
+          paymentServiceBn: HEAD1_BN,
+          assessmentYear: '2025-2026',
+          amountMinor: 200000,
+          headId: 1,
+          economicCode: '1-1141-0010-0101',
+          taxCircle: 'Circle 14',
+        },
+        {
+          allocationId: allocation2Id,
+          taxpayerName: 'Recipient Beta',
+          taxpayerTin: '888444555666',
+          paymentServiceEn: HEAD2_EN,
+          paymentServiceBn: HEAD2_BN,
+          assessmentYear: '2024-2025',
+          amountMinor: 300000,
+          headId: 2,
+          economicCode: '1-1141-0010-0102',
+          taxCircle: 'Circle 88',
+        },
+      ],
+      lines: [
+        { beneficiary: 'Recipient Alpha', category: 'OTHER_TAX_PAYMENT', assessmentYear: '2025-2026', amountMinor: 200000, taxpayerTin: '555111222333', headId: 1 },
+        { beneficiary: 'Recipient Beta', category: 'OTHER_TAX_PAYMENT', assessmentYear: '2024-2025', amountMinor: 300000, taxpayerTin: '888444555666', headId: 2 },
+      ],
+      receiptLines: [
+        { taxpayerName: 'Recipient Alpha', taxpayerTin: '555111222333', economicCode: '1-1141-0010-0101', headNameEn: HEAD1_EN, headNameBn: HEAD1_BN, headId: 1, assessmentYear: '2025-2026', taxAmount: 2000, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 2000 },
+        { taxpayerName: 'Recipient Beta', taxpayerTin: '888444555666', economicCode: '1-1141-0010-0102', headNameEn: HEAD2_EN, headNameBn: HEAD2_BN, headId: 2, assessmentYear: '2024-2025', taxAmount: 3000, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 3000 },
+      ],
+      receiptSnapshot: {
+        id: 'rcpt-multi-9101',
+        paymentTransactionId: paymentId,
+        paymentCategory: 'OTHER_TAX_PAYMENT',
+        challanNo: refNo,
+        tokenNumber: 'TOK-9101',
+        transactionDate: '2026-12-01T10:30:00Z',
+        assessmentYear: '2025-2026',
+        taxpayerTin: '999999999999',
+        taxpayerName: 'Payer One',
+        taxZone: 'Zone 1',
+        taxCircle: 'Circle 01',
+        payerName: 'Payer One',
+        payerTin: '999999999999',
+        gatewayTransactionId: paymentId,
+        paymentMethod: 'BKASH',
+        totalAmount: 5000,
+        totalInWords: 'Five thousand taka only',
+        treasuryStatus: 'TREASURY_SCROLLED',
+        taxCreditStatus: 'PENDING_RECONCILIATION',
+        isSimulatedDemo: true,
+        items: [
+          { headId: 1, economicCode: '1-1141-0010-0101', headNameEn: HEAD1_EN, taxAmount: 2000, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 2000 },
+          { headId: 2, economicCode: '1-1141-0010-0102', headNameEn: HEAD2_EN, taxAmount: 3000, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 3000 },
+        ],
+        allocationItems: [
+          { allocationId: allocation1Id, taxpayerName: 'Recipient Alpha', taxpayerTin: '555111222333', paymentServiceEn: HEAD1_EN, paymentServiceBn: HEAD1_BN, assessmentYear: '2025-2026', amountMinor: 200000, economicCode: '1-1141-0010-0101', taxCircle: 'Circle 14' },
+          { allocationId: allocation2Id, taxpayerName: 'Recipient Beta', taxpayerTin: '888444555666', paymentServiceEn: HEAD2_EN, paymentServiceBn: HEAD2_BN, assessmentYear: '2024-2025', amountMinor: 300000, economicCode: '1-1141-0010-0102', taxCircle: 'Circle 88' },
+        ],
+      },
+    };
+
+    const listItem = {
+      id: paymentId,
+      service: 'OTHER_TAX_PAYMENT',
+      amountMinor: 500000,
+      status: 'SIMULATED_SUCCESS',
+      createdAt: '2026-12-01T10:30:00Z',
+      details: detailsPayload,
+    };
+
+    await page.route(url => url.pathname.includes('/demo-story1-taxpay/payments'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      const urlPath = new URL(route.request().url()).pathname;
+      if (urlPath.endsWith('/payments/' + paymentId)) {
+        await route.fulfill({
+          status: 200, headers: API_HEADERS, contentType: 'application/json',
+          body: JSON.stringify({
+            success: true, simulationOnly: true,
+            data: { id: paymentId, status: 'SIMULATED_SUCCESS', createdAt: listItem.createdAt, data: listItem },
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200, headers: API_HEADERS, contentType: 'application/json',
+        body: JSON.stringify({ success: true, simulationOnly: true, data: { total: 1, items: [listItem] } }),
+      });
+    });
+
+    await page.route(url => url.pathname.endsWith('/demo-story1-taxpay/corrections'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      if (route.request().method() === 'GET') {
+        await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: [] }) });
+        return;
+      }
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      postedPayloads.push(body);
+      await route.fulfill({
+        status: 200, headers: API_HEADERS, contentType: 'application/json',
+        body: JSON.stringify({
+          success: true, simulationOnly: true,
+          data: {
+            id: '00000000-0000-4000-8000-000000009199',
+            paymentId,
+            originalReference: refNo,
+            allocationIndex: body.allocationIndex ?? null,
+            allocationId: body.allocationId ?? null,
+            currentAY: '2024-2025',
+            proposedAY: body.proposedAY ?? '',
+            currentCircle: 'Circle 88',
+            proposedCircle: body.proposedCircle ?? '',
+            currentHeadCode: '1-1141-0010-0102',
+            proposedHeadCode: body.proposedHeadCode ?? '',
+            reason: body.reason ?? '',
+            createdAt: '2026-12-08T12:00:00Z',
+            status: 'RECORDED',
+            officeSyncState: 'ACKNOWLEDGED',
+            reviewState: 'PENDING_OFFICER',
+          },
+        }),
+      });
+    });
+
+    await page.goto('/?action=history');
+    const row = page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({ hasText: paymentId });
+    await expect(row).toBeVisible();
+    await row.click();
+
+    const detailsModal = page.getByRole('dialog');
+    await detailsModal.getByRole('button', { name: 'Apply for Correction' }).click();
+
+    const modal = page.getByRole('dialog', { name: 'Request payment correction' });
+    await expect(modal).toBeVisible();
+
+    // 3 fieldsets with exact legends
+    const legends = modal.locator('fieldset > legend');
+    await expect(legends).toHaveText(['Payment details', 'Requested changes', 'Reason and supporting evidence']);
+
+    // Reference is preselected and locked; allocation is required; TIN & circle unavailable until allocation picked
+    await expect(modal.locator('#correction-challan')).toHaveValue(refNo);
+    await expect(modal.locator('#correction-challan')).toBeDisabled();
+    await expect(modal.locator('#correction-tin')).toHaveValue('');
+    await expect(modal.locator('#correction-tin')).toHaveAttribute('placeholder', 'Select an allocation first');
+    await expect(modal.locator('#correction-current-year')).toHaveValue('');
+    await expect(modal.locator('#correction-current-circle')).toHaveValue('');
+    await expect(modal.locator('#correction-proposed-year')).toBeDisabled();
+    await expect(modal.locator('#correction-proposed-circle')).toBeDisabled();
+    await expect(modal.locator('#correction-proposed-head')).toBeDisabled();
+
+    const footerSubmit = modal.locator('.taxpay-modal__footer').getByRole('button', { name: 'Submit correction request' });
+    const footerCancel = modal.locator('.taxpay-modal__footer').getByRole('button', { name: 'Cancel' });
+    await expect(footerSubmit).toBeDisabled();
+    await expect(footerCancel).toBeEnabled();
+
+    // No horizontal overflow inside modal or viewport
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(2);
+
+    // Selecting allocation 2 reveals Recipient Beta's masked TIN, AY 2024-2025, authorized receipt Circle & head caption
+    await modal.locator('#correction-allocation').selectOption('1');
+    await expect(modal.locator('#correction-tin')).toHaveValue('888*********');
+    await expect(modal.locator('#correction-current-year')).toHaveValue('2024-2025');
+    await expect(modal.locator('#correction-current-circle')).toHaveValue('Circle 01');
+    await expect(modal.locator('#correction-current-head')).toHaveValue('1-1141-0010-0102');
+    await expect(modal.locator('#correction-current-head-name')).toContainText(HEAD2_EN);
+    await expect(modal.locator('#correction-proposed-head')).toHaveValue('');
+    await expect(footerSubmit).toBeEnabled();
+
+    // Validation: short reason fails and retains entered proposal
+    await modal.locator('#correction-proposed-circle').fill('Circle 99');
+    await modal.locator('#correction-reason').fill('Too short');
+    await footerSubmit.click();
+    await expect(modal.getByRole('alert')).toContainText('at least 10 characters');
+    await expect(modal.locator('#correction-proposed-circle')).toHaveValue('Circle 99');
+    await expect(modal.locator('#correction-reason')).toBeFocused();
+
+    // Valid submission preserves exact allocationIndex=1 and allocationId=alloc-multi-02
+    const validReason = 'Correcting circle for Recipient Beta allocation.';
+    await modal.locator('#correction-reason').fill(validReason);
+    await footerSubmit.click();
+    await expect(modal.getByRole('status').filter({ hasText: 'Request recorded:' })).toBeVisible();
+    expect(postedPayloads).toHaveLength(1);
+    expect(postedPayloads[0]).toMatchObject({
+      paymentId,
+      allocationIndex: 1,
+      allocationId: allocation2Id,
+      proposedCircle: 'Circle 99',
+      reason: validReason,
+    });
+
+    // Footer Cancel closes cleanly
+    await footerCancel.click();
+    await expect(modal).toHaveCount(0);
+
+    // Switch to 320px and BN check on mobile via language toggle
+    if (mobile) {
+      await page.setViewportSize({ width: 320, height: 740 });
+      await page.getByRole('button', { name: /বাংলা/ }).first().click();
+      const bnRow = page.getByTestId('user1-synthetic-workspace').locator('li.taxpay-mobile-table-card[role="button"]:visible').filter({ hasText: paymentId });
+      await bnRow.click();
+      await page.getByRole('dialog').getByRole('button', { name: 'সংশোধনের আবেদন' }).click();
+      const bnModal = page.getByRole('dialog', { name: 'পরিশোধ সংশোধনের আবেদন' });
+      await expect(bnModal).toBeVisible();
+      await expect(bnModal.locator('fieldset > legend')).toHaveText(['পরিশোধের বিবরণ', 'প্রস্তাবিত সংশোধন', 'কারণ ও সমর্থনকারী প্রমাণ']);
+      const overflow320 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow320).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('connected single-allocation vs historical parent-only payment states and standalone Activity entry', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1280', 'Desktop coverage for allocation states and standalone form');
+    const singleId = '00000000-0000-4000-8000-000000009201';
+    const singleRef = 'AC-2026-09-SINGLE-9201';
+    const parentOnlyId = '00000000-0000-4000-8000-000000009202';
+    const parentOnlyRef = 'AC-2026-09-LEGACY-9202';
+
+    await page.addInitScript(() => {
+      sessionStorage.setItem('taxpay-taxpayer-preview-user', 'user1');
+      sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify({
+        profileId: 'user1',
+        capability: 'C'.repeat(43),
+        paymentSessionId: '00000000-0000-4000-8000-000000009200',
+        language: 'en',
+        selectedListId: null,
+      }));
+    });
+
+    await page.route('**/auth/v1/user', route => route.fulfill({
+      status: 401, contentType: 'application/json', body: '{"message":"No session"}',
+    }));
+
+    const singleItem = {
+      id: singleId,
+      service: 'OTHER_TAX_PAYMENT',
+      amountMinor: 150000,
+      status: 'SIMULATED_SUCCESS',
+      createdAt: '2026-12-02T10:30:00Z',
+      details: {
+        payerName: 'Payer One',
+        payerTin: '999999999999',
+        taxpayerName: 'Solo Beneficiary',
+        taxpayerTin: '777666555444',
+        taxCircle: 'Circle 07',
+        assessmentYear: '2025-2026',
+        paymentMethod: 'BKASH',
+        challanNo: singleRef,
+        allocationContractVersion: 5,
+        allocations: [
+          {
+            allocationId: 'alloc-single-01',
+            taxpayerName: 'Solo Beneficiary',
+            taxpayerTin: '777666555444',
+            paymentServiceEn: HEAD1_EN,
+            paymentServiceBn: HEAD1_BN,
+            assessmentYear: '2025-2026',
+            amountMinor: 150000,
+            headId: 1,
+            economicCode: '1-1141-0010-0101',
+            taxCircle: 'Circle 07',
+          },
+        ],
+        lines: [
+          { beneficiary: 'Solo Beneficiary', category: 'OTHER_TAX_PAYMENT', assessmentYear: '2025-2026', amountMinor: 150000, taxpayerTin: '777666555444', headId: 1 },
+        ],
+        receiptLines: [
+          { taxpayerName: 'Solo Beneficiary', taxpayerTin: '777666555444', economicCode: '1-1141-0010-0101', headNameEn: HEAD1_EN, headNameBn: HEAD1_BN, headId: 1, assessmentYear: '2025-2026', taxAmount: 1500, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 1500 },
+        ],
+        receiptSnapshot: {
+          id: 'rcpt-single-9201',
+          paymentTransactionId: singleId,
+          paymentCategory: 'OTHER_TAX_PAYMENT',
+          challanNo: singleRef,
+          tokenNumber: 'TOK-9201',
+          transactionDate: '2026-12-02T10:30:00Z',
+          assessmentYear: '2025-2026',
+          taxpayerTin: '777666555444',
+          taxpayerName: 'Solo Beneficiary',
+          taxZone: 'Zone 1',
+          taxCircle: 'Circle 07',
+          payerName: 'Payer One',
+          payerTin: '999999999999',
+          gatewayTransactionId: singleId,
+          paymentMethod: 'BKASH',
+          totalAmount: 1500,
+          totalInWords: 'One thousand five hundred taka only',
+          treasuryStatus: 'TREASURY_SCROLLED',
+          taxCreditStatus: 'PENDING_RECONCILIATION',
+          isSimulatedDemo: true,
+          items: [
+            { headId: 1, economicCode: '1-1141-0010-0101', headNameEn: HEAD1_EN, taxAmount: 1500, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 1500 },
+          ],
+          allocationItems: [
+            { allocationId: 'alloc-single-01', taxpayerName: 'Solo Beneficiary', taxpayerTin: '777666555444', paymentServiceEn: HEAD1_EN, paymentServiceBn: HEAD1_BN, assessmentYear: '2025-2026', amountMinor: 150000, economicCode: '1-1141-0010-0101', taxCircle: 'Circle 07' },
+          ],
+        },
+      },
+    };
+
+    const parentOnlyItem = {
+      id: parentOnlyId,
+      service: 'ADVANCE_TAX',
+      amountMinor: 250000,
+      status: 'SIMULATED_SUCCESS',
+      createdAt: '2026-12-01T08:00:00Z',
+      details: {
+        payerName: 'Payer One',
+        payerTin: '999999999999',
+        taxpayerName: 'Historical Entity',
+        taxpayerTin: '333222111000',
+        taxCircle: 'Circle 12',
+        assessmentYear: '2023-2024',
+        paymentMethod: 'BKASH',
+        receiptReference: parentOnlyRef,
+        challanNo: parentOnlyRef,
+        lines: [
+          { headId: 1, economicCode: '1-1141-0010-0101', headNameEn: HEAD1_EN, taxAmount: 2500, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 2500 },
+        ],
+      },
+    };
+
+    await page.route(url => url.pathname.includes('/demo-story1-taxpay/payments'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      const urlPath = new URL(route.request().url()).pathname;
+      if (urlPath.endsWith('/payments/' + singleId)) {
+        await route.fulfill({
+          status: 200, headers: API_HEADERS, contentType: 'application/json',
+          body: JSON.stringify({ success: true, simulationOnly: true, data: { id: singleId, status: 'SIMULATED_SUCCESS', createdAt: singleItem.createdAt, data: singleItem } }),
+        });
+        return;
+      }
+      if (urlPath.endsWith('/payments/' + parentOnlyId)) {
+        await route.fulfill({
+          status: 200, headers: API_HEADERS, contentType: 'application/json',
+          body: JSON.stringify({ success: true, simulationOnly: true, data: { id: parentOnlyId, status: 'SIMULATED_SUCCESS', createdAt: parentOnlyItem.createdAt, data: parentOnlyItem } }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200, headers: API_HEADERS, contentType: 'application/json',
+        body: JSON.stringify({ success: true, simulationOnly: true, data: { total: 2, items: [singleItem, parentOnlyItem] } }),
+      });
+    });
+
+    await page.route(url => url.pathname.endsWith('/demo-story1-taxpay/corrections'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: [] }) });
+    });
+
+    await page.goto('/?action=history');
+
+    // Open single-allocation payment via Details -> Apply for Correction
+    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible').filter({ hasText: singleId }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Apply for Correction' }).click();
+    const modal = page.getByRole('dialog', { name: 'Request payment correction' });
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('#correction-tin')).toHaveValue('777*********');
+    await expect(modal.locator('#correction-allocation')).toHaveValue(/Solo Beneficiary/);
+    await expect(modal.locator('#correction-current-circle')).toHaveValue('Circle 07');
+    await modal.locator('.taxpay-modal__footer').getByRole('button', { name: 'Cancel' }).click();
+
+    // Open historical parent-only payment (0 allocations) -> explicit summary message
+    await page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible').filter({ hasText: parentOnlyId }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Apply for Correction' }).click();
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('#correction-allocation')).toHaveAttribute('placeholder', 'Not recorded — parent payment review only');
+    await expect(modal.locator('#correction-tin')).toHaveValue('333*********');
+    await expect(modal.locator('#correction-current-circle')).toHaveValue('Circle 12');
+    await expect(modal.locator('#correction-current-year')).toHaveValue('2023-2024');
+    await modal.locator('.taxpay-modal__footer').getByRole('button', { name: 'Cancel' }).click();
+  });
+
+  test('non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1280', 'Desktop standalone entry verification');
+    const paymentId = '00000000-0000-4000-8000-000000009301';
+    const refNo = 'AC-2026-09-U2-9301';
+    await page.addInitScript(() => {
+      sessionStorage.setItem('taxpay-taxpayer-preview-user', 'user2');
+      sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify({
+        profileId: 'user2',
+        capability: 'D'.repeat(43),
+        paymentSessionId: '00000000-0000-4000-8000-000000009300',
+        language: 'en',
+        selectedListId: null,
+      }));
+    });
+    await page.route('**/auth/v1/user', route => route.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"No session"}' }));
+    const item = {
+      id: paymentId,
+      service: 'OTHER_TAX_PAYMENT',
+      amountMinor: 120000,
+      status: 'SIMULATED_SUCCESS',
+      createdAt: '2026-12-03T10:00:00Z',
+      details: {
+        payerName: 'Taxpayer Two', payerTin: '2222222222222', taxpayerName: 'Taxpayer Two', taxpayerTin: '2222222222222',
+        taxCircle: 'Circle 02', assessmentYear: '2025-2026', paymentMethod: 'BKASH', challanNo: refNo, allocationContractVersion: 5,
+        allocations: [{ allocationId: 'alloc-u2-01', taxpayerName: 'Taxpayer Two', taxpayerTin: '2222222222222', paymentServiceEn: HEAD1_EN, paymentServiceBn: HEAD1_BN, assessmentYear: '2025-2026', amountMinor: 120000, headId: 1, economicCode: '1-1141-0010-0101' }],
+        lines: [{ beneficiary: 'Taxpayer Two', category: 'OTHER_TAX_PAYMENT', assessmentYear: '2025-2026', amountMinor: 120000, taxpayerTin: '2222222222222', headId: 1 }],
+        receiptLines: [{ taxpayerName: 'Taxpayer Two', taxpayerTin: '2222222222222', economicCode: '1-1141-0010-0101', headNameEn: HEAD1_EN, headNameBn: HEAD1_BN, headId: 1, assessmentYear: '2025-2026', taxAmount: 1200, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 1200 }],
+        receiptSnapshot: {
+          id: 'rcpt-u2-9301', paymentTransactionId: paymentId, paymentCategory: 'OTHER_TAX_PAYMENT', challanNo: refNo, tokenNumber: 'TOK-9301',
+          transactionDate: '2026-12-03T10:00:00Z', assessmentYear: '2025-2026', taxpayerTin: '2222222222222', taxpayerName: 'Taxpayer Two',
+          taxZone: 'Zone 1', taxCircle: 'Circle 02', payerName: 'Taxpayer Two', payerTin: '2222222222222', gatewayTransactionId: paymentId,
+          paymentMethod: 'BKASH', totalAmount: 1200, totalInWords: 'One thousand two hundred taka only', treasuryStatus: 'TREASURY_SCROLLED', taxCreditStatus: 'PENDING_RECONCILIATION', isSimulatedDemo: true,
+          items: [{ headId: 1, economicCode: '1-1141-0010-0101', headNameEn: HEAD1_EN, taxAmount: 1200, penaltyAmount: 0, surchargeAmount: 0, interestAmount: 0, totalAmount: 1200 }],
+          allocationItems: [{ allocationId: 'alloc-u2-01', taxpayerName: 'Taxpayer Two', taxpayerTin: '2222222222222', paymentServiceEn: HEAD1_EN, paymentServiceBn: HEAD1_BN, assessmentYear: '2025-2026', amountMinor: 120000, economicCode: '1-1141-0010-0101' }],
+        },
+      },
+    };
+    await page.route(url => url.pathname.includes('/demo-story1-taxpay/payments'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      const urlPath = new URL(route.request().url()).pathname;
+      if (urlPath.endsWith('/payments/' + paymentId)) {
+        await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: { id: paymentId, status: 'SIMULATED_SUCCESS', createdAt: item.createdAt, data: item } }) });
+        return;
+      }
+      await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: { total: 1, items: [item] } }) });
+    });
+    await page.route(url => url.pathname.endsWith('/demo-story1-taxpay/corrections'), async route => {
+      if (route.request().method() === 'OPTIONS') { await route.fulfill({ status: 204, headers: API_HEADERS }); return; }
+      await route.fulfill({ status: 200, headers: API_HEADERS, contentType: 'application/json', body: JSON.stringify({ success: true, simulationOnly: true, data: [] }) });
+    });
+
+    await page.goto('/?action=corrections');
+    const standaloneForm = page.getByTestId('correction-request-form');
+    await expect(standaloneForm).toBeVisible();
+    await expect(standaloneForm.locator('fieldset > legend')).toHaveText(['Payment details', 'Requested changes', 'Reason and supporting evidence']);
+    await expect(standaloneForm.locator('#correction-challan')).toBeEnabled();
+    await expect(standaloneForm.locator('#correction-challan')).toContainText(refNo);
+  });
+});

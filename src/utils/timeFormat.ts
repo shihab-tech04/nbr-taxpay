@@ -52,6 +52,7 @@ export function parseDateOnly(raw: string): Date | null {
 export interface TimeFormatOptions {
   timeZone?: string;
   fallback?: string;
+  day?: 'numeric' | '2-digit';
 }
 
 export function formatUiDateOnly(
@@ -84,7 +85,7 @@ export function formatUiDateOnly(
   if (!date || !Number.isFinite(date.getTime())) return fallback;
 
   return new Intl.DateTimeFormat(localeForLanguage(language), {
-    day: 'numeric',
+    day: options?.day ?? 'numeric',
     month: 'short',
     year: 'numeric',
     timeZone: isDateOnlyString ? 'UTC' : (options?.timeZone ?? DEFAULT_TIME_ZONE),

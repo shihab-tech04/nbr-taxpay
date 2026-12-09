@@ -1,12 +1,12 @@
 {
   "checkpoint": "FINAL",
-  "capturedAt": "2026-12-08T21:28:44.772Z",
+  "capturedAt": "2026-12-09T05:04:56.290Z",
   "nodeVersion": "v22.23.5",
   "designReferencePath": "docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html",
   "designReferenceSha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd",
   "sourceTree": {
-    "fileCount": 1199,
-    "treeSha256": "556d901b0f5d95456e56f3b911e513eaf54269b5ca4785080eb3a5a2ae6dfcae",
+    "fileCount": 1154,
+    "treeSha256": "513cf0011df98711e0b9f81641e5805da02178ecbe2ac3c3889f6ffbaf40fdc0",
     "entries": [
       {
         "path": ".env.example",
@@ -444,236 +444,6 @@
         "sha256": "fb1d61a2b4529aa199feb39b13cbbde4458f67ac277536f25fdba2753a11028f"
       },
       {
-        "path": "docs/evidence/rev10_5/acceptance-register-rev10_5.json",
-        "bytes": 348863,
-        "sha256": "7a9f9bd418a68e5be1a51337fe9f953c482f7dea5e69c8c1e9a5221c00e1b96f"
-      },
-      {
-        "path": "docs/evidence/rev10_5/archive-inventory.json",
-        "bytes": 493061,
-        "sha256": "352fd5dec9ecd43fdbe6a4ddc44f2569a71dc04dd15d2d48add0ad32a2032468"
-      },
-      {
-        "path": "docs/evidence/rev10_5/cnp-route-disposition-rev10_5.json",
-        "bytes": 74502,
-        "sha256": "36afcd196c43f0aaebe906688443b2605ab9638c025ec1d8a4d40bbd21d3e9cf"
-      },
-      {
-        "path": "docs/evidence/rev10_5/external-hashes.json",
-        "bytes": 1259,
-        "sha256": "fba2affbf2e9086d30beb6c4d72e9985e9ac1ac0567376816ebf2060d3178286"
-      },
-      {
-        "path": "docs/evidence/rev10_5/full-tree-inventory.json",
-        "bytes": 258839,
-        "sha256": "e5f9ee64e84bcbbf5091ca988db8d3050ad406eab6a531ffe271492a124d3068"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/02-lint.txt",
-        "bytes": 46,
-        "sha256": "e6c39c181e1d7ad35d3e673afe95bf7c631c30aab584e28cec73b1f309da5eca"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/03-build.txt",
-        "bytes": 13564,
-        "sha256": "139e767e7c2406548673d83019107b5cd61777056c3c9a715bfc5defe224a108"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/04-basepath-build.txt",
-        "bytes": 13519,
-        "sha256": "dc24c3a8ca84a7e51585a3e968198c4440c45f101be8a7977d4336a3e268dcee"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/05-domain-tests.txt",
-        "bytes": 198700,
-        "sha256": "0940a5fe2881ff109c8e584ba91fd1f578e1acfb2803f05614fd1cca412e1591"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/06-e2e-discovery-list.txt",
-        "bytes": 453671,
-        "sha256": "eeb2eb3afd34b6f784d58bc967087a4a3888f8b508c57f980faece951001f671"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/07a-e2e-connected-cnp-rev9-core.txt",
-        "bytes": 4173,
-        "sha256": "47cbc4b9a6000281cdca52cf32c139bc0aebed7345e8449f093efb6e7b71bcdd"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/07b-e2e-connected-phase01.txt",
-        "bytes": 921,
-        "sha256": "35054f072b9d2d177d1a18d0e6cfec452987b805729498a28ecf33b6d654df33"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/07c-e2e-connected-dash-refresh.txt",
-        "bytes": 1754,
-        "sha256": "52622be56d074e4a90609547b42a82c7e99aad09d77713bb42b2e4d5c21370cd"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/07d-e2e-connected-mobile375-dash-tables.txt",
-        "bytes": 2765,
-        "sha256": "1bd7ea0fceea3dbad07e0ce76c2dd60ae0175d28954f19e525596b586470b4b3"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/08a-e2e-connected-package03.txt",
-        "bytes": 993,
-        "sha256": "5811082daf3a38bb2ddab95b7c591c90b6c8c35d268be96e2cafcd8cd6c727d4"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/08b-e2e-connected-package04.txt",
-        "bytes": 1014,
-        "sha256": "3b82d47239238adcebae6b7e0d1eb1ba31c00292d082e2b50a9d175fa78d0380"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/09a-e2e-connected-notifs-beneficiaries.txt",
-        "bytes": 4341,
-        "sha256": "7def175f4bf07b80dc452198eb05c80541aaa537de5522f1d57da23296377e3a"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/10a-e2e-connected-mobile375-notifs-beneficiaries.txt",
-        "bytes": 1976,
-        "sha256": "47d5c8bb2639eb1833e30375217d0f7560a7f04fabcf706f7c7e038ffa7cdcee"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/10b-e2e-connected-delayed-auth.txt",
-        "bytes": 257,
-        "sha256": "6069333783b4c4065f39a716fec700b62f717b7f452ea17d75f3f0d1bf1c37f2"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/11b-e2e-connected-beneficiary-date-filter.txt",
-        "bytes": 5198,
-        "sha256": "22dd5a3aed6b30c3593dcb99a220c48fbb6783ad0fd884253976e72b514e4f6e"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/12b-e2e-connected-gift-payment-result.txt",
-        "bytes": 2538,
-        "sha256": "ef5123fb95b8aba10092ad3ed6ed1dec3c44e622c5c462e004f1b4b3404a8527"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/12c-e2e-connected-gift-signedin-shared.txt",
-        "bytes": 742,
-        "sha256": "b1d147ef94d18b3053fb1513dac2453237466b113b60566d481f42395c602bdb"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/12d-e2e-disconnected-gift-shared.txt",
-        "bytes": 920,
-        "sha256": "6648a31fbd36b65d5dc9fa5dc49c1687628665a3d9769b7d4395336c77bb49c0"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/14a-e2e-disconnected-mod10-parity-rest.txt",
-        "bytes": 2731,
-        "sha256": "6d8e3871db96ec91aa25d1baa4a58382ecc461749add33531c76f88d486c3106"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/14b-e2e-disconnected-mod10-login-parity.txt",
-        "bytes": 3100,
-        "sha256": "b159a159f4c2c89ccac765b28c1209f40e0aef937db3c07238e1b9d66ff4deba"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/15a-e2e-disconnected-gift-signedin-auth.txt",
-        "bytes": 3139,
-        "sha256": "20446e69ebfd15137cc72c7510084e26769a347c05f75bd889dc4b4ea03d4596"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/15c-e2e-disconnected-mod10-drafts-travel.txt",
-        "bytes": 2829,
-        "sha256": "1bad54d7e39bcf90a38cc72968d6f90923b94f99d4b018dd072e765e5cddb160"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/15d-e2e-disconnected-travel2026.txt",
-        "bytes": 1080,
-        "sha256": "1ad2d44a1cb5e31b2c177cd4ab816abcace957efdff2d5731a327015d015a5ec"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/16a-e2e-disconnected-dashboards-desktop.txt",
-        "bytes": 5665,
-        "sha256": "b00eaa626bccf55b2183c13ea512189c4c16e6c2c9c637b12f5700f3c600a754"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/16c-e2e-disconnected-mobile375-dashboards.txt",
-        "bytes": 5698,
-        "sha256": "3b244e7f43fd4fdcfea4ff0c258a8f00e1554e036f215d62ab4145caa8001696"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/16d-e2e-disconnected-mobile320-ux.txt",
-        "bytes": 4411,
-        "sha256": "b990ac11ab70b515c550140a587dc81fb27dd1878b4e633d48694f8f49540b8a"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/17b-e2e-disconnected-30-users-mobile.txt",
-        "bytes": 1861,
-        "sha256": "556da6680be106eafa432694c9da00dc9629da8190ea8362e7f4506d31a27f1f"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/18a1-e2e-disconnected-mobile375-nav.txt",
-        "bytes": 7261,
-        "sha256": "93b68de6af441ced9560d34d95832f57b571fd9147457cac35b032fb521fa235"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/18e1-e2e-disconnected-typography-mobile375.txt",
-        "bytes": 1065,
-        "sha256": "117319219d6cefde87b879c3225bcac96c0b72147e20e471fddbadbca2f514ee"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/18e2-e2e-disconnected-typography-desktop.txt",
-        "bytes": 1074,
-        "sha256": "fb63c4e8d02578e0da19310bbaaea2b9f5bc195abdc338b613616749c33e761e"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/19-static-preview-check.txt",
-        "bytes": 620,
-        "sha256": "7691500821c82716067a70635c47a34a61f8f9f23bd0ea6813ed28663f3454ee"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/20-live-chromium-geometry-visual.txt",
-        "bytes": 2243,
-        "sha256": "62c3caca2cc64ef534ea0f64d2bb89bd11086abca15ff0dd9ef499b40b9d6d80"
-      },
-      {
-        "path": "docs/evidence/rev10_5/logs/21-verifier-negative-tests.txt",
-        "bytes": 3801,
-        "sha256": "8f42a6e84e2eb1e651ddccc2044c5077bdc4daf54c6df968f6473ea961e5b338"
-      },
-      {
-        "path": "docs/evidence/rev10_5/mod-instance-register-rev10_5.json",
-        "bytes": 61612,
-        "sha256": "1be1166d544d4b5173421d048b4b18d6b3d6ed1b041fa7ffb721d063fa43941c"
-      },
-      {
-        "path": "docs/evidence/rev10_5/negative-tamper-self-test.json",
-        "bytes": 3801,
-        "sha256": "8f42a6e84e2eb1e651ddccc2044c5077bdc4daf54c6df968f6473ea961e5b338"
-      },
-      {
-        "path": "docs/evidence/rev10_5/rev10_4-vs-current-diff.json",
-        "bytes": 53142,
-        "sha256": "15b6715587f03eed0bdd74d5a613a45df69611861c11b52f0a49b27acee45f4c"
-      },
-      {
-        "path": "docs/evidence/rev10_5/screenshots/rev105-cand-home2-1440.png",
-        "bytes": 444465,
-        "sha256": "a48a027db72277c216e151c77e6ac807692e75a73c02dd8deeec1e7e39b4fa1c"
-      },
-      {
-        "path": "docs/evidence/rev10_5/screenshots/rev105-cand-login-1440.png",
-        "bytes": 234768,
-        "sha256": "390dbfc93106f1b67db797e8e4162db9862d8a4e7b33999c458c617329cd01a9"
-      },
-      {
-        "path": "docs/evidence/rev10_5/screenshots/rev105-cand-login-390.png",
-        "bytes": 78777,
-        "sha256": "37d9d7259cd73e71dc4c17f3698333be9d13f8eb058d6e59e3010ade4f9d3f55"
-      },
-      {
-        "path": "docs/evidence/rev10_5/screenshots/rev105-cand-verify-1440.png",
-        "bytes": 208800,
-        "sha256": "d88dd15511e3f2f4fb6d480132a461f712fc5b981c16d31a50651796a1131dc8"
-      },
-      {
-        "path": "docs/evidence/rev10_5/verify-tree-digest-rev10_5.mjs",
-        "bytes": 21915,
-        "sha256": "dc778af6207c485b587dbbd244ad63e468050c1253db59cece372d7145872506"
-      },
-      {
         "path": "docs/evidence/sohojkor-166-feature-scoped-source-evidence-20261115.json",
         "bytes": 192267,
         "sha256": "661d955186d59d4ed5a025afc7150592af3e736b847f90434cfbd3eafd74d1dc"
@@ -745,8 +515,8 @@
       },
       {
         "path": "package-lock.json",
-        "bytes": 59915,
-        "sha256": "094ec4a9a891d2fa82b4c2a9e8a16cf59b912e24e65acd16dca4fb3a840d28c1"
+        "bytes": 152366,
+        "sha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776"
       },
       {
         "path": "package.json",
@@ -1311,7 +1081,7 @@
       {
         "path": "src/components/layout/CitizenNavigation.tsx",
         "bytes": 31510,
-        "sha256": "9322ea8443dc8d2afd9c209d3e2d1eb39a7ff16ee2e2ef85f5578eff9b946616"
+        "sha256": "90485d74563db480ed48f1431a06d4462264ce4df6ff4826ce86e771a14385f2"
       },
       {
         "path": "src/components/layout/Footer.tsx",
@@ -1341,7 +1111,7 @@
       {
         "path": "src/components/layout/TaxpayerReferenceRail.tsx",
         "bytes": 9912,
-        "sha256": "e0b44c2af143356d4cbc7a0de3a788222bc39e0aa11394a8cca9b4bcb834906e"
+        "sha256": "ee6a11d346b9b4e5346c6f2df9167531b044af930f2959f3805058b5725b03e4"
       },
       {
         "path": "src/components/layout/taxpayerNavContract.ts",
@@ -1380,8 +1150,8 @@
       },
       {
         "path": "src/components/screens/AccountActivitySummary.tsx",
-        "bytes": 35519,
-        "sha256": "46aeb17304089c9ee158a9c367d800f104498c06764610c6cd1cdb25b9e01e2b"
+        "bytes": 35493,
+        "sha256": "34a6e52e7ef78530fea2a0031e70e7ac04df9edbe5f18f182325a8b1eccf03bf"
       },
       {
         "path": "src/components/screens/AccountBeneficiaryHistory.tsx",
@@ -1390,8 +1160,8 @@
       },
       {
         "path": "src/components/screens/AccountCenter.tsx",
-        "bytes": 42998,
-        "sha256": "c8b17e03c5a48408bd7bcb75e31d22e9a9f11e96fe420b94fe031b8e9533776e"
+        "bytes": 42956,
+        "sha256": "aad177e835867e26e9dbceed98a376e6d963fa99a36b38d346209ba7111fd03b"
       },
       {
         "path": "src/components/screens/AccountRecentActivity.tsx",
@@ -1400,13 +1170,13 @@
       },
       {
         "path": "src/components/screens/AccountReviewHistory.tsx",
-        "bytes": 13535,
-        "sha256": "78b9e4636fc73563f24a6db5f2ea6384e86dbd0a478e6ab24a160269f4cc8ffe"
+        "bytes": 13536,
+        "sha256": "e5b2c3ea5a74f64fdbb86263be666301cea618483ee2f26c5845026405105e63"
       },
       {
         "path": "src/components/screens/AccountSqlPaymentJourney.tsx",
-        "bytes": 10655,
-        "sha256": "b165a86add7aa3ddac0640607f8698dfd07fd4a3bcc388b77317fd127f9d7ae4"
+        "bytes": 10629,
+        "sha256": "0b5f5d77f54a263cd323dce5ee76da5d3c3df4efd280843cc204b59e939f1944"
       },
       {
         "path": "src/components/screens/ArchitectureView.tsx",
@@ -1445,8 +1215,8 @@
       },
       {
         "path": "src/components/screens/BeneficiaryProfile.tsx",
-        "bytes": 20533,
-        "sha256": "682abdfacb08406454a57411d86c4727ef67131c76264d994b78e0bebb17ea02"
+        "bytes": 20521,
+        "sha256": "4c3cb172d9a278b030a7392324ed2169ee03c7b2fe5b87b3310b9ef912f575d6"
       },
       {
         "path": "src/components/screens/BentoPaymentAnalytics.tsx",
@@ -1465,8 +1235,8 @@
       },
       {
         "path": "src/components/screens/CorrectionRequests.tsx",
-        "bytes": 45860,
-        "sha256": "a29298c0e9aa5a6d0aa46fe16050ed556ca216804b1d26da718098b6b3961118"
+        "bytes": 60379,
+        "sha256": "b1e1a7aa198738d128a38596ab3d995d84bb2c59eba318887dd35c024150fe4d"
       },
       {
         "path": "src/components/screens/DashboardPaymentDrafts.tsx",
@@ -1491,7 +1261,7 @@
       {
         "path": "src/components/screens/EventBasedTaxLedger.tsx",
         "bytes": 37300,
-        "sha256": "04e3a8c597282968886fff9606a9d34c75a0a6d6c123252421f64e6a9a8e0ca3"
+        "sha256": "0264474c69121ca808eae100a3ac2c12a57f5d580c97ecffbcedc16845983a24"
       },
       {
         "path": "src/components/screens/FrequentPaymentHeadShortcuts.tsx",
@@ -1550,8 +1320,8 @@
       },
       {
         "path": "src/components/screens/NotificationsView.tsx",
-        "bytes": 33240,
-        "sha256": "a28dc08e15ba3d7017c5e03daa5c3da1cb77f89fb56c1d8daf50bff3ffbf0c18"
+        "bytes": 33214,
+        "sha256": "03e31d1d49157977830170f28768d430827969b20e9584152f87ad55c491616d"
       },
       {
         "path": "src/components/screens/OfficerHome.tsx",
@@ -1646,7 +1416,7 @@
       {
         "path": "src/components/screens/PublicHeroCarousel.tsx",
         "bytes": 28234,
-        "sha256": "4a70675da57865379120fd53269ffc17b25370b4d8331dd22c00f386071eba26"
+        "sha256": "b3d2a882dc55f0536c9a0489395c40fdde9fa235c6c147ef181285f5edee7b19"
       },
       {
         "path": "src/components/screens/PublicLanding.tsx",
@@ -1725,8 +1495,8 @@
       },
       {
         "path": "src/components/screens/TaxJourney.tsx",
-        "bytes": 24574,
-        "sha256": "08580dbc8e22617c6bf43083a3082e8bacb23e66a53a960743193f0e8e195ebb"
+        "bytes": 24508,
+        "sha256": "39949b53dc2256866fe1d65c44cd6200345882f716b4cbac30201fe45fdcb865"
       },
       {
         "path": "src/components/screens/TaxLedger.tsx",
@@ -1770,8 +1540,8 @@
       },
       {
         "path": "src/components/screens/User1DemoExperience.tsx",
-        "bytes": 109577,
-        "sha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a"
+        "bytes": 109655,
+        "sha256": "da85d915c49c0c955af9dcf5d8d191a04b555c765ca25972235ec9c3a107490d"
       },
       {
         "path": "src/components/screens/User1TaxpayerProfile.tsx",
@@ -1806,7 +1576,7 @@
       {
         "path": "src/components/screens/home2/i18n.ts",
         "bytes": 10722,
-        "sha256": "917a755a13edef9820ec11f8f08d117cfef42291abe0237531cb1a1f9dce0721"
+        "sha256": "cc64dde85ebfd46f52674f0a2f67bb185e70ce5645524898588e3e39ff5c4955"
       },
       {
         "path": "src/components/screens/home2/lineArt.tsx",
@@ -2815,8 +2585,8 @@
       },
       {
         "path": "src/styles/taxpay-citizen.css",
-        "bytes": 204037,
-        "sha256": "25d3536bcf91c5fdc73652d6c37deed181d99a8d991219e6f287b3f4ab71f05f"
+        "bytes": 205129,
+        "sha256": "c5b48d05fc404d7975c58c1033f5ecad8026d9aa29c7a710c78b3ec81397a8ba"
       },
       {
         "path": "src/styles/taxpay-dashboard-bento.css",
@@ -2900,8 +2670,8 @@
       },
       {
         "path": "src/styles/taxpayer-sobaike-parity.css",
-        "bytes": 32828,
-        "sha256": "f6f6c96cb9d3584e66364869154def73d905f3115f0e832ae0498371ac246768"
+        "bytes": 33593,
+        "sha256": "45498c72a830020eb9ec70c3083deb145bff29ca4321c9f602e2618d6e36e468"
       },
       {
         "path": "src/styles/taxpayer-tin-lookup.css",
@@ -2915,13 +2685,13 @@
       },
       {
         "path": "src/utils/nameMask.ts",
-        "bytes": 1407,
-        "sha256": "1d2e69d6cc2386042bfb9c3aaec8089ace44c3caa2bb1442594886101f701bd8"
+        "bytes": 2052,
+        "sha256": "b7410f79c6ca4002a55e5821edee9cc960ba3481b4ecf001489ae38bf4de3066"
       },
       {
         "path": "src/utils/timeFormat.ts",
-        "bytes": 4589,
-        "sha256": "89c2e4c0ecd65e09e602a4f360c7df38300bc79a6df31256243126e88ab10d56"
+        "bytes": 4636,
+        "sha256": "e1fea79022fb96f3b5d4884517eafc7049ee554ff7a07f7f5494d5bd943b7dcb"
       },
       {
         "path": "src/vendor/qrcode-generator/LICENSE",
@@ -4060,8 +3830,8 @@
       },
       {
         "path": "tests/e2e/account-dashboard-private-activity.spec.ts",
-        "bytes": 59925,
-        "sha256": "9fe14ac070e761eb65f9348c326b936a66c1b8afc73147387e30a237073cca86"
+        "bytes": 60319,
+        "sha256": "18151b03eec984842c7de3d993462f2ef7b300e2bb187c7686552b36e0ba9b18"
       },
       {
         "path": "tests/e2e/account-draft-footer-assertion.ts",
@@ -4076,7 +3846,7 @@
       {
         "path": "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
         "bytes": 51926,
-        "sha256": "c863b0f5ac5437ef51ec704f4a2a0cb3852be6bea1c78774fb5057e6bb73378e"
+        "sha256": "688b8f81d8190e4f8069089ed2fe9f764275eabd81062a1a4e5abdc8a5b81c39"
       },
       {
         "path": "tests/e2e/account-payment-drafts-real-local.spec.ts",
@@ -4116,7 +3886,7 @@
       {
         "path": "tests/e2e/banner-cms-sql-sync.spec.ts",
         "bytes": 39141,
-        "sha256": "abb9de908c38c3d70ea00bc620671a4182ad33d89fed829937a40638b41e2e44"
+        "sha256": "640062733cfc077de6cf6c15a4db8edf039412d98498deb5d2039933efbf2e59"
       },
       {
         "path": "tests/e2e/beneficiaries-activity-parity.spec.ts",
@@ -4196,7 +3966,7 @@
       {
         "path": "tests/e2e/citizen-closure.spec.ts",
         "bytes": 14099,
-        "sha256": "8ed54ac51552841bcba0be87df8fd1faba5852f519d815c771b9da288c624a53"
+        "sha256": "312450279281eed752e9c8b20934972d3333d1c6e554e91e344fa4c07ca4dd9d"
       },
       {
         "path": "tests/e2e/citizen-copy-cleanup.spec.ts",
@@ -4215,8 +3985,8 @@
       },
       {
         "path": "tests/e2e/citizen-navigation.spec.ts",
-        "bytes": 19728,
-        "sha256": "1d6caf7abe15e6e6301b9f59d253edce9d4c5cfdc63bf470ebbc219cabde3217"
+        "bytes": 23993,
+        "sha256": "b0d45f1606e987da6c3f018fcd5eb27b80471be17473ff6ecba95355c36216f8"
       },
       {
         "path": "tests/e2e/citizen-page-matrix.spec.ts",
@@ -4236,7 +4006,7 @@
       {
         "path": "tests/e2e/connected-simulation-navigation.spec.ts",
         "bytes": 2188,
-        "sha256": "e1b00a80f75001953e326abad1d187d2a1d4c4b908e0670dad5f94df7c208ab1"
+        "sha256": "07c4b79f4890a3bf3f63a1dc58c140343b3df32ad4093794edc395b3e5725950"
       },
       {
         "path": "tests/e2e/dashboard-bento-layout-regression.spec.ts",
@@ -4275,8 +4045,8 @@
       },
       {
         "path": "tests/e2e/demo-profile-persistence-real-local.spec.ts",
-        "bytes": 40614,
-        "sha256": "95ed677cf9eac80496a460fa847f5e517e4e416a04f85cf1d4e7f013d9380d00"
+        "bytes": 40639,
+        "sha256": "8a8a73045057408a17690098af4f512ccd2418f971ac14ab85a613b61581613b"
       },
       {
         "path": "tests/e2e/disconnected-demo-fixtures.ts",
@@ -4301,7 +4071,7 @@
       {
         "path": "tests/e2e/eight-point-public-payment.spec.ts",
         "bytes": 10235,
-        "sha256": "3234a83ba02e6ce3c34c52aa06e375031364368973186c30276c752e10f0dab0"
+        "sha256": "038529e19588059ef249d280efe7656784ffa1ab414f25e12ab0521ff92d65c4"
       },
       {
         "path": "tests/e2e/event-based-ledger-payment-history.spec.ts",
@@ -4311,7 +4081,7 @@
       {
         "path": "tests/e2e/explore-payment-flow.spec.ts",
         "bytes": 914,
-        "sha256": "c55e05cf9e9a7304067541354614abc758a2c250d475f357c915ccbe40abfb3f"
+        "sha256": "63e0571f0cd084c0a8ea2a9286df875c5d557d6f6aab1a05c5155fbca1424381"
       },
       {
         "path": "tests/e2e/f125-record-volume-acceptance.spec.ts",
@@ -4326,7 +4096,7 @@
       {
         "path": "tests/e2e/gift-tax-payment-result.spec.ts",
         "bytes": 70820,
-        "sha256": "9e5a0d3cbdb1fc772e43db341fc5b50eefcac2eb991103677bc14cec11c5ecf2"
+        "sha256": "d7490756de8666cf879d7020a5397a70c4cebef997951df4228b99111d05f3a5"
       },
       {
         "path": "tests/e2e/gift-tax-ui-parity.spec.ts",
@@ -4365,8 +4135,8 @@
       },
       {
         "path": "tests/e2e/legacy-story-payment-recovery.spec.ts",
-        "bytes": 35669,
-        "sha256": "8df35d30caae23bb80d8c416c0afa80b138997c80cd09c521bea991473d132f6"
+        "bytes": 35675,
+        "sha256": "c0d9002c64f85e4a20a4d8a8fd00edda5691e84b235807b7e64e34712a7d6370"
       },
       {
         "path": "tests/e2e/manage-authorization-desktop.spec.ts",
@@ -4401,7 +4171,7 @@
       {
         "path": "tests/e2e/navigation-integrity.spec.ts",
         "bytes": 25260,
-        "sha256": "c6fab466b1cbe9957ae12138ef4ef7a56894182c09f30dc95aaeef2c5b4abddc"
+        "sha256": "6a76190e93c3d38d7c7c520f8c0b80df8c2aaeaf4020369c33a654dc979685a7"
       },
       {
         "path": "tests/e2e/office-login-entry.spec.ts",
@@ -4425,8 +4195,8 @@
       },
       {
         "path": "tests/e2e/other-tax-batch-v11.spec.ts",
-        "bytes": 79926,
-        "sha256": "9ebe62c59167680615a1b18cd23efaf45b83d2789ae13fd5337e0c2f71bef061"
+        "bytes": 79946,
+        "sha256": "6e3db507b25f66c9678606181e1a35277983e054882aa02736a79f151606508a"
       },
       {
         "path": "tests/e2e/other-tax-bulk-summary-ux.spec.ts",
@@ -4446,7 +4216,7 @@
       {
         "path": "tests/e2e/package03-payment-forms-acceptance.spec.ts",
         "bytes": 23433,
-        "sha256": "5b4d86a62f293b97bd758d09b28d08d417e35ae8641c422036bb16c75c769db6"
+        "sha256": "fbc23ae7fe86d14deccc0b92a685d556ca822a98d0d850b3339735bc77e51bb4"
       },
       {
         "path": "tests/e2e/package04-payment-preview-and-travel.spec.ts",
@@ -4471,7 +4241,7 @@
       {
         "path": "tests/e2e/pay-tax-entry-helper.ts",
         "bytes": 5776,
-        "sha256": "c08ce5c14fb22f5891232e78384fee15ee4c2b4d038bedb06064cee8ffdbdac2"
+        "sha256": "0570c7f4e53421d163259f35ed9d8d8f85aadff42f9f7ba61390ac635ecdf3ed"
       },
       {
         "path": "tests/e2e/pay-tax-entry-spacing.spec.ts",
@@ -4555,8 +4325,8 @@
       },
       {
         "path": "tests/e2e/phase01-typography-colors-tables.spec.ts",
-        "bytes": 36435,
-        "sha256": "e232baadcc28fcd452d6777deb801bcb84d6dadcf21219e1e8054517d1700674"
+        "bytes": 38712,
+        "sha256": "9b46bbdbf87b63b19bea931bad9ffe4e0f1da28176d4348af6c60c10b890335f"
       },
       {
         "path": "tests/e2e/preview-profile-pending-save.spec.ts",
@@ -4572,6 +4342,11 @@
         "path": "tests/e2e/preview-recipient-report.spec.ts",
         "bytes": 19311,
         "sha256": "da374ead63b195728853fe66ba7e2b997b49f46bd6c19253c01fe5f26200b9d5"
+      },
+      {
+        "path": "tests/e2e/priority01-correction-modal-contract.spec.ts",
+        "bytes": 26685,
+        "sha256": "c43e52b996084b072d5ae644f0e368f76284fcccfdb6dd261b5878f840f5f59f"
       },
       {
         "path": "tests/e2e/profile-unlinked-registration.spec.ts",
@@ -4611,7 +4386,7 @@
       {
         "path": "tests/e2e/public-hero-carousel.spec.ts",
         "bytes": 20275,
-        "sha256": "128d4ca2ea2ed4a85483e954c8a7ad59c33d252f4653e39d39cfab89f3ff0121"
+        "sha256": "dd630d52f4460b19d10020e87b72c875960facd85b373788013d92948ebc19c3"
       },
       {
         "path": "tests/e2e/public-home-quick-access.spec.ts",
@@ -4626,7 +4401,7 @@
       {
         "path": "tests/e2e/public-homepage-redesign.spec.ts",
         "bytes": 49291,
-        "sha256": "25e72c493850bc25444f71f5dc8d87cf375354800d3285bafca9b0ed82bc3555"
+        "sha256": "3989221667d25d58cd3b5e4ca9cd3a4933bf79c721259c5fef54dc6eb43558bd"
       },
       {
         "path": "tests/e2e/public-search-discovery.spec.ts",
@@ -4701,7 +4476,7 @@
       {
         "path": "tests/e2e/signed-in-payment-entry.spec.ts",
         "bytes": 8189,
-        "sha256": "5cbb4b9907f3310e6b6ec6cfa20111a04036e8db4f16c6dd7784c1e2f7853306"
+        "sha256": "f7f310beed420367dcae266009318a62d9aa6b94cf614e846ae701d56d0c3395"
       },
       {
         "path": "tests/e2e/signed-in-tin-fallback-real-local.spec.ts",
@@ -4731,7 +4506,7 @@
       {
         "path": "tests/e2e/taxpay-direct-service-entry.spec.ts",
         "bytes": 4692,
-        "sha256": "1f6c5c3f30fbbda843667871d49431f41f260d996c5cc5f04231dc1a2ca55a0a"
+        "sha256": "1ab853511829574b6e361e52f236b2416b41f33fc22763592d18949ed8342e2e"
       },
       {
         "path": "tests/e2e/taxpay-login-real-auth.spec.ts",
@@ -4741,7 +4516,7 @@
       {
         "path": "tests/e2e/taxpay-modal-reference-parity.spec.ts",
         "bytes": 16979,
-        "sha256": "730915804772d7f0791e92852fd55e4a5f011f357f11ed942c37fed6989247b9"
+        "sha256": "65cdfc91cd938e64a421cb724361102c128ad8e73c00ccc50c0acc51a6881c29"
       },
       {
         "path": "tests/e2e/taxpay-notification-register-ux.spec.ts",
@@ -4775,8 +4550,8 @@
       },
       {
         "path": "tests/e2e/taxpay-three-table-parity.spec.ts",
-        "bytes": 23863,
-        "sha256": "13113dc59265c88168a73efa87b34f2f8b5510e89659b4fde53d3f4568a1f1df"
+        "bytes": 24481,
+        "sha256": "1c15b766652b0a41f4c3416ec63fcf6090871b968db20c4ae6f5e92de41c201f"
       },
       {
         "path": "tests/e2e/taxpayer-account-center.spec.ts",
@@ -4785,8 +4560,8 @@
       },
       {
         "path": "tests/e2e/taxpayer-account-integrity.spec.ts",
-        "bytes": 7220,
-        "sha256": "628cc0c8b8f8cb67e9138a17bd36f7ea5ecec581a2d42b49c39953bb27cc17c5"
+        "bytes": 7166,
+        "sha256": "567b044c4eea1f63fb7f65730edffe6436703be232226c5a41980820699089cd"
       },
       {
         "path": "tests/e2e/taxpayer-allocation-certificate.spec.ts",
@@ -4840,13 +4615,13 @@
       },
       {
         "path": "tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts",
-        "bytes": 5703,
-        "sha256": "862a6a1ccb22406802c312bcffd62ef324dcb695b818ae7cf70cac481ea51fa0"
+        "bytes": 5723,
+        "sha256": "8638938e94b675baa5f317be9893494d60b3ce4c6afb5b518fd7354450e05be8"
       },
       {
         "path": "tests/e2e/taxpayer-reference-design.spec.ts",
         "bytes": 20923,
-        "sha256": "ec78a26dae284caa825108861d1403e2b2370da28757aa12d1cd1f6674e7d166"
+        "sha256": "8899668cdc2c1132cc8a790649f6d753680a3927a69fcff8bf57b34df748ca82"
       },
       {
         "path": "tests/e2e/taxpayer-reference-recovery-real-local.spec.ts",
@@ -4861,7 +4636,7 @@
       {
         "path": "tests/e2e/taxpayer-travel-menu-helper.ts",
         "bytes": 1567,
-        "sha256": "6594a40257610d022af43df2702ce0074cb4794e7070a1ddb16b6efdafc9229d"
+        "sha256": "5cb1a3701d79b8165c54cb4cf745efdc0921cff6a61d01ee533156a8e692e14c"
       },
       {
         "path": "tests/e2e/taxpayer-visible-entry.spec.ts",
@@ -4921,7 +4696,7 @@
       {
         "path": "tests/e2e/unified-all-tax-payments.spec.ts",
         "bytes": 16716,
-        "sha256": "a97ded72e6c27a6bf9edff75ae38e6b06d31a804d719d02a581512e144cf3b0f"
+        "sha256": "8faacd8b3ae40b31685cf82280de21f561c3c3b5498aa6fa6dfad5caf64c6997"
       },
       {
         "path": "tests/e2e/unified-payment-calculation-bulk-privacy.spec.ts",
@@ -5475,8 +5250,8 @@
       },
       {
         "path": "tests/nameMask.test.ts",
-        "bytes": 2354,
-        "sha256": "c99210e961480c12d7c7e2783cdc6b425f3c668a2291f9605c28344cc423c325"
+        "bytes": 4458,
+        "sha256": "41518328e12527b9c1f9952665ea223e7bf04716db6b253530f3deb1321a52aa"
       },
       {
         "path": "tests/newUserEmptyBaseline.test.ts",
@@ -6153,8 +5928,8 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 59915,
-      "sha256": "094ec4a9a891d2fa82b4c2a9e8a16cf59b912e24e65acd16dca4fb3a840d28c1"
+      "bytes": 152366,
+      "sha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776"
     },
     {
       "path": "package.json",
@@ -6238,8 +6013,8 @@
     },
     {
       "path": "src/components/screens/User1DemoExperience.tsx",
-      "bytes": 109577,
-      "sha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a"
+      "bytes": 109655,
+      "sha256": "da85d915c49c0c955af9dcf5d8d191a04b555c765ca25972235ec9c3a107490d"
     },
     {
       "path": "src/components/ui/TaxPayModal.tsx",

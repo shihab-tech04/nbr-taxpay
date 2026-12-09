@@ -176,9 +176,9 @@ test('leaving an active payment through the logo confirms before discarding ente
 });
 
 
-test('taxpayer persistent mobile navigation remains usable at six audited widths', async ({page},info) => {
+test('taxpayer persistent mobile navigation remains usable at audited phone, tablet, landscape and desktop widths', async ({page},info) => {
   test.skip(info.project.name!=='mobile-320','Single runner captures the full viewport matrix');
-  for (const width of [320,360,375,390,768,1280]) {
+  for (const width of [320,360,375,390,430,600,768,900,1280]) {
     await page.setViewportSize({width,height:812});
     await page.goto('/?action=taxpayer_home');
     // Re-entering the same history entry can retain its visual sample role.
@@ -195,6 +195,59 @@ test('taxpayer persistent mobile navigation remains usable at six audited widths
       await menu.click();
       await expect(page.locator('#citizen-menu-dialog').getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
       await page.locator('#citizen-menu-dialog').getByRole('button',{name:'Close'}).click();
+
+      const headerMetrics=await page.evaluate((vw)=>{
+        const inner=document.querySelector<HTMLElement>('.citizen-header__inner--standard');
+        const menuBtn=document.querySelector<HTMLElement>('.citizen-mobile-menu-trigger');
+        const brand=document.querySelector<HTMLElement>('.citizen-brand');
+        const utilities=document.querySelector<HTMLElement>('.citizen-header__utilities');
+        if(!inner||!menuBtn||!brand||!utilities)return null;
+        const ir=inner.getBoundingClientRect();
+        const mr=menuBtn.getBoundingClientRect();
+        const br=brand.getBoundingClientRect();
+        const ur=utilities.getBoundingClientRect();
+        const visibleUtilityButtons=[...utilities.querySelectorAll<HTMLElement>('button')].filter(b=>getComputedStyle(b).display!=='none');
+        const touchRects=[menuBtn,...visibleUtilityButtons].map(b=>{
+          const r=b.getBoundingClientRect();
+          return {label:b.getAttribute('aria-label')||b.textContent?.trim()||'',w:r.width,h:r.height};
+        });
+        const dockItems=[...document.querySelectorAll<HTMLElement>('.citizen-bottom-nav__item')];
+        const dockIcons=dockItems.map(i=>i.querySelector('svg')?.getBoundingClientRect().top??0);
+        const dockClipped=dockItems.some(i=>{
+          const s=i.querySelector('span');
+          return s ? s.scrollWidth>s.clientWidth+1 : false;
+        });
+        const dockHeights=dockItems.map(i=>{const r=i.getBoundingClientRect();return {w:r.width,h:r.height};});
+        return {
+          brandCenterX:br.left+br.width/2,
+          viewportCenterX:vw/2,
+          trackCenterX:(mr.right+ur.left)/2,
+          noOverlap:mr.right<=br.left+1 && br.right<=ur.left+1 && ir.left-1<=mr.left && ur.right<=ir.right+1,
+          touchRects,
+          dockIconSpread:dockIcons.length?Math.max(...dockIcons)-Math.min(...dockIcons):0,
+          dockClipped,
+          dockHeights,
+        };
+      },width);
+      expect(headerMetrics).not.toBeNull();
+      expect(headerMetrics!.noOverlap,'No overlap between menu, brand and utilities at '+width).toBe(true);
+      for(const t of headerMetrics!.touchRects){
+        expect(t.w,'Control width >=44 at '+width+': '+t.label).toBeGreaterThanOrEqual(44);
+        expect(t.h,'Control height >=44 at '+width+': '+t.label).toBeGreaterThanOrEqual(44);
+      }
+      if(width>=600){
+        // Tablet 600-900px restores strict <=3px viewport-centered brand logo with 1fr auto 1fr header track.
+        expect(Math.abs(headerMetrics!.brandCenterX-headerMetrics!.viewportCenterX),'Tablet brand centered within 3px at '+width).toBeLessThanOrEqual(3);
+      }else{
+        // Phone <=599px centers brand inside its dedicated middle track (constrained by 3 right-hand >=44px utility controls).
+        expect(Math.abs(headerMetrics!.brandCenterX-headerMetrics!.trackCenterX),'Phone brand centered inside middle track within 3px at '+width).toBeLessThanOrEqual(3);
+      }
+      expect(headerMetrics!.dockIconSpread,'Bottom dock icons align on one horizontal row at '+width).toBeLessThanOrEqual(2);
+      expect(headerMetrics!.dockClipped,'Bottom dock labels must wrap without horizontal clipping at '+width).toBe(false);
+      for(const d of headerMetrics!.dockHeights){
+        expect(d.w).toBeGreaterThanOrEqual(44);
+        expect(d.h).toBeGreaterThanOrEqual(44);
+      }
     }else{
       await expect(page.getByRole('button',{name:'Pay Tax menu'})).toBeVisible();
     }
@@ -215,6 +268,21 @@ test('taxpayer persistent mobile navigation remains usable at six audited widths
       await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeHidden();
     }
   }
+  // Short landscape <=450px height check: dock & header stay non-overlapping with >=44px targets
+  await page.setViewportSize({width:812,height:420});
+  await page.goto('/?action=taxpayer_home');
+  const enterSample=page.getByRole('button',{name:'Explore taxpayer workspace'});
+  if(await enterSample.isVisible()) await enterSample.click();
+  await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+  const landscape=await page.evaluate(()=>{
+    const dockItems=[...document.querySelectorAll<HTMLElement>('.citizen-bottom-nav__item')];
+    return {
+      overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+      minHeight:dockItems.length?Math.min(...dockItems.map(i=>i.getBoundingClientRect().height)):0,
+    };
+  });
+  expect(landscape.overflow).toBeLessThanOrEqual(2);
+  expect(landscape.minHeight).toBeGreaterThanOrEqual(44);
 });
 
 

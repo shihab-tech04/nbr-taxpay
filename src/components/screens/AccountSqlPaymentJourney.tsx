@@ -6,6 +6,7 @@ import {ReceiptView} from '../common/ReceiptView';
 import {useTaxState} from '../../services/taxState';
 import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {classifySourceHeadReference} from '../../data/v11SourceHeads';
+import {formatUiDateOnly} from '../../utils/timeFormat';
 
 type LoadState = {uid:string|null;phase:'loading'|'ready'|'error';events:AccountSqlJourneyEvent[]};
 
@@ -53,8 +54,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
     }
     return [...map.entries()];
   },[displayed]);
-  const formatDate=(date:string)=>new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
-    {day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dhaka'}).format(new Date(date));
+  const formatDate=(date:string)=>formatUiDateOnly(date,language,{timeZone:'Asia/Dhaka'});
   const selectedReuse=useMemo(()=>{
     if(!selected)return null;
     const receipts=[...new Map(state.events.filter(entry=>selected.batchId

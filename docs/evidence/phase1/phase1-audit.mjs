@@ -26,9 +26,11 @@ const EXCLUDE_DIRS = new Set([
 const EVIDENCE_ROOTS = new Set([
   'docs/evidence/rev10_2',
   'docs/evidence/rev10_4',
+  'docs/evidence/rev10_5',
   'docs/evidence/rev08_candidate',
   'docs/evidence/rev09_candidate',
   'docs/evidence/phase1',
+  'docs/evidence/rev08_final',
 ]);
 
 const EXCLUDE_FILES = new Set([
@@ -123,6 +125,84 @@ function computeDigest(files, baseDir = ROOT, fileOverrides = null) {
     treeSha256: sha256(Buffer.concat(chunks)),
     entries,
   };
+}
+
+function isExcludedOrEvidencePath(rel) {
+  if (EXCLUDE_FILES.has(rel)) return true;
+  for (const dir of EXCLUDE_DIRS) {
+    if (rel === dir || rel.startsWith(`${dir}/`)) return true;
+  }
+  for (const ev of EVIDENCE_ROOTS) {
+    if (rel === ev || rel.startsWith(`${ev}/`)) return true;
+  }
+  return false;
+}
+
+function reconstructBaseline() {
+  const baselinePath = path.join(OUT_DIR, 'phase1-baseline-manifest.json');
+  const d0BaselinePath = path.join(OUT_DIR, 'd0-baseline-tokens.json');
+  const zip12InventoryPath = path.join(ROOT, 'docs/evidence/rev10_5/full-tree-inventory.json');
+  const zip12Inv = JSON.parse(fs.readFileSync(zip12InventoryPath, 'utf8'));
+  const d0Report = verifyD0Palette();
+
+  const filteredEntries = zip12Inv.fullTreeIncludingEvidence.entries
+    .filter((e) => !isExcludedOrEvidencePath(e.path))
+    .map((e) => ({ path: e.path, bytes: e.bytes, sha256: e.sha256 }))
+    .sort((a, b) => Buffer.compare(Buffer.from(a.path, 'utf8'), Buffer.from(b.path, 'utf8')));
+
+  const chunks = [];
+  for (const item of filteredEntries) {
+    chunks.push(Buffer.from(item.path, 'utf8'), Buffer.from([0]), Buffer.from(`${item.sha256}\n`, 'utf8'));
+  }
+  const treeSha256 = sha256(Buffer.concat(chunks));
+  const frozenFiles = filteredEntries.filter((e) => isFrozenPath(e.path));
+
+  const refPath = 'docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html';
+  const refSha = fs.existsSync(path.join(ROOT, refPath)) ? sha256(fs.readFileSync(path.join(ROOT, refPath))) : null;
+
+  const reconstructedManifest = {
+    checkpoint: 'BASELINE',
+    provenance: 'RECONSTRUCTED_FROM_ZIP12_BYTES',
+    originalRev05BaselineStatus: 'UNVERIFIED',
+    originalClaimedRev05BaselineTreeSha256: '59d2fad4798ec81020c33a756ad6b26648ee62f4940febd41ff8002a1200c7fb',
+    provenanceNote:
+      'Separately labeled reconstruction from actual ZIP12 (Rev10.5 docs/evidence/rev10_5/full-tree-inventory.json) bytes per Rev08 1A.A. Original Rev05 pre-edit baseline manifest was missing from ZIP13 and is reported UNVERIFIED rather than fabricating an old digest.',
+    reconstructedAt: new Date().toISOString(),
+    nodeVersion: process.version,
+    designReferencePath: refPath,
+    designReferenceSha256: refSha,
+    sourceTree: {
+      fileCount: filteredEntries.length,
+      treeSha256,
+      entries: filteredEntries,
+    },
+    frozenFiles,
+  };
+  fs.writeFileSync(baselinePath, JSON.stringify(reconstructedManifest, null, 2) + '\n', 'utf8');
+
+  const d0Baseline = {
+    ...d0Report,
+    provenance: 'RECONSTRUCTED_FROM_ZIP12_BYTES',
+    originalRev05BaselineStatus: 'UNVERIFIED',
+    provenanceNote: 'Reconstructed from frozen ZIP12 src/index.css and scoped CSS tokens per Rev08 1A.A.',
+    reconstructedAt: new Date().toISOString(),
+  };
+  fs.writeFileSync(d0BaselinePath, JSON.stringify(d0Baseline, null, 2) + '\n', 'utf8');
+
+  console.log(
+    JSON.stringify(
+      {
+        checkpoint: 'BASELINE',
+        provenance: 'RECONSTRUCTED_FROM_ZIP12_BYTES',
+        originalRev05BaselineStatus: 'UNVERIFIED',
+        fileCount: filteredEntries.length,
+        treeSha256,
+        frozenFileCount: frozenFiles.length,
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 function captureManifest(label) {
@@ -514,6 +594,9 @@ function verifyG04AndDiff({
   // 3. Real ESTree AST inspection on every modified/added src TS/TSX file
   const PREEXISTING_BASELINE_SIDE_EFFECTS = new Map([
     ['src/components/screens/AccountActivitySummary.tsx', new Set(['supabase.from'])],
+    ['src/components/screens/AccountCenter.tsx', new Set(['client.from', 'supabase.from'])],
+    ['src/components/screens/AccountReviewHistory.tsx', new Set(['supabase.from'])],
+    ['src/components/screens/PublicHeroCarousel.tsx', new Set(['supabase.from'])],
   ]);
   const astChecks = [];
   for (const item of [...modified, ...added]) {
@@ -741,9 +824,10 @@ function verifyAll() {
 }
 
 const cmd = process.argv[2];
-if (cmd === 'freeze') captureManifest(process.argv[3] || 'baseline');
+if (cmd === 'reconstruct-baseline') reconstructBaseline();
+else if (cmd === 'freeze') captureManifest(process.argv[3] || 'baseline');
 else if (cmd === 'verify') verifyAll();
 else {
-  console.error('Usage: node docs/evidence/phase1/phase1-audit.mjs <freeze baseline|final | verify>');
+  console.error('Usage: node docs/evidence/phase1/phase1-audit.mjs <reconstruct-baseline | freeze baseline|final | verify>');
   process.exit(1);
 }

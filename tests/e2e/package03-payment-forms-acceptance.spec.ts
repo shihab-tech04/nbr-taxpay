@@ -107,7 +107,7 @@ async function openSignedInUnifiedOtherTax(
     ? rail.getByRole('menu',{name:bn?'কর পরিশোধের বিকল্প':'Payment options',exact:true})
     : page.getByRole('menu',{name:bn?'পরিশোধের ধরন':'Payment options',exact:true});
   await expect(menu).toBeVisible();
-  await menu.getByRole('menuitem',{name:bn?'আয়কর পরিশোধ করুন':'Pay Income Tax',exact:true}).click();
+  await menu.getByRole('menuitem',{name:bn?'আয়কর পরিশোধ করুন':'Pay income tax',exact:true}).click();
   const dialog = page.getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' });
   await dialog.getByRole('button', { name: bn ? 'নতুন কর পরিশোধ শুরু করুন' : 'Start new Tax payment' }).click();
   await dialog.getByTestId('unified-account-own').getByRole('checkbox').check();

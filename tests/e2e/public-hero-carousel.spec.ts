@@ -23,7 +23,7 @@ test('five published images and palettes retain approved fixed copy and the thre
     if (index === 0) await expect(slide.locator('img')).toHaveAttribute('src', /taxpay-hero-intro-v9/);
     await expect(slide).toHaveAttribute('data-banner-kind', index === 0 ? 'intro' : 'service');
   }
-  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
   await expect(carousel.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
   await carousel.focus();
   for (let index = 1; index < 5; index++) {
@@ -36,7 +36,7 @@ test('five published images and palettes retain approved fixed copy and the thre
     await expect(carousel.getByRole('heading', {
       name: 'Pay and Manage Your Taxes Digitally',
     })).toBeVisible();
-    await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+    await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
     await expect(carousel.getByRole('button', { name: 'Other Tax', exact: true })).toBeVisible();
     await expect(carousel.locator('.home2-slider2__actions button')).toHaveCount(2);
     await expect(carousel.locator('.public-hero-carousel__gift-link')).toHaveCount(0);
@@ -144,7 +144,7 @@ test('full service panels dissolve in one stationary frame, without sideways mov
 
   await expect(second).toHaveCSS('opacity', '1');
   await expect(first).toHaveCSS('opacity', '0');
-  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
   const expectedFit = (page.viewportSize()?.width ?? 1280) >= 960 ? 'cover' : 'contain';
   await expect(second.locator('img')).toHaveCSS('object-fit', expectedFit);
   await expect(second.locator('img')).toHaveCSS('transform', 'none');
@@ -161,7 +161,7 @@ test('reduced-motion users change complete banners instantly, with the payment C
   await page.keyboard.press('ArrowRight');
   await expect(second).toHaveCSS('opacity', '1');
   await expect(first).toHaveCSS('opacity', '0');
-  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(first).toHaveCSS('opacity', '1');
   await expect(second).toHaveCSS('opacity', '0');
@@ -211,7 +211,7 @@ test('desktop keeps full-width service artwork, equal intro buttons, and a consi
   await page.keyboard.press('ArrowRight');
   const secondHeight = await carousel.evaluate(element => element.getBoundingClientRect().height);
   expect(secondHeight).toBeCloseTo(metrics.height, 0);
-  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
 });
 
 test('mobile slides wrap bilingual text and service buttons without horizontal overflow', async ({ page }, info) => {
@@ -252,7 +252,7 @@ test('both fixed buttons keep the same two payment entry routes on every slide',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?action=landing');
   const carousel = page.getByRole('region', { name: 'Tax payment service banners' });
-  await carousel.getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
+  await carousel.getByRole('button', { name: 'Pay income tax', exact: true }).click();
   const payment = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(payment).toBeVisible();
   await expect(payment.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
@@ -270,7 +270,7 @@ test('both fixed buttons keep the same two payment entry routes on every slide',
   await exit.getByRole('button',{name:'Discard tax payment'}).click();
   await carousel.focus();
   await page.keyboard.press('ArrowRight');
-  await carousel.getByRole('button', { name: 'Pay Income Tax', exact: true }).click();
+  await carousel.getByRole('button', { name: 'Pay income tax', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Pay Tax' })).toBeVisible();
 });
 
@@ -292,7 +292,7 @@ test('touch swipes and keyboard arrows update the entire active service presenta
     }));
   });
   await expect(carousel).toHaveAttribute('data-active-slide', '1');
-  await expect(carousel.getByRole('button', { name: 'Pay Income Tax', exact: true })).toBeVisible();
+  await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(carousel).toHaveAttribute('data-active-slide', '0');
   await page.keyboard.press('ArrowLeft');

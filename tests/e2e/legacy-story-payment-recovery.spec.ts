@@ -297,7 +297,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   // Contextual correction is a form-only shared modal; the register belongs
   // to the correction page. No save or payment write in this geometry check.
   await receiptFooter.getByRole('button',{name:'Apply for Correction'}).click();
-  const correction=page.getByRole('dialog',{name:'Apply for Correction'});
+  const correction=page.getByRole('dialog',{name:'Request payment correction'});
   await expect(correction.getByTestId('correction-request-form')).toBeVisible();
   await expect(correction.getByTestId('preview-correction-register')).toHaveCount(0);
   const save=correction.locator('.taxpay-modal__footer').getByRole('button',{name:'Submit correction request'});

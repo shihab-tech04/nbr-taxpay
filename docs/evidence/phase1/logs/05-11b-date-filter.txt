@@ -1,7 +1,10 @@
 
-Running 2 tests using 1 worker
+Running 6 tests using 1 worker
 
-  ✓  1 [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (en) (6.7s)
-  ✓  2 [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (bn) (5.9s)
-
-  2 passed (13.5s)
+[1/6] [mobile-375] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (en)
+[2/6] [mobile-375] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (bn)
+[3/6] [mobile-375] › tests/e2e/beneficiary-profile-timeline.spec.ts:5:1 › beneficiary profile shows only this payer’s allocations, filters and returns to the unchanged list
+[4/6] [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (en)
+[5/6] [desktop-1280] › tests/e2e/account-beneficiary-history-date-filter.spec.ts:73:3 › payer history date filter keeps each allocation with its source payment (bn)
+[6/6] [desktop-1280] › tests/e2e/beneficiary-profile-timeline.spec.ts:5:1 › beneficiary profile shows only this payer’s allocations, filters and returns to the unchanged list
+  6 passed (55.6s)
