@@ -109,7 +109,8 @@ function exactRecipientReceipt(owner:string,notice:DemoLocalNotice):ChallanRecei
   const allocations=sample?.receipt.allocationItems;
   if(!sample||!allocations||allocations.length!==1||allocations[0].allocationId!==notice.allocation.id)
     return null;
-  return {...sample.receipt,taxZone:notice.allocation.zone??'',taxCircle:notice.allocation.circle??''};
+  const jurisdiction={taxZone:notice.allocation.zone??'',taxRange:notice.allocation.range??'',taxCircle:notice.allocation.circle??''};
+  return {...sample.receipt,...jurisdiction,allocationItems:[{...allocations[0],...jurisdiction}]};
 }
 
 /** Build a correction-only receipt from the exact completed notice allocation. */
