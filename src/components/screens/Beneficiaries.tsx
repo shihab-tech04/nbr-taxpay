@@ -884,12 +884,15 @@ export function Beneficiaries(){
                         :current.filter(id=>!filteredPeople.some(person=>person.id===id)))}/>
                     <span>{tr('Beneficiary','উপকারভোগী')}</span>
                   </label>,renderCell:person=><div className="beneficiary-directory__identity">
-                    <input id={'beneficiary-select-'+person.id} type="checkbox"
-                      aria-label={tr(`Select ${displayName(person)}`,`${displayName(person)} নির্বাচন`)}
-                      checked={selectedIds.includes(person.id)}
-                      onChange={event=>setSelectedIds(current=>event.target.checked
-                        ?Array.from(new Set([...current,person.id]))
-                        :current.filter(id=>id!==person.id))}/>
+                    <label className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
+                      <input id={'beneficiary-select-'+person.id} type="checkbox"
+                        className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-taxpay-primary"
+                        aria-label={tr(`Select ${displayName(person)}`,`${displayName(person)} নির্বাচন`)}
+                        checked={selectedIds.includes(person.id)}
+                        onChange={event=>setSelectedIds(current=>event.target.checked
+                          ?Array.from(new Set([...current,person.id]))
+                          :current.filter(id=>id!==person.id))}/>
+                    </label>
                     <a id={'beneficiary-profile-link-'+person.id} href="#beneficiary-profile-title"
                       className="taxpayer-transaction-row__identity beneficiary-directory__person w-full text-left"
                       aria-label={tr('Open profile for ','প্রোফাইল দেখুন: ')+displayName(person)}
@@ -910,12 +913,15 @@ export function Beneficiaries(){
                 renderMobileCard={person=>{ const finalTag=beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label); return <>
                   <div className="taxpay-mobile-table-card__header">
                     <div className="beneficiary-directory__identity">
-                      <input id={'beneficiary-mobile-select-'+person.id} type="checkbox"
-                        aria-label={tr(`Select ${displayName(person)}`,`${displayName(person)} নির্বাচন`)}
-                        checked={selectedIds.includes(person.id)}
-                        onChange={event=>setSelectedIds(current=>event.target.checked
-                          ?Array.from(new Set([...current,person.id]))
-                          :current.filter(id=>id!==person.id))}/>
+                      <label className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
+                        <input id={'beneficiary-mobile-select-'+person.id} type="checkbox"
+                          className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-taxpay-primary"
+                          aria-label={tr(`Select ${displayName(person)}`,`${displayName(person)} নির্বাচন`)}
+                          checked={selectedIds.includes(person.id)}
+                          onChange={event=>setSelectedIds(current=>event.target.checked
+                            ?Array.from(new Set([...current,person.id]))
+                            :current.filter(id=>id!==person.id))}/>
+                      </label>
                       <a href="#beneficiary-profile-title" className="taxpay-mobile-table-card__title text-left"
                         aria-label={tr('Open profile for ','প্রোফাইল দেখুন: ')+displayName(person)}
                         onClick={event=>{event.preventDefault();setProfileSelection({id:person.id,account:profileAccount});}}>
@@ -1086,10 +1092,10 @@ export function Beneficiaries(){
           <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={valid.length>0&&chosen.length===valid.length} onChange={event=>setRows(old=>old.map(row=>({...row,selected:event.target.checked})))}/>{tr('Select all valid rows','সব সঠিক সারি নির্বাচন')}</label>
           <div className="beneficiary-import-table taxpay-table-viewport max-h-80" data-testid="beneficiary-import-table"><TaxPayUnifiedTable className="taxpay-unified-table w-full text-sm"><thead><tr className="sticky top-0 text-left"><th>{tr('Add','যোগ')}</th><th>{tr('TIN','টিআইএন')}</th><th>{tr('Name (optional)','নাম (ঐচ্ছিক)')}</th><th>{tr('Validation','যাচাই')}</th></tr></thead>
             <tbody>{reviewed.map((row,index)=><tr key={row.sourceRow}>
-              <td><input type="checkbox" aria-label={tr('Include row ','সারি যোগ করুন ')+row.sourceRow} checked={!row.error&&row.selected} disabled={!!row.error} onChange={event=>setRows(old=>old.map((value,rowIndex)=>index===rowIndex?{...value,selected:event.target.checked}:value))}/></td>
+              <td><label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center"><input type="checkbox" className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-taxpay-primary" aria-label={tr('Include row ','সারি যোগ করুন ')+row.sourceRow} checked={!row.error&&row.selected} disabled={!!row.error} onChange={event=>setRows(old=>old.map((value,rowIndex)=>index===rowIndex?{...value,selected:event.target.checked}:value))}/></label></td>
               <td><UiInput aria-label={tr('TIN row ','টিআইএন সারি ')+row.sourceRow} className="max-w-36 font-mono" value={row.tin} onChange={event=>setRows(old=>old.map((value,rowIndex)=>index===rowIndex?{...value,tin:event.target.value.replace(/\D/g,'').slice(0,12)}:value))}/></td>
               <td><UiInput aria-label={tr('Name row ','নাম সারি ')+row.sourceRow} className="min-w-36" maxLength={160} placeholder={tr('Optional','ঐচ্ছিক')} value={row.name} onChange={event=>setRows(old=>old.map((value,rowIndex)=>index===rowIndex?{...value,name:event.target.value}:value))}/></td>
-              <td className={'text-sm '+(row.error?'text-red-700':'text-taxpay-primary')}>{row.error||tr('Ready','প্রস্তুত')}</td>
+              <td className={row.error?'text-red-700':'text-taxpay-primary'}>{row.error||tr('Ready','প্রস্তুত')}</td>
             </tr>)}</tbody></TaxPayUnifiedTable></div>
         </div>:<div className="space-y-2 rounded-lg border border-slate-200 p-4">
           <h3 className="font-semibold">{tr('Confirm import','আমদানি নিশ্চিত করুন')}</h3><p>{tr('Selected: ','নির্বাচিত: ')}<strong>{chosen.length}</strong></p>

@@ -286,8 +286,8 @@ test.describe('Rev14 Priority 2 — Mobile Dock Clearance (EN/BN/320px/<=450px) 
       expect(clearance, `${scenario.label}: dock and main exist`).not.toBeNull();
       expect(
         clearance!.paddingBottom,
-        `${scenario.label}: main padding-bottom (${clearance!.paddingBottom}px) >= dockHeight (${clearance!.dockHeight}px) + 20px`,
-      ).toBeGreaterThanOrEqual(clearance!.dockHeight + 20);
+        `${scenario.label}: main padding-bottom (${clearance!.paddingBottom}px) >= dockHeight (${clearance!.dockHeight}px) + 24px`,
+      ).toBeGreaterThanOrEqual(clearance!.dockHeight + 24);
       expect(
         clearance!.contentBottom,
         `${scenario.label}: scrolled main content bottom (${clearance!.contentBottom}px) stays clear above dock top (${clearance!.dockTop}px)`,

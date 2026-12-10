@@ -1,0 +1,21 @@
+
+Running 16 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:168:3 › Package 05 (F01–F06 & Unified Responsive Footer): feed failure/retry, right-aligned card actions, notification certificate PDF, multi-allocation picker & report retry idempotency, unavailable certificate, single register detail footer + independent read toggle & correction handoff (en) (18.3s)
+  ✓   2 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:691:3 › Package 05 Multi-page (>1 page) A4 PDF & Print pagination (en) (33.0s)
+  ✓   3 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1053:3 › Signed-in CorrectionInquiries full lifecycle: allocation handoff, error mapping, attribution change, persistence & direct Super Admin APPROVE/REJECT timeline (en) (7.2s)
+  ✓   4 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:168:3 › Package 05 (F01–F06 & Unified Responsive Footer): feed failure/retry, right-aligned card actions, notification certificate PDF, multi-allocation picker & report retry idempotency, unavailable certificate, single register detail footer + independent read toggle & correction handoff (bn) (17.5s)
+  ✓   5 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:691:3 › Package 05 Multi-page (>1 page) A4 PDF & Print pagination (bn) (31.5s)
+  ✓   6 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1053:3 › Signed-in CorrectionInquiries full lifecycle: allocation handoff, error mapping, attribution change, persistence & direct Super Admin APPROVE/REJECT timeline (bn) (7.8s)
+  ✓   7 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1369:3 › Package 05 correction unread badge boundary (unreadCount=0) (2.6s)
+  ✓   8 [mobile-375] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1369:3 › Package 05 correction unread badge boundary (unreadCount=12) (2.5s)
+  ✓   9 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:168:3 › Package 05 (F01–F06 & Unified Responsive Footer): feed failure/retry, right-aligned card actions, notification certificate PDF, multi-allocation picker & report retry idempotency, unavailable certificate, single register detail footer + independent read toggle & correction handoff (en) (19.5s)
+  ✓  10 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:691:3 › Package 05 Multi-page (>1 page) A4 PDF & Print pagination (en) (33.2s)
+  ✓  11 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1053:3 › Signed-in CorrectionInquiries full lifecycle: allocation handoff, error mapping, attribution change, persistence & direct Super Admin APPROVE/REJECT timeline (en) (7.7s)
+  ✓  12 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:168:3 › Package 05 (F01–F06 & Unified Responsive Footer): feed failure/retry, right-aligned card actions, notification certificate PDF, multi-allocation picker & report retry idempotency, unavailable certificate, single register detail footer + independent read toggle & correction handoff (bn) (19.2s)
+  ✓  13 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:691:3 › Package 05 Multi-page (>1 page) A4 PDF & Print pagination (bn) (31.4s)
+  ✓  14 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1053:3 › Signed-in CorrectionInquiries full lifecycle: allocation handoff, error mapping, attribution change, persistence & direct Super Admin APPROVE/REJECT timeline (bn) (7.6s)
+  ✓  15 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1369:3 › Package 05 correction unread badge boundary (unreadCount=0) (2.5s)
+  ✓  16 [desktop-1280] › tests/e2e/package05-notifications-certificates-footers.spec.ts:1369:3 › Package 05 correction unread badge boundary (unreadCount=12) (2.6s)
+
+  16 passed (4.1m)

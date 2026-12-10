@@ -1,0 +1,40 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 [mobile-375] › tests/e2e/walkin-challan-document-modal.spec.ts:33:1 › Walk-in Challan uses the one shared header and a single certificate without a document switcher (11.2s)
+  ✓  2 [desktop-1280] › tests/e2e/walkin-challan-document-modal.spec.ts:33:1 › Walk-in Challan uses the one shared header and a single certificate without a document switcher (12.2s)
+
+  2 passed (26.7s)
+
+=== payment-login-resume + taxpay-modal-reference-parity ===
+
+Running 26 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:4:1 › account sign-in preserves tax and payer selections and resumes payment Step 1 (5.1s)
+  ✓   2 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:42:1 › guest payment bypasses login and continues to the standard four steps (3.7s)
+  ✓   3 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:56:1 › payment account login preserves payer and access on Back, errors and close (3.9s)
+  ✓   4 [mobile-375] › tests/e2e/payment-login-resume.spec.ts:92:1 › progressive tax and access decisions stay on the same modal and require all choices (5.0s)
+  ✓   5 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:4:1 › the approved single modal progressively reveals all three choice groups and one Continue (3.8s)
+  ✓   6 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:56:1 › standalone login uses shared modal chrome, left heading, Back and full-width footer (2.4s)
+  ✓   7 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:79:1 › both login entry points use the identical reusable login modal variant (5.2s)
+  ✓   8 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:143:1 › homepage Login and payment journey account login use the same modal chrome (5.6s)
+  ✓   9 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:176:1 › changing payer without leaving the modal retains tax type and account preference (3.3s)
+  ✓  10 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:190:1 › access cards align side by side on desktop and stack on mobile (4.7s)
+  ✓  11 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:225:1 › single modal expands when groups are revealed and respects reduced motion (4.0s)
+  ✓  12 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:242:1 › standalone sign-in Back returns to the public landing page without a second dialog (2.4s)
+  ✓  13 [mobile-375] › tests/e2e/taxpay-modal-reference-parity.spec.ts:251:1 › Bengali Tax with Return choice displays the legal section number (3.1s)
+  ✓  14 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:4:1 › account sign-in preserves tax and payer selections and resumes payment Step 1 (7.4s)
+  ✓  15 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:42:1 › guest payment bypasses login and continues to the standard four steps (5.4s)
+  ✓  16 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:56:1 › payment account login preserves payer and access on Back, errors and close (6.0s)
+  ✓  17 [desktop-1280] › tests/e2e/payment-login-resume.spec.ts:92:1 › progressive tax and access decisions stay on the same modal and require all choices (4.6s)
+  ✓  18 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:4:1 › the approved single modal progressively reveals all three choice groups and one Continue (5.0s)
+  ✓  19 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:56:1 › standalone login uses shared modal chrome, left heading, Back and full-width footer (2.1s)
+  ✓  20 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:79:1 › both login entry points use the identical reusable login modal variant (7.6s)
+  ✓  21 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:143:1 › homepage Login and payment journey account login use the same modal chrome (8.0s)
+  ✓  22 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:176:1 › changing payer without leaving the modal retains tax type and account preference (4.9s)
+  ✓  23 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:190:1 › access cards align side by side on desktop and stack on mobile (4.7s)
+  ✓  24 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:225:1 › single modal expands when groups are revealed and respects reduced motion (4.5s)
+  ✓  25 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:242:1 › standalone sign-in Back returns to the public landing page without a second dialog (2.8s)
+  ✓  26 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:251:1 › Bengali Tax with Return choice displays the legal section number (3.8s)
+
+  26 passed (2.0m)

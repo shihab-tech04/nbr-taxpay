@@ -2,8 +2,8 @@
   "gate": "G04_FROZEN_SHA256_AND_AST",
   "passed": true,
   "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
-  "finalTreeSha256": "5b2046537e164b9d6793e8e00ef7c988f8076c35391bced5369dd55b0bf2e5c7",
-  "liveTreeSha256": "5b2046537e164b9d6793e8e00ef7c988f8076c35391bced5369dd55b0bf2e5c7",
+  "finalTreeSha256": "15ee5fd603d51916cb445780fd2b9a5d01fd4dc4d822ac314ad003d93aa1979c",
+  "liveTreeSha256": "15ee5fd603d51916cb445780fd2b9a5d01fd4dc4d822ac314ad003d93aa1979c",
   "frozenFilesChecked": 377,
   "allowlistedExceptions": [
     {
@@ -59,9 +59,9 @@
       "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
     }
   ],
-  "addedCount": 33,
+  "addedCount": 35,
   "removedCount": 7,
-  "modifiedCount": 94,
+  "modifiedCount": 95,
   "added": [
     {
       "path": ".github/workflows/g05-paired-backend.yml",
@@ -195,8 +195,18 @@
     },
     {
       "path": "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
-      "sha256": "c530c9687d5b96cf4ac42932c57baf5f81399881c0c2ab427a624f1fa4aacdcc",
+      "sha256": "8c1a0e25058b9ff06473c2d0aaf93e4e422f50a00fc240f80f6c35f78da5f47b",
       "bytes": 22247
+    },
+    {
+      "path": "tests/e2e/rev15-authenticated-states.spec.ts",
+      "sha256": "e9e38a7061964c4f9625b0ed631297a2f5ea028c56cf62a15c0137e013fafd45",
+      "bytes": 50579
+    },
+    {
+      "path": "tests/e2e/rev15-residual-acceptance.spec.ts",
+      "sha256": "5729bea413f9f2f450388c212f48568bc7c99b4102312312514d4a80ad9cca38",
+      "bytes": 22587
     },
     {
       "path": "tests/integration/cmsPublicationNotices.integration.sql",
@@ -368,16 +378,16 @@
     {
       "path": "src/components/screens/AuthenticatedDashboardPosition.tsx",
       "beforeSha256": "c5c9ebf8b5e839b4abd3e43d9cb7d29056ee97c9ceccee3e7a023e3dd0efc50b",
-      "afterSha256": "e6f2c95d7f810a95a105d9568628181f134ae326da3ee0f42f381924b97f8c9a",
+      "afterSha256": "4b11ca9e4a71ef644323a9050afb2124656faf36546f0a947afd080d8b42d764",
       "beforeBytes": 18119,
-      "afterBytes": 18035
+      "afterBytes": 17959
     },
     {
       "path": "src/components/screens/Beneficiaries.tsx",
       "beforeSha256": "d298884a68a9a4bda22668d5ef6eda86111a274f423d8fe69264ac3e3ac45a02",
-      "afterSha256": "5d1f68d537e61212ee681ad9e9b82188fff3cfa84cadb9771458a4def003dd40",
+      "afterSha256": "d49e8d959b9b60084b7abe235d1b3b0dad972a6ea4a6486da50d82cbb02af4e6",
       "beforeBytes": 100810,
-      "afterBytes": 100647
+      "afterBytes": 101342
     },
     {
       "path": "src/components/screens/BeneficiaryProfile.tsx",
@@ -401,9 +411,16 @@
       "afterBytes": 61395
     },
     {
+      "path": "src/components/screens/DemoServiceRecordsPanel.tsx",
+      "beforeSha256": "b05beb07eb26499ee56165521985d90137a54ed75b881c2202d461e0cd10c905",
+      "afterSha256": "16016facffa543dd128a09dc8df005733cba2f7dc9ec37413c88e0ad9544789a",
+      "beforeBytes": 20530,
+      "afterBytes": 20530
+    },
+    {
       "path": "src/components/screens/EventBasedTaxLedger.tsx",
       "beforeSha256": "c1da9a80d13d4f6c3c9e055757dc971c5aa751725672a4e7f06128ba6c03c388",
-      "afterSha256": "0264474c69121ca808eae100a3ac2c12a57f5d580c97ecffbcedc16845983a24",
+      "afterSha256": "e6fe2a538d2e3de2e47fd2696825e2227bfe7a438f2e421252130c28618fffcd",
       "beforeBytes": 37467,
       "afterBytes": 37300
     },
@@ -494,7 +511,7 @@
     {
       "path": "src/styles/taxpay-unified-table.css",
       "beforeSha256": "d357bdd97e6ec653fa302015cf4d00645219ed1198e5acc06532c59989495afb",
-      "afterSha256": "b138720ff10c52c8069ad6cbd444582e2d03cd7cca0bae22d5d6c76b0c9bd6ab",
+      "afterSha256": "fa224f5f4db8e89e51b04537660bc91c5c35d04b7f58b8affed93a391b6b3f70",
       "beforeBytes": 98235,
       "afterBytes": 97983
     },
@@ -1814,6 +1831,56 @@
         "fieldErrors"
       ],
       "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/DemoServiceRecordsPanel.tsx",
+      "imports": [
+        "../ui/TaxPayTransactionGrid",
+        "../../services/tableStatusGroup",
+        "../ui/TaxPayModal",
+        "react",
+        "../ui/ServiceCategoryTag",
+        "../../services/taxState",
+        "../../services/demoNextActions",
+        "../../data/demoUsers",
+        "../../types/tax",
+        "../../services/demoSqlProfiles"
+      ],
+      "exports": [
+        "DemoServiceRecordsPanelProps",
+        "DemoServiceRecordsPanel"
+      ],
+      "hookCallsCount": 8,
+      "hooks": [
+        "useDemoSqlProfileAndServiceRecords",
+        "useTaxState",
+        "useState",
+        "useEffect",
+        "useMemo"
+      ],
+      "hookSignature": [
+        "useDemoSqlProfileAndServiceRecords",
+        "useTaxState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useEffect(1)",
+        "useMemo(4)"
+      ],
+      "stateOwners": [
+        "selectedRecordId",
+        "recordSearch",
+        "recordStatus",
+        "recordOrder"
+      ],
+      "routeCalls": [
+        "navigate:services"
+      ],
       "emptyEventHandlers": [],
       "sideEffects": [],
       "newlyAddedSideEffects": [],

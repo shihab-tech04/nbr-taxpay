@@ -1,0 +1,23 @@
+
+Running 18 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 1280 (6.7s)
+  ✓   2 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity bn 375 (6.5s)
+  ✓   3 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 320 (6.5s)
+  ✓   4 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:237:1 › Gift Tax uses the same approved payment footer action as Taxpayer Information (4.2s)
+  ✓   5 [mobile-375] › tests/e2e/gift-tax-ui-parity.spec.ts:254:1 › GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow (12.6s)
+  ✓   6 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:6:1 › Travel Tax settled record shares modal and has only Download/Print without overlapping buttons (9.0s)
+  ✓   7 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:62:1 › Travel Tax progressive modal preserves passenger data and travel details through Back (7.2s)
+  ✓   8 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:98:1 › Travel Tax desktop and mobile calculation retain one total and Taka amount in words (6.7s)
+  ✓   9 [mobile-375] › tests/e2e/travel-receipt-modal-parity.spec.ts:128:1 › Tax with Return and Travel Tax stages keep identical dialog width at matched viewports (28.2s)
+  ✓  10 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 1280 (6.7s)
+  ✓  11 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity bn 375 (6.5s)
+  ✓  12 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:23:3 › Gift Tax shared TIN input, summary and disabled controls keep approved parity en 320 (6.0s)
+  ✓  13 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:237:1 › Gift Tax uses the same approved payment footer action as Taxpayer Information (4.6s)
+  ✓  14 [desktop-1280] › tests/e2e/gift-tax-ui-parity.spec.ts:254:1 › GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 tokens, 60:40 split, zero switcher, and zero overflow (12.8s)
+  ✓  15 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:6:1 › Travel Tax settled record shares modal and has only Download/Print without overlapping buttons (9.7s)
+  ✓  16 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:62:1 › Travel Tax progressive modal preserves passenger data and travel details through Back (7.7s)
+  ✓  17 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:98:1 › Travel Tax desktop and mobile calculation retain one total and Taka amount in words (7.2s)
+  ✓  18 [desktop-1280] › tests/e2e/travel-receipt-modal-parity.spec.ts:128:1 › Tax with Return and Travel Tax stages keep identical dialog width at matched viewports (27.3s)
+
+  18 passed (3.0m)

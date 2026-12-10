@@ -138,19 +138,19 @@ export const AuthenticatedDashboardPosition: React.FC<{
         <span className="text-sm text-taxpay-muted">{exampleMode?tr('Example figures only','শুধু উদাহরণের পরিমাণ'):tr('Tax balances not verified yet','কর ব্যালেন্স এখনও যাচাই হয়নি')}</span>
       </div>
       <div className="taxpay-table-viewport mt-3" role="region" aria-label={tr('Assessment-year table scroll area','করবর্ষের তালিকা স্ক্রল')} tabIndex={0}>
-        <TaxPayUnifiedTable className="taxpay-unified-table min-w-[660px] w-full text-left text-sm">
+        <TaxPayUnifiedTable className="taxpay-unified-table min-w-[660px] w-full text-left">
           <thead><tr>
             {[tr('Assessment year','করবর্ষ'),tr('Total tax','মোট আয়কর'),tr('Deducted / paid early','উৎসে কাটা বা অগ্রিম কর'),tr('Direct tax paid','সরাসরি পরিশোধিত কর'),tr('Still remaining','এখনও বাকি কর')].map((heading,index)=>
-              <th key={heading} scope="col" className={'px-3 py-3 '+(index?'text-right':'')}>{heading}</th>)}
+              <th key={heading} scope="col" className={index?'text-right':undefined}>{heading}</th>)}
           </tr></thead>
           <tbody>{visibleYears.map(item=><tr key={item}>
-            <td className="px-3 py-3"><button type="button" aria-pressed={item===year}
-              className={'min-h-10 rounded-lg px-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary '+(item===year?'bg-taxpay-light text-taxpay-primary':'text-taxpay-text hover:bg-slate-50')}
+            <td><button type="button" aria-pressed={item===year}
+              className={'min-h-11 rounded-lg px-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary '+(item===year?'bg-taxpay-light text-taxpay-primary':'text-taxpay-text hover:bg-slate-50')}
               onClick={()=>onSelectYear(item)}>{item}</button></td>
             {([0,1,2,3] as const).map(index=>{
               const rowSample=exampleMode?getIllustrativeDashboardYear(item):null;
               const value=rowSample?[rowSample.liability,rowSample.tds+rowSample.ait,rowSample.direct,rowSample.remaining][index]:undefined;
-              return <td className="px-3 py-3 text-right tabular-nums" key={index}>{money(value)}</td>;
+              return <td className="text-right tabular-nums" key={index}>{money(value)}</td>;
             })}
           </tr>)}</tbody>
         </TaxPayUnifiedTable>
@@ -169,12 +169,12 @@ export const AuthenticatedDashboardPosition: React.FC<{
               <div className="bg-slate-400" style={{width:(100*sample.direct/sample.applied)+'%'}}/>
             </>}
           </div>
-          <TaxPayUnifiedTable className="taxpay-unified-table mt-3 w-full text-sm" aria-label={tr('Posted credit components','সমন্বিত ক্রেডিটের অংশ')}>
+          <TaxPayUnifiedTable className="taxpay-unified-table mt-3 w-full" aria-label={tr('Posted credit components','সমন্বিত ক্রেডিটের অংশ')}>
             <tbody>{credits.map(item=><tr key={item.en}>
-              <th scope="row" className="py-3 text-left font-normal text-taxpay-muted">{tr(item.en,item.bn)}</th>
-              <td className="py-3 text-right font-semibold tabular-nums">{money([sample.tds,sample.ait,sample.direct][credits.indexOf(item)])}</td>
+              <th scope="row" className="text-left font-normal text-taxpay-muted">{tr(item.en,item.bn)}</th>
+              <td className="text-right font-semibold tabular-nums">{money([sample.tds,sample.ait,sample.direct][credits.indexOf(item)])}</td>
             </tr>)}</tbody>
-            <tfoot><tr><th scope="row" className="py-3 text-left font-semibold">{tr('Total already covered','মোট ইতোমধ্যে সমন্বিত কর')}</th><td className="py-3 text-right font-semibold tabular-nums">{money(sample.applied)}</td></tr></tfoot>
+            <tfoot><tr><th scope="row" className="text-left font-semibold">{tr('Total already covered','মোট ইতোমধ্যে সমন্বিত কর')}</th><td className="text-right font-semibold tabular-nums">{money(sample.applied)}</td></tr></tfoot>
           </TaxPayUnifiedTable>
           <p className="mt-3 text-sm text-taxpay-muted">{tr('Example only. No credit was applied to this account.','শুধু উদাহরণ। এই অ্যাকাউন্টে কোনো ক্রেডিট যোগ করা হয়নি।')}</p>
         </> : <div role="status" className="mt-4 flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-taxpay-border bg-slate-50 px-4 py-5 text-center">

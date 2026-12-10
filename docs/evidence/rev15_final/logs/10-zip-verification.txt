@@ -1,0 +1,9 @@
+zip_path: docs/evidence/rev15_final/sohojkor-v1-rev15-residual-acceptance-clean-source.zip
+zip_bytes: 41021059
+zip_sha256: 859100ba8b56d879eba1fae3300915c5d6a3597014b8cce2da63dfe8db95b186
+file_count: 1513
+crc_testzip: None (PASS)
+nested_zips: 0
+per_file_sha256_mismatches: 0
+extracted_phase1_audit_allPassed: True
+extracted_finalTreeSha256: 15ee5fd603d51916cb445780fd2b9a5d01fd4dc4d822ac314ad003d93aa1979c

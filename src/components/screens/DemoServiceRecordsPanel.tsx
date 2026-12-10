@@ -209,7 +209,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                     {action.serviceCode ? label(serviceLabels[action.serviceCode]) : tr('Explore tax payment services', 'কর পরিশোধ সেবা দেখুন')}
                   </h4>
                   <p className="text-sm text-taxpay-muted">{nextActionDescription(action, language)}</p>
-                  <button type="button" className="mt-auto min-h-10 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
+                  <button type="button" className="mt-auto min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
                     onClick={() => nextActionDestination(action) === 'record' ? setSelectedRecordId(action.id) : navigate('services')}>
                     {action.kind === 'review' ? tr('View this record', 'এই রেকর্ড দেখুন') : tr('View service options', 'সেবার বিকল্প দেখুন')}
                   </button>
@@ -226,7 +226,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                   </h3>
                   <p className="mt-1 break-all text-sm text-taxpay-muted">{selectedRecord.recordId}</p>
                 </div>
-                <button type="button" className="min-h-10 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary"
+                <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary"
                   onClick={() => setSelectedRecordId(null)}>{tr('Close details', 'বিস্তারিত বন্ধ করুন')}</button>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">

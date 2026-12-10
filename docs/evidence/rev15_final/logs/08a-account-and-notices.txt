@@ -1,0 +1,36 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, legacy) (7.9s)
+  ✓   2 [mobile-375] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, gift) (7.5s)
+  ✓   3 [mobile-375] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, certificate) (11.0s)
+  ✓   4 [mobile-375] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, legacy) (8.4s)
+  ✓   5 [mobile-375] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, gift) (7.3s)
+  ✓   6 [mobile-375] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, certificate) (10.9s)
+  ✓   7 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, legacy) (8.3s)
+  ✓   8 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, gift) (7.4s)
+  ✓   9 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (en, certificate) (11.4s)
+  ✓  10 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, legacy) (8.0s)
+  ✓  11 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, gift) (7.6s)
+  ✓  12 [desktop-1280] › tests/e2e/authenticated-received-notice-mount.spec.ts:33:3 › authenticated account reviews consolidated received payments and persists explicit dismissal (bn, certificate) (11.4s)
+
+  12 passed (1.8m)
+
+=== independent-received-notice-state + taxpay-notification-register-ux + dashboard-v11-journey-month ===
+
+Running 12 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/dashboard-v11-journey-month.spec.ts:5:1 › Overview tax-year chart replaces monthly chart while Activity retains its complete month filters (9.5s)
+  ✓   2 [mobile-375] › tests/e2e/dashboard-v11-journey-month.spec.ts:44:1 › Tax Journey tab shows every historical payment grouped by calendar year and preserves event details (3.0s)
+  ✓   3 [mobile-375] › tests/e2e/independent-received-notice-state.spec.ts:10:1 › independent popup dismissal leaves register unread after reload (allocation) (7.3s)
+  ✓   4 [mobile-375] › tests/e2e/independent-received-notice-state.spec.ts:10:1 › independent popup dismissal leaves register unread after reload (return) (7.3s)
+  ✓   5 [mobile-375] › tests/e2e/taxpay-notification-register-ux.spec.ts:30:3 › notification registers preserve actions, filters, amounts and mobile containment in en (2.5s)
+  ✓   6 [mobile-375] › tests/e2e/taxpay-notification-register-ux.spec.ts:30:3 › notification registers preserve actions, filters, amounts and mobile containment in bn (2.5s)
+  ✓   7 [desktop-1280] › tests/e2e/dashboard-v11-journey-month.spec.ts:5:1 › Overview tax-year chart replaces monthly chart while Activity retains its complete month filters (9.7s)
+  ✓   8 [desktop-1280] › tests/e2e/dashboard-v11-journey-month.spec.ts:44:1 › Tax Journey tab shows every historical payment grouped by calendar year and preserves event details (3.1s)
+  ✓   9 [desktop-1280] › tests/e2e/independent-received-notice-state.spec.ts:10:1 › independent popup dismissal leaves register unread after reload (allocation) (8.1s)
+  ✓  10 [desktop-1280] › tests/e2e/independent-received-notice-state.spec.ts:10:1 › independent popup dismissal leaves register unread after reload (return) (8.0s)
+  ✓  11 [desktop-1280] › tests/e2e/taxpay-notification-register-ux.spec.ts:30:3 › notification registers preserve actions, filters, amounts and mobile containment in en (2.5s)
+  ✓  12 [desktop-1280] › tests/e2e/taxpay-notification-register-ux.spec.ts:30:3 › notification registers preserve actions, filters, amounts and mobile containment in bn (2.5s)
+
+  12 passed (1.2m)

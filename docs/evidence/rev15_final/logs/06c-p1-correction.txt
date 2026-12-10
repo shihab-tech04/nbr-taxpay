@@ -1,0 +1,21 @@
+
+Running 15 tests using 1 worker
+
+  -   1 [mobile-320] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN
+  ✓   2 [mobile-320] › tests/e2e/priority01-correction-modal-contract.spec.ts:286:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (5.6s)
+  ✓   3 [mobile-320] › tests/e2e/priority01-correction-modal-contract.spec.ts:447:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (3.0s)
+  ✓   4 [mobile-320] › tests/e2e/priority01-correction-modal-contract.spec.ts:557:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (2.3s)
+  -   5 [mobile-320] › tests/e2e/priority01-correction-modal-contract.spec.ts:605:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds
+  ✓   6 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (6.1s)
+  ✓   7 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:286:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (5.5s)
+  ✓   8 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:447:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (3.3s)
+  ✓   9 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:557:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (2.3s)
+  -  10 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:605:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds
+  ✓  11 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (4.7s)
+  ✓  12 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:286:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (4.5s)
+  ✓  13 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:447:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (3.2s)
+  ✓  14 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:557:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (2.2s)
+  ✓  15 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:605:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds (5.4s)
+
+  3 skipped
+  12 passed (53.4s)

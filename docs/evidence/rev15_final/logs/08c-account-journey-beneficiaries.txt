@@ -1,0 +1,52 @@
+
+Running 46 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:106:1 › verified account sees only real owner review events and correct chronological details (4.2s)
+  ✓   2 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:127:1 › signed-in account with no records never invents financial events (2.2s)
+  ✓   3 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:138:1 › shared review workspace scopes notification reads and acknowledgements to the signed-in recipient (2.2s)
+  ✓   4 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:187:1 › owner SQL payment events show beneficiary allocations with the same reference used by Office (2.6s)
+  -   5 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:209:3 › recorded payment timeline keeps the date rail compact in en
+  -   6 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:209:3 › recorded payment timeline keeps the date rail compact in bn
+  ✓   7 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:242:1 › unbound signed-in history retains review activity and SQL-owned beneficiary receipts (2.5s)
+  ✓   8 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:308:3 › F-162 / US-119, US-158, US-159 recover signed-in Travel Tax history after sign-out in en (10.3s)
+  ✓   9 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:308:3 › F-162 / US-119, US-158, US-159 recover signed-in Travel Tax history after sign-out in bn (10.2s)
+  ✓  10 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:427:3 › beneficiary-history Pay Again opens an editable copy without changing the original in en (3.5s)
+  ✓  11 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:427:3 › beneficiary-history Pay Again opens an editable copy without changing the original in bn (3.5s)
+  ✓  12 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:494:3 › authenticated Notifications and Corrections show shared searchable tables in en (4.9s)
+  ✓  13 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:494:3 › authenticated Notifications and Corrections show shared searchable tables in bn (4.8s)
+  ✓  14 [mobile-375] › tests/e2e/account-tax-journey-private.spec.ts:557:1 › notification register keeps payment reviews available before correction columns are deployed (2.0s)
+  ✓  15 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in en on desktop and mobile (6.2s)
+  ✓  16 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in bn on desktop and mobile (6.3s)
+  -  17 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in en
+  -  18 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in bn
+  -  19 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:326:1 › User1 loads beneficiary tags for overview and Activity, not Profile or Settings
+  -  20 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:365:1 › signed-in Activity shows new payments across assessment years immediately and after reload
+  ✓  21 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary row opens the unified Taxpayer Information editor (6.6s)
+  ✓  22 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary profile opens the unified Taxpayer Information editor (7.0s)
+  ✓  23 [mobile-375] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary bulk opens the unified Taxpayer Information editor (6.0s)
+  ✓  24 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:106:1 › verified account sees only real owner review events and correct chronological details (4.1s)
+  ✓  25 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:127:1 › signed-in account with no records never invents financial events (2.1s)
+  ✓  26 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:138:1 › shared review workspace scopes notification reads and acknowledgements to the signed-in recipient (2.2s)
+  ✓  27 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:187:1 › owner SQL payment events show beneficiary allocations with the same reference used by Office (2.4s)
+  ✓  28 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:209:3 › recorded payment timeline keeps the date rail compact in en (2.6s)
+  ✓  29 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:209:3 › recorded payment timeline keeps the date rail compact in bn (2.6s)
+  ✓  30 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:242:1 › unbound signed-in history retains review activity and SQL-owned beneficiary receipts (2.4s)
+  ✓  31 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:308:3 › F-162 / US-119, US-158, US-159 recover signed-in Travel Tax history after sign-out in en (10.3s)
+  ✓  32 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:308:3 › F-162 / US-119, US-158, US-159 recover signed-in Travel Tax history after sign-out in bn (10.5s)
+  ✓  33 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:427:3 › beneficiary-history Pay Again opens an editable copy without changing the original in en (3.5s)
+  ✓  34 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:427:3 › beneficiary-history Pay Again opens an editable copy without changing the original in bn (3.7s)
+  ✓  35 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:494:3 › authenticated Notifications and Corrections show shared searchable tables in en (4.8s)
+  ✓  36 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:494:3 › authenticated Notifications and Corrections show shared searchable tables in bn (4.9s)
+  ✓  37 [desktop-1280] › tests/e2e/account-tax-journey-private.spec.ts:557:1 › notification register keeps payment reviews available before correction columns are deployed (1.9s)
+  ✓  38 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in en on desktop and mobile (6.5s)
+  ✓  39 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in bn on desktop and mobile (6.7s)
+  ✓  40 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in en (3.0s)
+  ✓  41 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in bn (3.0s)
+  ✓  42 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:326:1 › User1 loads beneficiary tags for overview and Activity, not Profile or Settings (10.8s)
+  ✓  43 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:365:1 › signed-in Activity shows new payments across assessment years immediately and after reload (15.0s)
+  ✓  44 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary row opens the unified Taxpayer Information editor (6.6s)
+  ✓  45 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary profile opens the unified Taxpayer Information editor (6.8s)
+  ✓  46 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary bulk opens the unified Taxpayer Information editor (5.7s)
+
+  6 skipped
+  40 passed (3.5m)

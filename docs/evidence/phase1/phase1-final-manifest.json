@@ -1,12 +1,12 @@
 {
   "checkpoint": "FINAL",
-  "capturedAt": "2026-12-09T15:38:40.897Z",
+  "capturedAt": "2026-12-09T18:53:39.993Z",
   "nodeVersion": "v22.23.5",
   "designReferencePath": "docs/evidence/rev09_candidate/reference/Sohojkor_V1_Complete_Workspace_Simulation_Rev07.html",
   "designReferenceSha256": "520443d6892ec69bd152e4cd9058e4ae68010306b63e27d305ae45a074a66cfd",
   "sourceTree": {
-    "fileCount": 1179,
-    "treeSha256": "5b2046537e164b9d6793e8e00ef7c988f8076c35391bced5369dd55b0bf2e5c7",
+    "fileCount": 1181,
+    "treeSha256": "15ee5fd603d51916cb445780fd2b9a5d01fd4dc4d822ac314ad003d93aa1979c",
     "entries": [
       {
         "path": ".env.example",
@@ -1200,8 +1200,8 @@
       },
       {
         "path": "src/components/screens/AuthenticatedDashboardPosition.tsx",
-        "bytes": 18035,
-        "sha256": "e6f2c95d7f810a95a105d9568628181f134ae326da3ee0f42f381924b97f8c9a"
+        "bytes": 17959,
+        "sha256": "4b11ca9e4a71ef644323a9050afb2124656faf36546f0a947afd080d8b42d764"
       },
       {
         "path": "src/components/screens/AuthenticatedHistorySwitch.tsx",
@@ -1220,8 +1220,8 @@
       },
       {
         "path": "src/components/screens/Beneficiaries.tsx",
-        "bytes": 100647,
-        "sha256": "5d1f68d537e61212ee681ad9e9b82188fff3cfa84cadb9771458a4def003dd40"
+        "bytes": 101342,
+        "sha256": "d49e8d959b9b60084b7abe235d1b3b0dad972a6ea4a6486da50d82cbb02af4e6"
       },
       {
         "path": "src/components/screens/BeneficiaryProfile.tsx",
@@ -1266,12 +1266,12 @@
       {
         "path": "src/components/screens/DemoServiceRecordsPanel.tsx",
         "bytes": 20530,
-        "sha256": "b05beb07eb26499ee56165521985d90137a54ed75b881c2202d461e0cd10c905"
+        "sha256": "16016facffa543dd128a09dc8df005733cba2f7dc9ec37413c88e0ad9544789a"
       },
       {
         "path": "src/components/screens/EventBasedTaxLedger.tsx",
         "bytes": 37300,
-        "sha256": "0264474c69121ca808eae100a3ac2c12a57f5d580c97ecffbcedc16845983a24"
+        "sha256": "e6fe2a538d2e3de2e47fd2696825e2227bfe7a438f2e421252130c28618fffcd"
       },
       {
         "path": "src/components/screens/FrequentPaymentHeadShortcuts.tsx",
@@ -2656,7 +2656,7 @@
       {
         "path": "src/styles/taxpay-unified-table.css",
         "bytes": 97983,
-        "sha256": "b138720ff10c52c8069ad6cbd444582e2d03cd7cca0bae22d5d6c76b0c9bd6ab"
+        "sha256": "fa224f5f4db8e89e51b04537660bc91c5c35d04b7f58b8affed93a391b6b3f70"
       },
       {
         "path": "src/styles/taxpay-unified-v3.css",
@@ -4516,7 +4516,17 @@
       {
         "path": "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
         "bytes": 22247,
-        "sha256": "c530c9687d5b96cf4ac42932c57baf5f81399881c0c2ab427a624f1fa4aacdcc"
+        "sha256": "8c1a0e25058b9ff06473c2d0aaf93e4e422f50a00fc240f80f6c35f78da5f47b"
+      },
+      {
+        "path": "tests/e2e/rev15-authenticated-states.spec.ts",
+        "bytes": 50579,
+        "sha256": "e9e38a7061964c4f9625b0ed631297a2f5ea028c56cf62a15c0137e013fafd45"
+      },
+      {
+        "path": "tests/e2e/rev15-residual-acceptance.spec.ts",
+        "bytes": 22587,
+        "sha256": "5729bea413f9f2f450388c212f48568bc7c99b4102312312514d4a80ad9cca38"
       },
       {
         "path": "tests/e2e/screenshot-ux-repair.spec.ts",

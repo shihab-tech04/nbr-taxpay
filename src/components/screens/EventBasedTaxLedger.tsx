@@ -289,7 +289,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     <TaxPayTableControls className="taxpay-table-toolbar taxpay-table-filters">
       <nav className="taxpay-table-tabs flex max-w-full gap-2 overflow-x-auto" aria-label={t('Event categories','ঘটনার শ্রেণি')}>
         {availableFilters.map(({key,label})=><button type="button" key={key} aria-pressed={type===key} onClick={()=>setType(key)}
-          className={'min-h-10 shrink-0 rounded-full border px-3 text-sm font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
+          className={'min-h-11 shrink-0 rounded-full border px-3 text-sm font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
           {label}
         </button>)}
       </nav>
@@ -299,7 +299,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         {t('Assessment year','করবর্ষ')}
         <select aria-label={t('Filter ledger by year','করবর্ষ অনুযায়ী লেজার')}
           value={currentYear} onChange={e=>onYearChange?onYearChange(e.target.value):setSelectedYear(e.target.value)}
-          className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
           <option value="all">{t('All years','সব করবর্ষ')}</option>
           {allYears.map(y=><option key={y} value={y}>{y}</option>)}
         </select>
@@ -308,7 +308,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         {t('Payment source','পেমেন্টের উৎস')}
         <select aria-label={t('Filter ledger by payment source','পেমেন্টের উৎস অনুযায়ী লেজার')}
           value={sourceFilter} onChange={e=>setSourceFilter(e.target.value)}
-          className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
           <option value="all">{t('All sources','সব উৎস')}</option>
           <option value="SOHOJKOR">Sohojkor</option>
           {Object.entries(EXTERNAL_LEDGER_SOURCES).map(([code,label])=><option key={code} value={code}>{label}</option>)}
@@ -318,15 +318,15 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         {[[t('Tax type','করের ধরন'),taxTypeFilter,setTaxTypeFilter,taxTypes],[t('Tax head','কর খাত'),headFilter,setHeadFilter,taxHeads]].map(([label,value,setValue,options])=>{
           const change=setValue as (value:string)=>void;
           return <label key={label as string} className="flex items-center gap-2 text-sm text-taxpay-muted">{label as string}
-            <select aria-label={label as string} value={value as string} onChange={e=>change(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            <select aria-label={label as string} value={value as string} onChange={e=>change(e.target.value)} className="min-h-11 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
               <option value="all">{t('All','সব')}</option>
               {(options as string[]).map(option=><option key={option} value={option}>{option}</option>)}
             </select></label>;
         })}
         <label className="flex items-center gap-2 text-sm text-taxpay-muted">{t('From date','শুরুর তারিখ')}
-          <input type="date" aria-label={t('From date','শুরুর তারিখ')} value={fromDate} max={toDate||undefined} onChange={e=>setFromDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
+          <input type="date" aria-label={t('From date','শুরুর তারিখ')} value={fromDate} max={toDate||undefined} onChange={e=>setFromDate(e.target.value)} className="min-h-11 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
         <label className="flex items-center gap-2 text-sm text-taxpay-muted">{t('To date','শেষ তারিখ')}
-          <input type="date" aria-label={t('To date','শেষ তারিখ')} value={toDate} min={fromDate||undefined} onChange={e=>setToDate(e.target.value)} className="min-h-10 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
+          <input type="date" aria-label={t('To date','শেষ তারিখ')} value={toDate} min={fromDate||undefined} onChange={e=>setToDate(e.target.value)} className="min-h-11 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
       </>}
     </TaxPayOfficeRegisterFilters>
     <TaxPayActiveFilterChips language={language} clearLabel={t('Clear all','সব ফিল্টার মুছুন')}
