@@ -1,0 +1,52 @@
+{
+  "revision": "Rev18 FINAL (10 December 2026)",
+  "generatedAt": "2026-12-10T17:25:00Z",
+  "auditGate": {
+    "allPassed": true,
+    "d0": true,
+    "g04": true,
+    "hygiene": true,
+    "negativeTamperSelfTest": true,
+    "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
+    "finalTreeSha256": "f455f3531fe2338652d75abf995525bd1f0eff84878a167ddc0ec4d40164457f"
+  },
+  "narrowPresentationOnlyExceptions": [
+    {
+      "path": "src/components/screens/PreviewDashboardBento.tsx",
+      "rev18Authority": "Section 4 Narrow Allowlist & Batch B",
+      "beforeSha256": "a0a0a0a0d1c4855c4d285639fad988ac9603c55e8f0278334b328317ca7e6779",
+      "afterSha256": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
+      "scopeSummary": "Replaced duplicated metric summary strip, Follow-ups Drafts/Requests heading/tabs, My tax journey header, and EmptyIllustration with pure presentation components from DashboardSharedComposition.tsx. Zero data provider, owner-isolation, or SQL/RPC changes."
+    },
+    {
+      "path": "src/components/screens/User1DemoExperience.tsx",
+      "rev18Authority": "Section 4 Narrow Allowlist & Batch B",
+      "beforeSha256": "eb96417c23563388566f02c9569a07e1a158de7f8625fcf2595a410bede315be",
+      "afterSha256": "299f8f2ab179b70b78aadf30cee1611a65eaf473b2de34509a4a1ec3dde91e47",
+      "scopeSummary": "Replaced duplicated metric summary strip, Follow-ups Drafts/Requests heading/tabs, and My tax journey section shell with pure presentation components from DashboardSharedComposition.tsx. Zero data provider, scenario boundary, or SQL/RPC changes."
+    },
+    {
+      "path": "src/components/screens/TaxpayerDashboard.tsx",
+      "rev18Authority": "Section 4 Narrow Allowlist & Batch B",
+      "beforeSha256": "48c571bbccb08205fddc0fb02bb4de23aa51b3c52c7498633eb6e1545691a3c4",
+      "afterSha256": "cbe6a4b8046d6b3c1048d5e6b41631c29e886cb7ea88d0dcb27c0c24b312118d",
+      "scopeSummary": "Adopted DashboardEmptyState from DashboardSharedComposition.tsx for empty states. Zero auth/preview/SQL/RPC changes."
+    }
+  ],
+  "strictlyUntouchedFrozenContracts": [
+    "src/components/ui/TaxPayModal.tsx",
+    "src/styles/taxpay-modal-system.css",
+    "src/index.css",
+    "package.json",
+    "package-lock.json",
+    ".node-version",
+    ".github/workflows/*",
+    "supabase/*",
+    "src/services/*",
+    "src/contracts/*",
+    "src/data/*",
+    "src/types/*",
+    "scripts/verify-live-public-search.mjs",
+    "docs/evidence/phase1/phase1-baseline-manifest.json"
+  ]
+}

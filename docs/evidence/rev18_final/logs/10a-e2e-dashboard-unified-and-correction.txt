@@ -1,0 +1,30 @@
+
+Running 24 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:49:3 › recipient-first dashboard keeps the approved structure with an empty user2 (5.5s)
+  ✓   2 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:49:3 › recipient-first dashboard keeps the approved structure with an empty user30 (4.7s)
+  ✓   3 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:85:1 › recipient-only dashboard keeps both breakdown cards visible and separates received allocations from payer totals (3.9s)
+  -   4 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:132:1 › new-account completed activity changes data inside the same layout
+  -   5 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:163:1 › unavailable and loading history must keep both breakdown cards visible without fake zeros
+  ✓   6 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:212:1 › User2 real preview History renderer preserves recorded dedicated-service categories (8.5s)
+  ✓   7 [mobile-375] › tests/e2e/dashboard-unified-preview.spec.ts:254:1 › external saved-recipient TIN stays masked across Activity, filters and payment details (5.0s)
+  ✓   8 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (6.1s)
+  ✓   9 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:284:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (5.3s)
+  ✓  10 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:445:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (3.3s)
+  ✓  11 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:555:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (2.4s)
+  -  12 [mobile-375] › tests/e2e/priority01-correction-modal-contract.spec.ts:603:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds
+  ✓  13 [desktop-1280] › tests/e2e/dashboard-unified-preview.spec.ts:49:3 › recipient-first dashboard keeps the approved structure with an empty user2 (4.8s)
+  ✓  14 [desktop-1280] › tests/e2e/dashboard-unified-preview.spec.ts:49:3 › recipient-first dashboard keeps the approved structure with an empty user30 (4.9s)
+  ✓  15 [desktop-1280] › tests/e2e/dashboard-unified-preview.spec.ts:85:1 › recipient-only dashboard keeps both breakdown cards visible and separates received allocations from payer totals (4.2s)
+  ✓  16 [desktop-1280] › tests/e2e/dashboard-unified-preview.spec.ts:132:1 › new-account completed activity changes data inside the same layout (5.1s)
+  ✓  17 [desktop-1280] › tests/e2e/dashboard-unified-preview.spec.ts:163:1 › unavailable and loading history must keep both breakdown cards visible without fake zeros (4.4s)
+  ✓  18 [desktop-1280] › tests/e2e/dashboard-unified-preview.spec.ts:212:1 › User2 real preview History renderer preserves recorded dedicated-service categories (8.6s)
+  ✓  19 [desktop-1280] › tests/e2e/dashboard-unified-preview.spec.ts:254:1 › external saved-recipient TIN stays masked across Activity, filters and payment details (5.1s)
+  ✓  20 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:15:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN (4.8s)
+  ✓  21 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:284:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › connected single-allocation vs historical parent-only payment states and standalone Activity entry (5.4s)
+  ✓  22 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:445:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › non-User1 (user2) standalone Issues & corrections route renders same 3-fieldset ordinary form (3.6s)
+  ✓  23 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:555:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › authenticated Corrections route (CorrectionInquiries) uses shared 3-fieldset presentation while preserving SQL contract (3.0s)
+  ✓  24 [desktop-1280] › tests/e2e/priority01-correction-modal-contract.spec.ts:603:3 › Priority 01 Tax Correction Modal & Form Rev01 Contract › Rev12 A1/A3/C2: ambiguous duplicate head/amount shows Not recorded, 10-field EN/BN labels match Appendix A, and 649/650/651 sheet boundary holds (5.7s)
+
+  3 skipped
+  21 passed (1.8m)

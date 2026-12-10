@@ -55,9 +55,9 @@ export function Home2HelpMenu({c, onAction, triggerClass, children, desktop = fa
   }
   return <div ref={root} className={desktop?'home2-v2-type fixed right-6 bottom-6 z-30':'relative'}>
     <button ref={trigger} type="button" data-testid="home2-help-trigger" aria-expanded={open} aria-controls={open?id:undefined} className={triggerClass} onClick={()=>setOpen(v=>!v)}>{children}</button>
-    {open && <div id={id} className="absolute right-0 bottom-full mb-2 w-44 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-[#dfe5ee]">
-      <button type="button" data-testid="home2-guide-action" className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('guide')}>{c.help.guide}</button>
-      <button type="button" data-testid="home2-chat-action" className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('help')}>{c.help.chat}</button>
+    {open && <div id={id} className="absolute right-0 bottom-full mb-2 w-48 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-[#dfe5ee]">
+      <button type="button" data-testid="home2-guide-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('guide')}>{c.help.guide}</button>
+      <button type="button" data-testid="home2-chat-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('help')}>{c.help.chat}</button>
     </div>}
   </div>
 }
@@ -144,7 +144,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
       </div>
       <div aria-live="polite">
         {state.status === 'error' && (
-          <p id={`${id}-error`} className="mt-2 pl-1 text-[12px] font-medium text-[#d0353b]">
+          <p id={`${id}-error`} className="mt-2 pl-1 text-[14px] font-medium text-[#d0353b]">
             {c.langSwitch === 'English' ? 'রেফারেন্স লিখুন।' : 'Enter a payment reference.'}
           </p>
         )}
@@ -157,17 +157,17 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
 /** Informational rows inside the existing Payment History card; the parent owns navigation. */
 export function HistoryRecordInfo({ history, compact = false }: { history: Copy['features']['history']; compact?: boolean }) {
   const icons = [Wallet, FileText, ReceiptText]
-  return <div data-testid="home2-history-record-info" className={`relative mt-auto min-w-0 ${compact ? 'pt-3' : 'pt-5'}`}>
-    <div className="mb-2 flex items-center gap-2 text-[#625747]">
-      <span className="text-[10px] leading-snug font-semibold tracking-[0.08em] uppercase">{history.includes}</span>
+  return <div data-testid="home2-history-record-info" className={`relative min-w-0 ${compact ? 'mt-3' : 'mt-3'}`}>
+    <div className="mb-1.5 flex items-center gap-2 text-[#574c3e]">
+      <span className="text-[12px] leading-snug font-semibold tracking-[0.04em] uppercase">{history.includes}</span>
       <span className="min-w-0 flex-1 border-t border-[#cfc6b9]" aria-hidden />
     </div>
-    <div className="divide-y divide-[#e3ddd4] overflow-hidden rounded-xl bg-white/75">
+    <div className="divide-y divide-[#e3ddd4] overflow-hidden rounded-xl bg-white/80">
       {history.records.map((record, index) => {
         const Icon = icons[index]
-        return <div key={index} data-testid="home2-history-record-row" className={`flex min-w-0 items-center ${compact ? 'gap-1.5 px-2 py-2' : 'gap-2.5 px-3 py-2.5'}`}>
-          <span className={`grid shrink-0 place-items-center rounded-md bg-[#e3ddd4] text-[#776348] ${compact ? 'size-5' : 'size-7'}`} aria-hidden><Icon className={compact ? 'size-3.5' : 'size-4'} /></span>
-          <span className="min-w-0 flex-1 break-words"><span className={`block leading-snug font-semibold text-[#0f1d34] ${compact ? 'text-[11.5px]' : 'text-[12.5px]'}`}>{record.title}</span><span className={`mt-0.5 block leading-snug text-[#3e4b62] ${compact ? 'text-[10.5px]' : 'text-[11.5px]'}`}>{record.body}</span></span>
+        return <div key={index} data-testid="home2-history-record-row" className={`flex min-w-0 items-start ${compact ? 'gap-2 px-2.5 py-2' : 'gap-2.5 px-3 py-2'}`}>
+          <span className={`mt-0.5 grid shrink-0 place-items-center rounded-md bg-[#e3ddd4] text-[#776348] ${compact ? 'size-6' : 'size-7'}`} aria-hidden><Icon className="size-4" /></span>
+          <span className="min-w-0 flex-1 break-words"><span className="block text-[14px] leading-snug font-semibold text-[#0f1d34]">{record.title}</span><span className="mt-0.5 block text-[14px] leading-snug text-[#3e4b62]">{record.body}</span></span>
         </div>
       })}
     </div>

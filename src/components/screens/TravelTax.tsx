@@ -23,7 +23,7 @@ import {
 } from '../../data/travelTax2026';
 import { TravelCurrency } from '../ui/TravelCurrency';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
-import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
+import { TaxpayerIdentityCard, TaxpayerIdentityDetailCard } from '../ui/TaxpayerIdentityCard';
 import { amountInTakaWords } from '../../services/amountInWords';
 import type { ChallanReceipt } from '../../types/tax';
 import { ReceiptView } from '../common/ReceiptView';
@@ -961,24 +961,30 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
                 </p>}
               </div>}
             </div>
-            {item.identitySource === 'PASSPORT_SAMPLE' && <section className="travel-flow__identity-card travel-flow__identity-card--compact"
-              data-testid="travel-passport-search-result" aria-label={tr('Passenger details','যাত্রীর তথ্য')}>
-              <dl>
-                <div><dt>{tr('Passenger name','যাত্রীর নাম')}</dt><dd data-testid={'travel-passenger-name-' + item.id}>{item.name}</dd></div>
-                <div><dt>{tr('Passport number','পাসপোর্ট নম্বর')}</dt><dd>{item.passport}</dd></div>
-                <div><dt>{tr('Date of birth','জন্মতারিখ')}</dt><dd data-testid={'travel-passenger-birth-' + item.id}>{item.birthDate}</dd></div>
-                <div><dt>{tr('Nationality','জাতীয়তা')}</dt><dd>{tr('Bangladeshi','বাংলাদেশি')}</dd></div>
-              </dl>
-              {medicalAssessmentControl}
-              {medicalAssessmentNotice}
-              {canShowAddPassenger && pendingConfirmationId === item.id &&
-                <div className="travel-flow__confirm-row">
-                  <button type="button" className="travel-flow__add-member travel-flow__confirm-passenger"
-                    onClick={() => confirmCheckedPassenger(item)}>
-                    <Plus size={17} aria-hidden="true"/>{tr('Add passenger','যাত্রী যোগ করুন')}
-                  </button>
-                </div>}
-            </section>}
+            {item.identitySource === 'PASSPORT_SAMPLE' && <TaxpayerIdentityDetailCard
+              variant="lookup"
+              as="section"
+              className="travel-flow__identity-card travel-flow__identity-card--compact"
+              testId="travel-passport-search-result"
+              ariaLabel={tr('Passenger details','যাত্রীর তথ্য')}
+              fields={[
+                { key: 'name', label: tr('Passenger name','যাত্রীর নাম'), value: item.name, ddTestId: 'travel-passenger-name-' + item.id },
+                { key: 'passport', label: tr('Passport number','পাসপোর্ট নম্বর'), value: item.passport },
+                { key: 'birthDate', label: tr('Date of birth','জন্মতারিখ'), value: item.birthDate, ddTestId: 'travel-passenger-birth-' + item.id },
+                { key: 'nationality', label: tr('Nationality','জাতীয়তা'), value: tr('Bangladeshi','বাংলাদেশি') },
+              ]}
+              footer={<>
+                {medicalAssessmentControl}
+                {medicalAssessmentNotice}
+                {canShowAddPassenger && pendingConfirmationId === item.id &&
+                  <div className="travel-flow__confirm-row">
+                    <button type="button" className="travel-flow__add-member travel-flow__confirm-passenger"
+                      onClick={() => confirmCheckedPassenger(item)}>
+                      <Plus size={17} aria-hidden="true"/>{tr('Add passenger','যাত্রী যোগ করুন')}
+                    </button>
+                  </div>}
+              </>}
+            />}
           </> : <>
             <div className="travel-flow__field">
               <label htmlFor={'travel-passport-' + item.id}>{tr('Passport number','পাসপোর্ট নম্বর')} *</label>

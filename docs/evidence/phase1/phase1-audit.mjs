@@ -37,6 +37,7 @@ const EVIDENCE_ROOTS = new Set([
   'docs/evidence/rev14_final',
   'docs/evidence/rev15_final',
   'docs/evidence/rev17_final',
+  'docs/evidence/rev18_final',
 ]);
 
 const EXCLUDE_FILES = new Set([
@@ -81,11 +82,20 @@ const FROZEN_EXACT = new Set([
 ]);
 
 const ALLOWED_FROZEN_NARROW = new Map([
-  ['src/components/screens/PreviewDashboardBento.tsx', 'Rev17 Section 3 narrow presentation-only: remove duplicate dashboard ReceivedPaymentNoticeRegister & adopt TaxpayerPageShell'],
-  ['src/components/screens/TaxpayerDashboard.tsx', 'P1-21/23 + Rev17 Section 3 narrow presentation-only: remove duplicate dashboard ReceivedPaymentNoticeRegister & unify shell width via TaxpayerPageShell'],
+  ['src/components/screens/PreviewDashboardBento.tsx', 'Rev17/Rev18 Section 4 narrow presentation-only: remove duplicate dashboard notice register & consolidate onto TaxpayerPageShell + DashboardSharedComposition'],
+  ['src/components/screens/TaxpayerDashboard.tsx', 'P1-21/23 + Rev17/Rev18 Section 4 narrow presentation-only: remove duplicate dashboard notice register & consolidate onto TaxpayerPageShell + DashboardSharedComposition'],
   ['src/components/screens/TaxpayerLoginDialog.tsx', 'Rev17 Section 3 narrow presentation-only: Log out copy fix & hide preview account dropdown/hint in production builds'],
-  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 + Priority 1 + Rev17 Section 3 narrow presentation-only: remove duplicate dashboard ReceivedPaymentNoticeRegister & adopt TaxpayerPageShell'],
+  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 + Priority 1 + Rev17/Rev18 Section 4 narrow presentation-only: remove duplicate dashboard notice register & consolidate onto TaxpayerPageShell + DashboardSharedComposition'],
   ['src/services/accountActivity.ts', 'Concurrent engineering snapshot (accountActivityPage pagination integration) — preserved per Rev09 Section 0'],
+  ['src/services/confirmedPaymentCertificate.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
+  ['src/services/disconnectedDemoStory.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
+  ['src/services/disconnectedRecipientNotices.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
+  ['src/services/giftTaxPaymentGateway.ts', 'Concurrent engineering snapshot (singleRecipientPaymentIdentity contract) — preserved per Rev17 Section 0'],
+  ['src/services/giftTaxSimulationPersistence.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
+  ['src/services/otherTaxCombinedPayment.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
+  ['src/services/simulatedPaymentStory.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
+  ['src/services/taxpayerRegistrationProfile.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
+  ['src/types/tax.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction / singleRecipientPaymentIdentity types) — preserved per Rev17 Section 0'],
   ['.github/workflows/office-cms-bridge.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
   ['.github/workflows/pages.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
   ['.github/workflows/phase02-local-supabase.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
@@ -623,6 +633,10 @@ function verifyG04AndDiff({
     ['src/components/layout/SiteLogo.tsx', new Set(['fetch', 'supabase.from'])],
     ['src/services/cmsPublicationNotices.ts', new Set(['client.from', 'localStorage.setItem'])],
     ['src/services/accountActivityPage.ts', new Set(['client.from', 'supabase.from'])],
+    ['src/services/confirmedPaymentCertificate.ts', new Set(['supabase.rpc', 'fetch'])],
+    ['src/services/giftTaxSimulationPersistence.ts', new Set(['sessionStorage.setItem'])],
+    ['src/services/simulatedPaymentStory.ts', new Set(['sessionStorage.setItem', 'fetch', 'supabase.rpc'])],
+    ['src/services/taxpayerRegistrationProfile.ts', new Set(['fetch', 'supabase.rpc', 'supabase.from'])],
     ['supabase/functions/demo-story1-taxpay/index.ts', new Set(['fetch', 'client.rpc'])],
     ['supabase/functions/office-cms-publish/index.ts', new Set(['fetch'])],
   ]);

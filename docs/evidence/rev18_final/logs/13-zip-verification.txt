@@ -1,0 +1,15 @@
+{
+  "zipPath": "/tmp/sohojkor-v1-rev18-clean-source.zip",
+  "zipSizeBytes": 46674197,
+  "zipSha256": "ee78c7e9c4bfcbcbf6ace3a0b52c20a85f8c07743ce6bff351c955fe9f7d568e",
+  "fileCount": 1613,
+  "crcTest": "PASS",
+  "duplicateEntries": 0,
+  "unsafePaths": 0,
+  "nestedZips": 0,
+  "perFileSha256Mismatches": 0,
+  "extractedAuditAllPassed": true,
+  "extractedAuditFinalTreeSha256": "f455f3531fe2338652d75abf995525bd1f0eff84878a167ddc0ec4d40164457f",
+  "extractedAuditLiveTreeSha256": "f455f3531fe2338652d75abf995525bd1f0eff84878a167ddc0ec4d40164457f",
+  "cleanedTempExtractDir": true
+}

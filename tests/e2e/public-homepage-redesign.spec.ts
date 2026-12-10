@@ -155,10 +155,10 @@ test('Home search and six-benefit panel share readable typography, spacing and c
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    expect(computed.titleSizes[0]).toBe(desktop ? 18 : 17);
-    expect(computed.titleSizes[1]).toBe(desktop ? 28 : 22);
-    expect(computed.bodySizes[0]).toBe(desktop ? 13 : 12.5);
-    expect(computed.bodySizes[1]).toBe(desktop ? 14 : 12.5);
+    expect(computed.titleSizes[0]).toBe(18);
+    expect(computed.titleSizes[1]).toBe(desktop ? 24 : 22);
+    expect(computed.bodySizes[0]).toBe(14);
+    expect(computed.bodySizes[1]).toBe(14);
     expect(computed.radii).toEqual([20, 20]);
     expect(computed.benefits).toEqual([
       'payments','history','certificates','corrections','pay-again','saved-drafts','security']);
@@ -273,7 +273,7 @@ test('Imported Home 2 retains source typography and never clips desktop hero or 
       const copy=root.getByTestId('home2-hero-copy');
       await expect(copy.locator('p').first()).toHaveCSS('font-size','14.5px');
       await expect(copy.locator('li')).toHaveCount(0);
-      await expect(root.getByTestId('home2-card-guide-action')).toHaveCSS('font-size','13px');
+      await expect(root.getByTestId('home2-card-guide-action')).toHaveCSS('font-size','14px');
       const outer=await hero.boundingBox();
       for(const id of ['home2-pay','home2-other']){
         const action=await root.getByTestId(id).boundingBox();

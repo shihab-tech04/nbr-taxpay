@@ -1,0 +1,36 @@
+
+Running 30 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:5:1 › public homepage temporarily hides payment steps and FAQ, preserving entry actions (3.8s)
+  ✓   2 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:25:1 › hidden homepage FAQ remains available via the existing User Guide page (4.0s)
+  ✓   3 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:33:1 › Report follows heading then compact content with no redundant warnings (2.3s)
+  ✓   4 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:68:1 › Report remains readable without horizontal overflow on mobile (2.1s)
+  ✓   5 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:81:1 › top navigation uses the approved blue pill for the current public route (3.9s)
+  ✓   6 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:99:1 › mobile banner preserves all five conceptual illustrations and fixed payment actions (2.4s)
+  -   7 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:128:1 › Home search and six-benefit panel share readable typography, spacing and corners
+  -   8 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:171:1 › six connected benefit cells have soft non-moving hover/focus shadows and clean nested corners
+  ✓   9 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:214:1 › Home 2 and explicit Original Home retain their existing payment entry (9.6s)
+  ✓  10 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:231:1 › Home 2 bilingual responsive layout keeps all actions available (4.6s)
+  ✓  11 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:251:1 › Home 2 uploaded design uses actual record lookup rather than prototype response (4.3s)
+  -  12 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:262:1 › Imported Home 2 retains source typography and never clips desktop hero or guide controls
+  ✓  13 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:298:1 › Home 2 matches the new uploaded Bento palette and monoline artwork (4.6s)
+  ✓  14 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:326:1 › Home 2 primary banner omits the eyebrow and trust labels in both languages (3.6s)
+  ✓  15 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:345:1 › retired Home 3 URL normalizes to canonical Home 2 and preserves payment entry (4.4s)
+  ✓  16 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:363:1 › retired Home 3 Bengali URL normalizes to canonical Home 2 while preserving Bengali locale (2.1s)
+  ✓  17 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:377:1 › Home 2 retains its heading, one header login action and white payment search card without a duplicate dashboard button (3.7s)
+  -  18 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:403:1 › Slider 2 artwork fills desktop top and bottom without moving the approved copy or payment buttons
+  ✓  19 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:440:1 › Slider 2 protects complete bilingual description lines and removes the All Tax Payments badge (5.3s)
+  ✓  20 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:514:3 › WS01 default public homepage, CMS header and preserved links: en (7.3s)
+  ✓  21 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:514:3 › WS01 default public homepage, CMS header and preserved links: bn (7.2s)
+  ✓  22 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:581:1 › Home 2 Payment History reference card preserves its single action and fits EN/BN (4.2s)
+  ✓  23 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:608:1 › Home 2 payment record wording and unchanged destinations EN/BN (8.8s)
+  ✓  24 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:634:1 › Home 2 Other Tax and Help retain bilingual action access (18.0s)
+  ✓  25 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:687:1 › Home 2 mobile income-tax shortcut uses approved bilingual copy and preserves entry (10.1s)
+  ✓  26 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:712:3 › Mobile compact header single row at 320px EN and BN (5.1s)
+  ✓  27 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:712:3 › Mobile compact header single row at 390px EN and BN (5.0s)
+  ✓  28 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:712:3 › Mobile compact header single row at 430px EN and BN (5.2s)
+  ✓  29 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:752:3 › WS01 canonical Home actions and both logo targets: en (7.7s)
+  ✓  30 [mobile-375] › tests/e2e/public-homepage-redesign.spec.ts:752:3 › WS01 canonical Home actions and both logo targets: bn (7.3s)
+
+  4 skipped
+  26 passed (2.5m)

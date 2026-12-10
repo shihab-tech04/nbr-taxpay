@@ -1,0 +1,15 @@
+
+Running 10 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:412:1 › Other Tax allocations produce one shared simulation receipt and a reversible confirmation (13.1s)
+  ✓   2 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:661:1 › walk-in self payer keeps multiple heads and years without adding a second taxpayer (13.2s)
+  ✓   3 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:762:1 › F-039 signed-in OTHER selects multiple saved beneficiaries without writing the saved lists (10.3s)
+  ✓   4 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:934:1 › F-039 signed-in Other Tax combines a saved beneficiary with a confirmed one-time recipient without saving it (21.5s)
+  ✓   5 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:1051:1 › F-039 Bengali saved-and-one-time recipient selection preserves the saved list after cancel and retry (10.6s)
+  ✓   6 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:1093:1 › F-039 unified account dashboard: own TIN and saved recipients share the approved workspace without changing saved lists (12.0s)
+  ✓   7 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:1121:1 › F-039 unified frequent head is owner-scoped and opens the original editor without adding an allocation (10.9s)
+  ✓   8 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:1143:1 › F-039 signed-in calculation restores independent taxpayer head disclosure without writes (13.9s)
+  ✓   9 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:1177:3 › F-039 signed-in Final Preview uses read-only owner details for own payment (13.1s)
+  ✓  10 [desktop-1280] › tests/e2e/other-tax-batch-v11.spec.ts:1177:3 › F-039 signed-in Final Preview uses read-only owner details for facilitated payment (13.3s)
+
+  10 passed (2.3m)

@@ -26,10 +26,11 @@ export interface TaxpayerIdentityCardProps {
 }
 
 /**
- * Shared confirmed taxpayer / passenger identity card modeled on the main
- * TaxPay payment taxpayer card. Supports typed slots for Gift Tax
- * relationship/exemption controls and Travel Tax nationality/passport entries
- * while keeping caller-owned lookup, masking, validation and actions.
+ * Authoritative shared pure-presentation confirmed taxpayer / passenger
+ * identity card derived from the main TaxPay payment taxpayer card. Supports
+ * typed slots for Gift Tax relationship/exemption controls and Travel Tax
+ * nationality/passport entries while keeping caller-owned lookup, masking,
+ * validation and actions.
  */
 export function TaxpayerIdentityCard({
   name,
@@ -72,6 +73,7 @@ export function TaxpayerIdentityCard({
       className={['taxpay-shared-identity-card', className].filter(Boolean).join(' ')}
       data-testid={testId}
       data-shared-identity-card="true"
+      data-identity-variant="confirmed"
       {...dataAttributes}
     >
       {contentClassName ? (
@@ -88,5 +90,92 @@ export function TaxpayerIdentityCard({
         </>
       )}
     </div>
+  );
+}
+
+export interface TaxpayerIdentityDetailField {
+  key: string;
+  label: React.ReactNode;
+  value: React.ReactNode;
+  rowClassName?: string;
+  dtClassName?: string;
+  ddClassName?: string;
+  ddTestId?: string;
+}
+
+export interface TaxpayerIdentityDetailCardProps {
+  /** 'lookup' for TIN search preview cards; 'signed-in' for own-account summary cards. */
+  variant: 'lookup' | 'signed-in';
+  as?: 'div' | 'section';
+  id?: string;
+  tabIndex?: number;
+  className?: string;
+  testId?: string;
+  role?: React.AriaRole;
+  ariaLive?: 'off' | 'polite' | 'assertive';
+  ariaAtomic?: boolean;
+  ariaLabel?: string;
+  heading?: React.ReactNode;
+  fields?: readonly TaxpayerIdentityDetailField[];
+  emptyMessage?: React.ReactNode;
+  listClassName?: string;
+  listTestId?: string;
+  footer?: React.ReactNode;
+}
+
+/**
+ * Authoritative shared structured taxpayer identity card derived from the main
+ * payment taxpayer card (`.taxpayer-tin-lookup__result-card` and
+ * `.account-taxpayer-summary`). Consumed by `TaxpayerTinSearchResultCard`
+ * (main payments, Gift Tax lookup, Beneficiaries, Authorization) and
+ * `SignedInTaxpayerCard` (signed-in own-account payment).
+ */
+export function TaxpayerIdentityDetailCard({
+  variant,
+  as = 'div',
+  id,
+  tabIndex,
+  className = '',
+  testId,
+  role,
+  ariaLive,
+  ariaAtomic,
+  ariaLabel,
+  heading,
+  fields,
+  emptyMessage,
+  listClassName,
+  listTestId,
+  footer,
+}: TaxpayerIdentityDetailCardProps) {
+  const Container = as;
+  return (
+    <Container
+      id={id}
+      tabIndex={tabIndex}
+      className={['taxpay-shared-identity-card', className].filter(Boolean).join(' ')}
+      data-testid={testId}
+      data-shared-identity-card="true"
+      data-identity-variant={variant}
+      role={role}
+      aria-live={ariaLive}
+      aria-atomic={ariaAtomic}
+      aria-label={ariaLabel}
+    >
+      {heading}
+      {fields && fields.length > 0 ? (
+        <dl className={listClassName} data-testid={listTestId}>
+          {fields.map((field) => (
+            <div key={field.key} className={field.rowClassName}>
+              <dt className={field.dtClassName}>{field.label}</dt>
+              <dd className={field.ddClassName} data-testid={field.ddTestId}>{field.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        emptyMessage ?? null
+      )}
+      {footer}
+    </Container>
   );
 }

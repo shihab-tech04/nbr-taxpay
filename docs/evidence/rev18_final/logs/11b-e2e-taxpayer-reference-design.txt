@@ -1,0 +1,34 @@
+
+Running 28 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.9s)
+  -   2 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state
+  -   3 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1000px and locks 224px rail + 1752px shell above 1000px without duplicating Pay
+  -   4 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:119:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  ✓   5 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:165:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation (11.6s)
+  ✓   6 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:218:1 › private drafts receive reference inputs while backend remains disabled on Pages (3.6s)
+  ✓   7 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:233:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.4s)
+  -   8 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:246:1 › taxpayer ledger table and mobile labels follow the EN/BN selector
+  ✓   9 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:260:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (6.5s)
+  ✓  10 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:276:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (4.0s)
+  ✓  11 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:293:1 › Public homepage omits retired steps and FAQ but retains record search (2.0s)
+  ✓  12 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:300:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (2.0s)
+  ✓  13 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:308:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (1.8s)
+  ✓  14 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:315:1 › Taxpayer navigation offers keyboard skip to main content (2.9s)
+  ✓  15 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.5s)
+  ✓  16 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state (4.7s)
+  ✓  17 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1000px and locks 224px rail + 1752px shell above 1000px without duplicating Pay (6.3s)
+  -  18 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:119:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  -  19 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:165:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation
+  ✓  20 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:218:1 › private drafts receive reference inputs while backend remains disabled on Pages (3.1s)
+  ✓  21 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:233:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.1s)
+  ✓  22 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:246:1 › taxpayer ledger table and mobile labels follow the EN/BN selector (5.3s)
+  ✓  23 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:260:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (7.0s)
+  ✓  24 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:276:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (3.8s)
+  ✓  25 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:293:1 › Public homepage omits retired steps and FAQ but retains record search (1.9s)
+  ✓  26 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:300:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (1.9s)
+  ✓  27 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:308:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (1.9s)
+  ✓  28 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:315:1 › Taxpayer navigation offers keyboard skip to main content (2.7s)
+
+  6 skipped
+  22 passed (1.6m)

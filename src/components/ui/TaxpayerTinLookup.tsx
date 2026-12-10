@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { SAMPLE_TIN_SUGGESTIONS } from '../../data/sampleTinSuggestions';
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskLookupDisplayName } from '../../utils/nameMask';
+import { TaxpayerIdentityDetailCard } from './TaxpayerIdentityCard';
 
 /**
  * Shared TaxPay TIN → taxpayer-name entry pattern.
@@ -333,23 +334,40 @@ export function TaxpayerTinSearchResultCard({
   const [revealed, setRevealed] = useState(false);
   useEffect(() => { setRevealed(false); }, [tin]);
   const masked = maskTinForDisplay(tin);
-  return <div className="taxpayer-tin-lookup__result-card unified-taxpayer-workspace__profile" data-testid={testId}
-    role="group" aria-live="polite" aria-atomic="true" aria-label={identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর বিবরণ' : 'Facilitator details') : (bn ? 'করদাতার অনুসন্ধান ফলাফল' : 'Taxpayer search result')}>
-    <dl data-testid={summaryTestId}>
-      <div><dt>{identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর নাম' : 'Facilitator name') : (bn ? 'করদাতার নাম' : 'Taxpayer name')}</dt><dd className="unified-v5-profile-name">
-        <strong>{maskLookupDisplayName(name)}</strong>{classification && <span> · {classification}</span>}
-      </dd></div>
-      <div><dt>{bn ? 'টিআইএন' : 'TIN'}</dt><dd className="unified-taxpayer-workspace__masked">
-        {revealed ? tin : masked}
-        <button type="button" aria-label={revealed ? (bn ? 'টিআইএন আড়াল করুন' : 'Hide TIN') : (bn ? 'টিআইএন দেখুন' : 'Reveal TIN')}
-          onClick={() => setRevealed(current => !current)}>{revealed ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}</button>
-      </dd></div>
-    </dl>
-    {duplicateMessage && <p className="unified-taxpayer-workspace__error" role="status">{duplicateMessage}</p>}
-    {classificationError && <p className="unified-taxpayer-workspace__error" role="status">{classificationError}</p>}
-    {onAdd && <button type="button" data-testid={addButtonTestId}
-      className="unified-taxpayer-workspace__add" onClick={onAdd} disabled={!canAdd}>
-      <Plus size={18} aria-hidden="true"/>{!canAdd && disabledAddLabel ? disabledAddLabel : addLabel ?? (bn ? 'করদাতা যোগ করুন' : 'Add taxpayer')}
-    </button>}
-  </div>;
+  return <TaxpayerIdentityDetailCard
+    variant="lookup"
+    className="taxpayer-tin-lookup__result-card unified-taxpayer-workspace__profile"
+    testId={testId}
+    role="group"
+    ariaLive="polite"
+    ariaAtomic
+    ariaLabel={identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর বিবরণ' : 'Facilitator details') : (bn ? 'করদাতার অনুসন্ধান ফলাফল' : 'Taxpayer search result')}
+    listTestId={summaryTestId}
+    fields={[
+      {
+        key: 'name',
+        label: identityRole === 'facilitator' ? (bn ? 'সহায়তাকারীর নাম' : 'Facilitator name') : (bn ? 'করদাতার নাম' : 'Taxpayer name'),
+        ddClassName: 'unified-v5-profile-name',
+        value: <><strong>{maskLookupDisplayName(name)}</strong>{classification && <span> · {classification}</span>}</>,
+      },
+      {
+        key: 'tin',
+        label: bn ? 'টিআইএন' : 'TIN',
+        ddClassName: 'unified-taxpayer-workspace__masked',
+        value: <>
+          {revealed ? tin : masked}
+          <button type="button" aria-label={revealed ? (bn ? 'টিআইএন আড়াল করুন' : 'Hide TIN') : (bn ? 'টিআইএন দেখুন' : 'Reveal TIN')}
+            onClick={() => setRevealed(current => !current)}>{revealed ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}</button>
+        </>,
+      },
+    ]}
+    footer={<>
+      {duplicateMessage && <p className="unified-taxpayer-workspace__error" role="status">{duplicateMessage}</p>}
+      {classificationError && <p className="unified-taxpayer-workspace__error" role="status">{classificationError}</p>}
+      {onAdd && <button type="button" data-testid={addButtonTestId}
+        className="unified-taxpayer-workspace__add" onClick={onAdd} disabled={!canAdd}>
+        <Plus size={18} aria-hidden="true"/>{!canAdd && disabledAddLabel ? disabledAddLabel : addLabel ?? (bn ? 'করদাতা যোগ করুন' : 'Add taxpayer')}
+      </button>}
+    </>}
+  />;
 }

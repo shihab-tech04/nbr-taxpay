@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Bell, Globe2, LayoutDashboard, LogOut, Settings2, UserRound } from 'lucide-react';
-import nbrArtwork from '../../assets/nbr-original-ws01.png';
 import { useTaxState } from '../../services/taxState';
 import { signOutApplicationAccount, useAccountIdentity } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
-import { SiteLogo } from './SiteLogo';
+import { PublicBrandLockup } from './PublicShellShared';
 
 const ACCOUNT_ACCESS_ROUTE = 'taxpayer_login';
 
@@ -73,11 +72,7 @@ export function PublicHomeHeader() {
         if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
         event.preventDefault();go(logoHomeRoute);
       }}>
-        <img src={nbrArtwork} alt="National Board of Revenue, Bangladesh — জাতীয় রাজস্ব বোর্ড, বাংলাদেশ" width={793} height={157} className="public-home-nbr-logo" />
-        <span className="public-home-brand__divider" aria-hidden="true" />
-        <span className="public-home-brand__copy">
-          <SiteLogo className="public-home-wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/>
-        </span>
+        <PublicBrandLockup variant="public-header" />
       </a>
       <div className="public-home-header__tools">
         <button type="button" className="public-home-language" onClick={()=>setLanguage(bn?'en':'bn')} aria-label={bn?'Switch to English':'বাংলা'}>

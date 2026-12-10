@@ -4,6 +4,7 @@ import { SiteLogo } from './SiteLogo';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
+import { PUBLIC_FOOTER_LINKS } from './PublicShellShared';
 
 /** Citizen-only footer. The existing Officer Footer remains unchanged. */
 export function CitizenFooter(){
@@ -19,11 +20,18 @@ export function CitizenFooter(){
   };
   const isPublic=['home-2','user_guide','guidance','incident','verify','payment_details','glossary'].includes(currentRoute);
   const publicFooterLinks = () => <>
-    <button onClick={()=>navigate('verify')} type="button">{bn?'পেমেন্টের অবস্থা ও তথ্য':'Payment status & details'}</button>
-    <button onClick={()=>navigate('user_guide',{category:'records'})} type="button">{bn?'পেমেন্ট রেকর্ড ও সংশোধন':'Payment records & corrections'}</button>
-    {!signedIn && <button onClick={()=>navigate('user_guide',{category:'security'})} type="button">{bn?'নিরাপত্তা ও সহায়তা':'Security & support'}</button>}
-    <button onClick={()=>navigate('incident')} type="button">{bn?'রিপোর্ট':'Report'}</button>
-    <a href="https://nbr.gov.bd/" target="_blank" rel="noopener noreferrer">{bn?'এনবিআর প্রকাশনা':'NBR publications'}<ArrowUpRight size={14} aria-hidden="true"/></a>
+    {PUBLIC_FOOTER_LINKS.filter(item => !(signedIn && item.hideWhenSignedInOnSupporting)).map(item =>
+      item.externalHref ? (
+        <a key={item.action} href={item.externalHref} target="_blank" rel="noopener noreferrer">
+          {bn ? item.labelBn : item.labelEn}
+          <ArrowUpRight size={14} aria-hidden="true"/>
+        </a>
+      ) : (
+        <button key={item.action} onClick={() => navigate(item.route!, item.guideCategory ? {category: item.guideCategory} : undefined)} type="button">
+          {bn ? item.labelBn : item.labelEn}
+        </button>
+      )
+    )}
   </>;
   if(isPublic) return <footer className="public-footer no-print" aria-label={bn?'সহজকর ফুটার':'Sohojkor footer'}>
     <div className="public-footer__inner">

@@ -1,0 +1,163 @@
+{
+  "capturedAt": "2026-12-10T17:15:37.542Z",
+  "consoleErrors": [],
+  "before": {
+    "desktopEn": {
+      "docHeight": 1260,
+      "heroHeight": 372.5,
+      "headingTop": 508,
+      "payTop": 565.5,
+      "payHeight": 386.3,
+      "payBottom": 951.8,
+      "copyToChipsGap": 61.8,
+      "v2Font": "\"Plus Jakarta Sans\", \"Hind Siliguri\", system-ui, sans-serif",
+      "guideBtnFontSize": "13px",
+      "histRowFontSize": "12.5px"
+    },
+    "tablet768": {
+      "outerWidth": 430,
+      "outerLeft": 169,
+      "docHeight": 2018
+    }
+  },
+  "after": {
+    "desktopEn": {
+      "docHeight": 1078,
+      "overflow": 0,
+      "heroHeight": 326,
+      "headingTop": 431,
+      "payTop": 473,
+      "payHeight": 349.5,
+      "payBottom": 822.5,
+      "copyToChipsGap": 12,
+      "footerHeight": 117,
+      "v2Font": "Poppins, \"Noto Sans Bengali\", ui-sans-serif, system-ui, sans-serif",
+      "guideBtnFontSize": "14px",
+      "histRowFontSize": "14px",
+      "payDescFontSize": "14px"
+    },
+    "desktopBn": {
+      "docHeight": 950,
+      "overflow": 0,
+      "footerHeight": 69,
+      "v2Font": "\"Noto Sans Bengali\", Poppins, sans-serif"
+    },
+    "sweep13Viewports": [
+      {
+        "width": 320,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 2359,
+        "overflow": 0
+      },
+      {
+        "width": 375,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 2120,
+        "overflow": 0
+      },
+      {
+        "width": 390,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 2121,
+        "overflow": 0
+      },
+      {
+        "width": 430,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 2059,
+        "overflow": 0
+      },
+      {
+        "width": 431,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 2059,
+        "overflow": 0
+      },
+      {
+        "width": 768,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1513,
+        "overflow": 0
+      },
+      {
+        "width": 900,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1474,
+        "overflow": 0
+      },
+      {
+        "width": 959,
+        "viewportAttr": "mobile",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1474,
+        "overflow": 0
+      },
+      {
+        "width": 960,
+        "viewportAttr": "desktop",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1222,
+        "overflow": 0
+      },
+      {
+        "width": 1024,
+        "viewportAttr": "desktop",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1202,
+        "overflow": 0
+      },
+      {
+        "width": 1280,
+        "viewportAttr": "desktop",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1086,
+        "overflow": 0
+      },
+      {
+        "width": 1440,
+        "viewportAttr": "desktop",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1086,
+        "overflow": 0
+      },
+      {
+        "width": 1920,
+        "viewportAttr": "desktop",
+        "contentWidth": 188,
+        "contentLeft": 8,
+        "docHeight": 1086,
+        "overflow": 0
+      }
+    ],
+    "user1Shared": {
+      "metrics": 1,
+      "followups": 1,
+      "journey": 1,
+      "overflow": 0
+    },
+    "travelLookupCardCount": 1,
+    "tablet768": {
+      "docHeight": 1513,
+      "overflow": 0
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { getHostedAuthorizations, performHostedAuthorization, userIdForHostedTin
 import { useDemoSqlProfileAndServiceRecords, type DemoServiceCode } from '../../services/demoSqlProfiles';
 import { activeAuthorizedTaxpayers, accountPaymentSuggestions } from '../../services/signedInPaymentContext';
 import type {PaymentSuggestion,PaymentSuggestionMode} from '../../services/signedInPaymentContext';
+import { TaxpayerIdentityDetailCard } from '../ui/TaxpayerIdentityCard';
 
 const title: Record<DemoServiceCode, { en: string; bn: string }> = {
   TAX_WITH_RETURN: { en: 'Tax with Return', bn: 'রিটার্নসহ কর' },
@@ -22,27 +23,33 @@ export function SignedInTaxpayerCard({ profile, language, id = 'guest-tin' }: {
   profile: PaymentAccountProfile | null; language: Language; id?: string;
 }) {
   const tr = (en: string, bn: string) => language === 'bn' ? bn : en;
-  return <section id={id} tabIndex={-1} aria-label={tr('Account taxpayer details', 'অ্যাকাউন্টের করদাতার তথ্য')}
-    className="account-taxpayer-summary col-span-full">
-    <div className="account-taxpayer-summary__heading mb-3">
+  return <TaxpayerIdentityDetailCard
+    variant="signed-in"
+    as="section"
+    id={id}
+    tabIndex={-1}
+    ariaLabel={tr('Account taxpayer details', 'অ্যাকাউন্টের করদাতার তথ্য')}
+    className="account-taxpayer-summary col-span-full"
+    heading={<div className="account-taxpayer-summary__heading mb-3">
       <h3 className="text-sm font-semibold text-taxpay-text">{tr('Taxpayer details', 'করদাতার তথ্য')}</h3>
-    </div>
-    {!profile ? <p role="status" className="text-sm text-slate-600">{tr('Your linked taxpayer profile is unavailable. Check your account before continuing.', 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি। এগোনোর আগে অ্যাকাউন্ট দেখুন।')}</p> :
-    <dl className="account-taxpayer-summary__fields grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
-      {([
-        [tr('Taxpayer name', 'করদাতার নাম'), language === 'bn' ? profile.nameBn : profile.nameEn],
-        [tr('Taxpayer TIN', 'করদাতার টিআইএন'), profile.tin],
-        [tr('Receipt mobile', 'রসিদের মোবাইল'), profile.receiptMobile],
-        [tr('Taxes Zone', 'কর অঞ্চল'), profile.taxZone],
-        [tr('Taxes Circle', 'কর সার্কেল'), profile.taxCircle],
-      ] as const).map(([label, value]) =>
-        <div key={label} className="min-w-0">
-          <dt className="text-xs font-medium text-slate-500">{label}</dt>
-          <dd className="mt-1 break-words text-sm font-semibold text-slate-800">{value || '—'}</dd>
-        </div>
-      )}
-    </dl>}
-  </section>;
+    </div>}
+    listClassName="account-taxpayer-summary__fields grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2"
+    fields={profile ? ([
+      ['name', tr('Taxpayer name', 'করদাতার নাম'), language === 'bn' ? profile.nameBn : profile.nameEn],
+      ['tin', tr('Taxpayer TIN', 'করদাতার টিআইএন'), profile.tin],
+      ['mobile', tr('Receipt mobile', 'রসিদের মোবাইল'), profile.receiptMobile],
+      ['zone', tr('Taxes Zone', 'কর অঞ্চল'), profile.taxZone],
+      ['circle', tr('Taxes Circle', 'কর সার্কেল'), profile.taxCircle],
+    ] as const).map(([key, label, value]) => ({
+      key,
+      label,
+      value: value || '—',
+      rowClassName: 'min-w-0',
+      dtClassName: 'text-xs font-medium text-slate-500',
+      ddClassName: 'mt-1 break-words text-sm font-semibold text-slate-800',
+    })) : undefined}
+    emptyMessage={<p role="status" className="text-sm text-slate-600">{tr('Your linked taxpayer profile is unavailable. Check your account before continuing.', 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি। এগোনোর আগে অ্যাকাউন্ট দেখুন।')}</p>}
+  />;
 }
 
 /** Hosted demonstration consent only. This component does not grant payment authorization. */

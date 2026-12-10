@@ -22,6 +22,7 @@ import {AuthenticatedDashboardPosition} from './AuthenticatedDashboardPosition';
 import {CorrectionInquiries} from './CorrectionInquiries';
 import { DashboardPaymentDrafts } from './DashboardPaymentDrafts';
 import {PreviewDashboardBento} from './PreviewDashboardBento';
+import {DashboardEmptyState} from './DashboardSharedComposition';
 import type { PaymentFormDraft } from '../../services/accountPaymentFormDrafts';
 import {getIllustrativeDashboardYear,illustrativeDashboardYears,formatIllustrativeTaka} from '../../data/dashboardIllustrativeExample';
 
@@ -83,11 +84,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
     {en:'Payment records',bn:'পেমেন্ট রেকর্ড',value:exampleRecords.length?fmt(exampleRecords.length):'—',note:'Records in the selected year',noteBn:'নির্বাচিত করবর্ষের রেকর্ড'}
   ];
   const button='min-h-11 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:border-blue-400 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700';
-  const empty=(heading:string,detail:string)=><div className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-7 text-center">
-    <Activity size={24} aria-hidden="true" className="mb-3 text-slate-400"/>
-    <h3 className="text-sm font-semibold text-slate-700">{heading}</h3>
-    <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">{detail}</p>
-  </div>;
+  const empty=(heading:string,detail:string)=><DashboardEmptyState icon="activity" title={heading} detail={detail}/>;
   const csv=()=>{
     const esc=(x:string|number)=>'"'+String(x).replace(/"/g,'""')+'"';
     const headings=bn?['রেফারেন্স','কর পরিশোধের ধরন','করবর্ষ','পরিমাণ ৳','ট্রেজারি অবস্থা']:['Reference','Category','Assessment year','Amount ৳','Treasury status'];

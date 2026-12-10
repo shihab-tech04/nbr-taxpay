@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "revision": "Rev17",
-  "generatedAt": "2026-12-10T07:48:30.772Z",
+  "generatedAt": "2026-12-10T14:59:05.447Z",
   "nodeVersion": "v22.23.5",
   "pinnedCiNodeVersion": "24.21.0",
   "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
-  "finalTreeSha256": "dc756242c0072e222c39110edb7a361c20d7aa329b1244c2cb52b4816d28cf29",
-  "fileCount": 1182,
+  "finalTreeSha256": "b3fe10569c22d6be57e6a843de4f12fcded871602aeba23670a21566caeb7730",
+  "fileCount": 1188,
   "frozenFilesChecked": 377,
   "g04Passed": true,
   "narrowPresentationAllowlist": [
@@ -173,5 +173,19 @@
       "rev17FinalSha256": "a206a795fc5b5776c3c7bcbb249645b8e560337ef6371eae88d208d786ecb6c7",
       "byteIdenticalToBaseline": true
     }
+  ],
+  "concurrentEngineeringSnapshotPreserved": [
+    "src/contracts/recordedAllocationJurisdiction.ts",
+    "src/contracts/singleRecipientPaymentIdentity.ts",
+    "supabase/migrations/20261210054000_taxpay_allocation_jurisdiction_contract.sql",
+    "src/services/confirmedPaymentCertificate.ts",
+    "src/services/disconnectedDemoStory.ts",
+    "src/services/disconnectedRecipientNotices.ts",
+    "src/services/giftTaxPaymentGateway.ts",
+    "src/services/giftTaxSimulationPersistence.ts",
+    "src/services/otherTaxCombinedPayment.ts",
+    "src/services/simulatedPaymentStory.ts",
+    "src/services/taxpayerRegistrationProfile.ts",
+    "src/types/tax.ts"
   ]
 }
