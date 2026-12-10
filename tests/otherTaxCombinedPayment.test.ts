@@ -57,6 +57,29 @@ test('multi-taxpayer combined payment uses ONE idempotency key and ONE challan',
  assert.equal((result.payload.details.allocations as unknown[]).length,2);
  assert.equal(result.payload.details.batchItemCount,undefined,'no split-payment record');
 });
+test('payment-time jurisdiction belongs to the selected fictional recipient, not the payer',()=>{
+ const r=mk(),raw=r.payload.details.allocations as Array<Record<string,unknown>>;
+ assert.equal(r.payload.details.jurisdictionContractVersion,1);
+ assert.equal(raw[0].jurisdictionSource,'DEMO_FIXTURE');
+ assert.equal(raw[0].taxRange,'Range-13');
+ assert.equal(raw[0].taxZone,'Taxes Zone 13');
+ assert.equal(raw[1].jurisdictionSource,'UNAVAILABLE');
+ assert.equal(raw[1].taxCircle,undefined);
+ for(const [i,x] of raw.entries()){
+   const view=r.receipt.allocationItems![i];
+   for(const key of ['jurisdictionSource','taxZone','taxRange','taxCircle'] as const)
+     assert.equal(x[key],view[key]);
+ }
+ const changed=structuredClone(r);
+ (changed.payload.details.allocations as Array<Record<string,unknown>>)[0].taxCircle='Wrong circle';
+ assert.throws(()=>saveCombinedOtherTaxRequest(changed,'READY',store()),/INVALID_COMBINED_RECOVERY/);
+ const confirmed=makeConfirmedReceipt({id,service:'OTHER_TAX_PAYMENT',amountMinor:5000,
+   status:'SIMULATED_SUCCESS',createdAt:'2026-11-08T12:00:00Z',details:r.payload.details});
+ assert.equal(confirmed.allocationItems![0].taxRange,'Range-13');
+ assert.equal(confirmed.allocationItems![1].taxCircle,undefined);
+ assert.throws(()=>makeConfirmedReceipt({id,service:'OTHER_TAX_PAYMENT',amountMinor:5000,
+   status:'SIMULATED_SUCCESS',createdAt:'2026-11-08T12:00:00Z',details:changed.payload.details}),/allocations could not be reconciled/);
+});
 test('self liability rejects cross-taxpayer allocations but accepts several heads and years for self',()=>{
   const self:StoryPaymentInput={...input,details:{...input.details,payerMode:'SELF',taxpayerTin:allocations[0].taxpayerTin}};
   assert.throws(()=>prepareCombinedOtherTaxPayment(self,receipt,allocations),
@@ -124,6 +147,7 @@ test('confirmed v3 receipts preserve durable allocation IDs and reject malformed
 test('confirmed v2 and unversioned combined receipts remain recoverable without fabricated IDs',()=>{
  for(const version of [2,undefined]){
   const details=structuredClone(mk().payload.details);
+  delete details.jurisdictionContractVersion;
   if(version===undefined)delete details.allocationContractVersion;
   else details.allocationContractVersion=version;
   for(const allocation of details.allocations as Array<Record<string,unknown>>)delete allocation.allocationId;
@@ -240,6 +264,7 @@ test('pending combined retries reject altered beneficiary-head identities and re
 
 test('v2 pending combined requests remain byte-identical after the v3 upgrade',()=>{
  const v2=structuredClone(mk());
+ delete v2.payload.details.jurisdictionContractVersion;
  v2.payload.details.allocationContractVersion=2;
  for(const a of v2.payload.details.allocations as Array<Record<string,unknown>>) delete a.allocationId;
  for(const item of [...v2.receipt.allocationItems!, ...(v2.payload.details.receiptSnapshot as ChallanReceipt).allocationItems!]) delete item.allocationId;
@@ -254,6 +279,7 @@ test('v2 pending combined requests remain byte-identical after the v3 upgrade',(
 test('previous-version pending combined requests remain recoverable without changing their idempotency payload',()=>{
  const legacy=structuredClone(mk());
  delete legacy.payload.details.allocationContractVersion;
+ delete legacy.payload.details.jurisdictionContractVersion;
  for(const item of [...legacy.receipt.allocationItems!, ...(legacy.payload.details.receiptSnapshot as ChallanReceipt).allocationItems!]) delete item.allocationId;
  for(const allocation of legacy.payload.details.allocations as Array<Record<string,unknown>>){
   delete allocation.allocationId;
