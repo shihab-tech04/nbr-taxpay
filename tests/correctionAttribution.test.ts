@@ -292,6 +292,7 @@ test('per-allocation circle provenance suppresses parent circle fallback when si
 test('parent-only payment (0 allocations) exposes parent TIN, circle, AY, and single-item head code', () => {
   const receipt = baseReceipt({
     taxpayerTin: '333222111000',
+    payerTin: '333222111000',
     taxpayerName: 'Historical Entity',
     taxCircle: 'Circle 12',
     assessmentYear: '2023-2024',
@@ -721,6 +722,7 @@ test('A2: single-allocation documented shared parent circle/AY applies only when
   // receipt.taxpayerTin === allocation.taxpayerTin and parent holds the single allocation's circle
   const matchingSingle = baseReceipt({
     taxpayerTin: '444555666777',
+    payerTin: '444555666777',
     taxCircle: 'Circle 22',
     assessmentYear: '2025-2026',
     allocationItems: [
@@ -830,3 +832,20 @@ test('A2: filterOwnedLocalCorrections enforces owner isolation for non-User1 acc
   );
 });
 
+
+test('jurisdiction provenance: unavailable, representative and mismatched-payer snapshots cannot inherit parent Circle', () => {
+  const receipt=baseReceipt({
+    taxpayerTin:'444555666777',payerTin:'444555666777',taxCircle:'Circle 22',
+    allocationItems:[{allocationId:'x',taxpayerTin:'444555666777',taxpayerName:'Recipient',
+      paymentServiceEn:'Head Alpha',paymentServiceBn:'Head Alpha',assessmentYear:'2025-2026',amountMinor:200000}],
+  });
+  const circle=(selectedReceipt:ChallanReceipt)=>resolveCorrectionSourceAttribution({
+    selectedReceipt,selectedHistorical:undefined,contextualAllocationId:'x',allocationIndexInput:'',
+  }).currentCircle;
+  assert.equal(circle(receipt),'Circle 22');
+  assert.equal(circle({...receipt,payerTin:'999999999999'}),'');
+  assert.equal(circle({...receipt,isRepresentativePayment:true}),'');
+  assert.equal(circle({...receipt,taxpayerTin:''}),'');
+  assert.equal(circle({...receipt,allocationItems:[{...receipt.allocationItems![0],jurisdictionSource:'UNAVAILABLE'}]}),'');
+  assert.equal(circle({...receipt,isRepresentativePayment:true,allocationItems:[{...receipt.allocationItems![0],taxCircle:'Circle 14'}]}),'Circle 14');
+});
