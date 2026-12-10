@@ -111,6 +111,45 @@ BEGIN
 END;
 $align$;
 
+
+-- Existing canonical synthetic-payment trigger: require equal raw/print snapshots
+-- for the new opt-in contract, without changing historical request fingerprints.
+DO $guard$
+DECLARE oid0 regprocedure:='demo_payment.validate_demo_authorized_payment()'::regprocedure;
+ olddef text; newdef text; beforemeta jsonb; aftermeta jsonb;
+ anchor text:=$old$v_allocation_view := v_snapshot->'allocationItems'->v_i;$old$;
+ replacement text:=$new$v_allocation_view := v_snapshot->'allocationItems'->v_i;
+      IF new.data->'details' ? 'jurisdictionContractVersion' THEN
+       IF new.data->'details'->'jurisdictionContractVersion' IS DISTINCT FROM '1'::jsonb
+        OR coalesce(v_allocation->>'jurisdictionSource','') NOT IN ('DEMO_FIXTURE','UNAVAILABLE')
+        OR v_allocation->'jurisdictionSource' IS DISTINCT FROM v_allocation_view->'jurisdictionSource'
+        OR v_allocation->'taxZone' IS DISTINCT FROM v_allocation_view->'taxZone'
+        OR v_allocation->'taxRange' IS DISTINCT FROM v_allocation_view->'taxRange'
+        OR v_allocation->'taxCircle' IS DISTINCT FROM v_allocation_view->'taxCircle'
+        OR (v_allocation->>'jurisdictionSource'='UNAVAILABLE' AND v_allocation ?| array['taxZone','taxRange','taxCircle'])
+        OR (v_allocation->>'jurisdictionSource'='DEMO_FIXTURE' AND EXISTS(
+           SELECT 1 FROM unnest(array['taxZone','taxRange','taxCircle']) k
+           WHERE jsonb_typeof(v_allocation->k) IS DISTINCT FROM 'string'
+              OR coalesce(v_allocation->>k,'') IN ('','—')
+              OR btrim(v_allocation->>k)<>v_allocation->>k
+              OR length(v_allocation->>k)>256
+        )) THEN RAISE EXCEPTION 'INVALID_ALLOCATION_JURISDICTION'; END IF;
+      END IF;$new$;
+BEGIN
+ SELECT jsonb_build_object('owner',proowner,'acl',proacl::text,'security',prosecdef,'volatility',provolatile,'config',proconfig)
+ INTO beforemeta FROM pg_proc WHERE oid=oid0;
+ olddef:=pg_get_functiondef(oid0);
+ IF length(olddef)-length(replace(olddef,anchor,''))<>length(anchor)
+ THEN RAISE EXCEPTION 'JURISDICTION_PAYMENT_GUARD_BASELINE_MISMATCH'; END IF;
+ newdef:=replace(olddef,anchor,replacement);
+ EXECUTE newdef;
+ SELECT jsonb_build_object('owner',proowner,'acl',proacl::text,'security',prosecdef,'volatility',provolatile,'config',proconfig)
+ INTO aftermeta FROM pg_proc WHERE oid=oid0;
+ IF beforemeta IS DISTINCT FROM aftermeta OR pg_get_functiondef(oid0) IS DISTINCT FROM newdef
+ THEN RAISE EXCEPTION 'JURISDICTION_PAYMENT_GUARD_METADATA_DRIFT'; END IF;
+END;
+$guard$;
+
 -- Pure assertions run transactionally on clean install and upgrade, with no writes to payment data.
 DO $verify$
 DECLARE d jsonb:='{"taxpayerTin":"111111111111","taxCircle":"Parent","allocations":[{"allocationId":"a","taxpayerTin":"111111111111","taxCircle":"A","taxZone":"Z1","taxRange":"R1"},{"allocationId":"b","taxpayerTin":"222222222222","taxCircle":"B","taxZone":"Z2","taxRange":"R2"}],"receiptSnapshot":{"taxCircle":"Parent","allocationItems":[{"allocationId":"a","taxpayerTin":"111111111111"},{"allocationId":"b","taxpayerTin":"222222222222"}]}}';
