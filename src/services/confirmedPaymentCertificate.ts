@@ -78,6 +78,25 @@ function legacySyntheticTin(beneficiary:string):string|undefined {
  return sampleTinForUserNumber(Number(match[1]))??undefined;
 }
 
+/** Preserve recorded legacy fields only after allocation identity reconciliation.
+ * No lookup of today's profile and no inheritance from the parent payer. */
+function legacyAllocationJurisdiction(raw:Record<string,unknown>, snapshot:unknown):Partial<ReceiptAllocationItem>{
+ const result:Partial<ReceiptAllocationItem>={};
+ const view=snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot)
+  ?snapshot as Record<string,unknown>:undefined;
+ const matched=view&&typeof raw.allocationId==='string'&&raw.allocationId.length>0&&
+  raw.allocationId===view.allocationId&&raw.taxpayerTin===view.taxpayerTin;
+ const value=(x:unknown)=>typeof x==='string'&&x.trim()&&x.trim()!=='—'&&!x.includes(',')?x.trim():'';
+ if(raw.jurisdictionSource==='UNAVAILABLE'||(matched&&view?.jurisdictionSource==='UNAVAILABLE'))return {jurisdictionSource:'UNAVAILABLE'};
+ for(const key of ['taxZone','taxRange','taxCircle'] as const){
+  const a=value(raw[key]),b=matched?value(view?.[key]):'';
+  if(a&&b&&a!==b)return {jurisdictionSource:'UNAVAILABLE'};
+  const recorded=a||b;
+  if(recorded)result[key]=recorded;
+ }
+ return result;
+}
+
 function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
  const d=tx.details??{};
  const contractVersion=d.allocationContractVersion;
@@ -98,6 +117,10 @@ function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
    return false;
  })))return undefined;
  const synthetic=lines.some(line=>typeof line.beneficiary==='string');
+ const snapshot=d.receiptSnapshot as {allocationItems?:unknown[]}|undefined;
+ const views=Array.isArray(snapshot?.allocationItems)&&snapshot.allocationItems.length===explicit.length?snapshot.allocationItems:[];
+ const jurisdiction=(raw:Record<string,unknown>,index:number)=>d.jurisdictionContractVersion===1
+   ?recordedAllocationJurisdiction(raw)??{}:legacyAllocationJurisdiction(raw,version3?views[index]:undefined);
  let items:ReceiptAllocationItem[]=[];
  if(synthetic && explicit.length){
   // Combined SQL payment: accounting lines and display allocations must match
@@ -128,7 +151,7 @@ function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
     const head=receiptLines[index];
     const name=stringValue(allocation.taxpayerName).trim();
     const serviceEn=stringValue(head.headNameEn).trim()||CATEGORY_LABELS[tx.service]?.en||tx.service;
-    return {...(d.jurisdictionContractVersion===1?recordedAllocationJurisdiction(allocation):{}),...(version3?{allocationId:stringValue(allocation.allocationId)}:{}),
+    return {...jurisdiction(allocation,index),...(version3?{allocationId:stringValue(allocation.allocationId)}:{}),
       taxpayerName:name||'TIN '+stringValue(allocation.taxpayerTin),
       taxpayerTin:stringValue(allocation.taxpayerTin),
       paymentServiceEn:serviceEn,
@@ -167,14 +190,14 @@ function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
         !validMinorAmount(item.amountMinor)||
         Math.round(numberValue(line.totalAmount)*100)!==item.amountMinor;
     }))))return undefined;
-  items=explicit.map(item=>{
+  items=explicit.map((item,index)=>{
    const head=lines.find(line=>line.headId===item.headId);
    const name=stringValue(item.taxpayerName);
    const serviceEn=stringValue(head?.headNameEn).trim()||CATEGORY_LABELS[tx.service]?.en||tx.service;
    const serviceBn=stringValue(head?.headNameBn).trim()||
      (contractVersion===5 && head?.headId===125 ? V11_PAYMENT_OPTIONS.find(item=>item.id===125)?.nameBn : undefined)||
      MASTER_PAYMENT_HEADS.find(item=>item.id===head?.headId&&item.nameEn===serviceEn)?.nameBn||serviceEn;
-   return {...(d.jurisdictionContractVersion===1?recordedAllocationJurisdiction(item):{}),...(version3?{allocationId:stringValue(item.allocationId)}:{}),
+   return {...jurisdiction(item,index),...(version3?{allocationId:stringValue(item.allocationId)}:{}),
     taxpayerName:name||'TIN '+stringValue(item.taxpayerTin),
     taxpayerTin:stringValue(item.taxpayerTin),paymentServiceEn:serviceEn,paymentServiceBn:serviceBn,
     assessmentYear:stringValue(item.assessmentYear),amountMinor:item.amountMinor as number,
@@ -453,10 +476,15 @@ export async function getConfirmedReceipt(transactionId:string):Promise<ChallanR
       headNameEn,headNameBn,totalAmount:amount};
     const receiptLine={headId:allocation.headId,headNameEn,headNameBn,economicCode,
       taxAmount:amount,penaltyAmount:0,surchargeAmount:0,interestAmount:0,totalAmount:amount};
-    const savedAllocation={allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
+    const jurisdiction={
+       ...(nonblankReceiptValue(allocation.zone)?{taxZone:allocation.zone!}:{}),
+       ...(nonblankReceiptValue(allocation.range)?{taxRange:allocation.range!}:{}),
+       ...(nonblankReceiptValue(allocation.circle)?{taxCircle:allocation.circle!}:{}),
+     };
+     const savedAllocation={...jurisdiction,allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
       assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,
       headId:allocation.headId,economicCode};
-    const snapshotAllocationItem={allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
+    const snapshotAllocationItem={...jurisdiction,allocationId:allocation.id,taxpayerTin:tin,taxpayerName:name,
       paymentServiceEn:headNameEn,paymentServiceBn:headNameBn,
       assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,economicCode};
     return {allocation,line,receiptLine,savedAllocation,snapshotAllocationItem,tin,name};
