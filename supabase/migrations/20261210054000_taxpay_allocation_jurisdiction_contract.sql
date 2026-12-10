@@ -140,6 +140,10 @@ DECLARE oid0 regprocedure:='demo_payment.validate_demo_authorized_payment()'::re
  olddef text; newdef text; beforemeta jsonb; aftermeta jsonb;
  anchor text:=$old$v_allocation_view := v_snapshot->'allocationItems'->v_i;$old$;
  replacement text:=$new$v_allocation_view := v_snapshot->'allocationItems'->v_i;
+      IF NOT (new.data->'details' ? 'jurisdictionContractVersion')
+       AND (v_allocation ?| array['jurisdictionSource','taxZone','taxRange','taxCircle']
+         OR v_allocation_view ?| array['jurisdictionSource','taxZone','taxRange','taxCircle'])
+      THEN RAISE EXCEPTION 'INVALID_ALLOCATION_JURISDICTION'; END IF;
       IF new.data->'details' ? 'jurisdictionContractVersion' THEN
        IF new.data->'details'->'jurisdictionContractVersion' IS DISTINCT FROM '1'::jsonb
         OR jsonb_strip_nulls(jsonb_build_object('jurisdictionSource',v_allocation->'jurisdictionSource','taxZone',v_allocation->'taxZone','taxRange',v_allocation->'taxRange','taxCircle',v_allocation->'taxCircle')) IS DISTINCT FROM taxpay_guest_private.expected_demo_allocation_jurisdiction(v_allocation->>'taxpayerTin')
@@ -178,52 +182,8 @@ $guard$;
 DO $recipient$
 DECLARE oid0 regprocedure:='taxpay_guest_private.recipient_certificate_projection(text,jsonb)'::regprocedure;
  olddef text; newdef text; beforemeta jsonb; aftermeta jsonb;
- anchor text:=$old on clean install and upgrade, with no writes to payment data.
-DO $verify$
-DECLARE d jsonb:='{"taxpayerTin":"111111111111","taxCircle":"Parent","allocations":[{"allocationId":"a","taxpayerTin":"111111111111","taxCircle":"A","taxZone":"Z1","taxRange":"R1"},{"allocationId":"b","taxpayerTin":"222222222222","taxCircle":"B","taxZone":"Z2","taxRange":"R2"}],"receiptSnapshot":{"taxCircle":"Parent","allocationItems":[{"allocationId":"a","taxpayerTin":"111111111111"},{"allocationId":"b","taxpayerTin":"222222222222"}]}}';
-BEGIN
- IF taxpay_guest_private.recorded_allocation_jurisdiction(d,0,'taxCircle')<>'A'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxCircle')<>'B'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxRange')<>'R2'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxZone')<>'Z2'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d#-'{allocations,1,taxCircle}',1,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction(jsonb_set(d,'{receiptSnapshot,allocationItems,1,allocationId}','"a"'),1,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction(jsonb_set(d,'{receiptSnapshot,allocationItems,1,taxCircle}','"Conflict"'),1,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,2,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction('{"payerTin":"111111111111","taxCircle":"P","allocations":[{"allocationId":"a","taxpayerTin":"222222222222"}]}',0,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction('{"taxpayerTin":"111111111111","taxCircle":"P","allocations":[{"allocationId":"a","taxpayerTin":"111111111111"}]}',0,'taxCircle')<>'P'
- OR taxpay_guest_private.recorded_allocation_jurisdiction('{"taxpayerTin":"111111111111","taxCircle":"P","allocations":[{"allocationId":"a","taxpayerTin":"111111111111","jurisdictionSource":"UNAVAILABLE"}]}',0,'taxCircle')<>''
- OR has_function_privilege('anon','taxpay_guest_private.recorded_allocation_jurisdiction(jsonb,integer,text)','EXECUTE')
- OR has_function_privilege('authenticated','taxpay_guest_private.recorded_allocation_jurisdiction(jsonb,integer,text)','EXECUTE')
- OR has_function_privilege('service_role','taxpay_guest_private.recorded_allocation_jurisdiction(jsonb,integer,text)','EXECUTE')
- THEN RAISE EXCEPTION 'ALLOCATION_JURISDICTION_CONTRACT_FAILED'; END IF;
-END;
-$verify$;
-COMMIT;
-economicCode',v_code));$old$;
- replacement text:=$new on clean install and upgrade, with no writes to payment data.
-DO $verify$
-DECLARE d jsonb:='{"taxpayerTin":"111111111111","taxCircle":"Parent","allocations":[{"allocationId":"a","taxpayerTin":"111111111111","taxCircle":"A","taxZone":"Z1","taxRange":"R1"},{"allocationId":"b","taxpayerTin":"222222222222","taxCircle":"B","taxZone":"Z2","taxRange":"R2"}],"receiptSnapshot":{"taxCircle":"Parent","allocationItems":[{"allocationId":"a","taxpayerTin":"111111111111"},{"allocationId":"b","taxpayerTin":"222222222222"}]}}';
-BEGIN
- IF taxpay_guest_private.recorded_allocation_jurisdiction(d,0,'taxCircle')<>'A'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxCircle')<>'B'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxRange')<>'R2'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxZone')<>'Z2'
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d#-'{allocations,1,taxCircle}',1,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction(jsonb_set(d,'{receiptSnapshot,allocationItems,1,allocationId}','"a"'),1,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction(jsonb_set(d,'{receiptSnapshot,allocationItems,1,taxCircle}','"Conflict"'),1,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction(d,2,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction('{"payerTin":"111111111111","taxCircle":"P","allocations":[{"allocationId":"a","taxpayerTin":"222222222222"}]}',0,'taxCircle')<>''
- OR taxpay_guest_private.recorded_allocation_jurisdiction('{"taxpayerTin":"111111111111","taxCircle":"P","allocations":[{"allocationId":"a","taxpayerTin":"111111111111"}]}',0,'taxCircle')<>'P'
- OR taxpay_guest_private.recorded_allocation_jurisdiction('{"taxpayerTin":"111111111111","taxCircle":"P","allocations":[{"allocationId":"a","taxpayerTin":"111111111111","jurisdictionSource":"UNAVAILABLE"}]}',0,'taxCircle')<>''
- OR has_function_privilege('anon','taxpay_guest_private.recorded_allocation_jurisdiction(jsonb,integer,text)','EXECUTE')
- OR has_function_privilege('authenticated','taxpay_guest_private.recorded_allocation_jurisdiction(jsonb,integer,text)','EXECUTE')
- OR has_function_privilege('service_role','taxpay_guest_private.recorded_allocation_jurisdiction(jsonb,integer,text)','EXECUTE')
- THEN RAISE EXCEPTION 'ALLOCATION_JURISDICTION_CONTRACT_FAILED'; END IF;
-END;
-$verify$;
-COMMIT;
-economicCode',v_code)
+ anchor text:=$old$'economicCode',v_code));$old$;
+ replacement text:=$new$'economicCode',v_code)
        || CASE WHEN d->>'jurisdictionContractVersion'='1' THEN
           jsonb_strip_nulls(jsonb_build_object('jurisdictionSource',a->'jurisdictionSource',
            'taxZone',nullif(taxpay_guest_private.recorded_allocation_jurisdiction(d,n,'taxZone'),''),
