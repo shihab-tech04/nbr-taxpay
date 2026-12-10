@@ -225,3 +225,19 @@ test('Travel Tax Pay Again certificate uses the new parent and reference while p
   assert.deepEqual(replacementCertificate.lines,originalCertificate.lines);
   assert.deepEqual(originalSnapshot,originalBefore,'Pay Again never mutates the earlier receipt source');
 });
+
+test('preserves exact recorded recipient jurisdiction, never sibling or conflicting receipt values',()=>{
+ const details=validDetails();
+ const raw=details.allocations as Record<string,unknown>[];
+ const printed=(details.receiptSnapshot as {allocationItems:Record<string,unknown>[]}).allocationItems;
+ Object.assign(raw[0],{taxZone:'Zone 1',taxRange:'Range 1',taxCircle:'Circle 1'});
+ Object.assign(printed[1],{taxZone:'Zone 2',taxRange:'Range 2',taxCircle:'Circle 2'});
+ const receipt=confirm(details);
+ assert.deepEqual(receipt.allocationItems?.map(x=>[x.taxZone,x.taxRange,x.taxCircle]),
+   [['Zone 1','Range 1','Circle 1'],['Zone 2','Range 2','Circle 2']]);
+ printed[0].taxCircle='Wrong circle';
+ const conflict=confirm(details);
+ assert.equal(conflict.allocationItems?.[0].taxCircle,undefined);
+ assert.equal(conflict.allocationItems?.[0].jurisdictionSource,'UNAVAILABLE');
+ assert.equal(conflict.allocationItems?.[1].taxCircle,'Circle 2');
+});
