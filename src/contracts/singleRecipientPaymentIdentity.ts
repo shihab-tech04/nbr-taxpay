@@ -31,6 +31,7 @@ export function parseSingleRecipientSnapshot(v:unknown):SingleRecipientSnapshot|
   if(!object(v)||v.version!==1||!validTin(v.taxpayerTin)||!validName(v.taxpayerName)||
      Object.keys(v).some(k=>!(keys as readonly string[]).includes(k)))return null;
   const jurisdiction=recordedAllocationJurisdiction(v);
+  if(jurisdiction&&[jurisdiction.taxZone,jurisdiction.taxRange,jurisdiction.taxCircle].some(x=>x?.includes(',')))return null;
   return jurisdiction?{version:1,taxpayerTin:v.taxpayerTin,taxpayerName:v.taxpayerName,...jurisdiction}:null;
 }
 export function singleRecipientFields(s:SingleRecipientSnapshot) {
@@ -53,10 +54,13 @@ export function hasSingleRecipientSnapshot(d:Record<string,unknown>):boolean{
 export function readSingleRecipientSnapshot(d:Record<string,unknown>):SingleRecipientSnapshot|null{
   if(!object(d.receiptSnapshot)||has(d,'allocations')||has(d,'jurisdictionContractVersion')||
      d.combinedPayment===true||has(d.receiptSnapshot,'allocationItems')||
-     d.receiptSnapshot.paymentCategory==='TRAVEL_TAX')return null;
+     typeof d.receiptSnapshot.paymentCategory!=='string'||!d.receiptSnapshot.paymentCategory||
+     d.receiptSnapshot.paymentCategory==='TRAVEL_TAX'||!Array.isArray(d.lines)||!d.lines.length||
+     !Array.isArray(d.receiptSnapshot.items)||!d.receiptSnapshot.items.length)return null;
   const a=parseSingleRecipientSnapshot(d.recipientIdentitySnapshot);
   const b=parseSingleRecipientSnapshot(d.receiptSnapshot.recipientIdentitySnapshot);
-  return a&&b&&equal(a,b)&&matchingFields(d,a)&&matchingFields(d.receiptSnapshot,a)?a:null;
+  return a&&b&&equal(a,b)&&matchingFields(d,a)&&matchingFields(d.receiptSnapshot,a)&&
+    d.lines.every(line=>object(line)&&(!has(line,'taxpayerTin')||line.taxpayerTin===a.taxpayerTin))?a:null;
 }
 export function singleRecipientReadbackMatches(expected:Record<string,unknown>,actual:Record<string,unknown>):boolean{
   if(!hasSingleRecipientSnapshot(expected))return !hasSingleRecipientSnapshot(actual);
