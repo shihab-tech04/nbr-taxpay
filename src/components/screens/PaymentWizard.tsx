@@ -194,7 +194,11 @@ export const PaymentWizard: React.FC = () => {
         note: note || undefined
       };
 
-      const recordedRecipientFields=singleRecipientFields(makeSingleRecipientSnapshot(taxpayerProfile.tin,taxpayerProfile.nameEn));
+      // Legacy non-TIN demonstration records are not real taxpayer identities.
+      // Preserve their existing route; opt in only with a valid recorded TIN.
+      const recordedRecipientFields=/^\d{12,13}$/.test(taxpayerProfile.tin)
+        ?singleRecipientFields(makeSingleRecipientSnapshot(taxpayerProfile.tin,taxpayerProfile.nameEn)):{};
+
       const newReceipt: ChallanReceipt = {
         id: `rcpt-wiz-${Date.now()}`,
         challanNo: `SIM-${paymentNonce}`,
@@ -204,6 +208,8 @@ export const PaymentWizard: React.FC = () => {
         payerName: taxpayerProfile.nameEn,
         payerTin: taxpayerProfile.tin,
         isRepresentativePayment: false,
+        taxZone: taxpayerProfile.taxZone,
+        taxCircle: taxpayerProfile.taxCircle,
         ...recordedRecipientFields,
         isWithholding: category === 'SOURCE_TAX_DEPOSIT',
         paymentRemarks: note || undefined,
@@ -224,8 +230,9 @@ export const PaymentWizard: React.FC = () => {
           const ack=await persistSimulatedPayment({
             idempotencyKey:paymentNonce,sessionId:getStorySessionId(),
             service:category,amountMinor:Math.round(totalAmount*100),
-            details:{payerName:taxpayerProfile.nameEn,payerTin:taxpayerProfile.tin,payerMode:'SELF',
-              assessmentYear,...recordedRecipientFields,
+            details:{payerName:taxpayerProfile.nameEn,taxpayerTin:taxpayerProfile.tin,
+              assessmentYear,taxZone:taxpayerProfile.taxZone,taxCircle:taxpayerProfile.taxCircle,
+              ...recordedRecipientFields,...('recipientIdentitySnapshot' in recordedRecipientFields?{payerTin:taxpayerProfile.tin,payerMode:'SELF'}:{}),
               paymentMethod,paymentChannel:'NOW',receiptReference:newReceipt.challanNo,
               lines:[lineItem],note,
               ...(newReceipt.paymentRemarks ? { paymentRemarks: newReceipt.paymentRemarks, challanRemarks: newReceipt.paymentRemarks } : {}),
