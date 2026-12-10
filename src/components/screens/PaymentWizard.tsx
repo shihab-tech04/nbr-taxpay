@@ -26,6 +26,7 @@ import { PaymentFormSection, PaymentLiveSummary } from '../ui/PaymentFormLayout'
 import { PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal } from '../ui/UnifiedPaymentStages';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {getStorySessionId,persistSimulatedPayment} from '../../services/simulatedPaymentStory';
+import {makeSingleRecipientSnapshot,singleRecipientFields} from '../../contracts/singleRecipientPaymentIdentity';
 
 const COPY = {
   en: {
@@ -193,6 +194,7 @@ export const PaymentWizard: React.FC = () => {
         note: note || undefined
       };
 
+      const recordedRecipientFields=singleRecipientFields(makeSingleRecipientSnapshot(taxpayerProfile.tin,taxpayerProfile.nameEn));
       const newReceipt: ChallanReceipt = {
         id: `rcpt-wiz-${Date.now()}`,
         challanNo: `SIM-${paymentNonce}`,
@@ -204,6 +206,7 @@ export const PaymentWizard: React.FC = () => {
         isRepresentativePayment: false,
         taxZone: taxpayerProfile.taxZone,
         taxCircle: taxpayerProfile.taxCircle,
+        ...recordedRecipientFields,
         isWithholding: category === 'SOURCE_TAX_DEPOSIT',
         paymentRemarks: note || undefined,
         items: [lineItem],
@@ -224,7 +227,7 @@ export const PaymentWizard: React.FC = () => {
             idempotencyKey:paymentNonce,sessionId:getStorySessionId(),
             service:category,amountMinor:Math.round(totalAmount*100),
             details:{payerName:taxpayerProfile.nameEn,taxpayerTin:taxpayerProfile.tin,
-              assessmentYear,taxZone:taxpayerProfile.taxZone,taxCircle:taxpayerProfile.taxCircle,
+              assessmentYear,...recordedRecipientFields,
               paymentMethod,paymentChannel:'NOW',receiptReference:newReceipt.challanNo,
               lines:[lineItem],note,
               ...(newReceipt.paymentRemarks ? { paymentRemarks: newReceipt.paymentRemarks, challanRemarks: newReceipt.paymentRemarks } : {}),
