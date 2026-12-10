@@ -3,6 +3,8 @@ import type { StoryPaymentInput } from './simulatedPaymentStory';
 import { MASTER_PAYMENT_HEADS, BLOCKED_HEAD_IDS } from '../data/paymentHeads';
 import { V11_SOURCE_HEADS, isV11HeadReviewBlocked } from '../data/v11SourceHeads';
 import { V11_PAYMENT_OPTIONS } from '../data/v11PaymentOptions';
+import { demoTaxpayerFixtureForTin } from '../data/demoTaxpayerCatalogue';
+import { recordedAllocationJurisdiction, recordedJurisdictionReadbackMatches } from '../contracts/recordedAllocationJurisdiction';
 
 /** One immutable SQL payment and one receipt, with independently auditable allocations. */
 export type CombinedOtherTaxLine = {
@@ -86,7 +88,12 @@ export function prepareCombinedOtherTaxPayment(
     (tins.length !== 1 || tins[0] !== original.details.taxpayerTin))
     throw new Error('SELF_PAYMENT_SINGLE_TAXPAYER_REQUIRED');
   const years = [...new Set(lines.map(item => item.assessmentYear))];
-  const allocationItems: ReceiptAllocationItem[] = lines.map(item => ({
+  const jurisdictions = lines.map(item => {
+    const fixture = demoTaxpayerFixtureForTin(item.taxpayerTin);
+    return recordedAllocationJurisdiction(fixture ? { ...fixture.jurisdiction, jurisdictionSource: 'DEMO_FIXTURE' } : {jurisdictionSource:'UNAVAILABLE'})!;
+  });
+  const allocationItems: ReceiptAllocationItem[] = lines.map((item,index) => ({
+    ...jurisdictions[index],
     allocationId: item.sourceId,
     taxpayerName: item.taxpayerName.trim() || 'TIN ' + item.taxpayerTin,
     taxpayerTin: item.taxpayerTin,
@@ -112,12 +119,14 @@ export function prepareCombinedOtherTaxPayment(
       combinedPayment: true,
       allocationCount: lines.length,
       allocationContractVersion: options.unifiedV5 === true ? 5 : 3,
+      jurisdictionContractVersion: 1,
       taxpayerCount: tins.length,
       taxpayerTin: tins.length === 1 ? tins[0] : '',
       taxpayerName: tins.length === 1 ? lines[0].taxpayerName : tins.length + ' taxpayers',
       assessmentYear: years.join(', '),
       lines: normalizedLineItems,
-      allocations: lines.map(item => ({
+      allocations: lines.map((item,index) => ({
+        ...jurisdictions[index],
         allocationId: item.sourceId,
         taxpayerTin: item.taxpayerTin, taxpayerName: item.taxpayerName,
         headId: item.line.headId, assessmentYear: item.assessmentYear,
@@ -229,7 +238,8 @@ function validateCombinedRequest(request: StoredCombinedRequest['request']): voi
     details.allocationCount!==allocations.length||
     JSON.stringify(lines)!==JSON.stringify(receipt.items)||
     JSON.stringify(snapshot.items)!==JSON.stringify(receipt.items)||
-    JSON.stringify(snapshot.allocationItems)!==JSON.stringify(receipt.allocationItems))
+    JSON.stringify(snapshot.allocationItems)!==JSON.stringify(receipt.allocationItems)||
+    !recordedJurisdictionReadbackMatches(details,details))
     throw Error('INVALID_COMBINED_RECOVERY');
   let sum=0;
   const unique=new Set<string>();
