@@ -1,5 +1,7 @@
 import type { ChallanReceipt } from '../types/tax';
 import { MAX_COMBINED_ALLOCATIONS } from './otherTaxCombinedPayment';
+import { recordedJurisdictionReadbackMatches } from '../contracts/recordedAllocationJurisdiction';
+import { singleRecipientReadbackMatches } from '../contracts/singleRecipientPaymentIdentity';
 import {activePreviewSession} from './previewAccountSession';
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {currentDisconnectedDemoActor,disconnectedDemoModeEnabled,disconnectedReceiptMobileDigest,disconnectedRepository,persistDisconnectedStoryPayment} from './disconnectedDemoStory';
@@ -54,6 +56,8 @@ export function sourceReadbackMatches(stored: StoredStoryPayment, paymentId: str
   if (expectedRemarks === undefined || actualRemarks !== expectedRemarks) return false;
 
   const sourceDetails = row.details as Record<string, unknown>;
+  if(!recordedJurisdictionReadbackMatches(scoped.details,sourceDetails)||
+    !singleRecipientReadbackMatches(scoped.details,sourceDetails))return false;
   const receiptSnapshot = sourceDetails.receiptSnapshot;
   if (receiptSnapshot === undefined || receiptSnapshot === null) return expectedRemarks === '';
   const snapshotRemarks = storedChallanRemarks(receiptSnapshot);

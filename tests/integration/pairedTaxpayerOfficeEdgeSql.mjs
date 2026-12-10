@@ -624,6 +624,55 @@ try{
   console.log('PASS Gift Tax: distinct facilitator payer/donor attribution, separate SQL mirror, account-scoped readback, replay and unauthorized donor rejection');
 
 
+
+  // New versioned facilitator Gift intent: retain the recorded donor's own
+  // jurisdiction in source, receipt, Office mirror and exact retry.
+  // Do not alter the historical fixtures above.
+  const newGift=structuredClone(facilitatedGift);
+  newGift.idempotencyKey=randomUUID();
+  const newRef='SIM-GIFT-'+newGift.idempotencyKey;
+  const newDetails=newGift.details;
+  const newSnapshot={version:1,taxpayerTin:newDetails.taxpayerTin,taxpayerName:newDetails.taxpayerName,
+    jurisdictionSource:'DEMO_FIXTURE',taxZone:'Taxes Zone 3',taxRange:'Range-3',taxCircle:'circle-3'};
+  const newFields={recipientIdentitySnapshot:newSnapshot,taxZone:newSnapshot.taxZone,
+    taxRange:newSnapshot.taxRange,taxCircle:newSnapshot.taxCircle};
+  Object.assign(newDetails,{receiptReference:newRef,...newFields});
+  Object.assign(newDetails.receiptSnapshot,{id:newRef,challanNo:newRef,gatewayTransactionId:newRef,...structuredClone(newFields)});
+  const newSubmit=await request('TAXPAY_SQL','/payments','POST',newGift,headers);
+  assert.equal(newSubmit.status,200,'Versioned Gift Tax must mirror without losing donor jurisdiction');
+  assert.equal(newSubmit.data.mirrored,true);
+  const newId=newSubmit.data.id;
+  assert.ok(newId);
+  const newSql="SELECT data FROM demo_payment.story_payments WHERE id="+sqlText(newId)+"::uuid;";
+  assert.deepEqual(psql(sourceDb,newSql),newGift);
+  assert.deepEqual(psql(officeDb,newSql),newGift);
+  const newRead=await request('TAXPAY_SQL','/payments/'+newId+'?sessionId='+profile.paymentSessionId,'GET',undefined,headers);
+  assert.equal(newRead.status,200);
+  assert.deepEqual(newRead.data.data.data,newGift);
+  const newOffice=await request('OFFICE_SQL','/payments?page=1&perPage=100','GET',undefined,{authorization:'Bearer '+officeToken});
+  assert.equal(newOffice.status,200);
+  const newOfficeItem=newOffice.data.data.items.find(item=>item.id===newId);
+  assert.ok(newOfficeItem);
+  assert.deepEqual(newOfficeItem.details.recipientIdentitySnapshot,newSnapshot);
+  assert.equal(newOfficeItem.details.receiptSnapshot.taxRange,'Range-3');
+  const newReplay=await request('TAXPAY_SQL','/payments','POST',newGift,headers);
+  assert.equal(newReplay.status,200);assert.equal(newReplay.data.id,newId);assert.equal(newReplay.data.replayed,true);
+  for(const db of [sourceDb,officeDb])assert.equal(Number(psql(db,"SELECT count(*) FROM demo_payment.story_payments WHERE id="+sqlText(newId)+"::uuid;")),1);
+  // Both raw and receipt may agree yet still forge the facilitator's Circle.
+  // Keep all other identity, financial and reference facts valid.
+  const forged=structuredClone(newGift);forged.idempotencyKey=randomUUID();
+  const forgedRef='SIM-GIFT-'+forged.idempotencyKey;
+  forged.details.receiptReference=forgedRef;
+  Object.assign(forged.details.receiptSnapshot,{id:forgedRef,challanNo:forgedRef,gatewayTransactionId:forgedRef});
+  for(const row of [forged.details,forged.details.receiptSnapshot]){
+    row.taxCircle='circle-1';row.recipientIdentitySnapshot.taxCircle='circle-1';
+  }
+  const rejectedSnapshot=await request('TAXPAY_SQL','/payments','POST',forged,headers);
+  assert.equal(rejectedSnapshot.status,400,'A forged donor jurisdiction must not be persisted');
+  assert.equal(Number(psql(sourceDb,"SELECT count(*) FROM demo_payment.story_payments WHERE idempotency_key="+sqlText(forged.idempotencyKey)+"::uuid;")),0);
+  assert.equal(Number(psql(officeDb,"SELECT count(*) FROM demo_payment.story_payments WHERE data->>'idempotencyKey'="+sqlText(forged.idempotencyKey)+";")),0);
+  console.log('PASS versioned Gift Tax: donor snapshot, exact Office readback and retry, forged jurisdiction rejection');
+
   // Both walk-in roles and both methods use the existing anonymous RPC.
   // No profile capability, payerId, account claim or real settlement.
   for(const role of ['donor','facilitator'])for(const method of ['BKASH','BANK_BRANCH']){

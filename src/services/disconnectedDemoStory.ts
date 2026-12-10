@@ -1,3 +1,4 @@
+import {hasSingleRecipientSnapshot,readSingleRecipientSnapshot} from '../contracts/singleRecipientPaymentIdentity';
 import {DEMO_USERS,type DemoUserId} from '../data/demoUsers';
 import {sampleTinForUserNumber} from '../data/sampleTinSuggestions';
 import {activePreviewSession,PREVIEW_USER_KEY} from './previewAccountSession';
@@ -104,6 +105,8 @@ function localAllocations(input:StoryPaymentInput):DemoLocalAllocation[]{
   if(!rows.length)throw Error('Demo allocation details are unavailable');
   const details=input.details;
   const snapshot=isRecord(details.receiptSnapshot)?details.receiptSnapshot:{};
+  const single=hasSingleRecipientSnapshot(details)?readSingleRecipientSnapshot(details):null;
+  if(hasSingleRecipientSnapshot(details)&&!single)throw Error('Invalid disconnected recipient snapshot');
   const years=new Set<string>();
   const allocations=rows.map(({allocation,line,index})=>{
     const tin=nonblank(allocation.taxpayerTin)??nonblank(line.taxpayerTin)??nonblank(details.taxpayerTin)??
@@ -128,10 +131,26 @@ function localAllocations(input:StoryPaymentInput):DemoLocalAllocation[]{
     const headId=safeNumber(allocation.headId)??safeNumber(line.headId);
     const economicCode=nonblank(line.economicCode)??nonblank(allocation.economicCode);
     const rawJurisdiction=snapshotAllocationsAt(snapshot,index);
-    const jurisdiction=isRecord(rawJurisdiction)?rawJurisdiction:{};
-    const zone=nonblank(line.taxZone)??nonblank(allocation.taxZone)??nonblank(jurisdiction.taxZone)??nonblank(details.taxZone);
-    const circle=nonblank(line.taxCircle)??nonblank(allocation.taxCircle)??nonblank(jurisdiction.taxCircle)??nonblank(details.taxCircle);
-    const range=nonblank(line.taxRange)??nonblank(allocation.taxRange)??nonblank(jurisdiction.taxRange)??nonblank(details.taxRange);
+    const jurisdiction=isRecord(rawJurisdiction)&&
+      typeof allocation.allocationId==='string'&&allocation.allocationId===rawJurisdiction.allocationId&&
+      tin!==null&&tin===rawJurisdiction.taxpayerTin?rawJurisdiction:{};
+    const parentTin=nonblank(details.taxpayerTin)??nonblank(snapshot.taxpayerTin);
+    const payerTin=nonblank(details.payerTin)??nonblank(snapshot.payerTin);
+    const allowParent=rows.length===1&&tin!==null&&tin===parentTin&&
+      (!payerTin||payerTin===tin)&&details.payerMode!=='OTHER'&&snapshot.isRepresentativePayment!==true;
+    const resolve=(key:'taxZone'|'taxRange'|'taxCircle')=>{
+      if(single)return single.taxpayerTin===tin?single[key]??null:null;
+      if(allocation.jurisdictionSource==='UNAVAILABLE'||jurisdiction.jurisdictionSource==='UNAVAILABLE')return null;
+      const direct=[allocation[key],line.taxpayerTin===tin?line[key]:null,jurisdiction[key]]
+        .map(nonblank).filter((x):x is string=>Boolean(x&&x!=='—'&&!x.includes(',')));
+      if(new Set(direct).size>1)return null;
+      if(direct.length)return direct[0];
+      if(!allowParent)return null;
+      const parent=[details[key],snapshot[key]].map(nonblank)
+        .filter((x):x is string=>Boolean(x&&x!=='—'&&!x.includes(',')));
+      return new Set(parent).size===1?parent[0]:null;
+    };
+    const zone=resolve('taxZone'),circle=resolve('taxCircle'),range=resolve('taxRange');
     return {id:sourceId,recipient:beneficiary,headId,economicCode,assessmentYear:year,amountMinor,zone,circle,range,
       taxpayerTin:fixture?.tin??null,
       taxpayerName:fixture?.nameEn??null,
@@ -256,6 +275,7 @@ async function safeDemoDetails(input:StoryPaymentInput,actor:DemoActor,allocatio
     ...(single?{taxpayerName:recipient?.nameEn??'',taxpayerTin:single.taxpayerTin??recipient?.tin??''}:{}),
     ...(remarks||input.service==='GIFT_TAX'?{paymentRemarks:remarks}:{}),isRepresentativePayment:source.payerMode==='OTHER',
     taxZone:single?.zone??'—',taxCircle:single?.circle??'—',
+    ...(single?.range?{taxRange:single.range}:{}),
     isWithholding:input.service==='SOURCE_TAX_DEPOSIT',items:receiptLines,
     totalAmount:input.amountMinor/100,paymentMethod,gatewayTransactionId:safeGateway,
     treasuryStatus:'INITIATED',taxCreditStatus:'NOT_APPLICABLE',
@@ -267,6 +287,9 @@ async function safeDemoDetails(input:StoryPaymentInput,actor:DemoActor,allocatio
     return {taxpayerTin:allocation.taxpayerTin??profile?.tin??'',
       taxpayerName:profile?.nameEn??'',headId:allocation.headId??0,
       assessmentYear:allocation.assessmentYear,amountMinor:allocation.amountMinor,
+      ...(allocation.zone?{taxZone:allocation.zone}:{}),
+      ...(allocation.range?{taxRange:allocation.range}:{}),
+      ...(allocation.circle?{taxCircle:allocation.circle}:{}),
       ...(allocation.economicCode?{economicCode:allocation.economicCode}:{})};
   });
   const result:Record<string,unknown>={localServiceCode:input.service,receiptReference:reference,
@@ -278,6 +301,7 @@ async function safeDemoDetails(input:StoryPaymentInput,actor:DemoActor,allocatio
     result.taxpayerName=recipient?.nameEn??'';
     result.taxpayerTin=single.taxpayerTin??recipient?.tin??'';
     result.taxZone=single.zone??'—';result.taxCircle=single.circle??'—';
+    if(single.range)result.taxRange=single.range;
   }
   if(safeAllocations)result.allocations=safeAllocations;
   if(gift){result.giftDetails=gift;result.taxpayerName=gift.donor.name;result.taxpayerTin=gift.donor.tin;}

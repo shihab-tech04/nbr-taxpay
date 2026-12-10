@@ -12,6 +12,8 @@ import type {ChallanReceipt} from '../types/tax';
 
 export interface GiftTaxPaymentInput {
   donor: {tin: string; name: string};
+  /** Set when a NEW simulation intent is created. Omitted by legacy recovery. */
+  recipientIdentitySnapshot?: import('../contracts/singleRecipientPaymentIdentity').SingleRecipientSnapshot;
   /** Display-only source for the selected fictional donor's preview jurisdiction.
    * Omitted by older recovery records; never authorizes a payment or changes SQL. */
   donorJurisdiction?: {zone:string|null;circle:string|null;range:string|null;source:'DEMO_FIXTURE'|'REGISTRATION'|'UNAVAILABLE'};

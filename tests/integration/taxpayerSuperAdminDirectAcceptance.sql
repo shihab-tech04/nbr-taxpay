@@ -69,9 +69,9 @@ INSERT INTO demo_payment.story_payments(
       'payerName','Taxpayer Account 30','receiptReference','SYN-REF-003',
       'allocations',jsonb_build_array(
         jsonb_build_object('allocationId','ws3-parent-owner-line',
-          'taxpayerTin','909000000030','assessmentYear','2025-2026','amountMinor',50),
+          'taxpayerTin','909000000030','assessmentYear','2025-2026','amountMinor',50,'taxCircle','Circle A','taxZone','Zone A','taxRange','Range A'),
         jsonb_build_object('allocationId','ws3-verified-other-recipient',
-          'taxpayerTin','444444444444','amountMinor',50)),
+          'taxpayerTin','444444444444','amountMinor',50,'taxCircle','Circle B','taxZone','Zone B','taxRange','Range B')),
       'receiptSnapshot',jsonb_build_object(
         'challanNo','SYN-REF-003','payerTin','909000000030','taxCircle','Circle A',
         'allocationItems',jsonb_build_array(jsonb_build_object('allocationId','ws3-parent-owner-line','economicCode','HEAD-A'),jsonb_build_object('allocationId','ws3-verified-other-recipient','economicCode','HEAD-B')),
@@ -94,6 +94,22 @@ VALUES('90000000-0000-4000-8000-000000000082','90000000-0000-4000-8000-000000000
   'allocations',jsonb_build_array(jsonb_build_object('allocationId','typed-owner-line','taxpayerTin','909000000030','amountMinor',100,'assessmentYear','2025-2026')),
   'receiptSnapshot',jsonb_build_object('challanNo','SYN-TYPED-082','taxCircle','Circle A',
    'allocationItems',jsonb_build_array(jsonb_build_object('allocationId','typed-owner-line','economicCode','HEAD-A','amountMinor',100))))),'SIMULATED_SUCCESS');
+
+
+-- Multi-recipient regression: a parent circle must never identify the other recipient.
+DO $allocation_jurisdiction$
+DECLARE d jsonb;
+BEGIN
+ SELECT data->'details' INTO d FROM demo_payment.story_payments
+ WHERE id='80000000-0000-4000-8000-000000000041';
+ IF taxpay_guest_private.recorded_allocation_jurisdiction(d,0,'taxCircle')<>'Circle A'
+ OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxCircle')<>'Circle B'
+ OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxZone')<>'Zone B'
+ OR taxpay_guest_private.recorded_allocation_jurisdiction(d,1,'taxRange')<>'Range B'
+ OR taxpay_guest_private.recorded_allocation_jurisdiction(d#-'{allocations,1,taxCircle}',1,'taxCircle')<>''
+ THEN RAISE EXCEPTION 'Recipient jurisdiction snapshot regression'; END IF;
+END;
+$allocation_jurisdiction$;
 
 CREATE TEMP TABLE correction_financial_guard(
   relation_name text PRIMARY KEY,row_count bigint NOT NULL,content_digest text NOT NULL

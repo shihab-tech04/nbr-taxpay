@@ -1,3 +1,4 @@
+import {parseRegistrationProfileSnapshot} from '../src/services/taxpayerRegistrationProfile';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -96,4 +97,16 @@ test('only the exact existing SQL missing-binding exception becomes a safe unlin
    {code:'PGRST301',message:'Unauthorized'},
    {code:'P0001',message:'No approved synthetic profile binding for another actor'},
  ])assert.equal(isUnboundRegistrationRpcError(error),false);
+});
+
+test('preview and authenticated registration responses require the same exact sourced fields',()=>{
+ const snapshot={accountId,tin:profile.tin,profile,revision:1,updatedAt:profile.sourceUpdatedAt};
+ assert.deepEqual(parseRegistrationProfileSnapshot(snapshot,accountId),snapshot);
+ for(const invalid of [
+  {...snapshot,accountId:'user2'},
+  {...snapshot,tin:'555555555555'},
+  {...snapshot,profile:{...profile,taxesRange:22}},
+  {...snapshot,profile:Object.fromEntries(Object.entries(profile).filter(([key])=>key!=='taxesRange'))},
+  {...snapshot,profile:{...profile,source:'UNVERIFIED'}},
+ ])assert.throws(()=>parseRegistrationProfileSnapshot(invalid,accountId),/mismatch/);
 });

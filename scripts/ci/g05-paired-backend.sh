@@ -121,8 +121,8 @@ export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
 node tests/integration/pairedRecipientReportEdgeSql.mjs
 # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
 DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
-DIRECT_OFFICE_SHA="81b42504128dc520f0f5fbb9cc1772141738d7ff"
-git clone --depth 1 --branch fix/correction-super-admin-office-contract-20261126 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
+DIRECT_OFFICE_SHA="786e12b58850bbd7f7c70916655f03b4d0a2076a"
+git clone --depth 1 --branch fix/payment-allocation-jurisdiction-contract-20261210 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
 git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
 git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
 test "$(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)" = "$DIRECT_OFFICE_SHA"
@@ -140,7 +140,7 @@ done
 echo "PASS: exact consolidated Office clean install, ${#integrated_migrations[@]} migrations"
 psql -X -v ON_ERROR_STOP=1 "$CLEAN_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/tests/integration/officeStoryPaymentProvenance.sql"
 # Prove the historical paired DB has identical shared migration source.
-# The exact two candidate additions are tested on its existing synthetic
+# The exact ordered candidate additions are tested on its existing synthetic
 # payment/correction history. Any other migration delta fails closed.
 for m in "$OFFICE_DIR"/supabase/migrations/*.sql; do
   cmp "$m" "$DIRECT_OFFICE_DIR/supabase/migrations/${m##*/}"
@@ -154,7 +154,7 @@ for m in "${integrated_migrations[@]}"; do
     additions+=("${m##*/}")
   fi
 done
-test "${additions[*]}" = '20261120122000_office_story1_payment_provenance.sql 20261204130000_office_direct_super_admin_correction.sql'
+test "${additions[*]}" = '20261120122000_office_story1_payment_provenance.sql 20261204130000_office_direct_super_admin_correction.sql 20261209030001_office_typed_correction_form_contract.sql 20261210054000_office_allocation_jurisdiction_contract.sql'
 for m in "${additions[@]}"; do
   psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$DIRECT_OFFICE_DIR/supabase/migrations/$m"
 done
@@ -166,15 +166,21 @@ for lane in clean upgraded; do
   psql -X -v ON_ERROR_STOP=1 -At "$url" > "$RUNNER_TEMP/ws03-office-$lane.catalog" <<'SQL'
 SELECT jsonb_build_array(p.oid::regprocedure::text,pg_get_userbyid(p.proowner),p.proacl::text,p.prosecdef,p.provolatile,p.proconfig,pg_get_functiondef(p.oid))::text
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
-WHERE n.nspname='public' AND p.proname IN ('demo_story1_mirror','demo_story1_office_payment_page','payment_v1_original_report_action','payment_v1_correction_officer_action','payment_v1_office_initiate_correction','payment_v1_internal_ack_typed_office_correction','payment_v1_internal_ack_direct_correction','payment_v1_correction_queue_page')
+WHERE n.nspname IN ('public','payment_sync') AND p.proname IN ('demo_story1_mirror','demo_story1_office_payment_page','payment_v1_original_report_action','payment_v1_correction_officer_action','payment_v1_office_initiate_correction','payment_v1_internal_ack_typed_office_correction','payment_v1_internal_ack_direct_correction','payment_v1_correction_queue_page','recorded_allocation_jurisdiction','recorded_single_recipient_identity')
 ORDER BY p.oid::regprocedure::text;
 SQL
-  for name in demo_story1_mirror demo_story1_office_payment_page payment_v1_original_report_action payment_v1_correction_officer_action payment_v1_office_initiate_correction payment_v1_internal_ack_typed_office_correction payment_v1_internal_ack_direct_correction payment_v1_correction_queue_page; do
+  for name in demo_story1_mirror demo_story1_office_payment_page payment_v1_original_report_action payment_v1_correction_officer_action payment_v1_office_initiate_correction payment_v1_internal_ack_typed_office_correction payment_v1_internal_ack_direct_correction payment_v1_correction_queue_page recorded_allocation_jurisdiction recorded_single_recipient_identity; do
     grep -F "$name(" "$RUNNER_TEMP/ws03-office-$lane.catalog" >/dev/null
   done
 done
 cmp "$RUNNER_TEMP/ws03-office-clean.catalog" "$RUNNER_TEMP/ws03-office-upgraded.catalog"
 echo "PASS: consolidated Office clean/upgrade runtime contract parity"
+# The newly pinned Office and Taxpayer migrations must agree on original
+# recipient jurisdiction. Check the exact stored source/Office fixture without
+# altering any transaction. This is an additional parity assertion, not a
+# replacement for the signed correction/approval/replay suite below.
+node tests/integration/pairedRecordedJurisdictionSql.mjs
+
 echo "Exact integrated pair: Taxpayer $(git rev-parse HEAD) Office $(git -C "$DIRECT_OFFICE_DIR" rev-parse HEAD)"
 WS3_V7_OFFICE_SOURCE="$DIRECT_OFFICE_DIR" WS04_DIRECT_CORRECTIONS=1 WS03_COMBINED_RELEASE=1 node tests/integration/pairedRecipientReportEdgeSql.mjs
 echo "PASS: exact integrated Office migration inventory and both-source reports plus direct correction on final contract"

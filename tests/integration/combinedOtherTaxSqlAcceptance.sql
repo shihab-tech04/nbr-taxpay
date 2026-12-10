@@ -235,6 +235,54 @@ BEGIN
   IF NOT blocked THEN RAISE EXCEPTION 'CHALLAN_REMARKS_NON_TEXT_ACCEPTED'; END IF;
 
   RAISE NOTICE 'PASS: one combined TaxPay SQL row, one Office outbox, one notice, two allocations, exactly-one retry, untruncated BN/EN remarks and denied cross-account mutations';
+
+  -- Jurisdiction v1: preserve the exact recorded fixture and an unknown recipient.
+  mixed_key:=gen_random_uuid();
+  mixed_payload:=jsonb_set(payload,'{idempotencyKey}',to_jsonb(mixed_key::text));
+  mixed_payload:=jsonb_set(mixed_payload,'{details,receiptReference}',to_jsonb('SIM-'||mixed_key::text));
+  mixed_payload:=jsonb_set(mixed_payload,'{details,receiptSnapshot,challanNo}',to_jsonb('SIM-'||mixed_key::text));
+  mixed_payload:=jsonb_set(mixed_payload,'{details,jurisdictionContractVersion}','1'::jsonb);
+  mixed_payload:=jsonb_set(mixed_payload,'{details,allocations,0}',(mixed_payload#>'{details,allocations,0}')||
+    jsonb_build_object('allocationId','jurisdiction-v1-one','jurisdictionSource','DEMO_FIXTURE','taxZone','Taxes Zone 13','taxRange','Range-13','taxCircle','circle-13'));
+  mixed_payload:=jsonb_set(mixed_payload,'{details,allocations,1}',(mixed_payload#>'{details,allocations,1}')||
+    jsonb_build_object('allocationId','jurisdiction-v1-two','jurisdictionSource','UNAVAILABLE'));
+  mixed_payload:=jsonb_set(mixed_payload,'{details,receiptSnapshot,allocationItems,0}',(mixed_payload#>'{details,receiptSnapshot,allocationItems,0}')||
+    jsonb_build_object('allocationId','jurisdiction-v1-one','jurisdictionSource','DEMO_FIXTURE','taxZone','Taxes Zone 13','taxRange','Range-13','taxCircle','circle-13'));
+  mixed_payload:=jsonb_set(mixed_payload,'{details,receiptSnapshot,allocationItems,1}',(mixed_payload#>'{details,receiptSnapshot,allocationItems,1}')||
+    jsonb_build_object('allocationId','jurisdiction-v1-two','jurisdictionSource','UNAVAILABLE'));
+  result:=public.taxpay_demo_story1_submit(owner_hash,mixed_payload);
+  mixed_saved_id:=(result->>'id')::uuid;
+  IF result->>'status' IS DISTINCT FROM 'SIMULATED_SUCCESS'
+     OR (SELECT data FROM demo_payment.story_payments WHERE id=mixed_saved_id) IS DISTINCT FROM mixed_payload
+  THEN RAISE EXCEPTION 'JURISDICTION_PAYMENT_NOT_EXACT'; END IF;
+  replay:=public.taxpay_demo_story1_submit(owner_hash,mixed_payload);
+  IF replay->>'id' IS DISTINCT FROM mixed_saved_id::text OR replay->>'replayed' IS DISTINCT FROM 'true'
+     OR (SELECT count(*) FROM demo_payment.story_payments WHERE idempotency_key=mixed_key)<>1
+     OR (SELECT count(*) FROM demo_payment.mirror_outbox WHERE entity_type='PAYMENT' AND entity_id=mixed_saved_id)<>1
+     OR (SELECT count(*) FROM demo_payment.story_notifications WHERE payment_id=mixed_saved_id)<>1
+     OR (SELECT data FROM demo_payment.story_payments WHERE id=saved_id) IS DISTINCT FROM payload
+  THEN RAISE EXCEPTION 'JURISDICTION_PAYMENT_REPLAY_OR_LEGACY_MUTATION'; END IF;
+
+  -- Reject a forged Circle even when both raw and printed snapshots agree.
+  bad_key:=gen_random_uuid();
+  bad_payload:=jsonb_set(mixed_payload,'{idempotencyKey}',to_jsonb(bad_key::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,receiptReference}',to_jsonb('SIM-'||bad_key::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,receiptSnapshot,challanNo}',to_jsonb('SIM-'||bad_key::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,allocations,0,allocationId}',to_jsonb('jurisdiction-forged-one'::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,allocations,1,allocationId}',to_jsonb('jurisdiction-forged-two'::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,receiptSnapshot,allocationItems,0,allocationId}',to_jsonb('jurisdiction-forged-one'::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,receiptSnapshot,allocationItems,1,allocationId}',to_jsonb('jurisdiction-forged-two'::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,allocations,0,taxCircle}',to_jsonb('circle-1'::text));
+  bad_payload:=jsonb_set(bad_payload,'{details,receiptSnapshot,allocationItems,0,taxCircle}',to_jsonb('circle-1'::text));
+  blocked:=false;
+  BEGIN
+    PERFORM public.taxpay_demo_story1_submit(owner_hash,bad_payload);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%INVALID_ALLOCATION_JURISDICTION%' THEN blocked:=true; ELSE RAISE; END IF;
+  END;
+  IF NOT blocked OR EXISTS(SELECT 1 FROM demo_payment.story_payments WHERE idempotency_key=bad_key)
+  THEN RAISE EXCEPTION 'JURISDICTION_FORGED_CIRCLE_ACCEPTED'; END IF;
+  RAISE NOTICE 'PASS jurisdiction v1: exact allocation snapshots, unknown recipient, replay and forged Circle rejection';
 END
 $combined$;
 -- F-039 / US-014 T04 original Taxpayer SQL: exactly one existing saved

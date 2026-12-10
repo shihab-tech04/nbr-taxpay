@@ -46,7 +46,13 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
       expect(route.request().headers()['x-taxpay-guest-capability']).toBe('A'.repeat(43));
       expect((body as {profileId?:string}).profileId).toBe('user1');
       data={accountId:'user1',tin:'123456789012',revision:1,updatedAt:'2026-01-01T00:00:00Z',
-        profile:{source:'REVIEWED_CERTIFICATE',sourceUpdatedAt:'2026-01-01T00:00:00Z',tin:'123456789012',emailAddress:'facilitator@example.invalid'}};
+        profile:{source:'REVIEWED_CERTIFICATE',sourceUpdatedAt:'2026-01-01T00:00:00Z',
+           tin:'123456789012',taxpayerName:'Fixture taxpayer',taxpayerStatus:'Individual',
+           tinType:null,tinSubtype:null,registeredOn:null,userType:null,localTaxpayer:null,
+           previousTin:null,taxesCircle:null,taxesZone:null,taxesRange:null,district:null,
+           country:null,registeredAddress:null,currentAddress:null,mobileNumber:null,
+           emailAddress:'facilitator@example.invalid',certificateIssuedOn:null,certificateLastUpdatedOn:null,
+           issuingOfficer:null,taxOfficeAddress:null,taxOfficePhone:null,lastLoginAt:null}};
     }
     else { writes.push(String(body.action??'unknown')); data=[]; }
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});

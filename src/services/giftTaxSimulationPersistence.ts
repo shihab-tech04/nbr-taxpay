@@ -9,6 +9,7 @@ import type {SimulationUser} from '../contracts/paymentSimulationContract';
 import {openDisconnectedDemoRepository,type DemoActor,type DemoLifecycle,type DemoLocalIntent,type DemoLocalTransaction} from './disconnectedDemoRepository';
 import {estimateGiftTax} from './giftTaxEstimate';
 import {giftTaxAssessmentYear} from './giftTaxDate';
+import {parseSingleRecipientSnapshot,singleRecipientFields} from '../contracts/singleRecipientPaymentIdentity';
 
 /** Existing immutable Story 1 parent and Office outbox; no real funds or official credit. */
 export function giftTaxStoryInput(input:GiftTaxPaymentInput,method:GiftTaxSimulationMethod,
@@ -33,6 +34,10 @@ export function giftTaxStoryInput(input:GiftTaxPaymentInput,method:GiftTaxSimula
   zone:fixture.jurisdiction.taxZone,circle:fixture.jurisdiction.taxCircle,
   range:fixture.jurisdiction.taxRange,source:'DEMO_FIXTURE' as const,
  }:undefined);
+ const recorded=input.recipientIdentitySnapshot===undefined?null:parseSingleRecipientSnapshot(input.recipientIdentitySnapshot);
+ if(input.recipientIdentitySnapshot!==undefined&&(!recorded||recorded.taxpayerTin!==donor.tin||recorded.taxpayerName!==donor.name))
+  throw Error('INVALID_GIFT_RECIPIENT_IDENTITY');
+ const recordedFields=recorded?singleRecipientFields(recorded):{};
  const receiptSnapshot:ChallanReceipt={
   id:reference,challanNo:reference,tokenNumber:'SIMULATION',paymentCategory:'GIFT_TAX',assessmentYear,
   payerName:input.payer?.name??'',payerTin:ownTin??input.payer?.tin??'',
@@ -41,13 +46,14 @@ export function giftTaxStoryInput(input:GiftTaxPaymentInput,method:GiftTaxSimula
   taxZone:jurisdiction?.zone??'—',taxCircle:jurisdiction?.circle??'—',isWithholding:false,items:[line],totalAmount:minor/100,
   paymentMethod:method,gatewayTransactionId:reference,treasuryStatus:'INITIATED',taxCreditStatus:'NOT_APPLICABLE',
   createdAt:giftDate+'T00:00:00.000Z',isSimulatedDemo:true,
+  ...recordedFields,
  };
  return {idempotencyKey:input.idempotencyKey,sessionId,service:'GIFT_TAX',amountMinor:minor,details:{
   sampleOnly:true,payerMode,payerName:receiptSnapshot.payerName,payerTin:receiptSnapshot.payerTin,
   taxpayerName:donor.name,taxpayerTin:donor.tin,assessmentYear,receiptReference:reference,
   receiptMobile:receiptSnapshot.receiptMobile,receiptEmail:receiptSnapshot.receiptEmail,
   noticeReference:receiptSnapshot.noticeReference,challanRemarks:remarks,paymentMethod:method,
-  giftDetails,lines:[line],receiptSnapshot,
+  giftDetails,lines:[line],receiptSnapshot,...recordedFields,
  }};
 }
 export type PendingGiftTax={profileId:string|null;sessionId:string;input:GiftTaxPaymentInput;method:GiftTaxSimulationMethod;phase?:'bank'|'sync'|'complete'|'failed'};
@@ -71,7 +77,11 @@ export function giftTaxDisconnectedIntent(input:GiftTaxPaymentInput):DemoLocalIn
  if(!year||!Number.isSafeInteger(input.estimatedTaxMinor)||input.estimatedTaxMinor<=0)
   throw Error('INVALID_GIFT_TAX_DEMO_INTENT');
  const fixture=demoTaxpayerFixtureForTin(input.donor.tin);
- const jurisdiction=input.donorJurisdiction??(fixture?{
+ const recorded=input.recipientIdentitySnapshot===undefined?null:parseSingleRecipientSnapshot(input.recipientIdentitySnapshot);
+ if(input.recipientIdentitySnapshot!==undefined&&(!recorded||recorded.taxpayerTin!==input.donor.tin||recorded.taxpayerName!==input.donor.name))
+  throw Error('INVALID_GIFT_RECIPIENT_IDENTITY');
+ const jurisdiction=recorded?{zone:recorded.taxZone??null,circle:recorded.taxCircle??null,range:recorded.taxRange??null}:
+  input.donorJurisdiction??(fixture?{
   zone:fixture.jurisdiction.taxZone,circle:fixture.jurisdiction.taxCircle,range:fixture.jurisdiction.taxRange,
  }:null);
  return {idempotencyKey:input.idempotencyKey,reference:'SIM-GIFT-'+input.idempotencyKey,service:'GIFT_TAX',allocations:[{

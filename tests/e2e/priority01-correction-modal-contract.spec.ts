@@ -210,13 +210,11 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     expect(overflow).toBeLessThanOrEqual(2);
 
     // Selecting allocation 2 reveals Recipient Beta's masked TIN, AY 2024-2025, head code & caption;
-    // because confirmedPaymentCertificate strips per-allocation taxCircle on multi-allocation receipts,
-    // current circle must NOT fall back to parent payer's Circle 01 (Rev12 A2).
+    // Preserve the explicitly recorded Circle 88 for this allocation, never the parent Circle 01.
     await modal.locator('#correction-allocation').selectOption('1');
     await expect(modal.locator('#correction-tin')).toHaveValue('888*********');
     await expect(modal.locator('#correction-current-year')).toHaveValue('2024-2025');
-    await expect(modal.locator('#correction-current-circle')).toHaveValue('');
-    await expect(modal.locator('#correction-current-circle')).toHaveAttribute('placeholder', 'Not recorded');
+    await expect(modal.locator('#correction-current-circle')).toHaveValue('Circle 88');
     await expect(modal.locator('#correction-current-head')).toHaveValue('1-1141-0010-0102');
     await expect(modal.locator('#correction-current-head-name')).toContainText(HEAD2_EN);
     await expect(modal.locator('#correction-proposed-head')).toHaveValue('');
@@ -378,8 +376,8 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
       status: 'SIMULATED_SUCCESS',
       createdAt: '2026-12-01T08:00:00Z',
       details: {
-        payerName: 'Payer One',
-        payerTin: '999999999999',
+        payerName: 'Historical Entity',
+        payerTin: '333222111000',
         taxpayerName: 'Historical Entity',
         taxpayerTin: '333222111000',
         taxCircle: 'Circle 12',

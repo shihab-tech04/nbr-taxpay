@@ -65,6 +65,7 @@ import { isSupportedBeneficiaryTin } from '../../services/taxpayerTinValidation'
 import { normalizeRestoredWalkInPayerTin } from '../../services/walkInPayerTinDraft';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { resolvePaymentPartyIdentity } from '../../services/paymentPartyIdentity';
+import {makeSingleRecipientSnapshot,singleRecipientFields} from '../../contracts/singleRecipientPaymentIdentity';
 import { RETURN_HEAD_ID, RETURN_YEARS, returnOnlyIssue, assertReturnDraftExclusive } from '../../services/taxWithReturnContract';
 import { V11_SOURCE_HEADS, formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
@@ -1524,6 +1525,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
           ? confirmedWalkInPayer.tin : signedInProfile?.tin,
         combinedPayment: otherBatch,
       });
+      const recordedRecipient=otherBatch?null:makeSingleRecipientSnapshot(taxpayerTin,paymentParty.taxpayerName??'TIN '+taxpayerTin);
+      const recordedRecipientFields=recordedRecipient?singleRecipientFields(recordedRecipient):{};
       const newReceipt: ChallanReceipt = {
         id: `rcpt-${Date.now()}`,
         taxEventId: `SIM-EVENT-${attemptId}`,
@@ -1544,6 +1547,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
         representativeTin: undefined,
         taxZone,
         taxCircle,
+        ...recordedRecipientFields,
         isWithholding: isWithholdingMode || category === 'SOURCE_TAX_DEPOSIT',
         deducteeTin: undefined,
         deducteeName: undefined,
@@ -1577,6 +1581,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
             assessmentYear,
             ...(newReceipt.taxpayerName ? { taxpayerName: newReceipt.taxpayerName } : {}),
             taxZone, taxCircle,
+            ...recordedRecipientFields,
             receiptMobile: receiptPhone,
             receiptEmail: normaliseReceiptEmail(effectiveReceiptEmail),
             noticeReference: paymentNoticeReference,
