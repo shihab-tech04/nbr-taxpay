@@ -78,11 +78,14 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
   const [signingIn,setSigningIn]=useState(false);
   const [suggestionsOpen,setSuggestionsOpen]=useState(false);
   const [highlighted,setHighlighted]=useState(0);
-  const suggestions=DEMO_USER_IDS.filter(id=>{
+  // Gate preview account directory & recovery hints out of production DOM when
+  // Supabase is enabled (ID 79), while keeping local/preview QA flows intact.
+  const showPreviewAccountDirectory = !import.meta.env.PROD || import.meta.env.VITE_SUPABASE_DISABLED === 'true';
+  const suggestions=showPreviewAccountDirectory ? DEMO_USER_IDS.filter(id=>{
     const query=userId.trim().toLowerCase();
     return id.includes(query) || DEMO_USERS[id].nameEn.toLowerCase().includes(query) ||
       DEMO_USERS[id].nameBn.includes(query);
-  });
+  }) : [];
   const choosePreview=(id:DemoUserId)=>{
     // Credentials here identify fictional public QA profiles only; never auto-fill real Auth credentials.
     setUserId(id);
@@ -93,6 +96,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
     inputRef.current?.focus();
   };
   const onUserIdKeyDown=(event:React.KeyboardEvent<HTMLInputElement>)=>{
+    if(!showPreviewAccountDirectory)return;
     if(event.key==='Escape'&&suggestionsOpen){
       // The parent modal also listens for Escape at document level. Dismiss the
       // account list first without ending the entire sign-in journey.
@@ -203,22 +207,26 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
           <div className="taxpayer-login-input-wrap">
             <UserRound size={18} aria-hidden="true" />
             <input ref={inputRef} id="taxpayer-login-user-id" type="text" autoComplete="off"
-              aria-autocomplete="list" aria-haspopup="listbox"
-              aria-expanded={suggestionsOpen} aria-controls="taxpayer-login-account-options"
-              aria-activedescendant={suggestionsOpen&&suggestions.length ? `taxpayer-login-account-${suggestions[Math.min(highlighted,suggestions.length-1)]}`:undefined}
+              aria-autocomplete={showPreviewAccountDirectory ? 'list' : undefined}
+              aria-haspopup={showPreviewAccountDirectory ? 'listbox' : undefined}
+              aria-expanded={showPreviewAccountDirectory ? suggestionsOpen : undefined}
+              aria-controls={showPreviewAccountDirectory ? 'taxpayer-login-account-options' : undefined}
+              aria-activedescendant={showPreviewAccountDirectory&&suggestionsOpen&&suggestions.length ? `taxpayer-login-account-${suggestions[Math.min(highlighted,suggestions.length-1)]}`:undefined}
               autoCapitalize="none" spellCheck={false}
               placeholder={bn ? 'আপনার ইউজার আইডি লিখুন' : 'Enter your User ID'}
               aria-invalid={Boolean(error)} aria-describedby={error?'taxpayer-login-error':undefined}
               value={userId}
               onFocus={()=>{
+                if(!showPreviewAccountDirectory)return;
                 if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current);
                 blurTimerRef.current = null;
                 setHighlighted(0);setSuggestionsOpen(true);
               }}
               // A selected ID keeps focus here. A second click must reopen
               // choices without forcing the user to blur and refocus.
-              onClick={()=>{setHighlighted(0);setSuggestionsOpen(true);}}
+              onClick={()=>{if(showPreviewAccountDirectory){setHighlighted(0);setSuggestionsOpen(true);}}}
               onBlur={()=>{
+                if(!showPreviewAccountDirectory)return;
                 // Dismissing the in-flow list synchronously on pointer-down
                 // moves the Recover button before pointer-up, losing its click.
                 // Defer only focus-out dismissal; Escape and item picks close now.
@@ -228,9 +236,9 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
                 },100);
               }}
               onKeyDown={onUserIdKeyDown}
-              onChange={event => { setUserId(event.target.value);setPassword('');setHighlighted(0);setSuggestionsOpen(true);setError(null); }} />
+              onChange={event => { setUserId(event.target.value);setPassword('');setHighlighted(0);if(showPreviewAccountDirectory)setSuggestionsOpen(true);setError(null); }} />
           </div>
-          {suggestionsOpen && <ul ref={suggestionListRef} id="taxpayer-login-account-options" className="taxpayer-login-suggestions" role="listbox" aria-label={bn?'পরীক্ষামূলক অ্যাকাউন্ট':'Test accounts'}>
+          {showPreviewAccountDirectory && suggestionsOpen && <ul ref={suggestionListRef} id="taxpayer-login-account-options" className="taxpayer-login-suggestions" role="listbox" aria-label={bn?'পরীক্ষামূলক অ্যাকাউন্ট':'Test accounts'}>
               {suggestions.map((id,index)=><li id={`taxpayer-login-account-${id}`} key={id} role="option" aria-selected={index===highlighted}
                 className={index===highlighted?'taxpayer-login-suggestion--active':undefined}
                 onPointerDown={event=>{event.preventDefault();choosePreview(id);}}
@@ -262,7 +270,9 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
             onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover account'}</button>
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
-          {bn ? `বর্তমান user1–${lastSelectableAccount} অ্যাকাউন্টগুলোর পাসওয়ার্ড তাদের ইউজার আইডির সমান।` : `For the current user1–${lastSelectableAccount} accounts, the password is the same as the User ID.`}
+          {showPreviewAccountDirectory
+            ? (bn ? `বর্তমান user1–${lastSelectableAccount} অ্যাকাউন্টগুলোর পাসওয়ার্ড তাদের ইউজার আইডির সমান।` : `For the current user1–${lastSelectableAccount} accounts, the password is the same as the User ID.`)
+            : (bn ? 'আপনার লগইন তথ্য পুনরুদ্ধারের জন্য সংশ্লিষ্ট কর অফিস বা অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।' : 'Contact your tax office or account administrator to recover your login details.')}
         </p>}
         </>}
         {step==='otp'&&<div className="space-y-4">
@@ -287,7 +297,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         </p>}
         {error && <p id="taxpayer-login-error" className="taxpayer-login-error" role="alert">
           {error === 'already_signed_in'
-            ? (bn ? 'আগে বর্তমান অ্যাকাউন্ট থেকে লগআউট করুন।' : 'Logout of the current account before switching users.')
+            ? (bn ? 'আগে বর্তমান অ্যাকাউন্ট থেকে লগআউট করুন।' : 'Log out of the current account before switching users.')
             : error === 'unavailable'
               ? (bn ? 'আপনার প্রোফাইল লোড করা যায়নি। আবার চেষ্টা করুন।' : 'Could not load your saved profile. Please retry.')
               : error==='invalid_otp'

@@ -79,26 +79,6 @@ export function PublicHomeHeader() {
           <SiteLogo className="public-home-wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/>
         </span>
       </a>
-      <nav className="public-home-nav" aria-label={bn ? 'প্রধান নেভিগেশন' : 'Primary navigation'}>
-        <a href={homeHref}
-          aria-current={currentRoute === 'home-2' ? 'page' : undefined}
-          onClick={event => {
-            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            go(logoHomeRoute);
-          }}>
-          {bn ? 'মূল পাতা' : 'Home'}
-        </a>
-        <a href={import.meta.env.BASE_URL + '?action=user_guide' + (bn ? '&lang=bn' : '')}
-          aria-current={currentRoute === 'user_guide' || currentRoute === 'guidance' ? 'page' : undefined}
-          onClick={event => {
-            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            go('user_guide');
-          }}>
-          {bn ? 'ব্যবহার নির্দেশিকা' : 'User guide'}
-        </a>
-      </nav>
       <div className="public-home-header__tools">
         <button type="button" className="public-home-language" onClick={()=>setLanguage(bn?'en':'bn')} aria-label={bn?'Switch to English':'বাংলা'}>
           <Globe2 size={17} aria-hidden="true"/>{bn?'EN':'বাংলা'}

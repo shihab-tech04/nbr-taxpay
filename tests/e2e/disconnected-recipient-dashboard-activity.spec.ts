@@ -47,9 +47,7 @@ for(const language of ['en','bn'] as const){
   },{storageKey,eventId});
 
   await page.goto('/?action=taxpayer_home&lang='+language);
-  const dashboard=page.getByTestId('recipient-dashboard-payments');
-  await expect(dashboard).toBeVisible();
-  await expect(dashboard).toContainText(reference);
+  await expect(page.getByTestId('recipient-dashboard-payments')).toHaveCount(0);
 
   // Closing the popup dismisses the notice; it must not mark the register row read.
   const popup=page.getByRole('dialog');
@@ -61,7 +59,17 @@ for(const language of ['en','bn'] as const){
   expect(dismissed?.isDismissed).toBe(true);
   expect(dismissed?.isRead).toBe(false);
 
-  const recipientRow=dashboard.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
+  // Navigate to the single standalone Received payments register under Activity.
+  await page.goto('/?action=history&lang='+language);
+  const receivedTab=page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received payments',exact:true});
+  await expect(receivedTab).toBeVisible();
+  await receivedTab.click();
+  await expect(page).toHaveURL(/activityView=received/);
+  const activity=page.getByTestId('recipient-activity-payments');
+  await expect(activity).toBeVisible();
+  await expect(activity).toContainText(reference);
+
+  const recipientRow=activity.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
   await expect(recipientRow).toBeVisible();
   await recipientRow.click();
   const detail=page.getByRole('dialog').filter({hasText:reference});
@@ -72,9 +80,9 @@ for(const language of ['en','bn'] as const){
   expect(readState?.isDismissed).toBe(true);
 
   await page.reload();
-  const dashboardAfterRead=page.getByTestId('recipient-dashboard-payments');
+  const activityAfterRead=page.getByTestId('recipient-activity-payments');
   await expect(page.getByTestId('received-payment-card')).toHaveCount(0);
-  const rowAfterRead=dashboardAfterRead.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
+  const rowAfterRead=activityAfterRead.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
   await expect(rowAfterRead).toBeVisible();
   await rowAfterRead.click();
   const readDetail=page.getByRole('dialog').filter({hasText:reference});
@@ -86,28 +94,21 @@ for(const language of ['en','bn'] as const){
   expect(unreadState?.isDismissed).toBe(true);
 
   await page.reload();
-  const dashboardAfterUnread=page.getByTestId('recipient-dashboard-payments');
+  const activityAfterUnread=page.getByTestId('recipient-activity-payments');
   await expect(page.getByTestId('received-payment-card')).toHaveCount(0);
-  const rowAfterUnread=dashboardAfterUnread.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
+  const rowAfterUnread=activityAfterUnread.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
   await expect(rowAfterUnread).toBeVisible();
   const unreadStateAfterReload=await storedNotice();
   expect(unreadStateAfterReload?.isRead).toBe(false);
   expect(unreadStateAfterReload?.isDismissed).toBe(true);
 
-  await page.goto('/?action=history&lang='+language);
-  const receivedTab=page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received payments',exact:true});
-  await expect(receivedTab).toBeVisible();
-  await receivedTab.click();
-  await expect(page).toHaveURL(/activityView=received/);
-  const activity=page.getByTestId('recipient-activity-payments');
-  await expect(activity).toBeVisible();
-  await expect(activity).toContainText(reference);
-
   await page.evaluate(()=>sessionStorage.setItem('taxpay-taxpayer-preview-user','user1'));
   await page.goto('/?action=taxpayer_home&lang='+language);
-  const payerDashboard=page.getByTestId('recipient-dashboard-payments');
-  await expect(payerDashboard).toBeVisible();
-  await expect(payerDashboard).not.toContainText(reference);
+  await expect(page.getByTestId('recipient-dashboard-payments')).toHaveCount(0);
+  await page.goto('/?action=history&activityView=received&lang='+language);
+  const payerActivity=page.getByTestId('recipient-activity-payments');
+  await expect(payerActivity).toBeVisible();
+  await expect(payerActivity).not.toContainText(reference);
   expect(apiRequests).toEqual([]);
  });
 }

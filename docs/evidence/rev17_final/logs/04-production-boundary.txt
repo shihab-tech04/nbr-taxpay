@@ -1,0 +1,13 @@
+
+Running 8 tests using 1 worker
+
+  ✓  1 [production-desktop] › tests/production/production-auth-boundary.spec.ts:14:1 › the public TaxPay login restores the approved User ID/password modal (1.5s)
+  ✓  2 [production-desktop] › tests/production/production-auth-boundary.spec.ts:28:1 › query strings cannot sign in a taxpayer or reveal private Beneficiaries (8.8s)
+  ✓  3 [production-desktop] › tests/production/production-auth-boundary.spec.ts:43:1 › User ID login continues into the taxpayer workspace and survives refresh (6.2s)
+  ✓  4 [production-desktop] › tests/production/production-auth-boundary.spec.ts:102:1 › Bengali login retains its existing fields and language (1.0s)
+  ✓  5 [production-mobile] › tests/production/production-auth-boundary.spec.ts:14:1 › the public TaxPay login restores the approved User ID/password modal (1.5s)
+  ✓  6 [production-mobile] › tests/production/production-auth-boundary.spec.ts:28:1 › query strings cannot sign in a taxpayer or reveal private Beneficiaries (10.2s)
+  ✓  7 [production-mobile] › tests/production/production-auth-boundary.spec.ts:43:1 › User ID login continues into the taxpayer workspace and survives refresh (5.7s)
+  ✓  8 [production-mobile] › tests/production/production-auth-boundary.spec.ts:102:1 › Bengali login retains its existing fields and language (1.2s)
+
+  8 passed (40.5s)

@@ -30,7 +30,7 @@ import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
 import {activityPaymentBeneficiaries} from '../../services/activityPaymentBeneficiaries';
 import {activityPaymentPayer} from '../../services/activityPaymentPayer';
 import {PAYMENT_TAG_GROUPS,paymentTagGroupLabels,paymentTagGroupForTin,type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
-import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
 import {initialActivityYear, compareActivityNewestFirst, selectActivitySource, allowLocalActivityExamples} from '../../services/activityYearScope';
 import {EventBasedTaxLedger, PaymentLifecycleDetails, type TaxAccountEvent} from './EventBasedTaxLedger';
@@ -1126,7 +1126,7 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         historicalRecords={historicalCorrectionRecords} recordedReceipts={sqlRows.flatMap(row=>row.sql?.receipts??[])}
         preferredReference={typeof routeParams.originalReference==='string'?routeParams.originalReference:''}/></>
       :route==='corrections'?exceptions:route==='journey'?journey:route==='account_profile'?profile:route==='account_notifications'?notifications:route==='account_settings'?settings:overview;
-  return <div data-testid="user1-synthetic-workspace" data-payment-source-state={sqlLoadError?'error':sqlLoading?'loading':'ready'} data-taxpay-register-page={["history","ledger","certificates","corrections"].includes(route)?"true":undefined} data-dashboard-view={overviewRoute?'true':undefined} className={'taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 '+(bn?'font-bengali':'')}>
+  return <TaxpayerPageShell data-testid="user1-synthetic-workspace" data-payment-source-state={sqlLoadError?'error':sqlLoading?'loading':'ready'} data-taxpay-register-page={["history","ledger","certificates","corrections"].includes(route)?"true":undefined} data-dashboard-view={overviewRoute?'true':undefined} className={'taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 '+(bn?'font-bengali':'')}>
     {overviewRoute && <section aria-label={tr('Welcome','স্বাগতম')} className="space-y-1 px-1">
       <p className="text-sm text-taxpay-muted">{greeting.salutation}</p>
       <p className="text-lg font-semibold text-taxpay-text">{greeting.welcome}</p>
@@ -1134,7 +1134,6 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     {header}
     {activityTabs && <TaxpayerActivityTabs />}
     {content}
-    {previewAccount?.id==='user1'&&overviewRoute&&<ReceivedPaymentNoticeRegister profileId={previewAccount.id} language={language} context="dashboard" assessmentYear={year}/>}
     {route==='history'&&!receivedView&&activePreviewSession()?.profileId==='user1'&&<LegacyPaymentRecovery language={language}/>}
     {selected && <TaxPayModal
       title={selected.title}
@@ -1194,5 +1193,5 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         />
       </TaxPayModal>
     ) : null}
-  </div>;
+  </TaxpayerPageShell>;
 };

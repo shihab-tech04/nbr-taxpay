@@ -10,7 +10,7 @@ test('public header, user-guide topics, footer links, language and browser histo
     await page.getByRole('button',{name:'Open menu'}).click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Help'}).click();
   } else {
-    await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'}).click();
+    await expect(page.locator('.public-home-header').getByRole('navigation')).toHaveCount(0);
   }
   await expect(page).toHaveURL(/action=user_guide/);
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
@@ -60,12 +60,12 @@ test('public footer utility links open their actual destinations without copying
     }
   };
   await revealMobileFooterLinks();
-  await footer.getByRole('button',{name:'Receipts & corrections'}).click();
+  await footer.getByRole('button',{name:'Payment records & corrections'}).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('action')).toBe('user_guide');
   await expect.poll(() => new URL(page.url()).searchParams.get('category')).toBe('records');
   await expect(page.getByRole('heading',{name:'Receipts & corrections'})).toBeVisible();
   await revealMobileFooterLinks();
-  await footer.getByRole('button',{name:'Payment status & receipt'}).click();
+  await footer.getByRole('button',{name:'Payment status & details'}).click();
   await expect(page).toHaveURL(/action=verify/);
   await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toBeVisible();
 });

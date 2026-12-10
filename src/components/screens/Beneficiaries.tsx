@@ -4,7 +4,7 @@ import '../../styles/taxpay-unified-table.css';
 import '../../styles/taxpay-payment-form.css';
 import {TaxPayUnifiedTable,TaxPayDataGrid,TaxPayTablePanel,TaxPayTableControls,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {createBeneficiaryAutoRefreshGate} from '../../services/beneficiaryAutoRefresh';
 import {rememberedBeneficiaryListId,saveAccountViewPreference} from '../../services/accountViewPreferences';
 import {recordAccountActivity} from '../../services/accountActivity';
@@ -741,7 +741,7 @@ export function Beneficiaries(){
       window.requestAnimationFrame(()=>document.getElementById('beneficiary-profile-link-'+profilePerson.id)?.focus());
     }} onMakePayment={()=>payWith([profilePerson])}/>;
 
-  return <section className="mx-auto w-full max-w-7xl space-y-5" lang={language} data-taxpay-register-page="true" data-testid="beneficiaries-page" aria-labelledby="beneficiaries-title">
+  return <TaxpayerPageShell as="section" className="mx-auto w-full max-w-7xl space-y-5" lang={language} data-taxpay-register-page="true" data-testid="beneficiaries-page" aria-labelledby="beneficiaries-title">
     <TaxpayerPageHeading id="beneficiaries-title"
       title={tr('Beneficiaries','উপকারভোগী')}
       description={tr('Organize saved taxpayers and continue to payment when you are ready.','সংরক্ষিত করদাতাদের সাজান এবং প্রস্তুত হলে পেমেন্টে এগিয়ে যান।')}
@@ -1160,5 +1160,5 @@ export function Beneficiaries(){
       <p className="py-2 text-sm text-slate-700">{tr(`Remove ${displayName(deletePerson)} (${maskTinForDisplay(deletePerson.tin)}) from this saved list? This will not affect payment or tax records.`,`এই সংরক্ষিত তালিকা থেকে ${displayName(deletePerson)} (${maskTinForDisplay(deletePerson.tin)})-কে সরাবেন? এতে পেমেন্ট বা করের রেকর্ডে কোনো পরিবর্তন হবে না।`)}</p>
       {modalError&&<p role="alert" className="text-sm text-red-700">{modalError}</p>}
     </TaxPayModal>}
-  </section>;
+  </TaxpayerPageShell>;
 }

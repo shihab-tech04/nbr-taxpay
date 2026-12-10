@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1.0.0",
+  "revision": "Rev17",
+  "generatedAt": "2026-12-10T07:48:30.772Z",
+  "nodeVersion": "v22.23.5",
+  "pinnedCiNodeVersion": "24.21.0",
+  "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
+  "finalTreeSha256": "dc756242c0072e222c39110edb7a361c20d7aa329b1244c2cb52b4816d28cf29",
+  "fileCount": 1182,
+  "frozenFilesChecked": 377,
+  "g04Passed": true,
+  "narrowPresentationAllowlist": [
+    {
+      "path": "src/components/screens/PreviewDashboardBento.tsx",
+      "approvedIds": [
+        "ID 09",
+        "ID 10",
+        "ID 13",
+        "ID 16",
+        "ID 60"
+      ],
+      "changeSummary": "Removed duplicate standalone <ReceivedPaymentNoticeRegister context=\"dashboard\" /> mount and unused import; wrapped root in shared TaxpayerPageShell.",
+      "preservedContracts": [
+        "Existing preview history/analytics data providers",
+        "Activity -> Received payments route navigation",
+        "Always-visible By payment service and Payment relationships cards",
+        "Zero new fetch/polling/storage side effects"
+      ],
+      "baselineBytes": 34541,
+      "baselineSha256": "e33a7cd36815d17901b271dda93040d982d28ecb5302d4b499efc314f31e8f8b",
+      "rev17FinalBytes": 34388,
+      "rev17FinalSha256": "a0a0a0a0d1c4855c4d285639fad988ac9603c55e8f0278334b328317ca7e6779",
+      "astVerification": {
+        "passed": true,
+        "hookCallsCount": 14,
+        "newlyAddedSideEffects": [],
+        "emptyEventHandlers": []
+      }
+    },
+    {
+      "path": "src/components/screens/TaxpayerDashboard.tsx",
+      "approvedIds": [
+        "ID 07",
+        "ID 09",
+        "ID 10",
+        "ID 13",
+        "ID 16",
+        "ID 60"
+      ],
+      "changeSummary": "Removed duplicate standalone <ReceivedPaymentNoticeRegister context=\"dashboard\" /> mount and unused import; unified width class to taxpayer-workspace mx-auto max-w-7xl and adopted shared TaxpayerPageShell.",
+      "preservedContracts": [
+        "Existing authenticated Supabase/RPC data providers",
+        "PreviewDashboardBento delegation for preview accounts",
+        "AuthenticatedDashboardPosition, follow-ups, and My tax journey",
+        "Zero new fetch/polling/storage side effects"
+      ],
+      "baselineBytes": 31781,
+      "baselineSha256": "8225b4d7a76b4c852888ec699183d489979b8d69f59ceaac88d8b99d6cb2fd2f",
+      "rev17FinalBytes": 31555,
+      "rev17FinalSha256": "48c571bbccb08205fddc0fb02bb4de23aa51b3c52c7498633eb6e1545691a3c4",
+      "astVerification": {
+        "passed": true,
+        "hookCallsCount": 7,
+        "newlyAddedSideEffects": [],
+        "emptyEventHandlers": []
+      }
+    },
+    {
+      "path": "src/components/screens/TaxpayerLoginDialog.tsx",
+      "approvedIds": [
+        "ID 79",
+        "ID 81"
+      ],
+      "changeSummary": "Fixed verb copy Logout -> Log out (Log out of the current account before switching users.); gated preview account dropdown and recovery password hint with !import.meta.env.PROD || import.meta.env.VITE_SUPABASE_DISABLED === \"true\".",
+      "preservedContracts": [
+        "TaxPayModal shared login chrome",
+        "Demo OTP flow and verified preview session storage",
+        "Production boundary auth behavior (8/8 production-auth-boundary PASS)",
+        "Zero new fetch/polling/storage side effects"
+      ],
+      "baselineBytes": 18521,
+      "baselineSha256": "4b75b8aa9995b0c846e86de92d76bb0d89e34091f0219672b5f837943fdb298a",
+      "rev17FinalBytes": 19720,
+      "rev17FinalSha256": "80fe647a9a79a28d19df121dd3de5da231b9eb8f88d5941a2f4d6a47ac822899",
+      "astVerification": {
+        "passed": true,
+        "hookCallsCount": 25,
+        "newlyAddedSideEffects": [],
+        "emptyEventHandlers": []
+      }
+    },
+    {
+      "path": "src/components/screens/User1DemoExperience.tsx",
+      "approvedIds": [
+        "ID 09",
+        "ID 10",
+        "ID 13",
+        "ID 14",
+        "ID 16",
+        "ID 60"
+      ],
+      "changeSummary": "Removed duplicate standalone <ReceivedPaymentNoticeRegister context=\"dashboard\" /> mount while preserving Activity -> Received payments (context=\"activity\") mount; adopted shared TaxpayerPageShell.",
+      "preservedContracts": [
+        "Existing User1 scenario/SQL data loaders",
+        "Unread popup dismissal on Overview",
+        "Full Received payments register in Activity",
+        "Priority 1 contextual correction modal and 10-field contract"
+      ],
+      "baselineBytes": 109577,
+      "baselineSha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a",
+      "rev17FinalBytes": 110520,
+      "rev17FinalSha256": "eb96417c23563388566f02c9569a07e1a158de7f8625fcf2595a410bede315be",
+      "astVerification": {
+        "passed": true,
+        "hookCallsCount": 47,
+        "newlyAddedSideEffects": [],
+        "emptyEventHandlers": []
+      }
+    }
+  ],
+  "strictlyUntouchedProtectedFiles": [
+    {
+      "path": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "baselineSha256": "cc954bd2f1ff8f75bf9de008a4b7af1d42fc66d5adb82ac62010b2a8b58514da",
+      "rev17FinalSha256": "cc954bd2f1ff8f75bf9de008a4b7af1d42fc66d5adb82ac62010b2a8b58514da",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": "src/components/ui/TaxPayModal.tsx",
+      "baselineSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+      "rev17FinalSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": "src/styles/taxpay-modal-system.css",
+      "baselineSha256": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+      "rev17FinalSha256": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": "src/index.css",
+      "baselineSha256": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+      "rev17FinalSha256": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": "package.json",
+      "baselineSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+      "rev17FinalSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": "package-lock.json",
+      "baselineSha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776",
+      "rev17FinalSha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": ".node-version",
+      "baselineSha256": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      "rev17FinalSha256": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": "vite.config.ts",
+      "baselineSha256": "ae6005eb0576c50fd9bc11fe13ebec694a0c38d71ad85803985c78edbc61fc14",
+      "rev17FinalSha256": "ae6005eb0576c50fd9bc11fe13ebec694a0c38d71ad85803985c78edbc61fc14",
+      "byteIdenticalToBaseline": true
+    },
+    {
+      "path": "playwright.config.ts",
+      "baselineSha256": "a206a795fc5b5776c3c7bcbb249645b8e560337ef6371eae88d208d786ecb6c7",
+      "rev17FinalSha256": "a206a795fc5b5776c3c7bcbb249645b8e560337ef6371eae88d208d786ecb6c7",
+      "byteIdenticalToBaseline": true
+    }
+  ]
+}

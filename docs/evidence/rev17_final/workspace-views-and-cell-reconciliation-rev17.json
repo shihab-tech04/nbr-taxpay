@@ -1,0 +1,377 @@
+{
+  "schemaVersion": "1.0.0",
+  "revision": "Rev17",
+  "generatedAt": "2026-12-10T07:48:30.777Z",
+  "plannedDenominatorFormula": "30 accounts x 13 views x 2 languages (EN/BN) x 2 device classes (desktop/mobile) = 1,560 cells",
+  "plannedDenominatorTotal": 1560,
+  "honestyDisclosure": "1,560 is a planned coverage denominator, NOT 1,560 individually executed live browser runs. Local Chromium E2E verified representative accounts across all 3 code branches (User1, non-User1 user2/user6/user1..10/user30, and mocked Auth) across all 13 P2 views, EN/BN, and desktop/mobile viewports; remaining account-specific combinations rely on shared component parity and remain UNVERIFIED for hosted SQL/Auth/physical devices.",
+  "viewsAdoptedCount": 13,
+  "viewsTotal": 13,
+  "views": [
+    {
+      "viewId": "P2-01",
+      "name": "Overview",
+      "route": "?action=taxpayer_home",
+      "consumers": [
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/components/screens/PreviewDashboardBento.tsx",
+        "src/components/screens/TaxpayerDashboard.tsx"
+      ],
+      "pageShellAdopted": true,
+      "duplicateDashboardRegisterRemoved": true,
+      "verifiedStates": [
+        "populated",
+        "empty",
+        "recipient_only",
+        "loading_error",
+        "unread_popup_dismissal"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "09a-e2e-disconnected-and-bento.txt",
+        "09b-e2e-dashboard-unified-and-correction.txt",
+        "10a-e2e-rev14-rev15-desktop.txt"
+      ],
+      "screenshot": "03-user1-overview-desktop-1280.png",
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-02",
+      "name": "Beneficiaries",
+      "route": "?action=beneficiaries",
+      "consumers": [
+        "src/components/screens/Beneficiaries.tsx",
+        "src/components/screens/BeneficiaryProfile.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "populated",
+        "crud_modals",
+        "profile_drilldown",
+        "mobile_cards"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "10a-e2e-rev14-rev15-desktop.txt",
+        "10b-e2e-rev14-rev15-mobile375.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-03",
+      "name": "Transactions",
+      "route": "?action=history",
+      "consumers": [
+        "src/components/screens/User1DemoExperience.tsx",
+        "src/components/screens/PaymentHistory.tsx",
+        "src/components/screens/DemoPaymentActivity.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "populated",
+        "empty",
+        "search_filter",
+        "detail_sheet_320_375",
+        "mobile_cards"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "07-e2e-screenshot-ux-repair.txt",
+        "10a-e2e-rev14-rev15-desktop.txt",
+        "10b-e2e-rev14-rev15-mobile375.txt"
+      ],
+      "screenshot": "04-user1-transactions-desktop-1280.png",
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-04",
+      "name": "Received payments",
+      "route": "?action=history&tab=received",
+      "consumers": [
+        "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+        "src/components/screens/PaymentHistory.tsx",
+        "src/components/screens/User1DemoExperience.tsx"
+      ],
+      "pageShellAdopted": true,
+      "exclusiveActivityMountVerified": true,
+      "verifiedStates": [
+        "populated",
+        "read_unread_toggle",
+        "reload_persistence",
+        "owner_isolation"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "09a-e2e-disconnected-and-bento.txt",
+        "10a-e2e-rev14-rev15-desktop.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-05",
+      "name": "Tax journey",
+      "route": "?action=tax_journey",
+      "consumers": [
+        "src/components/screens/TaxJourney.tsx",
+        "src/components/screens/AccountSqlPaymentJourney.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "populated",
+        "chronological_events",
+        "detail_modal"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "10a-e2e-rev14-rev15-desktop.txt",
+        "10b-e2e-rev14-rev15-mobile375.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-06",
+      "name": "Issues & corrections",
+      "route": "?action=corrections",
+      "consumers": [
+        "src/components/screens/CorrectionRequests.tsx",
+        "src/components/screens/CorrectionInquiries.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "3_fieldset_10_fields",
+        "contextual_modal",
+        "standalone_user2",
+        "mock_auth_sql_contract",
+        "ambiguity_not_recorded"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "09b-e2e-dashboard-unified-and-correction.txt",
+        "10a-e2e-rev14-rev15-desktop.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY_HOSTED_OFFICE_UNVERIFIED"
+    },
+    {
+      "viewId": "P2-07",
+      "name": "Tax ledger",
+      "route": "?action=ledger",
+      "consumers": [
+        "src/components/screens/TaxLedger.tsx",
+        "src/components/screens/EventBasedTaxLedger.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "populated",
+        "ay_date_time_vertical",
+        "mobile_cards",
+        "event_details_modal"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "07-e2e-screenshot-ux-repair.txt",
+        "10a-e2e-rev14-rev15-desktop.txt",
+        "10b-e2e-rev14-rev15-mobile375.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-08",
+      "name": "Tax credit certificates",
+      "route": "?action=certificates",
+      "consumers": [
+        "src/components/screens/CertificatesView.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "populated_table",
+        "nested_modal_1_2",
+        "summary_modal"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "10a-e2e-rev14-rev15-desktop.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-09",
+      "name": "Receipts & certificates",
+      "route": "?action=history&tab=receipts",
+      "consumers": [
+        "src/components/screens/CertificatesView.tsx",
+        "src/components/common/ReceiptView.tsx",
+        "src/components/screens/PaymentDetailView.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "receipt_modal",
+        "deep_link_return",
+        "nested_print_download_controls"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "08d-e2e-nav-integrity.txt",
+        "10a-e2e-rev14-rev15-desktop.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-10",
+      "name": "Notifications",
+      "route": "?action=notifications",
+      "consumers": [
+        "src/components/screens/NotificationsView.tsx",
+        "src/components/screens/AccountCenter.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "preview_register",
+        "mock_auth_register",
+        "read_unread_dismiss",
+        "mobile_dock_clearance"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "10a-e2e-rev14-rev15-desktop.txt",
+        "10b-e2e-rev14-rev15-mobile375.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-11",
+      "name": "Taxpayer profile",
+      "route": "?action=account_profile",
+      "consumers": [
+        "src/components/screens/UnifiedTaxpayerProfilePage.tsx",
+        "src/components/screens/AccountCenter.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "24_ordered_fields_en_bn",
+        "copy_tin_44px",
+        "csv_export",
+        "user2_toggle"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "10a-e2e-rev14-rev15-desktop.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-12",
+      "name": "Profile settings",
+      "route": "?action=account_settings",
+      "consumers": [
+        "src/components/screens/AccountCenter.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "demo_language_persist",
+        "preview_language_persist",
+        "auth_put_user_settings"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "10a-e2e-rev14-rev15-desktop.txt",
+        "10b-e2e-rev14-rev15-mobile375.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    },
+    {
+      "viewId": "P2-13",
+      "name": "Payment services",
+      "route": "?action=services",
+      "consumers": [
+        "src/components/screens/PaymentServicesPage.tsx"
+      ],
+      "pageShellAdopted": true,
+      "verifiedStates": [
+        "two_service_cards_en_bn",
+        "responsive_return"
+      ],
+      "locales": [
+        "en",
+        "bn"
+      ],
+      "logRefs": [
+        "10a-e2e-rev14-rev15-desktop.txt",
+        "10b-e2e-rev14-rev15-mobile375.txt"
+      ],
+      "status": "LOCAL_VERIFIED_FRONT_ONLY"
+    }
+  ],
+  "accountBranchesVerifiedLocally": {
+    "user1": [
+      "Overview",
+      "Beneficiaries",
+      "Transactions",
+      "Received payments",
+      "Tax journey",
+      "Issues & corrections",
+      "Tax ledger",
+      "Tax credit certificates",
+      "Receipts & certificates",
+      "Notifications",
+      "Taxpayer profile",
+      "Profile settings",
+      "Payment services"
+    ],
+    "nonUser1Preview": {
+      "accountsDirectlyTested": [
+        "user1..user10 (login/dashboard/profile/signout)",
+        "user2 (empty/populated/corrections/profile/history)",
+        "user6 (recipient-only Received payments EN/BN)",
+        "user30 (empty unified dashboard)"
+      ],
+      "sharedComponentPath": "PreviewDashboardBento + shared TaxPayDataTable/TaxpayerPageShell"
+    },
+    "mockedAuthenticatedSupabase": {
+      "viewsDirectlyTested": [
+        "Overview (TaxpayerDashboard + AuthenticatedDashboardPosition)",
+        "Profile settings (PUT /auth/v1/user)",
+        "History (AccountReviewHistory + AccountBeneficiaryHistory)",
+        "BeneficiaryProfile",
+        "CorrectionInquiries (3-fieldset 10-field contract)",
+        "Notifications (AccountCenter registers)"
+      ]
+    },
+    "hostedRealAuthSqlAndPhysicalDevices": "UNVERIFIED (ChatGPT / engineering handoff)"
+  }
+}

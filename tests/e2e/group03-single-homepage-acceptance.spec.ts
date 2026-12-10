@@ -157,9 +157,10 @@ test('G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns t
   await expect(page).toHaveURL(/[?&]action=home-2&lang=bn(?:&|$)/);
   await expect(home2).toBeVisible();
 
-  // 3. PublicHomeHeader "Home" nav link + CitizenFooter Sohojkor logo on incident
+  // 3. Unified empty-center PublicHomeHeader brand link + CitizenFooter Sohojkor logo on incident
   await page.goto('/?action=user_guide&lang=en');
-  await page.locator('.public-home-nav').getByRole('link', { name: 'Home' }).click();
+  await expect(page.locator('.public-home-nav')).toHaveCount(0);
+  await page.locator('.public-home-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
 
   await home2.getByRole('contentinfo').getByRole('button', { name: 'Report', exact: true }).click();

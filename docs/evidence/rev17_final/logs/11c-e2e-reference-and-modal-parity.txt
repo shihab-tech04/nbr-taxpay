@@ -1,0 +1,29 @@
+
+Running 23 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:4:1 › the approved single modal progressively reveals all three choice groups and one Continue (6.9s)
+  ✓   2 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:56:1 › standalone login uses shared modal chrome, left heading, Back and full-width footer (3.1s)
+  ✓   3 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:79:1 › both login entry points use the identical reusable login modal variant (7.5s)
+  ✓   4 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:143:1 › homepage Login and payment journey account login use the same modal chrome (9.3s)
+  ✓   5 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:176:1 › changing payer without leaving the modal retains tax type and account preference (5.2s)
+  ✓   6 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:190:1 › access cards align side by side on desktop and stack on mobile (5.2s)
+  ✓   7 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:225:1 › single modal expands when groups are revealed and respects reduced motion (4.6s)
+  ✓   8 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:242:1 › standalone sign-in Back returns to the public landing page without a second dialog (2.7s)
+  ✓   9 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:251:1 › Bengali Tax with Return choice displays the legal section number (4.3s)
+  ✓  10 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.7s)
+  ✓  11 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state (4.9s)
+  ✓  12 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1000px and locks 224px rail + 1752px shell above 1000px without duplicating Pay (6.0s)
+  -  13 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:119:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  -  14 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:165:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation
+  ✓  15 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:218:1 › private drafts receive reference inputs while backend remains disabled on Pages (3.6s)
+  ✓  16 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:233:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.9s)
+  ✓  17 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:246:1 › taxpayer ledger table and mobile labels follow the EN/BN selector (5.9s)
+  ✓  18 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:260:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (7.3s)
+  ✓  19 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:276:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (4.2s)
+  ✓  20 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:293:1 › Public homepage omits retired steps and FAQ but retains record search (2.1s)
+  ✓  21 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:300:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (2.4s)
+  ✓  22 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:308:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (2.0s)
+  ✓  23 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:315:1 › Taxpayer navigation offers keyboard skip to main content (3.1s)
+
+  2 skipped
+  21 passed (1.7m)

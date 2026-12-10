@@ -591,7 +591,7 @@ test('Home 2 Payment History reference card preserves its single action and fits
     await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
     const rows=panel.getByTestId('home2-history-record-row');
     await expect(rows).toHaveCount(3);
-    const expected=lang==='en'?[['Date & amount','Every payment you have made'],['Assessment year & type','Grouped for easy reference'],['Payment certificate','View available payment certificates']]:[['তারিখ ও পরিমাণ','আপনার করা প্রতিটি পেমেন্ট'],['করবর্ষ ও করের ধরন','সহজে খুঁজে পাওয়ার জন্য সাজানো'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
+    const expected=lang==='en'?[['Payment activity','Every payment by date, amount and status'],['Tax ledger','Assessment year debit, credit and balance entries'],['Payment certificates','View available payment certificates']]:[['পেমেন্ট কার্যক্রম','তারিখ, পরিমাণ ও অবস্থা অনুযায়ী প্রতিটি পেমেন্ট'],['কর লেজার','করবর্ষ অনুযায়ী ডেবিট, ক্রেডিট ও ব্যালেন্স রেকর্ড'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
     for(let i=0;i<3;i++){
       await expect(rows.nth(i)).toContainText(expected[i][0]);
       await expect(rows.nth(i)).toContainText(expected[i][1]);

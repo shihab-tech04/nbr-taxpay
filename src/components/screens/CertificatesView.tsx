@@ -2,7 +2,7 @@ import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from 
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, FileText, Printer } from 'lucide-react';
-import { TaxpayerActivityTabs, TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
+import { TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { TaxPayModal } from '../ui/TaxPayModal';
 import { useTaxState } from '../../services/taxState';
 import { formatCurrency } from '../../services/numberFormat';
@@ -130,7 +130,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   const selectedTitle = bn ? selectedOption.bn : selectedOption.en;
 
   return (
-    <div data-taxpay-register-page="true" className={bn ? 'mx-auto w-full max-w-7xl space-y-4 pb-12 font-bengali' : 'mx-auto w-full max-w-7xl space-y-4 pb-12'}>
+    <TaxpayerPageShell data-taxpay-register-page="true" className={bn ? 'mx-auto w-full max-w-7xl space-y-4 pb-12 font-bengali' : 'mx-auto w-full max-w-7xl space-y-4 pb-12'}>
       <TaxpayerPageHeading id="certificate-preview-title"
         title={label('Tax credit certificates','কর ক্রেডিট সনদপত্র')}
         description={label('View issued tax credit certificates and your separately recorded payment documents.','ইস্যুকৃত কর ক্রেডিট সনদপত্র ও পৃথকভাবে সংরক্ষিত পেমেন্ট নথি দেখুন।')}
@@ -346,6 +346,6 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
           onApplyForCorrection={ownerUid?()=>{const reference=selectedReceipt.challanNo;setSelectedReceipt(null);
             navigate('corrections',{originalReference:reference,applyForCorrection:Boolean(previewAccount)});}:undefined}/>
       </TaxPayModal>}
-    </div>
+    </TaxpayerPageShell>
   );
 };

@@ -17,11 +17,12 @@ export function CitizenFooter(){
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault();navigate(home);
   };
-  const isPublic=['home-2','user_guide','guidance','incident','verify','payment_details'].includes(currentRoute);
+  const isPublic=['home-2','user_guide','guidance','incident','verify','payment_details','glossary'].includes(currentRoute);
   const publicFooterLinks = () => <>
-    <button onClick={()=>navigate('verify')} type="button">{bn?'পেমেন্টের অবস্থা ও রসিদ':'Payment status & receipt'}</button>
-    <button onClick={()=>navigate('user_guide',{category:'records'})} type="button">{bn?'রসিদ ও সংশোধন':'Receipts & corrections'}</button>
-    {!signedIn && <button onClick={()=>navigate('user_guide',{category:'security'})} type="button">{bn?'নিরাপত্তা ও সহায়তা':'Security & support'}</button>}
+    <button onClick={()=>navigate('verify')} type="button">{bn?'পেমেন্টের অবস্থা ও তথ্য':'Payment status & details'}</button>
+    <button onClick={()=>navigate('user_guide',{category:'records'})} type="button">{bn?'পেমেন্ট রেকর্ড ও সংশোধন':'Payment records & corrections'}</button>
+    {!signedIn && <button onClick={()=>navigate('user_guide',{category:'security'})} type="button">{bn?'নিরাপত্তা ও সহায়তা':'Security & support'}</button>}
+    <button onClick={()=>navigate('incident')} type="button">{bn?'রিপোর্ট':'Report'}</button>
     <a href="https://nbr.gov.bd/" target="_blank" rel="noopener noreferrer">{bn?'এনবিআর প্রকাশনা':'NBR publications'}<ArrowUpRight size={14} aria-hidden="true"/></a>
   </>;
   if(isPublic) return <footer className="public-footer no-print" aria-label={bn?'সহজকর ফুটার':'Sohojkor footer'}>

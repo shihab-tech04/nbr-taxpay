@@ -1647,9 +1647,9 @@
 /* Locked TaxPay design: narrower public shell and centered, icon-led navigation. */
 @media(min-width:901px){
   .public-home-header__inner{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    display:flex;
     align-items:center;
+    justify-content:space-between;
     column-gap:clamp(.7rem,1.5vw,1.5rem);
     max-width:calc(var(--public-content-max) + 4rem);
     width:100%;
@@ -1661,7 +1661,7 @@
     justify-content:center;
     gap:clamp(.25rem,.7vw,.85rem);
   }
-  .public-home-header__tools{justify-self:end;margin-left:0;}
+  .public-home-header__tools{justify-self:end;margin-left:auto;}
 }
 .public-home-nav a:not(.public-home-login-link){
   display:inline-flex;

@@ -93,8 +93,8 @@ test('a signed-in account returning to public home sees notification and profile
   await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
   await expect(header.getByRole('button',{name:'Profile menu'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
-  await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
-  await header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home'}).click();
+  await expect(header.getByRole('navigation',{name:'Primary navigation'})).toHaveCount(0);
+  await header.getByRole('link',{name:'Sohojkor home'}).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
   await home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true}).click();

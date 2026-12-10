@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
-import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {DemoServiceRecordsPanel} from './DemoServiceRecordsPanel';
 import {
   getBoundSimulationUser,getDemoStoryPaymentHistory,getPrivateSimulationHistory,
@@ -169,7 +169,7 @@ export const TaxLedger:React.FC=()=>{
     const tx=state.rows.find(r=>r.transactionId===id);
     if(tx)setSelected(paymentRecord(tx,language));
   };
-  return <div data-taxpay-register-page="true" className="mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language}>
+  return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Ledger information','লেজারের তথ্য')}
       actions={<button type="button" onClick={exportLedger}
         disabled={(state.state!=='ready'&&external.state!=='ready')||!events.length}
@@ -205,5 +205,5 @@ export const TaxLedger:React.FC=()=>{
     {selected&&<TaxPayModal title={t('Payment details','পেমেন্টের বিবরণ')} onClose={()=>setSelected(null)} hideFooter className="taxpayer-transaction-detail">
       <PaymentLifecycleDetails record={selected} language={language}/>
     </TaxPayModal>}
-  </div>;
+  </TaxpayerPageShell>;
 };

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.0.0",
+  "revision": "Rev17",
+  "generatedAt": "2026-12-10T07:48:30.777Z",
+  "captureEnvironment": {
+    "url": "http://localhost:3000",
+    "browser": "Headless Chromium (playwright-cli)",
+    "nodeVersion": "v22.23.5"
+  },
+  "liveBrowserCapture": {
+    "user1TransactionsDesktop1280": {
+      "route": "/?action=history&qaScenario=1&scenarioYear=2025-2026",
+      "viewport": "1280x900",
+      "screenshot": "docs/evidence/rev17_final/screenshots/04-user1-transactions-desktop-1280.png",
+      "found": true,
+      "borderCollapse": "separate",
+      "borderSpacing": "0px 2px",
+      "thCount": 6,
+      "trCount": 10,
+      "tdCount": 60,
+      "thFontSize": "14px",
+      "thFontWeight": "400",
+      "thBackgroundColor": "rgb(243, 245, 248)",
+      "thPadding": "4px",
+      "thBorderTopLeftRadius": "4px",
+      "thBorderLeftWidth": "0px",
+      "thBorderRightWidth": "0px",
+      "tdFontSize": "16px",
+      "tdFontWeight": "400",
+      "tdPadding": "4px",
+      "tdBorderLeftWidth": "0px",
+      "tdBorderRightWidth": "0px",
+      "trBackgroundColor": "rgb(255, 255, 255)",
+      "amountAlignments": [
+        "right"
+      ],
+      "horizontalOverflowPx": 0
+    },
+    "user1TransactionsMobile375": {
+      "route": "/?action=history&qaScenario=1&scenarioYear=2025-2026",
+      "viewport": "375x812",
+      "screenshot": "docs/evidence/rev17_final/screenshots/05-user1-transactions-mobile-375.png",
+      "desktopTableDisplay": "none",
+      "mobileCardCount": 10,
+      "firstCardHeightPx": 433,
+      "horizontalOverflowPx": 0
+    },
+    "mobileTransactionDetailSheetBatchAFix": {
+      "cssFixLocation": "src/styles/taxpay-taxpayer-reference.css:1220",
+      "cssRule": "max-height: min(85dvh, var(--taxpay-modal-max-height-sheet));",
+      "beforeMainJob148440491820": {
+        "mobile320HeightPx": 707.9843,
+        "mobile320LimitPx": 626.4,
+        "mobile375HeightPx": 799.8638,
+        "mobile375LimitPx": 706.44,
+        "status": "FAIL"
+      },
+      "afterRev17LiveCapture": {
+        "mobile375": {
+          "viewport": "375x812",
+          "heightPx": 690.2,
+          "ratioToVh": 0.85,
+          "limitRatioVh": 0.87,
+          "bodyOverflowY": "auto",
+          "bottomPx": 812,
+          "screenshot": "docs/evidence/rev17_final/screenshots/06-mobile-tx-detail-sheet-375.png",
+          "status": "PASS"
+        },
+        "mobile320": {
+          "viewport": "320x720",
+          "heightPx": 612,
+          "ratioToVh": 0.85,
+          "limitRatioVh": 0.87,
+          "bottomPx": 720,
+          "screenshot": "docs/evidence/rev17_final/screenshots/07-mobile-tx-detail-sheet-320.png",
+          "status": "PASS"
+        }
+      },
+      "playwrightLog": "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+    }
+  },
+  "automatedTableConsumersVerifiedPostEdit": [
+    {
+      "consumer": "User1 Activity / Transactions",
+      "spec": "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+      "projects": [
+        "desktop-1280",
+        "mobile-375"
+      ],
+      "result": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "consumer": "EventBasedTaxLedger (All & Payment lifecycle)",
+      "spec": "tests/e2e/rev15-residual-acceptance.spec.ts",
+      "projects": [
+        "desktop-1280"
+      ],
+      "result": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "consumer": "Beneficiaries table + BeneficiaryProfile",
+      "spec": "tests/e2e/rev15-authenticated-states.spec.ts",
+      "projects": [
+        "desktop-1280"
+      ],
+      "result": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "consumer": "DashboardPaymentDrafts (empty, error/retry, populated)",
+      "spec": "tests/e2e/rev15-authenticated-states.spec.ts",
+      "projects": [
+        "desktop-1280"
+      ],
+      "result": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "consumer": "CertificatesView populated table",
+      "spec": "tests/e2e/rev15-authenticated-states.spec.ts",
+      "projects": [
+        "desktop-1280"
+      ],
+      "result": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "consumer": "AccountReviewHistory & AccountBeneficiaryHistory (mock Auth)",
+      "spec": "tests/e2e/rev15-authenticated-states.spec.ts",
+      "projects": [
+        "desktop-1280"
+      ],
+      "result": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "consumer": "ReceivedPaymentNoticeRegister (Activity only)",
+      "spec": "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+      "projects": [
+        "desktop-1280"
+      ],
+      "result": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/09a-e2e-disconnected-and-bento.txt"
+    }
+  ]
+}

@@ -23,6 +23,7 @@ import {
 } from '../../data/travelTax2026';
 import { TravelCurrency } from '../ui/TravelCurrency';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
+import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
 import { amountInTakaWords } from '../../services/amountInWords';
 import type { ChallanReceipt } from '../../types/tax';
 import { ReceiptView } from '../common/ReceiptView';
@@ -1248,20 +1249,21 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
               count={confirmedPassengerIds.length} titleIconSize={18} emptyIconSize={19}
               emptyLabel={tr('No passengers added','কোনো যাত্রী যোগ করা হয়নি')}>
                 {passengers.filter(item=>confirmedPassengerIds.includes(item.id)).map((item,i)=>
-                  <div className="travel-passenger-workspace__person" key={item.id} data-passenger-id={item.id} data-complete="true">
-                    <span className="travel-passenger-workspace__avatar">{i+1}</span>
-                    <div className="travel-passenger-workspace__copy">
-                      <button type="button" onClick={()=>beginPassengerEdit(item)}
-                        aria-label={tr('Edit ','সম্পাদনা ')+item.name}>
-                        <strong>{item.name} · {item.nationality==='BD'?tr('Bangladeshi','বাংলাদেশি'):tr('Foreign','বিদেশি')}</strong>
-                      </button>
-                      <small>{maskPassport(item.passport)}</small>
-                    </div>
-                    <button className="travel-passenger-workspace__remove" type="button"
+                  <TaxpayerIdentityCard
+                    key={item.id}
+                    className="travel-passenger-workspace__person"
+                    identityClassName="travel-passenger-workspace__copy"
+                    dataAttributes={{'data-passenger-id': item.id, 'data-complete': 'true'}}
+                    avatar={<span className="travel-passenger-workspace__avatar">{i+1}</span>}
+                    name={<>{item.name} · {item.nationality==='BD'?tr('Bangladeshi','বাংলাদেশি'):tr('Foreign','বিদেশি')}</>}
+                    identifier={maskPassport(item.passport)}
+                    onEditName={()=>beginPassengerEdit(item)}
+                    editNameAriaLabel={tr('Edit ','সম্পাদনা ')+item.name}
+                    actions={<button className="travel-passenger-workspace__remove" type="button"
                       aria-label={tr('Remove ','সরান ')+item.name}
                       onClick={()=>removeTravelPassenger(item)}>
-                      <Trash2 size={17}/></button>
-                  </div>)}
+                      <Trash2 size={17}/></button>}
+                  />)}
             </SelectedIdentityRail>
           </div>}
 
