@@ -6,7 +6,7 @@ import { useAccountIdentity, signOutApplicationAccount } from '../../services/ac
 import {recordAccountActivity} from '../../services/accountActivity';
 import { useTaxState } from '../../services/taxState';
 import { useDemoSqlProfileAndServiceRecords } from '../../services/demoSqlProfiles';
-import { TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
+import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import {AccountRecentActivity} from './AccountRecentActivity';
 import {TaxpayerTinInformation} from './TaxpayerTinInformation';
 import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
@@ -340,7 +340,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
               </div>
   ) : null;
   return (
-    <section className="taxpayer-account-center" lang={language} aria-labelledby="taxpay-account-title">
+    <TaxpayerPageShell as="section" className="taxpayer-account-center" lang={language} aria-labelledby="taxpay-account-title">
       <TaxpayerPageHeading id="taxpay-account-title" className="taxpayer-account-heading"
         title={title} description={t.intro} />
       <nav className="taxpayer-account-tabs" aria-label={language === 'bn' ? 'অ্যাকাউন্ট পৃষ্ঠা' : 'Account pages'}>
@@ -537,6 +537,6 @@ export function AccountCenter({ page }: { page: AccountPage }) {
           </>
         )}
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className="taxpayer-account-feedback">{feedback.content}</p>}
-    </section>
+    </TaxpayerPageShell>
   );
 }

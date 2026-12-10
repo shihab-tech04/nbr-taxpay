@@ -79,23 +79,29 @@
   margin-top:12px; color:var(--slider2-heading); text-decoration:underline;
 }
 .home2-import-root .home2-slider2__controls {
-  position:absolute; z-index:2; right:16px; bottom:16px; display:flex; align-items:center;
-  max-width:calc(100% - 32px); gap:2px; padding:4px; border-radius:999px;
-  background:rgb(255 255 255 / 90%); box-shadow:0 8px 24px -12px rgba(20,27,45,.45);
-  backdrop-filter:blur(8px);
+  position:absolute; z-index:2; right:16px; bottom:14px; display:flex; align-items:center;
+  max-width:calc(100% - 32px); gap:2px; padding:0; border-radius:0;
+  background:transparent; box-shadow:none; backdrop-filter:none;
 }
 .home2-import-root .home2-slider2__arrow {
-  display:grid; flex:none; place-items:center; width:36px; height:36px;
-  border-radius:50%; color:#141b2d; background:transparent; cursor:pointer;
+  display:grid; flex:none; place-items:center; width:34px; height:34px;
+  border-radius:50%; color:var(--slider2-heading, #141b2d); opacity:.78;
+  background:transparent; cursor:pointer; transition:background-color 150ms ease, opacity 150ms ease;
 }
-.home2-import-root .home2-slider2__arrow:hover {background:#f3f4f8;}
+.home2-import-root .home2-slider2__arrow:hover,
+.home2-import-root .home2-slider2__arrow:focus-visible {
+  opacity:1; background:rgb(255 255 255 / 45%);
+}
 .home2-import-root .home2-slider2__dots {display:flex; flex-wrap:wrap; align-items:center; justify-content:center;}
 .home2-import-root .home2-slider2__dot {
   display:grid; place-items:center; min-width:24px; min-height:30px;
   padding:0 4px; background:transparent; border-radius:6px; cursor:pointer;
 }
-.home2-import-root .home2-slider2__dot span {display:block;width:6px;height:6px;border-radius:999px;background:#a9afc0;}
-.home2-import-root .home2-slider2__dot[aria-current=true] span {width:20px;background:#2f55a4;}
+.home2-import-root .home2-slider2__dot span {
+  display:block; width:6px; height:6px; border-radius:999px;
+  background:color-mix(in srgb, var(--slider2-heading, #141b2d) 32%, transparent);
+}
+.home2-import-root .home2-slider2__dot[aria-current=true] span {width:18px; background:var(--slider2-outline, #2f55a4);}
 .home2-import-root .home2-slider2 :is(button,section):focus-visible {
   outline:2px solid var(--slider2-outline, #2c5ead); outline-offset:3px;
 }

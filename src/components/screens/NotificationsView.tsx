@@ -7,7 +7,7 @@ import {formatSimulatedAmount,getDemoStoryPaymentHistory} from '../../services/s
 import {reconcileDemoSimulationActivity,type DemoSimulationActivity} from '../../services/demoSimulationActivity';
 import {reconcileStoryPaymentNotices,type VerifiedStoryPaymentNotice} from '../../services/storyNotificationReconciliation';
 import {reconcilePrivateSimulationNotices,type VerifiedPrivateSimulationNotice} from '../../services/privateSimulationNotices';
-import { TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
+import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayOfficeRegisterToolbar} from '../ui/TaxPayDataTable';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {useTaxState} from '../../services/taxState';
@@ -250,7 +250,7 @@ export const NotificationsView:React.FC=()=>{
   const visibleAuthorizations=authorizationNotices.filter(r=>(authorizationFilter==="all"||r.status===authorizationFilter)&&
     (r.payerId+" "+r.taxpayerId+" "+r.status).toLocaleLowerCase().includes(authorizationSearch.trim().toLocaleLowerCase()));
   const visiblePayments=previewPaymentEvents.filter(p=>(p.transactionId+" "+p.payer+" "+p.state+" "+p.createdAt.slice(0,10)).toLocaleLowerCase().includes(paymentSearch.trim().toLocaleLowerCase()));
-  if(previewAccount&&!authenticatedUser)return <div className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
+  if(previewAccount&&!authenticatedUser)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')} description={label('Review requests and recorded payment updates.','অনুমোদনের অনুরোধ ও সংরক্ষিত পেমেন্টের হালনাগাদ দেখুন।')}/>
     <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" aria-labelledby="authorization-notice-title">
       <TaxPayOfficeRegisterToolbar language={language} id="authorization-notice-title"
@@ -326,7 +326,7 @@ export const NotificationsView:React.FC=()=>{
     </section>
     <PreviewCorrectionNotifications/>
     <SessionPaymentNotifications language={language}/>
-  </div>;
+  </TaxpayerPageShell>;
   // Keep the existing pre-payment account entry; successful guest payments
   // use their own session-scoped SQL notification feed without logging in.
   const hasGuestPayment=guestNotices.length>0 || (()=>{try{return sessionStorage.getItem('taxpay-guest-story-payment')==='true';}catch{return false;}})();
@@ -335,7 +335,7 @@ export const NotificationsView:React.FC=()=>{
     <p className="text-sm text-taxpay-muted">{label('Log in with your assigned account to view notifications.','বিজ্ঞপ্তি দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
     <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{label('Log in','লগইন')}</button>
   </div>;
-  if(!authenticatedUser)return <div className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
+  if(!authenticatedUser)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}/>
     <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-live="polite">
       {guestError?<p role="alert">{guestError}</p>:
@@ -349,7 +349,7 @@ export const NotificationsView:React.FC=()=>{
             {key:'date',header:label('Recorded','সংরক্ষণের সময়'),renderCell:n=><time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{formatUiDateTime(n.createdAt,language)}</time>}
           ]}/>}
     </section>
-  </div>;
+  </TaxpayerPageShell>;
   // Authenticated general TaxPay users can receive review/draft notifications
   // without a fictional simulator profile. The AccountCenter has its own
   // authenticated owner-only SQL query, so never block that private inbox.
@@ -358,7 +358,7 @@ export const NotificationsView:React.FC=()=>{
     return <AccountCenter page="notifications"/>;
   }
   if(!id)return <AccountCenter page="notifications"/>;
-  return <div className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
+  return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}/>
     <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-live="polite">
       {loading||noticeOwner!==id?<p role="status">{label('Loading…','লোড হচ্ছে…')}</p>:error?<p role="alert">{error}</p>:
@@ -390,5 +390,5 @@ export const NotificationsView:React.FC=()=>{
       onClose={()=>setSelectedPayment(null)} closeIconLabel={label('Close modal','বন্ধ করুন')} hideFooter className="taxpayer-transaction-detail">
       <PaymentLifecycleDetails record={selectedPayment} language={language}/>
     </TaxPayModal>}
-  </div>;
+  </TaxpayerPageShell>;
 };

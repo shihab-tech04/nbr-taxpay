@@ -4,7 +4,7 @@ import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {loadAccountTaxJourney,type AccountJourneyItem} from '../../services/accountTaxJourney';
 import {formattedReviewAmount} from '../../services/accountReviewHistory';
-import {TaxpayerActivityTabs,TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerActivityTabs,TaxpayerPageHeading,TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {AccountSqlPaymentJourney} from './AccountSqlPaymentJourney';
 import {
   getDemoStoryPaymentHistory,simulationCategoryLabels,
@@ -317,7 +317,7 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
     };
     return tr(...(labels[code]??labels.UNVERIFIED));
   };
-  return <div className="mx-auto max-w-4xl space-y-5 pb-12">
+  return <TaxpayerPageShell className="mx-auto max-w-4xl space-y-5 pb-12">
     <TaxpayerPageHeading id="taxpay-journey-title" title={tr('My tax journey','আমার কর কার্যক্রম')}
       description={tr('Recorded account activity.','অ্যাকাউন্টের নথিভুক্ত কার্যক্রম।')}/>
     {activityTabs&&<TaxpayerActivityTabs />}
@@ -380,5 +380,5 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
         </li>)}
       </ol>}
     </section>}
-  </div>;
+  </TaxpayerPageShell>;
 };

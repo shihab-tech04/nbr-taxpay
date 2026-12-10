@@ -1,4 +1,3 @@
-import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {receiptParties} from '../../services/transactionReceiptParties';
@@ -13,7 +12,7 @@ import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import { DemoServiceRecordsPanel } from './DemoServiceRecordsPanel';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { ServiceCategoryTag, type ServiceCategoryCode } from '../ui/ServiceCategoryTag';
-import { TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
+import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { taxpayerGreeting, isReturningTaxpayer } from '../../services/taxpayerGreeting';
 import { AccountActivitySummary } from './AccountActivitySummary';
 import {PreviewBeneficiarySpending} from './PreviewBeneficiarySpending';
@@ -120,7 +119,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       onResumePaymentDraft={onResumePaymentDraft}
     />;
   }
-  return <div className={`mx-auto max-w-[1510px] space-y-4 pb-14 ${bn?'font-bengali':''}`}>
+  return <TaxpayerPageShell className={`taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
     <section aria-label={tr('Welcome','স্বাগতম')} className="space-y-1 px-1">
       <p className="text-sm text-taxpay-muted">{greeting.salutation}</p>
       <p className="text-lg font-semibold text-taxpay-text">{greeting.welcome}</p>
@@ -295,8 +294,5 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       <div className="p-4">{empty(tr('No matching transactions','মিল পাওয়া যায়নি'),tr('Try another assessment year or category.','অন্য করবর্ষ বা খাত নির্বাচন করুন।'))}</div>}
     </section>
     </>}
-    {(user||previewAccount)&&<ReceivedPaymentNoticeRegister
-      authOwnerUid={user?.id} profileId={user?undefined:previewAccount?.id}
-      language={language} context="dashboard" assessmentYear={year}/>} 
-  </div>;
+  </TaxpayerPageShell>;
 };

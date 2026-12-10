@@ -9,6 +9,26 @@ const activitySections = [
   { route: 'certificates', en: 'Receipts & certificates', bn: 'রসিদ ও সনদপত্র' },
 ] as const;
 
+/** Unified workspace shell container shared across signed-in taxpayer views. */
+export function TaxpayerPageShell({
+  as = 'div',
+  className = '',
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLElement> & {
+  as?: 'div' | 'section';
+  'data-testid'?: string;
+  'data-taxpay-register-page'?: string;
+  'data-payment-source-state'?: string;
+  'data-dashboard-view'?: string;
+  'data-account-id'?: string;
+}) {
+  const Tag = as;
+  return <Tag data-taxpayer-page-shell="true" className={['taxpayer-page-shell', className].filter(Boolean).join(' ')} {...rest}>
+    {children}
+  </Tag>;
+}
+
 /** Shared heading pattern for taxpayer pages and guest-accessible Beneficiaries. */
 export function TaxpayerPageHeading({ title, description, actions, id, className = '' }: {
   title: string;

@@ -55,9 +55,9 @@ const en = {
     history: { title: 'Payment history', body: 'Past payments, assessment years and payment certificates.', taxYear: 'Assessment year',
       includes: 'Each record includes',
       records: [
-        { title: 'Date & amount', body: 'Every payment you have made' },
-        { title: 'Assessment year & type', body: 'Grouped for easy reference' },
-        { title: 'Payment certificate', body: 'View available payment certificates' },
+        { title: 'Payment activity', body: 'Every payment by date, amount and status' },
+        { title: 'Tax ledger', body: 'Assessment year debit, credit and balance entries' },
+        { title: 'Payment certificates', body: 'View available payment certificates' },
       ],
     },
     certs: { title: 'Tax certificates', body: 'Find and download available tax certificates.', short: 'Find & download' },
@@ -139,8 +139,8 @@ const bn: Copy = {
     history: { title: 'পেমেন্টের ইতিহাস', body: 'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।', taxYear: 'করবর্ষ',
       includes: 'প্রতিটি রেকর্ডে রয়েছে',
       records: [
-        { title: 'তারিখ ও পরিমাণ', body: 'আপনার করা প্রতিটি পেমেন্ট' },
-        { title: 'করবর্ষ ও করের ধরন', body: 'সহজে খুঁজে পাওয়ার জন্য সাজানো' },
+        { title: 'পেমেন্ট কার্যক্রম', body: 'তারিখ, পরিমাণ ও অবস্থা অনুযায়ী প্রতিটি পেমেন্ট' },
+        { title: 'কর লেজার', body: 'করবর্ষ অনুযায়ী ডেবিট, ক্রেডিট ও ব্যালেন্স রেকর্ড' },
         { title: 'পেমেন্ট সনদ', body: 'উপলব্ধ পেমেন্ট সনদ দেখুন' },
       ],
     },

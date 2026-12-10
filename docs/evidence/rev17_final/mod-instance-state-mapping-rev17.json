@@ -1,0 +1,2727 @@
+{
+  "schemaVersion": "3.0.0",
+  "revision": "Rev17",
+  "generatedAt": "2026-12-10T07:48:30.775Z",
+  "denominatorBreakdown": {
+    "originalModalInstances": 46,
+    "activeReachableTaxPayModalCallSites": 45,
+    "uniqueConsumers": 34,
+    "retiredDeadFixtures": 1,
+    "retiredDeadFixturePath": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+    "activeIndependentOverlays": 5,
+    "officeOverlaysOutOfTaxpayerScope": 1,
+    "widthTokens": {
+      "active": 10,
+      "reserved": 1,
+      "reservedToken": "1140px",
+      "alertExceptions": [
+        "440px",
+        "520px"
+      ]
+    }
+  },
+  "allActiveInstancesHaveExplicitMapping": true,
+  "activeTaxPayModalInstances": [
+    {
+      "stableId": "src/App#modal-1",
+      "file": "src/App.tsx",
+      "line": 305,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "src/components/common/ReceiptView#modal-1",
+      "file": "src/components/common/ReceiptView.tsx",
+      "line": 253,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "AccountBeneficiaryHistory#modal-1",
+      "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+      "line": 308,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "AccountReviewHistory#modal-1",
+      "file": "src/components/screens/AccountReviewHistory.tsx",
+      "line": 128,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "grid gap-3 sm:grid-cols-2",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "AccountSqlPaymentJourney#modal-1",
+      "file": "src/components/screens/AccountSqlPaymentJourney.tsx",
+      "line": 153,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "AuthenticatedReceivedPaymentPopup#modal-1",
+      "file": "src/components/screens/AuthenticatedReceivedPaymentPopup.tsx",
+      "line": 44,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-authorization-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state",
+          "P2-12 user1 #taxpayer-preview-language persists across services and account_profile + ReceivedPayments & PaymentDetailView",
+          "authorization input and compact delete confirmation remain within mobile viewport"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "unread_popup_dismissal",
+          "activity_detail_sheet",
+          "owner_isolation"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/09a-e2e-disconnected-and-bento.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "AuthorizationRequestPopup#modal-1",
+      "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+      "line": 89,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-authorization-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state",
+          "P2-12 user1 #taxpayer-preview-language persists across services and account_profile + ReceivedPayments & PaymentDetailView",
+          "authorization input and compact delete confirmation remain within mobile viewport"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "unread_popup_dismissal",
+          "activity_detail_sheet",
+          "owner_isolation"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/09a-e2e-disconnected-and-bento.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "AuthorizationRequestPopup#modal-2",
+      "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+      "line": 137,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-authorization-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state",
+          "P2-12 user1 #taxpayer-preview-language persists across services and account_profile + ReceivedPayments & PaymentDetailView",
+          "authorization input and compact delete confirmation remain within mobile viewport"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "unread_popup_dismissal",
+          "activity_detail_sheet",
+          "owner_isolation"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/09a-e2e-disconnected-and-bento.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-1",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 945,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal beneficiary-choice-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-2",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 964,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-3",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 973,
+      "callSiteIndex": 3,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-4",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 986,
+      "callSiteIndex": 4,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-5",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 998,
+      "callSiteIndex": 5,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-6",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 1104,
+      "callSiteIndex": 6,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-7",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 1140,
+      "callSiteIndex": 7,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "Beneficiaries#modal-8",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "line": 1151,
+      "callSiteIndex": 8,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "beneficiary-workflow-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "BeneficiaryProfile#modal-1",
+      "file": "src/components/screens/BeneficiaryProfile.tsx",
+      "line": 244,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "CertificatesView#modal-1",
+      "file": "src/components/screens/CertificatesView.tsx",
+      "line": 211,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal certificate-summary-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "CertificatesView#modal-2",
+      "file": "src/components/screens/CertificatesView.tsx",
+      "line": 337,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "CorrectionInquiries#modal-1",
+      "file": "src/components/screens/CorrectionInquiries.tsx",
+      "line": 335,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "break-all font-semibold",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "CorrectionRequests#modal-1",
+      "file": "src/components/screens/CorrectionRequests.tsx",
+      "line": 525,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "grid gap-3 sm:grid-cols-2",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "DashboardPaymentDrafts#modal-1",
+      "file": "src/components/screens/DashboardPaymentDrafts.tsx",
+      "line": 204,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "flex flex-wrap justify-end gap-2",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "DemoPaymentActivity#modal-1",
+      "file": "src/components/screens/DemoPaymentActivity.tsx",
+      "line": 517,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "DemoServiceRecordsPanel#modal-1",
+      "file": "src/components/screens/DemoServiceRecordsPanel.tsx",
+      "line": 221,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "flex flex-wrap items-start justify-between gap-3",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "EventBasedTaxLedger#modal-1",
+      "file": "src/components/screens/EventBasedTaxLedger.tsx",
+      "line": 369,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "EventBasedTaxLedger All & Payment lifecycle tabs full-cell table audit + #modal-1 boundaries & Escape",
+          "mobile SQL event ledger preserves readable entries without inventing balances"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated_detail",
+          "escape_close"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "GiftTaxEntryModal#modal-1",
+      "file": "src/components/screens/GiftTaxEntryModal.tsx",
+      "line": 716,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "gift",
+      "classNameProp": "'gift-tax-dialog taxpay-v5-locked' + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')",
+      "hasProgressProp": true,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/gift-tax-entry.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts"
+        ],
+        "testNames": [
+          "Other Tax routes to Gift Tax payer-role journey in en",
+          "Other Tax routes to Gift Tax payer-role journey in bn",
+          "PublicServiceModal#modal-1/#modal-2, GiftTaxEntryModal#modal-1 + WalkInDiscardConfirmation, and PaymentServiceChoiceDialog payment-draft-exit-overlay"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "step1_identity_card",
+          "validation_errors",
+          "nested_walkin_discard_confirm",
+          "edit_cancel_undo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/11a-e2e-gift-tax.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+        ],
+        "metrics": {
+          "sharedIdentityCardAdopted": true,
+          "closeButtonMinPx": 44,
+          "nestedEscapeLifo": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "NotificationsView#modal-1",
+      "file": "src/components/screens/NotificationsView.tsx",
+      "line": 388,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "ParityRegisterModal#modal-1",
+      "file": "src/components/screens/ParityRegisterModal.tsx",
+      "line": 294,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpay-parity-dialog",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PaymentHistory#modal-1",
+      "file": "src/components/screens/PaymentHistory.tsx",
+      "line": 208,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PaymentServiceChoiceDialog#modal-1",
+      "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+      "line": 303,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": null,
+      "hasProgressProp": true,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/taxpay-modal-reference-parity.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/navigation-integrity.spec.ts"
+        ],
+        "testNames": [
+          "the approved single modal progressively reveals all three choice groups and one Continue",
+          "verifies 649/650/651 sheet boundary and 320px/375x600 fit across PaymentServiceChoice, Activity Details, and Ledger Details modals",
+          "PublicServiceModal#modal-1/#modal-2, GiftTaxEntryModal#modal-1 + WalkInDiscardConfirmation, and PaymentServiceChoiceDialog payment-draft-exit-overlay"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "375x600",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "service_choice",
+          "draft_exit_confirm",
+          "embedded_payment_wizard",
+          "public_verify_lookup"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/11c-e2e-reference-and-modal-parity.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PaymentWizard#modal-1",
+      "file": "src/components/screens/PaymentWizard.tsx",
+      "line": 271,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/taxpay-modal-reference-parity.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/navigation-integrity.spec.ts"
+        ],
+        "testNames": [
+          "the approved single modal progressively reveals all three choice groups and one Continue",
+          "verifies 649/650/651 sheet boundary and 320px/375x600 fit across PaymentServiceChoice, Activity Details, and Ledger Details modals",
+          "PublicServiceModal#modal-1/#modal-2, GiftTaxEntryModal#modal-1 + WalkInDiscardConfirmation, and PaymentServiceChoiceDialog payment-draft-exit-overlay"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "375x600",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "service_choice",
+          "draft_exit_confirm",
+          "embedded_payment_wizard",
+          "public_verify_lookup"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/11c-e2e-reference-and-modal-parity.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PreviewCorrectionNotifications#modal-1",
+      "file": "src/components/screens/PreviewCorrectionNotifications.tsx",
+      "line": 39,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "flex flex-wrap gap-2 justify-end w-full",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PreviewDashboardBento#modal-1",
+      "file": "src/components/screens/PreviewDashboardBento.tsx",
+      "line": 498,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17_AND_REUSED_MOD01_12",
+        "testFiles": [
+          "tests/e2e/navigation-integrity.spec.ts",
+          "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+          "tests/e2e/mobile-public-shell-parity.spec.ts",
+          "tests/modalStack.test.ts",
+          "tests/modalShellTokens.test.ts"
+        ],
+        "testNames": [
+          "Taxpayer receipt inspection is modal, preserves its deep link and returns to activity",
+          "G03-02 & G03-06 & G03-07: direct public receipts close to Home2",
+          "mobile Help bottom sheet closes by Escape and backdrop without changing navigation",
+          "domain modalStack + modalShellTokens contracts"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375",
+          "node:test"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "modal_open",
+          "escape_close",
+          "deep_link_return"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/02-domain-tests.txt",
+          "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt",
+          "docs/evidence/rev17_final/logs/08c-e2e-group03.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sharedTaxPayModalShell": true,
+          "closeButtonMinPx": 44
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PreviewReceivedPaymentReport#modal-1",
+      "file": "src/components/screens/PreviewReceivedPaymentReport.tsx",
+      "line": 60,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "receipt-view__actions receipt-view__actions--unified",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state",
+          "P2-12 user1 #taxpayer-preview-language persists across services and account_profile + ReceivedPayments & PaymentDetailView",
+          "authorization input and compact delete confirmation remain within mobile viewport"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "unread_popup_dismissal",
+          "activity_detail_sheet",
+          "owner_isolation"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/09a-e2e-disconnected-and-bento.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PublicServiceModal#modal-1",
+      "file": "src/components/screens/PublicServiceModal.tsx",
+      "line": 25,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "other-tax",
+      "classNameProp": "space-y-3",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/taxpay-modal-reference-parity.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/navigation-integrity.spec.ts"
+        ],
+        "testNames": [
+          "the approved single modal progressively reveals all three choice groups and one Continue",
+          "verifies 649/650/651 sheet boundary and 320px/375x600 fit across PaymentServiceChoice, Activity Details, and Ledger Details modals",
+          "PublicServiceModal#modal-1/#modal-2, GiftTaxEntryModal#modal-1 + WalkInDiscardConfirmation, and PaymentServiceChoiceDialog payment-draft-exit-overlay"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "375x600",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "service_choice",
+          "draft_exit_confirm",
+          "embedded_payment_wizard",
+          "public_verify_lookup"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/11c-e2e-reference-and-modal-parity.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "PublicServiceModal#modal-2",
+      "file": "src/components/screens/PublicServiceModal.tsx",
+      "line": 45,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/taxpay-modal-reference-parity.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/navigation-integrity.spec.ts"
+        ],
+        "testNames": [
+          "the approved single modal progressively reveals all three choice groups and one Continue",
+          "verifies 649/650/651 sheet boundary and 320px/375x600 fit across PaymentServiceChoice, Activity Details, and Ledger Details modals",
+          "PublicServiceModal#modal-1/#modal-2, GiftTaxEntryModal#modal-1 + WalkInDiscardConfirmation, and PaymentServiceChoiceDialog payment-draft-exit-overlay"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "375x600",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "service_choice",
+          "draft_exit_confirm",
+          "embedded_payment_wizard",
+          "public_verify_lookup"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/11c-e2e-reference-and-modal-parity.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/08d-e2e-nav-integrity.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "ReceivedPaymentCardsModal#modal-1",
+      "file": "src/components/screens/ReceivedPaymentCardsModal.tsx",
+      "line": 116,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "active&&receipt&&!caseTarget?'receipt-modal':'taxpayer-authorization-modal received-payment-cards-modal'",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state",
+          "P2-12 user1 #taxpayer-preview-language persists across services and account_profile + ReceivedPayments & PaymentDetailView",
+          "authorization input and compact delete confirmation remain within mobile viewport"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "unread_popup_dismissal",
+          "activity_detail_sheet",
+          "owner_isolation"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/09a-e2e-disconnected-and-bento.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "ReceivedPaymentNoticeRegister#modal-1",
+      "file": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+      "line": 325,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "sr-only",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "preview User6 dashboard and Received Payments show only its own completed allocation with independent dismissal and read state",
+          "P2-12 user1 #taxpayer-preview-language persists across services and account_profile + ReceivedPayments & PaymentDetailView",
+          "authorization input and compact delete confirmation remain within mobile viewport"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "1280x800"
+        ],
+        "states": [
+          "unread_popup_dismissal",
+          "activity_detail_sheet",
+          "owner_isolation"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/09a-e2e-disconnected-and-bento.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "RecoveredStoryHistory#modal-1",
+      "file": "src/components/screens/RecoveredStoryHistory.tsx",
+      "line": 139,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "status",
+      "classNameProp": "receipt-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "SessionPaymentNotifications#modal-1",
+      "file": "src/components/screens/SessionPaymentNotifications.tsx",
+      "line": 84,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "space-y-3",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-authenticated-states.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts"
+        ],
+        "testNames": [
+          "DashboardPaymentDrafts (empty, error/retry, populated + table & #modal-1) and PaymentDetailView receipt",
+          "Beneficiaries table + BeneficiaryProfile + CertificatesView populated table & nested #modal-1/#modal-2",
+          "Uncovered preview modals & tables: DemoServiceRecordsPanel, SessionPaymentNotifications, CorrectionRequests, PreviewCorrectionNotifications, RecoveredStoryHistory & Beneficiaries CRUD modals",
+          "AuthenticatedDashboardPosition, Auth Profile Settings PUT /auth/v1/user, and modal boundaries",
+          "AccountReviewHistory, AccountBeneficiaryHistory, BeneficiaryProfile, CorrectionInquiries, and AccountCenter notification registers"
+        ],
+        "projects": [
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated",
+          "empty",
+          "error_retry",
+          "nested_modal",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "TaxJourney#modal-1",
+      "file": "src/components/screens/TaxJourney.tsx",
+      "line": 275,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "EventBasedTaxLedger All & Payment lifecycle tabs full-cell table audit + #modal-1 boundaries & Escape",
+          "mobile SQL event ledger preserves readable entries without inventing balances"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated_detail",
+          "escape_close"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "TaxLedger#modal-1",
+      "file": "src/components/screens/TaxLedger.tsx",
+      "line": 205,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/rev15-residual-acceptance.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/screenshot-ux-repair.spec.ts"
+        ],
+        "testNames": [
+          "EventBasedTaxLedger All & Payment lifecycle tabs full-cell table audit + #modal-1 boundaries & Escape",
+          "mobile SQL event ledger preserves readable entries without inventing balances"
+        ],
+        "projects": [
+          "desktop-1280",
+          "mobile-320",
+          "mobile-375"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "populated_detail",
+          "escape_close"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": true,
+          "closeButtonMinPx": 44,
+          "zeroHorizontalOverflow": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "TaxpayerLoginDialog#modal-1",
+      "file": "src/components/screens/TaxpayerLoginDialog.tsx",
+      "line": 300,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": "login",
+      "classNameProp": "taxpayer-login-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/production/production-auth-boundary.spec.ts",
+          "tests/e2e/taxpayer-login-popup.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/taxpay-modal-reference-parity.spec.ts"
+        ],
+        "testNames": [
+          "the public TaxPay login restores the approved User ID/password modal",
+          "public Login opens the eTIN-style TaxPay-only popup; invalid credentials stay signed out",
+          "verifies 649/650/651 sheet boundary and 320px/375x600 fit across TaxpayerLogin, CertificateSummary, and BeneficiaryAdd modals"
+        ],
+        "projects": [
+          "production-desktop",
+          "production-mobile",
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x568",
+          "375x600",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800"
+        ],
+        "states": [
+          "credentials",
+          "otp",
+          "invalid_error",
+          "recovery",
+          "prod_gated_dropdown_hidden"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/04-production-boundary.txt",
+          "docs/evidence/rev17_final/logs/08e-e2e-account-login.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt",
+          "docs/evidence/rev17_final/logs/11c-e2e-reference-and-modal-parity.txt"
+        ],
+        "metrics": {
+          "sheetBreakpoint650": "18px top / 0px bottom <=650px; 24px all >650px",
+          "closeButtonMinPx": 44,
+          "prodDropdownHidden": true
+        },
+        "screenshots": []
+      }
+    },
+    {
+      "stableId": "User1DemoExperience#modal-1",
+      "file": "src/components/screens/User1DemoExperience.tsx",
+      "line": 1116,
+      "callSiteIndex": 1,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-transaction-detail",
+      "hasProgressProp": false,
+      "hasHideFooterProp": true,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/screenshot-ux-repair.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts",
+          "tests/e2e/rev15-authenticated-states.spec.ts"
+        ],
+        "testNames": [
+          "mobile transaction details use a contained sheet with a visible close control",
+          "verifies 649/650/651 sheet boundary and 320px/375x600 fit across PaymentServiceChoice, Activity Details, and Ledger Details modals",
+          "connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN"
+        ],
+        "projects": [
+          "mobile-320",
+          "mobile-375",
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800",
+          "1440x900"
+        ],
+        "states": [
+          "populated",
+          "nested_confirm",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+        ],
+        "metrics": {
+          "mobile375HeightPx": 690.2,
+          "mobile375RatioVh": 0.85,
+          "mobile320HeightPx": 612,
+          "mobile320RatioVh": 0.85,
+          "maxHeightCss": "min(85dvh, var(--taxpay-modal-max-height-sheet))",
+          "bodyOverflowY": "auto",
+          "closeButtonMinPx": 44
+        },
+        "screenshots": [
+          "docs/evidence/rev17_final/screenshots/06-mobile-tx-detail-sheet-375.png",
+          "docs/evidence/rev17_final/screenshots/07-mobile-tx-detail-sheet-320.png"
+        ]
+      }
+    },
+    {
+      "stableId": "User1DemoExperience#modal-2",
+      "file": "src/components/screens/User1DemoExperience.tsx",
+      "line": 1157,
+      "callSiteIndex": 2,
+      "reachableFromAppGraph": true,
+      "reachabilityClass": "ACTIVE_IMPORT_GRAPH",
+      "serviceProp": null,
+      "classNameProp": "taxpayer-correction-modal",
+      "hasProgressProp": false,
+      "hasHideFooterProp": false,
+      "rev17Mapping": {
+        "evidenceScope": "FRESH_REV17",
+        "testFiles": [
+          "tests/e2e/screenshot-ux-repair.spec.ts",
+          "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+          "tests/e2e/priority01-correction-modal-contract.spec.ts",
+          "tests/e2e/rev15-authenticated-states.spec.ts"
+        ],
+        "testNames": [
+          "mobile transaction details use a contained sheet with a visible close control",
+          "verifies 649/650/651 sheet boundary and 320px/375x600 fit across PaymentServiceChoice, Activity Details, and Ledger Details modals",
+          "connected contextual correction modal enforces 3 groups, 10 fields, source-bound multi-allocation TIN/circle, validation & Cancel in EN/BN"
+        ],
+        "projects": [
+          "mobile-320",
+          "mobile-375",
+          "desktop-1280"
+        ],
+        "locales": [
+          "en",
+          "bn"
+        ],
+        "viewports": [
+          "320x720",
+          "375x812",
+          "649x740",
+          "650x740",
+          "651x740",
+          "1280x800",
+          "1440x900"
+        ],
+        "states": [
+          "populated",
+          "nested_confirm",
+          "escape_lifo"
+        ],
+        "rawResult": "PASS",
+        "logRefs": [
+          "docs/evidence/rev17_final/logs/07-e2e-screenshot-ux-repair.txt",
+          "docs/evidence/rev17_final/logs/09b-e2e-dashboard-unified-and-correction.txt",
+          "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+        ],
+        "metrics": {
+          "mobile375HeightPx": 690.2,
+          "mobile375RatioVh": 0.85,
+          "mobile320HeightPx": 612,
+          "mobile320RatioVh": 0.85,
+          "maxHeightCss": "min(85dvh, var(--taxpay-modal-max-height-sheet))",
+          "bodyOverflowY": "auto",
+          "closeButtonMinPx": 44
+        },
+        "screenshots": [
+          "docs/evidence/rev17_final/screenshots/06-mobile-tx-detail-sheet-375.png",
+          "docs/evidence/rev17_final/screenshots/07-mobile-tx-detail-sheet-320.png"
+        ]
+      }
+    }
+  ],
+  "retiredInstances": [
+    {
+      "stableId": "ParallelTaxpayerDraftDialog#modal-1",
+      "file": "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+      "status": "RETIRED_DEAD_FILE_PRESERVED",
+      "evidenceRef": "docs/evidence/rev17_final/logs/06-phase1-audit.txt"
+    }
+  ],
+  "independentOverlays": [
+    {
+      "id": "WalkInDiscardConfirmation",
+      "classification": "APPROVED_INDEPENDENT_ALERT_440",
+      "testFile": "tests/e2e/rev15-residual-acceptance.spec.ts",
+      "rawResult": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "id": "PaymentDraftExitOverlay",
+      "classification": "APPROVED_INDEPENDENT_ALERT_440",
+      "testFile": "tests/e2e/rev15-residual-acceptance.spec.ts",
+      "rawResult": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/10a-e2e-rev14-rev15-desktop.txt"
+    },
+    {
+      "id": "MobileServicesDrawerSheet",
+      "classification": "APPROVED_MOBILE_NAVIGATION_SHEET",
+      "testFile": "tests/e2e/mobile-public-shell-parity.spec.ts",
+      "rawResult": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt"
+    },
+    {
+      "id": "MobilePayTaxBottomSheet",
+      "classification": "APPROVED_MOBILE_ACTION_SHEET",
+      "testFile": "tests/e2e/mobile-public-shell-parity.spec.ts",
+      "rawResult": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt"
+    },
+    {
+      "id": "PublicHelpChatSheet",
+      "classification": "APPROVED_HELP_BOTTOM_SHEET",
+      "testFile": "tests/e2e/mobile-public-shell-parity.spec.ts",
+      "rawResult": "PASS",
+      "logRef": "docs/evidence/rev17_final/logs/08b-e2e-mobile-public-shell.txt"
+    }
+  ],
+  "officeOverlays": [
+    {
+      "id": "OfficeManagementOverlay",
+      "classification": "OUT_OF_TAXPAYER_V1_SCOPE_PRESERVED_UNMODIFIED",
+      "status": "NOT_APPLICABLE_TO_TAXPAYER_V1"
+    }
+  ]
+}

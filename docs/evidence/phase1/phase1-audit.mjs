@@ -36,6 +36,7 @@ const EVIDENCE_ROOTS = new Set([
   'docs/evidence/rev12_final',
   'docs/evidence/rev14_final',
   'docs/evidence/rev15_final',
+  'docs/evidence/rev17_final',
 ]);
 
 const EXCLUDE_FILES = new Set([
@@ -80,8 +81,10 @@ const FROZEN_EXACT = new Set([
 ]);
 
 const ALLOWED_FROZEN_NARROW = new Map([
-  ['src/components/screens/TaxpayerDashboard.tsx', 'P1-21/23 pure time formatter & Assessment year copy only'],
-  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 pure time formatter & Assessment year copy + Priority 1 contextual correction modal only'],
+  ['src/components/screens/PreviewDashboardBento.tsx', 'Rev17 Section 3 narrow presentation-only: remove duplicate dashboard ReceivedPaymentNoticeRegister & adopt TaxpayerPageShell'],
+  ['src/components/screens/TaxpayerDashboard.tsx', 'P1-21/23 + Rev17 Section 3 narrow presentation-only: remove duplicate dashboard ReceivedPaymentNoticeRegister & unify shell width via TaxpayerPageShell'],
+  ['src/components/screens/TaxpayerLoginDialog.tsx', 'Rev17 Section 3 narrow presentation-only: Log out copy fix & hide preview account dropdown/hint in production builds'],
+  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 + Priority 1 + Rev17 Section 3 narrow presentation-only: remove duplicate dashboard ReceivedPaymentNoticeRegister & adopt TaxpayerPageShell'],
   ['src/services/accountActivity.ts', 'Concurrent engineering snapshot (accountActivityPage pagination integration) — preserved per Rev09 Section 0'],
   ['.github/workflows/office-cms-bridge.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
   ['.github/workflows/pages.yml', 'Concurrent engineering snapshot — preserved per Rev09 Section 0'],
@@ -616,6 +619,7 @@ function verifyG04AndDiff({
     ['src/components/screens/CorrectionInquiries.tsx', new Set(['supabase.from', 'supabase.rpc'])],
     ['src/components/screens/PublicHeroCarousel.tsx', new Set(['supabase.from', 'fetch'])],
     ['src/components/screens/PublicReport.tsx', new Set(['fetch', 'supabase.from', 'supabase.rpc', 'localStorage.setItem', 'sessionStorage.setItem'])],
+    ['src/components/screens/TravelTax.tsx', new Set(['sessionStorage.setItem'])],
     ['src/components/layout/SiteLogo.tsx', new Set(['fetch', 'supabase.from'])],
     ['src/services/cmsPublicationNotices.ts', new Set(['client.from', 'localStorage.setItem'])],
     ['src/services/accountActivityPage.ts', new Set(['client.from', 'supabase.from'])],

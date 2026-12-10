@@ -1,0 +1,33 @@
+
+Running 27 tests using 1 worker
+
+  ✓   1 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:4:1 › guest mobile uses the approved signed-in navigation geometry without exposing account features (3.9s)
+  ✓   2 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:81:1 › mobile guest shell shares signed-in compact-on-scroll behavior, without duplicate Pay controls (3.8s)
+  ✓   3 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:116:1 › public mobile footer stays compact and the floating Pay action remains reachable (3.9s)
+  ✓   4 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:204:1 › 426px scrolled mobile footer is one compact white row above the floating Pay control (2.7s)
+  ✓   5 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:267:1 › 320px Bengali public footer remains one row with accessible links (3.0s)
+  ✓   6 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:294:1 › mobile Pay Tax sheet stays bottom-fixed and grows with each existing choice (4.7s)
+  ✓   7 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:328:1 › mobile Help bottom sheet closes by Escape and backdrop without changing navigation (3.9s)
+  ✓   8 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:351:1 › public desktop header is unchanged, with no mobile navigation duplication (3.7s)
+  ✓   9 [mobile-320] › tests/e2e/mobile-public-shell-parity.spec.ts:369:1 › signed-in mobile continues to use its existing private shell after login (4.2s)
+  ✓  10 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:4:1 › guest mobile uses the approved signed-in navigation geometry without exposing account features (4.1s)
+  ✓  11 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:81:1 › mobile guest shell shares signed-in compact-on-scroll behavior, without duplicate Pay controls (3.6s)
+  ✓  12 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:116:1 › public mobile footer stays compact and the floating Pay action remains reachable (4.0s)
+  ✓  13 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:204:1 › 426px scrolled mobile footer is one compact white row above the floating Pay control (2.9s)
+  ✓  14 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:267:1 › 320px Bengali public footer remains one row with accessible links (3.0s)
+  ✓  15 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:294:1 › mobile Pay Tax sheet stays bottom-fixed and grows with each existing choice (4.1s)
+  ✓  16 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:328:1 › mobile Help bottom sheet closes by Escape and backdrop without changing navigation (4.8s)
+  ✓  17 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:351:1 › public desktop header is unchanged, with no mobile navigation duplication (3.3s)
+  ✓  18 [mobile-375] › tests/e2e/mobile-public-shell-parity.spec.ts:369:1 › signed-in mobile continues to use its existing private shell after login (4.3s)
+  ✓  19 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:4:1 › guest mobile uses the approved signed-in navigation geometry without exposing account features (3.9s)
+  ✓  20 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:81:1 › mobile guest shell shares signed-in compact-on-scroll behavior, without duplicate Pay controls (3.8s)
+  ✓  21 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:116:1 › public mobile footer stays compact and the floating Pay action remains reachable (4.6s)
+  -  22 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:204:1 › 426px scrolled mobile footer is one compact white row above the floating Pay control
+  ✓  23 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:267:1 › 320px Bengali public footer remains one row with accessible links (3.5s)
+  ✓  24 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:294:1 › mobile Pay Tax sheet stays bottom-fixed and grows with each existing choice (4.3s)
+  ✓  25 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:328:1 › mobile Help bottom sheet closes by Escape and backdrop without changing navigation (2.8s)
+  ✓  26 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:351:1 › public desktop header is unchanged, with no mobile navigation duplication (3.0s)
+  ✓  27 [desktop-1280] › tests/e2e/mobile-public-shell-parity.spec.ts:369:1 › signed-in mobile continues to use its existing private shell after login (3.9s)
+
+  1 skipped
+  26 passed (1.8m)

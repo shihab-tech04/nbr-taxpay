@@ -1,4 +1,3 @@
-import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowRight, CircleHelp, FileCheck2, FilePenLine, ReceiptText, RefreshCcw, Users, WalletCards} from 'lucide-react';
 import {ASSESSMENT_YEARS} from '../../data/mockData';
@@ -11,7 +10,7 @@ import {loadBeneficiaries, type Beneficiary} from '../../services/beneficiaries'
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
 import {maskTinForDisplay} from '../../services/tinDisplay';
 import {taxpayerGreeting} from '../../services/taxpayerGreeting';
-import {TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {DashboardPaymentDrafts} from './DashboardPaymentDrafts';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
 import {DemoServiceRecordsPanel} from './DemoServiceRecordsPanel';
@@ -322,7 +321,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     :visible.phase==='loading'
       ?tr('Loading your recorded payment activity…','আপনার পেমেন্ট কার্যক্রম লোড হচ্ছে…')
       :tr('No payments have been recorded for this assessment year.','এই করবর্ষে কোনো পেমেন্ট রেকর্ড নেই।');
-  return <div className={'taxpayer-workspace taxpay-unified-preview mx-auto max-w-7xl space-y-4 pb-12 '+(bn?'font-bengali':'')}
+  return <TaxpayerPageShell className={'taxpayer-workspace taxpay-unified-preview mx-auto max-w-7xl space-y-4 pb-12 '+(bn?'font-bengali':'')}
     data-testid="dashboard-unified-preview" data-account-id={profileId}>
     <section aria-label={tr('Welcome','স্বাগতম')} className="space-y-1 px-1">
       <p className="text-sm text-taxpay-muted">{greeting.salutation}</p>
@@ -494,7 +493,6 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     <section className="taxpay-unified-source-records" aria-label={tr('Account service records','অ্যাকাউন্ট সেবার রেকর্ড')}>
       <DemoServiceRecordsPanel userId={demoUserId} language={language}/>
     </section>
-    <ReceivedPaymentNoticeRegister profileId={profileId} language={language} context="dashboard" assessmentYear={year}/>
     {selectedJourney&&<TaxPayModal
       title={tr('Payment details','পেমেন্টের বিবরণ')}
       onClose={()=>{journeyLookupSeq.current+=1;setSelectedJourney(null);}}
@@ -532,6 +530,6 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
           </div>
         </div>}
     </TaxPayModal>}
-  </div>;
+  </TaxpayerPageShell>;
 };
 

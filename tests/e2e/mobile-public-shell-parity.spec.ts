@@ -157,7 +157,7 @@ test('public mobile footer stays compact and the floating Pay action remains rea
   await more.click();
   const mobileLinks=footer.getByRole('navigation',{name:'More footer links'});
   await expect(mobileLinks).toBeVisible();
-  await expect(mobileLinks.getByRole('button')).toHaveCount(3);
+  await expect(mobileLinks.getByRole('button')).toHaveCount(4);
   await expect(mobileLinks.getByRole('link',{name:'NBR publications'})).toHaveAttribute('href','https://nbr.gov.bd/');
   await more.click();
   await expect(mobileLinks).toBeHidden();
@@ -283,10 +283,11 @@ test('320px Bengali public footer remains one row with accessible links',async({
   await more.click();
   const links=footer.getByRole('navigation',{name:'ফুটারের আরও লিংক'});
   await expect(links).toBeVisible();
-  await expect(links.getByRole('button',{name:'রসিদ ও সংশোধন'})).toBeVisible();
-  await expect(links.getByRole('button',{name:'নিরাপত্তা ও সহায়তা'})).toBeVisible();
+  await expect(links.getByRole('button',{name:'পেমেন্ট রেকর্ড ও সংশোধন'})).toBeVisible();
+  await expect(links.getByRole('button',{name:'নিরাপত্তা ও সহায়তা'})).toBeVisible();
+  await expect(links.getByRole('button',{name:'রিপোর্ট'})).toBeVisible();
   await expect(links.getByRole('link',{name:'এনবিআর প্রকাশনা'})).toBeVisible();
-  await links.getByRole('button',{name:'রসিদ ও সংশোধন'}).click();
+  await links.getByRole('button',{name:'পেমেন্ট রেকর্ড ও সংশোধন'}).click();
   await expect(page).toHaveURL(/action=user_guide/);
 });
 
@@ -355,10 +356,8 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
   await expect(desktopFooter.locator('.public-footer__mobile-actions')).toBeHidden();
   await expect(desktopFooter.getByRole('navigation',{name:'Footer navigation'})).toBeVisible();
   const header=page.locator('.public-home-header');
-  // The shared information header retains its new Home and User guide links;
-  // the default Home2 header remains independently checked by the helper.
-  await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home'})).toBeVisible();
-  await expect(header.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'User guide'})).toBeVisible();
+  // Unified public header matches Home2: official logos on the left, empty center, language/login on the right.
+  await expect(header.getByRole('navigation')).toHaveCount(0);
   await expect(header.getByRole('link',{name:'Sohojkor home'})).toBeVisible();
   await expect(header.getByRole('link',{name:'Log in'})).toBeVisible();
   await expect(header.getByRole('button',{name:'বাংলা'})).toBeVisible();

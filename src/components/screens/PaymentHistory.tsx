@@ -17,7 +17,7 @@ import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { formatCurrency } from '../../services/numberFormat';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import type { ChallanReceipt, PaymentCategory, Language } from '../../types/tax';
-import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -125,18 +125,18 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
     document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   };
 
-  if (routeParams.activityView==='received') return <div data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
+  if (routeParams.activityView==='received') return <TaxpayerPageShell data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
     <TaxpayerPageHeading title={label('Payments & activity','পেমেন্ট ও লেনদেন')}/>
     {activityTabs&&<TaxpayerActivityTabs/>}
     <ReceivedPaymentNoticeRegister authOwnerUid={authenticatedUser?.id} profileId={authenticatedUser?undefined:previewAccount?.id} language={language} context="activity"/>
-  </div>;
+  </TaxpayerPageShell>;
   if (authenticatedUser) return <AuthenticatedHistorySwitch ownerUid={authenticatedUser.id}
     language={language} activityTabs={activityTabs} />;
   if (demoUser) return <>{previewAccount&&<LegacyPaymentRecovery language={language}/>}<DemoPaymentActivity activityTabs={activityTabs}/>{previewAccount&&activePreviewSession()?.profileId===previewAccount.id&&<RecoveredStoryHistory profileId={previewAccount.id} language={language}/>}</>;
 
 
   return (
-    <div data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
+    <TaxpayerPageShell data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
       <TaxpayerPageHeading title={label('Payments & activity','পেমেন্ট ও লেনদেন')}
         description={label('Activity overview','লেনদেনের সারসংক্ষেপ')} />
       {activityTabs && <TaxpayerActivityTabs />}
@@ -211,6 +211,6 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
         <PaymentLifecycleDetails language={language} record={historyLifecycleRecord(lifecycleReceipt,language)}/>
         <div className="mt-4 flex justify-end"><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary" onClick={()=>{const id=lifecycleReceipt.id;setLifecycleReceipt(null);selectReceipt(id);}}>{label('View payment details','পেমেন্টের বিবরণ দেখুন')}</button></div>
       </TaxPayModal>}
-    </div>
+    </TaxpayerPageShell>
   );
 };

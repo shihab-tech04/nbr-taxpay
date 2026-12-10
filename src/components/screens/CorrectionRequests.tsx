@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   Search
 } from 'lucide-react';
-import {TaxpayerActivityTabs, TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import { useTaxState } from '../../services/taxState';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { MASTER_PAYMENT_HEADS } from '../../data/paymentHeads';
@@ -413,7 +413,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
     {submitButton}
   </div>;
   return (
-    <div className={embedded||historyOnly ? 'w-full min-w-0 space-y-4' : 'max-w-4xl mx-auto space-y-6 pb-12'}>
+    <TaxpayerPageShell className={embedded||historyOnly ? 'w-full min-w-0 space-y-4' : 'max-w-4xl mx-auto space-y-6 pb-12'}>
       {!embedded && !historyOnly && <TaxpayerPageHeading title={tr('Tax payment challan correction requests','কর পরিশোধের চালান সংশোধনের আবেদন')}
         description={tr('Request a change to the assessment year, tax circle or payment head.','করবর্ষ, সার্কেল বা কর খাত সংশোধনের আবেদন করুন।')} />}
       {!embedded && activityTabs && <TaxpayerActivityTabs />}
@@ -803,6 +803,6 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
             {viewed.initiatedBy==='OFFICE'&&<p className="mt-3 font-semibold">{tr('Initiated by Office','অফিস থেকে শুরু হয়েছে')}</p>}
           </TaxPayModal>}
       </section>}
-    </div>
+    </TaxpayerPageShell>
   );
 };
