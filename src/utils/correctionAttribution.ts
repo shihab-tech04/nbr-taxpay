@@ -108,16 +108,19 @@ const resolveAuthoritativeCircle = (
   if (!receipt) return '';
   const rawParent = cleanField(receipt.taxCircle);
   const singleParentCircle = rawParent && !rawParent.includes(',') ? rawParent : '';
+  const parentTin = cleanField(receipt.taxpayerTin);
+  const payerTin = cleanField(receipt.payerTin);
+  if (allocation?.jurisdictionSource === 'UNAVAILABLE') return '';
   if (allocation) {
     const directCircle = cleanField(allocation.taxCircle);
     if (directCircle && !directCircle.includes(',')) return directCircle;
-    // Multi-allocation receipts must never fall back to parent taxCircle (which may
-    // reflect only the first allocation or payer metadata). Retain parent fallback
-    // only on documented single-allocation receipts whose identity matches.
-    if (allocations.length !== 1) return '';
-    return parentMatchesSingleAllocationIdentity(receipt, allocation) ? singleParentCircle : '';
-  }
-  return allocations.length === 0 ? singleParentCircle : '';
+    if (allocations.length !== 1 || cleanField(allocation.taxpayerTin) !== parentTin) return '';
+  } else if (allocations.length !== 0) return '';
+  // Only an unambiguous recorded self-payment may supply parent jurisdiction.
+  if (!/^\d{12,13}$/.test(parentTin) || (payerTin && payerTin !== parentTin) ||
+      receipt.isRepresentativePayment ||
+      Math.max(receipt.items?.length ?? 0, receipt.reusableAccountingLines?.length ?? 0) > 1) return '';
+  return singleParentCircle;
 };
 
 export function resolveCorrectionSourceAttribution(params: {
