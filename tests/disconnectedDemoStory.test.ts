@@ -63,6 +63,9 @@ test('explicit offline payment stays local and supports exact recipient correcti
     const [payerPayment]=disconnectedRepository().payerHistory();
     assert.equal(payerPayment.id,ack.id);assert.equal(payerPayment.status,'COMPLETED');
     assert.equal(payerPayment.allocations[0]?.recipient,'user2');
+    assert.equal(payerPayment.allocations[0]?.circle,null,'on-behalf recipient cannot inherit parent Circle');
+    assert.equal(payerPayment.allocations[0]?.zone,null,'on-behalf recipient cannot inherit parent Zone');
+    assert.equal(payerPayment.allocations[0]?.range,null,'unknown Range must remain unknown');
     const stored=localStorage.values().join('\n');
     for(const value of ['PRIVATE PAYER NAME','PRIVATE RECIPIENT NAME','9876543210987','01712345678',
       'private.person@example.invalid','PRIVATE NOTICE','PRIVATE NOTE'])
