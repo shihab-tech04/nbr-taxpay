@@ -121,7 +121,7 @@ export WS3_V7_OFFICE_SOURCE="$R10_OFFICE_DIR"
 node tests/integration/pairedRecipientReportEdgeSql.mjs
 # WS04: direct ordinary corrections are verified against the exact paired Office candidate.
 DIRECT_OFFICE_DIR="$RUNNER_TEMP/ws04-direct-office-candidate"
-DIRECT_OFFICE_SHA="f817c093348530fa86c270723ec6fd5d6499d511"
+DIRECT_OFFICE_SHA="786e12b58850bbd7f7c70916655f03b4d0a2076a"
 git clone --depth 1 --branch fix/payment-allocation-jurisdiction-contract-20261210 https://github.com/shihab-tech04/NBR-Officemanagment-UI-V2.git "$DIRECT_OFFICE_DIR"
 git -C "$DIRECT_OFFICE_DIR" fetch --depth 1 origin "$DIRECT_OFFICE_SHA"
 git -C "$DIRECT_OFFICE_DIR" checkout --detach "$DIRECT_OFFICE_SHA"
