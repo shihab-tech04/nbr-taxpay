@@ -1,3 +1,4 @@
+import {parseSingleRecipientSnapshot} from '../contracts/singleRecipientPaymentIdentity';
 import type { ChallanReceipt, CorrectionRequest, PaymentLineItem, ReceiptAllocationItem } from '../types/tax';
 
 export type HistoricalCorrectionSource = Readonly<{
@@ -106,6 +107,15 @@ const resolveAuthoritativeCircle = (
   allocations: readonly ReceiptAllocationItem[],
 ): string => {
   if (!receipt) return '';
+  const single=receipt.recipientIdentitySnapshot;
+  if(single!==undefined){
+    const recorded=parseSingleRecipientSnapshot(single);
+    if(!recorded||recorded.taxpayerTin!==receipt.taxpayerTin||recorded.taxpayerName!==receipt.taxpayerName||
+       receipt.taxCircle!==(recorded.taxCircle??'—')||
+       allocations.some(item=>item.taxpayerTin!==recorded.taxpayerTin)||
+       (allocation&&allocation.taxpayerTin!==recorded.taxpayerTin))return '';
+    return recorded.taxCircle??'';
+  }
   const rawParent = cleanField(receipt.taxCircle);
   const singleParentCircle = rawParent && !rawParent.includes(',') ? rawParent : '';
   const parentTin = cleanField(receipt.taxpayerTin);
