@@ -1,3 +1,4 @@
+import {hasSingleRecipientSnapshot,readSingleRecipientSnapshot} from '../contracts/singleRecipientPaymentIdentity';
 import {DEMO_USERS,type DemoUserId} from '../data/demoUsers';
 import {sampleTinForUserNumber} from '../data/sampleTinSuggestions';
 import {activePreviewSession,PREVIEW_USER_KEY} from './previewAccountSession';
@@ -104,6 +105,8 @@ function localAllocations(input:StoryPaymentInput):DemoLocalAllocation[]{
   if(!rows.length)throw Error('Demo allocation details are unavailable');
   const details=input.details;
   const snapshot=isRecord(details.receiptSnapshot)?details.receiptSnapshot:{};
+  const single=hasSingleRecipientSnapshot(details)?readSingleRecipientSnapshot(details):null;
+  if(hasSingleRecipientSnapshot(details)&&!single)throw Error('Invalid disconnected recipient snapshot');
   const years=new Set<string>();
   const allocations=rows.map(({allocation,line,index})=>{
     const tin=nonblank(allocation.taxpayerTin)??nonblank(line.taxpayerTin)??nonblank(details.taxpayerTin)??
@@ -136,6 +139,7 @@ function localAllocations(input:StoryPaymentInput):DemoLocalAllocation[]{
     const allowParent=rows.length===1&&tin!==null&&tin===parentTin&&
       (!payerTin||payerTin===tin)&&details.payerMode!=='OTHER'&&snapshot.isRepresentativePayment!==true;
     const resolve=(key:'taxZone'|'taxRange'|'taxCircle')=>{
+      if(single)return single.taxpayerTin===tin?single[key]??null:null;
       if(allocation.jurisdictionSource==='UNAVAILABLE'||jurisdiction.jurisdictionSource==='UNAVAILABLE')return null;
       const direct=[allocation[key],line.taxpayerTin===tin?line[key]:null,jurisdiction[key]]
         .map(nonblank).filter((x):x is string=>Boolean(x&&x!=='—'&&!x.includes(',')));
