@@ -204,8 +204,6 @@ export const PaymentWizard: React.FC = () => {
         payerName: taxpayerProfile.nameEn,
         payerTin: taxpayerProfile.tin,
         isRepresentativePayment: false,
-        taxZone: taxpayerProfile.taxZone,
-        taxCircle: taxpayerProfile.taxCircle,
         ...recordedRecipientFields,
         isWithholding: category === 'SOURCE_TAX_DEPOSIT',
         paymentRemarks: note || undefined,
@@ -226,7 +224,7 @@ export const PaymentWizard: React.FC = () => {
           const ack=await persistSimulatedPayment({
             idempotencyKey:paymentNonce,sessionId:getStorySessionId(),
             service:category,amountMinor:Math.round(totalAmount*100),
-            details:{payerName:taxpayerProfile.nameEn,taxpayerTin:taxpayerProfile.tin,
+            details:{payerName:taxpayerProfile.nameEn,payerTin:taxpayerProfile.tin,payerMode:'SELF',
               assessmentYear,...recordedRecipientFields,
               paymentMethod,paymentChannel:'NOW',receiptReference:newReceipt.challanNo,
               lines:[lineItem],note,
