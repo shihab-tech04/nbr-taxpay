@@ -794,7 +794,17 @@ jobs:
             test -f "$OFFICE_DIR/$DIRECT_SQL" && test -f "$OFFICE_DIR/$TYPED_SQL"
             psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$OFFICE_DIR/$JURISDICTION_SQL"
             node tests/integration/pairedRecordedJurisdictionSql.mjs
-            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$OFFICE_DIR/tests/integration/officeSuperAdminDirectAcceptance.sql"
+            # The Office standalone acceptance assumes an empty fixture database:
+            # its actor, queue counts and decisions must not reuse paired fixtures.
+            # Use a separate DB in the same loopback-only disposable container,
+            # replay the exact complete migration chain, and retain every assertion.
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -c 'CREATE DATABASE ws3_direct_clean TEMPLATE template0'
+            DIRECT_CLEAN_DB_URL="postgresql://postgres:postgres@127.0.0.1:${OFFICE_PORT}/ws3_direct_clean"
+            psql -X -v ON_ERROR_STOP=1 "$DIRECT_CLEAN_DB_URL" -f "$OFFICE_DIR/tests/integration/officeMigrationAuthPrerequisite.sql"
+            while IFS= read -r migration; do
+              psql -X -v ON_ERROR_STOP=1 "$DIRECT_CLEAN_DB_URL" -f "$migration" >/dev/null
+            done < <(find "$OFFICE_DIR/supabase/migrations" -maxdepth 1 -name '*.sql' -type f | sort)
+            psql -X -v ON_ERROR_STOP=1 "$DIRECT_CLEAN_DB_URL" -f "$OFFICE_DIR/tests/integration/officeSuperAdminDirectAcceptance.sql"
           fi
           echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
