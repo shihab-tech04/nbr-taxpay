@@ -286,6 +286,22 @@ BEGIN
  IF length(olddef)-length(replace(olddef,anchor,''))<>length(anchor)
  THEN RAISE EXCEPTION 'JURISDICTION_RECIPIENT_BASELINE_MISMATCH'; END IF;
  newdef:=replace(olddef,anchor,replacement);
+ -- The existing on-behalf Return legacy branch has already validated the
+ -- single recipient event, original TIN, head and amount. Its new snapshot
+ -- contains no sibling or payer identity.
+ anchor:=$old$|| CASE WHEN v_legacy THEN '{}'::jsonb ELSE jsonb_build_object('allocationItems',v_alloc) END$old$;
+ replacement:=$new$|| CASE WHEN v_legacy THEN
+      CASE WHEN taxpay_guest_private.recorded_single_recipient_identity(d) IS NOT NULL THEN
+        jsonb_strip_nulls(jsonb_build_object(
+          'recipientIdentitySnapshot',taxpay_guest_private.recorded_single_recipient_identity(d),
+          'taxZone',coalesce(taxpay_guest_private.recorded_single_recipient_identity(d)->>'taxZone','—'),
+          'taxCircle',coalesce(taxpay_guest_private.recorded_single_recipient_identity(d)->>'taxCircle','—'),
+          'taxRange',taxpay_guest_private.recorded_single_recipient_identity(d)->>'taxRange'))
+        ELSE '{}'::jsonb END
+      ELSE jsonb_build_object('allocationItems',v_alloc) END$new$;
+ IF length(newdef)-length(replace(newdef,anchor,''))<>length(anchor)
+ THEN RAISE EXCEPTION 'JURISDICTION_LEGACY_RECIPIENT_BASELINE_MISMATCH'; END IF;
+ newdef:=replace(newdef,anchor,replacement);
  EXECUTE newdef;
  SELECT jsonb_build_object('owner',proowner,'acl',proacl::text,'security',prosecdef,'volatility',provolatile,'config',proconfig)
  INTO aftermeta FROM pg_proc WHERE oid=oid0;
