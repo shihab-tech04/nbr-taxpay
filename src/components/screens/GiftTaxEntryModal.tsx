@@ -1,3 +1,4 @@
+import {makeSingleRecipientSnapshot} from '../../contracts/singleRecipientPaymentIdentity';
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {loadAuthenticatedRegistrationProfile} from '../../services/authenticatedRegistrationProfile';
 import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrationProfile';
@@ -587,6 +588,11 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     setPaymentAttemptKey(key);
     const nextInput: GiftTaxPaymentInput = {
       donor: {tin: added.donor.tin, name: added.donor.name},
+      // Only a new attempt opts in; older persisted requests replay exactly.
+      ...(paymentAttemptKey===null
+        ?{recipientIdentitySnapshot:makeSingleRecipientSnapshot(added.donor.tin,added.donor.name)}
+        :paymentInput?.recipientIdentitySnapshot
+          ?{recipientIdentitySnapshot:paymentInput.recipientIdentitySnapshot}:{}),
       donee: {tin: added.donee.tin, name: added.donee.name,
         tag: committedDoneeClass.tag as GiftTaxPaymentInput['donee']['tag'],
         relationship: committedDoneeClass.relationship || null,
