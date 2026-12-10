@@ -120,6 +120,9 @@ test('disconnected correction selection and saved case retain the exact recipien
   assert.equal(selection.receipt.taxZone,'Zone 7');
   assert.equal(selection.receipt.allocationItems?.length,1);
   assert.equal(selection.receipt.allocationItems?.[0].allocationId,allocation.id);
+  assert.equal(selection.receipt.allocationItems?.[0].taxCircle,'Circle 11');
+  assert.equal(selection.receipt.allocationItems?.[0].taxZone,'Zone 7');
+  assert.equal(selection.receipt.allocationItems?.[0].taxRange,'Range 4');
   assert.equal(selection.receipt.allocationItems?.[0].assessmentYear,'2026-27');
   assert.equal(selection.receipt.allocationItems?.[0].economicCode,head.economicCode);
   const details={proposedAY:'2025-26',proposedCircle:'Circle 42',proposedHeadCode:'9999999'};
