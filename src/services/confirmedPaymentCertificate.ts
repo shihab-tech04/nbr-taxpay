@@ -38,6 +38,7 @@ export function isVerifiedSqlOwnerReceipt(
 
 import {verifiedCorrectionAttributions} from '../contracts/correctionAttributionReadback';
 import {recordedAllocationJurisdiction,recordedJurisdictionReadbackMatches} from '../contracts/recordedAllocationJurisdiction';
+import {hasSingleRecipientSnapshot,readSingleRecipientSnapshot} from '../contracts/singleRecipientPaymentIdentity';
 
 interface StoredPayment {
  correctionAttributions?:unknown;
@@ -99,6 +100,7 @@ function legacyAllocationJurisdiction(raw:Record<string,unknown>, snapshot:unkno
 
 function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
  const d=tx.details??{};
+ const single=hasSingleRecipientSnapshot(d)?readSingleRecipientSnapshot(d):null;
  const contractVersion=d.allocationContractVersion;
  if(contractVersion!==undefined&&contractVersion!==2&&contractVersion!==3&&contractVersion!==5)return undefined;
  const version3=contractVersion===3||contractVersion===5;
@@ -281,6 +283,8 @@ function makeOriginalConfirmedReceipt(tx:StoredPayment):ChallanReceipt{
     !serviceCodes.has(tx.service as PaymentCategory)||!Number.isSafeInteger(tx.amountMinor)||tx.amountMinor<=0)
    throw new Error('Payment record cannot be certified');
  const d=tx.details??{};
+ const single=hasSingleRecipientSnapshot(d)?readSingleRecipientSnapshot(d):null;
+ if(hasSingleRecipientSnapshot(d)&&!single)throw Error('Payment recipient snapshot could not be reconciled');
  // Canonical SQL comments override legacy aliases and stale receipt snapshots.
  const savedRemarks=typeof d.challanRemarks==='string'?d.challanRemarks:
   typeof d.paymentRemarks==='string'?d.paymentRemarks:undefined;
@@ -301,7 +305,7 @@ function makeOriginalConfirmedReceipt(tx:StoredPayment):ChallanReceipt{
     throw Error('Gift Tax receipt does not reconcile to SQL');
   return {...snapshot,giftDetails:gift,paymentTransactionId:tx.id,createdAt:tx.createdAt,completedAt:tx.createdAt,
     treasuryStatus:'INITIATED',taxCreditStatus:'NOT_APPLICABLE',isSimulatedDemo:true,
-    allocationItems:[{taxpayerName:gift.donor.name,taxpayerTin:gift.donor.tin,paymentServiceEn:'Gift Tax',paymentServiceBn:'দানকর',assessmentYear:snapshot.assessmentYear,amountMinor:tx.amountMinor}]};
+    allocationItems:[{...(single?recordedAllocationJurisdiction(single)??{}:{}),taxpayerName:gift.donor.name,taxpayerTin:gift.donor.tin,paymentServiceEn:'Gift Tax',paymentServiceBn:'দানকর',assessmentYear:snapshot.assessmentYear,amountMinor:tx.amountMinor}]};
  }
  const allocationItems=toAllocationItems(tx);
  const readbackLines=reusableAccountingLines(tx,allocationItems);
@@ -369,6 +373,7 @@ function makeOriginalConfirmedReceipt(tx:StoredPayment):ChallanReceipt{
   ...(savedRemarks!==undefined?{paymentRemarks:savedRemarks}:{}),
   isRepresentativePayment:d.payerMode==='OTHER',
   taxZone:stringValue(d.taxZone)||'—',taxCircle:stringValue(d.taxCircle)||'—',
+  ...(typeof d.taxRange==='string'?{taxRange:d.taxRange}:{}),
   isWithholding:category==='SOURCE_TAX_DEPOSIT'||d.isWithholding===true,
   allocationContractVersion,
   items:allocationItems?[]:toItems(d.lines),...(allocationItems?{allocationItems}:{}),
