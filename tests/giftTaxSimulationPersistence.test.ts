@@ -1,3 +1,4 @@
+import {makeSingleRecipientSnapshot,singleRecipientReadbackMatches} from '../src/contracts/singleRecipientPaymentIdentity';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {giftTaxStoryInput,giftTaxDisconnectedIntent,recordGiftTaxDisconnectedAttempt,parsePendingGiftTax} from '../src/services/giftTaxSimulationPersistence';
@@ -163,4 +164,24 @@ test('unknown Gift Tax donor TINs keep jurisdiction and recipient projection una
  assert.equal(allocation.zone,null);
  assert.equal(allocation.circle,null);
  assert.equal(allocation.range,null);
+});
+
+test('new Gift Tax records donor jurisdiction, not facilitator jurisdiction, on exact source and receipt',()=>{
+ const snapshot=makeSingleRecipientSnapshot(input.donor.tin,input.donor.name);
+ const versioned={...input,recipientIdentitySnapshot:snapshot};
+ const story=giftTaxStoryInput(versioned,'BKASH',sessionId,'user2');
+ const scoped=bindPreviewStoryPayer(story,{profileId:'user2',paymentSessionId:sessionId});
+ assert.equal(scoped.details.payerMode,'OTHER');
+ assert.equal(scoped.details.taxpayerTin,input.donor.tin);
+ assert.equal(scoped.details.taxRange,'Range-1');
+ assert.equal(singleRecipientReadbackMatches(scoped.details,scoped.details),true);
+ assert.deepEqual(giftTaxStoryInput(versioned,'BKASH',sessionId,'user2'),story);
+ const receipt=makeConfirmedReceipt({id,service:'GIFT_TAX',amountMinor:scoped.amountMinor,status:'SIMULATED_SUCCESS',createdAt:'2026-11-24T06:00:00Z',details:scoped.details});
+ assert.equal(receipt.taxRange,'Range-1');
+ assert.equal(receipt.allocationItems?.[0].taxCircle,'circle-1');
+ assert.equal(receipt.allocationItems?.[0].taxRange,'Range-1');
+ assert.equal(giftTaxDisconnectedIntent(versioned).allocations[0].range,'Range-1');
+ assert.throws(()=>giftTaxStoryInput({...versioned,recipientIdentitySnapshot:makeSingleRecipientSnapshot('222222222222','User 2')},'BKASH',sessionId,'user2'));
+ const legacy=giftTaxStoryInput(input,'BKASH',sessionId,'user2');
+ assert.equal(Object.hasOwn(legacy.details,'recipientIdentitySnapshot'),false);
 });
