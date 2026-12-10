@@ -655,9 +655,10 @@ jobs:
           # is a disposable test database, never a hosted rollback or omission.
           DIRECT_SQL=supabase/migrations/20261204130000_office_direct_super_admin_correction.sql
           TYPED_SQL=supabase/migrations/20261209030001_office_typed_correction_form_contract.sql
+          JURISDICTION_SQL=supabase/migrations/20261210054000_office_allocation_jurisdiction_contract.sql
           while IFS= read -r migration; do
             case "$migration" in
-              "$OFFICE_DIR/$DIRECT_SQL"|"$OFFICE_DIR/$TYPED_SQL")
+              "$OFFICE_DIR/$DIRECT_SQL"|"$OFFICE_DIR/$TYPED_SQL"|"$OFFICE_DIR/$JURISDICTION_SQL")
                 echo "Defer $(basename "$migration") until historical predecessor tests complete"; continue ;;
             esac
             psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$migration" >/dev/null
@@ -785,6 +786,16 @@ jobs:
           git -C "$REGISTRATION_OFFICE_DIR" checkout --detach "$REGISTRATION_OFFICE_SHA"
           test "$(git -C "$REGISTRATION_OFFICE_DIR" rev-parse HEAD)" = "$REGISTRATION_OFFICE_SHA"
           WS06_REGISTRATION_OFFICE_SOURCE="$REGISTRATION_OFFICE_DIR" node tests/integration/pairedOfficeRegistrationEdgeSql.mjs
+          # The new jurisdiction upgrade depends on both DIRECT and TYPED.
+          # Replay every historical acceptance above on its predecessor contract;
+          # then apply the exact current Main migration once and test its real
+          # source/Office readback. Never omit it from final upgraded acceptance.
+          if [ -f "$OFFICE_DIR/$JURISDICTION_SQL" ]; then
+            test -f "$OFFICE_DIR/$DIRECT_SQL" && test -f "$OFFICE_DIR/$TYPED_SQL"
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$OFFICE_DIR/$JURISDICTION_SQL"
+            node tests/integration/pairedRecordedJurisdictionSql.mjs
+            psql -X -v ON_ERROR_STOP=1 "$WS3_OFFICE_DB_URL" -f "$OFFICE_DIR/tests/integration/officeSuperAdminDirectAcceptance.sql"
+          fi
           echo "PASS: paired ordinary correction request, direct Super Admin outcomes, source projection, ACK, notice, account isolation, Office initiation, replay and immutable financial parents"
 
 
