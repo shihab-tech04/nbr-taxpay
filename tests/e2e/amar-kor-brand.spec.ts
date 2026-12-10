@@ -59,9 +59,9 @@ test('flat wordmark footer stays readable without horizontal overflow', async ({
     if(width<=900) {
       await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
       await footer.locator('.public-footer__mobile-more > summary').click();
-      await expect(footer.getByRole('navigation',{name:'ফুটারের আরও লিংক'}).getByRole('button',{name:'পেমেন্টের অবস্থা ও রসিদ'})).toBeVisible();
+      await expect(footer.getByRole('navigation',{name:'ফুটারের আরও লিংক'}).getByRole('button',{name:'পেমেন্টের অবস্থা ও তথ্য'})).toBeVisible();
     } else {
-      await expect(footer.getByRole('navigation',{name:'ফুটার নেভিগেশন'}).getByRole('button',{name:'পেমেন্টের অবস্থা ও রসিদ'})).toBeVisible();
+      await expect(footer.getByRole('navigation',{name:'ফুটার নেভিগেশন'}).getByRole('button',{name:'পেমেন্টের অবস্থা ও তথ্য'})).toBeVisible();
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
@@ -79,10 +79,10 @@ test('public footer is a single compact row on desktop', async ({ page }) => {
   const height = await footer.evaluate(element => element.getBoundingClientRect().height);
   expect(height).toBeLessThan(95);
   const links = footer.getByRole('navigation', { name: 'Footer navigation' });
-  for (const duplicatedLabel of ['Home', 'User guide', 'Report']) {
+  for (const duplicatedLabel of ['Home', 'User guide']) {
     await expect(links.getByRole('button', { name: duplicatedLabel, exact: true })).toHaveCount(0);
   }
-  for (const utilityLabel of ['Payment status & receipt', 'Receipts & corrections', 'Security & support']) {
+  for (const utilityLabel of ['Payment status & details', 'Payment records & corrections', 'Security & support', 'Report']) {
     await expect(links.getByRole('button', { name: utilityLabel, exact: true })).toBeVisible();
   }
   await expect(links.getByRole('link', { name: 'NBR publications' })).toBeVisible();
