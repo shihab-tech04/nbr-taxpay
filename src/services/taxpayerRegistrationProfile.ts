@@ -1,22 +1,22 @@
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {activePreviewSession} from './previewAccountSession';
 import {supabase} from './supabaseClient';
-import {isWellFormedTinProfile,type TaxpayerTinProfile} from '../contracts/taxpayerTinProfile';
+import type {TaxpayerTinProfile} from '../contracts/taxpayerTinProfile';
+import {parseOwnerRegistrationRow} from './authenticatedRegistrationProfile';
 
 export type RegistrationProfileSnapshot={
   accountId:string;tin:string;profile:TaxpayerTinProfile;revision:number;updatedAt:string;
 };
-function checked(data:unknown,accountId:string):RegistrationProfileSnapshot {
-  if(!data || typeof data!=='object' || Array.isArray(data)) throw Error('Invalid registration profile');
+/** Use the same exact 24-field and source validation for both authorized
+ * registration response shapes. A profile record is not payment authorization. */
+export function parseRegistrationProfileSnapshot(data:unknown,accountId:string):RegistrationProfileSnapshot {
+  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid registration profile');
   const record=data as Record<string,unknown>;
-  if(record.accountId!==accountId || typeof record.tin!=='string' ||
-      !/^\d{12}$/.test(record.tin) || !isWellFormedTinProfile(record.profile as TaxpayerTinProfile) ||
-      (record.profile as TaxpayerTinProfile).tin!==record.tin ||
-      !Number.isSafeInteger(record.revision) || Number(record.revision)<1 ||
-      typeof record.updatedAt!=='string' || !Number.isFinite(Date.parse(record.updatedAt)))
-    throw Error('Registration profile does not match this account');
-  return record as RegistrationProfileSnapshot;
+  const profile=parseOwnerRegistrationRow({account_id:record.accountId,tin:record.tin,profile:record.profile,
+    revision:record.revision,updated_at:record.updatedAt},accountId);
+  return {accountId,tin:profile.tin,profile,revision:record.revision as number,updatedAt:record.updatedAt as string};
 }
+
 /** One SQL-owned record, never inferred from a typed TIN or payment reference. */
 export async function loadTaxpayerRegistrationProfile(accountId:string):Promise<RegistrationProfileSnapshot|null> {
   const preview=activePreviewSession();
@@ -31,8 +31,10 @@ export async function loadTaxpayerRegistrationProfile(accountId:string):Promise<
     });
     const body=await result.json().catch(()=>null) as {success?:boolean;data?:unknown}|null;
     if(!result.ok || body?.success!==true)throw Error('Registration profile read failed');
-    if(activePreviewSession()?.profileId!==accountId)throw Error('Preview account changed');
-    return body.data===null?null:checked(body.data,accountId);
+    const current=activePreviewSession();
+    if(current?.profileId!==accountId||current.capability!==preview.capability||
+       current.paymentSessionId!==preview.paymentSessionId)throw Error('Preview account changed');
+    return body.data===null?null:parseRegistrationProfileSnapshot(body.data,accountId);
   }
   if(!supabase)throw Error('Registration profile SQL unavailable');
   const {data:user,error:authError}=await supabase.auth.getUser();
@@ -42,9 +44,9 @@ export async function loadTaxpayerRegistrationProfile(accountId:string):Promise<
   const result=await supabase.from('taxpay_taxpayer_registration_profiles')
     .select('account_id,tin,profile,revision,updated_at').eq('account_id',accountId).maybeSingle();
   if(result.error)throw Error('Registration profile SQL read failed');
-  if(!result.data)return null;
   const {data:stillCurrent,error:changed}=await supabase.auth.getUser();
   if(changed||stillCurrent.user?.id!==user.user.id)throw Error('Registration profile account changed');
-  return checked({accountId:result.data.account_id,tin:result.data.tin,profile:result.data.profile,
+  if(!result.data)return null;
+  return parseRegistrationProfileSnapshot({accountId:result.data.account_id,tin:result.data.tin,profile:result.data.profile,
     revision:result.data.revision,updatedAt:result.data.updated_at},accountId);
 }
