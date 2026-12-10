@@ -97,7 +97,8 @@ export interface PaymentLineItem {
 export interface ReceiptAllocationItem {
   /** Stable original composer allocation ID for source/Office reconciliation. */
   allocationId?: string;
-  /** Local demo presentation context; never an API or authority field. */
+  /** Recorded simulation jurisdiction; not an official taxpayer registration. */
+  jurisdictionSource?: 'DEMO_FIXTURE' | 'UNAVAILABLE';
   taxZone?:string;
   taxCircle?:string;
   taxRange?:string;
