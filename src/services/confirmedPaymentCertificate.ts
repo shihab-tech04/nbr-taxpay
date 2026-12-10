@@ -37,6 +37,7 @@ export function isVerifiedSqlOwnerReceipt(
 }
 
 import {verifiedCorrectionAttributions} from '../contracts/correctionAttributionReadback';
+import {recordedAllocationJurisdiction,recordedJurisdictionReadbackMatches} from '../contracts/recordedAllocationJurisdiction';
 
 interface StoredPayment {
  correctionAttributions?:unknown;
@@ -82,6 +83,7 @@ function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
  const contractVersion=d.allocationContractVersion;
  if(contractVersion!==undefined&&contractVersion!==2&&contractVersion!==3&&contractVersion!==5)return undefined;
  const version3=contractVersion===3||contractVersion===5;
+ if(!recordedJurisdictionReadbackMatches(d,d))return undefined;
  const lines=Array.isArray(d.lines)
   ?d.lines.filter(line=>line&&typeof line==='object'&&!Array.isArray(line)) as Array<Record<string,unknown>>
   :[];
@@ -126,7 +128,7 @@ function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
     const head=receiptLines[index];
     const name=stringValue(allocation.taxpayerName).trim();
     const serviceEn=stringValue(head.headNameEn).trim()||CATEGORY_LABELS[tx.service]?.en||tx.service;
-    return {...(version3?{allocationId:stringValue(allocation.allocationId)}:{}),
+    return {...(d.jurisdictionContractVersion===1?recordedAllocationJurisdiction(allocation):{}),...(version3?{allocationId:stringValue(allocation.allocationId)}:{}),
       taxpayerName:name||'TIN '+stringValue(allocation.taxpayerTin),
       taxpayerTin:stringValue(allocation.taxpayerTin),
       paymentServiceEn:serviceEn,
@@ -172,7 +174,7 @@ function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
    const serviceBn=stringValue(head?.headNameBn).trim()||
      (contractVersion===5 && head?.headId===125 ? V11_PAYMENT_OPTIONS.find(item=>item.id===125)?.nameBn : undefined)||
      MASTER_PAYMENT_HEADS.find(item=>item.id===head?.headId&&item.nameEn===serviceEn)?.nameBn||serviceEn;
-   return {...(version3?{allocationId:stringValue(item.allocationId)}:{}),
+   return {...(d.jurisdictionContractVersion===1?recordedAllocationJurisdiction(item):{}),...(version3?{allocationId:stringValue(item.allocationId)}:{}),
     taxpayerName:name||'TIN '+stringValue(item.taxpayerTin),
     taxpayerTin:stringValue(item.taxpayerTin),paymentServiceEn:serviceEn,paymentServiceBn:serviceBn,
     assessmentYear:stringValue(item.assessmentYear),amountMinor:item.amountMinor as number,
