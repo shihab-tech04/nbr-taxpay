@@ -106,3 +106,18 @@ test('Bengali login retains its existing fields and language',async({page})=>{
   await expect(dialog.getByLabel('পাসওয়ার্ড',{exact:true})).toBeVisible();
   await expect(page).toHaveURL(/lang=bn/);
 });
+
+// Test the actual built application, not the preserved standalone design references.
+test('retired prototype bookmarks enter the canonical private dashboard and public Travel Tax', async ({page}) => {
+  await page.goto(site+'taxpayer-dashboard-preview.html', {waitUntil:'commit'});
+  await expect(page).toHaveURL(url => url.pathname === site && url.searchParams.get('action') === 'taxpayer_home');
+  await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
+  await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
+  await expect(page.getByText('DESIGN PREVIEW',{exact:true})).toHaveCount(0);
+  await page.goto(site+'travel-tax-ui-preview.html', {waitUntil:'commit'});
+  await expect(page).toHaveURL(url => url.pathname === site && url.searchParams.get('action') === 'travel');
+  const main=page.locator('main');
+  await expect(main.getByRole('heading',{name:'Travel tax',level:1})).toBeVisible();
+  await expect(main.locator('#travel-passport-first')).toBeVisible();
+  await expect(main.getByRole('button',{name:'Continue to travel details'})).toBeDisabled();
+});

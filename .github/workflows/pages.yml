@@ -130,6 +130,13 @@ jobs:
         run: |
           node scripts/ci/hybrid-cutover-gate.mjs
           npm run build
+          # Preserve the original design-reference assertions without publishing the prototypes.
+          grep -q 'Taxpayer dashboard' tests/fixtures/legacy-prototypes/taxpayer-dashboard-preview.html
+          grep -q 'View empty state' tests/fixtures/legacy-prototypes/taxpayer-dashboard-preview.html
+          grep -q 'DESIGN PREVIEW' tests/fixtures/legacy-prototypes/taxpayer-dashboard-preview.html
+          cmp public/taxpayer-dashboard-preview.html dist/taxpayer-dashboard-preview.html
+          cmp public/travel-tax-ui-preview.html dist/travel-tax-ui-preview.html
+          test ! -e dist/tests/fixtures/legacy-prototypes
       - name: Verify V2 fictional account boundaries against the hosted Edge API
         if: github.event_name == 'pull_request'
         env:
@@ -1101,16 +1108,15 @@ jobs:
                grep -Fq 'সহজকর | Sohojkor — Income Tax Payment Information' /tmp/taxpay-live.html &&
                grep -q '/nbr-taxpay/assets/' /tmp/taxpay-live.html; then
               echo "PASS: public Pages HTML and asset prefix read back from $PAGE_URL"
-              PREVIEW_URL="${PAGE_URL%/}/taxpayer-dashboard-preview.html"
-              if curl --fail --silent --show-error --location --max-time 20 "$PREVIEW_URL" -o /tmp/taxpay-preview-live.html &&
-                 grep -q 'Taxpayer dashboard' /tmp/taxpay-preview-live.html &&
-                 grep -q 'View empty state' /tmp/taxpay-preview-live.html &&
-                 grep -q 'DESIGN PREVIEW' /tmp/taxpay-preview-live.html; then
-                echo "PASS: taxpayer preview public HTML read-back: $PREVIEW_URL"
-                exit 0
-              fi
-              echo "FAIL: taxpayer dashboard preview not published or content mismatch" >&2
-              exit 1
+              for legacy in taxpayer-dashboard-preview.html travel-tax-ui-preview.html; do
+                if ! curl --fail --silent --show-error --location --max-time 20 "${PAGE_URL%/}/$legacy" -o "/tmp/$legacy" ||
+                   ! cmp "public/$legacy" "/tmp/$legacy"; then
+                  echo "FAIL: legacy application link readback mismatch: $legacy" >&2
+                  exit 1
+                fi
+              done
+              echo 'PASS: both legacy links match the tested canonical-route compatibility documents'
+              exit 0
             fi
             echo "Pages content not yet ready (attempt $attempt of 12)"
             sleep 10
@@ -1183,6 +1189,11 @@ jobs:
           TAXPAY_LIVE_URL: ${{ steps.deployment.outputs.page_url }}
           TAXPAY_REQUIRE_BENEFICIARIES_MODAL: '1'
         run: node scripts/verify-live-public-auth.mjs
+
+      - name: Verify retired prototype bookmarks reach canonical application journeys
+        env:
+          TAXPAY_LIVE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-live-retired-prototype-links.mjs
 
       - name: Verify deployed public record search and sample lookup in Chromium
         env:
