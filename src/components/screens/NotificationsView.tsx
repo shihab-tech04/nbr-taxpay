@@ -22,11 +22,11 @@ import {formatUiDateOnly,formatUiDateTime} from '../../utils/timeFormat';
 
 /** In-app notifications backed by the SAME SQL event rows as the officer ledger. */
 export const NotificationsView:React.FC=()=>{
-  const {demoUser,previewAccount,language,navigate}=useTaxState();
+  const {previewAccount,language,navigate}=useTaxState();
   const {user:authenticatedUser,loading:authLoading}=useAccountIdentity();
   const [boundId,setBoundId]=useState<SimulationUser|null>(null);
   const [boundOwnerUid,setBoundOwnerUid]=useState<string|null>(null);
-  const [bindingError,setBindingError]=useState('');
+  const [,setBindingError]=useState('');
   const [bindingReady,setBindingReady]=useState(false);
   const [busyNotice,setBusyNotice]=useState<number|null>(null);
   const privateMode=Boolean(authenticatedUser);

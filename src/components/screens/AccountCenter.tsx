@@ -510,7 +510,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                           ariaLabel={language==='bn'?'সংরক্ষিত খসড়া':'Saved drafts'}
                           testId="authenticated-draft-notification-register" mobileTestId="authenticated-draft-notification-cards"
                           columns={[
-                            {key:'category',header:language==='bn'?'খসড়া':'Draft',renderCell:item=><div>
+                            {key:'category',header:language==='bn'?'খসড়া':'Draft',renderCell:()=><div>
                               <p className="font-semibold">{t.draft}</p>
                               <p className="text-sm text-taxpay-muted">{t.draftCaption}</p>
                             </div>},

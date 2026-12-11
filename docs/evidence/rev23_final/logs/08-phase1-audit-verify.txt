@@ -1,0 +1,323 @@
+{
+  "allPassed": true,
+  "d0": true,
+  "g04": true,
+  "hygiene": true,
+  "negativeTamperSelfTest": true,
+  "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
+  "finalTreeSha256": "464133ea30d5f571eaec814a81427787b3e7a83a6efcdb71f29bbe350dabb91a",
+  "liveTreeSha256": "464133ea30d5f571eaec814a81427787b3e7a83a6efcdb71f29bbe350dabb91a",
+  "addedFiles": [
+    ".github/workflows/g05-paired-backend.yml",
+    "docs/recovery/20261102-module01-public-issue-rollback.sql",
+    "scripts/ci/g05-paired-backend.sh",
+    "scripts/ci/verify-correction-migration-lifecycle.sh",
+    "src/components/layout/PublicShellShared.tsx",
+    "src/components/screens/DashboardSharedComposition.tsx",
+    "src/components/ui/TaxpayerIdentityCard.tsx",
+    "src/contracts/recordedAllocationJurisdiction.ts",
+    "src/contracts/singleRecipientPaymentIdentity.ts",
+    "src/services/accountActivityPage.ts",
+    "src/services/cmsPublicationNotices.ts",
+    "src/services/cmsSnapshot.ts",
+    "src/utils/correctionAttribution.ts",
+    "supabase/functions/taxpay-public-report/index.ts",
+    "supabase/migrations/20261102065000_public_issue_intake_20261102.sql",
+    "supabase/migrations/20261205111600_taxpay_authenticated_correction_replay_lock.sql",
+    "supabase/migrations/20261205123300_taxpay_authenticated_correction_projection.sql",
+    "supabase/migrations/20261205124500_taxpay_authenticated_typed_office_initiation.sql",
+    "supabase/migrations/20261205125000_taxpay_authenticated_correction_intake_replay.sql",
+    "supabase/migrations/20261205130000_taxpay_correction_attribution_read_model.sql",
+    "supabase/migrations/20261205132500_taxpay_correction_assessment_year_consistency.sql",
+    "supabase/migrations/20261206150000_taxpay_cms_publication_notices.sql",
+    "supabase/migrations/20261209030000_taxpay_typed_correction_optional_evidence.sql",
+    "supabase/migrations/20261210054000_taxpay_allocation_jurisdiction_contract.sql",
+    "tests/accountActivityPage.test.ts",
+    "tests/cmsSnapshot.test.ts",
+    "tests/correctionAttribution.test.ts",
+    "tests/e2e/cms-publication-notices.spec.ts",
+    "tests/e2e/priority01-correction-modal-contract.spec.ts",
+    "tests/e2e/public-report-intake.spec.ts",
+    "tests/e2e/public-report-real-local.spec.ts",
+    "tests/e2e/public-report-transport.spec.ts",
+    "tests/e2e/rev14-unified-tables-dock-and-modals.spec.ts",
+    "tests/e2e/rev15-authenticated-states.spec.ts",
+    "tests/e2e/rev15-residual-acceptance.spec.ts",
+    "tests/integration/cmsPublicationNotices.integration.sql",
+    "tests/integration/pairedOfficeRegistrationEdgeSql.mjs",
+    "tests/integration/pairedRecordedJurisdictionSql.mjs",
+    "tests/integration/publicIssueIntakeIsolation.sql",
+    "tests/integration/publicIssueRollbackRehearsal.sql",
+    "tests/integration/taxpayerAuthenticatedTypedOfficeInitiation.sql",
+    "tests/integration/taxpayerCorrectionConcurrentReplay.mjs",
+    "tests/recordedAllocationJurisdiction.test.ts",
+    "tests/singleRecipientPaymentIdentity.test.ts"
+  ],
+  "modifiedFiles": [
+    ".github/workflows/office-cms-bridge.yml",
+    ".github/workflows/pages.yml",
+    ".github/workflows/phase02-local-supabase.yml",
+    ".github/workflows/taxpayer-super-admin-direct-candidate.yml",
+    "scripts/verify-live-gift-tax.mjs",
+    "scripts/verify-live-ledger.mjs",
+    "scripts/verify-live-public-search.mjs",
+    "src/components/layout/CitizenFooter.tsx",
+    "src/components/layout/CitizenNavigation.tsx",
+    "src/components/layout/PublicHelpChat.tsx",
+    "src/components/layout/PublicHomeHeader.tsx",
+    "src/components/layout/SiteLogo.tsx",
+    "src/components/layout/TaxpayerPageStructure.tsx",
+    "src/components/layout/TaxpayerReferenceRail.tsx",
+    "src/components/screens/AccountActivitySummary.tsx",
+    "src/components/screens/AccountBeneficiaryHistory.tsx",
+    "src/components/screens/AccountCenter.tsx",
+    "src/components/screens/AccountRecentActivity.tsx",
+    "src/components/screens/AccountReviewHistory.tsx",
+    "src/components/screens/AccountSqlPaymentJourney.tsx",
+    "src/components/screens/ArchitectureView.tsx",
+    "src/components/screens/AuthenticatedDashboardPosition.tsx",
+    "src/components/screens/Beneficiaries.tsx",
+    "src/components/screens/BeneficiaryProfile.tsx",
+    "src/components/screens/BentoPaymentAnalytics.tsx",
+    "src/components/screens/CertificatesView.tsx",
+    "src/components/screens/CorrectionInquiries.tsx",
+    "src/components/screens/CorrectionRequests.tsx",
+    "src/components/screens/DemoPaymentActivity.tsx",
+    "src/components/screens/DemoServiceRecordsPanel.tsx",
+    "src/components/screens/EventBasedTaxLedger.tsx",
+    "src/components/screens/GiftTaxEntryModal.tsx",
+    "src/components/screens/GuestPayment.tsx",
+    "src/components/screens/NotificationsView.tsx",
+    "src/components/screens/OntologyView.tsx",
+    "src/components/screens/PaymentHistory.tsx",
+    "src/components/screens/PaymentServicesPage.tsx",
+    "src/components/screens/PaymentWizard.tsx",
+    "src/components/screens/PreviewDashboardBento.tsx",
+    "src/components/screens/PublicHeroCarousel.tsx",
+    "src/components/screens/PublicReport.tsx",
+    "src/components/screens/ReceivedPaymentNoticeDetails.tsx",
+    "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+    "src/components/screens/SignedInPaymentEnhancements.tsx",
+    "src/components/screens/TaxJourney.tsx",
+    "src/components/screens/TaxLedger.tsx",
+    "src/components/screens/TaxpayerDashboard.tsx",
+    "src/components/screens/TaxpayerLoginDialog.tsx",
+    "src/components/screens/TravelTax.tsx",
+    "src/components/screens/UnifiedTaxpayerProfilePage.tsx",
+    "src/components/screens/UnifiedTaxpayerWorkspace.tsx",
+    "src/components/screens/User1DemoExperience.tsx",
+    "src/components/screens/home2.css",
+    "src/components/screens/home2/HeaderBrand.tsx",
+    "src/components/screens/home2/i18n.ts",
+    "src/components/screens/home2/shared.tsx",
+    "src/components/screens/home2/slider2.css",
+    "src/components/screens/home2/views/DesktopView.tsx",
+    "src/components/screens/home2/views/MobileView.tsx",
+    "src/components/ui/TaxpayerTinLookup.tsx",
+    "src/services/accountActivity.ts",
+    "src/services/confirmedPaymentCertificate.ts",
+    "src/services/disconnectedDemoStory.ts",
+    "src/services/disconnectedRecipientNotices.ts",
+    "src/services/giftTaxPaymentGateway.ts",
+    "src/services/giftTaxSimulationPersistence.ts",
+    "src/services/otherTaxCombinedPayment.ts",
+    "src/services/simulatedPaymentStory.ts",
+    "src/services/taxpayerRegistrationProfile.ts",
+    "src/styles/taxpay-citizen.css",
+    "src/styles/taxpay-service-choice.css",
+    "src/styles/taxpay-taxpayer-reference.css",
+    "src/styles/taxpay-unified-table.css",
+    "src/styles/taxpayer-sobaike-parity.css",
+    "src/types/tax.ts",
+    "src/utils/nameMask.ts",
+    "src/utils/timeFormat.ts",
+    "supabase/config.toml",
+    "supabase/functions/demo-story1-taxpay/index.ts",
+    "supabase/functions/office-cms-publish/bannerRecovery.test.ts",
+    "supabase/functions/office-cms-publish/bannerRecovery.ts",
+    "supabase/functions/office-cms-publish/index.ts",
+    "supabase/functions/taxpay-office-registration-profiles/index.ts",
+    "tests/auditDisclosure.test.ts",
+    "tests/authenticatedRegistrationProfile.test.ts",
+    "tests/confirmedPaymentCertificateAllocationIds.test.ts",
+    "tests/disconnectedDemoStory.test.ts",
+    "tests/disconnectedRecipientNotices.test.ts",
+    "tests/e2e/account-dashboard-private-activity.spec.ts",
+    "tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts",
+    "tests/e2e/account-preferences-real-local.spec.ts",
+    "tests/e2e/amar-kor-brand.spec.ts",
+    "tests/e2e/authenticated-received-notice-mount.spec.ts",
+    "tests/e2e/banner-cms-sql-sync.spec.ts",
+    "tests/e2e/beneficiaries-activity-parity.spec.ts",
+    "tests/e2e/citizen-closure.spec.ts",
+    "tests/e2e/citizen-keyboard-comprehensive.spec.ts",
+    "tests/e2e/citizen-navigation.spec.ts",
+    "tests/e2e/connected-simulation-navigation.spec.ts",
+    "tests/e2e/demo-profile-persistence-real-local.spec.ts",
+    "tests/e2e/disconnected-recipient-dashboard-activity.spec.ts",
+    "tests/e2e/eight-point-public-payment.spec.ts",
+    "tests/e2e/explore-payment-flow.spec.ts",
+    "tests/e2e/gift-tax-payment-result.spec.ts",
+    "tests/e2e/group03-single-homepage-acceptance.spec.ts",
+    "tests/e2e/legacy-story-payment-recovery.spec.ts",
+    "tests/e2e/mobile-public-shell-parity.spec.ts",
+    "tests/e2e/navigation-integrity.spec.ts",
+    "tests/e2e/other-tax-batch-v11.spec.ts",
+    "tests/e2e/package03-payment-forms-acceptance.spec.ts",
+    "tests/e2e/package05-notifications-certificates-footers.spec.ts",
+    "tests/e2e/pay-tax-entry-helper.ts",
+    "tests/e2e/phase01-typography-colors-tables.spec.ts",
+    "tests/e2e/preview-recipient-report.spec.ts",
+    "tests/e2e/public-hero-carousel.spec.ts",
+    "tests/e2e/public-homepage-redesign.spec.ts",
+    "tests/e2e/signed-in-payment-entry.spec.ts",
+    "tests/e2e/taxpay-direct-service-entry.spec.ts",
+    "tests/e2e/taxpay-modal-reference-parity.spec.ts",
+    "tests/e2e/taxpay-real-typography-contract.spec.ts",
+    "tests/e2e/taxpay-three-table-parity.spec.ts",
+    "tests/e2e/taxpayer-account-center.spec.ts",
+    "tests/e2e/taxpayer-account-integrity.spec.ts",
+    "tests/e2e/taxpayer-layout-1150.spec.ts",
+    "tests/e2e/taxpayer-pay-popover-dashboard-corrections.spec.ts",
+    "tests/e2e/taxpayer-reference-design.spec.ts",
+    "tests/e2e/taxpayer-travel-menu-helper.ts",
+    "tests/e2e/unified-all-tax-payments.spec.ts",
+    "tests/e2e/user1-dashboard-ux-cleanup.spec.ts",
+    "tests/e2e/ux-writing.spec.ts",
+    "tests/e2e/ws03-financial-ledger.spec.ts",
+    "tests/fixtures/ws03-ledger.tsx",
+    "tests/giftTaxSimulationPersistence.test.ts",
+    "tests/integration/combinedOtherTaxSqlAcceptance.sql",
+    "tests/integration/demoProfilePaymentScope.sql",
+    "tests/integration/demoRecipientNotices.sql",
+    "tests/integration/externalLedgerCreditLockAcceptance.sql",
+    "tests/integration/pairedRecipientReportEdgeSql.mjs",
+    "tests/integration/pairedTaxpayerOfficeEdgeSql.mjs",
+    "tests/integration/taxpayerSuperAdminDirectAcceptance.sql",
+    "tests/integration/ws3StoryMirrorProofHttp.mjs",
+    "tests/modalShellTokens.test.ts",
+    "tests/nameMask.test.ts",
+    "tests/otherTaxCombinedPayment.test.ts",
+    "tests/routeContract.test.ts",
+    "tests/timeFormat.test.ts",
+    "tests/unified-taxpayer-readonly-classification.test.ts",
+    "tests/unifiedTaxPayRegisterMigration.test.ts",
+    "tests/unifiedTaxPayScreenshotContract.test.ts",
+    "tests/unifiedTaxPayTables.test.ts"
+  ],
+  "removedFiles": [
+    "src/components/layout/Footer.tsx",
+    "src/components/screens/AuditTrail.tsx",
+    "src/components/screens/OfficerHome.tsx",
+    "src/components/screens/OfflineEvidence.tsx",
+    "src/components/screens/ParallelTaxpayerDraftDialog.tsx",
+    "src/components/screens/PaymentSearch.tsx",
+    "src/styles/taxpay-parallel-taxpayer-draft.css"
+  ],
+  "allowlistedExceptions": [
+    {
+      "path": ".github/workflows/office-cms-bridge.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": ".github/workflows/phase02-local-supabase.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": ".github/workflows/taxpayer-super-admin-direct-candidate.yml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "scripts/verify-live-gift-tax.mjs",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "reason": "Rev23 Q1 narrow presentation-only: remove unused DASHBOARD_SERVICE_KEYS import; zero logic/provider/state/request changes"
+    },
+    {
+      "path": "src/components/screens/PreviewDashboardBento.tsx",
+      "reason": "Rev17/Rev18 Section 4 narrow presentation-only: remove duplicate dashboard notice register & consolidate onto TaxpayerPageShell + DashboardSharedComposition"
+    },
+    {
+      "path": "src/components/screens/TaxpayerDashboard.tsx",
+      "reason": "P1-21/23 + Rev17/Rev18/Rev20/Rev22 narrow presentation-only: remove duplicate dashboard notice register, converge onto TaxpayerPageShell + DashboardSharedComposition, remove 2 unused imports"
+    },
+    {
+      "path": "src/components/screens/TaxpayerLoginDialog.tsx",
+      "reason": "Rev17 Section 3 narrow presentation-only: Log out copy fix & hide preview account dropdown/hint in production builds"
+    },
+    {
+      "path": "src/components/screens/User1DemoExperience.tsx",
+      "reason": "P1-21/23 + Priority 1 + Rev17/Rev18/Rev22/Rev23 narrow presentation-only: remove duplicate dashboard notice register, consolidate onto TaxpayerPageShell + DashboardSharedComposition, remove dead helpers and unused imports (incl. Rev23 dormant table imports)"
+    },
+    {
+      "path": "src/services/accountActivity.ts",
+      "reason": "Concurrent engineering snapshot (accountActivityPage pagination integration) — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "src/services/confirmedPaymentCertificate.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/services/disconnectedDemoStory.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/services/disconnectedRecipientNotices.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/services/giftTaxPaymentGateway.ts",
+      "reason": "Concurrent engineering snapshot (singleRecipientPaymentIdentity contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/services/giftTaxSimulationPersistence.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/services/otherTaxCombinedPayment.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/services/simulatedPaymentStory.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/services/taxpayerRegistrationProfile.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "src/types/tax.ts",
+      "reason": "Concurrent engineering snapshot (recordedAllocationJurisdiction / singleRecipientPaymentIdentity types) — preserved per Rev17 Section 0"
+    },
+    {
+      "path": "supabase/config.toml",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/demo-story1-taxpay/index.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.test.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/bannerRecovery.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/office-cms-publish/index.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    },
+    {
+      "path": "supabase/functions/taxpay-office-registration-profiles/index.ts",
+      "reason": "Concurrent engineering snapshot — preserved per Rev09 Section 0"
+    }
+  ]
+}

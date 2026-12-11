@@ -248,7 +248,6 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     verifiedProfile:ownProfile,
   });
   const {
-    selectedDonorMatchesProfile,
     selectedDonorMatchesRegistration,
     donorRoleIdentityMismatch,
     payerProfileBound,

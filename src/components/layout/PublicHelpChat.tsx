@@ -7,7 +7,7 @@ import { taxpayerBrandName } from '../../config/brand';
 type Message = {from:'user'|'assistant';value:string};
 type HelpProps={externalOpenRequest?:number;externalTrigger?:React.RefObject<HTMLElement|null>;hideLauncher?:boolean};
 export function PublicHelpChat({externalOpenRequest=0,externalTrigger,hideLauncher=false}:HelpProps={}){
- const {language,navigate}=useTaxState();
+ const {language}=useTaxState();
  const bn=language==='bn';
  const [open,setOpen]=useState(false);
  useEffect(()=>{if(externalOpenRequest>0)setOpen(true);},[externalOpenRequest]);

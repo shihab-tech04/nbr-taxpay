@@ -109,13 +109,15 @@ test('actual signed-in payment paths use shared semantic desktop tables and comp
  assert.match(switcher,/DemoPaymentActivity/);
  for(const [name,source] of [['owner',history],['linked',activity]] as const){
    assert.match(source,/<TaxPayTransactionGrid/,name);
-   assert.match(source,/TaxPayTableControls/,name);
-   assert.match(source,/TaxPayTableCounter/,name);
+   assert.match(source,/<TaxPayOfficeRegisterToolbar/,name);
+   assert.match(source,/<TaxPayOfficeRegisterFilters/,name);
+   assert.match(source,/<TaxPayOfficeRegisterFooter/,name);
    assert.match(source,/mobileTestId=/,name);
    assert.match(source,/getRowKey=/,name);
-   assert.match(source,/<TaxPayOfficeRegisterToolbar/,name);
    assert.match(shared,/type="search"/,name);
  }
+ assert.match(shared,/export function TaxPayTableControls/, 'shared table module owns TaxPayTableControls');
+ assert.match(shared,/export function TaxPayTableCounter/, 'shared table module owns TaxPayTableCounter');
  assert.match(activity,/onViewRow=\{setSelectedPayment\}/);
  assert.match(activity,/tx\.allocations\.map/);
  assert.match(activity,/tx\.events\.map/);

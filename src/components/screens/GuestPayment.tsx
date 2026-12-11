@@ -67,7 +67,7 @@ import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { resolvePaymentPartyIdentity } from '../../services/paymentPartyIdentity';
 import {makeSingleRecipientSnapshot,singleRecipientFields} from '../../contracts/singleRecipientPaymentIdentity';
 import { RETURN_HEAD_ID, RETURN_YEARS, returnOnlyIssue, assertReturnDraftExclusive } from '../../services/taxWithReturnContract';
-import { V11_SOURCE_HEADS, formatSourceHeadSection } from '../../data/v11SourceHeads';
+import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
 import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import type { DemoUserId } from '../../data/demoUsers';
@@ -298,7 +298,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   // Self liability is one taxpayer. Beneficiaries belong to the facilitator route.
   const [summaryJump, setSummaryJump] = useState<{ lineId: string; requestId: number }>({ lineId: '', requestId: 0 });
   const [activeCalculationLineId, setActiveCalculationLineId] = useState<string | null>(null);
-  const [authorizedTaxpayerIds,setAuthorizedTaxpayerIds]=useState<Record<string,DemoUserId>>({});
+  const [,setAuthorizedTaxpayerIds]=useState<Record<string,DemoUserId>>({});
   const [phone, setPhone] = useState('');
   const [receiptEmail, setReceiptEmail] = useState('');
   const [assessmentYear, setAssessmentYear] = useState('2026-27');
@@ -351,7 +351,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const allowSyntheticDemoTin = Boolean(signedInAccount && forSelf === false && demoConsentActor);
   const taxpayerTin = ownAccountTax ? ownProfile?.tin ?? '' : tin;
   const receiptPhone = signedInProfile?.receiptMobile || phone;
-  const [authorizedTaxpayerId, setAuthorizedTaxpayerId] = useState<DemoUserId | null>(null);
+  const [, setAuthorizedTaxpayerId] = useState<DemoUserId | null>(null);
   const [beneficiaryChecking, setBeneficiaryChecking] = useState(false);
   const [beneficiaryRefreshKey, setBeneficiaryRefreshKey] = useState(0);
   const suggestionUserId = ownAccountTax ? demoConsentActor : null;
@@ -370,7 +370,6 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
     if (match && forSelf === false && !otherBatch) setOtherTaxpayerName(match.nameEn);
   };
   const [verifiedReference, setVerifiedReference] = useState<V11GuestNotice | null>(null);
-  const tinAttempts = useRef<number[]>([]);
   const [incomeTaxType, setIncomeTaxType] = useState<'NON_COMPANY' | 'COMPANY' | null>(null);
   const [unifiedReturnSelectionNotice, setUnifiedReturnSelectionNotice] = useState('');
   // Park the alternative Other Tax allocations while Return is active. They are

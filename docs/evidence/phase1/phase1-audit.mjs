@@ -40,6 +40,7 @@ const EVIDENCE_ROOTS = new Set([
   'docs/evidence/rev18_final',
   'docs/evidence/rev20_final',
   'docs/evidence/rev22_final',
+  'docs/evidence/rev23_final',
 ]);
 
 const EXCLUDE_FILES = new Set([
@@ -84,10 +85,11 @@ const FROZEN_EXACT = new Set([
 ]);
 
 const ALLOWED_FROZEN_NARROW = new Map([
+  ['src/components/screens/BentoPaymentAnalytics.tsx', 'Rev23 Q1 narrow presentation-only: remove unused DASHBOARD_SERVICE_KEYS import; zero logic/provider/state/request changes'],
   ['src/components/screens/PreviewDashboardBento.tsx', 'Rev17/Rev18 Section 4 narrow presentation-only: remove duplicate dashboard notice register & consolidate onto TaxpayerPageShell + DashboardSharedComposition'],
   ['src/components/screens/TaxpayerDashboard.tsx', 'P1-21/23 + Rev17/Rev18/Rev20/Rev22 narrow presentation-only: remove duplicate dashboard notice register, converge onto TaxpayerPageShell + DashboardSharedComposition, remove 2 unused imports'],
   ['src/components/screens/TaxpayerLoginDialog.tsx', 'Rev17 Section 3 narrow presentation-only: Log out copy fix & hide preview account dropdown/hint in production builds'],
-  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 + Priority 1 + Rev17/Rev18/Rev22 narrow presentation-only: remove duplicate dashboard notice register, consolidate onto TaxpayerPageShell + DashboardSharedComposition, remove 13 unused imports & 2 dead helpers'],
+  ['src/components/screens/User1DemoExperience.tsx', 'P1-21/23 + Priority 1 + Rev17/Rev18/Rev22/Rev23 narrow presentation-only: remove duplicate dashboard notice register, consolidate onto TaxpayerPageShell + DashboardSharedComposition, remove dead helpers and unused imports (incl. Rev23 dormant table imports)'],
   ['src/services/accountActivity.ts', 'Concurrent engineering snapshot (accountActivityPage pagination integration) — preserved per Rev09 Section 0'],
   ['src/services/confirmedPaymentCertificate.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],
   ['src/services/disconnectedDemoStory.ts', 'Concurrent engineering snapshot (recordedAllocationJurisdiction contract) — preserved per Rev17 Section 0'],

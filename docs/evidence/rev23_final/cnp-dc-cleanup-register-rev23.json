@@ -1,0 +1,190 @@
+{
+  "generatedAt": "2026-12-11T04:45:00Z",
+  "scope": "Rev23 Q1 — Residual Dead-Code & Package Cleanup Register (IDs 58-64, CNP01-08, DC01-10)",
+  "baselineInput": "ZIP26 / Rev22 Final (46 compiler unused-symbol diagnostics)",
+  "postCleanupSummary": {
+    "preCleanupTscUnusedDiagnostics": 46,
+    "cleanedInRev23": 42,
+    "cleanedBreakdown": {
+      "unusedReactDefaultImports": 24,
+      "nonReactUnusedBindings": 18
+    },
+    "justifiedRetainedDiagnostics": 4,
+    "preCleanupLog": "docs/evidence/rev23_final/logs/01a-pre-cleanup-tsc-unused.txt",
+    "postCleanupLog": "docs/evidence/rev23_final/logs/01b-post-cleanup-tsc-unused.txt"
+  },
+  "protectedSevenDeletionsVerifiedAbsent": [
+    { "path": "src/components/common/Footer.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/AuditTrail.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/OfficerHome.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/OfflineEvidence.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/ParallelTaxpayerDraftDialog.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/PaymentSearch.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/styles/taxpay-parallel-taxpayer-draft.css", "exists": false, "status": "PROTECTED_ABSENT" }
+  ],
+  "rev23CleanedNonReactBindings": [
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/layout/PublicHelpChat.tsx",
+      "removedOrCleaned": ["navigate destructuring from useTaxState()"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/AccountCenter.tsx",
+      "removedOrCleaned": ["unused parameter item in saved-drafts renderCell callback"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/AccountReviewHistory.tsx",
+      "removedOrCleaned": ["dormant imports TaxPayTableControls, TaxPayTableCounter (2 diagnostics; migrated contract check to TaxPayDataTable.tsx + TaxPayOfficeRegister* elements)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "removedOrCleaned": ["unused import DASHBOARD_SERVICE_KEYS (narrow allowlisted frozen consumer; zero logic/provider/state change)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/DemoPaymentActivity.tsx",
+      "removedOrCleaned": ["dormant imports TaxPayTableControls, TaxPayTableCounter (2 diagnostics; tests/unifiedTaxPayTables.test.ts migrated)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/GiftTaxEntryModal.tsx",
+      "removedOrCleaned": ["unused destructuring selectedDonorMatchesProfile"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/GuestPayment.tsx",
+      "removedOrCleaned": ["unused import V11_SOURCE_HEADS, unused ref tinAttempts, unread state destructurings authorizedTaxpayerIds & authorizedTaxpayerId (setters retained intact; 4 diagnostics)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/NotificationsView.tsx",
+      "removedOrCleaned": ["unused destructuring demoUser, unread state destructuring bindingError (setter & catch handling retained intact; 2 diagnostics)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/TravelTax.tsx",
+      "removedOrCleaned": ["completely unused [medicalHelpFor, setMedicalHelpFor] state tuple (TS6198)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-60 / ID-62",
+      "file": "src/components/screens/User1DemoExperience.tsx",
+      "removedOrCleaned": ["dormant imports TaxPayUnifiedTable, TaxPayTableControls, TaxPayTableCounter (3 diagnostics; narrow allowlisted frozen consumer; tests/unifiedTaxPayTables.test.ts migrated)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    }
+  ],
+  "rev23CleanedUnusedReactDefaultImports": {
+    "count": 24,
+    "tsconfigJsxMode": "react-jsx",
+    "files": [
+      "src/components/common/CertificateBrandHeader.tsx",
+      "src/components/common/CertificateVerification.tsx",
+      "src/components/common/UnreconciledPaymentDetails.tsx",
+      "src/components/layout/PublicHomeHeader.tsx",
+      "src/components/screens/AccountBeneficiaryHistory.tsx",
+      "src/components/screens/AccountRecentActivity.tsx",
+      "src/components/screens/AccountSqlPaymentJourney.tsx",
+      "src/components/screens/GiftTaxPaymentResult.tsx",
+      "src/components/screens/GiftTaxRoleExemptionControls.tsx",
+      "src/components/screens/GiftTaxSampleDocument.tsx",
+      "src/components/screens/GiftTaxSlabBreakdown.tsx",
+      "src/components/screens/OtherTaxTaxpayerList.tsx",
+      "src/components/screens/PaymentServiceChoiceDialog.tsx",
+      "src/components/screens/PreviewCorrectionNotifications.tsx",
+      "src/components/screens/PreviewReceivedPaymentReport.tsx",
+      "src/components/screens/PublicServiceModal.tsx",
+      "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
+      "src/components/screens/RecoveredStoryHistory.tsx",
+      "src/components/screens/SavedBeneficiaryPicker.tsx",
+      "src/components/screens/TaxpayerFinancialKpi.tsx",
+      "src/components/screens/UnifiedTaxpayerProfilePage.tsx",
+      "src/components/ui/PaymentMethodSelector.tsx",
+      "src/components/ui/PaymentRadioCard.tsx",
+      "src/components/ui/SuggestedAmountInfo.tsx"
+    ],
+    "disposition": "REMOVED_PROVEN_DEAD"
+  },
+  "justifiedRetainedDiagnostics": [
+    {
+      "file": "src/components/office-ui/auth/OfficeSourceLoginSlider.tsx",
+      "diagnostic": "TS6133 'React' is declared but its value is never read",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "Office UI component excluded from Taxpayer frontend edits."
+    },
+    {
+      "file": "src/services/confirmedPaymentCertificate.ts",
+      "diagnostic": "TS6133 'single' is declared but its value is never read",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "Frozen concurrent engineering service module (`src/services/*`) preserved byte-identical to ZIP26."
+    },
+    {
+      "file": "src/components/screens/AuthorizationRequestPopup.tsx",
+      "diagnostic": "TS6133 'React' is declared but its value is never read",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "Protected byte-identical vs phase1-baseline-manifest.json under G04 modified-file AST boundary (contains baseline sessionStorage call)."
+    },
+    {
+      "file": "src/components/screens/SharedReviewRequests.tsx",
+      "diagnostic": "TS6133 'React' is declared but its value is never read",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "Protected byte-identical vs phase1-baseline-manifest.json under G04 modified-file AST boundary (contains baseline supabase.from call)."
+    }
+  ],
+  "dormantTestMigration": {
+    "file": "tests/unifiedTaxPayTables.test.ts",
+    "change": "Replaced source-string checks for unused imports TaxPayTableControls/TaxPayTableCounter in DemoPaymentActivity.tsx with assertions verifying actual rendered <TaxPayOfficeRegisterToolbar, <TaxPayOfficeRegisterFilters, <TaxPayOfficeRegisterFooter in owner & linked activity files and shared export ownership in TaxPayDataTable.tsx.",
+    "result": "10 passed / 0 failed (within npm run test:domain 885/885)"
+  },
+  "packageAuditForEngineeringHandoff": {
+    "logFile": "docs/evidence/rev23_final/logs/01c-package-audit.json",
+    "packageFilesUntouched": true,
+    "activePackages": [
+      "@tailwindcss/vite",
+      "@vitejs/plugin-react",
+      "html2canvas-pro (dynamic import in universalCertificateExport.ts & receiptDocumentExport.ts)",
+      "jspdf (dynamic import in universalCertificateExport.ts & receiptDocumentExport.ts)",
+      "lucide-react",
+      "react",
+      "react-dom",
+      "vite",
+      "@supabase/supabase-js",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "tailwindcss",
+      "tsx",
+      "typescript",
+      "@playwright/test",
+      "@axe-core/playwright"
+    ],
+    "zeroReferenceCandidatePackagesForChatGPT": [
+      { "package": "@google/genai", "section": "dependencies", "version": "^2.4.0", "staticOrDynamicOrScriptHits": 0, "disposition": "ENGINEERING_HANDOFF" },
+      { "package": "express", "section": "dependencies", "version": "^4.21.2", "staticOrDynamicOrScriptHits": 0, "disposition": "ENGINEERING_HANDOFF" },
+      { "package": "dotenv", "section": "dependencies", "version": "^17.2.3", "staticOrDynamicOrScriptHits": 0, "disposition": "ENGINEERING_HANDOFF" },
+      { "package": "motion", "section": "dependencies", "version": "^12.23.24", "staticOrDynamicOrScriptHits": 0, "disposition": "ENGINEERING_HANDOFF" },
+      { "package": "autoprefixer", "section": "devDependencies", "version": "^10.4.21", "staticOrDynamicOrScriptHits": 0, "disposition": "ENGINEERING_HANDOFF" },
+      { "package": "@types/express", "section": "devDependencies", "version": "^4.17.21", "staticOrDynamicOrScriptHits": 0, "disposition": "ENGINEERING_HANDOFF" }
+    ]
+  },
+  "cnpAndDcDispositions": [
+    { "code": "CNP01 / DC01", "topic": "Unreachable routes/pages & route alias audit", "disposition": "KEEP_VERIFIED", "detail": "All 32 route dispositions and 10 retired Office aliases preserved; 7 protected deletions remain absent." },
+    { "code": "CNP02 / DC02-03", "topic": "Dead components, unused exports/imports/helpers", "disposition": "REMOVED_PROVEN_DEAD", "detail": "42 of 46 remaining strict compiler diagnostics removed in Rev23 (24 unused default React imports + 18 non-React unused bindings across 10 files); 4 justified KEEPs documented." },
+    { "code": "CNP03 / DC04", "topic": "Reachable duplicate account/dashboard/table/modal/control implementations", "disposition": "KEEP_UNIFIED", "detail": "Matched-state User1/User2/Real-Auth equivalence verified across populated & empty EN/BN 1280px & 375px + selected Main/Gift/Travel Identity cards." },
+    { "code": "CNP04 / DC05", "topic": "Obsolete / conflicting CSS", "disposition": "KEEP_VERIFIED", "detail": "ZIP26 CSS cleanups preserved intact." },
+    { "code": "CNP05 / DC06", "topic": "Required preview HTML fixtures & documentation", "disposition": "KEEP_VERIFIED", "detail": "Preserved 2 required preview HTMLs and historical evidence trees under docs/evidence/**." },
+    { "code": "CNP06 / DC07", "topic": "Public/vendor/historical assets (41 classified)", "disposition": "KEEP_VERIFIED", "detail": "Removed internal prompt attachment from public/assets/aistudio/; hygiene gate PASS." },
+    { "code": "CNP07 / DC08", "topic": "Translations & unused copy keys", "disposition": "KEEP_VERIFIED", "detail": "0 customer-facing copy changes in Rev23." },
+    { "code": "CNP08 / DC09-10", "topic": "Package dependencies & lockfiles", "disposition": "ENGINEERING_HANDOFF", "detail": "Verified dynamic imports for html2canvas-pro & jspdf; 6 zero-reference packages (@google/genai, express, dotenv, motion, autoprefixer, @types/express) reported for ChatGPT." }
+  ]
+}
