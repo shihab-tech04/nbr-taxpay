@@ -57,7 +57,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
   const defaultYear=user ? '2026-2027' : (ASSESSMENT_YEARS[0] || '2026-2027');
   const year=yearChoice&&accountYears.includes(yearChoice) ? yearChoice : defaultYear;
   const setYear=(value:string)=>setYearChoice(value);
-  const [followupTab,setFollowupTab] = useState<'drafts'|'requests'>('requests');
+  const [followupTab,setFollowupTab] = useState<'drafts'|'requests'>('drafts');
   const [category,setCategory] = useState<Category>('all');
   const [query,setQuery] = useState('');
   // Explicit demo activity ONLY. Payer-TIN fixtures do not establish credit ownership.
@@ -105,7 +105,6 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       navigate('corrections');
       return;
     }
-    flushSync(() => setFollowupTab('requests'));
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     target.focus({ preventScroll: true });
   };
@@ -373,11 +372,11 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
           requestsCount: snapshot.countsPhase === 'ready' && snapshot.correctionCount !== null
             ? snapshot.correctionCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')
             : '—',
-          requestsControlsId: 'dashboard-correction-requests',
+          requestsControlsId: 'taxpayer-dashboard-requests-panel',
           children: <>
             <div className="taxpay-bento-drafts" id="taxpayer-dashboard-draft-section" tabIndex={-1} hidden={followupTab !== 'drafts'}>
               {onResumePaymentDraft ? (
-                <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft} />
+                <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft} onStartPayment={openAllTaxPayments} />
               ) : (
                 <DashboardEmptyState
                   icon="draft"
@@ -386,9 +385,34 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
                 />
               )}
             </div>
-            <div hidden={followupTab !== 'requests'} className="taxpay-bento-corrections">
-              <CorrectionInquiries authenticatedUserId={user.id} language={language} dashboard />
-            </div>
+            <section id="taxpayer-dashboard-requests-panel" tabIndex={-1} hidden={followupTab !== 'requests'} className={card + ' taxpay-bento-corrections'} aria-labelledby="taxpayer-dashboard-requests-summary-title">
+              <div className="taxpay-unified-followups__empty">
+                <h3 id="taxpayer-dashboard-requests-summary-title" className="text-base font-semibold text-taxpay-text">
+                  {tr('Correction requests', 'সংশোধনের আবেদন')}
+                </h3>
+                <p className="text-sm text-taxpay-muted">
+                  {snapshot.countsPhase === 'ready' && snapshot.correctionCount !== null
+                    ? snapshot.correctionCount > 0
+                      ? tr(
+                          `${snapshot.correctionCount.toLocaleString('en-BD')} correction request(s) recorded on this account. Open the register below to review or submit an inquiry.`,
+                          `এই অ্যাকাউন্টে ${snapshot.correctionCount.toLocaleString('bn-BD')}টি সংশোধনের আবেদন নথিভুক্ত আছে। পর্যালোচনা বা নতুন অনুসন্ধানের জন্য নিচের তালিকা দেখুন।`,
+                        )
+                      : tr(
+                          'No correction requests recorded yet. Use the register below to submit an evidence-pending inquiry.',
+                          'এখনো কোনো সংশোধনের আবেদন নথিভুক্ত নেই। প্রমাণের অপেক্ষায় থাকা অনুসন্ধান জমা দিতে নিচের তালিকা ব্যবহার করুন।',
+                        )
+                    : tr('Review or submit private correction inquiries below.', 'নিচের তালিকায় ব্যক্তিগত সংশোধনের অনুসন্ধান দেখুন বা জমা দিন।')}
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="button" className="taxpay-unified-text-link" onClick={focusCorrectionRequests}>
+                    {tr('Jump to correction register', 'সংশোধনের তালিকায় যান')} <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="taxpay-unified-text-link" onClick={() => navigate('corrections')}>
+                    {tr('Open corrections page', 'সংশোধন পাতা খুলুন')} <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </section>
           </>,
         }}
         analyticsSlot={
@@ -406,8 +430,13 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
             zeroAsDash={!hasPayerData}
             onRetry={snapshot.refresh}
             onManageBeneficiaries={() => navigate('beneficiaries')}
-            onOpenBeneficiary={() => navigate('beneficiaries')}
-            onOpenHistory={() => navigate('history')}
+            onOpenBeneficiary={(tin) => navigate('beneficiaries', { openBeneficiaryTin: tin, returnTo: 'taxpayer_home' })}
+            onOpenHistory={(tag, service, recipientTin) => navigate('history', {
+              ...(tag ? { dashboardTagFilter: tag } : {}),
+              ...(service && service !== 'all' ? { dashboardService: service } : {}),
+              ...(recipientTin ? { dashboardRecipientTin: recipientTin } : {}),
+              ...(snapshot.selectedYear ? { dashboardYear: snapshot.selectedYear } : {}),
+            })}
           />
         }
         journeySlot={
@@ -466,20 +495,26 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       <p className="text-sm text-taxpay-muted">{greeting.salutation}</p>
       <p className="text-lg font-semibold text-taxpay-text">{greeting.welcome}</p>
     </section>
-    <TaxpayerPageHeading className="taxpayer-dashboard-header" title={tr('Overview','সংক্ষিপ্ত বিবরণ')}
+    {user ? <TaxpayerPageHeading className="taxpayer-dashboard-header taxpayer-dashboard-header--overview"
+      title={tr('Your tax overview','আপনার করের সারসংক্ষেপ')}
+      description={tr('Payments, recipients and follow-ups for your assessment year.','আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।')}
+      actions={<label className="taxpay-unified-year">{tr('Assessment year','করবর্ষ')}
+        <select aria-label={tr('Assessment year','করবর্ষ')} value={year} onChange={e=>setYear(e.target.value)}>{accountYears.map(y=><option key={y} value={y}>{y}</option>)}</select>
+      </label>} /> : <TaxpayerPageHeading className="taxpayer-dashboard-header" title={tr('Overview','সংক্ষিপ্ত বিবরণ')}
       description={previewAccount ? `${tr('User ID','ইউজার আইডি')}: ${previewAccount.id}` : undefined}
       actions={<div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">{tr('Assessment year','করবর্ষ')}
           <select value={year} onChange={e=>setYear(e.target.value)} className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800">{accountYears.map(y=><option key={y} value={y}>{y}</option>)}</select>
         </label>
-        {!user && <button type="button" className={button} disabled={!records.length} onClick={csv}><Download size={15} className="mr-2 inline" aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}</button>}
-      </div>} />
+        <button type="button" className={button} disabled={!records.length} onClick={csv}><Download size={15} className="mr-2 inline" aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}</button>
+      </div>} />}
     {user ? <>
       <AccountActivitySummary ownerUid={user.id} language={language}
         dashboardYear={year} onDashboardYearChange={setYear}
         onNavigate={(route) => navigate(route)}
         onOpenCorrections={focusCorrectionRequests}
         renderSharedOverview={renderAuthenticatedOverview} />
+      <CorrectionInquiries authenticatedUserId={user.id} language={language} dashboard />
       {serviceShortcut}
       <p className="text-sm text-taxpay-muted" role="status">
         {tr('Verified tax totals and posted tax credits for this year are not linked to this account. Check your tax ledger below for available records.',

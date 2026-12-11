@@ -59,6 +59,8 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const [recordYear,setRecordYear]=useState('all');
   const [recordTag,setRecordTag]=useState<'all'|PaymentTagGroup>('all');
   const [recordBeneficiary,setRecordBeneficiary]=useState('all');
+  const [recordRecipientTin,setRecordRecipientTin]=useState<string|null>(null);
+  const [recordService,setRecordService]=useState<'all'|'income'|'tds'|'ait'|'other'|'travel'>('all');
   const [savedTags,setSavedTags]=useState<{status:'loading'|'ready'|'error';people:Beneficiary[]}>({status:'loading',people:[]});
   const [revision,setRevision]=useState(0);
   const [lines,setLines]=useState<EditableLine[]>([freshLine('user1')]);
@@ -79,6 +81,23 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     setLines(old=>old.map(line=>({...line,category:context.category,assessmentYear:context.assessmentYear,amount:context.amount})));
     setPaymentStage(2);
   },[routeParams?.initialCategory,routeParams?.initialAssessmentYear,routeParams?.initialAmount]);
+
+  useEffect(()=>{
+    const tag=routeParams?.dashboardTagFilter;
+    const recipientTin=typeof routeParams?.dashboardRecipientTin==='string'?routeParams.dashboardRecipientTin:'';
+    const service=typeof routeParams?.dashboardService==='string'?routeParams.dashboardService:'';
+    const yearParam=typeof routeParams?.dashboardYear==='string'?routeParams.dashboardYear:'';
+    const hasTag=PAYMENT_TAG_GROUPS.includes(tag as PaymentTagGroup);
+    const hasRecipient=/^\d{12,13}$/.test(recipientTin);
+    const hasService=['income','tds','ait','other','travel'].includes(service);
+    if(!hasTag&&!hasRecipient&&!hasService&&!yearParam)return;
+    setRecordTag(hasTag?(tag as PaymentTagGroup):'all');
+    setRecordRecipientTin(hasRecipient?recipientTin:null);
+    setRecordService(hasService?(service as 'income'|'tds'|'ait'|'other'|'travel'):'all');
+    const yearMatch=/^(20\d{2})-(20\d{2}|\d{2})$/.exec(yearParam);
+    if(yearMatch)setRecordYear(`${yearMatch[1]}-${yearMatch[2].slice(-2)}`);
+    if(hasTag||hasRecipient||hasService)setRecordFiltersExpanded(true);
+  },[routeParams?.dashboardTagFilter,routeParams?.dashboardRecipientTin,routeParams?.dashboardService,routeParams?.dashboardYear]);
 
   useEffect(()=>{
     if(!authenticatedUser){setBoundId(null);setBindingError('');return;}
@@ -331,9 +350,19 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const availableRecordYears=recordedTransactionYears(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)));
   const needle=recordQuery.trim().toLocaleLowerCase();
   const availableRecipients=[...new Set(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.beneficiary)).filter(value=>typeof value==='string'&&value.trim().length>0))].sort();
+  const matchesServiceFilter=(category:SimulationCategory)=>{
+    if(recordService==='all')return true;
+    if(recordService==='income')return category==='TAX_WITH_RETURN';
+    if(recordService==='tds')return category==='SOURCE_TAX_DEPOSIT';
+    if(recordService==='ait')return category==='ADVANCE_TAX';
+    if(recordService==='travel')return false;
+    return category!=='TAX_WITH_RETURN'&&category!=='SOURCE_TAX_DEPOSIT'&&category!=='ADVANCE_TAX';
+  };
   const visibleRows=scopedRows.filter(tx=>(recordYear==='all'||tx.allocations.some(a=>a.assessmentYear===recordYear))&&
     (recordTag==='all'||(savedTags.status==='ready'&&tx.allocations.some(a=>allocationTag(a.beneficiary)===recordTag)))&&
     (recordBeneficiary==='all'||tx.allocations.some(a=>a.beneficiary===recordBeneficiary))&&
+    (!recordRecipientTin||tx.allocations.some(a=>allocationTin(a.beneficiary)===recordRecipientTin))&&
+    (recordService==='all'||tx.allocations.some(a=>matchesServiceFilter(a.category)))&&
     (!needle||[tx.id,tx.transactionId,tx.payer,tx.state,tx.reviewStatus,...tx.allocations.flatMap(a=>{
       const person=allocationPerson(a.beneficiary);
       return [a.beneficiary,a.category,a.assessmentYear,person?.display_name??'',allocationTin(a.beneficiary)??'',
@@ -485,12 +514,14 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
           </select></label>
       </TaxPayOfficeRegisterFilters>
       <TaxPayActiveFilterChips language={language} clearLabel={txt('Clear filters','ফিল্টার মুছুন')}
-        onClear={()=>{setRecordQuery('');setRecordYear('all');setRecordTag('all');setRecordBeneficiary('all');}}
+        onClear={()=>{setRecordQuery('');setRecordYear('all');setRecordTag('all');setRecordBeneficiary('all');setRecordRecipientTin(null);setRecordService('all');}}
         filters={[
           ...(recordQuery.trim()?[{key:'search',label:txt('Search: ','অনুসন্ধান: ')+maskTransactionName(recordQuery.trim()),onRemove:()=>setRecordQuery('')}]:[]),
           ...(recordYear!=='all'?[{key:'year',label:recordYear,onRemove:()=>setRecordYear('all')}]:[]),
           ...(recordTag!=='all'?[{key:'tag',label:paymentTagGroupLabels[recordTag][language],onRemove:()=>setRecordTag('all')}]:[]),
-          ...(recordBeneficiary!=='all'?[{key:'beneficiary',label:allocationDisplayName(recordBeneficiary as SimulationUser),onRemove:()=>setRecordBeneficiary('all')}]:[])
+          ...(recordBeneficiary!=='all'?[{key:'beneficiary',label:allocationDisplayName(recordBeneficiary as SimulationUser),onRemove:()=>setRecordBeneficiary('all')}]:[]),
+          ...(recordRecipientTin?[{key:'recipient-tin',label:maskTransactionTin(recordRecipientTin),onRemove:()=>setRecordRecipientTin(null)}]:[]),
+          ...(recordService!=='all'?[{key:'service',label:{income:txt('Income Tax','আয়কর'),tds:txt('Source Tax','উৎসে কর'),ait:txt('Advance Tax','অগ্রিম কর'),travel:txt('Travel Tax','ভ্রমণ কর'),other:txt('Other Tax','অন্যান্য কর')}[recordService],onRemove:()=>setRecordService('all')}]:[])
         ]}/>
       {loading?<TaxPayTableState>{txt('Loading transactions…','লেনদেন লোড হচ্ছে…')}</TaxPayTableState>:
        loadError?<div role="alert" className="rounded-xl border border-taxpay-border bg-white p-4">
