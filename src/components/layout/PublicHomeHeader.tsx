@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Bell, Globe2, LayoutDashboard, LogOut, Settings2, UserRound } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { signOutApplicationAccount, useAccountIdentity } from '../../services/accountIdentity';

@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {loadAccountActivityPage,type AccountActivityCursor,type AccountActivityItem,type AccountActivityType} from '../../services/accountActivity';
 import {formatUiDateTime} from '../../utils/timeFormat';
 

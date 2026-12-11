@@ -1,4 +1,3 @@
-import React from 'react';
 import { Copy, Info } from 'lucide-react';
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import { formatCurrency } from '../../services/numberFormat';

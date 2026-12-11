@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {AlertCircle, ArrowRight, Building2, CheckCircle2, Clock3, FileText} from 'lucide-react';
 import {resolveGiftTaxReceipt,giftTaxSampleDocumentKind} from '../../services/giftTaxSampleReceipt';
 import {GiftTaxSampleDocument} from './GiftTaxSampleDocument';

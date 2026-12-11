@@ -2,7 +2,6 @@ import '../../styles/taxpay-service-choice.css';
 import '../../styles/taxpay-payment-form.css';
 import '../../styles/taxpay-unified-table.css';
 import '../../styles/other-tax-modal.css';
-import React from 'react';
 import {ArrowRight, Gift, Plane} from 'lucide-react';
 import { GiftTaxEntryModal } from './GiftTaxEntryModal';
 import { useTaxState } from '../../services/taxState';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { SiteLogo } from '../layout/SiteLogo';
 import nbrArtwork from '../../assets/nbr-original-ws01.png';
 import type { Language } from '../../types/tax';

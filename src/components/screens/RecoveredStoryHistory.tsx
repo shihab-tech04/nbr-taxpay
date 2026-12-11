@@ -3,7 +3,7 @@ import {receiptParties} from '../../services/transactionReceiptParties';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import type {ChallanReceipt} from '../../types/tax';
-import React,{useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {getDetailedStorySessionPayments,type OwnedStoryPayment} from '../../services/story1AccountPaymentHistory';
 import {getDemoStoryPaymentHistory} from '../../services/simulatedPaymentsApi';
 import {makeConfirmedReceipt} from '../../services/confirmedPaymentCertificate';

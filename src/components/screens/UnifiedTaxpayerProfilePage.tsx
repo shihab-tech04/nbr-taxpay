@@ -1,4 +1,3 @@
-import React from 'react';
 import {useTaxState} from '../../services/taxState';
 import {TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {User1TaxpayerProfile} from './User1TaxpayerProfile';

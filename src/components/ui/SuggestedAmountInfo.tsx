@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Info } from 'lucide-react';
 import type { Language } from '../../types/tax';
 import type { SuggestedPaymentAmount } from '../../services/paymentAmountSuggestions';

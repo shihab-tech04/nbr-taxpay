@@ -1,4 +1,3 @@
-import React from 'react';
 import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
 import type {GiftRelationshipEligibility} from '../../services/giftTaxRelationshipEligibility';
 import {GIFT_RELATIONSHIP_LAW_URL} from '../../services/giftTaxRelationshipEligibility';

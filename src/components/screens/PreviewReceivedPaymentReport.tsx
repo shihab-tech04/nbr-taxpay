@@ -1,5 +1,5 @@
 import {readDisconnectedRecipientNotices,listDisconnectedRecipientCases,submitDisconnectedRecipientCase,disconnectedRecipientMode} from '../../services/disconnectedRecipientNotices';
-import React,{useEffect,useState,useRef} from 'react';
+import {useEffect,useState,useRef} from 'react';
 import {X} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';

@@ -1,4 +1,4 @@
-import React,{useRef,useState} from 'react';
+import {useRef,useState} from 'react';
 import {Download,Printer} from 'lucide-react';
 import {CertificateBrandHeader} from '../common/CertificateBrandHeader';
 import {CertificateDocumentFooter} from '../common/CertificateDocumentFooter';

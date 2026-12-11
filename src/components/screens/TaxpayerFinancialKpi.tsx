@@ -1,4 +1,3 @@
-import React from 'react';
 import {ArrowRight, Info} from 'lucide-react';
 import type {Language} from '../../types/tax';
 

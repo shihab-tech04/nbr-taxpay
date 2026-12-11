@@ -1,4 +1,3 @@
-import React from 'react';
 import qrcode from '../../vendor/qrcode-generator/qrcode.mjs';
 import type { Language } from '../../types/tax';
 import { validCertificateTransactionId } from '../../services/transactionId';

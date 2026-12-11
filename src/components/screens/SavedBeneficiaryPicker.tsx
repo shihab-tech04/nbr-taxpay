@@ -1,6 +1,6 @@
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskDisplayName } from '../../utils/nameMask';
-import React, {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {ChevronDown, ChevronRight} from 'lucide-react';
 import {UiButton} from '../ui/Controls';
 import {TaxpayerTinLookup,TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';

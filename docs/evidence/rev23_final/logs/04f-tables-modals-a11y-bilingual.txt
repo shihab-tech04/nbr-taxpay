@@ -1,0 +1,54 @@
+
+Running 29 tests using 1 worker
+
+  ✓   1 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:5:1 › public hero opens payment while standalone receipt search stays accessible (4.1s)
+  ✓   2 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:25:1 › guest cannot directly open taxpayer ledger or account activity (4.1s)
+  -   3 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:35:1 › logged-out and signed-in mobile headers share the approved white shell without exposing account routes
+  ✓   4 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:70:1 › public mobile menu uses the shared signed-in sheet without account-only items (2.3s)
+  -   5 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:85:1 › public information header and sections fit all requested widths
+  ✓   6 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:128:1 › payment flow suppresses global pay and preserves bilingual step guidance (2.6s)
+  -   7 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:136:1 › citizen navigation has no automated serious accessibility violations
+  ✓   8 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:145:1 › public guide remains reachable through the active desktop or mobile navigation (3.2s)
+  ✓   9 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:156:1 › leaving an active payment through the logo confirms before discarding entered details (3.8s)
+  -  10 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:179:1 › taxpayer persistent mobile navigation remains usable at audited phone, tablet, landscape and desktop widths
+  ✓  11 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:289:1 › public header centers icons within the approved width and routes to User Guide (3.9s)
+  -  12 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:311:1 › public mobile menu opens guide and report in EN/BN without exposing private navigation
+  -  13 [desktop-1280] › tests/e2e/citizen-navigation.spec.ts:327:1 › taxpayer mobile header, persistent dock and two-tier full-width menu are accessible
+  ✓  14 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:4:1 › the approved single modal progressively reveals all three choice groups and one Continue (5.2s)
+  ✓  15 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:56:1 › standalone login uses shared modal chrome, left heading, Back and full-width footer (2.7s)
+  ✓  16 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:79:1 › both login entry points use the identical reusable login modal variant (7.7s)
+  ✓  17 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:143:1 › homepage Login and payment journey account login use the same modal chrome (8.3s)
+  ✓  18 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:176:1 › changing payer without leaving the modal retains tax type and account preference (5.2s)
+  ✓  19 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:190:1 › access cards align side by side on desktop and stack on mobile (5.6s)
+  ✓  20 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:225:1 › single modal expands when groups are revealed and respects reduced motion (4.9s)
+  ✓  21 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:242:1 › standalone sign-in Back returns to the public landing page without a second dialog (3.1s)
+  ✓  22 [desktop-1280] › tests/e2e/taxpay-modal-reference-parity.spec.ts:251:1 › Bengali Tax with Return choice displays the legal section number (4.5s)
+  ✓  23 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in en (8.9s)
+  ✓  24 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:40:3 › three screenshot-reported tables use matching rendered tokens in bn (8.5s)
+  ✓  25 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:184:3 › notification record rows share the same four-column header and mobile card contract in en (3.3s)
+  ✓  26 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:184:3 › notification record rows share the same four-column header and mobile card contract in bn (3.3s)
+  ✓  27 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:247:3 › signed-in preview Transactions shows Convay columns and complete details in en (5.9s)
+  ✓  28 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:247:3 › signed-in preview Transactions shows Convay columns and complete details in bn (6.1s)
+  ✓  29 [desktop-1280] › tests/e2e/taxpay-three-table-parity.spec.ts:334:1 › Office-style record workspaces fill laptop width without hiding transaction columns (7.6s)
+
+  6 skipped
+  23 passed (2.0m)
+
+Running 13 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:5:1 › public hero opens payment while standalone receipt search stays accessible (4.3s)
+  ✓   2 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:25:1 › guest cannot directly open taxpayer ledger or account activity (4.2s)
+  ✓   3 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:35:1 › logged-out and signed-in mobile headers share the approved white shell without exposing account routes (8.0s)
+  ✓   4 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:70:1 › public mobile menu uses the shared signed-in sheet without account-only items (2.5s)
+  -   5 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:85:1 › public information header and sections fit all requested widths
+  ✓   6 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:128:1 › payment flow suppresses global pay and preserves bilingual step guidance (2.8s)
+  ✓   7 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:136:1 › citizen navigation has no automated serious accessibility violations (4.1s)
+  ✓   8 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:145:1 › public guide remains reachable through the active desktop or mobile navigation (2.7s)
+  ✓   9 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:156:1 › leaving an active payment through the logo confirms before discarding entered details (3.1s)
+  -  10 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:179:1 › taxpayer persistent mobile navigation remains usable at audited phone, tablet, landscape and desktop widths
+  -  11 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:289:1 › public header centers icons within the approved width and routes to User Guide
+  ✓  12 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:311:1 › public mobile menu opens guide and report in EN/BN without exposing private navigation (3.4s)
+  ✓  13 [mobile-375] › tests/e2e/citizen-navigation.spec.ts:327:1 › taxpayer mobile header, persistent dock and two-tier full-width menu are accessible (4.0s)
+
+  3 skipped
+  10 passed (42.8s)

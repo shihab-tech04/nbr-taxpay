@@ -2,8 +2,8 @@
   "gate": "G04_FROZEN_SHA256_AND_AST",
   "passed": true,
   "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
-  "finalTreeSha256": "464133ea30d5f571eaec814a81427787b3e7a83a6efcdb71f29bbe350dabb91a",
-  "liveTreeSha256": "464133ea30d5f571eaec814a81427787b3e7a83a6efcdb71f29bbe350dabb91a",
+  "finalTreeSha256": "947d0bd441dc7c1ec72d6148a2c90ea292611114d07257b98d3919e0e096bfee",
+  "liveTreeSha256": "947d0bd441dc7c1ec72d6148a2c90ea292611114d07257b98d3919e0e096bfee",
   "frozenFilesChecked": 377,
   "allowlistedExceptions": [
     {
@@ -113,7 +113,7 @@
   ],
   "addedCount": 44,
   "removedCount": 7,
-  "modifiedCount": 150,
+  "modifiedCount": 168,
   "added": [
     {
       "path": ".github/workflows/g05-paired-backend.yml",
@@ -424,6 +424,27 @@
       "afterBytes": 4142
     },
     {
+      "path": "src/components/common/CertificateBrandHeader.tsx",
+      "beforeSha256": "4271898af70bb3363492d6305b9416656addca0c248051179b00547a548ab699",
+      "afterSha256": "e083ed4151c366c2a19cd0cde41e6d2f4949a4be40937200789abecb0ddb2d1d",
+      "beforeBytes": 1047,
+      "afterBytes": 1020
+    },
+    {
+      "path": "src/components/common/CertificateVerification.tsx",
+      "beforeSha256": "36b20462422f05d324556de1d0da8c58841d88d8f96c7d340531ad339625ac76",
+      "afterSha256": "28c24851e035e6503fb7239766aa114680d9114b3d04e3ee81dc465a298b3a67",
+      "beforeBytes": 1825,
+      "afterBytes": 1798
+    },
+    {
+      "path": "src/components/common/UnreconciledPaymentDetails.tsx",
+      "beforeSha256": "df50547643e5b46db970c9120bd90b36002a5b2b0a75248fee1095f3e49a2156",
+      "afterSha256": "dc6710e0f94c8adfbf4a5e38e6ceabe21de520596fe9919c2a0afcadb0c58b96",
+      "beforeBytes": 28435,
+      "afterBytes": 28408
+    },
+    {
       "path": "src/components/layout/CitizenFooter.tsx",
       "beforeSha256": "cf3274f1ef51db52afa232658741b877a5f2e47d27d898e63ef7e664207b9a91",
       "afterSha256": "4888e5261b3db5d674443c5d9b3fce81f2643ca7f0902fcd64bf8fc0f2c9cb95",
@@ -447,9 +468,9 @@
     {
       "path": "src/components/layout/PublicHomeHeader.tsx",
       "beforeSha256": "387c6c16619a23b4b68a2872a4e48d23e4660fc24762f0bb8db5c751b327d4eb",
-      "afterSha256": "3aabe521476a1da1c813f0df776ec23469ad0d170628ad58dc431ed7d6a58a46",
+      "afterSha256": "0185473813cda7d62155f4a0740df88cf3a2977f74f606190ccf0a7d62bd737d",
       "beforeBytes": 7826,
-      "afterBytes": 6239
+      "afterBytes": 6232
     },
     {
       "path": "src/components/layout/SiteLogo.tsx",
@@ -482,9 +503,9 @@
     {
       "path": "src/components/screens/AccountBeneficiaryHistory.tsx",
       "beforeSha256": "5af5da616f5cfa863e9cce4d09360a2c5841a0870752f5a3ea26d93cef5b4b9c",
-      "afterSha256": "21738ceb23a9fda79beacbd34be82dc2fb2dae89d40b9eb0866a63e17e2216ac",
+      "afterSha256": "41f79b3f13ac7b15fd88bb3c6fd389c4f6d3e5f7bc03235a8bf44a6bb19102dc",
       "beforeBytes": 23703,
-      "afterBytes": 23695
+      "afterBytes": 23688
     },
     {
       "path": "src/components/screens/AccountCenter.tsx",
@@ -496,9 +517,9 @@
     {
       "path": "src/components/screens/AccountRecentActivity.tsx",
       "beforeSha256": "624f780469060e403155943600cb66742c25b030490edc1ddf92b0f31271f679",
-      "afterSha256": "ee56932058cf5da89b8debd294b5859c4f3493623cd514aece55d7f9ffcaaa57",
+      "afterSha256": "8f0843bb8bd7163fb5f72bde1662e7f462a9d5fe67870d13ab050c5b1c0675ac",
       "beforeBytes": 6068,
-      "afterBytes": 7993
+      "afterBytes": 7987
     },
     {
       "path": "src/components/screens/AccountReviewHistory.tsx",
@@ -510,9 +531,9 @@
     {
       "path": "src/components/screens/AccountSqlPaymentJourney.tsx",
       "beforeSha256": "b165a86add7aa3ddac0640607f8698dfd07fd4a3bcc388b77317fd127f9d7ae4",
-      "afterSha256": "0b5f5d77f54a263cd323dce5ee76da5d3c3df4efd280843cc204b59e939f1944",
+      "afterSha256": "822e4c31d1a76f428f03498bf2b8feafa60bca7d1679427976b5963d2276088d",
       "beforeBytes": 10655,
-      "afterBytes": 10629
+      "afterBytes": 10622
     },
     {
       "path": "src/components/screens/ArchitectureView.tsx",
@@ -599,6 +620,34 @@
       "afterBytes": 90208
     },
     {
+      "path": "src/components/screens/GiftTaxPaymentResult.tsx",
+      "beforeSha256": "de98e01e747a88d904ee5821ad1493276212d325d625f4aed4d5f8c0764e2b09",
+      "afterSha256": "65c912db868de00415eb857c49716a244b09a00ee87b1bc0b424c044071b7841",
+      "beforeBytes": 18106,
+      "afterBytes": 18099
+    },
+    {
+      "path": "src/components/screens/GiftTaxRoleExemptionControls.tsx",
+      "beforeSha256": "9a5bf6b74388885792874985fd6eb14481832d4314c19ea70dc9ad8b28b86523",
+      "afterSha256": "2f683aa4dfe090d52c3e629e5ac193b5a45758aec6607a58aa01a3cc7c8bfce0",
+      "beforeBytes": 10034,
+      "afterBytes": 10007
+    },
+    {
+      "path": "src/components/screens/GiftTaxSampleDocument.tsx",
+      "beforeSha256": "dd70baac186ef020bbe51f10dcab59547c8dbc15070c42b08683aff6add78d6f",
+      "afterSha256": "b072bc1ce97a1b6c70dab44ceed7f456e01b5a43567486548460e2dd761c61da",
+      "beforeBytes": 9437,
+      "afterBytes": 9431
+    },
+    {
+      "path": "src/components/screens/GiftTaxSlabBreakdown.tsx",
+      "beforeSha256": "86ea5918c33109fe5b8f91d323a83a439c1f4460bfe0e3e0450a3ce4abcb85b1",
+      "afterSha256": "476866b11f08dbab24642e987530b910d0f85b2a75d882e38a8a56c612e1069f",
+      "beforeBytes": 4185,
+      "afterBytes": 4158
+    },
+    {
       "path": "src/components/screens/GuestPayment.tsx",
       "beforeSha256": "b3d07f07214188de5670d04c50b5e1cf6c66c009ee30b030dee26b5a035e7287",
       "afterSha256": "e4377e48e7b9e1fc200b3fa69948e7ca87aebb8a10d86c3b6ab5ae4ca4fde28a",
@@ -620,11 +669,25 @@
       "afterBytes": 7621
     },
     {
+      "path": "src/components/screens/OtherTaxTaxpayerList.tsx",
+      "beforeSha256": "6eadcd5ca531379daa6fca0c294f041274a06fe535c54a6879b9e87a7e04e23a",
+      "afterSha256": "4d2ec4fa6a5cb048faab1142f9b1a2a4617b814cce3ff08358e6a58192ac97d7",
+      "beforeBytes": 17778,
+      "afterBytes": 17771
+    },
+    {
       "path": "src/components/screens/PaymentHistory.tsx",
       "beforeSha256": "eccc619f4c41d82a056400b3b2a0ebf05e8018478b98719bbbc90c458f0e4b79",
       "afterSha256": "a3c8431c06bae39ec1fe886240e60dada412fcb55da066a79a88990a213eb563",
       "beforeBytes": 16394,
       "afterBytes": 16418
+    },
+    {
+      "path": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+      "beforeSha256": "01e7d605ee9c4afe0a212d20a3835a37710ec8f5f6e131e6eb153c783fba33eb",
+      "afterSha256": "9bd41cb33d9418679ec65bcfb07667b2b8a23672b62820abf2827f82b3bea24d",
+      "beforeBytes": 49670,
+      "afterBytes": 49663
     },
     {
       "path": "src/components/screens/PaymentServicesPage.tsx",
@@ -641,11 +704,25 @@
       "afterBytes": 38086
     },
     {
+      "path": "src/components/screens/PreviewCorrectionNotifications.tsx",
+      "beforeSha256": "3c1f4a09e43258889a154ef4cd90e9ec8cd77703dcc0d74eae84a2b8d92b3a1a",
+      "afterSha256": "3a11dfac22b68d24936535a9e5814ead8c1747cfc690b674dc2f23236d8ce5ab",
+      "beforeBytes": 5585,
+      "afterBytes": 5579
+    },
+    {
       "path": "src/components/screens/PreviewDashboardBento.tsx",
       "beforeSha256": "e33a7cd36815d17901b271dda93040d982d28ecb5302d4b499efc314f31e8f8b",
       "afterSha256": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
       "beforeBytes": 34541,
       "afterBytes": 32962
+    },
+    {
+      "path": "src/components/screens/PreviewReceivedPaymentReport.tsx",
+      "beforeSha256": "bf0503726bca3713be3a10c533709422a8fd153bac210ac9c3b451f2e45af5ad",
+      "afterSha256": "6797c06f64d70c111826b9761f47a9e6fd7a28c0d4de8d8b6d16853f6a6d9346",
+      "beforeBytes": 10033,
+      "afterBytes": 10027
     },
     {
       "path": "src/components/screens/PublicHeroCarousel.tsx",
@@ -662,6 +739,13 @@
       "afterBytes": 9197
     },
     {
+      "path": "src/components/screens/PublicServiceModal.tsx",
+      "beforeSha256": "9e3e5a4b2e0317562685c591083a3c2b19461bf1f003ef0b5920d583a77fa940",
+      "afterSha256": "31abc9878d52c1c077476e4987c2810dc3dea6ff37ca4fd3db83c7a2d54c6974",
+      "beforeBytes": 3745,
+      "afterBytes": 3718
+    },
+    {
       "path": "src/components/screens/ReceivedPaymentNoticeDetails.tsx",
       "beforeSha256": "15766f23108f558fe8e88c8178de8abc509832e7187c21bda8591a032477eb0d",
       "afterSha256": "f10d5993ac29a921e81be6e4e2b0c7f73a674bc565678f1e5769a85bc5c82e7e",
@@ -671,9 +755,23 @@
     {
       "path": "src/components/screens/ReceivedPaymentNoticeRegister.tsx",
       "beforeSha256": "2c568694675a859eec8774b272deac4c5fe003209fbb165475804e29c5c376e6",
-      "afterSha256": "9e5e1e0f7fe0c291c320779146b8ce5f696ede2a9df83cbd2c44ff671ec3ca73",
+      "afterSha256": "7f67263b3b72ee9eae78ebd017a8b2c9702bcffeb61fadfef06a1fc0dc92a52a",
       "beforeBytes": 31043,
-      "afterBytes": 31108
+      "afterBytes": 31102
+    },
+    {
+      "path": "src/components/screens/RecoveredStoryHistory.tsx",
+      "beforeSha256": "e082eb775f1d64730ed12227c10d50c97c249d92d2b33cdd526beedd785cb667",
+      "afterSha256": "27cac494e1d4249d8996e3f3aa52d77976f28e6aab2c718ac37921519842bde7",
+      "beforeBytes": 10039,
+      "afterBytes": 10033
+    },
+    {
+      "path": "src/components/screens/SavedBeneficiaryPicker.tsx",
+      "beforeSha256": "cb03f0b83a4fb36276526b308ef4697108bba988838316fed8124d1aef3bd56b",
+      "afterSha256": "704175ce928d587e91c0af73f5b29e8e93d5b6d13b5eb2f48c448e1296605f4c",
+      "beforeBytes": 26964,
+      "afterBytes": 26957
     },
     {
       "path": "src/components/screens/SignedInPaymentEnhancements.tsx",
@@ -704,6 +802,13 @@
       "afterBytes": 31465
     },
     {
+      "path": "src/components/screens/TaxpayerFinancialKpi.tsx",
+      "beforeSha256": "a9232d33412f6e516347c9b9d9fa69d3b3e1973e528a105dbcfb2e5a3d292d9c",
+      "afterSha256": "737df3befe140dda80ffdc3a956694cdfb15e63948a1fa279e7acd7ec68501b1",
+      "beforeBytes": 2241,
+      "afterBytes": 2214
+    },
+    {
       "path": "src/components/screens/TaxpayerLoginDialog.tsx",
       "beforeSha256": "4b75b8aa9995b0c846e86de92d76bb0d89e34091f0219672b5f837943fdb298a",
       "afterSha256": "80fe647a9a79a28d19df121dd3de5da231b9eb8f88d5941a2f4d6a47ac822899",
@@ -720,9 +825,9 @@
     {
       "path": "src/components/screens/UnifiedTaxpayerProfilePage.tsx",
       "beforeSha256": "7fa18c1369dd09a316afdf10d2d4dbcb357aac650d0ed28edfd8d4c2b948216f",
-      "afterSha256": "71db2b7218ece9cebbaceef1c7814ec459381debbdc38cb9b25179fd0f0e31ff",
+      "afterSha256": "2a4291ac4c69ba11bc23fa069ed549f4542bd8c1d2366a2740f6d2a11bbfe743",
       "beforeBytes": 1117,
-      "afterBytes": 1164
+      "afterBytes": 1137
     },
     {
       "path": "src/components/screens/UnifiedTaxpayerWorkspace.tsx",
@@ -786,6 +891,27 @@
       "afterSha256": "06980c81466d15bcd831f09d9a5daad9ed9237fbafdf9be0809a641307ce9c09",
       "beforeBytes": 10613,
       "afterBytes": 16225
+    },
+    {
+      "path": "src/components/ui/PaymentMethodSelector.tsx",
+      "beforeSha256": "17df00986f450ebe85286d3caa30eae702d87b4a1015c0af7681bc0fd2d01ce3",
+      "afterSha256": "b38730ef915b265963ed35de746ab867fd31bf5367ad54566df4854e24acbf16",
+      "beforeBytes": 6558,
+      "afterBytes": 6531
+    },
+    {
+      "path": "src/components/ui/PaymentRadioCard.tsx",
+      "beforeSha256": "faf1b3b93975746921bdba8b98023eac9a2c7f1e83007fd5eaee3107d285d9ce",
+      "afterSha256": "e1325a5832de0fdf96ab98ee4d2b6c4444a5bc08e56935e36e15203294e16c8b",
+      "beforeBytes": 882,
+      "afterBytes": 855
+    },
+    {
+      "path": "src/components/ui/SuggestedAmountInfo.tsx",
+      "beforeSha256": "14375a486ab186afeea24b5af5600305b9a6df0b94c7f9c2ed7bdd6b23db1abd",
+      "afterSha256": "ff8f5283ba85dfdf34c6b7ffface73234f13e74560767be70b42f1d2298271f6",
+      "beforeBytes": 2463,
+      "afterBytes": 2456
     },
     {
       "path": "src/components/ui/TaxpayerTinLookup.tsx",
@@ -1426,6 +1552,72 @@
     }
   ],
   "astChecks": [
+    {
+      "path": "src/components/common/CertificateBrandHeader.tsx",
+      "imports": [
+        "../layout/SiteLogo",
+        "../../assets/nbr-original-ws01.png",
+        "../../types/tax"
+      ],
+      "exports": [
+        "CertificateBrandHeader"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/common/CertificateVerification.tsx",
+      "imports": [
+        "../../vendor/qrcode-generator/qrcode.mjs",
+        "../../types/tax",
+        "../../services/transactionId"
+      ],
+      "exports": [
+        "CertificateVerification"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/common/UnreconciledPaymentDetails.tsx",
+      "imports": [
+        "lucide-react",
+        "../../services/tinDisplay",
+        "../../services/numberFormat",
+        "../../services/beneficiaryTags",
+        "../../data/paymentHeads",
+        "../../services/receiptAllocationGroups",
+        "../../data/v11SourceHeads",
+        "../../utils/timeFormat",
+        "../../types/tax"
+      ],
+      "exports": [
+        "UnreconciledPaymentDetails"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
     {
       "path": "src/components/layout/CitizenFooter.tsx",
       "imports": [
@@ -3096,6 +3288,116 @@
       "passed": true
     },
     {
+      "path": "src/components/screens/GiftTaxPaymentResult.tsx",
+      "imports": [
+        "react",
+        "lucide-react",
+        "../../services/giftTaxSampleReceipt",
+        "./GiftTaxSampleDocument",
+        "../../services/tinDisplay",
+        "../../services/giftTaxPaymentGateway",
+        "../../services/giftTaxPaymentGateway",
+        "../../services/beneficiaryTags"
+      ],
+      "exports": [
+        "GiftTaxPaymentResult"
+      ],
+      "hookCallsCount": 2,
+      "hooks": [
+        "useState"
+      ],
+      "hookSignature": [
+        "useState",
+        "useState"
+      ],
+      "stateOwners": [
+        "showSampleDocument",
+        "skipAccount"
+      ],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/GiftTaxRoleExemptionControls.tsx",
+      "imports": [
+        "../ui/PaymentHeadLawInfo",
+        "../../services/giftTaxRelationshipEligibility",
+        "../../services/giftTaxRelationshipEligibility"
+      ],
+      "exports": [
+        "GiftTaxDeclaredRole",
+        "giftTaxDeclaredRoleLabel",
+        "GiftTaxRoleExemptionControls"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/GiftTaxSampleDocument.tsx",
+      "imports": [
+        "react",
+        "lucide-react",
+        "../common/CertificateBrandHeader",
+        "../common/CertificateDocumentFooter",
+        "../../styles/payment-certificate-document.css",
+        "../../styles/payment-certificate-document.css?inline",
+        "../../services/giftTaxPaymentGateway",
+        "../../services/giftTaxDate",
+        "../../services/tinDisplay",
+        "../../services/receiptDocumentExport"
+      ],
+      "exports": [
+        "GiftTaxSampleDocument"
+      ],
+      "hookCallsCount": 3,
+      "hooks": [
+        "useState",
+        "useRef"
+      ],
+      "hookSignature": [
+        "useState",
+        "useState",
+        "useRef"
+      ],
+      "stateOwners": [
+        "error",
+        "downloading"
+      ],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/GiftTaxSlabBreakdown.tsx",
+      "imports": [
+        "../../services/giftTaxEstimate"
+      ],
+      "exports": [
+        "GiftTaxSlabBreakdown"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
       "path": "src/components/screens/GuestPayment.tsx",
       "imports": [
         "../ui/UnifiedPaymentStages",
@@ -3470,6 +3772,42 @@
       "passed": true
     },
     {
+      "path": "src/components/screens/OtherTaxTaxpayerList.tsx",
+      "imports": [
+        "react",
+        "lucide-react",
+        "../ui/TaxpayerTinLookup",
+        "../../services/demoIncomeTaxType",
+        "../../services/sampleTaxpayerLookup",
+        "../../data/sampleTinSuggestions",
+        "./OtherTaxBatchComposer"
+      ],
+      "exports": [
+        "OtherTaxTaxpayerList"
+      ],
+      "hookCallsCount": 4,
+      "hooks": [
+        "useState",
+        "useEffect"
+      ],
+      "hookSignature": [
+        "useState",
+        "useState",
+        "useState",
+        "useEffect(1)"
+      ],
+      "stateOwners": [
+        "addedId",
+        "pendingRemoval",
+        "searchedTins"
+      ],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
       "path": "src/components/screens/PaymentHistory.tsx",
       "imports": [
         "../ui/TaxPayTransactionGrid",
@@ -3529,6 +3867,124 @@
         "lifecycleReceipt"
       ],
       "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+      "imports": [
+        "../../styles/taxpay-service-choice.css",
+        "../../styles/taxpay-payment-form.css",
+        "../../styles/taxpay-unified-table.css",
+        "react",
+        "lucide-react",
+        "../../services/taxState",
+        "../../services/taxState",
+        "../ui/TaxPayModal",
+        "../ui/WalkInDiscardConfirmation",
+        "./GuestPayment",
+        "./TravelTax",
+        "./travelTaxModalContract",
+        "./TaxpayerLoginDialog",
+        "../../services/accountIdentity",
+        "../../services/previewAccountSession",
+        "../../services/accountActivity",
+        "../../services/paymentServiceAccessPolicy",
+        "../../services/paymentReuse",
+        "./PaymentDraftEntryGate",
+        "../../services/accountPaymentFormDrafts",
+        "../../config/brand",
+        "../../services/paymentDraftEditor"
+      ],
+      "exports": [
+        "PAYMENT_SERVICE_CHOICES",
+        "TAXPAY_ENTRY_CHOICES",
+        "PaymentServiceChoiceDialog"
+      ],
+      "hookCallsCount": 45,
+      "hooks": [
+        "useTaxState",
+        "useAccountIdentity",
+        "useState",
+        "useUnifiedDraftEditor",
+        "useCallback",
+        "useRef",
+        "useEffect"
+      ],
+      "hookSignature": [
+        "useTaxState",
+        "useAccountIdentity",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useUnifiedDraftEditor",
+        "useState",
+        "useState",
+        "useState",
+        "useCallback(0)",
+        "useState",
+        "useRef",
+        "useEffect(2)",
+        "useState",
+        "useRef",
+        "useRef",
+        "useState",
+        "useRef",
+        "useCallback(0)",
+        "useCallback(0)",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useCallback(0)",
+        "useState",
+        "useState",
+        "useState",
+        "useRef",
+        "useEffect(1)",
+        "useRef",
+        "useRef",
+        "useEffect(1)",
+        "useEffect(5)",
+        "useEffect(8)",
+        "useEffect(4)",
+        "useCallback(0)",
+        "useEffect(2)"
+      ],
+      "stateOwners": [
+        "payerForSelf",
+        "topLevel",
+        "view",
+        "stage",
+        "travelCheckoutOpen",
+        "checkoutOpen",
+        "useAccount",
+        "entryAccess",
+        "entrySignInPending",
+        "draftToResume",
+        "draftEntryCompleted",
+        "enteredFromDraftChoice",
+        "draftEntryMode",
+        "draftEntryBlocking",
+        "loginReady",
+        "resultView",
+        "exitPromptOpen",
+        "exitSaving",
+        "exitError"
+      ],
+      "routeCalls": [
+        "navigate:beneficiaries",
+        "navigate:secure_workspace"
+      ],
       "emptyEventHandlers": [],
       "sideEffects": [],
       "newlyAddedSideEffects": [],
@@ -3641,6 +4097,48 @@
       "passed": true
     },
     {
+      "path": "src/components/screens/PreviewCorrectionNotifications.tsx",
+      "imports": [
+        "react",
+        "../../services/taxState",
+        "../../services/previewCorrections",
+        "../ui/Controls",
+        "../ui/TaxPayModal",
+        "../../services/demoReceivedPaymentNotices",
+        "../../services/receivedPaymentCaseIntent",
+        "../../utils/timeFormat"
+      ],
+      "exports": [
+        "PreviewCorrectionNotifications"
+      ],
+      "hookCallsCount": 5,
+      "hooks": [
+        "useTaxState",
+        "useCorrectionNotices",
+        "useState"
+      ],
+      "hookSignature": [
+        "useTaxState",
+        "useCorrectionNotices",
+        "useState",
+        "useState",
+        "useState"
+      ],
+      "stateOwners": [
+        "busy",
+        "error",
+        "selected"
+      ],
+      "routeCalls": [
+        "navigate:corrections",
+        "navigate:corrections"
+      ],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
       "path": "src/components/screens/PreviewDashboardBento.tsx",
       "imports": [
         "react",
@@ -3724,6 +4222,62 @@
         "navigate:corrections",
         "onNavigate:history"
       ],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/PreviewReceivedPaymentReport.tsx",
+      "imports": [
+        "../../services/disconnectedRecipientNotices",
+        "react",
+        "lucide-react",
+        "../ui/TaxPayModal",
+        "./ReceivedPaymentNoticeDetails",
+        "../../services/demoReceivedPaymentNotices",
+        "../../services/receivedPaymentCaseIntent",
+        "../../services/previewCorrections",
+        "../../services/receivedPaymentReportReason"
+      ],
+      "exports": [
+        "PreviewReceivedPaymentReport"
+      ],
+      "hookCallsCount": 14,
+      "hooks": [
+        "useState",
+        "useRef",
+        "useEffect"
+      ],
+      "hookSignature": [
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useRef",
+        "useRef",
+        "useEffect(4)",
+        "useEffect(5)"
+      ],
+      "stateOwners": [
+        "notice",
+        "phase",
+        "selection",
+        "additionalDetails",
+        "attemptedReason",
+        "busy",
+        "error",
+        "record",
+        "statusStale",
+        "attempt"
+      ],
+      "routeCalls": [],
       "emptyEventHandlers": [],
       "sideEffects": [],
       "newlyAddedSideEffects": [],
@@ -3853,6 +4407,41 @@
       "passed": true
     },
     {
+      "path": "src/components/screens/PublicServiceModal.tsx",
+      "imports": [
+        "../../styles/taxpay-service-choice.css",
+        "../../styles/taxpay-payment-form.css",
+        "../../styles/taxpay-unified-table.css",
+        "../../styles/other-tax-modal.css",
+        "lucide-react",
+        "./GiftTaxEntryModal",
+        "../../services/taxState",
+        "../../services/accountIdentity",
+        "../ui/TaxPayModal",
+        "./ReceiptLookup",
+        "./PaymentServiceChoiceDialog"
+      ],
+      "exports": [
+        "PublicService",
+        "PublicServiceModal"
+      ],
+      "hookCallsCount": 2,
+      "hooks": [
+        "useTaxState",
+        "useAccountIdentity"
+      ],
+      "hookSignature": [
+        "useTaxState",
+        "useAccountIdentity"
+      ],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
       "path": "src/components/screens/ReceivedPaymentNoticeDetails.tsx",
       "imports": [
         "../../services/demoReceivedPaymentNotices",
@@ -3972,6 +4561,138 @@
       "routeCalls": [
         "navigate:corrections",
         "navigate:secure_workspace"
+      ],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/RecoveredStoryHistory.tsx",
+      "imports": [
+        "../ui/TaxPayTransactionGrid",
+        "../../services/transactionReceiptParties",
+        "../../services/activityRecordedCategory",
+        "../../services/paymentStatusDisplay",
+        "../../types/tax",
+        "react",
+        "../../services/story1AccountPaymentHistory",
+        "../../services/simulatedPaymentsApi",
+        "../../services/confirmedPaymentCertificate",
+        "../../services/paymentReuse",
+        "../../services/taxState",
+        "../../services/previewAccountSession",
+        "../../data/demoUsers",
+        "../ui/TaxPayDataTable",
+        "../ui/TaxPayModal",
+        "../common/ReceiptView",
+        "../../data/demoUsers",
+        "../../utils/timeFormat"
+      ],
+      "exports": [
+        "RecoveredStoryHistory"
+      ],
+      "hookCallsCount": 9,
+      "hooks": [
+        "useState",
+        "useTaxState",
+        "useEffect",
+        "useMemo"
+      ],
+      "hookSignature": [
+        "useState",
+        "useState",
+        "useState",
+        "useTaxState",
+        "useState",
+        "useEffect(0)",
+        "useEffect(3)",
+        "useMemo(1)",
+        "useMemo(2)"
+      ],
+      "stateOwners": [
+        "state",
+        "selected",
+        "reuseError",
+        "revision"
+      ],
+      "routeCalls": [
+        "navigate:corrections"
+      ],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/SavedBeneficiaryPicker.tsx",
+      "imports": [
+        "../../services/tinDisplay",
+        "../../utils/nameMask",
+        "react",
+        "lucide-react",
+        "../ui/Controls",
+        "../ui/TaxpayerTinLookup",
+        "../../services/demoIncomeTaxType",
+        "../../data/sampleTinSuggestions",
+        "../../services/sampleTaxpayerLookup",
+        "../../services/accountIdentity",
+        "../../services/beneficiaryAutoRefresh",
+        "../../services/previewAccountSession",
+        "../../services/beneficiaries",
+        "../../services/taxState",
+        "../../services/beneficiaryNames",
+        "../../services/beneficiaryTags"
+      ],
+      "exports": [
+        "SavedBeneficiaryPicker"
+      ],
+      "hookCallsCount": 19,
+      "hooks": [
+        "useAccountIdentity",
+        "useTaxState",
+        "useState",
+        "useRef",
+        "useEffect"
+      ],
+      "hookSignature": [
+        "useAccountIdentity",
+        "useTaxState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useState",
+        "useRef",
+        "useRef",
+        "useEffect(3)",
+        "useEffect(0)"
+      ],
+      "stateOwners": [
+        "lists",
+        "people",
+        "expanded",
+        "search",
+        "loading",
+        "error",
+        "refresh",
+        "refreshError",
+        "fallbackOpen",
+        "fallbackTin",
+        "searchedFallbackTin",
+        "fallbackResult",
+        "renderOwnerScope"
+      ],
+      "routeCalls": [
+        "navigate:beneficiaries"
       ],
       "emptyEventHandlers": [],
       "sideEffects": [],
@@ -4181,6 +4902,25 @@
         "navigate:journey",
         "navigate:history"
       ],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/screens/TaxpayerFinancialKpi.tsx",
+      "imports": [
+        "lucide-react",
+        "../../types/tax"
+      ],
+      "exports": [
+        "TaxpayerFinancialKpi"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
       "emptyEventHandlers": [],
       "sideEffects": [],
       "newlyAddedSideEffects": [],
@@ -4408,7 +5148,6 @@
     {
       "path": "src/components/screens/UnifiedTaxpayerProfilePage.tsx",
       "imports": [
-        "react",
         "../../services/taxState",
         "../layout/TaxpayerPageStructure",
         "./User1TaxpayerProfile"
@@ -4765,6 +5504,73 @@
         "useMediaQuery"
       ],
       "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/ui/PaymentMethodSelector.tsx",
+      "imports": [
+        "lucide-react",
+        "../../types/tax"
+      ],
+      "exports": [
+        "PaymentChannel",
+        "PaymentMethodGroup",
+        "PaymentMethod",
+        "ONLINE_PAYMENT_METHODS",
+        "paymentMethodLabel",
+        "PaymentMethodSelector"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/ui/PaymentRadioCard.tsx",
+      "imports": [],
+      "exports": [
+        "PaymentRadioCard"
+      ],
+      "hookCallsCount": 0,
+      "hooks": [],
+      "hookSignature": [],
+      "stateOwners": [],
+      "routeCalls": [],
+      "emptyEventHandlers": [],
+      "sideEffects": [],
+      "newlyAddedSideEffects": [],
+      "passed": true
+    },
+    {
+      "path": "src/components/ui/SuggestedAmountInfo.tsx",
+      "imports": [
+        "react",
+        "lucide-react",
+        "../../types/tax",
+        "../../services/paymentAmountSuggestions"
+      ],
+      "exports": [
+        "SuggestedAmountInfo"
+      ],
+      "hookCallsCount": 1,
+      "hooks": [
+        "useState"
+      ],
+      "hookSignature": [
+        "useState"
+      ],
+      "stateOwners": [
+        "open"
+      ],
       "routeCalls": [],
       "emptyEventHandlers": [],
       "sideEffects": [],

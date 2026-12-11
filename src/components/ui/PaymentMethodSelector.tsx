@@ -1,4 +1,3 @@
-import React from 'react';
 import { Building2, CreditCard, Info, Landmark, Smartphone, WalletCards } from 'lucide-react';
 import type { ChallanReceipt, Language } from '../../types/tax';
 

@@ -3,7 +3,7 @@ import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnect
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
-import React,{useContext,useEffect,useRef,useState} from 'react';
+import {useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Download} from 'lucide-react';
 import {buildReceivedPaymentRegisterCsv} from '../../services/accountBeneficiaryHistoryCsv';

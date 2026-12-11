@@ -1,0 +1,245 @@
+{
+  "capturedAt": "2026-12-11T05:52:55.192Z",
+  "nodeVersion": "v22.23.5",
+  "matchedDashboards": {
+    "user1_populated_1280_en": {
+      "evidenceClass": "local-preview-mocked-edge",
+      "screenshot": "user1-populated-1280-en.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home",
+      "lang": "en",
+      "h1": "Your tax overview",
+      "h2s": [
+        "Payments at a glance",
+        "Follow-ups",
+        "Saved payment drafts",
+        "Correction requests",
+        "My tax journey",
+        "Payment recipients"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": true,
+      "overflowX": 0
+    },
+    "user1_empty_1280_en": {
+      "evidenceClass": "local-preview-mocked-edge",
+      "screenshot": "user1-empty-1280-en.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home",
+      "lang": "en",
+      "h1": "Your tax overview",
+      "h2s": [
+        "Payments at a glance",
+        "Follow-ups",
+        "Saved payment drafts",
+        "Correction requests",
+        "My tax journey",
+        "Payment recipients"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": true,
+      "overflowX": 0
+    },
+    "user2_populated_1280_en": {
+      "evidenceClass": "local-preview-mocked-edge",
+      "screenshot": "user2-populated-1280-en.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home",
+      "lang": "en",
+      "h1": "Your tax overview",
+      "h2s": [
+        "Payments at a glance",
+        "Follow-ups",
+        "Saved payment drafts",
+        "Payment recipients",
+        "My tax journey",
+        "Tax service activity"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": true,
+      "overflowX": 0
+    },
+    "user2_empty_1280_en": {
+      "evidenceClass": "local-preview-mocked-edge",
+      "screenshot": "user2-empty-1280-en.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home",
+      "lang": "en",
+      "h1": "Your tax overview",
+      "h2s": [
+        "Payments at a glance",
+        "Follow-ups",
+        "Saved payment drafts",
+        "Payment recipients",
+        "My tax journey",
+        "Tax service activity"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": true,
+      "overflowX": 0
+    },
+    "real_auth_populated_1280_en": {
+      "evidenceClass": "local-mocked-supabase-auth",
+      "screenshot": "real-auth-populated-1280-en.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home",
+      "lang": "en",
+      "h1": "Overview",
+      "h2s": [
+        "My account activity",
+        "Correction requests",
+        "Saved payment drafts",
+        "Tax payment services",
+        "Quick actions",
+        "What needs your attention",
+        "How your tax is covered",
+        "Travel tax is separate",
+        "By assessment year",
+        "Already covered",
+        "Tax summary for this year"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": true,
+      "overflowX": 0
+    },
+    "real_auth_populated_1280_bn": {
+      "evidenceClass": "local-mocked-supabase-auth",
+      "screenshot": "real-auth-populated-1280-bn.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home&lang=bn",
+      "lang": "bn",
+      "h1": "সংক্ষিপ্ত বিবরণ",
+      "h2s": [
+        "আমার অ্যাকাউন্টের কার্যক্রম",
+        "সংশোধনের আবেদন",
+        "সংরক্ষিত পেমেন্ট খসড়া",
+        "কর পরিশোধ সেবা",
+        "দ্রুত কাজ",
+        "যে বিষয়ে খেয়াল রাখা দরকার",
+        "আপনার কর কীভাবে সমন্বিত হয়",
+        "ভ্রমণ কর পৃথক",
+        "করবর্ষ অনুযায়ী",
+        "ইতোমধ্যে সমন্বিত কর",
+        "এই করবর্ষের সারসংক্ষেপ"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": true,
+      "overflowX": 0
+    },
+    "real_auth_populated_375_en": {
+      "evidenceClass": "local-mocked-supabase-auth",
+      "screenshot": "real-auth-populated-375-en.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home",
+      "lang": "en",
+      "h1": "Overview",
+      "h2s": [
+        "My account activity",
+        "Correction requests",
+        "Saved payment drafts",
+        "Tax payment services",
+        "Quick actions",
+        "What needs your attention",
+        "How your tax is covered",
+        "Travel tax is separate",
+        "By assessment year",
+        "Already covered",
+        "Tax summary for this year"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": false,
+      "overflowX": 0
+    },
+    "real_auth_empty_1280_en": {
+      "evidenceClass": "local-mocked-supabase-auth",
+      "screenshot": "real-auth-empty-1280-en.png",
+      "errorAlerts": 0,
+      "url": "http://127.0.0.1:48391/?action=taxpayer_home",
+      "lang": "en",
+      "h1": "Overview",
+      "h2s": [
+        "My account activity",
+        "Correction requests",
+        "Saved payment drafts",
+        "Tax payment services",
+        "Quick actions",
+        "What needs your attention",
+        "How your tax is covered",
+        "Travel tax is separate",
+        "By assessment year",
+        "Already covered",
+        "Tax summary for this year"
+      ],
+      "loginDialogs": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0,
+      "railVisible": true,
+      "overflowX": 0
+    }
+  },
+  "matchedIdentityCards": {
+    "main_selected": {
+      "evidenceClass": "local-live-dom",
+      "screenshot": "identity-main-selected-1280-en.png",
+      "rect": {
+        "x": 100,
+        "y": 456.390625,
+        "width": 616.796875,
+        "height": 101
+      },
+      "textSample": "Taxpayer name Us** 1 · Individual TIN 111*********"
+    },
+    "gift_selected": {
+      "evidenceClass": "local-live-dom",
+      "screenshot": "identity-gift-selected-1280-en.png",
+      "rect": {
+        "x": 284,
+        "y": 260.484375,
+        "width": 712,
+        "height": 48.4375
+      },
+      "textSample": "U*** * 111********* Change Remove"
+    },
+    "travel_selected": {
+      "evidenceClass": "local-live-dom",
+      "screenshot": "identity-travel-selected-1280-en.png",
+      "rect": {
+        "x": 794.953125,
+        "y": 282.125,
+        "width": 409.046875,
+        "height": 98.78125
+      },
+      "textSample": "1 SAMPLE BANGLADESHI PASSENGER · Bangladeshi ••••3456"
+    }
+  }
+}

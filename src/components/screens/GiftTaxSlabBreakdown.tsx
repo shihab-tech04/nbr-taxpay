@@ -1,4 +1,3 @@
-import React from 'react';
 import type {GiftTaxBreakdown} from '../../services/giftTaxEstimate';
 
 interface Props {
