@@ -336,3 +336,214 @@ export const DashboardEmptyState: React.FC<DashboardEmptyStateProps> = ({
     <p className="taxpay-unified-empty__detail">{detail}</p>
   </div>
 );
+
+export interface SharedDashboardServiceSlice {
+  key: string;
+  label: string;
+  amountMinor: bigint;
+  formattedAmount: string;
+}
+
+export interface SharedTaxpayerOverviewProps {
+  headerSlot?: React.ReactNode;
+  gridTestId?: string;
+  gridAttributes?: {
+    'data-drafts-empty'?: 'true' | 'false';
+    'data-dashboard-empty'?: 'true' | 'false';
+  };
+  summaryPanelClassName?: string;
+  heroAriaLabel: string;
+  heroEyebrow: React.ReactNode;
+  heroHeading: string;
+  heroHiddenSubheading?: string;
+  sourceIndicator?: React.ReactNode;
+  heroTotal: React.ReactNode;
+  heroStatusRole?: 'status' | 'alert';
+  heroStatusText: React.ReactNode;
+  heroReceivedSummary?: React.ReactNode;
+  heroTotalMinorForChart?: bigint;
+  heroServices?: readonly SharedDashboardServiceSlice[];
+  heroChartAriaLabel?: string;
+  heroChartLegendAriaLabel?: string;
+  heroLargestShareLabel?: string;
+  heroAction: React.ReactNode;
+  heroRetryAction?: React.ReactNode;
+  metricsAriaLabel: string;
+  metricsIconSize?: number;
+  metrics: readonly DashboardSummaryMetricItem[];
+  summaryFooterSlot?: React.ReactNode;
+  followups: Omit<DashboardFollowupsShellProps, 'variant'>;
+  analyticsSlot: React.ReactNode;
+  journeySlot: React.ReactNode;
+  afterGridSlot?: React.ReactNode;
+}
+
+function sharePercent(part: bigint, total: bigint): number {
+  if (total <= 0n || part <= 0n) return 0;
+  return Number((part * 10000n) / total) / 100;
+}
+
+/**
+ * Single authoritative taxpayer dashboard overview composition shared across
+ * User1DemoExperience, PreviewDashboardBento (User2/User30), and Real-Auth
+ * TaxpayerDashboard. Callers pass owner-scoped projections and handlers.
+ */
+export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
+  headerSlot,
+  gridTestId = 'taxpayer-overview-bento',
+  gridAttributes,
+  summaryPanelClassName = 'min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5',
+  heroAriaLabel,
+  heroEyebrow,
+  heroHeading,
+  heroHiddenSubheading,
+  sourceIndicator,
+  heroTotal,
+  heroStatusRole,
+  heroStatusText,
+  heroReceivedSummary,
+  heroTotalMinorForChart = 0n,
+  heroServices = [],
+  heroChartAriaLabel,
+  heroChartLegendAriaLabel,
+  heroLargestShareLabel = 'Largest share',
+  heroAction,
+  heroRetryAction,
+  metricsAriaLabel,
+  metricsIconSize,
+  metrics,
+  summaryFooterSlot,
+  followups,
+  analyticsSlot,
+  journeySlot,
+  afterGridSlot,
+}) => {
+  const showChart = heroTotalMinorForChart > 0n && heroServices.length > 0;
+  const largestPercent = showChart
+    ? sharePercent(heroServices[0].amountMinor, heroTotalMinorForChart)
+    : 0;
+
+  return (
+    <>
+      {headerSlot}
+      <div
+        className="taxpay-bento-grid"
+        data-testid={gridTestId}
+        data-shared-dashboard="true"
+        data-drafts-empty={gridAttributes?.['data-drafts-empty']}
+        data-dashboard-empty={gridAttributes?.['data-dashboard-empty']}
+      >
+        <div className="taxpay-bento-request-row">
+          <section
+            className={`${summaryPanelClassName} taxpay-bento-hero taxpay-bento-summary`}
+            aria-label={heroAriaLabel}
+          >
+            <div className="taxpay-overview-feature">
+              <p className="taxpay-overview-feature__eyebrow">{heroEyebrow}</p>
+              <h2>{heroHeading}</h2>
+              {heroHiddenSubheading ? <h3 className="sr-only">{heroHiddenSubheading}</h3> : null}
+              {sourceIndicator ? (
+                <p className="taxpay-overview-feature__source" data-testid="dashboard-source-indicator">
+                  {sourceIndicator}
+                </p>
+              ) : null}
+              <div className="taxpay-overview-feature__main">
+                <div className="taxpay-overview-feature__amount">
+                  <strong className="tabular-nums" data-testid="dashboard-overview-total">
+                    {heroTotal}
+                  </strong>
+                  <p role={heroStatusRole}>{heroStatusText}</p>
+                  {heroReceivedSummary}
+                </div>
+                {showChart ? (
+                  <div className="taxpay-overview-feature__chart">
+                    <svg
+                      viewBox="0 0 120 120"
+                      className="taxpay-overview-feature__donut"
+                      role="img"
+                      aria-label={heroChartAriaLabel}
+                    >
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="43"
+                        pathLength="100"
+                        strokeWidth="18"
+                        fill="none"
+                        stroke="rgba(255,255,255,.23)"
+                      />
+                      {heroServices.map((item, index) => {
+                        const share = sharePercent(item.amountMinor, heroTotalMinorForChart);
+                        const previous = heroServices
+                          .slice(0, index)
+                          .reduce(
+                            (sum, row) => sum + sharePercent(row.amountMinor, heroTotalMinorForChart),
+                            0,
+                          );
+                        return (
+                          <circle
+                            key={item.key}
+                            cx="60"
+                            cy="60"
+                            r="43"
+                            pathLength="100"
+                            className={`taxpay-overview-feature__slice taxpay-overview-feature__slice--${index}`}
+                            strokeWidth="18"
+                            fill="none"
+                            strokeDasharray={`${share} ${100 - share}`}
+                            strokeDashoffset={-previous}
+                            transform="rotate(-90 60 60)"
+                          />
+                        );
+                      })}
+                      <text x="60" y="59" fill="#fff" textAnchor="middle" fontSize="19" fontWeight="700">
+                        {largestPercent}%
+                      </text>
+                      <text x="60" y="73" fill="#e4efff" textAnchor="middle" fontSize="8">
+                        {heroLargestShareLabel}
+                      </text>
+                    </svg>
+                    <div
+                      className="taxpay-overview-feature__services"
+                      aria-label={heroChartLegendAriaLabel}
+                    >
+                      {heroServices.map((item, index) => (
+                        <div key={item.key} className="taxpay-overview-feature__service">
+                          <span
+                            className={`taxpay-overview-feature__legend-dot taxpay-overview-feature__legend-dot--${index}`}
+                            aria-hidden="true"
+                          />
+                          <span>{item.label}</span>
+                          <strong className="tabular-nums">{item.formattedAmount}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              {heroRetryAction ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {heroAction}
+                  {heroRetryAction}
+                </div>
+              ) : (
+                heroAction
+              )}
+            </div>
+            <DashboardSummaryMetricStrip
+              ariaLabel={metricsAriaLabel}
+              iconSize={metricsIconSize}
+              items={metrics}
+            />
+            {summaryFooterSlot}
+          </section>
+          <DashboardFollowupsShell variant="bento" {...followups} />
+        </div>
+        {journeySlot}
+        {analyticsSlot}
+      </div>
+      {afterGridSlot}
+    </>
+  );
+};
+

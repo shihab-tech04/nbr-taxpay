@@ -18,8 +18,9 @@ export const AuthenticatedDashboardPosition: React.FC<{
   years: readonly string[];
   onSelectYear: (year:string)=>void;
   onNavigate: (route:'secure_workspace'|'corrections'|'history'|'ledger')=>void;
+  onOpenCorrections?: () => void;
   exampleMode?:boolean;
-}> = ({language,year,years,onSelectYear,onNavigate,exampleMode=false}) => {
+}> = ({language,year,years,onSelectYear,onNavigate,onOpenCorrections,exampleMode=false}) => {
   const bn=language==='bn';
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   const panel='min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5';
@@ -44,6 +45,10 @@ export const AuthenticatedDashboardPosition: React.FC<{
   // year table. The dashboard header remains the single year selector.
   const visibleYears=[...new Set([year,...years])].filter(item=>/^20\d{2}-20\d{2}$/.test(item));
   const openCorrections=()=>{
+    if (onOpenCorrections) {
+      onOpenCorrections();
+      return;
+    }
     const target=document.getElementById('dashboard-correction-requests');
     if(!target){onNavigate('corrections');return;}
     target.scrollIntoView({behavior:'smooth',block:'start'});

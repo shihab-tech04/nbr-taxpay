@@ -2967,12 +2967,12 @@
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__selected-empty strong {color:#22354d;}
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__person {
-  display:flex;align-items:center;gap:12px;margin-bottom:9px;padding:13px;
+  display:flex;align-items:center;gap:11px;margin-bottom:9px;padding:12px 13px;
   background:#fff;border:1px solid #dbe3ef;border-radius:10px;min-width:0;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__avatar {
-  flex:0 0 35px;display:grid;place-items:center;width:35px;height:35px;
-  background:#eef1f4;border-radius:9px;font-size:14px;font-weight:700;
+  flex:0 0 34px;display:grid;place-items:center;width:34px;height:34px;
+  background:#eef1f4;color:#304057;border-radius:8px;font-size:14px;font-weight:700;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__copy {
   flex:1;min-width:0;overflow-wrap:anywhere;
@@ -2981,14 +2981,14 @@
   border:0;padding:0;background:transparent;text-align:left;cursor:pointer;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__copy strong {
-  color:#17243c;font-size:13px;font-weight:700;
+  display:block;color:#17243c;font-size:14px;font-weight:700;line-height:1.4;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__copy small {
-  display:block;margin-top:3px;color:#68788e;font-size:12px;
+  display:block;margin-top:3px;color:#68788e;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__remove {
-  flex:0 0 34px;display:grid;place-items:center;width:34px;height:34px;
-  background:#fff;border:1px solid #dbe3ef;border-radius:9px;color:#526b8c;
+  flex:0 0 33px;display:grid;place-items:center;width:33px;height:33px;
+  background:#fff;border:1px solid #dbe3ef;border-radius:8px;color:#526b8c;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__entry .travel-flow__passenger-tabs {
   margin-bottom:20px;

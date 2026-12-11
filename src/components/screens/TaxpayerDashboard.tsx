@@ -3,8 +3,9 @@ import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {receiptParties} from '../../services/transactionReceiptParties';
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import '../../styles/taxpay-dashboard-bento.css';
-import { ArrowRight, CalendarDays, Download, Receipt, Search, ShieldCheck, WalletCards } from 'lucide-react';
+import { ArrowRight, CalendarDays, Download, FileCheck2, Receipt, RefreshCcw, Search, ShieldCheck, WalletCards } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
@@ -14,17 +15,22 @@ import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { type ServiceCategoryCode } from '../ui/ServiceCategoryTag';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { taxpayerGreeting, isReturningTaxpayer } from '../../services/taxpayerGreeting';
-import { AccountActivitySummary } from './AccountActivitySummary';
+import { AccountActivitySummary, type AccountActivityOverviewSnapshot } from './AccountActivitySummary';
 import {PreviewBeneficiarySpending} from './PreviewBeneficiarySpending';
-import {TaxpayerFinancialKpi} from './TaxpayerFinancialKpi';
-import {formatUiDateTime} from '../../utils/timeFormat';
+import {formatUiDateOnly, formatUiDateTime} from '../../utils/timeFormat';
 import {AuthenticatedDashboardPosition} from './AuthenticatedDashboardPosition';
 import {CorrectionInquiries} from './CorrectionInquiries';
 import { DashboardPaymentDrafts } from './DashboardPaymentDrafts';
 import {PreviewDashboardBento} from './PreviewDashboardBento';
-import {DashboardEmptyState,DashboardFollowupsShell} from './DashboardSharedComposition';
+import { BentoPaymentAnalytics } from './BentoPaymentAnalytics';
+import { formatDashboardChartMoney, projectDashboardChartRecords, serviceForCategory, type DashboardChartRecord } from './dashboardBentoAnalytics';
+import { simulationCategoryLabels } from '../../contracts/paymentSimulationContract';
+import { sampleTinForUserNumber } from '../../data/sampleTinSuggestions';
+import { maskTinForDisplay } from '../../services/tinDisplay';
+import {DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOverview, type SharedDashboardServiceSlice} from './DashboardSharedComposition';
 import type { PaymentFormDraft } from '../../services/accountPaymentFormDrafts';
-import {getIllustrativeDashboardYear,illustrativeDashboardYears,formatIllustrativeTaka} from '../../data/dashboardIllustrativeExample';
+import type { ChallanReceipt } from '../../types/tax';
+import {illustrativeDashboardYears} from '../../data/dashboardIllustrativeExample';
 
 type Category = 'all'|'income'|'source'|'travel';
 const card = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5';
@@ -51,7 +57,7 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
   const defaultYear=user ? '2026-2027' : (ASSESSMENT_YEARS[0] || '2026-2027');
   const year=yearChoice&&accountYears.includes(yearChoice) ? yearChoice : defaultYear;
   const setYear=(value:string)=>setYearChoice(value);
-  const exampleYear=exampleMode?getIllustrativeDashboardYear(year):null;
+  const [followupTab,setFollowupTab] = useState<'drafts'|'requests'>('requests');
   const [category,setCategory] = useState<Category>('all');
   const [query,setQuery] = useState('');
   // Explicit demo activity ONLY. Payer-TIN fixtures do not establish credit ownership.
@@ -93,8 +99,22 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
     const url=URL.createObjectURL(new Blob(['\uFEFF'+body],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='Sohojkor_transactions.csv';a.click();URL.revokeObjectURL(url);
   };
-  // Fail closed: there is no verified owner/year-scoped external assessment response.
-  const verifiedExternalTaxPositionReady = false;
+  const focusCorrectionRequests = () => {
+    const target = document.getElementById('dashboard-correction-requests');
+    if (!target) {
+      navigate('corrections');
+      return;
+    }
+    flushSync(() => setFollowupTab('requests'));
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target.focus({ preventScroll: true });
+  };
+  const focusSavedDrafts = () => {
+    flushSync(() => setFollowupTab('drafts'));
+    const target = document.getElementById('taxpayer-dashboard-draft-section');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target?.focus({ preventScroll: true });
+  };
   const serviceShortcut=<section className="taxpayer-services-shortcut rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5" aria-labelledby="taxpayer-dashboard-services-title">
     <div>
       <h2 id="taxpayer-dashboard-services-title" className="text-lg font-semibold text-taxpay-text">{tr('Tax payment services','কর পরিশোধ সেবা')}</h2>
@@ -116,7 +136,332 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       onResumePaymentDraft={onResumePaymentDraft}
     />;
   }
-  return <TaxpayerPageShell className={`taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
+  const renderAuthenticatedOverview = (snapshot: AccountActivityOverviewSnapshot) => {
+    if (!user) return null;
+    const ownerTin = snapshot.profileId
+      ? sampleTinForUserNumber(Number(snapshot.profileId.slice(4))) ?? ''
+      : '';
+    const linked = snapshot.phase === 'linked' && Boolean(snapshot.profileId);
+    const overviewMode: 'payer' | 'recipient' | 'empty' = !linked
+      ? 'empty'
+      : snapshot.payerTotalMinor > 0n
+        ? 'payer'
+        : snapshot.receivedTotalMinor > 0n
+          ? 'recipient'
+          : 'empty';
+    const heroTotalMinor = overviewMode === 'recipient'
+      ? snapshot.receivedTotalMinor
+      : overviewMode === 'payer'
+        ? snapshot.payerTotalMinor
+        : 0n;
+    const sourceRows = overviewMode === 'recipient'
+      ? snapshot.yearTransactions.filter(
+          (tx) =>
+            tx.state === 'SIMULATED' &&
+            tx.payer !== snapshot.profileId &&
+            tx.allocations.some((a) => a.beneficiary === snapshot.profileId),
+        )
+      : snapshot.completedTransactions;
+    const byCategory = new Map<string, bigint>();
+    for (const tx of sourceRows) {
+      const allocs = overviewMode === 'recipient'
+        ? tx.allocations.filter((a) => a.beneficiary === snapshot.profileId)
+        : tx.allocations;
+      for (const alloc of allocs) {
+        if (!Number.isSafeInteger(alloc.amountMinor) || alloc.amountMinor <= 0) continue;
+        byCategory.set(alloc.category, (byCategory.get(alloc.category) ?? 0n) + BigInt(alloc.amountMinor));
+      }
+    }
+    const heroServices: SharedDashboardServiceSlice[] = linked && heroTotalMinor > 0n
+      ? [...byCategory.entries()]
+          .filter(([, amountMinor]) => amountMinor > 0n)
+          .sort((a, b) => (a[1] > b[1] ? -1 : a[1] < b[1] ? 1 : 0))
+          .slice(0, 3)
+          .map(([cat, amountMinor]) => ({
+            key: cat,
+            label: simulationCategoryLabels[cat as keyof typeof simulationCategoryLabels]?.[language] ?? cat,
+            amountMinor,
+            formattedAmount: formatDashboardChartMoney(amountMinor, language),
+          }))
+      : [];
+
+    const chartRecords: DashboardChartRecord[] = [];
+    if (linked && snapshot.profileId) {
+      for (const tx of snapshot.completedTransactions) {
+        const byCat = new Map<string, typeof tx.allocations>();
+        for (const alloc of tx.allocations) {
+          if (!Number.isSafeInteger(alloc.amountMinor) || alloc.amountMinor <= 0) continue;
+          byCat.set(alloc.category, [...(byCat.get(alloc.category) ?? []), alloc]);
+        }
+        const txReceipts: ChallanReceipt[] = [];
+        let groupMinor = 0;
+        for (const [cat, allocs] of byCat.entries()) {
+          const categoryCode = cat as ChallanReceipt['paymentCategory'];
+          const catMinor = allocs.reduce((sum, a) => sum + a.amountMinor, 0);
+          groupMinor += catMinor;
+          txReceipts.push({
+            id: tx.id,
+            paymentTransactionId: `${tx.transactionId}::${cat}`,
+            challanNo: tx.id,
+            tokenNumber: '—',
+            paymentCategory: categoryCode,
+            assessmentYear: [...new Set(allocs.map((a) => a.assessmentYear))].join(', '),
+            payerName: visibleName || snapshot.profileId,
+            payerTin: ownerTin,
+            taxpayerTin: ownerTin,
+            taxZone: '',
+            taxCircle: '',
+            isRepresentativePayment: allocs.some((a) => a.beneficiary !== snapshot.profileId),
+            isWithholding: categoryCode === 'SOURCE_TAX_DEPOSIT',
+            items: [],
+            allocationItems: allocs.map((a) => {
+              const userMatch = /^user(\d+)$/.exec(a.beneficiary);
+              const savedMatch = /^SAVED_TIN:([0-9]{12,13})$/.exec(a.beneficiary);
+              const resolvedTin = userMatch
+                ? sampleTinForUserNumber(Number(userMatch[1])) ?? undefined
+                : savedMatch?.[1];
+              const savedPerson = resolvedTin ? snapshot.people.find((p) => p.tin === resolvedTin) : undefined;
+              const resolvedName = savedPerson?.display_name?.trim()
+                ? savedPerson.display_name.trim()
+                : resolvedTin
+                  ? `${tr('Taxpayer TIN ', 'করদাতার টিআইএন ')}${maskTinForDisplay(resolvedTin)}`
+                  : '';
+              return {
+                taxpayerName: resolvedName,
+                ...(resolvedTin ? { taxpayerTin: resolvedTin } : {}),
+                paymentServiceEn: simulationCategoryLabels[a.category]?.en ?? a.category,
+                paymentServiceBn: simulationCategoryLabels[a.category]?.bn ?? a.category,
+                assessmentYear: a.assessmentYear,
+                amountMinor: a.amountMinor,
+              };
+            }),
+            totalAmount: catMinor / 100,
+            paymentMethod: 'SIMULATED',
+            gatewayTransactionId: tx.transactionId,
+            treasuryStatus: 'INITIATED',
+            taxCreditStatus: 'PENDING_RECONCILIATION',
+            createdAt: tx.createdAt,
+            isSimulatedDemo: true,
+          });
+        }
+        if (txReceipts.length) {
+          chartRecords.push({
+            id: tx.transactionId,
+            year: snapshot.selectedYearLong,
+            kind: serviceForCategory((byCat.keys().next().value ?? 'OTHER_TAX_PAYMENT') as ChallanReceipt['paymentCategory']),
+            amount: groupMinor / 100,
+            state: 'POSTED',
+            sql: { receipts: txReceipts },
+          });
+        }
+      }
+    }
+    const analyticsProjection = projectDashboardChartRecords(
+      chartRecords,
+      snapshot.selectedYearLong,
+      'recorded',
+      snapshot.people.map((p) => ({ tin: p.tin, tag: p.tag, relationship: p.relationship, display_name: p.display_name })),
+      ownerTin,
+    );
+    const hasPayerData = analyticsProjection.totalMinor > 0n;
+    const latestTx = overviewMode === 'recipient' ? snapshot.latestReceivedTx : snapshot.latestPayerTx;
+    const heroStatusText = snapshot.phase === 'error'
+      ? tr('Payment records could not be loaded. Refresh to retry.', 'পেমেন্ট রেকর্ড লোড করা যায়নি। আবার চেষ্টা করতে হালনাগাদ করুন।')
+      : snapshot.phase === 'loading'
+        ? tr('Loading your recorded payment activity…', 'আপনার পেমেন্ট কার্যক্রম লোড হচ্ছে…')
+        : overviewMode === 'empty'
+          ? (!linked
+              ? tr('No payment profile is linked to this application account.', 'এই অ্যাপ অ্যাকাউন্টে কোনো পেমেন্ট প্রোফাইল সংযুক্ত নেই।')
+              : tr('No completed payments have been recorded for this assessment year.', 'এই করবর্ষে কোনো সম্পন্ন পেমেন্ট রেকর্ড নেই।'))
+          : (latestTx
+              ? (overviewMode === 'recipient'
+                  ? tr('Latest allocation paid on your behalf', 'আপনার পক্ষে সর্বশেষ বরাদ্দ')
+                  : tr('Latest payment activity', 'সর্বশেষ পেমেন্ট')) +
+                ': ' +
+                formatDashboardChartMoney(BigInt(overviewMode === 'recipient'
+                  ? latestTx.allocations
+                      .filter((a) => a.beneficiary === snapshot.profileId)
+                      .reduce((s, a) => s + a.amountMinor, 0)
+                  : latestTx.amountMinor), language) +
+                ' · ' +
+                formatUiDateOnly(latestTx.createdAt, language, { timeZone: 'UTC' })
+              : tr('Recorded scenario payment activity', 'নথিভুক্ত সিনারিও পেমেন্ট কার্যক্রম'));
+
+    const journeyItems = snapshot.completedTransactions.length > 0
+      ? snapshot.completedTransactions
+      : sourceRows;
+
+    return (
+      <SharedTaxpayerOverview
+        gridTestId="taxpayer-overview-bento"
+        gridAttributes={{
+          'data-drafts-empty': snapshot.draftCount === 0 ? 'true' : 'false',
+          'data-dashboard-empty': heroTotalMinor === 0n ? 'true' : 'false',
+        }}
+        summaryPanelClassName={card}
+        heroAriaLabel={tr('Payment and request summary', 'পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
+        heroEyebrow={<><FileCheck2 size={17} aria-hidden="true"/>{overviewMode === 'recipient' ? tr('RECEIVED ALLOCATION', 'প্রাপ্ত বরাদ্দ') : tr('PAYMENT ACTIVITY', 'পেমেন্ট কার্যক্রম')} · {snapshot.selectedYearLong}</>}
+        heroHeading={tr('Payments at a glance', 'এক নজরে আপনার পেমেন্ট')}
+        sourceIndicator={tr('Application payment activity — not confirmed tax credits', 'অ্যাপের পেমেন্ট কার্যক্রম — নিশ্চিত কর ক্রেডিট নয়')}
+        heroTotal={linked && heroTotalMinor > 0n ? formatDashboardChartMoney(heroTotalMinor, language) : '—'}
+        heroStatusRole={snapshot.phase === 'error' ? 'alert' : 'status'}
+        heroStatusText={heroStatusText}
+        heroReceivedSummary={linked && snapshot.receivedTotalMinor > 0n ? (
+          <p className="mt-1 text-sm tabular-nums opacity-95">
+            {tr('Paid on your behalf', 'আপনার পক্ষে পরিশোধিত')}: {formatDashboardChartMoney(snapshot.receivedTotalMinor, language)} ({snapshot.receivedCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')})
+          </p>
+        ) : undefined}
+        heroTotalMinorForChart={linked ? heroTotalMinor : 0n}
+        heroServices={heroServices}
+        heroChartAriaLabel={tr('Largest payment service share', 'সর্বোচ্চ সেবার অংশ')}
+        heroChartLegendAriaLabel={tr('Payment service amounts', 'পেমেন্টের ধরন অনুযায়ী পরিমাণ')}
+        heroLargestShareLabel={tr('Largest share', 'সর্বোচ্চ অংশ')}
+        heroAction={
+          <button
+            type="button"
+            className="taxpay-overview-feature__action"
+            onClick={() => (heroTotalMinor > 0n ? navigate('history') : openAllTaxPayments())}
+          >
+            {heroTotalMinor > 0n ? tr('View payment history', 'পেমেন্ট ইতিহাস দেখুন') : tr('Make your first payment', 'প্রথম পেমেন্ট করুন')}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        }
+        heroRetryAction={snapshot.phase === 'error' ? (
+          <button type="button" data-testid="dashboard-retry-button" className="taxpay-overview-feature__action" onClick={snapshot.refresh}>
+            <RefreshCcw size={16} aria-hidden="true" />{tr('Retry', 'আবার চেষ্টা করুন')}
+          </button>
+        ) : undefined}
+        metricsAriaLabel={tr('Payment and request summary', 'পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
+        metrics={[
+          {
+            key: 'completed',
+            label: tr('Completed payments', 'সম্পন্ন পেমেন্ট'),
+            value: snapshot.phase === 'linked' && snapshot.completedCount !== null
+              ? snapshot.completedCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')
+              : '—',
+            onClick: () => navigate('history'),
+          },
+          {
+            key: 'drafts',
+            label: tr('Saved drafts', 'সংরক্ষিত খসড়া'),
+            value: snapshot.countsPhase === 'ready' && snapshot.draftCount !== null
+              ? snapshot.draftCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')
+              : '—',
+            onClick: focusSavedDrafts,
+          },
+          {
+            key: 'requests',
+            label: tr('Correction requests', 'সংশোধনের আবেদন'),
+            value: snapshot.countsPhase === 'ready' && snapshot.correctionCount !== null
+              ? snapshot.correctionCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')
+              : '—',
+            onClick: focusCorrectionRequests,
+          },
+        ]}
+        followups={{
+          containerAriaLabel: tr('Follow-ups', 'পরবর্তী করণীয়'),
+          title: tr('Follow-ups', 'পরবর্তী করণীয়'),
+          tabGroupAriaLabel: tr('Follow-up type', 'পরবর্তী করণীয়ের ধরন'),
+          activeTab: followupTab,
+          onSelectTab: setFollowupTab,
+          draftsLabel: tr('Drafts', 'খসড়া'),
+          draftsCount: snapshot.countsPhase === 'ready' && snapshot.draftCount !== null
+            ? snapshot.draftCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')
+            : '—',
+          draftsControlsId: 'taxpayer-dashboard-draft-section',
+          requestsLabel: tr('Requests', 'আবেদন'),
+          requestsCount: snapshot.countsPhase === 'ready' && snapshot.correctionCount !== null
+            ? snapshot.correctionCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')
+            : '—',
+          requestsControlsId: 'dashboard-correction-requests',
+          children: <>
+            <div className="taxpay-bento-drafts" id="taxpayer-dashboard-draft-section" tabIndex={-1} hidden={followupTab !== 'drafts'}>
+              {onResumePaymentDraft ? (
+                <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft} />
+              ) : (
+                <DashboardEmptyState
+                  icon="draft"
+                  title={tr('No saved payment drafts', 'কোনো সংরক্ষিত খসড়া নেই')}
+                  detail={tr('Draft actions are unavailable in this view.', 'এই দৃশ্যে খসড়ার কাজ পাওয়া যাচ্ছে না।')}
+                />
+              )}
+            </div>
+            <div hidden={followupTab !== 'requests'} className="taxpay-bento-corrections">
+              <CorrectionInquiries authenticatedUserId={user.id} language={language} dashboard />
+            </div>
+          </>,
+        }}
+        analyticsSlot={
+          <BentoPaymentAnalytics
+            records={chartRecords}
+            people={snapshot.people.map((p) => ({ tin: p.tin, tag: p.tag, relationship: p.relationship, display_name: p.display_name }))}
+            year={snapshot.selectedYearLong}
+            ownerTin={ownerTin}
+            language={language}
+            loadState={snapshot.phase === 'error' ? 'error' : snapshot.phase === 'loading' ? 'loading' : 'ready'}
+            hasReceivedOnly={linked && snapshot.payerTotalMinor === 0n && snapshot.receivedTotalMinor > 0n}
+            sourceLoadError={snapshot.phase === 'error'}
+            allowExamples={false}
+            previewOnlyExamples={false}
+            zeroAsDash={!hasPayerData}
+            onRetry={snapshot.refresh}
+            onManageBeneficiaries={() => navigate('beneficiaries')}
+            onOpenBeneficiary={() => navigate('beneficiaries')}
+            onOpenHistory={() => navigate('history')}
+          />
+        }
+        journeySlot={
+          <DashboardJourneySectionShell
+            panelClassName={card}
+            wrapperClassName="taxpay-bento-recent"
+            titleId="taxpayer-recent-activity-title"
+            title={tr('My tax journey', 'আমার কর যাত্রা')}
+            headerAction={journeyItems.length > 0 ? (
+              <button type="button" className="taxpay-unified-text-link" onClick={() => navigate('history')}>
+                {tr('View all activity', 'সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            ) : undefined}
+          >
+            {journeyItems.length > 0 ? (
+              <ol className="taxpay-unified-timeline">
+                {[...journeyItems]
+                  .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+                  .slice(0, 5)
+                  .map((tx) => {
+                    const minor = overviewMode === 'recipient'
+                      ? BigInt(tx.allocations.filter((a) => a.beneficiary === snapshot.profileId).reduce((s, a) => s + a.amountMinor, 0))
+                      : BigInt(tx.amountMinor);
+                    return (
+                      <li key={tx.transactionId}>
+                        <div>
+                          <strong>{tx.payer === snapshot.profileId ? tr('Recorded payment', 'নথিভুক্ত পেমেন্ট') : tr('Paid on your behalf', 'আপনার পক্ষে পরিশোধিত')}</strong>
+                          <p>{formatUiDateOnly(tx.createdAt, language, { timeZone: 'UTC' })}</p>
+                        </div>
+                        <strong className="tabular-nums">{formatDashboardChartMoney(minor, language)}</strong>
+                        <button type="button" className="taxpay-unified-text-link" onClick={() => navigate('history')}>
+                          {tr('Open payment history', 'পেমেন্টের ইতিহাস দেখুন')}
+                        </button>
+                      </li>
+                    );
+                  })}
+              </ol>
+            ) : (
+              <DashboardEmptyState
+                icon="journey"
+                title={snapshot.phase === 'loading'
+                  ? tr('Loading your tax journey…', 'আপনার কর যাত্রা লোড হচ্ছে…')
+                  : snapshot.phase === 'error'
+                    ? tr('Payment activity unavailable', 'পেমেন্ট কার্যক্রম পাওয়া যায়নি')
+                    : tr('Your tax journey is empty', 'আপনার কর যাত্রা ফাঁকা')}
+                detail={tr('Completed payments for this assessment year will appear here.', 'এই করবর্ষের সম্পন্ন পেমেন্টগুলো এখানে দেখা যাবে।')}
+              />
+            )}
+          </DashboardJourneySectionShell>
+        }
+      />
+    );
+  };
+  return <TaxpayerPageShell data-dashboard-view={user ? 'true' : undefined} className={`taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
     <section aria-label={tr('Welcome','স্বাগতম')} className="space-y-1 px-1">
       <p className="text-sm text-taxpay-muted">{greeting.salutation}</p>
       <p className="text-lg font-semibold text-taxpay-text">{greeting.welcome}</p>
@@ -132,60 +477,16 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
     {user ? <>
       <AccountActivitySummary ownerUid={user.id} language={language}
         dashboardYear={year} onDashboardYearChange={setYear}
-        onNavigate={(route) => navigate(route)} />
-      <DashboardFollowupsShell variant="stacked" title={tr('Follow-ups','পরবর্তী কার্যক্রম')}>
-        <CorrectionInquiries authenticatedUserId={user.id} language={language} dashboard />
-        {onResumePaymentDraft && <div className="taxpay-bento-grid"><div className="taxpay-bento-drafts">
-          <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft}/>
-        </div></div>}
-      </DashboardFollowupsShell>
+        onNavigate={(route) => navigate(route)}
+        onOpenCorrections={focusCorrectionRequests}
+        renderSharedOverview={renderAuthenticatedOverview} />
       {serviceShortcut}
-      {verifiedExternalTaxPositionReady && <div className="taxpay-bento-grid" data-testid="authenticated-overview-bento">
-        <section className="taxpay-bento-hero" aria-labelledby="account-bento-hero-title">
-          <p className="text-xs font-semibold">{tr('NEXT STEPS','পরবর্তী করণীয়')} · {year}</p>
-          <h2 id="account-bento-hero-title">{tr('What would you like to do?','আপনি কী করতে চান?')}</h2>
-          <p className="text-sm">{tr('Start a payment, continue saved work or review your transaction history. No unverified amount is treated as tax due.','পেমেন্ট শুরু করুন, সংরক্ষিত কাজ চালিয়ে যান অথবা লেনদেন দেখুন। যাচাই হয়নি এমন অর্থ বকেয়া কর হিসেবে দেখানো হয় না।')}</p>
-          <div className="taxpay-bento-hero__actions">
-            <button className="taxpay-bento-hero__secondary" type="button" onClick={()=>openAllTaxPayments()}>{tr('Pay tax','কর পরিশোধ')}<ArrowRight size={16}/></button>
-          </div>
-          <p className="mt-auto text-xs">{tr('Your saved account records are kept separate from illustrative examples.','আপনার সংরক্ষিত রেকর্ড উদাহরণের পরিমাণ থেকে পৃথক রাখা হয়।')}</p>
-        </section>
-        <section className={card+' taxpay-bento-position'} aria-labelledby="account-bento-position-title">
-          <h2 id="account-bento-position-title" className="text-base font-semibold text-taxpay-text">{tr('Current tax position','বর্তমান কর অবস্থান')}</h2>
-          <div aria-label={tr('Financial summary','আর্থিক সারসংক্ষেপ')} className="grid min-w-0 grid-cols-2 gap-2">
-        {([
-          {en:'Total tax',bn:'মোট আয়কর',
-            helpEn:'A verified tax assessment amount is not available for this account and year.',
-            helpBn:'এই অ্যাকাউন্ট ও করবর্ষের যাচাইকৃত নির্ধারিত আয়করের তথ্য পাওয়া যায়নি।'},
-          {en:'Tax already deducted or paid early',bn:'উৎসে কাটা বা অগ্রিম পরিশোধিত কর',
-            helpEn:'We cannot verify how much tax was deducted from income or paid in advance for this year.',
-            helpBn:'এই করবর্ষে আয়ের উৎসে কাটা বা অগ্রিম দেওয়া কত কর সমন্বিত হয়েছে তা যাচাই করা যায়নি।'},
-          {en:'Income tax paid directly',bn:'সরাসরি পরিশোধিত আয়কর',
-            helpEn:'Verified direct income-tax payments for this year are not available.',
-            helpBn:'এই করবর্ষের যাচাইকৃত সরাসরি আয়কর পরিশোধের তথ্য পাওয়া যায়নি।'},
-          {en:'Still remaining',bn:'এখনও বাকি কর',
-            helpEn:'We need verified assessed tax and eligible posted payments to show what is left.',
-            helpBn:'কত কর বাকি আছে তা জানাতে যাচাইকৃত নির্ধারিত কর ও সমন্বিত পরিশোধের তথ্য প্রয়োজন।'}
-        ] as const).map((item,index)=><TaxpayerFinancialKpi
-          key={item.en} language={language} titleEn={item.en} titleBn={item.bn}
-          value={exampleYear ? formatIllustrativeTaka(
-            index===0?exampleYear.liability:index===1?(exampleYear.tds+exampleYear.ait):index===2?exampleYear.direct:exampleYear.remaining,language
-          ) : '—'}
-          helpEn={exampleMode?'Illustrative example only. Not linked to this account or an official credit.':item.helpEn}
-          helpBn={exampleMode?'শুধু কাল্পনিক উদাহরণ; এই অ্যাকাউন্ট বা সরকারি ক্রেডিটের সঙ্গে যুক্ত নয়।':item.helpBn}
-          priority={index===3}/>)}
-          </div>
-        </section>
-      </div>}
       <p className="text-sm text-taxpay-muted" role="status">
-        {exampleMode
-          ? tr('Illustrative dashboard — the saved account activity below remains unchanged.',
-            'উদাহরণভিত্তিক ড্যাশবোর্ড — নিচের সংরক্ষিত অ্যাকাউন্ট কার্যক্রম অপরিবর্তিত।')
-          : tr('Verified tax totals and posted tax credits for this year are not linked to this account. Check your tax ledger below for available records.',
-            'এই করবর্ষের যাচাইকৃত করের পরিমাণ ও নথিভুক্ত কর ক্রেডিট এই অ্যাকাউন্টে যুক্ত নেই। পাওয়া তথ্য দেখতে নিচের কর লেজার দেখুন।')}
+        {tr('Verified tax totals and posted tax credits for this year are not linked to this account. Check your tax ledger below for available records.',
+          'এই করবর্ষের যাচাইকৃত করের পরিমাণ ও নথিভুক্ত কর ক্রেডিট এই অ্যাকাউন্টে যুক্ত নেই। পাওয়া তথ্য দেখতে নিচের কর লেজার দেখুন।')}
       </p>
       <AuthenticatedDashboardPosition language={language} year={year} years={accountYears} exampleMode={exampleMode}
-        onSelectYear={setYear} onNavigate={(route)=>navigate(route)} />
+        onSelectYear={setYear} onNavigate={(route)=>navigate(route)} onOpenCorrections={focusCorrectionRequests} />
     </> : <>
     {previewAccount && <section className="taxpay-bento-hero" aria-label={tr('Payment shortcuts','পেমেন্টের শর্টকাট')}>
       <h2>{tr('What would you like to do?','আপনি কী করতে চান?')}</h2>

@@ -1386,3 +1386,166 @@
     grid-template-columns:repeat(auto-fit,minmax(106px,1fr));
   }
 }
+
+/* Shared overview utilities (year selector, journey timeline, empty cards, source records). */
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace[data-dashboard-view="true"] {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+.taxpay-unified-year {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--color-taxpay-muted, #5f6b7a);
+}
+.taxpay-unified-year select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 13px;
+  border: 1px solid var(--color-taxpay-border, #e1e6ee);
+  border-radius: 10px;
+  background: var(--color-taxpay-surface, #fff);
+  color: var(--color-taxpay-text, #172033);
+  font-weight: 600;
+}
+.taxpay-unified-journey-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.taxpay-unified-journey-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-taxpay-text, #172033);
+}
+.taxpay-unified-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-taxpay-primary, #2c5ead);
+  background: transparent;
+}
+.taxpay-unified-text-link:hover {
+  text-decoration: underline;
+}
+.taxpay-unified-text-link:focus-visible {
+  outline: 2px solid var(--color-taxpay-primary, #2c5ead);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.taxpay-unified-timeline {
+  margin-top: 12px;
+  padding-left: 20px;
+  border-left: 2px solid var(--color-taxpay-border, #e1e6ee);
+  display: grid;
+  gap: 8px;
+}
+.taxpay-unified-timeline li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-taxpay-border, #e1e6ee);
+}
+.taxpay-unified-timeline li::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-taxpay-primary, #2c5ead);
+  background: var(--color-taxpay-surface, #fff);
+  border-radius: 50%;
+  left: -26px;
+  top: 18px;
+}
+.taxpay-unified-timeline li > div {
+  flex: 1;
+  min-width: 120px;
+}
+.taxpay-unified-timeline li > div strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.taxpay-unified-timeline li > div p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--color-taxpay-muted, #5f6b7a);
+}
+.taxpay-unified-timeline li > strong {
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.taxpay-unified-empty {
+  display: flex;
+  flex: 1;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 20px 15px;
+}
+.taxpay-unified-empty__icon {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--color-taxpay-light, #eaf2ff);
+  color: var(--color-taxpay-primary, #2c5ead);
+}
+.taxpay-unified-empty__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-taxpay-text, #172033);
+}
+.taxpay-unified-empty__detail {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-taxpay-muted, #5f6b7a);
+  max-width: 310px;
+}
+.taxpay-unified-followups__empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 13px;
+}
+.taxpay-unified-followups__empty .taxpay-unified-empty {
+  min-height: 200px;
+}
+.taxpay-unified-drafts {
+  min-width: 0;
+}
+.taxpay-unified-drafts > section {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+.taxpay-unified-source-records {
+  min-width: 0;
+}
+@media(max-width:799px) {
+  .taxpay-unified-year { flex-wrap: wrap; }
+}
+@media(max-width:479px) {
+  .taxpay-unified-empty { min-height: 185px; }
+}
+

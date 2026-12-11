@@ -1,9 +1,9 @@
 {
   "gate": "G04_FROZEN_SHA256_AND_AST",
-  "passed": true,
+  "passed": false,
   "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
   "finalTreeSha256": "947d0bd441dc7c1ec72d6148a2c90ea292611114d07257b98d3919e0e096bfee",
-  "liveTreeSha256": "947d0bd441dc7c1ec72d6148a2c90ea292611114d07257b98d3919e0e096bfee",
+  "liveTreeSha256": "710eaf202d956557f5f87469fefc95d4a311019e06809fae04ba2a4cea4e6d3c",
   "frozenFilesChecked": 377,
   "allowlistedExceptions": [
     {
@@ -112,8 +112,8 @@
     }
   ],
   "addedCount": 44,
-  "removedCount": 7,
-  "modifiedCount": 168,
+  "removedCount": 9,
+  "modifiedCount": 173,
   "added": [
     {
       "path": ".github/workflows/g05-paired-backend.yml",
@@ -142,8 +142,8 @@
     },
     {
       "path": "src/components/screens/DashboardSharedComposition.tsx",
-      "sha256": "d4a2892ece651dc86588c16e7557dcd9b3dc41f600bc58f783fd67c37816dfb0",
-      "bytes": 9639
+      "sha256": "949b42f18711bab7b63d0dd75ff85c26f521e8e2fb13615cf0e69544743addc7",
+      "bytes": 17368
     },
     {
       "path": "src/components/ui/TaxpayerIdentityCard.tsx",
@@ -368,6 +368,16 @@
       "bytes": 6389
     },
     {
+      "path": "src/components/screens/TaxpayerFinancialKpi.tsx",
+      "sha256": "a9232d33412f6e516347c9b9d9fa69d3b3e1973e528a105dbcfb2e5a3d292d9c",
+      "bytes": 2241
+    },
+    {
+      "path": "src/styles/taxpay-dashboard-preview.css",
+      "sha256": "3b7fcb8b6a70f5ecc6d916f245983598d6b8802cdf3c9f86fcf78ec53a9b2b7a",
+      "bytes": 9292
+    },
+    {
       "path": "src/styles/taxpay-parallel-taxpayer-draft.css",
       "sha256": "bda89aa94ac29adb9c8744e19df2b53102aa7618d0eda5d9e4fececfa3f5b4d3",
       "bytes": 13673
@@ -403,6 +413,13 @@
       "afterBytes": 2934
     },
     {
+      "path": "package.json",
+      "beforeSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+      "afterSha256": "6b895f8f764405e07bc876ec87ee43a1dd41c3b1677ce801fa20fa202d2e2fe4",
+      "beforeBytes": 1325,
+      "afterBytes": 1150
+    },
+    {
       "path": "scripts/verify-live-gift-tax.mjs",
       "beforeSha256": "a14aa3bdaa6cc84b9a36d3b699db02ea48e2013a052b86fdf83516ee86df5a12",
       "afterSha256": "e9c800fcf3a8f610869313debd80b042d23b096265dcf1d534da43b66057ffa8",
@@ -422,6 +439,13 @@
       "afterSha256": "0e9afa4ef1e3822107c965892279aa5a8c48c3801e988fbebbed0a003759817a",
       "beforeBytes": 4142,
       "afterBytes": 4142
+    },
+    {
+      "path": "scripts/verify-live-table.mjs",
+      "beforeSha256": "c511846066c84908195ef24ea13d51e9d8c71c0bf74c4a8cda9079c8ce17c653",
+      "afterSha256": "f82e19cf8998ea3aa048478588fa5b4db94bd32fd187aa3880059a53befcbf11",
+      "beforeBytes": 18041,
+      "afterBytes": 20113
     },
     {
       "path": "src/components/common/CertificateBrandHeader.tsx",
@@ -496,9 +520,9 @@
     {
       "path": "src/components/screens/AccountActivitySummary.tsx",
       "beforeSha256": "b3eda44641f38222a147f8aeea9f65a11bf7368b15d54ffe9ff1f6c5ace5cbd8",
-      "afterSha256": "caa406c6e8bc389914fd640c668f0e09cc785fccdf07b623f3ad34cfc9fbc8c7",
+      "afterSha256": "ccb5c86ddae35ba9b59296dc8bafaf229a2264f5355cd5dcb605938705541fc6",
       "beforeBytes": 35646,
-      "afterBytes": 35359
+      "afterBytes": 37757
     },
     {
       "path": "src/components/screens/AccountBeneficiaryHistory.tsx",
@@ -545,9 +569,9 @@
     {
       "path": "src/components/screens/AuthenticatedDashboardPosition.tsx",
       "beforeSha256": "c5c9ebf8b5e839b4abd3e43d9cb7d29056ee97c9ceccee3e7a023e3dd0efc50b",
-      "afterSha256": "4573ec54f6569475a1b7acbec1e1f71040ef86781194ef763de612570dca3dc2",
+      "afterSha256": "52b0707650e21e8af0963955755ee9225c2a58417cf015b11a11a34eab2b126e",
       "beforeBytes": 18119,
-      "afterBytes": 17300
+      "afterBytes": 17428
     },
     {
       "path": "src/components/screens/Beneficiaries.tsx",
@@ -566,9 +590,9 @@
     {
       "path": "src/components/screens/BentoPaymentAnalytics.tsx",
       "beforeSha256": "cc954bd2f1ff8f75bf9de008a4b7af1d42fc66d5adb82ac62010b2a8b58514da",
-      "afterSha256": "692cd257425b99e4ee3a79c7895e1b65b4ee669a55887a94a9625492871cfde1",
+      "afterSha256": "39ac7cda8a13b6644e83fa9fbff1bf3a6d9876043b6ef55dabc5fc5c870f6669",
       "beforeBytes": 42667,
-      "afterBytes": 42644
+      "afterBytes": 42716
     },
     {
       "path": "src/components/screens/CertificatesView.tsx",
@@ -615,9 +639,9 @@
     {
       "path": "src/components/screens/GiftTaxEntryModal.tsx",
       "beforeSha256": "2a5db3c45af48b8a980fc00847491a48bc0d68ac260f4b887c372609054e25d0",
-      "afterSha256": "1a30e235153cd3cf695be5fe716c080c20441c79ebcf512ef4846fa9cf31460c",
+      "afterSha256": "bab07186cb36d39b8f02a648cb9976a8d7112804b262c839064f69cc26cd1b90",
       "beforeBytes": 89756,
-      "afterBytes": 90208
+      "afterBytes": 90231
     },
     {
       "path": "src/components/screens/GiftTaxPaymentResult.tsx",
@@ -713,9 +737,9 @@
     {
       "path": "src/components/screens/PreviewDashboardBento.tsx",
       "beforeSha256": "e33a7cd36815d17901b271dda93040d982d28ecb5302d4b499efc314f31e8f8b",
-      "afterSha256": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
+      "afterSha256": "8caa17e6fdb9cafbd3bf93d0549b95a8b8a6ba9f7bbd5ac32299e16be63b62ba",
       "beforeBytes": 34541,
-      "afterBytes": 32962
+      "afterBytes": 32819
     },
     {
       "path": "src/components/screens/PreviewReceivedPaymentReport.tsx",
@@ -797,16 +821,9 @@
     {
       "path": "src/components/screens/TaxpayerDashboard.tsx",
       "beforeSha256": "8225b4d7a76b4c852888ec699183d489979b8d69f59ceaac88d8b99d6cb2fd2f",
-      "afterSha256": "a75fd94f5651fccd21241289c5f93339433c953bebcb8a9f59d65c77987f6880",
+      "afterSha256": "757ec5c5c7ad28039699506ad17a962e724b1bd6bdbff680bad8bf6c8c7bfe56",
       "beforeBytes": 31781,
-      "afterBytes": 31465
-    },
-    {
-      "path": "src/components/screens/TaxpayerFinancialKpi.tsx",
-      "beforeSha256": "a9232d33412f6e516347c9b9d9fa69d3b3e1973e528a105dbcfb2e5a3d292d9c",
-      "afterSha256": "737df3befe140dda80ffdc3a956694cdfb15e63948a1fa279e7acd7ec68501b1",
-      "beforeBytes": 2241,
-      "afterBytes": 2214
+      "afterBytes": 45795
     },
     {
       "path": "src/components/screens/TaxpayerLoginDialog.tsx",
@@ -839,9 +856,9 @@
     {
       "path": "src/components/screens/User1DemoExperience.tsx",
       "beforeSha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a",
-      "afterSha256": "5d5de32a7e838e6751e9850108c30888ea12667f7332ebb16fe5a03e7e483f68",
+      "afterSha256": "3c882f07a21b00822215cd5983794c05a9c41f98940e8099dcefcdb96a8eefad",
       "beforeBytes": 109577,
-      "afterBytes": 109429
+      "afterBytes": 102121
     },
     {
       "path": "src/components/screens/home2.css",
@@ -984,6 +1001,13 @@
       "afterBytes": 3522
     },
     {
+      "path": "src/styles/other-tax-modal.css",
+      "beforeSha256": "24a2015a5eabb69bc7e2a2ebecc373c9740f7671ddcadb17f235362007dd2315",
+      "afterSha256": "8b689796a6af81857f69a1702e5407a2b7b6fd313bee6c068b0ee236279d3335",
+      "beforeBytes": 23000,
+      "afterBytes": 19617
+    },
+    {
       "path": "src/styles/taxpay-citizen.css",
       "beforeSha256": "25d3536bcf91c5fdc73652d6c37deed181d99a8d991219e6f287b3f4ab71f05f",
       "afterSha256": "aa1c17a13a5a4069be30cb0bbb0bf9d03d5c8f1f703c9e9205934aa1fdb74986",
@@ -991,11 +1015,18 @@
       "afterBytes": 206028
     },
     {
+      "path": "src/styles/taxpay-dashboard-bento.css",
+      "beforeSha256": "439b00e5660ac2f179987b763f43a2578b7215eb684feee243432313cd8a0d26",
+      "afterSha256": "4075c834668514419845a14a8f0807a2ee47fb47c342239cd3c8a7464a77db18",
+      "beforeBytes": 65752,
+      "afterBytes": 69512
+    },
+    {
       "path": "src/styles/taxpay-service-choice.css",
       "beforeSha256": "3f28f404d6a95939520822578a4b067488d2ab25e899657c83f85b2d375c8479",
-      "afterSha256": "64b94b438b18ce381965a8ab7dd4336c2dc24c3a6a5e8290052dc3fdd31e08a1",
+      "afterSha256": "f59809e060d3e9dce6b523de984188a7b7771101fa89f0c997da4aebdd8561af",
       "beforeBytes": 159736,
-      "afterBytes": 158224
+      "afterBytes": 158324
     },
     {
       "path": "src/styles/taxpay-taxpayer-reference.css",
@@ -1012,11 +1043,25 @@
       "afterBytes": 97983
     },
     {
+      "path": "src/styles/taxpay-unified-v3.css",
+      "beforeSha256": "7dc521fdc5d8bacdd218d9cd5d43906c910b6a957ac578034a675707a5676653",
+      "afterSha256": "b9871d0a89dc0c507ee4dbe94c8a71aac7729c9a8e66aeacec0d66b557fd2745",
+      "beforeBytes": 53955,
+      "afterBytes": 53930
+    },
+    {
       "path": "src/styles/taxpayer-sobaike-parity.css",
       "beforeSha256": "4a111d13becf8d024769eb8b2ac224624344bd715fe31aa1a5d84ad94fd031de",
       "afterSha256": "45498c72a830020eb9ec70c3083deb145bff29ca4321c9f602e2618d6e36e468",
       "beforeBytes": 29844,
       "afterBytes": 33593
+    },
+    {
+      "path": "src/styles/taxpayer-tin-lookup.css",
+      "beforeSha256": "ff0c7f8151651a5ebd220aa4947bb9e90233f1098f97a0e617ad4b33cf82a19a",
+      "afterSha256": "e2c8f56267ec72dad083bf6302b8f3b14c5fb813594671ecfe4e2d094ccf19f5",
+      "beforeBytes": 13543,
+      "afterBytes": 14583
     },
     {
       "path": "src/types/tax.ts",
@@ -1954,6 +1999,7 @@
         "../../utils/timeFormat"
       ],
       "exports": [
+        "AccountActivityOverviewSnapshot",
         "AccountActivitySummary"
       ],
       "hookCallsCount": 11,
@@ -4168,15 +4214,16 @@
         "../../services/confirmedPaymentCertificate",
         "../../services/paymentReuse",
         "../../services/transactionTableSummary",
+        "../../services/activityRecordedCategory",
         "../../types/tax",
         "../../data/demoUsers",
         "../../services/accountPaymentFormDrafts",
-        "../../styles/taxpay-dashboard-preview.css"
+        "../../styles/taxpay-dashboard-bento.css"
       ],
       "exports": [
         "PreviewDashboardBento"
       ],
-      "hookCallsCount": 14,
+      "hookCallsCount": 15,
       "hooks": [
         "useTaxState",
         "useState",
@@ -4199,6 +4246,7 @@
         "useEffect(1)",
         "useEffect(3)",
         "useMemo(5)",
+        "useMemo(6)",
         "useMemo(8)"
       ],
       "stateOwners": [
@@ -4843,6 +4891,7 @@
         "../../services/transactionReceiptParties",
         "../../services/paymentStatusDisplay",
         "react",
+        "react-dom",
         "../../styles/taxpay-dashboard-bento.css",
         "lucide-react",
         "../../services/taxState",
@@ -4856,20 +4905,25 @@
         "../../services/taxpayerGreeting",
         "./AccountActivitySummary",
         "./PreviewBeneficiarySpending",
-        "./TaxpayerFinancialKpi",
         "../../utils/timeFormat",
         "./AuthenticatedDashboardPosition",
         "./CorrectionInquiries",
         "./DashboardPaymentDrafts",
         "./PreviewDashboardBento",
+        "./BentoPaymentAnalytics",
+        "./dashboardBentoAnalytics",
+        "../../contracts/paymentSimulationContract",
+        "../../data/sampleTinSuggestions",
+        "../../services/tinDisplay",
         "./DashboardSharedComposition",
         "../../services/accountPaymentFormDrafts",
+        "../../types/tax",
         "../../data/dashboardIllustrativeExample"
       ],
       "exports": [
         "TaxpayerDashboard"
       ],
-      "hookCallsCount": 7,
+      "hookCallsCount": 8,
       "hooks": [
         "useTaxState",
         "useAccountIdentity",
@@ -4883,17 +4937,27 @@
         "useState",
         "useState",
         "useState",
+        "useState",
         "useMemo(6)"
       ],
       "stateOwners": [
         "yearChoice",
         "exampleMode",
+        "followupTab",
         "category",
         "query"
       ],
       "routeCalls": [
+        "navigate:corrections",
         "navigate:services",
         "navigate",
+        "navigate:history",
+        "navigate:history",
+        "navigate:beneficiaries",
+        "navigate:beneficiaries",
+        "navigate:history",
+        "navigate:history",
+        "navigate:history",
         "navigate",
         "navigate",
         "navigate:ledger",
@@ -4902,25 +4966,6 @@
         "navigate:journey",
         "navigate:history"
       ],
-      "emptyEventHandlers": [],
-      "sideEffects": [],
-      "newlyAddedSideEffects": [],
-      "passed": true
-    },
-    {
-      "path": "src/components/screens/TaxpayerFinancialKpi.tsx",
-      "imports": [
-        "lucide-react",
-        "../../types/tax"
-      ],
-      "exports": [
-        "TaxpayerFinancialKpi"
-      ],
-      "hookCallsCount": 0,
-      "hooks": [],
-      "hookSignature": [],
-      "stateOwners": [],
-      "routeCalls": [],
       "emptyEventHandlers": [],
       "sideEffects": [],
       "newlyAddedSideEffects": [],
@@ -5349,7 +5394,6 @@
         "navigate:beneficiaries",
         "navigate",
         "navigate:history",
-        "navigate:corrections",
         "navigate:corrections",
         "navigate:beneficiaries",
         "navigate:beneficiaries",
@@ -6142,7 +6186,10 @@
         "DashboardJourneySectionShellProps",
         "DashboardJourneySectionShell",
         "DashboardEmptyStateProps",
-        "DashboardEmptyState"
+        "DashboardEmptyState",
+        "SharedDashboardServiceSlice",
+        "SharedTaxpayerOverviewProps",
+        "SharedTaxpayerOverview"
       ],
       "hookCallsCount": 0,
       "hooks": [],
@@ -6322,5 +6369,112 @@
       "passed": true
     }
   ],
-  "frozenViolations": []
+  "frozenViolations": [
+    {
+      "path": "package.json",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+      "liveSha256": "6b895f8f764405e07bc876ec87ee43a1dd41c3b1677ce801fa20fa202d2e2fe4"
+    },
+    {
+      "path": "scripts/verify-live-table.mjs",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "c511846066c84908195ef24ea13d51e9d8c71c0bf74c4a8cda9079c8ce17c653",
+      "liveSha256": "f82e19cf8998ea3aa048478588fa5b4db94bd32fd187aa3880059a53befcbf11"
+    },
+    {
+      "path": "src/components/screens/AccountActivitySummary.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "caa406c6e8bc389914fd640c668f0e09cc785fccdf07b623f3ad34cfc9fbc8c7",
+      "liveSha256": "ccb5c86ddae35ba9b59296dc8bafaf229a2264f5355cd5dcb605938705541fc6"
+    },
+    {
+      "path": "src/components/screens/AuthenticatedDashboardPosition.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "4573ec54f6569475a1b7acbec1e1f71040ef86781194ef763de612570dca3dc2",
+      "liveSha256": "52b0707650e21e8af0963955755ee9225c2a58417cf015b11a11a34eab2b126e"
+    },
+    {
+      "path": "src/components/screens/BentoPaymentAnalytics.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "692cd257425b99e4ee3a79c7895e1b65b4ee669a55887a94a9625492871cfde1",
+      "liveSha256": "39ac7cda8a13b6644e83fa9fbff1bf3a6d9876043b6ef55dabc5fc5c870f6669"
+    },
+    {
+      "path": "src/components/screens/DashboardSharedComposition.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "d4a2892ece651dc86588c16e7557dcd9b3dc41f600bc58f783fd67c37816dfb0",
+      "liveSha256": "949b42f18711bab7b63d0dd75ff85c26f521e8e2fb13615cf0e69544743addc7"
+    },
+    {
+      "path": "src/components/screens/GiftTaxEntryModal.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "1a30e235153cd3cf695be5fe716c080c20441c79ebcf512ef4846fa9cf31460c",
+      "liveSha256": "bab07186cb36d39b8f02a648cb9976a8d7112804b262c839064f69cc26cd1b90"
+    },
+    {
+      "path": "src/components/screens/PreviewDashboardBento.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
+      "liveSha256": "8caa17e6fdb9cafbd3bf93d0549b95a8b8a6ba9f7bbd5ac32299e16be63b62ba"
+    },
+    {
+      "path": "src/components/screens/TaxpayerDashboard.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "a75fd94f5651fccd21241289c5f93339433c953bebcb8a9f59d65c77987f6880",
+      "liveSha256": "757ec5c5c7ad28039699506ad17a962e724b1bd6bdbff680bad8bf6c8c7bfe56"
+    },
+    {
+      "path": "src/components/screens/User1DemoExperience.tsx",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "5d5de32a7e838e6751e9850108c30888ea12667f7332ebb16fe5a03e7e483f68",
+      "liveSha256": "3c882f07a21b00822215cd5983794c05a9c41f98940e8099dcefcdb96a8eefad"
+    },
+    {
+      "path": "src/styles/other-tax-modal.css",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "24a2015a5eabb69bc7e2a2ebecc373c9740f7671ddcadb17f235362007dd2315",
+      "liveSha256": "8b689796a6af81857f69a1702e5407a2b7b6fd313bee6c068b0ee236279d3335"
+    },
+    {
+      "path": "src/styles/taxpay-dashboard-bento.css",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "439b00e5660ac2f179987b763f43a2578b7215eb684feee243432313cd8a0d26",
+      "liveSha256": "4075c834668514419845a14a8f0807a2ee47fb47c342239cd3c8a7464a77db18"
+    },
+    {
+      "path": "src/styles/taxpay-service-choice.css",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "64b94b438b18ce381965a8ab7dd4336c2dc24c3a6a5e8290052dc3fdd31e08a1",
+      "liveSha256": "f59809e060d3e9dce6b523de984188a7b7771101fa89f0c997da4aebdd8561af"
+    },
+    {
+      "path": "src/styles/taxpay-unified-v3.css",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "7dc521fdc5d8bacdd218d9cd5d43906c910b6a957ac578034a675707a5676653",
+      "liveSha256": "b9871d0a89dc0c507ee4dbe94c8a71aac7729c9a8e66aeacec0d66b557fd2745"
+    },
+    {
+      "path": "src/styles/taxpayer-tin-lookup.css",
+      "reason": "FINAL_MANIFEST_MISMATCH_WITH_LIVE_DISK",
+      "manifestSha256": "ff0c7f8151651a5ebd220aa4947bb9e90233f1098f97a0e617ad4b33cf82a19a",
+      "liveSha256": "e2c8f56267ec72dad083bf6302b8f3b14c5fb813594671ecfe4e2d094ccf19f5"
+    },
+    {
+      "path": "src/components/screens/TaxpayerFinancialKpi.tsx",
+      "reason": "MANIFEST_PATH_MISSING_ON_DISK",
+      "manifestSha256": "737df3befe140dda80ffdc3a956694cdfb15e63948a1fa279e7acd7ec68501b1"
+    },
+    {
+      "path": "src/styles/taxpay-dashboard-preview.css",
+      "reason": "MANIFEST_PATH_MISSING_ON_DISK",
+      "manifestSha256": "3b7fcb8b6a70f5ecc6d916f245983598d6b8802cdf3c9f86fcf78ec53a9b2b7a"
+    },
+    {
+      "path": "package.json",
+      "reason": "FROZEN_FILE_HASH_MISMATCH_ON_DISK",
+      "baselineSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+      "liveSha256": "6b895f8f764405e07bc876ec87ee43a1dd41c3b1677ce801fa20fa202d2e2fe4"
+    }
+  ]
 }

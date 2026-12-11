@@ -7,13 +7,13 @@ import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,type T
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {maskTransactionPassport} from '../../services/transactionTableSummary';
 import '../../styles/taxpay-dashboard-bento.css';
-import {ArrowRight, Download, Info, FileCheck2} from 'lucide-react';
+import {ArrowRight, Download, FileCheck2} from 'lucide-react';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {DashboardPaymentDrafts} from './DashboardPaymentDrafts';
 import {BentoPaymentAnalytics} from './BentoPaymentAnalytics';
-import {DashboardFollowupsShell, DashboardJourneySectionShell, DashboardSummaryMetricStrip} from './DashboardSharedComposition';
-import {chooseDashboardChartSource,projectDashboardChartRecords,formatDashboardChartMoney,dashboardChartPercentage,matchesDashboardChartDrilldown,type DashboardChartSource,type DashboardChartService} from './dashboardBentoAnalytics';
+import {DashboardJourneySectionShell, SharedTaxpayerOverview} from './DashboardSharedComposition';
+import {chooseDashboardChartSource,projectDashboardChartRecords,formatDashboardChartMoney,matchesDashboardChartDrilldown,type DashboardChartSource,type DashboardChartService} from './dashboardBentoAnalytics';
 import type {PaymentFormDraft} from '../../services/accountPaymentFormDrafts';
 import {LegacyPaymentRecovery} from './PaymentHistory';
 import {getDetailedStorySessionPayments,type OwnedStoryPayment} from '../../services/story1AccountPaymentHistory';
@@ -107,7 +107,6 @@ function yearSummary(year:string) {
 }
 const panel='rounded-2xl border border-taxpay-border bg-taxpay-surface p-4 shadow-sm sm:p-5';
 const action='inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-taxpay-border bg-taxpay-surface px-3 text-sm font-medium text-taxpay-dark transition hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary';
-const meter=(value:number,total:number)=>Math.min(100,Math.max(0,total>0?value*100/total:0));
 export { user1DemoRoutes } from '../../config/user1DemoRoutes';
 export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;onResumePaymentDraft?: (draft:PaymentFormDraft)=>void}>=({route,activityTabs=false,onResumePaymentDraft})=>{
   const {navigate,language,setLanguage,routeParams,openAllTaxPayments,previewAccount,startPaymentReuse}=useTaxState();
@@ -464,11 +463,6 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     <p className="text-sm font-medium text-taxpay-muted">{tr(title,titleBn)}</p><p className="mt-2 text-xl font-semibold tabular-nums text-taxpay-text">{value}</p>{sub(subtitle,subtitleBn)}
   </article>;
 
-  const info=(label:string, english:string, bengali:string)=><details className="taxpayer-inline-help"
-    onKeyDown={event=>{if(event.key==='Escape'){event.currentTarget.open=false;event.stopPropagation();}}}>
-    <summary aria-label={tr('About ','বিস্তারিত: ')+label} title={tr('More information','বিস্তারিত তথ্য')}><Info size={16} aria-hidden="true"/></summary>
-    <p className="taxpayer-inline-help__content">{tr(english,bengali)}</p>
-  </details>;
   const money=(x:number)=>amount(x,bn);
   const payAgain=(item:RecordItem)=>{
     if(!item.sql?.reuse||previewAccount?.id!=='user1'||
@@ -628,8 +622,6 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   const pageTitle=route==='history'?tr('Payments & activity','পেমেন্ট ও লেনদেন'):route==='ledger'?tr('Tax ledger','কর লেজার'):route==='certificates'?tr('Receipts & payment records','রসিদ ও পেমেন্ট রেকর্ড'):route==='corrections'?tr('Corrections & exceptions','সংশোধন ও ব্যতিক্রম'):route==='journey'?tr('My tax journey','আমার কর কার্যক্রম'):route==='account_profile'?tr('Taxpayer profile','করদাতা প্রোফাইল'):route==='account_notifications'?tr('Notifications','বিজ্ঞপ্তি'):route==='account_settings'?tr('Profile settings','প্রোফাইল সেটিংস'):tr('Overview','সংক্ষিপ্ত বিবরণ');
   const header=<TaxpayerPageHeading title={overviewRoute?tr('Your tax overview','আপনার করের সারসংক্ষেপ'):pageTitle} description={overviewRoute?tr('Payments, recipients and follow-ups for your assessment year.','আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।'):undefined} className={'taxpayer-dashboard-header'+(overviewRoute?' taxpayer-dashboard-header--overview':'')}
     actions={!['account_profile','account_settings','ledger','journey'].includes(route) ? years : undefined} />;
-  // Keep the existing external-data UI gated until a verified, nonempty source is linked.
-  const verifiedExternalTaxPositionReady=false;
   // Employer/deductor withholding belongs in Activity, not payer-initiated
   // Completed Payments. The lower payer-spending chart uses the same definition.
   const completedPayments=overviewCompletedRows.length;
@@ -675,196 +667,133 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     target?.scrollIntoView({behavior:'smooth',block:'start'});
     target?.focus({preventScroll:true});
   };
-  const overview=<div className="taxpay-bento-grid" data-testid="taxpayer-overview-bento"
-    data-drafts-empty={savedDraftCount===0?'true':'false'} data-dashboard-empty={compactEmptyOverview?'true':'false'}>
-    {verifiedExternalTaxPositionReady && <>
-    <section className={panel+' taxpay-bento-position'} aria-labelledby="taxpay-bento-position-title">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="taxpay-bento-position-title" className="text-base font-semibold">{tr('Current tax position','বর্তমান কর অবস্থান')}</h2>
-        {info(tr('Current tax position','বর্তমান কর অবস্থান'),'Recorded account scenario for the selected assessment year; this is not a verified government assessment.','নির্বাচিত করবর্ষের নথিভুক্ত হিসাব; এটি যাচাইকৃত সরকারি কর নির্ধারণ নয়।')}
-      </div>
-      <div className="taxpay-bento-position__highlight">
-        <div className="taxpay-bento-position__balance"><p>{tr('Still remaining ·','অবশিষ্ট ·')} {year}</p>
-          <strong>{money(totals.outstanding)}</strong></div>
-        <div role="progressbar" aria-label={tr('Tax recorded as covered','নথিভুক্ত কর সমন্বয়')} aria-valuemin={0} aria-valuemax={100}
-          aria-valuenow={Math.round(meter(totals.applied,totals.liability))} className="taxpay-bento-position__track">
-          <span style={{width:meter(totals.applied,totals.liability)+'%'}}/>
+  const latestOverviewRow=overviewHasAmount&&overviewCompletedRows.length
+    ?[...overviewCompletedRows].sort(compareActivityNewestFirst)[0]
+    :null;
+  const overview=<SharedTaxpayerOverview
+    gridTestId="taxpayer-overview-bento"
+    gridAttributes={{
+      'data-drafts-empty':savedDraftCount===0?'true':'false',
+      'data-dashboard-empty':compactEmptyOverview?'true':'false',
+    }}
+    summaryPanelClassName={panel}
+    heroAriaLabel={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
+    heroEyebrow={<><FileCheck2 size={17} aria-hidden="true"/>{tr('PAYMENT ACTIVITY','পেমেন্ট কার্যক্রম')} · {year}</>}
+    heroHeading={tr('Payments at a glance','এক নজরে আপনার পেমেন্ট')}
+    heroHiddenSubheading={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
+    sourceIndicator={overviewSource==='example'
+      ?tr('Example activity (simulated) — not real payments or tax credits','উদাহরণভিত্তিক কার্যক্রম (সিমুলেশন) — প্রকৃত পেমেন্ট বা কর ক্রেডিট নয়')
+      :tr('Payments linked to this session — not verified tax credits','এই সেশনের পেমেন্ট — যাচাইকৃত কর ক্রেডিট নয়')}
+    heroTotal={overviewHasAmount?formatDashboardChartMoney(overviewProjection.totalMinor,language):'—'}
+    heroStatusText={overviewHasAmount
+      ?(latestOverviewRow
+        ?tr('Latest payment activity','সর্বশেষ পেমেন্ট কার্যক্রম')+': '+money(latestOverviewRow.amount)+' · '+formatDate(latestOverviewRow.date)
+        :tr('Payer-initiated allocations for this assessment year','এই করবর্ষে আপনার শুরু করা পেমেন্ট বরাদ্দ'))
+      :overviewSource==='recorded'&&sqlLoadError
+        ?tr('Payment records could not be loaded','পেমেন্ট রেকর্ড লোড করা যায়নি')
+        :tr('No itemized payments for this year','এই করবর্ষে কোনো বিস্তারিত পেমেন্ট নেই')}
+    heroTotalMinorForChart={overviewHasAmount?overviewProjection.totalMinor:0n}
+    heroServices={overviewHasAmount?overviewServices.map(item=>({
+      key:item.key,
+      label:overviewServiceNames[item.key],
+      amountMinor:item.amountMinor,
+      formattedAmount:formatDashboardChartMoney(item.amountMinor,language),
+    })):[]}
+    heroChartAriaLabel={tr('Distribution of payer-initiated payment activity','আপনার শুরু করা পেমেন্টের বিভাজন')}
+    heroChartLegendAriaLabel={tr('Payment service amounts','পেমেন্টের ধরন অনুযায়ী পরিমাণ')}
+    heroLargestShareLabel={tr('Largest share','সর্বোচ্চ অংশ')}
+    heroAction={<a href="?action=history" className="taxpay-overview-feature__action" onClick={event=>{event.preventDefault();openOverviewPayments();}}>
+      {tr('View payment history','পেমেন্ট ইতিহাস দেখুন')}<ArrowRight size={16} aria-hidden="true"/>
+    </a>}
+    metricsAriaLabel={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
+    metricsIconSize={17}
+    metrics={[
+      {
+        key:'completed',
+        label:tr('Completed payments','সম্পন্ন পেমেন্ট'),
+        value:overviewSource==='recorded'&&(sqlLoadError||sqlLoading)?'—':completedPayments,
+        onClick:openOverviewPayments,
+      },
+      {
+        key:'drafts',
+        label:tr('Saved drafts','সংরক্ষিত খসড়া'),
+        value:savedDraftCount===null?'—':savedDraftCount,
+        ariaExpanded:draftHelpVisible && !(savedDraftCount!==null && savedDraftCount>0),
+        onClick:openSavedDrafts,
+      },
+      {
+        key:'requests',
+        label:tr('Correction requests','সংশোধনের আবেদন'),
+        value:correctionRequestCount===null?'—':correctionRequestCount,
+        onClick:focusCorrectionRequests,
+      },
+    ]}
+    summaryFooterSlot={draftHelpVisible && !(savedDraftCount!==null && savedDraftCount>0) ? (
+      <p className="taxpay-summary-draft-hint" role="status">{savedDraftCount===null
+        ?tr('Draft count unavailable. Login or refresh to check again.','খসড়ার সংখ্যা পাওয়া যায়নি। লগইন করুন অথবা রিফ্রেশ করে আবার দেখুন।')
+        :tr('No saved drafts yet. Use Save Draft during a payment to continue it later.','এখনও সংরক্ষিত খসড়া নেই। পরে চালু করতে পেমেন্টের সময় খসড়া সংরক্ষণ করুন।')}</p>
+    ) : undefined}
+    followups={{
+      containerAriaLabel:tr('Follow-ups','পরবর্তী করণীয়'),
+      title:tr('Follow-ups','পরবর্তী করণীয়'),
+      tabGroupAriaLabel:tr('Follow-up type','পরবর্তী করণীয়ের ধরন'),
+      activeTab:followupTab,
+      onSelectTab:setFollowupTab,
+      draftsLabel:tr('Drafts','খসড়া'),
+      draftsCount:savedDraftCount===null?'—':savedDraftCount,
+      draftsControlsId:'taxpayer-dashboard-draft-section',
+      requestsLabel:tr('Requests','আবেদন'),
+      requestsCount:correctionRequestCount===null?'—':correctionRequestCount,
+      requestsControlsId:'dashboard-correction-requests',
+      children:<>
+        <div className="taxpay-bento-drafts" id="taxpayer-dashboard-draft-section" tabIndex={-1} hidden={followupTab!=='drafts'}>
+          {onResumePaymentDraft
+            ? <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft}
+                onCountChange={setSavedDraftCount} onStartPayment={()=>openAllTaxPayments()}/>
+            : <section id="dashboard-payment-drafts" tabIndex={-1} data-testid="dashboard-payment-drafts"
+                aria-labelledby="dashboard-payment-drafts-title" className={panel}>
+                <h2 id="dashboard-payment-drafts-title" className="text-lg font-semibold text-taxpay-text">
+                  {tr('Saved payment drafts','সংরক্ষিত পেমেন্ট খসড়া')}
+                </h2>
+                <p className="mt-2 text-sm text-taxpay-muted" role="status">
+                  {tr('Draft actions are unavailable in this view.','এই দৃশ্যে খসড়ার কাজ পাওয়া যাচ্ছে না।')}
+                </p>
+              </section>}
         </div>
-        <p className="mt-2 text-xs">{Math.round(meter(totals.applied,totals.liability))}% {tr('covered for this assessment year','এই করবর্ষে সমন্বিত')}</p>
-      </div>
-      <dl className="taxpay-bento-position__totals">
-        <div><dt>{tr('Total tax','মোট কর')}</dt><dd>{money(totals.liability)}</dd></div>
-        <div><dt>{tr('Already covered','সমন্বিত')}</dt><dd>{money(totals.applied)}</dd></div>
-      </dl>
-      <p className="text-xs text-taxpay-muted">{tr('Travel tax (separate)','ভ্রমণ কর (পৃথক)')}: <strong className="tabular-nums text-taxpay-text">{money(totals.travel)}</strong></p>
-      {view('ledger','View tax ledger','কর লেজার দেখুন')}
-    </section>
-    <section className="taxpay-bento-hero" aria-labelledby="taxpay-bento-hero-title">
-      <p className="text-xs font-semibold">{tr('NEXT STEPS','পরবর্তী করণীয়')} · {year}</p>
-      <h2 id="taxpay-bento-hero-title">{tr('What needs your attention?','কোন বিষয়গুলোতে নজর দেবেন?')}</h2>
-      <p className="text-sm">{tr('Review exceptions or start a payment.','ব্যতিক্রম দেখুন অথবা পেমেন্ট শুরু করুন।')}</p>
-      <div className="taxpay-bento-hero__actions">
-        <button type="button" className="taxpay-bento-hero__secondary" onClick={()=>openAllTaxPayments()}>{tr('Pay tax','কর পরিশোধ')}<ArrowRight size={16} aria-hidden="true"/></button>
-
-      </div>
-      <div className="taxpay-bento-hero__status" aria-label={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}>
-        <button type="button" onClick={openOverviewPayments}><span>{tr('Completed payments','সম্পন্ন পেমেন্ট')}</span><strong className="tabular-nums">{completedPayments}</strong></button>
-        <button type="button" onClick={openSavedDrafts}><span>{tr('Saved drafts','সংরক্ষিত খসড়া')}</span><strong className="tabular-nums">{savedDraftCount===null?'—':savedDraftCount}</strong></button>
-        <button type="button" onClick={focusCorrectionRequests}><span>{tr('Correction requests','সংশোধনের আবেদন')}</span><strong className="tabular-nums">{correctionRequestCount===null?'—':correctionRequestCount}</strong></button>
-      </div>
-      <button type="button" className="taxpay-bento-hero__review self-end min-h-10 px-2 text-sm font-medium text-taxpay-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary" onClick={()=>navigate('corrections')}>
-        {tr('Review exceptions','ব্যতিক্রম দেখুন')}<ArrowRight size={15} className="ml-2 inline" aria-hidden="true"/>
-      </button>
-    </section>
-    </>}
-    <div className="taxpay-bento-request-row">
-      <section className={panel+' taxpay-bento-hero taxpay-bento-summary'} aria-label={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}>
-        <div className="taxpay-overview-feature">
-          <p className="taxpay-overview-feature__eyebrow"><FileCheck2 size={17} aria-hidden="true"/>
-            {tr('PAYMENT ACTIVITY','পেমেন্ট কার্যক্রম')} · {year}</p>
-          <h2>{tr('Payments at a glance','এক নজরে আপনার পেমেন্ট')}</h2>
-          <h3 className="sr-only">{tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}</h3>
-          <p className="taxpay-overview-feature__source" data-testid="dashboard-source-indicator">
-            {overviewSource==='example'
-              ?tr('Example activity (simulated) — not real payments or tax credits','উদাহরণভিত্তিক কার্যক্রম (সিমুলেশন) — প্রকৃত পেমেন্ট বা কর ক্রেডিট নয়')
-              :tr('Payments linked to this session — not verified tax credits','এই সেশনের পেমেন্ট — যাচাইকৃত কর ক্রেডিট নয়')}
-          </p>
-          <div className="taxpay-overview-feature__main">
-            <div className="taxpay-overview-feature__amount">
-              <strong className="tabular-nums" data-testid="dashboard-overview-total">
-                {overviewHasAmount?formatDashboardChartMoney(overviewProjection.totalMinor,language):'—'}
-              </strong>
-              <p>{overviewHasAmount
-                ?([ ...overviewCompletedRows ].length
-                  ?tr('Latest payment activity','সর্বশেষ পেমেন্ট কার্যক্রম')+': '+money([...overviewCompletedRows].sort(compareActivityNewestFirst)[0].amount)+' · '+formatDate([...overviewCompletedRows].sort(compareActivityNewestFirst)[0].date)
-                  :tr('Payer-initiated allocations for this assessment year','এই করবর্ষে আপনার শুরু করা পেমেন্ট বরাদ্দ'))
-                :overviewSource==='recorded'&&sqlLoadError
-                  ?tr('Payment records could not be loaded','পেমেন্ট রেকর্ড লোড করা যায়নি')
-                  :tr('No itemized payments for this year','এই করবর্ষে কোনো বিস্তারিত পেমেন্ট নেই')}</p>
-            </div>
-            {overviewHasAmount&&<div className="taxpay-overview-feature__chart">
-              <svg viewBox="0 0 120 120" className="taxpay-overview-feature__donut" role="img"
-                aria-label={tr('Distribution of payer-initiated payment activity','আপনার শুরু করা পেমেন্টের বিভাজন')}>
-                <circle cx="60" cy="60" r="43" pathLength="100" strokeWidth="18" fill="none" stroke="rgba(255,255,255,.23)"/>
-                {overviewServices.map((item,index)=>{
-                  const share=Number(item.amountMinor*10000n/overviewProjection.totalMinor)/100;
-                  const previous=overviewServices.slice(0,index).reduce((sum,row)=>sum+Number(row.amountMinor*10000n/overviewProjection.totalMinor)/100,0);
-                  return <circle key={item.key} cx="60" cy="60" r="43" pathLength="100"
-                    className={'taxpay-overview-feature__slice taxpay-overview-feature__slice--'+index}
-                    strokeWidth="18" fill="none" strokeDasharray={share+' '+(100-share)}
-                    strokeDashoffset={-previous} transform="rotate(-90 60 60)"/>;
-                })}
-                <text x="60" y="59" fill="#fff" textAnchor="middle" fontSize="19" fontWeight="700">
-                  {dashboardChartPercentage(overviewServices[0]?.amountMinor??0n,overviewProjection.totalMinor)}%
-                </text>
-                <text x="60" y="73" fill="#e4efff" textAnchor="middle" fontSize="8">
-                  {tr('Largest share','সর্বোচ্চ অংশ')}
-                </text>
-              </svg>
-              <div className="taxpay-overview-feature__services" aria-label={tr('Payment service amounts','পেমেন্টের ধরন অনুযায়ী পরিমাণ')}>
-                {overviewServices.map((item,index)=><div key={item.key} className="taxpay-overview-feature__service">
-                  <span className={'taxpay-overview-feature__legend-dot taxpay-overview-feature__legend-dot--'+index} aria-hidden="true"/>
-                  <span>{overviewServiceNames[item.key]}</span>
-                  <strong className="tabular-nums">{formatDashboardChartMoney(item.amountMinor,language)}</strong>
-                </div>)}
+        <section id="dashboard-correction-requests" tabIndex={-1} className={panel+' taxpay-bento-corrections'} hidden={followupTab!=='requests'} aria-labelledby="dashboard-correction-requests-title">
+          <h2 id="dashboard-correction-requests-title" className="text-base font-semibold">{tr('Correction requests','সংশোধনের আবেদন')}</h2>
+          {authorizedPreviewScenario&&!localQaScenario?<div className="mt-2 space-y-3">
+            <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.','সব করবর্ষের সংশোধনের আবেদন।')}</p>
+            {recordedCorrections.phase==='loading'?<p role="status" className="text-sm text-taxpay-muted">{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</p>
+              :recordedCorrections.phase==='error'?<div role="alert" className="text-sm"><p>{tr('Correction request history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><button type="button" className={action+' mt-2'} onClick={recordedCorrections.retry}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>
+              :recordedCorrections.rows.length?<ul data-testid="dashboard-recorded-corrections" className="space-y-2">{recordedCorrections.rows.slice(0,3).map(request=><li key={request.id} className="rounded-lg border border-taxpay-border p-3 min-w-0">
+                <p className="break-all text-sm font-semibold">{request.originalReference}</p><p className="text-sm text-taxpay-muted">{previewCorrectionStatus(request,language)} · {request.currentAY} → {request.proposedAY}</p><p className="text-sm break-words">{request.reason}</p>
+              </li>)}</ul>:<p role="status" className="text-sm text-taxpay-muted">{tr('No correction requests yet.','এখনো কোনো সংশোধনের আবেদন নেই।')}</p>}
+            <button type="button" className={action} onClick={()=>navigate('corrections')}>{tr('View requests','আবেদন দেখুন')}<ArrowRight size={15} aria-hidden="true"/></button>
+          </div>:<>
+          {overviewSource==='example'
+            ?<p className="mt-2 text-sm text-taxpay-muted">{tr('Example requests and their displayed status.','উদাহরণভিত্তিক আবেদন ও প্রদর্শিত অবস্থা।')}</p>
+            :<div className="mt-2 text-sm text-taxpay-muted" role="status">{tr('Correction request status is not available for this session.','এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।')}</div>}
+          {correctionRequests.length ? <ul data-testid="dashboard-correction-request-list" className="mt-3 space-y-2">
+            {correctionRequests.map(request=><li key={request.id} className="min-w-0 rounded-lg border border-taxpay-border bg-white p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h3 className="text-sm font-semibold text-taxpay-text">{request.title}</h3>
+                {tag(request.state)}
               </div>
-            </div>}
-          </div>
-          <a href="?action=history" className="taxpay-overview-feature__action" onClick={event=>{event.preventDefault();openOverviewPayments();}}>
-            {tr('View payment history','পেমেন্ট ইতিহাস দেখুন')}<ArrowRight size={16} aria-hidden="true"/>
-          </a>
-        </div>
-        <DashboardSummaryMetricStrip
-          ariaLabel={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
-          iconSize={17}
-          items={[
-            {
-              key:'completed',
-              label:tr('Completed payments','সম্পন্ন পেমেন্ট'),
-              value:overviewSource==='recorded'&&(sqlLoadError||sqlLoading)?'—':completedPayments,
-              onClick:openOverviewPayments,
-            },
-            {
-              key:'drafts',
-              label:tr('Saved drafts','সংরক্ষিত খসড়া'),
-              value:savedDraftCount===null?'—':savedDraftCount,
-              ariaExpanded:draftHelpVisible && !(savedDraftCount!==null && savedDraftCount>0),
-              onClick:openSavedDrafts,
-            },
-            {
-              key:'requests',
-              label:tr('Correction requests','সংশোধনের আবেদন'),
-              value:correctionRequestCount===null?'—':correctionRequestCount,
-              onClick:focusCorrectionRequests,
-            },
-          ]}
-        />
-        {draftHelpVisible && !(savedDraftCount!==null && savedDraftCount>0) &&
-          <p className="taxpay-summary-draft-hint" role="status">{savedDraftCount===null
-            ?tr('Draft count unavailable. Login or refresh to check again.','খসড়ার সংখ্যা পাওয়া যায়নি। লগইন করুন অথবা রিফ্রেশ করে আবার দেখুন।')
-            :tr('No saved drafts yet. Use Save Draft during a payment to continue it later.','এখনও সংরক্ষিত খসড়া নেই। পরে চালু করতে পেমেন্টের সময় খসড়া সংরক্ষণ করুন।')}</p>}
-      </section>
-    <DashboardFollowupsShell
-      variant="bento"
-      containerAriaLabel={tr('Follow-ups','পরবর্তী করণীয়')}
-      title={tr('Follow-ups','পরবর্তী করণীয়')}
-      tabGroupAriaLabel={tr('Follow-up type','পরবর্তী করণীয়ের ধরন')}
-      activeTab={followupTab}
-      onSelectTab={setFollowupTab}
-      draftsLabel={tr('Drafts','খসড়া')}
-      draftsCount={savedDraftCount===null?'—':savedDraftCount}
-      draftsControlsId="taxpayer-dashboard-draft-section"
-      requestsLabel={tr('Requests','আবেদন')}
-      requestsCount={correctionRequestCount===null?'—':correctionRequestCount}
-      requestsControlsId="dashboard-correction-requests">
-    <div className="taxpay-bento-drafts" id="taxpayer-dashboard-draft-section" tabIndex={-1} hidden={followupTab!=='drafts'}>
-      {onResumePaymentDraft
-        ? <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft}
-            onCountChange={setSavedDraftCount} onStartPayment={()=>openAllTaxPayments()}/>
-        : <section id="dashboard-payment-drafts" tabIndex={-1} data-testid="dashboard-payment-drafts"
-            aria-labelledby="dashboard-payment-drafts-title" className={panel}>
-            <h2 id="dashboard-payment-drafts-title" className="text-lg font-semibold text-taxpay-text">
-              {tr('Saved payment drafts','সংরক্ষিত পেমেন্ট খসড়া')}
-            </h2>
-            <p className="mt-2 text-sm text-taxpay-muted" role="status">
-              {tr('Draft actions are unavailable in this view.','এই দৃশ্যে খসড়ার কাজ পাওয়া যাচ্ছে না।')}
-            </p>
-          </section>}
-    </div>
-    <section id="dashboard-correction-requests" tabIndex={-1} className={panel+' taxpay-bento-corrections'} hidden={followupTab!=='requests'} aria-labelledby="dashboard-correction-requests-title">
-      <h2 id="dashboard-correction-requests-title" className="text-base font-semibold">{tr('Correction requests','সংশোধনের আবেদন')}</h2>
-      {authorizedPreviewScenario&&!localQaScenario?<div className="mt-2 space-y-3">
-        <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.','সব করবর্ষের সংশোধনের আবেদন।')}</p>
-        {recordedCorrections.phase==='loading'?<p role="status" className="text-sm text-taxpay-muted">{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</p>
-          :recordedCorrections.phase==='error'?<div role="alert" className="text-sm"><p>{tr('Correction request history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><button type="button" className={action+' mt-2'} onClick={recordedCorrections.retry}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>
-          :recordedCorrections.rows.length?<ul data-testid="dashboard-recorded-corrections" className="space-y-2">{recordedCorrections.rows.slice(0,3).map(request=><li key={request.id} className="rounded-lg border border-taxpay-border p-3 min-w-0">
-            <p className="break-all text-sm font-semibold">{request.originalReference}</p><p className="text-sm text-taxpay-muted">{previewCorrectionStatus(request,language)} · {request.currentAY} → {request.proposedAY}</p><p className="text-sm break-words">{request.reason}</p>
-          </li>)}</ul>:<p role="status" className="text-sm text-taxpay-muted">{tr('No correction requests yet.','এখনো কোনো সংশোধনের আবেদন নেই।')}</p>}
-        <button type="button" className={action} onClick={()=>navigate('corrections')}>{tr('View requests','আবেদন দেখুন')}<ArrowRight size={15} aria-hidden="true"/></button>
-      </div>:<>
-      {overviewSource==='example'
-        ?<p className="mt-2 text-sm text-taxpay-muted">{tr('Example requests and their displayed status.','উদাহরণভিত্তিক আবেদন ও প্রদর্শিত অবস্থা।')}</p>
-        :<div className="mt-2 text-sm text-taxpay-muted" role="status">{tr('Correction request status is not available for this session.','এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।')}</div>}
-      {correctionRequests.length ? <ul data-testid="dashboard-correction-request-list" className="mt-3 space-y-2">
-        {correctionRequests.map(request=><li key={request.id} className="min-w-0 rounded-lg border border-taxpay-border bg-white p-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-taxpay-text">{request.title}</h3>
-            {tag(request.state)}
-          </div>
-          <p className="mt-1 text-xs text-taxpay-muted"><time dateTime={request.date}>{formatDate(request.date)}</time></p>
-          <p className="mt-2 text-sm leading-5 text-taxpay-text">{request.detail}</p>
-          <button type="button" className={action+' mt-2'} onClick={()=>setSelected(request)}
-            aria-label={tr('View request details for ','আবেদনের বিস্তারিত: ')+request.title}>
-            {tr('View details','বিস্তারিত দেখুন')}<ArrowRight size={15} aria-hidden="true"/>
-          </button>
-        </li>)}
-      </ul> : overviewSource==='example'
-        ?<p className="mt-3 text-sm text-taxpay-muted" role="status">{tr('No example requests for this assessment year.','এই করবর্ষে কোনো উদাহরণভিত্তিক আবেদন নেই।')}</p>
-        :null}</>}
-    </section>
-    </DashboardFollowupsShell>
-    </div>
-    <DashboardJourneySectionShell
+              <p className="mt-1 text-xs text-taxpay-muted"><time dateTime={request.date}>{formatDate(request.date)}</time></p>
+              <p className="mt-2 text-sm leading-5 text-taxpay-text">{request.detail}</p>
+              <button type="button" className={action+' mt-2'} onClick={()=>setSelected(request)}
+                aria-label={tr('View request details for ','আবেদনের বিস্তারিত: ')+request.title}>
+                {tr('View details','বিস্তারিত দেখুন')}<ArrowRight size={15} aria-hidden="true"/>
+              </button>
+            </li>)}
+          </ul> : overviewSource==='example'
+            ?<p className="mt-3 text-sm text-taxpay-muted" role="status">{tr('No example requests for this assessment year.','এই করবর্ষে কোনো উদাহরণভিত্তিক আবেদন নেই।')}</p>
+            :null}</>}
+        </section>
+      </>
+    }}
+    journeySlot={<DashboardJourneySectionShell
       panelClassName={panel}
       titleId="taxpayer-recent-activity-title"
       title={tr('My tax journey','আমার কর যাত্রা')}
@@ -893,8 +822,8 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
       {!overviewCompletedRows.length&&!(overviewSource==='recorded'&&(sqlLoadError||sqlLoading))&&<p role="status" className="mt-3 text-sm text-taxpay-muted">{tr('No completed payment activity for the selected assessment year.','নির্বাচিত করবর্ষে সম্পন্ন পেমেন্ট নেই।')}</p>}
       {overviewSource==='recorded'&&sqlLoading&&<p role="status" className="mt-2 text-sm text-taxpay-muted">{tr('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</p>}
       {overviewSource==='recorded'&&sqlLoadError&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{tr('Account-linked payment records could not be loaded. No example activity is included in this overview.','অ্যাকাউন্টের পেমেন্ট রেকর্ড লোড হয়নি। এই বিবরণে কোনো নমুনা কার্যক্রম যুক্ত করা হয়নি।')}</p>}
-    </DashboardJourneySectionShell>
-    <BentoPaymentAnalytics
+    </DashboardJourneySectionShell>}
+    analyticsSlot={<BentoPaymentAnalytics
       records={dashboardChartRecords}
       people={savedTagPeople}
       year={year}
@@ -916,8 +845,8 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
         ...(service&&service!=='all'?{dashboardService:service}:{}),
         ...(recipientTin?{dashboardRecipientTin:recipientTin}:{})
       })}
-    />
-  </div>;
+    />}
+  />;
   // A single event projection powers every supported assessment year; a record is
   // never promoted into an official balance just because its scenario state is POSTED.
   const scenarioLedgerEvents:TaxAccountEvent[]=taxYears.flatMap(assessment=>{

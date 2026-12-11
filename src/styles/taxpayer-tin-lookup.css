@@ -223,3 +223,35 @@ color:var(--color-taxpay-muted,#5f6b7a);cursor:pointer}
     flex-shrink:0;
   }
 }
+
+/* Canonical confirmed taxpayer / passenger identity card surface shared by
+   Main (UnifiedTaxpayerWorkspace), Gift Tax (GiftTaxEntryModal), and Travel Tax
+   (TravelTax). Individual consumers add layout/avatar/action slots without
+   replacing card padding, border, surface or name/identifier hierarchy. */
+.taxpay-shared-identity-card[data-identity-variant="confirmed"] {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 12px 13px;
+  background: var(--color-taxpay-surface, #fff);
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  color: #17243c;
+}
+.taxpay-shared-identity-card[data-identity-variant="confirmed"] strong {
+  display: block;
+  color: #17243c;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.taxpay-shared-identity-card[data-identity-variant="confirmed"] :is(strong, button:has(> strong)) + :is(span, small) {
+  display: block;
+  margin-top: 3px;
+  color: #68788e;
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+

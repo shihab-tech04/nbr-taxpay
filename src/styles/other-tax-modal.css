@@ -74,6 +74,10 @@
   display: grid;
   gap: 10px;
   min-width: 0;
+  padding: 12px 13px;
+  background: var(--color-taxpay-surface, #fff);
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
 }
 .taxpay-citizen-shell .gift-tax-lookup-notice {
   margin: 8px 0 0;
@@ -209,40 +213,6 @@
 .taxpay-citizen-shell .public-service-option__arrow {flex:none;color:var(--service-accent)}
 /* Gift Tax is purple only at service accents; shared typography, buttons and layout remain intact. */
 .taxpay-citizen-shell .taxpay-modal[data-public-service="gift"] .taxpay-modal__progress-fill {background:#8251b4}
-.taxpay-citizen-shell .taxpay-modal[data-public-service="gift"] .gift-tax-role-group--donee {--gift-role:#8251b4;--gift-role-soft:#f6f0fc}
-.taxpay-citizen-shell .taxpay-modal[data-public-service="gift"] .gift-tax-role-group--donor {--gift-role:#2c5ead;--gift-role-soft:#ecf3fe}
-.taxpay-citizen-shell .gift-tax-rail-roles {display:grid;gap:13px;padding:14px}
-.taxpay-citizen-shell .gift-tax-role-group {min-width:0}
-.taxpay-citizen-shell .gift-tax-role-group__title {
-  margin:0 0 7px;color:var(--gift-role);font-size:13px;font-weight:750;line-height:1.4
-}
-.taxpay-citizen-shell .gift-tax-role-group__empty {
-  margin:0;padding:12px;border:1px dashed #dbe3ef;border-radius:10px;
-  font-size:13px;color:#657890;background:#fff;
-}
-.taxpay-citizen-shell .gift-tax-role-group .gift-tax-identity-card {
-  margin:0;border-left:3px solid var(--gift-role);background:#fff;
-}
-.taxpay-citizen-shell .gift-tax-identity-card__row {
-  display:grid;grid-template-columns:34px minmax(0,1fr) 33px;
-  align-items:start;gap:10px;min-width:0
-}
-.taxpay-citizen-shell .gift-tax-identity-card__copy {
-  min-width:0;display:flex;flex-direction:column;gap:4px;
-}
-.taxpay-citizen-shell .gift-tax-identity-card__copy strong {
-  display:block;min-width:0;overflow-wrap:anywhere;
-  font-size:14px;line-height:1.35
-}
-.taxpay-citizen-shell .gift-tax-identity-card__copy small {
-  margin:0;font-size:12px;color:#68788e
-}
-.taxpay-citizen-shell .gift-tax-identity-card__relationship {
-  display:block;max-width:100%;font-size:12px;line-height:1.4;
-  color:#63438e;overflow-wrap:anywhere;
-}
-.taxpay-citizen-shell .gift-tax-identity-card__remove {align-self:start}
-.taxpay-citizen-shell .gift-tax-confirmed-person {gap:10px}
 .taxpay-citizen-shell .gift-tax-added-hint {
   margin:0;padding:14px;border:1px dashed #d0deec;
   border-radius:10px;background:#f8fafc;color:#506780;font-size:13px;line-height:1.6;
@@ -276,7 +246,6 @@
 .taxpay-citizen-shell .gift-tax-details-grid textarea {min-height:84px}
 @media(max-width:620px){
   .taxpay-citizen-shell .gift-tax-details-grid {grid-template-columns:minmax(0,1fr)}
-  .taxpay-citizen-shell .gift-tax-rail-roles {padding:12px}
 }
 
 
@@ -385,11 +354,17 @@
   border-top: 1px solid #e6dff1;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__content {
-  display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
   gap:10px 12px;min-width:0;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__identity {
   flex:1 1 220px;min-width:0;
+}
+.taxpay-citizen-shell .gift-tax-confirmed-person__name {
+  display:block;color:#17243c;font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;
+}
+.taxpay-citizen-shell .gift-tax-confirmed-person__identifier {
+  display:block;margin-top:3px;color:#68788e;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__actions {
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none;
@@ -459,56 +434,6 @@
   background:#71429e;border-color:#71429e;
 }
 
-/* The right summary groups donor and donee by role, not just identical cards. */
-.taxpay-citizen-shell .gift-tax-rail-roles {
-  gap:12px;padding:14px;min-width:0;
-}
-.taxpay-citizen-shell .gift-tax-role-group {
-  min-width:0;padding:12px;
-  border:1px solid #e0e6ef;border-radius:12px;
-  background:var(--gift-role-soft,#f9fafb);
-}
-.taxpay-citizen-shell .gift-tax-role-group__header {
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  margin:0 0 9px;min-width:0;
-}
-.taxpay-citizen-shell .gift-tax-role-group__header .gift-tax-role-group__title {
-  margin:0;color:var(--gift-role,#2c5ead);
-  font-size:14px;font-weight:750;
-}
-.taxpay-citizen-shell .gift-tax-role-group__status {
-  flex:none;padding:3px 8px;border-radius:999px;
-  border:1px solid color-mix(in srgb,var(--gift-role,#2c5ead) 24%,transparent);
-  color:var(--gift-role,#2c5ead);background:#fff;
-  font-size:11px;font-weight:700;
-}
-.taxpay-citizen-shell .gift-tax-role-group .gift-tax-identity-card {
-  min-width:0;margin:0;padding:12px;
-  border-left:3px solid var(--gift-role,#2c5ead);
-  border-radius:10px;background:#fff;
-}
-.taxpay-citizen-shell .gift-tax-role-group .gift-tax-identity-card__row {
-  display:grid;grid-template-columns:36px minmax(0,1fr) 34px;
-  align-items:start;gap:10px;min-width:0;
-}
-.taxpay-citizen-shell .gift-tax-role-group .gift-tax-identity-card__copy {
-  min-width:0;overflow-wrap:anywhere;gap:3px;
-}
-.taxpay-citizen-shell .gift-tax-role-group .gift-tax-identity-card__copy strong {
-  font-size:14px;line-height:1.4;
-}
-.taxpay-citizen-shell .gift-tax-role-group .gift-tax-identity-card__relationship {
-  display:inline-block;align-self:flex-start;max-width:100%;
-  margin-top:3px;padding:4px 8px;border-radius:7px;
-  background:#f5effb;color:#65428b;font-size:12px;
-  line-height:1.4;overflow-wrap:anywhere;
-}
-.taxpay-citizen-shell .gift-tax-role-group .gift-tax-identity-card__remove {
-  display:grid;place-items:center;min-width:34px;min-height:34px;
-}
-.taxpay-citizen-shell .gift-tax-role-group__empty {
-  margin:0;background:#fff;
-}
 @media(max-width:620px) {
   .taxpay-citizen-shell .gift-tax-donee-completion {padding:12px}
   .taxpay-citizen-shell .gift-tax-donee-completion__footer {align-items:stretch}
@@ -517,7 +442,6 @@
   .taxpay-citizen-shell .gift-tax-confirmed-person__actions {width:100%}
   .taxpay-citizen-shell .gift-tax-confirmed-person__actions > button {flex:1 1 auto}
   .taxpay-citizen-shell .gift-tax-confirmed-person__content > button {width:100%}
-  .taxpay-citizen-shell .gift-tax-role-group {padding:10px}
 }
 
 /* F-GIFT: keep the donor and donee form cards at their natural heights.

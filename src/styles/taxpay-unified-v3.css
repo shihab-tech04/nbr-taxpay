@@ -156,10 +156,6 @@
 .payment-flow-embedded--unified .unified-taxpayer-workspace__selected-empty strong {font-size:13px;color:#1c304d}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__person {
   margin-bottom:9px;
-  padding:12px 13px;
-  background:#fff;
-  border:1px solid #dbe3ef;
-  border-radius:10px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__person-main {display:flex;align-items:center;gap:11px;min-width:0}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__avatar {
@@ -167,8 +163,8 @@
   border-radius:8px;background:#eef1f4;color:#304057;font-weight:700;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy {min-width:0;flex:1}
-.payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy strong {display:block;color:#17243c;font-size:13px}
-.payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy small {display:block;margin-top:3px;color:#68788e;font-size:11.5px}
+.payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy strong {display:block;color:#17243c;font-size:14px;line-height:1.4}
+.payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy small {display:block;margin-top:3px;color:#68788e;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__remove {
   width:33px;height:33px;flex:none;display:grid;place-items:center;
   border:1px solid #dbe3ef;border-radius:8px;background:#fff;color:#526b8c;

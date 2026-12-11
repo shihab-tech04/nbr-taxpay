@@ -17,12 +17,34 @@ import {DashboardEmptyState,DashboardJourneySectionShell,DashboardSummaryMetricS
 import {formatUiDateOnly} from '../../utils/timeFormat';
 
 type DashboardRoute = 'secure_workspace'|'corrections'|'account_notifications'|'account_profile'|'history'|'journey'|'ledger'|'certificates'|'beneficiaries'|'manage_authorization';
+export type AccountActivityOverviewSnapshot = {
+  phase: 'loading'|'linked'|'unlinked'|'error';
+  countsPhase: 'loading'|'ready'|'error';
+  profileId: SimulationUser|null;
+  selectedYear: string;
+  selectedYearLong: string;
+  yearTransactions: DashboardSimulationTransaction[];
+  completedTransactions: DashboardSimulationTransaction[];
+  completedCount: number|null;
+  draftCount: number|null;
+  correctionCount: number|null;
+  payerTotalMinor: bigint;
+  receivedTotalMinor: bigint;
+  receivedCount: number;
+  latestPayerTx: DashboardSimulationTransaction|null;
+  latestReceivedTx: DashboardSimulationTransaction|null;
+  people: Beneficiary[];
+  tagsPhase: 'loading'|'ready'|'error';
+  refresh: () => void;
+};
 type Props = {
   ownerUid: string;
   language: 'en'|'bn';
   onNavigate: (route:DashboardRoute)=>void;
   dashboardYear?: string;
   onDashboardYearChange?: (year:string)=>void;
+  onOpenCorrections?: ()=>void;
+  renderSharedOverview?: (snapshot:AccountActivityOverviewSnapshot)=>React.ReactNode;
 };
 type State = {ownerUid:string|null;phase:'loading'|'ready'|'error';counts:AccountActivityCounts|null};
 const initial:State={ownerUid:null,phase:'loading',counts:null};
@@ -38,7 +60,7 @@ const initialScenario:ScenarioState={ownerUid:null,phase:'loading',profileId:nul
  * Auth-UID-owned NON-FINANCIAL workflow counts. No e-TIN binding is required.
  * Never use these records to imply a payment, assessed demand or tax credit.
  */
-export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNavigate,dashboardYear,onDashboardYearChange})=>{
+export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNavigate,dashboardYear,onDashboardYearChange,onOpenCorrections,renderSharedOverview})=>{
   const [state,setState]=useState<State>(initial);
   const [scenario,setScenario]=useState<ScenarioState>(initialScenario);
   const [tagSnapshot,setTagSnapshot]=useState<{owner:string|null;phase:'loading'|'ready'|'error';people:Beneficiary[]}>({
@@ -223,8 +245,39 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     : visibleScenario.phase==='loading'
       ? tr('Application account · checking private profile','অ্যাপ অ্যাকাউন্ট · ব্যক্তিগত প্রোফাইল যাচাই হচ্ছে')
       : tr('Application account · no taxpayer profile linked','অ্যাপ অ্যাকাউন্ট · কোনো করদাতা প্রোফাইল সংযুক্ত নেই');
-  return <section aria-labelledby="taxpay-owner-workflow-title" data-testid="account-workflow-summary"
-    className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
+  const selectedYearLong=selectedYear?`${selectedYear.slice(0,5)}20${selectedYear.slice(-2)}`:'2026-2027';
+  const receivedTransactions=visibleScenario.phase==='linked'&&visibleScenario.profileId
+    ?yearTransactions.filter(tx=>tx.state==='SIMULATED'&&tx.payer!==visibleScenario.profileId&&tx.allocations.some(a=>a.beneficiary===visibleScenario.profileId))
+    :[];
+  const latestPayerTx=[...completedTransactions].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]??null;
+  const latestReceivedTx=[...receivedTransactions].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]??null;
+  const triggerCorrections=()=>{
+    if(onOpenCorrections){onOpenCorrections();return;}
+    openCorrectionRecords();
+  };
+  const overviewSnapshot:AccountActivityOverviewSnapshot={
+    phase:visibleScenario.phase,
+    countsPhase:visible.phase,
+    profileId:visibleScenario.profileId,
+    selectedYear,
+    selectedYearLong,
+    yearTransactions,
+    completedTransactions,
+    completedCount,
+    draftCount:visible.counts?.drafts??null,
+    correctionCount:visible.counts?.correctionInquiries??null,
+    payerTotalMinor:dashboardPaymentTotals?.payerTotalMinor??0n,
+    receivedTotalMinor:dashboardPaymentTotals?.receivedTotalMinor??0n,
+    receivedCount:receivedTransactions.length,
+    latestPayerTx,
+    latestReceivedTx,
+    people:visibleTags.people,
+    tagsPhase:visibleTags.phase,
+    refresh:()=>setRevision(value=>value+1),
+  };
+  return <section aria-labelledby="taxpay-owner-workflow-title" data-testid="account-workflow-summary" className="space-y-4">
+    {renderSharedOverview?.(overviewSnapshot)}
+    <div className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 id="taxpay-owner-workflow-title" className="text-base font-semibold text-taxpay-text">
@@ -263,7 +316,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
         value:typeof item.count==='number'?item.count.toLocaleString(bn?'bn-BD':'en-BD'):'—',
         note:item.id==='completed'?tr('Application-recorded simulation; not a Treasury-confirmed credit.','অ্যাপে সংরক্ষিত সিমুলেশন; ট্রেজারি-নিশ্চিত কর ক্রেডিট নয়।'):undefined,
         actionLabel:tr('Open records','রেকর্ড দেখুন'),
-        onClick:()=>item.route==='corrections'?openCorrectionRecords():onNavigate(item.route),
+        onClick:()=>item.route==='corrections'?triggerCorrections():onNavigate(item.route),
       }))}
     />}
     <DashboardJourneySectionShell
@@ -424,11 +477,12 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     <nav className="mt-4" aria-label={tr('Account shortcuts','অ্যাকাউন্ট শর্টকাট')}>
       <p className="mb-2 text-sm font-semibold text-taxpay-text">{tr('Account shortcuts','অ্যাকাউন্ট শর্টকাট')}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-        {shortcutItems.map(item=><button key={item.route} type="button" onClick={()=>item.route==='corrections'?openCorrectionRecords():onNavigate(item.route)}
+        {shortcutItems.map(item=><button key={item.route} type="button" onClick={()=>item.route==='corrections'?triggerCorrections():onNavigate(item.route)}
           className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-left text-sm font-medium text-taxpay-primary hover:bg-slate-50">
           {item.label}
         </button>)}
       </div>
     </nav>
+    </div>
   </section>;
 };

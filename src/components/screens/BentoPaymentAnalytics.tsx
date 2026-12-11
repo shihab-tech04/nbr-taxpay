@@ -35,6 +35,7 @@ export const BentoPaymentAnalytics:React.FC<{
   loadState?:DashboardAnalyticsLoadState;
   isRefreshing?:boolean;
   hasReceivedOnly?:boolean;
+  zeroAsDash?:boolean;
   sourceLoadError?:boolean;
   allowExamples?:boolean;
   previewOnlyExamples?:boolean;
@@ -44,7 +45,7 @@ export const BentoPaymentAnalytics:React.FC<{
   onManageBeneficiaries?:()=>void;
   onOpenBeneficiary?:(tin:string)=>void;
   onOpenHistory:(tag?:DashboardChartTag,service?:DashboardChartService|'all',recipientTin?:string)=>void;
-}>=({records,people,year,ownerTin,language,loadState,isRefreshing=false,hasReceivedOnly=false,sourceLoadError,allowExamples=false,previewOnlyExamples=false,selectedSource,onSourceChange,onRetry,onManageBeneficiaries,onOpenBeneficiary,onOpenHistory})=>{
+}>=({records,people,year,ownerTin,language,loadState,isRefreshing=false,hasReceivedOnly=false,zeroAsDash=false,sourceLoadError,allowExamples=false,previewOnlyExamples=false,selectedSource,onSourceChange,onRetry,onManageBeneficiaries,onOpenBeneficiary,onOpenHistory})=>{
   const bn=language==='bn';
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   // The signed-in overview has one trustworthy source: the account's recorded
@@ -105,7 +106,7 @@ export const BentoPaymentAnalytics:React.FC<{
     ?dashboardChartPercentage(filtered.totalMinor-filtered.unclassified.recipientMissingMinor,filtered.totalMinor)
     :0;
   const formattedPct=(pct:number)=>new Intl.NumberFormat(bn?'bn-BD':'en-BD',{maximumFractionDigits:2}).format(pct)+'%';
-  const formatSnapshotFigure=(minor:bigint)=>isUnavailable?'—':money(minor);
+  const formatSnapshotFigure=(minor:bigint)=>isUnavailable||(zeroAsDash&&!hasFilteredData)?'—':money(minor);
   const isBusy=effectiveState.loadState==='loading'||effectiveState.loadState==='pending_identity'||isRefreshing;
 
   const relationshipStateNotice=():{role:'alert'|'status';text:string}|null=>{
