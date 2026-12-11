@@ -177,27 +177,56 @@ test('a newly published image replaces an earlier broken CMS image on a fresh vi
 });
 
 test('a temporary Storage outage retains fallback until deliberate reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   let storageAvailable = false;
+  let imageRequests = 0;
+  let metadataRequests = 0;
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9U33LwAAAABJRU5ErkJggg==', 'base64');
-  await page.route('**/rest/v1/taxpay_site_banners**', route =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(
+  await page.route('**/rest/v1/taxpay_site_banners**', route => {
+    metadataRequests++;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(
       banners.map(row => row.id === 'intro'
         ? { ...row, desktop_image_path: 'banners/intro/temporary-outage.png' } : row),
-    ) }));
-  await page.route('**/storage/v1/object/public/taxpay-banners/**', route =>
-    storageAvailable
+    ) });
+  });
+  await page.route('**/storage/v1/object/public/taxpay-banners/**', route => {
+    if (route.request().url().endsWith('/temporary-outage.png')) imageRequests++;
+    return storageAvailable
       ? route.fulfill({ status: 200, contentType: 'image/png', body: png })
-      : route.fulfill({ status: 503, body: 'temporarily unavailable' }));
+      : route.fulfill({ status: 503, body: 'temporarily unavailable' });
+  });
+  // The initial verified bundled snapshot already uses the fallback filename.
+  // Require the actual remote request to fail before accepting that same URL
+  // as recovery evidence. Otherwise a fast fallback assertion can turn Storage
+  // back on before the asynchronous CMS publication has loaded.
+  const failedImage = page.waitForResponse(response =>
+    response.url().endsWith('/temporary-outage.png') && response.status() === 503);
   await page.goto('/?action=landing');
+  await failedImage;
   const image = page.locator('.public-hero-carousel__image-layer').first().locator('img');
   await expect(image).toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
+  await expect.poll(() => image.evaluate(element =>
+    (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(imageRequests).toBe(1);
+  expect(metadataRequests).toBe(1);
   storageAvailable = true;
-  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('online'));
+    window.dispatchEvent(new Event('focus'));
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
   await expect(image).toHaveAttribute('src', /branding\/published\/banner-intro\.jpg/);
+  expect(imageRequests).toBe(1);
+  expect(metadataRequests).toBe(1);
+  const recoveredImage = page.waitForResponse(response =>
+    response.url().endsWith('/temporary-outage.png') && response.status() === 200);
   await page.reload();
+  await recoveredImage;
   await expect(image).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/temporary-outage\.png/);
   await expect.poll(() => image.evaluate(element =>
     (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(imageRequests).toBe(2);
+  expect(metadataRequests).toBe(2);
 });
 
 test('reordering published CMS banners retains the selected service, fixed copy and image palette (EN/BN)', async ({ page }) => {
