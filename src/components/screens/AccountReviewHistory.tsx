@@ -9,6 +9,14 @@ import {formattedReviewAmount,safeReviewStatus} from '../../services/accountRevi
 import {AccountBeneficiaryHistory} from './AccountBeneficiaryHistory';
 import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
 import {formatUiDateOnly} from '../../utils/timeFormat';
+import {
+  assessmentYearsMatch,
+  categoryMatchesDrilldownService,
+  normalizeDrilldownService,
+  normalizeDrilldownYear,
+  serviceDrilldownLabel,
+  type DrilldownServiceFilter,
+} from '../../utils/dashboardHistoryDrilldown';
 
 type Row={
   id:string;owner_uid:string;category:string;assessment_year:string;
@@ -25,13 +33,26 @@ const statuses={
 } as const;
 export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';activityTabs?:boolean}>=
 ({ownerUid,language,activityTabs=false})=>{
-  const {navigate}=useTaxState();
+  const {navigate,routeParams}=useTaxState();
   const [snapshot,setSnapshot]=useState<Snapshot>({uid:null,status:'loading',rows:[]});
   const [retry,setRetry]=useState(0);
   const [search,setSearch]=useState('');
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [selectedYear,setSelectedYear]=useState('all');
+  const [selectedService,setSelectedService]=useState<DrilldownServiceFilter>('all');
+  const [fromDashboardDrilldown,setFromDashboardDrilldown]=useState(false);
+  const [page,setPage]=useState(1);
   const [viewedRequest,setViewedRequest]=useState<{owner:string;id:string}|null>(null);
+  useEffect(()=>{
+    const drillYear=normalizeDrilldownYear(routeParams?.dashboardYear);
+    const drillService=normalizeDrilldownService(routeParams?.dashboardService);
+    const hasDrilldown=Boolean(drillYear)||drillService!=='all'||Boolean(routeParams?.dashboardTagFilter)||Boolean(routeParams?.dashboardRecipientTin);
+    if(!hasDrilldown)return;
+    setFromDashboardDrilldown(true);
+    if(drillYear)setSelectedYear(drillYear);
+    if(drillService!=='all'){setSelectedService(drillService);setFiltersOpen(true);}
+    setPage(1);
+  },[routeParams?.dashboardYear,routeParams?.dashboardService,routeParams?.dashboardTagFilter,routeParams?.dashboardRecipientTin]);
   const bn=language==='bn';
   const tr=(en:string,other:string)=>bn?other:en;
   useEffect(()=>{
@@ -61,8 +82,14 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
   const viewed=viewedRequest?.owner===ownerUid?state.rows.find(row=>row.id===viewedRequest.id):undefined;
   const needle=search.trim().toLocaleLowerCase();
   const years=[...new Set(state.rows.map(row=>row.assessment_year))].filter(Boolean).sort((a,b)=>b.localeCompare(a));
-  const visible=state.rows.filter(row=>(selectedYear==='all'||row.assessment_year===selectedYear)&&
+  const visible=state.rows.filter(row=>
+    (selectedYear==='all'||assessmentYearsMatch(row.assessment_year,selectedYear)||row.assessment_year===selectedYear)&&
+    categoryMatchesDrilldownService(row.category,selectedService)&&
     (!needle||[row.id,row.category,row.assessment_year,row.request_status].some(value=>value.toLocaleLowerCase().includes(needle))));
+  const perPage=10;
+  const currentPage=Math.min(page,Math.max(1,Math.ceil(visible.length/perPage)));
+  const pagedVisible=visible.slice((currentPage-1)*perPage,currentPage*perPage);
+  const clearFilters=()=>{setSearch('');setSelectedYear('all');setSelectedService('all');setPage(1);};
   const formatDate=(raw:string)=>formatUiDateOnly(raw,language);
 
   return <div className="mx-auto max-w-7xl space-y-4 pb-12">
@@ -96,28 +123,47 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
         <TaxPayOfficeRegisterFilters open={filtersOpen}>
           <label className="taxpayer-transaction-filter">
             <span>{tr('Assessment year','করবর্ষ')}</span>
-            <select value={selectedYear} onChange={event=>setSelectedYear(event.target.value)}
+            <select value={selectedYear} onChange={event=>{setSelectedYear(event.target.value);setPage(1);}}
               aria-label={tr('Filter requests by year','করবর্ষ অনুযায়ী অনুরোধ ফিল্টার করুন')}
               className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
               <option value="all">{tr('All years','সব করবর্ষ')}</option>
               {years.map(year=><option key={year} value={year}>{year}</option>)}
             </select>
           </label>
-          {(search||selectedYear!=='all')&&<button type="button"
+          <label className="taxpayer-transaction-filter">
+            <span>{tr('Payment service','পেমেন্ট সেবা')}</span>
+            <select value={selectedService} onChange={event=>{setSelectedService(event.target.value as DrilldownServiceFilter);setPage(1);}}
+              aria-label={tr('Filter requests by payment service','পেমেন্ট সেবা অনুযায়ী অনুরোধ ফিল্টার করুন')}
+              className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
+              <option value="all">{tr('All services','সব সেবা')}</option>
+              {(['income','tds','ait','travel','other'] as const).map(service=>
+                <option key={service} value={service}>{serviceDrilldownLabel(service,language)}</option>)}
+            </select>
+          </label>
+          {(search||selectedYear!=='all'||selectedService!=='all')&&<button type="button"
             className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-            onClick={()=>{setSearch('');setSelectedYear('all');}}>{tr('Clear filters','ফিল্টার মুছুন')}</button>}
+            onClick={clearFilters}>{tr('Clear filters','ফিল্টার মুছুন')}</button>}
         </TaxPayOfficeRegisterFilters>
         <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
-          onClear={()=>{setSearch('');setSelectedYear('all');}}
+          onClear={clearFilters}
           filters={[
-            ...(search.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+search.trim(),onRemove:()=>setSearch('')}]:[]),
-            ...(selectedYear!=='all'?[{key:'year',label:selectedYear,onRemove:()=>setSelectedYear('all')}]:[])
+            ...(search.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+search.trim(),onRemove:()=>{setSearch('');setPage(1);}}]:[]),
+            ...(selectedYear!=='all'?[{key:'year',label:selectedYear,onRemove:()=>{setSelectedYear('all');setPage(1);}}]:[]),
+            ...(selectedService!=='all'?[{key:'service',label:serviceDrilldownLabel(selectedService,language),onRemove:()=>{setSelectedService('all');setPage(1);}}]:[])
           ]}/>
+        {fromDashboardDrilldown&&<div className="flex flex-wrap gap-2">
+          <button type="button" onClick={()=>navigate('taxpayer_home')}
+            className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+            {tr('← Back to overview','← সারসংক্ষেপে ফিরুন')}
+          </button>
+        </div>}
         {visible.length===0?<TaxPayTableState>{tr('No submitted requests match those filters.','এই ফিল্টারে কোনো অনুরোধ মেলেনি।')}</TaxPayTableState>:
-          <TaxPayTransactionGrid language={language} rows={visible} getRowKey={row=>row.id}
+          <TaxPayTransactionGrid language={language} rows={pagedVisible} getRowKey={row=>row.id}
             ariaLabel={tr('Submitted request register','জমা দেওয়া অনুরোধের তালিকা')}
             testId="account-owner-review-table" mobileTestId="account-owner-review-mobile-cards"
             onViewRow={row=>setViewedRequest({owner:ownerUid,id:row.id})}
+            pagination={{page:currentPage,perPage,total:visible.length,onPageChange:setPage,
+              labels:bn?{previous:'আগের পৃষ্ঠা',next:'পরের পৃষ্ঠা',showing:'দেখানো হচ্ছে',of:'মোট',records:'রেকর্ড',page:'পৃষ্ঠা'}:undefined}}
             cells={{
               head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]} reference={row.id}/>,
               date:row=><div className="space-y-1"><time dateTime={row.submitted_at}>{formatDate(row.submitted_at)}</time><p className="text-xs text-taxpay-muted">{row.assessment_year}</p></div>,

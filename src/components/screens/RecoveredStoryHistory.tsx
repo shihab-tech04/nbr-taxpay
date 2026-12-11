@@ -11,11 +11,20 @@ import {reuseRecordedPayment,type PaymentReuse} from '../../services/paymentReus
 import {useTaxState} from '../../services/taxState';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {getDemoUser} from '../../data/demoUsers';
-import {TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayActiveFilterChips,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
 import type {DemoUserId} from '../../data/demoUsers';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {maskTransactionTin} from '../../services/transactionTableSummary';
+import {
+  normalizeDrilldownService,
+  normalizeDrilldownTin,
+  normalizeDrilldownYear,
+  serviceDrilldownLabel,
+  transactionMatchesAllocationDrilldown,
+  type DrilldownServiceFilter,
+} from '../../utils/dashboardHistoryDrilldown';
 
 function receiptFor(payment:OwnedStoryPayment):ChallanReceipt|null{
   try{return makeConfirmedReceipt(payment);}catch{return null;}
@@ -27,7 +36,20 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
     id:profileId,status:'loading',rows:[]});
   const [selected,setSelected]=useState<OwnedStoryPayment|null>(null);
   const [reuseError,setReuseError]=useState('');
-  const {startPaymentReuse,navigate}=useTaxState();
+  const {startPaymentReuse,navigate,currentRoute,routeParams}=useTaxState();
+  const [serviceFilter,setServiceFilter]=useState<DrilldownServiceFilter>('all');
+  const [yearFilter,setYearFilter]=useState('all');
+  const [recipientTinFilter,setRecipientTinFilter]=useState('');
+  useEffect(()=>{
+    if(currentRoute!=='history')return;
+    const drillService=normalizeDrilldownService(routeParams?.dashboardService);
+    const drillYear=normalizeDrilldownYear(routeParams?.dashboardYear);
+    const drillTin=normalizeDrilldownTin(routeParams?.dashboardRecipientTin);
+    if(drillService==='all'&&!drillYear&&!drillTin)return;
+    setServiceFilter(drillService);
+    setYearFilter(drillYear??'all');
+    setRecipientTinFilter(drillTin);
+  },[currentRoute,routeParams?.dashboardService,routeParams?.dashboardYear,routeParams?.dashboardRecipientTin]);
   const [revision,setRevision]=useState(0);
   useEffect(()=>{
     const refresh=()=>setRevision(value=>value+1);
@@ -54,6 +76,28 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
   },[profileId,revision,skipDemoRegister]);
   const current=state.id===profileId?state:{id:profileId,status:'loading' as const,rows:[]};
   const rows=useMemo(()=>current.rows,[current.rows]);
+  const visibleRows=useMemo(()=>{
+    if(serviceFilter==='all'&&yearFilter==='all'&&!recipientTinFilter)return rows;
+    return rows.filter(payment=>{
+      const receipt=receiptFor(payment);
+      const candidates=receipt?.allocationItems?.length
+        ?receipt.allocationItems.map(item=>({
+          assessmentYear:item.assessmentYear,
+          category:payment.service,
+          recipientTin:item.taxpayerTin,
+        }))
+        :[{
+          assessmentYear:receipt?.assessmentYear??(typeof payment.details.assessmentYear==='string'?payment.details.assessmentYear:null),
+          category:payment.service,
+          recipientTin:receipt?.payerTin??null,
+        }];
+      return transactionMatchesAllocationDrilldown(candidates,{
+        year:yearFilter,
+        service:serviceFilter,
+        recipientTin:recipientTinFilter||undefined,
+      });
+    });
+  },[rows,serviceFilter,yearFilter,recipientTinFilter]);
   // Only complete, SQL-confirmed receipts (or complete batches) may be reused.
   const reusable=useMemo(()=>{
     const results=new Map<string,PaymentReuse>();
@@ -100,22 +144,34 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
   };
   const money=(value:number)=>'৳ '+(value/100).toLocaleString(bn?'bn-BD':'en-BD',
     {minimumFractionDigits:2,maximumFractionDigits:2});
-  // No extra UI at all for a verified empty account. Existing table is unchanged.
-  if(current.status==='ready'&&rows.length===0&&!showEmpty)return null;
+  // No extra UI at all for a verified empty account unless Travel drill-down or showEmpty is active.
+  const hasDrilldownFilter=serviceFilter!=='all'||yearFilter!=='all'||Boolean(recipientTinFilter);
+  if(current.status==='ready'&&rows.length===0&&!showEmpty&&serviceFilter!=='travel')return null;
   if(current.status==='loading')return showEmpty
     ?<p role="status" className="p-3 text-sm text-taxpay-muted">{tr('Loading recorded payments…','সংরক্ষিত পেমেন্ট লোড হচ্ছে…')}</p>
     :null;
-  return <section className="mx-auto mt-4 max-w-7xl rounded-xl border border-taxpay-border bg-white p-4"
+  return <section id="recovered-story-history" className="mx-auto mt-4 max-w-7xl rounded-xl border border-taxpay-border bg-white p-4"
     aria-label={tr('Earlier saved payment records','আগের সংরক্ষিত পেমেন্টের রেকর্ড')}>
     {reuseError&&<p role="alert" className="mb-3 text-sm text-taxpay-error">{reuseError}</p>}
     <h2 className="mb-3 text-base font-semibold text-taxpay-text">
-      {tr('Earlier saved payment records','আগের সংরক্ষিত পেমেন্টের রেকর্ড')}
+      {serviceFilter==='travel'
+        ?tr('Travel tax & earlier saved payment records','ভ্রমণ কর ও আগের সংরক্ষিত পেমেন্টের রেকর্ড')
+        :tr('Earlier saved payment records','আগের সংরক্ষিত পেমেন্টের রেকর্ড')}
     </h2>
+    {hasDrilldownFilter&&<div className="mb-3">
+      <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear filters','ফিল্টার মুছুন')}
+        onClear={()=>{setServiceFilter('all');setYearFilter('all');setRecipientTinFilter('');}}
+        filters={[
+          ...(serviceFilter!=='all'?[{key:'service',label:serviceDrilldownLabel(serviceFilter,language),onRemove:()=>setServiceFilter('all')}]:[]),
+          ...(yearFilter!=='all'?[{key:'year',label:yearFilter,onRemove:()=>setYearFilter('all')}]:[]),
+          ...(recipientTinFilter?[{key:'recipient',label:maskTransactionTin(recipientTinFilter),onRemove:()=>setRecipientTinFilter('')}]:[])
+        ]}/>
+    </div>}
     {current.status==='error'?<div role="alert" className="space-y-2">
       <p className="text-sm text-taxpay-error">{tr('Earlier payment records could not be verified.','আগের পেমেন্টের তথ্য যাচাই করা যায়নি।')}</p>
       <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3"
         onClick={()=>setRevision(v=>v+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>
-    </div>:rows.length>0?<TaxPayTransactionGrid language={language} rows={rows} getRowKey={p=>p.id}
+    </div>:visibleRows.length>0?<TaxPayTransactionGrid language={language} rows={visibleRows} getRowKey={p=>p.id}
       ariaLabel={tr('Earlier payments','আগের পেমেন্ট')} testId="recovered-story-payments"
       mobileTestId="recovered-story-payment-cards" onViewRow={setSelected}
       cells={{
@@ -126,7 +182,9 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
         status:p=><p>{paymentStatusLabel(p.status,language,true)}</p>,
         amount:p=><p className="font-semibold whitespace-nowrap">{money(p.amountMinor)}</p>
       }}
-      />:<TaxPayTableState>{tr('No earlier saved records.','আগের কোনো রেকর্ড নেই।')}</TaxPayTableState>}
+      />:<TaxPayTableState>{hasDrilldownFilter
+        ?tr('No matching saved payment records for the selected filter.','নির্বাচিত ফিল্টারে কোনো সংরক্ষিত পেমেন্ট রেকর্ড মেলেনি।')
+        :tr('No earlier saved records.','আগের কোনো রেকর্ড নেই।')}</TaxPayTableState>}
     {selected&&(embedded
       ?<section aria-label={tr('Selected earlier payment receipt','নির্বাচিত আগের পেমেন্টের রসিদ')}
         className="mt-4 border-t border-taxpay-border pt-3">

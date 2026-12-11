@@ -55,13 +55,23 @@ export function ManageAuthorization() {
     if(!actor){setRecords([]);return;}
     let active=true;
     setRecords([]);setLoading(true);
-    const poll=async()=>{
+    const load=async()=>{
       try{const data=await getHostedAuthorizations(actor);if(active){setRecords(data);setFeedback(prev=>prev?.error?prev:null);}}
       catch(error){if(active)setFeedback({error:true,message:error instanceof Error?error.message:'Authorization service unavailable'});}
       finally{if(active)setLoading(false);}
     };
-    void poll();const timer=window.setInterval(()=>void poll(),5000);
-    return()=>{active=false;window.clearInterval(timer);};
+    const onVisible=()=>{if(document.visibilityState==='visible')void load();};
+    const onFocus=()=>{void load();};
+    void load();
+    window.addEventListener('focus',onFocus);
+    window.addEventListener('online',onFocus);
+    document.addEventListener('visibilitychange',onVisible);
+    return()=>{
+      active=false;
+      window.removeEventListener('focus',onFocus);
+      window.removeEventListener('online',onFocus);
+      document.removeEventListener('visibilitychange',onVisible);
+    };
   },[actor]);
   useEffect(() => { setFeedback(null); setAdding(false); setTin(''); setSearchedAuthTin(null); setCodes({}); setRemoveId(null);setDeleteId(null);setSyncPending(null); }, [actor]);
 
@@ -173,9 +183,15 @@ export function ManageAuthorization() {
             ? tr('Ask a taxpayer for consent or review existing permissions.', 'নতুন সম্মতি চান অথবা বিদ্যমান অনুমোদন দেখুন।')
             : tr('Review incoming requests and remove access whenever necessary.', 'অনুরোধ দেখুন এবং প্রয়োজনে অনুমোদন বাতিল করুন।')}</p>
         </div>
-        {tab === 'outgoing' && !adding && <button ref={addButtonRef} type="button" className="taxpay-auth-primary" onClick={() => { setAdding(true); setFeedback(null); }}>
-          <Plus size={17} aria-hidden="true"/>{tr('Add taxpayer', 'করদাতা যোগ করুন')}
-        </button>}
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="taxpay-auth-outline" disabled={busy||loading}
+            onClick={()=>void refresh(actor).catch(error=>setFeedback({error:true,message:error instanceof Error?error.message:'Authorization service unavailable'}))}>
+            <RefreshCw size={15} aria-hidden="true"/>{tr('Refresh','হালনাগাদ')}
+          </button>
+          {tab === 'outgoing' && !adding && <button ref={addButtonRef} type="button" className="taxpay-auth-primary" onClick={() => { setAdding(true); setFeedback(null); }}>
+            <Plus size={17} aria-hidden="true"/>{tr('Add taxpayer', 'করদাতা যোগ করুন')}
+          </button>}
+        </div>
       </div>
 
       {adding && tab === 'outgoing' && <form id="new-auth-form" className="taxpay-auth-add" onSubmit={e=>void sendRequest(e)}>

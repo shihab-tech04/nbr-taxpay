@@ -35,6 +35,7 @@ import {taxpayerGreeting} from '../../services/taxpayerGreeting';
 import {initialActivityYear, compareActivityNewestFirst, selectActivitySource, allowLocalActivityExamples} from '../../services/activityYearScope';
 import {EventBasedTaxLedger, PaymentLifecycleDetails, type TaxAccountEvent} from './EventBasedTaxLedger';
 import {taxTypeFromExplicitServiceLabel} from '../../services/ledgerRecordedTaxType';
+import {normalizeDrilldownYear} from '../../utils/dashboardHistoryDrilldown';
 
 /**
  * Public synthetic storybook dataset for fictional "user1" only.
@@ -258,9 +259,11 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
   const [dashboardHistoryCompletedOnly,setDashboardHistoryCompletedOnly]=useState(false);
   useEffect(()=>{
     if(route!=='history')return;
-    const scopedDrilldown=routeParams.dashboardSource==='recorded'||routeParams.dashboardSource==='example'||
-      Array.isArray(routeParams.reviewStatuses)||typeof routeParams.monthFilter==='string'||typeof routeParams.categoryFilter==='string';
-    setHistoryYear(initialActivityYear(new URLSearchParams(window.location.search).get('scenarioYear'),
+    const drilldownYear=normalizeDrilldownYear(routeParams.dashboardYear);
+    const scopedDrilldown=Boolean(drilldownYear)||routeParams.dashboardSource==='recorded'||routeParams.dashboardSource==='example'||
+      Array.isArray(routeParams.reviewStatuses)||typeof routeParams.monthFilter==='string'||typeof routeParams.categoryFilter==='string'||
+      typeof routeParams.dashboardService==='string'||typeof routeParams.dashboardTagFilter==='string'||typeof routeParams.dashboardRecipientTin==='string';
+    setHistoryYear(drilldownYear??initialActivityYear(new URLSearchParams(window.location.search).get('scenarioYear'),
       year,authorizedPreviewScenario&&!localQaScenario,scopedDrilldown));
     // A chart drill-down is a new scoped view, never inherit unrelated
     // Activity filters from a previous search or payment head.

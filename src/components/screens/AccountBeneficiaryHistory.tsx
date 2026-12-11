@@ -19,6 +19,17 @@ import {buildAccountBeneficiaryHistoryCsv} from '../../services/accountBeneficia
 import {accountBeneficiaryPaymentReferences,displayAccountBeneficiaryPaymentReference} from '../../services/accountBeneficiaryHistoryReferences';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {maskTransactionTin} from '../../services/transactionTableSummary';
+import {
+  matchesAllocationDrilldown,
+  normalizeDrilldownService,
+  normalizeDrilldownTag,
+  normalizeDrilldownTin,
+  normalizeDrilldownYear,
+  serviceDrilldownLabel,
+  type DrilldownServiceFilter,
+  type DrilldownTagFilter,
+} from '../../utils/dashboardHistoryDrilldown';
 
 type StoredHistoryFilters={
   search:string;
@@ -80,7 +91,7 @@ export function AccountBeneficiaryHistory(props: AccountBeneficiaryHistoryProps)
 
 function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBeneficiaryHistoryProps) {
   const [rows,setRows]=useState<BeneficiaryPaymentEntry[]>([]);
-  const {startPaymentReuse,startBeneficiarySave,navigate}=useTaxState();
+  const {startPaymentReuse,startBeneficiarySave,navigate,currentRoute,routeParams}=useTaxState();
   const profile=usePaymentAccountProfile(ownerUid,null);
   const [reuseError,setReuseError]=useState('');
   const [loading,setLoading]=useState(true);
@@ -95,18 +106,37 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
   const [restoredFilters]=useState(()=>readHistoryFilters(ownerUid));
   const [search,setSearch]=useState(restoredFilters.search);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [tagFilter,setTagFilter]=useState<'all'|PaymentTagGroup>(restoredFilters.tagFilter);
+  const [tagFilter,setTagFilter]=useState<DrilldownTagFilter>(restoredFilters.tagFilter);
   const [beneficiaryFilter,setBeneficiaryFilter]=useState(restoredFilters.beneficiaryFilter);
   const [yearFilter,setYearFilter]=useState(restoredFilters.yearFilter);
+  const [serviceFilter,setServiceFilter]=useState<DrilldownServiceFilter>('all');
+  const [fromDashboardDrilldown,setFromDashboardDrilldown]=useState(false);
   const [headFilter,setHeadFilter]=useState(restoredFilters.headFilter);
   const [dateFrom,setDateFrom]=useState(restoredFilters.dateFrom);
   const [dateTo,setDateTo]=useState(restoredFilters.dateTo);
+  useEffect(()=>{
+    if(currentRoute!=='history')return;
+    const drillYear=normalizeDrilldownYear(routeParams?.dashboardYear);
+    const drillService=normalizeDrilldownService(routeParams?.dashboardService);
+    const drillTag=normalizeDrilldownTag(routeParams?.dashboardTagFilter);
+    const drillTin=normalizeDrilldownTin(routeParams?.dashboardRecipientTin);
+    if(!drillYear&&drillService==='all'&&drillTag==='all'&&!drillTin)return;
+    setFromDashboardDrilldown(true);
+    setServiceFilter(drillService);
+    setTagFilter(drillTag);
+    setBeneficiaryFilter(drillTin||'all');
+    if(drillYear){
+      const match=/^(20\d{2})-20(\d{2})$/.exec(drillYear);
+      setYearFilter(match?`${match[1]}-${match[2]}`:drillYear);
+    }
+    if(drillService!=='all'||drillTag!=='all'||drillTin)setFiltersOpen(true);
+  },[currentRoute,routeParams?.dashboardYear,routeParams?.dashboardService,routeParams?.dashboardTagFilter,routeParams?.dashboardRecipientTin]);
   const [tags,setTags]=useState<{owner:string|null;status:'loading'|'ready'|'error';people:Beneficiary[]}>({owner:null,status:'loading',people:[]});
   const [selected,setSelected]=useState<BeneficiaryPaymentEntry|null>(null);
   useEffect(()=>{
     try{
       window.sessionStorage.setItem(historyFiltersStorageKey(ownerUid),JSON.stringify({
-        search,tagFilter,beneficiaryFilter,yearFilter,headFilter,dateFrom,dateTo
+        search,tagFilter:tagFilter==='own'?'all':tagFilter,beneficiaryFilter,yearFilter,headFilter,dateFrom,dateTo
       }));
     }catch{/* Private browsing may disable session storage; history remains usable. */}
   },[ownerUid,search,tagFilter,beneficiaryFilter,yearFilter,headFilter,dateFrom,dateTo]);
@@ -170,19 +200,34 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
   const invalidDateRange=Boolean(dateFrom&&dateTo&&dateFrom>dateTo);
   const filtered=useMemo(()=>{
     const q=search.trim().toLocaleLowerCase();
-    return rows.filter(row=>!invalidDateRange&&paymentDateInRange(row.receipt.createdAt,dateFrom,dateTo)&&
-      (tagFilter==='all'||(visibleTags.status==='ready'&&
-      paymentTagGroupForTin(row.taxpayerTin,visibleTags.people)===tagFilter))&&
-      (beneficiaryFilter==='all'||row.taxpayerTin===beneficiaryFilter)&&
-      (yearFilter==='all'||row.assessmentYear===yearFilter)&&
-      (headFilter==='all'||row.paymentHead===headFilter)&&
-      (!q||[row.beneficiaryName,row.taxpayerTin,row.paymentHead,row.assessmentYear,
+    const ownerTin=profile.profile?.tin??'';
+    return rows.filter(row=>{
+      if(invalidDateRange||!paymentDateInRange(row.receipt.createdAt,dateFrom,dateTo))return false;
+      const rowTag:PaymentTagGroup|'own'|null=ownerTin&&row.taxpayerTin===ownerTin
+        ?'own'
+        :(visibleTags.status==='ready'?paymentTagGroupForTin(row.taxpayerTin,visibleTags.people):null);
+      const matchesAllocation=matchesAllocationDrilldown({
+        assessmentYear:row.assessmentYear,
+        category:row.receipt.paymentCategory,
+        recipientTin:row.taxpayerTin,
+        tag:rowTag,
+      },{
+        year:yearFilter,
+        service:serviceFilter,
+        recipientTin:beneficiaryFilter==='all'?undefined:beneficiaryFilter,
+        tag:tagFilter,
+        tagsReady:tagFilter==='own'?true:visibleTags.status==='ready',
+      });
+      if(!matchesAllocation)return false;
+      if(headFilter!=='all'&&row.paymentHead!==headFilter)return false;
+      return !q||[row.beneficiaryName,row.taxpayerTin,row.paymentHead,row.assessmentYear,
         ...accountBeneficiaryPaymentReferences(row),
         ...(visibleTags.status==='ready'?visibleTags.people.filter(person=>person.tin===row.taxpayerTin)
           .flatMap(person=>[person.display_name,
             beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label)||'']):[])
-      ].some(value=>value.toLocaleLowerCase().includes(q))));
-  },[rows,search,tagFilter,visibleTags,beneficiaryFilter,yearFilter,headFilter,language,dateFrom,dateTo,invalidDateRange]);
+      ].some(value=>value.toLocaleLowerCase().includes(q));
+    });
+  },[rows,search,tagFilter,visibleTags,beneficiaryFilter,yearFilter,serviceFilter,headFilter,language,dateFrom,dateTo,invalidDateRange,profile.profile?.tin]);
   const exportHistory=()=>{
     setExportError('');
     try{
@@ -196,7 +241,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
       setExportError(tr('Export could not be prepared. Try again.','রপ্তানি তৈরি করা যায়নি। আবার চেষ্টা করুন।'));
     }
   };
-  return <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-5" data-testid="beneficiary-payment-history"
+  return <section id="beneficiary-payment-history" className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-5" data-testid="beneficiary-payment-history"
     aria-label={tr('Individual beneficiary payment history','প্রতিটি উপকারভোগীর পেমেন্টের ইতিহাস')}>
     <TaxPayOfficeRegisterToolbar title={tr('Beneficiary payment history','উপকারভোগীর পেমেন্ট ইতিহাস')}
       count={filtered.length} total={rows.length} countLabel={tr('records','রেকর্ড')}
@@ -214,11 +259,22 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     <TaxPayOfficeRegisterFilters open={filtersOpen}>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Beneficiary tag','উপকারভোগীর ট্যাগ')}</span>
-        <select value={tagFilter} onChange={event=>setTagFilter(event.target.value as 'all'|PaymentTagGroup)}
+        <select value={tagFilter} onChange={event=>setTagFilter(event.target.value as DrilldownTagFilter)}
           aria-label={tr('Filter beneficiary payments by tag','ট্যাগ দিয়ে উপকারভোগীর পেমেন্ট ফিল্টার')}
           className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
           <option value="all">{tr('All tags','সব ট্যাগ')}</option>
+          <option value="own">{tr('Own tax','নিজের কর')}</option>
           {PAYMENT_TAG_GROUPS.map(group=><option key={group} value={group}>{paymentTagGroupLabels[group][language]}</option>)}
+        </select>
+      </label>
+      <label className="taxpayer-transaction-filter">
+        <span>{tr('Payment service','পেমেন্ট সেবা')}</span>
+        <select value={serviceFilter} onChange={event=>setServiceFilter(event.target.value as DrilldownServiceFilter)}
+          aria-label={tr('Filter beneficiary payments by service','সেবা অনুযায়ী উপকারভোগীর পেমেন্ট ফিল্টার')}
+          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+          <option value="all">{tr('All services','সব সেবা')}</option>
+          {(['income','tds','ait','travel','other'] as const).map(service=>
+            <option key={service} value={service}>{serviceDrilldownLabel(service,language)}</option>)}
         </select>
       </label>
       <label className="taxpayer-transaction-filter">
@@ -267,15 +323,22 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
       {tr('From date must be on or before the to date.','শুরুর তারিখ শেষ তারিখের পরে হতে পারবে না।')}
     </p>}
     <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
-      onClear={()=>{setSearch('');setTagFilter('all');setBeneficiaryFilter('all');setYearFilter('all');setHeadFilter('all');setDateFrom('');setDateTo('');}}
+      onClear={()=>{setSearch('');setTagFilter('all');setBeneficiaryFilter('all');setYearFilter('all');setServiceFilter('all');setHeadFilter('all');setDateFrom('');setDateTo('');}}
       filters={[
         ...(search.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+search.trim(),onRemove:()=>setSearch('')}]:[]),
-        ...(tagFilter!=='all'?[{key:'tag',label:paymentTagGroupLabels[tagFilter][language],onRemove:()=>setTagFilter('all')}]:[]),
-        ...(beneficiaryFilter!=='all'?[{key:'beneficiary',label:beneficiaryFilter,onRemove:()=>setBeneficiaryFilter('all')}]:[]),
+        ...(tagFilter!=='all'?[{key:'tag',label:tagFilter==='own'?tr('Own tax','নিজের কর'):paymentTagGroupLabels[tagFilter][language],onRemove:()=>setTagFilter('all')}]:[]),
+        ...(beneficiaryFilter!=='all'?[{key:'beneficiary',label:savedPerson(beneficiaryFilter)?.display_name||maskTransactionTin(beneficiaryFilter),onRemove:()=>setBeneficiaryFilter('all')}]:[]),
         ...(yearFilter!=='all'?[{key:'year',label:yearFilter,onRemove:()=>setYearFilter('all')}]:[]),
+        ...(serviceFilter!=='all'?[{key:'service',label:serviceDrilldownLabel(serviceFilter,language),onRemove:()=>setServiceFilter('all')}]:[]),
         ...(headFilter!=='all'?[{key:'head',label:headFilter,onRemove:()=>setHeadFilter('all')}]:[]),
         ...(dateFrom||dateTo?[{key:'date',label:tr('Date: ','তারিখ: ')+(dateFrom||'…')+' – '+(dateTo||'…'),onRemove:()=>{setDateFrom('');setDateTo('');}}]:[])
       ]}/>
+    {fromDashboardDrilldown&&<div className="mt-2 flex flex-wrap gap-2">
+      <button type="button" onClick={()=>navigate('taxpayer_home')}
+        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+        {tr('← Back to overview','← সারসংক্ষেপে ফিরুন')}
+      </button>
+    </div>}
     {visibleTags.status==='error'&&<p className="mt-2 text-sm text-taxpay-error" role="alert">{tr('Saved tags unavailable; categories were not guessed.','সংরক্ষিত ট্যাগ পাওয়া যায়নি; শ্রেণি অনুমান করা হয়নি।')}</p>}
     {reuseError&&<p className="mt-3 text-sm text-taxpay-error" role="alert">{reuseError}</p>}
     {exportError&&<p className="mt-3 text-sm text-taxpay-error" role="alert">{exportError}</p>}

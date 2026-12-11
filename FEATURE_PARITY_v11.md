@@ -15,7 +15,7 @@
 | travel | src/components/screens/TravelTax.tsx |
 | verify | src/components/screens/ReceiptLookup.tsx |
 | incident | src/components/screens/PublicReport.tsx |
-| architecture | src/components/screens/ArchitectureView.tsx |
+| architecture | src/components/screens/PublicUserGuide.tsx |
 | taxpayer_home | src/components/screens/TaxpayerDashboard.tsx |
 | dashboard | src/components/screens/TaxpayerDashboard.tsx |
 | wizard | src/components/screens/PaymentWizard.tsx |

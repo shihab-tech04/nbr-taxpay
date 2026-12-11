@@ -24,7 +24,7 @@ test('screenshots: ledger, transactions and beneficiaries use shared table compo
  assert.match(beneficiaries,/selectedIds\.includes\(person\.id\)/);
 });
 test('desktop table markup is semantic, and all existing record tables use the same component',()=>{
- const names=["AccountBeneficiaryHistory","AuthenticatedDashboardPosition","Beneficiaries","DemoServiceRecordsPanel","EventBasedTaxLedger","ParityRegisterModal","PaymentHistory","TaxpayerDashboard","TravelTax","User1DemoExperience"];
+ const names=["AccountBeneficiaryHistory","AuthenticatedDashboardPosition","Beneficiaries","DemoServiceRecordsPanel","EventBasedTaxLedger","PaymentHistory","TaxpayerDashboard","TravelTax","User1DemoExperience"];
  for(const name of names){
   const s=source('src/components/screens/'+name+'.tsx');
   assert.doesNotMatch(s,/<table\\b[^>]*taxpay-unified-table/);

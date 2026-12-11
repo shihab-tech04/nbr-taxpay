@@ -27,7 +27,7 @@ test('every record table uses the same presentation contract without deleting it
   const recordScreens=[
     'PaymentHistory','AccountBeneficiaryHistory','EventBasedTaxLedger','TaxpayerDashboard',
     'TravelTax','DemoServiceRecordsPanel','AuthenticatedDashboardPosition',
-    'User1DemoExperience','ParityRegisterModal',
+    'User1DemoExperience',
   ];
   for(const screen of recordScreens){
     const source=read('src/components/screens/'+screen+'.tsx');

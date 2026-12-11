@@ -23,6 +23,16 @@ import {TaxPayModal} from '../ui/TaxPayModal';
 import {TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {
+  normalizeDrilldownService,
+  normalizeDrilldownTag,
+  normalizeDrilldownTin,
+  normalizeDrilldownYear,
+  serviceDrilldownLabel,
+  transactionMatchesAllocationDrilldown,
+  type DrilldownServiceFilter,
+  type DrilldownTagFilter,
+} from '../../utils/dashboardHistoryDrilldown';
+import {
   simulationUsers,simulationCategories,simulationCategoryLabels,loadSimulationHistory,submitSimulatedPayment,
   parseSimulatedAmount,formatSimulatedAmount,getBoundSimulationUser,getPrivateSimulationHistory,submitPrivateSimulationPayment,getDemoStoryPaymentHistory,
   type SimulationUser,type SimulationCategory,type SimulationTransaction,type SimulationLine
@@ -57,10 +67,11 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const [recordQuery,setRecordQuery]=useState('');
   const [recordFiltersExpanded,setRecordFiltersExpanded]=useState(false);
   const [recordYear,setRecordYear]=useState('all');
-  const [recordTag,setRecordTag]=useState<'all'|PaymentTagGroup>('all');
+  const [recordTag,setRecordTag]=useState<DrilldownTagFilter>('all');
   const [recordBeneficiary,setRecordBeneficiary]=useState('all');
   const [recordRecipientTin,setRecordRecipientTin]=useState<string|null>(null);
-  const [recordService,setRecordService]=useState<'all'|'income'|'tds'|'ait'|'other'|'travel'>('all');
+  const [recordService,setRecordService]=useState<DrilldownServiceFilter>('all');
+  const [fromDashboardDrilldown,setFromDashboardDrilldown]=useState(false);
   const [savedTags,setSavedTags]=useState<{status:'loading'|'ready'|'error';people:Beneficiary[]}>({status:'loading',people:[]});
   const [revision,setRevision]=useState(0);
   const [lines,setLines]=useState<EditableLine[]>([freshLine('user1')]);
@@ -83,20 +94,20 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   },[routeParams?.initialCategory,routeParams?.initialAssessmentYear,routeParams?.initialAmount]);
 
   useEffect(()=>{
-    const tag=routeParams?.dashboardTagFilter;
-    const recipientTin=typeof routeParams?.dashboardRecipientTin==='string'?routeParams.dashboardRecipientTin:'';
-    const service=typeof routeParams?.dashboardService==='string'?routeParams.dashboardService:'';
-    const yearParam=typeof routeParams?.dashboardYear==='string'?routeParams.dashboardYear:'';
-    const hasTag=PAYMENT_TAG_GROUPS.includes(tag as PaymentTagGroup);
-    const hasRecipient=/^\d{12,13}$/.test(recipientTin);
-    const hasService=['income','tds','ait','other','travel'].includes(service);
-    if(!hasTag&&!hasRecipient&&!hasService&&!yearParam)return;
-    setRecordTag(hasTag?(tag as PaymentTagGroup):'all');
-    setRecordRecipientTin(hasRecipient?recipientTin:null);
-    setRecordService(hasService?(service as 'income'|'tds'|'ait'|'other'|'travel'):'all');
-    const yearMatch=/^(20\d{2})-(20\d{2}|\d{2})$/.exec(yearParam);
-    if(yearMatch)setRecordYear(`${yearMatch[1]}-${yearMatch[2].slice(-2)}`);
-    if(hasTag||hasRecipient||hasService)setRecordFiltersExpanded(true);
+    const tag=normalizeDrilldownTag(routeParams?.dashboardTagFilter);
+    const recipientTin=normalizeDrilldownTin(routeParams?.dashboardRecipientTin);
+    const service=normalizeDrilldownService(routeParams?.dashboardService);
+    const yearNorm=normalizeDrilldownYear(routeParams?.dashboardYear);
+    if(tag==='all'&&!recipientTin&&service==='all'&&!yearNorm)return;
+    setFromDashboardDrilldown(true);
+    setRecordTag(tag);
+    setRecordRecipientTin(recipientTin||null);
+    setRecordService(service);
+    if(yearNorm){
+      const match=/^(20\d{2})-20(\d{2})$/.exec(yearNorm);
+      setRecordYear(match?`${match[1]}-${match[2]}`:yearNorm);
+    }
+    if(tag!=='all'||recipientTin||service!=='all')setRecordFiltersExpanded(true);
   },[routeParams?.dashboardTagFilter,routeParams?.dashboardRecipientTin,routeParams?.dashboardService,routeParams?.dashboardYear]);
 
   useEffect(()=>{
@@ -350,24 +361,33 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const availableRecordYears=recordedTransactionYears(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)));
   const needle=recordQuery.trim().toLocaleLowerCase();
   const availableRecipients=[...new Set(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.beneficiary)).filter(value=>typeof value==='string'&&value.trim().length>0))].sort();
-  const matchesServiceFilter=(category:SimulationCategory)=>{
-    if(recordService==='all')return true;
-    if(recordService==='income')return category==='TAX_WITH_RETURN';
-    if(recordService==='tds')return category==='SOURCE_TAX_DEPOSIT';
-    if(recordService==='ait')return category==='ADVANCE_TAX';
-    if(recordService==='travel')return false;
-    return category!=='TAX_WITH_RETURN'&&category!=='SOURCE_TAX_DEPOSIT'&&category!=='ADVANCE_TAX';
-  };
-  const visibleRows=scopedRows.filter(tx=>(recordYear==='all'||tx.allocations.some(a=>a.assessmentYear===recordYear))&&
-    (recordTag==='all'||(savedTags.status==='ready'&&tx.allocations.some(a=>allocationTag(a.beneficiary)===recordTag)))&&
-    (recordBeneficiary==='all'||tx.allocations.some(a=>a.beneficiary===recordBeneficiary))&&
-    (!recordRecipientTin||tx.allocations.some(a=>allocationTin(a.beneficiary)===recordRecipientTin))&&
-    (recordService==='all'||tx.allocations.some(a=>matchesServiceFilter(a.category)))&&
-    (!needle||[tx.id,tx.transactionId,tx.payer,tx.state,tx.reviewStatus,...tx.allocations.flatMap(a=>{
+  const visibleRows=scopedRows.filter(tx=>{
+    const allocationCandidates=tx.allocations.map(a=>({
+      assessmentYear:a.assessmentYear,
+      category:a.category,
+      beneficiary:a.beneficiary,
+      recipientTin:allocationTin(a.beneficiary),
+      tag:(a.beneficiary===id?'own':allocationTag(a.beneficiary)) as PaymentTagGroup|'own'|null,
+    }));
+    const matchesAllocations=transactionMatchesAllocationDrilldown(allocationCandidates,{
+      year:recordYear,
+      service:recordService,
+      beneficiary:recordBeneficiary,
+      recipientTin:recordRecipientTin??undefined,
+      tag:recordTag,
+      tagsReady:recordTag==='own'?true:savedTags.status==='ready',
+    });
+    if(!matchesAllocations)return false;
+    return !needle||[tx.id,tx.transactionId,tx.payer,tx.state,tx.reviewStatus,...tx.allocations.flatMap(a=>{
       const person=allocationPerson(a.beneficiary);
       return [a.beneficiary,a.category,a.assessmentYear,person?.display_name??'',allocationTin(a.beneficiary)??'',
         person?beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label)??'':''];
-    })].some(v=>String(v).toLocaleLowerCase().includes(needle))));
+    })].some(v=>String(v).toLocaleLowerCase().includes(needle));
+  });
+  const jumpToTravelRecords=()=>{
+    const target=document.getElementById(privateMode?'beneficiary-payment-history':'recovered-story-history');
+    if(target){target.scrollIntoView({behavior:'smooth',block:'start'});}
+  };
   // Keep every authorized SQL allocation and event in the existing detail modal after compacting table cells.
   const lifecycleParts=(tx:SimulationTransaction)=>({
     events:tx.events.map(e=>({id:String(e.id),title:e.action.replaceAll('_',' '),
@@ -506,10 +526,11 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
           </select>
         </label>
         <label className="taxpayer-transaction-filter"><span>{txt('Beneficiary tag','উপকারভোগীর ট্যাগ')}</span>
-          <select value={recordTag} onChange={event=>setRecordTag(event.target.value as 'all'|PaymentTagGroup)}
+          <select value={recordTag} onChange={event=>setRecordTag(event.target.value as DrilldownTagFilter)}
             aria-label={txt('Filter transactions by beneficiary tag','উপকারভোগীর ট্যাগ দিয়ে লেনদেন ফিল্টার')}
             className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
             <option value="all">{txt('All tags','সব ট্যাগ')}</option>
+            <option value="own">{txt('Own tax','নিজের কর')}</option>
             {PAYMENT_TAG_GROUPS.map(group=><option key={group} value={group}>{paymentTagGroupLabels[group][language]}</option>)}
           </select></label>
       </TaxPayOfficeRegisterFilters>
@@ -518,18 +539,40 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         filters={[
           ...(recordQuery.trim()?[{key:'search',label:txt('Search: ','অনুসন্ধান: ')+maskTransactionName(recordQuery.trim()),onRemove:()=>setRecordQuery('')}]:[]),
           ...(recordYear!=='all'?[{key:'year',label:recordYear,onRemove:()=>setRecordYear('all')}]:[]),
-          ...(recordTag!=='all'?[{key:'tag',label:paymentTagGroupLabels[recordTag][language],onRemove:()=>setRecordTag('all')}]:[]),
+          ...(recordTag!=='all'?[{key:'tag',label:recordTag==='own'?txt('Own tax','নিজের কর'):paymentTagGroupLabels[recordTag][language],onRemove:()=>setRecordTag('all')}]:[]),
           ...(recordBeneficiary!=='all'?[{key:'beneficiary',label:allocationDisplayName(recordBeneficiary as SimulationUser),onRemove:()=>setRecordBeneficiary('all')}]:[]),
           ...(recordRecipientTin?[{key:'recipient-tin',label:maskTransactionTin(recordRecipientTin),onRemove:()=>setRecordRecipientTin(null)}]:[]),
-          ...(recordService!=='all'?[{key:'service',label:{income:txt('Income Tax','আয়কর'),tds:txt('Source Tax','উৎসে কর'),ait:txt('Advance Tax','অগ্রিম কর'),travel:txt('Travel Tax','ভ্রমণ কর'),other:txt('Other Tax','অন্যান্য কর')}[recordService],onRemove:()=>setRecordService('all')}]:[])
+          ...(recordService!=='all'?[{key:'service',label:serviceDrilldownLabel(recordService,language),onRemove:()=>setRecordService('all')}]:[])
         ]}/>
+      {fromDashboardDrilldown&&<div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={()=>navigate('taxpayer_home')}
+          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+          {txt('← Back to overview','← সারসংক্ষেপে ফিরুন')}
+        </button>
+      </div>}
+      {recordService==='travel'&&<div role="status" data-testid="travel-tax-drilldown-notice"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-taxpay-border bg-taxpay-surface-subtle p-4 text-sm text-taxpay-text">
+        <p>{txt('Travel tax payments are listed in the authorized Travel & earlier saved payment records section below rather than the income-tax simulator table.','ভ্রমণ করের পেমেন্ট আয়কর সিমুলেটর সারণির পরিবর্তে নিচের অনুমোদিত ভ্রমণ ও সংরক্ষিত পেমেন্ট রেকর্ড অংশে দেখানো হয়।')}</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={jumpToTravelRecords}
+            className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-sm font-semibold text-white">
+            {txt('View Travel tax records','ভ্রমণ করের রেকর্ড দেখুন')}
+          </button>
+          <button type="button" onClick={()=>setRecordService('all')}
+            className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+            {txt('Show income-tax records','আয়কর রেকর্ড দেখুন')}
+          </button>
+        </div>
+      </div>}
       {loading?<TaxPayTableState>{txt('Loading transactions…','লেনদেন লোড হচ্ছে…')}</TaxPayTableState>:
        loadError?<div role="alert" className="rounded-xl border border-taxpay-border bg-white p-4">
          <p>{txt('Unable to load transactions.','লেনদেন লোড করা যায়নি।')}</p>
          <button type="button" onClick={()=>setRevision(n=>n+1)} className="min-h-11 rounded-lg border border-taxpay-border px-3">
            {txt('Retry','আবার চেষ্টা করুন')}</button></div>:
        rows.length===0?<TaxPayTableState>{txt('No transactions yet.','এখনো কোনো লেনদেন নেই।')}</TaxPayTableState>:
-       visibleRows.length===0?<TaxPayTableState>{txt('No transactions match your filters.','ফিল্টারে কোনো লেনদেন নেই।')}</TaxPayTableState>:
+       visibleRows.length===0?<TaxPayTableState>{recordService==='travel'
+         ?txt('Income-tax simulator records are hidden while Travel tax is selected. Use the Travel tax records section below or clear the service filter.','ভ্রমণ কর নির্বাচিত থাকায় আয়কর সিমুলেটর রেকর্ড লুকানো আছে। নিচের ভ্রমণ করের রেকর্ড অংশ দেখুন অথবা সেবার ফিল্টার মুছুন।')
+         :txt('No transactions match your filters.','ফিল্টারে কোনো লেনদেন নেই।')}</TaxPayTableState>:
        <TaxPayTransactionGrid language={language} rows={visibleRows} getRowKey={tx=>tx.transactionId}
          ariaLabel={txt('Transactions','লেনদেন')} testId="signed-in-payment-activity-table"
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}

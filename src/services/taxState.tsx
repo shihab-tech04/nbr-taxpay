@@ -17,6 +17,7 @@ import {useAccountIdentity} from './accountIdentity';
 import {readBrowserLanguage,saveBrowserLanguage,saveAccountViewPreference,validSavedLanguage} from './accountViewPreferences';
 import {recordAccountActivity} from './accountActivity';
 import {activePreviewSession,signInPreviewProfile,clearPreviewSession,savePreviewSetting,flushPreviewSettings,pendingPreviewLanguage} from './previewAccountSession';
+import { isPreviewOfflineMode } from '../utils/lazyWithRetry';
 import { normalizeRouteLocation, publicDemoReceiptId, receiptReturnRoute, routeContextFromUrl, sanitizeHistoryState, sanitizeRouteParams, standardNavigationRoute, validRoute, writeRouteContext } from './routeContract';
 import { 
   DEMO_TAXPAYERS, 
@@ -94,9 +95,22 @@ const TaxStateContext = createContext<TaxStateContextType | undefined>(undefined
 export const sampleJourneysEnabled = import.meta.env.DEV;
 const permittedDemoUser = (value: unknown) => sampleJourneysEnabled ? getDemoUser(value) : null;
 const previewStorageKey = 'taxpay-taxpayer-preview-user';
+const isOfflinePreviewRuntime = () => isPreviewOfflineMode({
+  supabaseDisabled: import.meta.env?.VITE_SUPABASE_DISABLED,
+  supabaseUrl: import.meta.env?.VITE_SUPABASE_URL,
+  supabasePublishableKey: import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY,
+});
+const readOfflinePreviewId = (): string | null => {
+  try { return window.sessionStorage.getItem(previewStorageKey); }
+  catch { return null; }
+};
+const writeOfflinePreviewId = (id: string): void => {
+  try { window.sessionStorage.setItem(previewStorageKey, id); }
+  catch { /* Keep in-memory demo preview usable when iframe/private storage is restricted. */ }
+};
 // Only a server-issued preview capability can restore a published user session.
-// Preserve browser-local compatibility in explicitly offline test builds.
-const storedPreviewAccount = () => getDemoUser(activePreviewSession()?.profileId ?? (import.meta.env?.VITE_SUPABASE_DISABLED === 'true' ? window.sessionStorage.getItem(previewStorageKey) : null));
+// Preserve browser-local compatibility in explicitly offline or unconfigured preview builds.
+const storedPreviewAccount = () => getDemoUser(activePreviewSession()?.profileId ?? (isOfflinePreviewRuntime() ? readOfflinePreviewId() : null));
 
 // Browser history can restore a *visual-only* taxpayer sample after refresh.
 // This is never an identity, permission or tax-credit entitlement, and a newly
@@ -274,7 +288,9 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .catch(()=>setLanguagePreferenceError(true));
     } else if(previewAccount){
       saveBrowserLanguage(previewAccount.id,lang);
-      void savePreviewSetting('language',lang).catch(()=>setLanguagePreferenceError(true));
+      if (activePreviewSession()) {
+        void savePreviewSetting('language',lang).catch(()=>setLanguagePreferenceError(true));
+      }
     }
   };
   const navigate = (requestedRoute: string, params: Record<string, any> = {}) => {
@@ -367,12 +383,12 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const loginPreviewAccount = async (userId: string, password: string, options?: { preserveRoute?: boolean }): Promise<boolean> => {
     const selected = getDemoUser(userId.trim().toLowerCase());
     if (!selected || password !== selected.id) return false;
-    // Isolated offline regression builds retain the original synthetic preview.
-    // Production never falls back to browser-only login on a service error.
-    const offline=import.meta.env?.VITE_SUPABASE_DISABLED==='true';
+    // Isolated offline or unconfigured preview builds retain the synthetic preview.
+    // Configured backends never fall back to browser-only login on a service error.
+    const offline=isOfflinePreviewRuntime();
     const profile=offline?null:await signInPreviewProfile(selected.id,password);
     if(!offline&&!profile)return false;
-    if(offline)window.sessionStorage.setItem(previewStorageKey,selected.id);
+    if(offline)writeOfflinePreviewId(selected.id);
     setPreviewAccount(selected);
     if(profile)applyLanguage(profile.language);
     setLegacyDemoUser(null);
@@ -396,7 +412,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const logoutPreviewAccount = async (): Promise<void> => {
     // Never clear the preview capability while a Bangla/list preference is
     // still being saved. A failed write keeps this session available to retry.
-    if(import.meta.env?.VITE_SUPABASE_DISABLED!=='true')await flushPreviewSettings();
+    if(!isOfflinePreviewRuntime() && activePreviewSession())await flushPreviewSettings();
     clearPreviewAccount();
     navigate('home-2');
   };
