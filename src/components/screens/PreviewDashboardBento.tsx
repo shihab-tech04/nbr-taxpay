@@ -462,8 +462,13 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         previewOnlyExamples={false}
         onRetry={()=>setRetryNonce(n=>n+1)}
         onManageBeneficiaries={()=>onNavigate('beneficiaries')}
-        onOpenBeneficiary={()=>onNavigate('beneficiaries')}
-        onOpenHistory={()=>onNavigate('history')}
+        onOpenBeneficiary={tin=>navigate('beneficiaries',{openBeneficiaryTin:tin,returnTo:'taxpayer_home'})}
+        onOpenHistory={(tag,service,recipientTin)=>navigate('history',{
+          ...(tag?{dashboardTagFilter:tag}:{}),
+          ...(service&&service!=='all'?{dashboardService:service}:{}),
+          ...(recipientTin?{dashboardRecipientTin:recipientTin}:{}),
+          dashboardYear:year,
+        })}
       />}
       journeySlot={<DashboardJourneySectionShell
         panelClassName={panel}
