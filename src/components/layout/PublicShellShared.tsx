@@ -241,26 +241,26 @@ export function Home2DesktopFooterBar({ logo, c, onAction }: Home2DesktopFooterB
   const bn = c.langSwitch === 'English';
   return (
     <footer role="contentinfo" className="home2-v2-type border-t border-[#dfe5ee] bg-white">
-      <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 pr-24 pl-6 xl:pl-8">
-        <div className="flex items-center gap-2.5">
+      <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-x-2 gap-y-2 py-3 pr-16 pl-4 xl:flex-nowrap xl:pr-20 xl:pl-6">
+        <div className="flex shrink-0 items-center gap-2">
           {logo}
-          <span className="h-7 w-px bg-[#dfe5ee]" aria-hidden="true" />
-          <p className="max-w-[165px] text-[14px] leading-snug text-[#4d5b72]">{c.footer.tagline}</p>
+          <span className="h-6 w-px bg-[#dfe5ee]" aria-hidden="true" />
+          <p className="max-w-[110px] text-[14px] leading-tight text-[#4d5b72]">{c.footer.tagline}</p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-0.5">
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-0.5 xl:flex-nowrap">
           {PUBLIC_FOOTER_LINKS.map((item) => (
             <button
               key={item.action}
               type="button"
               onClick={() => onAction(item.action)}
-              className="flex min-h-10 items-center gap-1 rounded-md px-2 py-1.5 text-[14px] font-medium whitespace-nowrap text-[#3e4b62] transition hover:bg-[#f4f6fa] hover:text-[#0f1d34]"
+              className="flex min-h-10 items-center gap-0.5 rounded-md px-1 py-1.5 text-[14px] font-medium whitespace-nowrap text-[#3e4b62] transition hover:bg-[#f4f6fa] hover:text-[#0f1d34]"
             >
               {bn ? item.labelBn : item.labelEn}
-              {item.externalHref && <ArrowUpRight className="size-3.5" aria-hidden="true" />}
+              {item.externalHref && <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />}
             </button>
           ))}
         </nav>
-        <div className="text-[14px] whitespace-nowrap text-[#4d5b72]">
+        <div className="shrink-0 text-[14px] whitespace-nowrap text-[#4d5b72]">
           <p>{c.footer.copyright}</p>
         </div>
       </div>

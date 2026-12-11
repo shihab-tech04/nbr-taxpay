@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-10T12:25:00Z",
+  "scope": "Lane C — Dead-Code / Dead-Page / Legacy Cleanup Gate (IDs 58-64, CNP01-08, DC01-10)",
+  "method": "Compiler check (npx tsc --noEmit --noUnusedLocals --noUnusedParameters) + full workspace consumer graph grep (static imports, dynamic imports, routes, aliases, CSS selectors, tests)",
+  "baselineInventoriesPreserved": [
+    "docs/evidence/rev10_5/cnp-route-disposition-rev10_5.json",
+    "docs/evidence/rev15_final/",
+    "docs/evidence/rev17_final/"
+  ],
+  "protectedSevenDeletionsVerifiedAbsent": [
+    { "path": "src/components/common/Footer.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/AuditTrail.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/OfficerHome.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/OfflineEvidence.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/ParallelTaxpayerDraftDialog.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/components/screens/PaymentSearch.tsx", "exists": false, "status": "PROTECTED_ABSENT" },
+    { "path": "src/styles/taxpay-parallel-taxpayer-draft.css", "exists": false, "status": "PROTECTED_ABSENT" }
+  ],
+  "rev22ProvenSafeRemovals": [
+    {
+      "id": "CNP02 / DC03 / ID-06 / ID-62",
+      "file": "src/components/screens/SignedInPaymentEnhancements.tsx",
+      "removed": [
+        "export const AuthorizedTaxpayerChoices (105 lines; included dead 10s setInterval polling loop and rejected 'Manage authorization' UI; 0 consumers across entire repo)",
+        "export const AccountPaymentSuggestions (47 lines; 0 consumers across entire repo)",
+        "const title (unused local map)",
+        "6 unused imports (useEffect, useState, ArrowRight, ShieldCheck, getTaxpayerAuthorizationStatus, listTaxpayerPaymentAuthorizations, openCitizenAction, listDemoPayments, DemoPaymentRecord)"
+      ],
+      "retained": "export const SignedInTaxpayerCard (active consumer in GuestPayment.tsx)",
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP04 / DC05 / ID-61",
+      "file": "src/styles/taxpay-service-choice.css",
+      "removed": [
+        ".account-authorizations, .account-authorizations__head, .account-authorizations__head h3, .account-authorizations__head p, .account-authorizations__list, .account-authorizations__row, .account-authorizations__row strong, .account-authorizations__row span, .account-authorizations__row > div (lines 982-1000)",
+        "@media (max-width: 640px) .account-authorizations__head, .account-authorizations__row (lines 1009-1018)"
+      ],
+      "reason": "Exclusive to deleted AuthorizedTaxpayerChoices component; zero remaining TSX/HTML/test references",
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/OntologyView.tsx",
+      "removed": ["Unused imports: Layers, Search, ShieldCheck, ArrowRight, HelpCircle, Share2, OntologyNode"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/ArchitectureView.tsx",
+      "removed": ["Unused imports: Database, ExternalLink, Lock"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/AuthenticatedDashboardPosition.tsx",
+      "removed": ["Unused local helper: unavailable"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-60 / ID-62",
+      "file": "src/components/screens/TaxpayerDashboard.tsx",
+      "removed": ["Unused imports: Activity, ServiceCategoryTag (narrow allowlisted frozen consumer; zero logic/provider/state change)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-60 / ID-62",
+      "file": "src/components/screens/User1DemoExperience.tsx",
+      "removed": [
+        "13 unused imports (ArrowUpRight, AlertCircle, Download, Eye, ShieldCheck, Smartphone, Wallet, User, TaxpayerSession, PaymentRecord, DEMO_USER1_BENEFICIARY_ID, formatPaymentReceiptTimestamp, getPaymentReceiptMetadata)",
+        "2 dead local helpers with zero callers (paymentTag, openReview)"
+      ],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/TravelTax.tsx",
+      "removed": ["Unused imports: Info, paymentMethodLabel"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/Beneficiaries.tsx",
+      "removed": ["Unused imports: TaxPayTableControls, TaxPayTableCounter, TaxPayTableFilterToggle, Search"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/PaymentHistory.tsx",
+      "removed": ["Unused imports: TaxPayTableCounter, TaxPayTableFilterToggle, Search"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/DemoPaymentActivity.tsx",
+      "removed": ["Unused import: formatCurrency, TaxPayTableFilterToggle; unused destructured prop demoUser (TaxPayTableControls and TaxPayTableCounter explicitly preserved for tests/unifiedTaxPayTables.test.ts:112-113 contract)"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/AccountBeneficiaryHistory.tsx",
+      "removed": ["Unused import: Search"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    },
+    {
+      "id": "CNP02 / DC03 / ID-62",
+      "file": "src/components/screens/EventBasedTaxLedger.tsx",
+      "removed": ["Unused import: TaxPayTableFilterToggle"],
+      "disposition": "REMOVED_PROVEN_DEAD"
+    }
+  ],
+  "cnpAndDcDispositions": [
+    { "code": "CNP01 / DC01", "topic": "Unreachable routes/pages & route alias audit", "disposition": "KEEP_VERIFIED", "detail": "All 32 route dispositions and 10 retired Office aliases preserved; 7 protected deletions remain absent." },
+    { "code": "CNP02 / DC02-03", "topic": "Dead components, unused exports/imports/helpers", "disposition": "REMOVED_PROVEN_DEAD", "detail": "Deleted AuthorizedTaxpayerChoices (105 lines + dead 10s polling), AccountPaymentSuggestions (47 lines), 2 dead helpers, and 34 unused imports across 12 files. Zero regressions (885/885 domain tests + tsc PASS)." },
+    { "code": "CNP03 / DC04", "topic": "Reachable duplicate account/dashboard/table/modal/control implementations", "disposition": "KEEP_UNIFIED", "detail": "DashboardSharedComposition adopted by all 5 dashboard owners; PublicShellShared by all 5 public shell owners; TaxpayerIdentityCard by Main/Gift/Travel/Beneficiaries/SelectedRail; TaxPayDataTable/TaxPayTransactionGrid across 27 table files; TaxPayModal across 45 active call sites / 34 consumers." },
+    { "code": "CNP04 / DC05", "topic": "Obsolete / conflicting CSS", "disposition": "REMOVED_PROVEN_DEAD", "detail": "Deleted obsolete .account-authorizations* CSS rules in taxpay-service-choice.css and conflicting tablet 640-959px font-size overrides in home2/slider2.css." },
+    { "code": "CNP05 / DC06", "topic": "Required preview HTML fixtures & documentation", "disposition": "KEEP_VERIFIED", "detail": "Preserved 2 required preview HTMLs and historical evidence trees under docs/evidence/**." },
+    { "code": "CNP06 / DC07", "topic": "Public/vendor/historical assets (41 classified)", "disposition": "KEEP_VERIFIED", "detail": "All 41 classified historical/vendor/branding assets verified intact; public/dist hygiene gate PASS." },
+    { "code": "CNP07 / DC08", "topic": "Translations & unused copy keys", "disposition": "KEEP_VERIFIED", "detail": "Preserved 3,017 historical translation pairs and 14 prior changed pairs; 0 customer-facing copy changes in Rev22." },
+    { "code": "CNP08 / DC09-10", "topic": "Package dependencies & lockfiles", "disposition": "ENGINEERING_HANDOFF", "detail": "package.json and package-lock.json untouched per freeze boundary. Candidate potentially unused runtime packages (e.g. @google/genai, express, dotenv in browser-only Vite SPA) reported to ChatGPT for engineering evaluation; no silent lock removal." }
+  ],
+  "regressionVerification": {
+    "lint": "PASS (docs/evidence/rev22_final/logs/07-lint.txt)",
+    "domainTests": "885 passed / 0 failed (docs/evidence/rev22_final/logs/08-domain-tests.txt)",
+    "browserSuites": "All Lane A/B/D/E affected Playwright suites + 8/8 production auth boundary PASS",
+    "phase1AuditVerify": "allPassed: true (docs/evidence/rev22_final/logs/12-phase1-audit-verify.txt)"
+  }
+}

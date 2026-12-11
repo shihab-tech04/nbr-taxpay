@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-10T18:32:45.923Z",
+  "nodeVersion": "v22.23.5",
+  "auditAllPassed": true,
+  "sourceTreeFileCount": 1190,
+  "sourceTreeSha256": "f78ee16b85714f63887133f87cadaf6d68a7408057a2863934b1ce9f449f5092",
+  "d0PalettePassed": true,
+  "g04FrozenAstPassed": true,
+  "publicDistHygienePassed": true,
+  "negativeTamperPassed": true,
+  "rev20ModifiedSourceFiles": [
+    "src/components/screens/DashboardSharedComposition.tsx",
+    "src/components/screens/AccountActivitySummary.tsx",
+    "src/components/screens/AuthenticatedDashboardPosition.tsx",
+    "src/components/screens/TaxpayerDashboard.tsx",
+    "src/components/ui/TaxpayerIdentityCard.tsx",
+    "src/components/screens/UnifiedTaxpayerWorkspace.tsx",
+    "src/components/screens/home2/views/DesktopView.tsx",
+    "src/components/layout/PublicShellShared.tsx",
+    "docs/evidence/phase1/phase1-audit.mjs"
+  ],
+  "rev20UntouchedFrozenProof": {
+    "src/components/ui/TaxPayModal.tsx": {
+      "preEditSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+      "postEditSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+      "unchanged": true
+    },
+    "src/styles/taxpay-modal-system.css": {
+      "preEditSha256": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+      "postEditSha256": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+      "unchanged": true
+    },
+    "src/index.css": {
+      "preEditSha256": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+      "postEditSha256": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+      "unchanged": true
+    },
+    "src/components/screens/User1DemoExperience.tsx": {
+      "preEditSha256": "299f8f2ab179b70b78aadf30cee1611a65eaf473b2de34509a4a1ec3dde91e47",
+      "postEditSha256": "299f8f2ab179b70b78aadf30cee1611a65eaf473b2de34509a4a1ec3dde91e47",
+      "unchanged": true
+    },
+    "src/components/screens/PreviewDashboardBento.tsx": {
+      "preEditSha256": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
+      "postEditSha256": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
+      "unchanged": true
+    }
+  },
+  "trackedFileHashes": {
+    "src/components/ui/TaxPayModal.tsx": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+    "src/styles/taxpay-modal-system.css": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+    "src/index.css": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+    "package.json": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+    "package-lock.json": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776",
+    ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+    "scripts/verify-live-public-search.mjs": "0e9afa4ef1e3822107c965892279aa5a8c48c3801e988fbebbed0a003759817a",
+    "src/components/screens/User1DemoExperience.tsx": "299f8f2ab179b70b78aadf30cee1611a65eaf473b2de34509a4a1ec3dde91e47",
+    "src/components/screens/PreviewDashboardBento.tsx": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
+    "src/components/screens/TaxpayerDashboard.tsx": "e11d1d6c2df3ad786242b2bd5775147236c8058ca286d3bb7a881b038850f226",
+    "src/components/screens/AccountActivitySummary.tsx": "caa406c6e8bc389914fd640c668f0e09cc785fccdf07b623f3ad34cfc9fbc8c7",
+    "src/components/screens/AuthenticatedDashboardPosition.tsx": "8112af43d15ebd1e26ed64bad92d7a31ce385f9593aff30e5399bd300fcf72d9",
+    "src/components/screens/DashboardSharedComposition.tsx": "d4a2892ece651dc86588c16e7557dcd9b3dc41f600bc58f783fd67c37816dfb0",
+    "src/components/screens/UnifiedTaxpayerWorkspace.tsx": "c58a0e525ed6d996fb03c1fef24fd80f6a2031622b6c8f828644010703e43049",
+    "src/components/ui/TaxpayerIdentityCard.tsx": "610c80359e117c0d484adf2c9b83083a1fe875be7890a8a0d8aabe013ef22c6a",
+    "src/components/layout/PublicShellShared.tsx": "3b46fdc49fd27278055b95c3fb061ac8cf3a3b07b5976abe38fb749aac2b098c",
+    "src/components/screens/home2/views/DesktopView.tsx": "e6236c476d83a1d23feb770144cd7f10409fe7b9f7c1a287c23ad501d57cfdd4"
+  }
+}

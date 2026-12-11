@@ -4,14 +4,14 @@ import {receiptParties} from '../../services/transactionReceiptParties';
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useMemo, useState } from 'react';
 import '../../styles/taxpay-dashboard-bento.css';
-import { Activity, ArrowRight, CalendarDays, Download, Receipt, Search, ShieldCheck, WalletCards } from 'lucide-react';
+import { ArrowRight, CalendarDays, Download, Receipt, Search, ShieldCheck, WalletCards } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import { DemoServiceRecordsPanel } from './DemoServiceRecordsPanel';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
-import { ServiceCategoryTag, type ServiceCategoryCode } from '../ui/ServiceCategoryTag';
+import { type ServiceCategoryCode } from '../ui/ServiceCategoryTag';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { taxpayerGreeting, isReturningTaxpayer } from '../../services/taxpayerGreeting';
 import { AccountActivitySummary } from './AccountActivitySummary';
@@ -22,7 +22,7 @@ import {AuthenticatedDashboardPosition} from './AuthenticatedDashboardPosition';
 import {CorrectionInquiries} from './CorrectionInquiries';
 import { DashboardPaymentDrafts } from './DashboardPaymentDrafts';
 import {PreviewDashboardBento} from './PreviewDashboardBento';
-import {DashboardEmptyState} from './DashboardSharedComposition';
+import {DashboardEmptyState,DashboardFollowupsShell} from './DashboardSharedComposition';
 import type { PaymentFormDraft } from '../../services/accountPaymentFormDrafts';
 import {getIllustrativeDashboardYear,illustrativeDashboardYears,formatIllustrativeTaka} from '../../data/dashboardIllustrativeExample';
 
@@ -133,10 +133,12 @@ export const TaxpayerDashboard: React.FC<{ onResumePaymentDraft?: (draft: Paymen
       <AccountActivitySummary ownerUid={user.id} language={language}
         dashboardYear={year} onDashboardYearChange={setYear}
         onNavigate={(route) => navigate(route)} />
-      <CorrectionInquiries authenticatedUserId={user.id} language={language} dashboard />
-      {onResumePaymentDraft && <div className="taxpay-bento-grid"><div className="taxpay-bento-drafts">
-        <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft}/>
-      </div></div>}
+      <DashboardFollowupsShell variant="stacked" title={tr('Follow-ups','পরবর্তী কার্যক্রম')}>
+        <CorrectionInquiries authenticatedUserId={user.id} language={language} dashboard />
+        {onResumePaymentDraft && <div className="taxpay-bento-grid"><div className="taxpay-bento-drafts">
+          <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft}/>
+        </div></div>}
+      </DashboardFollowupsShell>
       {serviceShortcut}
       {verifiedExternalTaxPositionReady && <div className="taxpay-bento-grid" data-testid="authenticated-overview-bento">
         <section className="taxpay-bento-hero" aria-labelledby="account-bento-hero-title">

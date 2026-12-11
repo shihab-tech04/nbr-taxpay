@@ -13,6 +13,7 @@ import type {PrivateDashboardPaymentActivity} from '../../services/privateDashbo
 import {simulationCategories, simulationCategoryLabels, type SimulationCategory, type SimulationUser} from '../../contracts/paymentSimulationContract';
 import {filterPrivateDashboardTransactionsByYear,selectCompletedPayerDashboardTransactions,summarizePrivateDashboardPaymentTotals,type DashboardSimulationTransaction} from '../../services/accountDashboardProjection';
 import {DashboardScenarioTrends} from './DashboardScenarioTrends';
+import {DashboardEmptyState,DashboardJourneySectionShell,DashboardSummaryMetricStrip} from './DashboardSharedComposition';
 import {formatUiDateOnly} from '../../utils/timeFormat';
 
 type DashboardRoute = 'secure_workspace'|'corrections'|'account_notifications'|'account_profile'|'history'|'journey'|'ledger'|'certificates'|'beneficiaries'|'manage_authorization';
@@ -252,53 +253,59 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
       {tr('Loading account activity…','অ্যাকাউন্টের কার্যক্রম লোড হচ্ছে…')}</p>}
     {visible.phase==='error'&&<p className="mt-4 text-sm text-taxpay-error" role="alert">
       {tr('Account activity could not be verified. No totals are shown.', 'অ্যাকাউন্টের কার্যক্রম যাচাই করা যায়নি। কোনো সংখ্যা দেখানো হচ্ছে না।')}</p>}
-    {visible.phase==='ready'&&visible.counts&&<div className="mt-4 grid gap-3 sm:grid-cols-3" data-testid="account-dashboard-status-summary">
-      {items.map(item=><article key={item.id} className="flex min-w-0 flex-col rounded-xl border border-taxpay-border bg-slate-50 p-3">
-        <p className="text-sm text-taxpay-muted">{item.label}</p>
-        <p className="mt-2 text-2xl font-semibold tabular-nums text-taxpay-text">{typeof item.count==='number'?item.count.toLocaleString(bn?'bn-BD':'en-BD'):'—'}</p>
-        {item.id==='completed'&&<p className="mt-1 text-xs text-taxpay-muted">{tr('Application-recorded simulation; not a Treasury-confirmed credit.','অ্যাপে সংরক্ষিত সিমুলেশন; ট্রেজারি-নিশ্চিত কর ক্রেডিট নয়।')}</p>}
-        <button type="button" onClick={()=>item.route==='corrections'?openCorrectionRecords():onNavigate(item.route)}
-          className="mt-3 min-h-11 self-start rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary">
-          {tr('Open records','রেকর্ড দেখুন')}
+    {visible.phase==='ready'&&visible.counts&&<DashboardSummaryMetricStrip
+      variant="cards"
+      testId="account-dashboard-status-summary"
+      ariaLabel={tr('Account activity summary','অ্যাকাউন্ট কার্যক্রমের সারসংক্ষেপ')}
+      items={items.map(item=>({
+        key:item.id==='corrections'?'requests':item.id as 'completed'|'drafts',
+        label:item.label,
+        value:typeof item.count==='number'?item.count.toLocaleString(bn?'bn-BD':'en-BD'):'—',
+        note:item.id==='completed'?tr('Application-recorded simulation; not a Treasury-confirmed credit.','অ্যাপে সংরক্ষিত সিমুলেশন; ট্রেজারি-নিশ্চিত কর ক্রেডিট নয়।'):undefined,
+        actionLabel:tr('Open records','রেকর্ড দেখুন'),
+        onClick:()=>item.route==='corrections'?openCorrectionRecords():onNavigate(item.route),
+      }))}
+    />}
+    <DashboardJourneySectionShell
+      wrapperClassName=""
+      panelClassName="mt-5 border-t border-taxpay-border pt-4"
+      sectionTestId="account-payment-activity"
+      ariaBusy={visibleScenario.phase==='loading'}
+      headerClassName="flex flex-wrap items-start justify-between gap-2"
+      titleId="account-payment-activity-title"
+      headingTag="h3"
+      titleClassName="text-sm font-semibold text-taxpay-text"
+      title={tr('Recent payment activity','সাম্প্রতিক পেমেন্ট কার্যক্রম')}
+      headerSubtitle={<p className="mt-1 text-xs text-taxpay-muted">{tr('Financial records appear only when an approved account binding and its private records are available.','অনুমোদিত অ্যাকাউন্ট সংযোগ ও ব্যক্তিগত রেকর্ড থাকলেই আর্থিক তথ্য দেখানো হয়।')}</p>}
+      headerAction={<div className="flex flex-wrap items-end gap-2">
+        {visibleScenario.phase==='linked'&&<label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-taxpay-muted">
+          {tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
+          <select aria-label={tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
+            data-testid="dashboard-recent-service-filter" value={recentService}
+            onChange={event=>setRecentService(event.target.value as 'all'|SimulationCategory)}
+            className="min-h-10 max-w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            <option value="all">{tr('All services','সব সেবা')}</option>
+            {simulationCategories.map(category=><option value={category} key={category}>
+              {simulationCategoryLabels[category][language]}
+            </option>)}
+          </select>
+        </label>}
+        {visibleScenario.phase!=='loading'&&visibleScenario.phase!=='error'&&availableYears.length>0&&<label className="flex flex-col gap-1 text-xs font-medium text-taxpay-muted">
+          {tr('Assessment year','করবর্ষ')}
+          <select aria-label={tr('Assessment year','করবর্ষ')} value={selectedYear} onChange={event=>{
+            setAssessmentYear(event.target.value);
+            if(onDashboardYearChange){const [start,end]=event.target.value.split('-');onDashboardYearChange(start+'-20'+end);}
+          }}
+            className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            {availableYears.map(year=><option key={year} value={year}>{year}</option>)}
+          </select>
+        </label>}
+        <button type="button" onClick={()=>onNavigate('history')}
+          className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary">
+          {tr('Open payment history','পেমেন্টের ইতিহাস দেখুন')}
         </button>
-      </article>)}
-    </div>}
-    <section className="mt-5 border-t border-taxpay-border pt-4" aria-labelledby="account-payment-activity-title"
-      data-testid="account-payment-activity" aria-busy={visibleScenario.phase==='loading'}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 id="account-payment-activity-title" className="text-sm font-semibold text-taxpay-text">{tr('Recent payment activity','সাম্প্রতিক পেমেন্ট কার্যক্রম')}</h3>
-          <p className="mt-1 text-xs text-taxpay-muted">{tr('Financial records appear only when an approved account binding and its private records are available.','অনুমোদিত অ্যাকাউন্ট সংযোগ ও ব্যক্তিগত রেকর্ড থাকলেই আর্থিক তথ্য দেখানো হয়।')}</p>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          {visibleScenario.phase==='linked'&&<label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-taxpay-muted">
-            {tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
-            <select aria-label={tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
-              data-testid="dashboard-recent-service-filter" value={recentService}
-              onChange={event=>setRecentService(event.target.value as 'all'|SimulationCategory)}
-              className="min-h-10 max-w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
-              <option value="all">{tr('All services','সব সেবা')}</option>
-              {simulationCategories.map(category=><option value={category} key={category}>
-                {simulationCategoryLabels[category][language]}
-              </option>)}
-            </select>
-          </label>}
-          {visibleScenario.phase!=='loading'&&visibleScenario.phase!=='error'&&availableYears.length>0&&<label className="flex flex-col gap-1 text-xs font-medium text-taxpay-muted">
-            {tr('Assessment year','করবর্ষ')}
-            <select aria-label={tr('Assessment year','করবর্ষ')} value={selectedYear} onChange={event=>{
-              setAssessmentYear(event.target.value);
-              if(onDashboardYearChange){const [start,end]=event.target.value.split('-');onDashboardYearChange(start+'-20'+end);}
-            }}
-              className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
-              {availableYears.map(year=><option key={year} value={year}>{year}</option>)}
-            </select>
-          </label>}
-          <button type="button" onClick={()=>onNavigate('history')}
-            className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary">
-            {tr('Open payment history','পেমেন্টের ইতিহাস দেখুন')}
-          </button>
-        </div>
-      </div>
+      </div>}
+    >
       {visibleScenario.phase==='loading'&&<p role="status" className="mt-3 text-sm text-taxpay-muted">{tr('Checking private payment records…','ব্যক্তিগত পেমেন্ট রেকর্ড যাচাই হচ্ছে…')}</p>}
       {visibleScenario.phase==='error'&&<p role="alert" className="mt-3 text-sm text-taxpay-error">{tr('Private payment records could not be verified. No payment amounts are shown. Refresh to try again.','ব্যক্তিগত পেমেন্ট রেকর্ড যাচাই করা যায়নি। কোনো পরিমাণ দেখানো হচ্ছে না। আবার চেষ্টা করতে হালনাগাদ করুন।')}</p>}
       {visibleScenario.phase==='unlinked'&&<p role="status" className="mt-3 rounded-lg border border-dashed border-taxpay-border bg-slate-50 p-3 text-sm text-taxpay-muted">
@@ -381,15 +388,17 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
             </div>)}
           </div>}
         </section>}
-        {recentTransactions.length===0?<p role="status" data-testid="dashboard-recent-activity-empty"
-          className="mt-3 rounded-lg border border-dashed border-taxpay-border bg-slate-50 p-3 text-sm text-taxpay-muted">
-          {visibleScenario.transactions.length===0
+        {recentTransactions.length===0?<DashboardEmptyState
+          icon="activity"
+          testId="dashboard-recent-activity-empty"
+          className="mt-3"
+          detail={visibleScenario.transactions.length===0
             ?tr('No stored payment activity is linked to this scenario profile.','এই সিনারিও প্রোফাইলে কোনো সংরক্ষিত পেমেন্ট কার্যক্রম নেই।')
             :yearTransactions.length===0
               ?tr(`No stored payment activity is available for assessment year ${selectedYear}.`,`${selectedYear} করবর্ষে কোনো সংরক্ষিত পেমেন্ট কার্যক্রম নেই।`)
               :tr('No recent payment activity matches this service in the selected year. Choose All services to see the available records.',
                 'নির্বাচিত করবর্ষে এই সেবার কোনো সাম্প্রতিক পেমেন্ট কার্যক্রম নেই। উপলব্ধ রেকর্ড দেখতে সব সেবা বেছে নিন।')}
-        </p>:<ul className="mt-3 space-y-2" aria-label={tr('Recent scenario transactions','সাম্প্রতিক সিনারিও লেনদেন')}
+        />:<ul className="mt-3 space-y-2" aria-label={tr('Recent scenario transactions','সাম্প্রতিক সিনারিও লেনদেন')}
           data-testid="dashboard-recent-activity-list">
           {recentTransactions.map(transaction=><li key={transaction.transactionId} className="rounded-xl border border-taxpay-border bg-white p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -411,7 +420,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
           </li>)}
         </ul>}
       </>}
-    </section>
+    </DashboardJourneySectionShell>
     <nav className="mt-4" aria-label={tr('Account shortcuts','অ্যাকাউন্ট শর্টকাট')}>
       <p className="mb-2 text-sm font-semibold text-taxpay-text">{tr('Account shortcuts','অ্যাকাউন্ট শর্টকাট')}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">

@@ -35,16 +35,17 @@ test('public homepage uses balanced lighter type roles without crowding footer i
       await size(page,'#public-home-title',desktop ? (width <= 1100 ? 32 : 36) : 24);
       await size(page,'.home2-slider2__copy p',desktop ? 14.5 : 14);
       await size(page,'[data-testid="home2-other"]',desktop ? 14.5 : 14);
-      await size(page,'[data-testid="home2-record-heading"] h2',desktop ? 18 : 17);
-      await size(page,'[data-testid="home2-record-heading"] p',desktop ? 13 : 12.5);
-      await size(page,'#features-title',desktop ? 28 : 22);
+      // Decision ref: public-homepage-redesign.spec.ts:158-159 locks 18px record heading (desktop & mobile) and 24px/22px #features-title; Rev17/Rev18/Rev22 ID 03 locks 14px minimum for body/footer/help roles.
+      await size(page,'[data-testid="home2-record-heading"] h2',18);
+      await size(page,'[data-testid="home2-record-heading"] p',14);
+      await size(page,'#features-title',desktop ? 24 : 22);
       await size(page,'[data-benefit="payments"] h3',desktop ? 26 : 20);
-      await size(page,'[data-benefit="payments"] p',desktop ? 14 : 12.5);
+      await size(page,'[data-benefit="payments"] p',14);
       await size(page,'[data-benefit="certificates"] h3',desktop ? 16 : 14);
-      await size(page,'footer[role="contentinfo"] p',desktop ? 12 : 11.5);
+      await size(page,'footer[role="contentinfo"] p',14);
       if (desktop) {
-        await size(page,'footer[role="contentinfo"] nav button',13);
-        await size(page,'[data-testid="home2-help-trigger"]',13.5);
+        await size(page,'footer[role="contentinfo"] nav button',14);
+        await size(page,'[data-testid="home2-help-trigger"]',14);
       }
       await noOverflow(page,width,lang);
     }

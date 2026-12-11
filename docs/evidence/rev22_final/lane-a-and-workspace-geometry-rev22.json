@@ -1,0 +1,148 @@
+{
+  "capturedAt": "2026-12-10T20:19:52.715Z",
+  "devUrl": "http://127.0.0.1:3000",
+  "captures": {
+    "user1_dashboard_1280": {
+      "evidenceClass": "local-preview-mocked-edge",
+      "file": "user1-dashboard-1280.png",
+      "loginDialogs": 0,
+      "sharedMetrics": 1,
+      "sharedFollowups": 1,
+      "overflowX": 0
+    },
+    "user2_dashboard_1280": {
+      "evidenceClass": "local-preview-mocked-edge",
+      "file": "user2-dashboard-1280.png",
+      "heading": "Your tax overview",
+      "loginDialogs": 0,
+      "sharedMetrics": 1,
+      "sharedFollowups": 1,
+      "overflowX": 0
+    },
+    "real_auth_dashboard_1280": {
+      "evidenceClass": "local-mocked-supabase-auth",
+      "file": "real-auth-dashboard-1280.png",
+      "heading": "Overview",
+      "bodyHasAuthName": true,
+      "loginDialogs": 0,
+      "authDashCount": 1,
+      "sharedFollowups": 1,
+      "overflowX": 0
+    },
+    "real_auth_dashboard_375": {
+      "evidenceClass": "local-mocked-supabase-auth",
+      "file": "real-auth-dashboard-375.png",
+      "heading": "Overview",
+      "bodyHasAuthName": true,
+      "loginDialogs": 0,
+      "authDashCount": 1,
+      "sharedFollowups": 1,
+      "overflowX": 0
+    },
+    "identity_main_payment": {
+      "evidenceClass": "local-live-dom",
+      "file": "identity-main-payment-1280.png",
+      "rect": {
+        "x": 84,
+        "y": 434.921875,
+        "width": 662.96875,
+        "height": 154
+      },
+      "textSample": "Taxpayer name Us** 1 · Individual TIN 111********* Add taxpayer"
+    },
+    "identity_gift_tax": {
+      "evidenceClass": "local-live-dom",
+      "file": "identity-gift-tax-1280.png",
+      "rect": {
+        "x": 284,
+        "y": 397.921875,
+        "width": 712,
+        "height": 154
+      },
+      "textSample": "Taxpayer name Us** 1 · Individual TIN 111********* Add donor"
+    },
+    "identity_travel_tax": {
+      "evidenceClass": "local-live-dom",
+      "file": "identity-travel-tax-1280.png",
+      "rect": {
+        "x": 87,
+        "y": 354.421875,
+        "width": 665.953125,
+        "height": 329
+      },
+      "textSample": "Passenger name SAMPLE BANGLADESHI PASSENGER Passport number TEST123456 Date of birth 1992-04-18 Nationality Bangladeshi Request manual medical assessment at departure port Add passenger"
+    },
+    "home2_geometry_1280": {
+      "innerWidth": 1280,
+      "overflowX": 0,
+      "findCardPadding": null,
+      "heroHeight": 342,
+      "h1FontSize": "36px",
+      "recordHeadingH2Size": "18px",
+      "featuresTitleSize": "24px",
+      "paymentsH3Size": "26px",
+      "helpGuideCount": 1,
+      "helpGuideVisibleCount": 1,
+      "helpChatCount": 1,
+      "helpChatVisibleCount": 1,
+      "fontsLoaded": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    "home2_geometry_768": {
+      "innerWidth": 768,
+      "overflowX": 0,
+      "findCardPadding": null,
+      "heroHeight": 192,
+      "h1FontSize": "24px",
+      "recordHeadingH2Size": "18px",
+      "featuresTitleSize": "22px",
+      "paymentsH3Size": "20px",
+      "helpGuideCount": 1,
+      "helpGuideVisibleCount": 1,
+      "helpChatCount": 1,
+      "helpChatVisibleCount": 1,
+      "fontsLoaded": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    "home2_geometry_375": {
+      "innerWidth": 375,
+      "overflowX": 0,
+      "findCardPadding": null,
+      "heroHeight": 226,
+      "h1FontSize": "24px",
+      "recordHeadingH2Size": "18px",
+      "featuresTitleSize": "22px",
+      "paymentsH3Size": "20px",
+      "helpGuideCount": 1,
+      "helpGuideVisibleCount": 1,
+      "helpChatCount": 1,
+      "helpChatVisibleCount": 1,
+      "fontsLoaded": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    }
+  }
+}

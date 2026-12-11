@@ -1,0 +1,14 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in en on desktop and mobile (7.6s)
+  ✓  2 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:35:3 › Beneficiaries matches Activity card/filter/record design in bn on desktop and mobile (7.3s)
+  ✓  3 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in en (3.8s)
+  ✓  4 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:280:3 › beneficiary actions stay readable across the approved responsive widths in bn (3.3s)
+  ✓  5 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:326:1 › User1 loads beneficiary tags for overview and Activity, not Profile or Settings (13.8s)
+  ✓  6 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:365:1 › signed-in Activity shows new payments across assessment years immediately and after reload (20.0s)
+  ✓  7 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary row opens the unified Taxpayer Information editor (8.9s)
+  ✓  8 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary profile opens the unified Taxpayer Information editor (7.5s)
+  ✓  9 [desktop-1280] › tests/e2e/beneficiaries-activity-parity.spec.ts:453:3 › signed-in beneficiary bulk opens the unified Taxpayer Information editor (6.6s)
+
+  9 passed (1.4m)

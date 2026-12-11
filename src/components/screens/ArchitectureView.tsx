@@ -1,13 +1,10 @@
 import React from 'react';
 import { 
   Layers, 
-  Database, 
   ShieldCheck, 
   Landmark, 
   Cpu, 
   ArrowRight, 
-  ExternalLink, 
-  Lock, 
   Server,
   Network
 } from 'lucide-react';

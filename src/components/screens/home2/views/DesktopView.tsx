@@ -28,8 +28,8 @@ export function DesktopView({ c, onToggleLang, onAction, onSearch, signedIn, sli
             <Slider2 language={c.langSwitch === 'English' ? 'bn' : 'en'} onAction={onAction} paused={sliderPaused} />
           </Tile>
           <div className="home2-v2-type flex flex-col gap-3">
-            <Tile delay={80} className="home2-v2-type relative overflow-hidden rounded-[20px] bg-white p-4 ring-1 ring-[#dfe5ee]">
-              <LineArt name="search" accent="#cad8ef" className="absolute top-3 right-3 size-12 text-[#162d53]" />
+            <Tile delay={80} className="home2-v2-type relative overflow-hidden rounded-[20px] bg-white p-6 ring-1 ring-[#dfe5ee]">
+              <LineArt name="search" accent="#cad8ef" className="absolute top-4 right-4 size-12 text-[#162d53]" />
               <div className="relative pr-14" data-testid="home2-record-heading">
                 <h2 className="text-[18px] leading-tight font-bold tracking-[-0.015em]">{c.find.title}</h2>
                 <p className="mt-1 text-[14px] leading-snug text-[#3e4b62]">{c.find.body}</p>
@@ -78,32 +78,32 @@ export function DesktopView({ c, onToggleLang, onAction, onSearch, signedIn, sli
                 className={'home2-press group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#a5bce1] p-5 text-left ' + surface + ' ' + hover}
               >
                 <LineArt name="wallet" accent="#cad8ef" className="absolute top-4 right-4 size-20 text-[#162d53]" />
-                <div className="relative flex min-w-0 flex-1 flex-col gap-3">
+                <div className="relative flex min-w-0 flex-col gap-3.5">
                   <div data-testid="home2-all-payments-copy" className="pr-22">
-                    <h3 className="flex items-center gap-2 text-[22px] leading-tight font-bold tracking-[-0.02em]">
+                    <h3 className="flex items-center gap-2 text-[26px] leading-tight font-bold tracking-[-0.02em]">
                       {f.all.title}{' '}
                       <ArrowUpRight className="size-5 text-[#162d53]/50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0f1d34]" />
                     </h3>
-                    <p className="mt-1 max-w-[340px] text-[14px] leading-snug text-[#0f1d34]/85">{f.all.body}</p>
+                    <p className="mt-1.5 max-w-[340px] text-[14px] leading-snug text-[#0f1d34]/85">{f.all.body}</p>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {f.all.chips.map((x) => (
-                      <span key={x} className="rounded-md bg-white/75 px-2.5 py-1 text-[14px] font-medium text-[#0f1d34]">
+                      <span key={x} className="rounded-md bg-white/80 px-2.5 py-1.5 text-[14px] font-medium text-[#0f1d34]">
                         {x}
                       </span>
                     ))}
                   </div>
-                  <ol className="grid flex-1 grid-cols-3 gap-2">
-                    {f.all.steps.map((step, i) => (
-                      <li key={step} className="flex flex-col justify-between rounded-xl bg-white/80 p-3">
-                        <span className="grid size-6 place-items-center rounded-full bg-[#162d53] text-[12px] font-bold text-white">
-                          {i + 1}
-                        </span>
-                        <span className="mt-2 block text-[14px] leading-snug font-semibold text-[#0f1d34]">{step}</span>
-                      </li>
-                    ))}
-                  </ol>
                 </div>
+                <ol className="relative mt-4 grid grid-cols-3 gap-2">
+                  {f.all.steps.map((step, i) => (
+                    <li key={step} className="flex flex-col gap-2.5 rounded-xl bg-white/85 p-3.5">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#162d53] text-[12px] font-bold text-white">
+                        {i + 1}
+                      </span>
+                      <span className="block text-[14px] leading-snug font-semibold text-[#0f1d34]">{step}</span>
+                    </li>
+                  ))}
+                </ol>
               </button>
             </Tile>
             <Tile delay={280} className="col-span-4">

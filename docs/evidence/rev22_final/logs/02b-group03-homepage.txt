@@ -1,0 +1,18 @@
+
+Running 12 tests using 1 worker
+
+  -   1 [mobile-375] › tests/e2e/group03-single-homepage-acceptance.spec.ts:78:1 › G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in place to canonical ?action=home-2
+  -   2 [mobile-375] › tests/e2e/group03-single-homepage-acceptance.spec.ts:119:1 › G03-04: all retired Office management route aliases resolve to canonical ?action=home-2 without Office shell
+  -   3 [mobile-375] › tests/e2e/group03-single-homepage-acceptance.spec.ts:129:1 › G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns to Home2, transaction discard confirms, and direct public receipts close to Home2
+  -   4 [mobile-375] › tests/e2e/group03-single-homepage-acceptance.spec.ts:285:1 › G03-03 & G03-05: signed-in desktop & mobile brand navigation, private receipt return, logout, and failed-logout retry
+  -   5 [mobile-375] › tests/e2e/group03-single-homepage-acceptance.spec.ts:329:1 › G03-08 & G03-09: Back/Forward/Reload and real taxpayRoute/taxpayParams/taxpaySampleRole history-state sanitization
+  -   6 [mobile-375] › tests/e2e/group03-single-homepage-acceptance.spec.ts:386:1 › G03-10, G03-11 & G03-12: 9-viewport EN/BN matrix, keyboard accessibility, and non-home CSS sanity
+  ✓   7 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:78:1 › G03-01: root, empty, invalid, and retired Home1/Home3 URLs normalize in place to canonical ?action=home-2 (20.5s)
+  ✓   8 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:119:1 › G03-04: all retired Office management route aliases resolve to canonical ?action=home-2 without Office shell (15.3s)
+  ✓   9 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:129:1 › G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns to Home2, transaction discard confirms, and direct public receipts close to Home2 (21.2s)
+  ✓  10 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:285:1 › G03-03 & G03-05: signed-in desktop & mobile brand navigation, private receipt return, logout, and failed-logout retry (13.0s)
+  ✓  11 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:329:1 › G03-08 & G03-09: Back/Forward/Reload and real taxpayRoute/taxpayParams/taxpaySampleRole history-state sanitization (4.8s)
+  ✓  12 [desktop-1280] › tests/e2e/group03-single-homepage-acceptance.spec.ts:386:1 › G03-10, G03-11 & G03-12: 9-viewport EN/BN matrix, keyboard accessibility, and non-home CSS sanity (37.6s)
+
+  6 skipped
+  6 passed (2.0m)

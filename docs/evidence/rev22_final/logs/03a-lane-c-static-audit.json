@@ -1,0 +1,116 @@
+{
+  "unimported_src": [
+    "src/data/nbrLogoData.ts",
+    "src/services/disconnectedSupabaseSdk.ts"
+  ],
+  "unused_exports_count": 12,
+  "unused_exports": [
+    {
+      "file": "src/components/layout/taxpayerNavContract.ts",
+      "symbol": "DESKTOP_ACTIVITY_ROUTES",
+      "internalRefs": 1
+    },
+    {
+      "file": "src/components/layout/taxpayerNavContract.ts",
+      "symbol": "MOBILE_DOCK_OVERVIEW_ROUTES",
+      "internalRefs": 1
+    },
+    {
+      "file": "src/components/layout/taxpayerNavContract.ts",
+      "symbol": "MOBILE_DOCK_ACTIVITY_ROUTES",
+      "internalRefs": 1
+    },
+    {
+      "file": "src/components/layout/taxpayerNavContract.ts",
+      "symbol": "MOBILE_DOCK_BENEFICIARIES_ROUTES",
+      "internalRefs": 1
+    },
+    {
+      "file": "src/components/layout/taxpayerNavContract.ts",
+      "symbol": "MOBILE_DOCK_MORE_ROUTES",
+      "internalRefs": 1
+    },
+    {
+      "file": "src/components/screens/EventBasedTaxLedger.tsx",
+      "symbol": "ledgerEventClass",
+      "internalRefs": 2
+    },
+    {
+      "file": "src/components/screens/OtherTaxBatchComposer.tsx",
+      "symbol": "otherTaxAllocationAmount",
+      "internalRefs": 1
+    },
+    {
+      "file": "src/components/screens/ParityRegisterModal.tsx",
+      "symbol": "ROUTE_PARITY_REGISTER",
+      "internalRefs": 1
+    },
+    {
+      "file": "src/components/screens/PaymentServiceChoiceDialog.tsx",
+      "symbol": "PAYMENT_SERVICE_CHOICES",
+      "internalRefs": 3
+    },
+    {
+      "file": "src/components/screens/SignedInPaymentEnhancements.tsx",
+      "symbol": "AuthorizedTaxpayerChoices",
+      "internalRefs": 0
+    },
+    {
+      "file": "src/components/screens/SignedInPaymentEnhancements.tsx",
+      "symbol": "AccountPaymentSuggestions",
+      "internalRefs": 0
+    },
+    {
+      "file": "src/components/ui/PaymentMethodSelector.tsx",
+      "symbol": "ONLINE_PAYMENT_METHODS",
+      "internalRefs": 2
+    }
+  ],
+  "unused_css": [
+    "src/styles/office-auth-source.css"
+  ],
+  "protected7_all_absent": true,
+  "retired_css_hits": [],
+  "unused_src_assets": [
+    "src/assets/amar-kor-wordmark-approved.png",
+    "src/assets/amar-kor-wordmark-flat-v2.png",
+    "src/assets/amar-kor-wordmark-no-wave-20261018.png",
+    "src/assets/amar-kor-wordmark-taka-20261017.png",
+    "src/assets/amar-kor-wordmark-tax-detail-20261018.png",
+    "src/assets/bangladesh-government-seal.svg",
+    "src/assets/taxpay-hero-advance-concept-v4.jpg",
+    "src/assets/taxpay-hero-advance-concept-v5.jpg",
+    "src/assets/taxpay-hero-advance-concept-v6.jpg",
+    "src/assets/taxpay-hero-advance-concept-v7.webp",
+    "src/assets/taxpay-hero-advance-v3.webp",
+    "src/assets/taxpay-hero-advance.webp",
+    "src/assets/taxpay-hero-intro-concept-v4.jpg",
+    "src/assets/taxpay-hero-intro-concept-v5.jpg",
+    "src/assets/taxpay-hero-intro-concept-v6.jpg",
+    "src/assets/taxpay-hero-intro-concept-v7.webp",
+    "src/assets/taxpay-hero-payment-v3.webp",
+    "src/assets/taxpay-hero-payment.webp",
+    "src/assets/taxpay-hero-return-concept-v4.jpg",
+    "src/assets/taxpay-hero-return-concept-v5.jpg",
+    "src/assets/taxpay-hero-return-concept-v6.jpg",
+    "src/assets/taxpay-hero-return-concept-v7.webp",
+    "src/assets/taxpay-hero-return-v3.webp",
+    "src/assets/taxpay-hero-return.webp",
+    "src/assets/taxpay-hero-travel-concept-v4.jpg",
+    "src/assets/taxpay-hero-travel-concept-v5.jpg",
+    "src/assets/taxpay-hero-travel-concept-v6.jpg",
+    "src/assets/taxpay-hero-travel-concept-v7.webp",
+    "src/assets/taxpay-hero-travel-v2.webp",
+    "src/assets/taxpay-hero-travel-v3.webp",
+    "src/assets/taxpay-hero-travel-v4.webp",
+    "src/assets/taxpay-hero-travel-v5.webp",
+    "src/assets/taxpay-hero-travel-v6.webp",
+    "src/assets/taxpay-hero-travel.webp",
+    "src/assets/taxpay-hero-withholding-concept-v4.jpg",
+    "src/assets/taxpay-hero-withholding-concept-v5.jpg",
+    "src/assets/taxpay-hero-withholding-concept-v6.jpg",
+    "src/assets/taxpay-hero-withholding-concept-v7.webp",
+    "src/assets/taxpay-hero-withholding-v3.webp",
+    "src/assets/taxpay-hero-withholding.webp"
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "generatedAt": "2026-12-10T20:24:56.933Z",
+  "baselineManifest": "docs/evidence/phase1/phase1-baseline-manifest.json",
+  "finalManifest": "docs/evidence/phase1/phase1-final-manifest.json",
+  "baselineTreeSha256": "1bd7743bfcd16e4fcd4a676f548ddcf37ed761e5250f151e199d2840ec5c6fc3",
+  "zip25TreeSha256": "f78ee16b85714f63887133f87cadaf6d68a7408057a2863934b1ce9f449f5092",
+  "rev22TreeSha256": "f5e7ad694ac47cd2684501167216529ed03fceb46acb73b6924cd92421bfe855",
+  "rev22SourceFileCount": 1190,
+  "unchangedFrozenCoreProof": {
+    "src/components/ui/TaxPayModal.tsx": {
+      "exists": true,
+      "baselineSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+      "currentSha256": "96d74750290d1d486849841891b939c26e0136baa4e4953636bce09f06ecaba5",
+      "unchangedVsBaseline": true
+    },
+    "src/styles/taxpay-modal-system.css": {
+      "exists": true,
+      "baselineSha256": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+      "currentSha256": "2cd0aa7f081ca688529f34a9a5e41076d27f1e3d6301bd1e35be81a502c164da",
+      "unchangedVsBaseline": true
+    },
+    "src/index.css": {
+      "exists": true,
+      "baselineSha256": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+      "currentSha256": "9db9c089811854defcee0444e2871a5e7c0971c2e15825be5781f5f8368dfb78",
+      "unchangedVsBaseline": true
+    },
+    "package.json": {
+      "exists": true,
+      "baselineSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+      "currentSha256": "bdc149c9757033075580161fd18e382b0f9f20a66c134f8e813287c2c1d9f5c5",
+      "unchangedVsBaseline": true
+    },
+    "package-lock.json": {
+      "exists": true,
+      "baselineSha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776",
+      "currentSha256": "6de2b8d82b33d16392b9abfcf88e547951d2ab3b373f1c752e80bf7c3db2b776",
+      "unchangedVsBaseline": true
+    },
+    ".node-version": {
+      "exists": true,
+      "baselineSha256": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      "currentSha256": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      "unchangedVsBaseline": true
+    }
+  },
+  "allowlistedFrozenConsumers": [
+    {
+      "path": "src/components/screens/TaxpayerDashboard.tsx",
+      "requirementIds": [
+        "09",
+        "10",
+        "13",
+        "14",
+        "60",
+        "62",
+        "CNP02",
+        "DC03"
+      ],
+      "narrowSemanticDiff": "Preserved ZIP25 DashboardSharedComposition adoption (metrics, follow-ups, activity/journey, empty states). Rev22 removed 2 proven-dead unused imports (Activity, ServiceCategoryTag) verified by tsc --noUnusedLocals. Zero provider, state, handler, fetch, or calculation changes.",
+      "baselineSha256": "8225b4d7a76b4c852888ec699183d489979b8d69f59ceaac88d8b99d6cb2fd2f",
+      "currentSha256": "a75fd94f5651fccd21241289c5f93339433c953bebcb8a9f59d65c77987f6880",
+      "currentBytes": 31465,
+      "unchangedProvidersHandlersStateRequests": true
+    },
+    {
+      "path": "src/components/screens/User1DemoExperience.tsx",
+      "requirementIds": [
+        "09",
+        "10",
+        "13",
+        "14",
+        "60",
+        "62",
+        "CNP02",
+        "DC03"
+      ],
+      "narrowSemanticDiff": "Preserved ZIP25 DashboardSharedComposition adoption. Rev22 removed 13 proven-dead unused imports and 2 dead local helpers (paymentTag, openReview) with zero callers. Zero provider, state, handler, fetch, or calculation changes.",
+      "baselineSha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a",
+      "currentSha256": "522706affca65836d913a5b679906f4f7c9e626cfaf2b6e008667c4ecb2c1d26",
+      "currentBytes": 109487,
+      "unchangedProvidersHandlersStateRequests": true
+    },
+    {
+      "path": "src/components/screens/PreviewDashboardBento.tsx",
+      "requirementIds": [
+        "09",
+        "10",
+        "13",
+        "14"
+      ],
+      "narrowSemanticDiff": "Unchanged from ZIP25; retained DashboardSharedComposition alignment and Bento analytics presentation with unchanged data adapters and providers.",
+      "baselineSha256": "e33a7cd36815d17901b271dda93040d982d28ecb5302d4b499efc314f31e8f8b",
+      "currentSha256": "d1f96789c1f15d49acfa8549a9cd26ec1ec959aab0e6e846ecd1f6f64b2369ac",
+      "currentBytes": 32962,
+      "unchangedProvidersHandlersStateRequests": true
+    },
+    {
+      "path": "src/components/screens/TaxpayerLoginDialog.tsx",
+      "requirementIds": [
+        "08",
+        "79",
+        "85",
+        "86",
+        "X09"
+      ],
+      "narrowSemanticDiff": "Unchanged from ZIP25; retained existing User ID/password + OTP + Walk-in/Continue-without-logging-in boundary and production gating.",
+      "baselineSha256": "4b75b8aa9995b0c846e86de92d76bb0d89e34091f0219672b5f837943fdb298a",
+      "currentSha256": "80fe647a9a79a28d19df121dd3de5da231b9eb8f88d5941a2f4d6a47ac822899",
+      "currentBytes": 19720,
+      "unchangedProvidersHandlersStateRequests": true
+    }
+  ],
+  "rev22AllModifiedFiles": [
+    {
+      "path": "src/components/screens/home2/views/DesktopView.tsx",
+      "baselineSha256": "4d0eff3929da512be42b3ab8fad663b774ee46ee16693ca8de08118e8817e134",
+      "currentSha256": "5fac547a540c6287d9af276d11f2f2a22d299fc2dcef22cd1bede237fb9a9549",
+      "bytes": 11730
+    },
+    {
+      "path": "src/components/screens/home2/views/MobileView.tsx",
+      "baselineSha256": "469b3b4f15d03fd9ef8781d5914b258dd9477b545b452ab4c7e58ffd63c1626d",
+      "currentSha256": "06980c81466d15bcd831f09d9a5daad9ed9237fbafdf9be0809a641307ce9c09",
+      "bytes": 16225
+    },
+    {
+      "path": "src/components/screens/home2/slider2.css",
+      "baselineSha256": "021e8f075794ef637102bef14ac3d800f1815f5b832cfd7a9f6352f0b65717fd",
+      "currentSha256": "0b72c8edacf846e3450e10f0127575ea7b03ea9a50419c010a711690ded7a883",
+      "bytes": 9425
+    },
+    {
+      "path": "src/components/screens/SignedInPaymentEnhancements.tsx",
+      "baselineSha256": "ce71be9ab010cc2f45464319a155031d209226c87960d8b91614694faad52603",
+      "currentSha256": "92c62d192356c4028016fde141394757121b6d55843f4ecbd3a0bac59505898c",
+      "bytes": 2184
+    },
+    {
+      "path": "src/styles/taxpay-service-choice.css",
+      "baselineSha256": "3f28f404d6a95939520822578a4b067488d2ab25e899657c83f85b2d375c8479",
+      "currentSha256": "64b94b438b18ce381965a8ab7dd4336c2dc24c3a6a5e8290052dc3fdd31e08a1",
+      "bytes": 158224
+    },
+    {
+      "path": "src/components/screens/OntologyView.tsx",
+      "baselineSha256": "787e6470bfa57445ef0e890b9d7b1c9c5519f7babdff0b1826a977f205368f57",
+      "currentSha256": "63cbccd69104987d93d9ebc16e9ff97603e0678ec6536c68449c45b36d823eb9",
+      "bytes": 7621
+    },
+    {
+      "path": "src/components/screens/ArchitectureView.tsx",
+      "baselineSha256": "b1531a34e02407cbf2e8c797b28932cca5938a093fa90a806129ba561205e053",
+      "currentSha256": "47191d782982c1a8026af11097bd004c49e1d43fca1055e9cdb0f148151d9015",
+      "bytes": 9074
+    },
+    {
+      "path": "src/components/screens/AuthenticatedDashboardPosition.tsx",
+      "baselineSha256": "c5c9ebf8b5e839b4abd3e43d9cb7d29056ee97c9ceccee3e7a023e3dd0efc50b",
+      "currentSha256": "4573ec54f6569475a1b7acbec1e1f71040ef86781194ef763de612570dca3dc2",
+      "bytes": 17300
+    },
+    {
+      "path": "src/components/screens/TaxpayerDashboard.tsx",
+      "baselineSha256": "8225b4d7a76b4c852888ec699183d489979b8d69f59ceaac88d8b99d6cb2fd2f",
+      "currentSha256": "a75fd94f5651fccd21241289c5f93339433c953bebcb8a9f59d65c77987f6880",
+      "bytes": 31465
+    },
+    {
+      "path": "src/components/screens/User1DemoExperience.tsx",
+      "baselineSha256": "9a7783b57f0e2e77a8120a3206d2aec574231f8c951378c55a192c2038f38d2a",
+      "currentSha256": "522706affca65836d913a5b679906f4f7c9e626cfaf2b6e008667c4ecb2c1d26",
+      "bytes": 109487
+    },
+    {
+      "path": "src/components/screens/TravelTax.tsx",
+      "baselineSha256": "c4f3c3026e17e7efa294d70f12ff2c95d9a910b2a9460a80c7810d4bbf416b76",
+      "currentSha256": "02f7c65e0e7c7da48c19e0d6d625142ff065bc505ff12e1c4c0db5271a818d15",
+      "bytes": 108408
+    },
+    {
+      "path": "src/components/screens/Beneficiaries.tsx",
+      "baselineSha256": "d298884a68a9a4bda22668d5ef6eda86111a274f423d8fe69264ac3e3ac45a02",
+      "currentSha256": "33f11ba60d04b49b44914ecf31964ae5e327a6035fe2e7687d16bbfecbf9a157",
+      "bytes": 101323
+    },
+    {
+      "path": "src/components/screens/PaymentHistory.tsx",
+      "baselineSha256": "eccc619f4c41d82a056400b3b2a0ebf05e8018478b98719bbbc90c458f0e4b79",
+      "currentSha256": "a3c8431c06bae39ec1fe886240e60dada412fcb55da066a79a88990a213eb563",
+      "bytes": 16418
+    },
+    {
+      "path": "src/components/screens/DemoPaymentActivity.tsx",
+      "baselineSha256": "b0ec6c0caa9bc735a1711aea76acdaee2ab28538bfb8d2807c3f7b2c5a5f08d3",
+      "currentSha256": "4ccb65ed960218332431628ccabbfa4b2d61cf7644e5cef8a148ff5c402cef46",
+      "bytes": 46940
+    },
+    {
+      "path": "src/components/screens/AccountBeneficiaryHistory.tsx",
+      "baselineSha256": "5af5da616f5cfa863e9cce4d09360a2c5841a0870752f5a3ea26d93cef5b4b9c",
+      "currentSha256": "21738ceb23a9fda79beacbd34be82dc2fb2dae89d40b9eb0866a63e17e2216ac",
+      "bytes": 23695
+    },
+    {
+      "path": "src/components/screens/EventBasedTaxLedger.tsx",
+      "baselineSha256": "c1da9a80d13d4f6c3c9e055757dc971c5aa751725672a4e7f06128ba6c03c388",
+      "currentSha256": "8b1f21a06667e6ad1265bbb5d85a9c9f0bdcf52d41ea9c9ba41627aa49747cf7",
+      "bytes": 37276
+    },
+    {
+      "path": "tests/e2e/taxpay-real-typography-contract.spec.ts",
+      "baselineSha256": "a5ce78993c695096d580245c1de515a705d433126b81b98b1327f503aa71c976",
+      "currentSha256": "fef4fa1fc3b7fe7e2797636cf605c80449b15d66b313c4fdea4548060eba2736",
+      "bytes": 13699
+    },
+    {
+      "path": "docs/evidence/phase1/phase1-audit.mjs",
+      "baselineSha256": null,
+      "currentSha256": "9f776acc5814747fc4aa2701030329a6b614f9ebf1b1ce54b5c3d0749ff20cae",
+      "bytes": 35459
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:7:1 › approved Sohojkor branding stays consistent across public and taxpayer shells (6.5s)
+  ✓   2 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:40:1 › last published Sohojkor logo remains approved across desktop and mobile (3.1s)
+  ✓   3 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:53:1 › flat wordmark footer stays readable without horizontal overflow (9.6s)
+  ✓   4 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:71:1 › public footer is a single compact row on desktop (3.0s)
+  ✓   5 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:7:1 › approved Sohojkor branding stays consistent across public and taxpayer shells (6.2s)
+  ✓   6 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:40:1 › last published Sohojkor logo remains approved across desktop and mobile (3.5s)
+  ✓   7 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:53:1 › flat wordmark footer stays readable without horizontal overflow (9.4s)
+  ✓   8 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:71:1 › public footer is a single compact row on desktop (3.0s)
+  ✓   9 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:7:1 › approved Sohojkor branding stays consistent across public and taxpayer shells (6.5s)
+  ✓  10 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:40:1 › last published Sohojkor logo remains approved across desktop and mobile (2.9s)
+  ✓  11 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:53:1 › flat wordmark footer stays readable without horizontal overflow (9.3s)
+  ✓  12 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:71:1 › public footer is a single compact row on desktop (3.4s)
+
+  12 passed (1.2m)

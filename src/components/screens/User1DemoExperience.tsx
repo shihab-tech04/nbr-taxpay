@@ -1,13 +1,13 @@
 import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
 import {PreviewCorrectionNotifications} from './PreviewCorrectionNotifications';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
-import {TaxPayCompactCellList,TaxPayUnifiedTable,TaxPayTableControls,TaxPayTableCounter,TaxPayTableFilterToggle,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {TaxPayCompactCellList,TaxPayUnifiedTable,TaxPayTableControls,TaxPayTableCounter,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,type TransactionParty} from '../ui/TaxPayTransactionGrid';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {maskTransactionPassport} from '../../services/transactionTableSummary';
 import '../../styles/taxpay-dashboard-bento.css';
-import {Activity, ArrowRight, Bell, BookOpen, CalendarDays, CircleAlert, CreditCard, Download, Info, FileCheck2, FileText, Landmark, Search, ShieldCheck, WalletCards} from 'lucide-react';
+import {ArrowRight, Download, Info, FileCheck2} from 'lucide-react';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {DashboardPaymentDrafts} from './DashboardPaymentDrafts';
@@ -26,7 +26,6 @@ import {activePreviewSession} from '../../services/previewAccountSession';
 import {DEMO_USERS} from '../../data/demoUsers';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {User1TaxpayerProfile} from './User1TaxpayerProfile';
-import {TaxpayerTinInformation} from './TaxpayerTinInformation';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
 import {activityPaymentBeneficiaries} from '../../services/activityPaymentBeneficiaries';
 import {activityPaymentPayer} from '../../services/activityPaymentPayer';
@@ -153,7 +152,6 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     });
     return()=>{active=false;};
   },[route]);
-  const paymentTag=(item:RecordItem)=>paymentTagGroupForTin(item.beneficiaryTin,savedTagPeople);
   // Only link exact TINs saved under this payer's currently selected profile.
   const transactionBeneficiaries=(item:RecordItem)=>activityPaymentBeneficiaries(item,savedTagPeople,language);
   // User1's own fictional income-tax rows explicitly know their payer.
@@ -291,7 +289,6 @@ export const User1DemoExperience:React.FC<{route:string;activityTabs?:boolean;on
     const dashboardRecipientTin=String(routeParams.dashboardRecipientTin??'');
     setBeneficiaryFilter(/^\d{12,13}$/.test(dashboardRecipientTin)?dashboardRecipientTin:'all');
   },[route,routeParams]);
-  const openReview=(states:State[])=>navigate('history',{reviewStatuses:states});
   const [query,setQuery]=useState('');
   const [historyPage,setHistoryPage]=useState(1);
   const [selected,setSelectedState]=useState<RecordItem|null>(null);

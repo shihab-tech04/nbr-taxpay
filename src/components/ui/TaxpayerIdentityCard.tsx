@@ -14,6 +14,10 @@ export interface TaxpayerIdentityCardProps {
   /** Optional click-to-edit handler for the name button (used by Travel Tax). */
   onEditName?: () => void;
   editNameAriaLabel?: string;
+  /** Optional HTML tag for the identifier line (defaults to small when editable, span otherwise). */
+  identifierTag?: 'span' | 'small';
+  /** Optional footer slot rendered beneath the main identity row (e.g. inline confirmation or status). */
+  footer?: React.ReactNode;
   className?: string;
   contentClassName?: string;
   identityClassName?: string;
@@ -28,9 +32,9 @@ export interface TaxpayerIdentityCardProps {
 /**
  * Authoritative shared pure-presentation confirmed taxpayer / passenger
  * identity card derived from the main TaxPay payment taxpayer card. Supports
- * typed slots for Gift Tax relationship/exemption controls and Travel Tax
- * nationality/passport entries while keeping caller-owned lookup, masking,
- * validation and actions.
+ * typed slots for Gift Tax relationship/exemption controls, main payment
+ * selected rail items, and Travel Tax nationality/passport entries while
+ * keeping caller-owned lookup, masking, validation and actions.
  */
 export function TaxpayerIdentityCard({
   name,
@@ -40,6 +44,8 @@ export function TaxpayerIdentityCard({
   actions,
   onEditName,
   editNameAriaLabel,
+  identifierTag,
+  footer,
   className = '',
   contentClassName,
   identityClassName = '',
@@ -50,6 +56,7 @@ export function TaxpayerIdentityCard({
   nameTestId,
   dataAttributes,
 }: TaxpayerIdentityCardProps) {
+  const IdentifierTag = identifierTag ?? (onEditName ? 'small' : 'span');
   const identity = (
     <div className={identityClassName || undefined}>
       {onEditName ? (
@@ -59,11 +66,7 @@ export function TaxpayerIdentityCard({
       ) : (
         <strong className={nameClassName || undefined} data-testid={nameTestId}>{name}</strong>
       )}
-      {onEditName ? (
-        <small className={identifierClassName || undefined}>{identifier}</small>
-      ) : (
-        <span className={identifierClassName || undefined}>{identifier}</span>
-      )}
+      <IdentifierTag className={identifierClassName || undefined}>{identifier}</IdentifierTag>
       {meta}
     </div>
   );
@@ -89,6 +92,7 @@ export function TaxpayerIdentityCard({
           {actions && (actionsClassName ? <div className={actionsClassName}>{actions}</div> : actions)}
         </>
       )}
+      {footer}
     </div>
   );
 }

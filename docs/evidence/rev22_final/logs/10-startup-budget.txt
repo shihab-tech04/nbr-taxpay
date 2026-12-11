@@ -1,0 +1,1 @@
+PASS: published startup budget JS 186.2 KiB, CSS 57.7 KiB, 6 preloads

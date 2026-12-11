@@ -1,0 +1,32 @@
+{
+  "archivePath": "/tmp/sohojkor-v1-rev22-clean-source.zip",
+  "archiveFileName": "sohojkor-v1-rev22-clean-source.zip",
+  "outerBytes": 53076162,
+  "outerSha256": "88d510dc91cbf9bb2d22e9a1d4a04ee1022cf4da903de82144cb027fa3dd7c37",
+  "memberCount": 1697,
+  "uniqueNormalizedSafePaths": true,
+  "crcTestZipPassed": true,
+  "perFileSha256Mismatches": 0,
+  "extractedAuditAllPassed": true,
+  "extractedSourceFileCount": 1190,
+  "extractedTreeSha256": "f5e7ad694ac47cd2684501167216529ed03fceb46acb73b6924cd92421bfe855",
+  "excludedDirs": [
+    ".aistudio",
+    ".cache",
+    ".git",
+    ".playwright-cli",
+    "__pycache__",
+    "dist",
+    "node_modules",
+    "playwright-report",
+    "test-results"
+  ],
+  "excludedFiles": [
+    ".DS_Store",
+    ".env",
+    ".env.development.local",
+    ".env.local",
+    ".env.production.local",
+    "bun.lock"
+  ]
+}

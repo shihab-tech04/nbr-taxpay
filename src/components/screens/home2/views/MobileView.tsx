@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, File
 import { Slider2 } from '../Slider2'
 import { MobileHeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
-import { HistoryRecordInfo, Home2HelpMenu, Logo, SearchPanel, Tile, type ViewProps, type Home2Action } from '../shared'
+import { HistoryRecordInfo, Home2HelpMenu, Logo, SearchPanel, Tile, useMediaQuery, type ViewProps, type Home2Action } from '../shared'
 import { Home2HeaderBar, PUBLIC_FOOTER_LINKS, type PublicFooterLinkAction } from '../../../layout/PublicShellShared'
 
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
@@ -19,6 +19,7 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
   const f = c.features
   const bn = c.langSwitch === 'English'
   const open = (action: Home2Action) => () => onAction(action)
+  const tablet = useMediaQuery('(min-width: 640px)')
   const links = PUBLIC_FOOTER_LINKS.filter((item) => item.action !== 'report')
   return (
     <div className="min-h-screen w-full bg-[#f4f6fa] pb-24">
@@ -46,7 +47,8 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
             <div className="relative mt-3"><SearchPanel c={c} onSearch={onSearch} /></div>
           </Tile>
 
-          <Tile delay={120} className="home2-v2-type hidden sm:flex sm:flex-col">
+          {tablet && (
+          <Tile delay={120} className="home2-v2-type flex flex-col">
             <div className={'relative flex flex-1 flex-col justify-between gap-3 overflow-hidden bg-[#cce4eb] p-5 ' + surface}>
               <LineArt name="guide" accent="#acd0dc" className="absolute top-3.5 right-3.5 size-12 text-[#162d53]" />
               <div className="relative pr-14">
@@ -56,6 +58,7 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
               <div className="relative flex flex-wrap gap-2">
                 <button
                   type="button"
+                  data-testid="home2-card-guide-action"
                   onClick={open('guide')}
                   className="home2-press flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-white px-2.5 text-[14px] font-semibold whitespace-nowrap ring-1 ring-black/5 hover:bg-white/80"
                 >
@@ -63,6 +66,7 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
                 </button>
                 <button
                   type="button"
+                  data-testid="home2-card-chat-action"
                   onClick={open('help')}
                   className="home2-press flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/55 px-2.5 text-[14px] font-semibold whitespace-nowrap ring-1 ring-black/5 hover:bg-white/80"
                 >
@@ -71,6 +75,7 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
               </div>
             </div>
           </Tile>
+          )}
         </div>
 
         <div className="home2-v2-type space-y-3">
@@ -192,7 +197,8 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
               </button>
             </Tile>
 
-            <Tile delay={460} className="col-span-2 sm:hidden">
+            {!tablet && (
+            <Tile delay={460} className="col-span-2">
               <div className={'relative overflow-hidden bg-[#cce4eb] p-4 ' + surface}>
                 <LineArt name="guide" accent="#acd0dc" className="absolute top-4 right-4 size-12 text-[#162d53]" />
                 <div className="relative pr-14">
@@ -219,6 +225,7 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
                 </div>
               </div>
             </Tile>
+            )}
           </div>
 
           <Tile delay={500} className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
@@ -310,7 +317,7 @@ function MiniTile({ benefit, art, title, body, onClick, tone, accent, delay, cla
           <ArrowUpRight className="size-4 text-[#5d697e]" />
         </div>
         <div className="mt-2">
-          <h3 className="text-[16px] leading-tight font-bold tracking-[-0.01em]">{title}</h3>
+          <h3 className="text-[14px] leading-tight font-bold tracking-[-0.01em]">{title}</h3>
           <p className="mt-1 text-[14px] leading-snug text-[#3e4b62]">{body}</p>
         </div>
       </button>

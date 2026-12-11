@@ -1,7 +1,8 @@
 import {TaxPayUnifiedTable} from '../ui/TaxPayDataTable';
 import React from 'react';
-import {ArrowRight, CalendarDays, CircleHelp, ClipboardList} from 'lucide-react';
+import {ArrowRight, CalendarDays, ClipboardList} from 'lucide-react';
 import {getIllustrativeDashboardYear,formatIllustrativeTaka} from '../../data/dashboardIllustrativeExample';
+import {DashboardEmptyState} from './DashboardSharedComposition';
 
 /**
  * Phase A/B dashboard presentation for verified application users.
@@ -23,7 +24,6 @@ export const AuthenticatedDashboardPosition: React.FC<{
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   const panel='min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5';
   const action='inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 py-2 text-left text-sm font-medium text-taxpay-primary hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary';
-  const unavailable=tr('Not available','পাওয়া যায়নি');
   const sample=exampleMode?getIllustrativeDashboardYear(year):null;
   const money=(value:number|undefined)=>value===undefined?'—':formatIllustrativeTaka(value,language);
   const coverage=sample?Math.min(100,Math.round(100*sample.applied/sample.liability)):0;
@@ -101,11 +101,9 @@ export const AuthenticatedDashboardPosition: React.FC<{
             <div className="flex items-center justify-between gap-3"><dt>{tr('Already covered','ইতোমধ্যে সমন্বিত কর')}</dt><dd className="font-semibold tabular-nums">{money(sample.applied)}</dd></div>
             <div className="flex items-center justify-between gap-3"><dt>{tr('Still remaining','এখনও বাকি কর')}</dt><dd className="font-semibold tabular-nums">{money(sample.remaining)}</dd></div>
           </dl>
-        </div> : <div role="status" className="mt-4 flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-taxpay-border bg-slate-50 px-4 py-5 text-center">
-          <CircleHelp size={22} className="text-taxpay-muted" aria-hidden="true"/>
-          <p className="mt-2 text-sm font-medium text-taxpay-text">{tr('Coverage details are not available yet','কর সমন্বয়ের তথ্য এখনও পাওয়া যায়নি')}</p>
-          <p className="mt-1 max-w-sm text-sm text-taxpay-muted">{tr('A verified assessment and confirmed posted tax credits are needed to show how much is covered.','কতটুকু কর সমন্বিত হয়েছে তা দেখাতে যাচাইকৃত কর নির্ধারণ ও নিশ্চিতভাবে নথিভুক্ত কর ক্রেডিট প্রয়োজন।')}</p>
-        </div>}
+        </div> : <DashboardEmptyState icon="help" className="mt-4 min-h-36"
+          title={tr('Coverage details are not available yet','কর সমন্বয়ের তথ্য এখনও পাওয়া যায়নি')}
+          detail={tr('A verified assessment and confirmed posted tax credits are needed to show how much is covered.','কতটুকু কর সমন্বিত হয়েছে তা দেখাতে যাচাইকৃত কর নির্ধারণ ও নিশ্চিতভাবে নথিভুক্ত কর ক্রেডিট প্রয়োজন।')}/>}
         {sample&&<div className="mb-3 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar"
           aria-label={tr('Illustrative liability covered','উদাহরণে করদায়ের সমন্বয়')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={coverage}>
           <div className="h-full bg-taxpay-primary" style={{width:coverage+'%'}}/>
@@ -177,11 +175,9 @@ export const AuthenticatedDashboardPosition: React.FC<{
             <tfoot><tr><th scope="row" className="text-left font-semibold">{tr('Total already covered','মোট ইতোমধ্যে সমন্বিত কর')}</th><td className="text-right font-semibold tabular-nums">{money(sample.applied)}</td></tr></tfoot>
           </TaxPayUnifiedTable>
           <p className="mt-3 text-sm text-taxpay-muted">{tr('Example only. No credit was applied to this account.','শুধু উদাহরণ। এই অ্যাকাউন্টে কোনো ক্রেডিট যোগ করা হয়নি।')}</p>
-        </> : <div role="status" className="mt-4 flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-taxpay-border bg-slate-50 px-4 py-5 text-center">
-          <CircleHelp size={22} className="text-taxpay-muted" aria-hidden="true"/>
-          <p className="mt-2 text-sm font-medium text-taxpay-text">{tr('Tax credit details are not available yet','কর ক্রেডিটের তথ্য এখনও পাওয়া যায়নি')}</p>
-          <p className="mt-1 max-w-sm text-sm text-taxpay-muted">{tr('A payment request or receipt alone does not confirm a posted tax credit. Only verified credits linked to this account appear here.','শুধু পেমেন্ট অনুরোধ বা রসিদ নথিভুক্ত কর ক্রেডিট নিশ্চিত করে না। এই অ্যাকাউন্টে যুক্ত যাচাইকৃত ক্রেডিটই এখানে দেখানো হয়।')}</p>
-        </div>}
+        </> : <DashboardEmptyState icon="help" className="mt-4 min-h-36"
+          title={tr('Tax credit details are not available yet','কর ক্রেডিটের তথ্য এখনও পাওয়া যায়নি')}
+          detail={tr('A payment request or receipt alone does not confirm a posted tax credit. Only verified credits linked to this account appear here.','শুধু পেমেন্ট অনুরোধ বা রসিদ নথিভুক্ত কর ক্রেডিট নিশ্চিত করে না। এই অ্যাকাউন্টে যুক্ত যাচাইকৃত ক্রেডিটই এখানে দেখানো হয়।')}/>}
       </section>
       <section className={panel} aria-label={tr('Tax summary for this year','এই করবর্ষের সারসংক্ষেপ')}>
         <h2 className="text-base font-semibold text-taxpay-text">{tr('Tax summary for this year','এই করবর্ষের সারসংক্ষেপ')}</h2>

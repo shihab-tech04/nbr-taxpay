@@ -1,0 +1,26 @@
+
+Running 20 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:20:1 › mobile transaction details use a contained sheet with a visible close control (6.8s)
+  ✓   2 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:54:1 › mobile account-only overview remains contained without fictional source controls (4.5s)
+  ✓   3 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:69:1 › mobile SQL event ledger preserves readable entries without inventing balances (7.1s)
+  ✓   4 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:94:1 › authorization input and compact delete confirmation remain within mobile viewport (6.4s)
+  ✓   5 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:141:1 › mobile Travel Tax keeps the total and Continue in separate contained regions (6.2s)
+  -   6 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:172:1 › desktop Travel Tax keeps long journey descriptions readable in the calculation panel
+  ✓   7 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:191:1 › mobile bento retains separate travel tax and opens its approved payment modal (4.9s)
+  ✓   8 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:207:1 › mobile public Help entry clears the footer identity area (2.3s)
+  ✓   9 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:225:1 › signed-in Transactions provides payment reference search without a separate Track payment tab (8.2s)
+  ✓  10 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:245:1 › guest Track payment still uses the established public lookup modal (3.0s)
+  -  11 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:20:1 › mobile transaction details use a contained sheet with a visible close control
+  -  12 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:54:1 › mobile account-only overview remains contained without fictional source controls
+  -  13 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:69:1 › mobile SQL event ledger preserves readable entries without inventing balances
+  -  14 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:94:1 › authorization input and compact delete confirmation remain within mobile viewport
+  -  15 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:141:1 › mobile Travel Tax keeps the total and Continue in separate contained regions
+  ✓  16 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:172:1 › desktop Travel Tax keeps long journey descriptions readable in the calculation panel (6.4s)
+  -  17 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:191:1 › mobile bento retains separate travel tax and opens its approved payment modal
+  -  18 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:207:1 › mobile public Help entry clears the footer identity area
+  ✓  19 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:225:1 › signed-in Transactions provides payment reference search without a separate Track payment tab (9.6s)
+  ✓  20 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:245:1 › guest Track payment still uses the established public lookup modal (3.0s)
+
+  8 skipped
+  12 passed (1.2m)

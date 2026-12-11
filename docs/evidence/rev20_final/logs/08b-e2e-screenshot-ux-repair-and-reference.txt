@@ -1,0 +1,54 @@
+
+Running 48 tests using 1 worker
+
+  ✓   1 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:20:1 › mobile transaction details use a contained sheet with a visible close control (7.8s)
+  ✓   2 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:54:1 › mobile account-only overview remains contained without fictional source controls (4.8s)
+  ✓   3 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:69:1 › mobile SQL event ledger preserves readable entries without inventing balances (7.1s)
+  ✓   4 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:94:1 › authorization input and compact delete confirmation remain within mobile viewport (7.0s)
+  ✓   5 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:141:1 › mobile Travel Tax keeps the total and Continue in separate contained regions (7.9s)
+  -   6 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:172:1 › desktop Travel Tax keeps long journey descriptions readable in the calculation panel
+  ✓   7 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:191:1 › mobile bento retains separate travel tax and opens its approved payment modal (5.4s)
+  ✓   8 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:207:1 › mobile public Help entry clears the footer identity area (2.6s)
+  ✓   9 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:225:1 › signed-in Transactions provides payment reference search without a separate Track payment tab (9.3s)
+  ✓  10 [mobile-375] › tests/e2e/screenshot-ux-repair.spec.ts:245:1 › guest Track payment still uses the established public lookup modal (3.1s)
+  ✓  11 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.8s)
+  -  12 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state
+  -  13 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1000px and locks 224px rail + 1752px shell above 1000px without duplicating Pay
+  -  14 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:119:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  ✓  15 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:165:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation (11.1s)
+  ✓  16 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:218:1 › private drafts receive reference inputs while backend remains disabled on Pages (3.1s)
+  ✓  17 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:233:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.2s)
+  -  18 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:246:1 › taxpayer ledger table and mobile labels follow the EN/BN selector
+  ✓  19 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:260:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (6.3s)
+  ✓  20 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:276:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (3.9s)
+  ✓  21 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:293:1 › Public homepage omits retired steps and FAQ but retains record search (2.0s)
+  ✓  22 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:300:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (2.1s)
+  ✓  23 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:308:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (1.9s)
+  ✓  24 [mobile-375] › tests/e2e/taxpayer-reference-design.spec.ts:315:1 › Taxpayer navigation offers keyboard skip to main content (2.7s)
+  -  25 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:20:1 › mobile transaction details use a contained sheet with a visible close control
+  -  26 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:54:1 › mobile account-only overview remains contained without fictional source controls
+  -  27 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:69:1 › mobile SQL event ledger preserves readable entries without inventing balances
+  -  28 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:94:1 › authorization input and compact delete confirmation remain within mobile viewport
+  -  29 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:141:1 › mobile Travel Tax keeps the total and Continue in separate contained regions
+  ✓  30 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:172:1 › desktop Travel Tax keeps long journey descriptions readable in the calculation panel (6.4s)
+  -  31 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:191:1 › mobile bento retains separate travel tax and opens its approved payment modal
+  -  32 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:207:1 › mobile public Help entry clears the footer identity area
+  ✓  33 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:225:1 › signed-in Transactions provides payment reference search without a separate Track payment tab (8.7s)
+  ✓  34 [desktop-1280] › tests/e2e/screenshot-ux-repair.spec.ts:245:1 › guest Track payment still uses the established public lookup modal (3.1s)
+  ✓  35 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:24:1 › Public and Taxpayer retain Government Blue tokens; legacy Office URL returns to Public (4.6s)
+  ✓  36 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:51:1 › reference desktop rail preserves contextual demo routes and selected state (4.6s)
+  ✓  37 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:83:1 › approved desktop rail adapts between 901px and 1000px and locks 224px rail + 1752px shell above 1000px without duplicating Pay (5.9s)
+  -  38 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:119:1 › mobile reference is full-width, bilingual and avoids scroll/keyboard overlap
+  -  39 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:165:1 › taxpayer mobile header and Services menu keep desktop surface and readable navigation
+  ✓  40 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:218:1 › private drafts receive reference inputs while backend remains disabled on Pages (3.0s)
+  ✓  41 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:233:1 › taxpayer home and ledger follow the shared Public theme without legacy emerald styling (3.1s)
+  ✓  42 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:246:1 › taxpayer ledger table and mobile labels follow the EN/BN selector (4.7s)
+  ✓  43 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:260:1 › Guest retains its original font; signed-in taxpayer uses Sobaike Public Noto and legible controls (6.6s)
+  ✓  44 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:276:1 › Guest numbers retain IBM Plex Mono, signed-in workspace uses Noto Sans (3.7s)
+  ✓  45 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:293:1 › Public homepage omits retired steps and FAQ but retains record search (2.0s)
+  ✓  46 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:300:1 › Public keyboard Tab order and skip link remain operable with hidden FAQ (1.8s)
+  ✓  47 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:308:1 › Hidden homepage FAQ does not remove the separately accessible User Guide route (2.2s)
+  ✓  48 [desktop-1280] › tests/e2e/taxpayer-reference-design.spec.ts:315:1 › Taxpayer navigation offers keyboard skip to main content (2.9s)
+
+  14 skipped
+  34 passed (2.8m)

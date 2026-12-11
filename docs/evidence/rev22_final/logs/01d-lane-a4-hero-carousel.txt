@@ -1,0 +1,45 @@
+
+Running 39 tests using 1 worker
+
+  ✓   1 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:12:1 › five published images and palettes retain approved fixed copy and the three tax destinations (3.2s)
+  ✓   2 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:46:1 › initial banner request does not download hidden images before the visible image finishes (2.5s)
+  ✓   3 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:82:1 › published service palettes follow existing choice tokens without changing global brand (2.4s)
+  ✓   4 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:105:1 › full service panels dissolve in one stationary frame, without sideways movement (3.4s)
+  ✓   5 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:153:1 › reduced-motion users change complete banners instantly, with the payment CTA intact (2.3s)
+  ✓   6 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:170:1 › CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at desktop and phone widths (3.9s)
+  -   7 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:185:1 › desktop keeps full-width service artwork, equal intro buttons, and a consistent viewport-adaptive hero
+  ✓   8 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:217:1 › mobile slides wrap bilingual text and service buttons without horizontal overflow (15.4s)
+  ✓   9 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:251:1 › both fixed buttons keep the same two payment entry routes on every slide (4.8s)
+  ✓  10 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:277:1 › touch swipes and keyboard arrows update the entire active service presentation (2.9s)
+  -  11 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:302:1 › autoplay advances after eight seconds; reduced motion pauses autoplay
+  ✓  12 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:313:1 › public record search and 14px minimum primary label remain unchanged (2.1s)
+  ✓  13 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:322:1 › compact mobile banners keep artwork near actions without cropping or horizontal overflow (6.3s)
+  ✓  14 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:12:1 › five published images and palettes retain approved fixed copy and the three tax destinations (3.1s)
+  ✓  15 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:46:1 › initial banner request does not download hidden images before the visible image finishes (2.2s)
+  ✓  16 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:82:1 › published service palettes follow existing choice tokens without changing global brand (2.5s)
+  ✓  17 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:105:1 › full service panels dissolve in one stationary frame, without sideways movement (3.8s)
+  ✓  18 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:153:1 › reduced-motion users change complete banners instantly, with the payment CTA intact (2.3s)
+  ✓  19 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:170:1 › CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at desktop and phone widths (4.2s)
+  -  20 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:185:1 › desktop keeps full-width service artwork, equal intro buttons, and a consistent viewport-adaptive hero
+  ✓  21 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:217:1 › mobile slides wrap bilingual text and service buttons without horizontal overflow (15.7s)
+  ✓  22 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:251:1 › both fixed buttons keep the same two payment entry routes on every slide (4.8s)
+  ✓  23 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:277:1 › touch swipes and keyboard arrows update the entire active service presentation (2.5s)
+  -  24 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:302:1 › autoplay advances after eight seconds; reduced motion pauses autoplay
+  ✓  25 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:313:1 › public record search and 14px minimum primary label remain unchanged (2.2s)
+  ✓  26 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:322:1 › compact mobile banners keep artwork near actions without cropping or horizontal overflow (6.7s)
+  ✓  27 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:12:1 › five published images and palettes retain approved fixed copy and the three tax destinations (3.2s)
+  ✓  28 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:46:1 › initial banner request does not download hidden images before the visible image finishes (2.5s)
+  ✓  29 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:82:1 › published service palettes follow existing choice tokens without changing global brand (2.7s)
+  ✓  30 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:105:1 › full service panels dissolve in one stationary frame, without sideways movement (3.5s)
+  ✓  31 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:153:1 › reduced-motion users change complete banners instantly, with the payment CTA intact (2.2s)
+  ✓  32 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:170:1 › CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at desktop and phone widths (4.0s)
+  ✓  33 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:185:1 › desktop keeps full-width service artwork, equal intro buttons, and a consistent viewport-adaptive hero (2.3s)
+  -  34 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:217:1 › mobile slides wrap bilingual text and service buttons without horizontal overflow
+  ✓  35 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:251:1 › both fixed buttons keep the same two payment entry routes on every slide (4.7s)
+  ✓  36 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:277:1 › touch swipes and keyboard arrows update the entire active service presentation (2.4s)
+  ✓  37 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:302:1 › autoplay advances after eight seconds; reduced motion pauses autoplay (18.4s)
+  ✓  38 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:313:1 › public record search and 14px minimum primary label remain unchanged (3.1s)
+  ✓  39 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:322:1 › compact mobile banners keep artwork near actions without cropping or horizontal overflow (6.6s)
+
+  5 skipped
+  34 passed (2.7m)

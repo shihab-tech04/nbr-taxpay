@@ -1,0 +1,791 @@
+{
+  "capturedAt": "2026-12-10T17:51:27.680Z",
+  "viewports": [
+    {
+      "name": "320x740",
+      "lang": "en",
+      "viewportW": 320,
+      "viewportH": 740,
+      "overflowX": 0,
+      "docHeight": 2359,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 320,
+        "height": 56
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 320,
+        "height": 2206
+      },
+      "footerRect": {
+        "height": 102,
+        "width": 288
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 277,
+        "width": 288
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "360x800",
+      "lang": "en",
+      "viewportW": 360,
+      "viewportH": 800,
+      "overflowX": 0,
+      "docHeight": 2138,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 360,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 360,
+        "height": 1981
+      },
+      "footerRect": {
+        "height": 102,
+        "width": 328
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 252,
+        "width": 328
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "375x812",
+      "lang": "en",
+      "viewportW": 375,
+      "viewportH": 812,
+      "overflowX": 0,
+      "docHeight": 2120,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 375,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 375,
+        "height": 1963
+      },
+      "footerRect": {
+        "height": 102,
+        "width": 343
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 252,
+        "width": 343
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "375x812-bn",
+      "lang": "bn",
+      "viewportW": 375,
+      "viewportH": 812,
+      "overflowX": 0,
+      "docHeight": 2093,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 375,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 375,
+        "height": 1936
+      },
+      "footerRect": {
+        "height": 81,
+        "width": 343
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 253,
+        "width": 343
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700"
+      ]
+    },
+    {
+      "name": "375x600-short",
+      "lang": "en",
+      "viewportW": 375,
+      "viewportH": 600,
+      "overflowX": 0,
+      "docHeight": 2120,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 375,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 375,
+        "height": 1963
+      },
+      "footerRect": {
+        "height": 102,
+        "width": 343
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 252,
+        "width": 343
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "390x844",
+      "lang": "en",
+      "viewportW": 390,
+      "viewportH": 844,
+      "overflowX": 0,
+      "docHeight": 2121,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 390,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 390,
+        "height": 1964
+      },
+      "footerRect": {
+        "height": 102,
+        "width": 358
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 252,
+        "width": 358
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "430x932",
+      "lang": "en",
+      "viewportW": 430,
+      "viewportH": 932,
+      "overflowX": 0,
+      "docHeight": 2059,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 430,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 430,
+        "height": 1902
+      },
+      "footerRect": {
+        "height": 81,
+        "width": 398
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 233,
+        "width": 398
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "431x932",
+      "lang": "en",
+      "viewportW": 431,
+      "viewportH": 932,
+      "overflowX": 0,
+      "docHeight": 2059,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 431,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 431,
+        "height": 1902
+      },
+      "footerRect": {
+        "height": 81,
+        "width": 399
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 233,
+        "width": 399
+      },
+      "stepTileHeights": [
+        104,
+        104,
+        104
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "768x1024",
+      "lang": "en",
+      "viewportW": 768,
+      "viewportH": 1024,
+      "overflowX": 0,
+      "docHeight": 1513,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 768,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 768,
+        "height": 1356
+      },
+      "footerRect": {
+        "height": 81,
+        "width": 720
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 207,
+        "width": 720
+      },
+      "stepTileHeights": [
+        69,
+        69,
+        69
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "900x900",
+      "lang": "en",
+      "viewportW": 900,
+      "viewportH": 900,
+      "overflowX": 0,
+      "docHeight": 1474,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 900,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 900,
+        "height": 1317
+      },
+      "footerRect": {
+        "height": 81,
+        "width": 852
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 207,
+        "width": 852
+      },
+      "stepTileHeights": [
+        69,
+        69,
+        69
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "959x900",
+      "lang": "en",
+      "viewportW": 959,
+      "viewportH": 900,
+      "overflowX": 0,
+      "docHeight": 1474,
+      "headerInnerRect": {
+        "left": 20,
+        "width": 920,
+        "height": 60
+      },
+      "mainContainerRect": {
+        "left": 20,
+        "width": 920,
+        "height": 1317
+      },
+      "footerRect": {
+        "height": 81,
+        "width": 872
+      },
+      "footerNavRowCount": 0,
+      "footerSingleRow": null,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 207,
+        "width": 872
+      },
+      "stepTileHeights": [
+        69,
+        69,
+        69
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "960x900",
+      "lang": "en",
+      "viewportW": 960,
+      "viewportH": 900,
+      "overflowX": 0,
+      "docHeight": 1174,
+      "headerInnerRect": {
+        "left": 0,
+        "width": 960,
+        "height": 64
+      },
+      "mainContainerRect": {
+        "left": 0,
+        "width": 960,
+        "height": 955
+      },
+      "footerRect": {
+        "height": 155,
+        "width": 960
+      },
+      "footerNavRowCount": 1,
+      "footerSingleRow": false,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 388,
+        "width": 373
+      },
+      "stepTileHeights": [
+        120,
+        120,
+        120
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "1280x800",
+      "lang": "en",
+      "viewportW": 1280,
+      "viewportH": 800,
+      "overflowX": 0,
+      "docHeight": 1039,
+      "headerInnerRect": {
+        "left": 20,
+        "width": 1240,
+        "height": 64
+      },
+      "mainContainerRect": {
+        "left": 20,
+        "width": 1240,
+        "height": 896
+      },
+      "footerRect": {
+        "height": 78,
+        "width": 1280
+      },
+      "footerNavRowCount": 1,
+      "footerSingleRow": true,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 350,
+        "width": 483
+      },
+      "stepTileHeights": [
+        120,
+        120,
+        120
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "1280x800-bn",
+      "lang": "bn",
+      "viewportW": 1280,
+      "viewportH": 800,
+      "overflowX": 0,
+      "docHeight": 946,
+      "headerInnerRect": {
+        "left": 20,
+        "width": 1240,
+        "height": 64
+      },
+      "mainContainerRect": {
+        "left": 20,
+        "width": 1240,
+        "height": 816
+      },
+      "footerRect": {
+        "height": 65,
+        "width": 1280
+      },
+      "footerNavRowCount": 1,
+      "footerSingleRow": true,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 293,
+        "width": 483
+      },
+      "stepTileHeights": [
+        101,
+        101,
+        101
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700"
+      ]
+    },
+    {
+      "name": "1280x680-short",
+      "lang": "en",
+      "viewportW": 1280,
+      "viewportH": 680,
+      "overflowX": 0,
+      "docHeight": 1039,
+      "headerInnerRect": {
+        "left": 20,
+        "width": 1240,
+        "height": 64
+      },
+      "mainContainerRect": {
+        "left": 20,
+        "width": 1240,
+        "height": 896
+      },
+      "footerRect": {
+        "height": 78,
+        "width": 1280
+      },
+      "footerNavRowCount": 1,
+      "footerSingleRow": true,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 350,
+        "width": 483
+      },
+      "stepTileHeights": [
+        120,
+        120,
+        120
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "1440x900",
+      "lang": "en",
+      "viewportW": 1440,
+      "viewportH": 900,
+      "overflowX": 0,
+      "docHeight": 1039,
+      "headerInnerRect": {
+        "left": 100,
+        "width": 1240,
+        "height": 64
+      },
+      "mainContainerRect": {
+        "left": 100,
+        "width": 1240,
+        "height": 896
+      },
+      "footerRect": {
+        "height": 78,
+        "width": 1440
+      },
+      "footerNavRowCount": 1,
+      "footerSingleRow": true,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 350,
+        "width": 483
+      },
+      "stepTileHeights": [
+        120,
+        120,
+        120
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    },
+    {
+      "name": "1920x1080",
+      "lang": "en",
+      "viewportW": 1920,
+      "viewportH": 1080,
+      "overflowX": 0,
+      "docHeight": 1080,
+      "headerInnerRect": {
+        "left": 340,
+        "width": 1240,
+        "height": 64
+      },
+      "mainContainerRect": {
+        "left": 340,
+        "width": 1240,
+        "height": 938
+      },
+      "footerRect": {
+        "height": 78,
+        "width": 1920
+      },
+      "footerNavRowCount": 1,
+      "footerSingleRow": true,
+      "minFooterFontSize": 14,
+      "allPaymentsRect": {
+        "height": 350,
+        "width": 483
+      },
+      "stepTileHeights": [
+        120,
+        120,
+        120
+      ],
+      "loadedFontsUnique": [
+        "Noto Sans Bengali:400",
+        "Noto Sans Bengali:500",
+        "Noto Sans Bengali:600",
+        "Noto Sans Bengali:700",
+        "Poppins:400",
+        "Poppins:500",
+        "Poppins:600",
+        "Poppins:700"
+      ]
+    }
+  ],
+  "signedInHome2": {
+    "overflowX": 0,
+    "headerButtons": [
+      "বাংলা",
+      "Dashboard"
+    ]
+  },
+  "dashboards": {
+    "user1": {
+      "url": "http://127.0.0.1:3000/?action=taxpayer_login",
+      "overflowX": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0
+    },
+    "user2": {
+      "url": "http://127.0.0.1:3000/?action=taxpayer_login",
+      "overflowX": 0,
+      "sharedMetrics": 0,
+      "sharedFollowups": 0,
+      "sharedJourney": 0,
+      "sharedEmpty": 0
+    }
+  },
+  "identityCards": {
+    "mainPayment": {}
+  },
+  "realAuthDashboard": {
+    "375": {
+      "overflowX": 0,
+      "sharedMetrics": 1,
+      "sharedJourney": 1,
+      "sharedFollowups": 1,
+      "sharedEmpty": 2,
+      "hasAuthPosition": true
+    },
+    "1280": {
+      "overflowX": 0,
+      "sharedMetrics": 1,
+      "sharedJourney": 1,
+      "sharedFollowups": 1,
+      "sharedEmpty": 2,
+      "hasAuthPosition": true
+    }
+  }
+}

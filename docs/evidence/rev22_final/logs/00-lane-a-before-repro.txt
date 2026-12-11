@@ -1,0 +1,130 @@
+
+Running 147 tests using 1 worker
+
+  ✓    1 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:7:1 › approved Sohojkor branding stays consistent across public and taxpayer shells (6.5s)
+  ✓    2 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:40:1 › last published Sohojkor logo remains approved across desktop and mobile (2.8s)
+  ✘    3 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:53:1 › flat wordmark footer stays readable without horizontal overflow (30.6s)
+  ✓    4 [mobile-320] › tests/e2e/amar-kor-brand.spec.ts:71:1 › public footer is a single compact row on desktop (4.1s)
+  ✓    5 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:12:1 › five published images and palettes retain approved fixed copy and the three tax destinations (3.3s)
+  ✓    6 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:46:1 › initial banner request does not download hidden images before the visible image finishes (2.5s)
+  ✓    7 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:82:1 › published service palettes follow existing choice tokens without changing global brand (2.6s)
+  ✓    8 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:105:1 › full service panels dissolve in one stationary frame, without sideways movement (4.1s)
+  ✓    9 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:153:1 › reduced-motion users change complete banners instantly, with the payment CTA intact (2.2s)
+  ✓   10 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:170:1 › CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at desktop and phone widths (4.1s)
+  -   11 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:185:1 › desktop keeps full-width service artwork, equal intro buttons, and a consistent viewport-adaptive hero
+  ✓   12 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:217:1 › mobile slides wrap bilingual text and service buttons without horizontal overflow (16.3s)
+  ✓   13 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:251:1 › both fixed buttons keep the same two payment entry routes on every slide (4.9s)
+  ✓   14 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:277:1 › touch swipes and keyboard arrows update the entire active service presentation (2.4s)
+  -   15 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:302:1 › autoplay advances after eight seconds; reduced motion pauses autoplay
+  ✓   16 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:313:1 › public record search and 14px minimum primary label remain unchanged (2.3s)
+  ✓   17 [mobile-320] › tests/e2e/public-hero-carousel.spec.ts:322:1 › compact mobile banners keep artwork near actions without cropping or horizontal overflow (6.1s)
+  ✓   18 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:5:1 › All Tax Payments benefit opens the approved parallel chooser (4.1s)
+  ✓   19 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:30:1 › preserved original tax flow still has its payer/service chooser and four-stage wizard (4.2s)
+  ✓   20 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:44:1 › wide desktop uses the available canvas without crushing the footer or lookup (2.2s)
+  ✓   21 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:88:1 › reported tall desktop: homepage footer follows content with no blank spacer or touching links (8.3s)
+  ✓   22 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:135:1 › homepage viewport integrity survives 1024px breakpoint and zoom-equivalent tall screens (9.7s)
+  ✓   23 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:172:1 › professionally balanced Home padding and vertical rhythm at normal and zoom-equivalent widths (14.0s)
+  ✓   24 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:215:1 › record search and benefits share a restrained, left-aligned desktop heading hierarchy (4.3s)
+  ✓   25 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:253:1 › payment-record lookup keeps the new readable heading and consistent card geometry (2.1s)
+  ✘   26 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:294:1 › desktop search keeps consistent inset across height breakpoints (2.3s)
+  ✘   27 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:318:1 › reference screenshot: tall desktop payment search matches approved padding and vertical composition (2.3s)
+  ✓   28 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:364:1 › approved desktop proposal renders the seven Home 2 bento feature cards without overflow (7.4s)
+  ✓   29 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:402:1 › desktop widths preserve the approved Home 2 bento layout in EN and BN (5.4s)
+  ✓   30 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:420:1 › wide desktop keeps all seven Home 2 bento cards without horizontal overflow (3.0s)
+  ✓   31 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:433:1 › existing hero Pay Tax and Travel Tax actions still open separate journeys (5.8s)
+  ✓   32 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:451:1 › benefit cards adapt to mobile and keep Bengali mobile bottom navigation intact (2.1s)
+  ✓   33 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1440×900 (en) (2.0s)
+  ✓   34 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1366×768 (en) (2.4s)
+  ✓   35 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1366×768 (bn) (2.1s)
+  ✓   36 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1024×768 (en) (1.8s)
+  -   37 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:494:1 › Home 2 All Tax Payments card opens the payment dialog in English and Bengali
+  -   38 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:516:1 › homepage reference entry does not claim a missing SQL record before session verification
+  -   39 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:539:1 › homepage lookup opens receipt verification modal in EN/BN at 320px, 375px and 1280px
+  -   40 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:554:1 › public reference no-match distinguishes browser session lookup from official records in EN/BN
+  ✓   41 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:578:1 › 1920px desktop Home fills the viewport with balanced sections and footer (7.1s)
+  -   42 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:617:1 › parallel taxpayer entry preserves real tax heads and allocations through approved payment wizard
+  -   43 [mobile-320] › tests/e2e/public-home-quick-access.spec.ts:741:1 › parallel taxpayer session draft restores after close and refresh without creating beneficiaries
+  -   44 [mobile-320] › tests/e2e/taxpay-real-typography-contract.spec.ts:25:1 › public homepage uses balanced lighter type roles without crowding footer in EN/BN
+  -   45 [mobile-320] › tests/e2e/taxpay-real-typography-contract.spec.ts:54:1 › real payment chooser, stage titles and form controls are readable at narrow widths
+  -   46 [mobile-320] › tests/e2e/taxpay-real-typography-contract.spec.ts:79:1 › real authenticated history keeps 16px tabular headers and cells
+  -   47 [mobile-320] › tests/e2e/taxpay-real-typography-contract.spec.ts:100:1 › public semantic font weights stay hierarchical across EN/BN phones, tablets and desktops
+  -   48 [mobile-320] › tests/e2e/taxpay-real-typography-contract.spec.ts:125:1 › real taxpayer history preserves label/record weight contrast
+  -   49 [mobile-320] › tests/e2e/taxpay-real-typography-contract.spec.ts:144:1 › signed-in headings and navigation retain semantic hierarchy on every viewport in EN and BN
+  ✓   50 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:7:1 › approved Sohojkor branding stays consistent across public and taxpayer shells (6.1s)
+  ✓   51 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:40:1 › last published Sohojkor logo remains approved across desktop and mobile (3.6s)
+  ✘   52 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:53:1 › flat wordmark footer stays readable without horizontal overflow (30.7s)
+  ✓   53 [mobile-375] › tests/e2e/amar-kor-brand.spec.ts:71:1 › public footer is a single compact row on desktop (3.6s)
+  ✓   54 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:12:1 › five published images and palettes retain approved fixed copy and the three tax destinations (3.3s)
+  ✓   55 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:46:1 › initial banner request does not download hidden images before the visible image finishes (2.5s)
+  ✓   56 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:82:1 › published service palettes follow existing choice tokens without changing global brand (2.6s)
+  ✓   57 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:105:1 › full service panels dissolve in one stationary frame, without sideways movement (3.8s)
+  ✓   58 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:153:1 › reduced-motion users change complete banners instantly, with the payment CTA intact (2.5s)
+  ✓   59 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:170:1 › CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at desktop and phone widths (4.4s)
+  -   60 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:185:1 › desktop keeps full-width service artwork, equal intro buttons, and a consistent viewport-adaptive hero
+  ✓   61 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:217:1 › mobile slides wrap bilingual text and service buttons without horizontal overflow (16.1s)
+  ✓   62 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:251:1 › both fixed buttons keep the same two payment entry routes on every slide (4.8s)
+  ✓   63 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:277:1 › touch swipes and keyboard arrows update the entire active service presentation (2.6s)
+  -   64 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:302:1 › autoplay advances after eight seconds; reduced motion pauses autoplay
+  ✓   65 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:313:1 › public record search and 14px minimum primary label remain unchanged (2.4s)
+  ✓   66 [mobile-375] › tests/e2e/public-hero-carousel.spec.ts:322:1 › compact mobile banners keep artwork near actions without cropping or horizontal overflow (6.5s)
+  ✓   67 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:5:1 › All Tax Payments benefit opens the approved parallel chooser (4.5s)
+  ✓   68 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:30:1 › preserved original tax flow still has its payer/service chooser and four-stage wizard (4.3s)
+  ✓   69 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:44:1 › wide desktop uses the available canvas without crushing the footer or lookup (2.0s)
+  ✓   70 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:88:1 › reported tall desktop: homepage footer follows content with no blank spacer or touching links (7.7s)
+  ✓   71 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:135:1 › homepage viewport integrity survives 1024px breakpoint and zoom-equivalent tall screens (9.5s)
+  ✓   72 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:172:1 › professionally balanced Home padding and vertical rhythm at normal and zoom-equivalent widths (13.5s)
+  ✓   73 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:215:1 › record search and benefits share a restrained, left-aligned desktop heading hierarchy (4.6s)
+  ✓   74 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:253:1 › payment-record lookup keeps the new readable heading and consistent card geometry (2.1s)
+  ✘   75 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:294:1 › desktop search keeps consistent inset across height breakpoints (2.2s)
+  ✘   76 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:318:1 › reference screenshot: tall desktop payment search matches approved padding and vertical composition (2.4s)
+  ✓   77 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:364:1 › approved desktop proposal renders the seven Home 2 bento feature cards without overflow (7.7s)
+  ✓   78 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:402:1 › desktop widths preserve the approved Home 2 bento layout in EN and BN (5.3s)
+  ✓   79 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:420:1 › wide desktop keeps all seven Home 2 bento cards without horizontal overflow (3.0s)
+  ✓   80 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:433:1 › existing hero Pay Tax and Travel Tax actions still open separate journeys (6.1s)
+  ✓   81 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:451:1 › benefit cards adapt to mobile and keep Bengali mobile bottom navigation intact (2.5s)
+  ✓   82 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1440×900 (en) (2.2s)
+  ✓   83 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1366×768 (en) (2.0s)
+  ✓   84 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1366×768 (bn) (2.0s)
+  ✓   85 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:475:3 › public desktop landing fits cleanly at 1024×768 (en) (1.9s)
+  -   86 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:494:1 › Home 2 All Tax Payments card opens the payment dialog in English and Bengali
+  -   87 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:516:1 › homepage reference entry does not claim a missing SQL record before session verification
+  -   88 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:539:1 › homepage lookup opens receipt verification modal in EN/BN at 320px, 375px and 1280px
+  -   89 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:554:1 › public reference no-match distinguishes browser session lookup from official records in EN/BN
+  ✓   90 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:578:1 › 1920px desktop Home fills the viewport with balanced sections and footer (7.0s)
+  -   91 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:617:1 › parallel taxpayer entry preserves real tax heads and allocations through approved payment wizard
+  -   92 [mobile-375] › tests/e2e/public-home-quick-access.spec.ts:741:1 › parallel taxpayer session draft restores after close and refresh without creating beneficiaries
+  ✘   93 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:25:1 › public homepage uses balanced lighter type roles without crowding footer in EN/BN (2.7s)
+  ✓   94 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:54:1 › real payment chooser, stage titles and form controls are readable at narrow widths (27.1s)
+  -   95 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:79:1 › real authenticated history keeps 16px tabular headers and cells
+  ✓   96 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:100:1 › public semantic font weights stay hierarchical across EN/BN phones, tablets and desktops (22.9s)
+  -   97 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:125:1 › real taxpayer history preserves label/record weight contrast
+  -   98 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:144:1 › signed-in headings and navigation retain semantic hierarchy on every viewport in EN and BN
+  ✓   99 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:7:1 › approved Sohojkor branding stays consistent across public and taxpayer shells (7.0s)
+  ✓  100 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:40:1 › last published Sohojkor logo remains approved across desktop and mobile (3.2s)
+  ✘  101 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:53:1 › flat wordmark footer stays readable without horizontal overflow (30.6s)
+  ✓  102 [desktop-1280] › tests/e2e/amar-kor-brand.spec.ts:71:1 › public footer is a single compact row on desktop (3.7s)
+  ✓  103 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:12:1 › five published images and palettes retain approved fixed copy and the three tax destinations (3.1s)
+  ✓  104 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:46:1 › initial banner request does not download hidden images before the visible image finishes (3.0s)
+  ✘  105 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:82:1 › published service palettes follow existing choice tokens without changing global brand (5.1s)
+  ✓  106 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:105:1 › full service panels dissolve in one stationary frame, without sideways movement (3.8s)
+  ✓  107 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:153:1 › reduced-motion users change complete banners instantly, with the payment CTA intact (2.3s)
+  ✓  108 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:170:1 › CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at desktop and phone widths (4.3s)
+  ✘  109 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:185:1 › desktop keeps full-width service artwork, equal intro buttons, and a consistent viewport-adaptive hero (3.1s)
+  -  110 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:217:1 › mobile slides wrap bilingual text and service buttons without horizontal overflow
+  ✘  111 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:251:1 › both fixed buttons keep the same two payment entry routes on every slide (7.7s)
+  ✓  112 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:277:1 › touch swipes and keyboard arrows update the entire active service presentation (2.5s)
+  ✓  113 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:302:1 › autoplay advances after eight seconds; reduced motion pauses autoplay (18.2s)
+  ✘  114 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:313:1 › public record search and 14px minimum primary label remain unchanged (363ms)
+  ✘  115 [desktop-1280] › tests/e2e/public-hero-carousel.spec.ts:322:1 › compact mobile banners keep artwork near actions without cropping or horizontal overflow (401ms)
+  ✘  116 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:5:1 › All Tax Payments benefit opens the approved parallel chooser (370ms)
+  ✘  117 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:30:1 › preserved original tax flow still has its payer/service chooser and four-stage wizard (393ms)
+  ✘  118 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:44:1 › wide desktop uses the available canvas without crushing the footer or lookup (561ms)
+  ✘  119 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:88:1 › reported tall desktop: homepage footer follows content with no blank spacer or touching links (556ms)
+  ✓  120 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:135:1 › homepage viewport integrity survives 1024px breakpoint and zoom-equivalent tall screens (15.7s)
+  ✓  121 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:172:1 › professionally balanced Home padding and vertical rhythm at normal and zoom-equivalent widths (15.2s)
+  ✘  122 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:215:1 › record search and benefits share a restrained, left-aligned desktop heading hierarchy (4.6s)
+  ✘  123 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:253:1 › payment-record lookup keeps the new readable heading and consistent card geometry (433ms)
+  ✘  124 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:294:1 › desktop search keeps consistent inset across height breakpoints (4.4s)
+  ✘  125 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:318:1 › reference screenshot: tall desktop payment search matches approved padding and vertical composition (2.0s)
+  ✘  126 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:364:1 › approved desktop proposal renders the seven Home 2 bento feature cards without overflow (370ms)
+  ✘  127 [desktop-1280] › tests/e2e/public-home-quick-access.spec.ts:402:1 › desktop widths preserve the approved Home 2 bento layout in EN and BN (388ms)

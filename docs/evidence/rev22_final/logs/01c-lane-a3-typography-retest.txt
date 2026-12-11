@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [mobile-375] › tests/e2e/taxpay-real-typography-contract.spec.ts:25:1 › public homepage uses balanced lighter type roles without crowding footer in EN/BN (33.4s)
+
+  1 passed (36.0s)

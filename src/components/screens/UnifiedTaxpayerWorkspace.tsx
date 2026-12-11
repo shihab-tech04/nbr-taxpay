@@ -3,6 +3,7 @@ import { maskDisplayName } from '../../utils/nameMask';
 import React, { useState } from 'react';
 import { Search, Trash2 } from 'lucide-react';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
+import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { demoIncomeTaxTypeForTin, taxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
@@ -122,21 +123,27 @@ export function UnifiedTaxpayerWorkspace({
           const personType=account?account.classification(person.tin):demoIncomeTaxTypeForTin(person.tin);
           const personTypeLabel=taxpayerCardClassificationLabel(personType,language);
           const visibleName = person.tin === account?.own?.tin ? person.name : maskDisplayName(person.name);
-          return <div key={person.id} className="unified-taxpayer-workspace__person">
-            <div className="unified-taxpayer-workspace__person-main">
-              <span className="unified-taxpayer-workspace__avatar" aria-hidden="true">{index+1}</span>
-              <div className="unified-taxpayer-workspace__person-copy"><strong>{visibleName}{personTypeLabel && <span> · {personTypeLabel}</span>}</strong><small>{mask(person.tin)}</small></div>
-              <button className="unified-taxpayer-workspace__remove" aria-label={tx('Remove ', 'সরান ') + visibleName}
-                title={tx('Remove taxpayer', 'করদাতা সরান')} type="button"
-                onClick={()=>count ? setPendingRemoval(person.id):onRemove(person.id)}><Trash2 size={17}/></button>
-            </div>
-            {!personType&&<p role="status" className="unified-taxpayer-workspace__error">{tx('Taxpayer type unverified. Remove this taxpayer to continue.', 'করদাতার ধরন যাচাই করা যায়নি। এগোতে এই করদাতাকে সরান।')}</p>}
-            {confirming && <div className="unified-taxpayer-workspace__confirm" role="alert">
-              <span>{tx('This also removes the taxpayer’s assigned payment heads. Continue?', 'এই করদাতার নির্বাচিত খাতও বাদ যাবে। এগোবেন?')}</span>
-              <button type="button" onClick={()=>{onRemove(person.id);setPendingRemoval(null);}}>{tx('Remove', 'সরান')}</button>
-              <button type="button" onClick={()=>setPendingRemoval(null)}>{tx('Cancel', 'বাতিল')}</button>
-            </div>}
-          </div>;
+          return <TaxpayerIdentityCard
+            key={person.id}
+            className="unified-taxpayer-workspace__person"
+            contentClassName="unified-taxpayer-workspace__person-main"
+            avatar={<span className="unified-taxpayer-workspace__avatar" aria-hidden="true">{index+1}</span>}
+            identityClassName="unified-taxpayer-workspace__person-copy"
+            name={<>{visibleName}{personTypeLabel && <span> · {personTypeLabel}</span>}</>}
+            identifier={mask(person.tin)}
+            identifierTag="small"
+            actions={<button className="unified-taxpayer-workspace__remove" aria-label={tx('Remove ', 'সরান ') + visibleName}
+              title={tx('Remove taxpayer', 'করদাতা সরান')} type="button"
+              onClick={()=>count ? setPendingRemoval(person.id):onRemove(person.id)}><Trash2 size={17}/></button>}
+            footer={(!personType || confirming) ? <>
+              {!personType&&<p role="status" className="unified-taxpayer-workspace__error">{tx('Taxpayer type unverified. Remove this taxpayer to continue.', 'করদাতার ধরন যাচাই করা যায়নি। এগোতে এই করদাতাকে সরান।')}</p>}
+              {confirming && <div className="unified-taxpayer-workspace__confirm" role="alert">
+                <span>{tx('This also removes the taxpayer’s assigned payment heads. Continue?', 'এই করদাতার নির্বাচিত খাতও বাদ যাবে। এগোবেন?')}</span>
+                <button type="button" onClick={()=>{onRemove(person.id);setPendingRemoval(null);}}>{tx('Remove', 'সরান')}</button>
+                <button type="button" onClick={()=>setPendingRemoval(null)}>{tx('Cancel', 'বাতিল')}</button>
+              </div>}
+            </> : undefined}
+          />;
         })}
     </SelectedIdentityRail>
   </div>;

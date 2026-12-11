@@ -3,7 +3,7 @@ import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from 
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, Download, UserPlus } from 'lucide-react';
+import { Download, UserPlus } from 'lucide-react';
 import { getAccountStoryPayments, beneficiaryPaymentEntries, type BeneficiaryPaymentEntry } from '../../services/story1AccountPaymentHistory';
 import { formatCurrency } from '../../services/numberFormat';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
