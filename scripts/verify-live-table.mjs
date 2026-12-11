@@ -141,12 +141,24 @@ try{
       await detail.getByRole('button',{name:tr('Close transaction details','লেনদেনের বিস্তারিত বন্ধ করুন'),exact:true}).click();
       console.log('PASS: deployed User1 Activity Details opens the shared certificate frame directly; no legacy receipt switch or banner');
     }
-    const next=panel.getByRole('navigation',{name:tr('Page navigation','পৃষ্ঠা নেভিগেশন'),exact:true}).getByRole('button',{name:tr('Next','পরের'),exact:true});
-    if(await next.isVisible().catch(()=>false)&&await next.isEnabled()){
-      await next.click();
-      await expect(rows.first().getByTestId('transaction-reference')).not.toHaveText(firstRef);
-      await panel.getByRole('navigation',{name:tr('Page navigation','পৃষ্ঠা নেভিগেশন'),exact:true}).getByRole('button',{name:tr('Previous','আগের'),exact:true}).click();
-      await expect(rows.first().getByTestId('transaction-reference')).toHaveText(firstRef);
+    // User1 supplies longer Bengali pagination labels than the shared defaults.
+    // If the register renders pagination, assert its actual controls rather than
+    // letting a missing translated button silently skip the navigation exercise.
+    const pagination=panel.locator('nav.taxpay-table-pagination');
+    if(await pagination.count()){
+      await expect(pagination).toHaveCount(1);
+      await expect(pagination).toBeVisible();
+      await expect(pagination).toHaveAttribute('aria-label',tr('Page navigation','পৃষ্ঠা নেভিগেশন'));
+      const next=pagination.getByRole('button',{name:tr('Next','পরের পৃষ্ঠা'),exact:true});
+      const previous=pagination.getByRole('button',{name:tr('Previous','আগের পৃষ্ঠা'),exact:true});
+      await expect(next).toBeVisible();
+      await expect(previous).toBeVisible();
+      if(await next.isEnabled()){
+        await next.click();
+        await expect(rows.first().getByTestId('transaction-reference')).not.toHaveText(firstRef);
+        await previous.click();
+        await expect(rows.first().getByTestId('transaction-reference')).toHaveText(firstRef);
+      }
     }
     await panel.getByRole('searchbox',{name:tr('Search transaction reference','লেনদেন রেফারেন্স খুঁজুন'),exact:true}).fill('DEMO-');
     await expect(rows).toHaveCount(0);
