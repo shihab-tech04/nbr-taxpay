@@ -6,26 +6,22 @@ import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import {deriveGiftTaxJourney} from '../../services/giftTaxJourney';
 import {deriveGiftTaxPayerPresentation, giftTaxPayerLabels, syncGiftTaxPayerDraft} from '../../services/giftTaxPayerPresentation';
 import {demoTaxpayerCardClassificationLabel} from '../../services/demoIncomeTaxType';
-import {isPaymentRemarksValid,paymentRemarksLabel} from '../../services/challanRemarks';
+import {isPaymentRemarksValid} from '../../services/challanRemarks';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
 import {demoTaxpayerFixtureForTin} from '../../data/demoTaxpayerCatalogue';
-import {ArrowRight, ReceiptText, Search, Trash2} from 'lucide-react';
+import {ArrowRight, Search, Trash2} from 'lucide-react';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {WalkInDiscardConfirmation} from '../ui/WalkInDiscardConfirmation';
-import {PaymentChannelScreen, PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal} from '../ui/UnifiedPaymentStages';
 import {PaymentRemarksField} from '../ui/PaymentRemarksField';
-import {TaxPayUnifiedTable} from '../ui/TaxPayDataTable';
 import {GiftTaxPaymentResult} from './GiftTaxPaymentResult';
 import {GiftTaxRoleExemptionControls,giftTaxDeclaredRoleLabel,type GiftTaxDeclaredRole} from './GiftTaxRoleExemptionControls';
 import {simulateGiftTaxPayment, type GiftTaxPaymentInput, type GiftTaxPaymentOutcome} from '../../services/giftTaxPaymentGateway';
 import {persistGiftTaxSimulation,persistGiftTaxSimulationFailure,readPendingGiftTax,readGuestGiftTax,giftGuestPersistenceEnabled,
   giftTaxDisconnectedDemoEnabled,prepareGiftTaxBankSlip,dismissGiftTaxPending} from '../../services/giftTaxSimulationPersistence';
-import {PaymentMethodSelector,type PaymentChannel,type PaymentMethodGroup,type PaymentMethod} from '../ui/PaymentMethodSelector';
-import {Pencil} from 'lucide-react';
-import {SearchableSelect} from '../ui/SearchableSelect';
+import {type PaymentChannel,type PaymentMethodGroup,type PaymentMethod} from '../ui/PaymentMethodSelector';
 import {beneficiaryChoiceParts} from '../../services/beneficiaryClassificationChoice';
 import {BENEFICIARY_RELATIONS,beneficiaryTagLabel,beneficiaryFinalTagLabel,validBeneficiaryClassification} from '../../services/beneficiaryTags';
 import {TaxpayerTinLookup, TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';
@@ -33,9 +29,7 @@ import {TaxpayerIdentityCard} from '../ui/TaxpayerIdentityCard';
 import {lookupSampleTaxpayer} from '../../services/sampleTaxpayerLookup';
 import {maskTinForDisplay} from '../../services/tinDisplay';
 import {isOptionalReceiptEmailValid} from '../../services/receiptEmail';
-import {amountInTakaWords} from '../../services/amountInWords';
 import {giftTaxBreakdown, parseGiftValue} from '../../services/giftTaxEstimate';
-import {GiftTaxSlabBreakdown} from './GiftTaxSlabBreakdown';
 import {giftRelationshipEligibility, giftRelationshipConfirmationKey, sampleRelationshipExemptionApplies} from '../../services/giftTaxRelationshipEligibility';
 import {deriveCandidateDeclaration, initialDoneeEditDeclaration, resolveDoneeCommitDeclaration, resolveDonorSaveEffects} from '../../services/giftTaxStep1State';
 import {giftTaxAssessmentYear,validGiftDate} from '../../services/giftTaxDate';
@@ -44,24 +38,20 @@ import '../../styles/taxpay-unified-v3.css';
 // Load the service-owned grid/control styles on every entry path.
 import '../../styles/other-tax-modal.css';
 import '../../styles/gift-tax-revised-journey.css';
-
-type Party = 'donor' | 'donee';
-type Person = {tin: string; name: string};
-type PartyMap = Record<Party, Person | null>;
-const emptyParties = (): PartyMap => ({donor: null, donee: null});
-// Presentation only: keep the complete selected identity for edits and the final preview.
-const selectedNameMask = (name: string): string => name.replace(/\S+/gu, word => {
-  const characters = Array.from(new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(word), part => part.segment);
-  return characters.length > 1 && /^\p{L}/u.test(characters[0])
-    ? characters[0] + '*'.repeat(characters.length - 1) : '*'.repeat(characters.length);
-});
-const localToday = () => {
-  const parts = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dhaka',year: 'numeric',month: '2-digit',day: '2-digit'}).formatToParts(new Date());
-  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')}`;
-};
-const inputClass = 'gift-tax-field-control';
-const secondaryClass = 'gift-tax-action gift-tax-action--secondary';
+import {
+  emptyParties,
+  GIFT_SECONDARY_CLASS as secondaryClass,
+  localToday,
+  selectedNameMask,
+  type Party,
+  type PartyMap,
+  type Person,
+} from './gift-tax/helpers';
+import {GiftTaxDoneeClassification} from './gift-tax/GiftTaxDoneeClassification';
+import {GiftTaxStep2Form, GiftTaxStep2SummaryRail} from './gift-tax/GiftTaxStep2Details';
+import {GiftTaxCheckoutStep} from './gift-tax/GiftTaxCheckoutStep';
+import {GiftTaxPayerStage} from './gift-tax/GiftTaxPayerStage';
+import {GiftTaxReviewStep} from './gift-tax/GiftTaxReviewStep';
 
 /**
  * Gift Tax V1 — approved two-screen data entry and final review.
@@ -634,10 +624,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       setStep(4);
     }
   };
-  const line = (label: string, value: React.ReactNode) => <div className="flex items-start justify-between gap-3 border-b border-slate-200 py-2.5 last:border-0">
-    <dt className="text-sm text-slate-600">{label}</dt>
-    <dd className="min-w-0 break-words text-right text-sm font-semibold text-slate-900">{value}</dd>
-  </div>;
+
   const undoBanner = lastRemoved ? (
     <div className="gift-tax-undo-banner" data-testid="gift-tax-undo-banner">
       <button type="button" className="gift-tax-undo" onClick={undoRemoval} data-testid="gift-tax-undo">
@@ -731,60 +718,34 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               classification={demoTaxpayerCardClassificationLabel(match.tin, language)}
               testId={'gift-' + party + '-result'}
               {...(party === 'donor' ? {onAdd: () => addParty(party), canAdd: true, addLabel: editing.donor ? t('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : t('Add donor', 'দাতা যোগ করুন')} : {})} />
-            {party === 'donee' && <div className="gift-tax-donee-completion" data-testid="gift-donee-classification">
-              <label htmlFor="gift-donee-relationship" className="gift-tax-field-label">
-                {t('Donee’s relationship to the donor', 'দাতার সঙ্গে গ্রহীতার সম্পর্ক')} *
-              </label>
-              <SearchableSelect id="gift-donee-relationship" required viewportPortal
-                ariaLabel={t('Donee tag / relationship', 'গ্রহীতার ট্যাগ / সম্পর্ক')}
-                value={doneeChoice} onChange={value => {
+            {party === 'donee' && (
+              <GiftTaxDoneeClassification
+                language={language}
+                editingDonee={editing.donee}
+                doneeChoice={doneeChoice}
+                doneeOther={doneeOther}
+                doneeClassValid={doneeClassValid}
+                doneeOptions={doneeOptions}
+                declaredRole={declaredRole}
+                candidateClaimRequested={candidateClaimRequested}
+                candidateDeclaration={candidateDeclaration}
+                onChoiceChange={(value) => {
                   if (value !== doneeChoice) setCandidateClaimRequested(false);
                   setDoneeChoice(value);
                   setDoneeOther('');
-                  setLookupError(current => ({...current,donee:''}));
+                  setLookupError((current) => ({ ...current, donee: '' }));
                 }}
-                options={doneeOptions} placeholder={t('Select a tag or relationship', 'ট্যাগ বা সম্পর্ক নির্বাচন করুন')}
-                searchPlaceholder={t('Search relationships', 'সম্পর্ক খুঁজুন')}
-                className="gift-tax-relationship-trigger" />
-              {doneeChoice === 'others' && <div>
-                <label htmlFor="gift-donee-other" className="gift-tax-field-label">{t('Specify relationship', 'সম্পর্ক লিখুন')} *</label>
-                <input id="gift-donee-other" className={inputClass} maxLength={80} value={doneeOther}
-                  required aria-invalid={doneeOther.trim().length === 0}
-                  onChange={event => {
-                    setDoneeOther(event.target.value);
-                    setCandidateClaimRequested(false);
-                    setLookupError(current => ({...current,donee:''}));
-                  }} />
-              </div>}
-              {doneeClassValid && <GiftTaxRoleExemptionControls
-                mode="exemption"
-                language={language}
-                role={declaredRole}
+                onOtherChange={(value) => {
+                  setDoneeOther(value);
+                  setCandidateClaimRequested(false);
+                  setLookupError((current) => ({ ...current, donee: '' }));
+                }}
                 onRoleChange={changeDeclaredRole}
-                claimRequested={candidateClaimRequested}
-                onClaimChange={requested => setCandidateClaimRequested(requested)}
-                eligibility={candidateDeclaration.eligibility}
-                confirmed={candidateDeclaration.candidateConfirmed}
-                canConfirm={candidateDeclaration.canConfirm}
-                onConfirm={() => setCandidateClaimRequested(current => !current)}
-              />}
-              <div className="gift-tax-donee-completion__footer">
-                <p className="gift-tax-donee-completion__helper" role="status" data-testid="gift-donee-next-step">
-                  {doneeClassValid
-                    ? (editing.donee
-                        ? t('Relationship selected. Save changes to continue.', 'সম্পর্ক নির্বাচন হয়েছে। এগোতে পরিবর্তন সংরক্ষণ করুন।')
-                        : t('Relationship selected. Add this person to your payment.', 'সম্পর্ক নির্বাচন হয়েছে। এই ব্যক্তিকে পেমেন্টে যোগ করুন।'))
-                    : doneeChoice === 'others'
-                      ? t('Enter the relationship above to continue.', 'এগোতে উপরে সম্পর্ক লিখুন।')
-                      : t('Select a relationship above to enable Add donee.', 'গ্রহীতা যোগ করতে উপরে সম্পর্ক নির্বাচন করুন।')}
-                </p>
-                <button type="button" className="gift-tax-action gift-tax-action--primary gift-tax-add-donee" disabled={!doneeClassValid}
-                  onClick={() => addParty('donee')}>
-                  {editing.donee ? t('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : t('Add donee', 'গ্রহীতা যোগ করুন')}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </div>
-            </div>}
+                onClaimChange={(requested) => setCandidateClaimRequested(requested)}
+                onToggleConfirm={() => setCandidateClaimRequested((current) => !current)}
+                onCommitDonee={() => addParty('donee')}
+              />
+            )}
             <p className="gift-tax-lookup-notice">
               {t('Sample lookup only — not an NBR verified identity.', 'শুধু নমুনা অনুসন্ধান — NBR যাচাইকৃত পরিচয় নয়।')}
             </p>
@@ -868,332 +829,142 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
       null
     )}
     {step === 2 && workspace('gift-tax-details-form',
-      <>
-        <div className="gift-tax-details-intro"><h2 className="unified-taxpayer-workspace__heading">{t('Gift & tax information', 'দান ও করের তথ্য')}</h2>
-          <p className="unified-taxpayer-workspace__subheading">{t('Enter and review the details of the gift.', 'দানের বিবরণ লিখুন ও যাচাই করুন।')}</p></div>
-        <div className="gift-tax-details-grid">
-          <div><label htmlFor="gift-tax-date" className="gift-tax-field-label">{t('Date of gift', 'দানের তারিখ')} *</label>
-            <input id="gift-tax-date" className={inputClass} type="date" max={localToday()}
-              value={dateOfGift} required aria-invalid={invalidGiftField === 'date'}
-              aria-describedby={invalidGiftField === 'date' ? 'gift-tax-date-error' : undefined}
-              onChange={event => {setDateOfGift(event.target.value);setFormError('');setInvalidGiftField(null);}} />
-            {invalidGiftField === 'date' && <p id="gift-tax-date-error" role="alert"
-              className="unified-taxpayer-workspace__error">{formError}</p>}</div>
-          <div><label htmlFor="gift-tax-amount" className="gift-tax-field-label">{t('Gift amount (৳)', 'দানের পরিমাণ (৳)')} *</label>
-            <input id="gift-tax-amount" className={inputClass} inputMode="decimal" autoComplete="off" placeholder="2500000"
-              value={giftAmount} required aria-invalid={invalidGiftField === 'amount'}
-              aria-describedby={invalidGiftField === 'amount' ? 'gift-tax-amount-error' : undefined}
-              onChange={event => {setGiftAmount(event.target.value);setFormError('');setInvalidGiftField(null);}} />
-            {invalidGiftField === 'amount' && <p id="gift-tax-amount-error" role="alert"
-              className="unified-taxpayer-workspace__error">{formError}</p>}</div>
-        </div>
-        {formError && !invalidGiftField && <p role="alert" className="unified-taxpayer-workspace__error">{formError}</p>}
-        <p className="gift-tax-lookup-notice">{t('Where applicable, the estimate assumes the annual ৳20,000 allowance is available. Prior gifts and official exemption eligibility are not verified.', 'প্রযোজ্য ক্ষেত্রে বার্ষিক ২০,০০০ টাকার অব্যাহতি অব্যবহৃত ধরে হিসাব করা হয়। আগের দান ও সরকারি অব্যাহতির যোগ্যতা যাচাই করা হয়নি।')}</p>
-      </>,
-      <aside className="unified-taxpayer-workspace__rail gift-tax-aside payment-form-summary"
-        data-testid="gift-tax-payment-summary">
-        <h3 className="unified-taxpayer-workspace__rail-title"><ReceiptText size={17} aria-hidden="true"/>{t('Payment summary', 'পেমেন্ট সারসংক্ষেপ')}</h3>
-        <p className="payment-form-summary__eyebrow">{t('Estimated gift tax', 'আনুমানিক দানকর')}</p>
-        <p className="payment-form-summary__total" data-testid="gift-tax-estimate"
-          aria-live="polite" aria-atomic="true">{estimatedTax === null ? '—' : '৳ ' + number(estimatedTax)}</p>
-        <p className="payment-form-summary__amount-words">{amountInTakaWords(estimatedTax, language) ?? '—'}</p>
-        <dl className="gift-tax-summary-lines payment-form-summary__rows">
-          {line(t('Assessment year','করবর্ষ'),<output data-testid="gift-details-assessment-year" aria-live="polite">{assessmentYear??'—'}</output>)}
-          {line(t('Total gift amount','মোট দানের পরিমাণ'),<span data-testid="gift-summary-gift">{breakdown===null?'—':'৳ '+number(breakdown.giftMinor/100)}</span>)}
-          {line(relationshipExempt?t('Claimed exempted amount (sample)','দাবিকৃত অব্যাহতিপ্রাপ্ত পরিমাণ (নমুনা)'):t('Standard exempted amount (estimate)','সাধারণ অব্যাহতিপ্রাপ্ত পরিমাণ (আনুমানিক)'),<span data-testid="gift-summary-exempt">{breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100)}</span>)}
-          {line(t('Taxable amount','করযোগ্য পরিমাণ'),<span data-testid="gift-summary-taxable">{breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100)}</span>)}
-          {line(t('Applicable Gift Tax percentage','প্রযোজ্য দানকরের হার'),previewRateLabel)}
-          {line(t('Relationship exemption', 'সম্পর্কভিত্তিক অব্যাহতি'), <span data-testid="gift-exemption-summary">{eligibilityLabel}</span>)}
-          {line(t('Exemption claim','অব্যাহতির দাবি'),<span role="status" data-testid="gift-claim-summary">{claimStatusLabel}</span>)}
-        </dl>
-        <GiftTaxSlabBreakdown breakdown={breakdown} language={language} formatAmount={number}/>
-      </aside>
+      <GiftTaxStep2Form
+        language={language}
+        dateOfGift={dateOfGift}
+        giftAmount={giftAmount}
+        invalidGiftField={invalidGiftField}
+        formError={formError}
+        onDateChange={(value) => { setDateOfGift(value); setFormError(''); setInvalidGiftField(null); }}
+        onAmountChange={(value) => { setGiftAmount(value); setFormError(''); setInvalidGiftField(null); }}
+      />,
+      <GiftTaxStep2SummaryRail
+        language={language}
+        estimatedTax={estimatedTax}
+        assessmentYear={assessmentYear}
+        breakdown={breakdown}
+        relationshipExempt={relationshipExempt}
+        previewRateLabel={previewRateLabel}
+        eligibilityLabel={eligibilityLabel}
+        claimStatusLabel={claimStatusLabel}
+        formatNumber={number}
+      />,
     )}
 
-    {step === 3 && checkoutOpen && <div className="payment-flow-embedded--unified gift-tax-approved-flow gift-tax-checkout"
-      data-testid="gift-tax-checkout">
-      <PaymentChannelScreen language={language} testId="gift-approved-channel">
-        <PaymentMethodSelector language={language} channel={paymentChannel} methodGroup={paymentMethodGroup}
-          method={paymentMethod}
-          onChannelChange={(channel,method)=>{setPaymentChannel(channel);setPaymentMethod(method);setPaymentMethodGroup(null);setPaymentAcknowledged(false);}}
-          onGroupChange={group=>{setPaymentMethodGroup(group);setPaymentMethod(null);setPaymentAcknowledged(false);}}
-          onMethodChange={method=>{setPaymentMethod(method);setPaymentAcknowledged(false);}}
-          simulateDecline={simulateDecline} onSimulateDeclineChange={setSimulateDecline}/>
-        {paymentChannel && paymentMethod && <label className="payment-review__ack">
-          <input type="checkbox" checked={paymentAcknowledged}
-            onChange={event=>setPaymentAcknowledged(event.target.checked)} />
-          <span>{t('I have checked the donor, donee, gift details and estimated tax. This is a sample, not an official payment.',
-            'দাতা, গ্রহীতা, দানের তথ্য ও আনুমানিক কর যাচাই করেছি। এটি নমুনা, সরকারি পেমেন্ট নয়।')}</span>
-        </label>}
-        <p className="gift-tax-lookup-notice mx-4 mb-4" role="note">
-          {t('Sample payment — no funds, official challan or donor tax credit will be created.',
-            'নমুনা পেমেন্ট — অর্থ, সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হবে না।')}
-        </p>
-        {formError && <p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
-      </PaymentChannelScreen>
-    </div>}
-    {step===5&&journey?.showPaymentRemarks&&<div className="payment-flow-embedded--unified gift-tax-approved-flow gift-tax-preview" data-testid="gift-tax-payer-stage">
-      <section className="payment-review payment-review--unified-v5"><div className="payment-review__main">
-          {roleControls('role')}
-          {donorRoleIdentityMismatch&&<div className="gift-tax-lookup-notice rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950 space-y-2.5" role="alert" data-testid="gift-tax-donor-role-mismatch">
-            <p>{t('The selected donor does not match your linked profile. Choose Facilitator to continue for this donor, or return to Step 1 and change the donor.','নির্বাচিত দাতা আপনার সংযুক্ত প্রোফাইলের সঙ্গে মেলে না। এই দাতার হয়ে এগোতে সহায়তাকারী নির্বাচন করুন, অথবা ধাপ ১-এ ফিরে দাতা পরিবর্তন করুন।')}</p>
-            <button type="button" className={secondaryClass} onClick={()=>{setFormError('');setStep(1);}}>{t('Change donor in Step 1','ধাপ ১-এ দাতা পরিবর্তন করুন')}</button>
-          </div>}
-          {facilitatorUnavailableBlocked&&<div className="gift-tax-lookup-notice rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950 space-y-2.5" role="alert" data-testid="gift-facilitator-binding-notice">
-            <p>{t('Authoritative linked account details are unavailable for this logged-in account, so manual facilitator entry is disabled. Update your linked account registration profile, select yourself as donor in Step 1, or log out for a walk-in payment.',
-              'এই লগইন অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য পাওয়া যায়নি, তাই নিজ হাতে অন্য সহায়তাকারীর তথ্য বসানো যাবে না। সংযুক্ত প্রোফাইলের নিবন্ধন তথ্য হালনাগাদ করুন, ধাপ ১-এ নিজের টিআইএন দাতা হিসেবে নির্বাচন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য লগআউট করুন।')}</p>
-            <button type="button" className={secondaryClass} onClick={()=>{setFormError('');setStep(1);}}>{t('Change donor in Step 1','ধাপ ১-এ দাতা পরিবর্তন করুন')}</button>
-          </div>}
-          <PaymentPayerDetails language={language} facilitator={facilitating} title={contactHeading}
-            headingId="gift-approved-payer-title" hideHint
-            accountDetails={facilitatorAccountDetails ?? undefined}>
-            {facilitatorUnavailableBlocked ? (
-              <p className="gift-tax-lookup-notice" data-testid="gift-facilitator-unavailable-guard">
-                {t('Logged-in facilitator payments use only verified linked account identity and cannot substitute another person manually.',
-                  'লগইন অবস্থায় সহায়তাকারী হিসেবে কেবল সংযুক্ত অ্যাকাউন্টের যাচাইকৃত পরিচিতি ব্যবহৃত হয়; হাতে অন্য ব্যক্তির তথ্য বসানো অনুমোদিত নয়।')}
-              </p>
-            ) : (
-              <>
-                <div className="payment-identity__receipt-row">
-                  <div>
-                    <label htmlFor="gift-review-payer-name">{contactNameLabel} *</label>
-                    <input id="gift-review-payer-name" className="gift-tax-field-control"
-                      autoComplete="name" required placeholder={t('Your full name','আপনার পূর্ণ নাম')}
-                      value={payerName} readOnly={readOnlyPayerName} aria-readonly={readOnlyPayerName||undefined} aria-invalid={payerError==='name'}
-                      onChange={e=>{if(!readOnlyPayerName){setPayerName(e.target.value);setPayerError(null)}}}/>
-                    {payerError==='name'&&<p role="alert">{readOnlyPayerName?t('Your linked account name is unavailable. Update your account profile.','সংযুক্ত অ্যাকাউন্টের নাম পাওয়া যায়নি। অ্যাকাউন্ট প্রোফাইল হালনাগাদ করুন।'):t('Enter a name of at least two characters.','অন্তত দুই অক্ষরের নাম লিখুন।')}</p>}
-                  </div>
-                  <div>
-                    <label htmlFor="gift-review-phone">{contactPhoneLabel} *</label>
-                    <input id="gift-review-phone" className="gift-tax-field-control"
-                      type="tel" inputMode="numeric" autoComplete="tel-national"
-                      placeholder="01XXXXXXXXX" maxLength={11} required
-                      value={receiptPhone} readOnly={readOnlyPayerPhone} aria-readonly={readOnlyPayerPhone||undefined} aria-invalid={payerError==='phone'}
-                      onChange={e=>{if(!readOnlyPayerPhone){setReceiptPhone(e.target.value.replace(/\D/g,'').slice(0,11));setPayerError(null)}}}/>
-                    {payerError==='phone'&&<p role="alert">{t('Enter a valid Bangladeshi mobile number.','সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।')}</p>}
-                  </div>
-                  <div>
-                    <label htmlFor="gift-review-email">{contactEmailLabel}</label>
-                    <input id="gift-review-email" type="email" className="gift-tax-field-control"
-                      autoComplete="email" maxLength={254} placeholder="name@example.com"
-                      value={receiptEmail} readOnly={readOnlyPayerEmail} aria-readonly={readOnlyPayerEmail||undefined} aria-invalid={payerError==='email'}
-                      onChange={e=>{if(!readOnlyPayerEmail){setReceiptEmail(e.target.value);setPayerError(null)}}}/>
-                    {payerError==='email'&&<p role="alert">{t('Enter a valid email or leave blank.','সঠিক ইমেইল দিন অথবা খালি রাখুন।')}</p>}
-                  </div>
-                </div>
-                <div className="gift-tax-payer-tin" data-testid="gift-tax-payer-tin">
-                  <TaxpayerTinLookup language={language} directDigitEdit
-                    tinId="gift-review-payer-tin" nameId="gift-review-payer-lookup-name"
-                    tin={payerTin} name={payerLookup?.name??''}
-                    onTinChange={value=>{if(!readOnlyPayerTin){setPayerTin(value);setPayerLookup(null);setPayerLookupSearchedTin('');setPayerError(null)}}}
-                    onSearch={()=>{const found=lookupSampleTaxpayer(payerTin);
-                      const foundName=found?(bn?found.nameBn:found.nameEn):'';
-                      setPayerLookupSearchedTin(payerTin);
-                      setPayerLookup(found?{tin:payerTin,name:foundName}:null);
-                      if(found&&!readOnlyPayerName&&!payerName.trim()){setPayerName(foundName);setPayerError(null);}
-                    }}
-                    onClear={()=>{if(!readOnlyPayerTin){setPayerTin('');setPayerLookup(null);setPayerLookupSearchedTin('');setPayerError(null)}}}
-                    omitNameField maxTinLength={13} requiredTin={false} readonlyTin={readOnlyPayerTin}
-                    canSearch={!readOnlyPayerTin&&/^\d{12,13}$/.test(payerTin)}
-                    tinLabel={contactTinLabel+' '+t('(optional)','(ঐচ্ছিক)')}
-                    searchLabel={payerLabels.searchLabel}
-                    tinPlaceholder={t('12- or 13-digit TIN','১২ বা ১৩ সংখ্যার টিআইএন')}
-                    invalidTin={payerError==='tin'}/>
-                  {payerError==='tin'&&<p role="alert">{t('Use 12 or 13 digits, or leave blank.',
-                    '১২ বা ১৩ সংখ্যা লিখুন, অথবা খালি রাখুন।')}</p>}
-                  {!readOnlyPayerTin&&payerLookup&&payerLookup.tin===payerTin&&<>
-                    <TaxpayerTinSearchResultCard
-                      identityRole={facilitating?'facilitator':'taxpayer'}
-                      language={language}
-                      tin={payerLookup.tin}
-                      name={payerLookup.name}
-                      classification={demoTaxpayerCardClassificationLabel(payerLookup.tin,language)}
-                      testId="gift-facilitator-tin-result"
-                    />
-                    <p className="gift-tax-lookup-notice">
-                      {t('Sample lookup only — not an NBR verified identity. Your entered name stays editable.',
-                        'শুধু নমুনা অনুসন্ধান — NBR যাচাইকৃত পরিচয় নয়। আপনার লেখা নাম সম্পাদনাযোগ্য থাকবে।')}
-                    </p>
-                  </>}
-                  {!readOnlyPayerTin&&!payerLookup&&payerLookupSearchedTin&&payerLookupSearchedTin===payerTin&&(
-                    <p role="status" className="gift-tax-lookup-notice" data-testid="gift-facilitator-tin-not-found">
-                      {t('No sample taxpayer record matches this TIN. You can still continue with manual facilitator details.',
-                        'এই টিআইএনের জন্য কোনো নমুনা করদাতার তথ্য পাওয়া যায়নি। তবুও হাতে লেখা সহায়তাকারীর তথ্য দিয়ে এগোতে পারবেন।')}
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
-          </PaymentPayerDetails>
+    {step === 3 && checkoutOpen && (
+      <GiftTaxCheckoutStep
+        language={language}
+        paymentChannel={paymentChannel}
+        paymentMethodGroup={paymentMethodGroup}
+        paymentMethod={paymentMethod}
+        paymentAcknowledged={paymentAcknowledged}
+        simulateDecline={simulateDecline}
+        formError={formError}
+        onChannelChange={(channel, method) => { setPaymentChannel(channel); setPaymentMethod(method); setPaymentMethodGroup(null); setPaymentAcknowledged(false); }}
+        onGroupChange={(group) => { setPaymentMethodGroup(group); setPaymentMethod(null); setPaymentAcknowledged(false); }}
+        onMethodChange={(method) => { setPaymentMethod(method); setPaymentAcknowledged(false); }}
+        onAcknowledgeChange={setPaymentAcknowledged}
+        onSimulateDeclineChange={setSimulateDecline}
+      />
+    )}
+    {step === 5 && journey?.showPaymentRemarks && (
+      <GiftTaxPayerStage
+        language={language}
+        roleControls={roleControls('role')}
+        donorRoleIdentityMismatch={donorRoleIdentityMismatch}
+        facilitatorUnavailableBlocked={facilitatorUnavailableBlocked}
+        facilitating={facilitating}
+        contactHeading={contactHeading}
+        contactNameLabel={contactNameLabel}
+        contactPhoneLabel={contactPhoneLabel}
+        contactEmailLabel={contactEmailLabel}
+        contactTinLabel={contactTinLabel}
+        payerLabels={payerLabels}
+        facilitatorAccountDetails={facilitatorAccountDetails}
+        payerName={payerName}
+        receiptPhone={receiptPhone}
+        receiptEmail={receiptEmail}
+        payerTin={payerTin}
+        payerLookup={payerLookup}
+        payerLookupSearchedTin={payerLookupSearchedTin}
+        payerError={payerError}
+        readOnlyPayerName={readOnlyPayerName}
+        readOnlyPayerPhone={readOnlyPayerPhone}
+        readOnlyPayerEmail={readOnlyPayerEmail}
+        readOnlyPayerTin={readOnlyPayerTin}
+        formError={formError}
+        remarksField={
           <PaymentRemarksField
             id="gift-tax-final-remarks"
             validationId="gift-remarks-limit"
             language={language}
             value={remarks}
-            onChange={nextValue=>{setRemarks(nextValue);setFormError('');}}
-            placeholder={t('e.g. Gift document or payment reference','যেমন দানের দলিল বা পেমেন্ট রেফারেন্স')}
+            onChange={(nextValue) => { setRemarks(nextValue); setFormError(''); }}
+            placeholder={t('e.g. Gift document or payment reference', 'যেমন দানের দলিল বা পেমেন্ট রেফারেন্স')}
             textareaClassName="gift-tax-field-control"
             rows={4}
             variant="unified"
           />
-
-      {formError&&<p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
-      </div></section>
-    </div>}
-    {step === 3 && !checkoutOpen && <div className="payment-flow-embedded--unified gift-tax-approved-flow gift-tax-preview"
-      data-testid="gift-tax-review">
-      <section className="payment-review payment-review--unified-v5"
-        aria-labelledby="gift-tax-review-heading">
-        <div className="payment-review__main">
-          <PaymentReviewDetails language={language} headingId="gift-tax-review-heading"
-            testId="unified-v3-gift-payment-details" actions={
-              <div className="unified-v3-review__actions">
-                <button type="button" onClick={()=>setStep(1)}>
-                  <Pencil size={14} aria-hidden="true"/>{t('Donor / Donee','দাতা / গ্রহীতা')}
-                </button>
-                <button type="button" aria-label={t('Edit gift information','দানের তথ্য সম্পাদনা')} onClick={()=>setStep(2)}>
-                  <Pencil size={14} aria-hidden="true"/>{t('Gift & amount','দান ও পরিমাণ')}
-                </button>
-              </div>}>
-            <div className="unified-v3-review__table-wrap">
-              <TaxPayUnifiedTable className="unified-v3-review__table gift-tax-approved-table gift-tax-parties-table"
-                aria-label={t('Donor and donee information','দাতা ও গ্রহীতার তথ্য')}>
-                <thead><tr>
-                  <th scope="col">{t('Field','বিবরণ')}</th>
-                  <th scope="col">{t('Donor','দাতা')}</th>
-                  <th scope="col">{t('Donee','গ্রহীতা')}</th>
-                </tr></thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">{t('Masked name','মাস্ককৃত নাম')}</th>
-                    <td data-testid="gift-preview-donor-name">{selectedNameMask(added.donor?.name??'')}</td>
-                    <td data-testid="gift-preview-donee-name">{selectedNameMask(added.donee?.name??'')}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Masked TIN','মাস্ককৃত টিআইএন')}</th>
-                    <td data-testid="gift-preview-donor">{maskTinForDisplay(added.donor?.tin)}</td>
-                    <td data-testid="gift-preview-donee">{maskTinForDisplay(added.donee?.tin)}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Tax zone','কর অঞ্চল')}</th>
-                    <td data-testid="gift-preview-zone">{donorTaxZone||unavailableJurisdictionLabel}</td>
-                    <td data-testid="gift-preview-donee-zone">{doneeTaxZone||unavailableJurisdictionLabel}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Tax circle','কর সার্কেল')}</th>
-                    <td data-testid="gift-preview-circle">{donorTaxCircle||unavailableJurisdictionLabel}</td>
-                    <td data-testid="gift-preview-donee-circle">{doneeTaxCircle||unavailableJurisdictionLabel}</td>
-                  </tr>
-                </tbody>
-              </TaxPayUnifiedTable>
-            </div>
-            <div className="unified-v3-review__table-wrap">
-              <TaxPayUnifiedTable className="unified-v3-review__table unified-v3-review__table--kv gift-tax-kv-table"
-                aria-label={t('Gift information','দানের তথ্য')}>
-                <thead><tr>
-                  <th scope="col" colSpan={2}>{t('Gift information','দানের তথ্য')}</th>
-                </tr></thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">{t('Date of gift','দানের তারিখ')}</th>
-                    <td data-testid="gift-preview-date">{dateOfGift}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{canRunGiftSimulation ? t('Assessment year (sample)','করবর্ষ (নমুনা)') : t('Assessment year','করবর্ষ')}</th>
-                    <td data-testid="gift-preview-assessment-year">{assessmentYear??'—'}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Relationship','সম্পর্ক')}</th>
-                    <td data-testid="gift-preview-relationship">{doneeClassLabel}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Gift amount','দানের পরিমাণ')}</th>
-                    <td data-testid="gift-preview-gift-amount">{'৳ '+number(parsedAmount??0)}</td>
-                  </tr>
-                  {journey?.showPaymentRemarks&&<tr>
-                    <th scope="row">{t('Declared role','ঘোষিত ভূমিকা')}</th>
-                    <td data-testid="gift-role-preview">{declaredRoleLabel}</td>
-                  </tr>}
-                  <tr>
-                    <th scope="row">{t('Tax liability belongs to','কর দায় যাঁর')}</th>
-                    <td>{t('Donor','দাতা')} ({selectedNameMask(added.donor?.name??'')})</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Through','মাধ্যম')}</th>
-                    <td>{selectedNameMask(added.donee?.name??'')}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('On behalf of','যার পক্ষে')}</th>
-                    <td>{selectedNameMask(added.donor?.name??'')}</td>
-                  </tr>
-                </tbody>
-              </TaxPayUnifiedTable>
-            </div>
-            <div className="unified-v3-review__table-wrap">
-              <TaxPayUnifiedTable className="unified-v3-review__table unified-v3-review__table--kv gift-tax-kv-table"
-                aria-label={t('Tax calculation','কর হিসাব')}>
-                <thead><tr>
-                  <th scope="col" colSpan={2}>{t('Tax calculation','কর হিসাব')}</th>
-                </tr></thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">{t('Relationship exemption','সম্পর্কভিত্তিক অব্যাহতি')}</th>
-                    <td data-testid="gift-exemption-preview">{eligibilityLabel}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Exemption claim','অব্যাহতির দাবি')}</th>
-                    <td data-testid="gift-claim-preview">{claimStatusLabel}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Exempted amount','অব্যাহতিপ্রাপ্ত পরিমাণ')}</th>
-                    <td data-testid="gift-preview-exempt">{breakdown===null?'—':'৳ '+number(breakdown.exemptMinor/100)}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Taxable amount','করযোগ্য পরিমাণ')}</th>
-                    <td data-testid="gift-preview-taxable">{breakdown===null?'—':'৳ '+number(breakdown.taxableMinor/100)}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t('Applicable tax rate','প্রযোজ্য করের হার')}</th>
-                    <td data-testid="gift-preview-rates">{previewRateLabel}</td>
-                  </tr>
-                </tbody>
-              </TaxPayUnifiedTable>
-            </div>
-            <p className="gift-tax-lookup-notice" data-testid="gift-preview-metadata-notice">{t('Jurisdiction is shown from the selected donor’s and donee’s available demo profile or matching linked profile. The assessment year is projected from the gift date; this is not an official assessment.','নির্বাচিত দাতা ও গ্রহীতার ডেমো প্রোফাইল বা মিলে যাওয়া সংযুক্ত প্রোফাইলে থাকা কর অঞ্চল ও সার্কেল দেখানো হয়। দানের তারিখ থেকে করবর্ষ নির্ধারণ করা হয়েছে; এই হিসাব সরকারি কর নির্ধারণ নয়।')}</p>
-            <PaymentReviewTotal language={language}
-              label={t('Estimated Gift Tax total','আনুমানিক দানকরের মোট')}
-              amount={estimatedTax??0}
-              formatted={'৳ '+number(estimatedTax??0)}
-              testId="gift-preview-total"
-              outputTestId="gift-preview-payable"
-              wordsTestId="gift-preview-total-in-words"/>
-          </PaymentReviewDetails>
-          {journey?.showPaymentRemarks&&<PaymentPayerDetails language={language} facilitator={facilitating}
-            title={previewContactHeading} headingId="gift-approved-payer-title"
-            actions={<div className="unified-v3-review__actions">
-              <button type="button" onClick={()=>{setFormError('');setRemarksReturnToPreview(true);setStep(5);}}>
-                <Pencil size={14} aria-hidden="true"/>{t('Edit','সম্পাদনা করুন')}
-              </button>
-            </div>}
-            summaryFields={[
-              {label:contactNameLabel,value:payerName||'—'},
-              {label:contactPhoneLabel,value:receiptPhone||'—'},
-              {label:payerLabels.previewEmailLabel,value:receiptEmail||'—'},
-              {label:contactTinLabel,value:maskTinForDisplay(payerTin)},
-              {label:paymentRemarksLabel(language),value:remarks||'—',fullWidth:true},
-            ]}/>}
-          {formError&&<p className="unified-taxpayer-workspace__error" role="alert">{formError}</p>}
-          {canRunGiftSimulation && <>
-            <p role="status" className="gift-tax-lookup-notice" data-testid="gift-tax-review-complete">
-              {t('Sample review. No money was charged, and no official challan or donor credit has been created.',
-                'নমুনা পর্যালোচনা। কোনো টাকা কাটা হয়নি এবং সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।')}
-            </p>
-            <button type="button" className="gift-tax-close-preview"
-              onClick={requestClose}>{t('Close preview','পর্যালোচনা বন্ধ করুন')}</button>
-          </>}
-        </div>
-      </section>
-    </div>}
+        }
+        onChangeDonorStep1={() => { setFormError(''); setStep(1); }}
+        onPayerNameChange={(value) => { setPayerName(value); setPayerError(null); }}
+        onReceiptPhoneChange={(value) => { setReceiptPhone(value); setPayerError(null); }}
+        onReceiptEmailChange={(value) => { setReceiptEmail(value); setPayerError(null); }}
+        onPayerTinChange={(value) => { setPayerTin(value); setPayerLookup(null); setPayerLookupSearchedTin(''); setPayerError(null); }}
+        onSearchPayerTin={() => {
+          const found = lookupSampleTaxpayer(payerTin);
+          const foundName = found ? (bn ? found.nameBn : found.nameEn) : '';
+          setPayerLookupSearchedTin(payerTin);
+          setPayerLookup(found ? { tin: payerTin, name: foundName } : null);
+          if (found && !readOnlyPayerName && !payerName.trim()) {
+            setPayerName(foundName);
+            setPayerError(null);
+          }
+        }}
+        onClearPayerTin={() => { setPayerTin(''); setPayerLookup(null); setPayerLookupSearchedTin(''); setPayerError(null); }}
+      />
+    )}
+    {step === 3 && !checkoutOpen && (
+      <GiftTaxReviewStep
+        language={language}
+        donor={added.donor}
+        donee={added.donee}
+        donorTaxZone={donorTaxZone}
+        donorTaxCircle={donorTaxCircle}
+        doneeTaxZone={doneeTaxZone}
+        doneeTaxCircle={doneeTaxCircle}
+        unavailableJurisdictionLabel={unavailableJurisdictionLabel}
+        dateOfGift={dateOfGift}
+        canRunGiftSimulation={canRunGiftSimulation}
+        assessmentYear={assessmentYear}
+        doneeClassLabel={doneeClassLabel}
+        parsedAmount={parsedAmount}
+        showPaymentRemarks={Boolean(journey?.showPaymentRemarks)}
+        declaredRoleLabel={declaredRoleLabel}
+        eligibilityLabel={eligibilityLabel}
+        claimStatusLabel={claimStatusLabel}
+        breakdown={breakdown}
+        previewRateLabel={previewRateLabel}
+        estimatedTax={estimatedTax}
+        facilitating={facilitating}
+        previewContactHeading={previewContactHeading}
+        contactNameLabel={contactNameLabel}
+        contactPhoneLabel={contactPhoneLabel}
+        contactTinLabel={contactTinLabel}
+        payerLabels={payerLabels}
+        payerName={payerName}
+        receiptPhone={receiptPhone}
+        receiptEmail={receiptEmail}
+        payerTin={payerTin}
+        remarks={remarks}
+        formError={formError}
+        formatNumber={number}
+        onEditStep1={() => setStep(1)}
+        onEditStep2={() => setStep(2)}
+        onEditPayer={() => { setFormError(''); setRemarksReturnToPreview(true); setStep(5); }}
+        onRequestClose={requestClose}
+      />
+    )}
     {step === 4 && paymentInput && paymentOutcome && (!recovered||!identityLoading&&!user) && <div
       className="gift-tax-approved-flow gift-tax-result-workspace"
       data-testid="gift-tax-result-workspace">
