@@ -67,9 +67,15 @@ try{
   },{timeout:45000});
   await page.goto(url('history'),{waitUntil:'domcontentloaded',timeout:45000});
   const panel=page.locator('.taxpayer-transaction-panel');
-  const assessmentYear=page.getByRole('combobox',{name:'Assessment year'});
-  await expect(assessmentYear).toHaveValue('all');
   const response=await ownerList;
+  await expect(panel).toBeVisible({timeout:30000});
+  // The verified account preference can restore Bengali after login. Keep this
+  // read-only journey in the actual restored locale; never change user preferences.
+  await expect(page.locator('html')).toHaveAttribute('lang', /^(en|bn)$/);
+  const bn=(await page.locator('html').getAttribute('lang'))==='bn';
+  const tr=(en,bengali)=>bn?bengali:en;
+  const assessmentYear=page.getByRole('combobox',{name:tr('Assessment year','করবর্ষ'),exact:true});
+  await expect(assessmentYear).toHaveValue('all',{timeout:30000});
   if(!response.ok())throw Error('Published owner payment list unavailable');
   const ownerPayments=await response.json();
   if(ownerPayments.success!==true||!Array.isArray(ownerPayments.data?.items))throw Error('Invalid owner payment list');
@@ -88,17 +94,17 @@ try{
     console.log('PASS: newest owner-scoped SQL payment is first in default all-year Activity');
   }
   await expect(panel.getByTestId('convay-table-toolbar')).toBeVisible({timeout:30000});
-  await expect(panel.getByRole('searchbox',{name:'Search transaction reference'})).toBeVisible();
-  const filterButton=panel.getByRole('button',{name:'Filter',exact:true});
+  await expect(panel.getByRole('searchbox',{name:tr('Search transaction reference','লেনদেন রেফারেন্স খুঁজুন'),exact:true})).toBeVisible();
+  const filterButton=panel.getByRole('button',{name:tr('Filter','ফিল্টার'),exact:true});
   await filterButton.click();
   await expect(panel.getByTestId('convay-table-filters')).toBeVisible();
-  await expect(panel.getByRole('combobox',{name:'Transaction category'})).toBeVisible();
+  await expect(panel.getByRole('combobox',{name:tr('Transaction category','লেনদেনের ধরন'),exact:true})).toBeVisible();
   const rows=panel.getByTestId('taxpayer-transaction-table').locator('tbody tr');
   if(latest){
     await expect(panel.getByTestId('taxpayer-transaction-table').locator('thead th'))
-      .toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
+      .toHaveText(bn?['পেমেন্ট খাত','তারিখ ও সময় / করবর্ষ','সহায়তাকারী','যার জন্য পরিশোধ','অবস্থা','পরিমাণ (৳)']:['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
     await expect(rows.first()).toBeVisible();
-    await expect(panel.getByRole('button',{name:'Export CSV'})).toBeVisible();
+    await expect(panel.getByRole('button',{name:tr('Export CSV','CSV রপ্তানি'),exact:true})).toBeVisible();
     const firstRef=await rows.first().getByTestId('transaction-reference').innerText();
     const first=rows.first();
     await expect(first).toHaveAttribute('data-clickable-row','true');
@@ -132,20 +138,20 @@ try{
         }
       }
       await expect(detail.getByRole('button',{name:/View receipt|Print receipt/})).toHaveCount(0);
-      await detail.getByRole('button',{name:'Close transaction details'}).click();
+      await detail.getByRole('button',{name:tr('Close transaction details','লেনদেনের বিস্তারিত বন্ধ করুন'),exact:true}).click();
       console.log('PASS: deployed User1 Activity Details opens the shared certificate frame directly; no legacy receipt switch or banner');
     }
-    const next=panel.getByRole('navigation',{name:'Page navigation'}).getByRole('button',{name:'Next'});
+    const next=panel.getByRole('navigation',{name:tr('Page navigation','পৃষ্ঠা নেভিগেশন'),exact:true}).getByRole('button',{name:tr('Next','পরের'),exact:true});
     if(await next.isVisible().catch(()=>false)&&await next.isEnabled()){
       await next.click();
       await expect(rows.first().getByTestId('transaction-reference')).not.toHaveText(firstRef);
-      await panel.getByRole('navigation',{name:'Page navigation'}).getByRole('button',{name:'Previous'}).click();
+      await panel.getByRole('navigation',{name:tr('Page navigation','পৃষ্ঠা নেভিগেশন'),exact:true}).getByRole('button',{name:tr('Previous','আগের'),exact:true}).click();
       await expect(rows.first().getByTestId('transaction-reference')).toHaveText(firstRef);
     }
-    await panel.getByRole('searchbox',{name:'Search transaction reference'}).fill('DEMO-');
+    await panel.getByRole('searchbox',{name:tr('Search transaction reference','লেনদেন রেফারেন্স খুঁজুন'),exact:true}).fill('DEMO-');
     await expect(rows).toHaveCount(0);
-    await expect(panel.getByRole('heading',{name:'No matching records'})).toBeVisible();
-    await panel.getByRole('searchbox',{name:'Search transaction reference'}).clear();
+    await expect(panel.getByRole('heading',{name:tr('No matching records','মিল পাওয়া যায়নি'),exact:true})).toBeVisible();
+    await panel.getByRole('searchbox',{name:tr('Search transaction reference','লেনদেন রেফারেন্স খুঁজুন'),exact:true}).clear();
     await expect(rows.first().getByTestId('transaction-reference')).toHaveText(firstRef);
     await page.setViewportSize({width:375,height:812});
     const cards=panel.getByTestId('taxpayer-transaction-mobile-cards');
@@ -158,11 +164,11 @@ try{
     const mobileDetail=page.locator('.taxpayer-transaction-detail');
     await expect(mobileDetail).toBeVisible();
     await expect(mobileDetail.locator('.receipt-view__paper').first()).toBeVisible();
-    await mobileDetail.getByRole('button',{name:'Close transaction details'}).click();
+    await mobileDetail.getByRole('button',{name:tr('Close transaction details','লেনদেনের বিস্তারিত বন্ধ করুন'),exact:true}).click();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     if(overflow>2)throw new Error('Published mobile page overflows by '+overflow+' pixels');
     await page.screenshot({path:'test-results/live-table-mobile.png',fullPage:true});
-  }else await expect(panel.getByText('No transactions yet.',{exact:true})).toBeVisible();
+  }else await expect(panel.getByText(tr('No transactions yet.','এখনও কোনো লেনদেন নেই।'),{exact:true})).toBeVisible();
   await expect(panel.getByText(/DEMO-PAY-|DEMO-ETDS-|DEMO-REFUND-/)).toHaveCount(0);
   console.log('PASS: published SQL-only User1 Activity, existing table and mobile cards, no bundled examples');
   // User2 must use the very same approved Activity route and display either
@@ -189,7 +195,7 @@ try{
   // A pushState URL change can precede React's committed account dashboard.
   // Verify User2's rendered, owner-scoped workspace before History deep-linking.
   await expect(user2.getByTestId('dashboard-unified-preview')).toHaveAttribute('data-account-id','user2',{timeout:30000});
-  await expect(user2.getByText('User ID: user2')).toBeVisible({timeout:30000});
+  await expect(user2.getByText(/^(?:User ID: user2|ইউজার আইডি: user2)$/)).toBeVisible({timeout:30000});
   // Capture only scoped response shape/count and status, never credentials, TINs or payloads.
   const historyReads=new Map(), historyErrors=[];
   user2.on('pageerror',error=>{
