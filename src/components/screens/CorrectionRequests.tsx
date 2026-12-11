@@ -7,8 +7,7 @@ import {TaxPayModal,TaxPayModalFooterTarget} from '../ui/TaxPayModal';
 import {UiButton,UiInput,UiSelect,UiTextarea} from '../ui/Controls';
 import {
   Send,
-  CheckCircle2,
-  Search
+  CheckCircle2
 } from 'lucide-react';
 import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import { useTaxState } from '../../services/taxState';
@@ -19,7 +18,7 @@ import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import { maskTinForDisplay } from '../../services/tinDisplay';
-import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {filterOwnedLocalCorrections,resolveCorrectionSourceAttribution} from '../../utils/correctionAttribution';
 import type {ChallanReceipt,CorrectionRequest} from '../../types/tax';
@@ -489,7 +488,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                     </option>
                   ))}
                 </UiSelect>
-                {fieldErrors.challan&&<p id="correction-challan-error" className="mt-1 text-xs font-medium text-rose-700">{fieldErrors.challan}</p>}
+                {fieldErrors.challan&&<p id="correction-challan-error" className="mt-1 text-sm font-medium text-rose-700">{fieldErrors.challan}</p>}
               </div>
 
               <div className="min-w-0">
@@ -533,7 +532,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                         </option>
                       ))}
                     </UiSelect>
-                    {fieldErrors.allocation&&<p id="correction-allocation-error" className="mt-1 text-xs font-medium text-rose-700">{fieldErrors.allocation}</p>}
+                    {fieldErrors.allocation&&<p id="correction-allocation-error" className="mt-1 text-sm font-medium text-rose-700">{fieldErrors.allocation}</p>}
                   </>
                 ):allocations.length===1?(
                   <>
@@ -657,7 +656,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                   className="font-mono-plex"
                   aria-describedby={currentHeadName?'correction-current-head-name':undefined}
                 />
-                {currentHeadName&&<p id="correction-current-head-name" className="mt-1 text-xs text-taxpay-muted break-words">{currentHeadName}</p>}
+                {currentHeadName&&<p id="correction-current-head-name" className="mt-1 text-sm text-taxpay-muted break-words">{currentHeadName}</p>}
               </div>
 
               <div className="min-w-0">
@@ -681,10 +680,10 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                     <option key={head.id} value={head.economicCode}>{formatSourceHeadSection(head.economicCode, 'economic-code')} — {language==='bn'?head.nameBn:head.nameEn}</option>
                   ))}
                 </UiSelect>
-                {!serverMode&&<p id="correction-proposed-head-note" className="mt-1 text-xs text-taxpay-muted">{tr('Sample catalogue options (unverified in local mode).','নমুনা কর খাতের তালিকা (স্থানীয় মোডে যাচাই হয়নি)।')}</p>}
+                {!serverMode&&<p id="correction-proposed-head-note" className="mt-1 text-sm text-taxpay-muted">{tr('Sample catalogue options (unverified in local mode).','নমুনা কর খাতের তালিকা (স্থানীয় মোডে যাচাই হয়নি)।')}</p>}
               </div>
             </div>
-            {fieldErrors.proposals&&<p id="correction-proposals-error" className="mt-2 text-xs font-medium text-rose-700">{fieldErrors.proposals}</p>}
+            {fieldErrors.proposals&&<p id="correction-proposals-error" className="mt-2 text-sm font-medium text-rose-700">{fieldErrors.proposals}</p>}
           </fieldset>
 
           <fieldset className="taxpay-correction-group">
@@ -694,7 +693,7 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                 <label htmlFor="correction-reason" className="block text-sm font-semibold text-taxpay-text">
                   {tr('Reason for correction *','সংশোধনের কারণ *')}
                 </label>
-                <span className="text-xs text-taxpay-muted tabular-nums">
+                <span className="text-sm text-taxpay-muted tabular-nums">
                   {language==='bn'
                     ?`${reasonCharCount.toLocaleString('bn-BD')}/${reasonMaxLength.toLocaleString('bn-BD')} অক্ষর`
                     :`${reasonCharCount}/${reasonMaxLength} characters`}
@@ -716,12 +715,12 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
                   setError('');
                 }}
               />
-              <p id="correction-reason-hint" className="mt-1 text-xs text-taxpay-muted">
+              <p id="correction-reason-hint" className="mt-1 text-sm text-taxpay-muted">
                 {serverMode
                   ?tr('10–1,000 characters.','১০–১,০০০ অক্ষর।')
                   :tr('10–450 characters in local mode.','স্থানীয় মোডে ১০–৪৫০ অক্ষর।')}
               </p>
-              {fieldErrors.reason&&<p id="correction-reason-error" className="mt-1 text-xs font-medium text-rose-700">{fieldErrors.reason}</p>}
+              {fieldErrors.reason&&<p id="correction-reason-error" className="mt-1 text-sm font-medium text-rose-700">{fieldErrors.reason}</p>}
             </div>
           </fieldset>
 
@@ -736,33 +735,24 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
 
       {!embedded&&<section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"
         data-testid="preview-correction-register" aria-label={tr('Saved correction requests','সংরক্ষিত সংশোধনের অনুরোধ')}>
-        <header className="taxpay-office-register__toolbar" data-testid="taxpay-office-register-toolbar">
-          <div className="taxpay-office-register__identity">
-            <div>
-              <h2 className="taxpay-office-register__title">{serverMode?tr('Correction requests','সংশোধনের আবেদন'):tr('Saved correction requests','সংরক্ষিত সংশোধনের অনুরোধ')}</h2>
-            </div>
-            <span className="taxpay-office-register__count" role="status" aria-live="polite">
-              {filteredCases.length}{(!serverMode||(!historyLoading&&!historyError&&historyOwner===ownerKey))&&yearCases.length!==filteredCases.length?' / '+yearCases.length:''} {tr('Requests','অনুরোধ')}
-            </span>
-          </div>
-          <div className="taxpay-office-register__actions">
-            <label className="taxpay-office-register__search" title={tr('Search correction requests','সংশোধনের অনুরোধ খুঁজুন')}>
-              <span className="taxpay-office-register__search-label">{tr('Search correction requests','সংশোধনের অনুরোধ খুঁজুন')}</span>
-              <span className="taxpay-record-toolbar__search" title={tr('Search reference, reason or status','রেফারেন্স, কারণ বা অবস্থা খুঁজুন')}>
-                <Search size={16} aria-hidden="true"/>
-                <input type="search" value={caseSearch} onChange={event=>setCaseSearch(event.target.value)}
-                  aria-label={tr('Search correction requests','সংশোধনের অনুরোধ খুঁজুন')}
-                  title={tr('Search reference, reason or status','রেফারেন্স, কারণ বা অবস্থা খুঁজুন')}
-                  placeholder={tr('Search reference, reason or status','রেফারেন্স, কারণ বা অবস্থা খুঁজুন')}/>
-              </span>
-            </label>
-            {serverMode&&<UiButton variant="outline" type="button" disabled={historyLoading} onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Refresh','রিফ্রেশ')}</UiButton>}
-          </div>
-        </header>
+        <TaxPayOfficeRegisterToolbar
+          language={language}
+          title={serverMode?tr('Correction requests','সংশোধনের আবেদন'):tr('Saved correction requests','সংরক্ষিত সংশোধনের অনুরোধ')}
+          count={filteredCases.length}
+          total={(!serverMode||(!historyLoading&&!historyError&&historyOwner===ownerKey))?yearCases.length:undefined}
+          countLabel={tr('Requests','অনুরোধ')}
+          searchValue={caseSearch}
+          searchLabel={tr('Search correction requests','সংশোধনের অনুরোধ খুঁজুন')}
+          searchPlaceholder={tr('Search reference, reason or status','রেফারেন্স, কারণ বা অবস্থা খুঁজুন')}
+          onSearchChange={setCaseSearch}
+          actions={serverMode?<UiButton variant="outline" type="button" disabled={historyLoading} onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Refresh','রিফ্রেশ')}</UiButton>:undefined}
+        />
         <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear search','অনুসন্ধান মুছুন')}
           onClear={()=>setCaseSearch('')}
           filters={caseSearch.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+caseSearch.trim(),onRemove:()=>setCaseSearch('')}]:[]}/>
-        {(historyLoading||localHistoryLoading||serverMode&&historyOwner!==recordOwner)?<TaxPayTableState>{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</TaxPayTableState>:(historyError||localHistoryError)?<div role="alert" className="taxpay-table-state space-y-2 text-sm"><p>{tr('Correction history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="outline" onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>:filteredCases.length===0?<TaxPayTableState>{displayedCorrections.length
+        {(historyLoading||localHistoryLoading||serverMode&&historyOwner!==recordOwner)?<TaxPayTableState>{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</TaxPayTableState>:(historyError||localHistoryError)?<TaxPayTableState tone="error"
+          title={tr('Correction history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}
+          action={<UiButton type="button" variant="outline" onClick={()=>setHistoryRetry(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton>}/>:filteredCases.length===0?<TaxPayTableState>{displayedCorrections.length
           ?tr('No requests match your filters.','নির্বাচিত ফিল্টারে কোনো অনুরোধ পাওয়া যায়নি।')
           :tr('No correction requests saved yet.','এখনো কোনো সংশোধনের অনুরোধ সংরক্ষিত হয়নি।')}</TaxPayTableState>:
           <TaxPayTransactionGrid language={language} rows={filteredCases} getRowKey={c=>c.id}
@@ -776,8 +766,10 @@ export const CorrectionRequests: React.FC<{activityTabs?:boolean;recordedReceipt
               status:c=><span className={tableStatusBadgeClass(c.reviewState??c.workflowStage)}>{caseStatusLabel(c)}</span>,
               amount:c=>{const receipt=caseReceipt(c);const allocation=receipt?.allocationItems?.find(a=>c.targetAllocationId&&a.allocationId===c.targetAllocationId);const amount=allocation?allocation.amountMinor/100:receipt&&!receipt.allocationItems?.length?receipt.totalAmount:receipt?.allocationItems?.length===1?receipt.allocationItems[0].amountMinor/100:undefined;return <p className="font-semibold tabular-nums">{amount===undefined?'—':formatCurrency(amount,language)}</p>;}
             }}/>}
-        {(!serverMode||(!historyLoading&&!historyError&&historyOwner===ownerKey))&&<TaxPayOfficeRegisterFooter shown={filteredCases.length} total={yearCases.length}
-          labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('requests','অনুরোধ')}}/>}
+        <TaxPayOfficeRegisterFooter
+          shown={(!serverMode||(!historyLoading&&!historyError&&historyOwner===ownerKey))?filteredCases.length:0}
+          total={(!serverMode||(!historyLoading&&!historyError&&historyOwner===ownerKey))?yearCases.length:0}
+          labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('requests','অনুরোধ')}}/>
           {viewed&&<TaxPayModal title={tr('Correction request details','সংশোধনের অনুরোধের বিস্তারিত')} onClose={()=>setViewedCase(null)} closeIconLabel={tr('Close modal','বন্ধ করুন')} hideFooter>
             <dl className="grid gap-3 sm:grid-cols-2">{[
               [tr('Case / challan','বিষয় / চালান'),viewed.ticketNo+' · '+viewed.challanNo],

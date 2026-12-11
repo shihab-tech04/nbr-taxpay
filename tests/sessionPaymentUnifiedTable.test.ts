@@ -4,15 +4,19 @@ import {readFileSync} from 'node:fs';
 
 test('browser session notifications use one shared semantic responsive register',()=>{
  const src=readFileSync('src/components/screens/SessionPaymentNotifications.tsx','utf8');
+ const shared=readFileSync('src/components/ui/TaxPayDataTable.tsx','utf8');
  assert.match(src,/<TaxPayTransactionGrid/);
+ assert.match(src,/<TaxPayOfficeRegisterToolbar/);
  assert.match(src,/testId="session-payment-table"/);
  assert.match(src,/mobileTestId="session-payment-cards"/);
  assert.match(src,/onViewRow=\{notice=>setSelectedId\(notice.id\)\}/);
  assert.match(src,/<TaxPayModal/);
  assert.match(src,/rows=\{filtered\}/);
  assert.match(src,/getRowKey=\{notice=>String\(notice.id\)\}/);
- assert.match(src,/type="search"/);
- assert.match(src,/onClick=\{\(\)=>setSearch\(''\)\}/);
+ assert.match(src,/searchValue=\{search\}/);
+ assert.match(src,/onClear=\{\(\)=>setSearch\(''\)\}/);
+ assert.match(shared,/type="search"/);
+ assert.match(shared,/onClick=\{\(\)=>onSearchChange\(''\)\}/);
  assert.match(src,/reconcileStoryPaymentNotices\(events, payments\)/);
  assert.match(src,/getStoryNotices\(\)/);
  assert.match(src,/getStorySessionPayments\(\)/);
@@ -24,11 +28,12 @@ test('preview correction request history keeps existing form and records but use
  const src=readFileSync('src/components/screens/CorrectionRequests.tsx','utf8');
  assert.match(src,/data-testid="preview-correction-register"/);
  assert.match(src,/<TaxPayTransactionGrid/);
+ assert.match(src,/<TaxPayOfficeRegisterToolbar/);
  assert.match(src,/onViewRow=\{c=>setViewedCase/);
  assert.match(src,/<TaxPayModal/);
  assert.match(src,/testId="preview-correction-table"/);
  assert.match(src,/mobileTestId="preview-correction-cards"/);
- assert.match(src,/value=\{caseSearch\}/);
+ assert.match(src,/searchValue=\{caseSearch\}/);
  assert.match(src,/mobileTestId="preview-correction-cards"/);
  assert.match(src,/localCorrections = corrections\.filter\(c=>visibleReceipts\.some/);
  assert.match(src,/visibleCorrections:[^\n]+=serverMode/);

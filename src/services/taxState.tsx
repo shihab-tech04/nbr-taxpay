@@ -116,9 +116,15 @@ const storedPreviewAccount = () => getDemoUser(activePreviewSession()?.profileId
 // This is never an identity, permission or tax-credit entitlement, and a newly
 // opened deep link without our own history state still starts as a guest.
 const sampleTaxpayerRoles: UserRole[] = ['TAXPAYER_INDIVIDUAL', 'TAXPAYER_CORPORATE', 'WITHHOLDING_AGENT'];
-const historySampleRole = (route: string, state: any): UserRole | null =>
-  state?.taxpayRoute === route && sampleTaxpayerRoles.includes(state.taxpaySampleRole)
-    ? state.taxpaySampleRole as UserRole : null;
+const historySampleRole = (route: string, state: unknown): UserRole | null => {
+  if (!state || typeof state !== 'object') return null;
+  const record = state as Record<string, unknown>;
+  return record.taxpayRoute === route &&
+    typeof record.taxpaySampleRole === 'string' &&
+    sampleTaxpayerRoles.includes(record.taxpaySampleRole as UserRole)
+    ? (record.taxpaySampleRole as UserRole)
+    : null;
+};
 
 export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {user:accountUser,loading:checkingAccount}=useAccountIdentity();
@@ -298,8 +304,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const route = standardNavigationRoute(requestedRoute);
     const cleanParams = sanitizeRouteParams(params);
     if (route !== 'beneficiaries') setPendingBeneficiarySave(null);
-    if(accountUser?.id&&route!==currentRoute&&
-       !['office_login','taxpayer_login'].includes(route))
+    if(accountUser?.id&&route!==currentRoute&&route!=='taxpayer_login')
       void recordAccountActivity(accountUser.id,'PAGE_OPENED',route).catch(()=>undefined);
     setCurrentRoute(route);
     setRouteParams(cleanParams);
@@ -308,7 +313,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     next.searchParams.set('action', route);
     writeRouteContext(route, cleanParams, next.searchParams);
     // Legacy sample deep-link state must not survive entry to real account access.
-    if (route === 'secure_workspace' || route === 'office_login' || route === 'taxpayer_login' || route === 'home-2') {
+    if (route === 'secure_workspace' || route === 'taxpayer_login' || route === 'home-2') {
       next.searchParams.delete('demoUser');
       if (legacyDemoUser) {
         setLegacyDemoUser(null);
@@ -321,7 +326,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setUserRole('GUEST');
       }
     }
-    const sampleRole = sampleJourneysEnabled && !previewAccount && sampleTaxpayerRoles.includes(userRoleRef.current) && route !== 'home-2' && route !== 'office_login' && route !== 'taxpayer_login' && route !== 'secure_workspace'
+    const sampleRole = sampleJourneysEnabled && !previewAccount && sampleTaxpayerRoles.includes(userRoleRef.current) && route !== 'home-2' && route !== 'taxpayer_login' && route !== 'secure_workspace'
       ? {taxpaySampleRole: userRoleRef.current} : {};
     const historyEntry = {taxpayRoute: route, taxpayParams: cleanParams, ...sampleRole};
     if (next.href !== window.location.href) window.history.pushState(historyEntry, '', next);

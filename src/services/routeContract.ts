@@ -4,16 +4,16 @@ export const CANONICAL_HOME_ROUTE = 'home-2' as const;
 /** Registered app destinations. An unknown ?action= must never masquerade as a valid screen. */
 export const ROUTES = [
   CANONICAL_HOME_ROUTE, 'user_guide', 'secure_workspace', 'head_catalogue', 'guest', 'guestwh',
-  'travel', 'verify', 'incident', 'architecture', 'taxpayer_home', 'dashboard',
-  'wizard', 'history', 'payment_details', 'ledger', 'journey', 'certificates',
+  'travel', 'verify', 'incident', 'taxpayer_home', 'dashboard',
+  'history', 'payment_details', 'ledger', 'journey', 'certificates',
   'corrections', 'notifications', 'payment_notifications', 'account_notifications', 'account_profile',
-  'account_settings', 'manage_authorization', 'beneficiaries', 'services', 'taxpayer_login', 'office_login', 'ontology', 'glossary', 'guidance'
+  'account_settings', 'manage_authorization', 'beneficiaries', 'services', 'taxpayer_login', 'glossary', 'guidance'
 ] as const;
 
 const registered = new Set<string>(ROUTES);
 /** Legacy Officer URLs are rejected here because Office Management is a separate product. */
 export const OFFICE_MANAGEMENT_ROUTE_ALIASES = [
-  'officer_home', 'taxpayer_360', 'payment_search', 'correction_queue', 'case_management',
+  'office_login', 'officer_home', 'taxpayer_360', 'payment_search', 'correction_queue', 'case_management',
   'incident_investigation', 'offline_evidence', 'audit_trail', 'intelligence', 'monitoring'
 ] as const;
 const officeManagementAliases = new Set<string>(OFFICE_MANAGEMENT_ROUTE_ALIASES);
@@ -166,7 +166,7 @@ export const receiptModalCloseRoute = (returnTo: unknown, taxpayerSession: boole
 
 export function routeContextFromUrl(route: string, search: URLSearchParams): Record<string, unknown> {
   if (route === 'user_guide' && search.has('category')) return {category: search.get('category')};
-  if ((route === 'guest' || route === 'wizard') && search.has('initialCategory'))
+  if (route === 'guest' && search.has('initialCategory'))
     return {initialCategory: search.get('initialCategory')};
   if (route === 'secure_workspace') {
     const result: Record<string, unknown> = {};
@@ -206,7 +206,7 @@ export function writeRouteContext(route: string, params: Record<string, any>, se
     if (typeof value === 'string' && /^[\w-]{1,40}$/.test(value)) search.set(name, value);
   };
   if (route === 'user_guide') put('category', params.category);
-  if (route === 'guest' || route === 'wizard') put('initialCategory', params.initialCategory);
+  if (route === 'guest') put('initialCategory', params.initialCategory);
   if (route === 'secure_workspace') {
     put('draftCategory', params.draftCategory);
     const returnTo = safePrivateAuthReturnRoute(params.returnTo);

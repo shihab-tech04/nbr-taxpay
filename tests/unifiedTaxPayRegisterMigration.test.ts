@@ -17,7 +17,9 @@ test('dashboard and service activity use one column-driven record source',()=>{
 test('dashboard still filters records, caps the summary, and opens receipt details',()=>{
   const source=read('TaxpayerDashboard');
   assert.match(source,/rows=\{records\.slice\(0,10\)\}/);
-  assert.match(source,/value=\{query\} onChange=/);
+  assert.match(source,/<TaxPayOfficeRegisterToolbar/);
+  assert.match(source,/searchValue=\{query\}/);
+  assert.match(source,/onSearchChange=\{setQuery\}/);
   assert.match(source,/selectReceipt\(r\.id\)/);
   assert.match(source,/mobileTestId="taxpayer-dashboard-mobile-records"/);
   assert.match(source,/Treasury status not verified/);

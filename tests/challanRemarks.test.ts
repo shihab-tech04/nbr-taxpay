@@ -137,10 +137,6 @@ test('Group 22 removes obsolete NBR Notice inputs while retaining PaymentRemarks
   assert.match(guestPayment, /findRestoredV11GuestNotice/);
   assert.match(guestPayment, /verifiedReference/);
 
-  const wizard = readFileSync('src/components/screens/PaymentWizard.tsx', 'utf8');
-  assert.doesNotMatch(wizard, /NBR Notice|Notice Reference<\/label>/i);
-  assert.match(wizard, /<PaymentRemarksField\b/);
-
   const gift = readFileSync('src/components/screens/GiftTaxEntryModal.tsx', 'utf8');
   assert.doesNotMatch(gift, /NBR Notice|Notice Reference<\/label>/i);
   assert.match(gift, /<PaymentRemarksField\b/);
@@ -151,8 +147,7 @@ test('Group 22 removes obsolete NBR Notice inputs while retaining PaymentRemarks
 
   // PaymentRemarksField clears transient prevented state on external value changes (draft restore / Pay Again / switch).
   assert.match(remarksField, /lastCommittedValueRef/);
-  // PaymentWizard and GiftTaxEntryModal avoid duplicate alert banners when remarks exceed 450 characters.
-  assert.match(wizard, /paymentRemarks:\s*note\s*\|\|\s*undefined/);
+  // GiftTaxEntryModal avoids duplicate alert banners when remarks exceed 450 characters.
   assert.doesNotMatch(gift, /Remarks may contain at most 450 characters/);
 });
 

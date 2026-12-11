@@ -1125,25 +1125,27 @@
 .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-transaction-row:hover {background:var(--color-taxpay-surface-subtle);}
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] {
   min-width:0;
-  padding:20px;
-  border:1px solid var(--color-taxpay-border);
-  border-radius:16px;
-  background:var(--color-taxpay-surface);
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
 }
-.taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > div:first-child {align-items:center;}
-.taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > div:first-child > div:last-child {
+.taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > .taxpay-ledger-summary-card {
+  align-items:center;
+  padding:16px 20px;
+  border:1px solid var(--color-taxpay-border);
+  border-radius:var(--taxpay-radius-card, 16px);
+  background:var(--color-taxpay-surface);
+  box-shadow:var(--taxpay-shadow-card);
+}
+.taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > .taxpay-ledger-summary-card > div:last-child {
   border:0;
   border-left:1px solid var(--color-taxpay-border);
   border-radius:0;
   background:transparent;
   padding:0 0 0 20px;
 }
-.taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > div:nth-child(2) {
-  min-width:0;
-  padding-top:12px;
-  border-top:1px solid var(--color-taxpay-border);
-}
-.taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > div:nth-child(2) nav {min-width:0;}
+.taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] nav {min-width:0;}
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > div:nth-child(3) {
   min-width:0;
   max-width:100%;
@@ -1203,8 +1205,8 @@
   .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-transaction-filters {
     grid-template-columns:minmax(0,1fr);
   }
-  .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] {padding:14px;}
-  .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > div:first-child > div:last-child {
+  .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > .taxpay-ledger-summary-card {padding:14px 16px;}
+  .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] > .taxpay-ledger-summary-card > div:last-child {
     border-left:0;
     padding-left:0;
   }

@@ -1,26 +1,17 @@
-import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronRight, CircleHelp, FilePen, House, MessageCircle, ShieldAlert, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronRight, MessageCircle } from 'lucide-react'
 import { Slider2 } from '../Slider2'
 import { MobileHeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
-import { HistoryRecordInfo, Home2HelpMenu, Logo, SearchPanel, Tile, useMediaQuery, type ViewProps, type Home2Action } from '../shared'
-import { Home2HeaderBar, PUBLIC_FOOTER_LINKS, type PublicFooterLinkAction } from '../../../layout/PublicShellShared'
+import { HistoryRecordInfo, SearchPanel, Tile, useMediaQuery, type ViewProps, type Home2Action } from '../shared'
+import { Home2HeaderBar, PublicMobileBottomNav, PublicMobileFooter } from '../../../layout/PublicShellShared'
 
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 
-const LINK_ICONS: Record<PublicFooterLinkAction, LucideIcon> = {
-  status: CalendarCheck,
-  receipts: FilePen,
-  security: ShieldCheck,
-  report: ShieldAlert,
-  nbr: ArrowUpRight,
-}
-
-export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, sliderPaused }: ViewProps) {
+export function MobileView({ c, onAction, onSearch, signedIn, unreadNotificationCount, sliderPaused }: ViewProps) {
   const f = c.features
   const bn = c.langSwitch === 'English'
   const open = (action: Home2Action) => () => onAction(action)
   const tablet = useMediaQuery('(min-width: 640px)')
-  const links = PUBLIC_FOOTER_LINKS.filter((item) => item.action !== 'report')
   return (
     <div className="min-h-screen w-full bg-[#f4f6fa] pb-24">
       <Home2HeaderBar
@@ -28,8 +19,10 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
         brand={<MobileHeaderBrand />}
         c={c}
         signedIn={signedIn}
-        onToggleLang={onToggleLang}
+        unreadNotificationCount={unreadNotificationCount}
         onLogin={open('login')}
+        onNotifications={open('notifications')}
+        onProfile={open('profile')}
       />
       <section aria-label={c.section.title} className="mx-auto w-full max-w-[920px] space-y-3 px-4 pt-3 sm:px-6 sm:pt-4">
         {/* Slider 2: existing CMS, Home 2 presentation */}
@@ -228,65 +221,13 @@ export function MobileView({ c, onToggleLang, onAction, onSearch, signedIn, slid
             )}
           </div>
 
-          <Tile delay={500} className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
-            <div className="grid grid-cols-1 divide-y divide-[#dfe5ee] sm:grid-cols-2 sm:divide-y-0">
-              {links.map((item, i) => {
-                const Icon = LINK_ICONS[item.action]
-                const label = bn ? item.labelBn : item.labelEn
-                return (
-                  <button
-                    key={item.action}
-                    type="button"
-                    onClick={open(item.action)}
-                    className={
-                      'flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition active:bg-[#f4f6fa] hover:bg-[#f4f6fa] ' +
-                      (i >= 2 ? 'sm:border-t sm:border-[#dfe5ee] ' : '') +
-                      (i % 2 === 1 ? 'sm:border-l sm:border-[#dfe5ee]' : '')
-                    }
-                  >
-                    <Icon className="size-[18px] shrink-0 text-[#5d697e]" />
-                    <span className="flex-1 text-[14px] font-semibold">{label}</span>
-                    {item.externalHref ? (
-                      <ArrowUpRight className="size-4 text-[#5d697e]/70" />
-                    ) : (
-                      <ChevronRight className="size-4 text-[#5d697e]/70" />
-                    )}
-                  </button>
-                )
-              })}
-            </div>
+          <Tile delay={500}>
+            <PublicMobileFooter c={c} onAction={onAction} embedded />
           </Tile>
-
-          <footer role="contentinfo" className="flex flex-col items-center gap-2 pt-3 pb-1 text-center">
-            <Logo />
-            <p className="text-[14px] text-[#4d5b72]">
-              {c.footer.tagline} · {c.footer.copyright}
-            </p>
-          </footer>
         </div>
       </section>
 
-      <nav
-        aria-label={c.nav.home}
-        className="home2-v2-type fixed inset-x-0 bottom-0 z-30 border-t border-[#dfe5ee] bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"
-      >
-        <div className="mx-auto flex min-h-[58px] w-full max-w-[640px] items-center justify-around">
-          <NavItem icon={House} label={c.nav.home} active onClick={open('home')} />
-          <NavItem icon={Wallet} label={c.payTax} onClick={open('pay')} wide />
-          <NavItem icon={CircleHelp} label={c.nav.guideShort} onClick={open('guide')} />
-          <NavItem icon={ShieldAlert} label={c.nav.report} onClick={open('report')} />
-          <Home2HelpMenu
-            c={c}
-            onAction={onAction}
-            triggerClass="flex min-w-14 flex-col items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-[#5d697e]"
-          >
-            <span className="grid h-7 w-11 place-items-center rounded-full">
-              <MessageCircle className="size-[19px]" strokeWidth={1.8} aria-hidden />
-            </span>
-            {c.nav.help}
-          </Home2HelpMenu>
-        </div>
-      </nav>
+      <PublicMobileBottomNav c={c} activeKey="home" onAction={onAction} />
     </div>
   )
 }
@@ -322,27 +263,5 @@ function MiniTile({ benefit, art, title, body, onClick, tone, accent, delay, cla
         </div>
       </button>
     </Tile>
-  )
-}
-
-function NavItem({ icon: Icon, label, active, onClick, wide = false }: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void; wide?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={active ? 'page' : undefined}
-      className={
-        'flex flex-col items-center gap-1 rounded-lg text-center text-[11px] font-semibold transition ' +
-        (wide
-          ? 'min-w-0 max-w-[96px] px-1.5 py-1 max-[359px]:max-w-[80px] max-[359px]:px-1 max-[359px]:py-0.5 max-[359px]:gap-0.5 max-[359px]:leading-[12px] '
-          : 'min-w-14 px-1.5 py-1 ') +
-        (active ? 'text-[#1c3d70]' : 'text-[#5d697e]')
-      }
-    >
-      <span className={'grid h-7 w-11 place-items-center rounded-full ' + (active ? 'bg-[#e6edf8]' : '')}>
-        <Icon className="size-[19px]" strokeWidth={active ? 2.2 : 1.8} />
-      </span>
-      {label}
-    </button>
   )
 }

@@ -241,9 +241,9 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
       setExportError(tr('Export could not be prepared. Try again.','রপ্তানি তৈরি করা যায়নি। আবার চেষ্টা করুন।'));
     }
   };
-  return <section id="beneficiary-payment-history" className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-5" data-testid="beneficiary-payment-history"
+  return <section id="beneficiary-payment-history" className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" data-testid="beneficiary-payment-history"
     aria-label={tr('Individual beneficiary payment history','প্রতিটি উপকারভোগীর পেমেন্টের ইতিহাস')}>
-    <TaxPayOfficeRegisterToolbar title={tr('Beneficiary payment history','উপকারভোগীর পেমেন্ট ইতিহাস')}
+    <TaxPayOfficeRegisterToolbar language={language} title={tr('Beneficiary payment history','উপকারভোগীর পেমেন্ট ইতিহাস')}
       count={filtered.length} total={rows.length} countLabel={tr('records','রেকর্ড')}
       searchValue={search} onSearchChange={setSearch}
       searchLabel={tr('Search beneficiary, TIN or payment reference','উপকারভোগী, টিআইএন বা রেফারেন্স খুঁজুন')}
@@ -342,14 +342,14 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     {visibleTags.status==='error'&&<p className="mt-2 text-sm text-taxpay-error" role="alert">{tr('Saved tags unavailable; categories were not guessed.','সংরক্ষিত ট্যাগ পাওয়া যায়নি; শ্রেণি অনুমান করা হয়নি।')}</p>}
     {reuseError&&<p className="mt-3 text-sm text-taxpay-error" role="alert">{reuseError}</p>}
     {exportError&&<p className="mt-3 text-sm text-taxpay-error" role="alert">{exportError}</p>}
-    {loading&&<p className="mt-4 text-sm text-taxpay-muted" role="status">{tr('Loading saved payments…','সংরক্ষিত পেমেন্ট লোড হচ্ছে…')}</p>}
-    {error&&<div className="mt-4" role="alert">
-      <p className="text-sm text-taxpay-error">{tr('Payment history could not be verified.','পেমেন্টের ইতিহাস যাচাই করা যায়নি।')}</p>
-      <button className="mt-2 min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary"
-        type="button" onClick={()=>setRevision(v=>v+1)}>{tr('Try again','আবার চেষ্টা করুন')}</button>
-    </div>}
-    {!loading&&!error&&filtered.length===0&&<TaxPayTableState className="mt-4 rounded-lg bg-slate-50 p-4">
-      <p>{tr('No matching recorded payments.','মিল পাওয়া যায়নি।')}</p></TaxPayTableState>}
+    {loading&&<TaxPayTableState>{tr('Loading saved payments…','সংরক্ষিত পেমেন্ট লোড হচ্ছে…')}</TaxPayTableState>}
+    {error&&<TaxPayTableState tone="error"
+      title={tr('Payment history could not be verified.','পেমেন্টের ইতিহাস যাচাই করা যায়নি।')}
+      action={<button className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
+        type="button" onClick={()=>setRevision(v=>v+1)}>{tr('Try again','আবার চেষ্টা করুন')}</button>}/>}
+    {!loading&&!error&&filtered.length===0&&<TaxPayTableState>
+      {tr('No matching recorded payments.','মিল পাওয়া যায়নি।')}
+    </TaxPayTableState>}
     {!loading&&!error&&filtered.length>0&&<>
 
     <div className="mt-4">
@@ -358,7 +358,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         mobileTestId="beneficiary-payment-mobile-cards" onViewRow={setSelected}
         cells={{
           head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode?formatSourceHeadSection(row.economicCode,'economic-code'):undefined} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
-          date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{formatUiDateTime(row.receipt.createdAt,language)}</time><p className="text-xs text-taxpay-muted">{row.assessmentYear}</p></div>,
+          date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{formatUiDateTime(row.receipt.createdAt,language)}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
           by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
           for:row=><TransactionPartyCell language={language} parties={[personParty(row)]}/>,
           status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,
@@ -377,7 +377,7 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         onApplyForCorrection={()=>applyForCorrection(selected)}/>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         {savedPerson(selected.taxpayerTin)&&<button type="button" aria-label={tr('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+personParty(selected).name} className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary" onClick={()=>{setSelected(null);navigate('beneficiaries',{openBeneficiaryTin:selected.taxpayerTin,returnTo:'history'});}}>{tr('Open beneficiary profile','উপকারভোগীর প্রোফাইল খুলুন')}</button>}
-        <p className="w-full text-xs text-taxpay-muted">{tr('Reference','রেফারেন্স')}: {displayAccountBeneficiaryPaymentReference(selected)}{selected.batchItemIndex&&selected.batchItemCount?' · '+selected.batchItemIndex+'/'+selected.batchItemCount:''}</p>
+        <p className="w-full text-sm text-taxpay-muted">{tr('Reference','রেফারেন্স')}: {displayAccountBeneficiaryPaymentReference(selected)}{selected.batchItemIndex&&selected.batchItemCount?' · '+selected.batchItemIndex+'/'+selected.batchItemCount:''}</p>
         {canSaveBeneficiary(selected)&&<button type="button" data-testid="account-save-beneficiary-receipt"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary"
           onClick={()=>saveBeneficiary(selected)}><UserPlus size={16} aria-hidden="true"/>{tr('Save beneficiary','উপকারভোগী সংরক্ষণ করুন')}</button>}

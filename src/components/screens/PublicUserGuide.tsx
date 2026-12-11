@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Monitor, Smartphone, Search, ChevronDown, ExternalLink, X, ArrowRight, PhoneCall } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
+import { PublicPageHeader, PublicPageShell } from '../layout/PublicShellShared';
 import '../../styles/public-guide-p3.css';
 
 import { GUIDE_CONTENT, GUIDE_CONTENT_LAST_UPDATED, type Category, type Pair } from '../../data/publicGuideContent';
@@ -82,16 +83,17 @@ export const PublicUserGuide:React.FC=()=>{
    </nav>
    <p className="public-guide-source-note">{bn?'এই শর্ত ও গোপনীয়তার পৃষ্ঠাগুলো এনবিআর ভ্যাট পোর্টালের জন্য; সহজকরের নিজস্ব নীতি নয়। উভয় পৃষ্ঠায় প্রকাশের তারিখ মে ২০১২। উদাহরণ রেকর্ড সরকারি কোষাগারে অর্থ জমা বা সরকারি কর লেজারে ক্রেডিটের প্রমাণ নয়। প্রকৃত পরিশোধ সরকারি রেকর্ডে যাচাই করুন।':'These terms and privacy pages describe the NBR VAT Portal, not Sohojkor. Both pages show a May 2012 publication date. An example record does not prove Treasury settlement or a credit in an official tax ledger; verify actual payments through official records.'}</p>
  </aside>;
- return <div className={'public-guide-page '+(bn?'font-bengali':'')}>
-  <div className="public-guide-overview">
-    <header className="public-guide-intro">
-      <p className="citizen-hub-eyebrow">{bn?'ব্যবহার নির্দেশিকা':'User guide'}</p>
-      <h1>{bn?'সহজকর ব্যবহার নির্দেশিকা':'Sohojkor user guide'}</h1>
-      <p>{bn?'পেমেন্টের ধাপ, রসিদ ও সাধারণ প্রশ্ন।':'Clear steps, payment references and common questions.'}</p>
-      <p className="public-guide-last-updated" data-testid="public-guide-last-updated">
+ return <PublicPageShell className={'public-guide-page '+(bn?'font-bengali':'')}>
+  <PublicPageHeader
+    eyebrow={bn?'ব্যবহার নির্দেশিকা':'User guide'}
+    title={bn?'সহজকর ব্যবহার নির্দেশিকা':'Sohojkor user guide'}
+    description={bn?'পেমেন্টের ধাপ, রসিদ ও সাধারণ প্রশ্ন।':'Clear steps, payment references and common questions.'}
+    meta={
+      <p className="public-guide-last-updated pt-1 text-sm text-[#5d697e]" data-testid="public-guide-last-updated">
         {bn?'নির্দেশিকা সর্বশেষ হালনাগাদ':'Guide last updated'}: <time dateTime={GUIDE_CONTENT_LAST_UPDATED}>{guideUpdatedLabel}</time>
       </p>
-    </header>
+    }
+  >
     <section className="public-guide-find" aria-labelledby="guide-search-title">
       <div className="public-guide-find-copy">
         <h2 id="guide-search-title">{bn?'উত্তর খুঁজুন':'Find an answer'}</h2>
@@ -99,14 +101,14 @@ export const PublicUserGuide:React.FC=()=>{
       </div>
       <div className="public-guide-find-controls">
         <div className="public-guide-search" onClick={()=>searchRef.current?.focus()}>
-          <Search size={20} aria-hidden="true"/>
+          <Search size={18} aria-hidden="true"/>
           <label className="sr-only" htmlFor="public-guide-search-input">{bn?'নির্দেশিকা খুঁজুন':'Search the guide'}</label>
           <input id="public-guide-search-input" ref={searchRef} value={search} onChange={event=>setSearch(event.target.value)} placeholder={bn?'কী জানতে চান?':'What do you need help with?'} type="text" role="searchbox" inputMode="search" aria-controls={query?'guide-search-results':undefined}/>
           {search&&<button className="public-guide-clear" type="button" aria-label={bn?'অনুসন্ধান মুছুন':'Clear search'} onClick={()=>{setSearch('');searchRef.current?.focus();}}><X size={18} aria-hidden="true"/></button>}
         </div>
       </div>
     </section>
-  </div>
+  </PublicPageHeader>
   {query?<section className="public-guide-results" aria-labelledby="guide-results-title" id="guide-search-results">
     <div className="public-guide-results-head">
       <h2 id="guide-results-title">{bn?'অনুসন্ধানের ফল':'Search results'}</h2>
@@ -168,5 +170,5 @@ export const PublicUserGuide:React.FC=()=>{
       {officialSource}
     </article>
   </div>}
- </div>;
+ </PublicPageShell>;
 };

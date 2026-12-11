@@ -120,7 +120,7 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
   const payAgain=(payment:OwnedStoryPayment)=>{
     setReuseError('');
     if(activePreviewSession()?.profileId!==profileId){
-      setReuseError(tr('Login to the matching account before repeating a payment.',
+      setReuseError(tr('Log in to the matching account before repeating a payment.',
         'আগের পেমেন্ট আবার করতে সংশ্লিষ্ট অ্যাকাউন্টে লগইন করুন।'));
       return;
     }

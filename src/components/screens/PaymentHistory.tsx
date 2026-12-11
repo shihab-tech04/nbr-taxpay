@@ -126,7 +126,8 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
   };
 
   if (routeParams.activityView==='received') return <TaxpayerPageShell data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
-    <TaxpayerPageHeading title={label('Payments & activity','পেমেন্ট ও লেনদেন')}/>
+    <TaxpayerPageHeading title={label('Payments & activity','পেমেন্ট ও লেনদেন')}
+      description={label('Review payments recorded on your account and payments made on your behalf.','আপনার অ্যাকাউন্টের পেমেন্ট ও আপনার পক্ষ থেকে করা পেমেন্ট দেখুন।')}/>
     {activityTabs&&<TaxpayerActivityTabs/>}
     <ReceivedPaymentNoticeRegister authOwnerUid={authenticatedUser?.id} profileId={authenticatedUser?undefined:previewAccount?.id} language={language} context="activity"/>
   </TaxpayerPageShell>;
@@ -183,10 +184,9 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
         ]}/>
       <div className="taxpay-office-register__body">
         {filtered.length===0 ? (
-          <TaxPayTableState className="rounded-lg bg-taxpay-background p-5">
-            <h2 className="text-base font-semibold text-taxpay-text">{label('No matching records','মিল পাওয়া যায়নি')}</h2>
-            <p className="mt-1 text-sm text-taxpay-muted">{label('Try another reference, year, or payment type.','অন্য রেফারেন্স, করবর্ষ বা পেমেন্টের ধরন নির্বাচন করুন।')}</p>
-          </TaxPayTableState>
+          <TaxPayTableState
+            title={label('No matching records','মিল পাওয়া যায়নি')}
+            description={label('Try another reference, year, or payment type.','অন্য রেফারেন্স, করবর্ষ বা পেমেন্টের ধরন নির্বাচন করুন।')}/>
         ) : <>
 
           <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={r=>r.id}

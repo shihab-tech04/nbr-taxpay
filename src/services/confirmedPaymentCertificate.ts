@@ -100,7 +100,6 @@ function legacyAllocationJurisdiction(raw:Record<string,unknown>, snapshot:unkno
 
 function toAllocationItems(tx:StoredPayment):ReceiptAllocationItem[]|undefined{
  const d=tx.details??{};
- const single=hasSingleRecipientSnapshot(d)?readSingleRecipientSnapshot(d):null;
  const contractVersion=d.allocationContractVersion;
  if(contractVersion!==undefined&&contractVersion!==2&&contractVersion!==3&&contractVersion!==5)return undefined;
  const version3=contractVersion===3||contractVersion===5;

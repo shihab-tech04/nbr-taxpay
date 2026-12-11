@@ -24,7 +24,6 @@ import {
 test('the TaxPay route contract matches its public and taxpayer app router', () => {
   const app = readFileSync('src/App.tsx', 'utf8');
   const screens = [...app.matchAll(/case '([a-z_0-9-]+)':/g)].map(match => match[1]);
-  screens.push('office_login');
   assert.deepEqual([...new Set(screens)].sort(), [...ROUTES].sort());
   assert.equal(new Set(ROUTES).size, ROUTES.length);
   assert.equal(CANONICAL_HOME_ROUTE, 'home-2');
@@ -33,7 +32,7 @@ test('the TaxPay route contract matches its public and taxpayer app router', () 
   assert.equal((ROUTES as readonly string[]).includes('home-1'), false);
   assert.equal((ROUTES as readonly string[]).includes('home-3'), false);
 
-  for (const retiredOrInvalid of ['does_not_exist', '', null, undefined, 'landing', 'home-1', 'home-3', 'home-2']) {
+  for (const retiredOrInvalid of ['does_not_exist', '', null, undefined, 'landing', 'home-1', 'home-3', 'home-2', 'architecture', 'ontology', 'wizard', 'office_login']) {
     assert.equal(validRoute(retiredOrInvalid), 'home-2', String(retiredOrInvalid));
   }
   assert.equal(validRoute('history'), 'history');
@@ -293,7 +292,10 @@ test('Home 2 is the sole homepage shell variant across overlays and legacy route
   assert.equal(resolveHomeShellVariant({currentRoute: 'home-1'}), 'home-2');
   assert.equal(resolveHomeShellVariant({currentRoute: 'home-3'}), 'home-2');
   assert.equal(resolveHomeShellVariant({currentRoute: 'taxpayer_login', loginOverlay: true}), 'home-2');
-  assert.equal(resolveHomeShellVariant({currentRoute: 'office_login', loginOverlay: true}), 'home-2');
+  assert.equal(resolveHomeShellVariant({currentRoute: 'office_login'}), 'home-2');
+  assert.equal(resolveHomeShellVariant({currentRoute: 'architecture'}), 'home-2');
+  assert.equal(resolveHomeShellVariant({currentRoute: 'ontology'}), 'home-2');
+  assert.equal(resolveHomeShellVariant({currentRoute: 'wizard'}), 'home-2');
   assert.equal(resolveHomeShellVariant({currentRoute: 'verify', receiptOverlayRoute: true}), 'home-2');
   assert.equal(resolveHomeShellVariant({currentRoute: 'payment_details', receiptOverlayRoute: true}), 'home-2');
   assert.equal(resolveHomeShellVariant({currentRoute: 'history', privateSampleGate: true}), 'home-2');

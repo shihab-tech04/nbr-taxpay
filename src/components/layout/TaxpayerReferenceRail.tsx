@@ -101,7 +101,7 @@ export function TaxpayerReferenceRail() {
             <SiteLogo className="taxpayer-reference-wordmark" alt={taxpayerBrandName(language)} />
           </button>
         </div>
-        {(user || sampleProfile) && currentRoute !== 'wizard' && (
+        {(user || sampleProfile) && (
           <div className="taxpayer-reference-rail__block taxpayer-reference-rail__block--pay" data-rail-block="pay-cta">
             <div className="taxpayer-reference-pay-anchor" ref={payAnchorRef}>
               <button ref={payButtonRef} type="button" className="taxpayer-reference-main-action" onClick={() => setPayMenuOpen(open => !open)}

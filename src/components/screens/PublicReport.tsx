@@ -1,6 +1,7 @@
 import {useRef,useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {supabase} from '../../services/supabaseClient';
+import {PublicPageHeader,PublicPageShell} from '../layout/PublicShellShared';
 
 type ReportAck={reference:string;status:string};
 
@@ -68,12 +69,14 @@ export function PublicReport(){
      setLookupError(bn?'রিপোর্টের অবস্থা জানা যায়নি। রেফারেন্স মিলিয়ে আবার চেষ্টা করুন।':'Could not check this report. Check the reference and retry.');
    }finally{setLookupPending(false);}
  };
- return <section className={'public-report-page '+(bn?'font-bengali':'')} aria-labelledby="public-report-title">
-   <header className="public-report-header">
-     <h1 id="public-report-title">{bn?'সমস্যা জানান':'Report a problem'}</h1>
-     <p>{bn?'পেমেন্ট, রসিদ বা নিরাপত্তা সংক্রান্ত সমস্যার বিবরণ দিন।':'Describe an issue with a payment, receipt or account security.'}</p>
-   </header>
-   <div className="public-report-card">
+ return <PublicPageShell as="section" narrow className={'public-report-page '+(bn?'font-bengali':'')} aria-labelledby="public-report-title">
+   <PublicPageHeader
+     eyebrow={bn?'সহায়তা ও রিপোর্ট':'Support & reporting'}
+     titleId="public-report-title"
+     title={bn?'সমস্যা জানান':'Report a problem'}
+     description={bn?'পেমেন্ট, রসিদ বা নিরাপত্তা সংক্রান্ত সমস্যার বিবরণ দিন।':'Describe an issue with a payment, receipt or account security.'}
+   />
+   <div className="public-report-card rounded-[20px] border-0 bg-white ring-1 ring-[#dfe5ee]">
      {ack?<section className="public-report-review" aria-labelledby="public-report-success-title">
        <h2 id="public-report-success-title">{bn?'রিপোর্ট জমা হয়েছে':'Report submitted'}</h2>
        <p role="status">{bn?'আপনার রেফারেন্স নম্বরটি সংরক্ষণ করুন।':'Save this reference for follow-up.'}</p>
@@ -105,7 +108,7 @@ export function PublicReport(){
        </div>
      </form>}
    </div>
-   <section className="public-report-card public-report-tracking" aria-labelledby="public-report-track-title">
+   <section className="public-report-card public-report-tracking rounded-[20px] border-0 bg-white ring-1 ring-[#dfe5ee]" aria-labelledby="public-report-track-title">
      <form onSubmit={e=>void lookup(e)}>
        <h2 id="public-report-track-title">{bn?'রিপোর্টের অবস্থা দেখুন':'Track a report'}</h2>
        <label htmlFor="public-report-reference">{bn?'রিপোর্ট রেফারেন্স':'Report reference'}</label>
@@ -118,5 +121,5 @@ export function PublicReport(){
          disabled={lookupPending||!lookupReference.trim()}>{lookupPending?(bn?'খোঁজা হচ্ছে…':'Checking…'):(bn?'অবস্থা দেখুন':'Check status')}</button></div>
      </form>
    </section>
- </section>;
+ </PublicPageShell>;
 }

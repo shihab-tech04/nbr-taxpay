@@ -12,6 +12,7 @@ import {EventBasedTaxLedger,PaymentLifecycleDetails,type TaxAccountEvent,type Pa
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {escapeLedgerCsvCell,loadExternalLedgerEvents} from '../../services/externalLedgerRecords';
 import {taxTypeFromRecordedCategory} from '../../services/ledgerRecordedTaxType';
+import {TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 
 function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'en'|'bn'):TaxAccountEvent[]{
@@ -170,18 +171,23 @@ export const TaxLedger:React.FC=()=>{
     if(tx)setSelected(paymentRecord(tx,language));
   };
   return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language}>
-    <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Ledger information','লেজারের তথ্য')}
+    <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Track confirmed financial postings and recorded payment activity.','নিশ্চিত আর্থিক পোস্টিং ও নথিভুক্ত পেমেন্টের কার্যক্রম দেখুন।')}
       actions={<button type="button" onClick={exportLedger}
         disabled={(state.state!=='ready'&&external.state!=='ready')||!events.length}
-        className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm font-semibold text-taxpay-dark disabled:opacity-50">
+        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light disabled:opacity-50">
         {t('Export ledger data','লেজারের তথ্য রপ্তানি')}
       </button>}/>
-    {identityPending||(state.state==='loading'&&external.state!=='ready')?<p role="status" className="rounded-xl border border-taxpay-border bg-white p-5 text-sm text-taxpay-muted">
-      {t('Loading recorded events…','নথিভুক্ত ঘটনা লোড হচ্ছে…')}</p>:
-    state.state==='error'&&external.state!=='ready'?<section role="alert" className="space-y-3 rounded-xl border border-taxpay-border bg-white p-5">
-      <p className="text-sm text-taxpay-muted">{t('Unable to verify this account’s event history.','অ্যাকাউন্টের ঘটনার ইতিহাস যাচাই করা যাচ্ছে না।')}</p>
-      <button className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm font-semibold text-taxpay-dark" type="button" onClick={()=>setRevision(i=>i+1)}>
-        {t('Retry','আবার চেষ্টা করুন')}</button>
+    {identityPending||(state.state==='loading'&&external.state!=='ready')?<section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
+      <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
+      <TaxPayTableState>{t('Loading recorded events…','নথিভুক্ত ঘটনা লোড হচ্ছে…')}</TaxPayTableState>
+      <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
+    </section>:
+    state.state==='error'&&external.state!=='ready'?<section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
+      <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
+      <TaxPayTableState tone="error"
+        description={t('Unable to verify this account’s event history.','অ্যাকাউন্টের ঘটনার ইতিহাস যাচাই করা যাচ্ছে না।')}
+        action={<button className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</button>}/>
+      <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
     </section>:
     <>
       {state.state==='error'&&<section role="alert" className="space-y-3 rounded-xl border border-taxpay-border bg-white p-5">

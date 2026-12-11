@@ -1933,7 +1933,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
 
   const receiptEmailControl = (
     <div className="payment-identity__email-field--full">
-      <label htmlFor="guest-receipt-email" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'ইমেইল ঠিকানা (ঐচ্ছিক)' : 'Email address (optional)'}</label>
+      <label htmlFor="guest-receipt-email" className="block text-sm font-semibold text-slate-700 mb-1">{language === 'bn' ? 'ইমেইল ঠিকানা (ঐচ্ছিক)' : 'Email address (optional)'}</label>
       <input id="guest-receipt-email" type="email" inputMode="email" autoComplete="email"
         placeholder="name@example.com" maxLength={254} value={receiptEmail}
         aria-invalid={isFieldInvalid('email') || !isOptionalReceiptEmailValid(receiptEmail) || undefined}
@@ -1949,7 +1949,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
   const payerReceiptFields = (<>
               {(!ownAccountTax || (!isWithholdingMode && !signedInProfile?.receiptMobile)) && <div className={`payment-identity__receipt-row${ownAccountTax ? " payment-identity__receipt-row--account" : ""}`}>
               {forSelf === false && !signedInAccount && <div>
-                <label htmlFor="guest-payer-name" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator name'} *</label>
+                <label htmlFor="guest-payer-name" className="block text-sm font-semibold text-slate-700 mb-1">{language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator name'} *</label>
                 <input
                   id="guest-payer-name"
                   type="text"
@@ -1967,7 +1967,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
 
 
                 {(!signedInAccount || !signedInProfile?.receiptMobile) && <div className={forSelf === true || signedInAccount ? 'col-span-full' : undefined}>
-                <label htmlFor="guest-phone" className="block text-xs font-semibold text-slate-700 mb-1">{language === 'bn' ? 'পেমেন্ট সার্টিফিকেটের জন্য মোবাইল নম্বর' : 'Mobile number for certificate'} *</label>
+                <label htmlFor="guest-phone" className="block text-sm font-semibold text-slate-700 mb-1">{language === 'bn' ? 'পেমেন্ট সার্টিফিকেটের জন্য মোবাইল নম্বর' : 'Mobile number for certificate'} *</label>
                 <input
                   id="guest-phone"
                   type="tel"
@@ -2020,10 +2020,10 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                   }}
                   status={unifiedFlow ? (
                     walkInPayerSearchedTin === walkInPayerTin && walkInPayerTin && !walkInPayerLookup
-                      ? <p role="alert" className="text-xs text-rose-700">{language === 'bn' ? 'মিলে যাওয়া পরিশোধকারীর তথ্য পাওয়া যায়নি।' : 'No matching payer information found.'}</p>
+                      ? <p role="alert" className="text-sm text-rose-700">{language === 'bn' ? 'মিলে যাওয়া পরিশোধকারীর তথ্য পাওয়া যায়নি।' : 'No matching payer information found.'}</p>
                       : null
                   ) : walkInPayerTin && /^\d{12}$/.test(walkInPayerTin) && !walkInPayerLookup
-                    ? <p className="text-xs text-slate-600">{language === 'bn' ? 'করদাতার তথ্য খুঁজুন।' : 'Search taxpayer information.'}</p>
+                    ? <p className="text-sm text-slate-600">{language === 'bn' ? 'করদাতার তথ্য খুঁজুন।' : 'Search taxpayer information.'}</p>
                     : walkInPayerLookup ? <p className="sr-only">{language === 'bn' ? 'টিআইএন মিলে গেছে।' : 'TIN matched.'}</p> : null}
                   error={fieldError('payerTin')}
                 />
@@ -2038,7 +2038,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
                     onClick={() => { setWalkInPayerConfirmed(true); clearValidationError(); }}>
                     {language === 'bn' ? 'পরিশোধকারীর তথ্য নিশ্চিত করুন' : 'Confirm payer'}
                   </button>}
-                {confirmedWalkInPayer && <p className="text-xs text-slate-700" role="status">
+                {confirmedWalkInPayer && <p className="text-sm text-slate-700" role="status">
                   {language === 'bn' ? 'বর্তমান নমুনা টিআইএন তালিকায় মিলেছে। অ্যাকাউন্টের মালিকানা যাচাই করা হয়নি।' : 'Matched the current sample TIN lookup. Account ownership is not verified.'}
                 </p>}
               </div>}
@@ -2151,30 +2151,30 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({ isWithholdingMode = 
       {/* Title & Mode Banner */}
       <div className={embedded ? 'payment-flow-embedded__content' : 'bg-white border border-slate-200 rounded-xl p-6 shadow-sm'}>
         {!embedded && <>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-taxpay-border pb-4 mb-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+            <span className="text-sm font-semibold uppercase tracking-wider text-taxpay-primary">
               {isWithholdingMode ? copy.withholdingMode : copy.publicPortal}
             </span>
-            <h1 className="font-serif-fraunces text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-taxpay-dark">
               {isWithholdingMode ? copy.sourceTaxTitle : copy.paymentTitle}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-sm text-taxpay-muted mt-0.5">
               {copy.intro}
             </p>
-            <p className="mt-2 text-xs font-semibold text-taxpay-dark" aria-live="polite">
+            <p className="mt-2 text-sm font-semibold text-taxpay-dark" aria-live="polite">
               {copy.selectedPurpose}: <span className="taxpay-service-value" data-payment-service={category}>{language === 'bn' ? CATEGORY_LABELS[category]?.bn || copy.underReview : CATEGORY_LABELS[category]?.en || copy.underReview}</span>
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span aria-live="polite" className="text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span aria-live="polite" className="text-sm px-2.5 py-1 rounded-md font-semibold bg-taxpay-light text-taxpay-primary border border-taxpay-border">
               {copy.stepOf(step)}
             </span>
           </div>
         </div>
 
         {/* Stepper Progress */}
-        <ol aria-label={language === 'bn' ? 'পেমেন্ট ধাপ' : 'Payment steps'} className="list-none grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-semibold text-center mb-6">
+        <ol aria-label={language === 'bn' ? 'পেমেন্ট ধাপ' : 'Payment steps'} className="list-none grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm font-semibold text-center mb-6">
           {copy.steps.map((stepLabel, index) => (
             <li key={stepLabel} aria-current={step === index + 1 ? 'step' : undefined} className={`min-h-11 p-2 rounded border ${step >= index + 1 ? 'bg-taxpay-primary text-white border-taxpay-primary' : 'bg-slate-50 text-slate-700 border-slate-200'}`}>
               {index + 1}. {stepLabel}
@@ -2499,7 +2499,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                       <div key={person.id} className="rounded-lg border border-taxpay-border p-3">
                         <div className="block text-sm font-medium text-taxpay-dark">
                           {person.name || (language === 'bn' ? `করদাতা ${index + 1}` : `Taxpayer ${index + 1}`)}
-                          <span className="block text-xs font-normal text-taxpay-muted">
+                          <span className="block text-sm font-normal text-taxpay-muted">
                             {entityTypeForTin(person.tin) ? incomeTaxEntityTypeLabel(entityTypeForTin(person.tin)!, language) : (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')}
                           </span>
                         </div>
@@ -2514,7 +2514,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             {!embedded && <div className="flex justify-end pt-3">
               <button
                 onClick={handleStep1Next}
-                className="min-h-11 w-full sm:w-auto justify-center px-5 py-2.5 bg-taxpay-primary hover:bg-taxpay-dark text-white font-bold rounded-lg text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
+                className="min-h-11 w-full sm:w-auto justify-center px-5 py-2.5 bg-taxpay-primary hover:bg-taxpay-dark text-white font-bold rounded-lg text-sm sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <span>{copy.continueHead}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -2553,7 +2553,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             <div className="payment-form-layout__sections">
             {unifiedFlow && !otherBatch && unifiedServiceChoice}
             <PaymentFormSection number={3} staticView={embedded} title={language === 'bn' ? 'পরিশোধের উদ্দেশ্য' : 'Payment purpose'} description={embedded && category === 'TAX_WITH_RETURN' ? (language === 'bn' ? 'আয়করের ধরন নির্বাচন করুন' : 'Choose the income tax type') : (language === 'bn' ? 'করদাতার ধরন ও প্রযোজ্য পেমেন্ট খাত নির্বাচন করুন' : 'Choose the taxpayer type and applicable payment head')}>
-            {verifiedReference && <p className="text-xs text-slate-600" role="status">{language === 'bn' ? `NBR রেফারেন্স ${verifiedReference.reference} থেকে করবর্ষ ও পরিমাণ পূরণ করা হয়েছে।` : `Assessment year and amount filled from NBR reference ${verifiedReference.reference}.`}</p>}
+            {verifiedReference && <p className="text-sm text-slate-600" role="status">{language === 'bn' ? `NBR রেফারেন্স ${verifiedReference.reference} থেকে করবর্ষ ও পরিমাণ পূরণ করা হয়েছে।` : `Assessment year and amount filled from NBR reference ${verifiedReference.reference}.`}</p>}
             {!isWithholdingMode && (!unifiedFlow || (Boolean(initialDraft) && category === 'TAX_WITH_RETURN' && !entityTypeForTin(taxpayerTin))) && <fieldset className="payment-form-radio-fieldset">
               <legend className="payment-form-subheading">{language === 'bn' ? 'আয়করের ধরন' : 'Income tax type'} *</legend>
               <div className="payment-radio-card-grid">
@@ -2565,7 +2565,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             </fieldset>}
             {/* The modal locks the category chosen in Step 1. The standalone flow retains its selector. */}
             {!embedded && <div>
-              <label htmlFor="guest-category" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="guest-category" className="block text-sm font-semibold text-slate-700 mb-1">
                 {commonCopy.category}
               </label>
               <select
@@ -2599,7 +2599,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
 
             {/* Exact head descriptions and codes transcribed from the v11 HTML. */}
             {categoryHeads.length === 1 ? null : <fieldset className="payment-head-fieldset grid grid-cols-1 gap-2" aria-invalid={isFieldInvalid('headId') || undefined} aria-describedby={errorDescription('headId')}>
-              <legend className="block text-xs font-semibold text-slate-700 self-center">
+              <legend className="block text-sm font-semibold text-slate-700 self-center">
                 {language === 'bn' ? 'পেমেন্ট খাত' : 'Payment head'}
               </legend>
               <form className="payment-head-search" role="search" onSubmit={event => { event.preventDefault(); setHeadSearch(headSearchDraft.trim()); }}>
@@ -2619,7 +2619,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                     <label
                       key={head.id}
                       htmlFor={`guest-head-${head.id}`}
-                      className={`payment-head-option min-h-11 border-l-4 p-3 text-xs flex items-start justify-between gap-3 cursor-pointer transition-colors ${
+                      className={`payment-head-option min-h-11 border-l-4 p-3 text-sm flex items-start justify-between gap-3 cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-blue-50 border-taxpay-primary'
                           : isBlocked
@@ -2731,20 +2731,20 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
             {!embedded && <div className="flex flex-wrap justify-between gap-2 pt-3">
               <button
                 onClick={() => setStep(1)}
-                className="min-h-11 px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5"
+                className="min-h-11 px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>{commonCopy.btnBack}</span>
               </button>
               {backendConfigured && !signedInAccount && (
                 <button type="button" onClick={() => navigate('secure_workspace', { draftCategory: category })}
-                  className="min-h-11 px-4 py-2 border border-taxpay-primary text-taxpay-primary rounded-lg text-xs sm:text-sm font-semibold focus-visible:outline focus-visible:outline-2">
+                  className="min-h-11 px-4 py-2 border border-taxpay-primary text-taxpay-primary rounded-lg text-sm sm:text-sm font-semibold focus-visible:outline focus-visible:outline-2">
                   {copy.draft}
                 </button>
               )}
               <button
                 onClick={handleStep2Next}
-                className="min-h-11 px-5 py-2.5 bg-taxpay-primary hover:bg-taxpay-dark text-white font-bold rounded-lg text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
+                className="min-h-11 px-5 py-2.5 bg-taxpay-primary hover:bg-taxpay-dark text-white font-bold rounded-lg text-sm sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <span>{copy.continueReview}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -2779,7 +2779,7 @@ allowOneTimeFallback={Boolean(paymentOwnerId)}
                         <tr className="unified-v3-review__owner"><td colSpan={3}>
                           <strong>{[person.name || otherTaxpayerName, taxpayerCardClassificationLabel(entityTypeForTin(person.tin), language) ?? (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified')].filter(Boolean).join(' · ')}</strong>
                           <span>{person.tin.slice(0,3) + '*'.repeat(Math.max(0, person.tin.length - 3))}</span>
-                          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs break-words" data-testid="preview-taxpayer-jurisdiction">
+                          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm break-words" data-testid="preview-taxpayer-jurisdiction">
                             <div><dt className="font-medium">{copy.zone}</dt><dd>{previewJurisdiction(person.tin).zone}</dd></div>
                             <div><dt className="font-medium">{copy.circle}</dt><dd>{previewJurisdiction(person.tin).circle}</dd></div>
                             <div><dt className="font-medium">{copy.range}</dt><dd>{previewJurisdiction(person.tin).range}</dd></div>

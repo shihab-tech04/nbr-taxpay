@@ -128,59 +128,59 @@ export const SourceChangeProposals: React.FC<Props> = ({ authenticatedUserId, la
     }
   };
 
-  return <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5" aria-labelledby="source-proposals-title">
+  return <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6 space-y-5" aria-labelledby="source-proposals-title">
     <header className="space-y-2">
-      <h2 id="source-proposals-title" className="font-serif-fraunces text-xl font-bold text-emerald-950">{t.title}</h2>
+      <h2 id="source-proposals-title" className="text-xl font-semibold text-taxpay-dark">{t.title}</h2>
       <p className="text-sm leading-6 text-amber-900">{t.intro}</p>
     </header>
     <form onSubmit={submit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="block text-sm font-semibold text-taxpay-text">
           {t.search}
           <UiInput type="search" value={query} onChange={e => setQuery(e.target.value)}
-            className="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-800"/>
+            className="mt-2 block min-h-11 w-full rounded-lg border border-taxpay-border p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"/>
         </label>
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="block text-sm font-semibold text-taxpay-text">
           {t.choose}
           <UiSelect required value={headId || ''} onChange={e => setHeadId(Number(e.target.value))}
-            className="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-800">
+            className="mt-2 block min-h-11 w-full rounded-lg border border-taxpay-border p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
             <option value="" disabled>{t.select}</option>
             {filtered.map(x => <option key={x.id} value={x.id}>{x.id} — {x.en}</option>)}
           </UiSelect>
         </label>
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="block text-sm font-semibold text-taxpay-text">
           {t.hash}
           <UiInput required type="text" inputMode="text" spellCheck={false} minLength={64} maxLength={64}
             value={sha} onChange={e => setSha(e.target.value.toLowerCase())}
-            className="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 p-3 font-mono-plex text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-800"/>
+            className="mt-2 block min-h-11 w-full rounded-lg border border-taxpay-border p-3 font-mono-plex text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"/>
         </label>
-        <label className="block text-sm font-semibold text-slate-800">
+        <label className="block text-sm font-semibold text-taxpay-text">
           {t.label}
           <UiInput required type="text" value={suggestedLabel} maxLength={400}
             onChange={e => setSuggestedLabel(e.target.value)}
-            className="mt-2 block min-h-11 w-full rounded-lg border border-slate-300 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-800"/>
+            className="mt-2 block min-h-11 w-full rounded-lg border border-taxpay-border p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"/>
         </label>
       </div>
-      <label className="block text-sm font-semibold text-slate-800">
+      <label className="block text-sm font-semibold text-taxpay-text">
         {t.reason}
         <UiTextarea required minLength={10} maxLength={1000} rows={3} value={reason}
           onChange={e => setReason(e.target.value)}
-          className="mt-2 block w-full rounded-lg border border-slate-300 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-800"/>
+          className="mt-2 block w-full rounded-lg border border-taxpay-border p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"/>
       </label>
       <UiButton type="submit" disabled={busy}
-        className="min-h-11 rounded-lg bg-emerald-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500">
+        className="min-h-11 rounded-lg bg-taxpay-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
         {t.submit}
       </UiButton>
     </form>
-    {message && <p role="status" aria-live="polite" className="rounded-lg border border-slate-200 p-3 text-sm text-slate-800 break-words">{message}</p>}
+    {message && <p role="status" aria-live="polite" className="rounded-lg border border-taxpay-border p-3 text-sm text-taxpay-text break-words">{message}</p>}
     <section aria-labelledby="source-proposal-history" className="space-y-3">
-      <h3 id="source-proposal-history" className="font-serif-fraunces text-lg font-bold text-slate-900">{t.history}</h3>
-      {loading ? <p role="status" className="text-sm text-slate-600">{t.saving}</p> :
-        history.length === 0 ? <p className="text-sm text-slate-600">{t.empty}</p> :
-        <ul className="divide-y divide-slate-200">
+      <h3 id="source-proposal-history" className="text-lg font-semibold text-taxpay-dark">{t.history}</h3>
+      {loading ? <p role="status" className="text-sm text-taxpay-muted">{t.saving}</p> :
+        history.length === 0 ? <p className="text-sm text-taxpay-muted">{t.empty}</p> :
+        <ul className="divide-y divide-taxpay-border">
           {history.map(row => <li key={row.proposal_id} className="py-3">
-            <p className="text-sm font-semibold text-slate-900">ID {row.source_head_id} · {t.pending}</p>
-            <p className="text-xs text-slate-600">{row.created_at}</p>
+            <p className="text-sm font-semibold text-taxpay-dark">ID {row.source_head_id} · {t.pending}</p>
+            <p className="text-sm text-taxpay-muted">{row.created_at}</p>
           </li>)}
         </ul>}
     </section>

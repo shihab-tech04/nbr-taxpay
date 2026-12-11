@@ -1,7 +1,7 @@
 import {ledgerDisplayParties,maskTransactionTin} from '../../services/transactionTableSummary';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
-import {TaxPayTablePanel,TaxPayTableControls,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayTablePagination} from '../ui/TaxPayDataTable';
+import {TaxPayTablePanel,TaxPayTableControls,TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayTablePagination} from '../ui/TaxPayDataTable';
 import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, Clock3, FileText} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -269,10 +269,10 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const availableFilters=financialPresentation?financialFilters.map(([key,en,bn])=>({key,label:t(en,bn)})):filters.map(([key,en])=>({key,label:language==='bn'?({all:'সব',liabilities:'দায়',credits:'ক্রেডিট',payments:'পেমেন্টের ধাপ',corrections:'সংশোধন',refunds:'ফেরত'} as Record<string,string>)[key]:en}));
   return <section className="space-y-4" data-testid="event-tax-ledger">
     {simulationPresentation&&<p role="note" data-testid="simulation-ledger-notice" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — fictional User1 scenario postings and balances. Not official NBR liabilities, credits, challans or account transactions.','শুধু সিমুলেশন — কাল্পনিক User1-এর পোস্টিং ও ব্যালেন্স। সরকারি এনবিআর দায়, ক্রেডিট, চালান বা অ্যাকাউন্ট লেনদেন নয়।')}</p>}
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><p className="text-sm text-taxpay-muted">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
+    <div className="taxpay-ledger-summary-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-taxpay-border bg-white px-5 py-4">
+      <div><p className="text-sm font-medium text-taxpay-text">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
         <p className="mt-1 text-sm text-taxpay-muted">{t('A payment record alone does not confirm a tax credit.','শুধু পেমেন্ট রেকর্ড থাকলেই কর ক্রেডিট নিশ্চিত হয় না।')}</p></div>
-      <div className="rounded-xl border border-taxpay-border bg-white p-3 text-right">
+      <div className="border-taxpay-border text-left sm:border-l sm:pl-5 sm:text-right">
         <p className="text-sm text-taxpay-muted">{simulationPresentation?t('Simulated balance for selected year','নির্বাচিত করবর্ষের সিমুলেশন ব্যালেন্স'):showRecordedScenarioBalance?t('Calculated balance for selected year','নির্বাচিত করবর্ষের হিসাবকৃত ব্যালেন্স'):t('Balance after eligible entries','যোগ্য এন্ট্রির পর ব্যালেন্স')}</p>
         <p className="mt-1 text-xl font-semibold tabular-nums">{balance===null?t('Not verified','যাচাই হয়নি'):money(balance,language)}</p>
         <p className="text-sm text-taxpay-muted">{visible.length} {t('events','ঘটনা')}</p>
@@ -287,9 +287,9 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       filterLabel={t('Filter','ফিল্টার')} filtersOpen={ledgerFiltersExpanded}
       onToggleFilters={()=>setLedgerFiltersExpanded(open=>!open)}/>
     <TaxPayTableControls className="taxpay-table-toolbar taxpay-table-filters">
-      <nav className="taxpay-table-tabs flex max-w-full gap-2 overflow-x-auto" aria-label={t('Event categories','ঘটনার শ্রেণি')}>
+      <nav className="taxpay-table-tabs flex max-w-full gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible" aria-label={t('Event categories','ঘটনার শ্রেণি')}>
         {availableFilters.map(({key,label})=><button type="button" key={key} aria-pressed={type===key} onClick={()=>setType(key)}
-          className={'min-h-11 shrink-0 rounded-full border px-3 text-sm font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
+          className={'min-h-11 shrink-0 rounded-lg border px-3 text-sm font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
           {label}
         </button>)}
       </nav>
@@ -342,7 +342,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         ...(showExternalSources&&sourceFilter!=='all'?[{key:'source',label:sourceFilter==='SOHOJKOR'?'Sohojkor':EXTERNAL_LEDGER_SOURCES[sourceFilter as keyof typeof EXTERNAL_LEDGER_SOURCES],onRemove:()=>setSourceFilter('all')}]:[])
       ]}/>
     <TaxPayTablePanel className="taxpay-ledger-records">
-    {visible.length===0&&<p role="status" className="taxpay-table-state p-6 text-sm text-taxpay-muted">{financialPresentation&&type!=='payments'?t('No confirmed financial postings match the selected filters. Recorded payment activity remains available in Payment lifecycle.','নির্বাচিত ফিল্টারে নিশ্চিত আর্থিক পোস্টিং নেই। পেমেন্টের ধাপসমূহে নথিভুক্ত কার্যক্রম দেখা যাবে।'):t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</p>}
+    {visible.length===0&&<TaxPayTableState>{financialPresentation&&type!=='payments'?t('No confirmed financial postings match the selected filters. Recorded payment activity remains available in Payment lifecycle.','নির্বাচিত ফিল্টারে নিশ্চিত আর্থিক পোস্টিং নেই। পেমেন্টের ধাপসমূহে নথিভুক্ত কার্যক্রম দেখা যাবে।'):t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</TaxPayTableState>}
     {visible.length>0&&<TaxPayTransactionGrid language={language} rows={financialPresentation&&type!=='payments'?pageRows:visible} getRowKey={e=>e.id}
       testId={financialPresentation&&type!=='payments'?'financial-ledger-table':'event-ledger-table'} ariaLabel={financialPresentation&&type!=='payments'?t('Financial tax ledger','আর্থিক কর লেজার'):t('Tax event ledger','কর ঘটনার লেজার')}
       onViewRow={setSelected} cells={{

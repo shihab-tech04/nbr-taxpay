@@ -4,7 +4,7 @@ import { Clock3, Plus, RefreshCw, ShieldCheck, ShieldX, Trash2, UsersRound } fro
 import { DEMO_USERS, type DemoUserId } from '../../data/demoUsers';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
-import { TaxpayerPageHeading } from '../layout/TaxpayerPageStructure';
+import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
 import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import {
@@ -155,7 +155,7 @@ export function ManageAuthorization() {
   const matchedAuthUser = userIdForHostedTin(tin);
   const matchingAuthName = searchedAuthTin === tin && matchedAuthUser ? (bn ? DEMO_USERS[matchedAuthUser].nameBn : DEMO_USERS[matchedAuthUser].nameEn) : '';
 
-  return <section className="taxpayer-account-center taxpay-authorization" lang={language} aria-labelledby="manage-auth-title" data-testid="manage-authorization">
+  return <TaxpayerPageShell as="section" className="taxpayer-account-center taxpay-authorization" lang={language} aria-labelledby="manage-auth-title" data-testid="manage-authorization">
     <TaxpayerPageHeading id="manage-auth-title" className="taxpayer-account-heading"
       title={tr('Manage authorization', 'অনুমোদন পরিচালনা')}
       description={tr('Choose who may facilitate income-tax payments for whom.', 'কে কার হয়ে আয়কর পরিশোধে সহায়তা করতে পারবেন, তা পরিচালনা করুন।')} />
@@ -300,5 +300,5 @@ export function ManageAuthorization() {
         })}
       </ul>}
     </section>}
-  </section>;
+  </TaxpayerPageShell>;
 }

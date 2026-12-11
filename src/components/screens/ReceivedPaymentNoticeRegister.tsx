@@ -183,7 +183,13 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       if(stillActive()&&busyRef.current===notice.eventId){busyRef.current=null;setBusy(null);}
     }
   };
-  if(!enabled)return context==='activity'?<section className="rounded-xl border border-taxpay-border bg-white p-4" data-testid="recipient-activity-payments" aria-label={tr('Received payments','প্রাপ্ত পেমেন্ট')}><p role="status">{tr('Received payment records are unavailable for this account.','এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।')}</p></section>:null;
+  if(!enabled)return context==='activity'?<section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" data-testid="recipient-activity-payments" aria-label={tr('Received payments','প্রাপ্ত পেমেন্ট')}>
+    <TaxPayOfficeRegisterToolbar language={language} title={tr('Payments made on your behalf','আপনার পক্ষ থেকে করা পেমেন্ট')} count={0} total={0} countLabel={tr('Allocations','বরাদ্দ')}/>
+    <TaxPayTableState>{tr('Received payment records are unavailable for this account.','এই অ্যাকাউন্টের প্রাপ্ত পেমেন্টের রেকর্ড পাওয়া যাচ্ছে না।')}</TaxPayTableState>
+    <TaxPayTablePagination language={language} page={1} perPage={perPage} total={0} onPageChange={()=>{}} alwaysShow pageSizes={[10,25,50]}
+      rowsPerPageLabel={tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')}
+      labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>
+  </section>:null;
   const current=state.owner===owner?state:{owner,status:'loading' as const,rows:[]};
   const notifications=context==='notifications';
   const projection=notifications?null:projectRecipientPaymentActivity(current.rows,assessmentYear);
@@ -293,14 +299,14 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     </p>}
     {ackError&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{ackError}</p>}
     {current.status==='loading'
-      ?<p role="status" className="mt-3 text-sm text-taxpay-muted">
-        {notifications?tr('Loading received notices…','প্রাপ্ত বিজ্ঞপ্তি লোড হচ্ছে…'):tr('Loading received payments…','প্রাপ্ত পেমেন্ট লোড হচ্ছে…')}</p>
+      ?<TaxPayTableState>
+        {notifications?tr('Loading received notices…','প্রাপ্ত বিজ্ঞপ্তি লোড হচ্ছে…'):tr('Loading received payments…','প্রাপ্ত পেমেন্ট লোড হচ্ছে…')}
+      </TaxPayTableState>
       :current.status==='error'
-        ?<div className="mt-3 space-y-2" role="alert">
-          <p>{notifications?tr('Could not verify received notices.','প্রাপ্ত বিজ্ঞপ্তি যাচাই করা যায়নি।'):tr('Could not verify received payments.','প্রাপ্ত পেমেন্ট যাচাই করা যায়নি।')}</p>
-          <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3"
-            onClick={()=>{setRevision(v=>v+1);window.dispatchEvent(new Event('taxpay:received-notices-changed'));}}>{tr('Retry','আবার চেষ্টা করুন')}</button>
-        </div>
+        ?<TaxPayTableState tone="error"
+          title={notifications?tr('Could not verify received notices.','প্রাপ্ত বিজ্ঞপ্তি যাচাই করা যায়নি।'):tr('Could not verify received payments.','প্রাপ্ত পেমেন্ট যাচাই করা যায়নি।')}
+          action={<button type="button" className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
+            onClick={()=>{setRevision(v=>v+1);window.dispatchEvent(new Event('taxpay:received-notices-changed'));}}>{tr('Retry','আবার চেষ্টা করুন')}</button>}/>
         :rows.length===0
           ?<TaxPayTableState>{tr('No received payments recorded.','এখনো প্রাপ্ত পেমেন্ট নেই।')}</TaxPayTableState>
           :filtered.length===0
@@ -319,10 +325,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
               amount:row=><p className="font-semibold tabular-nums whitespace-nowrap">{receivedPaymentNoticePresentation(row,language).amount}</p>
             }}/>}
 
-    {current.status==='ready'&&<TaxPayTablePagination language={language} page={currentPage} perPage={perPage} total={filtered.length}
+    <TaxPayTablePagination language={language} page={current.status==='ready'?currentPage:1} perPage={perPage} total={current.status==='ready'?filtered.length:0}
       onPageChange={setPage} alwaysShow pageSizes={[10,25,50]} onPerPageChange={size=>{setPerPage(size);setPage(1);}}
       rowsPerPageLabel={tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')}
-      labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>}
+      labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>
     {selected&&registerActions&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}
       closeIconLabel={tr('Close modal','বন্ধ করুন')}
       footer={loadSelectedCertificate?<span className="sr-only"/>:<ReceivedRegisterActionRow actions={registerActions} language={language}/>}>

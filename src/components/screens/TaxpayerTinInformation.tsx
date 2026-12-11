@@ -50,7 +50,7 @@ export function TaxpayerTinInformation({language,record,accountDetails}:Props){
         {!sourced&&<p role="status" className="mt-2 text-sm text-taxpay-muted">
           {bn?'এই অ্যাকাউন্টের জন্য যাচাইকৃত ই-টিআইএন তথ্য এখনো সংযুক্ত হয়নি। তথ্য পাওয়া গেলে নিচের ঘরগুলো পূরণ হবে।':'Verified e-TIN data is not connected to this account. These fields remain unavailable until an authorized source is linked.'}
         </p>}
-        {sourced&&<p className="mt-2 text-xs text-taxpay-muted">
+        {sourced&&<p className="mt-2 text-sm text-taxpay-muted">
           {record.source==='SYNTHETIC'?
             (bn?'কাল্পনিক নমুনা তথ্য — ইস্যুকৃত টিআইএন নয়':'Fictional sample information — not an issued TIN'):
             record.source==='NBR_TIN'?

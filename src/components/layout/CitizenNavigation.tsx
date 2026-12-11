@@ -5,7 +5,9 @@ import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
 import { UserRole } from '../../types/tax';
-import { SiteLogo } from './SiteLogo';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { Home2HeaderBar, PublicBrandLockup } from './PublicShellShared';
+import { copy as home2Copy } from '../screens/home2/i18n';
 import {
   DESKTOP_NOTIFICATION_ROUTES,
   MOBILE_TAXPAYER_DOCK_SLOTS,
@@ -92,7 +94,6 @@ export function CitizenNavigation() {
   // The separate public route reads only SQL events for this browser session.
   // Notifications belong to a signed-in account. Browser-only payment records
   // remain available through payment-status and receipt flows, not a guest bell.
-  const showNotifications = isTaxpayer;
   const notificationRoute = 'account_notifications';
   const inTransaction = transactionRoutes.has(currentRoute);
   const home = isTaxpayer ? 'taxpayer_home' : 'home-2';
@@ -104,6 +105,7 @@ export function CitizenNavigation() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [payPopoverOpen, setPayPopoverOpen] = useState(false);
   const [giftTaxOpen, setGiftTaxOpen] = useState(false);
+  const [leavePaymentConfirmOpen, setLeavePaymentConfirmOpen] = useState(false);
   const payPopoverRef = useRef<HTMLDivElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
   const bottomNavRef = useRef<HTMLElement>(null);
@@ -117,7 +119,7 @@ export function CitizenNavigation() {
   // Guest floating Pay is hidden by actual focused-input CSS, not an async
   // focus flag that can stay stale when the separate Help panel unmounts.
   // The approved signed-in keyboard and dialog rules remain unchanged.
-  const showPay = !inTransaction && currentRoute !== 'wizard'
+  const showPay = !inTransaction
     && (!isTaxpayer || !inputFocused || isPaymentServiceChoiceOpen)
     && (isTaxpayer || !isPaymentServiceChoiceOpen);
   const go = (route: string, params: Record<string, string> = {}) => {
@@ -159,9 +161,10 @@ export function CitizenNavigation() {
     };
   }, [payPopoverOpen]);
   const goHome = () => {
-    if (inTransaction && !window.confirm(bn
-      ? 'আপনি কি এই পেমেন্ট ধাপ থেকে বের হবেন? এখন পর্যন্ত দেওয়া তথ্য হারিয়ে যাবে।'
-      : 'Leave this payment step? The information entered so far will be lost.')) return;
+    if (inTransaction) {
+      setLeavePaymentConfirmOpen(true);
+      return;
+    }
     // Branding always returns to the public Homepage 2; Overview stays separate.
     go('home-2');
   };
@@ -171,6 +174,7 @@ export function CitizenNavigation() {
     setCompact(false);
     setMenuOpen(false);
     setPayPopoverOpen(false);
+    setLeavePaymentConfirmOpen(false);
   }, [currentRoute, userRole, isTaxpayer]);
 
   useEffect(() => {
@@ -246,7 +250,7 @@ export function CitizenNavigation() {
   useEffect(() => {
     const nav = bottomNavRef.current;
     const shell = nav?.closest<HTMLElement>('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)') ?? null;
-    if (!nav || !shell || !isTaxpayer || inTransaction || currentRoute === 'wizard') {
+    if (!nav || !shell || !isTaxpayer || inTransaction) {
       shell?.style.removeProperty('--taxpay-mobile-dock-clearance');
       return;
     }
@@ -281,11 +285,6 @@ export function CitizenNavigation() {
     if (isTaxpayer && item.route === 'history' && taxpayerActivityRoutes.has(currentRoute)) return true;
     return false;
   };
-  const action = (item: CitizenAction) => (
-    <button key={item.route+':'+(item.category??'')} type="button" onClick={() => go(item.route, item.category ? {category:item.category} : {})}
-      aria-current={isCurrentAction(item) ? 'page' : undefined}
-      className="citizen-nav-link">{label(item)}</button>
-  );
   const menuAction = (item: CitizenAction) => {
     const Icon = item.route === 'taxpayer_home' || item.route === 'home-2' ? Home
       : item.route === 'history' ? Activity : item.route === 'ledger' ? BookOpen
@@ -303,47 +302,50 @@ export function CitizenNavigation() {
       <span>{label(item)}</span>
     </button>;
   };
+  const unifiedBrandButton = (
+    <button
+      type="button"
+      onClick={goHome}
+      data-testid="home2-header-brand"
+      aria-label={bn ? 'সহজকর মূল পাতা' : 'Sohojkor home'}
+      className="flex min-w-0 max-w-full shrink-0 items-center gap-2 max-[350px]:gap-[5px]"
+    >
+      <PublicBrandLockup variant="home2-mobile" />
+    </button>
+  );
   return (
     <>
       <a className="public-home-skip-link" href="#main-content">{bn ? 'মূল কনটেন্টে যান' : 'Skip to main content'}</a>
-      <header inert={compact && !inTransaction} className={compact && !inTransaction ? 'citizen-header citizen-header--hidden' : 'citizen-header'}>
-        <div className={inTransaction ? "citizen-header__inner" : "citizen-header__inner citizen-header__inner--standard"}>
-          {!inTransaction && <button type="button" className="citizen-mobile-menu-trigger" onClick={() => setMenuOpen(true)}
-            aria-label={bn ? "মেনু খুলুন" : "Open menu"} aria-haspopup="dialog" aria-expanded={menuOpen}>
-            <Menu size={23} aria-hidden="true" />
-          </button>}
-          <button type="button" className="citizen-brand" onClick={goHome}
-            aria-label={bn ? 'সহজকর মূল পাতা' : 'Sohojkor home'}>
-            <SiteLogo className="citizen-brand__wordmark" alt="" aria-hidden="true" />
-          </button>
-          {inTransaction ? (
-            <div className="citizen-flow-actions">
-              <p className="citizen-flow-label">{bn ? 'পেমেন্টের ধাপ · নিচের নির্দেশনা অনুসরণ করুন' : 'Payment steps · follow the instructions below'}</p>
-              <button type="button" className="citizen-language" onClick={() => setLanguage(bn ? 'en' : 'bn')}>{bn ? 'EN' : 'বাংলা'}</button>
-            </div>
-          ) : (
-            <>
-              <nav className="citizen-header__links" aria-label={bn ? 'প্রধান নেভিগেশন' : 'Main navigation'}>
-                {links.map(action)}
-                {isTaxpayer && <button type="button" className="citizen-nav-link" onClick={() => setMenuOpen(true)}>{bn ? 'আরও' : 'More'}</button>}
-              </nav>
-              <div className="citizen-header__utilities">
-                {showNotifications && <button type="button" className="citizen-header__notification gap-0.5 leading-none" onClick={() => go(notificationRoute)}
-                  aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'} title={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}
-                  aria-current={DESKTOP_NOTIFICATION_ROUTES.has(currentRoute) ? 'page' : undefined}><Bell size={20} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-sm font-semibold leading-none" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
-                {isTaxpayer && <button type="button" className="citizen-header__profile" onClick={() => go('account_profile')}
-                  aria-label={bn ? 'প্রোফাইল' : 'Profile'} title={bn ? 'প্রোফাইল' : 'Profile'}
-                  aria-current={currentRoute === 'account_profile' ? 'page' : undefined}><UserRound size={19} aria-hidden="true" /></button>}
-                <button type="button" className={`citizen-language ${isTaxpayer ? 'citizen-header__language' : 'citizen-desktop-control'}`} onClick={() => setLanguage(bn ? 'en' : 'bn')}
-                  title={bn ? 'Switch to English' : 'বাংলায় দেখুন'}><Globe2 size={16} aria-hidden="true"/>{bn ? 'EN' : 'বাংলা'}</button>
-                <button type="button" className="citizen-menu-open citizen-desktop-control" onClick={() => setMenuOpen(true)}
-                  aria-label={bn ? 'মেনু খুলুন' : 'Open menu'} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={22} aria-hidden="true"/></button>
-              </div>
-            </>
-          )}
-        </div>
-      </header>
-      {!inTransaction && currentRoute !== 'wizard' && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen && (
+      {inTransaction ? (
+        <header
+          role="banner"
+          data-testid="unified-top-nav"
+          className="citizen-header citizen-header--unified home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl"
+        >
+          <div className="mx-auto flex min-h-[60px] w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-2 sm:px-6">
+            {unifiedBrandButton}
+            <p className="text-right text-sm font-medium text-[#4d5b72]">
+              {bn ? 'পেমেন্টের ধাপ · নিচের নির্দেশনা অনুসরণ করুন' : 'Payment steps · follow the instructions below'}
+            </p>
+          </div>
+        </header>
+      ) : (
+        <Home2HeaderBar
+          variant="mobile"
+          brand={unifiedBrandButton}
+          c={home2Copy[language]}
+          signedIn={isTaxpayer}
+          unreadNotificationCount={correctionNotices.unreadCount ?? 0}
+          notificationsActive={DESKTOP_NOTIFICATION_ROUTES.has(currentRoute)}
+          profileActive={currentRoute === 'account_profile'}
+          onLogin={() => go('taxpayer_login')}
+          onNotifications={() => go(notificationRoute)}
+          onProfile={() => go('account_profile')}
+          inert={compact}
+          className={compact ? 'citizen-header citizen-header--unified citizen-header--hidden' : 'citizen-header citizen-header--unified'}
+        />
+      )}
+      {!inTransaction && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen && (
         <nav ref={bottomNavRef} className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
           {isTaxpayer ? (
             MOBILE_TAXPAYER_DOCK_SLOTS.map(slot => {
@@ -416,14 +418,10 @@ export function CitizenNavigation() {
           )}
         </nav>
       )}
-      {!inTransaction && currentRoute !== 'wizard' && compact && !overlayOpen && !isPaymentServiceChoiceOpen && (
+      {!inTransaction && compact && !overlayOpen && !isPaymentServiceChoiceOpen && (
         <div className="citizen-corners" aria-label={bn ? 'সংক্ষিপ্ত নেভিগেশন' : 'Compact navigation'}>
           <button className="citizen-corner citizen-corner--top-left" onClick={() => setMenuOpen(true)}
             aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}><Menu aria-hidden="true"/></button>
-          {showNotifications && <button className="citizen-corner citizen-corner--top-right gap-0.5 px-2 leading-none" onClick={() => go(notificationRoute)}
-            aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}><Bell size={20} aria-hidden="true"/>{Boolean(correctionNotices.unreadCount)&&<span className="text-sm font-semibold leading-none" aria-label={bn?"অপঠিত সংশোধনের বিজ্ঞপ্তি":"Unread correction notifications"}>{correctionNotices.unreadCount}</span>}</button>}
-          {isTaxpayer && <button className="citizen-corner citizen-corner--bottom-left" onClick={goHome}
-            aria-label={bn ? 'মূল পাতা' : 'Home'}><Home aria-hidden="true"/></button>}
         </div>
       )}
       {showPay && !overlayOpen && !isTaxpayer && (
@@ -519,6 +517,22 @@ export function CitizenNavigation() {
       {giftTaxOpen && <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading gift tax…'}</p>}>
         <GiftTaxServiceModal signedIn={isTaxpayer} onClose={() => setGiftTaxOpen(false)} />
       </React.Suspense>}
+      <ConfirmDialog
+        open={leavePaymentConfirmOpen}
+        title={bn ? 'পেমেন্ট ধাপ থেকে বের হবেন?' : 'Leave this payment step?'}
+        message={bn
+          ? 'আপনি কি এই পেমেন্ট ধাপ থেকে বের হবেন? এখন পর্যন্ত দেওয়া তথ্য হারিয়ে যাবে।'
+          : 'Leave this payment step? The information entered so far will be lost.'}
+        confirmLabel={bn ? 'হোমে ফিরুন' : 'Leave payment'}
+        cancelLabel={bn ? 'এখানে থাকুন' : 'Stay here'}
+        closeIconLabel={bn ? 'বন্ধ করুন' : 'Close'}
+        tone="danger"
+        onConfirm={() => {
+          setLeavePaymentConfirmOpen(false);
+          go('home-2');
+        }}
+        onCancel={() => setLeavePaymentConfirmOpen(false)}
+      />
     </>
   );
 }

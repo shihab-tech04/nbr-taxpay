@@ -1,17 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { UI_STRINGS } from '../src/services/localization.ts';
 
 const source = (path: string) => new URL(`../src/${path}`, import.meta.url);
 
-test('audit surfaces do not claim unverified immutability or cryptographic integrity', async () => {
+test('retired audit, parity, architecture, and ontology surfaces stay absent', () => {
   assert.equal(existsSync(source('components/screens/ParityRegisterModal.tsx')), false, 'Unreachable ParityRegisterModal must stay retired');
   assert.equal(existsSync(source('components/screens/ArchitectureView.tsx')), false, 'Redundant ArchitectureView must stay retired');
-  const copy = await readFile(source('data/taxOntologyData.ts'), 'utf8');
-  assert.doesNotMatch(copy, /Immutable Audit Register|SHA-256 Hashed Logs|Cryptographically hashed immutable|timestamped in the immutable audit register/i);
-  assert.match(copy, /Actions appear in an in-memory log/);
+  assert.equal(existsSync(source('components/screens/OntologyView.tsx')), false, 'Unreachable OntologyView must stay retired');
+  assert.equal(existsSync(source('data/taxOntologyData.ts')), false, 'Dead taxOntologyData must stay retired');
 });
 
 test('audit demonstration disclosure is available in English and Bengali', () => {

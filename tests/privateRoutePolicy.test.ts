@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from '../src/services/privateRoutePolicy';
 
 test('a published visitor must sign in for every private taxpayer route', () => {
-  for (const route of ['taxpayer_home', 'dashboard', 'wizard', 'history', 'payment_details', 'ledger',
+  for (const route of ['taxpayer_home', 'dashboard', 'history', 'payment_details', 'ledger',
     'journey', 'certificates', 'corrections', 'notifications', 'account_notifications',
     'account_profile', 'account_settings', 'beneficiaries', 'services']) {
     assert.equal(isPrivateTaxpayerRoute(route, false), true, route);

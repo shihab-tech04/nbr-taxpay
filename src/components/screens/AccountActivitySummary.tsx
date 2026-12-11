@@ -284,7 +284,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
           {tr('My account activity', 'আমার অ্যাকাউন্টের কার্যক্রম')}
         </h2>
         <p className="mt-1 text-sm font-medium text-taxpay-text">{accountName||maskedAccountEmail||tr('Logged-in application account','লগইন করা অ্যাপ অ্যাকাউন্ট')}</p>
-        <p className="text-xs text-taxpay-muted">{profileDescription}</p>
+        <p className="text-sm text-taxpay-muted">{profileDescription}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={()=>onNavigate('account_profile')}
@@ -329,9 +329,9 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
       headingTag="h3"
       titleClassName="text-sm font-semibold text-taxpay-text"
       title={tr('Recent payment activity','সাম্প্রতিক পেমেন্ট কার্যক্রম')}
-      headerSubtitle={<p className="mt-1 text-xs text-taxpay-muted">{tr('Financial records appear only when an approved account binding and its private records are available.','অনুমোদিত অ্যাকাউন্ট সংযোগ ও ব্যক্তিগত রেকর্ড থাকলেই আর্থিক তথ্য দেখানো হয়।')}</p>}
+      headerSubtitle={<p className="mt-1 text-sm text-taxpay-muted">{tr('Financial records appear only when an approved account binding and its private records are available.','অনুমোদিত অ্যাকাউন্ট সংযোগ ও ব্যক্তিগত রেকর্ড থাকলেই আর্থিক তথ্য দেখানো হয়।')}</p>}
       headerAction={<div className="flex flex-wrap items-end gap-2">
-        {visibleScenario.phase==='linked'&&<label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-taxpay-muted">
+        {visibleScenario.phase==='linked'&&<label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-taxpay-muted">
           {tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
           <select aria-label={tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
             data-testid="dashboard-recent-service-filter" value={recentService}
@@ -343,7 +343,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
             </option>)}
           </select>
         </label>}
-        {visibleScenario.phase!=='loading'&&visibleScenario.phase!=='error'&&availableYears.length>0&&<label className="flex flex-col gap-1 text-xs font-medium text-taxpay-muted">
+        {visibleScenario.phase!=='loading'&&visibleScenario.phase!=='error'&&availableYears.length>0&&<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
           {tr('Assessment year','করবর্ষ')}
           <select aria-label={tr('Assessment year','করবর্ষ')} value={selectedYear} onChange={event=>{
             setAssessmentYear(event.target.value);
@@ -365,16 +365,16 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
         {tr('No payment profile is linked to this application account. No financial totals are available.','এই অ্যাপ অ্যাকাউন্টে কোনো পেমেন্ট প্রোফাইল সংযুক্ত নেই। আর্থিক মোট পরিমাণ পাওয়া যায়নি।')}
       </p>}
       {visibleScenario.phase==='linked'&&<>
-        <p className="mt-3 rounded-lg bg-taxpay-light p-3 text-xs text-taxpay-muted" role="note">
+        <p className="mt-3 rounded-lg bg-taxpay-light p-3 text-sm text-taxpay-muted" role="note">
           {tr('These private scenario records are not government payments, Treasury settlements, assessed liabilities or tax credits.','এই ব্যক্তিগত সিনারিও রেকর্ড সরকারি পেমেন্ট, ট্রেজারি নিষ্পত্তি, নির্ধারিত করদায় বা কর ক্রেডিট নয়।')}
         </p>
         {yearTransactions.length>0&&dashboardPaymentTotals&&<div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-taxpay-border bg-white p-3">
-            <p className="text-xs text-taxpay-muted">{tr('Scenario payment records','সিনারিও পেমেন্ট রেকর্ড')}</p>
+            <p className="text-sm text-taxpay-muted">{tr('Scenario payment records','সিনারিও পেমেন্ট রেকর্ড')}</p>
             <p className="mt-1 text-xl font-semibold tabular-nums text-taxpay-text">{yearTransactions.length.toLocaleString(bn?'bn-BD':'en-BD')}</p>
           </div>
           <div className="min-w-0 rounded-xl border border-taxpay-border bg-white p-3" data-testid="dashboard-payment-role-totals">
-            <p className="text-xs text-taxpay-muted">{tr('Payer total (parent counted once)','পরিশোধকারীর মোট (মূল পেমেন্ট একবার গণনা)')}</p>
+            <p className="text-sm text-taxpay-muted">{tr('Payer total (parent counted once)','পরিশোধকারীর মোট (মূল পেমেন্ট একবার গণনা)')}</p>
             <p className="mt-1 break-words text-xl font-semibold tabular-nums text-taxpay-text" data-testid="dashboard-payer-total">
               {dashboardPaymentTotals.payerTotalMinor>0n?scenarioAmountLabel(dashboardPaymentTotals.payerTotalMinor):'—'}
             </p>
@@ -409,7 +409,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
             {categoryRows.map(row=>{
               const basisPoints=scenarioAmount>0n?Number(row.amount*10000n/scenarioAmount):0;
               return <div role="listitem" key={row.category} data-payment-service={row.category}>
-                <div className="flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center justify-between gap-3 text-sm">
                   <p className="min-w-0 truncate text-taxpay-muted">{simulationCategoryLabels[row.category][language]}</p>
                   <p className="shrink-0 font-semibold tabular-nums text-taxpay-text">{scenarioAmountLabel(row.amount)}</p>
                 </div>
@@ -425,7 +425,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-taxpay-text">{tr('Recorded scenario payments by beneficiary tag','উপকারভোগীর ট্যাগ অনুযায়ী নথিভুক্ত নমুনা পেমেন্ট')}</h3>
-              <p data-testid="dashboard-tag-classification-note" className="mt-1 text-xs leading-5 text-taxpay-muted">{tr(
+              <p data-testid="dashboard-tag-classification-note" className="mt-1 text-sm leading-5 text-taxpay-muted">{tr(
                 'Grouped using your current saved tags. Own payments and missing or conflicting tags are shown as unassigned.',
                 'বর্তমান সংরক্ষিত ট্যাগ অনুযায়ী ভাগ করা হয়েছে। নিজের পেমেন্ট এবং অনুপস্থিত বা পরস্পরবিরোধী ট্যাগ শ্রেণিবিহীন হিসেবে দেখানো হয়েছে।'
               )}</p>
@@ -436,7 +436,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
           {visibleTags.phase==='error'&&<p className="mt-2 text-sm text-taxpay-error" role="alert">{tr('Cannot verify saved tags. No amounts are categorized.','সংরক্ষিত ট্যাগ যাচাই সম্ভব হয়নি। কোনো অর্থ শ্রেণিবদ্ধ করা হয়নি।')}</p>}
           {visibleTags.phase==='ready'&&<div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {PAYMENT_TAG_GROUPS.map(group=><div key={group} className="rounded-lg border border-taxpay-border p-3" data-testid={'account-tag-spend-'+group}>
-              <p className="text-xs text-taxpay-muted">{paymentTagGroupLabels[group][language]}</p>
+              <p className="text-sm text-taxpay-muted">{paymentTagGroupLabels[group][language]}</p>
               <p className="mt-1 font-semibold tabular-nums text-taxpay-text">{scenarioAmountLabel(tagSpending.get(group)??0n)}</p>
             </div>)}
           </div>}
@@ -457,12 +457,12 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="break-all text-sm font-semibold text-taxpay-text">{transaction.id}</p>
-                <p className="mt-1 text-xs text-taxpay-muted">{roleLabel(transaction)} · {dateLabel(transaction.createdAt)}</p>
+                <p className="mt-1 text-sm text-taxpay-muted">{roleLabel(transaction)} · {dateLabel(transaction.createdAt)}</p>
               </div>
               <p className="shrink-0 text-sm font-semibold tabular-nums text-taxpay-text">{scenarioAmountLabel(BigInt(transaction.amountMinor))}</p>
             </div>
-            <p className="mt-2 text-xs text-taxpay-muted">{serviceLabels(transaction)} · {tr('Assessment year','করবর্ষ')} {assessmentYears(transaction)}</p>
-            <p className="mt-1 text-xs font-medium text-taxpay-muted">{transactionStatus(transaction.state)}</p>
+            <p className="mt-2 text-sm text-taxpay-muted">{serviceLabels(transaction)} · {tr('Assessment year','করবর্ষ')} {assessmentYears(transaction)}</p>
+            <p className="mt-1 text-sm font-medium text-taxpay-muted">{transactionStatus(transaction.state)}</p>
             <button type="button"
               data-testid={'dashboard-recent-history-'+transaction.transactionId}
               onClick={()=>onNavigate('history')}

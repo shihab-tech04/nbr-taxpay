@@ -1,6 +1,6 @@
 import {usePaymentModalActive} from '../../services/paymentModalActivity';
 import {disconnectedRecipientMode} from '../../services/disconnectedRecipientNotices';
-import React,{useEffect,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {AuthenticatedReceivedPaymentPopup} from './AuthenticatedReceivedPaymentPopup';
 import {DEMO_USERS} from '../../data/demoUsers';

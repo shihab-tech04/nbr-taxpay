@@ -4,7 +4,7 @@ import {recordedActivityCategoryLabel} from '../../services/activityRecordedCate
 import React, {useEffect,useState} from 'react';
 import {supabase} from '../../services/supabaseClient';
 import {useTaxState} from '../../services/taxState';
-import {TaxpayerActivityTabs,TaxpayerPageHeading} from '../layout/TaxpayerPageStructure';
+import {TaxpayerActivityTabs,TaxpayerPageHeading,TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {formattedReviewAmount,safeReviewStatus} from '../../services/accountReviewHistory';
 import {AccountBeneficiaryHistory} from './AccountBeneficiaryHistory';
 import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
@@ -92,34 +92,33 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
   const clearFilters=()=>{setSearch('');setSelectedYear('all');setSelectedService('all');setPage(1);};
   const formatDate=(raw:string)=>formatUiDateOnly(raw,language);
 
-  return <div className="mx-auto max-w-7xl space-y-4 pb-12">
+  return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={tr('My submitted requests','আমার জমা দেওয়া অনুরোধ')}
       description={tr('Account-owned, non-financial payment review activity. No TIN binding required.',
         'অ্যাকাউন্টভিত্তিক অ-আর্থিক পরিশোধ পর্যালোচনা। টিআইএন সংযোগের প্রয়োজন নেই।')} />
     {activityTabs && <TaxpayerActivityTabs />}
     <AccountBeneficiaryHistory ownerUid={ownerUid} language={language}/>
-    <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-5" aria-label={tr('Submitted request history','জমা দেওয়া অনুরোধের ইতিহাস')}>
-      <p className="text-sm text-taxpay-muted">
-        {tr('These are review requests, not payments or government receipts. No Treasury settlement, liability, credit, or tax balance is implied.',
+    <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" aria-label={tr('Submitted request history','জমা দেওয়া অনুরোধের ইতিহাস')} data-testid="account-owner-review-history">
+      <TaxPayOfficeRegisterToolbar language={language} title={tr('Submitted request history','জমা দেওয়া অনুরোধের ইতিহাস')}
+        description={tr('These are review requests, not payments or government receipts. No Treasury settlement, liability, credit, or tax balance is implied.',
           'এগুলো পর্যালোচনার অনুরোধ, অর্থ পরিশোধ বা সরকারি রসিদ নয়। ট্রেজারি নিষ্পত্তি, দায়, ক্রেডিট বা করের ব্যালেন্স বোঝায় না।')}
-      </p>
-      {state.status==='loading'&&<p role="status" className="mt-4 text-sm text-taxpay-muted">
-        {tr('Loading my requests…','আমার অনুরোধ লোড হচ্ছে…')}</p>}
-      {state.status==='error'&&<div role="alert" className="mt-4 space-y-2">
-        <p className="text-sm text-taxpay-error">{tr('Unable to verify my request history.', 'আমার অনুরোধের ইতিহাস যাচাই করা যাচ্ছে না।')}</p>
-        <button type="button" onClick={()=>setRetry(v=>v+1)} className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary">
-          {tr('Try again','আবার চেষ্টা করুন')}</button>
-      </div>}
-      {state.status==='ready'&&state.rows.length===0&&<div role="status" className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-taxpay-muted">
-        {tr('No review requests have been submitted from this account.', 'এই অ্যাকাউন্ট থেকে কোনো পর্যালোচনা অনুরোধ জমা দেওয়া হয়নি।')}</div>}
-      {state.status==='ready'&&state.rows.length>0&&<div className="mt-4 space-y-3" data-testid="account-owner-review-history">
-        <TaxPayOfficeRegisterToolbar title={tr('Submitted request history','জমা দেওয়া অনুরোধের ইতিহাস')}
-          count={visible.length} total={state.rows.length} countLabel={tr('records','রেকর্ড')}
-          searchValue={search} onSearchChange={setSearch}
-          searchLabel={tr('Search requests','অনুরোধ খুঁজুন')}
-          searchPlaceholder={tr('Reference, service or status','রেফারেন্স, সেবা বা অবস্থা')}
-          filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(open=>!open)}
-          filterLabel={tr('Filter','ফিল্টার')}/>
+        count={state.status==='ready'?visible.length:0} total={state.status==='ready'?state.rows.length:0} countLabel={tr('records','রেকর্ড')}
+        searchValue={search} onSearchChange={state.status==='ready'&&state.rows.length>0?setSearch:undefined}
+        searchLabel={tr('Search requests','অনুরোধ খুঁজুন')}
+        searchPlaceholder={tr('Reference, service or status','রেফারেন্স, সেবা বা অবস্থা')}
+        filtersOpen={filtersOpen} onToggleFilters={state.status==='ready'&&state.rows.length>0?()=>setFiltersOpen(open=>!open):undefined}
+        filterLabel={tr('Filter','ফিল্টার')}/>
+      {state.status==='loading'&&<TaxPayTableState>
+        {tr('Loading my requests…','আমার অনুরোধ লোড হচ্ছে…')}
+      </TaxPayTableState>}
+      {state.status==='error'&&<TaxPayTableState tone="error"
+        title={tr('Unable to verify my request history.', 'আমার অনুরোধের ইতিহাস যাচাই করা যাচ্ছে না।')}
+        action={<button type="button" onClick={()=>setRetry(v=>v+1)} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light">
+          {tr('Try again','আবার চেষ্টা করুন')}</button>}/>}
+      {state.status==='ready'&&state.rows.length===0&&<TaxPayTableState>
+        {tr('No review requests have been submitted from this account.', 'এই অ্যাকাউন্ট থেকে কোনো পর্যালোচনা অনুরোধ জমা দেওয়া হয়নি।')}
+      </TaxPayTableState>}
+      {state.status==='ready'&&state.rows.length>0&&<>
         <TaxPayOfficeRegisterFilters open={filtersOpen}>
           <label className="taxpayer-transaction-filter">
             <span>{tr('Assessment year','করবর্ষ')}</span>
@@ -151,7 +150,7 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             ...(selectedYear!=='all'?[{key:'year',label:selectedYear,onRemove:()=>{setSelectedYear('all');setPage(1);}}]:[]),
             ...(selectedService!=='all'?[{key:'service',label:serviceDrilldownLabel(selectedService,language),onRemove:()=>{setSelectedService('all');setPage(1);}}]:[])
           ]}/>
-        {fromDashboardDrilldown&&<div className="flex flex-wrap gap-2">
+        {fromDashboardDrilldown&&<div className="flex flex-wrap gap-2 px-4 pt-3">
           <button type="button" onClick={()=>navigate('taxpayer_home')}
             className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
             {tr('← Back to overview','← সারসংক্ষেপে ফিরুন')}
@@ -162,15 +161,15 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             ariaLabel={tr('Submitted request register','জমা দেওয়া অনুরোধের তালিকা')}
             testId="account-owner-review-table" mobileTestId="account-owner-review-mobile-cards"
             onViewRow={row=>setViewedRequest({owner:ownerUid,id:row.id})}
-            pagination={{page:currentPage,perPage,total:visible.length,onPageChange:setPage,
+            pagination={{page:currentPage,perPage,total:visible.length,onPageChange:setPage,alwaysShow:true,
               labels:bn?{previous:'আগের পৃষ্ঠা',next:'পরের পৃষ্ঠা',showing:'দেখানো হচ্ছে',of:'মোট',records:'রেকর্ড',page:'পৃষ্ঠা'}:undefined}}
             cells={{
               head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]} reference={row.id}/>,
-              date:row=><div className="space-y-1"><time dateTime={row.submitted_at}>{formatDate(row.submitted_at)}</time><p className="text-xs text-taxpay-muted">{row.assessment_year}</p></div>,
+              date:row=><div className="space-y-1"><time dateTime={row.submitted_at}>{formatDate(row.submitted_at)}</time><p className="text-sm text-taxpay-muted">{row.assessment_year}</p></div>,
               by:()=> <TransactionPartyCell language={language} parties={[]}/>,
               for:()=> <TransactionPartyCell language={language} parties={[]}/>,
-              status:row=><div className="space-y-1"><p className="font-semibold">{statuses[safeReviewStatus(row.request_status)][language]}</p><p className="text-xs text-taxpay-muted">{tr('Financial status: Not verified','আর্থিক অবস্থা: যাচাই হয়নি')}</p></div>,
-              amount:row=><div><p className="font-semibold tabular-nums">{formattedReviewAmount(row.amount_minor,language)}</p><p className="text-xs text-taxpay-muted">{tr('Requested — not paid','অনুরোধ — পরিশোধ নয়')}</p></div>
+              status:row=><div className="space-y-1"><p className="font-semibold">{statuses[safeReviewStatus(row.request_status)][language]}</p><p className="text-sm text-taxpay-muted">{tr('Financial status: Not verified','আর্থিক অবস্থা: যাচাই হয়নি')}</p></div>,
+              amount:row=><div><p className="font-semibold tabular-nums">{formattedReviewAmount(row.amount_minor,language)}</p><p className="text-sm text-taxpay-muted">{tr('Requested — not paid','অনুরোধ — পরিশোধ নয়')}</p></div>
             }}/>}
         {viewed&&<TaxPayModal title={tr('Payment request details','পেমেন্ট অনুরোধের বিস্তারিত')} onClose={()=>setViewedRequest(null)} hideFooter>
           <dl className="grid gap-3 sm:grid-cols-2">{[
@@ -182,18 +181,19 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             [tr('Requested amount (not paid)','অনুরোধের পরিমাণ (পরিশোধ নয়)'),formattedReviewAmount(viewed.amount_minor,language)],
             [tr('Financial status','আর্থিক অবস্থা'),tr('Not verified','যাচাই হয়নি')],
             [tr('Tax credit','কর ক্রেডিট'),tr('Not verified','যাচাই হয়নি')]
-          ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-xs text-taxpay-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}</dl>
+          ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-sm text-taxpay-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}</dl>
         </TaxPayModal>}
-
-        <TaxPayOfficeRegisterFooter shown={visible.length} total={state.rows.length}
-          labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
-      </div>}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={()=>navigate('secure_workspace')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary">
-          {tr('Saved drafts & review workspace','সংরক্ষিত খসড়া ও পর্যালোচনা')}</button>
-        <button type="button" onClick={()=>navigate('corrections')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary">
-          {tr('Correction inquiries','সংশোধনের অনুসন্ধান')}</button>
-      </div>
+      </>}
+      {(state.status!=='ready'||state.rows.length===0||visible.length===0)&&<TaxPayOfficeRegisterFooter
+        shown={state.status==='ready'?visible.length:0}
+        total={state.status==='ready'?state.rows.length:0}
+        labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>}
     </section>
-  </div>;
+    <div className="flex flex-wrap gap-2">
+      <button type="button" onClick={()=>navigate('secure_workspace')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary hover:bg-taxpay-light">
+        {tr('Saved drafts & review workspace','সংরক্ষিত খসড়া ও পর্যালোচনা')}</button>
+      <button type="button" onClick={()=>navigate('corrections')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary hover:bg-taxpay-light">
+        {tr('Correction inquiries','সংশোধনের অনুসন্ধান')}</button>
+    </div>
+  </TaxpayerPageShell>;
 };

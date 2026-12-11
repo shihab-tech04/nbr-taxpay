@@ -45,7 +45,7 @@ export const PreviewBeneficiarySpending:React.FC<Props>=({profileId,language})=>
     <div className="flex flex-wrap items-baseline justify-between gap-3">
       <div>
         <h2 className="text-base font-semibold text-taxpay-text">{tr('Payments by beneficiary tag','উপকারভোগীর ট্যাগ অনুযায়ী পেমেন্ট')}</h2>
-        <p className="mt-1 text-xs text-taxpay-muted">{tr('Recorded profile payments across assessment years; failed, pending and reversed excluded.','সব করবর্ষের নথিভুক্ত প্রোফাইল পেমেন্ট; ব্যর্থ, অপেক্ষমাণ ও ফেরত লেনদেন বাদ।')}</p>
+        <p className="mt-1 text-sm text-taxpay-muted">{tr('Recorded profile payments across assessment years; failed, pending and reversed excluded.','সব করবর্ষের নথিভুক্ত প্রোফাইল পেমেন্ট; ব্যর্থ, অপেক্ষমাণ ও ফেরত লেনদেন বাদ।')}</p>
       </div>
       <p className="text-lg font-semibold text-taxpay-text tabular-nums" data-testid="preview-tag-spending-total">{valid?display(total):'—'}</p>
     </div>
@@ -54,7 +54,7 @@ export const PreviewBeneficiarySpending:React.FC<Props>=({profileId,language})=>
     {valid&&<div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {PAYMENT_TAG_GROUPS.map(group=><div key={group} data-testid={'preview-tag-spend-'+group}
         className="rounded-lg border border-taxpay-border bg-white px-3 py-3">
-        <p className="text-xs text-taxpay-muted">{paymentTagGroupLabels[group][language]}</p>
+        <p className="text-sm text-taxpay-muted">{paymentTagGroupLabels[group][language]}</p>
         <p className="mt-1 font-semibold text-taxpay-text tabular-nums">{display(amounts.get(group)??0n)}</p>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-taxpay-light">
           <div className="h-full rounded-full bg-taxpay-primary" style={{width:(total>0n?Number((amounts.get(group)??0n)*100n/total):0)+'%'}}/>

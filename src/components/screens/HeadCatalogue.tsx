@@ -1,41 +1,81 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, AlertTriangle, BookOpen, Search } from 'lucide-react';
+import { ArrowLeft, AlertTriangle } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { getVerifiedHeadReferences, isV11HeadReviewBlocked, V11_HEAD_GROUPS, V11_HEAD_SOURCE, V11_SOURCE_HEADS, type V11Head } from '../../data/v11SourceHeads';
 import { verifyPublishedCandidateCatalogue } from '../../services/sourceCandidateRepository';
+import { PublicPageHeader, PublicPageShell } from '../layout/PublicShellShared';
+import {
+  TaxPayActiveFilterChips,
+  TaxPayDataGrid,
+  TaxPayOfficeRegisterFilters,
+  TaxPayOfficeRegisterToolbar,
+  TaxPayTablePanel,
+} from '../ui/TaxPayDataTable';
 
 const PER_PAGE = 20;
 const labels = {
   en: {
-    title: 'Original v11 payment-head reference', source: 'Controlled source snapshot — not legally verified',
+    eyebrow: 'Public reference · Source snapshot',
+    title: 'Original v11 payment-head reference',
+    source: 'Controlled source snapshot — not legally verified',
     intro: 'These 170 records are preserved exactly from the v11 source and have not been verified against an official ACS workbook. Section references here are source labels, not Treasury economic account codes.',
-    back: 'Back to public portal', search: 'Search by head ID, English/Bangla name or original section reference',
-    searchPlaceholder: 'Example: 16A, Surcharge, সারচার্জ', group: 'Original source group',
-    all: 'All groups', matching: 'Matching source records', noMatch: 'No source records match this search. Nothing has been automatically selected.',
-    legal: 'Legal validity and current applicability: UNVERIFIED', noCode: 'ACS Treasury economic code: NOT VERIFIED',
+    back: 'Back to public portal',
+    registerTitle: 'Source payment heads',
+    recordsLabel: 'records',
+    search: 'Search source heads',
+    searchPlaceholder: 'ID, name or section (e.g. 16A, Surcharge)',
+    filter: 'Filter',
+    clearAll: 'Clear filters',
+    group: 'Original source group',
+    all: 'All groups',
+    noMatch: 'No source records match this search. Nothing has been automatically selected.',
+    legal: 'Legal validity and current applicability: UNVERIFIED',
+    noCode: 'ACS Treasury economic code: NOT VERIFIED',
     applicability: 'No verified taxpayer-class, payment-event, effective-date or income/assessment-year rule is available. No head may be offered as payable.',
-    note: 'Original source note', enName: 'English source label', bnName: 'Bangla source label',
-    missingBn: 'No Bangla label in the original source', originalCode: 'Original v11 code (not a certified 1984 statute section)',
-    oldLaw: 'Verified Income Tax Ordinance 1984 section', newLaw: 'Verified Income Tax Act 2023 section', noOldLaw: 'No official mapping verified', noNewLaw: 'No official mapping verified',
-    review: 'OWNER REVIEW REQUIRED — not selectable', notCleared: 'Reference only — not cleared for payment',
-    previous: 'Previous page', next: 'Next page', page: 'Page', of: 'of',
+    colHead: 'Payment head',
+    colCode: 'Original v11 code',
+    colLaw: 'Verified statute mapping',
+    colStatus: 'Review status',
+    note: 'Source note',
+    missingBn: 'No Bangla label in original source',
+    oldLaw: '1984 Ordinance',
+    newLaw: '2023 Act',
+    noLaw: 'Not verified',
+    review: 'Owner review required',
+    notCleared: 'Reference only — not payable',
     checking: 'Checking protected source provenance against Supabase…',
     matched: 'Database reference matches all 170 controlled v11 source records. Legal validity remains UNVERIFIED.',
     offline: 'Supabase reference could not be verified. Showing read-only embedded v11 snapshot; payment execution stays disabled.',
   },
   bn: {
-    title: 'মূল v11 কর পরিশোধের খাতের তালিকা', source: 'সংরক্ষিত মূল তালিকা — আইনগত যাচাই হয়নি',
+    eyebrow: 'পাবলিক রেফারেন্স · মূল তালিকা',
+    title: 'মূল v11 কর পরিশোধের খাতের তালিকা',
+    source: 'সংরক্ষিত মূল তালিকা — আইনগত যাচাই হয়নি',
     intro: 'এই ১৭০টি তথ্য v11 নমুনা থেকে অপরিবর্তিত রাখা হয়েছে; সরকারি ACS মূল তালিকা থেকে যাচাই করা হয়নি। এখানে প্রদর্শিত ধারা/কোড সরকারি ট্রেজারি অর্থনৈতিক কোড নয়।',
-    back: 'পাবলিক পোর্টালে ফিরুন', search: 'আইডি, বাংলা/ইংরেজি নাম অথবা মূল ধারা/কোড দিয়ে খুঁজুন',
-    searchPlaceholder: 'যেমন: 16A, Surcharge, সারচার্জ', group: 'মূল উৎসের বিভাগ',
-    all: 'সব বিভাগ', matching: 'অনুসন্ধানে পাওয়া খাত', noMatch: 'কোনো খাত পাওয়া যায়নি; বিকল্প কোনো খাত স্বয়ংক্রিয়ভাবে নির্বাচন করা হয়নি।',
-    legal: 'বর্তমান আইনি বৈধতা: যাচাই হয়নি', noCode: 'ACS ট্রেজারি অর্থনৈতিক কোড: যাচাই হয়নি',
+    back: 'পাবলিক পোর্টালে ফিরুন',
+    registerTitle: 'উৎসের কর খাতসমূহ',
+    recordsLabel: 'রেকর্ড',
+    search: 'খাত খুঁজুন',
+    searchPlaceholder: 'আইডি, নাম বা ধারা (যেমন: 16A, সারচার্জ)',
+    filter: 'ফিল্টার',
+    clearAll: 'সব ফিল্টার মুছুন',
+    group: 'মূল উৎসের বিভাগ',
+    all: 'সব বিভাগ',
+    noMatch: 'কোনো খাত পাওয়া যায়নি; বিকল্প কোনো খাত স্বয়ংক্রিয়ভাবে নির্বাচন করা হয়নি।',
+    legal: 'বর্তমান আইনি বৈধতা: যাচাই হয়নি',
+    noCode: 'ACS ট্রেজারি অর্থনৈতিক কোড: যাচাই হয়নি',
     applicability: 'করদাতার ধরন, পরিশোধের ঘটনা, কার্যকারিতার তারিখ এবং আয়বর্ষ/করবর্ষ অনুযায়ী অনুমোদিত নিয়ম পাওয়া যায়নি। কোনো খাত পরিশোধযোগ্য নয়।',
-    note: 'মূল উৎসের মন্তব্য', enName: 'মূল ইংরেজি নাম', bnName: 'মূল বাংলা নাম',
-    missingBn: 'মূল উৎসে বাংলা নাম নেই', originalCode: 'মূল v11 কোড (১৯৮৪ অধ্যাদেশের যাচাইকৃত ধারা নয়)',
-    oldLaw: 'আয়কর অধ্যাদেশ ১৯৮৪-এর যাচাইকৃত ধারা', newLaw: 'আয়কর আইন ২০২৩-এর যাচাইকৃত ধারা', noOldLaw: 'সরকারি মিল যাচাই হয়নি', noNewLaw: 'সরকারি মিল যাচাই হয়নি',
-    review: 'মালিকের পর্যালোচনা প্রয়োজন — নির্বাচন নিষিদ্ধ', notCleared: 'শুধু তথ্য দেখার জন্য — পরিশোধের অনুমোদন নয়',
-    previous: 'আগের পৃষ্ঠা', next: 'পরের পৃষ্ঠা', page: 'পৃষ্ঠা', of: 'এর মধ্যে',
+    colHead: 'কর খাত',
+    colCode: 'মূল v11 কোড',
+    colLaw: 'আইনগত ধারা মিল',
+    colStatus: 'পর্যালোচনার অবস্থা',
+    note: 'মূল উৎসের মন্তব্য',
+    missingBn: 'মূল উৎসে বাংলা নাম নেই',
+    oldLaw: '১৯৮৪ অধ্যাদেশ',
+    newLaw: '২০২৩ আইন',
+    noLaw: 'যাচাই হয়নি',
+    review: 'মালিকের পর্যালোচনা প্রয়োজন',
+    notCleared: 'শুধু তথ্য — পরিশোধযোগ্য নয়',
     checking: 'Supabase-এর সাথে মূল উৎসের তথ্য যাচাই করা হচ্ছে…',
     matched: 'ডাটাবেসে সংরক্ষিত ১৭০টি উৎসের রেকর্ড মূল কপির সাথে মিলেছে। আইনগত বৈধতা এখনো যাচাই হয়নি।',
     offline: 'Supabase উৎস যাচাই সম্ভব হয়নি। শুধু সংরক্ষিত v11 নমুনা দেখানো হচ্ছে; প্রকৃত পরিশোধ বন্ধ।',
@@ -44,9 +84,11 @@ const labels = {
 
 export const HeadCatalogue: React.FC = () => {
   const { navigate, language } = useTaxState();
+  const bn = language === 'bn';
   const t = labels[language];
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('ALL');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [sourceHeads, setSourceHeads] = useState<readonly V11Head[]>(V11_SOURCE_HEADS);
   const [backendStatus, setBackendStatus] = useState<'checking' | 'matched' | 'offline'>('checking');
@@ -73,124 +115,172 @@ export const HeadCatalogue: React.FC = () => {
   const safePage = Math.min(page, pages);
   const displayed = visible.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
 
+  const selectedGroupLabel = group === 'ALL'
+    ? t.all
+    : (bn ? (V11_SOURCE_HEADS.find(head => head.grpEn === group)?.grpBn ?? group) : group);
+
+  const clearFilters = () => {
+    setQuery('');
+    setGroup('ALL');
+    setPage(1);
+  };
+
   return (
-    <section aria-labelledby="source-heads-title" className="space-y-5 pb-12">
-      <button type="button" onClick={() => navigate('home-2')}
-        className="min-h-11 inline-flex items-center gap-2 rounded-md px-3 text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
-        <ArrowLeft aria-hidden="true" className="w-4 h-4" />{t.back}
-      </button>
-
-      <header className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
-        <div className="flex items-start gap-3">
-          <BookOpen aria-hidden="true" className="w-7 h-7 shrink-0 text-taxpay-dark" />
-          <div className="space-y-2 min-w-0">
-            <h1 id="source-heads-title" className="font-serif-fraunces text-2xl sm:text-3xl font-bold text-taxpay-text">{t.title}</h1>
-            <p className="text-xs font-bold text-amber-800">{t.source}</p>
-          </div>
-        </div>
-        <p className="text-sm leading-6 text-slate-700">{t.intro}</p>
-        <p role="status" aria-live="polite" data-testid="catalogue-source-status"
-          className="rounded-md border border-slate-200 bg-slate-50 p-3 text-xs font-semibold text-slate-800">
-          {t[backendStatus]}
-        </p>
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 flex items-start gap-2" role="note">
-          <AlertTriangle aria-hidden="true" className="w-5 h-5 shrink-0 text-amber-800" />
-          <div className="space-y-1">
-            <p className="text-sm font-bold text-amber-900">{t.legal}</p>
-            <p className="text-xs text-amber-900">{t.noCode}</p>
-            <p className="text-xs text-amber-900">{t.applicability}</p>
-            <p className="text-xs text-amber-900">Source SHA-256: <code className="break-all">{V11_HEAD_SOURCE.sourceSha256}</code></p>
-          </div>
-        </div>
-      </header>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <label htmlFor="v11-head-query" className="block text-sm font-semibold text-slate-800">{t.search}</label>
-            <div className="relative">
-              <Search aria-hidden="true" className="absolute left-3 top-3.5 w-4 h-4 text-slate-500"/>
-              <input id="v11-head-query" type="search" value={query}
-                onChange={e => {setQuery(e.target.value);setPage(1);}}
-                placeholder={t.searchPlaceholder}
-                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"/>
+    <PublicPageShell as="section" aria-labelledby="source-heads-title" className={bn ? 'font-bengali' : ''}>
+      <PublicPageHeader
+        eyebrow={t.eyebrow}
+        titleId="source-heads-title"
+        title={t.title}
+        description={t.intro}
+        actions={
+          <button
+            type="button"
+            onClick={() => navigate('home-2')}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3.5 text-[14px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            {t.back}
+          </button>
+        }
+        meta={<p className="pt-1 text-sm font-semibold text-amber-800">{t.source}</p>}
+      >
+        <div className="space-y-3">
+          <p role="status" aria-live="polite" data-testid="catalogue-source-status"
+            className="rounded-xl border border-[#dfe5ee] bg-[#f8fafd] px-3.5 py-2.5 text-sm font-semibold text-[#3e4b62]">
+            {t[backendStatus]}
+          </p>
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5" role="note">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber-800" />
+            <div className="space-y-1">
+              <p className="text-sm font-bold text-amber-900">{t.legal}</p>
+              <p className="text-sm text-amber-900">{t.noCode}</p>
+              <p className="text-sm text-amber-900">{t.applicability}</p>
+              <p className="text-sm text-amber-900">Source SHA-256: <code className="break-all">{V11_HEAD_SOURCE.sourceSha256}</code></p>
             </div>
           </div>
-          <div className="space-y-2">
-            <label htmlFor="v11-head-group" className="block text-sm font-semibold text-slate-800">{t.group}</label>
-            <select id="v11-head-group" value={group} onChange={e => {setGroup(e.target.value);setPage(1);}}
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
+        </div>
+      </PublicPageHeader>
+
+      <div className="taxpay-taxpayer-reference">
+      <TaxPayTablePanel className="taxpay-office-register-frame overflow-hidden rounded-[20px] border-0 bg-white ring-1 ring-[#dfe5ee]">
+        <TaxPayOfficeRegisterToolbar
+          language={language}
+          title={t.registerTitle}
+          count={visible.length}
+          total={V11_HEAD_SOURCE.records}
+          countLabel={t.recordsLabel}
+          searchValue={query}
+          onSearchChange={(value) => { setQuery(value); setPage(1); }}
+          searchLabel={t.search}
+          searchPlaceholder={t.searchPlaceholder}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen(open => !open)}
+          filterLabel={t.filter}
+        />
+        <TaxPayOfficeRegisterFilters open={filtersOpen}>
+          <label className="taxpayer-transaction-filter" htmlFor="v11-head-group">
+            <span>{t.group}</span>
+            <select
+              id="v11-head-group"
+              value={group}
+              onChange={e => { setGroup(e.target.value); setPage(1); }}
+              className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"
+            >
               <option value="ALL">{t.all}</option>
-              {V11_HEAD_GROUPS.map(name=><option key={name} value={name}>
-                {language==='bn'?(V11_SOURCE_HEADS.find(head=>head.grpEn===name)?.grpBn??name):name}
-              </option>)}
+              {V11_HEAD_GROUPS.map(name => (
+                <option key={name} value={name}>
+                  {bn ? (V11_SOURCE_HEADS.find(head => head.grpEn === name)?.grpBn ?? name) : name}
+                </option>
+              ))}
             </select>
-          </div>
-        </div>
-        <p role="status" aria-live="polite" className="text-sm font-semibold text-taxpay-dark">
-          {t.matching}: {visible.length} / {V11_HEAD_SOURCE.records}
-        </p>
-      </section>
-
-      {displayed.length === 0 ? (
-        <section className="rounded-lg border border-slate-200 bg-white p-6">
-          <h2 className="font-semibold text-slate-900">{t.noMatch}</h2>
-        </section>
-      ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-          {displayed.map(head => {
-            const blocked = isV11HeadReviewBlocked(head);
-            const refs = getVerifiedHeadReferences(head);
-            return (
-              <article key={head.id} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-xs text-slate-600">ID {head.id} · {language==='bn'?head.grpBn:head.grpEn}</p>
-                    <h2 className="font-serif-fraunces text-lg font-bold text-taxpay-text break-words">{head.en}</h2>
+          </label>
+        </TaxPayOfficeRegisterFilters>
+        <TaxPayActiveFilterChips
+          language={language}
+          clearLabel={t.clearAll}
+          onClear={clearFilters}
+          filters={[
+            ...(query.trim() ? [{ key: 'search', label: (bn ? 'অনুসন্ধান: ' : 'Search: ') + query.trim(), onRemove: () => { setQuery(''); setPage(1); } }] : []),
+            ...(group !== 'ALL' ? [{ key: 'group', label: selectedGroupLabel, onRemove: () => { setGroup('ALL'); setPage(1); } }] : []),
+          ]}
+        />
+        <TaxPayDataGrid
+          variant="tabular"
+          language={language}
+          className="!min-w-full table-fixed"
+          rows={displayed}
+          getRowKey={head => String(head.id)}
+          ariaLabel={t.title}
+          testId="head-catalogue-table"
+          mobileTestId="head-catalogue-mobile-cards"
+          emptyLabel={t.noMatch}
+          pagination={{
+            page: safePage,
+            perPage: PER_PAGE,
+            total: visible.length,
+            onPageChange: setPage,
+            alwaysShow: true,
+          }}
+          columns={[
+            {
+              key: 'head',
+              header: t.colHead,
+              headerClassName: 'w-[38%]',
+              cellClassName: 'w-[38%] align-top',
+              renderCell: head => (
+                <div className="min-w-0 space-y-1">
+                  <p className="text-sm font-medium text-taxpay-muted tabular-nums">ID {head.id} · {bn ? head.grpBn : head.grpEn}</p>
+                  <p className="font-semibold text-taxpay-text break-words">{head.en}</p>
+                  <p lang="bn" className="font-bengali text-sm text-taxpay-muted break-words">{head.bn || t.missingBn}</p>
+                  {head.note && <p className="text-sm text-taxpay-muted break-words">{t.note}: {head.note}</p>}
+                </div>
+              ),
+            },
+            {
+              key: 'code',
+              header: t.colCode,
+              headerClassName: 'w-[22%]',
+              cellClassName: 'w-[22%] align-top',
+              renderCell: head => {
+                const refs = getVerifiedHeadReferences(head);
+                return <p className="font-mono-plex text-sm font-semibold text-taxpay-text break-words">{refs.originalSourceReference} / {head.code}</p>;
+              },
+            },
+            {
+              key: 'law',
+              header: t.colLaw,
+              headerClassName: 'w-[22%]',
+              cellClassName: 'w-[22%] align-top',
+              renderCell: head => {
+                const refs = getVerifiedHeadReferences(head);
+                return (
+                  <div className="space-y-1 text-sm text-taxpay-muted break-words">
+                    <p><span className="font-semibold text-taxpay-text">{t.oldLaw}:</span> {refs.verifiedOrdinance1984Section ?? t.noLaw}</p>
+                    <p><span className="font-semibold text-taxpay-text">{t.newLaw}:</span> {refs.verifiedAct2023Section ?? t.noLaw}</p>
                   </div>
-                  <p className={blocked ? 'max-w-full rounded-md border border-amber-400 bg-amber-50 px-2 py-1.5 text-xs font-bold text-amber-900' : 'text-xs font-medium text-slate-500'}>
+                );
+              },
+            },
+            {
+              key: 'status',
+              header: t.colStatus,
+              headerClassName: 'w-[18%]',
+              cellClassName: 'w-[18%] align-top',
+              renderCell: head => {
+                const blocked = isV11HeadReviewBlocked(head);
+                return (
+                  <span className={blocked
+                    ? 'inline-flex rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-900'
+                    : 'text-sm font-medium text-taxpay-muted'}>
                     {blocked ? t.review : t.notCleared}
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-600">{t.originalCode}</h3>
-                    <p className="font-mono-plex font-semibold text-slate-900 break-words">{refs.originalSourceReference} / {head.code}</p>
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-600">{t.bnName}</h3>
-                    <p lang="bn" className="font-bengali text-slate-900 leading-6 break-words">{head.bn || t.missingBn}</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-sm">
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-600">{t.oldLaw}</h3>
-                    <p className="text-xs text-slate-700">{refs.verifiedOrdinance1984Section ?? t.noOldLaw}</p>
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-600">{t.newLaw}</h3>
-                    <p className="text-xs text-slate-700">{refs.verifiedAct2023Section ?? t.noNewLaw}</p>
-                  </div>
-                </div>
-                {head.note && (
-                  <div className="border-t border-slate-100 pt-2">
-                    <h3 className="text-xs font-semibold text-slate-600">{t.note}</h3>
-                    <p className="text-xs text-slate-700 leading-5">{head.note}</p>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      )}
-
-      <nav aria-label="Catalogue pagination" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3">
-        <button type="button" disabled={safePage<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}
-          className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-taxpay-dark disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">{t.previous}</button>
-        <p className="text-sm font-medium text-slate-700" aria-live="polite">{t.page} {safePage} {t.of} {pages}</p>
-        <button type="button" disabled={safePage>=pages} onClick={()=>setPage(p=>Math.min(pages,p+1))}
-          className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-taxpay-dark disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">{t.next}</button>
-      </nav>
-    </section>
+                  </span>
+                );
+              },
+            },
+          ]}
+        />
+      </TaxPayTablePanel>
+      </div>
+    </PublicPageShell>
   );
 };

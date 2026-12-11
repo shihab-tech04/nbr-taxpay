@@ -35,7 +35,7 @@ export function PublicHelpChat({externalOpenRequest=0,externalTrigger,hideLaunch
  const panelRef=useRef<HTMLElement>(null);
  const wasOpen=useRef(false);
  useEffect(()=>{
-  const query=window.matchMedia('(max-width: 650px)');
+  const query=window.matchMedia('(max-width: 900px)');
   const update=()=>setMobile(query.matches);
   update();
   query.addEventListener('change',update);

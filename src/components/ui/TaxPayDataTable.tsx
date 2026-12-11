@@ -93,6 +93,11 @@ export function TaxPayOfficeRegisterToolbar({
           <input type="search" value={searchValue??''} onChange={event=>onSearchChange(event.target.value)}
             aria-label={searchLabel??defaultSearch} title={searchPlaceholder??searchLabel??defaultSearch}
             placeholder={searchPlaceholder??defaultPlaceholder}/>
+          {Boolean(searchValue)&&<button type="button" onClick={()=>onSearchChange('')}
+            aria-label={bn?'অনুসন্ধান মুছুন':'Clear search'}
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-taxpay-muted hover:bg-taxpay-light hover:text-taxpay-text">
+            <X size={15} aria-hidden="true"/>
+          </button>}
         </span>
       </label>}
       {onToggleFilters&&<TaxPayTableFilterToggle expanded={Boolean(filtersOpen)}
@@ -209,8 +214,28 @@ export function TaxPayTablePagination({page,perPage,total,onPageChange,labels,al
   </nav>;
 }
 
-export function TaxPayTableState({className,...rest}:DivProps) {
-  return <div {...rest} role="status" className={merge('taxpay-table-state',className)}/>;
+export function TaxPayTableState({
+  className,
+  tone='neutral',
+  title,
+  description,
+  action,
+  children,
+  role,
+  ...rest
+}:DivProps & {
+  tone?:'neutral'|'error';
+  title?:ReactNode;
+  description?:ReactNode;
+  action?:ReactNode;
+}) {
+  return <div {...rest} role={role??(tone==='error'?'alert':'status')} data-tone={tone}
+    className={merge('taxpay-table-state',className)}>
+    {title&&<p className="taxpay-table-state__title">{title}</p>}
+    {description&&<p className="taxpay-table-state__description">{description}</p>}
+    {children}
+    {action&&<div className="taxpay-table-state__action">{action}</div>}
+  </div>;
 }
 
 /** A single semantic HTML table for all desktop record grids. Domain data and

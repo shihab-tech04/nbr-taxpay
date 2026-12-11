@@ -311,9 +311,13 @@ export function TaxPayModal({
     // Observe natural content height, not the scrollable body's constrained height.
     // This allows the modal to animate both expansion and contraction.
     const measure = () => {
+      if (window.innerWidth <= 650) {
+        setContentHeight(previous => (previous === null ? previous : null));
+        return;
+      }
       const styles = getComputedStyle(body);
       const padding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
-      const available = Math.max(0, window.innerHeight - (window.innerWidth <= 650 ? 0 : 32));
+      const available = Math.max(0, window.innerHeight - 32);
       const natural = Math.ceil(header.offsetHeight + (footer?.offsetHeight ?? 0) + content.scrollHeight + padding + 2);
       const next = Math.min(available, natural);
       setContentHeight(previous => previous === next ? previous : next);

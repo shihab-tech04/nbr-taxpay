@@ -63,7 +63,7 @@ export const DashboardSummaryMetricStrip: React.FC<DashboardSummaryMetricStripPr
                 {item.label}
               </p>
               <p className="mt-2 text-2xl font-semibold tabular-nums text-taxpay-text">{item.value}</p>
-              {item.note ? <p className="mt-1 text-xs text-taxpay-muted">{item.note}</p> : null}
+              {item.note ? <p className="mt-1 text-sm text-taxpay-muted">{item.note}</p> : null}
               {item.actionLabel ? (
                 <button
                   type="button"

@@ -2,7 +2,7 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 import '../../styles/taxpay-unified-table.css';
 // The shared taxpayer lookup result card must be styled on direct Beneficiaries entry.
 import '../../styles/taxpay-payment-form.css';
-import {TaxPayUnifiedTable,TaxPayDataGrid,TaxPayTablePanel,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {TaxPayUnifiedTable,TaxPayDataGrid,TaxPayTablePanel,TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {createBeneficiaryAutoRefreshGate} from '../../services/beneficiaryAutoRefresh';
@@ -10,7 +10,7 @@ import {rememberedBeneficiaryListId,saveAccountViewPreference} from '../../servi
 import {recordAccountActivity} from '../../services/accountActivity';
 import {activePreviewSession,getPreviewSettings,savePreviewSetting} from '../../services/previewAccountSession';
 import {beneficiaryDeleteFailureMayHaveCommitted,beneficiaryFormOwnerKey,beneficiaryFormOwnerUnchanged,beneficiaryOwnerContextUnchanged,type BeneficiaryOwnerContext} from '../../services/beneficiaryFormOwner';
-import {Check, ChevronDown, ChevronRight, CreditCard, Download, FileSpreadsheet, Pencil, Plus, Trash2, UserPlus, UsersRound} from 'lucide-react';
+import {Check, ChevronDown, ChevronRight, CreditCard, Download, FileSpreadsheet, Pencil, Plus, Trash2, UserPlus} from 'lucide-react';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -741,7 +741,7 @@ export function Beneficiaries(){
       window.requestAnimationFrame(()=>document.getElementById('beneficiary-profile-link-'+profilePerson.id)?.focus());
     }} onMakePayment={()=>payWith([profilePerson])}/>;
 
-  return <TaxpayerPageShell as="section" className="mx-auto w-full max-w-7xl space-y-5" lang={language} data-taxpay-register-page="true" data-testid="beneficiaries-page" aria-labelledby="beneficiaries-title">
+  return <TaxpayerPageShell as="section" className="mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language} data-taxpay-register-page="true" data-testid="beneficiaries-page" aria-labelledby="beneficiaries-title">
     <TaxpayerPageHeading id="beneficiaries-title"
       title={tr('Beneficiaries','উপকারভোগী')}
       description={tr('Organize saved taxpayers and continue to payment when you are ready.','সংরক্ষিত করদাতাদের সাজান এবং প্রস্তুত হলে পেমেন্টে এগিয়ে যান।')}
@@ -761,32 +761,32 @@ export function Beneficiaries(){
     {notice&&<p role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">{notice[bn?'bn':'en']}</p>}
 
     <section className="taxpay-office-register-frame beneficiary-register-frame rounded-xl border border-taxpay-border bg-taxpay-surface p-4 shadow-sm sm:p-6" aria-labelledby="beneficiary-list-heading">
-      {checkingIdentity&&<p role="status" className="py-8 text-center text-sm text-slate-600">{tr('Opening your beneficiary workspace…','উপকারভোগীর কর্মক্ষেত্র খোলা হচ্ছে…')}</p>}
-      {!checkingIdentity&&loading&&<p role="status" className="py-8 text-center text-sm text-slate-600">{tr('Loading saved lists…','সংরক্ষিত তালিকা লোড হচ্ছে…')}</p>}
-      {!checkingIdentity&&error&&<div className="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p role="alert" className="text-sm text-red-800">{error}</p>
-        <UiButton type="button" variant="outline" onClick={()=>void reloadData()}>{tr('Try again','আবার চেষ্টা করুন')}</UiButton>
-      </div>}
+      <TaxPayOfficeRegisterToolbar id="beneficiary-list-heading"
+        language={language}
+        title={tr('Beneficiary list','উপকারভোগীর তালিকা')}
+        count={!checkingIdentity&&!loading&&!error?filteredPeople.length:0}
+        total={!checkingIdentity&&!loading&&!error?listPeople.length:0}
+        countLabel={tr('records','রেকর্ড')}
+        searchValue={search} onSearchChange={setSearch}
+        searchLabel={tr('Search this list','এই তালিকায় খুঁজুন')}
+        searchPlaceholder={tr('Name or TIN','নাম বা টিআইএন')}
+        filterLabel={tr('Filter','ফিল্টার')}
+        filtersOpen={filtersExpanded} onToggleFilters={()=>{setFiltersExpanded(open=>!open);setListMenuOpen(false);}}/>
+      {checkingIdentity&&<TaxPayTableState>{tr('Opening your beneficiary workspace…','উপকারভোগীর কর্মক্ষেত্র খোলা হচ্ছে…')}</TaxPayTableState>}
+      {!checkingIdentity&&loading&&<TaxPayTableState>{tr('Loading saved lists…','সংরক্ষিত তালিকা লোড হচ্ছে…')}</TaxPayTableState>}
+      {!checkingIdentity&&error&&<TaxPayTableState tone="error"
+        title={tr('Unable to load beneficiaries','উপকারভোগীর তালিকা লোড করা যায়নি')}
+        description={error}
+        action={<UiButton type="button" variant="outline" onClick={()=>void reloadData()}>{tr('Try again','আবার চেষ্টা করুন')}</UiButton>}/>}
       {!checkingIdentity&&!loading&&!error&&<>
         {reviewTins.length>0&&<div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-taxpay-border bg-taxpay-light px-3 py-2 text-sm" data-testid="beneficiary-review-filter">
           <span>{tr('Showing saved records linked to unclassified payments. Select Edit to assign the correct tag.','শ্রেণিবিহীন পেমেন্টের সাথে যুক্ত সংরক্ষিত রেকর্ড দেখানো হচ্ছে। সঠিক ট্যাগ দিতে সম্পাদনা নির্বাচন করুন।')}</span>
           <UiButton type="button" variant="outline" onClick={()=>{setReviewTins([]);setSelectedIds([]);}}>{tr('Show all beneficiaries','সব উপকারভোগী দেখুন')}</UiButton>
         </div>}
-        <TaxPayOfficeRegisterToolbar id="beneficiary-list-heading"
-          title={tr('Beneficiary list','উপকারভোগীর তালিকা')}
-          count={filteredPeople.length} total={listPeople.length} countLabel={tr('records','রেকর্ড')}
-          searchValue={search} onSearchChange={setSearch}
-          searchLabel={tr('Search this list','এই তালিকায় খুঁজুন')}
-          searchPlaceholder={tr('Name or TIN','নাম বা টিআইএন')}
-          filterLabel={tr('Filter','ফিল্টার')}
-          filtersOpen={filtersExpanded} onToggleFilters={()=>{setFiltersExpanded(open=>!open);setListMenuOpen(false);}}/>
 
-        {!lists.length?<div className="mx-auto flex max-w-xl flex-col items-center py-5 text-center sm:py-6">
-          <span className="mb-3 rounded-full bg-taxpay-light p-3 text-taxpay-primary"><UsersRound size={28} aria-hidden="true"/></span>
-          <h2 className="text-lg font-semibold text-taxpay-text">{tr('Create your first list','আপনার প্রথম তালিকা তৈরি করুন')}</h2>
-          <p className="mt-1 text-sm text-slate-600">{tr('Save taxpayer TINs and optional names for a faster payment start.','দ্রুত পেমেন্ট শুরু করতে করদাতার টিআইএন ও ঐচ্ছিক নাম সংরক্ষণ করুন।')}</p>
-
-        </div>:<>
+        {!lists.length?<TaxPayTableState
+          title={tr('Create your first list','আপনার প্রথম তালিকা তৈরি করুন')}
+          description={tr('Save taxpayer TINs and optional names for a faster payment start.','দ্রুত পেমেন্ট শুরু করতে করদাতার টিআইএন ও ঐচ্ছিক নাম সংরক্ষণ করুন।')}/>:<>
           <TaxPayOfficeRegisterFilters open={filtersExpanded} className="taxpayer-transaction-filters beneficiary-directory__filters taxpay-table-filters">
             {lists.length>0&&<div className="taxpayer-transaction-filter beneficiary-directory__list-filter">
               <p id="beneficiary-selected-list-label">{tr('Selected list','নির্বাচিত তালিকা')}</p>
@@ -863,13 +863,11 @@ export function Beneficiaries(){
             </div>
           </div>}
 
-          {listPeople.length===0?<div className="rounded-lg border border-dashed border-taxpay-border px-4 py-5 text-center">
-            <h2 className="font-semibold text-taxpay-text">{activeList==='all'?tr('No beneficiaries yet','এখনো কোনো উপকারভোগী নেই'):tr(`“${lists.find(list=>list.id===activeList)?.name??''}” is empty`,`“${lists.find(list=>list.id===activeList)?.name??''}” তালিকাটি খালি`)}</h2>
-            <p className="mt-1 text-sm text-slate-600">{tr('Add a taxpayer to this list.','এই তালিকায় করদাতার তথ্য যোগ করুন।')}</p>
-          </div>:filteredPeople.length===0?<div className="rounded-lg border border-dashed border-taxpay-border px-4 py-8 text-center">
-            <p className="font-medium text-taxpay-text">{tr('No matching beneficiaries','কোনো উপকারভোগী মেলেনি')}</p>
-            <UiButton type="button" variant="quiet" className="mt-2" onClick={()=>setSearch('')}>{tr('Clear search','অনুসন্ধান মুছুন')}</UiButton>
-          </div>:<>
+          {listPeople.length===0?<TaxPayTableState
+            title={activeList==='all'?tr('No beneficiaries yet','এখনো কোনো উপকারভোগী নেই'):tr(`“${lists.find(list=>list.id===activeList)?.name??''}” is empty`,`“${lists.find(list=>list.id===activeList)?.name??''}” তালিকাটি খালি`)}
+            description={tr('Add a taxpayer to this list.','এই তালিকায় করদাতার তথ্য যোগ করুন।')}/>:filteredPeople.length===0?<TaxPayTableState
+            title={tr('No matching beneficiaries','কোনো উপকারভোগী মেলেনি')}
+            action={<UiButton type="button" variant="outline" onClick={()=>setSearch('')}>{tr('Clear search','অনুসন্ধান মুছুন')}</UiButton>}/>:<>
             <div className="taxpayer-transaction-list beneficiary-directory" role="region"
               aria-label={tr('Saved beneficiaries table','সংরক্ষিত উপকারভোগীর তালিকা')} data-testid="beneficiary-records">
               <TaxPayTablePanel className="beneficiary-directory__table">
@@ -941,11 +939,13 @@ export function Beneficiaries(){
                 ariaLabel={tr('Saved beneficiaries','সংরক্ষিত উপকারভোগী')}/>
               </TaxPayTablePanel>
             </div>
-            <TaxPayOfficeRegisterFooter shown={filteredPeople.length} total={listPeople.length}
-              labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
           </>}
         </>}
       </>}
+      <TaxPayOfficeRegisterFooter
+        shown={!checkingIdentity&&!loading&&!error?filteredPeople.length:0}
+        total={!checkingIdentity&&!loading&&!error?listPeople.length:0}
+        labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>
     </section>
 
     {entryChoiceOpen&&<TaxPayModal title={tr('Add beneficiary','উপকারভোগী যোগ')} ariaLabel={tr('Choose how to add beneficiaries','কীভাবে উপকারভোগী যোগ করবেন')} className="beneficiary-workflow-modal beneficiary-choice-modal" hideFooter
@@ -1018,7 +1018,7 @@ export function Beneficiaries(){
       </div>}>
       <div className="space-y-4 py-2" data-testid="beneficiary-import">
         {flow==='bulk'&&<div className="flex items-center gap-2" aria-label={tr('Import progress','আমদানির অগ্রগতি')}>
-          {(['upload','preview','confirm'] as Phase[]).map((value,index)=><div key={value} className={'flex-1 rounded-md border px-2 py-2 text-center text-xs '+(phase===value?'border-taxpay-primary bg-blue-50 text-taxpay-primary':'border-slate-200 text-slate-600')}>
+          {(['upload','preview','confirm'] as Phase[]).map((value,index)=><div key={value} className={'flex-1 rounded-md border px-2 py-2 text-center text-sm '+(phase===value?'border-taxpay-primary bg-blue-50 text-taxpay-primary':'border-slate-200 text-slate-600')}>
             {index+1}. {value==='upload'?tr('Upload','আপলোড'):value==='preview'?tr('Preview','পূর্বরূপ'):tr('Review and add','পর্যালোচনা ও যোগ')}
           </div>)}
         </div>}
@@ -1045,7 +1045,7 @@ export function Beneficiaries(){
             <UiInput id="beneficiary-other-label" required maxLength={80} value={otherLabel}
               onChange={event=>{setOtherLabel(event.target.value);setModalError('');}}
               placeholder={tr('Enter a description (max 80 characters)','বর্ণনা লিখুন (সর্বোচ্চ ৮০ অক্ষর)')}/>
-            <p className="text-xs text-taxpay-muted" aria-live="polite">{otherLabel.length}/80 {tr('characters','অক্ষর')}</p>
+            <p className="text-sm text-taxpay-muted" aria-live="polite">{otherLabel.length}/80 {tr('characters','অক্ষর')}</p>
           </div>}
         </div>
         {flow==='single'?<form id="beneficiary-single-form" className="space-y-3" onSubmit={event=>void saveSingle(event)}>
@@ -1085,7 +1085,7 @@ export function Beneficiaries(){
             <UiButton variant="outline" type="button" onClick={()=>fileRef.current?.click()}>{tr('Browse files','ফাইল নির্বাচন')}</UiButton>
           </div>
           {filename&&<p role="status" className="flex items-center gap-2 text-sm text-taxpay-primary"><Check size={17} aria-hidden="true"/>{tr('Upload ready: ','আপলোড প্রস্তুত: ')}{filename}</p>}
-          <p className="text-xs text-slate-600">{tr('Use TIN (required) and User Name (optional) columns. .xlsx only, up to 2 MB and 1,000 rows.','TIN (আবশ্যক) এবং User Name (ঐচ্ছিক) কলাম ব্যবহার করুন। শুধু .xlsx, সর্বোচ্চ ২ এমবি ও ১,০০০ সারি।')}</p>
+          <p className="text-sm text-slate-600">{tr('Use TIN (required) and User Name (optional) columns. .xlsx only, up to 2 MB and 1,000 rows.','TIN (আবশ্যক) এবং User Name (ঐচ্ছিক) কলাম ব্যবহার করুন। শুধু .xlsx, সর্বোচ্চ ২ এমবি ও ১,০০০ সারি।')}</p>
         </div>:phase==='preview'?<div>
           <h3 className="font-semibold">{tr('Review imported rows','আমদানি করা সারি পর্যালোচনা')}</h3>
           <p className="text-sm text-slate-600">{tr(`${valid.length} valid, ${reviewed.length-valid.length} needing attention`,`${valid.length}টি সঠিক, ${reviewed.length-valid.length}টি সংশোধন প্রয়োজন`)}</p>
@@ -1131,7 +1131,7 @@ export function Beneficiaries(){
         {editTag==='others'&&<div>
           <label htmlFor="beneficiary-edit-other-label" className="mb-1 block text-sm font-semibold">{tr('Specify other category','অন্যান্য শ্রেণি লিখুন')} *</label>
           <UiInput id="beneficiary-edit-other-label" required maxLength={80} value={editOtherLabel} onChange={event=>{setEditOtherLabel(event.target.value);setModalError('');}} placeholder={tr('Enter a description (max 80 characters)','বর্ণনা লিখুন (সর্বোচ্চ ৮০ অক্ষর)')}/>
-          <p className="mt-1 text-xs text-taxpay-muted" aria-live="polite">{editOtherLabel.length}/80 {tr('characters','অক্ষর')}</p>
+          <p className="mt-1 text-sm text-taxpay-muted" aria-live="polite">{editOtherLabel.length}/80 {tr('characters','অক্ষর')}</p>
         </div>}
         <div><label htmlFor="beneficiary-edit-list" className="mb-1 block text-sm font-semibold">{tr('Move to list (optional)','তালিকা পরিবর্তন (ঐচ্ছিক)')}</label>
           <SearchableSelect id="beneficiary-edit-list" value={editTargetList}

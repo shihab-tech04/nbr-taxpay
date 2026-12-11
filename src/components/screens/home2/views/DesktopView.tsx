@@ -8,7 +8,7 @@ import { Home2DesktopFooterBar, Home2HeaderBar } from '../../../layout/PublicShe
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 const hover = 'transition duration-200 hover:ring-black/10 hover:shadow-[0_12px_28px_-18px_rgba(15,29,52,0.35)]'
 
-export function DesktopView({ c, onToggleLang, onAction, onSearch, signedIn, sliderPaused }: ViewProps) {
+export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificationCount, sliderPaused }: ViewProps) {
   const f = c.features
   const open = (action: Home2Action) => () => onAction(action)
   return (
@@ -18,8 +18,10 @@ export function DesktopView({ c, onToggleLang, onAction, onSearch, signedIn, sli
         brand={<HeaderBrand />}
         c={c}
         signedIn={signedIn}
-        onToggleLang={onToggleLang}
+        unreadNotificationCount={unreadNotificationCount}
         onLogin={open('login')}
+        onNotifications={open('notifications')}
+        onProfile={open('profile')}
       />
       <section aria-label={c.section.title} className="mx-auto w-full max-w-[1240px] flex-1 px-6 pt-4 pb-8 xl:px-8">
         <section className="grid grid-cols-[minmax(0,1fr)_clamp(320px,30vw,372px)] gap-3">

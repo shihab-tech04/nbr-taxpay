@@ -1,18 +1,23 @@
 import React, { useRef, useState } from 'react';
-import { BookOpen, Search, X } from 'lucide-react';
+import { ArrowLeft, Search, X } from 'lucide-react';
 import { GLOSSARY_TERMS } from '../../data/glossaryData';
 import { useTaxState } from '../../services/taxState';
+import { PublicPageHeader, PublicPageShell } from '../layout/PublicShellShared';
+import { TaxPayActiveFilterChips } from '../ui/TaxPayDataTable';
 import '../../styles/public-guide-p3.css';
 
 const COPY = {
   en: {
+    eyebrow: 'User guide · Reference',
     title: 'Payment terms',
     description: 'Plain-language meanings for terms used in this service. Check NBR publications for current legal requirements.',
+    back: 'Back to user guide',
     search: 'Search terms',
     searchPlaceholder: 'Search in English or Bangla',
     category: 'Topic',
     all: 'All topics',
     noResults: 'No terms match this search. Try another word or clear the search.',
+    clearAll: 'Clear filters',
     categories: {
       IDENTITY: 'Taxpayer identity',
       TAX: 'Tax terms',
@@ -22,13 +27,16 @@ const COPY = {
     }
   },
   bn: {
+    eyebrow: 'ব্যবহার নির্দেশিকা · শব্দকোষ',
     title: 'কর ও পেমেন্টের শব্দ',
     description: 'এই সেবায় ব্যবহৃত শব্দের সহজ অর্থ। বর্তমান আইনি শর্ত এনবিআরের প্রকাশনায় যাচাই করুন।',
+    back: 'নির্দেশিকায় ফিরুন',
     search: 'শব্দ খুঁজুন',
     searchPlaceholder: 'বাংলা বা ইংরেজিতে খুঁজুন',
     category: 'বিষয়',
     all: 'সব বিষয়',
     noResults: 'এই অনুসন্ধানে কোনো শব্দ মেলেনি। অন্য শব্দ লিখুন বা অনুসন্ধান মুছুন।',
+    clearAll: 'সব ফিল্টার মুছুন',
     categories: {
       IDENTITY: 'করদাতার পরিচয়',
       TAX: 'কর বিষয়ক শব্দ',
@@ -43,7 +51,7 @@ type Category = keyof typeof COPY.en.categories;
 const CATEGORIES = Object.keys(COPY.en.categories) as Category[];
 
 export const GlossaryView: React.FC = () => {
-  const { language } = useTaxState();
+  const { language, navigate } = useTaxState();
   const bn = language === 'bn';
   const copy = COPY[bn ? 'bn' : 'en'];
   const [search, setSearch] = useState('');
@@ -64,22 +72,34 @@ export const GlossaryView: React.FC = () => {
     return matchCategory && matchSearch;
   });
 
-  return (
-    <main className="public-glossary" aria-labelledby="public-glossary-title">
-      <section className="public-glossary-card">
-        <header className="public-glossary-header">
-          <span className="public-glossary-icon" aria-hidden="true"><BookOpen size={22}/></span>
-          <div>
-            <h1 id="public-glossary-title">{copy.title}</h1>
-            <p>{copy.description}</p>
-          </div>
-        </header>
+  const activeChips = [
+    ...(query ? [{ key: 'search', label: (bn ? 'অনুসন্ধান: ' : 'Search: ') + search.trim(), onRemove: () => setSearch('') }] : []),
+    ...(catFilter !== 'ALL' ? [{ key: 'category', label: copy.categories[catFilter], onRemove: () => setCatFilter('ALL') }] : []),
+  ];
 
-        <div className="public-glossary-filters">
-          <div className="public-glossary-field">
-            <label htmlFor="public-glossary-search">{copy.search}</label>
-            <div className="public-glossary-search">
-              <Search size={18} aria-hidden="true"/>
+  return (
+    <PublicPageShell as="section" className={'public-glossary ' + (bn ? 'font-bengali' : '')} aria-labelledby="public-glossary-title">
+      <PublicPageHeader
+        eyebrow={copy.eyebrow}
+        titleId="public-glossary-title"
+        title={copy.title}
+        description={copy.description}
+        actions={
+          <button
+            type="button"
+            onClick={() => navigate('user_guide')}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3.5 text-[14px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {copy.back}
+          </button>
+        }
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_14rem]">
+          <div className="space-y-1.5">
+            <label htmlFor="public-glossary-search" className="block text-[14px] font-semibold text-[#0f1d34]">{copy.search}</label>
+            <div className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-3.5 ring-1 ring-[#dfe5ee] transition focus-within:ring-2 focus-within:ring-[#2c5ead]">
+              <Search className="size-[18px] shrink-0 text-[#5d697e]" aria-hidden="true" />
               <input
                 ref={searchRef}
                 id="public-glossary-search"
@@ -88,48 +108,78 @@ export const GlossaryView: React.FC = () => {
                 onChange={event => setSearch(event.target.value)}
                 placeholder={copy.searchPlaceholder}
                 autoComplete="off"
+                className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0f1d34] outline-none placeholder:text-[#7c879c]"
               />
-              {search && <button type="button" aria-label={bn?'অনুসন্ধান মুছুন':'Clear search'}
-                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taxpay-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
-                onClick={() => { setSearch(''); searchRef.current?.focus(); }}>
-                <X size={18} aria-hidden="true"/>
-              </button>}
+              {search && (
+                <button
+                  type="button"
+                  aria-label={bn ? 'অনুসন্ধান মুছুন' : 'Clear search'}
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[#4d5b72] hover:bg-[#f4f6fa]"
+                  onClick={() => { setSearch(''); searchRef.current?.focus(); }}
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
-          <div className="public-glossary-field">
-            <label htmlFor="public-glossary-topic">{copy.category}</label>
-            <select id="public-glossary-topic" value={catFilter} onChange={event => setCatFilter(event.target.value as 'ALL' | Category)}>
+          <div className="space-y-1.5">
+            <label htmlFor="public-glossary-topic" className="block text-[14px] font-semibold text-[#0f1d34]">{copy.category}</label>
+            <select
+              id="public-glossary-topic"
+              value={catFilter}
+              onChange={event => setCatFilter(event.target.value as 'ALL' | Category)}
+              className="min-h-11 w-full rounded-xl bg-white px-3.5 text-[14px] text-[#0f1d34] ring-1 ring-[#dfe5ee] transition focus:ring-2 focus:ring-[#2c5ead] focus:outline-none"
+            >
               <option value="ALL">{copy.all}</option>
               {CATEGORIES.map(category => <option key={category} value={category}>{copy.categories[category]}</option>)}
             </select>
           </div>
         </div>
+      </PublicPageHeader>
 
-        {(query || catFilter !== 'ALL') && filtered.length > 0 &&
-          <p role="status" className="mb-3 text-sm text-taxpay-muted">
-            {bn?`${new Intl.NumberFormat('bn-BD').format(filtered.length)}টি শব্দ পাওয়া গেছে`:
-              `${filtered.length} ${filtered.length===1?'term':'terms'} found`}
-          </p>}
-        {filtered.length ? <div className="public-glossary-terms" aria-live="polite">
-          {filtered.map(term => <article className="public-glossary-term" key={term.termEn}>
-            <div className="public-glossary-term-head">
-              <div className="public-glossary-term-name">
-                <h2>{term.termEn}</h2>
-                {term.acronym && <span>{term.acronym}</span>}
-              </div>
-              <span className="public-glossary-category">{copy.categories[term.category]}</span>
-            </div>
-            <p className="public-glossary-term-bn">{term.termBn}</p>
-            <p className="public-glossary-definition">{bn ? term.definitionBn : term.definitionEn}</p>
-          </article>)}
-        </div> : <div className="public-glossary-empty">
-          <p role="status">{copy.noResults}</p>
-          <button type="button" onClick={resetFilters}
-            className="mt-3 min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
-            {bn?'সব ফিল্টার মুছুন':'Clear filters'}
-          </button>
-        </div>}
+      <section className="rounded-[20px] bg-white p-5 ring-1 ring-[#dfe5ee] sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <p role="status" className="text-[14px] font-semibold text-[#4d5b72] tabular-nums">
+            {bn
+              ? `${new Intl.NumberFormat('bn-BD').format(filtered.length)}টি শব্দ`
+              : `${filtered.length} ${filtered.length === 1 ? 'term' : 'terms'}`}
+          </p>
+        </div>
+        <TaxPayActiveFilterChips
+          language={language}
+          clearLabel={copy.clearAll}
+          onClear={resetFilters}
+          filters={activeChips}
+        />
+        {filtered.length ? (
+          <div className="public-glossary-terms mt-3" aria-live="polite">
+            {filtered.map(term => (
+              <article className="public-glossary-term" key={term.termEn}>
+                <div className="public-glossary-term-head">
+                  <div className="public-glossary-term-name">
+                    <h2>{term.termEn}</h2>
+                    {term.acronym && <span className="rounded-md bg-[#eaf2ff] px-2 py-0.5 text-sm font-semibold text-[#1c3d70]">{term.acronym}</span>}
+                  </div>
+                  <span className="rounded-md bg-[#f4f6fa] px-2.5 py-1 text-sm font-semibold text-[#3e4b62]">{copy.categories[term.category]}</span>
+                </div>
+                <p className="public-glossary-term-bn">{term.termBn}</p>
+                <p className="public-glossary-definition">{bn ? term.definitionBn : term.definitionEn}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="public-glossary-empty">
+            <p role="status">{copy.noResults}</p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-3 min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
+            >
+              {copy.clearAll}
+            </button>
+          </div>
+        )}
       </section>
-    </main>
+    </PublicPageShell>
   );
 };

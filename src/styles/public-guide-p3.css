@@ -92,7 +92,7 @@
 .public-glossary-term-name { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; min-width: 0; }
 .public-glossary-term-name h2 { color: var(--citizen-text); font-size: 1rem; font-weight: 600; line-height: 1.45; }
 .public-glossary-term-name > span,
-.public-glossary-category { display: inline-flex; align-items: center; min-height: 28px; padding: .2rem .5rem; border-radius: 999px; background: var(--citizen-primary-light); color: var(--citizen-primary-dark); font-size: .875rem; line-height: 1.35; }
+.public-glossary-category { display: inline-flex; align-items: center; min-height: 26px; padding: .15rem .5rem; border-radius: 6px; background: var(--citizen-primary-light); color: var(--citizen-primary-dark); font-size: .8125rem; line-height: 1.35; }
 .public-glossary-term-bn { color: var(--citizen-primary-dark); font-size: 1rem; font-weight: 500; line-height: 1.5; }
 .public-glossary-definition { padding: .75rem; border: 1px solid var(--citizen-border); border-radius: .5rem; background: #fff; color: var(--citizen-muted); font-size: .875rem; line-height: 1.6; }
 .public-glossary-empty { padding: 1.25rem 0; color: var(--citizen-muted); font-size: 1rem; line-height: 1.6; }

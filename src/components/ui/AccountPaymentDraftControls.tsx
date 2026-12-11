@@ -281,7 +281,7 @@ export const AccountPaymentDraftControls: React.FC<Props> = ({
           {visibleRows.map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
             <div className="min-w-0">
               <p className="text-sm font-medium text-taxpay-dark">{bn ? 'পেমেন্ট খসড়া' : 'Payment draft'}</p>
-              <p className="text-xs text-slate-600">
+              <p className="text-sm text-slate-600">
                 {bn ? 'সর্বশেষ সংরক্ষণ:' : 'Last saved:'} {formatUiDateTime(row.updated_at, language)}
               </p>
             </div>

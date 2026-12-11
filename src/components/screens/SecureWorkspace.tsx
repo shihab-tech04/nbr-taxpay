@@ -12,6 +12,7 @@ import { SourceChangeProposals } from './SourceChangeProposals';
 import { CorrectionInquiries } from './CorrectionInquiries';
 import { SharedReviewRequests } from './SharedReviewRequests';
 import { UiButton, UiInput } from '../ui/Controls';
+import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { DRAFT_CATEGORIES, validateDraft, type DraftCategory, type DraftInput, type DraftPurpose } from '../../services/draftValidation';
 import { getSecureWorkspaceCopy, localizeDraftValidationError, secureWorkspaceMessage, type SecureWorkspaceMessageKey } from '../../services/secureWorkspaceCopy';
 
@@ -375,11 +376,8 @@ export const SecureWorkspace: React.FC = () => {
   };
 
   return (
-    <section lang={bn ? 'bn' : 'en'} className="taxpayer-reference-secure max-w-4xl mx-auto space-y-5 pb-12">
-      <header className="bg-white border border-slate-200 rounded-xl p-6">
-        <h1 className="font-sans text-2xl font-bold text-taxpay-dark">{copy.workspaceTitle}</h1>
-        <p className="text-sm text-slate-600 mt-2">{copy.workspaceDescription}</p>
-      </header>
+    <TaxpayerPageShell as="section" lang={bn ? 'bn' : 'en'} className="taxpayer-reference-secure max-w-4xl mx-auto space-y-5 pb-12">
+      <TaxpayerPageHeading title={copy.workspaceTitle} description={copy.workspaceDescription} />
       {!backendConfigured ? (
         <article className="bg-amber-50 border border-amber-200 rounded-xl p-6">
           <h2 className="text-lg font-bold text-amber-900">{copy.databaseUnavailableTitle}</h2>
@@ -429,13 +427,13 @@ export const SecureWorkspace: React.FC = () => {
       ) : (
         <>
           <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-wrap justify-between gap-3 items-center">
-            <div><h2 className="font-bold text-taxpay-dark">{copy.signedInTitle}</h2><p className="text-xs text-slate-600">{user.email}</p></div>
+            <div><h2 className="font-bold text-taxpay-dark">{copy.signedInTitle}</h2><p className="text-sm text-slate-600">{user.email}</p></div>
             <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>navigate('taxpayer_home')} className="min-h-11 border border-blue-700 bg-blue-700 text-white rounded-lg px-4 py-2 font-semibold text-sm">{bn?'আমার ড্যাশবোর্ড':'My dashboard'}</button>
             <button type="button" onClick={signOut} disabled={busy} className="min-h-11 border border-slate-300 rounded-lg px-4 py-2 font-semibold text-sm">{copy.signOut}</button></div>
           </div>
           <form ref={draftFormRef} onSubmit={createDraft} className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
             <h2 className="font-sans text-xl font-bold text-taxpay-dark">{copy.draftHeading}</h2>
-            <p className="text-xs text-slate-500">{copy.draftStorageNotice}</p>
+            <p className="text-sm text-slate-500">{copy.draftStorageNotice}</p>
             {editingDraftId && <p role="status" className="text-sm bg-blue-50 border border-blue-200 rounded-lg p-3">{copy.editingDraftNotice}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="text-sm font-semibold">{copy.paymentPurpose}
@@ -453,7 +451,7 @@ export const SecureWorkspace: React.FC = () => {
               </label>
               <label className="text-sm font-semibold">{copy.assessmentYear}
                 <input required className="block w-full mt-2 border border-slate-300 rounded-lg p-3" aria-describedby="draft-year-help" value={draft.assessmentYear} onChange={e => setDraft(p => ({ ...p, assessmentYear: e.target.value }))} placeholder={copy.assessmentYearPlaceholder}/>
-                <p id="draft-year-help" className="mt-1 text-xs font-normal text-slate-600">{copy.assessmentYearHelp}</p>
+                <p id="draft-year-help" className="mt-1 text-sm font-normal text-slate-600">{copy.assessmentYearHelp}</p>
               </label>
               <label className="text-sm font-semibold">{copy.proposedAmount}
                 <input required inputMode="decimal" className="block w-full mt-2 border border-slate-300 rounded-lg p-3" value={draft.amount} onChange={e => setDraft(p => ({ ...p, amount: e.target.value }))} placeholder={copy.amountPlaceholder}/>
@@ -481,8 +479,8 @@ export const SecureWorkspace: React.FC = () => {
                 {rows.map(row => <li key={row.id} className="py-3 flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1 break-words">
                     <p className="text-sm font-semibold">{copy.categories[row.category]} · {copy.assessmentYearShort} {row.assessment_year}</p>
-                    <p className="text-xs text-slate-600">৳ {formatBdtMinorUnits(row.amount_minor, language)} · {copy.privateDraftOnly}</p>
-                    {row.memo && <p className="text-xs text-slate-500">{row.memo}</p>}
+                    <p className="text-sm text-slate-600">৳ {formatBdtMinorUnits(row.amount_minor, language)} · {copy.privateDraftOnly}</p>
+                    {row.memo && <p className="text-sm text-slate-500">{row.memo}</p>}
                   </div>
                   <div className="flex flex-col items-stretch gap-2">
                     <button type="button" disabled={busy} onClick={() => resumeDraft(row)} className="min-h-11 px-3 py-2 border border-taxpay-primary rounded-lg text-sm font-semibold text-taxpay-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
@@ -503,6 +501,6 @@ export const SecureWorkspace: React.FC = () => {
         </>
       )}
       {messageText && <p role="status" aria-live="polite" className="bg-white border border-slate-200 p-4 rounded-lg text-sm break-words">{messageText}</p>}
-    </section>
+    </TaxpayerPageShell>
   );
 };

@@ -10,10 +10,11 @@ export function UnifiedTaxpayerProfilePage(){
   const bn=language==='bn';
   return <TaxpayerPageShell data-testid="taxpayer-unified-profile-page"
     className={'taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 '+(bn?'font-bengali':'')}>
-    <TaxpayerPageHeading title={bn?'করদাতা প্রোফাইল':'Taxpayer profile'}/>
+    <TaxpayerPageHeading title={bn?'করদাতা প্রোফাইল':'Taxpayer profile'}
+      description={bn?'আপনার করদাতা পরিচয়, নিবন্ধনের তথ্য ও কর সার্কেল দেখুন।':'Review your taxpayer identity, registration details and tax circle.'}/>
     {previewAccount?<User1TaxpayerProfile key={previewAccount.id} language={language} account={previewAccount}/>:
       <section className="rounded-xl border border-taxpay-border bg-white p-5" role="status">
-        {bn?'প্রোফাইল দেখতে লগইন করুন।':'Login to view your profile.'}
+        {bn?'প্রোফাইল দেখতে লগইন করুন।':'Log in to view your profile.'}
       </section>}
   </TaxpayerPageShell>;
 }

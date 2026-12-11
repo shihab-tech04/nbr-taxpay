@@ -16,6 +16,7 @@ import {assertPreviewDashboardOwnerScope} from '../../services/previewDashboardP
 import {transactionBeneficiaryFallback} from '../../services/transactionTableSummary';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateOnly,formatUiDateTime} from '../../utils/timeFormat';
 
 type LoadState={uid:string|null;phase:'loading'|'ready'|'error';events:AccountJourneyItem[]};
@@ -213,21 +214,17 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
       {tr('Recorded payment events only. A saved record does not establish Treasury settlement or verified tax credit.',
         'শুধু নথিভুক্ত পেমেন্টের ঘটনা। সংরক্ষিত রেকর্ড ট্রেজারি নিষ্পত্তি বা যাচাইকৃত কর ক্রেডিট নিশ্চিত করে না।')}
     </p>
-    {visibleState.phase==='loading'&&<p role="status" className="mt-5 text-sm text-taxpay-muted">
+    {visibleState.phase==='loading'&&<TaxPayTableState>
       {tr('Loading recorded payments…','নথিভুক্ত পেমেন্ট লোড হচ্ছে…')}
-    </p>}
-    {visibleState.phase==='error'&&<div role="alert" className="mt-5 space-y-2">
-      <p className="text-sm text-taxpay-error">
-        {tr('Saved payment records could not be verified.','সংরক্ষিত পেমেন্টের তথ্য যাচাই করা যায়নি।')}
-      </p>
-      <button type="button" data-testid="journey-retry-button"
-        className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary"
-        onClick={()=>setRetryNonce(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>
-    </div>}
-    {visibleState.phase==='ready'&&displayed.length===0&&<p role="status"
-      className="mt-5 rounded-lg border border-dashed border-taxpay-border bg-slate-50 p-5 text-sm text-taxpay-muted">
+    </TaxPayTableState>}
+    {visibleState.phase==='error'&&<TaxPayTableState tone="error"
+      title={tr('Saved payment records could not be verified.','সংরক্ষিত পেমেন্টের তথ্য যাচাই করা যায়নি।')}
+      action={<button type="button" data-testid="journey-retry-button"
+        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
+        onClick={()=>setRetryNonce(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>}/>}
+    {visibleState.phase==='ready'&&displayed.length===0&&<TaxPayTableState>
       {tr('No recorded payments for this selection.','এই নির্বাচনে কোনো নথিভুক্ত পেমেন্ট নেই।')}
-    </p>}
+    </TaxPayTableState>}
     {visibleState.phase==='ready'&&grouped.length>0&&<div className="mt-5 space-y-6">
       {grouped.map(([calendarYear,items])=><section key={calendarYear} aria-label={calendarYear}>
         <h3 className="mb-3 text-base font-semibold text-taxpay-text">{calendarYear}</h3>
@@ -253,7 +250,7 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
                     {stateLabel(entry.state)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-taxpay-muted">
+                <p className="mt-1 text-sm text-taxpay-muted">
                   {entry.role==='recipient'
                     ?tr(`Allocated by ${entry.payer}`,`${entry.payer} কর্তৃক বরাদ্দ`)
                     :tr('Paid by this profile','এই প্রোফাইল থেকে পরিশোধিত')}
@@ -317,7 +314,7 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
     };
     return tr(...(labels[code]??labels.UNVERIFIED));
   };
-  return <TaxpayerPageShell className="mx-auto max-w-4xl space-y-5 pb-12">
+  return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12">
     <TaxpayerPageHeading id="taxpay-journey-title" title={tr('My tax journey','আমার কর কার্যক্রম')}
       description={tr('Recorded account activity.','অ্যাকাউন্টের নথিভুক্ত কার্যক্রম।')}/>
     {activityTabs&&<TaxpayerActivityTabs />}
@@ -342,28 +339,27 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
         {tr('These are application review events, not government payment confirmations. Treasury settlement, ledger posting and tax credit are not inferred.',
           'এগুলো অ্যাপের পর্যালোচনার ঘটনা, সরকারি পেমেন্ট নিশ্চিতকরণ নয়। ট্রেজারি নিষ্পত্তি, লেজার পোস্টিং বা কর ক্রেডিট অনুমান করা হয় না।')}
       </p>
-      {state.phase==='loading'&&<p role="status" className="mt-5 text-sm text-taxpay-muted">{tr('Loading account events…','অ্যাকাউন্টের ঘটনা লোড হচ্ছে…')}</p>}
-      {state.phase==='error'&&<div role="alert" className="mt-5 space-y-2">
-        <p className="text-sm text-taxpay-error">{tr('Your account timeline could not be verified.','আপনার অ্যাকাউন্টের ঘটনাক্রম যাচাই করা যায়নি।')}</p>
-        <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-taxpay-primary"
-          onClick={()=>setRevision(x=>x+1)}>{tr('Try again','আবার চেষ্টা করুন')}</button>
-      </div>}
-      {state.phase==='ready'&&visible.length===0&&<p role="status" className="mt-5 rounded-lg border border-dashed border-taxpay-border bg-slate-50 p-5 text-sm text-taxpay-muted">
+      {state.phase==='loading'&&<TaxPayTableState>{tr('Loading account events…','অ্যাকাউন্টের ঘটনা লোড হচ্ছে…')}</TaxPayTableState>}
+      {state.phase==='error'&&<TaxPayTableState tone="error"
+        title={tr('Your account timeline could not be verified.','আপনার অ্যাকাউন্টের ঘটনাক্রম যাচাই করা যায়নি।')}
+        action={<button type="button" className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
+          onClick={()=>setRevision(x=>x+1)}>{tr('Try again','আবার চেষ্টা করুন')}</button>}/>}
+      {state.phase==='ready'&&visible.length===0&&<TaxPayTableState>
         {tr('No recorded review activity for this selection.','এই নির্বাচনের জন্য কোনো নথিভুক্ত পর্যালোচনা কার্যক্রম নেই।')}
-      </p>}
+      </TaxPayTableState>}
       {state.phase==='ready'&&visible.length>0&&<ol className="mt-5 space-y-0" aria-label={tr('Chronological account review events','অ্যাকাউন্টের পর্যালোচনা ঘটনাক্রম')}>
         {visible.map(item=><li key={item.key} className="relative border-l-2 border-taxpay-border pb-5 pl-5 last:pb-0">
           <span className="absolute -left-[6px] top-1 h-2.5 w-2.5 rounded-full border-2 border-taxpay-primary bg-white" aria-hidden="true"/>
           <article className="min-w-0 rounded-lg border border-taxpay-border bg-slate-50 p-3 sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0"><p className="text-xs text-taxpay-muted"><time dateTime={item.at}>{date(item.at)}</time> · {item.assessmentYear}</p>
+              <div className="min-w-0"><p className="text-sm text-taxpay-muted"><time dateTime={item.at}>{date(item.at)}</time> · {item.assessmentYear}</p>
                 <h3 className="mt-1 break-words text-sm font-semibold text-taxpay-text">{item.source==='request'
                   ?tr('Review request submitted','পর্যালোচনা অনুরোধ জমা দেওয়া হয়েছে')
                   :tr('Review status event','পর্যালোচনা অবস্থার ঘটনা')}</h3>
               </div>
-              <span className="rounded-lg border border-taxpay-border bg-white px-2 py-1 text-xs font-medium text-taxpay-primary">{status(item.status)}</span>
+              <span className="rounded-lg border border-taxpay-border bg-white px-2 py-1 text-sm font-medium text-taxpay-primary">{status(item.status)}</span>
             </div>
-            <p className="mt-2 break-all text-xs text-taxpay-muted">{tr('Request reference','অনুরোধের রেফারেন্স')}: {item.reference}</p>
+            <p className="mt-2 break-all text-sm text-taxpay-muted">{tr('Request reference','অনুরোধের রেফারেন্স')}: {item.reference}</p>
             <p className="mt-2 text-sm font-semibold tabular-nums text-taxpay-text">
               {tr('Requested amount (not paid)','অনুরোধের পরিমাণ (পরিশোধ নয়)')}: {formattedReviewAmount(item.amountMinor,language)}
             </p>

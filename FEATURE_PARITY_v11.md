@@ -15,10 +15,8 @@
 | travel | src/components/screens/TravelTax.tsx |
 | verify | src/components/screens/ReceiptLookup.tsx |
 | incident | src/components/screens/PublicReport.tsx |
-| architecture | src/components/screens/PublicUserGuide.tsx |
 | taxpayer_home | src/components/screens/TaxpayerDashboard.tsx |
 | dashboard | src/components/screens/TaxpayerDashboard.tsx |
-| wizard | src/components/screens/PaymentWizard.tsx |
 | history | src/components/screens/PaymentHistory.tsx |
 | payment_details | src/components/screens/PaymentDetailView.tsx |
 | ledger | src/components/screens/TaxLedger.tsx |
@@ -33,9 +31,7 @@
 | manage_authorization | src/components/screens/ManageAuthorization.tsx |
 | beneficiaries | src/components/screens/Beneficiaries.tsx |
 | services | src/components/screens/PaymentServicesPage.tsx |
-| office_login | src/components/screens/TaxpayerLoginDialog.tsx |
 | taxpayer_login | src/components/screens/TaxpayerLoginDialog.tsx |
-| ontology | src/components/screens/OntologyView.tsx |
 | glossary | src/components/screens/GlossaryView.tsx |
 | guidance | src/components/screens/PublicUserGuide.tsx |
 

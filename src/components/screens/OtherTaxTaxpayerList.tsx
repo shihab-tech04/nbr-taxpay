@@ -70,7 +70,7 @@ export function OtherTaxTaxpayerList({
   const identityDisclosure = (tin: string) => {
     const match = lookupSampleTaxpayer(tin);
     return <>
-      <p className="mt-2 text-xs text-slate-600" data-testid={match ? 'taxpayer-sample-source' : 'taxpayer-unmatched-source'}>
+      <p className="mt-2 text-sm text-slate-600" data-testid={match ? 'taxpayer-sample-source' : 'taxpayer-unmatched-source'}>
         {match
           ? (bn
             ? 'নমুনা তথ্য — NBR যাচাইকৃত নয়।'
@@ -147,7 +147,7 @@ export function OtherTaxTaxpayerList({
           onTinChange={value => { if (!lockedPrimary && !primaryAssigned) { onConfirmTaxpayer('primary', ''); onPrimaryTin(value); onPrimaryName(''); setSearchedTins(current => ({...current, primary: ''})); onClearError(); } }}
           onClear={() => { if (!lockedPrimary && !primaryAssigned) { onConfirmTaxpayer('primary', ''); onPrimaryTin(''); onPrimaryName(''); setSearchedTins(current => ({...current, primary: ''})); onClearError(); } }}
           onSearch={() => { onPrimarySearch(); const match=lookupSampleTaxpayer(primaryTin); if(!lockedPrimary)onPrimaryName(match?.nameEn ?? ''); setSearchedTins(current=>({...current, primary:primaryTin})); onClearError(); revealAddAction('primary'); }}
-          helper={primaryAssigned && !lockedPrimary ? <p id="other-tax-primary-tin-help" className="text-xs text-slate-600">{lockedTinHelp}</p> : undefined}
+          helper={primaryAssigned && !lockedPrimary ? <p id="other-tax-primary-tin-help" className="text-sm text-slate-600">{lockedTinHelp}</p> : undefined}
           status={Boolean(primaryTin) && searchedTins.primary === primaryTin
             ? lookupSampleTaxpayer(primaryTin)
               ? (simpleSelf ? identityDisclosure(primaryTin) : undefined)
@@ -198,7 +198,7 @@ export function OtherTaxTaxpayerList({
             onTinChange={value => { if (!assigned) { onConfirmTaxpayer(person.id, ''); edit(person.id,{tin:value,name:''}); setSearchedTins(current=>({...current,[person.id]:''})); } }}
             onClear={() => { if (!assigned) { onConfirmTaxpayer(person.id, ''); edit(person.id,{tin:'',name:''}); setSearchedTins(current=>({...current,[person.id]:''})); } }}
             onSearch={() => { const match=lookupSampleTaxpayer(person.tin); edit(person.id,{name:match?.nameEn ?? ''}); setSearchedTins(current=>({...current,[person.id]:person.tin})); revealAddAction(person.id); }}
-            helper={assigned > 0 ? <p id={'other-tax-tin-help-' + person.id} className="text-xs text-slate-600">{lockedTinHelp}</p> : undefined}
+            helper={assigned > 0 ? <p id={'other-tax-tin-help-' + person.id} className="text-sm text-slate-600">{lockedTinHelp}</p> : undefined}
             status={Boolean(person.tin) && searchedTins[person.id] === person.tin && !lookupSampleTaxpayer(person.tin)
               ? <p className="taxpay-taxpayer-row__lookup-status" role="status">{notFoundLabel}</p> : undefined} />
           {requireConfirmation && !personConfirmed && searchedTins[person.id] === person.tin &&

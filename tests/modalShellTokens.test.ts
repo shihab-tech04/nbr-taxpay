@@ -27,6 +27,23 @@ const RETIRED_DEAD_FILES = [
   'src/components/screens/ParallelTaxpayerDraftDialog.tsx',
   'src/components/screens/PaymentSearch.tsx',
   'src/styles/taxpay-parallel-taxpayer-draft.css',
+  // Full-system dead-code audit verified removals:
+  'src/components/screens/ArchitectureView.tsx',
+  'src/components/screens/ParityRegisterModal.tsx',
+  'src/components/screens/OntologyView.tsx',
+  'src/components/screens/PaymentWizard.tsx',
+  'src/components/screens/TaxpayerFinancialKpi.tsx',
+  'src/components/office-ui/OfficeControls.tsx',
+  'src/components/office-ui/OfficeLayout.tsx',
+  'src/components/office-ui/OfficeTheme.tsx',
+  'src/components/office-ui/auth/OfficeSourceLoginSlider.tsx',
+  'src/components/office-ui/index.ts',
+  'src/components/office-ui/themes.ts',
+  'src/data/taxOntologyData.ts',
+  'src/data/nbrLogoData.ts',
+  'src/styles/taxpay-dashboard-preview.css',
+  'src/styles/office-auth-source.css',
+  'src/styles/office-design.css',
 ];
 
 // Declared in frozen src/styles/taxpay-modal-system.css; formerly consumed only by retired ParallelTaxpayerDraftDialog.tsx

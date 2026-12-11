@@ -29,12 +29,12 @@ export function WalkInDiscardConfirmation({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-950/55 p-3 sm:p-6"
+    <div className="fixed inset-0 z-[150] flex items-end justify-center bg-slate-950/55 p-0 min-[901px]:items-center min-[901px]:p-6"
       data-testid="walkin-payment-exit-overlay"
       onMouseDown={event => event.stopPropagation()}>
       <section role="alertdialog" aria-modal="true" aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="box-border w-full max-w-[520px] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain rounded-2xl border border-taxpay-border bg-white p-5 shadow-2xl sm:p-6"
+        className="box-border h-auto w-full max-w-full max-h-[calc(100dvh-12px-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-t-[18px] rounded-b-none border border-b-0 border-taxpay-border bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl motion-safe:max-[900px]:animate-[taxpay-sheet-enter_0.22s_cubic-bezier(0.22,1,0.36,1)] min-[901px]:max-w-[520px] min-[901px]:max-h-[calc(100dvh-24px)] min-[901px]:rounded-2xl min-[901px]:border-b min-[901px]:p-6"
         onKeyDown={event => {
           if (event.key !== 'Escape' && event.key !== 'Tab') return;
           event.stopPropagation();

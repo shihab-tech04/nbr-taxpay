@@ -223,8 +223,8 @@
   color: color-mix(in srgb, var(--service-text) 72%, var(--citizen-muted));
 }
 
-/* Preserve the approved modal structure and mobile full-screen behavior. */
-@media (min-width: 651px) {
+/* Preserve desktop rounded modal corners at >= 901px; mobile/tablet (<= 900px) uses unified bottom sheets. */
+@media (min-width: 901px) {
   .taxpay-citizen-shell .taxpay-modal {
     border-radius: var(--taxpay-modal-radius-desktop);
     box-shadow: var(--taxpay-modal-shadow);

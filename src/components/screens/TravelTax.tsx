@@ -1404,7 +1404,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({ embedded = false, initialD
                 </PaymentReviewDetails>
                 {totalAmount > 0 && <PaymentPayerDetails language={language} className="travel-flow__unified-contact" headingId="travel-payer-title" testId="travel-preview-receipt-contact">
                   <div className="travel-flow__field">
-                    <label htmlFor="travel-mobile" className="block text-xs font-semibold text-slate-700 mb-1">{tr('Mobile number for receipt','রসিদের জন্য মোবাইল নম্বর')} *</label>
+                    <label htmlFor="travel-mobile" className="block text-sm font-semibold text-slate-700 mb-1">{tr('Mobile number for receipt','রসিদের জন্য মোবাইল নম্বর')} *</label>
                     {createdReceipt ? <p className="travel-flow__contact-readonly">{phone}</p> : <>
                       <input id="travel-mobile" type="tel" inputMode="numeric" maxLength={11}
                         autoComplete="tel-national" value={phone} placeholder={tr('01XXXXXXXXX','০১XXXXXXXXX')} required

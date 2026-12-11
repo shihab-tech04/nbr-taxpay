@@ -389,6 +389,13 @@
    * the SAME blue as its background. Keep text and the SVG icon legible. */
   color: var(--color-taxpay-surface);
 }
+/* Unified top navbar (shared Home + logged-in mobile/tablet + transaction steps) always uses Home2 white surface. */
+.taxpay-citizen-shell .citizen-header.citizen-header--unified,
+.taxpay-taxpayer-reference .citizen-header.citizen-header--unified {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f1d34;
+  border-bottom: 1px solid #dfe5ee;
+}
 @media (min-width: 901px) and (max-width: 1439px) {
   /* Sobaike tablet header: white surface and dark navigation. */
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header {
@@ -409,9 +416,7 @@
   display:none;
 }
 @media (max-width: 900px) {
-  /* Sobaike Public & Private mobile header bar: white surface, bordered controls.
-     Public mobile header keeps its 3-slot centered logo; signed-in header adds direct
-     Notifications, Profile, and Language controls at >= 44px targets without crowding. */
+  /* Sobaike Public & Private mobile header bar: white surface, bordered controls. */
   :is(.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow), .taxpay-citizen-shell.taxpay-public-mobile-shell) .citizen-header {
     background: var(--color-taxpay-surface);
     border-bottom: 1px solid var(--color-taxpay-border);

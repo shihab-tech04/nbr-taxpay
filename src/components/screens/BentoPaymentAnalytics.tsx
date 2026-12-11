@@ -201,7 +201,7 @@ export const BentoPaymentAnalytics:React.FC<{
             'নির্বাচিত করবর্ষে অ্যাকাউন্টের বরাদ্দ তথ্য। সরকারি কর ক্রেডিট নয়।')}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {isRefreshing&&viewState!=='loading'&&<span role="status" className="text-xs font-medium text-taxpay-muted">
+        {isRefreshing&&viewState!=='loading'&&<span role="status" className="text-sm font-medium text-taxpay-muted">
           {tr('Refreshing payment records…','পেমেন্ট রেকর্ড হালনাগাদ হচ্ছে…')}
         </span>}
         {allowExamples&&!previewOnlyExamples&&<div className="taxpay-bento-analytics__sources" role="group"

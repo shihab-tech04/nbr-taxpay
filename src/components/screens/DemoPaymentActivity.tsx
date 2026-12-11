@@ -212,8 +212,8 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         onClick={event=>{event.stopPropagation();navigate('beneficiaries',{openBeneficiaryTin:person!.tin,returnTo:'history'});}}
         aria-label={txt('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+name}>{name}</button>
        :<span className="font-medium">{name}</span>}
-      {tag&&<span className="ml-2 text-xs text-taxpay-muted">· {tag}</span>}
-      {person&&<span className="ml-2 break-all text-xs text-taxpay-muted">{maskTransactionTin(person.tin)}</span>}
+      {tag&&<span className="ml-2 text-sm text-taxpay-muted">· {tag}</span>}
+      {person&&<span className="ml-2 break-all text-sm text-taxpay-muted">{maskTransactionTin(person.tin)}</span>}
     </span>;
   };
   const payAgain=(record:SimulationTransaction)=>{
@@ -342,16 +342,20 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   if(authLoading)return <div className="mx-auto max-w-5xl p-6"><p role="status">{txt('Checking protected account…','সুরক্ষিত অ্যাকাউন্ট যাচাই হচ্ছে…')}</p></div>;
   // Anonymous simulator RPCs were revoked. Fail closed with an explicit sign-in
   // journey, rather than attempting a permanently rejected public transaction.
-  if(!authenticatedUser&&!previewMode)return <div className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-6" lang={language}>
-    <h1 className="text-2xl font-bold text-taxpay-text">{txt('Log in to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}</h1>
-    <p className="text-sm text-taxpay-muted">{txt('Log in with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}</p>
-    <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Log in','লগইন')}</button>
-  </div>;
-  if(privateMode&&!id)return <div className="mx-auto max-w-5xl space-y-3 p-6">
-    <h1 className="text-xl font-semibold text-taxpay-text">{txt('Protected payment account','সুরক্ষিত পেমেন্ট অ্যাকাউন্ট')}</h1>
-    <p role="status">{bindingError||txt('Checking your verified account assignment…','আপনার যাচাইকৃত অ্যাকাউন্ট নির্ধারণ পরীক্ষা করা হচ্ছে…')}</p>
-    <p className="text-sm text-taxpay-muted">{txt('Ask your account administrator to assign a taxpayer profile.','একটি করদাতা প্রোফাইল নির্ধারণের জন্য আপনার অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।')}</p>
-  </div>;
+  if(!authenticatedUser&&!previewMode)return <TaxpayerPageShell className="mx-auto max-w-5xl space-y-4 pb-12" lang={language}>
+    <TaxpayerPageHeading
+      title={txt('Log in to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}
+      description={txt('Log in with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}
+      actions={<button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Log in','লগইন')}</button>}
+    />
+  </TaxpayerPageShell>;
+  if(privateMode&&!id)return <TaxpayerPageShell className="mx-auto max-w-5xl space-y-4 pb-12" lang={language}>
+    <TaxpayerPageHeading
+      title={txt('Protected payment account','সুরক্ষিত পেমেন্ট অ্যাকাউন্ট')}
+      description={txt('Ask your account administrator to assign a taxpayer profile.','একটি করদাতা প্রোফাইল নির্ধারণের জন্য আপনার অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।')}
+    />
+    <p role="status" className="rounded-xl border border-taxpay-border bg-white p-5 text-sm text-taxpay-muted">{bindingError||txt('Checking your verified account assignment…','আপনার যাচাইকৃত অ্যাকাউন্ট নির্ধারণ পরীক্ষা করা হচ্ছে…')}</p>
+  </TaxpayerPageShell>;
   const scopedRows=rows.map(tx=>{
     if(view!=='beneficiary'||!id||tx.payer===id)return tx;
     const own=tx.allocations.filter(a=>a.beneficiary===id);
@@ -407,7 +411,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         {[txt('Category','শ্রেণি'),txt('Information','তথ্য'),txt('Payment and review','পেমেন্ট ও পর্যালোচনা'),txt('Result','ফলাফল')].map((name,index)=>{
           const status=paymentStage>index?'complete':paymentStage===index?'current':'upcoming';
           return <li key={name} data-progress-status={status} aria-current={status==='current'?'step':undefined}
-            className={`rounded-lg border px-3 py-3 text-xs font-semibold ${status==='current'?'border-taxpay-primary bg-taxpay-primary text-white':status==='complete'?'border-taxpay-primary bg-taxpay-light text-taxpay-dark':'border-taxpay-border bg-slate-50 text-taxpay-muted'}`}>
+            className={`rounded-lg border px-3 py-3 text-sm font-semibold ${status==='current'?'border-taxpay-primary bg-taxpay-primary text-white':status==='complete'?'border-taxpay-primary bg-taxpay-light text-taxpay-dark':'border-taxpay-border bg-slate-50 text-taxpay-muted'}`}>
             {index+1}. {name}</li>;
         })}
       </ol>
@@ -417,7 +421,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         <div className="grid gap-3 sm:grid-cols-2">{simulationCategories.map(category=>
           <button key={category} type="button" data-payment-service={category} onClick={()=>chooseCategory(category)} className="taxpay-payment-category-option min-h-20 rounded-xl border border-taxpay-border p-4 text-left font-semibold text-taxpay-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
             <span className="block">{simulationCategoryLabels[category][bn?'bn':'en']}</span>
-            <span className="mt-2 block text-xs font-normal text-taxpay-muted">{txt('View category information →','শ্রেণির তথ্য দেখুন →')}</span>
+            <span className="mt-2 block text-sm font-normal text-taxpay-muted">{txt('View category information →','শ্রেণির তথ্য দেখুন →')}</span>
           </button>)}</div>
       </div>}
       {paymentStage===1&&<div className="space-y-4">
@@ -461,7 +465,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
                   <option key={u} value={u}>{u}{u===id?txt(' (self)',' (নিজের)'):isDefinedDemoUser(u)?` · TIN ${DEMO_USERS[u].tin}`:''}</option>)}
               </select>
             </label>
-            {previewMode&&<p className="text-xs text-slate-600 sm:col-span-2">
+            {previewMode&&<p className="text-sm text-slate-600 sm:col-span-2">
               {txt('Other taxpayers appear after four-digit authorization is complete.','চার সংখ্যার কোড দিয়ে অনুমোদন সম্পন্ন হলে অন্য করদাতা তালিকায় আসবেন।')}
             </p>}
             <label className="block text-sm font-semibold text-taxpay-text">{txt('Payment category','পেমেন্টের খাত')}
@@ -565,10 +569,10 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         </div>
       </div>}
       {loading?<TaxPayTableState>{txt('Loading transactions…','লেনদেন লোড হচ্ছে…')}</TaxPayTableState>:
-       loadError?<div role="alert" className="rounded-xl border border-taxpay-border bg-white p-4">
-         <p>{txt('Unable to load transactions.','লেনদেন লোড করা যায়নি।')}</p>
-         <button type="button" onClick={()=>setRevision(n=>n+1)} className="min-h-11 rounded-lg border border-taxpay-border px-3">
-           {txt('Retry','আবার চেষ্টা করুন')}</button></div>:
+       loadError?<TaxPayTableState tone="error"
+         title={txt('Unable to load transactions.','লেনদেন লোড করা যায়নি।')}
+         action={<button type="button" onClick={()=>setRevision(n=>n+1)} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light">
+           {txt('Retry','আবার চেষ্টা করুন')}</button>}/>:
        rows.length===0?<TaxPayTableState>{txt('No transactions yet.','এখনো কোনো লেনদেন নেই।')}</TaxPayTableState>:
        visibleRows.length===0?<TaxPayTableState>{recordService==='travel'
          ?txt('Income-tax simulator records are hidden while Travel tax is selected. Use the Travel tax records section below or clear the service filter.','ভ্রমণ কর নির্বাচিত থাকায় আয়কর সিমুলেটর রেকর্ড লুকানো আছে। নিচের ভ্রমণ করের রেকর্ড অংশ দেখুন অথবা সেবার ফিল্টার মুছুন।')
@@ -581,7 +585,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
            date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{formatUiDateTime(tx.createdAt,language,{fallback:txt('Not recorded','তথ্য নেই')})}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>({name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)}))}/>,
-           status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-xs text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,
+           status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-sm text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,
            amount:tx=><p className="whitespace-nowrap font-semibold tabular-nums">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0),language)}</p>
          }}/>}
 

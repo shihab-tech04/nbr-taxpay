@@ -107,7 +107,7 @@ export const DashboardPaymentDrafts: React.FC<{
   // Keep the selected Follow-ups panel useful while identity loads or changes.
   // Never show a previous owner's rows, and never leave an empty tab.
   if (authLoading) return statusPanel(tr('Loading saved payment drafts…', 'সংরক্ষিত পেমেন্ট খসড়া লোড হচ্ছে…'), true);
-  if (!actor) return statusPanel(tr('Login to view this account’s saved drafts.', 'এই অ্যাকাউন্টের সংরক্ষিত খসড়া দেখতে লগইন করুন।'));
+  if (!actor) return statusPanel(tr('Log in to view this account’s saved drafts.', 'এই অ্যাকাউন্টের সংরক্ষিত খসড়া দেখতে লগইন করুন।'));
   if (!catalogOwnerMatches && catalog.status !== 'loading')
     return statusPanel(tr('Loading saved payment drafts…', 'সংরক্ষিত পেমেন্ট খসড়া লোড হচ্ছে…'), true);
 
@@ -199,7 +199,7 @@ export const DashboardPaymentDrafts: React.FC<{
           by:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).payer}/>,
           for:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).recipients}/>,
           status:()=> <p className="font-medium text-taxpay-muted">{tr('Draft','খসড়া')}</p>,
-          amount:draft=><div><p className="font-semibold tabular-nums">{draftSummary(draft,language).amountMinor===null?'—':formatCurrency(Number(draftSummary(draft,language).amountMinor)/100,language)}</p><p className="text-xs text-taxpay-muted">{tr('Not paid','পরিশোধ নয়')}</p></div>
+          amount:draft=><div><p className="font-semibold tabular-nums">{draftSummary(draft,language).amountMinor===null?'—':formatCurrency(Number(draftSummary(draft,language).amountMinor)/100,language)}</p><p className="text-sm text-taxpay-muted">{tr('Not paid','পরিশোধ নয়')}</p></div>
         }}/>
     </div>}
     {viewed&&<TaxPayModal title={tr('Saved payment draft','সংরক্ষিত পেমেন্ট খসড়া')}

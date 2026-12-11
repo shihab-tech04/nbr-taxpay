@@ -1,6 +1,7 @@
 import {useRef, useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
+import {useCorrectionNotices} from '../../services/previewCorrections';
 import {PublicHelpChat} from '../layout/PublicHelpChat';
 import {copy} from './home2/i18n';
 import {useMediaQuery, type Home2Action} from './home2/shared';
@@ -10,8 +11,9 @@ import './home2.css';
 
 type Props = {onSearch: (reference:string)=>void; onOtherTax:()=>void; sliderPaused:boolean};
 export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
-  const {language,setLanguage,navigate,openAllTaxPayments,previewAccount}=useTaxState();
+  const {language,navigate,openAllTaxPayments,previewAccount}=useTaxState();
   const {user}=useAccountIdentity();
+  const correctionNotices=useCorrectionNotices(previewAccount?.id??null);
   const signedIn=Boolean(user||previewAccount);
   const desktop=useMediaQuery('(min-width: 960px)');
   const [helpRequest,setHelpRequest]=useState(0);
@@ -22,6 +24,8 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
       case 'pay': openAllTaxPayments(); break;
       case 'other': onOtherTax(); break;
       case 'login': navigate(signedIn?'taxpayer_home':'taxpayer_login'); break;
+      case 'notifications': navigate('account_notifications'); break;
+      case 'profile': navigate('account_profile'); break;
       case 'guide': navigate('user_guide'); break;
       case 'report': navigate('incident'); break;
       case 'help': helpTrigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setHelpRequest(n=>n+1);break;
@@ -38,7 +42,7 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
   const View=desktop?DesktopView:MobileView;
   return <div data-testid="home2-root" data-design="uploaded-mobile-bento" data-viewport={desktop?'desktop':'mobile'} className="home2-import-root" lang={language}>
     <a className="home2-skip-link" href="#main-content" onClick={event=>{const main=document.getElementById('main-content');if(!main)return;event.preventDefault();main.focus();}}>{language==='bn'?'মূল কনটেন্টে যান':'Skip to main content'}</a>
-    <div data-home2-view><View c={copy[language]} onToggleLang={()=>setLanguage(language==='en'?'bn':'en')} onAction={onAction} onSearch={onSearch} signedIn={signedIn} sliderPaused={sliderPaused}/></div>
+    <div data-home2-view><View c={copy[language]} onAction={onAction} onSearch={onSearch} signedIn={signedIn} unreadNotificationCount={correctionNotices.unreadCount ?? 0} sliderPaused={sliderPaused}/></div>
     <PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher/>
   </div>;
 }

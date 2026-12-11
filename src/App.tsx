@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { sampleJourneysEnabled, TaxStateProvider, useTaxState } from './services/taxState';
 import { CitizenNavigation } from './components/layout/CitizenNavigation';
-import { PublicHomeHeader } from './components/layout/PublicHomeHeader';
+import { PublicUnifiedChrome } from './components/layout/PublicUnifiedChrome';
 import { TaxpayerReferenceRail } from './components/layout/TaxpayerReferenceRail';
-import { PublicHelpChat } from './components/layout/PublicHelpChat';
 import {AccountIdentityProvider,useAccountIdentity} from './services/accountIdentity';
 import { CitizenFooter } from './components/layout/CitizenFooter';
 import type { PaymentFormDraft } from './services/accountPaymentFormDrafts';
@@ -16,6 +15,7 @@ import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/priva
 import { validCertificateTransactionId } from './services/transactionId';
 import {readReceivedPaymentCaseIntent} from './services/receivedPaymentCaseIntent';
 import { lazyWithRetry } from './utils/lazyWithRetry';
+import { ErrorBoundary, SilentErrorBoundary } from './components/common/ErrorBoundary';
 
 // Keep modal-only and preview-only code out of the initial public JavaScript.
 // These components retain their existing modal UI, permissions and routes.
@@ -35,7 +35,6 @@ const TravelTax = lazyWithRetry(() => import('./components/screens/TravelTax').t
 const PaymentServiceChoiceDialog = lazyWithRetry(() => import('./components/screens/PaymentServiceChoiceDialog').then(module => ({ default: module.PaymentServiceChoiceDialog })));
 const Beneficiaries = lazyWithRetry(() => import('./components/screens/Beneficiaries').then(module => ({ default: module.Beneficiaries })));
 const TaxpayerDashboard = lazyWithRetry(() => import('./components/screens/TaxpayerDashboard').then(module => ({ default: module.TaxpayerDashboard })));
-const PaymentWizard = lazyWithRetry(() => import('./components/screens/PaymentWizard').then(module => ({ default: module.PaymentWizard })));
 const PaymentHistory = lazyWithRetry(() => import('./components/screens/PaymentHistory').then(module => ({ default: module.PaymentHistory })));
 const TaxLedger = lazyWithRetry(() => import('./components/screens/TaxLedger').then(module => ({ default: module.TaxLedger })));
 const TaxJourney = lazyWithRetry(() => import('./components/screens/TaxJourney').then(module => ({ default: module.TaxJourney })));
@@ -48,7 +47,6 @@ const AccountCenter = lazyWithRetry(() => import('./components/screens/AccountCe
 const UnifiedTaxpayerProfilePage = lazyWithRetry(() => import('./components/screens/UnifiedTaxpayerProfilePage').then(module => ({ default: module.UnifiedTaxpayerProfilePage })));
 const ManageAuthorization = lazyWithRetry(() => import('./components/screens/ManageAuthorization').then(module => ({ default: module.ManageAuthorization })));
 const PaymentServicesPage = lazyWithRetry(() => import('./components/screens/PaymentServicesPage').then(module => ({ default: module.PaymentServicesPage })));
-const OntologyView = lazyWithRetry(() => import('./components/screens/OntologyView').then(module => ({ default: module.OntologyView })));
 const GlossaryView = lazyWithRetry(() => import('./components/screens/GlossaryView').then(module => ({ default: module.GlossaryView })));
 const SecureWorkspace = lazyWithRetry(() => import('./components/screens/SecureWorkspace').then(module => ({ default: module.SecureWorkspace })));
 const HeadCatalogue = lazyWithRetry(() => import('./components/screens/HeadCatalogue').then(module => ({ default: module.HeadCatalogue })));
@@ -56,52 +54,10 @@ const HeadCatalogue = lazyWithRetry(() => import('./components/screens/HeadCatal
 const previewReadOnlyRoutes = new Set([
   'taxpayer_home', 'dashboard', 'history', 'ledger', 'journey', 'certificates', 'corrections',
   'notifications', 'account_notifications', 'account_profile', 'account_settings', 'services', 'manage_authorization',
-  'wizard', 'payment_details'
+  'payment_details'
 ]);
 
 const activityRoutes = new Set(['history', 'journey', 'verify', 'corrections', 'certificates']);
-
-/** Route-scoped recovery for a failed lazy import/render. Never turn a History
- * exception into a blank taxpayer page, and never read or alter another account.
- * Successful History journeys retain their exact existing UI and behavior.
- */
-class HistoryRouteBoundary extends React.Component<
-  {language:'en'|'bn';onBack:()=>void;children:React.ReactNode},{failed:boolean}
-> {
-  state={failed:false};
-  static getDerivedStateFromError():{failed:boolean}{return {failed:true};}
-  render(){
-    if(!this.state.failed)return this.props.children;
-    const bn=this.props.language==='bn';
-    return <section role="alert" data-testid="history-route-recovery"
-      className="mx-auto max-w-5xl space-y-4 rounded-xl border border-taxpay-border bg-white p-5 sm:p-6">
-      <h1 className="text-xl font-semibold text-taxpay-text">
-        {bn?'লেনদেনের ইতিহাস লোড করা যাচ্ছে না':'Could not load transaction history'}
-      </h1>
-      <p className="text-sm text-taxpay-muted">
-        {bn?'পেমেন্টের তথ্য পরিবর্তন করা হয়নি। পুনরায় চেষ্টা করুন অথবা সংক্ষিপ্ত বিবরণে ফিরে যান।':
-          'Your payment records have not been changed. Retry loading or return to Overview.'}
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-4 font-medium text-white"
-          onClick={()=>window.location.reload()}>{bn?'আবার চেষ্টা করুন':'Retry'}</button>
-        <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 font-medium text-taxpay-primary"
-          onClick={this.props.onBack}>{bn?'সংক্ষিপ্ত বিবরণে ফিরুন':'Back to Overview'}</button>
-      </div>
-    </section>;
-  }
-}
-
-/** Isolates non-blocking background notice/authorization popups so a transient
- * dynamic-import failure never unmounts the signed-in workspace. */
-class PopupErrorBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError(): { failed: boolean } { return { failed: true }; }
-  render() {
-    if (this.state.failed) return null;
-    return this.props.children;
-  }
-}
 
 const MainRouter: React.FC = () => {
   const { currentRoute, routeParams, navigate, userRole, setUserRole, language, demoUser, previewAccount, clearPreviewAccount, isPaymentServiceChoiceOpen, setPaymentServiceChoiceOpen, paymentServiceInitialSelection, unifiedPaymentEntryRequested, paymentReuse } = useTaxState();
@@ -135,17 +91,15 @@ const MainRouter: React.FC = () => {
   // Receipt routes remain deep-linkable, but their UI lives in the shared modal.
   const receiptOverlayRoute = currentRoute === 'verify' || currentRoute === 'payment_details';
   const transactionRoute = ['guest','guestwh','travel'].includes(currentRoute);
-  const loginOverlay = currentRoute === 'taxpayer_login' || currentRoute === 'office_login';
+  const loginOverlay = currentRoute === 'taxpayer_login';
   const taxpayerSession = Boolean(verifiedApplicationUser || previewAccount ||
     (sampleJourneysEnabled && ['TAXPAYER_INDIVIDUAL','TAXPAYER_CORPORATE','WITHHOLDING_AGENT'].includes(userRole)));
-  // The public guide retains the same public navigation for guests and signed-in visitors.
-  const taxpayerSupportRoute = false; // Receipt status is now a public modal, not a taxpayer-page shell.
-  const publicInformationRoute = receiptOverlayRoute || ['home-2','incident'].includes(currentRoute) ||
-    (['user_guide','guidance'].includes(currentRoute) && !taxpayerSupportRoute) ||
+  // All public information routes share ONE unified public navigation shell for guests and signed-in visitors.
+  const publicInformationRoute = receiptOverlayRoute || ['home-2','incident','user_guide','guidance','glossary','head_catalogue'].includes(currentRoute) ||
     loginOverlay || privateSampleGate;
   // A guest draft deep link retains its existing responsive shell and sign-in gate.
   // All account-only routes use the same approved taxpayer shell and sidebar.
-  const taxpayerReference = !receiptOverlayRoute && ((privateTaxpayerRoute && !privateSampleGate) || taxpayerSupportRoute ||
+  const taxpayerReference = !receiptOverlayRoute && ((privateTaxpayerRoute && !privateSampleGate) ||
     currentRoute === 'secure_workspace');
   const showActivitySections = taxpayerSession && !privateSampleGate && activityRoutes.has(currentRoute);
 
@@ -156,9 +110,9 @@ const MainRouter: React.FC = () => {
 
   // SPA navigation should announce the new main region to keyboard users.
   useEffect(() => {
-    const leavingLogin = priorCitizenRouteRef.current === 'taxpayer_login' || priorCitizenRouteRef.current === 'office_login';
+    const leavingLogin = priorCitizenRouteRef.current === 'taxpayer_login';
     if (priorCitizenRouteRef.current !== null && priorCitizenRouteRef.current !== currentRoute &&
-        currentRoute !== 'taxpayer_login' && currentRoute !== 'office_login' && !leavingLogin) {
+        currentRoute !== 'taxpayer_login' && !leavingLogin) {
       mainContentRef.current?.focus({ preventScroll: true });
     }
     priorCitizenRouteRef.current = currentRoute;
@@ -180,7 +134,6 @@ const MainRouter: React.FC = () => {
       // Public Screens
       case 'home-2':
       case 'taxpayer_login':
-      case 'office_login':
         return <PublicLanding />;
       case 'user_guide':
       case 'guidance': // Legacy help bookmarks use the maintained user guide.
@@ -199,16 +152,12 @@ const MainRouter: React.FC = () => {
         return <PublicLanding />; // Existing receipt modal.
       case 'incident':
         return <PublicReport />;
-      case 'architecture':
-        return <PublicUserGuide />;
 
       // Taxpayer Screens
       case 'taxpayer_home':
         return <TaxpayerDashboard onResumePaymentDraft={resumeDashboardPayment} />;
       case 'dashboard':
         return <TaxpayerDashboard onResumePaymentDraft={resumeDashboardPayment} />;
-      case 'wizard':
-        return <PaymentWizard />;
       case 'history':
         return <PaymentHistory activityTabs={showActivitySections} />;
       case 'payment_details':
@@ -245,9 +194,7 @@ const MainRouter: React.FC = () => {
       case 'services':
         return <PaymentServicesPage />;
 
-      // Knowledge, Ontology & Guidance
-      case 'ontology':
-        return <OntologyView />;
+      // Knowledge & Guidance
       case 'glossary':
         return <GlossaryView />;
 
@@ -263,53 +210,72 @@ const MainRouter: React.FC = () => {
     privateSampleGate,
   });
   const home2Shell = homeShell === 'home-2';
+  const unifiedPublicSupportingShell = !home2Shell && publicInformationRoute;
+  const mainRegion = (
+    <main ref={mainContentRef} id="main-content" tabIndex={-1} className={`flex-1 ${publicInformationRoute ? 'public-information-main' : 'max-w-7xl'} w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8${transactionRoute ? ' citizen-main--transaction' : ''}${currentRoute === 'incident' ? ' public-information-main--report' : ''}`}>
+      {privateSampleGate ? (
+        <>
+          {/* A protected deep link never reveals account data to signed-out visitors.
+              Render only the approved public shell while the shared login dialog
+              handles access, recovery, and close. */}
+          {checkingIdentity && <p role="status">
+            {language === 'bn' ? 'আপনার সেশন যাচাই করা হচ্ছে…' : 'Checking your session…'}
+          </p>}
+          {sampleJourneysEnabled && !checkingIdentity && currentRoute !== 'beneficiaries' && (
+            <nav aria-label="Local taxpayer UI review" className="mx-auto mt-4 flex max-w-[1100px] flex-wrap gap-2">
+              <button type="button" className="min-h-11 rounded-lg border border-taxpay-primary px-4 py-2 text-sm font-medium text-taxpay-primary"
+                onClick={() => { setUserRole('TAXPAYER_INDIVIDUAL'); navigate('taxpayer_home'); }}>
+                {language === 'bn' ? 'করদাতা ওয়ার্কস্পেস দেখুন' : 'Explore taxpayer workspace'}
+              </button>
+              <a className="inline-flex min-h-11 items-center rounded-lg border border-taxpay-border px-4 py-2 text-sm text-taxpay-primary"
+                href={language === 'bn' ? '?action=taxpayer_home&demoUser=user1&lang=bn' : '?action=taxpayer_home&demoUser=user1'}>
+                {language === 'bn' ? 'ইন্টারঅ্যাকটিভ ড্যাশবোর্ড দেখুন' : 'Explore interactive dashboard'}
+              </a>
+              <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 py-2 text-sm text-taxpay-primary"
+                onClick={() => navigate('taxpayer_login')}>
+                {language === 'bn' ? 'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন' : 'Use User ID (sample account)'}
+              </button>
+            </nav>
+          )}
+          <PublicLanding />
+        </>
+      ) : <>
+        <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
+          <ErrorBoundary
+            key={`${currentRoute}:${previewAccount?.id ?? verifiedApplicationUser?.id ?? 'guest'}`}
+            language={language}
+            testId={currentRoute === 'history' ? 'history-route-recovery' : 'route-error-recovery'}
+            title={currentRoute === 'history'
+              ? (language === 'bn' ? 'লেনদেনের ইতিহাস লোড করা যাচ্ছে না' : 'Could not load transaction history')
+              : undefined}
+            description={currentRoute === 'history'
+              ? (language === 'bn'
+                ? 'পেমেন্টের তথ্য পরিবর্তন করা হয়নি। পুনরায় চেষ্টা করুন অথবা সংক্ষিপ্ত বিবরণে ফিরে যান।'
+                : 'Your payment records have not been changed. Retry loading or return to Overview.')
+              : undefined}
+            backLabel={taxpayerSession
+              ? (language === 'bn' ? 'সংক্ষিপ্ত বিবরণে ফিরুন' : 'Back to Overview')
+              : (language === 'bn' ? 'হোমে ফিরুন' : 'Back to Home')}
+            onBack={() => navigate(taxpayerSession ? 'taxpayer_home' : 'home-2')}
+          >
+            {renderActiveScreen()}
+          </ErrorBoundary>
+        </React.Suspense>
+      </>}
+    </main>
+  );
   return (
-    <div lang={language} className={`taxpay-citizen-shell${home2Shell ? ' home2-import-shell' : ''} min-h-screen flex flex-col font-sans${taxpayerReference ? " taxpay-taxpayer-reference" : ""}${taxpayerReference && !privateSampleGate && (verifiedApplicationUser || previewAccount) ? " taxpay-authenticated-content" : ""}${transactionRoute ? " taxpay-taxpayer-flow" : ""}${!taxpayerReference ? " taxpay-public-mobile-shell" : ""}`}>
-      {!home2Shell && (publicInformationRoute ? <>
-        <div className="taxpay-public-desktop-navigation"><PublicHomeHeader /></div>
-        <div className="taxpay-public-mobile-navigation"><CitizenNavigation /></div>
-      </> : <CitizenNavigation />)}
-      {taxpayerReference && !transactionRoute && <TaxpayerReferenceRail />}
-      <main ref={mainContentRef} id="main-content" tabIndex={-1} className={`flex-1 ${publicInformationRoute ? 'public-information-main' : 'max-w-7xl'} w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8${transactionRoute ? ' citizen-main--transaction' : ''}${currentRoute === 'incident' ? ' public-information-main--report' : ''}`}>
-        {privateSampleGate ? (
-          <>
-            {/* A protected deep link never reveals account data to signed-out visitors.
-                Render only the approved public shell while the shared login dialog
-                handles access, recovery, and close. */}
-            {checkingIdentity && <p role="status">
-              {language === 'bn' ? 'আপনার সেশন যাচাই করা হচ্ছে…' : 'Checking your session…'}
-            </p>}
-            {sampleJourneysEnabled && !checkingIdentity && currentRoute !== 'beneficiaries' && (
-              <nav aria-label="Local taxpayer UI review" className="mx-auto mt-4 flex max-w-[1100px] flex-wrap gap-2">
-                <button type="button" className="min-h-11 rounded-lg border border-taxpay-primary px-4 py-2 text-sm font-medium text-taxpay-primary"
-                  onClick={() => { setUserRole('TAXPAYER_INDIVIDUAL'); navigate('taxpayer_home'); }}>
-                  {language === 'bn' ? 'করদাতা ওয়ার্কস্পেস দেখুন' : 'Explore taxpayer workspace'}
-                </button>
-                <a className="inline-flex min-h-11 items-center rounded-lg border border-taxpay-border px-4 py-2 text-sm text-taxpay-primary"
-                  href={language === 'bn' ? '?action=taxpayer_home&demoUser=user1&lang=bn' : '?action=taxpayer_home&demoUser=user1'}>
-                  {language === 'bn' ? 'ইন্টারঅ্যাকটিভ ড্যাশবোর্ড দেখুন' : 'Explore interactive dashboard'}
-                </a>
-                <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 py-2 text-sm text-taxpay-primary"
-                  onClick={() => navigate('taxpayer_login')}>
-                  {language === 'bn' ? 'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন' : 'Use User ID (sample account)'}
-                </button>
-              </nav>
-            )}
-            <PublicLanding />
-          </>
-        ) : <>
-          <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
-            {currentRoute==='history'
-              ? <HistoryRouteBoundary key={previewAccount?.id??verifiedApplicationUser?.id??'guest'}
-                  language={language} onBack={()=>navigate('taxpayer_home')}>
-                  {renderActiveScreen()}
-                </HistoryRouteBoundary>
-              : renderActiveScreen()}
-          </React.Suspense>
-        </>}
-      </main>
-      {!home2Shell && (!taxpayerReference || currentRoute === 'secure_workspace') && <CitizenFooter />}
-      {!home2Shell && publicInformationRoute && !receiptOverlayRoute && !verifiedApplicationUser && !previewAccount && <PublicHelpChat />}
+    <div lang={language} className={`taxpay-citizen-shell${home2Shell ? ' home2-import-shell' : ''}${unifiedPublicSupportingShell ? ' public-unified-shell' : ''} min-h-screen flex flex-col font-sans${taxpayerReference ? " taxpay-taxpayer-reference" : ""}${taxpayerReference && !privateSampleGate && (verifiedApplicationUser || previewAccount) ? " taxpay-authenticated-content" : ""}${transactionRoute ? " taxpay-taxpayer-flow" : ""}${!taxpayerReference && !unifiedPublicSupportingShell ? " taxpay-public-mobile-shell" : ""}`}>
+      {unifiedPublicSupportingShell ? (
+        <PublicUnifiedChrome>{mainRegion}</PublicUnifiedChrome>
+      ) : (
+        <>
+          {!home2Shell && <CitizenNavigation />}
+          {taxpayerReference && !transactionRoute && <TaxpayerReferenceRail />}
+          {mainRegion}
+          {!home2Shell && (!taxpayerReference || currentRoute === 'secure_workspace') && <CitizenFooter />}
+        </>
+      )}
       {receiptOverlayRoute && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'রসিদ লোড হচ্ছে…' : 'Loading receipt…'}</p>}>{currentRoute === 'verify'
         ? <PublicServiceModal service="status" onClose={() => navigate('home-2')} />
         : <TaxPayModal title={language === 'bn' ? 'পেমেন্ট রসিদের বিবরণ' : 'Payment receipt details'}
@@ -326,9 +292,9 @@ const MainRouter: React.FC = () => {
         onClose={() => navigate('home-2')}
       /></React.Suspense>}
       {(previewAccount || (verifiedApplicationUser && import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED === 'true')) &&
-        <PopupErrorBoundary key={previewAccount?.id ?? verifiedApplicationUser?.id ?? 'popup'}>
+        <SilentErrorBoundary key={previewAccount?.id ?? verifiedApplicationUser?.id ?? 'popup'}>
           <React.Suspense fallback={null}><AuthorizationRequestPopup /></React.Suspense>
-        </PopupErrorBoundary>}
+        </SilentErrorBoundary>}
     </div>
   );
 };

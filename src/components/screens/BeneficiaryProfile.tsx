@@ -8,6 +8,8 @@ import {loadBeneficiaryProfilePayments,countsTowardBeneficiaryPaidTotal,type Ben
 import {formatCurrency,formatNumber} from '../../services/numberFormat';
 import {paymentDateInRange} from '../../services/paymentDateFilter';
 import {UiButton} from '../ui/Controls';
+import {TaxpayerPageHeading,TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
+import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar} from '../ui/TaxPayDataTable';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
 import {useTaxState} from '../../services/taxState';
@@ -39,6 +41,7 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
   const [status,setStatus]=useState('all');
   const [dateFrom,setDateFrom]=useState('');
   const [dateTo,setDateTo]=useState('');
+  const [filtersOpen,setFiltersOpen]=useState(true);
   const [selection,setSelection]=useState<{identity:string;payment:BeneficiaryProfilePayment}|null>(null);
   const identity=(ownerUid??previewId??'')+':'+person.id+':'+person.tin;
   // An open receipt must never outlive the precise owner + saved beneficiary.
@@ -89,8 +92,16 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
   const calendarYear=(value:string)=>Number.isFinite(Date.parse(value))?
     String(new Date(value).getUTCFullYear()):tr('Date unknown','তারিখ অজানা');
   const groups=[...new Set(filtered.map(row=>calendarYear(row.createdAt)))];
-  return <section lang={language} aria-labelledby="beneficiary-profile-title" data-testid="beneficiary-profile"
-    className="mx-auto w-full max-w-7xl space-y-5">
+  const clearAllFilters=()=>{setSearch('');setYear('all');setHead('all');setStatus('all');setDateFrom('');setDateTo('');};
+  const activeFilterChips=[
+    ...(search.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+search.trim(),onRemove:()=>setSearch('')}]:[]),
+    ...(year!=='all'?[{key:'year',label:tr('Assessment year: ','করবর্ষ: ')+year,onRemove:()=>setYear('all')}]:[]),
+    ...(head!=='all'?[{key:'head',label:tr('Tax head: ','করের খাত: ')+head,onRemove:()=>setHead('all')}]:[]),
+    ...(status!=='all'?[{key:'status',label:tr('Status: ','অবস্থা: ')+(status==='recorded'?tr('Recorded','নথিভুক্ত'):paymentStatus(status as BeneficiaryProfilePayment['status'],bn)),onRemove:()=>setStatus('all')}]:[]),
+    ...(dateFrom?[{key:'from',label:tr('From: ','শুরু: ')+dateFrom,onRemove:()=>setDateFrom('')}]:[]),
+    ...(dateTo?[{key:'to',label:tr('To: ','শেষ: ')+dateTo,onRemove:()=>setDateTo('')}]:[])
+  ];
+  return <TaxpayerPageShell as="section" lang={language} aria-labelledby="beneficiary-profile-title" data-testid="beneficiary-profile">
     <div>
       <UiButton type="button" variant="quiet" className="gap-2" onClick={onBack}>
         <ArrowLeft size={17} aria-hidden="true"/>{backToActivity
@@ -98,23 +109,18 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
           :tr('Back to beneficiaries','উপকারভোগীর তালিকায় ফিরুন')}
       </UiButton>
     </div>
-    <header className="rounded-xl border border-taxpay-border bg-taxpay-surface p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm text-taxpay-muted">{tr('Beneficiary profile','উপকারভোগীর প্রোফাইল')}</p>
-          <h1 id="beneficiary-profile-title" className="mt-1 break-words text-2xl font-bold text-taxpay-text sm:text-3xl">{name}</h1>
-          {tag&&<p className="mt-1 text-sm text-taxpay-muted">{tag}</p>}
-          <p className="mt-1 break-all text-sm tabular-nums text-taxpay-muted">{person.tin}</p>
-        </div>
-        <UiButton type="button" variant="primary" className="gap-2" onClick={onMakePayment}>
-          <CreditCard size={17} aria-hidden="true"/>{tr('Make payment','পেমেন্ট করুন')}
-        </UiButton>
-      </div>
-      <p className="mt-3 text-sm text-taxpay-muted">
-        {tr('Only payments made by your account for this saved TIN are shown. Amounts reflect recorded TaxPay simulations, not verified government tax credits.',
-        'এই সংরক্ষিত টিআইএনের জন্য আপনার অ্যাকাউন্ট থেকে করা পেমেন্ট দেখানো হয়েছে। পরিমাণগুলো করবৃত্তের নথিভুক্ত সিমুলেশন, সরকারি কর জমার প্রমাণ নয়।')}
-      </p>
-    </header>
+    <TaxpayerPageHeading
+      id="beneficiary-profile-title"
+      title={name}
+      description={[tr('Beneficiary profile','উপকারভোগীর প্রোফাইল'),tag,person.tin].filter(Boolean).join(' · ')}
+      actions={<UiButton type="button" variant="primary" className="gap-2" onClick={onMakePayment}>
+        <CreditCard size={17} aria-hidden="true"/>{tr('Make payment','পেমেন্ট করুন')}
+      </UiButton>}
+    />
+    <p className="rounded-xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-muted">
+      {tr('Only payments made by your account for this saved TIN are shown. Amounts reflect recorded TaxPay simulations, not verified government tax credits.',
+      'এই সংরক্ষিত টিআইএনের জন্য আপনার অ্যাকাউন্ট থেকে করা পেমেন্ট দেখানো হয়েছে। পরিমাণগুলো করবৃত্তের নথিভুক্ত সিমুলেশন, সরকারি কর জমার প্রমাণ নয়।')}
+    </p>
     {state.state==='loading'&&<p role="status" className="rounded-xl border border-taxpay-border bg-white p-5 text-sm text-taxpay-muted">
       {tr('Loading beneficiary payment history…','উপকারভোগীর পেমেন্ট ইতিহাস লোড হচ্ছে…')}</p>}
     {state.state==='error'&&<div role="alert" className="rounded-xl border border-taxpay-border bg-white p-5">
@@ -136,34 +142,39 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
         </div>)}
       </div>
       <section aria-label={tr('Beneficiary payment timeline','উপকারভোগীর পেমেন্ট সময়রেখা')}
-        className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-taxpay-text">{tr('Payment timeline','পেমেন্টের সময়রেখা')}</h2>
-          <span className="text-sm text-taxpay-muted">{formatNumber(filtered.length,language)} {tr('entries · newest first','রেকর্ড · সর্বশেষ আগে')}</span>
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="text-sm text-taxpay-text">{tr('Search','অনুসন্ধান')}
-            <input type="search" value={search} onChange={e=>setSearch(e.target.value)}
-              placeholder={tr('Head or reference','খাত বা রেফারেন্স')}
-              className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
-          </label>
-          <label className="text-sm text-taxpay-text">{tr('Assessment year','করবর্ষ')}
-            <select value={year} onChange={e=>setYear(e.target.value)}
-              className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+        className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white">
+        <TaxPayOfficeRegisterToolbar
+          language={language}
+          title={tr('Payment timeline','পেমেন্টের সময়রেখা')}
+          count={filtered.length}
+          total={state.rows.length}
+          countLabel={tr('entries · newest first','রেকর্ড · সর্বশেষ আগে')}
+          searchValue={search}
+          searchLabel={tr('Search','অনুসন্ধান')}
+          searchPlaceholder={tr('Head or reference','খাত বা রেফারেন্স')}
+          onSearchChange={setSearch}
+          filtersOpen={filtersOpen}
+          onToggleFilters={()=>setFiltersOpen(value=>!value)}
+          filterLabel={tr('Filter','ফিল্টার')}
+        />
+        <TaxPayOfficeRegisterFilters open={filtersOpen} className="taxpay-record-page-filters">
+          <label className="taxpayer-transaction-filter">
+            <span>{tr('Assessment year','করবর্ষ')}</span>
+            <select value={year} onChange={e=>setYear(e.target.value)}>
               <option value="all">{tr('All years','সব করবর্ষ')}</option>
               {years.map(item=><option key={item} value={item}>{item}</option>)}
             </select>
           </label>
-          <label className="text-sm text-taxpay-text">{tr('Tax head','করের খাত')}
-            <select value={head} onChange={e=>setHead(e.target.value)}
-              className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+          <label className="taxpayer-transaction-filter">
+            <span>{tr('Tax head','করের খাত')}</span>
+            <select value={head} onChange={e=>setHead(e.target.value)}>
               <option value="all">{tr('All tax heads','সব করের খাত')}</option>
               {heads.map(item=><option key={item} value={item}>{item}</option>)}
             </select>
           </label>
-          <label className="text-sm text-taxpay-text">{tr('Status','অবস্থা')}
-            <select value={status} onChange={e=>setStatus(e.target.value)}
-              className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+          <label className="taxpayer-transaction-filter">
+            <span>{tr('Status','অবস্থা')}</span>
+            <select value={status} onChange={e=>setStatus(e.target.value)}>
               <option value="all">{tr('All statuses','সব অবস্থা')}</option>
               <option value="recorded">{tr('Recorded','নথিভুক্ত')}</option>
               <option value="PENDING">{tr('Pending','অপেক্ষমাণ')}</option>
@@ -171,74 +182,82 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
               <option value="REVERSED">{tr('Reversed','বাতিল / ফেরত')}</option>
             </select>
           </label>
-        </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm text-taxpay-text">{tr('From date','শুরুর তারিখ')}
+          <label className="taxpayer-transaction-filter">
+            <span>{tr('From date','শুরুর তারিখ')}</span>
             <input type="date" value={dateFrom} max={dateTo||undefined}
               aria-label={tr('Filter history from date','শুরুর তারিখ থেকে ইতিহাস ফিল্টার করুন')}
-              onChange={e=>setDateFrom(e.target.value)}
-              className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
+              onChange={e=>setDateFrom(e.target.value)}/>
           </label>
-          <label className="text-sm text-taxpay-text">{tr('To date','শেষ তারিখ')}
+          <label className="taxpayer-transaction-filter">
+            <span>{tr('To date','শেষ তারিখ')}</span>
             <input type="date" value={dateTo} min={dateFrom||undefined}
               aria-label={tr('Filter history to date','শেষ তারিখ পর্যন্ত ইতিহাস ফিল্টার করুন')}
-              onChange={e=>setDateTo(e.target.value)}
-              className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
+              onChange={e=>setDateTo(e.target.value)}/>
           </label>
-        </div>
-        {invalidDateRange&&<p className="mt-2 text-sm text-taxpay-error" role="alert">
-          {tr('From date must be on or before the to date.','শুরুর তারিখ শেষ তারিখের পরে হতে পারবে না।')}
-        </p>}
-        {state.rows.length===0&&<p data-testid="beneficiary-profile-empty" className="mt-5 rounded-lg border border-dashed border-taxpay-border p-5 text-sm text-taxpay-muted">
-          {tr('No payment history yet for this beneficiary from your account.','আপনার অ্যাকাউন্ট থেকে এই উপকারভোগীর জন্য এখনো কোনো পেমেন্টের ইতিহাস নেই।')}
-        </p>}
-        {state.rows.length>0&&filtered.length===0&&<div className="mt-5 rounded-lg border border-taxpay-border p-5 text-sm text-taxpay-muted">
-          {tr('No payments match these filters.','এই ফিল্টারে কোনো পেমেন্ট নেই।')}
-          <UiButton type="button" variant="quiet" onClick={()=>{setSearch('');setYear('all');setHead('all');setStatus('all');setDateFrom('');setDateTo('');}}>
-            {tr('Clear filters','ফিল্টার মুছুন')}</UiButton>
-        </div>}
-        {groups.map(item=>{
-          const entries=filtered.filter(row=>calendarYear(row.createdAt)===item);
-          // Match the top summary's exact minor-unit arithmetic. Summing as
-          // Number can silently round large multi-allocation year totals.
-          const yearTotal=entries.filter(countsTowardBeneficiaryPaidTotal)
-            .reduce((sum,row)=>sum+BigInt(row.amountMinor),0n);
-          const yearTotalDisplay=yearTotal<=BigInt(Number.MAX_SAFE_INTEGER)
-            ?formatCurrency(Number(yearTotal)/100,language):tr('Amount unavailable','পরিমাণ পাওয়া যায়নি');
-          return <div key={item} className="mt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-taxpay-border pb-2">
-              <h3 className="font-semibold text-taxpay-text">{item} · {tr('Payment date','পেমেন্টের তারিখ')}</h3>
-              <span className="text-sm tabular-nums text-taxpay-muted">
-                {tr('Recorded','নথিভুক্ত')}: {yearTotalDisplay}
-              </span>
-            </div>
-            <ol className="relative ms-2 mt-4 space-y-3 border-s-2 border-taxpay-primary/30 ps-5"
-              data-testid="beneficiary-chronological-timeline">
-              {entries.map(row=><li key={row.key} className="relative rounded-lg border border-taxpay-border p-3 sm:p-4">
-                <span aria-hidden="true" className="absolute -start-[29px] top-4 h-3 w-3 rounded-full border-2 border-white bg-taxpay-primary"/>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-medium text-taxpay-text">{row.paymentHead}</p>
-                    <p className="mt-1 flex items-center gap-1 text-sm text-taxpay-muted">
-                      <CalendarDays size={14} aria-hidden="true"/><time dateTime={row.createdAt}>{date(row.createdAt)}</time> · {paymentStatus(row.status,bn)}
-                    </p>
-                    <p className="mt-1 text-sm text-taxpay-muted">{tr('Assessment year','করবর্ষ')}: {row.assessmentYear}</p>
-                    <p className="mt-1 break-all text-sm text-taxpay-muted">
-                      {tr('Reference','রেফারেন্স')}: {row.reference}
-                    </p>
+        </TaxPayOfficeRegisterFilters>
+        <TaxPayActiveFilterChips
+          language={language}
+          clearLabel={tr('Clear filters','ফিল্টার মুছুন')}
+          onClear={clearAllFilters}
+          filters={activeFilterChips}
+        />
+        <div className="p-4 sm:p-5">
+          {invalidDateRange&&<p className="mb-3 text-sm text-taxpay-error" role="alert">
+            {tr('From date must be on or before the to date.','শুরুর তারিখ শেষ তারিখের পরে হতে পারবে না।')}
+          </p>}
+          {state.rows.length===0&&<p data-testid="beneficiary-profile-empty" className="rounded-lg border border-dashed border-taxpay-border p-5 text-sm text-taxpay-muted">
+            {tr('No payment history yet for this beneficiary from your account.','আপনার অ্যাকাউন্ট থেকে এই উপকারভোগীর জন্য এখনো কোনো পেমেন্টের ইতিহাস নেই।')}
+          </p>}
+          {state.rows.length>0&&filtered.length===0&&<div className="rounded-lg border border-taxpay-border p-5 text-sm text-taxpay-muted">
+            {tr('No payments match these filters.','এই ফিল্টারে কোনো পেমেন্ট নেই।')}
+            <UiButton type="button" variant="quiet" onClick={clearAllFilters}>
+              {tr('Clear filters','ফিল্টার মুছুন')}</UiButton>
+          </div>}
+          {groups.map(item=>{
+            const entries=filtered.filter(row=>calendarYear(row.createdAt)===item);
+            // Match the top summary's exact minor-unit arithmetic. Summing as
+            // Number can silently round large multi-allocation year totals.
+            const yearTotal=entries.filter(countsTowardBeneficiaryPaidTotal)
+              .reduce((sum,row)=>sum+BigInt(row.amountMinor),0n);
+            const yearTotalDisplay=yearTotal<=BigInt(Number.MAX_SAFE_INTEGER)
+              ?formatCurrency(Number(yearTotal)/100,language):tr('Amount unavailable','পরিমাণ পাওয়া যায়নি');
+            return <div key={item} className="mt-5 first:mt-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-taxpay-border pb-2">
+                <h3 className="font-semibold text-taxpay-text">{item} · {tr('Payment date','পেমেন্টের তারিখ')}</h3>
+                <span className="text-sm tabular-nums text-taxpay-muted">
+                  {tr('Recorded','নথিভুক্ত')}: {yearTotalDisplay}
+                </span>
+              </div>
+              <ol className="relative ms-2 mt-4 space-y-3 border-s-2 border-taxpay-primary/30 ps-5"
+                data-testid="beneficiary-chronological-timeline">
+                {entries.map(row=><li key={row.key} className="relative rounded-lg border border-taxpay-border p-3 sm:p-4">
+                  <span aria-hidden="true" className="absolute -start-[29px] top-4 h-3 w-3 rounded-full border-2 border-white bg-taxpay-primary"/>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-medium text-taxpay-text">{row.paymentHead}</p>
+                      <p className="mt-1 flex items-center gap-1 text-sm text-taxpay-muted">
+                        <CalendarDays size={14} aria-hidden="true"/><time dateTime={row.createdAt}>{date(row.createdAt)}</time> · {paymentStatus(row.status,bn)}
+                      </p>
+                      <p className="mt-1 text-sm text-taxpay-muted">{tr('Assessment year','করবর্ষ')}: {row.assessmentYear}</p>
+                      <p className="mt-1 break-all text-sm text-taxpay-muted">
+                        {tr('Reference','রেফারেন্স')}: {row.reference}
+                      </p>
+                    </div>
+                    <span className="font-semibold tabular-nums text-taxpay-text">{formatCurrency(row.amountMinor/100,language)}</span>
                   </div>
-                  <span className="font-semibold tabular-nums text-taxpay-text">{formatCurrency(row.amountMinor/100,language)}</span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <UiButton type="button" variant="outline" className="gap-2"
-                    onClick={()=>setSelection({identity,payment:row})}><FileText size={16} aria-hidden="true"/>
-                    {row.receipt?tr('View original record','মূল রেকর্ড দেখুন'):tr('View details','বিস্তারিত দেখুন')}
-                  </UiButton>
-                </div>
-              </li>)}
-            </ol>
-          </div>;
-        })}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <UiButton type="button" variant="outline" className="gap-2"
+                      onClick={()=>setSelection({identity,payment:row})}><FileText size={16} aria-hidden="true"/>
+                      {row.receipt?tr('View original record','মূল রেকর্ড দেখুন'):tr('View details','বিস্তারিত দেখুন')}
+                    </UiButton>
+                  </div>
+                </li>)}
+              </ol>
+            </div>;
+          })}
+        </div>
+        <TaxPayOfficeRegisterFooter shown={filtered.length} total={state.rows.length}
+          labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('entries','রেকর্ড')}}/>
       </section>
     </>}
     {selected&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিবরণ')} service="status"
@@ -263,5 +282,5 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
         <p>{tr('Amount','পরিমাণ')}: {formatCurrency(selected.amountMinor/100,language)}</p>
       </div>}
     </TaxPayModal>}
-  </section>;
+  </TaxpayerPageShell>;
 };

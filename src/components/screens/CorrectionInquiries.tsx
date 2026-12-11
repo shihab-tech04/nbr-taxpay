@@ -8,7 +8,8 @@ import {sameAuthenticatedOwner} from '../../services/secureWorkspacePolicy';
 import {validateCorrectionInquiry, type ProposedAttributionField, type CorrectionCaseKind} from '../../services/correctionInquiryValidation';
 import {readReceivedPaymentCaseIntent,clearReceivedPaymentCaseIntent,receivedAllocationForReference} from '../../services/receivedPaymentCaseIntent';
 import {UiButton,UiInput,UiTextarea,UiSelect} from '../ui/Controls';
-import {TaxPayTableControls,TaxPayTableCounter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxpayerPageHeading,TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
+import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {useTaxState} from '../../services/taxState';
 import {formatUiDateTime} from '../../utils/timeFormat';
 
@@ -284,7 +285,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
     <div>
      <div className="flex flex-wrap items-baseline justify-between gap-2">
       <label htmlFor="auth-correction-reason" className="block text-sm font-semibold text-slate-800">{caseKind==='UNSOLICITED_PAYMENT_REPORT'?labels.reportReason:labels.reason}</label>
-      <span className="text-xs text-taxpay-muted tabular-nums">
+      <span className="text-sm text-taxpay-muted tabular-nums">
        {language==='bn'?`${reasonCount.toLocaleString('bn-BD')}/১,০০০ অক্ষর`:`${reasonCount}/1,000 characters`}
       </span>
      </div>
@@ -301,107 +302,124 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
    </fieldset>
    <UiButton type="submit" disabled={busy}>{labels.submit}</UiButton>
   </form>;
- return <section id={dashboard?'dashboard-correction-requests':undefined} tabIndex={dashboard?-1:undefined}
-  className={embedded?'space-y-4':'rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5'}
-  aria-label={embedded?labels.title:undefined} aria-labelledby={embedded?undefined:'inquiry-title'}>
-  {!embedded&&<header className="space-y-2">
-   <h2 id="inquiry-title" className="text-xl font-semibold text-taxpay-text">{dashboard?(language==='bn'?'সংশোধনের আবেদন':'Correction requests'):labels.title}</h2>
-   <p className="text-sm leading-6 text-taxpay-muted">{dashboard?(language==='bn'?'আপনার নিজের অ্যাকাউন্টের আবেদন, কারণ ও পর্যালোচনার অবস্থা এখানে দেখুন।':'View your account-linked requests, reasons and current review statuses here.'):labels.intro}</p>
-  </header>}
-  {embedded&&<p className="rounded-lg border border-taxpay-border bg-white p-3 text-sm leading-6 text-taxpay-muted">{labels.intro}</p>}
-  {receivedIntent && !dashboard && !embedded && <p className="rounded-lg border border-taxpay-border p-3 text-sm text-taxpay-muted" role="status" data-testid="received-payment-case-handoff">
-    {language==='bn'
-      ?'প্রাপ্ত পেমেন্টের রেফারেন্স ও অনুরোধের ধরন পূরণ করা হয়েছে। তথ্য যাচাই করে কারণ লিখে জমা দিন। পেমেন্টের মালিকানা সার্ভার যাচাই করবে।'
-      :'The received-payment reference and request type are prefilled. Check the details, add your reason and submit. The server will verify account ownership.'}
-  </p>}
-  {!dashboard && form}
-  {message&&<p role="status" aria-live="polite" className="rounded-lg border border-slate-300 p-3 text-sm break-words">{message}</p>}
-  {!embedded&&<section aria-labelledby="inquiry-history-title" className="space-y-3">
-   <h3 id="inquiry-history-title" className="text-lg font-semibold text-taxpay-text">{labels.history}</h3>
-   {selectedInquiryId&&<p role={focusedCaseExists?'status':'alert'} data-testid="notification-focused-correction-case">
+  const historySection=!embedded&&<section aria-labelledby="inquiry-history-title"
+   className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"
+   data-testid="authenticated-correction-register">
+   <TaxPayOfficeRegisterToolbar
+    id="inquiry-history-title"
+    language={language}
+    title={labels.history}
+    count={matchingRows.length}
+    total={rows.length}
+    countLabel={language==='bn'?'অনুসন্ধান':'Inquiries'}
+    searchValue={historySearch}
+    searchLabel={language==='bn'?'অনুসন্ধান খুঁজুন':'Search review inquiries'}
+    searchPlaceholder={language==='bn'?'রেফারেন্স বা কারণ খুঁজুন':'Find reference, reason or status'}
+    onSearchChange={!loading&&!loadError&&rows.length>0?setHistorySearch:undefined}
+   />
+   <TaxPayActiveFilterChips
+    language={language}
+    clearLabel={language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}
+    onClear={()=>setHistorySearch('')}
+    filters={historySearch.trim()?[{key:'search',label:(language==='bn'?'অনুসন্ধান: ':'Search: ')+historySearch.trim(),onRemove:()=>setHistorySearch('')}]:[]}
+   />
+   {selectedInquiryId&&<p role={focusedCaseExists?'status':'alert'} data-testid="notification-focused-correction-case" className="px-4 pt-3 text-sm text-taxpay-text">
     {focusedCaseExists?labels.focusedCase:!loading?labels.focusedCaseUnavailable:labels.loading}</p>}
-   {loading?<p role="status">{labels.loading}</p>:
-    loadError?<div className="space-y-2"><p className="text-sm text-amber-900">{labels.fail}</p>
-      <UiButton type="button" onClick={retryLoad}>{labels.retry}</UiButton></div>:
-    rows.length===0?<p className="text-sm text-slate-600">{labels.empty}</p>:
-    <div className="space-y-3" data-testid="authenticated-correction-register">
-      <TaxPayTableControls className="taxpay-record-page-filters">
-        <label className="taxpayer-transaction-filter">
-          <span>{language==='bn'?'অনুসন্ধান খুঁজুন':'Search review inquiries'}</span>
-          <input type="search" className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-base"
-            aria-label={language==='bn'?'অনুসন্ধান খুঁজুন':'Search review inquiries'}
-            placeholder={language==='bn'?'রেফারেন্স বা কারণ খুঁজুন':'Find reference, reason or status'}
-            value={historySearch} onChange={event=>setHistorySearch(event.target.value)}/>
-        </label>
-        {historySearch&&<button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-          onClick={()=>setHistorySearch('')}>{language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}</button>}
-      </TaxPayTableControls>
-      <TaxPayTableCounter label={language==='bn'?'অনুসন্ধান':'Inquiries'} shown={matchingRows.length} total={rows.length}/>
-      {matchingRows.length===0?<TaxPayTableState>{language==='bn'?'কোনো মিল পাওয়া যায়নি।':'No review inquiries match this search.'}</TaxPayTableState>:
-        <TaxPayTransactionGrid language={language} rows={matchingRows} getRowKey={r=>r.inquiry_id}
-          ariaLabel={labels.history} testId="authenticated-correction-inquiry-table" mobileTestId="authenticated-correction-inquiry-cards"
-          onViewRow={r=>setViewedInquiry({owner:authenticatedUserId,id:r.inquiry_id})}
-          cells={{
-            head:r=><TransactionSummaryCell language={language} values={[r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection]} secondary={r.original_reference}/>,
-            date:r=><time className="text-sm" dateTime={r.created_at}>{formatUiDateTime(r.created_at,language,{fallback:labels.statusUnavailable})}</time>,
-            by:()=> <TransactionPartyCell language={language} parties={[]}/>,
-            for:()=> <TransactionPartyCell language={language} parties={[]}/>,
-            status:r=><div aria-live="polite"><p className="font-semibold">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p><p className="text-sm text-taxpay-muted">{r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p></div>,
-            amount:()=> <span className="text-taxpay-muted">—</span>
-          }}/>}
-        {viewed&&<TaxPayModal title={language==='bn'?'সংশোধনের অনুরোধের বিস্তারিত':'Correction request details'} closeIconLabel={language==='bn'?'বন্ধ করুন':'Close modal'} onClose={()=>setViewedInquiry(null)} hideFooter>
-          {((r:Row)=><>
-            <p className="break-all font-semibold">{r.original_reference}</p>
-            <p className="text-sm text-taxpay-muted">{labels.officeReview}: {labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p>
-            {r.office_review_revision!==null&&<p className="text-sm text-taxpay-muted">{labels.officeReviewRevision}: {r.office_review_revision}</p>}
-            {r.office_review_updated_at&&<p className="text-sm text-taxpay-muted">{labels.officeReviewUpdated}: {r.office_review_updated_at}</p>}
-            <div className="mt-2 space-y-2 break-words text-sm text-taxpay-text">
-                <p>{labels.caseType}: {r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection}</p>
-                <p>{labels.reasonLabel}: {r.reason}</p>
-                <p>{labels.outcomeLabel}: {r.requested_outcome}</p>
-                {r.evidence_note&&<p className="whitespace-pre-wrap break-words">{labels.evidenceNote}: {r.evidence_note}</p>}
-                {r.change_kind&&<div className="space-y-1 border-t border-taxpay-border pt-2">
-                  <p className="font-semibold">{labels.changeLabel}: {labels.changeKinds[r.change_kind]}</p>
-                  <p>{labels.oldValueLabel}: {r.old_value}</p>
-                  <p>{labels.newValueLabel}: {r.new_value}</p>
-                </div>}
-                <div className="space-y-2 border-t border-taxpay-border pt-2" data-testid="correction-history-panel">
-                  <p className="font-semibold">{labels.reviewHistory}</p>
-                  {reviewHistoryError?<p role="status" className="text-amber-900">{labels.reviewHistoryUnavailable}</p>:
-                    reviewHistory.filter(event=>event.inquiry_id===r.inquiry_id).length===0
-                      ?<p className="text-taxpay-muted">{labels.reviewHistoryEmpty}</p>
-                      :<ol className="space-y-3" data-testid="correction-history-events">
-                        {reviewHistory.filter(event=>event.inquiry_id===r.inquiry_id).map(event=>{
-                          const actor=labels.historyActors[event.actor_role as keyof typeof labels.historyActors]??labels.statusUnavailable;
-                          const source=labels.historySources[event.source_system as keyof typeof labels.historySources]??labels.statusUnavailable;
-                          const action=labels.historyActions[event.action_code as keyof typeof labels.historyActions]??labels.statusUnavailable;
-                          const nextState=event.next_state?labels.officeReviewStates[event.next_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable:labels.statusUnavailable;
-                          const previousState=event.previous_state?labels.officeReviewStates[event.previous_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable:null;
-                          return <li key={event.event_id} className="rounded-lg border border-taxpay-border p-3" data-event-id={event.event_id}>
-                            <p className="font-semibold text-taxpay-text">{action}</p>
-                            <time dateTime={event.occurred_at} className="block text-sm text-taxpay-muted">{event.occurred_at}</time>
-                            <p className="text-sm text-taxpay-text">{labels.historyActor}: {actor}</p>
-                            <p className="text-sm text-taxpay-text">{labels.historySource}: {source}</p>
-                            <p className="text-sm text-taxpay-text">{labels.historyRevision}: {event.revision}</p>
-                            {previousState&&<p className="text-sm text-taxpay-text">{labels.historyState}: {previousState}</p>}
-                            <p className="text-sm text-taxpay-text">{labels.historyState}: {nextState}</p>
-                            {event.event_kind==='OFFICE_DECISION'&&<p className="text-sm text-taxpay-text">{labels.historyReason}: {event.reason}</p>}
-                          </li>;
-                        })}
-                      </ol>}
-                </div>
-              </div>
-          </>)(viewed)}
-        </TaxPayModal>}
-
-    </div>}
-  </section>}
-  {dashboard && <details className="rounded-lg border border-taxpay-border p-3" data-testid="dashboard-new-correction-request">
-   <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-taxpay-primary">
-     {language==='bn'?'নতুন সংশোধনের আবেদন করুন':'New correction request'}
-   </summary>
-   <p className="mb-3 mt-2 text-sm text-taxpay-muted">{labels.intro}</p>
-   {form}
-  </details>}
- </section>;
+   {loading?<TaxPayTableState>{labels.loading}</TaxPayTableState>:
+    loadError?<TaxPayTableState tone="error" title={labels.fail}
+      action={<UiButton type="button" variant="outline" onClick={retryLoad}>{labels.retry}</UiButton>}/>:
+    rows.length===0?<TaxPayTableState>{labels.empty}</TaxPayTableState>:
+    matchingRows.length===0?<TaxPayTableState>{language==='bn'?'কোনো মিল পাওয়া যায়নি।':'No review inquiries match this search.'}</TaxPayTableState>:
+      <TaxPayTransactionGrid language={language} rows={matchingRows} getRowKey={r=>r.inquiry_id}
+        ariaLabel={labels.history} testId="authenticated-correction-inquiry-table" mobileTestId="authenticated-correction-inquiry-cards"
+        onViewRow={r=>setViewedInquiry({owner:authenticatedUserId,id:r.inquiry_id})}
+        cells={{
+          head:r=><TransactionSummaryCell language={language} values={[r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection]} secondary={r.original_reference}/>,
+          date:r=><time className="text-sm" dateTime={r.created_at}>{formatUiDateTime(r.created_at,language,{fallback:labels.statusUnavailable})}</time>,
+          by:()=> <TransactionPartyCell language={language} parties={[]}/>,
+          for:()=> <TransactionPartyCell language={language} parties={[]}/>,
+          status:r=><div aria-live="polite"><p className="font-semibold">{labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p><p className="text-sm text-taxpay-muted">{r.evidence_state==='PENDING_EVIDENCE'?labels.state:labels.statusUnavailable}</p></div>,
+          amount:()=> <span className="text-taxpay-muted">—</span>
+        }}/>}
+   <TaxPayOfficeRegisterFooter shown={!loading&&!loadError?matchingRows.length:0} total={!loading&&!loadError?rows.length:0}
+     labels={{showing:language==='bn'?'দেখানো হচ্ছে':'Showing',of:language==='bn'?'মোট':'of',records:language==='bn'?'অনুসন্ধান':'inquiries'}}/>
+   {viewed&&<TaxPayModal title={language==='bn'?'সংশোধনের অনুরোধের বিস্তারিত':'Correction request details'} closeIconLabel={language==='bn'?'বন্ধ করুন':'Close modal'} onClose={()=>setViewedInquiry(null)} hideFooter>
+     {((r:Row)=><>
+       <p className="break-all font-semibold">{r.original_reference}</p>
+       <p className="text-sm text-taxpay-muted">{labels.officeReview}: {labels.officeReviewStates[r.office_review_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable}</p>
+       {r.office_review_revision!==null&&<p className="text-sm text-taxpay-muted">{labels.officeReviewRevision}: {r.office_review_revision}</p>}
+       {r.office_review_updated_at&&<p className="text-sm text-taxpay-muted">{labels.officeReviewUpdated}: {r.office_review_updated_at}</p>}
+       <div className="mt-2 space-y-2 break-words text-sm text-taxpay-text">
+           <p>{labels.caseType}: {r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection}</p>
+           <p>{labels.reasonLabel}: {r.reason}</p>
+           <p>{labels.outcomeLabel}: {r.requested_outcome}</p>
+           {r.evidence_note&&<p className="whitespace-pre-wrap break-words">{labels.evidenceNote}: {r.evidence_note}</p>}
+           {r.change_kind&&<div className="space-y-1 border-t border-taxpay-border pt-2">
+             <p className="font-semibold">{labels.changeLabel}: {labels.changeKinds[r.change_kind]}</p>
+             <p>{labels.oldValueLabel}: {r.old_value}</p>
+             <p>{labels.newValueLabel}: {r.new_value}</p>
+           </div>}
+           <div className="space-y-2 border-t border-taxpay-border pt-2" data-testid="correction-history-panel">
+             <p className="font-semibold">{labels.reviewHistory}</p>
+             {reviewHistoryError?<p role="status" className="text-amber-900">{labels.reviewHistoryUnavailable}</p>:
+               reviewHistory.filter(event=>event.inquiry_id===r.inquiry_id).length===0
+                 ?<p className="text-taxpay-muted">{labels.reviewHistoryEmpty}</p>
+                 :<ol className="space-y-3" data-testid="correction-history-events">
+                   {reviewHistory.filter(event=>event.inquiry_id===r.inquiry_id).map(event=>{
+                     const actor=labels.historyActors[event.actor_role as keyof typeof labels.historyActors]??labels.statusUnavailable;
+                     const source=labels.historySources[event.source_system as keyof typeof labels.historySources]??labels.statusUnavailable;
+                     const action=labels.historyActions[event.action_code as keyof typeof labels.historyActions]??labels.statusUnavailable;
+                     const nextState=event.next_state?labels.officeReviewStates[event.next_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable:labels.statusUnavailable;
+                     const previousState=event.previous_state?labels.officeReviewStates[event.previous_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable:null;
+                     return <li key={event.event_id} className="rounded-lg border border-taxpay-border p-3" data-event-id={event.event_id}>
+                       <p className="font-semibold text-taxpay-text">{action}</p>
+                       <time dateTime={event.occurred_at} className="block text-sm text-taxpay-muted">{event.occurred_at}</time>
+                       <p className="text-sm text-taxpay-text">{labels.historyActor}: {actor}</p>
+                       <p className="text-sm text-taxpay-text">{labels.historySource}: {source}</p>
+                       <p className="text-sm text-taxpay-text">{labels.historyRevision}: {event.revision}</p>
+                       {previousState&&<p className="text-sm text-taxpay-text">{labels.historyState}: {previousState}</p>}
+                       <p className="text-sm text-taxpay-text">{labels.historyState}: {nextState}</p>
+                       {event.event_kind==='OFFICE_DECISION'&&<p className="text-sm text-taxpay-text">{labels.historyReason}: {event.reason}</p>}
+                     </li>;
+                   })}
+                 </ol>}
+           </div>
+         </div>
+     </>)(viewed)}
+   </TaxPayModal>}
+  </section>;
+  if(!embedded&&!dashboard){
+   return <TaxpayerPageShell as="section" aria-labelledby="inquiry-title">
+    <TaxpayerPageHeading id="inquiry-title" title={labels.title} description={labels.intro}/>
+    {receivedIntent && <p className="rounded-lg border border-taxpay-border bg-white p-3 text-sm text-taxpay-muted" role="status" data-testid="received-payment-case-handoff">
+      {language==='bn'
+        ?'প্রাপ্ত পেমেন্টের রেফারেন্স ও অনুরোধের ধরন পূরণ করা হয়েছে। তথ্য যাচাই করে কারণ লিখে জমা দিন। পেমেন্টের মালিকানা সার্ভার যাচাই করবে।'
+        :'The received-payment reference and request type are prefilled. Check the details, add your reason and submit. The server will verify account ownership.'}
+    </p>}
+    <div className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6 space-y-4">
+     {form}
+     {message&&<p role="status" aria-live="polite" className="rounded-lg border border-taxpay-border p-3 text-sm break-words">{message}</p>}
+    </div>
+    {historySection}
+   </TaxpayerPageShell>;
+  }
+  return <section id={dashboard?'dashboard-correction-requests':undefined} tabIndex={dashboard?-1:undefined}
+   className={embedded?'space-y-4':'rounded-xl border border-taxpay-border bg-white p-4 sm:p-6 space-y-5'}
+   aria-label={embedded?labels.title:undefined} aria-labelledby={embedded?undefined:'inquiry-title'}>
+   {!embedded&&<header className="space-y-2">
+    <h2 id="inquiry-title" className="text-xl font-semibold text-taxpay-text">{language==='bn'?'সংশোধনের আবেদন':'Correction requests'}</h2>
+    <p className="text-sm leading-6 text-taxpay-muted">{language==='bn'?'আপনার নিজের অ্যাকাউন্টের আবেদন, কারণ ও পর্যালোচনার অবস্থা এখানে দেখুন।':'View your account-linked requests, reasons and current review statuses here.'}</p>
+   </header>}
+   {embedded&&<p className="rounded-lg border border-taxpay-border bg-white p-3 text-sm leading-6 text-taxpay-muted">{labels.intro}</p>}
+   {!dashboard && form}
+   {message&&<p role="status" aria-live="polite" className="rounded-lg border border-taxpay-border p-3 text-sm break-words">{message}</p>}
+   {historySection}
+   {dashboard && <details className="rounded-lg border border-taxpay-border p-3" data-testid="dashboard-new-correction-request">
+    <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-taxpay-primary">
+      {language==='bn'?'নতুন সংশোধনের আবেদন করুন':'New correction request'}
+    </summary>
+    <p className="mb-3 mt-2 text-sm text-taxpay-muted">{labels.intro}</p>
+    {form}
+   </details>}
+  </section>;
 };

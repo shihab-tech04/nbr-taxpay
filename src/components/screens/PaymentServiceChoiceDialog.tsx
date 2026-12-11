@@ -540,12 +540,12 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
           onKeepEditing={() => { setExitPromptOpen(false); setExitError(''); manageAfterClose.current=false; }}
           onDiscard={close} />
       ) : (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/55 p-3 sm:p-6"
+        <div className="fixed inset-0 z-[110] flex items-end justify-center bg-slate-950/55 p-0 min-[901px]:items-center min-[901px]:p-6"
           data-testid={isWalkInPayment ? "walkin-payment-exit-overlay" : "payment-draft-exit-overlay"}
           onMouseDown={event => event.stopPropagation()}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="payment-draft-exit-title"
             aria-describedby="payment-draft-exit-description"
-            className={`box-border max-h-[calc(100dvh-24px)] w-full overflow-y-auto overscroll-contain rounded-2xl border border-taxpay-border bg-white p-5 shadow-xl sm:p-6 ${isWalkInPayment ? 'max-w-[520px]' : 'max-w-[440px]'}`}
+            className={`box-border h-auto w-full max-w-full max-h-[calc(100dvh-12px-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-t-[18px] rounded-b-none border border-b-0 border-taxpay-border bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl motion-safe:max-[900px]:animate-[taxpay-sheet-enter_0.22s_cubic-bezier(0.22,1,0.36,1)] min-[901px]:max-h-[calc(100dvh-24px)] min-[901px]:rounded-2xl min-[901px]:border-b min-[901px]:p-6 ${isWalkInPayment ? 'min-[901px]:max-w-[520px]' : 'min-[901px]:max-w-[440px]'}`}
             onKeyDown={event => {
               if (event.key === 'Escape') {
                 event.preventDefault();
