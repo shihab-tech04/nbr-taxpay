@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { expect, test } from '@playwright/test';
 import { openTravelTaxFromBanner } from './public-travel-tax-entry';
@@ -1207,10 +1208,16 @@ test('Travel Tax: draft route selections survive Land/Water switch without stale
   await expect(modal.locator('#travel-port')).toHaveCount(0);
 });
 
+// The historical reference remains byte-identical but is not published as an application page.
+const travelPrototypeFixture = fileURLToPath(new URL('../fixtures/legacy-prototypes/travel-tax-ui-preview.html', import.meta.url));
+const mountTravelPrototypeFixture = (page: import('@playwright/test').Page) =>
+  page.route('**/travel-tax-ui-preview.html', route => route.fulfill({ path: travelPrototypeFixture, contentType: 'text/html' }));
+
 // Regression against the original downloadable UI: the sample picker must float
 // over the passenger form, NOT expand the modal or shift its sticky CTA.
 // The full passenger details card after Check Passport is intentionally inline.
 test('Travel Tax preview: stale notices absent and suggestions do not reflow modal at 320/375/1280', async ({page}) => {
+  await mountTravelPrototypeFixture(page);
   for(const width of [320, 375, 1280]) {
     await page.setViewportSize({width,height:width===1280?900:800});
     await page.goto('/travel-tax-ui-preview.html');
@@ -1243,6 +1250,7 @@ test('Travel Tax preview: stale notices absent and suggestions do not reflow mod
 // Regression: the standalone approved Walk-in preview must not look actionable
 // before any passenger has been added, even if the button is HTML-disabled.
 test('Travel Tax preview: primary action is visibly disabled until a passenger is added', async ({page}) => {
+  await mountTravelPrototypeFixture(page);
   await page.goto('/travel-tax-ui-preview.html');
   const continueButton=page.locator('.footer button[data-action="next"]');
   await expect(continueButton).toBeVisible();
