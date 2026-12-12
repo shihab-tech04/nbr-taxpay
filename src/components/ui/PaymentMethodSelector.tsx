@@ -16,10 +16,6 @@ export const ONLINE_PAYMENT_METHODS: ReadonlyArray<{ id: PaymentMethod; name: st
   { id: 'MASTERCARD', name: 'Mastercard', group: 'card' },
 ];
 
-export const paymentMethodLabel = (method: PaymentMethod | null, language: Language): string =>
-  method === 'BANK_BRANCH' ? (language === 'bn' ? 'ব্যাংক শাখা' : 'Bank branch') :
-  ONLINE_PAYMENT_METHODS.find(option => option.id === method)?.name ?? '—';
-
 interface Props {
   language: Language;
   channel: PaymentChannel | null;
