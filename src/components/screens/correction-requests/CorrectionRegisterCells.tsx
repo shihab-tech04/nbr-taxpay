@@ -71,7 +71,7 @@ export const ApprovedCorrectionProjectionCard: React.FC<{
 }> = ({ language, appliedCorrection }) => {
   const tr = (en: string, bn: string) => (language === 'bn' ? bn : en);
   return (
-    <section data-testid="approved-correction-projection" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+    <section data-testid="approved-correction-projection" className="mt-4 rounded-lg border border-taxpay-success/30 bg-taxpay-success/10 p-4">
       <h3 className="font-semibold">{tr('Approved correction details', 'অনুমোদিত সংশোধনের বিবরণ')}</h3>
       <dl className="mt-3 grid gap-3 sm:grid-cols-3">
         {[

@@ -16,6 +16,7 @@ import { SessionPaymentNotifications } from './SessionPaymentNotifications';
 import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {MaskedProfileValue,sensitiveProfileKind} from '../ui/MaskedProfileValue';
+import {UiButton,UiInput,UiSelect} from '../ui/Controls';
 import {formatUiDateOnly} from '../../utils/timeFormat';
 
 export type AccountPage = 'profile' | 'settings' | 'notifications';
@@ -384,16 +385,16 @@ export function AccountCenter({ page }: { page: AccountPage }) {
             {sampleOnly && page === 'settings' && (
               <div className="taxpayer-account-fields">
                 <label htmlFor="taxpay-demo-language">{t.language}</label>
-                <select id="taxpay-demo-language" value={language} onChange={e => setLanguage(e.target.value as 'en'|'bn')}>
+                <UiSelect id="taxpay-demo-language" value={language} onChange={e => setLanguage(e.target.value as 'en'|'bn')}>
                   <option value="en">{t.english}</option><option value="bn">{t.bangla}</option>
-                </select>
+                </UiSelect>
                 <p>{t.consent}</p>
               </div>
             )}
             {page === 'notifications' && <p role="status">{t.noDemoNotices}</p>}
             <div className="taxpayer-account-actions">
-              {!previewAccount && <button type="button" onClick={() => navigate('taxpayer_login')}>{t.accountAccess}</button>}
-              {sampleOnly && <button type="button" className="taxpayer-account-secondary" disabled={previewSigningOut} onClick={async () => {
+              {!previewAccount && <UiButton variant="primary" onClick={() => navigate('taxpayer_login')}>{t.accountAccess}</UiButton>}
+              {sampleOnly && <UiButton variant="outline" className="taxpayer-account-secondary" disabled={previewSigningOut} onClick={async () => {
                 if (!previewAccount) { setUserRole('GUEST'); navigate('home-2'); return; }
                 setPreviewSigningOut(true);
                 setFeedback(null);
@@ -402,27 +403,27 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                   ?'আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার লগআউট করুন।'
                   :'Your language or list changes could not be saved. Retry logging out.'}); }
                 finally { setPreviewSigningOut(false); }
-              }}>{previewAccount ? t.logout : t.exitDemo}</button>}
+              }}>{previewAccount ? t.logout : t.exitDemo}</UiButton>}
             </div>
           </section>
         ) : (
           <>
             {page === 'profile' && <AccountRecentActivity ownerUid={user.id} language={language}/>}
             {page === 'profile' && registrationStatus==='loading' && <p role="status" className="taxpayer-account-panel">{language==='bn'?'করদাতার নিবন্ধন তথ্য যাচাই হচ্ছে…':'Checking taxpayer registration information…'}</p>}
-            {page === 'profile' && registrationStatus==='error' && <div className="taxpayer-account-panel"><p role="alert">{language==='bn'?'নিবন্ধন তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।':'Registration information could not be loaded. Retry.'}</p><button type="button" onClick={()=>setRegistrationRetry(value=>value+1)}>{t.retry}</button></div>}
+            {page === 'profile' && registrationStatus==='error' && <div className="taxpayer-account-panel"><p role="alert">{language==='bn'?'নিবন্ধন তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।':'Registration information could not be loaded. Retry.'}</p><UiButton variant="outline" onClick={()=>setRegistrationRetry(value=>value+1)}>{t.retry}</UiButton></div>}
             {page === 'profile' && <TaxpayerTinInformation key={user.id} language={language} record={registrationRecord} accountDetails={accountDetails} />}
             {(page === 'profile' || page === 'settings') && (
               <form className="taxpayer-account-panel taxpayer-account-fields" onSubmit={savePreferences}>
                 <h2>{t.preferences}</h2>
                 <label htmlFor="taxpay-profile-display-name">{t.name}</label>
-                <input id="taxpay-profile-display-name" maxLength={80} autoComplete="nickname"
+                <UiInput id="taxpay-profile-display-name" maxLength={80} autoComplete="nickname"
                   value={settingsReady ? name : (typeof user.user_metadata?.taxpay_display_name === 'string' ? user.user_metadata.taxpay_display_name : '')}
                   onChange={e => setName(e.target.value)} />
                 <label htmlFor="taxpay-profile-language">{t.language}</label>
-                <select id="taxpay-profile-language" value={settingsReady ? preferredLanguage : (user.user_metadata?.taxpay_language === 'bn' ? 'bn' : user.user_metadata?.taxpay_language === 'en' ? 'en' : language)}
+                <UiSelect id="taxpay-profile-language" value={settingsReady ? preferredLanguage : (user.user_metadata?.taxpay_language === 'bn' ? 'bn' : user.user_metadata?.taxpay_language === 'en' ? 'en' : language)}
                   onChange={e => setPreferredLanguage(e.target.value as 'en'|'bn')}>
                   <option value="en">{t.english}</option><option value="bn">{t.bangla}</option>
-                </select>
+                </UiSelect>
                 <label className="taxpayer-account-toggle">
                   <input type="checkbox" checked={settingsReady ? showNotifications : user.user_metadata?.taxpay_in_app_notifications !== false}
                     onChange={e=>setShowNotifications(e.target.checked)}/>
@@ -430,7 +431,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                 </label>
                 <p>{t.alertsHelp}</p>
                 <p>{t.consent}</p>
-                <button type="submit" disabled={busy || !settingsReady}>{busy ? t.saving : t.save}</button>
+                <UiButton type="submit" variant="primary" disabled={busy || !settingsReady}>{busy ? t.saving : t.save}</UiButton>
               </form>
             )}
             {page === 'notifications' && (
@@ -446,13 +447,13 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                   onSearchChange={setNotificationSearch}
                   searchLabel={language==='bn'?'বিজ্ঞপ্তি খুঁজুন':'Search account notifications'}
                   searchPlaceholder={language==='bn'?'রেফারেন্স, খাত বা অবস্থা':'Search reference, category or status'}
-                  actions={allowed && loadState === 'ready' && (notices.length || reviewNotices.length) ? <button type="button" className="taxpayer-account-secondary" disabled={busy}
-                    onClick={markViewed}><CheckCheck size={17} aria-hidden />{t.markRead}</button> : undefined}
+                  actions={allowed && loadState === 'ready' && (notices.length || reviewNotices.length) ? <UiButton variant="outline" className="taxpayer-account-secondary" disabled={busy}
+                    onClick={markViewed}><CheckCheck size={17} aria-hidden />{t.markRead}</UiButton> : undefined}
                 />
                 {!allowed ? <TaxPayTableState>{t.off}</TaxPayTableState>
                   : loadState === 'loading' || (loadState === 'ready' && noticeSnapshot?.ownerUid !== user.id) ? <TaxPayTableState>{t.load}</TaxPayTableState>
                   : loadState === 'error' ? <TaxPayTableState tone="error" title={t.loadError}
-                      action={<button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light" onClick={()=>setRevision(n=>n+1)}>{t.retry} <RefreshCcw size={16} aria-hidden /></button>}/>
+                      action={<UiButton variant="outline" className="!text-sm" onClick={()=>setRevision(n=>n+1)}>{t.retry} <RefreshCcw size={16} aria-hidden /></UiButton>}/>
                   : loadState === 'ready' && (notices.length || reviewNotices.length) ? <div data-testid="authenticated-notification-registers">
                     <TaxPayActiveFilterChips language={language}
                       clearLabel={language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}
@@ -522,9 +523,9 @@ export function AccountCenter({ page }: { page: AccountPage }) {
             )}
             {page === 'notifications' && <SessionPaymentNotifications language={language} />}
             <div className="taxpayer-account-actions">
-              <button type="button" className="taxpayer-account-secondary" disabled={busy} onClick={signOut}>
+              <UiButton variant="outline" className="taxpayer-account-secondary" disabled={busy} onClick={signOut}>
                 <LogOut size={17} aria-hidden />{t.logout}
-              </button>
+              </UiButton>
             </div>
           </>
         )}

@@ -16,6 +16,7 @@ import {getBoundSimulationUser,getPrivateSimulationHistory,getPrivateSimulationN
 import {getHostedAuthorizations,type HostedAuthorization} from '../../services/hostedDemoAuthorizations';
 import {isCurrentNoticeOwner,type NoticeOwnerIdentity} from '../../services/notificationAccountGuard';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {UiButton,UiSelect} from '../ui/Controls';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {simulationCategoryLabels,type SimulationTransaction} from '../../contracts/paymentSimulationContract';
 import {formatUiDateOnly,formatUiDateTime} from '../../utils/timeFormat';
@@ -260,12 +261,12 @@ export const NotificationsView:React.FC=()=>{
         searchValue={authorizationSearch} onSearchChange={setAuthorizationSearch}
         searchLabel={label('Search authorizations','অনুমোদন খুঁজুন')}
         searchPlaceholder={label('Search payer or taxpayer','পরিশোধকারী বা করদাতা খুঁজুন')}
-        actions={<select aria-label={label('Status','অবস্থা')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm"
+        actions={<UiSelect aria-label={label('Status','অবস্থা')} className="!w-auto !py-2 !text-sm"
           value={authorizationFilter} onChange={e=>setAuthorizationFilter(e.target.value)}>
           <option value="all">{label('All statuses','সব অবস্থা')}</option>
           {['ACTIVE','PENDING','CODE_ISSUED','APPROVED','REJECTED','EXPIRED','REVOKED'].map(state=>
             <option key={state} value={state}>{authorizationStatus(state)}</option>)}
-        </select>}/>
+        </UiSelect>}/>
       <TaxPayActiveFilterChips language={language} clearLabel={label('Clear filters','ফিল্টার মুছুন')}
         onClear={()=>{setAuthorizationSearch('');setAuthorizationFilter('all');}}
         filters={[
@@ -289,8 +290,8 @@ export const NotificationsView:React.FC=()=>{
           </div>},
           {key:'status',header:label('Status','অবস্থা'),renderCell:r=><p className={tableStatusBadgeClass(r.status)}>{authorizationStatus(r.status)}</p>},
           {key:'requested',header:label('Requested','অনুরোধের সময়'),renderCell:r=><time dateTime={new Date(r.requestedAt).toISOString()} className="text-sm text-taxpay-muted">{formatUiDateTime(r.requestedAt,language)}</time>},
-          {key:'actions',header:label('Actions','কার্যক্রম'),renderCell:()=><button type="button" className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
-            onClick={()=>navigate('manage_authorization')}>{label('Review authorization','অনুমোদন দেখুন')}</button>}
+          {key:'actions',header:label('Actions','কার্যক্রম'),renderCell:()=><UiButton variant="outline" className="!px-3 !py-2 !text-sm"
+            onClick={()=>navigate('manage_authorization')}>{label('Review authorization','অনুমোদন দেখুন')}</UiButton>}
         ]}/>}
       <TaxPayOfficeRegisterFooter shown={visibleAuthorizations.length} total={authorizationNotices.length}
         labels={{showing:label('Showing','দেখানো হচ্ছে'),of:label('of','মোট'),records:label('requests','অনুরোধ')}}/>
@@ -338,7 +339,7 @@ export const NotificationsView:React.FC=()=>{
     <TaxpayerPageHeading
       title={label('Log in to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে লগইন করুন')}
       description={label('Log in with your assigned account to view notifications.','বিজ্ঞপ্তি দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}
-      actions={<button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{label('Log in','লগইন')}</button>}
+      actions={<UiButton variant="primary" className="!px-5" onClick={()=>navigate('taxpayer_login')}>{label('Log in','লগইন')}</UiButton>}
     />
   </TaxpayerPageShell>;
   if(!authenticatedUser)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
@@ -396,10 +397,10 @@ export const NotificationsView:React.FC=()=>{
               <time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{formatUiDateTime(n.createdAt,language)}</time>
             </div>},
             {key:'action',header:label('Actions','কার্যক্রম'),renderCell:n=><div className="flex flex-col gap-2 sm:flex-row">
-              <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary"
-                onClick={()=>openRelatedPayment(n)}>{label('View payment details','পেমেন্টের বিবরণ দেখুন')}</button>
-              <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-dark disabled:opacity-50"
-                disabled={busyNotice!==null} onClick={()=>void markRead(n)}>{n.isRead?label('Mark unread','অপঠিত করুন'):label('Mark read','পঠিত করুন')}</button>
+              <UiButton variant="outline" className="!px-3 !py-2 !text-sm"
+                onClick={()=>openRelatedPayment(n)}>{label('View payment details','পেমেন্টের বিবরণ দেখুন')}</UiButton>
+              <UiButton variant="outline" className="!px-3 !py-2 !text-sm !text-taxpay-dark"
+                disabled={busyNotice!==null} onClick={()=>void markRead(n)}>{n.isRead?label('Mark unread','অপঠিত করুন'):label('Mark read','পঠিত করুন')}</UiButton>
             </div>}
           ]}/>}
       <TaxPayOfficeRegisterFooter shown={loading||noticeOwner!==id||error?0:privateNotices.length} total={loading||noticeOwner!==id||error?0:privateNotices.length}

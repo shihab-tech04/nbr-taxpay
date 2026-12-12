@@ -1,5 +1,6 @@
 import React from 'react';
 import { Activity, CircleHelp, FileCheck2, FilePenLine, ReceiptText, Users } from 'lucide-react';
+import { UiButton } from '../ui/Controls';
 
 export interface DashboardSummaryMetricItem {
   key: 'completed' | 'drafts' | 'requests';
@@ -56,7 +57,7 @@ export const DashboardSummaryMetricStrip: React.FC<DashboardSummaryMetricStripPr
           return (
             <article
               key={item.key}
-              className="flex min-w-0 flex-col rounded-xl border border-taxpay-border bg-slate-50 p-3"
+              className="flex min-w-0 flex-col rounded-xl border border-taxpay-border bg-taxpay-surface-subtle p-3"
             >
               <p className="inline-flex items-center gap-1.5 text-sm text-taxpay-muted">
                 <Icon size={iconSize ?? 15} aria-hidden={true} />
@@ -65,13 +66,13 @@ export const DashboardSummaryMetricStrip: React.FC<DashboardSummaryMetricStripPr
               <p className="mt-2 text-2xl font-semibold tabular-nums text-taxpay-text">{item.value}</p>
               {item.note ? <p className="mt-1 text-sm text-taxpay-muted">{item.note}</p> : null}
               {item.actionLabel ? (
-                <button
-                  type="button"
+                <UiButton
+                  variant="outline"
                   onClick={item.onClick}
-                  className="mt-3 min-h-11 self-start rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary"
+                  className="mt-3 self-start !px-3 text-sm font-medium"
                 >
                   {item.actionLabel}
-                </button>
+                </UiButton>
               ) : null}
             </article>
           );

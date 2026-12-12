@@ -23,7 +23,7 @@ export type StoryRecordItem = {
   typeLabel?: string;
 };
 
-export const STORY_PANEL_CLASS = 'rounded-2xl border border-taxpay-border bg-taxpay-surface p-4 shadow-sm sm:p-5';
+export const STORY_PANEL_CLASS = 'min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5';
 export const STORY_ACTION_CLASS =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-taxpay-border bg-taxpay-surface px-3 text-sm font-medium text-taxpay-dark transition hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary';
 

@@ -11,7 +11,7 @@ import { confirmPrivateDraftUpdate, confirmPrivateDraftReadBack, privateDraftToI
 import { SourceChangeProposals } from './SourceChangeProposals';
 import { CorrectionInquiries } from './CorrectionInquiries';
 import { SharedReviewRequests } from './SharedReviewRequests';
-import { UiButton, UiInput } from '../ui/Controls';
+import { UiButton, UiInput, UiSelect, UiTextarea } from '../ui/Controls';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { DRAFT_CATEGORIES, validateDraft, type DraftCategory, type DraftInput, type DraftPurpose } from '../../services/draftValidation';
 import { getSecureWorkspaceCopy, localizeDraftValidationError, secureWorkspaceMessage, type SecureWorkspaceMessageKey } from '../../services/secureWorkspaceCopy';
@@ -379,28 +379,28 @@ export const SecureWorkspace: React.FC = () => {
     <TaxpayerPageShell as="section" lang={bn ? 'bn' : 'en'} className="taxpayer-reference-secure max-w-4xl mx-auto space-y-5 pb-12">
       <TaxpayerPageHeading title={copy.workspaceTitle} description={copy.workspaceDescription} />
       {!backendConfigured ? (
-        <article className="bg-amber-50 border border-amber-200 rounded-xl p-6">
-          <h2 className="text-lg font-bold text-amber-900">{copy.databaseUnavailableTitle}</h2>
-          <p className="text-sm mt-2 text-amber-900">{copy.databaseUnavailableBody}</p>
-          <button type="button" onClick={() => navigate('home-2')}
-            className="mt-4 min-h-11 rounded-lg border border-amber-700 px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100">
+        <article className="bg-taxpay-warning/10 border border-taxpay-warning/40 rounded-xl p-6">
+          <h2 className="text-lg font-bold text-taxpay-text">{copy.databaseUnavailableTitle}</h2>
+          <p className="text-sm mt-2 text-taxpay-text">{copy.databaseUnavailableBody}</p>
+          <UiButton variant="outline" onClick={() => navigate('home-2')}
+            className="mt-4 !border-taxpay-warning !text-taxpay-text hover:!bg-taxpay-warning/15 !text-sm">
             {bn ? 'জনসাধারণের সেবায় ফিরুন' : 'Back to public services'}
-          </button>
+          </UiButton>
         </article>
       ) : authLoading ? <p role="status">{copy.checkingSession}</p> : !user ? (
-        <form onSubmit={login} className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4">
+        <form onSubmit={login} className="bg-white border border-taxpay-border rounded-xl p-4 sm:p-6 space-y-4">
           <h2 className="text-lg font-bold text-taxpay-dark">{copy.signInHeading}</h2>
-          <p className="text-sm text-slate-600">{copy.signInDescription}</p>
+          <p className="text-sm text-taxpay-muted">{copy.signInDescription}</p>
           <label htmlFor="taxpay-auth-email" className="block text-sm font-semibold">{copy.emailAddress}</label>
           <UiInput id="taxpay-auth-email" required type="email" autoComplete="email" value={email} onChange={e => {setEmail(e.target.value);setCodeRequestSent(false);setEmailCode('');setEmailCodeMessage('');}}
-            className="min-h-11 w-full px-3 py-3 border border-slate-300 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary" placeholder={copy.emailPlaceholder}/>
+            placeholder={copy.emailPlaceholder}/>
           <div className="flex flex-wrap items-center gap-4">
             <UiButton type="submit" disabled={busy}>{copy.sendSignInLink}</UiButton>
-            <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-blue-800 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+            <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-taxpay-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
               href={bn ? '?action=taxpayer_login&lang=bn' : '?action=taxpayer_login'}>
               {bn ? 'ইউজার আইডি দিয়ে লগইন' : 'Login with User ID'}
             </a>
-            {sampleJourneysEnabled && <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-blue-800 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+            {sampleJourneysEnabled && <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-taxpay-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
               href={bn ? '?action=taxpayer_home&demoUser=user1&lang=bn' : '?action=taxpayer_home&demoUser=user1'}>
               {bn ? 'ইন্টারঅ্যাকটিভ ড্যাশবোর্ড দেখুন' : 'Explore interactive dashboard'}
             </a>}
@@ -426,70 +426,71 @@ export const SecureWorkspace: React.FC = () => {
         </form>
       ) : (
         <>
-          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-wrap justify-between gap-3 items-center">
-            <div><h2 className="font-bold text-taxpay-dark">{copy.signedInTitle}</h2><p className="text-sm text-slate-600">{user.email}</p></div>
-            <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>navigate('taxpayer_home')} className="min-h-11 border border-blue-700 bg-blue-700 text-white rounded-lg px-4 py-2 font-semibold text-sm">{bn?'আমার ড্যাশবোর্ড':'My dashboard'}</button>
-            <button type="button" onClick={signOut} disabled={busy} className="min-h-11 border border-slate-300 rounded-lg px-4 py-2 font-semibold text-sm">{copy.signOut}</button></div>
+          <div className="bg-white border border-taxpay-border rounded-xl p-5 flex flex-wrap justify-between gap-3 items-center">
+            <div><h2 className="font-bold text-taxpay-dark">{copy.signedInTitle}</h2><p className="text-sm text-taxpay-muted">{user.email}</p></div>
+            <div className="flex flex-wrap gap-2">
+              <UiButton variant="primary" onClick={()=>navigate('taxpayer_home')} className="!text-sm">{bn?'আমার ড্যাশবোর্ড':'My dashboard'}</UiButton>
+              <UiButton variant="outline" onClick={signOut} disabled={busy} className="!text-sm !text-taxpay-text">{copy.signOut}</UiButton>
+            </div>
           </div>
-          <form ref={draftFormRef} onSubmit={createDraft} className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+          <form ref={draftFormRef} onSubmit={createDraft} className="bg-white border border-taxpay-border rounded-xl p-6 space-y-4">
             <h2 className="font-sans text-xl font-bold text-taxpay-dark">{copy.draftHeading}</h2>
-            <p className="text-sm text-slate-500">{copy.draftStorageNotice}</p>
-            {editingDraftId && <p role="status" className="text-sm bg-blue-50 border border-blue-200 rounded-lg p-3">{copy.editingDraftNotice}</p>}
+            <p className="text-sm text-taxpay-muted">{copy.draftStorageNotice}</p>
+            {editingDraftId && <p role="status" className="text-sm bg-taxpay-light border border-taxpay-border rounded-lg p-3">{copy.editingDraftNotice}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="text-sm font-semibold">{copy.paymentPurpose}
-                <select className="block w-full mt-2 border border-slate-300 rounded-lg p-3" value={draft.purpose} onChange={e => {
+                <UiSelect className="mt-2" value={draft.purpose} onChange={e => {
                   const purpose = e.target.value as DraftPurpose;
                   setDraft(p => ({ ...p, purpose, category: purpose === 'WITHHOLDING_TAX_DEPOSIT' ? 'SOURCE_TAX_DEPOSIT' : 'TAX_WITH_RETURN' }));
                 }}>
                   <option value="TAX_LIABILITY_PAYMENT">{copy.liabilityPlanning}</option><option value="WITHHOLDING_TAX_DEPOSIT">{copy.withholdingPlanning}</option>
-                </select>
+                </UiSelect>
               </label>
               <label className="text-sm font-semibold">{copy.category}
-                <select className="taxpay-service-select block w-full mt-2 border border-slate-300 rounded-lg p-3" data-payment-service={draft.category} value={draft.category} onChange={e => setDraft(p => ({ ...p, category: e.target.value as DraftCategory }))}>
+                <UiSelect className="taxpay-service-select mt-2" data-payment-service={draft.category} value={draft.category} onChange={e => setDraft(p => ({ ...p, category: e.target.value as DraftCategory }))}>
                   {categoryOptions(draft.purpose).map(c => <option key={c} value={c}>{copy.categories[c]}</option>)}
-                </select>
+                </UiSelect>
               </label>
               <label className="text-sm font-semibold">{copy.assessmentYear}
-                <input required className="block w-full mt-2 border border-slate-300 rounded-lg p-3" aria-describedby="draft-year-help" value={draft.assessmentYear} onChange={e => setDraft(p => ({ ...p, assessmentYear: e.target.value }))} placeholder={copy.assessmentYearPlaceholder}/>
-                <p id="draft-year-help" className="mt-1 text-sm font-normal text-slate-600">{copy.assessmentYearHelp}</p>
+                <UiInput required className="mt-2" aria-describedby="draft-year-help" value={draft.assessmentYear} onChange={e => setDraft(p => ({ ...p, assessmentYear: e.target.value }))} placeholder={copy.assessmentYearPlaceholder}/>
+                <p id="draft-year-help" className="mt-1 text-sm font-normal text-taxpay-muted">{copy.assessmentYearHelp}</p>
               </label>
               <label className="text-sm font-semibold">{copy.proposedAmount}
-                <input required inputMode="decimal" className="block w-full mt-2 border border-slate-300 rounded-lg p-3" value={draft.amount} onChange={e => setDraft(p => ({ ...p, amount: e.target.value }))} placeholder={copy.amountPlaceholder}/>
+                <UiInput required inputMode="decimal" className="mt-2" value={draft.amount} onChange={e => setDraft(p => ({ ...p, amount: e.target.value }))} placeholder={copy.amountPlaceholder}/>
               </label>
             </div>
             <label className="block text-sm font-semibold">{copy.privateNote}
-              <textarea maxLength={300} value={draft.memo} onChange={e => setDraft(p => ({ ...p, memo: e.target.value }))}
-                className="block w-full mt-2 border border-slate-300 rounded-lg p-3" rows={2}/>
+              <UiTextarea maxLength={300} value={draft.memo} onChange={e => setDraft(p => ({ ...p, memo: e.target.value }))}
+                className="mt-2" rows={2}/>
             </label>
             <div className="flex flex-wrap gap-3">
-              <button type="submit" disabled={busy} className="min-h-11 px-5 py-3 rounded-lg bg-taxpay-primary text-white font-semibold disabled:opacity-50">{busy ? copy.savingDraft : editingDraftId ? copy.updateDraft : copy.saveDraft}</button>
-              {editingDraftId && <button type="button" disabled={busy} onClick={cancelDraftEditing} className="min-h-11 px-5 py-3 rounded-lg border border-slate-300 font-semibold disabled:opacity-50">{copy.cancelEditing}</button>}
+              <UiButton type="submit" disabled={busy}>{busy ? copy.savingDraft : editingDraftId ? copy.updateDraft : copy.saveDraft}</UiButton>
+              {editingDraftId && <UiButton variant="outline" disabled={busy} onClick={cancelDraftEditing}>{copy.cancelEditing}</UiButton>}
             </div>
           </form>
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+          <section className="bg-white border border-taxpay-border rounded-xl p-6 space-y-3">
             <h2 className="font-sans text-xl font-bold text-taxpay-dark">{copy.savedDrafts}</h2>
             {message?.kind === 'copy' && ['couldNotLoadDrafts', 'sessionExpiredLoad', 'draftSavedRefreshFailed', 'draftReadBackNotConfirmed', 'draftConflict', 'deletionNotConfirmed'].includes(message.key) && (
-              <button type="button" disabled={busy || draftLoading} onClick={retryLoad}
-                className="min-h-11 px-4 py-2 border border-taxpay-primary text-taxpay-primary rounded-lg font-semibold focus-visible:outline focus-visible:outline-2">
+              <UiButton variant="outline" disabled={busy || draftLoading} onClick={retryLoad}>
                 {copy.retryLoad}
-              </button>
+              </UiButton>
             )}
-            {draftLoading ? <p role="status" className="text-sm text-slate-600">{copy.loadingDrafts}</p> : draftLoadError ? <p role="alert" className="text-sm text-taxpay-error">{copy.draftListUnavailable}</p> : rows.length === 0 ? <p className="text-sm text-slate-500">{copy.emptyDrafts}</p> : (
-              <ul className="divide-y divide-slate-200">
+            {draftLoading ? <p role="status" className="text-sm text-taxpay-muted">{copy.loadingDrafts}</p> : draftLoadError ? <p role="alert" className="text-sm text-taxpay-error">{copy.draftListUnavailable}</p> : rows.length === 0 ? <p className="text-sm text-taxpay-muted">{copy.emptyDrafts}</p> : (
+              <ul className="divide-y divide-taxpay-border">
                 {rows.map(row => <li key={row.id} className="py-3 flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1 break-words">
                     <p className="text-sm font-semibold">{copy.categories[row.category]} · {copy.assessmentYearShort} {row.assessment_year}</p>
-                    <p className="text-sm text-slate-600">৳ {formatBdtMinorUnits(row.amount_minor, language)} · {copy.privateDraftOnly}</p>
-                    {row.memo && <p className="text-sm text-slate-500">{row.memo}</p>}
+                    <p className="text-sm text-taxpay-muted">৳ {formatBdtMinorUnits(row.amount_minor, language)} · {copy.privateDraftOnly}</p>
+                    {row.memo && <p className="text-sm text-taxpay-muted">{row.memo}</p>}
                   </div>
                   <div className="flex flex-col items-stretch gap-2">
-                    <button type="button" disabled={busy} onClick={() => resumeDraft(row)} className="min-h-11 px-3 py-2 border border-taxpay-primary rounded-lg text-sm font-semibold text-taxpay-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
+                    <UiButton variant="outline" disabled={busy} onClick={() => resumeDraft(row)} className="!px-3 !py-2 !text-sm !text-taxpay-dark">
                       {copy.resumeDraft}
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => deleteDraft(row.id)} className="min-h-11 px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
+                    </UiButton>
+                    <UiButton variant="outline" disabled={busy} onClick={() => deleteDraft(row.id)} className="!px-3 !py-2 !text-sm !text-taxpay-text">
                       {pendingDelete === row.id ? copy.confirmDelete : copy.deleteDraft}
-                    </button>
-                    {pendingDelete === row.id && <button type="button" onClick={() => setPendingDelete(null)} className="min-h-11 px-3 py-2 text-sm font-semibold text-taxpay-dark">{copy.cancel}</button>}
+                    </UiButton>
+                    {pendingDelete === row.id && <UiButton variant="quiet" onClick={() => setPendingDelete(null)} className="!px-3 !py-2 !text-sm !text-taxpay-dark">{copy.cancel}</UiButton>}
                   </div>
                 </li>)}
               </ul>
@@ -500,7 +501,7 @@ export const SecureWorkspace: React.FC = () => {
           <CorrectionInquiries key={'cor-'+user.id} authenticatedUserId={user.id} language={language} />
         </>
       )}
-      {messageText && <p role="status" aria-live="polite" className="bg-white border border-slate-200 p-4 rounded-lg text-sm break-words">{messageText}</p>}
+      {messageText && <p role="status" aria-live="polite" className="bg-white border border-taxpay-border p-4 rounded-lg text-sm break-words">{messageText}</p>}
     </TaxpayerPageShell>
   );
 };

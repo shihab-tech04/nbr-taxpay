@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Language } from '../../types/tax';
+import { UiButton } from '../ui/Controls';
 
 interface ErrorBoundaryProps {
   language: Language;
@@ -50,21 +51,23 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         <h1 className="text-xl font-semibold text-taxpay-text">{heading}</h1>
         <p className="text-sm text-taxpay-muted">{body}</p>
         <div className="flex flex-wrap gap-3">
-          <button
+          <UiButton
             type="button"
-            className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-sm font-medium text-white hover:bg-taxpay-dark"
+            variant="primary"
+            className="text-sm"
             onClick={() => window.location.reload()}
           >
             {bn ? 'আবার চেষ্টা করুন' : 'Retry'}
-          </button>
+          </UiButton>
           {this.props.onBack && (
-            <button
+            <UiButton
               type="button"
-              className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm font-medium text-taxpay-primary hover:bg-taxpay-surface-subtle"
+              variant="outline"
+              className="text-sm"
               onClick={this.props.onBack}
             >
               {backText}
-            </button>
+            </UiButton>
           )}
         </div>
       </section>

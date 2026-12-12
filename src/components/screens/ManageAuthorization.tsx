@@ -6,6 +6,7 @@ import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
+import { UiButton, UiInput } from '../ui/Controls';
 import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import {
   AuthorizationSyncError, getHostedAuthorizations, performHostedAuthorization,
@@ -174,7 +175,7 @@ export function ManageAuthorization() {
       <p>{applicationUser
         ? tr('Authorization management is not available for this account yet.', 'এই অ্যাকাউন্টে এখনো অনুমোদন পরিচালনার সুবিধা নেই।')
         : tr('Log in with an eligible account to manage payment authorizations.', 'পেমেন্টের অনুমোদন পরিচালনা করতে উপযুক্ত অ্যাকাউন্ট দিয়ে লগইন করুন।')}</p>
-      {!applicationUser && <button type="button" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Log in', 'লগইন')}</button>}
+      {!applicationUser && <UiButton variant="primary" className="taxpay-auth-primary" onClick={() => navigate('taxpayer_login')}>{tr('Log in', 'লগইন')}</UiButton>}
     </section> : <section className="taxpayer-account-panel">
       <div className="taxpay-auth-heading-row">
         <div>
@@ -184,13 +185,13 @@ export function ManageAuthorization() {
             : tr('Review incoming requests and remove access whenever necessary.', 'অনুরোধ দেখুন এবং প্রয়োজনে অনুমোদন বাতিল করুন।')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="taxpay-auth-outline" disabled={busy||loading}
+          <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy||loading}
             onClick={()=>void refresh(actor).catch(error=>setFeedback({error:true,message:error instanceof Error?error.message:'Authorization service unavailable'}))}>
             <RefreshCw size={15} aria-hidden="true"/>{tr('Refresh','হালনাগাদ')}
-          </button>
-          {tab === 'outgoing' && !adding && <button ref={addButtonRef} type="button" className="taxpay-auth-primary" onClick={() => { setAdding(true); setFeedback(null); }}>
+          </UiButton>
+          {tab === 'outgoing' && !adding && <UiButton ref={addButtonRef} variant="primary" className="taxpay-auth-primary" onClick={() => { setAdding(true); setFeedback(null); }}>
             <Plus size={17} aria-hidden="true"/>{tr('Add taxpayer', 'করদাতা যোগ করুন')}
-          </button>}
+          </UiButton>}
         </div>
       </div>
 
@@ -208,19 +209,19 @@ export function ManageAuthorization() {
               tin={tin} name={matchingAuthName} testId="searched-taxpayer-card"
               classification={demoTaxpayerCardClassificationLabel(tin, language)}
             /> : searchedAuthTin === tin && tin.length===13 && !matchedAuthUser
-            ? <p className="text-sm text-red-700" role="status">{tr('No eligible taxpayer account matches this reference.','এই রেফারেন্সের সঙ্গে কোনো উপযুক্ত করদাতার অ্যাকাউন্ট মেলেনি।')}</p> : undefined} />
+            ? <p className="text-sm text-taxpay-error" role="status">{tr('No eligible taxpayer account matches this reference.','এই রেফারেন্সের সঙ্গে কোনো উপযুক্ত করদাতার অ্যাকাউন্ট মেলেনি।')}</p> : undefined} />
         <div className="taxpay-auth-add__actions">
-          <button type="submit" className="taxpay-auth-primary" disabled={busy}>{busy?tr('Sending…','পাঠানো হচ্ছে…'):tr('Request authorization','অনুমোদন চান')}</button>
+          <UiButton type="submit" variant="primary" className="taxpay-auth-primary" disabled={busy}>{busy?tr('Sending…','পাঠানো হচ্ছে…'):tr('Request authorization','অনুমোদন চান')}</UiButton>
         </div>
         <div className="taxpay-auth-add__footer">
           <p>{tr('The taxpayer accepts from their account, then shares a four-digit code with you to confirm.', 'করদাতা নিজের অ্যাকাউন্ট থেকে গ্রহণ করে আপনার সঙ্গে চার সংখ্যার কোড শেয়ার করবেন।')}</p>
-          <button type="button" className="taxpay-auth-outline" disabled={busy} onClick={() => { setAdding(false); setTin(''); setSearchedAuthTin(null); setFeedback(null); window.requestAnimationFrame(() => addButtonRef.current?.focus()); }}>{tr('Discard', 'বাদ দিন')}</button>
+          <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy} onClick={() => { setAdding(false); setTin(''); setSearchedAuthTin(null); setFeedback(null); window.requestAnimationFrame(() => addButtonRef.current?.focus()); }}>{tr('Discard', 'বাদ দিন')}</UiButton>
         </div>
       </form>}
 
       {feedback && <p className={`taxpay-auth-feedback ${feedback.error ? 'taxpay-auth-feedback--error' : ''}`} role="status">{feedback.message}</p>}
-      {syncPending && <button type="button" className="taxpay-auth-outline" disabled={busy}
-        onClick={()=>void runAction(async()=>{await retryHostedAuthorizationSync(syncPending,actor!);setSyncPending(null);},tr('Office synchronization confirmed.','অফিস সিঙ্ক নিশ্চিত হয়েছে।'))}>{tr('Retry Office synchronization','অফিস সিঙ্ক আবার চেষ্টা করুন')}</button>}
+      {syncPending && <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy}
+        onClick={()=>void runAction(async()=>{await retryHostedAuthorizationSync(syncPending,actor!);setSyncPending(null);},tr('Office synchronization confirmed.','অফিস সিঙ্ক নিশ্চিত হয়েছে।'))}>{tr('Retry Office synchronization','অফিস সিঙ্ক আবার চেষ্টা করুন')}</UiButton>}
       {loading && <p role="status">{tr('Loading shared authorizations…','অনুমোদন লোড হচ্ছে…')}</p>}
       {!shown.length ? <div className="taxpay-auth-empty">
         <UsersRound size={30} strokeWidth={1.6} aria-hidden="true" />
@@ -247,52 +248,53 @@ export function ManageAuthorization() {
             {tab === 'incoming' && status === 'PENDING' && <div className="taxpay-auth-approval">
               <p>{tr('This person wants permission to pay your tax. Accept to receive your private code.', 'এই ব্যক্তি আপনার কর পরিশোধের অনুমতি চাইছেন। কোড পেতে গ্রহণ করুন।')}</p>
               <div className="taxpay-auth-inline">
-                <button type="button" className="taxpay-auth-primary" disabled={busy} onClick={() => changeStatus(record, 'accept')}>{tr('Accept request', 'অনুরোধ গ্রহণ করুন')}</button>
-                <button type="button" className="taxpay-auth-outline" disabled={busy} onClick={() => changeStatus(record, 'decline')}>{tr('Decline', 'প্রত্যাখ্যান')}</button>
+                <UiButton variant="primary" className="taxpay-auth-primary" disabled={busy} onClick={() => changeStatus(record, 'accept')}>{tr('Accept request', 'অনুরোধ গ্রহণ করুন')}</UiButton>
+                <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy} onClick={() => changeStatus(record, 'decline')}>{tr('Decline', 'প্রত্যাখ্যান')}</UiButton>
               </div>
             </div>}
             {tab === 'incoming' && status === 'CODE_ISSUED' && <div className="taxpay-auth-approval">
               <p>{tr('Your four-digit confirmation code:', 'আপনার চার সংখ্যার নিশ্চিতকরণ কোড:')} <strong className="taxpay-auth-tin">{record.consentCode}</strong></p>
               {(record.codeResends??0)>0 && <p role="status">{tr('A new code was requested. Use this latest code; older codes are invalid.', 'নতুন কোড চাওয়া হয়েছে। সর্বশেষ কোডটি ব্যবহার করুন; আগেরগুলো কার্যকর নয়।')}</p>}
               <p>{tr('Share it with the requester. The code expires in 15 minutes.', 'অনুরোধকারীকে কোডটি দিন। ১৫ মিনিট পরে কোডের মেয়াদ শেষ হবে।')}</p>
-              <button type="button" className="taxpay-auth-outline" disabled={busy} onClick={() => changeStatus(record, 'decline')}>{tr('Decline instead', 'পরিবর্তে প্রত্যাখ্যান করুন')}</button>
+              <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy} onClick={() => changeStatus(record, 'decline')}>{tr('Decline instead', 'পরিবর্তে প্রত্যাখ্যান করুন')}</UiButton>
             </div>}
             {tab === 'outgoing' && status === 'CODE_ISSUED' && <div className="taxpay-auth-approval">
               <p>{tr('The taxpayer accepted. Enter the four-digit code they shared with you:', 'করদাতা গ্রহণ করেছেন। তাঁর দেওয়া চার সংখ্যার কোড লিখুন:')}</p>
               <div className="taxpay-auth-inline">
-                <input aria-label={tr('Four-digit confirmation code', 'চার সংখ্যার নিশ্চিতকরণ কোড')} inputMode="numeric" autoComplete="one-time-code" maxLength={4}
+                <UiInput aria-label={tr('Four-digit confirmation code', 'চার সংখ্যার নিশ্চিতকরণ কোড')} inputMode="numeric" autoComplete="one-time-code" maxLength={4}
+                  className="!w-auto min-w-0"
                   value={codes[record.id]??''} onChange={e=>setCodes(old=>({...old,[record.id]:e.target.value.replace(/\D/g,'').slice(0,4)}))}
                   placeholder={tr('4-digit code','৪ সংখ্যার কোড')}/>
-                <button type="button" className="taxpay-auth-primary" disabled={busy||(codes[record.id]??'').length!==4}
-                  onClick={()=>confirmCode(record)}>{tr('Complete authorization','অনুমোদন সম্পূর্ণ করুন')}</button>
+                <UiButton variant="primary" className="taxpay-auth-primary" disabled={busy||(codes[record.id]??'').length!==4}
+                  onClick={()=>confirmCode(record)}>{tr('Complete authorization','অনুমোদন সম্পূর্ণ করুন')}</UiButton>
               </div>
               <div className="taxpay-auth-actions">
-                <button type="button" className="taxpay-auth-outline" disabled={busy || (record.codeResends??0)>=3 || (record.codeSentAt!=null && now-record.codeSentAt<60000)}
-                  onClick={() => resendCode(record)}><RefreshCw size={15} aria-hidden="true" />{tr('Resend code', 'কোড আবার পাঠান')}</button>
+                <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy || (record.codeResends??0)>=3 || (record.codeSentAt!=null && now-record.codeSentAt<60000)}
+                  onClick={() => resendCode(record)}><RefreshCw size={15} aria-hidden="true" />{tr('Resend code', 'কোড আবার পাঠান')}</UiButton>
                 {(record.codeResends??0)>=3 ? <p className="taxpay-auth-note">{tr('Resend limit reached (3). Start a new request if this one expires.', 'তিনবার কোড পাঠানোর সীমা শেষ। মেয়াদ শেষ হলে নতুন অনুরোধ করুন।')}</p>
                   : record.codeSentAt!=null && now-record.codeSentAt<60000 ? <p className="taxpay-auth-note">{tr(`Available in ${Math.ceil((60000-(now-record.codeSentAt))/1000)} seconds`, `${Math.ceil((60000-(now-record.codeSentAt))/1000)} সেকেন্ড পরে আবার পাঠাতে পারবেন`)}</p> : null}
               </div>
             </div>}
             {tab === 'incoming' && status === 'ACTIVE' && <div className="taxpay-auth-actions">
-              {removeId !== record.id ? <button type="button" className="taxpay-auth-danger" onClick={() => setRemoveId(record.id)}>{tr('Remove authorization', 'অনুমোদন বাতিল করুন')}</button>
+              {removeId !== record.id ? <UiButton variant="danger" className="taxpay-auth-danger" onClick={() => setRemoveId(record.id)}>{tr('Remove authorization', 'অনুমোদন বাতিল করুন')}</UiButton>
                 : <div className="taxpay-auth-confirm">
                   <p>{tr('Remove this person’s permission to initiate further payments for you?', 'এই ব্যক্তির আপনার হয়ে নতুন পেমেন্ট শুরু করার অনুমতি বাতিল করবেন?')}</p>
                   <div className="taxpay-auth-inline taxpay-auth-confirm__actions">
-                    <button type="button" className="taxpay-auth-outline" onClick={() => setRemoveId(null)}>{tr('Keep authorization', 'অনুমোদন রাখুন')}</button>
-                    <button type="button" className="taxpay-auth-danger" onClick={() => changeStatus(record, 'revoke')}>{tr('Confirm removal', 'বাতিল নিশ্চিত করুন')}</button>
+                    <UiButton variant="outline" className="taxpay-auth-outline" onClick={() => setRemoveId(null)}>{tr('Keep authorization', 'অনুমোদন রাখুন')}</UiButton>
+                    <UiButton variant="danger" className="taxpay-auth-danger" onClick={() => changeStatus(record, 'revoke')}>{tr('Confirm removal', 'বাতিল নিশ্চিত করুন')}</UiButton>
                   </div>
                 </div>}
             </div>}
             <div className="taxpay-auth-actions">
-              {deleteId !== record.id ? <button type="button" className="taxpay-auth-outline" disabled={busy}
-                onClick={() => { setDeleteId(record.id); setRemoveId(null); }}><Trash2 size={15} aria-hidden="true" />{tr('Delete', 'মুছুন')}</button>
+              {deleteId !== record.id ? <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy}
+                onClick={() => { setDeleteId(record.id); setRemoveId(null); }}><Trash2 size={15} aria-hidden="true" />{tr('Delete', 'মুছুন')}</UiButton>
                 : <div className="taxpay-auth-confirm">
                   <p>{status === 'ACTIVE' ? tr('Deleting will immediately revoke this payment permission for both people. The payment and audit history will remain.', 'মুছলে উভয়ের জন্য পরিশোধের অনুমতি বাতিল হবে। পেমেন্ট ও নিরীক্ষার ইতিহাস থাকবে।')
                     : status === 'PENDING' || status === 'CODE_ISSUED' ? tr('Deleting will cancel this pending request for both people and hide it from your list. The audit record will remain.', 'মুছলে অনুরোধটি উভয়ের জন্য বাতিল হবে এবং আপনার তালিকা থেকে সরে যাবে। নিরীক্ষার রেকর্ড থাকবে।')
                     : tr('Remove this item from your list? The audit history will remain available to Office.', 'তালিকা থেকে সরাবেন? নিরীক্ষার ইতিহাস অফিসে থাকবে।')}</p>
                   <div className="taxpay-auth-inline taxpay-auth-confirm__actions">
-                    <button type="button" className="taxpay-auth-outline" disabled={busy} onClick={() => setDeleteId(null)}>{tr('Cancel', 'ফিরে যান')}</button>
-                    <button type="button" className="taxpay-auth-danger" disabled={busy} onClick={() => deleteAuthorization(record)}>{tr('Confirm delete', 'মুছতে নিশ্চিত করুন')}</button>
+                    <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy} onClick={() => setDeleteId(null)}>{tr('Cancel', 'ফিরে যান')}</UiButton>
+                    <UiButton variant="danger" className="taxpay-auth-danger" disabled={busy} onClick={() => deleteAuthorization(record)}>{tr('Confirm delete', 'মুছতে নিশ্চিত করুন')}</UiButton>
                   </div>
                 </div>}
             </div>

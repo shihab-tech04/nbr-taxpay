@@ -4,6 +4,7 @@ import { useTaxState } from '../../services/taxState';
 import { getVerifiedHeadReferences, isV11HeadReviewBlocked, V11_HEAD_GROUPS, V11_HEAD_SOURCE, V11_SOURCE_HEADS, type V11Head } from '../../data/v11SourceHeads';
 import { verifyPublishedCandidateCatalogue } from '../../services/sourceCandidateRepository';
 import { PublicPageHeader, PublicPageShell } from '../layout/PublicShellShared';
+import { UiButton, UiSelect } from '../ui/Controls';
 import {
   TaxPayActiveFilterChips,
   TaxPayDataGrid,
@@ -133,36 +134,36 @@ export const HeadCatalogue: React.FC = () => {
         title={t.title}
         description={t.intro}
         actions={
-          <button
-            type="button"
+          <UiButton
+            variant="outline"
             onClick={() => navigate('home-2')}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3.5 text-[14px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]"
+            className="px-3.5 !text-sm !text-taxpay-dark"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             {t.back}
-          </button>
+          </UiButton>
         }
-        meta={<p className="pt-1 text-sm font-semibold text-amber-800">{t.source}</p>}
+        meta={<p className="pt-1 text-sm font-semibold text-taxpay-warning">{t.source}</p>}
       >
         <div className="space-y-3">
           <p role="status" aria-live="polite" data-testid="catalogue-source-status"
-            className="rounded-xl border border-[#dfe5ee] bg-[#f8fafd] px-3.5 py-2.5 text-sm font-semibold text-[#3e4b62]">
+            className="rounded-xl border border-taxpay-border bg-taxpay-surface-subtle px-3.5 py-2.5 text-sm font-semibold text-taxpay-text">
             {t[backendStatus]}
           </p>
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5" role="note">
-            <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber-800" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-taxpay-warning/40 bg-taxpay-warning/10 p-3.5" role="note">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-taxpay-warning" />
             <div className="space-y-1">
-              <p className="text-sm font-bold text-amber-900">{t.legal}</p>
-              <p className="text-sm text-amber-900">{t.noCode}</p>
-              <p className="text-sm text-amber-900">{t.applicability}</p>
-              <p className="text-sm text-amber-900">Source SHA-256: <code className="break-all">{V11_HEAD_SOURCE.sourceSha256}</code></p>
+              <p className="text-sm font-bold text-taxpay-text">{t.legal}</p>
+              <p className="text-sm text-taxpay-text">{t.noCode}</p>
+              <p className="text-sm text-taxpay-text">{t.applicability}</p>
+              <p className="text-sm text-taxpay-text">Source SHA-256: <code className="break-all">{V11_HEAD_SOURCE.sourceSha256}</code></p>
             </div>
           </div>
         </div>
       </PublicPageHeader>
 
       <div className="taxpay-taxpayer-reference">
-      <TaxPayTablePanel className="taxpay-office-register-frame overflow-hidden rounded-[20px] border-0 bg-white ring-1 ring-[#dfe5ee]">
+      <TaxPayTablePanel className="taxpay-office-register-frame overflow-hidden rounded-[20px] border border-taxpay-border bg-white">
         <TaxPayOfficeRegisterToolbar
           language={language}
           title={t.registerTitle}
@@ -180,11 +181,11 @@ export const HeadCatalogue: React.FC = () => {
         <TaxPayOfficeRegisterFilters open={filtersOpen}>
           <label className="taxpayer-transaction-filter" htmlFor="v11-head-group">
             <span>{t.group}</span>
-            <select
+            <UiSelect
               id="v11-head-group"
               value={group}
               onChange={e => { setGroup(e.target.value); setPage(1); }}
-              className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"
+              className="!py-2 !text-sm"
             >
               <option value="ALL">{t.all}</option>
               {V11_HEAD_GROUPS.map(name => (
@@ -192,7 +193,7 @@ export const HeadCatalogue: React.FC = () => {
                   {bn ? (V11_SOURCE_HEADS.find(head => head.grpEn === name)?.grpBn ?? name) : name}
                 </option>
               ))}
-            </select>
+            </UiSelect>
           </label>
         </TaxPayOfficeRegisterFilters>
         <TaxPayActiveFilterChips
@@ -270,7 +271,7 @@ export const HeadCatalogue: React.FC = () => {
                 const blocked = isV11HeadReviewBlocked(head);
                 return (
                   <span className={blocked
-                    ? 'inline-flex rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-900'
+                    ? 'inline-flex rounded-md border border-taxpay-warning/40 bg-taxpay-warning/10 px-2.5 py-1 text-sm font-semibold text-taxpay-warning'
                     : 'text-sm font-medium text-taxpay-muted'}>
                     {blocked ? t.review : t.notCleared}
                   </span>

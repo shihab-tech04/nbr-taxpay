@@ -58,7 +58,7 @@ export const BeneficiaryCreateListModal: React.FC<BeneficiaryCreateListModalProp
           />
         </div>
         {modalError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-taxpay-error">
             {modalError}
           </p>
         )}
@@ -102,14 +102,14 @@ export const BeneficiaryBulkRemoveModal: React.FC<BeneficiaryBulkRemoveModalProp
         </div>
       }
     >
-      <p className="py-2 text-sm text-slate-700">
+      <p className="py-2 text-sm text-taxpay-text">
         {tr(
           `Remove ${count} selected beneficiaries from this list? Payment and tax records will not change.`,
           `এই তালিকা থেকে নির্বাচিত ${count} জন উপকারভোগী সরাবেন? পেমেন্ট বা করের রেকর্ড পরিবর্তন হবে না।`,
         )}
       </p>
       {modalError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-taxpay-error">
           {modalError}
         </p>
       )}

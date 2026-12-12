@@ -7,8 +7,9 @@ import { previewCorrectionStatus, type PreviewCorrectionRecord } from '../../../
 import { activePreviewSession } from '../../../services/previewAccountSession';
 import type { Language } from '../../../types/tax';
 import { BentoPaymentAnalytics } from '../BentoPaymentAnalytics';
+import { UiButton } from '../../ui/Controls';
 import { DashboardPaymentDrafts } from '../DashboardPaymentDrafts';
-import { DashboardJourneySectionShell, SharedTaxpayerOverview } from '../DashboardSharedComposition';
+import { DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOverview } from '../DashboardSharedComposition';
 import {
   formatDashboardChartMoney,
   projectDashboardChartRecords,
@@ -16,7 +17,6 @@ import {
   type DashboardChartSource,
 } from '../dashboardBentoAnalytics';
 import {
-  STORY_ACTION_CLASS,
   STORY_KIND_LABELS,
   STORY_PANEL_CLASS,
   formatStoryAmount,
@@ -265,20 +265,18 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
                   onStartPayment={onOpenAllTaxPayments}
                 />
               ) : (
-                <section
+                <div
                   id="dashboard-payment-drafts"
                   tabIndex={-1}
                   data-testid="dashboard-payment-drafts"
-                  aria-labelledby="dashboard-payment-drafts-title"
                   className={STORY_PANEL_CLASS}
                 >
-                  <h2 id="dashboard-payment-drafts-title" className="text-lg font-semibold text-taxpay-text">
-                    {tr('Saved payment drafts', 'সংরক্ষিত পেমেন্ট খসড়া')}
-                  </h2>
-                  <p className="mt-2 text-sm text-taxpay-muted" role="status">
-                    {tr('Draft actions are unavailable in this view.', 'এই দৃশ্যে খসড়ার কাজ পাওয়া যাচ্ছে না।')}
-                  </p>
-                </section>
+                  <DashboardEmptyState
+                    icon="draft"
+                    title={tr('No saved payment drafts', 'কোনো সংরক্ষিত খসড়া নেই')}
+                    detail={tr('Draft actions are unavailable in this view.', 'এই দৃশ্যে খসড়ার কাজ পাওয়া যাচ্ছে না।')}
+                  />
+                </div>
               )}
             </div>
             <section
@@ -288,87 +286,94 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
               hidden={followupTab !== 'requests'}
               aria-labelledby="dashboard-correction-requests-title"
             >
-              <h2 id="dashboard-correction-requests-title" className="text-base font-semibold">
-                {tr('Correction requests', 'সংশোধনের আবেদন')}
-              </h2>
-              {authorizedPreviewScenario && !localQaScenario ? (
-                <div className="mt-2 space-y-3">
-                  <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.', 'সব করবর্ষের সংশোধনের আবেদন।')}</p>
-                  {recordedCorrections.phase === 'loading' ? (
-                    <p role="status" className="text-sm text-taxpay-muted">
-                      {tr('Loading correction requests…', 'আবেদন লোড হচ্ছে…')}
+              <div className="taxpay-unified-followups__empty">
+                <h2 id="dashboard-correction-requests-title" className="text-base font-semibold text-taxpay-text">
+                  {tr('Correction requests', 'সংশোধনের আবেদন')}
+                </h2>
+                {authorizedPreviewScenario && !localQaScenario ? (
+                  <>
+                    <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.', 'সব করবর্ষের সংশোধনের আবেদন।')}</p>
+                    {recordedCorrections.phase === 'loading' ? (
+                      <p role="status" className="text-sm text-taxpay-muted">
+                        {tr('Loading correction requests…', 'আবেদন লোড হচ্ছে…')}
+                      </p>
+                    ) : recordedCorrections.phase === 'error' ? (
+                      <div role="alert" className="space-y-2 text-sm">
+                        <p>{tr('Correction request history unavailable.', 'আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p>
+                        <button type="button" className="taxpay-unified-text-link" onClick={recordedCorrections.retry}>
+                          {tr('Retry', 'আবার চেষ্টা করুন')}
+                        </button>
+                      </div>
+                    ) : recordedCorrections.rows.length ? (
+                      <ul data-testid="dashboard-recorded-corrections" className="w-full space-y-2">
+                        {recordedCorrections.rows.slice(0, 3).map((request) => (
+                          <li key={request.id} className="min-w-0 rounded-lg border border-taxpay-border p-3">
+                            <p className="break-all text-sm font-semibold text-taxpay-text">{request.originalReference}</p>
+                            <p className="text-sm text-taxpay-muted">
+                              {previewCorrectionStatus(request, language)} · {request.currentAY} → {request.proposedAY}
+                            </p>
+                            <p className="break-words text-sm text-taxpay-text">{request.reason}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <DashboardEmptyState
+                        icon="request"
+                        title={tr('No correction requests yet', 'এখনো কোনো সংশোধনের আবেদন নেই')}
+                        detail={tr('Open your requests to review their current status.', 'আবেদনগুলোর বর্তমান অবস্থা দেখতে আবেদন বিভাগে যান।')}
+                      />
+                    )}
+                    <button type="button" className="taxpay-unified-text-link" onClick={() => onNavigate('corrections')}>
+                      {tr('View requests', 'আবেদন দেখুন')}
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-taxpay-muted">
+                      {overviewSource === 'example'
+                        ? tr('Example requests and their displayed status.', 'উদাহরণভিত্তিক আবেদন ও প্রদর্শিত অবস্থা।')
+                        : tr('Correction request status is not available for this session.', 'এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।')}
                     </p>
-                  ) : recordedCorrections.phase === 'error' ? (
-                    <div role="alert" className="text-sm">
-                      <p>{tr('Correction request history unavailable.', 'আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p>
-                      <button type="button" className={`${STORY_ACTION_CLASS} mt-2`} onClick={recordedCorrections.retry}>
-                        {tr('Retry', 'আবার চেষ্টা করুন')}
-                      </button>
-                    </div>
-                  ) : recordedCorrections.rows.length ? (
-                    <ul data-testid="dashboard-recorded-corrections" className="space-y-2">
-                      {recordedCorrections.rows.slice(0, 3).map((request) => (
-                        <li key={request.id} className="rounded-lg border border-taxpay-border p-3 min-w-0">
-                          <p className="break-all text-sm font-semibold">{request.originalReference}</p>
-                          <p className="text-sm text-taxpay-muted">
-                            {previewCorrectionStatus(request, language)} · {request.currentAY} → {request.proposedAY}
-                          </p>
-                          <p className="text-sm break-words">{request.reason}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p role="status" className="text-sm text-taxpay-muted">
-                      {tr('No correction requests yet.', 'এখনো কোনো সংশোধনের আবেদন নেই।')}
-                    </p>
-                  )}
-                  <button type="button" className={STORY_ACTION_CLASS} onClick={() => onNavigate('corrections')}>
-                    {tr('View requests', 'আবেদন দেখুন')}
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {overviewSource === 'example' ? (
-                    <p className="mt-2 text-sm text-taxpay-muted">
-                      {tr('Example requests and their displayed status.', 'উদাহরণভিত্তিক আবেদন ও প্রদর্শিত অবস্থা।')}
-                    </p>
-                  ) : (
-                    <div className="mt-2 text-sm text-taxpay-muted" role="status">
-                      {tr('Correction request status is not available for this session.', 'এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।')}
-                    </div>
-                  )}
-                  {correctionRequests.length ? (
-                    <ul data-testid="dashboard-correction-request-list" className="mt-3 space-y-2">
-                      {correctionRequests.map((request) => (
-                        <li key={request.id} className="min-w-0 rounded-lg border border-taxpay-border bg-white p-3">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <h3 className="text-sm font-semibold text-taxpay-text">{request.title}</h3>
-                            {renderStatusBadge(request.state)}
-                          </div>
-                          <p className="mt-1 text-sm text-taxpay-muted">
-                            <time dateTime={request.date}>{formatStoryDate(request.date, bn)}</time>
-                          </p>
-                          <p className="mt-2 text-sm leading-5 text-taxpay-text">{request.detail}</p>
-                          <button
-                            type="button"
-                            className={`${STORY_ACTION_CLASS} mt-2`}
-                            onClick={() => onSelectRecord(request)}
-                            aria-label={tr('View request details for ', 'আবেদনের বিস্তারিত: ') + request.title}
-                          >
-                            {tr('View details', 'বিস্তারিত দেখুন')}
-                            <ArrowRight size={15} aria-hidden="true" />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : overviewSource === 'example' ? (
-                    <p className="mt-3 text-sm text-taxpay-muted" role="status">
-                      {tr('No example requests for this assessment year.', 'এই করবর্ষে কোনো উদাহরণভিত্তিক আবেদন নেই।')}
-                    </p>
-                  ) : null}
-                </>
-              )}
+                    {correctionRequests.length ? (
+                      <ul data-testid="dashboard-correction-request-list" className="w-full space-y-2">
+                        {correctionRequests.map((request) => (
+                          <li key={request.id} className="min-w-0 rounded-lg border border-taxpay-border bg-white p-3">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <h3 className="text-sm font-semibold text-taxpay-text">{request.title}</h3>
+                              {renderStatusBadge(request.state)}
+                            </div>
+                            <p className="mt-1 text-sm text-taxpay-muted">
+                              <time dateTime={request.date}>{formatStoryDate(request.date, bn)}</time>
+                            </p>
+                            <p className="mt-2 text-sm leading-5 text-taxpay-text">{request.detail}</p>
+                            <UiButton
+                              type="button"
+                              variant="outline"
+                              className="mt-2 text-sm inline-flex items-center gap-1.5"
+                              onClick={() => onSelectRecord(request)}
+                              aria-label={tr('View request details for ', 'আবেদনের বিস্তারিত: ') + request.title}
+                            >
+                              {tr('View details', 'বিস্তারিত দেখুন')}
+                              <ArrowRight size={15} aria-hidden="true" />
+                            </UiButton>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <DashboardEmptyState
+                        icon="request"
+                        title={tr('No correction requests yet', 'এখনো কোনো সংশোধনের আবেদন নেই')}
+                        detail={
+                          overviewSource === 'example'
+                            ? tr('No example requests for this assessment year.', 'এই করবর্ষে কোনো উদাহরণভিত্তিক আবেদন নেই।')
+                            : tr('Correction request status is not available for this session.', 'এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।')
+                        }
+                      />
+                    )}
+                  </>
+                )}
+              </div>
             </section>
           </>
         ),
@@ -376,12 +381,11 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
       journeySlot={
         <DashboardJourneySectionShell
           panelClassName={STORY_PANEL_CLASS}
+          wrapperClassName="taxpay-bento-recent"
           titleId="taxpayer-recent-activity-title"
           title={tr('My tax journey', 'আমার কর যাত্রা')}
-          titleClassName="text-base font-semibold"
-          headerClassName="flex flex-wrap items-center justify-between gap-3"
           headerAction={
-            <button type="button" className={STORY_ACTION_CLASS} onClick={() => onNavigate('history')}>
+            <button type="button" className="taxpay-unified-text-link" onClick={() => onNavigate('history')}>
               {tr('View all activity', 'সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true" />
             </button>
           }
@@ -394,42 +398,46 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
             </p>
           }
         >
-          <ul className="mt-3 divide-y divide-taxpay-border" aria-label={tr('Latest transactions in selected year', 'নির্বাচিত করবর্ষের সাম্প্রতিক লেনদেন')}>
-            {[...overviewCompletedRows]
-              .sort(compareNewestFirst)
-              .slice(0, 5)
-              .map((item) => (
-                <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-taxpay-text">{item.title}</p>
-                    <p className="mt-1 text-sm text-taxpay-muted">
-                      <time dateTime={item.date}>{formatStoryDate(item.date, bn)}</time> · {tr(...STORY_KIND_LABELS[item.kind])}
-                    </p>
-                  </div>
-                  <p className="whitespace-nowrap text-sm font-semibold tabular-nums">{formatStoryAmount(item.amount, bn)}</p>
-                  {overviewSource === 'recorded' && <div>{renderStatusBadge(item.state)}</div>}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      className={STORY_ACTION_CLASS}
-                      onClick={() => onSelectRecord(item)}
-                      aria-label={tr('Details for ', 'বিস্তারিত: ') + item.title}
-                    >
-                      {tr('Details', 'বিস্তারিত')}
-                    </button>
-                    {item.sql?.reuse && (
-                      <button type="button" className={STORY_ACTION_CLASS} onClick={() => onPayAgain(item)}>
-                        {tr('Pay again', 'আবার পরিশোধ')}
+          {overviewCompletedRows.length > 0 ? (
+            <ol className="taxpay-unified-timeline" aria-label={tr('Latest transactions in selected year', 'নির্বাচিত করবর্ষের সাম্প্রতিক লেনদেন')}>
+              {[...overviewCompletedRows]
+                .sort(compareNewestFirst)
+                .slice(0, 5)
+                .map((item) => (
+                  <li key={item.id}>
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p>
+                        <time dateTime={item.date}>{formatStoryDate(item.date, bn)}</time> · {tr(...STORY_KIND_LABELS[item.kind])}
+                      </p>
+                    </div>
+                    <strong className="tabular-nums">{formatStoryAmount(item.amount, bn)}</strong>
+                    {overviewSource === 'recorded' && <div>{renderStatusBadge(item.state)}</div>}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        className="taxpay-unified-text-link"
+                        onClick={() => onSelectRecord(item)}
+                        aria-label={tr('Details for ', 'বিস্তারিত: ') + item.title}
+                      >
+                        {tr('Details', 'বিস্তারিত')}
                       </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-          </ul>
+                      {item.sql?.reuse && (
+                        <button type="button" className="taxpay-unified-text-link" onClick={() => onPayAgain(item)}>
+                          {tr('Pay again', 'আবার পরিশোধ')}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+            </ol>
+          ) : null}
           {!overviewCompletedRows.length && !(overviewSource === 'recorded' && (sqlLoadError || sqlLoading)) && (
-            <p role="status" className="mt-3 text-sm text-taxpay-muted">
-              {tr('No completed payment activity for the selected assessment year.', 'নির্বাচিত করবর্ষে সম্পন্ন পেমেন্ট নেই।')}
-            </p>
+            <DashboardEmptyState
+              icon="journey"
+              title={tr('Your tax journey is empty', 'আপনার কর যাত্রা ফাঁকা')}
+              detail={tr('No completed payment activity for the selected assessment year.', 'নির্বাচিত করবর্ষে সম্পন্ন পেমেন্ট নেই।')}
+            />
           )}
           {overviewSource === 'recorded' && sqlLoading && (
             <p role="status" className="mt-2 text-sm text-taxpay-muted">

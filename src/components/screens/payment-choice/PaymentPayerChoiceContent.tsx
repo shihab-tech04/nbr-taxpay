@@ -133,7 +133,7 @@ export function PaymentPayerChoiceContent({
               </button>
             ))}
             {multiBeneficiaryPrefill && (
-              <p role="status" className="col-span-full rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-taxpay-dark">
+              <p role="status" className="col-span-full rounded-lg border border-taxpay-primary/30 bg-taxpay-light p-3 text-sm text-taxpay-dark">
                 {tr(
                   'Multiple saved taxpayers are selected. Their payment heads and amounts will be allocated separately in Other Tax.',
                   'একাধিক সংরক্ষিত করদাতা নির্বাচিত। Other Tax-এ প্রত্যেকের খাত ও পরিমাণ আলাদাভাবে নির্ধারণ করা হবে।'

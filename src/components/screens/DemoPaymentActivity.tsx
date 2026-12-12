@@ -36,6 +36,7 @@ import {
 } from '../../services/simulatedPaymentsApi';
 import { PaymentActivityWizard, type EditableActivityLine } from './payment-activity/PaymentActivityWizard';
 import { PaymentActivityDetailModal } from './payment-activity/PaymentActivityDetailModal';
+import {UiButton, UiSelect} from '../ui/Controls';
 
 /** The shared API contract can include user IDs without local fictional profiles.
  * Preview-only paths must never manufacture TINs or call the 30-profile reader
@@ -207,9 +208,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     const tag=person?beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label):null;
     const canOpen=Boolean(person&&view==='payer'&&id);
     return <span>
-      {canOpen?<button type="button" className="min-h-9 font-semibold text-taxpay-primary hover:underline"
+      {canOpen?<UiButton type="button" variant="quiet" className="min-h-9 !px-0 !py-0 text-sm hover:bg-transparent hover:underline"
         onClick={event=>{event.stopPropagation();navigate('beneficiaries',{openBeneficiaryTin:person!.tin,returnTo:'history'});}}
-        aria-label={txt('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+name}>{name}</button>
+        aria-label={txt('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+name}>{name}</UiButton>
        :<span className="font-medium">{name}</span>}
       {tag&&<span className="ml-2 text-sm text-taxpay-muted">· {tag}</span>}
       {person&&<span className="ml-2 break-all text-sm text-taxpay-muted">{maskTransactionTin(person.tin)}</span>}
@@ -345,7 +346,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     <TaxpayerPageHeading
       title={txt('Log in to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}
       description={txt('Log in with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}
-      actions={<button type="button" className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white" onClick={()=>navigate('taxpayer_login')}>{txt('Log in','লগইন')}</button>}
+      actions={<UiButton type="button" variant="primary" className="px-5" onClick={()=>navigate('taxpayer_login')}>{txt('Log in','লগইন')}</UiButton>}
     />
   </TaxpayerPageShell>;
   if(privateMode&&!id)return <TaxpayerPageShell className="mx-auto max-w-5xl space-y-4 pb-12" lang={language}>
@@ -428,10 +429,10 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     />
 
     <nav className="flex flex-wrap gap-2" aria-label={txt('History perspective','ইতিহাসের ধরন')}>
-      {(['beneficiary','payer'] as const).map(mode=><button key={mode} type="button" aria-pressed={view===mode} onClick={()=>{setHistoryViewChosen(true);setView(mode);}}
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 font-semibold text-taxpay-dark">
+      {(['beneficiary','payer'] as const).map(mode=><UiButton key={mode} type="button" variant="outline" aria-pressed={view===mode} onClick={()=>{setHistoryViewChosen(true);setView(mode);}}
+        className={view===mode?'border-taxpay-primary bg-taxpay-light text-taxpay-dark':'text-taxpay-dark'}>
         {mode==='beneficiary'?txt('Payments allocated to me','আমার হিসাবে বরাদ্দ'):txt('Payments I initiated','আমার শুরু করা পেমেন্ট')}
-      </button>)}
+      </UiButton>)}
     </nav>
     <section className="space-y-3 taxpay-office-register-frame" data-testid="signed-in-payment-activity" aria-label={txt('Transaction history','লেনদেনের ইতিহাস')}>
       <TaxPayOfficeRegisterToolbar title={txt('Transaction history','লেনদেনের ইতিহাস')}
@@ -443,28 +444,25 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         filterLabel={txt('Filter','ফিল্টার')}/>
       <TaxPayOfficeRegisterFilters open={recordFiltersExpanded} className="taxpay-record-page-filters">
         <label className="taxpayer-transaction-filter"><span>{txt('Assessment year','করবর্ষ')}</span>
-          <select value={recordYear} onChange={event=>setRecordYear(event.target.value)}
-            aria-label={txt('Filter transactions by year','করবর্ষ অনুযায়ী লেনদেন ফিল্টার')}
-            className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
+          <UiSelect value={recordYear} onChange={event=>setRecordYear(event.target.value)}
+            aria-label={txt('Filter transactions by year','করবর্ষ অনুযায়ী লেনদেন ফিল্টার')}>
             <option value="all">{txt('All years','সব করবর্ষ')}</option>
             {availableRecordYears.map(y=><option key={y} value={y}>{y}</option>)}
-          </select></label>
+          </UiSelect></label>
         <label className="taxpayer-transaction-filter"><span>{txt('Beneficiary','উপকারভোগী')}</span>
-          <select value={recordBeneficiary} onChange={e=>setRecordBeneficiary(e.target.value)}
-            aria-label={txt('Filter transactions by beneficiary','উপকারভোগী অনুযায়ী লেনদেন ফিল্টার')}
-            className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
+          <UiSelect value={recordBeneficiary} onChange={e=>setRecordBeneficiary(e.target.value)}
+            aria-label={txt('Filter transactions by beneficiary','উপকারভোগী অনুযায়ী লেনদেন ফিল্টার')}>
             <option value="all">{txt('All beneficiaries','সব উপকারভোগী')}</option>
             {availableRecipients.map(beneficiary=><option key={beneficiary} value={beneficiary}>{allocationDisplayName(beneficiary)}</option>)}
-          </select>
+          </UiSelect>
         </label>
         <label className="taxpayer-transaction-filter"><span>{txt('Beneficiary tag','উপকারভোগীর ট্যাগ')}</span>
-          <select value={recordTag} onChange={event=>setRecordTag(event.target.value as DrilldownTagFilter)}
-            aria-label={txt('Filter transactions by beneficiary tag','উপকারভোগীর ট্যাগ দিয়ে লেনদেন ফিল্টার')}
-            className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
+          <UiSelect value={recordTag} onChange={event=>setRecordTag(event.target.value as DrilldownTagFilter)}
+            aria-label={txt('Filter transactions by beneficiary tag','উপকারভোগীর ট্যাগ দিয়ে লেনদেন ফিল্টার')}>
             <option value="all">{txt('All tags','সব ট্যাগ')}</option>
             <option value="own">{txt('Own tax','নিজের কর')}</option>
             {PAYMENT_TAG_GROUPS.map(group=><option key={group} value={group}>{paymentTagGroupLabels[group][language]}</option>)}
-          </select></label>
+          </UiSelect></label>
       </TaxPayOfficeRegisterFilters>
       <TaxPayActiveFilterChips language={language} clearLabel={txt('Clear filters','ফিল্টার মুছুন')}
         onClear={()=>{setRecordQuery('');setRecordYear('all');setRecordTag('all');setRecordBeneficiary('all');setRecordRecipientTin(null);setRecordService('all');}}
@@ -477,30 +475,30 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
           ...(recordService!=='all'?[{key:'service',label:serviceDrilldownLabel(recordService,language),onRemove:()=>setRecordService('all')}]:[])
         ]}/>
       {fromDashboardDrilldown&&<div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={()=>navigate('taxpayer_home')}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+        <UiButton type="button" variant="outline" onClick={()=>navigate('taxpayer_home')}
+          className="px-3 text-sm">
           {txt('← Back to overview','← সারসংক্ষেপে ফিরুন')}
-        </button>
+        </UiButton>
       </div>}
       {recordService==='travel'&&<div role="status" data-testid="travel-tax-drilldown-notice"
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-taxpay-border bg-taxpay-surface-subtle p-4 text-sm text-taxpay-text">
         <p>{txt('Travel tax payments are listed in the authorized Travel & earlier saved payment records section below rather than the income-tax simulator table.','ভ্রমণ করের পেমেন্ট আয়কর সিমুলেটর সারণির পরিবর্তে নিচের অনুমোদিত ভ্রমণ ও সংরক্ষিত পেমেন্ট রেকর্ড অংশে দেখানো হয়।')}</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={jumpToTravelRecords}
-            className="min-h-11 rounded-lg bg-taxpay-primary px-4 text-sm font-semibold text-white">
+          <UiButton type="button" variant="primary" onClick={jumpToTravelRecords}
+            className="text-sm">
             {txt('View Travel tax records','ভ্রমণ করের রেকর্ড দেখুন')}
-          </button>
-          <button type="button" onClick={()=>setRecordService('all')}
-            className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+          </UiButton>
+          <UiButton type="button" variant="outline" onClick={()=>setRecordService('all')}
+            className="px-3 text-sm">
             {txt('Show income-tax records','আয়কর রেকর্ড দেখুন')}
-          </button>
+          </UiButton>
         </div>
       </div>}
       {loading?<TaxPayTableState>{txt('Loading transactions…','লেনদেন লোড হচ্ছে…')}</TaxPayTableState>:
        loadError?<TaxPayTableState tone="error"
          title={txt('Unable to load transactions.','লেনদেন লোড করা যায়নি।')}
-         action={<button type="button" onClick={()=>setRevision(n=>n+1)} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light">
-           {txt('Retry','আবার চেষ্টা করুন')}</button>}/>:
+         action={<UiButton type="button" variant="outline" onClick={()=>setRevision(n=>n+1)} className="text-sm">
+           {txt('Retry','আবার চেষ্টা করুন')}</UiButton>}/>:
        rows.length===0?<TaxPayTableState>{txt('No transactions yet.','এখনো কোনো লেনদেন নেই।')}</TaxPayTableState>:
        visibleRows.length===0?<TaxPayTableState>{recordService==='travel'
          ?txt('Income-tax simulator records are hidden while Travel tax is selected. Use the Travel tax records section below or clear the service filter.','ভ্রমণ কর নির্বাচিত থাকায় আয়কর সিমুলেটর রেকর্ড লুকানো আছে। নিচের ভ্রমণ করের রেকর্ড অংশ দেখুন অথবা সেবার ফিল্টার মুছুন।')

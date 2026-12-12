@@ -2,6 +2,7 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskDisplayName } from '../../utils/nameMask';
 import React, { useState } from 'react';
 import { Search, Trash2 } from 'lucide-react';
+import { UiButton } from '../ui/Controls';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
 import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
@@ -139,8 +140,8 @@ export function UnifiedTaxpayerWorkspace({
               {!personType&&<p role="status" className="unified-taxpayer-workspace__error">{tx('Taxpayer type unverified. Remove this taxpayer to continue.', 'করদাতার ধরন যাচাই করা যায়নি। এগোতে এই করদাতাকে সরান।')}</p>}
               {confirming && <div className="unified-taxpayer-workspace__confirm" role="alert">
                 <span>{tx('This also removes the taxpayer’s assigned payment heads. Continue?', 'এই করদাতার নির্বাচিত খাতও বাদ যাবে। এগোবেন?')}</span>
-                <button type="button" onClick={()=>{onRemove(person.id);setPendingRemoval(null);}}>{tx('Remove', 'সরান')}</button>
-                <button type="button" onClick={()=>setPendingRemoval(null)}>{tx('Cancel', 'বাতিল')}</button>
+                <UiButton type="button" variant="danger" className="!min-h-9 !px-3 !py-1.5 text-sm" onClick={()=>{onRemove(person.id);setPendingRemoval(null);}}>{tx('Remove', 'সরান')}</UiButton>
+                <UiButton type="button" variant="outline" className="!min-h-9 !px-3 !py-1.5 text-sm" onClick={()=>setPendingRemoval(null)}>{tx('Cancel', 'বাতিল')}</UiButton>
               </div>}
             </> : undefined}
           />;

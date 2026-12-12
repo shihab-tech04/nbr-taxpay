@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
+import { UiButton } from '../ui/Controls';
 import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { SAMPLE_TIN_SUGGESTIONS } from '../../data/sampleTinSuggestions';
@@ -70,7 +71,7 @@ export function OtherTaxTaxpayerList({
   const identityDisclosure = (tin: string) => {
     const match = lookupSampleTaxpayer(tin);
     return <>
-      <p className="mt-2 text-sm text-slate-600" data-testid={match ? 'taxpayer-sample-source' : 'taxpayer-unmatched-source'}>
+      <p className="mt-2 text-sm text-taxpay-muted" data-testid={match ? 'taxpayer-sample-source' : 'taxpayer-unmatched-source'}>
         {match
           ? (bn
             ? 'নমুনা তথ্য — NBR যাচাইকৃত নয়।'
@@ -147,7 +148,7 @@ export function OtherTaxTaxpayerList({
           onTinChange={value => { if (!lockedPrimary && !primaryAssigned) { onConfirmTaxpayer('primary', ''); onPrimaryTin(value); onPrimaryName(''); setSearchedTins(current => ({...current, primary: ''})); onClearError(); } }}
           onClear={() => { if (!lockedPrimary && !primaryAssigned) { onConfirmTaxpayer('primary', ''); onPrimaryTin(''); onPrimaryName(''); setSearchedTins(current => ({...current, primary: ''})); onClearError(); } }}
           onSearch={() => { onPrimarySearch(); const match=lookupSampleTaxpayer(primaryTin); if(!lockedPrimary)onPrimaryName(match?.nameEn ?? ''); setSearchedTins(current=>({...current, primary:primaryTin})); onClearError(); revealAddAction('primary'); }}
-          helper={primaryAssigned && !lockedPrimary ? <p id="other-tax-primary-tin-help" className="text-sm text-slate-600">{lockedTinHelp}</p> : undefined}
+          helper={primaryAssigned && !lockedPrimary ? <p id="other-tax-primary-tin-help" className="text-sm text-taxpay-muted">{lockedTinHelp}</p> : undefined}
           status={Boolean(primaryTin) && searchedTins.primary === primaryTin
             ? lookupSampleTaxpayer(primaryTin)
               ? (simpleSelf ? identityDisclosure(primaryTin) : undefined)
@@ -198,7 +199,7 @@ export function OtherTaxTaxpayerList({
             onTinChange={value => { if (!assigned) { onConfirmTaxpayer(person.id, ''); edit(person.id,{tin:value,name:''}); setSearchedTins(current=>({...current,[person.id]:''})); } }}
             onClear={() => { if (!assigned) { onConfirmTaxpayer(person.id, ''); edit(person.id,{tin:'',name:''}); setSearchedTins(current=>({...current,[person.id]:''})); } }}
             onSearch={() => { const match=lookupSampleTaxpayer(person.tin); edit(person.id,{name:match?.nameEn ?? ''}); setSearchedTins(current=>({...current,[person.id]:person.tin})); revealAddAction(person.id); }}
-            helper={assigned > 0 ? <p id={'other-tax-tin-help-' + person.id} className="text-sm text-slate-600">{lockedTinHelp}</p> : undefined}
+            helper={assigned > 0 ? <p id={'other-tax-tin-help-' + person.id} className="text-sm text-taxpay-muted">{lockedTinHelp}</p> : undefined}
             status={Boolean(person.tin) && searchedTins[person.id] === person.tin && !lookupSampleTaxpayer(person.tin)
               ? <p className="taxpay-taxpayer-row__lookup-status" role="status">{notFoundLabel}</p> : undefined} />
           {requireConfirmation && !personConfirmed && searchedTins[person.id] === person.tin &&
@@ -214,8 +215,8 @@ export function OtherTaxTaxpayerList({
         {confirming && <div className="taxpay-taxpayer-row__confirmation" role="alert">
           <p>{bn ? 'এই করদাতার ' + assigned + 'টি পেমেন্ট খাতও মুছে যাবে। নিশ্চিত করবেন?' :
             'Removing this taxpayer will also remove ' + assigned + ' assigned payment ' + (assigned === 1 ? 'head' : 'heads') + '. Continue?'}</p>
-          <button type="button" onClick={() => remove(person.id)}>{bn ? 'হ্যাঁ, মুছুন' : 'Yes, remove'}</button>
-          <button type="button" onClick={() => setPendingRemoval(null)}>{bn ? 'বাতিল' : 'Cancel'}</button>
+          <UiButton variant="danger" className="!min-h-9 !px-3 !py-1.5 text-sm" onClick={() => remove(person.id)}>{bn ? 'হ্যাঁ, মুছুন' : 'Yes, remove'}</UiButton>
+          <UiButton variant="outline" className="!min-h-9 !px-3 !py-1.5 text-sm" onClick={() => setPendingRemoval(null)}>{bn ? 'বাতিল' : 'Cancel'}</UiButton>
         </div>}
       </article>;
     })}

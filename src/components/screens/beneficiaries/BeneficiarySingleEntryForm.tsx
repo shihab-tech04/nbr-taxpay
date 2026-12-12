@@ -60,7 +60,7 @@ export const BeneficiarySingleEntryForm: React.FC<BeneficiarySingleEntryFormProp
         onSearch={onSearch}
         status={
           searchedBeneficiaryTin === tin && tin.length === 12 && !lookupSampleTaxpayer(tin) ? (
-            <p className="text-sm text-slate-600" role="status">
+            <p className="text-sm text-taxpay-muted" role="status">
               {tr('No sample name found. You may enter a name or leave it empty.', 'নমুনা তথ্য থেকে নাম পাওয়া যায়নি। নাম লিখতে পারেন অথবা ফাঁকা রাখতে পারেন।')}
             </p>
           ) : undefined

@@ -31,6 +31,7 @@ import {loadAuthenticatedRecipientCertificate,loadPreviewRecipientCertificate} f
 import {buildReceivedPaymentSampleCertificate,type ReceivedPaymentSampleCertificate} from '../../services/receivedPaymentSampleCertificate';
 import type {ReceivedPaymentCard} from '../../services/receivedPaymentNotificationCards';
 import type {ChallanReceipt} from '../../types/tax';
+import {UiButton, UiInput, UiSelect} from '../ui/Controls';
 
 function RecipientRegisterCertificate({row,mode,ownerId,local,language,registerActions}:{row:StoredReceivedPaymentNotice;mode:'auth'|'preview';ownerId:string;local:boolean;language:'en'|'bn';registerActions:ReceivedRegisterActionsConfig}){
   const [result,setResult]=useState<ChallanReceipt|ReceivedPaymentSampleCertificate|null>(null);
@@ -50,7 +51,7 @@ function RecipientRegisterCertificate({row,mode,ownerId,local,language,registerA
   },[row.eventId,row.paymentId,row.amountMinor,row.headId,row.assessmentYear,row.paymentStatus,row.receiptReference,mode,ownerId,local,retry]);
   const fallbackFooter=footerTarget?createPortal(<ReceivedRegisterActionRow actions={registerActions} language={language}/>,footerTarget):null;
   if(phase==='loading')return <><p role="status">{bn?'সনদ যাচাই করা হচ্ছে…':'Verifying certificate…'}</p>{fallbackFooter}</>;
-  if(phase==='error')return <><ReceivedPaymentNoticeDetails notice={row} language={language}/><div role="alert"><p>{bn?'সনদ যাচাই করা যায়নি।':'Could not verify the certificate.'}</p><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3" onClick={()=>setRetry(v=>v+1)}>{bn?'আবার চেষ্টা করুন':'Retry'}</button></div>{fallbackFooter}</>;
+  if(phase==='error')return <><ReceivedPaymentNoticeDetails notice={row} language={language}/><div role="alert"><p>{bn?'সনদ যাচাই করা যায়নি।':'Could not verify the certificate.'}</p><UiButton type="button" variant="outline" className="px-3 text-sm" onClick={()=>setRetry(v=>v+1)}>{bn?'আবার চেষ্টা করুন':'Retry'}</UiButton></div>{fallbackFooter}</>;
   if(!result)return <><p role="status">{bn?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'}</p><ReceivedPaymentNoticeDetails notice={row} language={language}/>{fallbackFooter}</>;
   const sample='receipt' in result&&'model' in result;
   return <ReceiptView receipt={sample?result.receipt:result} certificate embedded accountRecordView certificateModelOverride={sample?result.model:undefined} receivedRegisterActions={registerActions}/>;
@@ -254,10 +255,10 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       searchLabel={notifications?tr('Find a received notice','প্রাপ্ত বিজ্ঞপ্তি খুঁজুন'):tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}
       searchPlaceholder={notifications?tr('Reference, payer, tax type or year','রেফারেন্স, পেমেন্টকারী, করের ধরন বা করবর্ষ'):tr('Reference, facilitator, tax type or year','রেফারেন্স, সহায়তাকারী, করের ধরন বা করবর্ষ')}
       filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(value=>!value)} filterLabel={tr('Filter','ফিল্টার')}
-      actions={context==='activity'?<button type="button" data-testid="received-payment-export" disabled={current.status!=='ready'||!filtered.length} onClick={exportHistory}
+      actions={context==='activity'?<UiButton type="button" variant="outline" data-testid="received-payment-export" disabled={current.status!=='ready'||!filtered.length} onClick={exportHistory}
         aria-label={tr('Export filtered received payments as CSV','ফিল্টার করা প্রাপ্ত পেমেন্ট CSV হিসেবে নিন')}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light disabled:cursor-not-allowed disabled:opacity-50">
-        <Download size={16} aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}</button>:undefined}/>
+        className="px-3 text-sm">
+        <Download size={16} aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}</UiButton>:undefined}/>
     {exportError&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{exportError}</p>}
     {projection&&projection.inconsistentAllocationCount>0&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{tr('Some allocation records conflict. Completed totals exclude them.','কিছু বরাদ্দের রেকর্ডে অমিল রয়েছে। সম্পন্ন মোট পরিমাণে সেগুলো বাদ দেওয়া হয়েছে।')}</p>}
     {projection&&current.status==='ready'&&<div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="recipient-completed-summary">
@@ -268,29 +269,29 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       testId="received-payment-filters" ariaLabel={tr('Received payment filters','প্রাপ্ত পেমেন্টের ফিল্টার')}>
       {notifications?<label className="taxpayer-transaction-filter">
         <span>{tr('Read status','পঠিত অবস্থা')}</span>
-        <select value={readFilter} onChange={e=>{setReadFilter(e.target.value as 'all'|'read'|'unread');setPage(1);}}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+        <UiSelect value={readFilter} onChange={e=>{setReadFilter(e.target.value as 'all'|'read'|'unread');setPage(1);}}
+          className="py-2 text-sm">
           <option value="all">{tr('All notices','সব বিজ্ঞপ্তি')}</option>
           <option value="unread">{tr('Unread','অপঠিত')}</option>
           <option value="read">{tr('Read','পঠিত')}</option>
-        </select>
+        </UiSelect>
       </label>: <label className="taxpayer-transaction-filter">
         <span>{tr('Payment status','পেমেন্টের অবস্থা')}</span>
-        <select value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as ReceivedPaymentRegisterStatusFilter);setPage(1);}}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+        <UiSelect value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as ReceivedPaymentRegisterStatusFilter);setPage(1);}}
+          className="py-2 text-sm">
           <option value="all">{tr('All statuses','সব অবস্থা')}</option>
           {paymentStatuses.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
+        </UiSelect>
       </label>}
       <label className="taxpayer-transaction-filter">
         <span>{tr('From date','শুরুর তারিখ')}</span>
-        <input type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPage(1);}}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
+        <UiInput type="date" value={dateFrom} onChange={e=>{setDateFrom(e.target.value);setPage(1);}}
+          className="py-2 text-sm"/>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('To date','শেষ তারিখ')}</span>
-        <input type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
+        <UiInput type="date" value={dateTo} onChange={e=>{setDateTo(e.target.value);setPage(1);}}
+          className="py-2 text-sm"/>
       </label>
     </TaxPayOfficeRegisterFilters>
     <TaxPayActiveFilterChips language={language} filters={activeFilters} onClear={clearFilters} clearLabel={tr('Clear filters','ফিল্টার মুছুন')}/>
@@ -305,8 +306,8 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       :current.status==='error'
         ?<TaxPayTableState tone="error"
           title={notifications?tr('Could not verify received notices.','প্রাপ্ত বিজ্ঞপ্তি যাচাই করা যায়নি।'):tr('Could not verify received payments.','প্রাপ্ত পেমেন্ট যাচাই করা যায়নি।')}
-          action={<button type="button" className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
-            onClick={()=>{setRevision(v=>v+1);window.dispatchEvent(new Event('taxpay:received-notices-changed'));}}>{tr('Retry','আবার চেষ্টা করুন')}</button>}/>
+          action={<UiButton type="button" variant="outline" className="text-sm"
+            onClick={()=>{setRevision(v=>v+1);window.dispatchEvent(new Event('taxpay:received-notices-changed'));}}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton>}/>
         :rows.length===0
           ?<TaxPayTableState>{tr('No received payments recorded.','এখনো প্রাপ্ত পেমেন্ট নেই।')}</TaxPayTableState>
           :filtered.length===0

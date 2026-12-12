@@ -14,6 +14,7 @@ import {escapeLedgerCsvCell,loadExternalLedgerEvents} from '../../services/exter
 import {taxTypeFromRecordedCategory} from '../../services/ledgerRecordedTaxType';
 import {TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
+import {UiButton} from '../ui/Controls';
 
 function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'en'|'bn'):TaxAccountEvent[]{
   return rows.flatMap(tx=>{
@@ -172,11 +173,11 @@ export const TaxLedger:React.FC=()=>{
   };
   return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Track confirmed financial postings and recorded payment activity.','নিশ্চিত আর্থিক পোস্টিং ও নথিভুক্ত পেমেন্টের কার্যক্রম দেখুন।')}
-      actions={<button type="button" onClick={exportLedger}
+      actions={<UiButton type="button" variant="outline" onClick={exportLedger}
         disabled={(state.state!=='ready'&&external.state!=='ready')||!events.length}
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light disabled:opacity-50">
+        className="text-sm text-taxpay-dark">
         {t('Export ledger data','লেজারের তথ্য রপ্তানি')}
-      </button>}/>
+      </UiButton>}/>
     {identityPending||(state.state==='loading'&&external.state!=='ready')?<section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
       <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
       <TaxPayTableState>{t('Loading recorded events…','নথিভুক্ত ঘটনা লোড হচ্ছে…')}</TaxPayTableState>
@@ -186,13 +187,13 @@ export const TaxLedger:React.FC=()=>{
       <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
       <TaxPayTableState tone="error"
         description={t('Unable to verify this account’s event history.','অ্যাকাউন্টের ঘটনার ইতিহাস যাচাই করা যাচ্ছে না।')}
-        action={<button className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</button>}/>
+        action={<UiButton variant="outline" className="text-sm text-taxpay-dark" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</UiButton>}/>
       <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
     </section>:
     <>
       {state.state==='error'&&<section role="alert" className="space-y-3 rounded-xl border border-taxpay-border bg-white p-5">
         <p className="text-sm text-taxpay-muted">{t('Sohojkor event history could not be verified. Available external records remain separate.','সহজকরের ঘটনার ইতিহাস যাচাই করা যায়নি। উপলব্ধ বহিরাগত রেকর্ড আলাদাভাবে দেখানো হচ্ছে।')}</p>
-        <button className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm font-semibold text-taxpay-dark" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</button>
+        <UiButton variant="outline" className="text-sm text-taxpay-dark" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</UiButton>
       </section>}
       {authenticatedUser&&external.state!=='ready'&&<div role={external.state==='error'?'alert':'status'} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-taxpay-border bg-white p-3 text-sm text-taxpay-muted">
         <span>{external.state==='loading'
@@ -200,8 +201,8 @@ export const TaxLedger:React.FC=()=>{
           :external.state==='unavailable'
             ?t('External source records are not connected yet. Sohojkor records are shown separately.','বহিরাগত উৎসের রেকর্ড এখনো সংযুক্ত নয়। সহজকরের রেকর্ড আলাদাভাবে দেখানো হচ্ছে।')
             :t('External records could not be read. Showing available Sohojkor records only.','বহিরাগত রেকর্ড পড়া যায়নি। শুধু সহজকরের উপলব্ধ রেকর্ড দেখানো হচ্ছে।')}</span>
-        {external.state==='error'&&<button type="button" onClick={()=>setRevision(i=>i+1)}
-          className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-dark">{t('Retry','আবার চেষ্টা করুন')}</button>}
+        {external.state==='error'&&<UiButton type="button" variant="outline" onClick={()=>setRevision(i=>i+1)}
+          className="px-3 text-sm text-taxpay-dark">{t('Retry','আবার চেষ্টা করুন')}</UiButton>}
       </div>}
       <EventBasedTaxLedger key={ownerKey} events={events} language={language} onOpenPayment={openPayment} showExternalSources financialPresentation/>
       <p className="text-sm text-taxpay-muted">{t('Sohojkor and imported external records are kept by their original source. An official liability, settlement or tax credit requires independently verified postings.',

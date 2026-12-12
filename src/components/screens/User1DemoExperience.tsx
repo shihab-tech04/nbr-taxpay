@@ -12,6 +12,7 @@ import { tableStatusBadgeClass } from '../../services/tableStatusGroup';
 import { maskTransactionPassport } from '../../services/transactionTableSummary';
 import '../../styles/taxpay-dashboard-bento.css';
 import { Download } from 'lucide-react';
+import { UiButton } from '../ui/Controls';
 import { useTaxState } from '../../services/taxState';
 import { TaxPayModal } from '../ui/TaxPayModal';
 import { type DashboardChartSource, type DashboardChartService } from './dashboardBentoAnalytics';
@@ -418,10 +419,10 @@ export const User1DemoExperience: React.FC<{
       filtersOpen={transactionFiltersExpanded}
       onToggleFilters={() => setTransactionFiltersExpanded((open) => !open)}
       actions={
-        <button type="button" onClick={csv} className={`${STORY_ACTION_CLASS} taxpayer-convay-table-toolbar__export`}>
+        <UiButton type="button" variant="outline" onClick={csv} className="taxpayer-convay-table-toolbar__export text-sm inline-flex items-center gap-1.5">
           <Download size={16} />
           {tr('Export CSV', 'CSV রপ্তানি')}
-        </button>
+        </UiButton>
       }
     />
     <User1TransactionFilterFields
@@ -482,9 +483,9 @@ export const User1DemoExperience: React.FC<{
     )}
     {reviewFilter && (
       <div className="taxpayer-transaction-count">
-        <button type="button" className="min-h-10 rounded-lg px-3 text-sm font-medium text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary" onClick={() => setReviewFilter(null)}>
+        <UiButton type="button" variant="quiet" className="!min-h-10 !px-3 text-sm" onClick={() => setReviewFilter(null)}>
           {tr('Clear review filter', 'পর্যালোচনা ফিল্টার মুছুন')}
-        </button>
+        </UiButton>
       </div>
     )}
     {filtered.length ? (
@@ -521,7 +522,7 @@ export const User1DemoExperience: React.FC<{
           <TaxPayTableState
             tone="error"
             description={tr('Recorded payments could not be verified.', 'সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')}
-            action={<button type="button" className={STORY_ACTION_CLASS} onClick={retryRecordedPayments}>{tr('Retry', 'আবার চেষ্টা করুন')}</button>}
+            action={<UiButton type="button" variant="outline" className="text-sm" onClick={retryRecordedPayments}>{tr('Retry', 'আবার চেষ্টা করুন')}</UiButton>}
           />
         ) : (
           <TaxPayTableState

@@ -10,6 +10,7 @@ import type {Language} from '../../types/tax';
 import {EXTERNAL_LEDGER_SOURCES} from '../../services/externalLedgerRecords';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 import {formatUiDateOnly, formatUiDateTime, formatUiTimeOnly} from '../../utils/timeFormat';
+import {UiButton, UiInput, UiSelect} from '../ui/Controls';
 
 /** Read-only event projection. Monetary effects exist only when the source explicitly
  * supplies a tax-account posting; a payment attempt or receipt is not a credit. */
@@ -154,8 +155,8 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
         <Field title={t('Challan / receipt no.','চালান / রসিদ নম্বর')} value={record.challanNo||unavailable(language)}/>
       </FactGrid>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg bg-slate-50 p-3"><p className="text-sm text-taxpay-muted">{t('Financial receipt status','আর্থিক রসিদের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.financialReceiptStatus)}</p></div>
-        <div className="rounded-lg bg-slate-50 p-3"><p className="text-sm text-taxpay-muted">{t('Tax-credit status','কর ক্রেডিটের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.taxCreditStatus)}</p></div>
+        <div className="rounded-lg bg-taxpay-surface-subtle p-3"><p className="text-sm text-taxpay-muted">{t('Financial receipt status','আর্থিক রসিদের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.financialReceiptStatus)}</p></div>
+        <div className="rounded-lg bg-taxpay-surface-subtle p-3"><p className="text-sm text-taxpay-muted">{t('Tax-credit status','কর ক্রেডিটের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.taxCreditStatus)}</p></div>
       </div>
     </section>
     <section className="rounded-xl border border-taxpay-border bg-white p-4">
@@ -288,45 +289,45 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       onToggleFilters={()=>setLedgerFiltersExpanded(open=>!open)}/>
     <TaxPayTableControls className="taxpay-table-toolbar taxpay-table-filters">
       <nav className="taxpay-table-tabs flex max-w-full gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible" aria-label={t('Event categories','ঘটনার শ্রেণি')}>
-        {availableFilters.map(({key,label})=><button type="button" key={key} aria-pressed={type===key} onClick={()=>setType(key)}
-          className={'min-h-11 shrink-0 rounded-lg border px-3 text-sm font-medium '+(type===key?'border-taxpay-primary bg-taxpay-primary text-white':'border-taxpay-border bg-white text-taxpay-text')}>
+        {availableFilters.map(({key,label})=><UiButton type="button" key={key} variant={type===key?'primary':'outline'} aria-pressed={type===key} onClick={()=>setType(key)}
+          className={'shrink-0 px-3 text-sm font-medium '+(type===key?'border border-taxpay-primary':'text-taxpay-text')}>
           {label}
-        </button>)}
+        </UiButton>)}
       </nav>
     </TaxPayTableControls>
     <TaxPayOfficeRegisterFilters open={ledgerFiltersExpanded}>
       <label className="flex items-center gap-2 text-sm text-taxpay-muted">
         {t('Assessment year','করবর্ষ')}
-        <select aria-label={t('Filter ledger by year','করবর্ষ অনুযায়ী লেজার')}
+        <UiSelect aria-label={t('Filter ledger by year','করবর্ষ অনুযায়ী লেজার')}
           value={currentYear} onChange={e=>onYearChange?onYearChange(e.target.value):setSelectedYear(e.target.value)}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+          className="!w-auto min-w-0 py-2 text-sm">
           <option value="all">{t('All years','সব করবর্ষ')}</option>
           {allYears.map(y=><option key={y} value={y}>{y}</option>)}
-        </select>
+        </UiSelect>
       </label>
       {showExternalSources&&<label className="flex items-center gap-2 text-sm text-taxpay-muted">
         {t('Payment source','পেমেন্টের উৎস')}
-        <select aria-label={t('Filter ledger by payment source','পেমেন্টের উৎস অনুযায়ী লেজার')}
+        <UiSelect aria-label={t('Filter ledger by payment source','পেমেন্টের উৎস অনুযায়ী লেজার')}
           value={sourceFilter} onChange={e=>setSourceFilter(e.target.value)}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+          className="!w-auto min-w-0 py-2 text-sm">
           <option value="all">{t('All sources','সব উৎস')}</option>
           <option value="SOHOJKOR">Sohojkor</option>
           {Object.entries(EXTERNAL_LEDGER_SOURCES).map(([code,label])=><option key={code} value={code}>{label}</option>)}
-        </select>
+        </UiSelect>
       </label>}
       {financialPresentation&&<>
         {[[t('Tax type','করের ধরন'),taxTypeFilter,setTaxTypeFilter,taxTypes],[t('Tax head','কর খাত'),headFilter,setHeadFilter,taxHeads]].map(([label,value,setValue,options])=>{
           const change=setValue as (value:string)=>void;
           return <label key={label as string} className="flex items-center gap-2 text-sm text-taxpay-muted">{label as string}
-            <select aria-label={label as string} value={value as string} onChange={e=>change(e.target.value)} className="min-h-11 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            <UiSelect aria-label={label as string} value={value as string} onChange={e=>change(e.target.value)} className="!w-auto min-w-0 py-2 text-sm">
               <option value="all">{t('All','সব')}</option>
               {(options as string[]).map(option=><option key={option} value={option}>{option}</option>)}
-            </select></label>;
+            </UiSelect></label>;
         })}
         <label className="flex items-center gap-2 text-sm text-taxpay-muted">{t('From date','শুরুর তারিখ')}
-          <input type="date" aria-label={t('From date','শুরুর তারিখ')} value={fromDate} max={toDate||undefined} onChange={e=>setFromDate(e.target.value)} className="min-h-11 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
+          <UiInput type="date" aria-label={t('From date','শুরুর তারিখ')} value={fromDate} max={toDate||undefined} onChange={e=>setFromDate(e.target.value)} className="!w-auto min-w-0 py-2 text-sm"/></label>
         <label className="flex items-center gap-2 text-sm text-taxpay-muted">{t('To date','শেষ তারিখ')}
-          <input type="date" aria-label={t('To date','শেষ তারিখ')} value={toDate} min={fromDate||undefined} onChange={e=>setToDate(e.target.value)} className="min-h-11 min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"/></label>
+          <UiInput type="date" aria-label={t('To date','শেষ তারিখ')} value={toDate} min={fromDate||undefined} onChange={e=>setToDate(e.target.value)} className="!w-auto min-w-0 py-2 text-sm"/></label>
       </>}
     </TaxPayOfficeRegisterFilters>
     <TaxPayActiveFilterChips language={language} clearLabel={t('Clear all','সব ফিল্টার মুছুন')}
@@ -391,9 +392,9 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         {selected.reason&&<p className="whitespace-pre-wrap break-words text-sm text-taxpay-muted">{selected.reason}</p>}
         {selected.linkedReferences?.length?<div className="text-sm"><h3 className="mb-1 font-semibold">{t('Related references','সংযুক্ত রেফারেন্স')}</h3>
           <p className="break-all text-taxpay-muted">{selected.linkedReferences.join(' · ')}</p></div>:null}
-        {onOpenPayment&&selected.paymentId&&<button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-taxpay-primary px-4 text-sm font-semibold text-white"
+        {onOpenPayment&&selected.paymentId&&<UiButton type="button" variant="primary" className="text-sm"
           onClick={()=>{const id=selected.paymentId!;setSelected(null);onOpenPayment(id);}}>
-          <FileText size={16}/>{t('Open payment','পেমেন্ট দেখুন')}<ArrowRight size={15}/></button>}
+          <FileText size={16}/>{t('Open payment','পেমেন্ট দেখুন')}<ArrowRight size={15}/></UiButton>}
       </section>
     </TaxPayModal>}
   </section>;

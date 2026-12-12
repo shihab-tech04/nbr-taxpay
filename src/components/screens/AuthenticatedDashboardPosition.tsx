@@ -3,6 +3,7 @@ import React from 'react';
 import {ArrowRight, CalendarDays, ClipboardList} from 'lucide-react';
 import {getIllustrativeDashboardYear,formatIllustrativeTaka} from '../../data/dashboardIllustrativeExample';
 import {DashboardEmptyState} from './DashboardSharedComposition';
+import {UiButton} from '../ui/Controls';
 
 /**
  * Phase A/B dashboard presentation for verified application users.
@@ -24,7 +25,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
   const bn=language==='bn';
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   const panel='min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5';
-  const action='inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 py-2 text-left text-sm font-medium text-taxpay-primary hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary';
+  const action='px-3 py-2 text-left text-sm font-medium';
   const sample=exampleMode?getIllustrativeDashboardYear(year):null;
   const money=(value:number|undefined)=>value===undefined?'—':formatIllustrativeTaka(value,language);
   const coverage=sample?Math.min(100,Math.round(100*sample.applied/sample.liability)):0;
@@ -68,10 +69,10 @@ export const AuthenticatedDashboardPosition: React.FC<{
           {en:'Requests & drafts',bn:'অনুরোধ ও খসড়া',route:'secure_workspace'},
           {en:'Correction inquiries',bn:'সংশোধনের অনুসন্ধান',route:'corrections'},
           {en:'Payment history',bn:'পেমেন্টের ইতিহাস',route:'history'},
-        ] as const).map(item=><button key={item.route} type="button" className={action+' justify-between'}
+        ] as const).map(item=><UiButton key={item.route} type="button" variant="outline" className={action+' justify-between'}
           onClick={()=>item.route==='corrections'?openCorrections():onNavigate(item.route)}>
           {tr(item.en,item.bn)}<ArrowRight size={15} aria-hidden="true"/>
-        </button>)}
+        </UiButton>)}
       </div>
     </section>
     <section aria-labelledby="account-deadlines-title" className={panel}>
@@ -88,9 +89,9 @@ export const AuthenticatedDashboardPosition: React.FC<{
         {tr('A deadline appears here only when a verified assessment or tax notice is linked to this account.',
           'যাচাইকৃত কর নির্ধারণ বা কর নোটিশ এই অ্যাকাউন্টে যুক্ত থাকলে পরিশোধের শেষ তারিখ এখানে দেখানো হবে।')}
       </p>
-      <button type="button" className={action+' mt-4'} onClick={()=>onNavigate('ledger')}>
+      <UiButton type="button" variant="outline" className={action+' mt-4'} onClick={()=>onNavigate('ledger')}>
         {tr('Check tax ledger','কর লেজার দেখুন')}<ArrowRight size={15} aria-hidden="true"/>
-      </button>
+      </UiButton>
     </section>
     </div>
 
@@ -99,7 +100,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
         <h2 id="account-tax-coverage-title" className="text-base font-semibold text-taxpay-text">{tr('How your tax is covered','আপনার কর কীভাবে সমন্বিত হয়')}</h2>
         {sample ? <div className="flex flex-col items-center gap-4 py-5 sm:flex-row sm:justify-center">
           <div role="img" aria-label={tr('Illustrative liability coverage','উদাহরণভিত্তিক করদায় সমন্বয়')}
-            className="flex h-36 w-36 shrink-0 items-center justify-center rounded-full border-[18px] border-slate-100">
+            className="flex h-36 w-36 shrink-0 items-center justify-center rounded-full border-[18px] border-taxpay-surface-subtle">
             <p className="text-2xl font-semibold text-taxpay-muted">{coverage}%</p>
           </div>
           <dl className="w-full max-w-52 space-y-3 text-sm">
@@ -109,7 +110,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
         </div> : <DashboardEmptyState icon="help" className="mt-4 min-h-36"
           title={tr('Coverage details are not available yet','কর সমন্বয়ের তথ্য এখনও পাওয়া যায়নি')}
           detail={tr('A verified assessment and confirmed posted tax credits are needed to show how much is covered.','কতটুকু কর সমন্বিত হয়েছে তা দেখাতে যাচাইকৃত কর নির্ধারণ ও নিশ্চিতভাবে নথিভুক্ত কর ক্রেডিট প্রয়োজন।')}/>}
-        {sample&&<div className="mb-3 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar"
+        {sample&&<div className="mb-3 h-2 overflow-hidden rounded-full bg-taxpay-surface-subtle" role="progressbar"
           aria-label={tr('Illustrative liability covered','উদাহরণে করদায়ের সমন্বয়')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={coverage}>
           <div className="h-full bg-taxpay-primary" style={{width:coverage+'%'}}/>
         </div>}
@@ -126,9 +127,9 @@ export const AuthenticatedDashboardPosition: React.FC<{
           {tr('Travel tax is recorded as a separate service. It is never included in income-tax credits or the outstanding income-tax balance.',
             'ভ্রমণ কর পৃথক সেবায় নথিভুক্ত হয়। এটি আয়কর ক্রেডিট বা আয়করের অবশিষ্ট দায়ের অন্তর্ভুক্ত নয়।')}
         </p>
-        <button type="button" className={action+' mt-3'} onClick={()=>onNavigate('history')}>
+        <UiButton type="button" variant="outline" className={action+' mt-3'} onClick={()=>onNavigate('history')}>
           {tr('View payment activity','পেমেন্ট কার্যক্রম দেখুন')}<ArrowRight size={15} aria-hidden="true"/>
-        </button>
+        </UiButton>
       </section>
     </div>
 
@@ -147,9 +148,9 @@ export const AuthenticatedDashboardPosition: React.FC<{
               <th key={heading} scope="col" className={index?'text-right':undefined}>{heading}</th>)}
           </tr></thead>
           <tbody>{visibleYears.map(item=><tr key={item}>
-            <td><button type="button" aria-pressed={item===year}
-              className={'min-h-11 rounded-lg px-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary '+(item===year?'bg-taxpay-light text-taxpay-primary':'text-taxpay-text hover:bg-slate-50')}
-              onClick={()=>onSelectYear(item)}>{item}</button></td>
+            <td><UiButton type="button" variant="quiet" aria-pressed={item===year}
+              className={'px-2 text-sm '+(item===year?'bg-taxpay-light text-taxpay-primary':'text-taxpay-text hover:bg-taxpay-surface-subtle')}
+              onClick={()=>onSelectYear(item)}>{item}</UiButton></td>
             {([0,1,2,3] as const).map(index=>{
               const rowSample=exampleMode?getIllustrativeDashboardYear(item):null;
               const value=rowSample?[rowSample.liability,rowSample.tds+rowSample.ait,rowSample.direct,rowSample.remaining][index]:undefined;
@@ -165,11 +166,11 @@ export const AuthenticatedDashboardPosition: React.FC<{
         <h2 id="account-credit-composition-title" className="text-base font-semibold text-taxpay-text">{tr('Already covered','ইতোমধ্যে সমন্বিত কর')}</h2>
         {sample ? <>
           <div role="img" aria-label={tr('Illustrative TDS, AIT and direct-payment composition','উদাহরণের উৎসে কর, অগ্রিম কর ও সরাসরি পরিশোধের বিভাজন')}
-            className="mt-4 flex h-3 overflow-hidden rounded-full bg-slate-100">
+            className="mt-4 flex h-3 overflow-hidden rounded-full bg-taxpay-surface-subtle">
             {sample.applied>0&&<>
               <div className="bg-taxpay-primary" style={{width:(100*sample.tds/sample.applied)+'%'}}/>
               <div className="bg-taxpay-secondary" style={{width:(100*sample.ait/sample.applied)+'%'}}/>
-              <div className="bg-slate-400" style={{width:(100*sample.direct/sample.applied)+'%'}}/>
+              <div className="bg-taxpay-muted" style={{width:(100*sample.direct/sample.applied)+'%'}}/>
             </>}
           </div>
           <TaxPayUnifiedTable className="taxpay-unified-table mt-3 w-full" aria-label={tr('Posted credit components','সমন্বিত ক্রেডিটের অংশ')}>
@@ -192,7 +193,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
             ?[sample.liability,sample.tds+sample.ait,sample.direct,sample.applied,sample.remaining,sample.travel][rows.indexOf(item)]
             :undefined)}</dd>
         </div>)}</dl>
-        <button type="button" className={action+' mt-3'} onClick={()=>onNavigate('ledger')}>{tr('Open tax ledger','কর লেজার দেখুন')}<ArrowRight size={15} aria-hidden="true"/></button>
+        <UiButton type="button" variant="outline" className={action+' mt-3'} onClick={()=>onNavigate('ledger')}>{tr('Open tax ledger','কর লেজার দেখুন')}<ArrowRight size={15} aria-hidden="true"/></UiButton>
       </section>
     </div>
   </div>;

@@ -246,7 +246,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
   const form=<form onSubmit={submit} className="taxpay-correction-form space-y-5">
    <fieldset className="taxpay-correction-group space-y-3">
     <legend className="taxpay-correction-group__legend">{language==='bn'?'পরিশোধের বিবরণ':'Payment details'}</legend>
-    {!embedded&&<label className="block text-sm font-semibold text-slate-800">{labels.caseType}
+    {!embedded&&<label className="block text-sm font-semibold text-taxpay-text">{labels.caseType}
      <UiSelect value={caseKind} onChange={e=>setCaseKind(e.target.value as CorrectionCaseKind)} className="mt-2" data-testid="correction-case-type">
       <option value="CORRECTION_REVIEW">{labels.caseCorrection}</option>
       <option value="UNSOLICITED_PAYMENT_REPORT">{labels.caseUnsolicited}</option>
@@ -361,7 +361,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
            </div>}
            <div className="space-y-2 border-t border-taxpay-border pt-2" data-testid="correction-history-panel">
              <p className="font-semibold">{labels.reviewHistory}</p>
-             {reviewHistoryError?<p role="status" className="text-amber-900">{labels.reviewHistoryUnavailable}</p>:
+             {reviewHistoryError?<p role="status" className="text-taxpay-warning">{labels.reviewHistoryUnavailable}</p>:
                reviewHistory.filter(event=>event.inquiry_id===r.inquiry_id).length===0
                  ?<p className="text-taxpay-muted">{labels.reviewHistoryEmpty}</p>
                  :<ol className="space-y-3" data-testid="correction-history-events">

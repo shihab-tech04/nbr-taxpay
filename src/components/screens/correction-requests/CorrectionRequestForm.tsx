@@ -148,13 +148,13 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
       )}
       {submittedTicket && (
         <div role="status" className="mb-4 p-3 rounded-lg border border-taxpay-border bg-taxpay-light space-y-1">
-          <div className="flex items-center gap-2 font-bold text-sm text-emerald-800">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+          <div className="flex items-center gap-2 font-bold text-sm text-taxpay-success">
+            <CheckCircle2 className="w-5 h-5 text-taxpay-success" />
             <span className="break-all">
               {serverMode ? tr('Request recorded:', 'আবেদন নথিভুক্ত:') : tr('Request saved locally:', 'স্থানীয় খসড়া সংরক্ষিত:')} {submittedTicket}
             </span>
           </div>
-          <p className="text-sm text-emerald-700">
+          <p className="text-sm text-taxpay-success">
             {serverMode
               ? tr('Request recorded. Check the register for Office delivery and review status. No payment amount or ledger changed.', 'আবেদন নথিভুক্ত। অফিসে প্রেরণ ও পর্যালোচনার অবস্থা তালিকায় দেখুন। পরিশোধের পরিমাণ বা লেজার পরিবর্তিত হয়নি।')
               : tr('Not submitted to NBR or an official review queue.', 'এনবিআর বা অফিসের পর্যালোচনায় জমা হয়নি।')}
@@ -168,13 +168,13 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
       )}
 
       {error && (
-        <div id="correction-form-error" role="alert" className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+        <div id="correction-form-error" role="alert" className="mb-4 p-3 rounded-lg bg-taxpay-error/10 border border-taxpay-error/30 text-taxpay-error text-sm">
           {error}
         </div>
       )}
 
       {localCorrectionRequested && localCorrectionUnavailable ? (
-        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <p role="alert" className="rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 p-4 text-sm text-taxpay-error">
           {tr('The selected received payment is no longer available in this demo account. Return to Received payments and reopen it.', 'এই ডেমো অ্যাকাউন্টে নির্বাচিত প্রাপ্ত পেমেন্টটি আর পাওয়া যাচ্ছে না। প্রাপ্ত পেমেন্টে ফিরে গিয়ে আবার খুলুন।')}
         </p>
       ) : serverMode && receiptPhase === 'loading' && !selectedHistorical ? (
@@ -187,12 +187,12 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
           </UiButton>
         </div>
       ) : missingRouteReference ? (
-        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 space-y-2">
+        <div role="alert" className="rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 p-4 text-sm text-taxpay-error space-y-2">
           <p>{tr('The selected payment reference is unavailable for correction in this account.', 'নির্বাচিত পরিশোধের রেফারেন্সটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।')}</p>
           {onCancel && <UiButton type="button" variant="outline" onClick={onCancel}>{tr('Close', 'বন্ধ করুন')}</UiButton>}
         </div>
       ) : invalidContextualAllocation ? (
-        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 space-y-2">
+        <div role="alert" className="rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 p-4 text-sm text-taxpay-error space-y-2">
           <p>{tr('The selected payment allocation is unavailable for correction in this account.', 'নির্বাচিত পরিশোধের অংশটি এই অ্যাকাউন্টে সংশোধনের জন্য পাওয়া যায়নি।')}</p>
           {onCancel && <UiButton type="button" variant="outline" onClick={onCancel}>{tr('Close', 'বন্ধ করুন')}</UiButton>}
         </div>
@@ -238,7 +238,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
                     </option>
                   ))}
                 </UiSelect>
-                {fieldErrors.challan && <p id="correction-challan-error" className="mt-1 text-sm font-medium text-rose-700">{fieldErrors.challan}</p>}
+                {fieldErrors.challan && <p id="correction-challan-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.challan}</p>}
               </div>
 
               <div className="min-w-0">
@@ -277,7 +277,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
                         </option>
                       ))}
                     </UiSelect>
-                    {fieldErrors.allocation && <p id="correction-allocation-error" className="mt-1 text-sm font-medium text-rose-700">{fieldErrors.allocation}</p>}
+                    {fieldErrors.allocation && <p id="correction-allocation-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.allocation}</p>}
                   </>
                 ) : allocations.length === 1 ? (
                   <>
@@ -424,7 +424,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
                 )}
               </div>
             </div>
-            {fieldErrors.proposals && <p id="correction-proposals-error" className="mt-2 text-sm font-medium text-rose-700">{fieldErrors.proposals}</p>}
+            {fieldErrors.proposals && <p id="correction-proposals-error" className="mt-2 text-sm font-medium text-taxpay-error">{fieldErrors.proposals}</p>}
           </fieldset>
 
           <fieldset className="taxpay-correction-group">
@@ -459,7 +459,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
               <p id="correction-reason-hint" className="mt-1 text-sm text-taxpay-muted">
                 {serverMode ? tr('10–1,000 characters.', '১০–১,০০০ অক্ষর।') : tr('10–450 characters in local mode.', 'স্থানীয় মোডে ১০–৪৫০ অক্ষর।')}
               </p>
-              {fieldErrors.reason && <p id="correction-reason-error" className="mt-1 text-sm font-medium text-rose-700">{fieldErrors.reason}</p>}
+              {fieldErrors.reason && <p id="correction-reason-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.reason}</p>}
             </div>
           </fieldset>
 
@@ -476,7 +476,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
           {!embedded && <div className="flex justify-end">{saveAction}</div>}
         </form>
       ) : (
-        <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+        <p role="status" className="rounded-lg border border-taxpay-border bg-taxpay-surface-subtle p-4 text-sm text-taxpay-muted">
           {tr('No payment records are available for correction.', 'সংশোধনের জন্য কোনো পেমেন্ট রেকর্ড নেই।')}
         </p>
       )}

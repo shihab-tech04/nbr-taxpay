@@ -2,6 +2,7 @@ import {readDisconnectedRecipientNotices,listDisconnectedRecipientCases,submitDi
 import {useEffect,useState,useRef} from 'react';
 import {X} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {UiSelect,UiTextarea} from '../ui/Controls';
 import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
 import {listReceivedPaymentNotices,type StoredReceivedPaymentNotice} from '../../services/demoReceivedPaymentNotices';
 import {clearReceivedPaymentCaseIntent,type ReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
@@ -62,15 +63,15 @@ export function PreviewReceivedPaymentReport({profileId,intent,language,onExit}:
  {phase==='error'&&<div role="alert" className="space-y-3 text-sm"><p>{tr('Payment details unavailable.','পেমেন্টের তথ্য পাওয়া যায়নি।')}</p><button type="button" className="receipt-view__action receipt-view__action--secondary min-h-11 rounded-lg border border-taxpay-border bg-white px-3 py-1.5 text-sm font-semibold text-taxpay-primary" onClick={()=>setAttempt(a=>a+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>}
  {phase==='ready'&&notice&&<div className="space-y-4"><p className="text-sm">{tr('Please provide the details below to report this payment.','এই পেমেন্টটি রিপোর্ট করতে নিচের তথ্য দিন।')}</p>
  <ReceivedPaymentNoticeDetails notice={notice} language={language} variant="report"/>
- {record?<label className="block text-sm font-medium">{tr('Submitted reason and details','জমা দেওয়া কারণ ও বিবরণ')}<textarea className="mt-2 w-full rounded-lg border border-taxpay-border p-3" rows={4} value={record.reason} disabled readOnly/></label>:<>
+ {record?<label className="block text-sm font-medium">{tr('Submitted reason and details','জমা দেওয়া কারণ ও বিবরণ')}<UiTextarea className="mt-2" rows={4} value={record.reason} disabled readOnly/></label>:<>
  <label className="block text-sm font-medium">{tr('Reason for reporting','রিপোর্টের কারণ')} <span aria-hidden="true">*</span>
- <select required className="mt-2 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3" value={selection} disabled={busy||attemptedReason!==null} onChange={e=>setSelection(e.target.value)}>
+ <UiSelect required className="mt-2" value={selection} disabled={busy||attemptedReason!==null} onChange={e=>setSelection(e.target.value)}>
  <option value="">{tr('Select a reason','একটি কারণ নির্বাচন করুন')}</option>
  {REPORT_REASONS.map(option=><option key={option.value} value={option.value}>{bn?option.bn:option.value}</option>)}
- </select></label>
+ </UiSelect></label>
  <label className="block text-sm font-medium">{tr('Additional details (optional)','অতিরিক্ত বিবরণ (ঐচ্ছিক)')}
- <textarea className="mt-2 w-full rounded-lg border border-taxpay-border p-3" rows={4} maxLength={detailsMax} placeholder={tr('Provide any relevant information','প্রাসঙ্গিক তথ্য দিন')} value={additionalDetails} disabled={busy||attemptedReason!==null} onChange={e=>setAdditionalDetails(e.target.value)}/>
- <span className="block text-right text-sm text-slate-600">{additionalDetails.length}/{detailsMax}</span></label>
+ <UiTextarea className="mt-2" rows={4} maxLength={detailsMax} placeholder={tr('Provide any relevant information','প্রাসঙ্গিক তথ্য দিন')} value={additionalDetails} disabled={busy||attemptedReason!==null} onChange={e=>setAdditionalDetails(e.target.value)}/>
+ <span className="block text-right text-sm text-taxpay-muted">{additionalDetails.length}/{detailsMax}</span></label>
  </>}{record&&<div role="status"><p>{local?tr('Saved report reference','সংরক্ষিত রিপোর্ট রেফারেন্স'):record.officeSyncState==='ACKNOWLEDGED'?tr('Report reference','রিপোর্ট রেফারেন্স'):tr('Saved report reference — Office acknowledgement pending','সংরক্ষিত রিপোর্ট রেফারেন্স — অফিসের স্বীকৃতি বাকি')}: {record.id}</p><p>{local?tr('Submitted locally','স্থানীয়ভাবে জমা হয়েছে'):previewCorrectionStatus(record,language)}</p></div>}{record&&statusStale&&<p role="status" className="text-sm">{tr('Unable to refresh status. Showing last confirmed details; retrying automatically.','অবস্থা হালনাগাদ করা যায়নি। সর্বশেষ নিশ্চিত তথ্য দেখানো হচ্ছে; স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে।')}</p>}{error&&<p role="alert">{tr('Report could not be confirmed. Retry without creating another report.','রিপোর্ট নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।')}</p>}</div>}
  </TaxPayModal>;
 }

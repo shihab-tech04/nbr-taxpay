@@ -2,6 +2,7 @@ import React from 'react';
 import { demoIncomeTaxTypeForTin, taxpayerCardClassificationLabel } from '../../../services/demoIncomeTaxType';
 import { lookupSampleTaxpayer } from '../../../services/sampleTaxpayerLookup';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../../ui/TaxpayerTinLookup';
+import { UiButton } from '../../ui/Controls';
 import type { OtherTaxTaxpayer } from '../OtherTaxBatchComposer';
 
 interface GuestPaymentOneTimeTaxpayerProps {
@@ -47,7 +48,7 @@ export const GuestPaymentOneTimeTaxpayer: React.FC<GuestPaymentOneTimeTaxpayerPr
         <h3 className="text-sm font-semibold text-taxpay-dark">
           {language === 'bn' ? 'এই পেমেন্টের জন্য নতুন করদাতা যোগ করুন' : 'Add a one-time taxpayer for this payment'}
         </h3>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-taxpay-muted">
           {language === 'bn'
             ? 'এই করদাতা শুধু এই পেমেন্টে ব্যবহার হবে এবং সংরক্ষিত উপকারভোগীর তালিকায় যোগ হবে না।'
             : 'This taxpayer is used only for this payment and is not added to your saved beneficiary lists.'}
@@ -62,13 +63,13 @@ export const GuestPaymentOneTimeTaxpayer: React.FC<GuestPaymentOneTimeTaxpayerPr
             name={oneTimeTaxpayer.name}
             classification={taxpayerCardClassificationLabel(demoIncomeTaxTypeForTin(oneTimeTaxpayer.tin), language)}
           />
-          <button
-            type="button"
-            className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-dark"
+          <UiButton
+            variant="outline"
+            className="!min-h-10 !px-3 text-sm text-taxpay-dark"
             onClick={() => onRemoveOneTimeTaxpayer(oneTimeTaxpayer.id)}
           >
             {language === 'bn' ? 'পেমেন্ট থেকে সরান' : 'Remove from this payment'}
-          </button>
+          </UiButton>
         </div>
       ) : (
         <>
@@ -89,7 +90,7 @@ export const GuestPaymentOneTimeTaxpayer: React.FC<GuestPaymentOneTimeTaxpayerPr
             hideNameField
             className="w-full"
           />
-          {oneTimeLookupError && <p role="alert" className="text-sm text-red-700">{oneTimeLookupError}</p>}
+          {oneTimeLookupError && <p role="alert" className="text-sm text-taxpay-error">{oneTimeLookupError}</p>}
           {oneTimeSearchMatch && (
             <TaxpayerTinSearchResultCard
               key={oneTimeTinDraft}

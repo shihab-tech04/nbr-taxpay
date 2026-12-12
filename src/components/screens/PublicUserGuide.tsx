@@ -89,7 +89,7 @@ export const PublicUserGuide:React.FC=()=>{
     title={bn?'সহজকর ব্যবহার নির্দেশিকা':'Sohojkor user guide'}
     description={bn?'পেমেন্টের ধাপ, রসিদ ও সাধারণ প্রশ্ন।':'Clear steps, payment references and common questions.'}
     meta={
-      <p className="public-guide-last-updated pt-1 text-sm text-[#5d697e]" data-testid="public-guide-last-updated">
+      <p className="public-guide-last-updated pt-1 text-sm text-taxpay-muted" data-testid="public-guide-last-updated">
         {bn?'নির্দেশিকা সর্বশেষ হালনাগাদ':'Guide last updated'}: <time dateTime={GUIDE_CONTENT_LAST_UPDATED}>{guideUpdatedLabel}</time>
       </p>
     }

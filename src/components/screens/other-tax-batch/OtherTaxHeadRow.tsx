@@ -5,6 +5,7 @@ import { paymentAmountSuggestionFor } from '../../../services/paymentAmountSugge
 import { RETURN_HEAD_ID } from '../../../services/taxWithReturnContract';
 import type { Language } from '../../../types/tax';
 import { PaymentHeadLawInfo } from '../../ui/PaymentHeadLawInfo';
+import { UiInput, UiSelect } from '../../ui/Controls';
 import { SuggestedAmountInfo } from '../../ui/SuggestedAmountInfo';
 import {
   OTHER_TAX_YEARS,
@@ -65,7 +66,7 @@ export function OtherTaxHeadRow({
       <label className={`flex gap-3 items-start px-3 py-3 pr-12 ${blocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[#2c5ead]"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-taxpay-primary"
           checked={headLines.length > 0}
           disabled={blocked}
           data-testid={head.id === RETURN_HEAD_ID && allowMixedReturn ? 'unified-v5-return-checkbox' : undefined}
@@ -78,12 +79,12 @@ export function OtherTaxHeadRow({
             {bn ? head.bn || head.en : head.en}
           </span>
           {head.bn && (
-            <span lang={bn ? 'en' : 'bn'} className="block text-xs text-slate-600 mt-1">
+            <span lang={bn ? 'en' : 'bn'} className="block text-sm text-taxpay-muted mt-1">
               {bn ? head.en : head.bn}
             </span>
           )}
           {blocked && (
-            <span className="block text-base text-rose-700 mt-1">
+            <span className="block text-base text-taxpay-error mt-1">
               {head.id === 5
                 ? tx(
                     'Historical section 19AAAAA was omitted in 2022; not available for new payments.',
@@ -117,15 +118,15 @@ export function OtherTaxHeadRow({
           >
             <div className="other-tax-year-allocation__fields">
               <div>
-                <label className="block text-xs font-semibold mb-1" htmlFor={`other-tax-year-${line.id}`}>
+                <label className="block text-sm font-semibold mb-1" htmlFor={`other-tax-year-${line.id}`}>
                   {tx('Assessment year', 'করবর্ষ')} *
                 </label>
-                <select
+                <UiSelect
                   id={`other-tax-year-${line.id}`}
                   value={line.assessmentYear}
                   onFocus={() => onFocusLine?.(line.id)}
                   onChange={event => onEditLine(line.id, { assessmentYear: event.target.value })}
-                  className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm"
+                  className="!px-2 text-sm"
                 >
                   <option value="" disabled>
                     {tx('Select assessment year', 'করবর্ষ নির্বাচন করুন')}
@@ -139,18 +140,18 @@ export function OtherTaxHeadRow({
                       {year}
                     </option>
                   ))}
-                </select>
+                </UiSelect>
               </div>
               <div>
                 <div className="mb-1 flex items-center gap-1">
-                  <label className="text-xs font-semibold" htmlFor={amountId}>
+                  <label className="text-sm font-semibold" htmlFor={amountId}>
                     {tx('Payment amount (৳)', 'পরিশোধের পরিমাণ (৳)')} *
                   </label>
                   {suggestedAmount && line.amount === suggestedAmount.amount && (
                     <SuggestedAmountInfo suggestion={suggestedAmount} language={language} controlId={amountId} />
                   )}
                 </div>
-                <input
+                <UiInput
                   id={amountId}
                   type="text"
                   inputMode="decimal"
@@ -169,8 +170,8 @@ export function OtherTaxHeadRow({
                   maxLength={17}
                   className={
                     lineInvalid
-                      ? 'min-h-11 w-full rounded-lg border border-rose-600 bg-white px-3 font-mono-plex text-sm'
-                      : 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono-plex text-sm'
+                      ? '!border-taxpay-error font-mono-plex text-sm'
+                      : 'font-mono-plex text-sm'
                   }
                 />
                 {lineInvalid && (

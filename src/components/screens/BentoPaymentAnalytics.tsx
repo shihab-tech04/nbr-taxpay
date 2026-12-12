@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import '../../styles/taxpay-dashboard-interactive.css';
 import {ArrowRight,RefreshCcw} from 'lucide-react';
+import {UiSelect} from '../ui/Controls';
 import {
   DASHBOARD_TAG_KEYS,
   projectDashboardChartRecords,chooseDashboardChartSource,formatDashboardChartMoney,dashboardChartPercentage,
@@ -270,11 +271,12 @@ export const BentoPaymentAnalytics:React.FC<{
         </button>}
         {hasFilteredData&&beneficiaryView==='top'&&<label className="taxpay-bento-analytics__relation-filter">
           <span>{tr('Relationship','সম্পর্ক')}</span>
-          <select aria-label={tr('Filter top beneficiaries by relationship','সম্পর্ক অনুযায়ী শীর্ষ উপকারভোগী ফিল্টার')}
+          <UiSelect aria-label={tr('Filter top beneficiaries by relationship','সম্পর্ক অনুযায়ী শীর্ষ উপকারভোগী ফিল্টার')}
+            className="!w-auto text-sm"
             value={tag??'all'} onChange={event=>setTag(event.target.value==='all'?null:event.target.value as DashboardChartTag)}>
             <option value="all">{tr('All relationships','সব সম্পর্ক')}</option>
             {DASHBOARD_TAG_KEYS.map(key=><option key={key} value={key}>{TAG_LABELS[key][language]}</option>)}
-          </select>
+          </UiSelect>
         </label>}
         {hasFilteredData&&beneficiaryView==='relationships'?<>
           {onlyUnclassified&&<p className="taxpay-bento-analytics__unclassified-intro" role="status">

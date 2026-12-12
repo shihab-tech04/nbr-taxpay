@@ -21,6 +21,7 @@ import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell} from '../l
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {UiButton, UiSelect} from '../ui/Controls';
 
 export function LegacyPaymentRecovery({language}:{language:Language}) {
   const [busy,setBusy]=useState(false);
@@ -36,15 +37,15 @@ export function LegacyPaymentRecovery({language}:{language:Language}) {
         {bn?'এই ব্রাউজারের আগের সংরক্ষিত পেমেন্টগুলো আপনার বর্তমান প্রোফাইলে যোগ করতে পারবেন।':
           'Earlier saved payments in this browser can be added to your current profile. Existing records will be preserved.'}
       </p>
-      <button type="button" disabled={busy}
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-medium text-taxpay-primary disabled:opacity-60"
+      <UiButton type="button" variant="outline" disabled={busy}
+        className="text-sm font-medium"
         onClick={()=>{setBusy(true);setError('');
           void recoverLegacyStoryPayments().then(n=>{setRestored(n);window.dispatchEvent(new Event('taxpay:story-payments-recovered'));})
             .catch(e=>setError(e instanceof Error?e.message:'Recovery was not confirmed.'))
             .finally(()=>setBusy(false));
         }}>
         {busy?(bn?'ফিরিয়ে আনা হচ্ছে…':'Restoring…'):(bn?'আগের পেমেন্ট ফিরিয়ে আনুন':'Restore earlier payments')}
-      </button>
+      </UiButton>
     </div>
     {error&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{error}</p>}
   </section>;
@@ -149,29 +150,29 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
           searchPlaceholder={label('Reference or payer','রেফারেন্স বা পরিশোধকারী')}
           filterLabel={label('Filter','ফিল্টার')} filtersOpen={tableFiltersExpanded}
           onToggleFilters={()=>setTableFiltersExpanded(open=>!open)}
-          actions={<button type="button" onClick={exportDemo} disabled={!filtered.length}
-            className="inline-flex items-center gap-2 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light disabled:opacity-50">
+          actions={<UiButton type="button" variant="outline" onClick={exportDemo} disabled={!filtered.length}
+            className="px-3 text-sm text-taxpay-dark">
             <Download aria-hidden="true" size={16}/>{label('Export records','রেকর্ড নিন')}
-          </button>}/>
+          </UiButton>}/>
         <TaxPayOfficeRegisterFilters open={tableFiltersExpanded} ariaLabel={label('Search and filters','খোঁজ ও ফিল্টার')}>
           {/* Keep previous accessibility contract for the expanded panel without a second visible count. */}
           <p className="sr-only" aria-live="polite">{label('Records','রেকর্ড')}: {filtered.length}</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <label htmlFor="activity-year" className="mb-1 block text-sm font-semibold text-taxpay-text">{label('Assessment year','করবর্ষ')}</label>
-            <select id="activity-year" value={year} onChange={e=>setYear(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            <UiSelect id="activity-year" value={year} onChange={e=>setYear(e.target.value)}
+              className="py-2 text-sm">
               <option value="ALL">{label('All years','সব করবর্ষ')}</option>
               {ASSESSMENT_YEARS.map(y=><option key={y} value={y}>{y}</option>)}
-            </select>
+            </UiSelect>
           </div>
           <div>
             <label htmlFor="activity-category" className="mb-1 block text-sm font-semibold text-taxpay-text">{label('Payment type','পেমেন্টের ধরন')}</label>
-            <select id="activity-category" value={category} onChange={e=>setCategory(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            <UiSelect id="activity-category" value={category} onChange={e=>setCategory(e.target.value)}
+              className="py-2 text-sm">
               <option value="ALL">{label('All types','সব ধরন')}</option>
               {Object.entries(CATEGORY_LABELS).map(([key,value])=><option key={key} value={key}>{bn?value.bn:value.en}</option>)}
-            </select>
+            </UiSelect>
           </div>
         </div>
         </TaxPayOfficeRegisterFilters>
@@ -209,7 +210,7 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
       {lifecycleReceipt&&<TaxPayModal title={label('Payment details','পেমেন্টের বিবরণ')}
         onClose={()=>setLifecycleReceipt(null)} hideFooter className="taxpayer-transaction-detail">
         <PaymentLifecycleDetails language={language} record={historyLifecycleRecord(lifecycleReceipt,language)}/>
-        <div className="mt-4 flex justify-end"><button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary" onClick={()=>{const id=lifecycleReceipt.id;setLifecycleReceipt(null);selectReceipt(id);}}>{label('View payment details','পেমেন্টের বিবরণ দেখুন')}</button></div>
+        <div className="mt-4 flex justify-end"><UiButton type="button" variant="outline" onClick={()=>{const id=lifecycleReceipt.id;setLifecycleReceipt(null);selectReceipt(id);}}>{label('View payment details','পেমেন্টের বিবরণ দেখুন')}</UiButton></div>
       </TaxPayModal>}
     </TaxpayerPageShell>
   );

@@ -3,19 +3,19 @@ import React from 'react';
 /** Shared TaxPay controls. Mobile-first, accessible, semantic palette; no hardcoded CSS colors. */
 const controlClass =
   'min-h-11 w-full rounded-lg border border-taxpay-border bg-taxpay-surface px-3 py-2.5 text-base text-taxpay-text ' +
-  'placeholder:text-taxpay-muted transition-colors hover:border-[#b7c4d6] ' +
+  'placeholder:text-taxpay-muted transition-colors hover:border-taxpay-primary/50 ' +
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' +
-  'read-only:bg-[#f7f9fc] read-only:text-taxpay-muted read-only:cursor-default ' +
-  'aria-[invalid=true]:border-[#b91c1c] aria-[invalid=true]:focus-visible:outline-[#b91c1c] ' +
+  'read-only:bg-taxpay-surface-subtle read-only:text-taxpay-muted read-only:cursor-default ' +
+  'aria-[invalid=true]:border-taxpay-error aria-[invalid=true]:focus-visible:outline-taxpay-error ' +
   'disabled:cursor-not-allowed disabled:opacity-50';
 
 export type ButtonVariant = 'primary' | 'outline' | 'quiet' | 'danger';
 type UiButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant };
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-taxpay-primary text-white hover:bg-taxpay-dark active:bg-[#17366b]',
-  outline: 'border border-taxpay-border bg-taxpay-surface text-taxpay-primary hover:bg-taxpay-light active:bg-[#dce8fb]',
-  quiet: 'bg-transparent text-taxpay-primary hover:bg-taxpay-light active:bg-[#dce8fb]',
-  danger: 'bg-[#b91c1c] text-white hover:bg-[#991b1b] active:bg-[#7f1d1d]'
+  primary: 'bg-taxpay-primary text-white hover:bg-taxpay-dark active:bg-taxpay-primary-active',
+  outline: 'border border-taxpay-border bg-taxpay-surface text-taxpay-primary hover:bg-taxpay-light active:bg-taxpay-light',
+  quiet: 'bg-transparent text-taxpay-primary hover:bg-taxpay-light active:bg-taxpay-light',
+  danger: 'bg-taxpay-error text-white hover:bg-taxpay-error/90 active:bg-taxpay-error/80'
 };
 export const UiButton = React.forwardRef<HTMLButtonElement, UiButtonProps>(
   ({ variant = 'primary', type = 'button', className = '', ...props }, ref) =>

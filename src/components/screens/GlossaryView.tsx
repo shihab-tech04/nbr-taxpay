@@ -3,6 +3,7 @@ import { ArrowLeft, Search, X } from 'lucide-react';
 import { GLOSSARY_TERMS } from '../../data/glossaryData';
 import { useTaxState } from '../../services/taxState';
 import { PublicPageHeader, PublicPageShell } from '../layout/PublicShellShared';
+import { UiButton, UiSelect } from '../ui/Controls';
 import { TaxPayActiveFilterChips } from '../ui/TaxPayDataTable';
 import '../../styles/public-guide-p3.css';
 
@@ -85,21 +86,21 @@ export const GlossaryView: React.FC = () => {
         title={copy.title}
         description={copy.description}
         actions={
-          <button
-            type="button"
+          <UiButton
+            variant="outline"
             onClick={() => navigate('user_guide')}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3.5 text-[14px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]"
+            className="px-3.5 !text-sm !text-taxpay-dark"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {copy.back}
-          </button>
+          </UiButton>
         }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_14rem]">
           <div className="space-y-1.5">
-            <label htmlFor="public-glossary-search" className="block text-[14px] font-semibold text-[#0f1d34]">{copy.search}</label>
-            <div className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-3.5 ring-1 ring-[#dfe5ee] transition focus-within:ring-2 focus-within:ring-[#2c5ead]">
-              <Search className="size-[18px] shrink-0 text-[#5d697e]" aria-hidden="true" />
+            <label htmlFor="public-glossary-search" className="block text-sm font-semibold text-taxpay-text">{copy.search}</label>
+            <div className="flex min-h-11 items-center gap-2 rounded-xl border border-taxpay-border bg-white px-3.5 transition focus-within:ring-2 focus-within:ring-taxpay-primary">
+              <Search className="size-[18px] shrink-0 text-taxpay-muted" aria-hidden="true" />
               <input
                 ref={searchRef}
                 id="public-glossary-search"
@@ -108,38 +109,38 @@ export const GlossaryView: React.FC = () => {
                 onChange={event => setSearch(event.target.value)}
                 placeholder={copy.searchPlaceholder}
                 autoComplete="off"
-                className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0f1d34] outline-none placeholder:text-[#7c879c]"
+                className="min-w-0 flex-1 bg-transparent text-base text-taxpay-text outline-none placeholder:text-taxpay-muted"
               />
               {search && (
-                <button
-                  type="button"
+                <UiButton
+                  variant="quiet"
                   aria-label={bn ? 'অনুসন্ধান মুছুন' : 'Clear search'}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-[#4d5b72] hover:bg-[#f4f6fa]"
+                  className="!min-h-8 !size-8 shrink-0 !p-0 !text-taxpay-muted"
                   onClick={() => { setSearch(''); searchRef.current?.focus(); }}
                 >
                   <X className="size-4" aria-hidden="true" />
-                </button>
+                </UiButton>
               )}
             </div>
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="public-glossary-topic" className="block text-[14px] font-semibold text-[#0f1d34]">{copy.category}</label>
-            <select
+            <label htmlFor="public-glossary-topic" className="block text-sm font-semibold text-taxpay-text">{copy.category}</label>
+            <UiSelect
               id="public-glossary-topic"
               value={catFilter}
               onChange={event => setCatFilter(event.target.value as 'ALL' | Category)}
-              className="min-h-11 w-full rounded-xl bg-white px-3.5 text-[14px] text-[#0f1d34] ring-1 ring-[#dfe5ee] transition focus:ring-2 focus:ring-[#2c5ead] focus:outline-none"
+              className="rounded-xl !text-sm"
             >
               <option value="ALL">{copy.all}</option>
               {CATEGORIES.map(category => <option key={category} value={category}>{copy.categories[category]}</option>)}
-            </select>
+            </UiSelect>
           </div>
         </div>
       </PublicPageHeader>
 
-      <section className="rounded-[20px] bg-white p-5 ring-1 ring-[#dfe5ee] sm:p-6">
+      <section className="rounded-[20px] border border-taxpay-border bg-white p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p role="status" className="text-[14px] font-semibold text-[#4d5b72] tabular-nums">
+          <p role="status" className="text-sm font-semibold text-taxpay-muted tabular-nums">
             {bn
               ? `${new Intl.NumberFormat('bn-BD').format(filtered.length)}টি শব্দ`
               : `${filtered.length} ${filtered.length === 1 ? 'term' : 'terms'}`}
@@ -158,9 +159,9 @@ export const GlossaryView: React.FC = () => {
                 <div className="public-glossary-term-head">
                   <div className="public-glossary-term-name">
                     <h2>{term.termEn}</h2>
-                    {term.acronym && <span className="rounded-md bg-[#eaf2ff] px-2 py-0.5 text-sm font-semibold text-[#1c3d70]">{term.acronym}</span>}
+                    {term.acronym && <span className="rounded-md bg-taxpay-light px-2 py-0.5 text-sm font-semibold text-taxpay-dark">{term.acronym}</span>}
                   </div>
-                  <span className="rounded-md bg-[#f4f6fa] px-2.5 py-1 text-sm font-semibold text-[#3e4b62]">{copy.categories[term.category]}</span>
+                  <span className="rounded-md bg-taxpay-surface-subtle px-2.5 py-1 text-sm font-semibold text-taxpay-text">{copy.categories[term.category]}</span>
                 </div>
                 <p className="public-glossary-term-bn">{term.termBn}</p>
                 <p className="public-glossary-definition">{bn ? term.definitionBn : term.definitionEn}</p>
@@ -170,13 +171,13 @@ export const GlossaryView: React.FC = () => {
         ) : (
           <div className="public-glossary-empty">
             <p role="status">{copy.noResults}</p>
-            <button
-              type="button"
+            <UiButton
+              variant="outline"
               onClick={resetFilters}
-              className="mt-3 min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
+              className="mt-3 !text-sm"
             >
               {copy.clearAll}
-            </button>
+            </UiButton>
           </div>
         )}
       </section>

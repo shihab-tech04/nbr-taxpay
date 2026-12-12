@@ -69,7 +69,7 @@ export const GuestPaymentHeaderAndBanner: React.FC<GuestPaymentHeaderAndBannerPr
               <li
                 key={stepLabel}
                 aria-current={step === index + 1 ? 'step' : undefined}
-                className={`min-h-11 rounded border p-2 ${step >= index + 1 ? 'border-taxpay-primary bg-taxpay-primary text-white' : 'border-slate-200 bg-slate-50 text-slate-700'}`}
+                className={`min-h-11 rounded border p-2 ${step >= index + 1 ? 'border-taxpay-primary bg-taxpay-primary text-white' : 'border-taxpay-border bg-taxpay-surface-subtle text-taxpay-text'}`}
               >
                 {index + 1}. {stepLabel}
               </li>

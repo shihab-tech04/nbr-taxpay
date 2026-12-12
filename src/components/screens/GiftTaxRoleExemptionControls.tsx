@@ -48,7 +48,7 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
           <input type="checkbox" className="mt-0.5 shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
             checked={claimRequested} onChange={e=>onClaimChange(e.target.checked)}
             aria-controls={claimRequested?'gift-tax-exemption-conditions':undefined}/>
-          <span className="min-w-0">{t('Claim exemption','অব্যাহতি দাবি করুন')}{mode==='exemption'&&canConfirm&&<small className="block text-sm text-slate-600 mt-0.5">{eligibility==='full_sibling_required'?t('I declare the donee is the donor’s full sibling (sample only).','ঘোষণা করছি গ্রহীতা দাতার আপন ভাই বা বোন (শুধু নমুনা)।'):t('I declare the selected donor–donee relationship is true (sample only).','ঘোষণা করছি নির্বাচিত দাতা–গ্রহীতার সম্পর্ক সত্য (শুধু নমুনা)।')}</small>}</span>
+          <span className="min-w-0">{t('Claim exemption','অব্যাহতি দাবি করুন')}{mode==='exemption'&&canConfirm&&<small className="block text-sm text-taxpay-muted mt-0.5">{eligibility==='full_sibling_required'?t('I declare the donee is the donor’s full sibling (sample only).','ঘোষণা করছি গ্রহীতা দাতার আপন ভাই বা বোন (শুধু নমুনা)।'):t('I declare the selected donor–donee relationship is true (sample only).','ঘোষণা করছি নির্বাচিত দাতা–গ্রহীতার সম্পর্ক সত্য (শুধু নমুনা)।')}</small>}</span>
         </label>
         <PaymentHeadLawInfo language={language} information={{
           label:t('Claim exemption','অব্যাহতি দাবি করুন'),
@@ -62,7 +62,7 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
         }}/>
       </div>
       {mode==='exemption'&&claimRequested&&<div id="gift-tax-exemption-conditions" className="text-sm mt-2">
-        <p role="status" data-testid="gift-tax-claim-status" className="text-slate-700">
+        <p role="status" data-testid="gift-tax-claim-status" className="text-taxpay-text">
           {confirmed
             ? t('Qualifying relationship declared for sample estimate (0%).','নমুনা হিসাবের জন্য যোগ্য সম্পর্ক ঘোষিত হয়েছে (০%)।')
             : t('The selected relationship does not establish this exemption. The standard estimate remains applicable.','নির্বাচিত সম্পর্ক এই অব্যাহতি প্রতিষ্ঠা করে না। সাধারণ আনুমানিক হিসাব প্রযোজ্য থাকবে।')}

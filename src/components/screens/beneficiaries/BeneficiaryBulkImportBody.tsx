@@ -36,7 +36,7 @@ export const BeneficiaryBulkImportBody: React.FC<BeneficiaryBulkImportBodyProps>
           {tr('Upload an Excel workbook (.xlsx)', 'এক্সেল ফাইল আপলোড করুন (.xlsx)')}
         </label>
         <div
-          className="rounded-lg border-2 border-dashed border-slate-300 p-5 text-center"
+          className="rounded-lg border-2 border-dashed border-taxpay-border p-5 text-center"
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
@@ -67,7 +67,7 @@ export const BeneficiaryBulkImportBody: React.FC<BeneficiaryBulkImportBodyProps>
             {filename}
           </p>
         )}
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-taxpay-muted">
           {tr(
             'Use TIN (required) and User Name (optional) columns. .xlsx only, up to 2 MB and 1,000 rows.',
             'TIN (আবশ্যক) এবং User Name (ঐচ্ছিক) কলাম ব্যবহার করুন। শুধু .xlsx, সর্বোচ্চ ২ এমবি ও ১,০০০ সারি।',
@@ -81,7 +81,7 @@ export const BeneficiaryBulkImportBody: React.FC<BeneficiaryBulkImportBodyProps>
     return (
       <div>
         <h3 className="font-semibold">{tr('Review imported rows', 'আমদানি করা সারি পর্যালোচনা')}</h3>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-taxpay-muted">
           {tr(
             `${validCount} valid, ${reviewed.length - validCount} needing attention`,
             `${validCount}টি সঠিক, ${reviewed.length - validCount}টি সংশোধন প্রয়োজন`,
@@ -152,7 +152,7 @@ export const BeneficiaryBulkImportBody: React.FC<BeneficiaryBulkImportBodyProps>
                       }
                     />
                   </td>
-                  <td className={row.error ? 'text-red-700' : 'text-taxpay-primary'}>{row.error || tr('Ready', 'প্রস্তুত')}</td>
+                  <td className={row.error ? 'text-taxpay-error' : 'text-taxpay-primary'}>{row.error || tr('Ready', 'প্রস্তুত')}</td>
                 </tr>
               ))}
             </tbody>
@@ -163,7 +163,7 @@ export const BeneficiaryBulkImportBody: React.FC<BeneficiaryBulkImportBodyProps>
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-slate-200 p-4">
+    <div className="space-y-2 rounded-lg border border-taxpay-border p-4">
       <h3 className="font-semibold">{tr('Confirm import', 'আমদানি নিশ্চিত করুন')}</h3>
       <p>
         {tr('Selected: ', 'নির্বাচিত: ')}
@@ -173,7 +173,7 @@ export const BeneficiaryBulkImportBody: React.FC<BeneficiaryBulkImportBodyProps>
         {tr('Skipped or invalid: ', 'বাদ দেওয়া বা ভুল: ')}
         <strong>{reviewed.length - chosenCount}</strong>
       </p>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-taxpay-muted">
         {tr('Only selected valid beneficiaries will be saved.', 'শুধু নির্বাচিত সঠিক উপকারভোগী সংরক্ষিত হবে।')}
       </p>
     </div>

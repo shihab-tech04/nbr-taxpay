@@ -4,6 +4,7 @@ import {draftSummary} from '../../services/transactionDraftSummary';
 import {formatCurrency} from '../../services/numberFormat';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, FileText, RefreshCw } from 'lucide-react';
+import { UiButton } from '../ui/Controls';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
@@ -173,22 +174,22 @@ export const DashboardPaymentDrafts: React.FC<{
         {!loading && catalog.status === 'ready' &&
           <span className="text-sm text-taxpay-muted">({catalog.rows.length})</span>}
       </div>
-      {!loading && <button type="button" onClick={retry} disabled={Boolean(busyId)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
+      {!loading && <UiButton type="button" variant="quiet" onClick={retry} disabled={Boolean(busyId)}
+        className="px-3 py-2 text-sm font-medium">
         <RefreshCw size={16} aria-hidden="true" />{tr('Refresh', 'নতুন করে লোড')}
-      </button>}
+      </UiButton>}
     </div>
     <p className="mt-1 text-sm text-taxpay-muted">{tr('Saved drafts from all assessment years.','সব করবর্ষের সংরক্ষিত খসড়া।')}</p>
     {loading ? <p role="status" className="mt-3 text-sm text-taxpay-muted">
       {tr('Loading saved drafts…', 'সংরক্ষিত খসড়া লোড হচ্ছে…')}
     </p> : catalog.status === 'error' ? <p role="alert" className="mt-3 text-sm text-taxpay-error">
       {tr('Drafts could not be loaded. Try again.', 'খসড়াগুলো লোড করা যায়নি। আবার চেষ্টা করুন।')}
-    </p> : catalog.rows.length === 0 ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-slate-50 p-4" data-testid="dashboard-drafts-empty">
+    </p> : catalog.rows.length === 0 ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-taxpay-surface-subtle p-4" data-testid="dashboard-drafts-empty">
       <p className="text-sm text-taxpay-muted">{tr('No saved payment drafts yet. Start a payment and select Save Draft to continue later.','এখনো কোনো পেমেন্ট খসড়া নেই। পেমেন্ট শুরু করে খসড়া সংরক্ষণ করলে পরে আবার চালু করতে পারবেন।')}</p>
-      {onStartPayment && <button type="button" onClick={onStartPayment}
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light">
+      {onStartPayment && <UiButton type="button" variant="outline" onClick={onStartPayment}
+        className="text-sm">
         {tr('Start a payment','পেমেন্ট শুরু করুন')} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true"/>
-      </button>}
+      </UiButton>}
     </div> : <div className="mt-4">
       <TaxPayTransactionGrid language={language} rows={catalog.rows} getRowKey={draft=>draft.id}
         ariaLabel={tr('Saved payment drafts','সংরক্ষিত পেমেন্ট খসড়া')} testId="dashboard-draft-table" mobileTestId="dashboard-draft-cards"
@@ -205,14 +206,14 @@ export const DashboardPaymentDrafts: React.FC<{
     {viewed&&<TaxPayModal title={tr('Saved payment draft','সংরক্ষিত পেমেন্ট খসড়া')}
       onClose={()=>{if(!busyId){setViewedDraft(null);setPendingDelete(null);}}}
       footer={<div className="flex flex-wrap justify-end gap-2">
-        <button type="button" disabled={Boolean(busyId)} onClick={()=>void resume(viewed)}
-          className="min-h-11 rounded-lg border border-taxpay-primary px-4 font-semibold text-taxpay-primary">
+        <UiButton type="button" variant="outline" disabled={Boolean(busyId)} onClick={()=>void resume(viewed)}
+          className="border-taxpay-primary">
           {busyId===viewed.id?tr('Opening…','খোলা হচ্ছে…'):tr('Continue','চালিয়ে যান')}
-        </button>
-        {pendingDelete===viewed.id?<><button type="button" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
-          className="min-h-11 rounded-lg border border-taxpay-error px-3 font-medium text-taxpay-error">{tr('Confirm delete','মুছে ফেলা নিশ্চিত করুন')}</button>
-          <button type="button" disabled={Boolean(busyId)} onClick={()=>setPendingDelete(null)} className="min-h-11 rounded-lg px-3">{tr('Cancel','বাতিল')}</button></>:<button type="button" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
-          className="min-h-11 rounded-lg border border-taxpay-border px-3">{tr('Delete','মুছুন')}</button>}
+        </UiButton>
+        {pendingDelete===viewed.id?<><UiButton type="button" variant="outline" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
+          className="border-taxpay-error px-3 font-medium text-taxpay-error hover:bg-taxpay-error/10">{tr('Confirm delete','মুছে ফেলা নিশ্চিত করুন')}</UiButton>
+          <UiButton type="button" variant="quiet" disabled={Boolean(busyId)} onClick={()=>setPendingDelete(null)} className="px-3 text-taxpay-text">{tr('Cancel','বাতিল')}</UiButton></>:<UiButton type="button" variant="outline" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
+          className="px-3 text-taxpay-text">{tr('Delete','মুছুন')}</UiButton>}
       </div>}>
       <div className="space-y-3">
         <h3 className="font-semibold">{CATEGORY_LABELS[viewed.service]?.[language]??viewed.service}</h3>

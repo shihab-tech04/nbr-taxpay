@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Language } from '../../../types/tax';
 import { TaxPayCompactCellList, TaxPayOfficeRegisterFilters } from '../../ui/TaxPayDataTable';
+import { UiSelect } from '../../ui/Controls';
 import { PAYMENT_TAG_GROUPS, type PaymentTagGroup } from '../../../services/beneficiaryPaymentTags';
 import { STORY_KIND_LABELS, STORY_STATE_LABELS, STORY_TAX_YEARS, type StoryKind, type StoryState } from './storyFixture';
 
@@ -126,18 +127,19 @@ export const User1TransactionFilterFields: React.FC<{
     <TaxPayOfficeRegisterFilters open={open} className="taxpayer-transaction-filters taxpayer-convay-table-filters" testId="convay-table-filters">
       <label className="taxpayer-transaction-filter">
         <span>{tr('Payment type', 'পেমেন্টের ধরন')}</span>
-        <select aria-label={tr('Transaction category', 'লেনদেনের ধরন')} value={kind} onChange={(e) => onKindChange(e.target.value as StoryKind | 'all')}>
+        <UiSelect className="text-sm" aria-label={tr('Transaction category', 'লেনদেনের ধরন')} value={kind} onChange={(e) => onKindChange(e.target.value as StoryKind | 'all')}>
           <option value="all">{tr('All types', 'সব ধরন')}</option>
           {(Object.keys(STORY_KIND_LABELS) as StoryKind[]).map((k) => (
             <option key={k} value={k}>
               {tr(...STORY_KIND_LABELS[k])}
             </option>
           ))}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Calendar month', 'ক্যালেন্ডার মাস')}</span>
-        <select
+        <UiSelect
+          className="text-sm"
           aria-label={tr('Transaction month', 'লেনদেনের মাস')}
           value={availableHistoryMonths.includes(monthFilter) ? monthFilter : 'all'}
           onChange={(e) => onMonthChange(e.target.value)}
@@ -148,33 +150,34 @@ export const User1TransactionFilterFields: React.FC<{
               {new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`))}
             </option>
           ))}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Status', 'অবস্থা')}</span>
-        <select aria-label={tr('Transaction status', 'লেনদেনের অবস্থা')} value={status} onChange={(e) => onStatusChange(e.target.value as StoryState | 'all')}>
+        <UiSelect className="text-sm" aria-label={tr('Transaction status', 'লেনদেনের অবস্থা')} value={status} onChange={(e) => onStatusChange(e.target.value as StoryState | 'all')}>
           <option value="all">{tr('All statuses', 'সব অবস্থা')}</option>
           {(Object.keys(STORY_STATE_LABELS) as StoryState[]).map((s) => (
             <option key={s} value={s}>
               {tr(...STORY_STATE_LABELS[s])}
             </option>
           ))}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Beneficiary', 'উপকারভোগী')}</span>
-        <select aria-label={tr('Filter transactions by beneficiary', 'উপকারভোগী অনুযায়ী লেনদেন ফিল্টার')} value={beneficiaryFilter} onChange={(event) => onBeneficiaryChange(event.target.value)}>
+        <UiSelect className="text-sm" aria-label={tr('Filter transactions by beneficiary', 'উপকারভোগী অনুযায়ী লেনদেন ফিল্টার')} value={beneficiaryFilter} onChange={(event) => onBeneficiaryChange(event.target.value)}>
           <option value="all">{tr('All beneficiaries', 'সব উপকারভোগী')}</option>
           {availableTransactionBeneficiaries.map((person) => (
             <option key={person.tin} value={person.tin}>
               {person.name} · {person.tin}
             </option>
           ))}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Beneficiary tag', 'উপকারভোগীর ট্যাগ')}</span>
-        <select
+        <UiSelect
+          className="text-sm"
           aria-label={tr('Filter transactions by beneficiary tag', 'উপকারভোগীর ট্যাগ দিয়ে লেনদেন ফিল্টার')}
           value={paymentTagFilter}
           onChange={(event) => onPaymentTagChange(event.target.value as 'all' | PaymentTagGroup | 'own')}
@@ -186,7 +189,7 @@ export const User1TransactionFilterFields: React.FC<{
               {paymentTagLabel(group)}
             </option>
           ))}
-        </select>
+        </UiSelect>
       </label>
     </TaxPayOfficeRegisterFilters>
   );
@@ -213,9 +216,9 @@ export const User1YearSelect: React.FC<{
   return (
     <label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
       {tr('Assessment year', 'করবর্ষ')}
-      <select
+      <UiSelect
         aria-label={tr('Assessment year', 'করবর্ষ')}
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text"
+        className="!w-auto text-sm text-taxpay-text"
         value={route === 'history' ? historyYear : route === 'corrections' ? correctionYear : year}
         onChange={(e) => onChangeYear(e.target.value)}
       >
@@ -224,7 +227,7 @@ export const User1YearSelect: React.FC<{
             {value === 'all' ? tr('All years', 'সব করবর্ষ') : value === '—' ? tr('Unknown assessment year', 'অজ্ঞাত করবর্ষ') : value}
           </option>
         ))}
-      </select>
+      </UiSelect>
     </label>
   );
 };

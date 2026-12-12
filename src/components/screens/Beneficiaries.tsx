@@ -803,8 +803,8 @@ export function Beneficiaries() {
         </p>
       )}
 
-      {preferenceError&&<p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">{preferenceError[bn?'bn':'en']}</p>}
-      {notice&&<p role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">{notice[bn?'bn':'en']}</p>}
+      {preferenceError&&<p role="alert" className="rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 px-4 py-3 text-sm font-medium text-taxpay-error">{preferenceError[bn?'bn':'en']}</p>}
+      {notice&&<p role="status" aria-live="polite" className="rounded-lg border border-taxpay-success/30 bg-taxpay-success/10 px-4 py-3 text-sm font-medium text-taxpay-success">{notice[bn?'bn':'en']}</p>}
 
       <section className="taxpay-office-register-frame beneficiary-register-frame rounded-xl border border-taxpay-border bg-taxpay-surface p-4 shadow-sm sm:p-6" aria-labelledby="beneficiary-list-heading">
         <TaxPayOfficeRegisterToolbar
@@ -1211,7 +1211,7 @@ export function Beneficiaries() {
           onClose={() => { if (!busy) { setEditingList(null); setModalError(''); } }}
           footer={
             <div className="beneficiary-list-edit__footer">
-              <UiButton type="button" variant="quiet" disabled={busy} className="gap-2 text-red-700 hover:bg-red-50" onClick={() => { setTransferTarget(''); setModalError(''); setConfirmListDelete(true); }}>
+              <UiButton type="button" variant="quiet" disabled={busy} className="gap-2 text-taxpay-error hover:bg-taxpay-error/10" onClick={() => { setTransferTarget(''); setModalError(''); setConfirmListDelete(true); }}>
                 <Trash2 size={17} aria-hidden="true" />
                 {tr('Delete list', 'তালিকা মুছুন')}
               </UiButton>
@@ -1227,7 +1227,7 @@ export function Beneficiaries() {
               <label htmlFor="beneficiary-edit-list-name" className="mb-1 block text-sm font-semibold">{tr('List name', 'তালিকার নাম')} *</label>
               <UiInput id="beneficiary-edit-list-name" maxLength={80} required value={editingListName} onChange={(event) => setEditingListName(event.target.value)} />
             </div>
-            {modalError && <p role="alert" className="text-sm text-red-700">{modalError}</p>}
+            {modalError && <p role="alert" className="text-sm text-taxpay-error">{modalError}</p>}
           </form>
         </TaxPayModal>
       )}
@@ -1248,7 +1248,7 @@ export function Beneficiaries() {
             </div>
           }
         >
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-taxpay-text">
             {people.some((person) => person.list_id === editingList.id)
               ? groupErrorMessage(new Error('BENEFICIARY_GROUP_NOT_EMPTY'))
               : tr(`Delete “${editingList.name}”? This cannot be undone. Existing payment and tax records will not be affected.`, `“${editingList.name}” তালিকা মুছে ফেলবেন? এটি ফিরিয়ে আনা যাবে না। বিদ্যমান পেমেন্ট বা করের রেকর্ড পরিবর্তন হবে না।`)}
@@ -1259,7 +1259,7 @@ export function Beneficiaries() {
               <SearchableSelect id="beneficiary-transfer-destination" value={transferTarget} onChange={(value) => { setTransferTarget(value); setModalError(''); }} ariaLabel={tr('Transfer to list', 'যে তালিকায় স্থানান্তর করবেন')} searchPlaceholder={tr('Search lists', 'তালিকা খুঁজুন')} options={lists.filter((list) => list.id !== editingList.id).map((list) => ({ value: list.id, label: list.name }))} />
             </div>
           )}
-          {modalError && <p role="alert" className="mt-2 text-sm text-red-700">{modalError}</p>}
+          {modalError && <p role="alert" className="mt-2 text-sm text-taxpay-error">{modalError}</p>}
         </TaxPayModal>
       )}
 
@@ -1296,7 +1296,7 @@ export function Beneficiaries() {
             {flow === 'bulk' && (
               <div className="flex items-center gap-2" aria-label={tr('Import progress', 'আমদানির অগ্রগতি')}>
                 {(['upload', 'preview', 'confirm'] as Phase[]).map((value, index) => (
-                  <div key={value} className={`flex-1 rounded-md border px-2 py-2 text-center text-sm ${phase === value ? 'border-taxpay-primary bg-blue-50 text-taxpay-primary' : 'border-slate-200 text-slate-600'}`}>
+                  <div key={value} className={`flex-1 rounded-md border px-2 py-2 text-center text-sm ${phase === value ? 'border-taxpay-primary bg-taxpay-light text-taxpay-primary' : 'border-taxpay-border text-taxpay-muted'}`}>
                     {index + 1}. {value === 'upload' ? tr('Upload', 'আপলোড') : value === 'preview' ? tr('Preview', 'পূর্বরূপ') : tr('Review and add', 'পর্যালোচনা ও যোগ')}
                   </div>
                 ))}
@@ -1392,7 +1392,7 @@ export function Beneficiaries() {
               />
             )}
             {busy && <p role="status" className="text-sm text-taxpay-primary">{tr('Saving beneficiaries…', 'উপকারভোগী সংরক্ষণ হচ্ছে…')}</p>}
-            {modalError && <p role="alert" className="text-sm text-red-700">{modalError}</p>}
+            {modalError && <p role="alert" className="text-sm text-taxpay-error">{modalError}</p>}
           </div>
         </TaxPayModal>
       )}
@@ -1405,7 +1405,7 @@ export function Beneficiaries() {
         initialFocusSelector="#beneficiary-edit-tag"
         footer={
           <div className="beneficiary-list-edit__footer">
-            <UiButton type="button" variant="quiet" disabled={busy} className="gap-2 text-red-700 hover:bg-red-50" onClick={()=>requestDeletePerson(editPerson)}>
+            <UiButton type="button" variant="quiet" disabled={busy} className="gap-2 text-taxpay-error hover:bg-taxpay-error/10" onClick={()=>requestDeletePerson(editPerson)}>
               <Trash2 size={17} aria-hidden="true" />
               {tr('Delete beneficiary', 'উপকারভোগী মুছুন')}
             </UiButton>
@@ -1424,7 +1424,7 @@ export function Beneficiaries() {
           <p className="text-sm text-taxpay-text">
             {tr('Beneficiary', 'উপকারভোগী')}: <strong>{displayName(editPerson)}</strong>
           </p>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-taxpay-muted">
             {tr('TIN', 'টিআইএন')}: <span className="font-mono">{maskTinForDisplay(editPerson.tin)}</span>
           </p>
           <div>
@@ -1471,7 +1471,7 @@ export function Beneficiaries() {
               options={lists.map((list) => ({ value: list.id, label: list.name + (list.id === editPerson.list_id ? tr(' (current)', ' (বর্তমান)') : '') }))}
             />
           </div>
-          {modalError && <p role="alert" className="text-sm text-red-700">{modalError}</p>}
+          {modalError && <p role="alert" className="text-sm text-taxpay-error">{modalError}</p>}
         </form>
       </TaxPayModal>}
 
@@ -1503,13 +1503,13 @@ export function Beneficiaries() {
             </div>
           }
         >
-          <p className="py-2 text-sm text-slate-700">
+          <p className="py-2 text-sm text-taxpay-text">
             {tr(
               `Remove ${displayName(deletePerson)} (${maskTinForDisplay(deletePerson.tin)}) from this saved list? This will not affect payment or tax records.`,
               `এই সংরক্ষিত তালিকা থেকে ${displayName(deletePerson)} (${maskTinForDisplay(deletePerson.tin)})-কে সরাবেন? এতে পেমেন্ট বা করের রেকর্ডে কোনো পরিবর্তন হবে না।`,
             )}
           </p>
-          {modalError && <p role="alert" className="text-sm text-red-700">{modalError}</p>}
+          {modalError && <p role="alert" className="text-sm text-taxpay-error">{modalError}</p>}
         </TaxPayModal>
       )}
     </TaxpayerPageShell>

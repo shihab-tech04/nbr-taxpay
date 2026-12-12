@@ -4,8 +4,8 @@ import type { Language } from '../../../types/tax';
 import { ReceiptView } from '../../common/ReceiptView';
 import { TaxPayModal } from '../../ui/TaxPayModal';
 import { EventBasedTaxLedger, PaymentLifecycleDetails, type TaxAccountEvent } from '../EventBasedTaxLedger';
+import { UiButton } from '../../ui/Controls';
 import {
-  STORY_ACTION_CLASS,
   STORY_KIND_LABELS,
   STORY_PANEL_CLASS,
   STORY_STATE_LABELS,
@@ -80,24 +80,25 @@ export const User1LedgerSection: React.FC<User1LedgerSectionProps> = ({
       {sqlLoadError && (
         <div role="alert" className="text-sm text-taxpay-error">
           {tr('Recorded payments could not be verified.', 'সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')}{' '}
-          <button type="button" className={STORY_ACTION_CLASS} onClick={onRetryPayments}>
+          <UiButton type="button" variant="outline" className="text-sm" onClick={onRetryPayments}>
             {tr('Retry', 'আবার চেষ্টা করুন')}
-          </button>
+          </UiButton>
         </div>
       )}
       {scenarioSession && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Ledger data source', 'লেজারের তথ্যের উৎস')}>
-          <button type="button" className={STORY_ACTION_CLASS} aria-pressed={!simulationLedgerOpen} onClick={onSelectRecordedLedger}>
+          <UiButton type="button" variant={!simulationLedgerOpen ? 'primary' : 'outline'} className="text-sm" aria-pressed={!simulationLedgerOpen} onClick={onSelectRecordedLedger}>
             {tr('Recorded account ledger', 'অ্যাকাউন্টের নথিভুক্ত লেজার')}
-          </button>
-          <button
+          </UiButton>
+          <UiButton
             type="button"
-            className={STORY_ACTION_CLASS}
+            variant={simulationLedgerOpen ? 'primary' : 'outline'}
+            className="text-sm"
             aria-pressed={simulationLedgerOpen}
             onClick={() => onSelectSimulationLedger(scenarioSession)}
           >
             {tr('Simulation only', 'শুধু সিমুলেশন')}
-          </button>
+          </UiButton>
         </div>
       )}
       {simulationLedgerOpen ? (
@@ -158,14 +159,15 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
       hideFooter={!selected.sql && !canApplyCorrection(selected)}
       footer={
         !selected.sql && canApplyCorrection(selected) ? (
-          <button
+          <UiButton
             type="button"
-            className={STORY_ACTION_CLASS}
+            variant="outline"
+            className="text-sm"
             data-testid="historical-detail-apply-correction"
             onClick={() => onApplyForCorrection(selected)}
           >
             {tr('Apply for correction', 'সংশোধনের আবেদন')}
-          </button>
+          </UiButton>
         ) : (
           <></>
         )

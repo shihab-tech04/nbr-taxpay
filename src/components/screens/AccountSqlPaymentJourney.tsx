@@ -7,6 +7,7 @@ import {useTaxState} from '../../services/taxState';
 import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {classifySourceHeadReference} from '../../data/v11SourceHeads';
 import {formatUiDateOnly} from '../../utils/timeFormat';
+import {UiButton, UiSelect} from '../ui/Controls';
 
 type LoadState = {uid:string|null;phase:'loading'|'ready'|'error';events:AccountSqlJourneyEvent[]};
 
@@ -79,12 +80,12 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
       </div>
       {state.phase==='ready'&&years.length>0&&<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-text">
         {tr('Assessment year','করবর্ষ')}
-        <select aria-label={tr('Payment journey assessment year','পেমেন্টের করবর্ষ')}
+        <UiSelect aria-label={tr('Payment journey assessment year','পেমেন্টের করবর্ষ')}
           value={year} onChange={event=>setAssessmentYear(event.target.value)}
-          className="min-h-11 min-w-32 rounded-lg border border-taxpay-border bg-white px-3">
+          className="!w-auto min-w-32 py-2 text-sm">
           <option value="all">{tr('All years','সব করবর্ষ')}</option>
           {years.map(value=><option key={value} value={value}>{value}</option>)}
-        </select>
+        </UiSelect>
       </label>}
     </header>
     <p className="mt-3 text-sm text-taxpay-muted" role="note">
@@ -98,11 +99,11 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
       <p className="text-sm text-taxpay-error">
         {tr('Saved payment records could not be verified.','সংরক্ষিত পেমেন্টের তথ্য যাচাই করা যায়নি।')}
       </p>
-      <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary"
-        onClick={()=>setRevision(n=>n+1)}>{tr('Try again','আবার চেষ্টা করুন')}</button>
+      <UiButton type="button" variant="outline" className="px-3 text-sm"
+        onClick={()=>setRevision(n=>n+1)}>{tr('Try again','আবার চেষ্টা করুন')}</UiButton>
     </div>}
     {state.phase==='ready'&&displayed.length===0&&<p role="status"
-      className="mt-5 rounded-lg border border-dashed border-taxpay-border bg-slate-50 p-5 text-sm text-taxpay-muted">
+      className="mt-5 rounded-lg border border-dashed border-taxpay-border bg-taxpay-surface-subtle p-5 text-sm text-taxpay-muted">
       {tr('No recorded payments for this selection.','এই নির্বাচনে কোনো নথিভুক্ত পেমেন্ট নেই।')}
     </p>}
     {state.phase==='ready'&&grouped.length>0&&<div className="mt-5 space-y-6">
@@ -116,7 +117,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
             </time>
             <div className="relative min-w-0 border-l-2 border-taxpay-border pb-5 pl-3 sm:pl-5">
               <span aria-hidden="true" className="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-taxpay-primary"/>
-              <article className="min-w-0 rounded-lg border border-taxpay-border bg-slate-50 p-3">
+              <article className="min-w-0 rounded-lg border border-taxpay-border bg-taxpay-surface-subtle p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h4 className="break-words text-sm font-semibold text-taxpay-text">
@@ -139,11 +140,11 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
                     {cls.kind==='accounting-code'?`${tr('Economic code','অর্থনৈতিক কোড')}: ${cls.formatted}`:cls.formatted}
                   </p>;
                 })()}
-                <button type="button"
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
+                <UiButton type="button" variant="outline"
+                  className="mt-3 px-3 text-sm"
                   onClick={()=>setSelected(entry)}>
                   <FileText size={16} aria-hidden="true"/>{tr('View payment details','পেমেন্টের বিবরণ দেখুন')}
-                </button>
+                </UiButton>
               </article>
             </div>
           </li>)}

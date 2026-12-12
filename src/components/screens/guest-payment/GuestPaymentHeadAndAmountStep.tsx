@@ -8,6 +8,7 @@ import { RETURN_YEARS } from '../../../services/taxWithReturnContract';
 import type { V11GuestNotice } from '../../../services/v11GuestInput';
 import type { PaymentCategory } from '../../../types/tax';
 import { PaymentFormSection } from '../../ui/PaymentFormLayout';
+import { UiButton, UiInput, UiSelect } from '../../ui/Controls';
 import { PaymentHeadLawInfo } from '../../ui/PaymentHeadLawInfo';
 import { PaymentRadioCard } from '../../ui/PaymentRadioCard';
 import { SuggestedAmountInfo } from '../../ui/SuggestedAmountInfo';
@@ -115,7 +116,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
             : (language === 'bn' ? 'করদাতার ধরন ও প্রযোজ্য পেমেন্ট খাত নির্বাচন করুন' : 'Choose the taxpayer type and applicable payment head')}
         >
           {verifiedReference && (
-            <p className="text-sm text-slate-600" role="status">
+            <p className="text-sm text-taxpay-muted" role="status">
               {language === 'bn'
                 ? `NBR রেফারেন্স ${verifiedReference.reference} থেকে করবর্ষ ও পরিমাণ পূরণ করা হয়েছে।`
                 : `Assessment year and amount filled from NBR reference ${verifiedReference.reference}.`}
@@ -152,23 +153,23 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
 
           {!embedded && (
             <div>
-              <label htmlFor="guest-category" className="block text-sm font-semibold text-slate-700 mb-1">
+              <label htmlFor="guest-category" className="block text-sm font-semibold text-taxpay-text mb-1">
                 {categoryLabel}
               </label>
-              <select
+              <UiSelect
                 id="guest-category"
                 data-payment-service={category}
                 disabled={isWithholdingMode}
                 value={category}
                 onChange={e => onSelectCategory(e.target.value as PaymentCategory)}
-                className="taxpay-service-select min-h-11 w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-taxpay-primary font-medium"
+                className="taxpay-service-select text-sm font-medium"
               >
                 {Object.entries(CATEGORY_LABELS).map(([catKey, label]) => (
                   <option key={catKey} value={catKey}>
                     {language === 'bn' ? label.bn : label.en}
                   </option>
                 ))}
-              </select>
+              </UiSelect>
             </div>
           )}
 
@@ -178,7 +179,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
               aria-invalid={isFieldInvalid('headId') || undefined}
               aria-describedby={errorDescription('headId')}
             >
-              <legend className="block text-sm font-semibold text-slate-700 self-center">
+              <legend className="block text-sm font-semibold text-taxpay-text self-center">
                 {language === 'bn' ? 'পেমেন্ট খাত' : 'Payment head'}
               </legend>
               <form
@@ -187,13 +188,13 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                 onSubmit={event => { event.preventDefault(); onApplyHeadSearch(); }}
               >
                 <label htmlFor="guest-head-search" className="sr-only">{searchHeadPlaceholder}</label>
-                <input
+                <UiInput
                   id="guest-head-search"
                   type="search"
                   placeholder={searchHeadPlaceholder}
                   value={headSearchDraft}
                   onChange={event => onHeadSearchDraftChange(event.target.value)}
-                  className="min-h-11 px-3 py-2 text-sm rounded-lg border border-slate-300 w-full"
+                  className="text-sm"
                 />
                 <button type="submit" className="payment-head-search__button">
                   <Search size={16} aria-hidden="true" />
@@ -205,10 +206,10 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                 role="group"
                 aria-label={language === 'bn' ? 'পেমেন্ট খাত (একাধিক বাছাই করা যায়)' : 'Payment heads (select multiple)'}
                 aria-describedby={errorDescription('headId')}
-                className="payment-head-options col-span-full max-h-60 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100 bg-slate-50/50"
+                className="payment-head-options col-span-full max-h-60 overflow-y-auto border border-taxpay-border rounded-lg divide-y divide-taxpay-border bg-taxpay-surface-subtle/50"
               >
                 {availableHeads.length === 0 && (
-                  <p className="p-4 text-sm text-slate-600">
+                  <p className="p-4 text-sm text-taxpay-muted">
                     {language === 'bn' ? 'কোনো মিল থাকা পেমেন্ট খাত পাওয়া যায়নি।' : 'No matching payment heads. Try another search.'}
                   </p>
                 )}
@@ -221,10 +222,10 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                       htmlFor={`guest-head-${head.id}`}
                       className={`payment-head-option min-h-11 border-l-4 p-3 text-sm flex items-start justify-between gap-3 cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-blue-50 border-taxpay-primary'
+                          ? 'bg-taxpay-light border-taxpay-primary'
                           : isBlocked
-                            ? 'border-transparent bg-rose-50/60 opacity-70 cursor-not-allowed'
-                            : 'border-transparent hover:bg-white'
+                            ? 'border-transparent bg-taxpay-error/10 opacity-75 cursor-not-allowed'
+                            : 'border-transparent hover:bg-taxpay-surface'
                       }`}
                     >
                       <div className="space-y-1">
@@ -232,26 +233,26 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                           <span className="font-mono-plex font-bold text-taxpay-dark">
                             {formatSourceHeadSection(head.economicCode, 'source-section')}
                           </span>
-                          <span className="font-semibold text-slate-800" lang={language === 'bn' ? 'bn' : 'en'}>
+                          <span className="font-semibold text-taxpay-text" lang={language === 'bn' ? 'bn' : 'en'}>
                             {language === 'bn' ? head.nameBn : head.nameEn}
                           </span>
                           {isBlocked && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-300">
-                              <Lock className="w-3 h-3" />
+                            <span className="inline-flex items-center gap-1 text-sm font-bold text-taxpay-error bg-taxpay-error/10 px-2 py-0.5 rounded border border-taxpay-error/30">
+                              <Lock className="w-3.5 h-3.5" />
                               {blockedLabel}
                             </span>
                           )}
                         </div>
-                        <div className={`text-[11px] text-slate-500 ${language === 'bn' ? '' : 'font-bengali'}`} lang={language === 'bn' ? 'en' : 'bn'}>
+                        <div className={`text-sm text-taxpay-muted ${language === 'bn' ? '' : 'font-bengali'}`} lang={language === 'bn' ? 'en' : 'bn'}>
                           {language === 'bn' ? head.nameEn : head.nameBn}
                         </div>
                         {head.rateNote && (
-                          <div className="text-[11px] text-emerald-800 font-medium">
+                          <div className="text-sm text-taxpay-success font-medium">
                             {noteLabel}: <span lang="en">{head.rateNote}</span>
                           </div>
                         )}
                         {head.blockedReason && (
-                          <div lang="en" className="text-[11px] text-rose-700 font-medium">
+                          <div lang="en" className="text-sm text-taxpay-error font-medium">
                             {head.blockedReason}
                           </div>
                         )}
@@ -266,7 +267,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                         onChange={() => !isBlocked && onToggleHeadId(head.id)}
                         aria-invalid={isFieldInvalid('headId') || undefined}
                         aria-describedby={errorDescription('headId')}
-                        className="payment-head-option__radio mt-1 shrink-0 accent-blue-700"
+                        className="payment-head-option__radio mt-1 shrink-0 accent-taxpay-primary"
                       />
                     </label>
                   );
@@ -296,10 +297,10 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
         >
           <div className="payment-amount-fields payment-amount-fields--simple">
             <div>
-              <label htmlFor="guest-assessment-year" className="block text-slate-600 font-medium mb-1">
+              <label htmlFor="guest-assessment-year" className="block text-taxpay-muted font-medium mb-1">
                 {assessmentYearLabel} *
               </label>
-              <select
+              <UiSelect
                 id="guest-assessment-year"
                 required
                 disabled={!!verifiedReference}
@@ -307,11 +308,11 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                 aria-invalid={isFieldInvalid('assessmentYear') || undefined}
                 aria-describedby={errorDescription('assessmentYear')}
                 onChange={event => onAssessmentYearChange(event.target.value)}
-                className="min-h-11 w-full px-3 py-2 rounded border border-slate-300"
+                className="text-sm"
               >
                 <option value="" disabled>{language === 'bn' ? 'করবর্ষ নির্বাচন করুন' : 'Select assessment year'}</option>
                 {[...RETURN_YEARS].reverse().map(year => <option value={year} key={year}>{year}</option>)}
-              </select>
+              </UiSelect>
               {fieldError('assessmentYear')}
             </div>
           </div>
@@ -324,7 +325,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
               >
                 <div className="payment-head-amount__control">
                   <div className="mb-1 flex items-center gap-1">
-                    <label htmlFor={index === 0 ? 'guest-tax-amount' : `guest-tax-amount-${head.id}`} className="text-slate-600 font-medium">
+                    <label htmlFor={index === 0 ? 'guest-tax-amount' : `guest-tax-amount-${head.id}`} className="text-taxpay-muted font-medium">
                       {language === 'bn' ? 'পরিশোধের পরিমাণ (৳)' : 'Payment amount (৳)'} *
                     </label>
                     <PaymentHeadLawInfo
@@ -337,7 +338,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                       <SuggestedAmountInfo suggestion={suggestedAmount} language={language} controlId={`guest-tax-amount-${head.id}`} />
                     )}
                   </div>
-                  <input
+                  <UiInput
                     id={index === 0 ? 'guest-tax-amount' : `guest-tax-amount-${head.id}`}
                     type="text"
                     inputMode="decimal"
@@ -353,7 +354,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                       const next = normalizeGuestAmountInput(event.target.value);
                       if (next !== null) onAmountInputChange(head.id, next);
                     }}
-                    className="min-h-11 w-full px-3 py-2 rounded border border-slate-300 font-mono-plex"
+                    className="font-mono-plex text-sm"
                   />
                   {isFieldInvalid('taxAmount') && errorHeadId === head.id && fieldError('taxAmount')}
                 </div>
@@ -368,21 +369,23 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
 
         {!embedded && (
           <div className="flex flex-wrap justify-between gap-2 pt-3">
-            <button
+            <UiButton
+              variant="outline"
               onClick={onBackToStep1}
-              className="min-h-11 px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center gap-1.5"
+              className="text-sm font-semibold text-taxpay-text"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{backLabel}</span>
-            </button>
+            </UiButton>
             {standaloneDraftAction}
-            <button
+            <UiButton
+              variant="primary"
               onClick={onContinueStep2}
-              className="min-h-11 px-5 py-2.5 bg-taxpay-primary hover:bg-taxpay-dark text-white font-bold rounded-lg text-sm sm:text-sm flex items-center gap-2 cursor-pointer shadow-sm"
+              className="!px-5 text-sm font-bold shadow-sm"
             >
               <span>{continueReviewLabel}</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </UiButton>
           </div>
         )}
       </div>

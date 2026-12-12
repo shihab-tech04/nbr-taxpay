@@ -131,7 +131,7 @@ export const SourceChangeProposals: React.FC<Props> = ({ authenticatedUserId, la
   return <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6 space-y-5" aria-labelledby="source-proposals-title">
     <header className="space-y-2">
       <h2 id="source-proposals-title" className="text-xl font-semibold text-taxpay-dark">{t.title}</h2>
-      <p className="text-sm leading-6 text-amber-900">{t.intro}</p>
+      <p className="text-sm leading-6 text-taxpay-warning">{t.intro}</p>
     </header>
     <form onSubmit={submit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

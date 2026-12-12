@@ -9,6 +9,7 @@ import {formattedReviewAmount,safeReviewStatus} from '../../services/accountRevi
 import {AccountBeneficiaryHistory} from './AccountBeneficiaryHistory';
 import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
 import {formatUiDateOnly} from '../../utils/timeFormat';
+import {UiButton, UiSelect} from '../ui/Controls';
 import {
   assessmentYearsMatch,
   categoryMatchesDrilldownService,
@@ -113,8 +114,8 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
       </TaxPayTableState>}
       {state.status==='error'&&<TaxPayTableState tone="error"
         title={tr('Unable to verify my request history.', 'আমার অনুরোধের ইতিহাস যাচাই করা যাচ্ছে না।')}
-        action={<button type="button" onClick={()=>setRetry(v=>v+1)} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light">
-          {tr('Try again','আবার চেষ্টা করুন')}</button>}/>}
+        action={<UiButton type="button" variant="outline" onClick={()=>setRetry(v=>v+1)} className="text-sm">
+          {tr('Try again','আবার চেষ্টা করুন')}</UiButton>}/>}
       {state.status==='ready'&&state.rows.length===0&&<TaxPayTableState>
         {tr('No review requests have been submitted from this account.', 'এই অ্যাকাউন্ট থেকে কোনো পর্যালোচনা অনুরোধ জমা দেওয়া হয়নি।')}
       </TaxPayTableState>}
@@ -122,26 +123,24 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
         <TaxPayOfficeRegisterFilters open={filtersOpen}>
           <label className="taxpayer-transaction-filter">
             <span>{tr('Assessment year','করবর্ষ')}</span>
-            <select value={selectedYear} onChange={event=>{setSelectedYear(event.target.value);setPage(1);}}
-              aria-label={tr('Filter requests by year','করবর্ষ অনুযায়ী অনুরোধ ফিল্টার করুন')}
-              className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
+            <UiSelect value={selectedYear} onChange={event=>{setSelectedYear(event.target.value);setPage(1);}}
+              aria-label={tr('Filter requests by year','করবর্ষ অনুযায়ী অনুরোধ ফিল্টার করুন')}>
               <option value="all">{tr('All years','সব করবর্ষ')}</option>
               {years.map(year=><option key={year} value={year}>{year}</option>)}
-            </select>
+            </UiSelect>
           </label>
           <label className="taxpayer-transaction-filter">
             <span>{tr('Payment service','পেমেন্ট সেবা')}</span>
-            <select value={selectedService} onChange={event=>{setSelectedService(event.target.value as DrilldownServiceFilter);setPage(1);}}
-              aria-label={tr('Filter requests by payment service','পেমেন্ট সেবা অনুযায়ী অনুরোধ ফিল্টার করুন')}
-              className="min-h-11 w-full min-w-0 rounded-lg border border-taxpay-border bg-white px-3 text-base">
+            <UiSelect value={selectedService} onChange={event=>{setSelectedService(event.target.value as DrilldownServiceFilter);setPage(1);}}
+              aria-label={tr('Filter requests by payment service','পেমেন্ট সেবা অনুযায়ী অনুরোধ ফিল্টার করুন')}>
               <option value="all">{tr('All services','সব সেবা')}</option>
               {(['income','tds','ait','travel','other'] as const).map(service=>
                 <option key={service} value={service}>{serviceDrilldownLabel(service,language)}</option>)}
-            </select>
+            </UiSelect>
           </label>
-          {(search||selectedYear!=='all'||selectedService!=='all')&&<button type="button"
-            className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-            onClick={clearFilters}>{tr('Clear filters','ফিল্টার মুছুন')}</button>}
+          {(search||selectedYear!=='all'||selectedService!=='all')&&<UiButton type="button" variant="outline"
+            className="px-3 text-sm"
+            onClick={clearFilters}>{tr('Clear filters','ফিল্টার মুছুন')}</UiButton>}
         </TaxPayOfficeRegisterFilters>
         <TaxPayActiveFilterChips language={language} clearLabel={tr('Clear all','সব ফিল্টার মুছুন')}
           onClear={clearFilters}
@@ -151,10 +150,10 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             ...(selectedService!=='all'?[{key:'service',label:serviceDrilldownLabel(selectedService,language),onRemove:()=>{setSelectedService('all');setPage(1);}}]:[])
           ]}/>
         {fromDashboardDrilldown&&<div className="flex flex-wrap gap-2 px-4 pt-3">
-          <button type="button" onClick={()=>navigate('taxpayer_home')}
-            className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+          <UiButton type="button" variant="outline" onClick={()=>navigate('taxpayer_home')}
+            className="px-3 text-sm">
             {tr('← Back to overview','← সারসংক্ষেপে ফিরুন')}
-          </button>
+          </UiButton>
         </div>}
         {visible.length===0?<TaxPayTableState>{tr('No submitted requests match those filters.','এই ফিল্টারে কোনো অনুরোধ মেলেনি।')}</TaxPayTableState>:
           <TaxPayTransactionGrid language={language} rows={pagedVisible} getRowKey={row=>row.id}
@@ -190,10 +189,10 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
         labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>}
     </section>
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={()=>navigate('secure_workspace')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary hover:bg-taxpay-light">
-        {tr('Saved drafts & review workspace','সংরক্ষিত খসড়া ও পর্যালোচনা')}</button>
-      <button type="button" onClick={()=>navigate('corrections')} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary hover:bg-taxpay-light">
-        {tr('Correction inquiries','সংশোধনের অনুসন্ধান')}</button>
+      <UiButton type="button" variant="outline" onClick={()=>navigate('secure_workspace')} className="px-3 text-sm font-medium">
+        {tr('Saved drafts & review workspace','সংরক্ষিত খসড়া ও পর্যালোচনা')}</UiButton>
+      <UiButton type="button" variant="outline" onClick={()=>navigate('corrections')} className="px-3 text-sm font-medium">
+        {tr('Correction inquiries','সংশোধনের অনুসন্ধান')}</UiButton>
     </div>
   </TaxpayerPageShell>;
 };

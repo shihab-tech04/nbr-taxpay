@@ -1458,7 +1458,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
         legacySourceAmount={legacySourceAmount}
       />
 
-      <div className={embedded ? 'payment-flow-embedded__content' : 'bg-white border border-slate-200 rounded-xl p-6 shadow-sm'}>
+      <div className={embedded ? 'payment-flow-embedded__content' : 'bg-white border border-taxpay-border rounded-xl p-6 shadow-sm'}>
         {(signedInAccount || unsignedGuestDrafts) && isPaymentDraftService(category) && step <= 3 && (
           <AccountPaymentDraftControls service={category} language={language} guardOnly={step === 3}
             allowGuest={unsignedGuestDrafts}

@@ -7,7 +7,7 @@ import {beneficiaryFinalTagLabel} from '../../services/beneficiaryTags';
 import {loadBeneficiaryProfilePayments,countsTowardBeneficiaryPaidTotal,type BeneficiaryProfilePayment} from '../../services/beneficiaryProfileHistory';
 import {formatCurrency,formatNumber} from '../../services/numberFormat';
 import {paymentDateInRange} from '../../services/paymentDateFilter';
-import {UiButton} from '../ui/Controls';
+import {UiButton, UiInput, UiSelect} from '../ui/Controls';
 import {TaxpayerPageHeading,TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar} from '../ui/TaxPayDataTable';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -160,37 +160,37 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
         <TaxPayOfficeRegisterFilters open={filtersOpen} className="taxpay-record-page-filters">
           <label className="taxpayer-transaction-filter">
             <span>{tr('Assessment year','করবর্ষ')}</span>
-            <select value={year} onChange={e=>setYear(e.target.value)}>
+            <UiSelect value={year} onChange={e=>setYear(e.target.value)}>
               <option value="all">{tr('All years','সব করবর্ষ')}</option>
               {years.map(item=><option key={item} value={item}>{item}</option>)}
-            </select>
+            </UiSelect>
           </label>
           <label className="taxpayer-transaction-filter">
             <span>{tr('Tax head','করের খাত')}</span>
-            <select value={head} onChange={e=>setHead(e.target.value)}>
+            <UiSelect value={head} onChange={e=>setHead(e.target.value)}>
               <option value="all">{tr('All tax heads','সব করের খাত')}</option>
               {heads.map(item=><option key={item} value={item}>{item}</option>)}
-            </select>
+            </UiSelect>
           </label>
           <label className="taxpayer-transaction-filter">
             <span>{tr('Status','অবস্থা')}</span>
-            <select value={status} onChange={e=>setStatus(e.target.value)}>
+            <UiSelect value={status} onChange={e=>setStatus(e.target.value)}>
               <option value="all">{tr('All statuses','সব অবস্থা')}</option>
               <option value="recorded">{tr('Recorded','নথিভুক্ত')}</option>
               <option value="PENDING">{tr('Pending','অপেক্ষমাণ')}</option>
               <option value="FAILED">{tr('Failed','ব্যর্থ')}</option>
               <option value="REVERSED">{tr('Reversed','বাতিল / ফেরত')}</option>
-            </select>
+            </UiSelect>
           </label>
           <label className="taxpayer-transaction-filter">
             <span>{tr('From date','শুরুর তারিখ')}</span>
-            <input type="date" value={dateFrom} max={dateTo||undefined}
+            <UiInput type="date" value={dateFrom} max={dateTo||undefined}
               aria-label={tr('Filter history from date','শুরুর তারিখ থেকে ইতিহাস ফিল্টার করুন')}
               onChange={e=>setDateFrom(e.target.value)}/>
           </label>
           <label className="taxpayer-transaction-filter">
             <span>{tr('To date','শেষ তারিখ')}</span>
-            <input type="date" value={dateTo} min={dateFrom||undefined}
+            <UiInput type="date" value={dateTo} min={dateFrom||undefined}
               aria-label={tr('Filter history to date','শেষ তারিখ পর্যন্ত ইতিহাস ফিল্টার করুন')}
               onChange={e=>setDateTo(e.target.value)}/>
           </label>

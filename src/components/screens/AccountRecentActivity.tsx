@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {loadAccountActivityPage,type AccountActivityCursor,type AccountActivityItem,type AccountActivityType} from '../../services/accountActivity';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {UiButton} from '../ui/Controls';
 
 const labels:Record<AccountActivityType,{en:string;bn:string}>={
   PAGE_OPENED:{en:'Opened page',bn:'পৃষ্ঠা খুলেছেন'},
@@ -89,22 +90,22 @@ export function AccountRecentActivity({ownerUid,language}:{ownerUid:string;langu
       :current.error
         ?<div role="alert">
             <p>{bn?'কার্যক্রম লোড করা যায়নি।':'Could not load saved activity.'}</p>
-            <button type="button" onClick={()=>setRevision(value=>value+1)}>{retry}</button>
+            <UiButton type="button" variant="outline" className="text-sm" onClick={()=>setRevision(value=>value+1)}>{retry}</UiButton>
           </div>
         :current.rows.length===0
           ?<p role="status">{bn?'এখনো কোনো সংরক্ষিত কার্যক্রম নেই।':'No saved activity yet.'}</p>
           :<ul className="space-y-2" aria-label={bn?'সাম্প্রতিক কার্যক্রম':'Recent account activity'}>
-              {current.rows.map(row=><li key={row.id} data-activity-id={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm">
+              {current.rows.map(row=><li key={row.id} data-activity-id={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-taxpay-border py-2 text-sm">
                 <span>{labels[row.event_type][language]}{row.route?' · '+routeName(row.route):''}</span>
                 <time dateTime={row.occurred_at}>{formatUiDateTime(row.occurred_at,language)}</time>
               </li>)}
             </ul>}
     {!current.loading&&!current.error&&current.nextCursor&&<div className="mt-3">
       {current.olderError&&<p role="alert">{bn?'আগের কার্যক্রম লোড করা যায়নি।':'Could not load older activity.'}</p>}
-      <button type="button" disabled={current.loadingOlder} onClick={()=>void loadOlder()}>
+      <UiButton type="button" variant="outline" className="text-sm" disabled={current.loadingOlder} onClick={()=>void loadOlder()}>
         {current.loadingOlder?(bn?'লোড হচ্ছে…':'Loading…'):current.olderError?retry:
           (bn?'আগের কার্যক্রম দেখুন':'Show older activity')}
-      </button>
+      </UiButton>
     </div>}
   </section>;
 }

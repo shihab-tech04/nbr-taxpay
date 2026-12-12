@@ -30,6 +30,7 @@ import type { ChallanReceipt } from '../../types/tax';
 import { ReceiptView } from '../common/ReceiptView';
 import { type PaymentMethodGroup } from '../ui/PaymentMethodSelector';
 import { PaymentJourneyFooter } from '../ui/PaymentJourneyFooter';
+import { UiInput } from '../ui/Controls';
 import { TaxPayModalFooterTarget } from '../ui/TaxPayModal';
 import {
   buildTravelPaymentReceipt,
@@ -798,12 +799,12 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
                     testId="travel-preview-receipt-contact"
                   >
                     <div className="travel-flow__field">
-                      <label htmlFor="travel-mobile" className="block text-sm font-semibold text-slate-700 mb-1">
+                      <label htmlFor="travel-mobile" className="block text-sm font-semibold text-taxpay-text mb-1">
                         {tr('Mobile number for receipt', 'রসিদের জন্য মোবাইল নম্বর')} *
                       </label>
                       {createdReceipt ? <p className="travel-flow__contact-readonly">{phone}</p> : (
                         <>
-                          <input
+                          <UiInput
                             id="travel-mobile"
                             type="tel"
                             inputMode="numeric"
@@ -812,7 +813,7 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
                             value={phone}
                             placeholder={tr('01XXXXXXXXX', '০১XXXXXXXXX')}
                             required
-                            className="min-h-11 w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-taxpay-primary font-mono-plex"
+                            className="font-mono-plex text-sm"
                             aria-invalid={phone.length > 0 && !receiptMobileComplete}
                             aria-describedby={phone.length > 0 && !receiptMobileComplete ? 'travel-mobile-error' : undefined}
                             onChange={event => { setPhone(event.target.value.replace(/\D/g, '').slice(0, 11)); setError(''); setAcknowledged(false); }}

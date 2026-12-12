@@ -291,22 +291,22 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
               </div>
             </div>
             {!storyAmountSupported && (
-              <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+              <p role="alert" className="mb-3 rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 p-3 text-sm text-taxpay-error">
                 {language === 'bn'
                   ? `মোট পরিমাণের সর্বোচ্চ সীমা ${formatCurrency(Number(MAX_STORY_AMOUNT_MINOR) / 100, language)}।`
                   : `The maximum supported total is ${formatCurrency(Number(MAX_STORY_AMOUNT_MINOR) / 100, language)}.`}
               </p>
             )}
             {batchRecoveryError && (
-              <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+              <p role="alert" className="mb-3 rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 p-3 text-sm text-taxpay-error">
                 {language === 'bn' ? 'পূর্বের অনুরোধ উদ্ধার করা যায়নি। এই পৃষ্ঠা আবার খুলে চেষ্টা করুন।' : 'The previous request could not be recovered. Reopen this page and try again.'}
               </p>
             )}
             {!batchRecoveryError && !errorField && errorMessage && (
-              <p role="alert" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{errorMessage}</p>
+              <p role="alert" className="mb-3 rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 p-3 text-sm text-taxpay-error">{errorMessage}</p>
             )}
             {otherBatch && (forSelf === false || otherTaxLines.length > 1 || batchTaxpayers.length > 1) && (
-              <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-taxpay-dark mb-3">
+              <p role="status" className="rounded-lg border border-taxpay-primary/30 bg-taxpay-light p-3 text-sm text-taxpay-dark mb-3">
                 {language === 'bn'
                   ? 'নির্বাচিত সব করদাতা ও খাতের জন্য একটি সম্মিলিত সিমুলেশন পেমেন্ট রেকর্ড ও রসিদ তৈরি হবে।'
                   : 'One combined simulated payment record and receipt will cover all selected taxpayers and heads.'}
@@ -315,7 +315,7 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
             {paymentRemarks !== '' && (
               <div className="mb-3 rounded-lg border border-taxpay-border p-3 text-sm" data-testid="payment-review-remarks">
                 <strong className="text-taxpay-dark">{remarksLabel}</strong>
-                <p className="mt-1 whitespace-pre-wrap break-words text-slate-700">{paymentRemarks}</p>
+                <p className="mt-1 whitespace-pre-wrap break-words text-taxpay-text">{paymentRemarks}</p>
               </div>
             )}
             <PaymentMethodSelector

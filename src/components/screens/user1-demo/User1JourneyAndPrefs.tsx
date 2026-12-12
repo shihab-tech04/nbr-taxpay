@@ -2,8 +2,8 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Language } from '../../../types/tax';
 import { PreviewCorrectionNotifications } from '../PreviewCorrectionNotifications';
+import { UiButton, UiSelect } from '../../ui/Controls';
 import {
-  STORY_ACTION_CLASS,
   STORY_KIND_LABELS,
   STORY_PANEL_CLASS,
   STORY_STATE_LABELS,
@@ -57,9 +57,9 @@ export const User1JourneySection: React.FC<User1JourneySectionProps> = ({
             )}
           </p>
         </div>
-        <button type="button" className={STORY_ACTION_CLASS} onClick={() => onNavigate('history')}>
+        <UiButton type="button" variant="outline" className="text-sm inline-flex items-center gap-1.5" onClick={() => onNavigate('history')}>
           {tr('Transaction history', 'লেনদেনের ইতিহাস')} <ArrowRight size={15} aria-hidden="true" />
-        </button>
+        </UiButton>
       </div>
       <p className="mt-3 text-sm text-taxpay-muted" role="note">
         {tr(
@@ -75,9 +75,9 @@ export const User1JourneySection: React.FC<User1JourneySectionProps> = ({
         ) : sqlLoadError ? (
           <div role="alert" className="mt-5 text-sm text-taxpay-error">
             {tr('Recorded payments could not be verified.', 'সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')}{' '}
-            <button type="button" className={STORY_ACTION_CLASS} onClick={onRetryPayments}>
+            <UiButton type="button" variant="outline" className="text-sm" onClick={onRetryPayments}>
               {tr('Retry', 'আবার চেষ্টা করুন')}
-            </button>
+            </UiButton>
           </div>
         ) : (
           <p role="status" className="mt-5 text-sm text-taxpay-muted">
@@ -150,18 +150,18 @@ export const User1NotificationsSection: React.FC<User1NotificationsSectionProps>
           {scoped
             .filter((x) => x.state !== 'POSTED')
             .map((x) => (
-              <article className="rounded-xl border border-slate-200 p-3" key={x.id}>
+              <article className="rounded-xl border border-taxpay-border p-3" key={x.id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-semibold">{x.title}</h3>
                   {renderStatusBadge(x.state)}
                 </div>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-taxpay-muted">
                   {x.date} · {x.ref}
                 </p>
                 <p className="mt-2 text-sm">{x.detail}</p>
-                <button className={`${STORY_ACTION_CLASS} mt-2`} type="button" onClick={() => onSelect(x)}>
+                <UiButton variant="outline" className="mt-2 text-sm" type="button" onClick={() => onSelect(x)}>
                   {tr('View reference', 'রেফারেন্স দেখুন')}
-                </button>
+                </UiButton>
               </article>
             ))}
         </div>
@@ -191,22 +191,22 @@ export const User1SettingsSection: React.FC<User1SettingsSectionProps> = ({
       </p>
       <label className="mt-5 flex max-w-sm flex-col gap-2 text-sm font-medium" htmlFor="taxpayer-preview-language">
         {tr('Interface language', 'ইন্টারফেসের ভাষা')}
-        <select
+        <UiSelect
           id="taxpayer-preview-language"
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm"
+          className="text-sm"
           value={language}
           onChange={(e) => onSetLanguage(e.target.value as 'en' | 'bn')}
         >
           <option value="en">English</option>
           <option value="bn">বাংলা</option>
-        </select>
+        </UiSelect>
       </label>
       <div className="mt-6 border-t border-taxpay-border pt-4">
         <h3 className="text-base font-semibold">{tr('Account information', 'অ্যাকাউন্টের তথ্য')}</h3>
-        <button type="button" className={`${STORY_ACTION_CLASS} mt-3`} onClick={onNavigateProfile}>
+        <UiButton type="button" variant="outline" className="mt-3 text-sm inline-flex items-center gap-1.5" onClick={onNavigateProfile}>
           {tr('View profile', 'প্রোফাইল দেখুন')}
           <ArrowRight size={16} aria-hidden="true" />
-        </button>
+        </UiButton>
       </div>
     </section>
   );

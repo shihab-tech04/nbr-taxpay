@@ -2,7 +2,7 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskDisplayName } from '../../utils/nameMask';
 import {useEffect, useRef, useState} from 'react';
 import {ChevronDown, ChevronRight} from 'lucide-react';
-import {UiButton} from '../ui/Controls';
+import {UiButton,UiInput} from '../ui/Controls';
 import {TaxpayerTinLookup,TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';
 import {demoTaxpayerCardClassificationLabel} from '../../services/demoIncomeTaxType';
 import {SAMPLE_TIN_SUGGESTIONS} from '../../data/sampleTinSuggestions';
@@ -139,7 +139,7 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
   if(renderOwnerScope!==ownerScope){
     return <section className="col-span-full space-y-3" data-testid="saved-beneficiary-picker"
       aria-label={tr('Choose beneficiaries','উপকারভোগী নির্বাচন')}>
-      <p role="status" className="text-sm text-slate-600">{tr('Loading beneficiary lists…','উপকারভোগীর তালিকা লোড হচ্ছে…')}</p>
+      <p role="status" className="text-sm text-taxpay-muted">{tr('Loading beneficiary lists…','উপকারভোগীর তালিকা লোড হচ্ছে…')}</p>
     </section>;
   }
 
@@ -207,18 +207,18 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
         {tr('Manage beneficiaries','উপকারভোগী পরিচালনা')}
       </UiButton>
     </div>
-    {(checkingIdentity||loading)&&<p role="status" className="text-sm text-slate-600">{tr('Loading beneficiary lists…','উপকারভোগীর তালিকা লোড হচ্ছে…')}</p>}
-    {refreshError&&!error&&<p role="status" className="text-sm text-amber-800" aria-live="polite">
+    {(checkingIdentity||loading)&&<p role="status" className="text-sm text-taxpay-muted">{tr('Loading beneficiary lists…','উপকারভোগীর তালিকা লোড হচ্ছে…')}</p>}
+    {refreshError&&!error&&<p role="status" className="text-sm text-taxpay-warning" aria-live="polite">
       {tr('Could not check for newer beneficiary details. The last saved list remains visible; updates will retry automatically.',
         'উপকারভোগীর নতুন তথ্য যাচাই করা যায়নি। আগের তালিকা দেখা যাচ্ছে; স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে।')}
     </p>}
     {error&&<div className="flex flex-wrap items-center gap-3" role="alert">
-      <p className="text-sm text-red-700">{error}</p>
+      <p className="text-sm text-taxpay-error">{error}</p>
       <UiButton type="button" variant="outline" className="text-sm font-semibold" onClick={()=>setRefresh(v=>v+1)}>{tr('Retry','আবার চেষ্টা')}</UiButton>
     </div>}
     {!loading&&!checkingIdentity&&!error&&lists.length===0&&<div className="rounded-lg border border-dashed border-taxpay-border p-4">
       <p className="font-semibold text-taxpay-text">{tr('No beneficiary lists yet','এখনও কোনো উপকারভোগীর তালিকা নেই')}</p>
-      <p className="mt-1 text-sm text-slate-600">{allowOneTimeFallback?tr('Create a list for future payments, or search a TIN for this payment only.','ভবিষ্যৎ পেমেন্টের জন্য তালিকা তৈরি করুন, অথবা শুধু এই পেমেন্টের জন্য টিআইএন খুঁজুন।'):tr('Create a list and add beneficiaries before continuing with this payment.','পেমেন্টে এগোনোর আগে একটি তালিকা তৈরি করে উপকারভোগী যোগ করুন।')}</p>
+      <p className="mt-1 text-sm text-taxpay-muted">{allowOneTimeFallback?tr('Create a list for future payments, or search a TIN for this payment only.','ভবিষ্যৎ পেমেন্টের জন্য তালিকা তৈরি করুন, অথবা শুধু এই পেমেন্টের জন্য টিআইএন খুঁজুন।'):tr('Create a list and add beneficiaries before continuing with this payment.','পেমেন্টে এগোনোর আগে একটি তালিকা তৈরি করে উপকারভোগী যোগ করুন।')}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <UiButton type="button" variant="primary" className="min-h-11 text-sm font-semibold" onClick={manage}>
           {tr('Create your first list','প্রথম তালিকা তৈরি করুন')}
@@ -236,8 +236,8 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
             <span className="font-normal text-taxpay-muted"> · {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language)}</span>
           )}
         </p>
-        <p className="text-sm text-slate-600">{maskTinForDisplay(selectedFallback.tin)}</p>
-        <p className="mt-1 text-sm text-slate-600">{tr('Not saved to your beneficiary lists. This does not grant access to private records.','আপনার উপকারভোগীর তালিকায় সংরক্ষিত নয়। এতে ব্যক্তিগত রেকর্ড দেখার অনুমতি মেলে না।')}</p>
+        <p className="text-sm text-taxpay-muted">{maskTinForDisplay(selectedFallback.tin)}</p>
+        <p className="mt-1 text-sm text-taxpay-muted">{tr('Not saved to your beneficiary lists. This does not grant access to private records.','আপনার উপকারভোগীর তালিকায় সংরক্ষিত নয়। এতে ব্যক্তিগত রেকর্ড দেখার অনুমতি মেলে না।')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={changeFallback}>{tr('Change taxpayer','করদাতা পরিবর্তন')}</UiButton>
           <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={removeFallback}>{tr('Remove from this payment','এই পেমেন্ট থেকে সরান')}</UiButton>
@@ -265,8 +265,8 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
             testId="searched-taxpayer-card"
             classification={demoTaxpayerCardClassificationLabel(fallbackTin, language)}
           />
-            :<p className="text-sm text-red-700" role="alert">{tr('No sample profile found. Check the TIN and try again.','কোনো নমুনা প্রোফাইল পাওয়া যায়নি। টিআইএন যাচাই করে আবার চেষ্টা করুন।')}</p>:null}
-        helper={<p className="text-sm text-slate-600">{tr('Suggestions and matches are sample profiles, not official NBR records. They do not prove identity or grant access to private history.','প্রস্তাবনা ও মিলগুলো নমুনা প্রোফাইল, NBR-এর সরকারি রেকর্ড নয়। এগুলো পরিচয় প্রমাণ করে না বা ব্যক্তিগত ইতিহাস দেখার অনুমতি দেয় না।')}</p>} />
+            :<p className="text-sm text-taxpay-error" role="alert">{tr('No sample profile found. Check the TIN and try again.','কোনো নমুনা প্রোফাইল পাওয়া যায়নি। টিআইএন যাচাই করে আবার চেষ্টা করুন।')}</p>:null}
+        helper={<p className="text-sm text-taxpay-muted">{tr('Suggestions and matches are sample profiles, not official NBR records. They do not prove identity or grant access to private history.','প্রস্তাবনা ও মিলগুলো নমুনা প্রোফাইল, NBR-এর সরকারি রেকর্ড নয়। এগুলো পরিচয় প্রমাণ করে না বা ব্যক্তিগত ইতিহাস দেখার অনুমতি দেয় না।')}</p>} />
       {fallbackResult?.tin===fallbackTin&&<UiButton type="button" variant="primary" className="min-h-11 text-sm font-semibold" onClick={confirmFallback}>
         {tr('Confirm this taxpayer','এই করদাতাকে নিশ্চিত করুন')}
       </UiButton>}
@@ -278,9 +278,9 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
     {!loading&&!checkingIdentity&&!error&&lists.length>0&&<>
       {people.length>0&&<div>
         <label htmlFor="payment-beneficiary-search" className="sr-only">{tr('Search beneficiaries','উপকারভোগী খুঁজুন')}</label>
-        <input id="payment-beneficiary-search" type="search" value={search} onChange={e=>setSearch(e.target.value)}
+        <UiInput id="payment-beneficiary-search" type="search" value={search} onChange={e=>setSearch(e.target.value)}
           placeholder={tr('Search list, name or TIN','তালিকা, নাম বা টিআইএন দিয়ে খুঁজুন')}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
+          className="text-sm"/>
       </div>}
       {allowOneTimeFallback&&!fallbackSelection&&!fallbackOpen&&/^\d{12}$/.test(search.trim())&&!people.some(person=>person.tin===search.trim())&&
         <div className="rounded-lg border border-taxpay-border bg-white p-3" data-testid="one-time-tin-fallback-open-panel">
@@ -301,20 +301,20 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
           const isExpanded=expanded.includes(list.id)||Boolean(normalized);
           const count=Array.from(new Set(members.filter(person=>selectedTins.includes(person.tin)).map(person=>person.tin))).length;
           return <div key={list.id} className="border-b border-taxpay-border last:border-b-0">
-            <button type="button" className="flex min-h-12 w-full items-center justify-between gap-3 bg-slate-50 px-3 py-2 text-left text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light"
+            <button type="button" className="flex min-h-12 w-full items-center justify-between gap-3 bg-taxpay-surface-subtle px-3 py-2 text-left text-sm font-semibold text-taxpay-dark hover:bg-taxpay-light"
               aria-expanded={isExpanded} aria-controls={'payment-beneficiary-list-'+list.id}
               onClick={()=>{if(!normalized)setExpanded(old=>old.includes(list.id)?old.filter(id=>id!==list.id):[...old,list.id]);}}>
               <span className="flex min-w-0 items-center gap-2">
                 {isExpanded?<ChevronDown size={16} aria-hidden="true"/>:<ChevronRight size={16} aria-hidden="true"/>}
                 <span className="break-words">{list.name}</span>
               </span>
-              <span className="shrink-0 text-sm font-normal text-slate-600">
+              <span className="shrink-0 text-sm font-normal text-taxpay-muted">
                 {count>0?tr(String(count)+' selected',String(count)+' জন নির্বাচিত')+' · ':''}
                 {members.length}
               </span>
             </button>
             {isExpanded&&<div id={'payment-beneficiary-list-'+list.id} className="divide-y divide-taxpay-border">
-              {filtered.length===0?<p className="p-3 text-sm text-slate-600">{tr('This list is empty. Add beneficiaries from Manage beneficiaries.','এই তালিকা খালি। উপকারভোগী পরিচালনা থেকে সদস্য যোগ করুন।')}</p>:
+              {filtered.length===0?<p className="p-3 text-sm text-taxpay-muted">{tr('This list is empty. Add beneficiaries from Manage beneficiaries.','এই তালিকা খালি। উপকারভোগী পরিচালনা থেকে সদস্য যোগ করুন।')}</p>:
                 filtered.map(person=>{
                   const finalTag=beneficiaryFinalTagLabel(person.tag,person.relationship,language,person.other_label);
                   const personClass=demoTaxpayerCardClassificationLabel(person.tin,language);
@@ -326,7 +326,7 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
                       <span className="block break-words text-sm font-semibold text-taxpay-text">
                         {names(person)}{finalTag&&<span className="font-normal text-taxpay-muted"> · {finalTag}</span>}{personClass&&<span className="font-normal text-taxpay-muted"> · {personClass}</span>}
                       </span>
-                      <span className="block break-all text-sm text-slate-600">{maskTinForDisplay(person.tin)}</span>
+                      <span className="block break-all text-sm text-taxpay-muted">{maskTinForDisplay(person.tin)}</span>
                     </span>
                   </label>})}
             </div>}
@@ -334,7 +334,7 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
         })}
       </div>
       {people.length===0&&<div className="space-y-2">
-        <p className="text-sm text-slate-600">{tr('All lists are empty. Add a beneficiary from Manage beneficiaries.','সব তালিকা খালি। উপকারভোগী পরিচালনা থেকে সদস্য যোগ করুন।')}</p>
+        <p className="text-sm text-taxpay-muted">{tr('All lists are empty. Add a beneficiary from Manage beneficiaries.','সব তালিকা খালি। উপকারভোগী পরিচালনা থেকে সদস্য যোগ করুন।')}</p>
         {allowOneTimeFallback&&!fallbackSelection&&!fallbackOpen&&<UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" data-testid="one-time-tin-fallback-open" onClick={()=>beginFallbackSearch()}>
           {tr('Look up a TIN once','একবারের জন্য টিআইএন খুঁজুন')}
         </UiButton>}

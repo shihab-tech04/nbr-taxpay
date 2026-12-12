@@ -3,6 +3,7 @@ import { demoIncomeTaxTypeForTin, taxpayerCardClassificationLabel } from '../../
 import { isOptionalReceiptEmailValid } from '../../../services/receiptEmail';
 import { lookupSampleTaxpayer } from '../../../services/sampleTaxpayerLookup';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../../ui/TaxpayerTinLookup';
+import { UiButton, UiInput } from '../../ui/Controls';
 import type { GuestErrorField } from './constants';
 
 interface GuestPaymentReceiptEmailFieldProps {
@@ -23,10 +24,10 @@ export const GuestPaymentReceiptEmailField: React.FC<GuestPaymentReceiptEmailFie
   onEmailChange,
 }) => (
   <div className="payment-identity__email-field--full">
-    <label htmlFor="guest-receipt-email" className="block text-sm font-semibold text-slate-700 mb-1">
+    <label htmlFor="guest-receipt-email" className="block text-sm font-semibold text-taxpay-text mb-1">
       {language === 'bn' ? 'ইমেইল ঠিকানা (ঐচ্ছিক)' : 'Email address (optional)'}
     </label>
-    <input
+    <UiInput
       id="guest-receipt-email"
       type="email"
       inputMode="email"
@@ -37,7 +38,7 @@ export const GuestPaymentReceiptEmailField: React.FC<GuestPaymentReceiptEmailFie
       aria-invalid={isInvalid || !isOptionalReceiptEmailValid(receiptEmail) || undefined}
       aria-describedby={errorDescription}
       onChange={event => onEmailChange(event.target.value)}
-      className="min-h-11 w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-taxpay-primary"
+      className="text-sm"
     />
     {fieldErrorNode}
   </div>
@@ -106,10 +107,10 @@ export const GuestPaymentPayerFields: React.FC<GuestPaymentPayerFieldsProps> = (
         <div className={`payment-identity__receipt-row${ownAccountTax ? ' payment-identity__receipt-row--account' : ''}`}>
           {forSelf === false && !signedInAccount && (
             <div>
-              <label htmlFor="guest-payer-name" className="block text-sm font-semibold text-slate-700 mb-1">
+              <label htmlFor="guest-payer-name" className="block text-sm font-semibold text-taxpay-text mb-1">
                 {language === 'bn' ? 'সহায়তাকারীর নাম' : 'Facilitator name'} *
               </label>
-              <input
+              <UiInput
                 id="guest-payer-name"
                 type="text"
                 aria-invalid={isFieldInvalid('payerName') || undefined}
@@ -121,7 +122,7 @@ export const GuestPaymentPayerFields: React.FC<GuestPaymentPayerFieldsProps> = (
                 required
                 autoComplete="name"
                 onChange={e => onPayerNameChange(e.target.value)}
-                className="min-h-11 w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-taxpay-primary"
+                className="text-sm"
               />
               {fieldError('payerName')}
             </div>
@@ -129,10 +130,10 @@ export const GuestPaymentPayerFields: React.FC<GuestPaymentPayerFieldsProps> = (
 
           {(!signedInAccount || !signedInReceiptMobile) && (
             <div className={forSelf === true || signedInAccount ? 'col-span-full' : undefined}>
-              <label htmlFor="guest-phone" className="block text-sm font-semibold text-slate-700 mb-1">
+              <label htmlFor="guest-phone" className="block text-sm font-semibold text-taxpay-text mb-1">
                 {language === 'bn' ? 'পেমেন্ট সার্টিফিকেটের জন্য মোবাইল নম্বর' : 'Mobile number for certificate'} *
               </label>
-              <input
+              <UiInput
                 id="guest-phone"
                 type="tel"
                 placeholder={language === 'bn' ? '০১XXXXXXXXX' : '01XXXXXXXXX'}
@@ -146,7 +147,7 @@ export const GuestPaymentPayerFields: React.FC<GuestPaymentPayerFieldsProps> = (
                 readOnly={Boolean(signedInReceiptMobile)}
                 aria-readonly={Boolean(signedInReceiptMobile) || undefined}
                 onChange={e => onPhoneChange(e.target.value.replace(/\D/g, '').slice(0, 11))}
-                className={`min-h-11 w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-taxpay-primary font-mono-plex ${signedInReceiptMobile ? 'bg-slate-100 text-slate-800' : ''}`}
+                className={`font-mono-plex text-sm ${signedInReceiptMobile ? 'bg-taxpay-surface-subtle text-taxpay-text' : ''}`}
               />
               {fieldError('phone')}
             </div>
@@ -184,10 +185,10 @@ export const GuestPaymentPayerFields: React.FC<GuestPaymentPayerFieldsProps> = (
             status={
               unifiedFlow
                 ? walkInPayerSearchedTin === walkInPayerTin && walkInPayerTin && !walkInPayerLookup
-                  ? <p role="alert" className="text-sm text-rose-700">{language === 'bn' ? 'মিলে যাওয়া পরিশোধকারীর তথ্য পাওয়া যায়নি।' : 'No matching payer information found.'}</p>
+                  ? <p role="alert" className="text-sm text-taxpay-error">{language === 'bn' ? 'মিলে যাওয়া পরিশোধকারীর তথ্য পাওয়া যায়নি।' : 'No matching payer information found.'}</p>
                   : null
                 : walkInPayerTin && /^\d{12}$/.test(walkInPayerTin) && !walkInPayerLookup
-                  ? <p className="text-sm text-slate-600">{language === 'bn' ? 'করদাতার তথ্য খুঁজুন।' : 'Search taxpayer information.'}</p>
+                  ? <p className="text-sm text-taxpay-muted">{language === 'bn' ? 'করদাতার তথ্য খুঁজুন।' : 'Search taxpayer information.'}</p>
                   : walkInPayerLookup
                     ? <p className="sr-only">{language === 'bn' ? 'টিআইএন মিলে গেছে।' : 'TIN matched.'}</p>
                     : null
@@ -206,16 +207,16 @@ export const GuestPaymentPayerFields: React.FC<GuestPaymentPayerFieldsProps> = (
             />
           )}
           {walkInPayerLookup?.tin === walkInPayerTin && !confirmedWalkInPayer && (
-            <button
-              type="button"
-              className="min-h-11 rounded-lg border border-taxpay-primary px-4 py-2 text-sm text-taxpay-primary"
+            <UiButton
+              variant="outline"
+              className="!border-taxpay-primary text-sm"
               onClick={onConfirmWalkInPayer}
             >
               {language === 'bn' ? 'পরিশোধকারীর তথ্য নিশ্চিত করুন' : 'Confirm payer'}
-            </button>
+            </UiButton>
           )}
           {confirmedWalkInPayer && (
-            <p className="text-sm text-slate-700" role="status">
+            <p className="text-sm text-taxpay-text" role="status">
               {language === 'bn'
                 ? 'বর্তমান নমুনা টিআইএন তালিকায় মিলেছে। অ্যাকাউন্টের মালিকানা যাচাই করা হয়নি।'
                 : 'Matched the current sample TIN lookup. Account ownership is not verified.'}

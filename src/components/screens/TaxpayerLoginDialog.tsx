@@ -2,6 +2,7 @@ import '../../styles/taxpay-service-choice.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react';
 import { TaxPayModal } from '../ui/TaxPayModal';
+import { UiButton } from '../ui/Controls';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerBrandName } from '../../config/brand';
@@ -266,8 +267,8 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         </div>
         <div className="taxpayer-login-recovery-row">
           <p>{bn ? 'আপনার তথ্য ভুলে গেছেন?' : 'Forgot your details?'}</p>
-          <button type="button" aria-expanded={showRecovery} aria-controls="taxpayer-login-recovery"
-            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover account'}</button>
+          <UiButton type="button" variant="quiet" className="!min-h-9 !px-2 text-sm" aria-expanded={showRecovery} aria-controls="taxpayer-login-recovery"
+            onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover account'}</UiButton>
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
           {showPreviewAccountDirectory
@@ -289,10 +290,10 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
                 onChange={event=>{setOtpCode(event.target.value.replace(/\D/g,'').slice(0,6));setError(null);}} />
             </div>
           </div>
-          {embedded&&<button type="button" className="taxpayer-login-recovery-row"
-            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to login'}</button>}
+          {embedded&&<UiButton type="button" variant="quiet" className="taxpayer-login-recovery-row !px-2 text-sm"
+            onClick={returnToCredentials}>{bn?'ফিরে যান':'Back to login'}</UiButton>}
         </div>}
-        {step==='success'&&<p className="text-sm font-semibold text-emerald-800" role="status" aria-live="polite">
+        {step==='success'&&<p className="text-sm font-semibold text-taxpay-success" role="status" aria-live="polite">
           {bn?'লগইন সফল হয়েছে। আপনার অ্যাকাউন্ট খোলা হচ্ছে…':'Login successful. Opening your account…'}
         </p>}
         {error && <p id="taxpayer-login-error" className="taxpayer-login-error" role="alert">

@@ -17,6 +17,7 @@ import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import type { ChallanReceipt } from '../../types/tax';
 import {TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {UiButton} from '../ui/Controls';
 
 type CertificatePreview = 'ANNUAL_PAYMENT' | 'WITHHOLDING_PROOF' | 'TRAVEL_CLEARANCE';
 
@@ -135,11 +136,11 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
         title={label('Tax credit certificates','কর ক্রেডিট সনদপত্র')}
         description={label('View issued tax credit certificates and your separately recorded payment documents.','ইস্যুকৃত কর ক্রেডিট সনদপত্র ও পৃথকভাবে সংরক্ষিত পেমেন্ট নথি দেখুন।')}
         actions={
-          <button type="button" onClick={() => setSummaryOpen(true)}
-            className="no-print inline-flex min-h-11 items-center gap-2 rounded-lg bg-taxpay-primary px-4 text-sm font-semibold text-white hover:bg-taxpay-dark">
+          <UiButton type="button" variant="primary" onClick={() => setSummaryOpen(true)}
+            className="no-print text-sm">
             <FileText size={17} aria-hidden="true" />
             {label('View summary', 'সারসংক্ষেপ দেখুন')}
-          </button>
+          </UiButton>
         } />
       {activityTabs && <TaxpayerActivityTabs />}
       <section data-testid="issued-tax-credit-certificates" className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-labelledby="issued-tax-credit-title">
@@ -151,14 +152,14 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
       <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-labelledby="certificate-preview-title">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={label('Choose a summary', 'সারসংক্ষেপ বাছুন')}>
           {previewOptions.map(option => (
-            <button key={option.id} type="button"
+            <UiButton key={option.id} type="button" variant="outline"
               aria-pressed={selectedPreview === option.id}
               onClick={() => { setSelectedPreview(option.id); setSummaryOpen(true); }}
               className={selectedPreview === option.id
-                ? 'min-h-11 rounded-lg border border-taxpay-primary bg-taxpay-primary-light px-3 py-2 text-left text-sm font-semibold text-taxpay-dark'
-                : 'min-h-11 rounded-lg border border-taxpay-border bg-white px-3 py-2 text-left text-sm font-semibold text-taxpay-text hover:bg-taxpay-background'}>
+                ? 'justify-start border-taxpay-primary bg-taxpay-primary-light px-3 py-2 text-left text-sm text-taxpay-dark'
+                : 'justify-start px-3 py-2 text-left text-sm text-taxpay-text hover:bg-taxpay-background'}>
               {bn ? option.bn : option.en}
-            </button>
+            </UiButton>
           ))}
         </div>
         <div className="mt-4 rounded-xl border border-taxpay-border bg-taxpay-background p-4">
@@ -182,9 +183,9 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
           searchValue={recordSearch} onSearchChange={setRecordSearch}
           searchLabel={label('Find a payment record','পেমেন্ট রেকর্ড খুঁজুন')}
           searchPlaceholder={label('Reference or TIN','রেফারেন্স বা টিআইএন')}
-          actions={recordSearch?<button type="button"
-            className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary"
-            onClick={()=>setRecordSearch('')}>{label('Clear search','অনুসন্ধান মুছুন')}</button>:undefined}
+          actions={recordSearch?<UiButton type="button" variant="outline"
+            className="px-3 text-sm"
+            onClick={()=>setRecordSearch('')}>{label('Clear search','অনুসন্ধান মুছুন')}</UiButton>:undefined}
         />
 
         {sqlLoading?<TaxPayTableState>{label('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</TaxPayTableState>:
@@ -293,8 +294,8 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                           <p className="mt-1 break-all font-mono-plex text-sm">{row.paymentId}</p>
                           <p className="mt-2 text-sm font-bold">{formatCurrency(row.amountMinor / 100, language)}</p>
                           <div className="mt-2 flex flex-wrap gap-2">
-                            <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 font-semibold text-taxpay-primary"
-                              onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,true);}}>{documentLabel(row.receipt)}</button>
+                            <UiButton type="button" variant="outline" className="px-3 text-sm"
+                              onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,true);}}>{documentLabel(row.receipt)}</UiButton>
                           </div>
                         </article>
                       ))}
@@ -320,8 +321,8 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
                               <td>{row.assessmentYear}</td>
                               <td className="text-right font-mono-plex">{formatCurrency(row.amountMinor / 100, language)}</td>
                               <td><div className="flex flex-wrap gap-2">
-                                <button type="button" className="min-h-11 font-semibold text-taxpay-primary"
-                                  onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,true);}}>{documentLabel(row.receipt)}</button>
+                                <UiButton type="button" variant="quiet" className="px-2 text-sm"
+                                  onClick={()=>{setSummaryOpen(false);openDocument(row.receipt,true);}}>{documentLabel(row.receipt)}</UiButton>
                               </div></td>
                             </tr>
                           ))}

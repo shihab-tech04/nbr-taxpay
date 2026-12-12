@@ -1,6 +1,7 @@
 import React, {useEffect,useState} from 'react';
 import {Check, Copy, Download, UserRound} from 'lucide-react';
 import {MaskedProfileValue, sensitiveProfileKind} from '../ui/MaskedProfileValue';
+import {UiButton} from '../ui/Controls';
 import {TAXPAYER_PROFILE_DISPLAY_LAYOUT,TAXPAYER_PROFILE_FIELD_ORDER,type ProfileFieldRow} from '../../contracts/taxpayerProfileFieldLayout';
 import {user1FictionalTinValue} from '../../data/user1FictionalTinProfile';
 import type {TaxpayerTinField,TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
@@ -169,10 +170,10 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
             </h2>
           </div>
         </div>
-        <button type="button" onClick={exportSample} disabled={status!=='ready'}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light sm:w-auto">
+        <UiButton type="button" variant="outline" onClick={exportSample} disabled={status!=='ready'}
+          className="w-full text-sm sm:w-auto">
           <Download size={17} aria-hidden="true"/>{tr(['Download profile','প্রোফাইল ডাউনলোড'])}
-        </button>
+        </UiButton>
       </div>
       <div className="border-t border-taxpay-border px-5 py-4 sm:px-6">
         <div className="min-w-0">
@@ -180,12 +181,12 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
           <div data-profile-field="tin" className="mt-1 flex min-w-0 flex-wrap items-center gap-0.5 break-all text-xl font-semibold tracking-wide text-taxpay-text sm:text-2xl">
             {tin?<MaskedProfileValue key={tin} value={tin} kind="tin" label={tr(['TIN','টিআইএন'])}
               language={language} testId="user1-profile-tin"/>:<span>{value('tin',language)}</span>}
-            <button type="button" onClick={copyTin} disabled={!tin}
+            <UiButton type="button" variant="quiet" onClick={copyTin} disabled={!tin}
               aria-label={copied==='done'?tr(['Copied TIN','টিআইএন কপি হয়েছে']):tr(['Copy TIN','টিআইএন কপি করুন'])}
               title={copied==='done'?tr(['Copied','কপি হয়েছে']):tr(['Copy TIN','টিআইএন কপি করুন'])}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-taxpay-primary hover:bg-taxpay-light disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary">
+              className="h-11 w-11 shrink-0 !p-0">
               {copied==='done'?<Check size={18} aria-hidden="true"/>:<Copy size={18} aria-hidden="true"/>}
-            </button>
+            </UiButton>
           </div>
         </div>
       </div>
@@ -209,17 +210,17 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
             'শুধু অ্যাকাউন্টে সংরক্ষিত তথ্য দেখানো হচ্ছে। ডেমো অ্যাকাউন্টের রেফারেন্স ইস্যুকৃত ই-টিআইএন নয়।'])}
         </p>
       </div>
-      <button type="button" aria-expanded={showUnavailableFields} onClick={()=>setShowUnavailableFields(value=>!value)}
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light">
+      <UiButton type="button" variant="outline" aria-expanded={showUnavailableFields} onClick={()=>setShowUnavailableFields(value=>!value)}
+        className="px-3 text-sm">
         {showUnavailableFields
           ?tr(['Hide unavailable registration fields','অনুপলব্ধ নিবন্ধন তথ্য লুকান'])
           :tr(['Show unavailable registration fields','অনুপলব্ধ নিবন্ধন তথ্য দেখুন'])}
-      </button>
+      </UiButton>
     </section>}
     {status==='loading'&&<p role="status" className="text-sm text-taxpay-muted">{tr(['Loading registration details…','নিবন্ধন তথ্য লোড হচ্ছে…'])}</p>}
     {status==='error'&&<div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-muted">
       <span>{tr(['Registration details are temporarily unavailable. Account information remains visible.','নিবন্ধনের তথ্য সাময়িকভাবে পাওয়া যাচ্ছে না। অ্যাকাউন্টের তথ্য দেখানো হচ্ছে।'])}</span>
-      <button type="button" onClick={()=>setReload(v=>v+1)} className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary">{tr(['Retry','আবার চেষ্টা'])}</button>
+      <UiButton type="button" variant="outline" onClick={()=>setReload(v=>v+1)} className="text-sm">{tr(['Retry','আবার চেষ্টা'])}</UiButton>
     </div>}
     <section className="space-y-4" data-testid="user1-profile-unified-content" aria-label={tr(['Taxpayer information','করদাতার তথ্য'])}>
       <div className="grid items-stretch gap-4 lg:grid-cols-2" data-testid="user1-profile-detail-columns">

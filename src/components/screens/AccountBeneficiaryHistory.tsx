@@ -20,6 +20,7 @@ import {accountBeneficiaryPaymentReferences,displayAccountBeneficiaryPaymentRefe
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {maskTransactionTin} from '../../services/transactionTableSummary';
+import {UiButton, UiInput, UiSelect} from '../ui/Controls';
 import {
   matchesAllocationDrilldown,
   normalizeDrilldownService,
@@ -250,73 +251,73 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
       searchPlaceholder={tr('Search beneficiary, TIN or reference','নাম, টিআইএন বা রেফারেন্স খুঁজুন')}
       filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(open=>!open)}
       filterLabel={tr('Filter','ফিল্টার')}
-      actions={<button type="button" data-testid="account-beneficiary-history-export"
+      actions={<UiButton type="button" variant="outline" data-testid="account-beneficiary-history-export"
         aria-label={tr('Export filtered payment history as CSV','ফিল্টার করা পেমেন্টের ইতিহাস CSV হিসেবে নিন')}
         disabled={loading||Boolean(error)||filtered.length===0} onClick={exportHistory}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light disabled:cursor-not-allowed disabled:opacity-50">
+        className="px-3 text-sm">
         <Download size={16} aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}
-      </button>}/>
+      </UiButton>}/>
     <TaxPayOfficeRegisterFilters open={filtersOpen}>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Beneficiary tag','উপকারভোগীর ট্যাগ')}</span>
-        <select value={tagFilter} onChange={event=>setTagFilter(event.target.value as DrilldownTagFilter)}
+        <UiSelect value={tagFilter} onChange={event=>setTagFilter(event.target.value as DrilldownTagFilter)}
           aria-label={tr('Filter beneficiary payments by tag','ট্যাগ দিয়ে উপকারভোগীর পেমেন্ট ফিল্টার')}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+          className="py-2 text-sm">
           <option value="all">{tr('All tags','সব ট্যাগ')}</option>
           <option value="own">{tr('Own tax','নিজের কর')}</option>
           {PAYMENT_TAG_GROUPS.map(group=><option key={group} value={group}>{paymentTagGroupLabels[group][language]}</option>)}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Payment service','পেমেন্ট সেবা')}</span>
-        <select value={serviceFilter} onChange={event=>setServiceFilter(event.target.value as DrilldownServiceFilter)}
+        <UiSelect value={serviceFilter} onChange={event=>setServiceFilter(event.target.value as DrilldownServiceFilter)}
           aria-label={tr('Filter beneficiary payments by service','সেবা অনুযায়ী উপকারভোগীর পেমেন্ট ফিল্টার')}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+          className="py-2 text-sm">
           <option value="all">{tr('All services','সব সেবা')}</option>
           {(['income','tds','ait','travel','other'] as const).map(service=>
             <option key={service} value={service}>{serviceDrilldownLabel(service,language)}</option>)}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Beneficiary','উপকারভোগী')}</span>
-        <select aria-label={tr('Filter beneficiary payments by recipient','উপকারভোগী অনুযায়ী পেমেন্ট ফিল্টার')}
+        <UiSelect aria-label={tr('Filter beneficiary payments by recipient','উপকারভোগী অনুযায়ী পেমেন্ট ফিল্টার')}
           value={beneficiaryFilter} onChange={e=>setBeneficiaryFilter(e.target.value)}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+          className="py-2 text-sm">
           <option value="all">{tr('All beneficiaries','সব উপকারভোগী')}</option>
           {recipientTins.map(tin=><option key={tin} value={tin}>{savedPerson(tin)?.display_name||tin} · {tin}</option>)}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Assessment year','করবর্ষ')}</span>
-        <select aria-label={tr('Filter beneficiary payments by year','করবর্ষ অনুযায়ী পেমেন্ট ফিল্টার')}
+        <UiSelect aria-label={tr('Filter beneficiary payments by year','করবর্ষ অনুযায়ী পেমেন্ট ফিল্টার')}
           value={yearFilter} onChange={e=>setYearFilter(e.target.value)}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+          className="py-2 text-sm">
           <option value="all">{tr('All years','সব করবর্ষ')}</option>
           {years.map(year=><option key={year} value={year}>{year}</option>)}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Tax head','করের খাত')}</span>
-        <select aria-label={tr('Filter beneficiary payments by head','করের খাত অনুযায়ী পেমেন্ট ফিল্টার')}
+        <UiSelect aria-label={tr('Filter beneficiary payments by head','করের খাত অনুযায়ী পেমেন্ট ফিল্টার')}
           value={headFilter} onChange={e=>setHeadFilter(e.target.value)}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm">
+          className="py-2 text-sm">
           <option value="all">{tr('All tax heads','সব করের খাত')}</option>
           {heads.map(head=><option key={head} value={head}>{head}</option>)}
-        </select>
+        </UiSelect>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('From date','শুরুর তারিখ')}</span>
-        <input type="date" value={dateFrom} max={dateTo||undefined}
+        <UiInput type="date" value={dateFrom} max={dateTo||undefined}
           aria-label={tr('Filter payments from date','শুরুর তারিখ থেকে পেমেন্ট ফিল্টার করুন')}
           onChange={event=>setDateFrom(event.target.value)}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
+          className="py-2 text-sm"/>
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('To date','শেষ তারিখ')}</span>
-        <input type="date" value={dateTo} min={dateFrom||undefined}
+        <UiInput type="date" value={dateTo} min={dateFrom||undefined}
           aria-label={tr('Filter payments to date','শেষ তারিখ পর্যন্ত পেমেন্ট ফিল্টার করুন')}
           onChange={event=>setDateTo(event.target.value)}
-          className="min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm"/>
+          className="py-2 text-sm"/>
       </label>
     </TaxPayOfficeRegisterFilters>
     {invalidDateRange&&<p className="mt-2 text-sm text-taxpay-error" role="alert">
@@ -334,10 +335,10 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         ...(dateFrom||dateTo?[{key:'date',label:tr('Date: ','তারিখ: ')+(dateFrom||'…')+' – '+(dateTo||'…'),onRemove:()=>{setDateFrom('');setDateTo('');}}]:[])
       ]}/>
     {fromDashboardDrilldown&&<div className="mt-2 flex flex-wrap gap-2">
-      <button type="button" onClick={()=>navigate('taxpayer_home')}
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary">
+      <UiButton type="button" variant="outline" onClick={()=>navigate('taxpayer_home')}
+        className="px-3 text-sm">
         {tr('← Back to overview','← সারসংক্ষেপে ফিরুন')}
-      </button>
+      </UiButton>
     </div>}
     {visibleTags.status==='error'&&<p className="mt-2 text-sm text-taxpay-error" role="alert">{tr('Saved tags unavailable; categories were not guessed.','সংরক্ষিত ট্যাগ পাওয়া যায়নি; শ্রেণি অনুমান করা হয়নি।')}</p>}
     {reuseError&&<p className="mt-3 text-sm text-taxpay-error" role="alert">{reuseError}</p>}
@@ -345,8 +346,8 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
     {loading&&<TaxPayTableState>{tr('Loading saved payments…','সংরক্ষিত পেমেন্ট লোড হচ্ছে…')}</TaxPayTableState>}
     {error&&<TaxPayTableState tone="error"
       title={tr('Payment history could not be verified.','পেমেন্টের ইতিহাস যাচাই করা যায়নি।')}
-      action={<button className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
-        type="button" onClick={()=>setRevision(v=>v+1)}>{tr('Try again','আবার চেষ্টা করুন')}</button>}/>}
+      action={<UiButton variant="outline" className="text-sm"
+        type="button" onClick={()=>setRevision(v=>v+1)}>{tr('Try again','আবার চেষ্টা করুন')}</UiButton>}/>}
     {!loading&&!error&&filtered.length===0&&<TaxPayTableState>
       {tr('No matching recorded payments.','মিল পাওয়া যায়নি।')}
     </TaxPayTableState>}
@@ -376,11 +377,10 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         onPayAgain={canReuse(selected)?()=>payAgain(selected):undefined}
         onApplyForCorrection={()=>applyForCorrection(selected)}/>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
-        {savedPerson(selected.taxpayerTin)&&<button type="button" aria-label={tr('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+personParty(selected).name} className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary" onClick={()=>{setSelected(null);navigate('beneficiaries',{openBeneficiaryTin:selected.taxpayerTin,returnTo:'history'});}}>{tr('Open beneficiary profile','উপকারভোগীর প্রোফাইল খুলুন')}</button>}
+        {savedPerson(selected.taxpayerTin)&&<UiButton type="button" variant="outline" aria-label={tr('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+personParty(selected).name} onClick={()=>{setSelected(null);navigate('beneficiaries',{openBeneficiaryTin:selected.taxpayerTin,returnTo:'history'});}}>{tr('Open beneficiary profile','উপকারভোগীর প্রোফাইল খুলুন')}</UiButton>}
         <p className="w-full text-sm text-taxpay-muted">{tr('Reference','রেফারেন্স')}: {displayAccountBeneficiaryPaymentReference(selected)}{selected.batchItemIndex&&selected.batchItemCount?' · '+selected.batchItemIndex+'/'+selected.batchItemCount:''}</p>
-        {canSaveBeneficiary(selected)&&<button type="button" data-testid="account-save-beneficiary-receipt"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border px-4 font-semibold text-taxpay-primary"
-          onClick={()=>saveBeneficiary(selected)}><UserPlus size={16} aria-hidden="true"/>{tr('Save beneficiary','উপকারভোগী সংরক্ষণ করুন')}</button>}
+        {canSaveBeneficiary(selected)&&<UiButton type="button" variant="outline" data-testid="account-save-beneficiary-receipt"
+          onClick={()=>saveBeneficiary(selected)}><UserPlus size={16} aria-hidden="true"/>{tr('Save beneficiary','উপকারভোগী সংরক্ষণ করুন')}</UiButton>}
 
       </div>
     </TaxPayModal>}

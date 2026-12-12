@@ -5,6 +5,7 @@ import { lookupSampleTaxpayer } from '../../../services/sampleTaxpayerLookup';
 import type { PaymentAccountProfile } from '../../../services/paymentAccountProfile';
 import type { Language, PaymentCategory } from '../../../types/tax';
 import { PaymentFormSection } from '../../ui/PaymentFormLayout';
+import { UiButton } from '../../ui/Controls';
 import { PaymentRadioCard } from '../../ui/PaymentRadioCard';
 import { TaxpayerTinLookup } from '../../ui/TaxpayerTinLookup';
 import { type OtherTaxAllocation, type OtherTaxTaxpayer } from '../OtherTaxBatchComposer';
@@ -565,12 +566,12 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
             )}
 
             {signedInBeneficiarySelection && isFieldInvalid('tin') && (
-              <p className="text-sm text-red-700" role="alert">
+              <p className="text-sm text-taxpay-error" role="alert">
                 {errorMessage}
               </p>
             )}
             {selfLiabilityHasAdditionalRecipients && (
-              <p role="alert" data-testid="self-liability-extra-taxpayer-warning" className="mb-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+              <p role="alert" data-testid="self-liability-extra-taxpayer-warning" className="mb-3 rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 p-3 text-sm text-taxpay-error">
                 {language === 'bn'
                   ? 'এই সংরক্ষিত পেমেন্টে অন্য করদাতার তথ্য আছে। তথ্য না হারিয়ে এগোতে ফিরে গিয়ে অন্য করদাতার কর পরিশোধ নির্বাচন করুন।'
                   : 'This saved payment contains other taxpayers. Go back and choose Facilitate another taxpayer’s payment to keep their allocations.'}
@@ -642,13 +643,14 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
 
         {!embedded && (
           <div className="flex justify-end pt-3">
-            <button
+            <UiButton
+              variant="primary"
               onClick={onStep1Next}
-              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-taxpay-primary px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-taxpay-dark sm:w-auto sm:text-sm"
+              className="w-full !px-5 text-sm font-bold shadow-sm sm:w-auto"
             >
               <span>{continueHeadLabel}</span>
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </UiButton>
           </div>
         )}
       </div>

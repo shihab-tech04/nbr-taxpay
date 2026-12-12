@@ -15,6 +15,7 @@ import {
 } from '../ui/TaxPayDataTable';
 import { type ServiceCategoryCode } from '../ui/ServiceCategoryTag';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
+import { UiButton, UiSelect } from '../ui/Controls';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { tableStatusBadgeClass } from '../../services/tableStatusGroup';
@@ -106,9 +107,6 @@ export const TaxpayerDashboard: React.FC<{
         .includes(query.trim().toLowerCase()),
   );
 
-  const button =
-    'min-h-11 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:border-blue-400 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700';
-
   const focusCorrectionRequests = () => {
     const target = document.getElementById('dashboard-correction-requests');
     if (!target) {
@@ -142,10 +140,10 @@ export const TaxpayerDashboard: React.FC<{
           )}
         </p>
       </div>
-      <button type="button" className={button} onClick={() => navigate('services')}>
+      <UiButton type="button" variant="outline" className="text-sm" onClick={() => navigate('services')}>
         {tr('View payment services', 'পরিশোধ সেবাসমূহ দেখুন')}
-        <ArrowRight size={16} aria-hidden="true" className="ml-2 inline" />
-      </button>
+        <ArrowRight size={16} aria-hidden="true" />
+      </UiButton>
     </section>
   );
 
@@ -200,8 +198,9 @@ export const TaxpayerDashboard: React.FC<{
           actions={
             <label className="taxpay-unified-year">
               {tr('Assessment year', 'করবর্ষ')}
-              <select
+              <UiSelect
                 aria-label={tr('Assessment year', 'করবর্ষ')}
+                className="!w-auto text-sm"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
               >
@@ -210,7 +209,7 @@ export const TaxpayerDashboard: React.FC<{
                     {y}
                   </option>
                 ))}
-              </select>
+              </UiSelect>
             </label>
           }
         />
@@ -221,29 +220,30 @@ export const TaxpayerDashboard: React.FC<{
           description={previewAccount ? `${tr('User ID', 'ইউজার আইডি')}: ${previewAccount.id}` : undefined}
           actions={
             <div className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col gap-1 text-sm font-medium text-slate-600">
+              <label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
                 {tr('Assessment year', 'করবর্ষ')}
-                <select
+                <UiSelect
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
-                  className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800"
+                  className="!w-auto text-sm"
                 >
                   {accountYears.map((y) => (
                     <option key={y} value={y}>
                       {y}
                     </option>
                   ))}
-                </select>
+                </UiSelect>
               </label>
-              <button
+              <UiButton
                 type="button"
-                className={button}
+                variant="outline"
+                className="text-sm"
                 disabled={!records.length}
                 onClick={() => exportDashboardRecordsCsv(records, language)}
               >
-                <Download size={15} className="mr-2 inline" aria-hidden="true" />
+                <Download size={15} aria-hidden="true" />
                 {tr('Export CSV', 'CSV রপ্তানি')}
-              </button>
+              </UiButton>
             </div>
           }
         />
@@ -292,14 +292,15 @@ export const TaxpayerDashboard: React.FC<{
                 )}
               </p>
               <div className="taxpay-bento-hero__actions">
-                <button
+                <UiButton
                   type="button"
+                  variant="outline"
                   className="taxpay-bento-hero__secondary"
                   onClick={() => openAllTaxPayments()}
                 >
                   {tr('Pay tax', 'কর পরিশোধ')}
-                  <ArrowRight size={16} />
-                </button>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </UiButton>
               </div>
             </section>
           )}
@@ -340,14 +341,15 @@ export const TaxpayerDashboard: React.FC<{
               searchPlaceholder={tr('Search reference or type', 'রেফারেন্স বা খাত খুঁজুন')}
               onSearchChange={setQuery}
               actions={
-                <button
+                <UiButton
                   type="button"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
+                  variant="outline"
+                  className="px-3 text-sm"
                   onClick={() => navigate('history')}
                 >
                   {tr('Open transaction history', 'লেনদেনের ইতিহাস খুলুন')}
                   <ArrowRight size={16} aria-hidden="true" />
-                </button>
+                </UiButton>
               }
             />
             <TaxPayActiveFilterChips

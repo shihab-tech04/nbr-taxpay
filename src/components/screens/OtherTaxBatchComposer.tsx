@@ -406,7 +406,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
             </div>}
             {allowMixedReturn && <h3 className="other-tax-category-heading">{tx('Choose a tax category', 'করের শ্রেণি নির্বাচন করুন')}</h3>}
             <div className="other-tax-catalogue-shell" data-testid={allowMixedReturn ? 'fixed-tax-categories' : undefined}>
-              <div className={error ? 'rounded-lg border border-rose-400' : 'rounded-lg border border-slate-200'}
+              <div className={error ? 'rounded-lg border border-taxpay-error/70' : 'rounded-lg border border-taxpay-border'}
                 data-testid="other-tax-head-catalogue">
               {selectableGroups.map(group => {
                 const matched = group.rows.filter(head =>
@@ -416,8 +416,8 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                 const groupErrors = invalidLines.filter(line => line.taxpayerId === activeId && group.rows.some(head => head.id === line.headId)).length;
                 return <details key={group.name} open={search ? true : undefined}
                   data-testid={group.name === 'Tax with Return' ? 'unified-v5-return-group' : undefined}
-                  className={groupErrors ? "group border-b border-rose-300 last:border-b-0 other-tax-group--invalid" : "group border-b border-slate-200 last:border-b-0"} data-head-group={group.name} data-invalid={groupErrors ? "true" : undefined}>
-                  <summary className="other-tax-category-trigger cursor-pointer px-3 py-3 bg-slate-50 text-sm font-semibold text-taxpay-dark focus-visible:outline-2 focus-visible:outline-taxpay-primary">
+                  className={groupErrors ? "group border-b border-taxpay-error/50 last:border-b-0 other-tax-group--invalid" : "group border-b border-taxpay-border last:border-b-0"} data-head-group={group.name} data-invalid={groupErrors ? "true" : undefined}>
+                  <summary className="other-tax-category-trigger cursor-pointer px-3 py-3 bg-taxpay-surface-subtle text-sm font-semibold text-taxpay-dark focus-visible:outline-2 focus-visible:outline-taxpay-primary">
                     <span className="other-tax-category-trigger__name">{bn ? matched[0].grpBn : group.name}</span>
                     <span className="other-tax-category-trigger__count">{matched.length} {matched.length === 1 ? tx('head', 'খাত') : tx('heads', 'খাত')}</span>
                     {groupErrors > 0 && <span className="other-tax-category-trigger__error">{groupErrors} {tx('incomplete', 'অসম্পূর্ণ')}</span>}
@@ -426,7 +426,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                     </span>}
                     <ChevronDown className="other-tax-category-trigger__chevron" size={18} aria-hidden="true" />
                   </summary>
-                  <ul className="divide-y divide-slate-200 list-none m-0 p-0">
+                  <ul className="divide-y divide-taxpay-border list-none m-0 p-0">
                     {matched.map(head => (
                       <OtherTaxHeadRow
                         key={head.id}
@@ -451,7 +451,7 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
               })}
               {!selectableGroups.some(group => group.rows.some(head => !search ||
                 [head.codeEn, head.en, head.bn || '', head.grpEn, head.grpBn].join(' ').toLocaleLowerCase().includes(search))) &&
-                <p className="p-4 text-sm text-slate-600">{tx('No matching payment head', 'কোনো খাত পাওয়া যায়নি')}</p>}
+                <p className="p-4 text-sm text-taxpay-muted">{tx('No matching payment head', 'কোনো খাত পাওয়া যায়নি')}</p>}
               </div>
             </div>
             {error && usedTotal === null && invalidLines.length === 0 && <p className="payment-form-field-error">{tx('Combined amount exceeds the supported limit. Reduce the amounts.', 'মোট পরিমাণ সীমার বেশি। পরিমাণ কমান।')}</p>}

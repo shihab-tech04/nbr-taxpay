@@ -12,6 +12,7 @@ import {useTaxState} from '../../services/taxState';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {getDemoUser} from '../../data/demoUsers';
 import {TaxPayActiveFilterChips,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {UiButton} from '../ui/Controls';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
 import type {DemoUserId} from '../../data/demoUsers';
@@ -169,8 +170,8 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
     </div>}
     {current.status==='error'?<div role="alert" className="space-y-2">
       <p className="text-sm text-taxpay-error">{tr('Earlier payment records could not be verified.','আগের পেমেন্টের তথ্য যাচাই করা যায়নি।')}</p>
-      <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3"
-        onClick={()=>setRevision(v=>v+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>
+      <UiButton type="button" variant="outline" className="text-sm"
+        onClick={()=>setRevision(v=>v+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton>
     </div>:visibleRows.length>0?<TaxPayTransactionGrid language={language} rows={visibleRows} getRowKey={p=>p.id}
       ariaLabel={tr('Earlier payments','আগের পেমেন্ট')} testId="recovered-story-payments"
       mobileTestId="recovered-story-payment-cards" onViewRow={setSelected}
@@ -188,8 +189,8 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
     {selected&&(embedded
       ?<section aria-label={tr('Selected earlier payment receipt','নির্বাচিত আগের পেমেন্টের রসিদ')}
         className="mt-4 border-t border-taxpay-border pt-3">
-        <button type="button" className="mb-3 min-h-11 rounded-lg border border-taxpay-border px-3 text-sm text-taxpay-primary"
-          onClick={()=>setSelected(null)}>{tr('Back to records','রেকর্ডে ফিরে যান')}</button>
+        <UiButton type="button" variant="outline" className="mb-3 text-sm text-taxpay-primary"
+          onClick={()=>setSelected(null)}>{tr('Back to records','রেকর্ডে ফিরে যান')}</UiButton>
         <ReceiptView receipt={makeConfirmedReceipt(selected)} embedded transactionActions
           payAgainTestId="recovered-pay-again-receipt"
           onPayAgain={reusable.has(selected.id)?()=>payAgain(selected):undefined}

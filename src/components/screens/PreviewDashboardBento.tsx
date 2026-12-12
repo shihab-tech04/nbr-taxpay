@@ -19,6 +19,7 @@ import {DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOvervie
 import {formatDashboardChartMoney, serviceForCategory, type DashboardChartRecord} from './dashboardBentoAnalytics';
 import {PaymentLifecycleDetails, type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {UiButton,UiSelect} from '../ui/Controls';
 import {ReceiptView} from '../common/ReceiptView';
 import {useTaxState} from '../../services/taxState';
 import {getDetailedStorySessionPayments} from '../../services/story1AccountPaymentHistory';
@@ -348,10 +349,10 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         description={tr('Payments, recipients and follow-ups for your assessment year.','আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।')}
         className="taxpayer-dashboard-header taxpayer-dashboard-header--overview"
         actions={<label className="taxpay-unified-year">{tr('Assessment year','করবর্ষ')}
-          <select aria-label={tr('Assessment year','করবর্ষ')} value={year}
+          <UiSelect aria-label={tr('Assessment year','করবর্ষ')} className="!w-auto text-sm" value={year}
             onChange={e=>setYear(e.target.value)}>
             {years.map(value=><option value={value} key={value}>{value}</option>)}
-          </select>
+          </UiSelect>
         </label>}/>}
       gridTestId="taxpayer-overview-bento"
       gridAttributes={{
@@ -380,16 +381,16 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       heroChartAriaLabel={tr('Largest payment service share','সর্বোচ্চ সেবার অংশ')}
       heroChartLegendAriaLabel={tr('Payment service amounts','পেমেন্টের ধরন অনুযায়ী পরিমাণ')}
       heroLargestShareLabel={tr('Largest share','সর্বোচ্চ অংশ')}
-      heroAction={<button type="button" className="taxpay-overview-feature__action"
+      heroAction={<UiButton type="button" variant="outline" className="taxpay-overview-feature__action"
         onClick={journeyRows.length||!valid?()=>onNavigate('history'):onPay}>
         {journeyRows.length||!valid?tr('View payment history','পেমেন্ট ইতিহাস দেখুন'):tr('Make your first payment','প্রথম পেমেন্ট করুন')}
         <ArrowRight size={16} aria-hidden="true"/>
-      </button>}
-      heroRetryAction={visible.phase==='error'?<button type="button" data-testid="dashboard-retry-button"
+      </UiButton>}
+      heroRetryAction={visible.phase==='error'?<UiButton type="button" variant="outline" data-testid="dashboard-retry-button"
         className="taxpay-overview-feature__action"
         onClick={()=>setRetryNonce(n=>n+1)}>
         <RefreshCcw size={16} aria-hidden="true"/>{tr('Retry','আবার চেষ্টা করুন')}
-      </button>:undefined}
+      </UiButton>:undefined}
       metricsAriaLabel={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
       metrics={[
         {
@@ -523,14 +524,14 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
             {tr('Original receipt snapshot unavailable for Pay Again; review full records in Activity.','আগের রসিদ স্ন্যাপশট পাওয়া যায়নি; সম্পূর্ণ তথ্য কার্যক্রমে দেখুন।')}
           </p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm font-semibold text-taxpay-primary"
+            <UiButton type="button" variant="outline" className="text-sm"
               onClick={()=>{const reference=selectedJourney.record.reference;journeyLookupSeq.current+=1;setSelectedJourney(null);navigate('corrections',{originalReference:reference});}}>
               {tr('Request correction','সংশোধনের আবেদন')}
-            </button>
-            <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm font-semibold text-taxpay-primary"
+            </UiButton>
+            <UiButton type="button" variant="outline" className="text-sm"
               onClick={()=>{journeyLookupSeq.current+=1;setSelectedJourney(null);onNavigate('history');}}>
               {tr('View all activity','সব কার্যক্রম দেখুন')}
-            </button>
+            </UiButton>
           </div>
         </div>}
     </TaxPayModal>}

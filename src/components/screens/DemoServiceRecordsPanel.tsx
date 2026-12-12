@@ -3,6 +3,7 @@ import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import React from 'react';
 import { ServiceCategoryTag } from '../ui/ServiceCategoryTag';
+import { UiButton, UiSelect } from '../ui/Controls';
 import { useTaxState } from '../../services/taxState';
 import { buildDemoNextActions, nextActionDescription, nextActionDestination } from '../../services/demoNextActions';
 import type { DemoUserId } from '../../data/demoUsers';
@@ -168,18 +169,18 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
       </header>
 
       {status === 'loading' && (
-        <p className="rounded-xl bg-slate-50 px-4 py-6 text-sm text-taxpay-muted" role="status">
+        <p className="rounded-xl bg-taxpay-surface-subtle px-4 py-6 text-sm text-taxpay-muted" role="status">
           {tr('Loading stored service records…', 'সংরক্ষিত সেবার রেকর্ড লোড হচ্ছে…')}
         </p>
       )}
       {status === 'error' && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-5" role="alert">
-          <h3 className="text-sm font-semibold text-rose-900">{tr('Service records unavailable', 'সেবার রেকর্ড পাওয়া যাচ্ছে না')}</h3>
-          <p className="mt-1 text-sm text-rose-900">{error}</p>
+        <div className="rounded-xl border border-taxpay-error/30 bg-taxpay-error/10 px-4 py-5" role="alert">
+          <h3 className="text-sm font-semibold text-taxpay-error">{tr('Service records unavailable', 'সেবার রেকর্ড পাওয়া যাচ্ছে না')}</h3>
+          <p className="mt-1 text-sm text-taxpay-error">{error}</p>
         </div>
       )}
       {status === 'ready' && !profile && (
-        <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-5 text-sm text-taxpay-muted" role="status">
+        <p className="rounded-xl border border-taxpay-border bg-taxpay-surface-subtle px-4 py-5 text-sm text-taxpay-muted" role="status">
           {tr('No profile found for this account.', 'এই অ্যাকাউন্টের প্রোফাইল পাওয়া যায়নি।')}
         </p>
       )}
@@ -187,7 +188,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
         <>
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label={tr('Service activity summary', 'সেবা কার্যক্রমের সারসংক্ষেপ')}>
             {summaryCards.map(card => (
-              <article className="min-w-0 rounded-xl border border-taxpay-border bg-slate-50 p-3 sm:p-4" key={card.key}>
+              <article className="min-w-0 rounded-xl border border-taxpay-border bg-taxpay-surface-subtle p-3 sm:p-4" key={card.key}>
                 <h3 className="text-sm font-medium text-taxpay-muted">{card.title}</h3>
                 <p className="mt-2 break-words text-lg font-semibold tabular-nums text-taxpay-text sm:text-xl">{card.value}</p>
                 <p className="mt-1 text-sm leading-5 text-taxpay-muted">{card.detail}</p>
@@ -209,10 +210,10 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                     {action.serviceCode ? label(serviceLabels[action.serviceCode]) : tr('Explore tax payment services', 'কর পরিশোধ সেবা দেখুন')}
                   </h4>
                   <p className="text-sm text-taxpay-muted">{nextActionDescription(action, language)}</p>
-                  <button type="button" className="mt-auto min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
+                  <UiButton type="button" variant="outline" className="mt-auto px-3 text-sm"
                     onClick={() => nextActionDestination(action) === 'record' ? setSelectedRecordId(action.id) : navigate('services')}>
                     {action.kind === 'review' ? tr('View this record', 'এই রেকর্ড দেখুন') : tr('View service options', 'সেবার বিকল্প দেখুন')}
-                  </button>
+                  </UiButton>
                 </li>
               ))}
             </ul>
@@ -226,8 +227,8 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                   </h3>
                   <p className="mt-1 break-all text-sm text-taxpay-muted">{selectedRecord.recordId}</p>
                 </div>
-                <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary"
-                  onClick={() => setSelectedRecordId(null)}>{tr('Close details', 'বিস্তারিত বন্ধ করুন')}</button>
+                <UiButton type="button" variant="outline" className="px-3 text-sm font-medium"
+                  onClick={() => setSelectedRecordId(null)}>{tr('Close details', 'বিস্তারিত বন্ধ করুন')}</UiButton>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <ServiceCategoryTag code={selectedRecord.serviceCode}>{label(serviceLabels[selectedRecord.serviceCode])}</ServiceCategoryTag>
@@ -250,7 +251,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
             {selectedRecord.relatedUserId&&<p className="mt-2 text-sm">{tr('Related account','সম্পর্কিত অ্যাকাউন্ট')}: {selectedRecord.relatedUserId}</p>}</div></TaxPayModal>
           )}
           {records.length === 0 ? (
-            <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-sm text-taxpay-muted" role="status">
+            <p className="rounded-xl border border-taxpay-border bg-taxpay-surface-subtle px-4 py-6 text-sm text-taxpay-muted" role="status">
               {tr('No stored service activity is available for this account.', 'এই অ্যাকাউন্টে কোনো সংরক্ষিত সেবার কার্যক্রম নেই।')}
             </p>
           ) : (
@@ -267,22 +268,22 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                     searchLabel:tr('Search service records','সেবার রেকর্ড খুঁজুন'),
                     searchPlaceholder:tr('Search service, reference or year','সেবা, রেফারেন্স বা করবর্ষ খুঁজুন'),
                     filters:<>
-                      <select aria-label={tr('Filter record status','রেকর্ডের অবস্থা ফিল্টার করুন')} value={recordStatus}
+                      <UiSelect aria-label={tr('Filter record status','রেকর্ডের অবস্থা ফিল্টার করুন')} className="!w-auto text-sm" value={recordStatus}
                         onChange={event=>setRecordStatus(event.target.value as DemoServiceRecordState|'all')}>
                         <option value="all">{tr('All statuses','সব অবস্থা')}</option>
                         {(Object.keys(stateLabels) as DemoServiceRecordState[]).map(state=>
                           <option key={state} value={state}>{label(stateLabels[state])}</option>)}
-                      </select>
-                      <select aria-label={tr('Sort service records','সেবার রেকর্ড সাজান')} value={recordOrder}
+                      </UiSelect>
+                      <UiSelect aria-label={tr('Sort service records','সেবার রেকর্ড সাজান')} className="!w-auto text-sm" value={recordOrder}
                         onChange={event=>setRecordOrder(event.target.value as 'newest'|'oldest')}>
                         <option value="newest">{tr('Newest first','নতুন আগে')}</option>
                         <option value="oldest">{tr('Oldest first','পুরোনো আগে')}</option>
-                      </select>
+                      </UiSelect>
                     </>,
                     actions:(recordSearch||recordStatus!=='all'||recordOrder!=='newest')?
-                      <button type="button" onClick={()=>{setRecordSearch('');setRecordStatus('all');setRecordOrder('newest');}}>
+                      <UiButton type="button" variant="outline" className="text-sm" onClick={()=>{setRecordSearch('');setRecordStatus('all');setRecordOrder('newest');}}>
                         {tr('Clear filters','ফিল্টার মুছুন')}
-                      </button>:undefined,
+                      </UiButton>:undefined,
                   }}
                   cells={{
                     head:record=><TransactionSummaryCell language={language} values={[label(serviceLabels[record.serviceCode])]} secondary={record.recordId}/>,

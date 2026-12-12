@@ -1,4 +1,5 @@
 import React from 'react';
+import { UiButton } from './Controls';
 import { TaxPayModal } from './TaxPayModal';
 
 export interface ConfirmDialogProps {
@@ -30,11 +31,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 }) => {
   if (!open) return null;
 
-  const confirmClass =
-    tone === 'danger'
-      ? 'inline-flex min-h-11 items-center justify-center rounded-xl bg-taxpay-error px-4 py-2 text-sm font-semibold text-white hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-error'
-      : 'inline-flex min-h-11 items-center justify-center rounded-xl bg-taxpay-primary px-4 py-2 text-sm font-semibold text-white hover:bg-taxpay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary';
-
   return (
     <TaxPayModal
       title={title}
@@ -43,16 +39,20 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       className="confirm-dialog"
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-3">
-          <button
-            type="button"
+          <UiButton
+            variant="outline"
             onClick={onCancel}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-taxpay-border bg-white px-4 py-2 text-sm font-semibold text-taxpay-text hover:bg-taxpay-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary"
+            className="rounded-xl text-sm text-taxpay-text hover:bg-taxpay-surface-subtle"
           >
             {cancelLabel}
-          </button>
-          <button type="button" onClick={onConfirm} className={confirmClass}>
+          </UiButton>
+          <UiButton
+            variant={tone === 'danger' ? 'danger' : 'primary'}
+            onClick={onConfirm}
+            className="rounded-xl text-sm"
+          >
             {confirmLabel}
-          </button>
+          </UiButton>
         </div>
       }
     >

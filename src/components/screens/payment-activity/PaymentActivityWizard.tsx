@@ -9,6 +9,7 @@ import {
   type SimulationUser,
 } from '../../../services/simulatedPaymentsApi';
 import type { Language } from '../../../types/tax';
+import { UiButton, UiInput, UiSelect } from '../../ui/Controls';
 import { PaymentFormSection, PaymentLiveSummary } from '../../ui/PaymentFormLayout';
 
 export type EditableActivityLine = {
@@ -84,7 +85,7 @@ export function PaymentActivityWizard({
                   ? 'border-taxpay-primary bg-taxpay-primary text-white'
                   : status === 'complete'
                     ? 'border-taxpay-primary bg-taxpay-light text-taxpay-dark'
-                    : 'border-taxpay-border bg-slate-50 text-taxpay-muted'
+                    : 'border-taxpay-border bg-taxpay-surface-subtle text-taxpay-muted'
               }`}
             >
               {index + 1}. {name}
@@ -131,12 +132,12 @@ export function PaymentActivityWizard({
             )}
           </p>
           <div className="flex flex-wrap justify-between gap-3">
-            <button type="button" onClick={() => onSetPaymentStage(0)} className="min-h-11 rounded-lg border border-taxpay-border px-5 font-semibold">
+            <UiButton type="button" variant="outline" onClick={() => onSetPaymentStage(0)}>
               {txt('Back', 'পূর্ববর্তী')}
-            </button>
-            <button type="button" onClick={() => onSetPaymentStage(2)} className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white">
+            </UiButton>
+            <UiButton type="button" variant="primary" onClick={() => onSetPaymentStage(2)}>
               {txt('Make payment →', 'পেমেন্ট করুন →')}
-            </button>
+            </UiButton>
           </div>
         </div>
       )}
@@ -153,9 +154,9 @@ export function PaymentActivityWizard({
             </p>
           )}
           <p className="rounded-lg border border-taxpay-border p-4 font-mono text-sm break-all">{completedReference}</p>
-          <button type="button" onClick={onResetAfterSuccess} className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white">
+          <UiButton type="button" variant="primary" onClick={onResetAfterSuccess}>
             {txt('Make another payment', 'আরও একটি পেমেন্ট করুন')}
-          </button>
+          </UiButton>
         </div>
       )}
 
@@ -183,9 +184,9 @@ export function PaymentActivityWizard({
             </p>
           )}
           <form onSubmit={onSubmit} className="mt-4 space-y-4">
-            <button type="button" onClick={() => onSetPaymentStage(1)} className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm font-semibold">
+            <UiButton type="button" variant="outline" onClick={() => onSetPaymentStage(1)} className="text-sm">
               {txt('← Category information', '← শ্রেণির তথ্য')}
-            </button>
+            </UiButton>
             <div className="payment-form-layout">
               <div className="payment-form-layout__sections">
                 <PaymentFormSection
@@ -201,8 +202,8 @@ export function PaymentActivityWizard({
                       <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block text-sm font-semibold text-taxpay-text">
                           {txt('Pay for', 'যার জন্য পেমেন্ট')}
-                          <select
-                            className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3"
+                          <UiSelect
+                            className="mt-1"
                             value={line.beneficiary}
                             onChange={e => onModifyLine(index, 'beneficiary', e.target.value)}
                           >
@@ -214,10 +215,10 @@ export function PaymentActivityWizard({
                                   {u === id ? txt(' (self)', ' (নিজের)') : isDefinedDemoUser(u) ? ` · TIN ${DEMO_USERS[u].tin}` : ''}
                                 </option>
                               ))}
-                          </select>
+                          </UiSelect>
                         </label>
                         {previewMode && (
-                          <p className="text-sm text-slate-600 sm:col-span-2">
+                          <p className="text-sm text-taxpay-muted sm:col-span-2">
                             {txt(
                               'Other taxpayers appear after four-digit authorization is complete.',
                               'চার সংখ্যার কোড দিয়ে অনুমোদন সম্পন্ন হলে অন্য করদাতা তালিকায় আসবেন।'
@@ -226,8 +227,8 @@ export function PaymentActivityWizard({
                         )}
                         <label className="block text-sm font-semibold text-taxpay-text">
                           {txt('Payment category', 'পেমেন্টের খাত')}
-                          <select
-                            className="taxpay-service-select mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3"
+                          <UiSelect
+                            className="taxpay-service-select mt-1"
                             data-payment-service={line.category}
                             value={line.category}
                             onChange={e => onModifyLine(index, 'category', e.target.value)}
@@ -237,12 +238,12 @@ export function PaymentActivityWizard({
                                 {c.replace(/_/g, ' ')}
                               </option>
                             ))}
-                          </select>
+                          </UiSelect>
                         </label>
                         <label className="block text-sm font-semibold text-taxpay-text">
                           {txt('Assessment year', 'করবর্ষ')}
-                          <select
-                            className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3"
+                          <UiSelect
+                            className="mt-1"
                             value={line.assessmentYear}
                             onChange={e => onModifyLine(index, 'assessmentYear', e.target.value)}
                           >
@@ -254,15 +255,15 @@ export function PaymentActivityWizard({
                                 {y}
                               </option>
                             ))}
-                          </select>
+                          </UiSelect>
                         </label>
                         <label className="block text-sm font-semibold text-taxpay-text">
                           {txt('Amount (৳)', 'টাকার পরিমাণ (৳)')}
-                          <input
+                          <UiInput
                             required
                             inputMode="decimal"
                             autoComplete="off"
-                            className="mt-1 min-h-11 w-full rounded-lg border border-taxpay-border bg-white px-3"
+                            className="mt-1"
                             value={line.amount}
                             onChange={e => onModifyLine(index, 'amount', e.target.value)}
                             placeholder="100.00"
@@ -270,13 +271,14 @@ export function PaymentActivityWizard({
                         </label>
                       </div>
                       {lines.length > 1 && (
-                        <button
+                        <UiButton
                           type="button"
+                          variant="outline"
                           onClick={() => onRemoveLine(index)}
-                          className="mt-3 min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold"
+                          className="mt-3 text-sm"
                         >
                           {txt('Remove allocation', 'বরাদ্দ বাদ দিন')}
-                        </button>
+                        </UiButton>
                       )}
                     </fieldset>
                   ))}
@@ -287,21 +289,21 @@ export function PaymentActivityWizard({
                   description={txt('You can add more allocations', 'আরও বরাদ্দ যোগ করতে পারেন')}
                 >
                   <div className="flex flex-wrap items-center gap-3">
-                    <button
+                    <UiButton
                       type="button"
+                      variant="outline"
                       disabled={lines.length >= 20 || saving || lines.some(line => line.category === 'TAX_WITH_RETURN')}
                       onClick={onAddLine}
-                      className="min-h-11 rounded-lg border border-taxpay-border px-4 font-semibold disabled:opacity-50"
                     >
                       {txt('Add beneficiary / category', 'বরাদ্দ যোগ করুন')}
-                    </button>
-                    <button
+                    </UiButton>
+                    <UiButton
                       type="submit"
+                      variant="primary"
                       disabled={saving}
-                      className="min-h-11 rounded-lg bg-taxpay-primary px-5 font-semibold text-white disabled:opacity-50"
                     >
                       {saving ? txt('Saving…', 'সংরক্ষণ হচ্ছে…') : txt('Save payment record', 'পেমেন্ট রেকর্ড সংরক্ষণ করুন')}
-                    </button>
+                    </UiButton>
                   </div>
                 </PaymentFormSection>
               </div>

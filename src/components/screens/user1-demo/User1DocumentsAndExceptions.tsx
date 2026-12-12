@@ -8,8 +8,8 @@ import {
   TaxPayTableState,
 } from '../../ui/TaxPayDataTable';
 import { TaxPayTransactionGrid, TransactionSummaryCell, type TransactionParty } from '../../ui/TaxPayTransactionGrid';
+import { UiButton, UiSelect } from '../../ui/Controls';
 import {
-  STORY_ACTION_CLASS,
   STORY_KIND_LABELS,
   STORY_PANEL_CLASS,
   STORY_STATE_LABELS,
@@ -128,9 +128,9 @@ export const User1DocumentsSection: React.FC<User1DocumentsSectionProps> = ({
             tone="error"
             description={tr('Recorded payments could not be verified.', 'সংরক্ষিত পেমেন্ট যাচাই করা যায়নি।')}
             action={
-              <button type="button" className={STORY_ACTION_CLASS} onClick={onRetryPayments}>
+              <UiButton type="button" variant="outline" className="text-sm" onClick={onRetryPayments}>
                 {tr('Retry', 'আবার চেষ্টা করুন')}
-              </button>
+              </UiButton>
             }
           />
         ) : (
@@ -247,7 +247,8 @@ export const User1ExceptionsSection: React.FC<User1ExceptionsSectionProps> = ({
         <TaxPayOfficeRegisterFilters open={caseFiltersExpanded} className="taxpayer-transaction-filters taxpay-record-page-filters">
           <label className="taxpayer-transaction-filter">
             <span>{tr('Status', 'অবস্থা')}</span>
-            <select
+            <UiSelect
+              className="!w-auto text-sm"
               value={caseStatus}
               aria-label={tr('Filter case status', 'বিষয়ের অবস্থা ফিল্টার')}
               onChange={(e) => onCaseStatusChange(e.target.value as StoryState | 'all')}
@@ -258,7 +259,7 @@ export const User1ExceptionsSection: React.FC<User1ExceptionsSectionProps> = ({
                   {tr(...STORY_STATE_LABELS[state])}
                 </option>
               ))}
-            </select>
+            </UiSelect>
           </label>
         </TaxPayOfficeRegisterFilters>
         <TaxPayActiveFilterChips

@@ -18,6 +18,7 @@ import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedT
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateOnly,formatUiDateTime} from '../../utils/timeFormat';
+import {UiButton, UiSelect} from '../ui/Controls';
 
 type LoadState={uid:string|null;phase:'loading'|'ready'|'error';events:AccountJourneyItem[]};
 
@@ -202,12 +203,12 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
       </div>
       {visibleState.phase==='ready'&&years.length>0&&<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-text">
         {tr('Assessment year','করবর্ষ')}
-        <select aria-label={tr('Payment journey assessment year','পেমেন্টের করবর্ষ')}
+        <UiSelect aria-label={tr('Payment journey assessment year','পেমেন্টের করবর্ষ')}
           value={selectedYear} onChange={event=>setAssessmentYear(event.target.value)}
-          className="min-h-11 min-w-32 rounded-lg border border-taxpay-border bg-white px-3">
+          className="!w-auto min-w-32 py-2 text-sm">
           <option value="all">{tr('All years','সব করবর্ষ')}</option>
           {years.map(value=><option key={value} value={value}>{value}</option>)}
-        </select>
+        </UiSelect>
       </label>}
     </header>
     <p className="mt-3 text-sm text-taxpay-muted" role="note">
@@ -219,9 +220,9 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
     </TaxPayTableState>}
     {visibleState.phase==='error'&&<TaxPayTableState tone="error"
       title={tr('Saved payment records could not be verified.','সংরক্ষিত পেমেন্টের তথ্য যাচাই করা যায়নি।')}
-      action={<button type="button" data-testid="journey-retry-button"
-        className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
-        onClick={()=>setRetryNonce(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</button>}/>}
+      action={<UiButton type="button" variant="outline" data-testid="journey-retry-button"
+        className="text-sm"
+        onClick={()=>setRetryNonce(n=>n+1)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton>}/>}
     {visibleState.phase==='ready'&&displayed.length===0&&<TaxPayTableState>
       {tr('No recorded payments for this selection.','এই নির্বাচনে কোনো নথিভুক্ত পেমেন্ট নেই।')}
     </TaxPayTableState>}
@@ -236,7 +237,7 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
             </time>
             <div className="relative min-w-0 border-l-2 border-taxpay-border pb-5 pl-3 sm:pl-5">
               <span aria-hidden="true" className="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-taxpay-primary"/>
-              <article className="min-w-0 rounded-lg border border-taxpay-border bg-slate-50 p-3">
+              <article className="min-w-0 rounded-lg border border-taxpay-border bg-taxpay-surface-subtle p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h4 className="break-words text-sm font-semibold text-taxpay-text">
@@ -258,11 +259,11 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
                 <p className="mt-1 break-all text-sm text-taxpay-muted">
                   {tr('Reference','রেফারেন্স')}: {entry.reference}
                 </p>
-                <button type="button"
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
+                <UiButton type="button" variant="outline"
+                  className="mt-3 px-3 text-sm"
                   onClick={()=>setSelected(entry.record)}>
                   <FileText size={16} aria-hidden="true"/>{tr('View payment details','পেমেন্টের বিবরণ দেখুন')}
-                </button>
+                </UiButton>
               </article>
             </div>
           </li>)}
@@ -327,12 +328,12 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
           <p className="mt-1 text-sm text-taxpay-muted">{tr('Submitted review requests and recorded status events, oldest first.','জমা দেওয়া পর্যালোচনা অনুরোধ ও নথিভুক্ত অবস্থার পরিবর্তন, পুরোনো থেকে নতুন।')}</p></div>
         {state.phase==='ready'&&years.length>0&&<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-text">
           {tr('Assessment year','করবর্ষ')}
-          <select aria-label={tr('Journey assessment year','যাত্রার করবর্ষ')}
-            className="min-h-11 min-w-32 rounded-lg border border-taxpay-border bg-white px-3"
+          <UiSelect aria-label={tr('Journey assessment year','যাত্রার করবর্ষ')}
+            className="!w-auto min-w-32 py-2 text-sm"
             value={selectedYear} onChange={event=>setYear(event.target.value)}>
             <option value="all">{tr('All years','সব করবর্ষ')}</option>
             {years.map(value=><option key={value} value={value}>{value}</option>)}
-          </select>
+          </UiSelect>
         </label>}
       </div>
       <p className="mt-3 text-sm text-taxpay-muted" role="note">
@@ -342,15 +343,15 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
       {state.phase==='loading'&&<TaxPayTableState>{tr('Loading account events…','অ্যাকাউন্টের ঘটনা লোড হচ্ছে…')}</TaxPayTableState>}
       {state.phase==='error'&&<TaxPayTableState tone="error"
         title={tr('Your account timeline could not be verified.','আপনার অ্যাকাউন্টের ঘটনাক্রম যাচাই করা যায়নি।')}
-        action={<button type="button" className="min-h-11 rounded-lg border border-taxpay-border bg-white px-4 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light"
-          onClick={()=>setRevision(x=>x+1)}>{tr('Try again','আবার চেষ্টা করুন')}</button>}/>}
+        action={<UiButton type="button" variant="outline" className="text-sm"
+          onClick={()=>setRevision(x=>x+1)}>{tr('Try again','আবার চেষ্টা করুন')}</UiButton>}/>}
       {state.phase==='ready'&&visible.length===0&&<TaxPayTableState>
         {tr('No recorded review activity for this selection.','এই নির্বাচনের জন্য কোনো নথিভুক্ত পর্যালোচনা কার্যক্রম নেই।')}
       </TaxPayTableState>}
       {state.phase==='ready'&&visible.length>0&&<ol className="mt-5 space-y-0" aria-label={tr('Chronological account review events','অ্যাকাউন্টের পর্যালোচনা ঘটনাক্রম')}>
         {visible.map(item=><li key={item.key} className="relative border-l-2 border-taxpay-border pb-5 pl-5 last:pb-0">
           <span className="absolute -left-[6px] top-1 h-2.5 w-2.5 rounded-full border-2 border-taxpay-primary bg-white" aria-hidden="true"/>
-          <article className="min-w-0 rounded-lg border border-taxpay-border bg-slate-50 p-3 sm:p-4">
+          <article className="min-w-0 rounded-lg border border-taxpay-border bg-taxpay-surface-subtle p-3 sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0"><p className="text-sm text-taxpay-muted"><time dateTime={item.at}>{date(item.at)}</time> · {item.assessmentYear}</p>
                 <h3 className="mt-1 break-words text-sm font-semibold text-taxpay-text">{item.source==='request'

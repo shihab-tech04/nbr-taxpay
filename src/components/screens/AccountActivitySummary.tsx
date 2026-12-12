@@ -14,6 +14,7 @@ import {simulationCategories, simulationCategoryLabels, type SimulationCategory,
 import {filterPrivateDashboardTransactionsByYear,selectCompletedPayerDashboardTransactions,summarizePrivateDashboardPaymentTotals,type DashboardSimulationTransaction} from '../../services/accountDashboardProjection';
 import {DashboardScenarioTrends} from './DashboardScenarioTrends';
 import {DashboardEmptyState,DashboardJourneySectionShell,DashboardSummaryMetricStrip} from './DashboardSharedComposition';
+import {UiButton,UiSelect} from '../ui/Controls';
 import {formatUiDateOnly} from '../../utils/timeFormat';
 
 type DashboardRoute = 'secure_workspace'|'corrections'|'account_notifications'|'account_profile'|'history'|'journey'|'ledger'|'certificates'|'beneficiaries'|'manage_authorization';
@@ -287,15 +288,15 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
         <p className="text-sm text-taxpay-muted">{profileDescription}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={()=>onNavigate('account_profile')}
-          className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary">
+        <UiButton variant="outline" onClick={()=>onNavigate('account_profile')}
+          className="!min-h-10 !px-3 !py-2 !text-sm !font-medium">
           {tr('View profile','প্রোফাইল দেখুন')}
-        </button>
-        <button type="button" onClick={()=>setRevision(value=>value+1)} disabled={visible.phase==='loading'}
+        </UiButton>
+        <UiButton variant="outline" onClick={()=>setRevision(value=>value+1)} disabled={visible.phase==='loading'}
           aria-label={tr('Refresh account activity','অ্যাকাউন্টের কার্যক্রম হালনাগাদ করুন')}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary disabled:opacity-60">
+          className="!min-h-10 !px-3 !py-2 !text-sm !font-medium">
           <RefreshCcw size={15} aria-hidden="true"/>{tr('Refresh','হালনাগাদ')}
-        </button>
+        </UiButton>
       </div>
     </div>
     <p className="mt-1 text-sm text-taxpay-muted">
@@ -333,35 +334,35 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
       headerAction={<div className="flex flex-wrap items-end gap-2">
         {visibleScenario.phase==='linked'&&<label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-taxpay-muted">
           {tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
-          <select aria-label={tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
+          <UiSelect aria-label={tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
             data-testid="dashboard-recent-service-filter" value={recentService}
             onChange={event=>setRecentService(event.target.value as 'all'|SimulationCategory)}
-            className="min-h-10 max-w-full rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            className="!min-h-10 !w-auto max-w-full !py-2 !text-sm">
             <option value="all">{tr('All services','সব সেবা')}</option>
             {simulationCategories.map(category=><option value={category} key={category}>
               {simulationCategoryLabels[category][language]}
             </option>)}
-          </select>
+          </UiSelect>
         </label>}
         {visibleScenario.phase!=='loading'&&visibleScenario.phase!=='error'&&availableYears.length>0&&<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
           {tr('Assessment year','করবর্ষ')}
-          <select aria-label={tr('Assessment year','করবর্ষ')} value={selectedYear} onChange={event=>{
+          <UiSelect aria-label={tr('Assessment year','করবর্ষ')} value={selectedYear} onChange={event=>{
             setAssessmentYear(event.target.value);
             if(onDashboardYearChange){const [start,end]=event.target.value.split('-');onDashboardYearChange(start+'-20'+end);}
           }}
-            className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm text-taxpay-text">
+            className="!min-h-10 !w-auto !py-2 !text-sm">
             {availableYears.map(year=><option key={year} value={year}>{year}</option>)}
-          </select>
+          </UiSelect>
         </label>}
-        <button type="button" onClick={()=>onNavigate('history')}
-          className="min-h-10 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-primary">
+        <UiButton variant="outline" onClick={()=>onNavigate('history')}
+          className="!min-h-10 !px-3 !py-2 !text-sm !font-medium">
           {tr('Open payment history','পেমেন্টের ইতিহাস দেখুন')}
-        </button>
+        </UiButton>
       </div>}
     >
       {visibleScenario.phase==='loading'&&<p role="status" className="mt-3 text-sm text-taxpay-muted">{tr('Checking private payment records…','ব্যক্তিগত পেমেন্ট রেকর্ড যাচাই হচ্ছে…')}</p>}
       {visibleScenario.phase==='error'&&<p role="alert" className="mt-3 text-sm text-taxpay-error">{tr('Private payment records could not be verified. No payment amounts are shown. Refresh to try again.','ব্যক্তিগত পেমেন্ট রেকর্ড যাচাই করা যায়নি। কোনো পরিমাণ দেখানো হচ্ছে না। আবার চেষ্টা করতে হালনাগাদ করুন।')}</p>}
-      {visibleScenario.phase==='unlinked'&&<p role="status" className="mt-3 rounded-lg border border-dashed border-taxpay-border bg-slate-50 p-3 text-sm text-taxpay-muted">
+      {visibleScenario.phase==='unlinked'&&<p role="status" className="mt-3 rounded-lg border border-dashed border-taxpay-border bg-taxpay-surface-subtle p-3 text-sm text-taxpay-muted">
         {tr('No payment profile is linked to this application account. No financial totals are available.','এই অ্যাপ অ্যাকাউন্টে কোনো পেমেন্ট প্রোফাইল সংযুক্ত নেই। আর্থিক মোট পরিমাণ পাওয়া যায়নি।')}
       </p>}
       {visibleScenario.phase==='linked'&&<>
@@ -413,7 +414,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
                   <p className="min-w-0 truncate text-taxpay-muted">{simulationCategoryLabels[row.category][language]}</p>
                   <p className="shrink-0 font-semibold tabular-nums text-taxpay-text">{scenarioAmountLabel(row.amount)}</p>
                 </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-taxpay-surface-subtle" aria-hidden="true">
                   <div className="taxpayer-dashboard__category-bar h-full rounded-full" style={{width:`${basisPoints/100}%`}}/>
                 </div>
               </div>;
@@ -463,13 +464,14 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
             </div>
             <p className="mt-2 text-sm text-taxpay-muted">{serviceLabels(transaction)} · {tr('Assessment year','করবর্ষ')} {assessmentYears(transaction)}</p>
             <p className="mt-1 text-sm font-medium text-taxpay-muted">{transactionStatus(transaction.state)}</p>
-            <button type="button"
+            <UiButton
+              variant="outline"
               data-testid={'dashboard-recent-history-'+transaction.transactionId}
               onClick={()=>onNavigate('history')}
               aria-label={tr('Open payment history to locate reference ','রেফারেন্স খুঁজতে পেমেন্ট ইতিহাস খুলুন ')+transaction.id}
-              className="mt-2 min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-primary hover:bg-taxpay-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
+              className="mt-2 !px-3 !py-2 !text-sm">
               {tr('Open payment history','পেমেন্টের ইতিহাস দেখুন')}
-            </button>
+            </UiButton>
           </li>)}
         </ul>}
       </>}
@@ -477,10 +479,10 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     <nav className="mt-4" aria-label={tr('Account shortcuts','অ্যাকাউন্ট শর্টকাট')}>
       <p className="mb-2 text-sm font-semibold text-taxpay-text">{tr('Account shortcuts','অ্যাকাউন্ট শর্টকাট')}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-        {shortcutItems.map(item=><button key={item.route} type="button" onClick={()=>item.route==='corrections'?triggerCorrections():onNavigate(item.route)}
-          className="min-h-11 rounded-lg border border-taxpay-border bg-white px-3 text-left text-sm font-medium text-taxpay-primary hover:bg-slate-50">
+        {shortcutItems.map(item=><UiButton key={item.route} variant="outline" onClick={()=>item.route==='corrections'?triggerCorrections():onNavigate(item.route)}
+          className="!justify-start !px-3 !py-2 text-left !text-sm !font-medium">
           {item.label}
-        </button>)}
+        </UiButton>)}
       </div>
     </nav>
     </div>
