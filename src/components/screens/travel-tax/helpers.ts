@@ -180,7 +180,10 @@ export function scrollPassengerActionIntoView(
       const action = card.querySelector<HTMLElement>(actionSelector);
       const main = action?.closest<HTMLElement>('.travel-flow__main');
       const body = action?.closest<HTMLElement>('.taxpay-modal__body');
-      const scroller = main && getComputedStyle(main).overflowY === 'auto' ? main : body;
+      const canScroll = (element: HTMLElement | null | undefined) => Boolean(element &&
+        ['auto', 'scroll'].includes(getComputedStyle(element).overflowY) &&
+        element.scrollHeight > element.clientHeight + 1);
+      const scroller = canScroll(main) ? main : canScroll(body) ? body : null;
       if (!action || !scroller || !action.isConnected) return;
       const footer = action.closest('.taxpay-modal')?.querySelector('.taxpay-modal__footer');
       const visibleBottom = Math.min(

@@ -45,7 +45,12 @@ export async function setWorkspaceLanguage(page: Page, language: 'en' | 'bn') {
   }
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator('.citizen-header')).not.toHaveClass(/citizen-header--hidden/);
-  await page.locator('.citizen-mobile-menu-trigger').click();
+  const more = page.locator('[data-mobile-dock-more="true"]:visible');
+  if (await more.isVisible()) {
+    await more.click();
+  } else {
+    await page.getByRole('button', { name: language === 'bn' ? 'Open menu' : 'মেনু খুলুন', exact: true }).filter({visible:true}).click();
+  }
   const before = page.getByRole('dialog', { name: language === 'bn' ? 'Services & menu' : 'সেবা ও মেনু' });
   await before.getByRole('button', { name: language === 'bn' ? 'বাংলা' : 'English', exact: true }).click();
   const after = page.getByRole('dialog', { name: language === 'bn' ? 'সেবা ও মেনু' : 'Services & menu' });
