@@ -174,7 +174,7 @@ export const GuestPaymentStep4Result: React.FC<GuestPaymentStep4ResultProps> = (
         ? (hasPendingBatchAttempt
             ? (language === 'bn' ? 'তালিকা সংশোধন করে আবার চেষ্টা করুন' : 'Retry after updating the saved list')
             : (language === 'bn' ? 'পেমেন্টের তথ্য দেখুন' : 'Review payment details'))
-        : (language === 'bn' ? 'অন্য পদ্ধতিতে চেষ্টা করুন' : 'Try another payment method');
+        : (language === 'bn' ? 'অন্য পদ্ধতিতে চেষ্টা করুন' : (embedded ? 'Try another method' : 'Try another payment method'));
 
   return (
     <div lang={language} className={`space-y-5 ${embedded ? 'payment-flow-embedded payment-flow-embedded--receipt' : ''} ${language === 'bn' ? 'font-bengali' : ''}`}>
