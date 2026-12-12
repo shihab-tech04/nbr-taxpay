@@ -1,3 +1,4 @@
+import { setWorkspaceLanguage } from './workspace-language';
 import {openTaxpayerPayTax} from './taxpayer-travel-menu-helper';
 import { fillTravelDetails, fillForeignPassenger } from './travel-tax-test-helper';
 import { expect, test } from '@playwright/test';
@@ -48,7 +49,7 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
   };
   const switchToBangla = async () => {
     if (await page.getByTestId('home2-root').isVisible()) {
-      await page.getByTestId('home2-root').getByRole('button', { name: 'Switch to Bangla' }).click();
+      await setWorkspaceLanguage(page,'bn');
       return;
     }
     if (!(await page.locator('.public-home-header').isVisible())) {

@@ -1,3 +1,4 @@
+import { setWorkspaceLanguage } from './workspace-language';
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
 
@@ -82,7 +83,7 @@ test('public information copy is concise and bilingual while preserving payment 
  await expect(home2.getByRole('heading',{name:'Pay and Manage Your Taxes Digitally'})).toBeVisible();
  await expect(page.locator('footer').getByText('No government payments or challans are issued here.')).toHaveCount(0);
  await expect(page.getByText('Prototype status')).toHaveCount(0);
- await home2.getByRole('banner').getByRole('button',{name:'Switch to Bangla'}).click();
+ await setWorkspaceLanguage(page,'bn');
  await expect(home2.getByRole('heading',{name:'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন'})).toBeVisible();
  await page.goto('/?action=travel');
  await expect(page.getByRole('heading',{name:'Travel tax'})).toBeVisible();

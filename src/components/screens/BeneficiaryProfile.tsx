@@ -210,8 +210,8 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
           </p>}
           {state.rows.length>0&&filtered.length===0&&<div className="rounded-lg border border-taxpay-border p-5 text-sm text-taxpay-muted">
             {tr('No payments match these filters.','এই ফিল্টারে কোনো পেমেন্ট নেই।')}
-            <UiButton type="button" variant="quiet" onClick={clearAllFilters}>
-              {tr('Clear filters','ফিল্টার মুছুন')}</UiButton>
+            {activeFilterChips.length===0&&<UiButton type="button" variant="quiet" onClick={clearAllFilters}>
+              {tr('Clear filters','ফিল্টার মুছুন')}</UiButton>}
           </div>}
           {groups.map(item=>{
             const entries=filtered.filter(row=>calendarYear(row.createdAt)===item);

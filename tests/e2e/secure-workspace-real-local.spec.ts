@@ -151,7 +151,10 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   // Mobile profile menu must execute actual local Auth sign-out, not a demo role switch.
   await pageB.goto('/?action=account_profile');
   await expect(pageB.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
-  await pageB.getByRole('button', { name: 'Open menu' }).click();
+  const more = pageB.locator('[data-mobile-dock-more="true"]');
+  await expect(more).toBeVisible();
+  await expect(more).toHaveAccessibleName('More');
+  await more.click();
   await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Log out' }).click();
   await expect(pageB.getByTestId('home2-root')).toBeVisible();
   await pageB.goto('/?action=account_profile');

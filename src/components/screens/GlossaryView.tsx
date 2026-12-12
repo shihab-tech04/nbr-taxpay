@@ -139,7 +139,7 @@ export const GlossaryView: React.FC = () => {
 
       <section className="rounded-[20px] bg-white p-5 ring-1 ring-[#dfe5ee] sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p role="status" className="text-[14px] font-semibold text-[#4d5b72] tabular-nums">
+          <p role={filtered.length ? "status" : undefined} className="text-[14px] font-semibold text-[#4d5b72] tabular-nums">
             {bn
               ? `${new Intl.NumberFormat('bn-BD').format(filtered.length)}টি শব্দ`
               : `${filtered.length} ${filtered.length === 1 ? 'term' : 'terms'}`}

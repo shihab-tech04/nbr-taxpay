@@ -32,7 +32,7 @@ function activeBottomNavKey(route: string): PublicBottomNavKey {
  * nav, and help chat trigger as the Home2 landing page.
  */
 export function PublicUnifiedChrome({ children }: { children: React.ReactNode }) {
-  const { currentRoute, language, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
+  const { currentRoute, language, setLanguage, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
   const { user } = useAccountIdentity();
   const correctionNotices = useCorrectionNotices(previewAccount?.id ?? null);
   const signedIn = Boolean(user || previewAccount);
@@ -43,6 +43,9 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
 
   const onAction = (action: Home2Action) => {
     switch (action) {
+      case 'language':
+        setLanguage(language === 'bn' ? 'en' : 'bn');
+        break;
       case 'home':
         navigate('home-2');
         break;

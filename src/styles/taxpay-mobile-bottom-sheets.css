@@ -84,12 +84,34 @@
     padding-bottom:calc(12px + env(safe-area-inset-bottom));
   }
 
-  /* Keep Travel step 0 & step 1 wrappers intrinsic so the sheet fits native content height. */
+  /* Keep Travel wrappers intrinsic so the sheet fits native content height. */
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .tax-service-choice--travel,
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .travel-flow,
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .travel-flow > .travel-flow__main {
     height:auto;
     min-height:0;
+  }
+
+  /* Passenger collection has one scroll owner: the capped modal body.
+     Let the intrinsic identity content reach the body rather than clipping it
+     behind the fixed footer or treating a non-overflowing inner main as scrollable. */
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"]:has(.travel-flow--identity) > .taxpay-modal__body {
+    display:block;
+    flex:0 1 auto;
+    height:auto;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"]:has(.travel-flow--identity) .tax-service-choice--travel,
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .travel-flow.travel-flow--identity,
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .travel-flow--identity > .travel-flow__main {
+    flex:0 0 auto;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    overflow:visible;
   }
 
   /* Keep Services & menu reference sheet synchronized with the exact same radius & animation. */

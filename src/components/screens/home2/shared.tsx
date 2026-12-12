@@ -4,7 +4,7 @@ import type { Copy } from './i18n'
 import { SiteLogo } from '../../layout/SiteLogo'
 import { Home2BrandLink } from './HeaderBrand'
 
-export type Home2Action = 'home' | 'pay' | 'other' | 'login' | 'notifications' | 'profile' | 'guide' | 'report' | 'help' | 'history' | 'certificates' | 'corrections' | 'again' | 'drafts' | 'status' | 'receipts' | 'security' | 'nbr'
+export type Home2Action = 'home' | 'pay' | 'other' | 'login' | 'notifications' | 'profile' | 'guide' | 'report' | 'help' | 'history' | 'certificates' | 'corrections' | 'again' | 'drafts' | 'status' | 'receipts' | 'security' | 'nbr' | 'language'
 
 export type ViewProps = {
   c: Copy
@@ -54,7 +54,7 @@ export function Home2HelpMenu({c, onAction, triggerClass, children, desktop = fa
     document.addEventListener('keydown',escape)
     return () => { document.removeEventListener('pointerdown',dismiss); document.removeEventListener('keydown',escape) }
   },[open])
-  const choose = (action:'guide'|'help') => {
+  const choose = (action:'guide'|'help'|'language') => {
     setOpen(false)
     trigger.current?.focus()
     onAction(action)
@@ -63,6 +63,7 @@ export function Home2HelpMenu({c, onAction, triggerClass, children, desktop = fa
     <button ref={trigger} type="button" data-testid="home2-help-trigger" aria-expanded={open} aria-controls={open?id:undefined} className={triggerClass} onClick={()=>setOpen(v=>!v)}>{children}</button>
     {open && <div id={id} className="absolute right-0 bottom-full mb-2 w-48 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-[#dfe5ee]">
       <button type="button" data-testid="home2-guide-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('guide')}>{c.help.guide}</button>
+      <button type="button" data-testid="home2-language-action" aria-label={c.langSwitch === 'English' ? 'Switch to English' : 'Switch to Bangla'} className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('language')}>{c.langSwitch}</button>
       <button type="button" data-testid="home2-chat-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('help')}>{c.help.chat}</button>
     </div>}
   </div>
