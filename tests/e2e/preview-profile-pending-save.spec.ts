@@ -1,3 +1,4 @@
+import { setWorkspaceLanguage } from './workspace-language';
 import {test,expect} from '@playwright/test';
 
 /** Exercises the real preview sign-out UI and pending-setting flush.
@@ -85,7 +86,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.goto('/?action=landing');
   rejectSettingWrites=true;
   const home2Header=page.getByRole('banner');
-  await home2Header.getByRole('button',{name:'Switch to Bangla'}).click();
+  await setWorkspaceLanguage(page,'bn');
   await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
   await home2Header.getByRole('button',{name:'ড্যাশবোর্ড',exact:true}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);

@@ -65,12 +65,16 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   if(language==='bn') {
-    // Home2 exposes the visible language control in its responsive header.
+    // Home2 exposes the language control in its shared responsive Help menu.
     // Its accessible name is the destination language in both desktop and mobile.
+    await page.getByTestId('home2-help-trigger').click();
     const languageSwitch=page.getByRole('button',{name:'Switch to Bangla'});
     await expect(languageSwitch).toBeVisible();
     await languageSwitch.click();
+    await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
+    await page.getByTestId('home2-help-trigger').click();
     await expect(page.getByRole('button',{name:'Switch to English',exact:true})).toBeVisible();
+    await page.getByTestId('home2-help-trigger').click();
   }
   if(unified){
     await page.goto('/?action=taxpayer_home');

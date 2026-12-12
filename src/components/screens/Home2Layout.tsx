@@ -11,7 +11,7 @@ import './home2.css';
 
 type Props = {onSearch: (reference:string)=>void; onOtherTax:()=>void; sliderPaused:boolean};
 export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
-  const {language,navigate,openAllTaxPayments,previewAccount}=useTaxState();
+  const {language,setLanguage,navigate,openAllTaxPayments,previewAccount}=useTaxState();
   const {user}=useAccountIdentity();
   const correctionNotices=useCorrectionNotices(previewAccount?.id??null);
   const signedIn=Boolean(user||previewAccount);
@@ -21,6 +21,7 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
   const onAction=(action:Home2Action)=>{
     switch(action){
       case 'home': navigate('home-2'); break;
+      case 'language': setLanguage(language==='bn'?'en':'bn'); break;
       case 'pay': openAllTaxPayments(); break;
       case 'other': onOtherTax(); break;
       case 'login': navigate(signedIn?'taxpayer_home':'taxpayer_login'); break;
