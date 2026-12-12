@@ -1,14 +1,12 @@
 import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Building2, FileText, Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import '../../styles/taxpay-service-choice.css';
 import '../../styles/taxpay-payment-form.css';
 import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import { PaymentReviewTotal, PaymentReviewDetails, PaymentPayerDetails } from '../ui/UnifiedPaymentStages';
-import { getStorySessionId, persistSimulatedPayment, type StoryPaymentAcknowledgement } from '../../services/simulatedPaymentStory';
+import { getStorySessionId, type StoryPaymentAcknowledgement } from '../../services/simulatedPaymentStory';
 import { type PendingTravelPayment } from '../../services/travelPendingPayment';
-import { getConfirmedReceipt } from '../../services/confirmedPaymentCertificate';
-import { matchesConfirmedTravelTaxReceipt } from '../../services/travelTaxReceiptReadback';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { reuseRecordedPayment, type PaymentReuse } from '../../services/paymentReuse';
@@ -20,7 +18,6 @@ import {
   TRAVEL_TAX_YEAR,
   makeTravelPassenger,
   travelPartyTotal,
-  travelTaxRateEvidence,
   validateTravelParty,
   assessTravelPassenger,
   type TravelMode,
@@ -56,6 +53,8 @@ import {
   TravelTaxZeroTaxResult,
 } from './travel-tax/TravelTaxCheckoutAndResult';
 import { TravelTaxMobileSummaryDetails, TravelTaxSummarySidebar } from './travel-tax/TravelTaxSummarySidebar';
+import { TravelTaxPrimaryAction } from './travel-tax/TravelTaxPrimaryAction';
+import { buildPendingTravelPaymentPayload, persistTravelPaymentPreview } from './travel-tax/travelSubmission';
 
 interface TravelTaxProps {
   embedded?: boolean;
@@ -417,37 +416,14 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
     let stored = receipt;
     let nextOfficeSyncStatus: StoryPaymentAcknowledgement['officeSyncStatus'] | null = null;
     if (import.meta.env.VITE_SUPABASE_DISABLED !== 'true') {
-      pendingPayment.current ??= {
-        idempotencyKey: paymentNonce,
-        sessionId: storySessionId,
-        service: 'TRAVEL_TAX',
-        amountMinor: Math.round(totalAmount * 100),
-        details: {
-          ...(sourcePaymentId ? { sourcePaymentId } : {}),
-          payerName: passengers[0].name.trim(),
-          assessmentYear: TRAVEL_TAX_YEAR,
-          paymentMethod, paymentChannel,
-          receiptReference: receipt.tokenNumber, receiptMobile: phone,
-          travelMode: mode, departurePort: selectedPort,
-          destination: destination.trim(), travelDate,
-          economicCode: receipt.travelDetails?.economicCode ?? '',
-          travelRateEvidence: travelTaxRateEvidence(mode, unitRate),
-          passengers: receipt.travelDetails?.passengers,
-          lines: receipt.items, receiptSnapshot: receipt,
-        },
-      };
-      const request = pendingPayment.current;
-      try { sessionStorage.setItem(pendingPaymentKey, JSON.stringify(request)); } catch { /* noop */ }
-      const ack = await persistSimulatedPayment(request);
-      const recorded = await getConfirmedReceipt(ack.id);
-      if (!matchesConfirmedTravelTaxReceipt(request.details.receiptSnapshot, recorded, ack.id)) {
-        throw new Error('Travel Tax receipt does not match the saved Taxpayer payment');
-      }
-      stored = recorded;
-      nextOfficeSyncStatus = ack.officeSyncStatus ?? (ack.mirrored ? 'SYNCED' : null);
-      if (nextOfficeSyncStatus !== 'PENDING') {
-        try { sessionStorage.removeItem(pendingPaymentKey); } catch { /* noop */ }
-      }
+      pendingPayment.current ??= buildPendingTravelPaymentPayload({
+        paymentNonce, storySessionId, totalAmount, sourcePaymentId, passengers,
+        paymentMethod, paymentChannel, receipt, phone, mode, selectedPort,
+        destination, travelDate, unitRate,
+      });
+      const result = await persistTravelPaymentPreview(pendingPayment.current, pendingPaymentKey);
+      stored = result.stored;
+      nextOfficeSyncStatus = result.officeSyncStatus;
     }
     setRecoveringPayment(null);
     addPaymentReceipt(stored);
@@ -566,26 +542,24 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
     requestAnimationFrame(() => document.getElementById('travel-passport-' + id)?.focus());
   };
 
-  const primaryAction = zeroTaxReviewFinished ? (
-    <button type="button" className="travel-flow__primary" onClick={reset}>
-      {tr('Start another travel review', 'আরেকটি ভ্রমণ পর্যালোচনা শুরু করুন')}<ArrowRight size={17} aria-hidden="true" />
-    </button>
-  ) : createdReceipt && bankSlipPending ? (
-    <button type="button" className="travel-flow__primary" onClick={settleBankSlip} disabled={processing}>
-      <Building2 size={17} aria-hidden="true" />
-      {tr('Confirm sample bank settlement', 'নমুনা ব্যাংক নিষ্পত্তি নিশ্চিত করুন')}
-    </button>
-  ) : createdReceipt && receiptReviewOpen ? (
-    <button type="button" className="travel-flow__primary" onClick={() => { setResultDocument('certificate'); stepTo(3); }}>
-      {tr('View payment certificate', 'পেমেন্ট সনদ দেখুন')}<ArrowRight size={17} aria-hidden="true" />
-    </button>
-  ) : createdReceipt ? null : step === 2 && !checkoutOpen ? (
-    <button
-      type="button"
-      className="travel-flow__primary"
-      disabled={!allCalculated}
-      data-testid={allCalculated && totalAmount === 0 ? 'travel-zero-tax-finish' : undefined}
-      onClick={() => {
+  const primaryAction = (
+    <TravelTaxPrimaryAction
+      language={language}
+      step={step}
+      checkoutOpen={checkoutOpen}
+      zeroTaxReviewFinished={zeroTaxReviewFinished}
+      createdReceipt={createdReceipt}
+      bankSlipPending={bankSlipPending}
+      receiptReviewOpen={receiptReviewOpen}
+      allCalculated={allCalculated}
+      totalAmount={totalAmount}
+      canSubmit={canSubmit}
+      canContinueToTravel={canContinueToTravel}
+      processing={processing}
+      onReset={reset}
+      onSettleBankSlip={settleBankSlip}
+      onOpenCertificate={() => { setResultDocument('certificate'); stepTo(3); }}
+      onProceedFromPreview={() => {
         const zeroPayable = totalAmount === 0;
         const problem = validateTravelDetails() ?? validatePassengers() ?? (zeroPayable ? null : validateReceiptContact());
         if (problem) {
@@ -597,38 +571,8 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
         if (zeroPayable) { setZeroTaxReviewFinished(true); stepTo(3); return; }
         setCheckoutOpen(true);
       }}
-    >
-      {allCalculated && totalAmount === 0
-        ? tr('Finish no-tax review', 'করবিহীন পর্যালোচনা শেষ করুন')
-        : tr('Make payment', 'পেমেন্ট করুন')}<ArrowRight size={17} aria-hidden="true" />
-    </button>
-  ) : step === 2 ? (
-    <button
-      type="button"
-      className="travel-flow__primary"
-      disabled={!canSubmit}
-      onClick={() => {
-        const form = document.getElementById('travel-tax-form');
-        if (form instanceof HTMLFormElement) form.requestSubmit();
-      }}
-    >
-      <FileText size={17} aria-hidden="true" />
-      {processing ? tr('Processing…', 'প্রক্রিয়াধীন…') : tr('Confirm sample payment', 'নমুনা পেমেন্ট নিশ্চিত করুন')}
-    </button>
-  ) : (
-    <button
-      type="button"
-      className="travel-flow__primary"
-      aria-label={step === 0 ? tr('Continue to travel details', 'ভ্রমণের তথ্য দিতে এগিয়ে যান') : tr('Continue to review', 'পেমেন্ট পর্যালোচনায় যান')}
-      disabled={step === 0 && !canContinueToTravel}
-      onClick={continueStep}
-    >
-      <span className="travel-flow__action-long">
-        {step === 0 ? tr('Continue to travel details', 'ভ্রমণের তথ্য দিতে এগিয়ে যান') : tr('Continue to review', 'পেমেন্ট পর্যালোচনায় যান')}
-      </span>
-      <span className="travel-flow__action-short" aria-hidden="true">{tr('Continue', 'এগিয়ে যান')}</span>
-      <ArrowRight size={17} aria-hidden="true" />
-    </button>
+      onContinueStep={continueStep}
+    />
   );
 
   const receiptOwner = authenticatedUser?.id ??

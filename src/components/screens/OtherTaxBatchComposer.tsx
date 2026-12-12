@@ -1,66 +1,44 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, History, ListChecks, Plus, Search, Trash2 } from 'lucide-react';
-import { SuggestedAmountInfo } from '../ui/SuggestedAmountInfo';
-import { PaymentHeadLawInfo } from '../ui/PaymentHeadLawInfo';
+import { ChevronDown, History, ListChecks, Search } from 'lucide-react';
 import { paymentAmountSuggestionFor } from '../../services/paymentAmountSuggestions';
 import type { DemoUserId } from '../../data/demoUsers';
-import { V11_SOURCE_HEADS, formatSourceHeadSection } from '../../data/v11SourceHeads';
-import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
-import { BLOCKED_HEAD_IDS } from '../../data/paymentHeads';
 import { fitsCombinedAllocationCapacity, MAX_COMBINED_ALLOCATIONS } from '../../services/otherTaxCombinedPayment';
-import { parseGuestAmount, sumGuestAmounts, normalizeGuestAmountInput } from '../../services/guestAmount';
 import type { Language } from '../../types/tax';
 import { RETURN_HEAD_ID } from '../../services/taxWithReturnContract';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
-import { getDemoStoryPaymentHistory, type SimulationUser } from '../../services/simulatedPaymentsApi';
-import { rankFrequentTaxHeads, type FrequentTaxHead } from '../../services/paymentFrequentCategories';
-import { rankDisconnectedFrequentTaxHeads } from '../../services/disconnectedFrequentTaxHeads';
-import { openDisconnectedDemoRepository } from '../../services/disconnectedDemoRepository';
+import { type FrequentTaxHead } from '../../services/paymentFrequentCategories';
 import { FrequentPaymentHeadShortcuts } from './FrequentPaymentHeadShortcuts';
-import { getAccountStoryPayments } from '../../services/story1AccountPaymentHistory';
 import { paymentDraftOwnerScope } from '../../services/accountPaymentFormDrafts';
 import { activePreviewSession } from '../../services/previewAccountSession';
 import '../../styles/taxpay-category-directory.css';
+import {
+  disconnectedDemoModeEnabled,
+  fetchFrequentTaxCategoryHeads,
+  grouped,
+  isOtherTaxHeadEligible,
+  liability,
+  OTHER_TAX_YEARS,
+  otherTaxAllocationAmount,
+  otherTaxAllocationHead,
+  otherTaxAllocationTotal,
+  returnHead,
+  type OtherTaxAllocation,
+  type OtherTaxTaxpayer,
+} from './other-tax-batch/otherTaxCatalogueHelpers';
+import { OtherTaxTaxpayerTabs } from './other-tax-batch/OtherTaxTaxpayerTabs';
+import { OtherTaxHeadRow } from './other-tax-batch/OtherTaxHeadRow';
 
-export type OtherTaxTaxpayer = { id: string; tin: string; name: string };
-export type OtherTaxAllocation = {
-  id: string;
-  taxpayerId: string;
-  headId: number;
-  assessmentYear: string;
-  amount: string;
+export type { OtherTaxTaxpayer, OtherTaxAllocation };
+export {
+  OTHER_TAX_YEARS,
+  otherTaxAllocationAmount,
+  otherTaxAllocationTotal,
+  otherTaxAllocationHead,
+  isOtherTaxHeadEligible,
 };
 
-export const OTHER_TAX_YEARS = ['2027-28', '2026-27', '2025-26', '2024-25'] as const;
-// The owner's only head-mixing exception is Tax with Return. Source Tax
-// accounting heads can be combined with other supported non-return heads,
-// but never with Return (which has its own distinct service and journey).
-const GROUP_ORDER = ['Advance Tax', 'Tax against Demand', 'Penalty', 'Appellate Tribunal', 'Others', 'Source Tax'] as const;
-const liability = V11_SOURCE_HEADS.filter(head =>
-  head.active && head.purpose !== 'return' && head.grpEn !== 'Tax with Return' &&
-  (head.journey === 'LIABILITY' || head.journey === 'WITHHOLDING')
-);
-const grouped = GROUP_ORDER.map(name => ({ name, rows: liability.filter(head => head.grpEn === name) }));
-// Both backend history APIs are owner/capability-scoped and read-only. Do not
-// rank by TIN, public fixtures, guessed preferences or browser cache.
 type CategoryHistory = { status: 'signed-out' | 'loading' | 'ready' | 'unavailable'; ownerKey: string; heads: FrequentTaxHead[] };
-// Tax with Return shares the Walk-in catalogue UI; its one-year accounting
-// contract and original return service classification remain unchanged.
-const returnHead = V11_SOURCE_HEADS.find(head => head.id === RETURN_HEAD_ID &&
-  head.purpose === 'return' && head.map === 'MAPPED');
-const sourceOptions = new Map(V11_PAYMENT_OPTIONS.map(head => [head.id, head]));
-const disconnectedDemoModeEnabled = () => ((import.meta.env?.VITE_SUPABASE_DISABLED ?? (typeof process === 'undefined' ? undefined : process.env.VITE_SUPABASE_DISABLED)) ?? '').trim().toLowerCase() === 'true';
-
-export const otherTaxAllocationAmount = (line: OtherTaxAllocation) => parseGuestAmount(line.amount);
-export const otherTaxAllocationTotal = (lines: OtherTaxAllocation[]) =>
-  lines.length ? sumGuestAmounts(lines.map(item => item.amount)) : 0;
-export const otherTaxAllocationHead = (id: number) => sourceOptions.get(id);
-export const isOtherTaxHeadEligible = (id: number) => {
-  const source = liability.find(head => head.id === id);
-  return !!source && source.map === 'MAPPED' && !BLOCKED_HEAD_IDS.includes(id)
-    && sourceOptions.get(id)?.status === 'ACTIVE';
-};
 
 type Props = {
   language: Language;
@@ -126,40 +104,18 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
     }
     let current = true;
     setCategoryHistory({ status: 'loading', ownerKey, heads: [] });
-    const catalogue = new Map(V11_PAYMENT_OPTIONS.filter(head =>
-      isOtherTaxHeadEligible(head.id) || (Boolean(returnHead) && head.id === RETURN_HEAD_ID))
-      .map(head => [head.id, head.economicCode] as const));
-    const history = disconnectedDemoMode
-      ? Promise.resolve().then(() => {
-          const profileId = disconnectedPreviewId;
-          const expectedSession = activePreviewSession();
-          const expectedIdentity = profileId && expectedSession
-            ? profileId + '|' + expectedSession.paymentSessionId + '|' + expectedSession.capability : '';
-          if (!profileId || !expectedSession || expectedSession.profileId !== profileId ||
-              expectedIdentity !== disconnectedSessionIdentity) throw new Error('Disconnected demo account changed.');
-          const repository = openDisconnectedDemoRepository(() => {
-            const active = activePreviewSession();
-            return active?.profileId === profileId &&
-              active.paymentSessionId === expectedSession.paymentSessionId &&
-              active.capability === expectedSession.capability
-              ? {kind:'account' as const,id:profileId as SimulationUser} : null;
-          });
-          return rankDisconnectedFrequentTaxHeads(repository.payerHistory(), catalogue);
-        })
-      : !user?.id && previewAccount?.id
-        ? getDemoStoryPaymentHistory(previewAccount.id as SimulationUser, 'payer')
-            .then(rows => rankFrequentTaxHeads(rows.filter(row =>
-              row.payer === previewAccount.id && row.simulationOnly === true), catalogue))
-        : getAccountStoryPayments(user!.id, {claimPending:false}).then(rows => rankFrequentTaxHeads(rows.map(row => ({
-            state: row.status === 'SIMULATED_SUCCESS' ? 'SIMULATED' : row.status,
-            createdAt: row.createdAt,
-            allocations: Array.isArray(row.details.receiptLines) ? row.details.receiptLines :
-              Array.isArray(row.details.lines) ? row.details.lines : [],
-          })), catalogue));
-    history.then(heads => {
-      if (!current) return;
-      setCategoryHistory({ status: 'ready', ownerKey, heads });
-    }).catch(() => { if (current) setCategoryHistory({ status: 'unavailable', ownerKey, heads: [] }); });
+    fetchFrequentTaxCategoryHeads({
+      disconnectedDemoMode,
+      disconnectedPreviewId,
+      disconnectedSessionIdentity,
+      userId: user?.id,
+      previewAccountId: previewAccount?.id,
+    })
+      .then(heads => {
+        if (!current) return;
+        setCategoryHistory({ status: 'ready', ownerKey, heads });
+      })
+      .catch(() => { if (current) setCategoryHistory({ status: 'unavailable', ownerKey, heads: [] }); });
     return () => { current = false; };
   }, [allowMixedReturn, showFrequentCategories, ownerKey, previewAccount?.id, user?.id,
       disconnectedDemoMode, disconnectedPreviewId, disconnectedSessionIdentity, historyReloadCount]);
@@ -169,8 +125,6 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [allocationLimitError, setAllocationLimitError] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const taxpayerTabsRef = useRef<HTMLDivElement>(null);
-  const [railEdges, setRailEdges] = useState({ left: false, right: false });
   const selectionMenuRef = useRef<HTMLDetailsElement>(null);
   const lastFocusRequest = useRef<number>(0);
   useEffect(() => {
@@ -180,23 +134,6 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
     document.addEventListener('pointerdown', closeOnOutsideClick);
     return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
   }, []);
-  useEffect(() => {
-    const rail = taxpayerTabsRef.current;
-    if (!rail) return;
-    const update = () => setRailEdges(previous => {
-      const next = { left: rail.scrollLeft > 2, right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2 };
-      return previous.left === next.left && previous.right === next.right ? previous : next;
-    });
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(rail);
-    if (rail.firstElementChild) observer.observe(rail.firstElementChild);
-    return () => observer.disconnect();
-  }, [taxpayers.length]);
-  const scrollTaxpayers = (direction: -1 | 1) => {
-    const rail = taxpayerTabsRef.current;
-    if (rail) rail.scrollBy({ left: direction * Math.max(160, rail.clientWidth * .7), behavior: 'smooth' });
-  };
   const [activeTaxpayer, setActiveTaxpayer] = useState('primary');
   const activeId = taxpayers.some(person => person.id === activeTaxpayer)
     ? activeTaxpayer : taxpayers[0]?.id;
@@ -362,44 +299,19 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
             </div>
           </div>
           <div className="payment-form-section__body space-y-4">
-            {(taxpayers.length > 1 || allowMixedReturn) && <div className="other-tax-taxpayer-section">
-              <div className="other-tax-taxpayer-nav">
-                <div ref={taxpayerTabsRef} role="group"
-                  aria-label={tx('Choose a taxpayer to assign payment heads', 'করদাতা নির্বাচন করুন')}
-                  className="other-tax-taxpayer-tabs" data-testid="other-tax-taxpayer-tabs"
-                  onScroll={() => {
-                    const rail = taxpayerTabsRef.current;
-                    if (rail) setRailEdges({ left: rail.scrollLeft > 2, right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2 });
-                  }}>
-                  {taxpayers.map((person, index) => {
-                    const selectedCount = lines.filter(line => line.taxpayerId === person.id).length;
-                    const active = activeId === person.id;
-                    const issues = invalidLines.filter(line => line.taxpayerId === person.id).length;
-                    const noHead = firstMissingTaxpayer?.id === person.id && !firstInvalid;
-                    const name = person.name.trim() || tx('Taxpayer', 'করদাতা') + ' ' + (index + 1);
-                    const visibleTin = maskTaxpayerTin ? person.tin.slice(0, 3) + '****' : person.tin;
-                    return <button key={person.id} type="button"
-                      aria-pressed={active} data-taxpayer-id={person.id}
-                      data-invalid={issues > 0 || noHead ? 'true' : undefined}
-                      aria-label={name + ', ' + tx('TIN', 'টিআইএন') + ' ' + visibleTin + ', ' + selectedCount + ' ' + tx('selected', 'নির্বাচিত') + (issues || noHead ? ', ' + tx('incomplete', 'অসম্পূর্ণ') : '')}
-                      title={name + ' · ' + visibleTin} onClick={() => setActiveTaxpayer(person.id)}
-                      className="other-tax-taxpayer-chip">
-                      <span>{name}</span>
-                      {selectedCount > 0 && <span className="other-tax-taxpayer-chip__count" aria-hidden="true">{selectedCount}</span>}
-                      {(issues > 0 || noHead) && <span className="other-tax-taxpayer-chip__alert" aria-hidden="true">!</span>}
-                    </button>;
-                  })}
-                </div>
-                {railEdges.left && <button type="button" className="other-tax-taxpayer-nav__arrow other-tax-taxpayer-nav__arrow--left"
-                  aria-label={tx('Previous taxpayers', 'আগের করদাতারা')} onClick={() => scrollTaxpayers(-1)}>
-                  <ChevronLeft size={17} aria-hidden="true" />
-                </button>}
-                {railEdges.right && <button type="button" className="other-tax-taxpayer-nav__arrow other-tax-taxpayer-nav__arrow--right"
-                  aria-label={tx('Next taxpayers', 'পরের করদাতারা')} onClick={() => scrollTaxpayers(1)}>
-                  <ChevronRight size={17} aria-hidden="true" />
-                </button>}
-              </div>
-            </div>}
+            {(taxpayers.length > 1 || allowMixedReturn) && (
+              <OtherTaxTaxpayerTabs
+                language={language}
+                taxpayers={taxpayers}
+                lines={lines}
+                activeId={activeId}
+                invalidLines={invalidLines}
+                firstInvalid={firstInvalid}
+                firstMissingTaxpayer={firstMissingTaxpayer}
+                maskTaxpayerTin={maskTaxpayerTin}
+                onSelectTaxpayer={setActiveTaxpayer}
+              />
+            )}
             {!allowMixedReturn && taxpayers.length > 1 && <div className="other-tax-head-section__heading">
               <h2>{tx('Choose payment heads', 'পরিশোধের খাত নির্বাচন করুন')}</h2>
             </div>}
@@ -515,100 +427,25 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                     <ChevronDown className="other-tax-category-trigger__chevron" size={18} aria-hidden="true" />
                   </summary>
                   <ul className="divide-y divide-slate-200 list-none m-0 p-0">
-                    {matched.map(head => {
-                      const blocked = !headEligible(head.id);
-                      const headLines = activeLines.filter(line => line.headId === head.id);
-                      const invalid = Boolean(error && headLines.some(isIncomplete));
-                      const focused = headLines.some(line => line.id === focusRequest?.lineId);
-                      const availableYears = OTHER_TAX_YEARS.filter(year => !headLines.some(line => line.assessmentYear === year));
-                      return <li key={head.id} data-head-row={head.id} data-invalid={invalid ? 'true' : undefined}
-                        data-highlighted={focused ? 'true' : undefined}
-                        className={'relative ' + (invalid ? 'other-tax-row--invalid' : focused ? 'other-tax-row--focused' : 'bg-white')}>
-                        <label className={`flex gap-3 items-start px-3 py-3 pr-12 ${blocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
-                          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#2c5ead]"
-                            checked={headLines.length > 0} disabled={blocked}
-                            data-testid={head.id === RETURN_HEAD_ID && allowMixedReturn ? 'unified-v5-return-checkbox' : undefined}
-                            onChange={event => toggleHead(head.id, event.target.checked)}
-                            aria-label={tx('Select', 'নির্বাচন করুন') + ' ' + head.codeEn + ' — ' + head.en} />
-                          <span className="min-w-0 text-sm">
-                            <span className="block text-taxpay-dark">
-                              <strong className="font-mono-plex">{formatSourceHeadSection(head.codeEn, 'source-section')}</strong> — {bn ? head.bn || head.en : head.en}
-                            </span>
-                            {head.bn && <span lang={bn ? 'en' : 'bn'} className="block text-xs text-slate-600 mt-1">
-                              {bn ? head.en : head.bn}
-                            </span>}
-                            {blocked && <span className="block text-base text-rose-700 mt-1">
-                              {head.id === 5 ? tx('Historical section 19AAAAA was omitted in 2022; not available for new payments.', 'ঐতিহাসিক ধারা ১৯এএএএএ ২০২২ সালে বিলুপ্ত হয়েছে; নতুন পরিশোধের জন্য প্রযোজ্য নয়।') : tx('Unavailable pending verification', 'যাচাই না হওয়া পর্যন্ত নির্বাচন করা যাবে না')}
-                            </span>}
-                          </span>
-                        </label>
-                        <PaymentHeadLawInfo headId={head.id} sourceCode={head.codeEn} headName={bn ? head.bn || head.en : head.en}
-                          language={language} className="absolute right-2 top-2" />
-                        {headLines.map(line => {
-                          const amountId = 'other-tax-amount-' + line.id;
-                          const lineInvalid = Boolean(error && isIncomplete(line));
-                          const suggestedAmount = suggestedFor(line.taxpayerId, head.id, line.assessmentYear);
-                          return <div key={line.id}
-                            className="other-tax-year-allocation"
-                            data-testid="other-tax-line" data-head-id={head.id} data-line-id={line.id}
-                            data-invalid={lineInvalid ? 'true' : undefined}
-                            data-focused={focusRequest?.lineId === line.id ? 'true' : undefined}>
-                            <div className="other-tax-year-allocation__fields">
-                            <div>
-                              <label className="block text-xs font-semibold mb-1" htmlFor={`other-tax-year-${line.id}`}>
-                                {tx('Assessment year', 'করবর্ষ')} *
-                              </label>
-                              <select id={`other-tax-year-${line.id}`} value={line.assessmentYear}
-                                onFocus={() => onFocusLine?.(line.id)}
-                                onChange={event => edit(line.id, { assessmentYear: event.target.value })}
-                                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm">
-                                <option value="" disabled>{tx('Select assessment year','করবর্ষ নির্বাচন করুন')}</option>
-                                {OTHER_TAX_YEARS.filter(year => year === line.assessmentYear || !headLines.some(other => other.id !== line.id && other.assessmentYear === year))
-                                  .map(year => <option key={year} value={year}>{year}</option>)}
-                              </select>
-                            </div>
-                            <div>
-                              <div className="mb-1 flex items-center gap-1">
-                                <label className="text-xs font-semibold" htmlFor={amountId}>
-                                  {tx('Payment amount (৳)', 'পরিশোধের পরিমাণ (৳)')} *
-                                </label>
-                                {suggestedAmount && line.amount === suggestedAmount.amount &&
-                                  <SuggestedAmountInfo suggestion={suggestedAmount} language={language} controlId={amountId} />}
-                              </div>
-                              <input id={amountId} type="text" inputMode="decimal"
-                                data-testid={head.id === RETURN_HEAD_ID && allowMixedReturn ? 'unified-v5-return-amount' : undefined}
-                                onFocus={() => onFocusLine?.(line.id)}
-                                pattern="[0-9]+([.][0-9]{1,2})?" required
-                                aria-invalid={lineInvalid || undefined}
-                                aria-describedby={lineInvalid ? amountId + '-error' : undefined}
-                                value={line.amount} onChange={event => {
-                                  const next = normalizeGuestAmountInput(event.target.value);
-                                  if (next !== null) edit(line.id, { amount: next });
-                                }}
-                                placeholder="0.00" maxLength={17}
-                                className={lineInvalid
-                                  ? 'min-h-11 w-full rounded-lg border border-rose-600 bg-white px-3 font-mono-plex text-sm'
-                                  : 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono-plex text-sm'} />
-                              {lineInvalid && <p id={amountId + '-error'} className="payment-form-field-error">
-                                {tx('Enter a positive amount using digits (up to 2 decimal places).',
-                                  'সংখ্যা দিয়ে শূন্যের বেশি পরিমাণ লিখুন (সর্বোচ্চ ২ দশমিক স্থান)।')}
-                              </p>}
-                            </div>
-                            {headLines.length > 1 && <button type="button" className="other-tax-year-remove"
-                              onClick={() => applyLines(lines.filter(item => item.id !== line.id))}
-                              aria-label={tx('Remove assessment year', 'করবর্ষ মুছুন') + ': ' + line.assessmentYear}
-                              title={tx('Remove assessment year', 'করবর্ষ মুছুন')}>
-                              <Trash2 size={18} aria-hidden="true" />
-                            </button>}
-                            </div>
-                          </div>;
-                        })}
-                        {head.id !== RETURN_HEAD_ID && headLines.length > 0 && availableYears.length > 0 &&
-                          <button type="button" className="other-tax-add-year" onClick={() => addYear(head.id)}>
-                            <Plus size={16} aria-hidden="true" /> {tx('Add another assessment year', 'আরেকটি করবর্ষ যোগ করুন')}
-                          </button>}
-                      </li>;
-                    })}
+                    {matched.map(head => (
+                      <OtherTaxHeadRow
+                        key={head.id}
+                        language={language}
+                        head={head}
+                        blocked={!headEligible(head.id)}
+                        headLines={activeLines.filter(line => line.headId === head.id)}
+                        error={error}
+                        allowMixedReturn={allowMixedReturn}
+                        focusRequest={focusRequest}
+                        isIncomplete={isIncomplete}
+                        suggestedFor={suggestedFor}
+                        onToggleHead={toggleHead}
+                        onEditLine={edit}
+                        onRemoveLine={lineId => applyLines(lines.filter(item => item.id !== lineId))}
+                        onAddYear={addYear}
+                        onFocusLine={onFocusLine}
+                      />
+                    ))}
                   </ul>
                 </details>;
               })}

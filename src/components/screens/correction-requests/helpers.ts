@@ -2,7 +2,7 @@ import { MASTER_PAYMENT_HEADS } from '../../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../../data/v11PaymentOptions';
 import { formatCurrency } from '../../../services/numberFormat';
 import { maskTinForDisplay } from '../../../services/tinDisplay';
-import type { AppliedPreviewCorrection, PreviewCorrectionRecord } from '../../../services/previewCorrections';
+import { previewCorrectionStatus, type AppliedPreviewCorrection, type PreviewCorrectionRecord } from '../../../services/previewCorrections';
 import type { ChallanReceipt, CorrectionRequest, Language } from '../../../types/tax';
 
 export type HistoricalCorrectionReference = {
@@ -69,4 +69,83 @@ export const formatCorrectionAllocationText = (
   const tin = a.taxpayerTin ? formatCorrectionTin(a.taxpayerTin) : '';
   const amountLabel = formatCurrency(a.amountMinor / 100, language);
   return `${a.taxpayerName}${tin ? ` (${tin})` : ''} — ${serviceLabel} — ${a.assessmentYear} — ${amountLabel}`;
+};
+
+export const mapLocalRecipientCorrectionRow = (
+  row: PreviewCorrectionRecord,
+  taxpayerTin: string,
+  taxpayerName: string,
+): VisibleCorrection => ({
+  id: row.id,
+  ticketNo: 'SIM-CORR-' + row.id,
+  challanNo: row.originalReference,
+  taxpayerTin,
+  taxpayerName,
+  requestedBy: taxpayerName,
+  requestDate: row.createdAt,
+  lastUpdated: row.createdAt,
+  currentAssessmentYear: row.currentAY,
+  proposedAssessmentYear: row.proposedAY,
+  currentCircle: row.currentCircle,
+  proposedCircle: row.proposedCircle,
+  currentHeadCode: row.currentHeadCode,
+  proposedHeadCode: row.proposedHeadCode,
+  reason: row.reason,
+  workflowStage: 'MAKER_SUBMITTED' as const,
+  makerRemarks: 'Local sample request only. No official petition or Revenue Officer workflow initiated.',
+  ...(row.allocationId ? { targetAllocationId: row.allocationId } : {}),
+});
+
+export const filterCorrectionReferences = (params: {
+  needle: string;
+  selectedChallanNo: string;
+  visibleHistorical: readonly HistoricalCorrectionReference[];
+  visibleReceipts: readonly ChallanReceipt[];
+  language: Language;
+}) => {
+  const q = params.needle.trim().toLocaleLowerCase();
+  const filteredHistorical = params.visibleHistorical.filter(
+    (r) =>
+      !q ||
+      r.reference === params.selectedChallanNo ||
+      [r.reference, r.title, r.year, String(r.amount)].some((v) => v.toLocaleLowerCase().includes(q)),
+  );
+  const filteredReceipts = params.visibleReceipts.filter(
+    (r) =>
+      !q ||
+      r.challanNo === params.selectedChallanNo ||
+      [
+        r.challanNo,
+        r.paymentTransactionId ?? '',
+        correctionReceiptDescription(r, params.language),
+        r.assessmentYear,
+        String(r.totalAmount),
+      ].some((v) => v.toLocaleLowerCase().includes(q)),
+  );
+  return { filteredHistorical, filteredReceipts };
+};
+
+export const filterDisplayedCorrectionCases = (params: {
+  displayedCorrections: readonly VisibleCorrection[];
+  assessmentYear: string;
+  caseSearch: string;
+  language: Language;
+}) => {
+  const needle = params.caseSearch.trim().toLocaleLowerCase();
+  const yearCases = params.displayedCorrections.filter(
+    (c) => params.assessmentYear === 'all' || normalizeCorrectionYear(c.currentAssessmentYear) === normalizeCorrectionYear(params.assessmentYear),
+  );
+  const filteredCases = yearCases.filter(
+    (c) =>
+      !needle ||
+      [
+        c.ticketNo,
+        c.challanNo,
+        c.simulationRecorded ? previewCorrectionStatus(c, params.language) : c.workflowStage,
+        c.reason,
+        c.currentAssessmentYear,
+        c.proposedAssessmentYear,
+      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(needle)),
+  );
+  return { yearCases, filteredCases };
 };

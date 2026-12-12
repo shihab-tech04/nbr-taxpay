@@ -1,6 +1,5 @@
-import { TaxPayTransactionGrid, TransactionSummaryCell, TransactionPartyCell } from '../ui/TaxPayTransactionGrid';
+import { TaxPayTransactionGrid } from '../ui/TaxPayTransactionGrid';
 import { tableStatusBadgeClass } from '../../services/tableStatusGroup';
-import { formatCurrency } from '../../services/numberFormat';
 import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TaxPayModal, TaxPayModalFooterTarget } from '../ui/TaxPayModal';
@@ -11,24 +10,34 @@ import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import { TaxPayActiveFilterChips, TaxPayOfficeRegisterFooter, TaxPayOfficeRegisterToolbar, TaxPayTableState } from '../ui/TaxPayDataTable';
-import { formatUiDateTime } from '../../utils/timeFormat';
 import { filterOwnedLocalCorrections, resolveCorrectionSourceAttribution } from '../../utils/correctionAttribution';
 import type { ChallanReceipt, CorrectionRequest } from '../../types/tax';
-import { listPreviewCorrections, submitPreviewCorrection, previewCorrectionStatus, type AppliedPreviewCorrection, type PreviewCorrectionRecord } from '../../services/previewCorrections';
+import { listPreviewCorrections, submitPreviewCorrection, previewCorrectionStatus, type PreviewCorrectionRecord } from '../../services/previewCorrections';
 import { activePreviewSession } from '../../services/previewAccountSession';
 import { getDetailedStorySessionPayments } from '../../services/story1AccountPaymentHistory';
 import { makeConfirmedReceipt } from '../../services/confirmedPaymentCertificate';
 import { clearReceivedPaymentCaseIntent, readReceivedPaymentCaseIntent, type ReceivedPaymentCaseIntent } from '../../services/receivedPaymentCaseIntent';
 import { disconnectedRecipientMode, listDisconnectedRecipientCases, readDisconnectedRecipientCaseReceipt, readDisconnectedRecipientCorrectionSelection, submitDisconnectedRecipientCase } from '../../services/disconnectedRecipientNotices';
 import {
-  correctionReceiptDescription,
+  filterCorrectionReferences,
+  filterDisplayedCorrectionCases,
   formatCorrectionTin,
   headNameForCode,
+  mapLocalRecipientCorrectionRow,
   normalizeCorrectionYear,
   type FieldErrorMap,
   type HistoricalCorrectionReference,
+  type VisibleCorrection,
 } from './correction-requests/helpers';
 import { CorrectionRequestForm } from './correction-requests/CorrectionRequestForm';
+import {
+  ApprovedCorrectionProjectionCard,
+  CorrectionAmountCell,
+  CorrectionDateCell,
+  CorrectionHeadCell,
+  CorrectionPartyByCell,
+  CorrectionPartyForCell,
+} from './correction-requests/CorrectionRegisterCells';
 
 export const CorrectionRequests: React.FC<{
   activityTabs?: boolean;
@@ -229,7 +238,6 @@ export const CorrectionRequests: React.FC<{
   );
   const localCorrections = corrections.filter(c=>visibleReceipts.some(r=>r.challanNo===c.challanNo)&&ownedLocalCorrectionIds.has(c.id));
   const recordOwner = serverMode ? ownerKey : disconnectedMode ? demoUser?.id ?? null : ownerKey;
-  type VisibleCorrection=CorrectionRequest&{simulationRecorded?:boolean;officeSyncState?:PreviewCorrectionRecord['officeSyncState'];reviewState?:PreviewCorrectionRecord['reviewState'];initiatedBy?:PreviewCorrectionRecord['initiatedBy'];requestedOutcome?:string|null;evidenceNote?:string|null;appliedCorrection?:AppliedPreviewCorrection|null};
   const visibleCorrections:VisibleCorrection[]=serverMode
     ?(historyOwner===ownerKey?serverRecords:[]).map(row=>({
       id: row.id,
@@ -263,26 +271,7 @@ export const CorrectionRequests: React.FC<{
 
   const localRecipientCorrections: VisibleCorrection[] = (recordOwner === demoUser?.id ? localCaseRecords : [])
     .filter((row) => row.caseKind === 'CORRECTION_REVIEW')
-    .map((row) => ({
-      id: row.id,
-      ticketNo: 'SIM-CORR-' + row.id,
-      challanNo: row.originalReference,
-      taxpayerTin: taxpayerProfile.tin,
-      taxpayerName: taxpayerProfile.nameEn,
-      requestedBy: taxpayerProfile.nameEn,
-      requestDate: row.createdAt,
-      lastUpdated: row.createdAt,
-      currentAssessmentYear: row.currentAY,
-      proposedAssessmentYear: row.proposedAY,
-      currentCircle: row.currentCircle,
-      proposedCircle: row.proposedCircle,
-      currentHeadCode: row.currentHeadCode,
-      proposedHeadCode: row.proposedHeadCode,
-      reason: row.reason,
-      workflowStage: 'MAKER_SUBMITTED' as const,
-      makerRemarks: 'Local sample request only. No official petition or Revenue Officer workflow initiated.',
-      ...(row.allocationId ? { targetAllocationId: row.allocationId } : {}),
-    }));
+    .map((row) => mapLocalRecipientCorrectionRow(row, taxpayerProfile.tin, taxpayerProfile.nameEn));
   const displayedCorrections: VisibleCorrection[] = disconnectedMode
     ? [...visibleCorrections, ...localRecipientCorrections]
     : visibleCorrections;
@@ -401,42 +390,20 @@ export const CorrectionRequests: React.FC<{
   const isAllocationLocked =
     Boolean(localCorrectionSelection) || (Boolean(preferredAllocationId) && contextualAllocationIndex >= 0);
   const totalReferenceCount = visibleHistorical.length + visibleReceipts.length;
-  const normalizedRefNeedle = referenceSearch.trim().toLocaleLowerCase();
-  const filteredHistorical = visibleHistorical.filter(
-    (r) =>
-      !normalizedRefNeedle ||
-      r.reference === selectedChallanNo ||
-      [r.reference, r.title, r.year, String(r.amount)].some((v) => v.toLocaleLowerCase().includes(normalizedRefNeedle)),
-  );
-  const filteredReceipts = visibleReceipts.filter(
-    (r) =>
-      !normalizedRefNeedle ||
-      r.challanNo === selectedChallanNo ||
-      [
-        r.challanNo,
-        r.paymentTransactionId ?? '',
-        correctionReceiptDescription(r, language),
-        r.assessmentYear,
-        String(r.totalAmount),
-      ].some((v) => v.toLocaleLowerCase().includes(normalizedRefNeedle)),
-  );
+  const { filteredHistorical, filteredReceipts } = filterCorrectionReferences({
+    needle: referenceSearch,
+    selectedChallanNo,
+    visibleHistorical,
+    visibleReceipts,
+    language,
+  });
 
-  const caseNeedle = caseSearch.trim().toLocaleLowerCase();
-  const yearCases = displayedCorrections.filter(
-    (c) => assessmentYear === 'all' || normalizeCorrectionYear(c.currentAssessmentYear) === normalizeCorrectionYear(assessmentYear),
-  );
-  const filteredCases = yearCases.filter(
-    (c) =>
-      !caseNeedle ||
-      [
-        c.ticketNo,
-        c.challanNo,
-        c.simulationRecorded ? previewCorrectionStatus(c, language) : c.workflowStage,
-        c.reason,
-        c.currentAssessmentYear,
-        c.proposedAssessmentYear,
-      ].some((value) => String(value ?? '').toLocaleLowerCase().includes(caseNeedle)),
-  );
+  const { yearCases, filteredCases } = filterDisplayedCorrectionCases({
+    displayedCorrections,
+    assessmentYear,
+    caseSearch,
+    language,
+  });
 
   const focusControl = (el: HTMLElement | null) => {
     window.requestAnimationFrame(() => el?.focus());
@@ -774,55 +741,12 @@ export const CorrectionRequests: React.FC<{
             mobileTestId="preview-correction-cards"
             onViewRow={c=>setViewedCase({owner:recordOwner,id:c.id})}
             cells={{
-              head: (c) => (
-                <TransactionSummaryCell
-                  language={language}
-                  values={[c.currentHeadCode || tr('Correction request', 'সংশোধনের আবেদন')]}
-                  secondary={c.ticketNo}
-                  reference={c.challanNo}
-                />
-              ),
-              date: (c) => (
-                <div className="space-y-1">
-                  <time dateTime={c.requestDate}>{formatUiDateTime(c.requestDate, language, { fallback: tr('Not recorded', 'তথ্য নেই') })}</time>
-                  <p className="text-sm text-taxpay-muted">{c.currentAssessmentYear}</p>
-                </div>
-              ),
-              by: (c) => {
-                const receipt = caseReceipt(c);
-                return <TransactionPartyCell language={language} parties={receipt?.payerName ? [{ name: receipt.payerName, tin: receipt.payerTin }] : []} />;
-              },
-              for: (c) => {
-                const receipt = caseReceipt(c);
-                const allocation =
-                  receipt?.allocationItems?.find((a) => c.targetAllocationId && a.allocationId === c.targetAllocationId) ??
-                  (receipt?.allocationItems?.length === 1 ? receipt.allocationItems[0] : undefined);
-                return (
-                  <TransactionPartyCell
-                    language={language}
-                    parties={
-                      allocation
-                        ? [{ name: allocation.taxpayerName, tin: allocation.taxpayerTin }]
-                        : receipt?.taxpayerName && !receipt.allocationItems?.length
-                          ? [{ name: receipt.taxpayerName, tin: receipt.taxpayerTin }]
-                          : []
-                    }
-                  />
-                );
-              },
+              head: (c) => <CorrectionHeadCell correction={c} language={language} />,
+              date: (c) => <CorrectionDateCell correction={c} language={language} />,
+              by: (c) => <CorrectionPartyByCell receipt={caseReceipt(c)} language={language} />,
+              for: (c) => <CorrectionPartyForCell correction={c} receipt={caseReceipt(c)} language={language} />,
               status: (c) => <span className={tableStatusBadgeClass(c.reviewState ?? c.workflowStage)}>{caseStatusLabel(c)}</span>,
-              amount: (c) => {
-                const receipt = caseReceipt(c);
-                const allocation = receipt?.allocationItems?.find((a) => c.targetAllocationId && a.allocationId === c.targetAllocationId);
-                const amount = allocation
-                  ? allocation.amountMinor / 100
-                  : receipt && !receipt.allocationItems?.length
-                    ? receipt.totalAmount
-                    : receipt?.allocationItems?.length === 1
-                      ? receipt.allocationItems[0].amountMinor / 100
-                      : undefined;
-                return <p className="font-semibold tabular-nums">{amount === undefined ? '—' : formatCurrency(amount, language)}</p>;
-              },
+              amount: (c) => <CorrectionAmountCell correction={c} receipt={caseReceipt(c)} language={language} />,
             }}
           />
         )}
@@ -854,21 +778,7 @@ export const CorrectionRequests: React.FC<{
                 ))}
             </dl>
             {viewed.appliedCorrection && (
-              <section data-testid="approved-correction-projection" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                <h3 className="font-semibold">{tr('Approved correction details', 'অনুমোদিত সংশোধনের বিবরণ')}</h3>
-                <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-                  {[
-                    [tr('Assessment year', 'করবর্ষ'), viewed.appliedCorrection.assessmentYear || '—'],
-                    [tr('Circle', 'সার্কেল'), viewed.appliedCorrection.circle || '—'],
-                    [tr('Payment head', 'কর খাত'), viewed.appliedCorrection.headCode || '—'],
-                  ].map(([label, value]) => (
-                    <div key={label} className="min-w-0 break-words">
-                      <dt className="text-sm text-taxpay-muted">{label}</dt>
-                      <dd className="mt-1 text-sm">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
+              <ApprovedCorrectionProjectionCard language={language} appliedCorrection={viewed.appliedCorrection} />
             )}
             {viewed.initiatedBy === 'OFFICE' && <p className="mt-3 font-semibold">{tr('Initiated by Office', 'অফিস থেকে শুরু হয়েছে')}</p>}
           </TaxPayModal>

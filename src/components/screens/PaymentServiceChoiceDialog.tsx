@@ -3,8 +3,8 @@ import '../../styles/taxpay-payment-form.css';
 import '../../styles/taxpay-unified-table.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, CalendarClock, Check, CircleAlert, ClipboardCheck, FileCheck2, FolderOpen,
-  Plane, ReceiptText, Scale, Trash2, UserRound, UsersRound, WalletCards
+  CalendarClock, CircleAlert, ClipboardCheck, FileCheck2,
+  Plane, ReceiptText, Scale, Trash2, WalletCards
 } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import type { BannerPaymentService } from '../../services/taxState';
@@ -13,7 +13,7 @@ import { WalkInDiscardConfirmation } from '../ui/WalkInDiscardConfirmation';
 import { GuestPayment } from './GuestPayment';
 import { TravelTax } from './TravelTax';
 import {travelTaxModalTitle,travelTaxModalStages} from './travelTaxModalContract';
-import { TaxpayerLoginDialog, TaxpayerLoginFooter } from './TaxpayerLoginDialog';
+import { TaxpayerLoginDialog } from './TaxpayerLoginDialog';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { activePreviewSession } from '../../services/previewAccountSession';
 import {recordAccountActivity} from '../../services/accountActivity';
@@ -23,6 +23,9 @@ import { PaymentDraftEntryGate } from './PaymentDraftEntryGate';
 import { paymentDraftOwnerScope, type PaymentFormDraft, type PaymentDraftActor } from '../../services/accountPaymentFormDrafts';
 import { taxpayerBrandName } from '../../config/brand';
 import { useUnifiedDraftEditor } from '../../services/paymentDraftEditor';
+import { PaymentChoiceFooter } from './payment-choice/PaymentChoiceFooter';
+import { PaymentServiceProgressBar } from './payment-choice/PaymentServiceProgressBar';
+import { PaymentPayerChoiceContent } from './payment-choice/PaymentPayerChoiceContent';
 
 /** The seven income-tax categories and separate travel-tax service in the NBR v11 HTML. */
 export const PAYMENT_SERVICE_CHOICES = [
@@ -376,30 +379,20 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
       hideFooter={(view === 'payer' && draftEntryBlocking) || ((view === 'entry' || view === 'login') && (identityPending || (alreadySignedIn && !entrySignInPending)))}
       service={showLoginEntryModal ? 'login' : view === 'payment' && effectiveSelected === 'TRAVEL_TAX' ? 'travel' : 'payment-choice'}
       closeIconLabel={travelJourney && view === 'payment' ? tr('Close modal', 'মডাল বন্ধ করুন') : tr('Close payment services', 'কর পরিশোধের সেবা বন্ধ করুন')}
-      footer={view === 'login'
-        ? (!identityPending && (!alreadySignedIn || entrySignInPending)
-            ? <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} />
-            : null)
-        : view === 'entry' ? (
-          !identityPending && (!alreadySignedIn || entrySignInPending) ? (
-            <div className="taxpay-unified-entry__actions">
-              <TaxpayerLoginFooter formId="taxpay-embedded-login-form" disabled={!loginReady} language={language} paymentEntryLabel />
-              <div className="taxpay-unified-entry__divider" aria-hidden="true"><span />{tr('OR', 'অথবা')}<span /></div>
-              <button type="button" className="taxpay-unified-entry__walkin" disabled={entrySignInPending} onClick={() => beginUnifiedPayment(false)}>
-                {tr('Walk-in payment', 'ওয়াক-ইন পেমেন্ট')} <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </div>
-          ) : null
-        ) : (
-        <div className="tax-service-choice__actions">
-          {view === 'payer' && !draftEntryBlocking && <button type="button" className="tax-service-choice__continue"
-             disabled={payerForSelf === null || !selected || (multiBeneficiaryPrefill && selected !== 'OTHER_TAX_PAYMENT') || identityPending
-               || !selectedAccess}
-             onClick={advanceToPayment}>
-             {tr('Continue', 'এগিয়ে যান')} <ArrowRight size={18} aria-hidden="true" />
-           </button>}
-        </div>
-      )}
+      footer={
+        <PaymentChoiceFooter
+          view={view}
+          language={language}
+          identityPending={identityPending}
+          alreadySignedIn={alreadySignedIn}
+          entrySignInPending={entrySignInPending}
+          loginReady={loginReady}
+          draftEntryBlocking={draftEntryBlocking}
+          canContinuePayer={!(payerForSelf === null || !selected || (multiBeneficiaryPrefill && selected !== 'OTHER_TAX_PAYMENT') || identityPending || !selectedAccess)}
+          onStartUnifiedWalkIn={() => beginUnifiedPayment(false)}
+          onAdvancePayer={advanceToPayment}
+        />
+      }
     >
       {view === 'payment' && travelJourney ? (
         <TravelTax key={draftToResume ? 'travel-draft-' + draftToResume.id : initialReuse ? 'travel-reuse-' + initialReuse.sourcePaymentId : 'travel-tax-modal'}
@@ -410,23 +403,17 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
         data-banner-entry={initialService && view === 'payment' ? 'true' : undefined}
         data-payment-service={view === 'payment' && chosenService ? chosenService.id : undefined}
         className={`tax-service-choice${view === 'payment' && effectiveSelected === 'TRAVEL_TAX' ? ' tax-service-choice--travel' : ''}`} aria-label={tr('Tax payment workflow', 'কর পরিশোধের ধাপ')}>
-        {view === 'payment' && !checkoutOpen && <>
-          <p ref={stepHeadingRef} tabIndex={-1} className="sr-only" aria-label={tr(`Step ${stage} of ${stages.length}: ${stages[Math.min(stage - 1, stages.length - 1)]}`, `ধাপ ${stage} / ${stages.length}: ${stages[Math.min(stage - 1, stages.length - 1)]}`)}>
-            {tr(`Step ${Math.min(stage, stages.length)} of ${stages.length}`, `ধাপ ${Math.min(stage, stages.length)} / ${stages.length}`)}
-          </p>
-          <ol className="tax-service-choice__progress sr-only" aria-label={tr('Payment stages', 'পেমেন্টের ধাপ')}>
-            {stages.map((name, index) => {
-              return (
-              <li key={name} className={index + 1 === stage ? 'tax-service-choice__stage--current' : index + 1 < stage ? 'tax-service-choice__stage--complete' : 'tax-service-choice__stage--upcoming'}
-                aria-label={`${index + 1}. ${name}`} data-progress-status={index + 1 < stage ? 'complete' : index + 1 === stage ? 'current' : 'upcoming'}
-                aria-current={index + 1 === stage ? 'step' : undefined}>
-                <span className="tax-service-choice__stage-number">{index + 1 < stage ? <Check size={16} aria-hidden="true" /> : index + 1}</span>
-                <span className="tax-service-choice__stage-label tax-service-choice__stage-label--full" aria-hidden="true">{name}</span>
-                <span className="tax-service-choice__stage-label tax-service-choice__stage-label--short" aria-hidden="true">{shortStages[index]}</span>
-              </li>
-            )})}
-          </ol>
-        </>}
+        {view === 'payment' && !checkoutOpen && (
+          <PaymentServiceProgressBar
+            stage={stage}
+            stages={stages}
+            shortStages={shortStages}
+            stepHeadingRef={stepHeadingRef}
+            stepAnnouncement={tr(`Step ${stage} of ${stages.length}: ${stages[Math.min(stage - 1, stages.length - 1)]}`, `ধাপ ${stage} / ${stages.length}: ${stages[Math.min(stage - 1, stages.length - 1)]}`)}
+            stepFractionText={tr(`Step ${Math.min(stage, stages.length)} of ${stages.length}`, `ধাপ ${Math.min(stage, stages.length)} / ${stages.length}`)}
+            progressLabel={tr('Payment stages', 'পেমেন্টের ধাপ')}
+          />
+        )}
         {view === 'entry' ? (
           identityPending
             ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Checking your account session…', 'আপনার অ্যাকাউন্ট সেশন যাচাই করা হচ্ছে…')}</div>
@@ -456,62 +443,22 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
              setView('payment');
            }}
          >
-           <h3 ref={payerHeadingRef} tabIndex={-1} id="tax-service-choice-question" className="tax-service-choice__payer-focus">{tr('Whose tax liability are you settling?', 'আপনি কার করদায় পরিশোধ করছেন?')}</h3>
-           <div className="tax-service-choice__grid tax-service-choice__payer-grid" role="group" aria-label={tr('Taxpayer relationship', 'করদাতার সঙ্গে সম্পর্ক')}>
-             {[
-               { own: true, Icon: UserRound, en: 'My tax liability', bn: 'আমার করদায়', detailEn: 'Pay tax for myself.', detailBn: 'নিজের কর পরিশোধ করুন।' },
-               { own: false, Icon: UsersRound, en: 'Facilitate another taxpayer’s payment', bn: 'অন্য করদাতার কর পরিশোধে সহায়তা করুন', detailEn: 'Pay on behalf of another taxpayer.', detailBn: 'অন্য করদাতার পক্ষে কর পরিশোধ করুন।' }
-             ].map(({ own, Icon, en, bn: bangla, detailEn, detailBn }) => (
-               <button type="button" key={String(own)} aria-pressed={payerForSelf === own}
-                 data-payer-relationship={own ? 'SELF' : 'OTHER'} className="tax-service-choice__card"
-                 onClick={() => setPayerForSelf(own)}>
-                 <span className="tax-service-choice__icon"><Icon size={23} strokeWidth={1.9} aria-hidden="true" /></span>
-                 <span className="tax-service-choice__copy"><strong>{tr(en, bangla)}</strong><span className="tax-service-choice__description">{tr(detailEn, detailBn)}</span></span>
-                 <span className="tax-service-choice__radio" aria-hidden="true"><span /></span>
-               </button>
-             ))}
-           </div>
-           {payerForSelf !== null && <div className="tax-service-choice__progressive-section" data-entry-section="tax">
-             <h3 id="tax-service-type-heading" className="tax-service-choice__entry-heading">{tr('Which tax would you like to pay?', 'কোন ধরনের কর পরিশোধ করতে চান?')}</h3>
-             <div className="tax-service-choice__grid tax-service-choice__tax-grid" role="group" aria-labelledby="tax-service-type-heading">
-               {TAXPAY_ENTRY_CHOICES.map(({ id, Icon, en, bn: bangla, detailEn, detailBn }) => (
-                 <button type="button" key={id} aria-pressed={topLevel === id} data-payment-entry={id} className="tax-service-choice__card"
-                   disabled={multiBeneficiaryPrefill && id !== 'OTHER_TAX'}
-                   onClick={() => { if (!multiBeneficiaryPrefill) setTopLevel(id); }}>
-                   <span className="tax-service-choice__icon"><Icon size={23} strokeWidth={1.9} aria-hidden="true" /></span>
-                   <span className="tax-service-choice__copy"><strong>{tr(en, bangla)}</strong><span className="tax-service-choice__description">{tr(detailEn, detailBn)}</span></span>
-                   <span className="tax-service-choice__radio" aria-hidden="true"><span /></span>
-                 </button>
-               ))}
-               {multiBeneficiaryPrefill && <p role="status" className="col-span-full rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-taxpay-dark">
-                 {tr('Multiple saved taxpayers are selected. Their payment heads and amounts will be allocated separately in Other Tax.','একাধিক সংরক্ষিত করদাতা নির্বাচিত। Other Tax-এ প্রত্যেকের খাত ও পরিমাণ আলাদাভাবে নির্ধারণ করা হবে।')}
-               </p>}
-             </div>
-           </div>}
-           {payerForSelf !== null && topLevel !== null && !alreadySignedIn && !accountLoading && (
-               <div className="tax-service-choice__progressive-section" data-entry-section="access">
-                   <h3 id="tax-service-access-heading" className="tax-service-choice__entry-heading">{tr('How would you like to continue?', 'কীভাবে এগিয়ে যেতে চান?')}</h3>
-                   <div className="tax-service-choice__access-options" role="group" aria-labelledby="tax-service-access-heading">
-                     {[
-                       { id: 'account' as const, Icon: UserRound, en: 'Login payment', bn: 'লগইন পেমেন্ট', detailEn: 'Use your account details and records.', detailBn: 'অ্যাকাউন্টের তথ্য ও রেকর্ড ব্যবহার করুন।' },
-                       { id: 'guest' as const, Icon: WalletCards, en: 'Walk-in payment', bn: 'ওয়াক-ইন পেমেন্ট', detailEn: 'Enter your details and make this payment.', detailBn: 'আপনার তথ্য দিয়ে এই কর পরিশোধ করুন।' },
-                     ].map(({ id, Icon, en, bn: bangla, detailEn, detailBn }) => (
-                       <button type="button" key={id} className="tax-service-choice__access-option"
-                         aria-pressed={selectedAccess === id} data-payment-access={id.toUpperCase()}
-                         onClick={() => setEntryAccess(id)}>
-                         <span className="tax-service-choice__access-icon"><Icon size={20} aria-hidden="true" /></span>
-                         <span className="tax-service-choice__access-copy"><strong>{tr(en, bangla)}</strong><small>{tr(detailEn, detailBn)}</small></span>
-                         <span className="tax-service-choice__access-radio" aria-hidden="true"><span /></span>
-                       </button>
-                     ))}
-                   </div>
-                 </div>
-           )}
-           {payerForSelf !== null && topLevel !== null && verifiedUser && <button type="button" className="tax-service-choice__saved-drafts"
-             onClick={() => { close(); navigate('secure_workspace'); }}>
-             <FolderOpen size={17} aria-hidden="true" />
-             {tr('Resume a saved payment draft', 'সংরক্ষিত পেমেন্ট খসড়া চালু করুন')}
-           </button>}
+           <PaymentPayerChoiceContent
+             language={language}
+             payerHeadingRef={payerHeadingRef}
+             payerForSelf={payerForSelf}
+             topLevel={topLevel}
+             multiBeneficiaryPrefill={multiBeneficiaryPrefill}
+             alreadySignedIn={alreadySignedIn}
+             accountLoading={accountLoading}
+             selectedAccess={selectedAccess}
+             hasVerifiedUser={Boolean(verifiedUser)}
+             entryChoices={TAXPAY_ENTRY_CHOICES}
+             onSelectPayerForSelf={setPayerForSelf}
+             onSelectTopLevel={setTopLevel}
+             onSelectAccess={setEntryAccess}
+             onResumeSavedDrafts={() => { close(); navigate('secure_workspace'); }}
+           />
          </PaymentDraftEntryGate> : view === 'login' ? (
            identityPending
              ? <div className="taxpay-unified-entry__signed-in" role="status">{tr('Checking your account session…', 'আপনার অ্যাকাউন্ট সেশন যাচাই করা হচ্ছে…')}</div>

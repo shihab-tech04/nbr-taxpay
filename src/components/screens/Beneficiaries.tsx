@@ -1,7 +1,7 @@
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import '../../styles/taxpay-unified-table.css';
 import '../../styles/taxpay-payment-form.css';
-import { TaxPayDataGrid, TaxPayTablePanel, TaxPayTableState, TaxPayActiveFilterChips, TaxPayOfficeRegisterToolbar, TaxPayOfficeRegisterFilters, TaxPayOfficeRegisterFooter } from '../ui/TaxPayDataTable';
+import { TaxPayDataGrid, TaxPayTablePanel, TaxPayTableState, TaxPayOfficeRegisterToolbar, TaxPayOfficeRegisterFilters, TaxPayOfficeRegisterFooter } from '../ui/TaxPayDataTable';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { createBeneficiaryAutoRefreshGate } from '../../services/beneficiaryAutoRefresh';
@@ -9,7 +9,7 @@ import { rememberedBeneficiaryListId, saveAccountViewPreference } from '../../se
 import { recordAccountActivity } from '../../services/accountActivity';
 import { activePreviewSession, getPreviewSettings, savePreviewSetting } from '../../services/previewAccountSession';
 import { beneficiaryDeleteFailureMayHaveCommitted, beneficiaryFormOwnerKey, beneficiaryFormOwnerUnchanged, beneficiaryOwnerContextUnchanged, type BeneficiaryOwnerContext } from '../../services/beneficiaryFormOwner';
-import { Check, ChevronDown, ChevronRight, CreditCard, Download, FileSpreadsheet, Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, CreditCard, FileSpreadsheet, Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { TaxPayModal } from '../ui/TaxPayModal';
@@ -18,15 +18,13 @@ import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import {UiButton,UiInput} from '../ui/Controls';
 import {SearchableSelect} from '../ui/SearchableSelect';
 import { beneficiaryChoiceValue, beneficiaryChoiceParts } from '../../services/beneficiaryClassificationChoice';
-import { addBeneficiaries, createBeneficiaryList, renameBeneficiaryList, deleteBeneficiaryList, transferBeneficiaryGroup, loadBeneficiaries, removeBeneficiary, moveBeneficiary, editBeneficiaryClassification, type Beneficiary, type BeneficiaryList } from '../../services/beneficiaries';
-import { parseBeneficiaryWorkbook } from '../../services/beneficiaryExcel';
+import { addBeneficiaries, createBeneficiaryList, loadBeneficiaries, removeBeneficiary, moveBeneficiary, editBeneficiaryClassification, type Beneficiary, type BeneficiaryList } from '../../services/beneficiaries';
 import { beneficiaryNameForDisplay, beneficiaryNameForPrefill } from '../../services/beneficiaryNames';
 import { BeneficiaryProfile } from './BeneficiaryProfile';
 import { beneficiaryTagLabel, beneficiaryFinalTagLabel, matchesBeneficiaryClassification, validBeneficiaryClassification, type BeneficiaryTag, type BeneficiaryRelation } from '../../services/beneficiaryTags';
 import {
   BENEFICIARY_GROUP_LIMIT,
   buildBeneficiaryClassificationMenus,
-  downloadBeneficiaryExcelTemplate,
   formatBeneficiaryGroupError,
   reviewImportedBeneficiaryRows,
   type Flow,
@@ -34,9 +32,16 @@ import {
   type Phase,
 } from './beneficiaries/classificationHelpers';
 import { useBeneficiaryListMenu } from './beneficiaries/useBeneficiaryListMenu';
+import { BeneficiaryActiveFilterChips } from './beneficiaries/BeneficiaryActiveFilterChips';
 import { BeneficiaryBulkImportBody } from './beneficiaries/BeneficiaryBulkImportBody';
+import { BeneficiaryFlowFooter } from './beneficiaries/BeneficiaryFlowFooter';
 import { BeneficiarySingleEntryForm } from './beneficiaries/BeneficiarySingleEntryForm';
 import { BeneficiaryBulkRemoveModal, BeneficiaryCreateListModal } from './beneficiaries/BeneficiaryStaticModals';
+import {
+  parseBeneficiaryImportFileOperation,
+  removeBeneficiaryGroupOperation,
+  renameBeneficiaryGroupOperation,
+} from './beneficiaries/beneficiaryListOperations';
 
 export function Beneficiaries() {
   const { language, previewAccount, demoUser, routeParams, navigate, setPaymentBeneficiaryPrefill, setPaymentServiceChoiceOpen, pendingBeneficiarySave, clearPendingBeneficiarySave } = useTaxState();
@@ -301,63 +306,55 @@ export function Beneficiaries() {
   async function saveListEdit(event: React.FormEvent) {
     event.preventDefault();
     if (!editingList) return;
-    if (!beneficiaryOwnerContextUnchanged(listEditOwnerRef.current, currentOwnerContextRef.current)) {
-      setModalError(accountChangedMessage());
-      return;
-    }
-    const normalized = editingListName.trim();
-    if (!normalized || normalized.length > 80) {
-      setModalError(tr('Enter a list name of up to 80 characters.', 'সর্বোচ্চ ৮০ অক্ষরের একটি তালিকার নাম লিখুন।'));
-      return;
-    }
-    if (normalized === editingList.name) {
-      setEditingList(null);
-      return;
-    }
     setBusy(true);
     setModalError('');
     try {
-      await renameBeneficiaryList(owner, editingList.id, normalized);
-      await reload(editingList.id);
-      setEditingList(null);
-      setNotice({ en: 'List name updated.', bn: 'তালিকার নাম পরিবর্তন হয়েছে।' });
-    } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
-      setModalError(message.includes('name already exists') ? tr('A list with this name already exists.', 'এই নামে একটি তালিকা ইতিমধ্যে আছে।') : message);
+      const result = await renameBeneficiaryGroupOperation({
+        owner,
+        editingList,
+        editingListName,
+        listEditOwner: listEditOwnerRef.current,
+        currentOwner: currentOwnerContextRef.current,
+        language,
+        accountChangedMessage: accountChangedMessage(),
+        reload,
+      });
+      if (result.closedOnly) setEditingList(null);
+      else if (result.error) setModalError(result.error);
+      else if (result.notice) {
+        setEditingList(null);
+        setNotice(result.notice);
+      }
     } finally {
       setBusy(false);
     }
   }
   async function removeList() {
     if (!editingList) return;
-    const context = listEditOwnerRef.current;
-    if (!beneficiaryOwnerContextUnchanged(context, currentOwnerContextRef.current)) {
-      setModalError(accountChangedMessage());
-      return;
-    }
-    const toDelete = editingList.id;
-    const sourcePeople = people.filter((person) => person.list_id === toDelete);
-    const target = sourcePeople.length ? transferTarget : '';
-    if (sourcePeople.length && (!target || target === toDelete || !lists.some((list) => list.id === target))) {
-      setModalError(groupErrorMessage(new Error('BENEFICIARY_GROUP_NOT_EMPTY')));
-      return;
-    }
     setBusy(true);
     setModalError('');
     try {
-      if (target) await transferBeneficiaryGroup(context.ownerUid, toDelete, target);
-      else await deleteBeneficiaryList(context.ownerUid, toDelete);
-      if (!beneficiaryOwnerContextUnchanged(context, currentOwnerContextRef.current)) throw new Error(accountChangedMessage());
-      const saved = await reload(target || 'all');
-      if (saved.lists.some((list) => list.id === toDelete) || sourcePeople.some((person) => !saved.people.some((row) => row.id === person.id && row.list_id === target)))
-        throw new Error(tr('Could not verify group transfer. Refresh before retrying.', 'গ্রুপ স্থানান্তর যাচাই করা যায়নি। আবার চেষ্টা করার আগে রিফ্রেশ করুন।'));
+      const result = await removeBeneficiaryGroupOperation({
+        editingList,
+        people,
+        lists,
+        transferTarget,
+        listEditOwner: listEditOwnerRef.current,
+        getCurrentOwner: () => currentOwnerContextRef.current,
+        language,
+        accountChangedMessage: accountChangedMessage(),
+        groupErrorMessage,
+        reload,
+      });
+      if (!result.ok) {
+        if (result.error) setModalError(result.error);
+        return;
+      }
       setEditingList(null);
       setConfirmListDelete(false);
       setTransferTarget('');
       setSearch('');
-      setNotice({ en: 'Beneficiary list deleted.', bn: 'উপকারভোগীর তালিকা মুছে ফেলা হয়েছে।' });
-    } catch (e) {
-      setModalError(groupErrorMessage(e));
+      if (result.notice) setNotice(result.notice);
     } finally {
       setBusy(false);
     }
@@ -497,12 +494,12 @@ export function Beneficiaries() {
     setRows([]);
     setBusy(true);
     try {
-      const imported = await parseBeneficiaryWorkbook(file);
-      if (!imported.length) throw new Error(tr('The Excel file contains no beneficiaries.', 'এক্সেল ফাইলে কোনো উপকারভোগী নেই।'));
-      setRows(imported.map((row) => ({ ...row, selected: true })));
-      setFilename(file.name);
-    } catch (e) {
-      setModalError(groupErrorMessage(e));
+      const result = await parseBeneficiaryImportFileOperation(file, language, groupErrorMessage);
+      if (result.error) setModalError(result.error);
+      else {
+        if (result.rows) setRows(result.rows);
+        if (result.filename) setFilename(result.filename);
+      }
     } finally {
       setBusy(false);
     }
@@ -922,10 +919,15 @@ export function Beneficiaries() {
                   />
                 </label>
               </TaxPayOfficeRegisterFilters>
-              <TaxPayActiveFilterChips
+              <BeneficiaryActiveFilterChips
                 language={language}
-                clearLabel={tr('Clear all', 'সব ফিল্টার মুছুন')}
-                onClear={() => {
+                reviewTinsCount={reviewTins.length}
+                activeList={activeList}
+                activeListRecord={activeListRecord}
+                search={search}
+                tagFilter={tagFilter}
+                relationshipFilter={relationshipFilter}
+                onClearAll={() => {
                   setSearch('');
                   setTagFilter('all');
                   setRelationshipFilter('all');
@@ -933,17 +935,21 @@ export function Beneficiaries() {
                   setSelectedIds([]);
                   if (activeList !== 'all') switchList('all');
                 }}
-                filters={[
-                  ...(reviewTins.length ? [{ key: 'review-tins', label: tr('Needs tag review', 'ট্যাগ যাচাই প্রয়োজন'), onRemove: () => { setReviewTins([]); setSelectedIds([]); } }] : []),
-                  ...(activeList !== 'all' && activeListRecord ? [{ key: 'list', label: tr('List: ', 'তালিকা: ') + activeListRecord.name, onRemove: () => switchList('all') }] : []),
-                  ...(search.trim() ? [{ key: 'search', label: tr('Search: ', 'অনুসন্ধান: ') + search.trim(), onRemove: () => setSearch('') }] : []),
-                  ...(tagFilter !== 'all'
-                    ? [{ key: 'tag', label: tagFilter === 'clients' ? tr('Clients', 'ক্লায়েন্ট') : tagFilter === 'friends_family' ? tr('Friends & family members', 'বন্ধু ও পরিবারের সদস্য') : tagFilter === 'others' ? tr('Others', 'অন্যান্য') : tr('Uncategorized', 'শ্রেণিবিহীন'), onRemove: () => { setTagFilter('all'); setRelationshipFilter('all'); setSelectedIds([]); } }]
-                    : []),
-                  ...(tagFilter === 'friends_family' && relationshipFilter !== 'all'
-                    ? [{ key: 'relationship', label: beneficiaryTagLabel('friends_family', relationshipFilter as BeneficiaryRelation, language).split(' · ').at(-1) ?? relationshipFilter, onRemove: () => { setRelationshipFilter('all'); setSelectedIds([]); } }]
-                    : []),
-                ]}
+                onClearReviewTins={() => {
+                  setReviewTins([]);
+                  setSelectedIds([]);
+                }}
+                onResetList={() => switchList('all')}
+                onClearSearch={() => setSearch('')}
+                onClearTag={() => {
+                  setTagFilter('all');
+                  setRelationshipFilter('all');
+                  setSelectedIds([]);
+                }}
+                onClearRelationship={() => {
+                  setRelationshipFilter('all');
+                  setSelectedIds([]);
+                }}
               />
               {(selectedPeople.length > 0 || filteredPeople.length > 0) && (
                 <div className="taxpayer-transaction-count beneficiary-directory__count taxpay-table-toolbar" data-has-selection={selectedPeople.length>0?'true':'false'}>
@@ -1266,48 +1272,24 @@ export function Beneficiaries() {
           motionKey={flow + phase}
           initialFocusSelector={flow === 'single' ? '#beneficiary-tin' : '#beneficiary-file'}
           footer={
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <div>
-                {flow === 'bulk' && (
-                  <UiButton type="button" variant="outline" onClick={downloadBeneficiaryExcelTemplate}>
-                    <Download size={16} aria-hidden="true" />
-                    {tr('Download template', 'টেমপ্লেট ডাউনলোড')}
-                  </UiButton>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <UiButton
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => {
-                    if (flow === 'bulk' && phase !== 'upload') {
-                      setPhase(phase === 'confirm' ? 'preview' : 'upload');
-                      setModalError('');
-                    } else closeFlow();
-                  }}
-                >
-                  {flow === 'bulk' && phase !== 'upload' ? tr('Back', 'পেছনে') : tr('Cancel', 'বাতিল')}
-                </UiButton>
-                {flow === 'single' ? (
-                  <UiButton form="beneficiary-single-form" type="submit" variant="primary" disabled={busy}>
-                    {busy ? tr('Saving…', 'সংরক্ষণ হচ্ছে…') : tr('Add beneficiary', 'উপকারভোগী যোগ')}
-                  </UiButton>
-                ) : phase === 'upload' ? (
-                  <UiButton type="button" variant="primary" disabled={!filename || busy} onClick={() => setPhase('preview')}>
-                    {tr('Next', 'পরবর্তী')}
-                  </UiButton>
-                ) : phase === 'preview' ? (
-                  <UiButton type="button" variant="primary" disabled={!chosen.length || busy || !targetList || (targetList === 'new' && !listName.trim())} onClick={() => setPhase('confirm')}>
-                    {tr('Next', 'পরবর্তী')}
-                  </UiButton>
-                ) : (
-                  <UiButton type="button" variant="primary" disabled={!chosen.length || busy} onClick={() => void finishImport()}>
-                    {busy ? tr('Saving…', 'সংরক্ষণ হচ্ছে…') : tr('Finish import', 'আমদানি সম্পন্ন')}
-                  </UiButton>
-                )}
-              </div>
-            </div>
+            <BeneficiaryFlowFooter
+              language={language}
+              flow={flow}
+              phase={phase}
+              busy={busy}
+              filename={filename}
+              chosenCount={chosen.length}
+              targetList={targetList}
+              listName={listName}
+              onBackOrClose={() => {
+                if (flow === 'bulk' && phase !== 'upload') {
+                  setPhase(phase === 'confirm' ? 'preview' : 'upload');
+                  setModalError('');
+                } else closeFlow();
+              }}
+              onNextPhase={setPhase}
+              onFinishImport={() => void finishImport()}
+            />
           }
         >
           <div className="space-y-4 py-2" data-testid="beneficiary-import">
