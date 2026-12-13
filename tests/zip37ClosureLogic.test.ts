@@ -194,3 +194,86 @@ test('REV38 B03: advanced filters start collapsed across all register and profil
   }
 });
 
+test('REV39 R04: User1DemoExperience derives availableYears from activityRecords so QA scenario years appear', () => {
+  const source = fs.readFileSync('src/components/screens/User1DemoExperience.tsx', 'utf8');
+  const activityPos = source.indexOf('const activityRecords = useMemo');
+  const yearsPos = source.indexOf('const availableYears = useMemo');
+  assert.ok(activityPos > 0 && yearsPos > activityPos, 'availableYears must be declared after activityRecords');
+  assert.match(
+    source,
+    /const availableYears = useMemo\(\s*\(\) =>[\s\S]*?activityRecords[\s\S]*?\.flatMap\(\(row\) =>/,
+    'availableYears must derive from activityRecords so illustrative QA scenario years such as 2025-2026 are available',
+  );
+});
+
+test('REV39 R11: UiButton enforces the two approved button styles and destructive secondary tone', () => {
+  const source = fs.readFileSync('src/components/ui/Controls.tsx', 'utf8');
+  assert.match(source, /export type ButtonVariant = 'primary' \| 'secondary' \| 'outline' \| 'quiet' \| 'danger';/);
+  assert.match(source, /data-button-style=\{variant === 'primary' \? 'primary' : 'secondary'\}/);
+  assert.match(source, /data-button-tone=\{variant === 'danger' \? 'destructive' : undefined\}/);
+  assert.match(source, /danger:\s*'border border-taxpay-error\/45 bg-taxpay-surface text-taxpay-error/);
+});
+
+test('REV39 R13: payment, ledger, dashboard, certificate, and notification screens refresh on correction events with cleanup', () => {
+  const consumers = [
+    'src/components/screens/BeneficiaryProfile.tsx',
+    'src/components/screens/PreviewDashboardBento.tsx',
+    'src/components/screens/AccountActivitySummary.tsx',
+    'src/components/screens/DemoPaymentActivity.tsx',
+    'src/components/screens/AccountSqlPaymentJourney.tsx',
+    'src/components/screens/TaxJourney.tsx',
+    'src/components/screens/user1-demo/useUser1SqlAndTagData.ts',
+    'src/components/screens/TaxLedger.tsx',
+    'src/components/screens/CertificatesView.tsx',
+    'src/components/screens/NotificationsView.tsx',
+    'src/components/screens/ReceivedPaymentNoticeRegister.tsx',
+    'src/components/screens/RecoveredStoryHistory.tsx',
+    'src/components/screens/AccountBeneficiaryHistory.tsx',
+    'src/components/screens/AccountReviewHistory.tsx',
+  ];
+  for (const file of consumers) {
+    const source = fs.readFileSync(file, 'utf8');
+    assert.ok(
+      source.includes('taxpay:preview-corrections-changed') && source.includes('taxpay:correction-notices-changed'),
+      `${file} must listen to both correction refresh events`,
+    );
+    const addPreview = (source.match(/addEventListener\('taxpay:preview-corrections-changed'/g) ?? []).length;
+    const removePreview = (source.match(/removeEventListener\('taxpay:preview-corrections-changed'/g) ?? []).length;
+    assert.ok(addPreview > 0 && addPreview === removePreview, `${file} must clean up taxpay:preview-corrections-changed listener`);
+    const addNotices = (source.match(/addEventListener\('taxpay:correction-notices-changed'/g) ?? []).length;
+    const removeNotices = (source.match(/removeEventListener\('taxpay:correction-notices-changed'/g) ?? []).length;
+    assert.ok(addNotices > 0 && addNotices === removeNotices, `${file} must clean up taxpay:correction-notices-changed listener`);
+  }
+});
+
+test('REV39 R03/R05/R06: unified public footer keeps 5 links (incl. external NBR publications) and mobile dock exposes More trigger', () => {
+  const publicShell = fs.readFileSync('src/components/layout/PublicShellShared.tsx', 'utf8');
+  assert.match(publicShell, /PUBLIC_FOOTER_LINKS\.map/);
+  assert.match(publicShell, /externalHref:\s*'https:\/\/nbr\.gov\.bd\/'/);
+  assert.match(publicShell, /role="contentinfo"/);
+  const nav = fs.readFileSync('src/components/layout/CitizenNavigation.tsx', 'utf8');
+  assert.match(nav, /data-mobile-dock-more="true"/);
+});
+
+test('REV39 R04/DASH-01: User1DemoExperience preserves explicit scenarioYear and allows QA chart fallback without altering non-QA recorded mode', () => {
+  const source = fs.readFileSync('src/components/screens/User1DemoExperience.tsx', 'utf8');
+  assert.match(
+    source,
+    /chooseDashboardChartSource\(dashboardChartRecords,\s*year,\s*savedTagPeople,\s*DEMO_USERS\.user1\.tin\)/,
+    'User1DemoExperience must resolve QA scenario chart source via chooseDashboardChartSource using DEMO_USERS.user1.tin',
+  );
+  assert.match(
+    source,
+    /const overviewSource = \(localQaScenario[\s\S]*?chooseDashboardChartSource\(dashboardChartRecords,\s*year,\s*savedTagPeople,\s*DEMO_USERS\.user1\.tin\)[\s\S]*?:\s*'recorded'\)/,
+    'Non-QA user1 must stay strictly on recorded overview source while localQaScenario falls back via chooseDashboardChartSource',
+  );
+  assert.match(
+    source,
+    /\.\.\.\(\s*\/\^20\\d\{2\}-20\\d\{2\}\$\/\.test\(year\)\s*\?\s*\[year\]\s*:\s*\[\]\)/,
+    'Explicit scenarioYear selection must remain selectable in availableYears',
+  );
+  const headingSource = fs.readFileSync('src/components/layout/TaxpayerPageStructure.tsx', 'utf8');
+  assert.match(headingSource, /<h1 id=\{id\} className="text-taxpay-text">/);
+  const tableSource = fs.readFileSync('src/components/ui/TaxPayDataTable.tsx', 'utf8');
+  assert.match(tableSource, /className="taxpay-office-register__title text-taxpay-text"/);
+});

@@ -77,7 +77,16 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
       if(active)setSnapshot({uid:ownerUid,status:'ready',rows:records});
     };
     void run().catch(()=>{if(active)setSnapshot({uid:ownerUid,status:'error',rows:[]})});
-    return()=>{active=false;};
+    const onRefresh=()=>{if(active)setRetry(v=>v+1);};
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:preview-corrections-changed',onRefresh);
+    window.addEventListener('taxpay:correction-notices-changed',onRefresh);
+    return()=>{
+      active=false;
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRefresh);
+      window.removeEventListener('taxpay:correction-notices-changed',onRefresh);
+    };
   },[ownerUid,retry]);
   const state=snapshot.uid===ownerUid?snapshot:{uid:ownerUid,status:'loading' as const,rows:[]};
   const viewed=viewedRequest?.owner===ownerUid?state.rows.find(row=>row.id===viewedRequest.id):undefined;

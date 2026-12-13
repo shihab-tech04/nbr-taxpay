@@ -53,7 +53,8 @@ test('wide desktop uses the available canvas without crushing the footer or look
       return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
     };
     const footerEl=root.querySelector('footer[role="contentinfo"]')!;
-    const footerLinks=[...footerEl.querySelectorAll('nav button')]
+    // Approved desktop footer has 5 items: 4 internal buttons + 1 external NBR publications link.
+    const footerLinks=[...footerEl.querySelectorAll('nav button, nav a')]
       .map(link=>link.getBoundingClientRect());
     const overlapping=(a:DOMRect,b:DOMRect) =>
       a.left < b.right - 1 && a.right > b.left + 1 &&
@@ -101,7 +102,7 @@ test('reported tall desktop: homepage footer follows content with no blank space
         const footer=root.querySelector('footer[role="contentinfo"]')!.getBoundingClientRect();
         const benefits=root.querySelector('[aria-labelledby="features-title"]')!.getBoundingClientRect();
         const shell=root.getBoundingClientRect();
-        const boxes=[...root.querySelectorAll('footer[role="contentinfo"] nav button')].map(el=>el.getBoundingClientRect());
+        const boxes=[...root.querySelectorAll('footer[role="contentinfo"] nav button, footer[role="contentinfo"] nav a')].map(el=>el.getBoundingClientRect());
         const overlap=(a:DOMRect,b:DOMRect)=>a.left < b.right - 1 &&
           a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
         return {
@@ -127,7 +128,8 @@ test('reported tall desktop: homepage footer follows content with no blank space
   }
   await page.setViewportSize({width:1186,height:1254});
   await page.goto('/?action=incident');
-  const reportFooter=await page.locator('.public-footer').boundingBox();
+  // Unified PublicUnifiedChrome renders Home2DesktopFooterBar (footer[role="contentinfo"]) on ?action=incident.
+  const reportFooter=await page.locator('footer[role="contentinfo"]').boundingBox();
   expect(reportFooter).not.toBeNull();
   expect(Math.abs(reportFooter!.y+reportFooter!.height-1254)).toBeLessThanOrEqual(4);
 });

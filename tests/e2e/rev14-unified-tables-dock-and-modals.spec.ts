@@ -109,13 +109,15 @@ async function assertModalBoundaryGeometry(page: Page, width: number, height: nu
   expect(metrics.closeWidth, `${consumerName} @ ${width}x${height}: close button >= 44px`).toBeGreaterThanOrEqual(44);
   expect(metrics.closeHeight, `${consumerName} @ ${width}x${height}: close button >= 44px`).toBeGreaterThanOrEqual(44);
 
-  if (width <= 650) {
-    // Bottom-sheet contract: flush to bottom, 18px top radius, 0px bottom radius
-    expect(Math.abs(height - metrics.bottom), `${consumerName} @ ${width}px: flush bottom sheet`).toBeLessThanOrEqual(2);
+  if (width <= 900) {
+    // Wait for the 220ms taxpay-sheet-enter slide-up animation before measuring bottom edge.
+    await expect.poll(async () => dialog.evaluate((el) => Math.abs(window.innerHeight - Math.round(el.getBoundingClientRect().bottom)))).toBeLessThanOrEqual(2);
+    // Unified mobile/tablet bottom-sheet contract (<= 900px per systemAuditContracts.test.ts):
+    // flush to bottom, 18px top radius, 0px bottom radius.
     expect(metrics.borderTopLeftRadius, `${consumerName} @ ${width}px: sheet top radius 18px`).toBe('18px');
     expect(metrics.borderBottomLeftRadius, `${consumerName} @ ${width}px: sheet bottom radius 0px`).toBe('0px');
   } else {
-    // Centered desktop dialog contract: 24px all-around radius, clear vertical gap from bottom
+    // Centered desktop dialog contract (>= 901px): 24px all-around radius, clear vertical gap from bottom
     expect(metrics.borderTopLeftRadius, `${consumerName} @ ${width}px: dialog top radius 24px`).toBe('24px');
     expect(metrics.borderBottomLeftRadius, `${consumerName} @ ${width}px: dialog bottom radius 24px`).toBe('24px');
     expect(metrics.bottom, `${consumerName} @ ${width}px: centered dialog not flush to bottom`).toBeLessThan(height - 4);
@@ -311,7 +313,7 @@ test.describe('Rev14 Priority 3 — Multi-Consumer Modal 649/650/651 Boundary & 
   test('verifies 649/650/651 sheet boundary and 320px/375x600 fit across PaymentServiceChoice, Activity Details, and Ledger Details modals', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-1280', 'Multi-viewport boundary test runs once under desktop-1280');
 
-    const widths = [320, 649, 650, 651];
+    const widths = [320, 899, 900, 901];
 
     // Consumer 1: Pay Tax Service Choice Modal (public home -> Pay now)
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -350,7 +352,7 @@ test.describe('Rev14 Priority 3 — Multi-Consumer Modal 649/650/651 Boundary & 
   test('verifies 649/650/651 sheet boundary and 320px/375x600 fit across TaxpayerLogin, CertificateSummary, and BeneficiaryAdd modals', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-1280', 'Multi-viewport boundary test runs once under desktop-1280');
 
-    const widths = [320, 649, 650, 651];
+    const widths = [320, 899, 900, 901];
 
     // Consumer 4: Taxpayer Login Dialog (public home -> Log in)
     await page.setViewportSize({ width: 1280, height: 800 });

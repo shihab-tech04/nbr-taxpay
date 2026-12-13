@@ -126,10 +126,14 @@ export const NotificationsView:React.FC=()=>{
     const onRefresh=()=>{void refresh();};
     window.addEventListener('taxpay:story-payments-recovered',onRefresh);
     window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    window.addEventListener('taxpay:preview-corrections-changed',onRefresh);
+    window.addEventListener('taxpay:correction-notices-changed',onRefresh);
     return()=>{
       active=false;window.clearInterval(timer);
       window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
       window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRefresh);
+      window.removeEventListener('taxpay:correction-notices-changed',onRefresh);
     };
   },[previewAccount?.id]);
   useEffect(()=>{
@@ -181,10 +185,14 @@ export const NotificationsView:React.FC=()=>{
     const onRefresh=()=>{void read();};
     window.addEventListener('taxpay:story-payments-recovered',onRefresh);
     window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    window.addEventListener('taxpay:preview-corrections-changed',onRefresh);
+    window.addEventListener('taxpay:correction-notices-changed',onRefresh);
     return()=>{
       active=false;window.clearInterval(timer);
       window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
       window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRefresh);
+      window.removeEventListener('taxpay:correction-notices-changed',onRefresh);
     };
   },[id,privateMode]);
   const privateNotices=noticeOwner===id?notices:[];

@@ -457,6 +457,7 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(frame.getByTestId('home2-other')).toBeVisible();
   await expect(pay).toHaveText('Start tax payment');
   await expect(other).toHaveText('Other Tax');
+  await page.evaluate(async()=>{await document.fonts.ready;});
   const before=await pay.boundingBox();
   const otherBefore=await other.boundingBox();
   expect(otherBefore!.x).toBeGreaterThanOrEqual(before!.x+before!.width-1);
@@ -518,7 +519,7 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(frame).toHaveAttribute('data-banner-id','travel');
   await expect(frame).toHaveAttribute('data-active-slide','0');
   await expect(frame.getByRole('heading',{name:heading})).toBeVisible();
-  await page.getByRole('button',{name:'Switch to Bangla'}).click();
+  await setWorkspaceLanguage(page,'bn');
   await expect(frame.getByRole('heading',{name:desktop?'এসকিউএল-নিয়ন্ত্রিত শিরোনাম':'মোবাইল শিরোনাম'})).toBeVisible();
   await expect(pay).toHaveText('কর পরিশোধ শুরু');
   await expect(other).toHaveText('অন্যান্য কর');
@@ -596,8 +597,7 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     const chooser=page.getByRole('dialog',{name:'Pay Tax'});
     await expect(chooser).toBeVisible();
     await chooser.getByRole('button',{name:'Close payment services'}).click();
-    if(action==='home-2')await page.getByRole('button',{name:'Switch to Bangla'}).click();
-    else await setWorkspaceLanguage(page,'bn');
+    await setWorkspaceLanguage(page,'bn');
     const bnFrame=page.getByRole('region',{name:'কর পরিশোধের সেবা ব্যানার'});
     const bnPay=bnFrame.getByRole('button',{name:'আয়কর পরিশোধ করুন',exact:true});
     await expect(bnPay).toBeVisible();
@@ -625,8 +625,7 @@ test('R07 legacy intro CMS and empty publication keep the approved bilingual inc
     await expect(bnPay).toBeVisible();
     await expect(bnPay).toContainText('আয়কর পরিশোধ করুন');
     await expect(bnFrame.getByRole('button',{name:'অন্যান্য কর',exact:true})).toBeVisible();
-    if(action==='home-2')await page.getByRole('button',{name:'Switch to English',exact:true}).click();
-    else await setWorkspaceLanguage(page,'en');
+    await setWorkspaceLanguage(page,'en');
     await expect(primary).toBeVisible();
     await expect(primary).toContainText('Pay income tax');
     await expect(frame.getByRole('button',{name:'Other Tax',exact:true})).toBeVisible();

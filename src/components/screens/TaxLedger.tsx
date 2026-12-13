@@ -124,10 +124,14 @@ export const TaxLedger:React.FC=()=>{
     const onRecovered=()=>{if(live)setRevision(v=>v+1);};
     window.addEventListener('taxpay:story-payments-recovered',onRecovered);
     window.addEventListener('taxpay:received-notices-changed',onRecovered);
+    window.addEventListener('taxpay:preview-corrections-changed',onRecovered);
+    window.addEventListener('taxpay:correction-notices-changed',onRecovered);
     return()=>{
       live=false;
       window.removeEventListener('taxpay:story-payments-recovered',onRecovered);
       window.removeEventListener('taxpay:received-notices-changed',onRecovered);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRecovered);
+      window.removeEventListener('taxpay:correction-notices-changed',onRecovered);
     };
   },[ownerKey,revision]);
   useEffect(()=>{

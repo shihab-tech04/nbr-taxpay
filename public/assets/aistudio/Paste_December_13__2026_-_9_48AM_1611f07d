@@ -1,0 +1,1347 @@
+# SOHOJKOR TAXPAYER V1 — REV39 FINAL CLOSURE
+
+## 1. PRIMARY MISSION
+
+Complete 100% of the approved Sohojkor Taxpayer V1 frontend requirements.
+
+This is the final implementation and functional closure phase, not another architecture transformation, redesign, audit, planning or recommendation phase.
+
+Execute continuously:
+
+RECONCILE → IMPLEMENT → FIX → TEST → RETEST → VERIFY → NEXT REQUIREMENT.
+
+Do not stop until every applicable frontend requirement is implemented and verified, or a genuine environment limitation prevents further execution.
+
+One instruction authorizes all remaining work within the approved frontend scope.
+
+Do not wait for repeated instructions.
+
+## 2. AUTHORITATIVE CHECKPOINT
+
+Start from the latest application source associated with REV38 and GitHub Main commit `3b175796182aae8c5d4679584f23dca035939878`.
+
+If a newer compatible source exists, reconcile it before implementation.
+
+Latest verified evidence:
+
+- GitHub npm dependency installation: PASS.
+- Domain tests: 909/910 PASS.
+- New targeted static regression tests in the uploaded ZIP: 3/3 PASS.
+- Collapsed filter defaults: 5/5 verified.
+- Undersized CSS declarations reduced from 267 to 15.
+- Correction refresh subscriptions added to six screens.
+- Supabase files preserved: 169/169.
+- API and service files preserved: 145/145.
+- Contract definitions preserved: 7/7.
+- GitHub workflows preserved: 29/29.
+- Production acceptance: incomplete.
+- Latest deployment: not verified.
+
+The uploaded ZIP and GitHub Main have a known difference involving the competing `bun.lock`.
+
+Do not mistake a 99.89% domain-test pass rate for overall project completion.
+
+Preserve all valid work completed through REV38.
+
+## 3. EXECUTION OWNERSHIP
+
+Gemini is responsible for:
+
+- React frontend.
+- HTML and CSS.
+- UX/UI.
+- Existing design system.
+- Reusable components.
+- Responsive design.
+- Frontend state and validation.
+- Existing API consumption.
+- UX writing.
+- English/Bengali support.
+- Accessibility.
+- Frontend regression tests.
+
+ChatGPT is responsible for:
+
+- SQL and migrations.
+- Database security.
+- RLS.
+- RPC and Edge Functions.
+- Backend contracts.
+- GitHub release reconciliation.
+- Recovery and backups.
+- Production deployment and live verification.
+
+Do not modify SQL, database schemas, migrations, Edge Functions, RLS or backend business rules.
+
+Preserve all previously accepted backend contracts.
+
+Do not introduce frontend workarounds that bypass authorization or data integrity.
+
+Where an actual backend discrepancy exists, document its exact contract, request, response and failing evidence. Continue independent frontend work.
+
+## 4. NON-NEGOTIABLE PRESERVATION RULES
+
+Preserve:
+
+- Existing Sohojkor brand colors.
+- Approved visual design.
+- Approved page layouts.
+- Approved navigation.
+- Existing React architecture.
+- Approved fields and field ordering.
+- Existing calculations.
+- Existing payment business rules.
+- Existing eligibility restrictions.
+- Existing certificate formats.
+- Existing authentication and authorization.
+- Existing data privacy.
+- Existing API and SQL synchronization.
+- Existing CMS integration.
+- Existing Office integration.
+- Previously solved features.
+- English/Bengali parity.
+
+Do not introduce:
+
+- New features.
+- New dashboards.
+- Unapproved navigation.
+- Unapproved design systems.
+- New frameworks.
+- New state-management libraries.
+- Unnecessary dependencies.
+- New database projects.
+- New payment architecture.
+- New authentication architecture.
+- Production demo data.
+
+Do not reopen previously solved features without reproducible evidence of regression.
+
+## 5. B00 — DEPENDENCY AND BUILD CLOSURE
+
+Resolve the final dependency-related discrepancy.
+
+Current GitHub failure:
+
+`bun.lock competing lockfile must not exist`
+
+Source:
+
+`tests/zip37ClosureLogic.test.ts`
+
+The uploaded REV38 ZIP has already addressed the competing-lockfile requirement, but GitHub Main still contains the file.
+
+Requirements:
+
+- Preserve the approved npm configuration.
+- Ensure package.json and package-lock.json remain synchronized.
+- Ensure no competing package-manager lockfiles exist in the delivered source.
+- Preserve compatible dependency security fixes.
+- Do not perform unrelated dependency upgrades.
+- Do not remove required dependencies.
+- Do not downgrade dependencies merely to pass tests.
+- Verify optional and platform-specific lockfile entries where required.
+- Do not overwrite a newer compatible ChatGPT repair.
+
+Acceptance:
+
+- npm ci: PASS.
+- TypeScript typecheck: PASS.
+- Domain tests: all applicable tests PASS.
+- Production build: PASS.
+
+Resolve the final failing domain test without weakening its assertion.
+
+Reconcile the existing GitHub repair PR #1237 through the authorized release owner.
+
+## 6. B01 — GLOBAL DESIGN SYSTEM CLOSURE
+
+Complete the existing shared design system.
+
+### Typography
+
+- Poppins for English.
+- Noto Sans Bengali for Bengali.
+- General body text: 16px.
+- Minimum general UI text: 14px.
+- Approved 4px typography and spacing progression.
+- Consistent line heights and font weights.
+
+Preserve the 252 undersized declarations already corrected.
+
+Inspect the remaining 15 declarations individually.
+
+Retain legitimate approved certificate, receipt and printable-document exceptions.
+
+Fix any remaining general UI typography violations.
+
+Do not globally enlarge document typography or break certificate layouts.
+
+### Buttons
+
+Complete the approved two-style visual button system:
+
+1. Primary.
+2. Secondary.
+
+The current shared component exposes primary, outline, quiet and danger variants.
+
+Reconcile their actual visual output with the approved two-style system.
+
+Preserve destructive-action warnings and confirmation behavior.
+
+Standardize:
+
+- Height.
+- Padding.
+- Radius.
+- Typography.
+- Icon alignment.
+- Hover.
+- Focus.
+- Disabled.
+- Loading.
+
+Do not introduce unrelated button designs.
+
+### Colors and spacing
+
+Preserve existing Sohojkor brand colors and semantic tokens.
+
+Use consistent:
+
+- Backgrounds.
+- Borders.
+- Text colors.
+- Status colors.
+- Hover behavior.
+- Focus indicators.
+- Card spacing.
+- Section spacing.
+- Component alignment.
+
+Eliminate arbitrary overrides only where they cause actual inconsistencies.
+
+## 7. B02 — FOUR-DASHBOARD CLOSURE
+
+Complete all four existing dashboards using one shared design system.
+
+Continue from `DashboardSharedComposition.tsx`.
+
+Do not create separate dashboard design systems.
+
+Use identical shared patterns for:
+
+- Dashboard headers.
+- Summary cards.
+- Filter controls.
+- Chart presentation.
+- Table presentation.
+- Section hierarchy.
+- Loading.
+- Empty states.
+- Error states.
+- Responsive layouts.
+
+Only dashboard-specific information and applicable actions may differ.
+
+The detailed table remains the primary information component.
+
+Verify:
+
+- Accurate dashboard totals.
+- Individual beneficiary allocations.
+- Assessment Year totals.
+- Tax-head totals.
+- Top-three category presentation.
+- Other-category aggregation.
+- Correct percentages.
+- Summary-to-detail reconciliation.
+- Currency formatting.
+- Filter interactions.
+- Drill-down behavior.
+- Post-payment refresh.
+- Post-correction refresh.
+- Zero-value states.
+- Empty-data states.
+
+Resolve the current Assessment Year acceptance failure.
+
+Relevant test:
+
+`tests/e2e/taxpayer-month-year-timeline.spec.ts`
+
+The test expects the applicable historical Assessment Year option `2025-2026` in addition to `2026-2027`.
+
+Verify the approved Assessment Year availability rules and restore any incorrectly missing applicable year.
+
+Do not invent historical records or financial liabilities.
+
+## 8. B03 — SHARED FILTER SYSTEM
+
+Preserve the completed collapsed-default implementation.
+
+All five applicable registers currently pass the collapsed-default static checks.
+
+Complete remaining functional acceptance:
+
+- Search.
+- Advanced filter expansion.
+- Advanced filter collapse.
+- Assessment Year.
+- Date range.
+- Beneficiary.
+- Relationship.
+- Tax type.
+- Transaction status.
+- Applicable reset behavior.
+- Combined filters.
+- Pagination reset.
+- State persistence where applicable.
+
+Use existing reusable components.
+
+Prevent incorrect results, stale filters and unnecessary duplicate controls.
+
+Verify desktop and mobile behavior in English and Bengali.
+
+## 9. B04 — UNIVERSAL TABLE SYSTEM
+
+Complete remaining interactive table adoption.
+
+Approved styling:
+
+- Header: 14px, weight 400.
+- Body: 16px, weight 400.
+- Header background: approved grey.
+- Body background: approved white or theme-equivalent.
+- No unnecessary vertical column borders.
+- Maximum three semantic status color categories.
+- 4px radius.
+- Approved compact padding and spacing.
+- Search and filter controls within the table header area.
+
+Preserve:
+
+- Sorting.
+- Filtering.
+- Search.
+- Pagination.
+- Row actions.
+- Details.
+- Loading.
+- Empty results.
+- Errors.
+- Retry.
+- Accessible keyboard behavior.
+
+Avoid unnecessary horizontal scrolling.
+
+Use responsive presentation without losing essential information or actions.
+
+Do not duplicate the standalone Transaction History table across multiple tabs.
+
+Transaction History must retain:
+
+- Reference.
+- Facilitated by.
+- Assessment Year.
+- Tax Type.
+- Your Allocation.
+- Date and Time.
+- Status.
+- Actions.
+
+Preserve the approved Assessment Year, Date and Time ledger ordering.
+
+Printable certificates and receipts may retain their approved document-specific tables.
+
+## 10. B05 — SHARED FORM CONTROL CLOSURE
+
+Complete reusable control adoption for all applicable:
+
+- Text inputs.
+- Numeric inputs.
+- Currency inputs.
+- Search.
+- Dropdowns.
+- Searchable dropdowns.
+- Assessment Year selectors.
+- Date selectors.
+- Date-range selectors.
+- TIN search.
+- Passport search.
+- Beneficiary selectors.
+- Relationship selectors.
+- Tags.
+- Payment heads.
+- Checkboxes.
+- Radio controls.
+- Upload controls.
+- Helper texts.
+- Tooltips.
+- Validation messages.
+
+Standardize:
+
+- Labels.
+- Field grouping.
+- Required and optional states.
+- Default values.
+- Focus.
+- Disabled states.
+- Read-only states.
+- Loading.
+- Empty results.
+- Errors.
+- Validation.
+- Keyboard interaction.
+- Touch interaction.
+
+Remove duplicated helper text and overlapping tooltips.
+
+Do not alter approved field requirements or API mappings.
+
+## 11. B06 — UNIFIED MODAL AND MOBILE BOTTOM SHEET
+
+Complete the existing `TaxPayModal` system.
+
+Use one visual and interaction architecture for applicable application dialogs.
+
+Reconcile remaining independent dialog implementations, including:
+
+- Payment service selection.
+- Beneficiary interactions.
+- Discard confirmation.
+- Login.
+- Payment previews.
+- Certificate details.
+- Correction interactions.
+
+Desktop:
+
+- Approved centered modal.
+- Consistent width.
+- Consistent headers.
+- Consistent body spacing.
+- Consistent close control.
+- Consistent footer.
+- Approved primary and secondary actions.
+
+Mobile:
+
+- Approved bottom-sheet behavior.
+- Responsive height.
+- Safe-area protection.
+- Internal scrolling.
+- Reachable actions.
+- Reliable dismissal.
+- No clipped footer.
+
+Verify:
+
+- Focus trapping.
+- Focus restoration.
+- Keyboard navigation.
+- Escape handling where safe.
+- Scroll locking.
+- Backdrop behavior.
+- Nested-dialog behavior.
+- Loading.
+- Errors.
+- Unsaved-data protection.
+
+Preserve approved content-specific differences.
+
+Do not convert full-page journeys into dialogs without an existing approved requirement.
+
+## 12. B07 — PUBLIC HOME, HEADER AND NAVIGATION
+
+Preserve Home2 as the default public homepage.
+
+Approved homepage includes:
+
+- Hero.
+- Language control.
+- Log In.
+- Pay Income Tax.
+- Other Tax.
+- User Guide.
+- Chat.
+- Approved Sohojkor footer branding.
+
+Continue from the existing shared public header and `PublicBrandLockup`.
+
+Resolve current public homepage acceptance failures.
+
+Relevant test:
+
+`tests/e2e/public-home-quick-access.spec.ts`
+
+Observed failures include:
+
+- Footer link count expected five but received four.
+- Layout tests reference missing elements.
+- Some visual measurements cannot execute.
+
+Reconcile these failures against the latest approved homepage design.
+
+If an approved requirement removed a footer link or replaced an element, update only the obsolete test expectation with documented evidence.
+
+If the application incorrectly removed required content, fix the application.
+
+Never restore rejected navigation merely to satisfy an outdated test.
+
+Verify:
+
+- Public route loading.
+- Contextual Back.
+- Logo navigation.
+- Public and authenticated headers.
+- Login.
+- Sign-out.
+- Mobile navigation.
+- Keyboard accessibility.
+- Banner behavior.
+- User Guide.
+- Support chat.
+- Footer.
+- Responsive containment.
+
+Remove production demo labels.
+
+Preserve approved Walk-in restrictions.
+
+Keep Manage authorization out of the approved navigation.
+
+Remove its legacy implementation only when compatibility and dependencies are verified.
+
+## 13. B08 — PAYMENT PROGRESS AND INCOME TAX
+
+Resolve the current payment progress acceptance failures.
+
+Existing browser tests expect four progress stages but locate none.
+
+Determine whether the failure is caused by:
+
+- Missing progress component.
+- Incorrect rendering condition.
+- Broken route or state.
+- Missing accessible identifiers.
+- Incorrect CSS behavior.
+- Obsolete test selectors.
+
+Preserve the approved payment progress design.
+
+Do not introduce duplicate indicators or a rejected progress layout.
+
+Complete Income Tax acceptance:
+
+- Guest journey.
+- Signed-in journey.
+- Assessment Year.
+- TIN validation.
+- Taxpayer identification.
+- Applicable beneficiaries.
+- Applicable payment heads.
+- Amount.
+- Calculation.
+- Review.
+- Challan details.
+- Payment progression.
+- Payment success.
+- Failure.
+- Retry.
+- Cancel.
+- Pay Again.
+- Receipt.
+- History synchronization.
+
+Preserve duplicate-submission protection and idempotency.
+
+Do not display unnecessary login prompts to authenticated users.
+
+## 14. B09 — OTHER TAX AND COMBINED PAYMENTS
+
+Resolve all current Other Tax and combined-payment regression failures.
+
+Preserve:
+
+- Multiple beneficiaries.
+- Multiple payment heads.
+- Multiple Assessment Years.
+- Existing allocation logic.
+- Existing eligibility rules.
+- Same-taxpayer Return restrictions.
+- 12-digit TIN validation.
+- Assessment Year defaults.
+- Guest and signed-in behavior.
+
+Verify:
+
+- Add and remove beneficiaries.
+- Add and remove payment heads.
+- Allocation editing.
+- Individual totals.
+- Combined totals.
+- Review.
+- Safe checkout.
+- Challan.
+- Payment.
+- Receipt.
+- Transaction History.
+- Post-payment refresh.
+
+Preserve approved helper text and field order.
+
+Do not modify backend calculation contracts.
+
+## 15. B10 — GIFT TAX REGRESSION CLOSURE
+
+Preserve the latest approved Gift Tax implementation.
+
+Requirements:
+
+- One donor.
+- One donee.
+- One-column layout where approved.
+- Identical widths when using two columns.
+- No duplicate language switcher inside the modal.
+- Relationship selection in Step 1 under the approved donor relationship section.
+- Compact final review.
+- Name and TIN grouped.
+- TIN under the name where approved.
+- Circle, Range and Zone grouped.
+- Applicable TIN search results use approved first-two and last-two-character name masking.
+
+Verify:
+
+- Donor TIN.
+- Donee TIN.
+- Relationship.
+- Required information.
+- Validation.
+- Remarks.
+- Facilitator behavior.
+- Review.
+- Payment.
+- Receipt.
+- Draft behavior where applicable.
+- Error handling.
+- English and Bengali.
+- All supported devices.
+
+Preserve previously accepted Gift Tax security, integration and calculation behavior.
+
+## 16. B11 — TRAVEL TAX REGRESSION CLOSURE
+
+Resolve current Travel Tax browser acceptance failures.
+
+Do not rebuild the previously solved Travel Tax journey.
+
+Inspect failed tests and traces.
+
+Verify:
+
+- Traveller information.
+- Passport validation.
+- Applicable passenger selection.
+- Tax calculation.
+- Review.
+- Payment progress.
+- Mobile bottom sheet.
+- Payment preview.
+- Success.
+- Failure.
+- Retry.
+- Refresh recovery.
+- Receipt.
+- Duplicate-submission prevention.
+- English and Bengali.
+- All supported viewport sizes.
+
+Preserve previously verified Travel Tax reliability behavior.
+
+## 17. B12 — BENEFICIARY MANAGEMENT
+
+Resolve current beneficiary picker, management and table acceptance failures.
+
+Preserve:
+
+- Payer-TIN ownership.
+- Guest claim behavior.
+- Maximum five beneficiary lists.
+- Existing relationships.
+- Existing tags.
+- Existing permissions.
+- Existing API contracts.
+
+Approved relationship options:
+
+- Father.
+- Mother.
+- Siblings.
+- Son.
+- Daughter.
+- Spouse.
+- Friends.
+- Clients.
+- Others with applicable free text.
+
+Verify:
+
+- Create.
+- Search.
+- Select.
+- Edit.
+- Delete.
+- Confirmation.
+- Relationship.
+- Tag.
+- Beneficiary profile.
+- Payment history.
+- Allocation details.
+- Empty state.
+- Duplicate prevention.
+- Loading.
+- Errors.
+- Refresh persistence.
+- Existing Excel template functionality.
+
+Preserve the approved collapsed filter default.
+
+Verify signed-in beneficiary selection on desktop and mobile.
+
+## 18. B13 — ACCOUNT ACTIVITY AND HISTORY
+
+Complete all remaining activity and history requirements.
+
+Preserve the new correction refresh subscriptions already added to six screens.
+
+Inspect remaining affected data consumers.
+
+Use the existing refresh and invalidation architecture.
+
+Prevent:
+
+- Stale records.
+- Duplicate refresh subscriptions.
+- Duplicate requests.
+- Request storms.
+- Incorrect totals.
+- Duplicate transaction entries.
+- Unauthorized data disclosure.
+
+Verify:
+
+- Sent activity.
+- Received activity.
+- Beneficiary allocations.
+- Assessment Year.
+- Tax heads.
+- Facilitated by.
+- Date and Time.
+- Status.
+- Search.
+- Filters.
+- Sorting.
+- Pagination.
+- Details.
+- Receipt.
+- Certificate.
+- Correction actions.
+
+Received activity must preserve:
+
+- Opening Details marks the relevant notification as read.
+- Mark as Read and Mark as Unread in the approved certificate modal.
+- Completed status.
+- Requested for correction status.
+
+Ensure dashboard summaries and detailed records reconcile after payment and correction.
+
+## 19. B14 — CERTIFICATES, RECEIPTS AND CORRECTIONS
+
+Resolve all current public receipt, payment workspace and certificate regression failures.
+
+Preserve the approved unified certificate modal.
+
+Verify:
+
+- Certificate details.
+- Download.
+- Print.
+- QR verification.
+- Public receipt access.
+- Authorized receipt recovery.
+- Approved certificate format.
+- Bilingual content.
+- Correction request.
+- Correction status.
+- Confirmation.
+- Updated records after correction.
+- Refresh persistence.
+
+Preserve required payer information:
+
+- TIN.
+- Name.
+- Zone.
+- Range.
+- Circle.
+
+Maintain existing authorized access and identity privacy.
+
+Do not display official tax credit or successful receipt states for pending, failed or unauthorized transactions.
+
+Preserve existing simulated-payment presentation rules.
+
+Do not perform unauthorized real financial transactions during testing.
+
+## 20. B15 — AUTHENTICATION, DRAFT AND SESSION RECOVERY
+
+Resolve the current authenticated mobile navigation failure.
+
+Relevant test:
+
+`tests/e2e/secure-workspace-real-local.spec.ts`
+
+Observed failure:
+
+The authenticated mobile browser cannot locate the accessible button named `Open menu` while completing account separation and sign-out acceptance.
+
+Inspect:
+
+- Mobile authenticated navigation.
+- Menu trigger.
+- Accessible naming.
+- Menu dialog.
+- Sign-out.
+- Route transition.
+- Session state.
+- Account profile.
+- Conditional rendering.
+
+Restore the approved navigation behavior or reconcile obsolete test selectors with the approved replacement.
+
+Complete:
+
+- Save Draft.
+- Reopen.
+- Edit.
+- Continue.
+- Discard.
+- Cancel.
+- Refresh.
+- Session expiry.
+- Reauthentication.
+- Network failure.
+- Retry.
+- Guest-to-authenticated transition.
+- Receipt session ownership.
+
+Preserve:
+
+- No Save Draft action for logged-out users where prohibited.
+- Existing account isolation.
+- Existing ownership rules.
+- Existing authentication security.
+- Existing draft persistence.
+
+Do not bypass authorization through frontend state or local storage.
+
+The existing real local Supabase account-isolation acceptance test must pass.
+
+## 21. B16 — CMS AND OFFICE INTEGRATION
+
+Resolve current CMS banner and direct-service frontend acceptance failures.
+
+Verify consumption of:
+
+- Published homepage content.
+- Banner copy.
+- Banner images.
+- Authorized image overrides.
+- User Guide.
+- Public information.
+- Service content.
+- Transaction records.
+- Payment status.
+- Correction status.
+- Authorized account data.
+
+Preserve the existing CMS single-flight behavior and request-storm prevention.
+
+Do not introduce unnecessary polling.
+
+Do not invent successful synchronization.
+
+Preserve existing Office integration.
+
+The current Office Main contract and build check has passed; do not reopen or change the Office application without evidence of a new integration defect.
+
+Do not change SQL or API contracts to accommodate frontend styling.
+
+## 22. B17 — UX WRITING AND ENGLISH/BENGALI
+
+Complete all remaining UX writing and translation requirements.
+
+Use:
+
+- Sentence case.
+- Log In for the action.
+- Login for the noun where appropriate.
+- Assessment Year instead of unexplained AY abbreviations.
+- Approved 12-hour AM/PM time format.
+- Currency symbol ৳.
+- Consistent payment terminology.
+- Consistent beneficiary terminology.
+- Consistent status terminology.
+
+Remove:
+
+- Production demo labels.
+- Duplicate labels.
+- Duplicate tooltips.
+- Unnecessary technical messages.
+- Untranslated interface strings.
+
+Verify English and Bengali for all applicable:
+
+- Pages.
+- Navigation.
+- Forms.
+- Filters.
+- Tables.
+- Modals.
+- Payment stages.
+- Statuses.
+- Errors.
+- Empty states.
+- Success messages.
+- Receipts.
+- Certificates.
+
+Prevent Bengali text clipping, unintended truncation and layout overflow.
+
+Preserve official identifiers and correct names.
+
+## 23. B18 — RESPONSIVE AND ACCESSIBILITY CLOSURE
+
+Run the original supported browser projects.
+
+Include representative widths:
+
+- 320px.
+- 360px.
+- 375px.
+- 390px.
+- 768px.
+- 1024px.
+- 1440px.
+
+Do not reduce the existing viewport coverage.
+
+Verify:
+
+- Public homepage.
+- Headers.
+- Mobile navigation.
+- Dashboards.
+- Filters.
+- Tables.
+- Form controls.
+- Payment journeys.
+- Modals.
+- Bottom sheets.
+- Certificates.
+- Footer.
+
+Resolve:
+
+- Horizontal page overflow.
+- Clipped controls.
+- Overlapping elements.
+- Inaccessible actions.
+- Broken scrolling.
+- Incorrect safe-area behavior.
+- Unnecessary layout shifts.
+
+Complete applicable accessibility requirements:
+
+- Accessible names.
+- Semantic structure.
+- Keyboard interaction.
+- Visible focus.
+- Focus management.
+- Screen-reader announcements.
+- Accessible errors.
+- Contrast.
+- Touch targets.
+- Reduced-motion support.
+
+Preserve previously completed glossary and public support accessibility improvements.
+
+## 24. B19 — REACT ARCHITECTURE CLOSURE
+
+Do not perform another large-scale React refactor.
+
+The existing React foundation is sufficient for targeted closure.
+
+Fix only evidence-backed problems:
+
+- Duplicate business logic.
+- Duplicate production components.
+- Inconsistent shared-component adoption.
+- Stale derived state.
+- Incorrect effect dependencies.
+- Race conditions.
+- Duplicate network requests.
+- Missing cleanup.
+- Stale data after mutations.
+- Incorrect React keys.
+- Measurable rendering problems.
+- Unreachable legacy UI.
+- Unused imports and styles.
+
+Preserve:
+
+- DashboardSharedComposition.
+- PublicBrandLockup.
+- Existing shared data-table architecture.
+- Existing modal architecture.
+- Existing reusable controls.
+- Existing API and service implementations.
+
+Do not split files merely to reduce line count.
+
+Do not remove compatibility routes or required test fixtures.
+
+Do not introduce another architecture or technology stack.
+
+## 25. B20 — ROOT-CAUSE FUNCTIONAL REGRESSION CLOSURE
+
+Resolve the following confirmed outstanding regression groups:
+
+R01 — Competing GitHub lockfile discrepancy.
+
+R02 — Payment progress stage acceptance.
+
+R03 — Mobile authenticated menu and session recovery.
+
+R04 — Assessment Year option availability.
+
+R05 — Footer requirement reconciliation.
+
+R06 — Missing public homepage layout elements.
+
+R07 — Travel Tax browser failures.
+
+R08 — Beneficiary picker and management failures.
+
+R09 — Public receipt and payment workspace failures.
+
+R10 — CMS banner acceptance failures.
+
+R11 — Two-button design-system closure.
+
+R12 — Unified modal adoption.
+
+R13 — Correction refresh coverage.
+
+R14 — Responsive and bilingual acceptance.
+
+For every failing test:
+
+1. Read the actual failure.
+2. Inspect relevant trace or screenshot when available.
+3. Locate the affected component, route, state or contract.
+4. Compare against the latest approved requirement.
+5. Determine whether the application or test is incorrect.
+6. Fix the root cause.
+7. Execute the affected test again.
+8. Run relevant regression tests.
+9. Record the result.
+10. Continue immediately.
+
+Never assume every test failure is a separate application defect.
+
+Group failures sharing the same root cause.
+
+Do not hide genuine defects by:
+
+- Removing tests.
+- Skipping tests.
+- Weakening assertions.
+- Adding fake responses.
+- Increasing timeouts without justification.
+- Adding test-only production behavior.
+- Restoring previously rejected UI.
+
+Update an obsolete test only when the latest approved requirement proves that its expectation is no longer valid.
+
+Record the approved requirement supporting the change.
+
+## 26. B21 — COMPLETE INDEPENDENT ACCEPTANCE
+
+Run every applicable existing acceptance suite.
+
+Latest relevant GitHub workflows:
+
+- Main release workflow: 49059995233.
+- Other Tax acceptance: 49059995247.
+- CMS release: 49059995139.
+- Auth, RLS and draft persistence: 49059995202.
+
+Use their failures as regression evidence.
+
+Refresh workflow results if newer runs are available.
+
+Required acceptance:
+
+### Foundation
+
+- Clean npm ci.
+- TypeScript typecheck.
+- Production build.
+- Domain tests.
+- Architecture tests.
+- ZIP37 regression tests.
+- REV38 regression tests.
+
+### Functional journeys
+
+- Public routes.
+- Homepage.
+- Signed-in desktop.
+- Signed-in mobile.
+- Beneficiary picker.
+- Beneficiary management.
+- Income Tax.
+- Other Tax.
+- Combined payments.
+- Gift Tax.
+- Travel Tax.
+- Payment progress.
+- Payment calculations.
+- Dashboards.
+- Ledger.
+- Account activity.
+- Certificates.
+- Receipts.
+- Corrections.
+- Drafts.
+- Session recovery.
+- CMS frontend.
+
+### Quality
+
+- English/Bengali.
+- Responsive design.
+- Accessibility.
+- Existing theme behavior.
+- Applicable privacy and authorization checks.
+
+### Integration
+
+- Existing local Supabase integration tests.
+- Real local authenticated account separation.
+- Draft persistence.
+- Existing frontend/API contract tests.
+- Applicable hosted read-only acceptance.
+
+Preserve actual distinctions between disconnected fixture tests, local integration acceptance and hosted production verification.
+
+Do not use synthetic success responses as evidence of real production integration.
+
+## 27. COMPLETE JOURNEY STANDARD
+
+For every applicable feature, verify:
+
+ENTRY → ACTION → RESPONSE → NEXT STEP → COMPLETION → RECOVERY.
+
+Verify applicable:
+
+- Default state.
+- Valid input.
+- Invalid input.
+- Required validation.
+- Loading.
+- Empty state.
+- Error.
+- Success.
+- Retry.
+- Back.
+- Cancel.
+- Confirmation.
+- Refresh.
+- Persistence.
+- Authorized access.
+- Unauthorized access.
+
+A visually complete screen with a broken interaction is not complete.
+
+A working interaction with incorrect persistence is not complete.
+
+A passing disconnected fixture test does not independently establish real integration acceptance.
+
+## 28. CONTINUOUS EXECUTION AND PRIORITY
+
+Execute remaining work in the following order.
+
+Phase 1 — Foundation recovery:
+
+- B00.
+- R01.
+- Clean dependency installation.
+- Complete domain acceptance.
+
+Phase 2 — Shared root-cause functional recovery:
+
+- R02–R10.
+- B07–B16.
+- Restore complete existing journeys.
+
+Phase 3 — Design-system closure:
+
+- B01–B06.
+- R11–R12.
+- Complete remaining shared-component inconsistencies.
+
+Phase 4 — Synchronization and quality:
+
+- R13–R14.
+- B17–B19.
+- Complete EN/BN, responsive design, accessibility and React consistency.
+
+Phase 5 — Final acceptance:
+
+- B20.
+- B21.
+- Full regression and integration verification.
+
+Parallelize independent work where safe.
+
+Do not repeat full-project audits between every fix.
+
+Reuse existing passing evidence when the relevant source and dependencies remain unchanged.
+
+Retest affected behavior after any modification.
+
+Do not stop merely because domain tests reach 100%.
+
+Do not stop because a visual improvement is complete.
+
+Do not stop because a single batch passes.
+
+Continue until the entire applicable scope is verified.
+
+## 29. FINAL SOURCE DELIVERY
+
+Deliver one complete updated application source package.
+
+Do not deliver partial snippets, isolated examples or another implementation roadmap.
+
+Include:
+
+- Complete React source.
+- Updated CSS.
+- Compatible npm dependency files.
+- Preserved backend integration files.
+- Preserved SQL and Edge source files.
+- Existing tests.
+- New targeted regression tests.
+- Exact modified-file list.
+- Exact removed-file list with justification.
+- B00–B21 acceptance matrix.
+- R01–R14 closure matrix.
+- Actual test counts and results.
+- Remaining evidence-backed issues, if any.
+- Exact environment limitations, if any.
+- Release handoff information.
+
+For each requirement record:
+
+- PASS: implemented and independently verified.
+- FAIL: reproducible defect remains.
+- UNVERIFIED: evidence is insufficient.
+- NOT APPLICABLE: justified against the approved scope.
+
+Do not invent completion percentages.
+
+Do not mark source inspection as functional acceptance.
+
+Do not report a full batch PASS based on one subcheck.
+
+## 30. PRODUCTION HANDOFF
+
+The final application must be compatible with the latest authorized GitHub Main.
+
+Preserve existing release workflows and mandatory security checks.
+
+Do not bypass release gates.
+
+Provide the exact source version and frontend acceptance evidence to ChatGPT for:
+
+- Latest Main reconciliation.
+- Independent pre-release source and Git-history recovery.
+- Backup verification and applicable restore test.
+- Existing SQL/API compatibility verification.
+- CI acceptance.
+- Authorized production merge.
+- Deployment.
+- Actual live URL verification.
+- Deployed commit verification.
+- Affected live journey verification.
+- Canonical Library master update.
+
+A successful local build, ZIP delivery, GitHub commit or preview deployment is not verified LIVE.
+
+Do not claim production release without actual evidence.
+
+## 31. FINAL DEFINITION OF DONE
+
+REV39 is complete only when:
+
+- B00–B21 are all verified.
+- R01–R14 are all resolved and verified.
+- All applicable mandatory UX/UI requirements pass.
+- All four dashboards follow one design system.
+- All applicable buttons follow the approved two-style visual system.
+- All applicable tables use the approved shared architecture.
+- All applicable forms use consistent shared controls.
+- All applicable dialogs follow the approved unified modal system.
+- All existing payment journeys pass.
+- All post-payment journeys pass.
+- Authentication and draft recovery pass.
+- Correction synchronization passes.
+- CMS frontend acceptance passes.
+- English and Bengali parity passes.
+- Responsive acceptance passes.
+- Accessibility acceptance passes.
+- All applicable domain and browser tests pass.
+- Existing backend contracts remain compatible.
+- Previously solved features remain functional.
+- The complete source is ready for authorized production release.
+
+The final project closure requires verified production deployment through the authorized release owner.
+
+If the Gemini environment cannot execute a required test, complete all feasible implementation and explicitly identify the unverified test for independent execution. Do not claim 100% acceptance while required evidence is missing.
+
+START ACTUAL IMPLEMENTATION NOW.
+
+NO MORE LARGE-SCALE REFACTORING.
+
+NO MORE AUDIT-ONLY RESPONSES.
+
+NO NEW FEATURES.
+
+PRESERVE ALL SOLVED WORK.
+
+FIX EVERY REMAINING APPLICABLE DEFECT.
+
+TEST EVERY AFFECTED JOURNEY.
+
+DELIVER THE COMPLETE VERIFIED APPLICATION.
+
+END OF REV39 FINAL.

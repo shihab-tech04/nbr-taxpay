@@ -145,9 +145,11 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     };
     window.addEventListener('taxpay:story-payments-recovered',invalidate);
     window.addEventListener('taxpay:received-notices-changed',invalidate);
+    window.addEventListener('taxpay:preview-corrections-changed',invalidate);
+    window.addEventListener('taxpay:correction-notices-changed',invalidate);
     queue.refresh();
     const timer=window.setInterval(queue.poll,7000);
-    return()=>{queue.dispose();window.removeEventListener('taxpay:story-payments-recovered',invalidate);window.removeEventListener('taxpay:received-notices-changed',invalidate);window.clearInterval(timer);};
+    return()=>{queue.dispose();window.removeEventListener('taxpay:story-payments-recovered',invalidate);window.removeEventListener('taxpay:received-notices-changed',invalidate);window.removeEventListener('taxpay:preview-corrections-changed',invalidate);window.removeEventListener('taxpay:correction-notices-changed',invalidate);window.clearInterval(timer);};
   },[id,view,revision,privateMode,historyViewChosen,authenticatedUser?.id]);
   useEffect(()=>{
     if(!id||!previewMode)return;

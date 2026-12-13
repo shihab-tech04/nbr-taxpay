@@ -407,8 +407,9 @@ test('B + C + D + E: Unified workspace page width, integrated table frames, shor
       expect(modalAudit.closeLabel, 'BN modal close label must be localized').not.toMatch(/close/i);
     }
 
-    // Resize to short-height mobile (375x500) while modal is open
+    // Resize to short-height mobile (375x500) while modal is open and wait for sheet entrance animation
     await page.setViewportSize({ width: 375, height: 500 });
+    await expect.poll(async () => dialog.evaluate((el) => Math.round(el.getBoundingClientRect().bottom))).toBeLessThanOrEqual(501);
     const mobileModalFit = await dialog.evaluate((el) => {
       const rect = el.getBoundingClientRect();
       const closeBtn = el.querySelector<HTMLElement>('.taxpay-modal__close');

@@ -15,7 +15,7 @@ import { Download } from 'lucide-react';
 import { UiButton } from '../ui/Controls';
 import { useTaxState } from '../../services/taxState';
 import { TaxPayModal } from '../ui/TaxPayModal';
-import { type DashboardChartSource, type DashboardChartService } from './dashboardBentoAnalytics';
+import { chooseDashboardChartSource, type DashboardChartSource, type DashboardChartService } from './dashboardBentoAnalytics';
 import type { PaymentFormDraft } from '../../services/accountPaymentFormDrafts';
 import { LegacyPaymentRecovery } from './PaymentHistory';
 import { CorrectionRequests } from './CorrectionRequests';
@@ -254,12 +254,19 @@ export const User1DemoExperience: React.FC<{
   };
 
   const sqlRows = useMemo<StoryRecordItem[]>(() => buildSqlActivityRows(sqlPayments), [sqlPayments]);
+  const activityRecords = useMemo(() => selectActivitySource(sqlRows, STORY_EVENTS, showIllustrativeRecords), [sqlRows, showIllustrativeRecords]);
   const availableYears = useMemo(
     () =>
-      [...new Set(['2026-2027', ...sqlRows.flatMap((row) => row.years ?? []).filter((value) => /^20\d{2}-20\d{2}$/.test(value))])].sort((a, b) =>
-        b.localeCompare(a),
-      ),
-    [sqlRows],
+      [
+        ...new Set([
+          '2026-2027',
+          ...( /^20\d{2}-20\d{2}$/.test(year) ? [year] : []),
+          ...activityRecords
+            .flatMap((row) => (row.years?.length ? row.years : [row.year]))
+            .filter((value) => /^20\d{2}-20\d{2}$/.test(value)),
+        ]),
+      ].sort((a, b) => b.localeCompare(a)),
+    [activityRecords, year],
   );
   const totals = (showIllustrativeRecords ? storyYearSummary(year) : null) ?? {
     year,
@@ -275,7 +282,6 @@ export const User1DemoExperience: React.FC<{
     disputed: 0,
     posted: 0,
   };
-  const activityRecords = useMemo(() => selectActivitySource(sqlRows, STORY_EVENTS, showIllustrativeRecords), [sqlRows, showIllustrativeRecords]);
   const scoped = useMemo(() => activityRecords.filter((x) => (x.years ? x.years.includes(year) : x.year === year)), [activityRecords, year]);
   const historyScoped = useMemo(
     () => (historyYear === 'all' ? activityRecords : activityRecords.filter((row) => (row.years ? row.years.includes(historyYear) : row.year === historyYear))),
@@ -285,7 +291,7 @@ export const User1DemoExperience: React.FC<{
   const overviewSource = (localQaScenario
     ? overviewSourceChoice?.year === year
       ? overviewSourceChoice.source
-      : 'recorded'
+      : chooseDashboardChartSource(dashboardChartRecords, year, savedTagPeople, DEMO_USERS.user1.tin)
     : 'recorded') as DashboardChartSource;
   const overviewCompletedRows =
     overviewSource === 'recorded'

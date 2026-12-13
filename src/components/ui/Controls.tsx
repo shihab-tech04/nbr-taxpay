@@ -9,18 +9,23 @@ const controlClass =
   'aria-[invalid=true]:border-taxpay-error aria-[invalid=true]:focus-visible:outline-taxpay-error ' +
   'disabled:cursor-not-allowed disabled:opacity-50';
 
-export type ButtonVariant = 'primary' | 'outline' | 'quiet' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'quiet' | 'danger';
 type UiButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant };
+const secondaryButtonClass =
+  'border border-taxpay-border bg-taxpay-surface text-taxpay-primary hover:bg-taxpay-light active:bg-taxpay-light';
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-taxpay-primary text-white hover:bg-taxpay-dark active:bg-taxpay-primary-active',
-  outline: 'border border-taxpay-border bg-taxpay-surface text-taxpay-primary hover:bg-taxpay-light active:bg-taxpay-light',
-  quiet: 'bg-transparent text-taxpay-primary hover:bg-taxpay-light active:bg-taxpay-light',
-  danger: 'bg-taxpay-error text-white hover:bg-taxpay-error/90 active:bg-taxpay-error/80'
+  primary: 'border border-taxpay-primary bg-taxpay-primary text-white hover:border-taxpay-dark hover:bg-taxpay-dark active:bg-taxpay-primary-active',
+  secondary: secondaryButtonClass,
+  outline: secondaryButtonClass,
+  quiet: 'border border-transparent bg-transparent text-taxpay-primary hover:bg-taxpay-light active:bg-taxpay-light',
+  danger: 'border border-taxpay-error/45 bg-taxpay-surface text-taxpay-error hover:border-taxpay-error hover:bg-taxpay-error/10 active:bg-taxpay-error/15',
 };
 export const UiButton = React.forwardRef<HTMLButtonElement, UiButtonProps>(
   ({ variant = 'primary', type = 'button', className = '', ...props }, ref) =>
     <button ref={ref} type={type}
-      className={'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition-colors ' +
+      data-button-style={variant === 'primary' ? 'primary' : 'secondary'}
+      data-button-tone={variant === 'danger' ? 'destructive' : undefined}
+      className={'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold leading-5 transition-colors ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' +
         'aria-[busy=true]:cursor-wait aria-[busy=true]:opacity-75 ' +
         'disabled:cursor-not-allowed disabled:opacity-50 ' + buttonVariants[variant] + ' ' + className}

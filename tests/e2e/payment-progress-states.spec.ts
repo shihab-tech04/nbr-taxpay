@@ -6,7 +6,9 @@ async function verifyProgress(page: Page, bn: boolean) {
   await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
-  await page.goto('/?action=wizard' + (bn ? '&lang=bn' : ''));
+  await expect(login).toHaveCount(0);
+  // Approved route contract retired legacy ?action=wizard; signed-in PaymentActivityWizard lives on ?action=history.
+  await page.goto('/?action=history' + (bn ? '&lang=bn' : ''));
   const payment = page.getByRole('region', { name: bn ? 'নতুন পেমেন্ট' : 'New payment' });
   const progress = payment.getByRole('list', { name: bn ? 'পেমেন্টের ধাপ' : 'Payment steps' });
   await expect(progress.locator('li')).toHaveCount(4);

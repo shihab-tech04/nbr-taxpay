@@ -136,6 +136,8 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     window.addEventListener('focus',refresh);
     window.addEventListener('taxpay:received-notices-changed',refresh);
     window.addEventListener('taxpay:story-payments-recovered',refresh);
+    window.addEventListener('taxpay:preview-corrections-changed',refresh);
+    window.addEventListener('taxpay:correction-notices-changed',refresh);
     const timer=window.setInterval(refresh,7000);
     return()=>{
       active=false;loadRevisionRef.current++;window.clearInterval(timer);
@@ -143,6 +145,8 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       window.removeEventListener('focus',refresh);
       window.removeEventListener('taxpay:received-notices-changed',refresh);
       window.removeEventListener('taxpay:story-payments-recovered',refresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',refresh);
+      window.removeEventListener('taxpay:correction-notices-changed',refresh);
     };
   },[ownerId,owner,mode,revision,enabled,local]);
 

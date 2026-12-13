@@ -102,7 +102,15 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
   useEffect(()=>{
     const refresh=()=>setRevision(value=>value+1);
     window.addEventListener('taxpay:story-payments-recovered',refresh);
-    return()=>window.removeEventListener('taxpay:story-payments-recovered',refresh);
+    window.addEventListener('taxpay:received-notices-changed',refresh);
+    window.addEventListener('taxpay:preview-corrections-changed',refresh);
+    window.addEventListener('taxpay:correction-notices-changed',refresh);
+    return()=>{
+      window.removeEventListener('taxpay:story-payments-recovered',refresh);
+      window.removeEventListener('taxpay:received-notices-changed',refresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',refresh);
+      window.removeEventListener('taxpay:correction-notices-changed',refresh);
+    };
   },[]);
   const [restoredFilters]=useState(()=>readHistoryFilters(ownerUid));
   const [search,setSearch]=useState(restoredFilters.search);

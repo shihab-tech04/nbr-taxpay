@@ -181,7 +181,7 @@ test('declined online authorization issues no receipt and allows a new method', 
   await dialog.locator('.payment-lifecycle__progress-detail summary').click();
   await expect(dialog.getByTestId('payment-lifecycle').getByText('Request declined')).toBeVisible();
   await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Try another method' }).click();
+  await dialog.getByRole('button', { name: /Try another (?:payment )?method/ }).click();
   await expect(dialog.locator('.taxpay-modal__step-count')).toHaveText('3/4 Steps');
   await expect(dialog.getByRole('button', { name: /Pay ৳ 12,500/ })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Pay online' }).click();

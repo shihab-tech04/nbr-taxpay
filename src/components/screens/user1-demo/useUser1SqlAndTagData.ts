@@ -108,11 +108,15 @@ export function useUser1SqlAndTagData(options: {
     };
     window.addEventListener('taxpay:story-payments-recovered', refresh);
     window.addEventListener('taxpay:received-notices-changed', refresh);
+    window.addEventListener('taxpay:preview-corrections-changed', refresh);
+    window.addEventListener('taxpay:correction-notices-changed', refresh);
     window.addEventListener('online', refresh);
     return () => {
       active = false;
       window.removeEventListener('taxpay:story-payments-recovered', refresh);
       window.removeEventListener('taxpay:received-notices-changed', refresh);
+      window.removeEventListener('taxpay:preview-corrections-changed', refresh);
+      window.removeEventListener('taxpay:correction-notices-changed', refresh);
       window.removeEventListener('online', refresh);
     };
   }, [route, previewAccountId]);

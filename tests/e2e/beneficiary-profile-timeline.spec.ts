@@ -57,6 +57,7 @@ test('beneficiary profile shows only this payer’s allocations, filters and ret
   await expect(timeline).toBeVisible();
   await expect(timeline).toHaveCSS('border-left-width','2px');
   // Two distinct stored simulator allocations and the owner-scoped SQL payment must each remain visible.\n  await expect(timeline.locator('time')).toHaveCount(3);\n  await expect(timeline.getByText('00000000-0000-4000-8000-000000000912',{exact:true})).toBeVisible();
+  await profile.getByRole('button',{name:'Filter',exact:true}).click();
   const dateFrom=profile.getByLabel('Filter history from date');
   const dateTo=profile.getByLabel('Filter history to date');
   await dateFrom.fill('2026-11-09');

@@ -755,8 +755,9 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
       };
     });
 
-    for (const width of [649, 650]) {
+    for (const width of [899, 900]) {
       await page.setViewportSize({ width, height: 844 });
+      await expect.poll(async () => (await readSheetMetrics())?.bottomGap ?? 999).toBeLessThanOrEqual(2);
       const m = await readSheetMetrics();
       expect(m).not.toBeNull();
       expect(m!.alignItems).toBe('flex-end');
@@ -767,12 +768,12 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
       expect(['auto', 'scroll']).toContain(m!.bodyOverflowY);
     }
 
-    await page.setViewportSize({ width: 651, height: 844 });
-    const m651 = await readSheetMetrics();
-    expect(m651).not.toBeNull();
-    expect(m651!.alignItems).toBe('center');
-    expect(m651!.radiusBottomLeft).toBeGreaterThanOrEqual(16);
-    expect(m651!.bottomGap).toBeGreaterThan(4);
+    await page.setViewportSize({ width: 901, height: 844 });
+    const m901 = await readSheetMetrics();
+    expect(m901).not.toBeNull();
+    expect(m901!.alignItems).toBe('center');
+    expect(m901!.radiusBottomLeft).toBeGreaterThanOrEqual(16);
+    expect(m901!.bottomGap).toBeGreaterThan(4);
 
     if (captureShots) {
       await page.setViewportSize({ width: 390, height: 844 });

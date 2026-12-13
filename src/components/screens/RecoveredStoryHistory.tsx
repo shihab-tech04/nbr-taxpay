@@ -55,7 +55,15 @@ export function RecoveredStoryHistory({profileId,language,skipDemoRegister=false
   useEffect(()=>{
     const refresh=()=>setRevision(value=>value+1);
     window.addEventListener('taxpay:story-payments-recovered',refresh);
-    return()=>window.removeEventListener('taxpay:story-payments-recovered',refresh);
+    window.addEventListener('taxpay:received-notices-changed',refresh);
+    window.addEventListener('taxpay:preview-corrections-changed',refresh);
+    window.addEventListener('taxpay:correction-notices-changed',refresh);
+    return()=>{
+      window.removeEventListener('taxpay:story-payments-recovered',refresh);
+      window.removeEventListener('taxpay:received-notices-changed',refresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',refresh);
+      window.removeEventListener('taxpay:correction-notices-changed',refresh);
+    };
   },[]);
   const bn=language==='bn';
   const tr=(en:string,bengali:string)=>bn?bengali:en;
