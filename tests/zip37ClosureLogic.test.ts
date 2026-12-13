@@ -277,3 +277,37 @@ test('REV39 R04/DASH-01: User1DemoExperience preserves explicit scenarioYear and
   const tableSource = fs.readFileSync('src/components/ui/TaxPayDataTable.tsx', 'utf8');
   assert.match(tableSource, /className="taxpay-office-register__title text-taxpay-text"/);
 });
+
+test('REV40 B01: User1DemoExperience always exposes standard ASSESSMENT_YEARS in availableYears alongside recorded activity years', () => {
+  const source = fs.readFileSync('src/components/screens/User1DemoExperience.tsx', 'utf8');
+  assert.match(source, /import\s+\{\s*ASSESSMENT_YEARS\s*\}\s+from\s+'\.\.\/\.\.\/data\/mockData';/);
+  assert.match(
+    source,
+    /const availableYears = useMemo\(\s*\(\) =>[\s\S]*?'2026-2027'[\s\S]*?\.\.\.ASSESSMENT_YEARS[\s\S]*?activityRecords/,
+    'Connected user1 sessions must include standard ASSESSMENT_YEARS (including 2025-2026) in availableYears',
+  );
+  const selectSource = fs.readFileSync('src/components/screens/user1-demo/User1TransactionFiltersAndCells.tsx', 'utf8');
+  assert.match(selectSource, /:\s*availableYears;/);
+});
+
+test('REV40 B02: receivedPaymentNoticePresentation uses shared 12-hour formatUiDateTime and public/Home2/receipt views enforce >= 14px typography', () => {
+  const noticeSource = fs.readFileSync('src/services/receivedPaymentNoticePresentation.ts', 'utf8');
+  assert.match(noticeSource, /import\s+\{formatUiDateTime\}\s+from\s+'\.\.\/utils\/timeFormat';/);
+  assert.match(noticeSource, /dateTime:formatUiDateTime\(notice\.createdAt,language,\{timeZone:'Asia\/Dhaka'\}\)/);
+  assert.doesNotMatch(noticeSource, /\.toLocaleString\(/);
+
+  const sub14Files = [
+    'src/components/layout/PublicShellShared.tsx',
+    'src/components/screens/home2/views/DesktopView.tsx',
+    'src/components/screens/home2/views/MobileView.tsx',
+    'src/components/screens/home2/shared.tsx',
+    'src/components/common/UnreconciledPaymentDetails.tsx',
+  ];
+  for (const file of sub14Files) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(content, /\btext-xs\b|\btext-\[1[0-3]px\]/, `${file} must not contain sub-14px text classes`);
+  }
+  const receiptCss = fs.readFileSync('src/styles/receipt-allocation-table.css', 'utf8');
+  assert.doesNotMatch(receiptCss, /font-size\s*:\s*1[0-3]px/);
+});
+

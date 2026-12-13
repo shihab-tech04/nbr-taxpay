@@ -101,7 +101,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                 <ol className="relative mt-3 grid grid-cols-3 gap-2">
                   {f.all.steps.map((step, i) => (
                     <li key={step} className="rounded-xl bg-white/80 p-2.5 sm:p-3">
-                      <span className="grid size-5 place-items-center rounded-full bg-[#162d53] text-[12px] font-bold text-white">
+                      <span className="grid size-7 place-items-center rounded-full bg-[#162d53] text-[14px] font-bold text-white">
                         {i + 1}
                       </span>
                       <span className="mt-1.5 block text-[14px] leading-snug font-semibold text-[#0f1d34]">{step}</span>

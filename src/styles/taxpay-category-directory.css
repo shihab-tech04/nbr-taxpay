@@ -29,7 +29,8 @@
   line-height: 1.45;
   color: #526781;
 }
-.taxpay-citizen-shell .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 [data-head-row] span.text-xs:not(.taxpay-type-micro) {
+.taxpay-citizen-shell .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 [data-head-row] span.text-xs:not(.taxpay-type-micro),
+.other-tax-batch-panel [data-head-row] span.text-xs:not(.taxpay-type-micro) {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;

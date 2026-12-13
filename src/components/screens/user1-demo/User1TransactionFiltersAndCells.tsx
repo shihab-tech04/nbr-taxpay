@@ -210,9 +210,7 @@ export const User1YearSelect: React.FC<{
       ? ['all', ...availableYears]
       : route === 'corrections'
         ? ['all', ...new Set([...availableYears, ...STORY_TAX_YEARS.map((x) => x.year)])]
-        : ['taxpayer_home', 'dashboard'].includes(route)
-          ? availableYears
-          : STORY_TAX_YEARS.map((x) => x.year);
+        : availableYears;
   return (
     <label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
       {tr('Assessment year', 'করবর্ষ')}

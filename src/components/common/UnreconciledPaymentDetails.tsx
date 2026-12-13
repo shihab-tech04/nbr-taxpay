@@ -104,8 +104,8 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                 <tr key={`${group.key}:${index}`} data-testid="receipt-taxpayer-head-row" className="hover:bg-slate-50/50">
                   {index === 0 && <td rowSpan={group.items.length} className="align-top" data-testid="receipt-taxpayer-cell">
                     <div className="font-medium text-slate-900">{group.taxpayerName}</div>
-                    {group.taxpayerTin && <div className="mt-1 break-all font-mono-plex text-xs text-slate-700">{group.taxpayerTin}</div>}
-                    {group.items.length > 1 && <div className="mt-2 text-xs font-semibold text-taxpay-dark">{labels.taxpayerSubtotal}: {formatCurrency(group.totalMinor / 100, language)}</div>}
+                    {group.taxpayerTin && <div className="mt-1 break-all font-mono-plex text-sm text-slate-700">{group.taxpayerTin}</div>}
+                    {group.items.length > 1 && <div className="mt-2 text-sm font-semibold text-taxpay-dark">{labels.taxpayerSubtotal}: {formatCurrency(group.totalMinor / 100, language)}</div>}
                   </td>}
                   <td className="receipt-view__allocation-service text-slate-800">{bn ? item.paymentServiceBn : item.paymentServiceEn}{item.economicCode && (() => {
                     const cls = classifySourceHeadReference(item.economicCode, 'economic-code');
@@ -303,14 +303,14 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
               {receipt.items.map((item, idx) => (
                 <article key={idx} className="p-3 space-y-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">{labels.headCode}</p>
-                    <p className="break-all font-mono-plex text-xs font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode, 'economic-code')}</p>
+                    <p className="text-sm font-semibold uppercase tracking-wide text-slate-700">{labels.headCode}</p>
+                    <p className="break-all font-mono-plex text-sm font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode, 'economic-code')}</p>
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold leading-snug text-slate-900">{itemName(item)}</h4>
-                    {item.note && <p className="mt-1 break-words text-xs leading-snug text-slate-600">{item.note}</p>}
+                    {item.note && <p className="mt-1 break-words text-sm leading-snug text-slate-600">{item.note}</p>}
                   </div>
-                  <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-xs">
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-sm">
                     <div><dt className="text-slate-700">{labels.tax}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.taxAmount, language)}</dd></div>
                     <div><dt className="text-slate-700">{labels.penalty}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.penaltyAmount, language)}</dd></div>
                     <div><dt className="text-slate-700">{labels.surcharge}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.surchargeAmount, language)}</dd></div>
@@ -348,7 +348,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                       <div className="font-medium">
                         {itemName(item)}
                       </div>
-                      {item.note && <div className="text-xs text-slate-700 italic">{item.note}</div>}
+                      {item.note && <div className="text-sm text-slate-700 italic">{item.note}</div>}
                     </td>
                     <td className="px-3 py-2 text-right font-mono-plex">{formatCurrency(item.taxAmount, language)}</td>
                     <td className="px-3 py-2 text-right font-mono-plex">{formatCurrency(item.penaltyAmount, language)}</td>
