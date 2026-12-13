@@ -7,30 +7,23 @@ import {openPublicInformationFromDefaultHome} from './public-default-shell';
 test('public header, user-guide topics, footer links, language and browser history reach their intended destinations', async ({page}) => {
   await openPublicInformationFromDefaultHome(page);
   if(page.viewportSize()!.width<=900){
-    await page.getByRole('button',{name:'Open menu'}).click();
-    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Help'}).click();
+    const bottomNav=page.getByTestId('public-unified-bottom-nav');
+    await expect(bottomNav).toBeVisible();
+    await bottomNav.getByRole('button',{name:'Help'}).click();
+    await page.getByTestId('home2-guide-action').click();
   } else {
-    await expect(page.locator('.public-home-header').getByRole('navigation')).toHaveCount(0);
+    await expect(page.getByTestId('unified-top-nav').getByRole('navigation')).toHaveCount(0);
   }
   await expect(page).toHaveURL(/action=user_guide/);
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
-  // Mobile Help targets Security & support; desktop User guide opens Payment basics.
-  if (page.viewportSize()!.width <= 900) {
-    await expect(page.getByRole('heading', { name: 'Security & support' })).toBeVisible();
-  } else {
-    await expect(page.getByRole('heading', { name: 'Payment basics' })).toBeVisible();
-  }
+  await expect(page.getByRole('heading', { name: 'Payment basics' })).toBeVisible();
   await page.getByRole('button',{name:'Travel tax',exact:true}).click();
   await expect(page).toHaveURL(/action=user_guide&category=travel/);
   await expect(page.getByRole('heading',{name:'Travel tax',exact:true})).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading',{name:'Travel tax',exact:true})).toBeVisible();
   // This destination is the same route with a different tab; it must select the target tab.
-  const footer = page.getByRole('contentinfo',{name:'Sohojkor footer'});
-  if(page.viewportSize()!.width<=900) {
-    await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
-    await footer.locator('.public-footer__mobile-more > summary').click();
-  }
+  const footer = page.getByRole('contentinfo');
   await footer.getByRole('button',{name:'Security & support'}).click();
   await expect(page).toHaveURL(/action=user_guide&category=security/);
   await expect(page.getByRole('heading',{name:'Security & support'})).toBeVisible();
@@ -50,21 +43,11 @@ test('public header, user-guide topics, footer links, language and browser histo
 
 test('public footer utility links open their actual destinations without copying the top navigation', async ({page}) => {
   await openPublicInformationFromDefaultHome(page);
-  const footer = page.getByRole('contentinfo',{name:'Sohojkor footer'});
-  const revealMobileFooterLinks = async () => {
-    if(page.viewportSize()!.width<=900){
-      await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
-      const details=footer.locator('.public-footer__mobile-more');
-      if(!(await details.evaluate(element => (element as HTMLDetailsElement).open)))
-        await details.locator('summary').click();
-    }
-  };
-  await revealMobileFooterLinks();
+  const footer = page.getByRole('contentinfo');
   await footer.getByRole('button',{name:'Payment records & corrections'}).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('action')).toBe('user_guide');
   await expect.poll(() => new URL(page.url()).searchParams.get('category')).toBe('records');
   await expect(page.getByRole('heading',{name:'Receipts & corrections'})).toBeVisible();
-  await revealMobileFooterLinks();
   await footer.getByRole('button',{name:'Payment status & details'}).click();
   await expect(page).toHaveURL(/action=verify/);
   await expect(page.getByRole('dialog',{name:'Payment status & receipt'})).toBeVisible();
@@ -184,16 +167,19 @@ test('guest navigation has no notification bell and keeps contextual payment cho
   // The logged-out shell must not advertise account notifications.
   await expect(page.locator('.citizen-header__notification')).toHaveCount(0);
   await expect(page.locator('.citizen-corner--top-right')).toHaveCount(0);
-  await page.getByRole('button',{name:'Pay — select payment type'}).click();
+  await expect(page.getByTestId('unified-nav-notifications')).toHaveCount(0);
+  await openPublicInformationFromDefaultHome(page);
+  await page.getByRole('button', { name: 'Open payment services', exact: true }).click();
   // Guests launch the original payment modal directly; only signed-in accounts see the two-option popover.
   const services=page.getByRole('dialog',{name:'Pay Tax'});
   await enterTaxPayService(services, 'OTHER_TAX_PAYMENT');
-  await expect(page).toHaveURL(/action=head_catalogue/);
+  await expect(page).toHaveURL(/action=user_guide/);
   await expect(services.locator('.taxpay-modal__step-count')).toHaveText('1/4 Steps');
   await expect(services.locator('.taxpay-modal__subtitle')).toContainText('Other Tax Payment');
   await page.reload();
   await expect(page.getByRole('dialog',{name:'Pay Tax'})).toHaveCount(0);
   await expect(page.locator('.citizen-header__notification')).toHaveCount(0);
+  await expect(page.getByTestId('unified-nav-notifications')).toHaveCount(0);
 });
 
 test('taxpayer desktop rail keeps compact primary navigation and its menu routes',async({page},info)=>{
@@ -276,7 +262,7 @@ test('taxpayer mobile menu and payment action link to the correct routes in both
   test.skip(info.project.name!=='mobile-375','Mobile navigation at 375px');
   await page.goto('/?action=taxpayer_home');
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
-  const open=()=>page.getByRole('button',{name:'Open menu'}).first().click();
+  const open=()=>page.locator('[data-mobile-dock-more="true"]').click();
   await open();
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Activity'}).click();
   await expect(page).toHaveURL(/action=history/);
@@ -309,7 +295,7 @@ test('taxpayer mobile menu matches the compact desktop destinations and keeps ex
     ['Profile settings','account_settings'],['Payment services','services'],['Tax journey','journey']
   ] as const;
   for(const [label,route] of destinations){
-    await page.getByRole('button',{name:'Open menu'}).first().click();
+    await page.locator('[data-mobile-dock-more="true"]').click();
     const dialog=page.getByRole('dialog',{name:'Services & menu'});
     await expect(dialog.locator('.citizen-dialog__link:visible')).toHaveCount(13);
     await expect(dialog.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
@@ -324,7 +310,7 @@ test('taxpayer mobile menu matches the compact desktop destinations and keeps ex
     await expect(page).toHaveURL(new RegExp('action='+route+'(?:&|$)'));
     await expect(page.locator('main h1').first()).toBeVisible();
   }
-  await page.getByRole('button',{name:'Open menu'}).first().click();
+  await page.locator('[data-mobile-dock-more="true"]').click();
   const dialog=page.getByRole('dialog',{name:'Services & menu'});
   await expect(dialog.locator('.citizen-dialog__account button').last()).toHaveText('Exit workspace');
   await dialog.getByRole('button',{name:'Exit workspace'}).click();
@@ -389,11 +375,9 @@ test('Taxpayer receipt inspection is modal, preserves its deep link and returns 
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
 });
 
-test('ontology choices are keyboard-operable',async({page})=>{
+test('retired ontology route normalizes cleanly to canonical Home2 without legacy selector',async({page})=>{
   await page.goto('/?action=ontology');
-  const payer=page.getByRole('button',{name:/Payer \(Ortho-prodan-kari\)/});
-  await expect(payer).toHaveAttribute('aria-pressed','false');
-  await payer.focus();
-  await page.keyboard.press('Space');
-  await expect(payer).toHaveAttribute('aria-pressed','true');
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
+  await expect(page.getByRole('button',{name:/Ortho-prodan-kari/})).toHaveCount(0);
 });

@@ -56,9 +56,12 @@
     border:1px solid var(--taxpay-modal-border-ref);
     border-bottom:0 !important;
     border-radius:var(--taxpay-modal-radius-sheet) !important;
-    overflow:hidden;
+    overflow:clip !important;
     box-shadow:0 -8px 28px rgb(15 23 42 / 14%);
-    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  }
+  .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail {
+    max-height:min(85dvh, var(--taxpay-modal-max-height-sheet)) !important;
   }
 
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header {
@@ -70,12 +73,13 @@
   .taxpay-citizen-shell .taxpay-modal .taxpay-modal__body,
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"] .taxpay-modal__body,
   .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] > .taxpay-modal__body,
+  .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] > .taxpay-modal__body,
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .taxpay-modal__body {
     flex:0 1 auto;
     min-height:0;
     height:auto;
-    overflow-x:hidden;
-    overflow-y:auto;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
     overscroll-behavior:contain;
   }
 
@@ -84,12 +88,19 @@
     padding-bottom:calc(12px + env(safe-area-inset-bottom));
   }
 
-  /* Keep Travel step 0 & step 1 wrappers intrinsic so the sheet fits native content height. */
+  /* Keep Travel step 0 & step 1 wrappers intrinsic with a single modal-body scroll owner on mobile/tablet sheets. */
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .tax-service-choice--travel,
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .travel-flow,
-  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .travel-flow > .travel-flow__main {
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked[data-public-service="travel"][data-payment-stage="true"] .travel-flow > .travel-flow__main,
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"][data-payment-stage="true"] .tax-service-choice--travel,
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"][data-payment-stage="true"] .travel-flow,
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"][data-payment-stage="true"] .travel-flow > .travel-flow__main {
     height:auto;
     min-height:0;
+    overflow:visible !important;
+  }
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has(.travel-flow[data-step="2"]) .travel-flow__mobile-summary::details-content {
+    transition:none !important;
   }
 
   /* Keep Services & menu reference sheet synchronized with the exact same radius & animation. */

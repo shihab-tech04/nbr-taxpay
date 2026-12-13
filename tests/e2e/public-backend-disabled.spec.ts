@@ -14,14 +14,10 @@ test('public preview keeps Auth and drafts disabled without explicit backend con
   await expect(page.getByText('Login and saved drafts are not available right now.')).toBeVisible();
   await expect.poll(() => hostedSupabaseRequests).toEqual([]);
 
-  if (await page.locator('.citizen-mobile-menu-trigger').isVisible()) {
-    await page.getByRole('button', { name: 'Open menu' }).click();
-    await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'বাংলা' }).click();
-    await page.getByRole('dialog', { name: 'সেবা ও মেনু' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
-  } else if (await page.getByRole('complementary',{name:'Taxpayer desktop navigation'}).isVisible()) {
+  if (await page.getByRole('complementary',{name:'Taxpayer desktop navigation'}).isVisible()) {
     await page.getByRole('complementary',{name:'Taxpayer desktop navigation'}).getByRole('button', { name: 'বাংলা' }).click();
   } else {
-    await page.locator('.citizen-header').getByRole('button', { name: 'বাংলা' }).click();
+    await page.goto('/?action=secure_workspace&lang=bn');
   }
   await expect(page.getByRole('heading', { name: 'নিরাপদ করবৃত্ত ওয়ার্কস্পেস' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'অ্যাকাউন্ট আপাতত চালু নেই' })).toBeVisible();

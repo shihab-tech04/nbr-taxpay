@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('the former Office login deep link now opens the Sohojkor taxpayer popup', async ({page}) => {
+test('the former Office login alias rejects safely to home-2 while Log in opens the Sohojkor taxpayer popup', async ({page}) => {
   await page.goto('/?action=office_login');
+  await expect(page).toHaveURL(/action=home-2/);
   await expect(page.locator('#public-home-title')).toBeVisible();
+  await expect(page.locator('.office-auth')).toHaveCount(0);
+  await page.getByRole('banner').getByRole('button', { name: 'Log in', exact: true }).click();
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeVisible();

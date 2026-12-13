@@ -212,10 +212,15 @@ test('mobile public Help entry clears the footer identity area',async({page},inf
   await expect(home2.getByTestId('home2-help-trigger')).toBeVisible();
   await home2.getByTestId('home2-card-guide-action').click();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
-  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
-  await expect(page.locator('.public-footer__identity')).toBeVisible();
-  const help=await page.locator('.public-help-launch').boundingBox();
-  const identity=await page.locator('.public-footer__identity').boundingBox();
+  await page.evaluate(async()=>{
+    await document.fonts.ready;
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+    window.scrollTo(0,document.documentElement.scrollHeight);
+  });
+  const footerBrand=page.getByTestId('public-footer-brand-box');
+  await expect(footerBrand).toBeVisible();
+  const help=await page.getByTestId('home2-help-trigger').boundingBox();
+  const identity=await footerBrand.boundingBox();
   expect(help).not.toBeNull();expect(identity).not.toBeNull();
   const overlap=help!.x < identity!.x+identity!.width && help!.x+help!.width > identity!.x &&
     help!.y < identity!.y+identity!.height && help!.y+help!.height > identity!.y;

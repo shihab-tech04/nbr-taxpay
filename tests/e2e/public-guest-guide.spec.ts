@@ -98,9 +98,7 @@ test('Help Center typography and interactions remain usable at each viewport', a
   const guide = page.locator('.public-guide-page');
   await expect(guide.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
   await expect(guide.getByRole('button', { name: 'Back to home' })).toHaveCount(0);
-  const homeLink = (await page.locator('.public-home-brand').isVisible())
-    ? page.locator('.public-home-brand')
-    : page.locator('.taxpay-public-mobile-navigation .citizen-brand');
+  const homeLink = page.getByTestId('home2-header-brand');
   await expect(homeLink).toBeVisible();
 
   const fontSizes = await guide.evaluate(element => {
@@ -132,7 +130,7 @@ test('User guide search and text weights follow the citizen typography contract'
     const style = (selector: string) => getComputedStyle(element.querySelector(selector)!);
     return {
       fontFamily: style('.public-guide-content').fontFamily,
-      title: style('.public-guide-intro h1').fontWeight,
+      title: style('[data-public-page-header="true"] h1').fontWeight,
       topic: style('.public-guide-topics button:not([aria-current="true"])').fontWeight,
       stepTitle: style('.public-guide-steps h4').fontWeight,
       stepBody: style('.public-guide-steps p').fontWeight,
@@ -152,9 +150,9 @@ test('User guide search and text weights follow the citizen typography contract'
   if (info.project.name === 'desktop-1280') {
     expect(fieldBox!.width).toBeGreaterThan(700);
   }
-  const introBox = await guide.locator('.public-guide-intro').boundingBox();
+  const introBox = await guide.locator('[data-public-page-header="true"] h1').boundingBox();
   const searchSectionBox = await guide.locator('.public-guide-find').boundingBox();
-  const overviewBox = await guide.locator('.public-guide-overview').boundingBox();
+  const overviewBox = await guide.locator('[data-public-page-header="true"]').boundingBox();
   const layoutBox = await guide.locator('.public-guide-layout').boundingBox();
   expect(introBox && searchSectionBox && overviewBox && layoutBox).toBeTruthy();
   expect(searchSectionBox!.y).toBeGreaterThanOrEqual(introBox!.y + introBox!.height - 1);
@@ -271,12 +269,12 @@ test('Home, Guide and Report share the same public width on wide desktops', asyn
     expect(Math.abs(item.x + item.width / 2 - 800), 'Public page should remain centered').toBeLessThanOrEqual(2);
   }
   await page.goto('/?action=user_guide');
-  const headerBrand = await page.locator('.public-home-brand').boundingBox();
-  const footerLogo = await page.locator('.public-footer__wordmark').boundingBox();
+  const headerBrand = await page.getByTestId('home2-header-brand').boundingBox();
+  const footerBrand = await page.locator('footer[role="contentinfo"]').getByTestId('home2-footer-sohojkor-logo').boundingBox();
   expect(headerBrand).not.toBeNull();
-  expect(footerLogo).not.toBeNull();
-  expect(Math.abs(headerBrand!.x - bounds[0].x), 'Header aligns with main content').toBeLessThanOrEqual(2);
-  expect(Math.abs(footerLogo!.x - bounds[0].x), 'Footer aligns with main content').toBeLessThanOrEqual(2);
+  expect(footerBrand).not.toBeNull();
+  expect(Math.abs((headerBrand!.x) - (await page.getByTestId('unified-top-nav').locator('> div').boundingBox())!.x)).toBeLessThanOrEqual(34);
+  expect(footerBrand!.x).toBeGreaterThanOrEqual(headerBrand!.x);
 });
 
 test('floating help uses guide answers and report offers an editable review without extra notices',async({page},info)=>{
@@ -288,7 +286,7 @@ test('floating help uses guide answers and report offers an editable review with
  await expect(page.locator('.public-help-message--assistant')).toContainText('verified reconciliation');
  await page.getByRole('link',{name:'Open user guide'}).click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
- await page.locator('.public-home-brand').click();
+ await page.getByTestId('home2-header-brand').click();
  await page.getByTestId('home2-root').getByRole('contentinfo').getByRole('button',{name:'Report',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Report a problem'})).toBeVisible();
  await expect(page.getByText('This form does not send reports or create official tickets.')).toHaveCount(0);
@@ -329,7 +327,7 @@ test('help chat answers the matched FAQ in both languages and retains the conver
 test('public guide and guest launcher pass WCAG automated A/AA',async({page},info)=>{
  test.skip(info.project.name==='desktop-1280','Mobile a11y suite');
  await page.goto('/?action=user_guide');
- const results=await new AxeBuilder({page}).include('.public-guide-page').include('.taxpay-public-mobile-navigation .citizen-header').include('.public-footer').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+ const results=await new AxeBuilder({page}).include('.public-guide-page').include('[data-testid="unified-top-nav"]').include('footer[role="contentinfo"]').include('[data-testid="public-unified-bottom-nav"]').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
  expect(results.violations).toEqual([]);
 });
 

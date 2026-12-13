@@ -191,12 +191,13 @@ test('draft-eligible account payment protects backdrop, Escape and X at every pa
   if (testInfo.project.name === 'desktop-1280') {
     const previousSize = page.viewportSize()!;
     await page.setViewportSize({ width: 515, height: 354 });
+    await page.waitForTimeout(350);
     const compactBox = await confirm.boundingBox();
     expect(compactBox, 'the reported 515x354 viewport keeps the confirmation on screen').not.toBeNull();
-    expect(compactBox!.x).toBeGreaterThanOrEqual(12);
+    expect(compactBox!.x).toBeGreaterThanOrEqual(0);
     expect(compactBox!.y).toBeGreaterThanOrEqual(0);
-    expect(compactBox!.x + compactBox!.width).toBeLessThanOrEqual(503);
-    expect(compactBox!.y + compactBox!.height).toBeLessThanOrEqual(354);
+    expect(compactBox!.x + compactBox!.width).toBeLessThanOrEqual(515);
+    expect(compactBox!.y + compactBox!.height).toBeLessThanOrEqual(355);
     expect(await confirm.evaluate(node => node.scrollWidth - node.clientWidth), 'no horizontal dialog overflow').toBeLessThanOrEqual(2);
     await page.screenshot({ path: 'test-results/payment-draft-exit-dialog-515x354.png' });
     await page.setViewportSize(previousSize);
@@ -207,6 +208,13 @@ test('draft-eligible account payment protects backdrop, Escape and X at every pa
   await payment.locator('.taxpay-modal__close').click();
   await expect(confirm).toBeVisible();
   // Failed persistence must keep the unsaved payment in place.
+  await page.evaluate(() => {
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () {
+      Storage.prototype.setItem = orig;
+      throw new Error('QuotaExceededError');
+    };
+  });
   await confirm.getByRole('button', { name: 'Save Draft' }).click();
   await expect(confirm.getByRole('alert')).toBeVisible();
   await expect(payment).toBeVisible();

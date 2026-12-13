@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { setWorkspaceLanguage } from './workspace-language';
 
 const API_HEADERS = {
   'access-control-allow-origin': '*',
@@ -263,7 +264,7 @@ test.describe('Priority 01 Tax Correction Modal & Form Rev01 Contract', () => {
     // Switch to 320px and BN check on mobile via language toggle
     if (mobile) {
       await page.setViewportSize({ width: 320, height: 740 });
-      await page.getByRole('button', { name: /বাংলা/ }).first().click();
+      await setWorkspaceLanguage(page, 'bn');
       const bnRow = page.getByTestId('user1-synthetic-workspace').locator('li.taxpay-mobile-table-card[role="button"]:visible').filter({ hasText: paymentId });
       await bnRow.click();
       await page.getByRole('dialog').getByRole('button', { name: 'সংশোধনের আবেদন' }).click();

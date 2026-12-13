@@ -28,21 +28,9 @@ test('secure workspace sign-in copy stays localized and fits the viewport', asyn
   await expect(page.getByRole('status').last()).toContainText('নিরাপদ লগইন লিংকের জন্য আপনার ইমেইল দেখুন।');
   expect(otpRequests).toBe(1);
 
-  if (await page.evaluate(() => window.innerWidth <= 900)) {
-    // Keep the scroll-aware compact-state coverage with the new English label.
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const compactMenu = page.getByLabel('সংক্ষিপ্ত নেভিগেশন').getByRole('button', { name: 'মেনু খুলুন' });
-    await expect(compactMenu).toBeVisible();
-    await compactMenu.click();
-    await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'English',exact:true}).click();
-    await expect(page.getByRole('status').last()).toContainText('Check your email for the secure login link.');
-    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা',exact:true}).click();
-    await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
-  } else {
-    await setWorkspaceLanguage(page, 'en');
-    await expect(page.getByRole('status').last()).toContainText('Check your email for the secure login link.');
-    await setWorkspaceLanguage(page, 'bn');
-  }
+  await setWorkspaceLanguage(page, 'en');
+  await expect(page.getByRole('status').last()).toContainText('Check your email for the secure login link.');
+  await setWorkspaceLanguage(page, 'bn');
   await expect(page.getByRole('status').last()).toContainText('নিরাপদ লগইন লিংকের জন্য আপনার ইমেইল দেখুন।');
 
   const width = await page.evaluate(() => {

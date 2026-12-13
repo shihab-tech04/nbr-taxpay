@@ -1,4 +1,5 @@
 import { mockPublishedBannerCms } from './mock-published-banners';
+import { setWorkspaceLanguage } from './workspace-language';
 import { expect, test } from '@playwright/test';
 
 test('taxpayer dashboard uses compact labels, no backend essays and no invented tax balance',async({page},info)=>{
@@ -23,9 +24,7 @@ test('taxpayer dashboard uses compact labels, no backend essays and no invented 
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   await expect(page.getByText('Live assessments, Treasury settlements, eTDS records')).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'TDS & advance tax'})).toBeVisible();
-  const compactMenu=page.locator('.citizen-corners').getByRole('button',{name:'Open menu'});
-  if(await compactMenu.isVisible()) await compactMenu.click();
-  else await page.locator('.citizen-header').getByRole('button',{name:'Open menu'}).click();
+  await page.locator('[data-mobile-dock-more="true"]').click();
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
   await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
   await expect(page.getByRole('heading',{name:'সংক্ষিপ্ত বিবরণ'})).toBeVisible();
@@ -82,7 +81,7 @@ test('public information copy is concise and bilingual while preserving payment 
  await expect(home2.getByRole('heading',{name:'Pay and Manage Your Taxes Digitally'})).toBeVisible();
  await expect(page.locator('footer').getByText('No government payments or challans are issued here.')).toHaveCount(0);
  await expect(page.getByText('Prototype status')).toHaveCount(0);
- await home2.getByRole('banner').getByRole('button',{name:'Switch to Bangla'}).click();
+ await setWorkspaceLanguage(page,'bn');
  await expect(home2.getByRole('heading',{name:'ডিজিটালভাবে কর পরিশোধ ও পরিচালনা করুন'})).toBeVisible();
  await page.goto('/?action=travel');
  await expect(page.getByRole('heading',{name:'Travel tax'})).toBeVisible();

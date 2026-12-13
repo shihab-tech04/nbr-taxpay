@@ -1,5 +1,6 @@
 import {expect,test,type BrowserContext,type Page} from '@playwright/test';
 import {demoLoginOtpCompletedState} from './demo-login-test-state';
+import {setWorkspaceLanguage} from './workspace-language';
 
 /** Cross-browser regression for PUBLIC fictional user1-user10. All network calls
  * are intercepted; never touches a hosted account or external taxpayer records.
@@ -105,7 +106,7 @@ test('same demo user restores its SQL-scoped beneficiaries, selected list, langu
     await a.locator('#beneficiary-list').click();
     await a.locator('#beneficiary-list-menu').getByRole('button',{name:'Clients',exact:true}).click();
     await expect.poll(()=>records.get('user1')!.selectedListId).toBe(uuid(102));
-    await a.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:/Language/}).click();
+    await setWorkspaceLanguage(a,'bn');
     await expect.poll(()=>records.get('user1')!.language).toBe('bn');
     const b=await second.newPage();
     await login(b,'user1');

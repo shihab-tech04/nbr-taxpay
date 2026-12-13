@@ -373,13 +373,13 @@ for (const language of ['en', 'bn'] as const) {
     const cards = cardList.getByTestId('received-payment-card');
     await expect(cards).toHaveCount(5);
     const bellBadge = isMobile
-      ? page.locator('.citizen-header__notification span')
+      ? page.locator('[data-testid="unified-nav-notifications"] span, .citizen-header__notification span').last()
       : page.locator('.taxpayer-reference-links button').nth(5).locator('span').last();
     await expect(bellBadge).toHaveText('3');
     const bellBadgeFont = await bellBadge.evaluate(el => parseFloat(window.getComputedStyle(el).fontSize));
     expect(bellBadgeFont).toBeGreaterThanOrEqual(14);
     if (isMobile) {
-      const bellOverflow = await page.locator('.citizen-header__notification').evaluate(el => el.scrollWidth - el.clientWidth);
+      const bellOverflow = await page.locator('[data-testid="unified-nav-notifications"], .citizen-header__notification').first().evaluate(el => el.scrollWidth - el.clientWidth);
       expect(bellOverflow).toBeLessThanOrEqual(2);
     }
 
@@ -1409,7 +1409,7 @@ for (const unreadCount of [0, 12] as const) {
     await page.goto('/?action=taxpayer_home&lang=en');
     await expect(page.getByTestId('received-payment-card-list')).toBeVisible();
     const badgeLocator = isMobile
-      ? page.locator('.citizen-header__notification [aria-label="Unread correction notifications"]')
+      ? page.locator('[data-testid="unified-nav-notifications"] [aria-label="Unread notifications"], .citizen-header__notification [aria-label="Unread correction notifications"]')
       : page.locator('.taxpayer-reference-links [aria-label="Unread correction notifications"]');
     if (unreadCount === 0) {
       await expect(badgeLocator).toHaveCount(0);
@@ -1418,7 +1418,7 @@ for (const unreadCount of [0, 12] as const) {
       const badgeFontSize = await badgeLocator.evaluate(el => parseFloat(window.getComputedStyle(el).fontSize));
       expect(badgeFontSize).toBeGreaterThanOrEqual(14);
       if (isMobile) {
-        const bellOverflow = await page.locator('.citizen-header__notification').evaluate(el => el.scrollWidth - el.clientWidth);
+        const bellOverflow = await page.locator('[data-testid="unified-nav-notifications"], .citizen-header__notification').first().evaluate(el => el.scrollWidth - el.clientWidth);
         expect(bellOverflow).toBeLessThanOrEqual(2);
       }
     }

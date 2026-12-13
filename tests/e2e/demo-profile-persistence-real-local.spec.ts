@@ -49,7 +49,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
   const openMobileAccountMenu=async(page:Page)=>{
     const dialog=page.locator('.citizen-dialog');
     if(await dialog.isVisible())return dialog;
-    await page.locator('.citizen-mobile-menu-trigger').click();
+    await page.locator('[data-mobile-dock-more="true"]').click();
     await expect(dialog).toBeVisible();
     return dialog;
   };

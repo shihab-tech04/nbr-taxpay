@@ -744,8 +744,8 @@ test('F-122 revised: signed-in public desktop wordmark opens Homepage 2, preserv
   await mockPrivateAccount(page,'user1');
   for(const language of ['en','bn'] as const){
     await page.goto('/?action=user_guide&lang='+language);
-    const desktop=page.locator('.taxpay-public-desktop-navigation');
-    const brand=desktop.locator('.public-home-brand');
+    const desktop=page.getByTestId('unified-top-nav');
+    const brand=desktop.getByTestId('home2-header-brand');
     await expect(brand).toBeVisible();
     const href=await brand.getAttribute('href');
     expect(href).toContain('action=home-2');

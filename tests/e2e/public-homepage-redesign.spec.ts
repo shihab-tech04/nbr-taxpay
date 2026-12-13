@@ -44,7 +44,7 @@ test('Report follows heading then compact content with no redundant warnings', a
     const main = document.querySelector('#main-content')!.getBoundingClientRect();
     const section = document.querySelector('.public-report-page')!.getBoundingClientRect();
     const card = document.querySelector('.public-report-card')!.getBoundingClientRect();
-    const footer = document.querySelector('.public-footer')!.getBoundingClientRect();
+    const footer = document.querySelector('footer[role="contentinfo"]')!.getBoundingClientRect();
     return {
       cardWidth: card.width,
       horizontalOffset: Math.abs(card.left + card.width / 2 - main.left - main.width / 2),
@@ -86,7 +86,7 @@ test('top navigation uses the approved blue pill for the current public route', 
   await root.getByTestId('home2-card-guide-action').click();
   await expect(page).toHaveURL(/action=user_guide/);
   await expect(page.getByRole('heading', { name: 'Sohojkor user guide' })).toBeVisible();
-  const brand = page.locator('.public-home-brand');
+  const brand = page.getByTestId('home2-header-brand');
   await expect(brand).toHaveAttribute('href', /\?action=home-2/);
   await brand.click();
   await expect(page).toHaveURL(/action=home-2/);
@@ -556,7 +556,7 @@ for (const lang of ['en', 'bn']) {
     await expect.poll(async () => (await footerLogo.getAttribute('src')) === (await sohojkor.getAttribute('src'))).toBe(true);
     await expect(footer.locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
     await expect(footer.getByRole('link',{name:/^(Original Home|মূল পাতা|Home 3)$/})).toHaveCount(0);
-    await expect(header.getByRole('button')).toHaveCount(2);
+    await expect(header.getByRole('button')).toHaveCount(1);
     await expect(root.getByTestId('home2-reference')).toBeVisible();
     await root.getByTestId('home2-help-trigger').click();
     await expect(root.getByTestId('home2-guide-action')).toBeVisible();
@@ -721,7 +721,7 @@ for (const width of [320,390,430]) {
       const wordmark=brand.getByTestId('home2-sohojkor-logo');
       await expect(emblem).toBeVisible();
       await expect(wordmark).toBeVisible();
-      await expect(header.getByRole('button')).toHaveCount(2);
+      await expect(header.getByRole('button')).toHaveCount(1);
       const n=(await emblem.boundingBox())!, s=(await wordmark.boundingBox())!, h=(await header.boundingBox())!;
       expect(Math.abs(n.width-n.height)).toBeLessThanOrEqual(1);
       expect(Math.abs(n.y+n.height/2-s.y-s.height/2)).toBeLessThanOrEqual(2);
@@ -742,8 +742,7 @@ for (const width of [320,390,430]) {
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
       await header.screenshot({path:'test-results/screenshots/ws01-compact-header-'+width+'-'+lang+'.png',animations:'disabled'});
       await footer.screenshot({path:'test-results/screenshots/ws01-footer-'+width+'-'+lang+'.png',animations:'disabled'});
-      await header.getByRole('button').first().click();
-      await expect(root).toHaveAttribute('lang',lang==='en'?'bn':'en');
+      await expect(root).toHaveAttribute('lang',lang);
     }
   });
 }
@@ -761,13 +760,13 @@ for (const lang of ['en','bn']) {
       await expect(page).toHaveURL(/action=home-2/);
     }
     await page.goto('/?action=incident&lang='+lang);
-    const brand=page.locator('.public-home-brand:visible, .citizen-brand:visible').first();
+    const brand=page.getByTestId('home2-header-brand');
     await expect(brand).toBeVisible();
     await brand.click();
     await expect(root).toBeVisible();
     await expect(page).toHaveURL(/action=home-2/);
     await page.goto('/?action=user_guide&lang='+lang);
-    const footerLogo=page.locator('.public-footer__wordmark');
+    const footerLogo=page.getByTestId('home2-footer-sohojkor-logo');
     await expect(footerLogo.locator('xpath=ancestor::a[1]')).toHaveAttribute('href', /action=home-2/);
     await footerLogo.click();
     await expect(root).toBeVisible();

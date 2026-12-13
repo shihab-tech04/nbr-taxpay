@@ -93,10 +93,15 @@ test('legacy URL offers account access without fabricated sign-out',async({page}
  test.skip(info.project.name!=='mobile-375','One mobile account-access journey');
  await page.goto('/?action=taxpayer_home&demoUser=user3');
  await expect(page.getByText('Demo scenario',{exact:false})).toHaveCount(0);
- await page.getByRole('button',{name:'Open menu'}).click();
+ await page.locator('[data-mobile-dock-more="true"]').click();
  const dialog=page.getByRole('dialog',{name:'Services & menu'});
  await expect(dialog.getByRole('button',{name:'Exit demonstration account'})).toHaveCount(0);
- await dialog.getByRole('button',{name:'Log in'}).click();
+ const directLogin=dialog.getByRole('button',{name:'Log in'});
+ if(await directLogin.isVisible()) await directLogin.click();
+ else {
+   await dialog.getByRole('button',{name:'Exit workspace'}).click();
+   await page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in',exact:true}).click();
+ }
  await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
  await expect(page).not.toHaveURL(/demoUser=/);
  await page.goto('/?action=landing');
@@ -151,7 +156,7 @@ test('signed-in menu uses the approved Log out wording in English and Bengali',a
  await expect(page).toHaveURL(/action=taxpayer_home/);
  await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user1');
- await page.locator('.citizen-header').getByRole('button',{name:'Open menu'}).click();
+ await page.locator('[data-mobile-dock-more="true"]').click();
  const menu=page.getByRole('dialog',{name:'Services & menu'});
  await expect(menu.getByRole('button',{name:'Log out',exact:true})).toBeVisible();
  await expect(menu.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);

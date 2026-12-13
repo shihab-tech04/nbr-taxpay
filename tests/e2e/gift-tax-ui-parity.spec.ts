@@ -52,7 +52,7 @@ for (const sample of [
         footerTop:footer?.top??-1,footerBottom:footer?.bottom??-1,
       };
     });
-    if (sample.width > 650) {
+    if (sample.width > 900) {
       expect(bounds.width).toBeCloseTo(Math.min(760, sample.width - 32), 0);
       expect(bounds.height).toBeLessThanOrEqual(Math.min(sample.height * .9, 800) + 1);
       const [editorRect, bodyRect] = await Promise.all([
@@ -124,7 +124,7 @@ for (const sample of [
     await expect(details.locator('.gift-tax-main').getByTestId('gift-details-assessment-year')).toHaveCount(0);
     await expect(details.getByTestId('gift-tax-claim-exemption')).toHaveCount(0);
     await expect(details.locator('#gift-tax-description,#gift-tax-remarks,#gift-review-payer-name')).toHaveCount(0);
-    if (sample.width > 650) {
+    if (sample.width > 900) {
       const detailsWidth = await gift.evaluate(el => el.getBoundingClientRect().width);
       expect(detailsWidth).toBeCloseTo(Math.min(1160, sample.width - 32), 0);
     }
@@ -191,14 +191,14 @@ for (const sample of [
     await gift.getByRole('button', {name: bn ? 'পরিশোধকারীর তথ্যে এগিয়ে যান' : 'Continue to Payer Details'}).click();
     await expect(gift.getByTestId('gift-tax-payer-stage')).toBeVisible();
     await expect(gift.locator('.taxpay-modal__progress')).toHaveAttribute('aria-valuenow', '3');
-    if (sample.width > 650) {
+    if (sample.width > 900) {
       const payerWidth = await gift.evaluate(el => el.getBoundingClientRect().width);
       expect(payerWidth).toBeCloseTo(Math.min(760, sample.width - 32), 0);
     }
     await gift.locator('#gift-review-phone').fill('01712345678');
     await gift.getByRole('button', {name: bn ? 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান' : 'Continue to Final Preview'}).click();
     await expect(gift.getByTestId('gift-tax-review')).toBeVisible();
-    if (sample.width > 650) {
+    if (sample.width > 900) {
       const previewWidth = await gift.evaluate(el => el.getBoundingClientRect().width);
       expect(previewWidth).toBeCloseTo(Math.min(1160, sample.width - 32), 0);
     }
@@ -304,7 +304,7 @@ test('GT03/GT04 Gift Tax all stage widths and breakpoints enforce 760/1160 token
       expect(metrics.langCount, 'No language switcher inside Gift modal').toBe(0);
       expect(metrics.docOverflow, `Doc overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
       expect(metrics.bodyOverflow, `Modal body overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
-      if (vp.width > 650) {
+      if (vp.width > 900) {
         const expectedCap = Math.min(vp.width - 32, vp.width - 2 * Math.min(24, Math.max(9.6, vp.width * 0.025)));
         expect(metrics.modalW, `Desktop modal width at ${vp.width}`).toBeCloseTo(Math.min(expectedDesktopWidth, expectedCap), 0);
       } else {

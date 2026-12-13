@@ -69,55 +69,45 @@ async function assertModalScrollGeometry(page: Page, modal: Locator, options?: {
   }
 }
 
-test('PaymentWizard Step 3 aligns with PaymentReviewDetails, PaymentReviewTotal, PaymentPayerDetails, edits/recalculates, and fits desktop/mobile cleanly', async ({ page }) => {
-  await page.addInitScript(() => history.replaceState({ taxpayRoute: 'wizard', taxpaySampleRole: 'TAXPAYER_INDIVIDUAL' }, ''));
-  await page.goto('/?action=wizard&lang=en');
+test('Unified Payment Final Preview aligns with PaymentReviewDetails, PaymentReviewTotal, PaymentPayerDetails, edits/recalculates, and fits desktop/mobile cleanly', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/?action=home-2&lang=en');
+  await page.getByTestId('home2-desktop-hero').getByTestId('home2-pay').click();
+  const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
+  await dialog.getByRole('button', { name: 'Walk-in Payment' }).click();
+  await dialog.getByTestId('unified-tin-input').fill('222222222222');
+  await dialog.getByRole('button', { name: 'Search taxpayer TIN' }).click();
+  await dialog.getByRole('button', { name: 'Add taxpayer' }).click();
+  await dialog.getByRole('button', { name: 'Continue to Payment Head' }).click();
 
-  await page.getByRole('button', { name: 'Continue to amounts' }).click();
-  await page.locator('#wizard-tax-amount').fill('25000');
-  await page.locator('#wizard-penalty').fill('1500');
-  await page.locator('#wizard-payment-reference').fill('Wizard Step 3 alignment test');
-  await page.getByRole('button', { name: 'Continue to review' }).click();
+  const advGroup = dialog.locator('details[data-head-group="Advance Tax"]');
+  await advGroup.locator('summary').click();
+  await advGroup.locator('[data-head-row] input[type="checkbox"]').first().check();
+  await dialog.getByTestId('other-tax-line').locator('input[id^="other-tax-amount-"]').first().fill('25000');
+  await dialog.getByRole('button', { name: 'Continue to Final Preview' }).click();
 
-  const review = page.getByTestId('payment-wizard-review');
+  const review = dialog.getByTestId('payment-review');
   await expect(review).toBeVisible();
-  await expect(review.getByTestId('wizard-review-payment-details')).toBeVisible();
-  await expect(review.getByTestId('wizard-review-taxpayer')).toBeVisible();
-  await expect(review.getByTestId('wizard-review-total')).toContainText('26,500');
-  await expect(review.getByTestId('wizard-review-total-in-words')).toContainText(/Twenty[- ]six thousand five hundred/i);
-  await expect(review.getByTestId('wizard-review-remarks')).toHaveText('Wizard Step 3 alignment test');
-  await expect(review.getByTestId('wizard-review-zone')).not.toBeEmpty();
-  await expect(review.getByTestId('wizard-review-circle')).not.toBeEmpty();
+  await expect(review.getByTestId('unified-v3-payment-details')).toBeVisible();
+  await expect(review.getByTestId('unified-v5-payment-total')).toContainText('25,000');
+  await expect(review.getByTestId('unified-v5-total-in-words')).toContainText(/Twenty[- ]five thousand/i);
+  await expect(review.getByTestId('preview-taxpayer-jurisdiction')).not.toBeEmpty();
 
-  const tableRows = review.getByTestId('wizard-review-payment-table').locator('tbody tr');
-  await expect(tableRows).toHaveCount(2);
-  await expect(tableRows.nth(0)).toContainText('2026-27');
-  await expect(tableRows.nth(1)).toContainText('Penalty');
-
-  // All 6 gateway buttons present & selectable
-  for (const gw of ['bKash MFS', 'Nagad MFS', 'Rocket DBBL', 'Sonali Bank', 'Cards', 'BEFTN Bank']) {
-    const btn = review.getByRole('button', { name: gw });
-    await expect(btn).toBeVisible();
-    await btn.click();
-    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  // Edit heads & amounts -> recalculates live total & words
+  await review.getByRole('button', { name: 'Edit heads & amounts' }).click();
+  if (!(await advGroup.evaluate(el => el.hasAttribute('open')))) {
+    await advGroup.locator('summary').click();
   }
+  await advGroup.locator('[data-head-row] input[id^="other-tax-amount-"]').first().fill('40000');
+  await dialog.getByRole('button', { name: 'Continue to Final Preview' }).click();
+  await expect(review.getByTestId('unified-v5-payment-total')).toContainText('40,000');
+  await expect(review.getByTestId('unified-v5-total-in-words')).toContainText(/Forty thousand/i);
 
-  // Edit Amounts & remarks -> recalculates live total & words
-  await review.getByRole('button', { name: 'Edit amounts' }).click();
-  await page.locator('#wizard-penalty').fill('0');
-  await page.locator('#wizard-tax-amount').fill('40000');
-  await page.getByRole('button', { name: 'Continue to review' }).click();
-  await expect(review.getByTestId('wizard-review-total')).toContainText('40,000');
-  await expect(review.getByTestId('wizard-review-total-in-words')).toContainText(/Forty thousand/i);
-  await expect(review.getByTestId('wizard-review-payment-table').locator('tbody tr')).toHaveCount(1);
-
-  // Edit Category & head preserves return flow and fits desktop/mobile viewports without horizontal overflow
-  await review.getByRole('button', { name: 'Edit taxpayer details' }).click();
-  await page.locator('#wizard-assessment-year').selectOption('2027-28');
-  await page.getByRole('button', { name: 'Continue to amounts' }).click();
-  await page.getByRole('button', { name: 'Continue to review' }).click();
-  await expect(review.getByTestId('wizard-review-payment-table')).toContainText('2027-28');
+  // Edit taxpayers preserves flow & returns cleanly to review
+  await review.getByRole('button', { name: 'Edit taxpayers' }).click();
+  await dialog.getByRole('button', { name: 'Continue to Payment Head' }).click();
+  await dialog.getByRole('button', { name: 'Continue to Final Preview' }).click();
+  await expect(review.getByTestId('unified-v5-payment-total')).toContainText('40,000');
 
   for (const vp of [
     { width: 1280, height: 600 },
@@ -128,7 +118,7 @@ test('PaymentWizard Step 3 aligns with PaymentReviewDetails, PaymentReviewTotal,
   ]) {
     await page.setViewportSize(vp);
     const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
-    expect(overflow, `PaymentWizard Step 3 overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
+    expect(overflow, `Unified Final Preview overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(2);
   }
 });
 

@@ -2,6 +2,7 @@ import {openTaxpayerPayTax} from './taxpayer-travel-menu-helper';
 import { fillTravelDetails, fillForeignPassenger } from './travel-tax-test-helper';
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService } from './pay-tax-entry-helper';
+import { setWorkspaceLanguage } from './workspace-language';
 import AxeBuilder from '@axe-core/playwright';
 import {blockDisconnectedFunctions,DISCONNECTED_DEMO_REPOSITORY_KEY} from './disconnected-demo-fixtures';
 
@@ -47,36 +48,7 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
     expect(results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.flatMap(node => node.target) }))).toEqual([]);
   };
   const switchToBangla = async () => {
-    if (await page.getByTestId('home2-root').isVisible()) {
-      await page.getByTestId('home2-root').getByRole('button', { name: 'Switch to Bangla' }).click();
-      return;
-    }
-    if (!(await page.locator('.public-home-header').isVisible())) {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await expect(page.locator('.citizen-header')).not.toHaveClass(/citizen-header--hidden/);
-    }
-    if (await page.locator('.public-home-header').isVisible()) {
-      await page.locator('.public-home-header').getByRole('button',{name:'বাংলা'}).click();
-      return;
-    }
-    if (await page.locator('.citizen-mobile-menu-trigger').isVisible()) {
-      await page.locator('.citizen-mobile-menu-trigger').click();
-      await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
-      await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
-      return;
-    }
-    const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
-    if (await rail.isVisible()) {
-      await rail.getByRole('button',{name:'বাংলা'}).click();
-      return;
-    }
-    if (await page.locator('.citizen-corners').count()) {
-      await page.locator('.citizen-corners').getByRole('button',{name:'Open menu'}).click();
-      await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
-      await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
-      return;
-    }
-    await page.locator('.citizen-header').getByRole('button',{name:'বাংলা'}).click();
+    await setWorkspaceLanguage(page, 'bn');
   };
 
   await page.goto('/?action=landing');
@@ -109,19 +81,13 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
   await expect(page.getByRole('button', { name: 'Check tax ledger', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'View documents' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Full payment journey' })).toBeVisible();
-  if (await page.locator('.citizen-mobile-menu-trigger').isVisible()) {
-    await page.getByRole('button',{name:'Open menu'}).click();
+  if ((page.viewportSize()?.width ?? 1280) <= 900) {
+    await page.locator('[data-mobile-dock-more="true"]').click();
     await expect(page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Notifications'})).toBeVisible();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Close'}).click();
   } else {
     const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
-    if(await rail.isVisible()) {
-      await expect(rail.getByRole('button',{name:'Notifications'})).toBeVisible();
-    } else {
-      await page.locator('.citizen-header').getByRole('button',{name:'Open menu'}).click();
-      await expect(page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Notifications'})).toBeVisible();
-      await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Close'}).click();
-    }
+    await expect(rail.getByRole('button',{name:'Notifications'})).toBeVisible();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(maxWidth);
   await takeEvidence('taxpayer-home-en');
@@ -224,7 +190,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
     expect(axe.violations.map(({ id, impact, nodes }) => ({ id, impact, count: nodes.length, targets: nodes.flatMap(node => node.target) }))).toEqual([]);
   }
 
-  await page.getByRole('button', { name: 'বাংলা' }).click();
+  await setWorkspaceLanguage(page, 'bn');
   await expect(page.getByRole('button', { name: 'অনলাইনে পরিশোধ' })).toBeVisible();
   await expect(page.getByText(/অর্থ স্থানান্তর বা সরকারি চালান ইস্যু হয় না/)).toHaveCount(0);
   await page.getByRole('button', { name: 'অনলাইনে পরিশোধ' }).click();
@@ -283,7 +249,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
 
   // A receipt modal blocks the page-level language control until it is closed.
   await page.getByRole('dialog', { name: 'সহজকর পেমেন্ট সনদ' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
-  await page.getByRole('button', { name: 'EN' }).click();
+  await setWorkspaceLanguage(page, 'en');
   await page.getByRole('button', { name:'Payment certificate' }).click();
   await expect(page.getByRole('dialog', { name: 'Sohojkor payment certificate' })).toBeVisible();
   await expect(page.getByText('No Treasury scroll issued')).toBeVisible();
@@ -443,7 +409,7 @@ test('Travel Tax follows approved Land/Water, multi-passenger bilingual preview 
   await fillForeignPassenger(page, { name: 'SAMPLE PASSENGER', passport: 'SAMPLE123' });
   await fillTravelDetails(page);
   await expect(page.locator('#travel-tax-route-0')).toBeChecked();
-  await page.getByRole('button', { name: 'বাংলা' }).click();
+  await setWorkspaceLanguage(page, 'bn');
   await expect(page.getByRole('heading', { name: 'ভ্রমণ কর' })).toBeVisible();
   await expect(page.locator('.travel-flow__age-breakdown')).toContainText('SAMPLE PASSENGER');
   await page.getByRole('button', { name: 'পেমেন্ট পর্যালোচনায় যান' }).click();

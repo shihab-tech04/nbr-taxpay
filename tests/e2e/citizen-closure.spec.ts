@@ -8,11 +8,10 @@ async function switchTaxpayerToBangla(page: Page) {
     await rail.getByRole('button',{name:'বাংলা'}).click();
     return;
   }
-  // Activity's compact mobile shell hides the standard header. Use its
-  // visible corner-menu trigger instead of waiting on an inert header.
-  const openMenu=page.getByRole('button',{name:'Open menu'}).filter({visible:true}).first();
-  if(await openMenu.isVisible()){
-    await openMenu.click();
+  // Signed-in tablet/mobile (<1440px) exposes language switching inside the More sheet.
+  const more=page.locator('[data-mobile-dock-more="true"]').filter({visible:true}).first();
+  if(await more.isVisible()){
+    await more.click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
     await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
     return;
@@ -42,7 +41,7 @@ test('sample taxpayer home never invents personal ledger credit',async({page})=>
   await expect(page.getByText('Q1 Deposited')).toHaveCount(0);
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   if(await rail.isVisible()) await expect(rail.getByRole('button',{name:'Pay Tax menu'})).toBeVisible();
-  else await expect(page.locator('.citizen-mobile-menu-trigger')).toBeVisible();
+  else await expect(page.locator('[data-mobile-dock-more="true"]')).toBeVisible();
 });
 test('taxpayer mobile home and activity support Bangla without overflows',async({page})=>{
   await page.setViewportSize({width:320,height:740});
@@ -74,7 +73,7 @@ test('sample payment activity retains filtering and does not assert tax-credit o
 });
 
 
-test('public mobile keeps routes in the menu and uses a top-right Help icon with floating Pay',async({page})=>{
+test('public mobile keeps unified bottom navigation and Help chat without account items',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/?action=landing');
  const home2Dock=page.getByTestId('home2-root').getByRole('navigation',{name:'Home'});
@@ -85,24 +84,20 @@ test('public mobile keeps routes in the menu and uses a top-right Help icon with
  await expect(home2Dock.getByRole('button',{name:'Report'})).toBeVisible();
  await expect(page.getByTestId('home2-help-trigger')).toBeVisible();
  await page.goto('/?action=user_guide');
- await expect(page.locator('.public-home-header')).toBeHidden();
- await expect(page.locator('.citizen-header')).toBeVisible();
- const publicDock=page.getByRole('navigation',{name:'Mobile primary navigation'});
+ await expect(page.getByTestId('unified-top-nav')).toBeVisible();
+ await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+ const publicDock=page.getByTestId('public-unified-bottom-nav');
  await expect(publicDock).toBeVisible();
- await expect(publicDock.getByRole('button',{name:'Home'})).toBeVisible();
- await expect(publicDock.getByRole('button',{name:'Payment Status'})).toBeVisible();
- await expect(publicDock.getByRole('button',{name:'Help'})).toBeVisible();
- await expect(publicDock.locator('.citizen-bottom-nav__item')).toHaveCount(3);
- await expect(page.getByRole('button',{name:'Chat support'})).toBeVisible();
- await expect(page.getByRole('button',{name:'Pay — select payment type'})).toHaveClass(/citizen-pay--guest-floating/);
- await page.getByRole('button',{name:'Open menu'}).click();
- const menu=page.getByRole('dialog',{name:'Services & menu'});
- await expect(menu.getByRole('button',{name:'Home'})).toBeVisible();
- await expect(menu.getByRole('button',{name:'Payment Status'})).toBeVisible();
- await expect(menu.getByRole('button',{name:'Help'})).toBeVisible();
- await expect(menu.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
+ for (const item of ['Home','Pay income tax','Guide','Report','Help']) {
+   await expect(publicDock.getByRole('button',{name:item,exact:true})).toBeVisible();
+ }
+ await expect(publicDock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
+ await publicDock.getByRole('button',{name:'Help',exact:true}).click();
+ await page.getByTestId('home2-chat-action').click();
+ const chat=page.locator('#public-help-panel');
+ await expect(chat).toBeVisible();
  await page.keyboard.press('Escape');
- await expect(menu).toHaveCount(0);
+ await expect(chat).toHaveCount(0);
 });
 
 test('obligations dashboard cannot assert fictional credits, demand or paid instalments',async({page})=>{

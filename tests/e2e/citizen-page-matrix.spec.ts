@@ -48,7 +48,7 @@ test.describe('read-only citizen screen matrix',()=>{
         const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
         if (await rail.isVisible()) await rail.getByRole('button',{name:choice.button,exact:true}).click();
         else {
-          await page.getByRole('button',{name:'Open menu'}).click();
+          await page.locator('[data-mobile-dock-more="true"]').click();
           await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:choice.button,exact:true}).click();
         }
       } else if(choice.kind==='activity-tab') {

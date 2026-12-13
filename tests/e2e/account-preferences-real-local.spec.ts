@@ -141,7 +141,7 @@ test('real account restores its own language and selected beneficiary list in a 
   ]));
   // Sign out immediately after selecting Bangla. The owner preference must
   // finish saving before the session is revoked: no waiting for SQL here.
-  await page.locator('.citizen-mobile-menu-trigger').click();
+  await page.locator('[data-mobile-dock-more="true"]').click();
   // The approved Home2 route is the single logout destination. The chosen
   // Bengali preference must survive sign-out; keep the exact URL assertion.
   const signedOutUrl=new URL('/?action=home-2&lang=bn',page.url()).href;
@@ -228,7 +228,7 @@ test('real account restores its own language and selected beneficiary list in a 
 
   // Repeat the account switch in the SAME 375px browser context. Separate-context
   // isolation remains above; this also catches stale client state after sign-out.
-  await again.locator('.citizen-mobile-menu-trigger').click();
+  await again.locator('[data-mobile-dock-more="true"]').click();
   const ownerASignedOutUrl=new URL('/?action=home-2&lang=bn',again.url()).href;
   await again.locator('.citizen-dialog-signout').click();
   await again.waitForURL(ownerASignedOutUrl,{waitUntil:'load',timeout:15000});
@@ -399,7 +399,7 @@ test('real owner activity paginates 121 saved events with microsecond ordering, 
     expect(new Set(all).size).toBe(all.length);
     await page.reload();
     await expect(rows).toHaveCount(60);
-    await page.locator('.citizen-mobile-menu-trigger').click();
+    await page.locator('[data-mobile-dock-more="true"]').click();
     await page.locator('.citizen-dialog-signout').click();
     await page.waitForURL(u=>u.searchParams.get('action')==='home-2',{waitUntil:'load',timeout:15000});
     await page.goto(url(b.session));

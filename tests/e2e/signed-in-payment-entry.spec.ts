@@ -107,9 +107,16 @@ for (const language of ['en','bn'] as const) {
     // server capability in that mode. The existing fail-closed draft recovery
     // must offer Start new without fabricating a successful catalog read.
     const draftGate=modal.getByTestId('account-draft-entry');
-    await expect(draftGate.getByRole('alert')).toContainText(language==='bn'
-      ? 'সংরক্ষিত খসড়া লোড করা যায়নি' : 'Saved drafts could not be loaded');
-    await draftGate.getByRole('button',{name:language==='bn'?'নতুন কর পরিশোধ শুরু করুন':'Start new Tax payment',exact:true}).click();
+    const resumeOption=draftGate.locator('[data-draft-entry-option="RESUME"]');
+    const draftAlert=draftGate.getByRole('alert');
+    await expect(draftAlert.or(resumeOption).first()).toBeVisible();
+    if(await draftAlert.isVisible()){
+      await expect(draftAlert).toContainText(language==='bn'
+        ? 'সংরক্ষিত খসড়া লোড করা যায়নি' : 'Saved drafts could not be loaded');
+    }else{
+      await expect(resumeOption).toBeDisabled();
+    }
+    await draftGate.getByRole('button',{name:language==='bn'?/^নতুন কর পরিশোধ শুরু করুন/:/^Start new Tax payment/}).click();
     await expect(modal.locator('[data-view="payment"]')).toBeVisible();
     await expect(modal.locator('.taxpay-modal__subtitle')).toHaveText(language==='bn'?'লগইন পেমেন্ট':'Logged-in payment');
     expect(await page.evaluate(()=> (window as unknown as {__payTaxAccessRegression:{seen:boolean}}).__payTaxAccessRegression.seen)).toBe(false);

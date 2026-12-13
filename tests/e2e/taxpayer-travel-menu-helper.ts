@@ -12,10 +12,11 @@ export async function openTaxpayerTravelTax(page:Page):Promise<void>{
       await dockMore.click();
     } else {
       const compactMenu = page.locator('.citizen-corner--top-left');
-      if (await compactMenu.isVisible()) await compactMenu.click();
-      else {
+      if (await compactMenu.isVisible()) {
+        await compactMenu.click();
+      } else {
         await page.evaluate(() => window.scrollTo(0, 0));
-        await page.locator('.citizen-mobile-menu-trigger').click();
+        await page.locator('[data-mobile-dock-more="true"]').click();
       }
     }
     await page.locator('#citizen-menu-dialog').getByRole('button', { name: 'Travel tax', exact: true }).click();

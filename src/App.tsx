@@ -242,7 +242,7 @@ const MainRouter: React.FC = () => {
       ) : <>
         <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
           <ErrorBoundary
-            key={`${currentRoute}:${previewAccount?.id ?? verifiedApplicationUser?.id ?? 'guest'}`}
+            key={currentRoute === 'secure_workspace' ? 'secure_workspace' : `${currentRoute}:${previewAccount?.id ?? verifiedApplicationUser?.id ?? 'guest'}`}
             language={language}
             testId={currentRoute === 'history' ? 'history-route-recovery' : 'route-error-recovery'}
             title={currentRoute === 'history'

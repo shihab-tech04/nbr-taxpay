@@ -18,7 +18,7 @@ export const PublicUserGuide:React.FC=()=>{
  useEffect(()=>{
    setSelected(GUIDE_CONTENT.some(x=>x.id===routeParams.category) ? routeParams.category as Category : 'payments');
    setSearch('');
- },[routeParams]);
+ },[routeParams.category]);
  const [search,setSearch]=useState('');
  const [device,setDevice]=useState<Device>(()=>{
    // The first instruction must match the visitor's device. Keep the

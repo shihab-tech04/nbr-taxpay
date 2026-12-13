@@ -16,7 +16,8 @@ test('browser session notifications use one shared semantic responsive register'
  assert.match(src,/searchValue=\{search\}/);
  assert.match(src,/onClear=\{\(\)=>setSearch\(''\)\}/);
  assert.match(shared,/type="search"/);
- assert.match(shared,/onClick=\{\(\)=>onSearchChange\(''\)\}/);
+ assert.match(shared,/onChange=\{event=>onSearchChange\(event\.target\.value\)\}/);
+ assert.match(src,/<TaxPayActiveFilterChips/);
  assert.match(src,/reconcileStoryPaymentNotices\(events, payments\)/);
  assert.match(src,/getStoryNotices\(\)/);
  assert.match(src,/getStorySessionPayments\(\)/);

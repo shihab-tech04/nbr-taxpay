@@ -159,9 +159,9 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   await page.goto('/?action=secure_workspace');
   await expect(page.getByRole('heading', { name: 'Logged-in application user' })).toBeVisible();
   // A real application session must receive account destinations, not the Guest menu.
-  const appNavigation = page.locator('.citizen-header__links');
+  const appNavigation = page.locator('.taxpayer-reference-rail .taxpayer-reference-links');
   await expect(appNavigation.getByRole('button',{name:'Activity',includeHidden:true})).toHaveCount(1);
-  await expect(appNavigation.getByRole('button',{name:'Tax Ledger',includeHidden:true})).toHaveCount(1);
+  await expect(appNavigation.getByRole('button',{name:'Tax ledger',includeHidden:true})).toHaveCount(1);
   await expect(appNavigation.getByRole('button',{name:'Payment Status',includeHidden:true})).toHaveCount(0);
   await expect(page.locator('.taxpayer-reference-rail .taxpayer-reference-account')).toHaveCount(0);
   await expect(page.locator('.taxpayer-reference-rail .taxpayer-reference-rail-bottom').getByRole('button',{name:'Profile',exact:true,includeHidden:true})).toHaveCount(1);

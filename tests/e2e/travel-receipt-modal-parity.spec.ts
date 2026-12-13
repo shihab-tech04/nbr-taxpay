@@ -38,20 +38,19 @@ test('Travel Tax settled record shares modal and has only Download/Print without
   await expect(print).toBeVisible();
   for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:375,height:812},{width:320,height:700}]) {
     await page.setViewportSize(viewport);
-    await expect.poll(async()=>{
+    await expect(async()=>{
       const [a,b]=await Promise.all([download.boundingBox(),print.boundingBox()]);
-      if(!a||!b)return Number.POSITIVE_INFINITY;
-      const x=Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x));
-      const y=Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y));
-      return x*y;
-    },{timeout:5000}).toBeLessThanOrEqual(1);
-    for(const button of [download,print]) {
-      const box=await button.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.x).toBeGreaterThanOrEqual(-1);
-      expect(box!.x+box!.width).toBeLessThanOrEqual(viewport.width+1);
-      expect(box!.y+box!.height).toBeLessThanOrEqual(viewport.height+1);
-    }
+      expect(a).not.toBeNull();
+      expect(b).not.toBeNull();
+      const x=Math.max(0,Math.min(a!.x+a!.width,b!.x+b!.width)-Math.max(a!.x,b!.x));
+      const y=Math.max(0,Math.min(a!.y+a!.height,b!.y+b!.height)-Math.max(a!.y,b!.y));
+      expect(x*y).toBeLessThanOrEqual(1);
+      for(const box of [a!,b!]) {
+        expect(box.x).toBeGreaterThanOrEqual(-1);
+        expect(box.x+box.width).toBeLessThanOrEqual(viewport.width+1);
+        expect(box.y+box.height).toBeLessThanOrEqual(viewport.height+1);
+      }
+    }).toPass({timeout:5000});
   }
   await dialog.getByRole('button',{name:'Close modal'}).click();
   await expect(dialog).toHaveCount(0);

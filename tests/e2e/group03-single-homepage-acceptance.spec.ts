@@ -143,33 +143,33 @@ test('G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns t
   await home2.getByTestId('home2-footer-sohojkor-logo').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
 
-  // 2. PublicHomeHeader NBR logo & Sohojkor logo individually on user_guide (EN + BN)
+  // 2. Unified header NBR logo & Sohojkor logo individually on user_guide (EN + BN)
   await home2.getByTestId('home2-card-guide-action').click();
   await expect(page).toHaveURL(/action=user_guide/);
-  await expect(page.locator('.public-home-brand')).toHaveAttribute('href', /[?&]action=home-2(?:&|$)/);
-  await page.locator('.public-home-nbr-logo').click();
+  await expect(page.getByTestId('home2-header-brand')).toHaveAttribute('href', /[?&]action=home-2(?:&|$)/);
+  await page.getByTestId('home2-nbr-logo').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2).toBeVisible();
 
   await page.goto('/?action=user_guide&lang=bn');
-  await expect(page.locator('.public-home-brand')).toHaveAttribute('href', /[?&]action=home-2&lang=bn$/);
-  await page.locator('.public-home-wordmark').click();
+  await expect(page.getByTestId('home2-header-brand')).toHaveAttribute('href', /[?&]action=home-2&lang=bn$/);
+  await page.getByTestId('home2-sohojkor-logo').click();
   await expect(page).toHaveURL(/[?&]action=home-2&lang=bn(?:&|$)/);
   await expect(home2).toBeVisible();
 
-  // 3. Unified empty-center PublicHomeHeader brand link + CitizenFooter Sohojkor logo on incident
+  // 3. Unified empty-center header brand link + footer Sohojkor logo on incident
   await page.goto('/?action=user_guide&lang=en');
   await expect(page.locator('.public-home-nav')).toHaveCount(0);
-  await page.locator('.public-home-brand').click();
+  await page.getByTestId('home2-header-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
 
   await home2.getByRole('contentinfo').getByRole('button', { name: 'Report', exact: true }).click();
   await expect(page).toHaveURL(/action=incident/);
-  await page.locator('.public-footer__identity a').click();
+  await page.getByTestId('home2-footer-sohojkor-logo').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2).toBeVisible();
 
-  // 4. Mobile logo click targets: Home2 mobile NBR emblem, mobile Sohojkor logo, CitizenNavigation wordmark on user_guide, and transaction discard confirm on guest
+  // 4. Mobile logo click targets: Home2 mobile NBR emblem, mobile Sohojkor logo, unified header brand on user_guide, and ConfirmDialog transaction discard on guest
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/?action=home-2&lang=en');
   await home2.getByTestId('home2-nbr-logo').click();
@@ -178,21 +178,22 @@ test('G03-02 & G03-06 & G03-07: every NBR & Sohojkor logo click target returns t
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
 
   await page.goto('/?action=user_guide&lang=en');
-  await page.locator('.taxpay-public-mobile-navigation .citizen-brand').click();
+  await page.getByTestId('home2-header-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2).toBeVisible();
 
-  // Transaction discard confirmation: cancel stays on guest payment; accept returns to home-2
+  // Transaction discard confirmation: ConfirmDialog cancel stays on guest payment; confirm returns to home-2
   await page.goto('/?action=guest&lang=en');
-  let dialogCount = 0;
-  page.once('dialog', async d => { dialogCount += 1; await d.dismiss(); });
-  await page.locator('.citizen-brand').first().click();
+  await page.getByTestId('home2-header-brand').click();
+  const leaveDialog = page.getByRole('dialog', { name: 'Leave this payment step?' });
+  await expect(leaveDialog).toBeVisible();
+  await leaveDialog.getByRole('button', { name: 'Stay here' }).click();
+  await expect(leaveDialog).toHaveCount(0);
   await expect(page).toHaveURL(/action=guest/);
-  expect(dialogCount).toBe(1);
-  page.once('dialog', async d => { dialogCount += 1; await d.accept(); });
-  await page.locator('.citizen-brand').first().click();
+  await page.getByTestId('home2-header-brand').click();
+  await expect(leaveDialog).toBeVisible();
+  await leaveDialog.getByRole('button', { name: 'Leave payment' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
-  expect(dialogCount).toBe(2);
 
   // 5. R04: Direct guest public confirmed receipt closes to canonical home-2 (NEVER private history)
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -314,12 +315,12 @@ test('G03-03 & G03-05: signed-in desktop & mobile brand navigation, private rece
   // Mobile signed-in lifecycle (375x812): logo -> Home2 keeping session -> Dashboard -> mobile menu Logout -> Home2 signed out
   await page.setViewportSize({ width: 375, height: 812 });
   await signInPreviewUser1(page, 'en');
-  await page.locator('.citizen-brand').first().click();
+  await page.getByTestId('home2-header-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2.getByRole('banner').getByRole('button', { name: 'Dashboard' })).toBeVisible();
   await home2.getByRole('banner').getByRole('button', { name: 'Dashboard' }).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
-  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.locator('[data-mobile-dock-more="true"]').click();
   await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await expect(home2.getByRole('banner').getByRole('button', { name: 'Log in' })).toBeVisible();
@@ -355,7 +356,7 @@ test('G03-08 & G03-09: Back/Forward/Reload and real taxpayRoute/taxpayParams/tax
   // Navigate Home2 -> User Guide -> Home2 -> Back -> Back -> Forward
   await page.getByTestId('home2-card-guide-action').click();
   await expect(page).toHaveURL(/action=user_guide/);
-  await page.locator('.public-home-brand').click();
+  await page.getByTestId('home2-header-brand').click();
   await expect(page).toHaveURL(/[?&]action=home-2(?:&|$)/);
   await page.goBack();
   await expect(page).toHaveURL(/action=user_guide/);

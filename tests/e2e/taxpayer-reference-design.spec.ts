@@ -73,7 +73,7 @@ test('reference desktop rail preserves contextual demo routes and selected state
   await page.screenshot({path:'test-results/screenshots/taxpayer-reference-desktop-1600.png',fullPage:false});
   await rail.getByRole('button',{name:'Tax ledger'}).click();
   await expect(rail.getByRole('button',{name:'Tax ledger'})).toHaveAttribute('aria-current','page');
-  await expect(page.getByText('Ledger information')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Tax event register'})).toBeVisible();
   await expect(rail.getByRole('button',{name:'Account access'})).toHaveCount(0);
   await bottom.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Profile',exact:true}).first()).toBeVisible();
@@ -134,14 +134,14 @@ test('mobile reference is full-width, bilingual and avoids scroll/keyboard overl
     expect(horizontalOverflow,'Taxpayer home has overflow at '+width).toBeLessThanOrEqual(2);
     await page.screenshot({path:'test-results/screenshots/taxpayer-reference-home-en-'+width+'.png',fullPage:false});
     if(width<=900) {
-      await page.getByRole('button',{name:'Open menu'}).click();
+      await page.locator('[data-mobile-dock-more="true"]').click();
       await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
       await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
     } else await page.getByRole('button',{name:'বাংলা'}).first().click();
     await expect(page.getByRole('heading',{name:'সংক্ষিপ্ত বিবরণ'})).toBeVisible();
     await page.screenshot({path:'test-results/screenshots/taxpayer-reference-home-bn-'+width+'.png',fullPage:false});
     if(width<=900) {
-      await page.getByRole('button',{name:'মেনু খুলুন'}).click();
+      await page.locator('[data-mobile-dock-more="true"]').click();
       await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'English'}).click();
       await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Close'}).click();
     } else await page.getByRole('button',{name:'EN'}).first().click();
@@ -169,7 +169,9 @@ test('taxpayer mobile header and Services menu keep desktop surface and readable
     await openSampleTaxpayer(page);
     const header = page.locator('.citizen-header');
     await expect(header).toHaveCSS('background-color','rgb(255, 255, 255)');
-    await header.getByRole('button',{name:'Open menu'}).click();
+    await expect(header.getByTestId('unified-nav-notifications')).toBeVisible();
+    await expect(header.getByTestId('unified-nav-profile')).toBeVisible();
+    await page.locator('[data-mobile-dock-more="true"]').click();
     const dialog = page.getByRole('dialog',{name:'Services & menu'});
     const nav = dialog.getByRole('navigation',{name:'Services navigation'});
     await expect(dialog).toBeVisible();

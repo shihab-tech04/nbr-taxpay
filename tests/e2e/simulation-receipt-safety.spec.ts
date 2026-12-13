@@ -103,47 +103,46 @@ test('guest submission and receipt use only synthetic references', async ({ page
   await expect(dialog.locator('.receipt-view')).not.toContainText('BB-SCRL');
 });
 
-test('legacy wizard submits only a synthetic receipt', async ({ page }) => {
+test('retired wizard normalizes to Home2 while Pay Tax enforces remarks limit and submits only a synthetic receipt', async ({ page }) => {
   const submissions = await mockStoryPayments(page);
-  // Local visual-only role enables the old wizard without an authenticated account.
-  await page.addInitScript(() => history.replaceState({ taxpayRoute: 'wizard', taxpaySampleRole: 'TAXPAYER_INDIVIDUAL' }, ''));
   await page.goto('/?action=wizard');
-  const progress = page.getByRole('list', { name: 'Payment steps' });
-  await expect(progress.locator('li')).toHaveCount(4);
-  await expect(progress.locator('li[data-progress-status="current"]')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Continue to amounts' }).click();
-  const remarks=page.locator('#wizard-payment-reference');
-  for(const length of [449,450,451]){
-    const value='ক'.repeat(length);
+  await expect(page).toHaveURL(/action=home-2/);
+  await openLegacyTaxServiceChoice(page);
+  const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
+  await dialog.locator('[data-payer-relationship="SELF"]').click();
+  await dialog.locator('[data-payment-entry="TAX_WITH_RETURN"]').click();
+  await dialog.locator('[data-payment-access="GUEST"]').click();
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click();
+  await dialog.locator('#guest-tin').fill('123456789012');
+  await dialog.locator('#guest-phone').fill('01712345678');
+  await dialog.getByRole('button', { name: 'Continue to purpose & amount' }).click();
+  await dialog.getByRole('radio', { name: /Person other than company/ }).check();
+  await dialog.locator('#guest-tax-amount').fill('25000');
+  const remarks = dialog.locator('#guest-payment-remarks');
+  for (const length of [449, 450, 451]) {
+    const value = 'ক'.repeat(length);
     await remarks.fill(value);
-    const expectedLength=Math.min(length,450);
+    const expectedLength = Math.min(length, 450);
     await expect(remarks).toHaveValue('ক'.repeat(expectedLength));
-    await expect(page.getByTestId('payment-remarks-counter')).toHaveText(`${expectedLength}/450`);
-    if(length>450){
-      await expect(page.locator('#wizard-payment-remarks-limit')).toContainText('450');
-      await expect(remarks).toHaveAttribute('aria-describedby','wizard-payment-remarks-limit');
+    await expect(dialog.getByTestId('payment-remarks-counter')).toHaveText(`${expectedLength}/450`);
+    if (length > 450) {
+      await expect(dialog.locator('#guest-payment-remarks-limit')).toContainText('450');
+      await expect(remarks).toHaveAttribute('aria-describedby', 'guest-payment-remarks-limit');
     }
   }
   await remarks.fill('ক'.repeat(450));
-  await page.getByRole('button', { name: 'Continue to review' }).click();
-  const jurisdiction=page.getByTestId('wizard-review-taxpayer');
-  await expect(jurisdiction).toContainText('Tax zone');
-  await expect(jurisdiction).toContainText('Tax circle');
-  await expect(page.getByTestId('wizard-review-zone')).not.toBeEmpty();
-  await expect(page.getByTestId('wizard-review-circle')).not.toBeEmpty();
-  const reviewTable=page.getByTestId('wizard-review-payment-table');
-  await expect(reviewTable.getByRole('columnheader',{name:'Assessment year'})).toBeVisible();
-  await expect(reviewTable.locator('tbody')).toContainText('2026-27');
-  await expect(reviewTable.locator('tbody')).toContainText('25,000');
-  await expect(page.getByTestId('wizard-review-remarks')).toHaveText('ক'.repeat(450));
-  await page.getByRole('button', { name: /Continue payment/ }).click();
-  await expect(page.locator('.receipt-view')).toBeVisible();
-  const receiptProgress = page.getByRole('list', { name: 'Payment steps' });
-  await expect(receiptProgress.locator('li')).toHaveCount(4);
-  await expect(receiptProgress.locator('li[data-progress-status="current"]')).toContainText('Receipt');
+  await dialog.getByRole('button', { name: 'Continue to payment channel' }).click();
+  await expect(dialog.locator('.taxpay-modal__step-count')).toHaveText('3/4 Steps');
+  await dialog.getByRole('button', { name: 'Pay online' }).click();
+  await dialog.getByRole('button', { name: 'Mobile banking' }).click();
+  await dialog.getByRole('radio', { name: 'bKash' }).check();
+  await dialog.getByRole('checkbox', { name: /I confirm/ }).check();
+  await dialog.getByRole('button', { name: /Pay ৳ 25,000/ }).click();
+  await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible({ timeout: 12000 });
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
-  await expect(page.locator('.receipt-view')).toContainText('No Treasury scroll issued');
+  await dialog.getByRole('button', { name: 'Payment certificate' }).click();
+  await expect(dialog.locator('.receipt-view')).toContainText('No Treasury scroll issued');
 });
 
 test('travel online records simulation only, with no Treasury scroll', async ({ page }) => {
@@ -225,10 +224,33 @@ for (const language of ['en', 'bn'] as const) test(`legacy ${language} receipt s
 });
 
 
-test('legacy wizard progress labels include the receipt step in Bengali',async({page})=>{
- await page.addInitScript(()=>history.replaceState({taxpayRoute:'wizard',taxpaySampleRole:'TAXPAYER_INDIVIDUAL'},''));
- await page.goto('/?action=wizard&lang=bn');
- const progress=page.getByRole('list',{name:'পেমেন্টের ধাপ'});
- await expect(progress.locator('li')).toHaveCount(4);
- await expect(progress.locator('li').nth(3)).toContainText('রসিদ');
+test('payment activity wizard progress labels include review and result steps in Bengali', async ({ page }) => {
+  await page.route('**/functions/v1/taxpay-guest-beneficiaries', route => {
+    const req = route.request().postDataJSON() as { action?: string; userId?: string };
+    if (req?.action === 'demo-login') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          data: { profileId: 'user2', capability: 'B'.repeat(43), paymentSessionId: '00000000-0000-4000-8000-000000009002', language: 'bn', selectedListId: null },
+        }),
+      });
+    }
+    if (req?.action === 'demo-settings') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { language: 'bn', selectedListId: null, paymentSessionId: '00000000-0000-4000-8000-000000009002' } }) });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) });
+  });
+  await page.goto('/?action=taxpayer_login');
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByLabel('Password', { exact: true }).fill('user2');
+  await login.getByRole('button', { name: 'Login' }).click();
+  await expect(login).toHaveCount(0);
+  await page.goto('/?action=history&lang=bn');
+  const progress = page.getByRole('list', { name: 'পেমেন্টের ধাপ' });
+  await expect(progress.locator('li')).toHaveCount(4);
+  await expect(progress.locator('li').nth(2)).toContainText('পেমেন্ট ও পর্যালোচনা');
+  await expect(progress.locator('li').nth(3)).toContainText('ফলাফল');
 });

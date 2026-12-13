@@ -529,11 +529,9 @@ test('DASH-01: real UI payment submission reconciles Dashboard, History, Receive
   if (await langBtnDesktop.isVisible()) {
     await langBtnDesktop.click();
   } else {
-    await page.getByRole('button', { name: 'Open menu' }).click();
-    const drawerLangBtn = page.getByRole('dialog').getByRole('button', { name: /বাংলা|Language/ }).last();
-    await drawerLangBtn.click();
-    const closeMenu = page.getByRole('button', { name: /Close menu|মেনু বন্ধ করুন/ });
-    if (await closeMenu.isVisible()) await closeMenu.click();
+    await page.locator('[data-mobile-dock-more="true"]').click();
+    await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'বাংলা', exact: true }).click();
+    await page.getByRole('dialog', { name: 'সেবা ও মেনু' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
   }
   const dash5 = page.getByTestId('dashboard-unified-preview');
   await expect(dash5).toHaveAttribute('data-account-id', 'user5');

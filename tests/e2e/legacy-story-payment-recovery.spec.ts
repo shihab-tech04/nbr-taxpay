@@ -212,8 +212,13 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
-  await page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'}).click();
-  await expect(page).toHaveURL(/action=history/);
+  const openActivity = async () => {
+    const desktopActivity=page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'});
+    if((page.viewportSize()?.width ?? 1280) >= 901) await desktopActivity.click();
+    else await page.getByRole('navigation',{name:'Mobile primary navigation'}).getByRole('button',{name:'Activity',exact:true}).click();
+    await expect(page).toHaveURL(/action=history/);
+  };
+  await openActivity();
   const saved=await page.evaluate(()=>({
     legacy:sessionStorage.getItem('taxpay-guest-simulation-session'),
     profileKey:sessionStorage.getItem('taxpay-taxpayer-preview-user'),
@@ -279,12 +284,12 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   // the row actions, toolbar or synthetic example records.
   await expect(page.getByTestId('user1-pay-again-entry')).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'Pay Again'})).toHaveCount(0);
-  const register=page.getByTestId('taxpayer-transaction-table');
-  const paid=register.getByRole('row').filter({hasText:payment});
+  const register=page.getByTestId('user1-synthetic-workspace');
+  const paid=register.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:payment});
   await expect(paid).toBeVisible({timeout:15000});
   await expect(paid.getByTestId('recorded-pay-again')).toHaveCount(0);
   await expect(paid.locator('td[data-column-key="actions"] button')).toHaveCount(0);
-  const illustrative=register.getByRole('row').filter({hasText:'DEMO-PAY-PEND-01'});
+  const illustrative=register.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'DEMO-PAY-PEND-01'});
   await expect(illustrative).toHaveCount(0);
   // Each eligible payment exposes repeat exclusively in its Details modal.
   await paid.click();
@@ -380,23 +385,22 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   expect(payAgainSubmission.idempotencyKey).not.toBe(payment);
   await page.reload({waitUntil:'domcontentloaded'});
   await expect(page).toHaveURL(/action=taxpayer_home/);
-  await page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'}).click();
-  await expect(page).toHaveURL(/action=history/);
-  const reg=page.getByTestId('taxpayer-transaction-table');
-  const original=reg.getByRole('row').filter({hasText:older});
-  const forbidden=reg.getByRole('row').filter({hasText:mixed});
+  await openActivity();
+  const visibleRowOrCard='[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible';
+  const original=page.locator(visibleRowOrCard).filter({hasText:older});
+  const forbidden=page.locator(visibleRowOrCard).filter({hasText:mixed});
   await expect(original).toBeVisible({timeout:15000});
   // The fallback display receipt for older multi-line rows is not an input
   // snapshot: head IDs in the old catalogue cannot silently become new heads.
-  const unverified=reg.getByRole('row').filter({hasText:unsnapshottedMulti});
+  const unverified=page.locator(visibleRowOrCard).filter({hasText:unsnapshottedMulti});
   for(const denied of [forbidden,unverified]){
-    await expect(denied.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+    await expect(denied.locator('td[data-column-key="actions"] button, .taxpay-mobile-table-card__actions button')).toHaveCount(0);
     await denied.click();
     const receipt=page.getByRole('dialog');
     await expect(receipt.getByTestId('recorded-pay-again-detail')).toBeDisabled();
     await receipt.locator('.taxpay-modal__close').click();
   }
-  await expect(original.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+  await expect(original.locator('td[data-column-key="actions"] button, .taxpay-mobile-table-card__actions button')).toHaveCount(0);
   await original.click();
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const legacyCopy=page.getByRole('dialog',{name:'Pay Tax'});
@@ -410,15 +414,13 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   // navigation so the signed-in User1 workspace mounts its SQL-backed rows.
   await page.goto('/?action=taxpayer_home');
   await expect(page).toHaveURL(/action=taxpayer_home/);
-  await page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'}).click();
-  await expect(page).toHaveURL(/action=history/);
+  await openActivity();
   const assessmentYear=page.getByLabel('Assessment year');
   await expect(assessmentYear.locator('option[value="2026-2027"]')).toHaveCount(1);
   await assessmentYear.selectOption('2026-2027');
-  const travelRegister=page.getByTestId('taxpayer-transaction-table');
-  const travelRow=travelRegister.getByRole('row').filter({hasText:travelPayment});
+  const travelRow=page.locator(visibleRowOrCard).filter({hasText:travelPayment});
   await expect(travelRow).toBeVisible({timeout:15000});
-  await expect(travelRow.locator('td[data-column-key="actions"] button')).toHaveCount(0);
+  await expect(travelRow.locator('td[data-column-key="actions"] button, .taxpay-mobile-table-card__actions button')).toHaveCount(0);
   await travelRow.click();
   await expect(page.getByRole('dialog').getByTestId('recorded-pay-again-detail')).toBeEnabled();
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
@@ -432,11 +434,9 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   // Leaving an incomplete repeat must not create a payment or mutate its source.
   await page.goto('/?action=taxpayer_home');
   await expect(page).toHaveURL(/action=taxpayer_home/);
-  await page.getByRole('navigation',{name:'Taxpayer services'}).getByRole('button',{name:'Activity'}).click();
-  await expect(page).toHaveURL(/action=history/);
+  await openActivity();
   await assessmentYear.selectOption('2026-2027');
-  const reopenedTravelRow=page.getByTestId('taxpayer-transaction-table')
-    .getByRole('row').filter({hasText:travelPayment});
+  const reopenedTravelRow=page.locator(visibleRowOrCard).filter({hasText:travelPayment});
   await expect(reopenedTravelRow).toBeVisible({timeout:15000});
   await reopenedTravelRow.click();
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
