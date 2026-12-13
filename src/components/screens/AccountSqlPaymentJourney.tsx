@@ -37,10 +37,14 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
     const onRefresh=()=>{if(active)setRevision(n=>n+1);};
     window.addEventListener('taxpay:story-payments-recovered',onRefresh);
     window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    window.addEventListener('taxpay:preview-corrections-changed',onRefresh);
+    window.addEventListener('taxpay:correction-notices-changed',onRefresh);
     return()=>{
       active=false;
       window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
       window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRefresh);
+      window.removeEventListener('taxpay:correction-notices-changed',onRefresh);
     };
   },[ownerUid,revision]);
   const state=snapshot.uid===ownerUid?snapshot:{uid:ownerUid,phase:'loading' as const,events:[]};
@@ -124,7 +128,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
                       {entry.beneficiaryName} · {money(entry.amountMinor)}
                     </h4>
                     <p className="mt-1 break-words text-sm text-taxpay-muted">
-                      {entry.paymentHead} · {tr('AY','করবর্ষ')} {entry.assessmentYear}
+                      {entry.paymentHead} · {tr('Assessment Year','করবর্ষ')} {entry.assessmentYear}
                     </p>
                   </div>
                   <span className="rounded-md border border-taxpay-border bg-white px-2 py-1 text-sm text-taxpay-primary">

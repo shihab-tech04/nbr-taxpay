@@ -38,14 +38,14 @@
 .payment-flow-embedded--unified .unified-taxpayer-workspace__subheading {
   margin:0 0 13px;
   color:#68788e;
-  font-size:13px;
+  font-size:14px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__label {
   display:block;
   margin-bottom:6px;
   color:#364c69;
   font-weight:650;
-  font-size:12.5px;
+  font-size:14px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__empty {
   min-height:104px;
@@ -60,7 +60,7 @@
   justify-content:center;
   align-items:center;
   color:#61728c;
-  font-size:12.5px;
+  font-size:14px;
   text-align:center;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__empty svg {color:#6d90bd}
@@ -80,11 +80,11 @@
   min-height:39px;
   border-bottom:1px solid #ecf0f5;
 }
-.payment-flow-embedded--unified .unified-taxpayer-workspace__profile dt {font-size:12px;color:#63758f}
+.payment-flow-embedded--unified .unified-taxpayer-workspace__profile dt {font-size:14px;color:#63758f}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__profile dd {
   margin:0;
   text-align:right;
-  font-size:13px;
+  font-size:14px;
   font-weight:650;
   color:#193956;
   overflow-wrap:anywhere;
@@ -140,7 +140,7 @@
   border-radius:20px;
   background:#eef1f4;
   color:#4b596b;
-  font-size:11px;
+  font-size:14px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__list {padding:14px;min-width:0}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__selected-empty {
@@ -153,7 +153,7 @@
   background:#fafbfc;
   color:#6c7c93;
 }
-.payment-flow-embedded--unified .unified-taxpayer-workspace__selected-empty strong {font-size:13px;color:#1c304d}
+.payment-flow-embedded--unified .unified-taxpayer-workspace__selected-empty strong {font-size:14px;color:#1c304d}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__person {
   margin-bottom:9px;
 }
@@ -164,14 +164,14 @@
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy {min-width:0;flex:1}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy strong {display:block;color:#17243c;font-size:14px;line-height:1.4}
-.payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy small {display:block;margin-top:3px;color:#68788e;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums}
+.payment-flow-embedded--unified .unified-taxpayer-workspace__person-copy small {display:block;margin-top:3px;color:#68788e;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__remove {
   width:33px;height:33px;flex:none;display:grid;place-items:center;
   border:1px solid #dbe3ef;border-radius:8px;background:#fff;color:#526b8c;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__confirm {
   margin-top:9px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;
-  color:#7b433e;font-size:12px;
+  color:#7b433e;font-size:14px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__confirm span{flex:1 1 100%}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__confirm button {
@@ -199,8 +199,8 @@
   border-color:#79a8eb;
 }
 .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__radio {margin-left:auto;flex:none}
-.payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__copy strong {font-size:13px}
-.payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__description {font-size:11.5px;color:#687b94}
+.payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__copy strong {font-size:14px}
+.payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__description {font-size:14px;color:#687b94}
 .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__icon {
   width:35px;height:35px;flex:none;display:grid;place-items:center;
   border-radius:8px;background:#e9f2fe;color:#245cab;
@@ -232,8 +232,8 @@
   .payment-flow-embedded--unified .unified-taxpayer-workspace__editor {padding:16px 15px 18px}
   .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__card {padding:8px;gap:7px;min-height:72px}
   .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__icon {width:30px;height:30px}
-  .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__copy strong {font-size:12px}
-  .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__description {font-size:10px}
+  .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__copy strong {font-size:14px}
+  .payment-flow-embedded--unified .payment-unified-service-selection .tax-service-choice__description {font-size:14px}
 }
 
 /* Pre-lock v3 review: one editable detail table; calculation remains right. */
@@ -248,18 +248,18 @@
 .payment-flow-embedded .unified-v3-review__actions {display:flex;gap:12px;flex-wrap:wrap}
 .payment-flow-embedded .unified-v3-review__actions button {
   padding:5px 0;border:0;background:transparent;color:#2059ab;
-  font:inherit;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
+  font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
 }
 .payment-flow-embedded .unified-v3-review__table-wrap {padding:0 12px;max-width:100%;overflow-x:auto}
 .payment-flow-embedded .unified-v3-review__table {width:100%;border-collapse:collapse;table-layout:auto}
 .payment-flow-embedded .unified-v3-review__table th {
   padding:12px 8px;text-align:left;border-bottom:1px solid #e2e7ec;
-  color:#45566d;font-size:11.5px;font-weight:650;background:#fafbfc;
+  color:#45566d;font-size:14px;font-weight:650;background:#fafbfc;
 }
 .payment-flow-embedded .unified-v3-review__table th:last-child,
 .payment-flow-embedded .unified-v3-review__table td:last-child {text-align:right}
 .payment-flow-embedded .unified-v3-review__table td {
-  height:auto;padding:9px 8px;border-bottom:0;font-size:12px;color:#33465f;
+  height:auto;padding:9px 8px;border-bottom:0;font-size:14px;color:#33465f;
 }
 .payment-flow-embedded .unified-v3-review__table tr:last-child td {border-bottom:0}
 .payment-flow-embedded .unified-v3-review__table .unified-v3-review__owner td {
@@ -268,9 +268,9 @@
 .payment-flow-embedded .unified-v3-review__table tbody tr.unified-v3-review__owner:not(:first-child) td {
   border-top:1px solid #e5e9ee;
 }
-.payment-flow-embedded .unified-v3-review__owner strong {font-size:12.5px;color:#1c3454}
+.payment-flow-embedded .unified-v3-review__owner strong {font-size:14px;color:#1c3454}
 .payment-flow-embedded .unified-v3-review__owner span {
-  display:inline-block;margin-left:9px;color:#74839a;font-size:11.5px;
+  display:inline-block;margin-left:9px;color:#74839a;font-size:14px;
 }
 .payment-flow-embedded .unified-v3-review__table tbody tr:not(.unified-v3-review__owner) td:first-child {padding-left:17px}
 .payment-flow-embedded .unified-v3-review__table tbody tr:not(.unified-v3-review__owner) td:last-child {
@@ -280,7 +280,7 @@
   display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
 }
 .payment-flow-embedded--unified .payment-unified-service-selection__edit {
-  border:0;background:transparent;color:#2059ab;font-size:13px;font-weight:700;
+  border:0;background:transparent;color:#2059ab;font-size:14px;font-weight:700;
   cursor:pointer;text-decoration:underline;text-underline-offset:2px;
 }
 @media(max-width:520px){
@@ -336,7 +336,7 @@
     min-width:0;
     padding:0!important;
     border:0;
-    font-size:12px;
+    font-size:14px;
     line-height:1.5;
   }
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:first-child {
@@ -347,11 +347,11 @@
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:nth-child(2) {
     grid-column:1;
     color:#64748b;
-    font-size:11.5px;
+    font-size:14px;
   }
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:nth-child(2)::before {
     content:attr(data-year-prefix);
-    font-size:11px;
+    font-size:14px;
     color:#6b7d96;
   }
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .unified-v3-review__table:not(.gift-tax-parties-table):not(.unified-v3-review__table--kv) tr:not(.unified-v3-review__owner) td:last-child {
@@ -368,7 +368,7 @@
     grid-column:1;
     grid-row:3;
     color:#64748b;
-    font-size:11.5px;
+    font-size:14px;
   }
   .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .travel-flow__passenger-table tr:not(.unified-v3-review__owner) td:last-child {
     grid-column:2;
@@ -390,10 +390,10 @@
 .payment-flow-embedded--unified .unified-v5-payer-result {
   margin-top:10px; padding:12px 14px; border:1px solid #dce3eb;
   border-radius:10px; background:#fff; display:flex; flex-direction:column;
-  gap:6px; color:#17345a; font-size:13px;
+  gap:6px; color:#17345a; font-size:14px;
 }
 .payment-flow-embedded--unified .unified-v5-payer-result > span {
-  font-size:12px; color:#607594; font-weight:600;
+  font-size:14px; color:#607594; font-weight:600;
 }
 .payment-flow-embedded--unified .unified-v5-payer-result__identity {
   display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
@@ -402,10 +402,10 @@
   font-size:14px; color:#152b4b;
 }
 .payment-flow-embedded--unified .unified-v5-payer-result__identity > span {
-  color:#536477; font-size:12px;
+  color:#536477; font-size:14px;
 }
 .payment-flow-embedded--unified .unified-v5-payer-result small {
-  font-size:12px; color:#657c9a;
+  font-size:14px; color:#657c9a;
 }
 .payment-flow-embedded--unified .payment-review--unified-v5 {
   display:block; width:100%; max-width:none; min-width:0;
@@ -435,11 +435,11 @@
   margin-left:auto; text-align:right;
 }
 .payment-flow-embedded--unified .unified-v5-review-total > p {
-  font-size:13px; line-height:1.5; color:#5f6f82; margin:4px 0 0;
+  font-size:14px; line-height:1.5; color:#5f6f82; margin:4px 0 0;
 }
 @media(max-width:520px) {
   .payment-flow-embedded--unified .unified-v5-tin-blocks {gap:2px;height:42px}
-  .payment-flow-embedded--unified .unified-v5-tin-blocks > span {border-radius:4px;font-size:12px}
+  .payment-flow-embedded--unified .unified-v5-tin-blocks > span {border-radius:4px;font-size:14px}
   .payment-flow-embedded--unified .unified-taxpayer-workspace__search {gap:5px}
   .payment-flow-embedded--unified .unified-taxpayer-workspace__search button {padding-inline:9px}
   .payment-flow-embedded--unified .unified-v5-review-total {margin:0;padding:12px 14px 14px}
@@ -542,7 +542,7 @@
   border-radius:8px;
   background:transparent;
   color:#265a9e;
-  font-size:13px;
+  font-size:14px;
 }
 .payment-flow-embedded--unified .other-tax-batch-panel--unified-v5 .other-tax-taxpayer-chip:hover:not([aria-pressed="true"]) {
   background:#f7f9fb;
@@ -641,7 +641,7 @@
   text-underline-offset:2px;
 }
 .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .payment-flow-embedded--unified .unified-v3-review__owner strong {
-  font-size:12.5px;
+  font-size:14px;
 }
 .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .payment-flow-embedded--unified .unified-v3-review__owner span {
   color:#74839a;
@@ -665,7 +665,7 @@
   margin:0;
   padding:14px 13px 0;
   color:#6c7d95;
-  font-size:12px;
+  font-size:14px;
   line-height:1.55;
 }
 .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .payment-flow-embedded--unified .payment-review__payer > .payment-identity__fields {
@@ -692,7 +692,7 @@
   font-weight:700;
 }
 .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .payment-flow-embedded--unified .unified-v5-remarks-heading small {
-  font-size:12px;
+  font-size:14px;
   font-weight:400;
   color:#68788e;
 }
@@ -713,13 +713,13 @@
   font-size:15px; font-weight:750;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__eyebrow {
-  padding:17px 17px 0; font-size:12px; color:#586b84;
+  padding:17px 17px 0; font-size:14px; color:#586b84;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__total {
   padding:4px 17px 0; font-size:26px; color:#2358a5; font-weight:750;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__amount-words {
-  padding:5px 17px 0; font-size:12px; color:#466487; line-height:1.5;
+  padding:5px 17px 0; font-size:14px; color:#466487; line-height:1.5;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__scroll-content {
   overflow:visible; max-height:none; min-height:0;
@@ -741,17 +741,17 @@
   display:grid; gap:4px; min-width:0;
 }
 .payment-flow-embedded--unified .payment-form-summary__compact-owner-identity strong {
-  overflow-wrap:anywhere; font-size:13px; color:#18355a;
+  overflow-wrap:anywhere; font-size:14px; color:#18355a;
 }
 .payment-flow-embedded--unified .payment-form-summary__compact-owner-identity small {
-  font-size:11.5px; color:#667c9b;
+  font-size:14px; color:#667c9b;
 }
 .payment-flow-embedded--unified .payment-form-summary__compact-owner-total {
-  flex:0 0 auto; color:#285a9f; font-size:13px;
+  flex:0 0 auto; color:#285a9f; font-size:14px;
   font-weight:750; font-variant-numeric:tabular-nums;
 }
 .payment-flow-embedded--unified .payment-form-summary__compact-owner-warning {
-  margin:8px 0 0; font-size:12px; line-height:1.45; color:#8a4a26;
+  margin:8px 0 0; font-size:14px; line-height:1.45; color:#8a4a26;
 }
 @media(max-width:650px) {
   .payment-flow-embedded--unified .payment-form-summary__compact-owners {
@@ -1015,10 +1015,10 @@
   border-top:1px solid #e2e7ec;background:#fff;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-review-total p {
-  margin:4px 0 0;color:#5f6f82;font-size:13px;line-height:1.5;
+  margin:4px 0 0;color:#5f6f82;font-size:14px;line-height:1.5;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-payer-hint {
-  margin:0;padding:14px 14px 0;color:#697d95;font-size:13px;
+  margin:0;padding:14px 14px 0;color:#697d95;font-size:14px;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-review__payer > .payment-identity__fields {
   padding:13px 15px 17px;min-width:0;
@@ -1031,14 +1031,14 @@
   min-width:0;display:flex;flex-direction:column;gap:5px;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-identity__receipt-row label {
-  color:#344866;font-size:13px;font-weight:650;line-height:1.45;
+  color:#344866;font-size:14px;font-weight:650;line-height:1.45;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-identity__receipt-row input {
   width:100%;min-width:0;max-width:100%;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .payment-identity__receipt-row p[role=alert],
 .taxpay-citizen-shell .gift-tax-payer-tin p[role=alert] {
-  margin:0;color:#a52335;font-size:12px;
+  margin:0;color:#a52335;font-size:14px;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .gift-tax-payer-tin {
   display:grid;gap:9px;min-width:0;margin-top:13px;
@@ -1053,7 +1053,7 @@
   color:#17243c;font-size:14px;font-weight:750;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-remarks-heading small {
-  color:#68788e;font-size:12px;font-weight:400;
+  color:#68788e;font-size:14px;font-weight:400;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v5-remarks-body {
   padding:13px 15px;
@@ -1068,7 +1068,7 @@
   display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;width:fit-content;padding:10px 14px;
   border:1px solid #cad9ec;border-radius:9px;background:#fff;
-  color:#244e82;font-size:13px;font-weight:700;
+  color:#244e82;font-size:14px;font-weight:700;
 }
 .taxpay-citizen-shell .gift-tax-checkout .payment-review__panel {
   padding:0;
@@ -1101,7 +1101,7 @@
   margin:0;border-top:1px solid #e0e7f1;
 }
 .taxpay-citizen-shell .gift-tax-approved-result .walkin-result-benefits p {
-  margin:7px 0 0;color:#596e87;font-size:13px;
+  margin:7px 0 0;color:#596e87;font-size:14px;
 }
 @media(max-width:650px) {
   .taxpay-citizen-shell .taxpay-modal.gift-tax-approved-stage {

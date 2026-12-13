@@ -132,6 +132,8 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     window.addEventListener('taxpay:story-payments-recovered',onRecovered);
     window.addEventListener('taxpay:received-notices-changed',onRecovered);
     window.addEventListener('taxpay:beneficiaries-changed',onRecovered);
+    window.addEventListener('taxpay:preview-corrections-changed',onRecovered);
+    window.addEventListener('taxpay:correction-notices-changed',onRecovered);
     window.addEventListener('focus',queue.poll);
     window.addEventListener('online',queue.poll);
     queue.refresh();
@@ -142,6 +144,8 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       window.removeEventListener('taxpay:story-payments-recovered',onRecovered);
       window.removeEventListener('taxpay:received-notices-changed',onRecovered);
       window.removeEventListener('taxpay:beneficiaries-changed',onRecovered);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRecovered);
+      window.removeEventListener('taxpay:correction-notices-changed',onRecovered);
       window.removeEventListener('focus',queue.poll);
       window.removeEventListener('online',queue.poll);
       window.clearInterval(timer);

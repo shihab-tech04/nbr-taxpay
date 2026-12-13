@@ -1801,7 +1801,7 @@
   border-radius: 999px;
   background: var(--citizen-border);
   color: var(--citizen-primary-dark);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 750;
 }
 .other-tax-taxpayer-chip[aria-pressed="true"] .other-tax-taxpayer-chip__count {
@@ -1816,7 +1816,7 @@
   border-radius: 50%;
   color: #fff;
   background: #a3283c;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 .other-tax-taxpayer-chip[data-invalid="true"]:not([aria-pressed="true"]) { border-color: #a3283c; }
@@ -2041,7 +2041,7 @@
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow[data-step="1"] .travel-flow__summary-list > div {padding:4px 0;border-bottom:0;gap:4px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow[data-step="1"] .travel-flow__summary-list > div:last-child {grid-column:1/-1;}
-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow[data-step="1"] .travel-flow__amount-words {margin:4px 0;font-size:12px;line-height:1.4;}
+.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow[data-step="1"] .travel-flow__amount-words {margin:4px 0;font-size:14px;line-height:1.4;}
 /* One scroll owner for calculation and all passenger cards: never squeeze the
    passenger list into the few pixels left below fixed summary content. */
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__age-breakdown {
@@ -2150,7 +2150,7 @@
 @media (max-width: 520px) {
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__footer-actions:has(.payment-journey-footer__leading) .travel-flow__action-long { display: none; }
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__footer-actions:has(.payment-journey-footer__leading) .travel-flow__action-short { display: inline; }
-  .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__footer-actions .travel-flow__primary { min-width: 0; padding-inline: 10px; font-size: 13px; }
+  .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__footer-actions .travel-flow__primary { min-width: 0; padding-inline: 10px; font-size: 14px; }
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__footer-actions { gap: 8px; }
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .taxpay-modal__body:has(> .receipt-view) {
@@ -2217,7 +2217,7 @@
     gap: 12px;
     border-top: 1px solid var(--citizen-border);
     padding: 6px 0;
-    font-size: 13px;
+    font-size: 14px;
   }
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__mobile-summary dt {
     color: var(--citizen-muted);
@@ -2689,7 +2689,7 @@
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer[open] > summary{background:var(--other-tax-lock-card-expanded);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer > summary{min-height:66px;padding:12px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-name strong{font-size:14px;}
-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-name small{color:var(--other-tax-lock-secondary-text);font-size:12px;}
+.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-name small{color:var(--other-tax-lock-secondary-text);font-size:14px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-total{color:var(--other-tax-lock-taxpayer-total);font-weight:750;font-size:14px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-items{border-top:1px solid var(--other-tax-lock-card-separator);padding:8px 9px 11px;gap:6px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-item{padding:10px 8px;border-radius:7px;min-height:45px;align-items:start;}
@@ -2889,7 +2889,7 @@
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__rate-caption {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--citizen-muted);
 }
@@ -2957,13 +2957,13 @@
   border-bottom:1px solid #dbe3ef;font:700 14px/1.5 Poppins,system-ui,sans-serif;color:#22354d;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__rail-title span {
-  margin-left:auto;padding:4px 9px;border-radius:99px;background:#eef1f4;font-size:12px;
+  margin-left:auto;padding:4px 9px;border-radius:99px;background:#eef1f4;font-size:14px;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__list {padding:15px;}
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__selected-empty {
   min-height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:9px;border:1px solid #dbe3ef;border-radius:11px;background:#fafbfc;
-  font-size:13px;color:#526682;
+  font-size:14px;color:#526682;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__selected-empty strong {color:#22354d;}
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__person {
@@ -2984,7 +2984,7 @@
   display:block;color:#17243c;font-size:14px;font-weight:700;line-height:1.4;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__copy small {
-  display:block;margin-top:3px;color:#68788e;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;
+  display:block;margin-top:3px;color:#68788e;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__remove {
   flex:0 0 33px;display:grid;place-items:center;width:33px;height:33px;
@@ -3000,7 +3000,7 @@
   grid-column:1/-1;width:100%;margin:14px 0;padding:13px 0;border-top:1px solid #edf0f5;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__medical .travel-flow__check {
-  display:flex;gap:10px;align-items:center;font-size:13px;
+  display:flex;gap:10px;align-items:center;font-size:14px;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__blank .travel-flow__passport-row {
   margin-top:20px;
@@ -3013,10 +3013,10 @@
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__empty-search {
   display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
   min-height:116px;margin-top:25px;border:1px dashed #dbe3ef;
-  border-radius:11px;background:#fafbfc;color:#647992;font-size:13px;text-align:center;
+  border-radius:11px;background:#fafbfc;color:#647992;font-size:14px;text-align:center;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__undo {
-  margin:12px 0;font-size:13px;
+  margin:12px 0;font-size:14px;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__undo button {
   color:#245caa;text-decoration:underline;

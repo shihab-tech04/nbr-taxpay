@@ -108,7 +108,7 @@ export const User1JourneySection: React.FC<User1JourneySectionProps> = ({
                           {item.title} · {formatStoryAmount(item.amount, bn)}
                         </span>
                         <span className="mt-1 block break-words text-sm text-taxpay-muted">
-                          {tr('AY ', 'করবর্ষ ')}
+                          {tr('Assessment Year ', 'করবর্ষ ')}
                           {item.year} · {tr(...STORY_STATE_LABELS[item.state])} · {tr(...STORY_KIND_LABELS[item.kind])}
                         </span>
                         <span className="mt-1 block break-all text-sm text-taxpay-muted">

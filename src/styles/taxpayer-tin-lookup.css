@@ -93,7 +93,7 @@ color:var(--color-taxpay-muted,#5f6b7a);cursor:pointer}
   .taxpayer-tin-lookup__search-row {grid-template-columns:minmax(0,1fr)}
   .taxpayer-tin-lookup__search {width:100%}
   .taxpayer-tin-lookup__tin-entry--segmented {gap:3px;height:44px}
-  .taxpayer-tin-lookup__tin-entry--segmented > span {font-size:12px;border-radius:5px}
+  .taxpayer-tin-lookup__tin-entry--segmented > span {font-size:14px;border-radius:5px}
 }
 
 /* One approved search-result surface across Taxpayer, Beneficiaries and Authorization.
@@ -249,7 +249,7 @@ color:var(--color-taxpay-muted,#5f6b7a);cursor:pointer}
   display: block;
   margin-top: 3px;
   color: #68788e;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

@@ -603,7 +603,7 @@
     padding: 4px 6px;
     gap: 2px;
     border-radius: 12px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 16px;
     background: var(--color-taxpay-primary);
   }
@@ -699,7 +699,7 @@
     padding:4px 2px;
     border-radius:12px;
     color:var(--color-taxpay-muted);
-    font-size:11.5px;
+    font-size:14px;
     line-height:15px;
     overflow-wrap:normal;
     word-break:keep-all;

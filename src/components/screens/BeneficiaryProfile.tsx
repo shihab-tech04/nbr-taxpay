@@ -41,7 +41,7 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
   const [status,setStatus]=useState('all');
   const [dateFrom,setDateFrom]=useState('');
   const [dateTo,setDateTo]=useState('');
-  const [filtersOpen,setFiltersOpen]=useState(true);
+  const [filtersOpen,setFiltersOpen]=useState(false);
   const [selection,setSelection]=useState<{identity:string;payment:BeneficiaryProfilePayment}|null>(null);
   const identity=(ownerUid??previewId??'')+':'+person.id+':'+person.tin;
   // An open receipt must never outlive the precise owner + saved beneficiary.
@@ -56,7 +56,18 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
     }).catch(()=>{
       if(active)setSnapshot({identity,state:'error',rows:[]});
     });
-    return()=>{active=false;};
+    const onRefresh=()=>{if(active)setRevision(value=>value+1);};
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    window.addEventListener('taxpay:preview-corrections-changed',onRefresh);
+    window.addEventListener('taxpay:correction-notices-changed',onRefresh);
+    return()=>{
+      active=false;
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRefresh);
+      window.removeEventListener('taxpay:correction-notices-changed',onRefresh);
+    };
   },[identity,ownerUid,previewId,language,revision]);
   const state=snapshot.identity===identity?snapshot:{identity,state:'loading' as const,rows:[]};
   const selectedReuse=useMemo(()=>{

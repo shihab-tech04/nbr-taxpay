@@ -129,11 +129,15 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
     window.addEventListener('taxpay:story-payments-recovered',onRefresh);
     window.addEventListener('taxpay:received-notices-changed',onRefresh);
     window.addEventListener('taxpay:beneficiaries-changed',onRefresh);
+    window.addEventListener('taxpay:preview-corrections-changed',onRefresh);
+    window.addEventListener('taxpay:correction-notices-changed',onRefresh);
     window.addEventListener('online',onRefresh);
     return()=>{
       window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
       window.removeEventListener('taxpay:received-notices-changed',onRefresh);
       window.removeEventListener('taxpay:beneficiaries-changed',onRefresh);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRefresh);
+      window.removeEventListener('taxpay:correction-notices-changed',onRefresh);
       window.removeEventListener('online',onRefresh);
     };
   },[ownerUid]);

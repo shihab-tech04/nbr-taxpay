@@ -532,7 +532,7 @@
   background: transparent;
   color: #2059ab;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
@@ -558,7 +558,7 @@
   text-align: left;
   border-bottom: 1px solid #e2e7ec;
   color: #45566d;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   background: #fafbfc;
 }
@@ -570,7 +570,7 @@
 .payment-wizard-review .unified-v3-review__table td {
   padding: 10px 8px;
   border-bottom: 1px solid #eef2f6;
-  font-size: 13px;
+  font-size: 14px;
   color: #1c3454;
 }
 .payment-wizard-review .unified-v3-review__table tbody tr:last-child td {
@@ -580,12 +580,12 @@
   padding: 12px 16px;
   border-top: 1px solid #e2e7ec;
   background: #f8fafc;
-  font-size: 13px;
+  font-size: 14px;
   color: #334b6c;
 }
 .payment-wizard-review .payment-wizard-review__remarks-label {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #526880;
   margin-bottom: 3px;
@@ -614,7 +614,7 @@
   text-align: right;
 }
 .payment-wizard-review .unified-v5-review-total > p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: #5f6f82;
   margin: 4px 0 0;
@@ -863,7 +863,7 @@
   color: var(--citizen-primary-dark);
 }
 .payment-flow-embedded--receipt .walkin-result-benefits p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   margin: 12px 0 0;
   color: var(--citizen-muted);

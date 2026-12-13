@@ -77,6 +77,8 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
     const onRecovered=()=>queue.refresh();
     window.addEventListener('taxpay:story-payments-recovered',onRecovered);
     window.addEventListener('taxpay:received-notices-changed',onRecovered);
+    window.addEventListener('taxpay:preview-corrections-changed',onRecovered);
+    window.addEventListener('taxpay:correction-notices-changed',onRecovered);
     window.addEventListener('focus',queue.poll);
     window.addEventListener('online',queue.poll);
     queue.refresh();
@@ -85,6 +87,8 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
       queue.dispose();
       window.removeEventListener('taxpay:story-payments-recovered',onRecovered);
       window.removeEventListener('taxpay:received-notices-changed',onRecovered);
+      window.removeEventListener('taxpay:preview-corrections-changed',onRecovered);
+      window.removeEventListener('taxpay:correction-notices-changed',onRecovered);
       window.removeEventListener('focus',queue.poll);
       window.removeEventListener('online',queue.poll);
       window.clearInterval(timer);
@@ -244,7 +248,7 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
                       {entry.beneficiaryLabel} · {money(entry.amountMinor)}
                     </h4>
                     <p className="mt-1 break-words text-sm text-taxpay-muted">
-                      {entry.paymentHead} · {tr('AY','করবর্ষ')} {entry.assessmentYear}
+                      {entry.paymentHead} · {tr('Assessment Year','করবর্ষ')} {entry.assessmentYear}
                     </p>
                   </div>
                   <span className="rounded-md border border-taxpay-border bg-white px-2 py-1 text-sm text-taxpay-primary">
