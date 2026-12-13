@@ -67,6 +67,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const [recordQuery,setRecordQuery]=useState('');
   const [recordFiltersExpanded,setRecordFiltersExpanded]=useState(false);
   const [recordYear,setRecordYear]=useState('all');
+  const [recordMonth,setRecordMonth]=useState('all');
   const [recordTag,setRecordTag]=useState<DrilldownTagFilter>('all');
   const [recordBeneficiary,setRecordBeneficiary]=useState('all');
   const [recordRecipientTin,setRecordRecipientTin]=useState<string|null>(null);
@@ -143,9 +144,10 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       else queue.refresh();
     };
     window.addEventListener('taxpay:story-payments-recovered',invalidate);
+    window.addEventListener('taxpay:received-notices-changed',invalidate);
     queue.refresh();
     const timer=window.setInterval(queue.poll,7000);
-    return()=>{queue.dispose();window.removeEventListener('taxpay:story-payments-recovered',invalidate);window.clearInterval(timer);};
+    return()=>{queue.dispose();window.removeEventListener('taxpay:story-payments-recovered',invalidate);window.removeEventListener('taxpay:received-notices-changed',invalidate);window.clearInterval(timer);};
   },[id,view,revision,privateMode,historyViewChosen,authenticatedUser?.id]);
   useEffect(()=>{
     if(!id||!previewMode)return;
@@ -170,26 +172,32 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       else queue.refresh();
     };
     window.addEventListener('taxpay:story-payments-recovered',invalidate);
+    window.addEventListener('taxpay:received-notices-changed',invalidate);
     queue.refresh();
     const timer=window.setInterval(queue.poll,7000);
-    return()=>{queue.dispose();window.removeEventListener('taxpay:story-payments-recovered',invalidate);window.clearInterval(timer);};
+    return()=>{queue.dispose();window.removeEventListener('taxpay:story-payments-recovered',invalidate);window.removeEventListener('taxpay:received-notices-changed',invalidate);window.clearInterval(timer);};
   },[id,view,revision,previewMode,historyViewChosen]);
 
   useEffect(()=>{
     let active=true;
     if(!id){setSavedTags({status:'loading',people:[]});return()=>{active=false;};}
-    setSavedTags({status:'loading',people:[]});
-    void loadBeneficiaries(authenticatedUser?.id??null).then(result=>{
-      if(active)setSavedTags({status:'ready',people:result.people});
-    }).catch(()=>{if(active)setSavedTags({status:'error',people:[]});});
-    return()=>{active=false;};
+    const loadSaved=()=>{
+      setSavedTags({status:'loading',people:[]});
+      void loadBeneficiaries(authenticatedUser?.id??null).then(result=>{
+        if(active)setSavedTags({status:'ready',people:result.people});
+      }).catch(()=>{if(active)setSavedTags({status:'error',people:[]});});
+    };
+    loadSaved();
+    const onBeneficiariesChanged=()=>{if(active)loadSaved();};
+    window.addEventListener('taxpay:beneficiaries-changed',onBeneficiariesChanged);
+    return()=>{active=false;window.removeEventListener('taxpay:beneficiaries-changed',onBeneficiariesChanged);};
   },[id,authenticatedUser?.id,revision]);
   const allocationTin=(beneficiary:SimulationUser)=>{
     if(typeof beneficiary!=='string'||!beneficiary.trim())return null;
     const external=/^SAVED_TIN:([0-9]{12,13})$/.exec(beneficiary);
     if(external)return external[1];
     const match=/^user([0-9]+)$/.exec(beneficiary);
-    return match?sampleTinForUserNumber(Number(match[1])):null;
+    return match?(sampleTinForUserNumber(Number(match[1]))??(isDefinedDemoUser(beneficiary)?DEMO_USERS[beneficiary].tin:null)):null;
   };
   const allocationPerson=(beneficiary:SimulationUser)=>{
     const tin=allocationTin(beneficiary);
@@ -287,6 +295,10 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         if(!confirmed||confirmed.totalMinor!==expected||confirmed.allocations.length!==checked.length)
           throw Error('Payment SQL read-back did not match. Retry the same payment.');
         setView('payer');setRevision(v=>v+1);setLines([freshLine(id)]);setNonce(crypto.randomUUID());setPayAgainSource(null);
+        if(typeof window!=='undefined'){
+          window.dispatchEvent(new Event('taxpay:story-payments-recovered'));
+          window.dispatchEvent(new Event('taxpay:received-notices-changed'));
+        }
         setCompletedReference(confirmed.id);setPaymentStage(3);
         setSubmitMessage((synced.mirrored
           ? txt('Payment record saved. Office copy confirmed; Treasury settlement unverified: ','পেমেন্ট রেকর্ড সংরক্ষিত। অফিস কপি নিশ্চিত; ট্রেজারি নিষ্পত্তি যাচাই হয়নি: ')
@@ -329,7 +341,10 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         }
       }
       setView('payer');setRevision(v=>v+1);setLines([freshLine(id)]);setNonce(crypto.randomUUID());setPayAgainSource(null);
-      if(typeof window!=='undefined')window.dispatchEvent(new Event('taxpay:story-payments-recovered'));
+      if(typeof window!=='undefined'){
+        window.dispatchEvent(new Event('taxpay:story-payments-recovered'));
+        window.dispatchEvent(new Event('taxpay:received-notices-changed'));
+      }
       setCompletedReference(result.reference);setPaymentStage(3);
       setSubmitMessage((officeMirrorConfirmed
         ? txt('Payment record saved. Treasury settlement unverified: ','পেমেন্ট রেকর্ড সংরক্ষিত। ট্রেজারি নিষ্পত্তি যাচাই হয়নি: ')
@@ -363,9 +378,11 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     return {...tx,allocations:own,totalMinor};
   });
   const availableRecordYears=recordedTransactionYears(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.assessmentYear)));
+  const availableRecordMonths=[...new Set(scopedRows.map(tx=>String(tx.createdAt||'').slice(0,7)).filter(value=>/^20\d{2}-(0[1-9]|1[0-2])$/.test(value)))].sort((a,b)=>b.localeCompare(a));
   const needle=recordQuery.trim().toLocaleLowerCase();
   const availableRecipients=[...new Set(scopedRows.flatMap(tx=>tx.allocations.map(a=>a.beneficiary)).filter(value=>typeof value==='string'&&value.trim().length>0))].sort();
   const visibleRows=scopedRows.filter(tx=>{
+    if(recordMonth!=='all'&&!String(tx.createdAt||'').startsWith(recordMonth))return false;
     const allocationCandidates=tx.allocations.map(a=>({
       assessmentYear:a.assessmentYear,
       category:a.category,
@@ -449,6 +466,22 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
             <option value="all">{txt('All years','সব করবর্ষ')}</option>
             {availableRecordYears.map(y=><option key={y} value={y}>{y}</option>)}
           </UiSelect></label>
+        <label className="taxpayer-transaction-filter"><span>{txt('Month','মাস')}</span>
+          <UiSelect value={recordMonth} onChange={event=>setRecordMonth(event.target.value)}
+            aria-label={txt('Filter transactions by month','মাস অনুযায়ী লেনদেন ফিল্টার')}>
+            <option value="all">{txt('All months','সব মাস')}</option>
+            {availableRecordMonths.map(month=><option key={month} value={month}>{month}</option>)}
+          </UiSelect></label>
+        <label className="taxpayer-transaction-filter"><span>{txt('Tax type','করের ধরন')}</span>
+          <UiSelect value={recordService} onChange={event=>setRecordService(event.target.value as DrilldownServiceFilter)}
+            aria-label={txt('Filter transactions by tax type','করের ধরন অনুযায়ী লেনদেন ফিল্টার')}>
+            <option value="all">{txt('All tax types','সব করের ধরন')}</option>
+            <option value="income">{txt('Tax with return','রিটার্নের সঙ্গে কর')}</option>
+            <option value="ait">{txt('Advance tax','অগ্রিম কর')}</option>
+            <option value="tds">{txt('Source tax','উৎসে কর')}</option>
+            <option value="other">{txt('Other Tax','অন্যান্য কর')}</option>
+            <option value="travel">{txt('Travel tax','ভ্রমণ কর')}</option>
+          </UiSelect></label>
         <label className="taxpayer-transaction-filter"><span>{txt('Beneficiary','উপকারভোগী')}</span>
           <UiSelect value={recordBeneficiary} onChange={e=>setRecordBeneficiary(e.target.value)}
             aria-label={txt('Filter transactions by beneficiary','উপকারভোগী অনুযায়ী লেনদেন ফিল্টার')}>
@@ -465,10 +498,11 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
           </UiSelect></label>
       </TaxPayOfficeRegisterFilters>
       <TaxPayActiveFilterChips language={language} clearLabel={txt('Clear filters','ফিল্টার মুছুন')}
-        onClear={()=>{setRecordQuery('');setRecordYear('all');setRecordTag('all');setRecordBeneficiary('all');setRecordRecipientTin(null);setRecordService('all');}}
+        onClear={()=>{setRecordQuery('');setRecordYear('all');setRecordMonth('all');setRecordTag('all');setRecordBeneficiary('all');setRecordRecipientTin(null);setRecordService('all');}}
         filters={[
           ...(recordQuery.trim()?[{key:'search',label:txt('Search: ','অনুসন্ধান: ')+maskTransactionName(recordQuery.trim()),onRemove:()=>setRecordQuery('')}]:[]),
           ...(recordYear!=='all'?[{key:'year',label:recordYear,onRemove:()=>setRecordYear('all')}]:[]),
+          ...(recordMonth!=='all'?[{key:'month',label:recordMonth,onRemove:()=>setRecordMonth('all')}]:[]),
           ...(recordTag!=='all'?[{key:'tag',label:recordTag==='own'?txt('Own tax','নিজের কর'):paymentTagGroupLabels[recordTag][language],onRemove:()=>setRecordTag('all')}]:[]),
           ...(recordBeneficiary!=='all'?[{key:'beneficiary',label:allocationDisplayName(recordBeneficiary as SimulationUser),onRemove:()=>setRecordBeneficiary('all')}]:[]),
           ...(recordRecipientTin?[{key:'recipient-tin',label:maskTransactionTin(recordRecipientTin),onRemove:()=>setRecordRecipientTin(null)}]:[]),

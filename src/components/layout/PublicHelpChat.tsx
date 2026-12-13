@@ -20,6 +20,7 @@ export function PublicHelpChat({externalOpenRequest=0,externalTrigger,hideLaunch
  // and focusable control remain available immediately on every public route.
  const [guideContent,setGuideContent]=useState<GuideEntry[]>([]);
  const [guideLoadError,setGuideLoadError]=useState(false);
+ const [guideRetryCount,setGuideRetryCount]=useState(0);
  const GUIDE_CONTENT=guideContent;
  const selectedGuide=GUIDE_CONTENT.find(g=>g.id===selectedTopic);
  useEffect(()=>{
@@ -30,7 +31,7 @@ export function PublicHelpChat({externalOpenRequest=0,externalTrigger,hideLaunch
    .then(m=>{if(active)setGuideContent(m.GUIDE_CONTENT);})
    .catch(()=>{if(active)setGuideLoadError(true);});
   return()=>{active=false;};
- },[open,guideContent.length]);
+ },[open,guideContent.length,guideRetryCount]);
  const last=useRef<HTMLDivElement>(null);
  const launchRef=useRef<HTMLButtonElement>(null);
  const panelRef=useRef<HTMLElement>(null);
@@ -119,6 +120,11 @@ export function PublicHelpChat({externalOpenRequest=0,externalTrigger,hideLaunch
     {!GUIDE_CONTENT.length && <p role="status">{guideLoadError
       ? (bn?'বিষয়গুলো লোড করা যায়নি। ব্যবহার নির্দেশিকা খুলুন।':'Topics unavailable. Open the user guide.')
       : (bn?'সহায়তার বিষয় লোড হচ্ছে…':'Loading help topics…')}</p>}
+    {!GUIDE_CONTENT.length && guideLoadError && (
+      <UiButton variant="outline" onClick={()=>setGuideRetryCount(c=>c+1)}>
+        {bn?'আবার চেষ্টা করুন':'Retry'}
+      </UiButton>
+    )}
     {GUIDE_CONTENT.slice(0,3).map(g=><UiButton variant="outline" key={g.id} onClick={()=>{setSelectedTopic(g.id);setInput('');}}>{bn?g.bn:g.en}</UiButton>)}
    </div>
    <form onSubmit={e=>{e.preventDefault();respond(input);}}><label className="sr-only" htmlFor="taxpay-help-message">{bn?'আপনার প্রশ্ন':'Your question'}</label>

@@ -1,4 +1,20 @@
-import type {AccountActivityItem} from './accountActivity';
+/** Nonfinancial account actions only. Never record taxpayer IDs, amounts,
+ * names, credentials, payment results, Treasury status, or tax liability. */
+export type AccountActivityType =
+  | 'PAGE_OPENED'
+  | 'LANGUAGE_CHANGED'
+  | 'BENEFICIARY_LIST_SELECTED'
+  | 'PAYMENT_STARTED'
+  | 'PROFILE_SAVED';
+
+export type AccountActivityItem = {
+  id:string;
+  owner_uid:string;
+  event_type:AccountActivityType;
+  route:string|null;
+  occurred_at:string;
+};
+
 export const ACTIVITY_PAGE_SIZE=60;
 export type AccountActivityCursor={occurredAt:string;id:string};
 export type AccountActivityPage={rows:AccountActivityItem[];nextCursor:AccountActivityCursor|null};

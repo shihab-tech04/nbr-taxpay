@@ -7,45 +7,12 @@ import {ArrowRight, Clock3, FileText} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
 import type {Language} from '../../types/tax';
-import {EXTERNAL_LEDGER_SOURCES} from '../../services/externalLedgerRecords';
+import {EXTERNAL_LEDGER_SOURCES, type TaxAccountEvent} from '../../services/externalLedgerRecords';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 import {formatUiDateOnly, formatUiDateTime, formatUiTimeOnly} from '../../utils/timeFormat';
 import {UiButton, UiInput, UiSelect} from '../ui/Controls';
 
-/** Read-only event projection. Monetary effects exist only when the source explicitly
- * supplies a tax-account posting; a payment attempt or receipt is not a credit. */
-export type TaxAccountEvent = {
-  id:string;
-  occurredAt:string;
-  code:string;
-  title:string;
-  assessmentYear:string;
-  component:string;
-  /** Optional authoritative tax type; absent source data must remain unavailable. */
-  taxType?:string;
-  /** Explicitly fictional scenario journal; never an official posting. */
-  simulationOnly?:true;
-  amountMinor:number|null;
-  effectMinor:number|null;
-  balanceAfterMinor:number|null;
-  actor:string;
-  source:string;
-  /** Original provider identity and section; never inferred from category or channel. */
-  sourceCode?:string;
-  payerName?:string;
-  payerTin?:string|null;
-  taxpayerName?:string;
-  taxpayerTin?:string|null;
-  dhara?:string;
-  creditEvidenceStatus?:'RECORDED_ONLY'|'OFFICIAL_POSTING';
-  taxEventId?:string;
-  paymentId?:string;
-  challanNo?:string;
-  reference?:string;
-  status?:string;
-  reason?:string;
-  linkedReferences?:string[];
-};
+export type {TaxAccountEvent};
 export type PaymentHistoryMilestone = {
   id:string; title:string; occurredAt:string; actor?:string; source?:string; note?:string;
 };

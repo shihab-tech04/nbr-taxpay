@@ -345,6 +345,38 @@ export interface SharedDashboardServiceSlice {
   formattedAmount: string;
 }
 
+/** Sort positive service totals descending, keep up to `maxPrimary` slices, and
+ * roll any remaining categories into an `OTHER_CATEGORIES` slice so the hero
+ * donut breakdown always reconciles to 100% of the overview total. */
+export function buildHeroServiceSlices(
+  entries: readonly { key: string; label: string; amountMinor: bigint }[],
+  language: 'en' | 'bn',
+  formatAmount: (minor: bigint, language: 'en' | 'bn') => string,
+  maxPrimary = 3,
+): SharedDashboardServiceSlice[] {
+  const sorted = entries
+    .filter((entry) => entry.amountMinor > 0n)
+    .sort((a, b) => (a.amountMinor > b.amountMinor ? -1 : a.amountMinor < b.amountMinor ? 1 : 0));
+  const slices: SharedDashboardServiceSlice[] = sorted.slice(0, maxPrimary).map((entry) => ({
+    key: entry.key,
+    label: entry.label,
+    amountMinor: entry.amountMinor,
+    formattedAmount: formatAmount(entry.amountMinor, language),
+  }));
+  if (sorted.length > maxPrimary) {
+    const restMinor = sorted.slice(maxPrimary).reduce((sum, entry) => sum + entry.amountMinor, 0n);
+    if (restMinor > 0n) {
+      slices.push({
+        key: 'OTHER_CATEGORIES',
+        label: language === 'bn' ? 'অন্যান্য খাত' : 'Other categories',
+        amountMinor: restMinor,
+        formattedAmount: formatAmount(restMinor, language),
+      });
+    }
+  }
+  return slices;
+}
+
 export interface SharedTaxpayerOverviewProps {
   headerSlot?: React.ReactNode;
   gridTestId?: string;

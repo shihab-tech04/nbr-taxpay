@@ -1,9 +1,11 @@
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Bell, CalendarCheck, ChevronRight, CircleHelp, FilePen, House, MessageCircle, ShieldAlert, ShieldCheck, UserRound, Wallet, type LucideIcon } from 'lucide-react';
 import nbrArtwork from '../../assets/nbr-original-ws01.png';
-import { SiteLogo } from './SiteLogo';
+import { PublicBrandLockup, type PublicBrandLockupProps } from './PublicBrandLockup';
 import type { Copy } from '../screens/home2/i18n';
 import { Home2HelpMenu, Logo, type Home2Action } from '../screens/home2/shared';
+
+export { PublicBrandLockup, type PublicBrandLockupProps };
 
 export type PublicFooterLinkAction = 'status' | 'receipts' | 'security' | 'report' | 'nbr';
 
@@ -57,82 +59,6 @@ export const PUBLIC_FOOTER_LINKS: readonly PublicFooterLinkItem[] = [
   },
 ] as const;
 
-export interface PublicBrandLockupProps {
-  variant: 'home2-desktop' | 'home2-mobile' | 'public-header';
-}
-
-/**
- * Single reusable official NBR + Sohojkor brand lockup shared across Home2 and
- * public supporting headers (User guide, Report, Glossary, Verify).
- * Preserves original Illustrator NBR artwork and CMS-managed SiteLogo.
- */
-export function PublicBrandLockup({ variant }: PublicBrandLockupProps) {
-  if (variant === 'home2-mobile') {
-    return (
-      <>
-        <img
-          data-testid="home2-nbr-logo"
-          src={nbrArtwork}
-          alt="Government of Bangladesh emblem"
-          width={793}
-          height={157}
-          className="block size-[34px] shrink-0 object-cover object-left max-[350px]:size-[29px]"
-        />
-        <span
-          data-testid="home2-brand-divider"
-          aria-hidden="true"
-          className="h-[29px] w-px shrink-0 bg-[#dfe5ee]"
-        />
-        <SiteLogo
-          data-testid="home2-sohojkor-logo"
-          alt="সহজকর — আমার করেই গড়ব স্বদেশ"
-          className="block h-9 w-[90px] shrink-0 object-contain object-left max-[350px]:w-[79px]"
-        />
-      </>
-    );
-  }
-
-  if (variant === 'public-header') {
-    return (
-      <>
-        <img
-          src={nbrArtwork}
-          alt="National Board of Revenue, Bangladesh — জাতীয় রাজস্ব বোর্ড, বাংলাদেশ"
-          width={793}
-          height={157}
-          className="public-home-nbr-logo"
-        />
-        <span className="public-home-brand__divider" aria-hidden="true" />
-        <span className="public-home-brand__copy">
-          <SiteLogo className="public-home-wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ" />
-        </span>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <img
-        data-testid="home2-nbr-logo"
-        src={nbrArtwork}
-        alt="National Board of Revenue, Bangladesh — জাতীয় রাজস্ব বোর্ড, বাংলাদেশ"
-        width={793}
-        height={157}
-        className="block h-auto w-[150px] shrink-0 object-contain min-[960px]:w-[202px]"
-      />
-      <span
-        data-testid="home2-brand-divider"
-        aria-hidden="true"
-        className="h-8 w-px shrink-0 bg-[#dfe5ee] min-[960px]:h-10"
-      />
-      <SiteLogo
-        data-testid="home2-sohojkor-logo"
-        alt="সহজকর — আমার করেই গড়ব স্বদেশ"
-        className="block h-9 w-[78px] shrink-0 object-contain object-left min-[960px]:h-12 min-[960px]:w-[128px]"
-      />
-    </>
-  );
-}
 
 export interface Home2HeaderBarProps {
   variant: 'desktop' | 'mobile';
@@ -140,6 +66,7 @@ export interface Home2HeaderBarProps {
   c: Copy;
   signedIn: boolean;
   onLogin: () => void;
+  showDashboardAction?: boolean;
   onNotifications?: () => void;
   onProfile?: () => void;
   unreadNotificationCount?: number;
@@ -153,9 +80,8 @@ export interface Home2HeaderBarProps {
  * Single unified top navigation bar shared across Home, public supporting pages,
  * and logged-in taxpayer mobile/tablet views:
  * - Left: 2 official logos (Government/NBR + Sohojkor)
- * - Right (signed in): Notification icon + Profile icon
- * - Right (signed out): Log in action
- * - No language switching in the top bar (available in sidebar, More drawer, and public footer)
+ * - Right (Home2): Dashboard + Notification + Profile when signed in, or Log in when signed out
+ * - Right (workspace): Notification icon + Profile icon
  */
 export function Home2HeaderBar({
   variant,
@@ -163,6 +89,7 @@ export function Home2HeaderBar({
   c,
   signedIn,
   onLogin,
+  showDashboardAction = false,
   onNotifications,
   onProfile,
   unreadNotificationCount = 0,
@@ -174,6 +101,7 @@ export function Home2HeaderBar({
   const bn = c.langSwitch === 'English';
   const notificationsLabel = bn ? 'বিজ্ঞপ্তি' : 'Notifications';
   const profileLabel = bn ? 'প্রোফাইল' : 'Profile';
+  const dashboardLabel = bn ? 'ড্যাশবোর্ড' : 'Dashboard';
 
   const iconBtnBase =
     'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border text-[#0f1d34] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C5EAD]';
@@ -182,6 +110,20 @@ export function Home2HeaderBar({
 
   const rightActions = signedIn ? (
     <div className="ml-auto flex shrink-0 items-center gap-2">
+      {showDashboardAction && (
+        <button
+          type="button"
+          onClick={onLogin}
+          data-testid="home2-dashboard-link"
+          className={
+            variant === 'mobile'
+              ? 'home2-press flex min-h-10 items-center gap-1 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc] max-[360px]:min-h-9 max-[360px]:px-2 max-[360px]:text-[13px]'
+              : 'home2-press flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-4 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]'
+          }
+        >
+          {dashboardLabel}
+        </button>
+      )}
       <button
         type="button"
         onClick={onNotifications ?? onLogin}
@@ -301,17 +243,29 @@ export function Home2DesktopFooterBar({ logo, c, onAction }: Home2DesktopFooterB
             {logo}
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
-            {PUBLIC_FOOTER_LINKS.map((item) => (
-              <button
-                key={item.action}
-                type="button"
-                onClick={() => onAction(item.action)}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1.5 text-[14px] font-medium whitespace-nowrap text-[#3e4b62] transition hover:bg-[#f4f7fc] hover:text-[#0f1d34]"
-              >
-                {bn ? item.labelBn : item.labelEn}
-                {item.externalHref && <ArrowUpRight className="size-3.5 shrink-0 text-[#5d697e]" aria-hidden="true" />}
-              </button>
-            ))}
+            {PUBLIC_FOOTER_LINKS.map((item) =>
+              item.externalHref ? (
+                <a
+                  key={item.action}
+                  href={item.externalHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1.5 text-[14px] font-medium whitespace-nowrap text-[#3e4b62] transition hover:bg-[#f4f7fc] hover:text-[#0f1d34]"
+                >
+                  {bn ? item.labelBn : item.labelEn}
+                  <ArrowUpRight className="size-3.5 shrink-0 text-[#5d697e]" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  key={item.action}
+                  type="button"
+                  onClick={() => onAction(item.action)}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1.5 text-[14px] font-medium whitespace-nowrap text-[#3e4b62] transition hover:bg-[#f4f7fc] hover:text-[#0f1d34]"
+                >
+                  {bn ? item.labelBn : item.labelEn}
+                </button>
+              ),
+            )}
           </nav>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-3">
@@ -435,17 +389,12 @@ export function PublicMobileFooter({
           {links.map((item, i) => {
             const Icon = FOOTER_LINK_ICONS[item.action];
             const label = bn ? item.labelBn : item.labelEn;
-            return (
-              <button
-                key={item.action}
-                type="button"
-                onClick={() => onAction(item.action)}
-                className={
-                  'group flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[#f7f9fc] active:bg-[#eff4fb] ' +
-                  (i >= 2 ? 'sm:border-t sm:border-[#edf1f7] ' : '') +
-                  (i % 2 === 1 ? 'sm:border-l sm:border-[#edf1f7]' : '')
-                }
-              >
+            const linkClass =
+              'group flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[#f7f9fc] active:bg-[#eff4fb] ' +
+              (i >= 2 ? 'sm:border-t sm:border-[#edf1f7] ' : '') +
+              (i % 2 === 1 ? 'sm:border-l sm:border-[#edf1f7]' : '');
+            const inner = (
+              <>
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#f4f7fc] text-[#1c3d70] transition group-hover:bg-[#e6edf8]">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
@@ -455,6 +404,26 @@ export function PublicMobileFooter({
                 ) : (
                   <ChevronRight className="size-4 shrink-0 text-[#5d697e] transition group-hover:translate-x-0.5 group-hover:text-[#1c3d70]" aria-hidden="true" />
                 )}
+              </>
+            );
+            return item.externalHref ? (
+              <a
+                key={item.action}
+                href={item.externalHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkClass}
+              >
+                {inner}
+              </a>
+            ) : (
+              <button
+                key={item.action}
+                type="button"
+                onClick={() => onAction(item.action)}
+                className={linkClass}
+              >
+                {inner}
               </button>
             );
           })}

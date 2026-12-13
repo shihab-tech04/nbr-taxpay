@@ -96,14 +96,26 @@ export function PublicReport(){
          <UiButton variant="outline" className="public-report-edit" disabled={pending} onClick={edit}>{bn?'বিবরণ সম্পাদনা করুন':'Edit details'}</UiButton>
          <UiButton variant="primary" className="public-report-submit" disabled={pending} onClick={()=>void submit()}>{pending?(bn?'পাঠানো হচ্ছে…':'Sending…'):(bn?'রিপোর্ট জমা দিন':'Submit report')}</UiButton>
        </div>
-     </section>:<form onSubmit={e=>{e.preventDefault();if(details.trim().length>=10)setReviewing(true);}}>
+     </section>:<form noValidate onSubmit={e=>{
+       e.preventDefault();
+       if(details.trim().length<10){
+         setError(bn?'অনুগ্রহ করে কমপক্ষে ১০টি অক্ষরে সমস্যাটি সংক্ষেপে লিখুন।':'Please enter at least 10 characters describing what happened.');
+         document.getElementById('public-report-details')?.focus();
+         return;
+       }
+       setError('');
+       setReviewing(true);
+     }}>
        <label htmlFor="public-report-type">{bn?'সমস্যার ধরন':'Issue type'}</label>
        <UiSelect id="public-report-type" value={category} onChange={e=>{setCategory(e.target.value);submissionKey.current=crypto.randomUUID();}}>
          {categories.map(item=><option key={item.value} value={item.value}>{bn?item.bn:item.en}</option>)}
        </UiSelect>
        <label htmlFor="public-report-details">{bn?'সংক্ষিপ্ত বিবরণ':'Short description'}</label>
        <UiTextarea id="public-report-details" rows={4} minLength={10} maxLength={500} required
-         value={details} onChange={e=>{setDetails(e.target.value);submissionKey.current=crypto.randomUUID();}} placeholder={bn?'সমস্যাটি সংক্ষেপে লিখুন':'Describe what happened'}/>
+         aria-invalid={Boolean(error)}
+         aria-describedby={error?'public-report-form-error':undefined}
+         value={details} onChange={e=>{setDetails(e.target.value);if(error)setError('');submissionKey.current=crypto.randomUUID();}} placeholder={bn?'সমস্যাটি সংক্ষেপে লিখুন':'Describe what happened'}/>
+       {error&&<p id="public-report-form-error" role="alert" className="public-report-error">{error}</p>}
        <div className="public-report-actions">
          <UiButton className="public-report-submit" type="submit">{bn?'বিবরণ যাচাই করুন':'Review details'}</UiButton>
        </div>

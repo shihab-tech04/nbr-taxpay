@@ -5,9 +5,11 @@ import {
   serviceForCategory,
   type DashboardChartRecord,
 } from '../dashboardBentoAnalytics';
-import type { SharedDashboardServiceSlice } from '../DashboardSharedComposition';
+import { buildHeroServiceSlices, type SharedDashboardServiceSlice } from '../DashboardSharedComposition';
 import { simulationCategoryLabels } from '../../../contracts/paymentSimulationContract';
+import { DEMO_USERS, type DemoUserId } from '../../../data/demoUsers';
 import { sampleTinForUserNumber } from '../../../data/sampleTinSuggestions';
+import { normalizeDashboardYear } from '../../../services/previewDashboardProjection';
 import { maskTinForDisplay } from '../../../services/tinDisplay';
 import { formatUiDateOnly } from '../../../utils/timeFormat';
 import type { ChallanReceipt, Language } from '../../../types/tax';
@@ -73,16 +75,15 @@ export function buildAuthenticatedOverviewModel(
 
   const heroServices: SharedDashboardServiceSlice[] =
     linked && heroTotalMinor > 0n
-      ? [...byCategory.entries()]
-          .filter(([, amountMinor]) => amountMinor > 0n)
-          .sort((a, b) => (a[1] > b[1] ? -1 : a[1] < b[1] ? 1 : 0))
-          .slice(0, 3)
-          .map(([cat, amountMinor]) => ({
+      ? buildHeroServiceSlices(
+          [...byCategory.entries()].map(([cat, amountMinor]) => ({
             key: cat,
             label: simulationCategoryLabels[cat as keyof typeof simulationCategoryLabels]?.[language] ?? cat,
             amountMinor,
-            formattedAmount: formatDashboardChartMoney(amountMinor, language),
-          }))
+          })),
+          language,
+          formatDashboardChartMoney,
+        )
       : [];
 
   const chartRecords: DashboardChartRecord[] = [];
@@ -117,20 +118,25 @@ export function buildAuthenticatedOverviewModel(
           allocationItems: allocs.map((a) => {
             const userMatch = /^user(\d+)$/.exec(a.beneficiary);
             const savedMatch = /^SAVED_TIN:([0-9]{12,13})$/.exec(a.beneficiary);
-            const resolvedTin = userMatch
+            const aliasTin = userMatch
               ? sampleTinForUserNumber(Number(userMatch[1])) ?? undefined
               : savedMatch?.[1];
-            const savedPerson = resolvedTin
-              ? snapshot.people.find((p) => p.tin === resolvedTin)
+            const demoTin = userMatch && Object.hasOwn(DEMO_USERS, a.beneficiary)
+              ? DEMO_USERS[a.beneficiary as DemoUserId].tin
               : undefined;
+            const resolvedTin = aliasTin ?? demoTin;
+            const savedPerson = snapshot.people.find(
+              (p) => (aliasTin && p.tin === aliasTin) || (demoTin && p.tin === demoTin),
+            );
+            const finalTin = savedPerson?.tin ?? resolvedTin;
             const resolvedName = savedPerson?.display_name?.trim()
               ? savedPerson.display_name.trim()
-              : resolvedTin
-                ? `${tr('Taxpayer TIN ', 'করদাতার টিআইএন ')}${maskTinForDisplay(resolvedTin)}`
+              : finalTin
+                ? `${tr('Taxpayer TIN ', 'করদাতার টিআইএন ')}${maskTinForDisplay(finalTin)}`
                 : '';
             return {
               taxpayerName: resolvedName,
-              ...(resolvedTin ? { taxpayerTin: resolvedTin } : {}),
+              ...(finalTin ? { taxpayerTin: finalTin } : {}),
               paymentServiceEn: simulationCategoryLabels[a.category]?.en ?? a.category,
               paymentServiceBn: simulationCategoryLabels[a.category]?.bn ?? a.category,
               assessmentYear: a.assessmentYear,
@@ -147,9 +153,10 @@ export function buildAuthenticatedOverviewModel(
         });
       }
       if (txReceipts.length) {
+        const txYears = [...new Set(tx.allocations.map((a) => normalizeDashboardYear(a.assessmentYear)).filter(Boolean))];
         chartRecords.push({
           id: tx.transactionId,
-          year: snapshot.selectedYearLong,
+          year: txYears[0] || snapshot.selectedYearLong,
           kind: serviceForCategory(
             (byCat.keys().next().value ?? 'OTHER_TAX_PAYMENT') as ChallanReceipt['paymentCategory'],
           ),

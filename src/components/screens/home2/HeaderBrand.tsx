@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTaxState } from '../../../services/taxState'
 import { canonicalHomeUrl } from '../../../services/routeContract'
-import { PublicBrandLockup } from '../../layout/PublicShellShared'
+import { PublicBrandLockup } from '../../layout/PublicBrandLockup'
 
 export function Home2BrandLink({children,className,testId}:{children:ReactNode;className:string;testId?:string}) {
   const {language,navigate}=useTaxState()

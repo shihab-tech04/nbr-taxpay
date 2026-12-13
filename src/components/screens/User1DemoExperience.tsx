@@ -30,7 +30,7 @@ import { TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell } from '..
 import { taxpayerGreeting } from '../../services/taxpayerGreeting';
 import { initialActivityYear, compareActivityNewestFirst, selectActivitySource, allowLocalActivityExamples } from '../../services/activityYearScope';
 import { type TaxAccountEvent } from './EventBasedTaxLedger';
-import { normalizeDrilldownYear } from '../../utils/dashboardHistoryDrilldown';
+import { normalizeDrilldownYear, serviceDrilldownLabel } from '../../utils/dashboardHistoryDrilldown';
 import {
   STORY_EVENTS,
   STORY_KIND_LABELS,
@@ -468,7 +468,7 @@ export const User1DemoExperience: React.FC<{
         ...(dashboardHistorySource !== 'all'
           ? [{ key: 'source', label: dashboardHistorySource === 'recorded' ? tr('Saved payments', 'সংরক্ষিত পেমেন্ট') : tr('Examples', 'উদাহরণ'), onRemove: () => setDashboardHistorySource('all') }]
           : []),
-        ...(dashboardHistoryService !== 'all' ? [{ key: 'service', label: tr('Service: ', 'সেবা: ') + dashboardHistoryService, onRemove: () => setDashboardHistoryService('all') }] : []),
+        ...(dashboardHistoryService !== 'all' ? [{ key: 'service', label: serviceDrilldownLabel(dashboardHistoryService, language), onRemove: () => setDashboardHistoryService('all') }] : []),
         ...(dashboardHistoryCompletedOnly ? [{ key: 'completed', label: tr('Completed only', 'শুধু সম্পন্ন'), onRemove: () => setDashboardHistoryCompletedOnly(false) }] : []),
         ...(beneficiaryFilter !== 'all'
           ? [{ key: 'beneficiary', label: tr('Beneficiary: ', 'উপকারভোগী: ') + (availableTransactionBeneficiaries.find((p) => p.tin === beneficiaryFilter)?.name ?? beneficiaryFilter), onRemove: () => setBeneficiaryFilter('all') }]

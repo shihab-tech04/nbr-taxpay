@@ -84,7 +84,14 @@ export function buildSqlActivityRows(sqlPayments: OwnedStoryPayment[]): StoryRec
         .toLowerCase()
         .replace(/(^|\s)\S/g, (word) => word.toUpperCase());
       const minor = items.reduce((total, entry) => total + entry.payment.amountMinor, 0);
-      const rowKind: StoryKind = first.service === 'TRAVEL_TAX' ? 'travel' : first.service === 'SOURCE_TAX_DEPOSIT' ? 'tds' : 'income';
+      const rowKind: StoryKind =
+        first.service === 'TRAVEL_TAX'
+          ? 'travel'
+          : first.service === 'SOURCE_TAX_DEPOSIT'
+            ? 'tds'
+            : first.service === 'ADVANCE_TAX'
+              ? 'ait'
+              : 'income';
       return {
         id: `recorded-${id}`,
         ref: id,
@@ -127,8 +134,10 @@ export function filterUser1HistoryRows(params: {
   return params.historyScoped
     .filter((x) => {
       const people = params.transactionBeneficiaries(x);
+      const hasSqlAllocations = Boolean(x.sql?.receipts?.some((receipt) => (receipt.allocationItems?.length ?? 0) > 0));
       const needsAllocationMatch =
         params.dashboardHistoryService !== 'all' ||
+        (hasSqlAllocations && (params.beneficiaryFilter !== 'all' || params.paymentTagFilter !== 'all')) ||
         (params.dashboardHistorySource !== 'all' && (params.beneficiaryFilter !== 'all' || params.paymentTagFilter !== 'all'));
       const allocationMatch =
         !needsAllocationMatch ||

@@ -30,22 +30,30 @@ export function useUser1SqlAndTagData(options: {
         active = false;
       };
     }
-    setTagLoadState('loading');
-    void loadBeneficiaries(null)
-      .then((result) => {
-        if (active) {
-          setSavedTagPeople(result.people);
-          setTagLoadState('ready');
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setSavedTagPeople([]);
-          setTagLoadState('error');
-        }
-      });
+    const loadTags = () => {
+      setTagLoadState('loading');
+      void loadBeneficiaries(null)
+        .then((result) => {
+          if (active) {
+            setSavedTagPeople(result.people);
+            setTagLoadState('ready');
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setSavedTagPeople([]);
+            setTagLoadState('error');
+          }
+        });
+    };
+    loadTags();
+    const onBeneficiariesChanged = () => {
+      if (active) loadTags();
+    };
+    window.addEventListener('taxpay:beneficiaries-changed', onBeneficiariesChanged);
     return () => {
       active = false;
+      window.removeEventListener('taxpay:beneficiaries-changed', onBeneficiariesChanged);
     };
   }, [route]);
 

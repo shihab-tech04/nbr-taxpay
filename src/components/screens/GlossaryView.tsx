@@ -140,7 +140,7 @@ export const GlossaryView: React.FC = () => {
 
       <section className="rounded-[20px] border border-taxpay-border bg-white p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p role="status" className="text-sm font-semibold text-taxpay-muted tabular-nums">
+          <p role={filtered.length ? 'status' : undefined} className="text-sm font-semibold text-taxpay-muted tabular-nums">
             {bn
               ? `${new Intl.NumberFormat('bn-BD').format(filtered.length)}টি শব্দ`
               : `${filtered.length} ${filtered.length === 1 ? 'term' : 'terms'}`}
@@ -171,13 +171,15 @@ export const GlossaryView: React.FC = () => {
         ) : (
           <div className="public-glossary-empty">
             <p role="status">{copy.noResults}</p>
-            <UiButton
-              variant="outline"
-              onClick={resetFilters}
-              className="mt-3 !text-sm"
-            >
-              {copy.clearAll}
-            </UiButton>
+            {activeChips.length === 0 && (
+              <UiButton
+                variant="outline"
+                onClick={resetFilters}
+                className="mt-3 !text-sm"
+              >
+                {copy.clearAll}
+              </UiButton>
+            )}
           </div>
         )}
       </section>

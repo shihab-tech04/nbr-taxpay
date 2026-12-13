@@ -1,8 +1,17 @@
-import type {ReceivedPaymentNotice} from './demoReceivedPaymentNotices';
 import {recordedActivityCategoryLabel} from './activityRecordedCategory';
 import {formatCurrency} from './numberFormat';
 import {V11_PAYMENT_OPTIONS} from '../data/v11PaymentOptions';
 import {formatSourceHeadSection} from '../data/v11SourceHeads';
+
+/** The server resolves recipients from the existing fictional-profile capability. */
+export type ReceivedPaymentNotice = {
+  eventId:string; paymentId:string; allocationId:string|null;
+  recipientTin:string|null; serviceCode:string|null; headId:string|null;
+  assessmentYear:string; amountMinor:number; receiptReference:string|null;
+  createdAt:string; isRead:false;
+  /** Optional during original/V2 rollout; do not invent a missing payer or state. */
+  payerName?:string|null; paymentStatus?:'SIMULATED_SUCCESS'|'SIMULATED_INITIATED';
+};
 
 /** Only an explicit persisted catalogue ID can resolve a section. A service
  * code alone cannot establish a head; absent or incompatible IDs stay unknown. */

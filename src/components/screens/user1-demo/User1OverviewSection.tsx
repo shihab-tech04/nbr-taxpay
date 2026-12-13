@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, FileCheck2 } from 'lucide-react';
+import { ArrowRight, FileCheck2, RefreshCcw } from 'lucide-react';
 import type { PaymentFormDraft } from '../../../services/accountPaymentFormDrafts';
 import type { Beneficiary } from '../../../services/beneficiaries';
 import { DEMO_USERS } from '../../../data/demoUsers';
@@ -9,7 +9,7 @@ import type { Language } from '../../../types/tax';
 import { BentoPaymentAnalytics } from '../BentoPaymentAnalytics';
 import { UiButton } from '../../ui/Controls';
 import { DashboardPaymentDrafts } from '../DashboardPaymentDrafts';
-import { DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOverview } from '../DashboardSharedComposition';
+import { buildHeroServiceSlices, DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOverview } from '../DashboardSharedComposition';
 import {
   formatDashboardChartMoney,
   projectDashboardChartRecords,
@@ -103,10 +103,6 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
     DEMO_USERS.user1.tin,
   );
   const overviewHasAmount = !(overviewSource === 'recorded' && sqlLoadError) && overviewProjection.totalMinor > 0n;
-  const overviewServices = [...overviewProjection.byService]
-    .filter((item) => item.amountMinor > 0n)
-    .sort((a, b) => (a.amountMinor > b.amountMinor ? -1 : a.amountMinor < b.amountMinor ? 1 : 0))
-    .slice(0, 3);
   const overviewServiceNames: Record<DashboardChartService, string> = {
     income: tr('Tax with return', 'রিটার্নের সঙ্গে কর'),
     ait: tr('Advance tax', 'অগ্রিম কর'),
@@ -114,6 +110,15 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
     other: tr('Other Tax', 'অন্যান্য কর'),
     travel: tr('Travel tax', 'ভ্রমণ কর'),
   };
+  const overviewServices = buildHeroServiceSlices(
+    overviewProjection.byService.map((item) => ({
+      key: item.key,
+      label: overviewServiceNames[item.key],
+      amountMinor: item.amountMinor,
+    })),
+    language,
+    formatDashboardChartMoney,
+  );
   const compactEmptyOverview =
     overviewSource === 'recorded' && !localQaScenario && !hasItemizedAccountAllocations && Boolean(onResumePaymentDraft);
   const correctionRequests =
@@ -131,6 +136,7 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
     onNavigate('history', {
       dashboardSource: overviewSource,
       dashboardOnlyCompleted: true,
+      dashboardYear: year,
     });
   const openSavedDrafts = () => {
     onSelectFollowupTab('drafts');
@@ -184,16 +190,7 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
             : tr('No itemized payments for this year', 'এই করবর্ষে কোনো বিস্তারিত পেমেন্ট নেই')
       }
       heroTotalMinorForChart={overviewHasAmount ? overviewProjection.totalMinor : 0n}
-      heroServices={
-        overviewHasAmount
-          ? overviewServices.map((item) => ({
-              key: item.key,
-              label: overviewServiceNames[item.key],
-              amountMinor: item.amountMinor,
-              formattedAmount: formatDashboardChartMoney(item.amountMinor, language),
-            }))
-          : []
-      }
+      heroServices={overviewHasAmount ? overviewServices : []}
       heroChartAriaLabel={tr('Distribution of payer-initiated payment activity', 'আপনার শুরু করা পেমেন্টের বিভাজন')}
       heroChartLegendAriaLabel={tr('Payment service amounts', 'পেমেন্টের ধরন অনুযায়ী পরিমাণ')}
       heroLargestShareLabel={tr('Largest share', 'সর্বোচ্চ অংশ')}
@@ -209,6 +206,20 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
           {tr('View payment history', 'পেমেন্ট ইতিহাস দেখুন')}
           <ArrowRight size={16} aria-hidden="true" />
         </a>
+      }
+      heroRetryAction={
+        overviewSource === 'recorded' && sqlLoadError ? (
+          <UiButton
+            type="button"
+            variant="outline"
+            data-testid="dashboard-retry-button"
+            className="taxpay-overview-feature__action"
+            onClick={() => window.dispatchEvent(new Event('taxpay:story-payments-recovered'))}
+          >
+            <RefreshCcw size={16} aria-hidden="true" />
+            {tr('Retry', 'আবার চেষ্টা করুন')}
+          </UiButton>
+        ) : undefined
       }
       metricsAriaLabel={tr('Payment and request summary', 'পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
       metricsIconSize={17}
@@ -481,6 +492,7 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
             onNavigate('history', {
               dashboardSource: overviewSource,
               dashboardOnlyCompleted: true,
+              dashboardYear: year,
               ...(tag ? { dashboardTagFilter: tag } : {}),
               ...(service && service !== 'all' ? { dashboardService: service } : {}),
               ...(recipientTin ? { dashboardRecipientTin: recipientTin } : {}),

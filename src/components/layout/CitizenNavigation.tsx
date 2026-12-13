@@ -68,7 +68,7 @@ export function CitizenNavigation() {
       }finally{setSigningOut(false);}
       return;
     }
-    if (!applicationUser && !demoUser && taxpayerRoles.includes(userRole)) {
+    if (!applicationUser && !previewAccount && (demoUser || taxpayerRoles.includes(userRole))) {
       setMenuOpen(false);
       setUserRole('GUEST');
       navigate('home-2');
@@ -500,7 +500,7 @@ export function CitizenNavigation() {
                       <Globe2 size={18} aria-hidden="true"/>{bn ? 'English' : 'বাংলা'}
                     </button>
                   </div>
-                  {applicationUser || previewAccount || (isTaxpayer && !demoUser) ? (
+                  {applicationUser || previewAccount || isTaxpayer ? (
                     <button type="button" className="citizen-dialog-signout" onClick={logOut} disabled={signingOut}>
                       <LogOut size={18} aria-hidden="true" />
                       {applicationUser || previewAccount ? (bn ? 'লগআউট' : 'Log out') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}

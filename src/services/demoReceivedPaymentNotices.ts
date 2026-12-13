@@ -1,17 +1,9 @@
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {activePreviewSession} from './previewAccountSession';
-import {receivedNoticeDhakaDay,receivedPaymentNoticePresentation,receivedPaymentHeadLabel} from './receivedPaymentNoticePresentation';
+import {receivedNoticeDhakaDay,receivedPaymentNoticePresentation,receivedPaymentHeadLabel,type ReceivedPaymentNotice} from './receivedPaymentNoticePresentation';
 import {currentDisconnectedDemoActor,disconnectedDemoModeEnabled,disconnectedRepository} from './disconnectedDemoStory';
 
-/** The server resolves recipients from the existing fictional-profile capability. */
-export type ReceivedPaymentNotice = {
-  eventId:string; paymentId:string; allocationId:string|null;
-  recipientTin:string|null; serviceCode:string|null; headId:string|null;
-  assessmentYear:string; amountMinor:number; receiptReference:string|null;
-  createdAt:string; isRead:false;
-  /** Optional during original/V2 rollout; do not invent a missing payer or state. */
-  payerName?:string|null; paymentStatus?:'SIMULATED_SUCCESS'|'SIMULATED_INITIATED';
-};
+export type {ReceivedPaymentNotice};
 
 export function parseReceivedPaymentNotice(value:unknown):ReceivedPaymentNotice {
   if(!value||typeof value!=='object'||Array.isArray(value))

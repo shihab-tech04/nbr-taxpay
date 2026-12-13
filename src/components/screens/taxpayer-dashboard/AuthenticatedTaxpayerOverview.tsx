@@ -105,7 +105,7 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
           type="button"
           variant="outline"
           className="taxpay-overview-feature__action"
-          onClick={() => (heroTotalMinor > 0n ? onNavigate('history') : onOpenAllTaxPayments())}
+          onClick={() => (heroTotalMinor > 0n ? onNavigate('history', { dashboardYear: snapshot.selectedYear }) : onOpenAllTaxPayments())}
         >
           {heroTotalMinor > 0n
             ? tr('View payment history', 'পেমেন্ট ইতিহাস দেখুন')
@@ -136,7 +136,7 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
             snapshot.phase === 'linked' && snapshot.completedCount !== null
               ? snapshot.completedCount.toLocaleString(bn ? 'bn-BD' : 'en-BD')
               : '—',
-          onClick: () => onNavigate('history'),
+          onClick: () => onNavigate('history', { dashboardYear: snapshot.selectedYear }),
         },
         {
           key: 'drafts',
@@ -308,7 +308,7 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
                 type="button"
                 variant="quiet"
                 className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
-                onClick={() => onNavigate('history')}
+                onClick={() => onNavigate('history', { dashboardYear: snapshot.selectedYear })}
               >
                 {tr('View all activity', 'সব কার্যক্রম দেখুন')}{' '}
                 <ArrowRight size={15} aria-hidden="true" />
@@ -347,7 +347,7 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
                         type="button"
                         variant="quiet"
                         className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
-                        onClick={() => onNavigate('history')}
+                        onClick={() => onNavigate('history', { dashboardYear: snapshot.selectedYear })}
                       >
                         {tr('Open payment history', 'পেমেন্টের ইতিহাস দেখুন')}
                       </UiButton>

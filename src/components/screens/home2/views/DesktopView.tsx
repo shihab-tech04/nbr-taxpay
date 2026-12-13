@@ -18,6 +18,7 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
         brand={<HeaderBrand />}
         c={c}
         signedIn={signedIn}
+        showDashboardAction
         unreadNotificationCount={unreadNotificationCount}
         onLogin={open('login')}
         onNotifications={open('notifications')}

@@ -4,7 +4,7 @@ import {ASSESSMENT_YEARS} from '../../data/mockData';
 import {getDemoStoryPaymentHistory,simulationCategoryLabels} from '../../services/simulatedPaymentsApi';
 import {createPaymentHistoryRefresh} from '../../services/paymentHistoryRefresh';
 import {activePreviewSession} from '../../services/previewAccountSession';
-import {assertPreviewDashboardOwnerScope, projectPreviewDashboard, type PreviewDashboardRow} from '../../services/previewDashboardProjection';
+import {assertPreviewDashboardOwnerScope, normalizeDashboardYear, projectPreviewDashboard, type PreviewDashboardRow} from '../../services/previewDashboardProjection';
 import type {SimulationTransaction, SimulationUser} from '../../contracts/paymentSimulationContract';
 import {loadBeneficiaries, type Beneficiary} from '../../services/beneficiaries';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
@@ -15,7 +15,7 @@ import {DashboardPaymentDrafts} from './DashboardPaymentDrafts';
 import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
 import {DemoServiceRecordsPanel} from './DemoServiceRecordsPanel';
 import {BentoPaymentAnalytics} from './BentoPaymentAnalytics';
-import {DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOverview, type SharedDashboardServiceSlice} from './DashboardSharedComposition';
+import {buildHeroServiceSlices, DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOverview, type SharedDashboardServiceSlice} from './DashboardSharedComposition';
 import {formatDashboardChartMoney, serviceForCategory, type DashboardChartRecord} from './dashboardBentoAnalytics';
 import {PaymentLifecycleDetails, type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -28,7 +28,7 @@ import {reuseRecordedPayment, type PaymentReuse} from '../../services/paymentReu
 import {transactionBeneficiaryFallback} from '../../services/transactionTableSummary';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import type {ChallanReceipt, PaymentCategory} from '../../types/tax';
-import type {DemoUserId} from '../../data/demoUsers';
+import {DEMO_USERS, type DemoUserId} from '../../data/demoUsers';
 import type {PaymentFormDraft} from '../../services/accountPaymentFormDrafts';
 import {formatUiDateOnly} from '../../utils/timeFormat';
 import '../../styles/taxpay-dashboard-bento.css';
@@ -53,7 +53,7 @@ type Props = {
   demoUserId:DemoUserId;
   name:string;
   language:'en'|'bn';
-  onNavigate:(route:'history'|'corrections'|'beneficiaries')=>void;
+  onNavigate:(route:'history'|'corrections'|'beneficiaries',params?:Record<string,unknown>)=>void;
   onPay:()=>void;
   onResumePaymentDraft?:(draft:PaymentFormDraft)=>void;
 };
@@ -131,6 +131,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     };
     window.addEventListener('taxpay:story-payments-recovered',onRecovered);
     window.addEventListener('taxpay:received-notices-changed',onRecovered);
+    window.addEventListener('taxpay:beneficiaries-changed',onRecovered);
     window.addEventListener('focus',queue.poll);
     window.addEventListener('online',queue.poll);
     queue.refresh();
@@ -140,6 +141,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       queue.dispose();
       window.removeEventListener('taxpay:story-payments-recovered',onRecovered);
       window.removeEventListener('taxpay:received-notices-changed',onRecovered);
+      window.removeEventListener('taxpay:beneficiaries-changed',onRecovered);
       window.removeEventListener('focus',queue.poll);
       window.removeEventListener('online',queue.poll);
       window.clearInterval(timer);
@@ -167,23 +169,24 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         byCat.set(alloc.category,(byCat.get(alloc.category)??0n)+BigInt(alloc.amountMinor));
       }
     }
-    return [...byCat.entries()]
-      .filter(([,amountMinor])=>amountMinor>0n)
-      .sort((a,b)=>a[1]>b[1]?-1:a[1]<b[1]?1:0)
-      .slice(0,3)
-      .map(([category,amountMinor])=>({
+    return buildHeroServiceSlices(
+      [...byCat.entries()].map(([category,amountMinor])=>({
         key:category,
         label:(simulationCategoryLabels as Partial<Record<PaymentCategory,{en:string;bn:string}>>)[category]?.[language]??recordedActivityCategoryLabel(category,language),
         amountMinor,
-        formattedAmount:formatDashboardChartMoney(amountMinor,language),
-      }));
+      })),
+      language,
+      formatDashboardChartMoney,
+    );
   },[valid,overviewTotal,overviewMode,receivedRows,payerRows,language]);
   const resolveRecipientMeta=(beneficiary:string)=>{
     const userMatch=/^user(\d+)$/.exec(beneficiary);
     const savedMatch=/^SAVED_TIN:([0-9]{12,13})$/.exec(beneficiary);
-    const tin=userMatch?sampleTinForUserNumber(Number(userMatch[1]))??undefined:savedMatch?.[1];
-    const saved=tin?visible.people.find(p=>p.tin===tin):undefined;
-    if(saved?.display_name?.trim())return {tin,label:saved.display_name.trim()};
+    const aliasTin=userMatch?sampleTinForUserNumber(Number(userMatch[1]))??undefined:savedMatch?.[1];
+    const demoTin=userMatch&&Object.hasOwn(DEMO_USERS,beneficiary)?DEMO_USERS[beneficiary as DemoUserId].tin:undefined;
+    const tin=aliasTin??demoTin;
+    const saved=visible.people.find(p=>(aliasTin&&p.tin===aliasTin)||(demoTin&&p.tin===demoTin));
+    if(saved?.display_name?.trim())return {tin:saved.tin,label:saved.display_name.trim()};
     if(beneficiary===profileId)return {tin,label:name||profileId};
     if(savedMatch&&tin)return {tin,label:(language==='bn'?'করদাতার টিআইএন ':'Taxpayer TIN ')+maskTinForDisplay(tin)};
     if(userMatch)return {tin,label:(language==='bn'?'করদাতা অ্যাকাউন্ট ':'Taxpayer Account ')+userMatch[1]};
@@ -241,9 +244,10 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         });
       }
       if(!receipts.length)continue;
+      const txYears=[...new Set(tx.allocations.map(a=>normalizeDashboardYear(a.assessmentYear)).filter(Boolean))];
       records.push({
         id:tx.transactionId,
-        year,
+        year:txYears[0]||year,
         kind:serviceForCategory((byCategory.keys().next().value??'OTHER_TAX_PAYMENT') as PaymentCategory),
         amount:groupMinor/100,
         state:'POSTED',
@@ -379,7 +383,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       heroChartLegendAriaLabel={tr('Payment service amounts','পেমেন্টের ধরন অনুযায়ী পরিমাণ')}
       heroLargestShareLabel={tr('Largest share','সর্বোচ্চ অংশ')}
       heroAction={<UiButton type="button" variant="outline" className="taxpay-overview-feature__action"
-        onClick={journeyRows.length||!valid?()=>onNavigate('history'):onPay}>
+        onClick={journeyRows.length||!valid?()=>onNavigate('history',{dashboardYear:year}):onPay}>
         {journeyRows.length||!valid?tr('View payment history','পেমেন্ট ইতিহাস দেখুন'):tr('Make your first payment','প্রথম পেমেন্ট করুন')}
         <ArrowRight size={16} aria-hidden="true"/>
       </UiButton>}
@@ -395,7 +399,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
           label:tr('Completed payments','সম্পন্ন পেমেন্ট'),
           value:valid?completedCount:'—',
           sublabel:noPayments?tr('No activity','কার্যক্রম নেই'):undefined,
-          onClick:()=>onNavigate('history'),
+          onClick:()=>onNavigate('history',{dashboardYear:year}),
         },
         {
           key:'drafts',
@@ -473,7 +477,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         wrapperClassName="taxpay-bento-recent"
         titleId="taxpayer-recent-activity-title"
         title={tr('My tax journey','আমার কর যাত্রা')}
-        headerAction={journeyRows.length>0?<UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={()=>onNavigate('history')}>
+        headerAction={journeyRows.length>0?<UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={()=>onNavigate('history',{dashboardYear:year})}>
           {tr('View all activity','সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true"/>
         </UiButton>:undefined}>
         {journeyRows.length?<ol className="taxpay-unified-timeline">

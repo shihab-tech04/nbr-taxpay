@@ -1,21 +1,15 @@
 import {supabase} from './supabaseClient';
+import {
+  activityCursorFilter,
+  buildActivityPage,
+  ACTIVITY_PAGE_SIZE,
+  type AccountActivityCursor,
+  type AccountActivityItem,
+  type AccountActivityPage,
+  type AccountActivityType,
+} from './accountActivityPage';
 
-/** Nonfinancial account actions only. Never record taxpayer IDs, amounts,
- * names, credentials, payment results, Treasury status, or tax liability. */
-export type AccountActivityType =
-  | 'PAGE_OPENED'
-  | 'LANGUAGE_CHANGED'
-  | 'BENEFICIARY_LIST_SELECTED'
-  | 'PAYMENT_STARTED'
-  | 'PROFILE_SAVED';
-
-export type AccountActivityItem = {
-  id:string;
-  owner_uid:string;
-  event_type:AccountActivityType;
-  route:string|null;
-  occurred_at:string;
-};
+export type {AccountActivityType,AccountActivityItem,AccountActivityCursor,AccountActivityPage};
 
 const allowedTypes:ReadonlySet<string>=new Set([
   'PAGE_OPENED','LANGUAGE_CHANGED','BENEFICIARY_LIST_SELECTED',
@@ -24,9 +18,6 @@ const allowedTypes:ReadonlySet<string>=new Set([
 const safeRoute=/^[a-z_]{1,64}$/;
 const recentEvents=new Map<string,number>();
 const pendingEvents=new Map<string,Promise<void>>();
-
-import {activityCursorFilter,buildActivityPage,ACTIVITY_PAGE_SIZE,type AccountActivityCursor,type AccountActivityPage} from './accountActivityPage';
-export type {AccountActivityCursor,AccountActivityPage} from './accountActivityPage';
 
 export function accountActivityIsSafe(type:string,route:string|null):boolean {
   return allowedTypes.has(type) && (route===null || (typeof route==='string' && safeRoute.test(route)));

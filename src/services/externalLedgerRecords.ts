@@ -1,7 +1,41 @@
 import {supabase} from './supabaseClient';
 import type {Language} from '../types/tax';
-import type {TaxAccountEvent} from '../components/screens/EventBasedTaxLedger';
 import {taxTypeFromExplicitServiceLabel} from './ledgerRecordedTaxType';
+
+/** Read-only event projection. Monetary effects exist only when the source explicitly
+ * supplies a tax-account posting; a payment attempt or receipt is not a credit. */
+export type TaxAccountEvent = {
+  id:string;
+  occurredAt:string;
+  code:string;
+  title:string;
+  assessmentYear:string;
+  component:string;
+  /** Optional authoritative tax type; absent source data must remain unavailable. */
+  taxType?:string;
+  /** Explicitly fictional scenario journal; never an official posting. */
+  simulationOnly?:true;
+  amountMinor:number|null;
+  effectMinor:number|null;
+  balanceAfterMinor:number|null;
+  actor:string;
+  source:string;
+  /** Original provider identity and section; never inferred from category or channel. */
+  sourceCode?:string;
+  payerName?:string;
+  payerTin?:string|null;
+  taxpayerName?:string;
+  taxpayerTin?:string|null;
+  dhara?:string;
+  creditEvidenceStatus?:'RECORDED_ONLY'|'OFFICIAL_POSTING';
+  taxEventId?:string;
+  paymentId?:string;
+  challanNo?:string;
+  reference?:string;
+  status?:string;
+  reason?:string;
+  linkedReferences?:string[];
+};
 
 /** Authoritative source codes, not claims that an external provider is connected. */
 export const EXTERNAL_LEDGER_SOURCES = {

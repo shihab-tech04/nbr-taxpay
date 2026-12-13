@@ -19,6 +19,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         brand={<MobileHeaderBrand />}
         c={c}
         signedIn={signedIn}
+        showDashboardAction
         unreadNotificationCount={unreadNotificationCount}
         onLogin={open('login')}
         onNotifications={open('notifications')}

@@ -36,7 +36,7 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
       case 'status': navigate('verify');break;
       case 'receipts': navigate('user_guide',{category:'records'});break;
       case 'security': navigate('user_guide',{category:'security'});break;
-      case 'nbr': window.open('https://nbr.gov.bd/','_blank','noopener,noreferrer');break;
+      case 'nbr': break;
     }
   };
   const View=desktop?DesktopView:MobileView;

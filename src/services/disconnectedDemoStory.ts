@@ -4,7 +4,7 @@ import {sampleTinForUserNumber} from '../data/sampleTinSuggestions';
 import {activePreviewSession,PREVIEW_USER_KEY} from './previewAccountSession';
 import {simulationUsers,type SimulationCategory,type SimulationTransaction} from '../contracts/paymentSimulationContract';
 import {openDisconnectedDemoRepository,type DemoActor,type DemoLocalAllocation,type DemoLocalTransaction} from './disconnectedDemoRepository';
-import type {StoryPaymentInput} from './simulatedPaymentStory';
+import type {StoryPaymentInput} from '../contracts/storyPaymentTypes';
 
 const GUEST_SESSION_KEY='taxpay-guest-simulation-session';
 const serviceCodes=new Set(['TAX_WITH_RETURN','ADVANCE_TAX','ASSESSED_DEMAND','PENALTY','SOURCE_TAX_DEPOSIT',

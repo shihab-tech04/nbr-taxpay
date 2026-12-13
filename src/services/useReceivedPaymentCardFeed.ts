@@ -258,6 +258,7 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
   window.addEventListener('online',onChanged);
   window.addEventListener('focus',onVisible);
   window.addEventListener('taxpay:received-notices-changed',onChanged);
+  window.addEventListener('taxpay:story-payments-recovered',onChanged);
   document.addEventListener('visibilitychange',onVisible);
   const timer=window.setInterval(()=>void engine.refresh(),kind==='auth'?30000:5000);
   return()=>{
@@ -266,6 +267,7 @@ export function useReceivedPaymentCardFeed(kind:Kind,owner:string|null,enabled:b
    window.removeEventListener('online',onChanged);
    window.removeEventListener('focus',onVisible);
    window.removeEventListener('taxpay:received-notices-changed',onChanged);
+   window.removeEventListener('taxpay:story-payments-recovered',onChanged);
    document.removeEventListener('visibilitychange',onVisible);
   };
  },[engine,key,kind,owner,enabled,retryCount]);

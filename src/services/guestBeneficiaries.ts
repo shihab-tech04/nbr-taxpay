@@ -1,6 +1,6 @@
 import { TAXPAY_PUBLIC_ENDPOINT } from '../config/publicBackend';
 import {activePreviewSession,PREVIEW_USER_KEY} from './previewAccountSession';
-import type { Beneficiary, BeneficiaryInput, BeneficiaryList } from './beneficiaries';
+import type { Beneficiary, BeneficiaryInput, BeneficiaryList } from './beneficiaryTags';
 
 const capabilityKey = 'korbritto.guest-beneficiaries.capability.v1';
 const initializedKey = 'korbritto.guest-beneficiaries.initialized.v1';

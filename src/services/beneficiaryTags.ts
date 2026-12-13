@@ -8,6 +8,10 @@ export interface BeneficiaryClassification {
   relationship: BeneficiaryRelation | null;
   other_label: string | null;
 }
+export interface BeneficiaryList { id: string; owner_uid?: string; name: string; created_at: string; }
+export interface Beneficiary { id: string; owner_uid?: string; list_id: string; tin: string; display_name: string; tag: BeneficiaryTag | null; relationship: BeneficiaryRelation | null; other_label: string | null; created_at: string; updated_at: string; }
+/** Optional only for pre-tag legacy imports and existing saved records; the entry UI requires both choices. */
+export type BeneficiaryInput = Pick<Beneficiary, 'tin' | 'display_name'> & Partial<Pick<Beneficiary, 'tag' | 'relationship' | 'other_label'>>;
 /** Readback must match the full user-selected classification, not just the TIN. */
 export function matchesBeneficiaryClassification(
   actual: {tag:unknown;relationship:unknown;other_label:unknown}|null|undefined,

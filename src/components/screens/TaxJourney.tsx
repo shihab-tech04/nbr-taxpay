@@ -300,6 +300,16 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
     });
     return()=>{active=false;};
   },[checkingIdentity,ownerUid,revision]);
+  useEffect(()=>{
+    if(!ownerUid)return;
+    const onRefresh=()=>setRevision(value=>value+1);
+    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
+    window.addEventListener('taxpay:received-notices-changed',onRefresh);
+    return()=>{
+      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
+      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
+    };
+  },[ownerUid]);
   const state=ownerUid&&snapshot.uid===ownerUid?snapshot:{uid:ownerUid,phase:'loading' as const,events:[]};
   const years=useMemo(()=>[...new Set(state.events.map(item=>item.assessmentYear))].sort((a,b)=>b.localeCompare(a)),[state.events]);
   const selectedYear=year==='all'||years.includes(year)?year:'all';

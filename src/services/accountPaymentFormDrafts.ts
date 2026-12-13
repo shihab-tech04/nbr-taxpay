@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
 import { activePreviewSession } from './previewAccountSession';
+import { disconnectedDemoModeEnabled } from './disconnectedDemoStory';
 import { guestPaymentDraftOwnerScope, unsignedGuestPaymentDraftRequest } from './guestBeneficiaries';
 import { TAXPAY_PUBLIC_ENDPOINT } from '../config/publicBackend';
 
@@ -68,7 +69,12 @@ function validRecord(value: unknown): PaymentFormDraft {
 async function verifiedActor(actor: PaymentDraftActor) {
   if (actor.kind === 'preview') {
     const session = activePreviewSession();
-    if (!session || session.profileId !== actor.profileId) throw new Error('Sign in to your account again.');
+    if (!session || session.profileId !== actor.profileId) {
+      if (disconnectedDemoModeEnabled()) {
+        return { capability: null, profileId: actor.profileId, paymentSessionId: 'offline-preview' };
+      }
+      throw new Error('Sign in to your account again.');
+    }
     return { capability: session.capability, profileId: session.profileId, paymentSessionId: session.paymentSessionId };
   }
   if (actor.kind === 'guest') {
@@ -90,12 +96,94 @@ async function checkActorStillSignedIn(actor: PaymentDraftActor) {
   await verifiedActor(actor);
 }
 
+const OFFLINE_DRAFT_KEY_PREFIX = 'korbritto.offline-drafts.v1:';
+
+function offlinePreviewDraftAction(
+  profileId: string,
+  action: 'list' | 'get' | 'create' | 'update' | 'delete',
+  fields: Record<string, unknown>,
+): unknown {
+  const key = OFFLINE_DRAFT_KEY_PREFIX + profileId;
+  const readRows = (): PaymentFormDraft[] => {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(validRecord) : [];
+    } catch {
+      return [];
+    }
+  };
+  const writeRows = (rows: PaymentFormDraft[]) => {
+    window.localStorage.setItem(key, JSON.stringify(rows));
+  };
+  const rows = readRows();
+  if (action === 'list') {
+    const service = typeof fields.service === 'string' ? fields.service : null;
+    return rows
+      .filter((row) => !service || row.service === service)
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  }
+  if (action === 'get') {
+    const id = typeof fields.id === 'string' ? fields.id : '';
+    const match = rows.find((row) => row.id === id);
+    if (!match) throw new Error('Saved draft could not be read back.');
+    return match;
+  }
+  if (action === 'create') {
+    const service = String(fields.service ?? '');
+    if (!isPaymentDraftService(service)) throw new Error('Draft service changed.');
+    checkFormDraftPayload(fields.payload);
+    const now = new Date().toISOString();
+    const created: PaymentFormDraft = {
+      id: crypto.randomUUID(),
+      service,
+      form_payload: fields.payload,
+      revision: 1,
+      created_at: now,
+      updated_at: now,
+    };
+    writeRows([created, ...rows]);
+    return created;
+  }
+  if (action === 'update') {
+    const id = typeof fields.id === 'string' ? fields.id : '';
+    const revision = Number(fields.revision);
+    const service = String(fields.service ?? '');
+    if (!isPaymentDraftService(service)) throw new Error('Draft service changed.');
+    checkFormDraftPayload(fields.payload);
+    const idx = rows.findIndex((row) => row.id === id);
+    if (idx < 0 || rows[idx].revision !== revision || rows[idx].service !== service) {
+      throw new PaymentDraftConflictError();
+    }
+    const updated: PaymentFormDraft = {
+      ...rows[idx],
+      form_payload: fields.payload,
+      revision: rows[idx].revision + 1,
+      updated_at: new Date().toISOString(),
+    };
+    const next = [...rows];
+    next[idx] = updated;
+    writeRows(next);
+    return updated;
+  }
+  const id = typeof fields.id === 'string' ? fields.id : '';
+  const revision = Number(fields.revision);
+  const idx = rows.findIndex((row) => row.id === id);
+  if (idx < 0 || rows[idx].revision !== revision) throw new PaymentDraftConflictError();
+  writeRows(rows.filter((row) => row.id !== id));
+  return { deleted: id };
+}
+
 async function previewDraftAction(
   actor: PaymentDraftActor & { kind: 'preview' },
   action: 'list' | 'get' | 'create' | 'update' | 'delete',
   fields: Record<string, unknown>,
 ): Promise<unknown> {
   const identity = await verifiedActor(actor);
+  if (disconnectedDemoModeEnabled()) {
+    return offlinePreviewDraftAction(actor.profileId, action, fields);
+  }
   const { url, publishableKey } = TAXPAY_PUBLIC_ENDPOINT;
   if (!url || !publishableKey || !identity.capability) throw new Error('Draft storage is unavailable.');
   const response = await fetch(url.replace(/\/$/, '') + '/functions/v1/taxpay-guest-beneficiaries', {

@@ -418,7 +418,7 @@ export function TaxPayModal({
                         >
                           <span
                             className="taxpay-modal__progress-fill"
-                            style={{ width: `${(100 * progress.current) / progress.total}%` }}
+                            style={{ width: `${Math.max(0, Math.min(100, (100 * progress.current) / Math.max(1, progress.total)))}%` }}
                           />
                         </div>
                       )}

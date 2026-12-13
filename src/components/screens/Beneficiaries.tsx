@@ -167,6 +167,7 @@ export function Beneficiaries() {
     setActiveList((current) => validPreferredList ?? (current === 'all' || data.lists.some((list) => list.id === current) ? current : 'all'));
     if (validPreferredList) rememberList(validPreferredList);
     setSelectedIds([]);
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('taxpay:beneficiaries-changed'));
     return data;
   };
 
@@ -1006,7 +1007,7 @@ export function Beneficiaries() {
                 description={tr('Add a taxpayer to this list.', 'এই তালিকায় করদাতার তথ্য যোগ করুন।')}
               />:filteredPeople.length===0?<TaxPayTableState
                 title={tr('No matching beneficiaries', 'কোনো উপকারভোগী মেলেনি')}
-                action={<UiButton type="button" variant="outline" onClick={() => setSearch('')}>{tr('Clear search', 'অনুসন্ধান মুছুন')}</UiButton>}
+                description={tr('Try adjusting your search or active filters above.', 'উপরের অনুসন্ধান বা সক্রিয় ফিল্টারগুলো পরিবর্তন করে দেখুন।')}
               />:<>
                 <div className="taxpayer-transaction-list beneficiary-directory" role="region" aria-label={tr('Saved beneficiaries table', 'সংরক্ষিত উপকারভোগীর তালিকা')} data-testid="beneficiary-records">
                   <TaxPayTablePanel className="beneficiary-directory__table">

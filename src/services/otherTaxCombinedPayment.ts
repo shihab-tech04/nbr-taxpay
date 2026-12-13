@@ -1,5 +1,6 @@
 import type { ChallanReceipt, PaymentLineItem, ReceiptAllocationItem } from '../types/tax';
-import type { StoryPaymentInput } from './simulatedPaymentStory';
+import { MAX_COMBINED_ALLOCATIONS, type StoryPaymentInput } from '../contracts/storyPaymentTypes';
+export { MAX_COMBINED_ALLOCATIONS };
 import { MASTER_PAYMENT_HEADS, BLOCKED_HEAD_IDS } from '../data/paymentHeads';
 import { V11_SOURCE_HEADS, isV11HeadReviewBlocked } from '../data/v11SourceHeads';
 import { V11_PAYMENT_OPTIONS } from '../data/v11PaymentOptions';
@@ -17,7 +18,6 @@ export type CombinedOtherTaxLine = {
 };
 
 const validTin = (value: string) => /^\d{12,13}$/.test(value);
-export const MAX_COMBINED_ALLOCATIONS = 256;
 /** Keep existing forms below the same immutable SQL allocation count limit. */
 export const fitsCombinedAllocationCapacity = (count: number) =>
   Number.isSafeInteger(count) && count >= 0 && count <= MAX_COMBINED_ALLOCATIONS;

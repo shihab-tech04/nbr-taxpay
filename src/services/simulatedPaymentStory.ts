@@ -1,18 +1,12 @@
 import type { ChallanReceipt } from '../types/tax';
-import { MAX_COMBINED_ALLOCATIONS } from './otherTaxCombinedPayment';
+import { MAX_COMBINED_ALLOCATIONS, type StoryPaymentInput } from '../contracts/storyPaymentTypes';
 import { recordedJurisdictionReadbackMatches } from '../contracts/recordedAllocationJurisdiction';
 import { singleRecipientReadbackMatches } from '../contracts/singleRecipientPaymentIdentity';
 import {activePreviewSession} from './previewAccountSession';
 import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {currentDisconnectedDemoActor,disconnectedDemoModeEnabled,disconnectedReceiptMobileDigest,disconnectedRepository,persistDisconnectedStoryPayment} from './disconnectedDemoStory';
 /** Synthetic-only persistence; browser session ID is not an authenticated account. */
-export type StoryPaymentInput = {
-  idempotencyKey: string;
-  sessionId: string;
-  service: string;
-  amountMinor: number;
-  details: Record<string, unknown>;
-};
+export type { StoryPaymentInput };
 export type StoryPaymentAcknowledgement = {
   success: true;
   id: string;

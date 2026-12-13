@@ -321,7 +321,9 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
       setCurrentRoute(route);
       setRouteParams(restoredParams);
-      setLanguage(search.get('lang') === 'bn' ? 'bn' : 'en');
+      if (search.has('lang') || (!accountUser && !previewAccount)) {
+        setLanguage(search.get('lang') === 'bn' ? 'bn' : 'en');
+      }
       const previousDemo = permittedDemoUser(search.get('demoUser'));
       const leavingDemo = Boolean(demoUserRef.current && !previousDemo);
       demoUserRef.current = previousDemo;
@@ -338,7 +340,7 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [previewAccount]);
+  }, [accountUser, previewAccount]);
 
   const loginPreviewAccount = async (
     userId: string,
@@ -350,7 +352,11 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const offline = isOfflinePreviewRuntime();
     const profile = offline ? null : await signInPreviewProfile(selected.id, password);
     if (!offline && !profile) return false;
-    if (offline) writeOfflinePreviewId(selected.id);
+    if (offline) {
+      writeOfflinePreviewId(selected.id);
+      const savedBrowserLanguage = readBrowserLanguage(selected.id);
+      if (savedBrowserLanguage) applyLanguage(savedBrowserLanguage);
+    }
     setPreviewAccount(selected);
     if (profile) applyLanguage(profile.language);
     setLegacyDemoUser(null);
@@ -435,11 +441,20 @@ export const TaxStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }}
     >
       {languagePreferenceError && (
-        <p role="alert" className="mx-auto w-full bg-red-50 px-4 py-2 text-sm text-red-700">
-          {language === 'bn'
-            ? 'আপনার ভাষা পরিবর্তনটি অ্যাকাউন্টে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'
-            : 'Your language preference could not be saved to this account. Please retry.'}
-        </p>
+        <div role="alert" className="mx-auto flex w-full flex-wrap items-center justify-between gap-2 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <span>
+            {language === 'bn'
+              ? 'আপনার ভাষা পরিবর্তনটি অ্যাকাউন্টে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'
+              : 'Your language preference could not be saved to this account. Please retry.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => updateLanguage(language)}
+            className="inline-flex min-h-9 items-center rounded-md border border-red-300 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-100"
+          >
+            {language === 'bn' ? 'আবার চেষ্টা করুন' : 'Retry'}
+          </button>
+        </div>
       )}
       {children}
     </TaxStateContext.Provider>

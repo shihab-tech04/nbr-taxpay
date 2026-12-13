@@ -153,7 +153,7 @@ export const TaxpayerDashboard: React.FC<{
         demoUserId={demoUser.id}
         name={visibleName}
         language={language}
-        onNavigate={(route) => navigate(route)}
+        onNavigate={(route, params) => navigate(route, params)}
         onPay={() => openAllTaxPayments()}
         onResumePaymentDraft={onResumePaymentDraft}
       />
