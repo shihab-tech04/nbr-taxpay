@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, Download } from 'lucide-react';
+import { ArrowRight, Download, FileCheck2 } from 'lucide-react';
 import '../../styles/taxpay-dashboard-bento.css';
 import {
   TaxPayTransactionGrid,
@@ -27,7 +27,7 @@ import type { PaymentFormDraft } from '../../services/accountPaymentFormDrafts';
 import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { illustrativeDashboardYears } from '../../data/dashboardIllustrativeExample';
-import { formatUiDateTime } from '../../utils/timeFormat';
+import { formatUiDateOnly, formatUiDateTime } from '../../utils/timeFormat';
 import { AccountActivitySummary, type AccountActivityOverviewSnapshot } from './AccountActivitySummary';
 import { AuthenticatedDashboardPosition } from './AuthenticatedDashboardPosition';
 import { CorrectionInquiries } from './CorrectionInquiries';
@@ -104,6 +104,8 @@ export const TaxpayerDashboard: React.FC<{
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+  const demoTotalAmount = exampleRecords.reduce((sum, r) => sum + r.totalAmount, 0);
+  const latestDemoRecord = exampleRecords[0] ?? null;
 
   const focusCorrectionRequests = () => {
     const target = document.getElementById('dashboard-correction-requests');
@@ -178,7 +180,7 @@ export const TaxpayerDashboard: React.FC<{
 
   return (
     <TaxpayerPageShell
-      data-dashboard-view={user ? 'true' : undefined}
+      data-dashboard-view="true"
       className={`taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 ${bn ? 'font-bengali' : ''}`}
     >
       <section aria-label={tr('Welcome', 'স্বাগতম')} className="space-y-1 px-1">
@@ -213,14 +215,22 @@ export const TaxpayerDashboard: React.FC<{
         />
       ) : (
         <TaxpayerPageHeading
-          className="taxpayer-dashboard-header"
+          className="taxpayer-dashboard-header taxpayer-dashboard-header--overview"
           title={tr('Overview', 'সংক্ষিপ্ত বিবরণ')}
-          description={previewAccount ? `${tr('User ID', 'ইউজার আইডি')}: ${previewAccount.id}` : undefined}
+          description={
+            previewAccount
+              ? `${tr('User ID', 'ইউজার আইডি')}: ${previewAccount.id}`
+              : tr(
+                  'Payments, recipients and follow-ups for your assessment year.',
+                  'আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।',
+                )
+          }
           actions={
-            <div className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="taxpay-unified-year">
                 {tr('Assessment year', 'করবর্ষ')}
                 <UiSelect
+                  aria-label={tr('Assessment year', 'করবর্ষ')}
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
                   className="!w-auto text-sm"
@@ -277,6 +287,53 @@ export const TaxpayerDashboard: React.FC<{
         </>
       ) : (
         <>
+          <div className="taxpay-bento-grid taxpay-bento-grid--single-feature" data-testid="taxpayer-overview-bento" data-shared-dashboard="true">
+            <section
+              className="taxpay-bento-hero taxpay-bento-summary w-full"
+              aria-label={tr('Payment and request summary', 'পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
+            >
+              <div className="taxpay-overview-feature">
+                <p className="taxpay-overview-feature__eyebrow">
+                  <FileCheck2 size={17} aria-hidden="true" />
+                  {tr('Payment activity', 'পেমেন্ট কার্যক্রম')} · {year}
+                </p>
+                <h2>{tr('Payments at a glance', 'এক নজরে আপনার পেমেন্ট')}</h2>
+                <p className="taxpay-overview-feature__source" data-testid="dashboard-source-indicator">
+                  {tr(
+                    'Sample workspace preview — not official payments or tax credits',
+                    'নমুনা ওয়ার্কস্পেস প্রিভিউ — সরকারি পেমেন্ট বা কর ক্রেডিট নয়',
+                  )}
+                </p>
+                <div className="taxpay-overview-feature__main">
+                  <div className="taxpay-overview-feature__amount">
+                    <strong className="tabular-nums" data-testid="dashboard-overview-total">
+                      {exampleRecords.length ? `৳ ${fmt(demoTotalAmount)}` : '—'}
+                    </strong>
+                    <p role="status">
+                      {latestDemoRecord
+                        ? tr(
+                            `Latest payment activity: ৳ ${fmt(latestDemoRecord.totalAmount)} · ${formatUiDateOnly(latestDemoRecord.createdAt, language)}`,
+                            `সর্বশেষ পেমেন্ট কার্যক্রম: ৳ ${fmt(latestDemoRecord.totalAmount)} · ${formatUiDateOnly(latestDemoRecord.createdAt, language)}`,
+                          )
+                        : tr(
+                            'No recorded payment activity for this assessment year.',
+                            'এই করবর্ষে কোনো নথিভুক্ত পেমেন্ট কার্যক্রম নেই।',
+                          )}
+                    </p>
+                  </div>
+                </div>
+                <UiButton
+                  type="button"
+                  variant="outline"
+                  className="taxpay-overview-feature__action"
+                  onClick={() => navigate('history')}
+                >
+                  {tr('View payment history', 'পেমেন্ট ইতিহাস দেখুন')}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </UiButton>
+              </div>
+            </section>
+          </div>
           {previewAccount && (
             <section
               className="taxpay-bento-hero"
@@ -317,7 +374,7 @@ export const TaxpayerDashboard: React.FC<{
             serviceShortcut={serviceShortcut}
           />
           <section
-            className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"
+            className="taxpayer-records-panel taxpay-office-register-frame rounded-2xl border border-taxpay-border bg-white shadow-[0_1px_0_rgba(0,0,0,0.05)]"
             aria-labelledby="transactions-heading"
           >
             <TaxPayOfficeRegisterToolbar
@@ -327,7 +384,7 @@ export const TaxpayerDashboard: React.FC<{
               description={tr('Select a record to view its status', 'অবস্থা দেখতে একটি রেকর্ড নির্বাচন করুন')}
               count={records.length}
               total={exampleRecords.length}
-              countLabel={tr('records', 'রেকর্ড')}
+              countLabel={records.length === 1 ? tr('record', 'রেকর্ড') : tr('records', 'রেকর্ড')}
               searchValue={query}
               searchLabel={tr('Search transactions', 'লেনদেন খুঁজুন')}
               searchPlaceholder={tr('Search reference or type', 'রেফারেন্স বা খাত খুঁজুন')}
@@ -449,7 +506,7 @@ export const TaxpayerDashboard: React.FC<{
               labels={{
                 showing: tr('Showing', 'দেখানো হচ্ছে'),
                 of: tr('of', 'মোট'),
-                records: tr('records', 'রেকর্ড'),
+                records: exampleRecords.length === 1 ? tr('record', 'রেকর্ড') : tr('records', 'রেকর্ড'),
               }}
             />
           </section>

@@ -1550,4 +1550,17 @@
 @media(max-width:479px) {
   .taxpay-unified-empty { min-height: 185px; }
 }
-
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] .taxpay-bento-summary {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature {
+  min-height: 0;
+}
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature__main {
+  grid-template-columns: minmax(0, 1fr);
+}

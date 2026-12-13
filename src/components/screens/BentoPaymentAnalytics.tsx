@@ -301,7 +301,7 @@ export const BentoPaymentAnalytics:React.FC<{
           </div>
           {selectedTag&&selectedTag.amountMinor>0n&&<div className="taxpay-bento-analytics__selection"
             role="status" data-testid="dashboard-selected-tag">
-            <span>{TAG_LABELS[selectedTag.key][language]} · {selectedTag.paymentCount} {tr('payments','টি পেমেন্ট')}</span>
+            <span>{TAG_LABELS[selectedTag.key][language]} · {selectedTag.paymentCount} {selectedTag.paymentCount===1?tr('payment','টি পেমেন্ট'):tr('payments','টি পেমেন্ট')}</span>
             <strong>{money(selectedTag.amountMinor)}</strong>
           </div>}
           {filtered.byTag.some(item=>item.key==='unassigned'&&item.amountMinor>0n)&&
@@ -309,11 +309,11 @@ export const BentoPaymentAnalytics:React.FC<{
               <p>{tr('Why some spending is unclassified','কিছু ব্যয় শ্রেণিবিহীন কেন')}</p>
               <dl>
                 {filtered.unclassified.recipientKnownMinor>0n&&<div>
-                  <dt>{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(filtered.unclassified.untaggedRecipientCount)} {tr('recipients without a matching saved relationship','জন প্রাপকের সংরক্ষিত সম্পর্ক মেলেনি')}</dt>
+                  <dt>{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(filtered.unclassified.untaggedRecipientCount)} {filtered.unclassified.untaggedRecipientCount===1?tr('recipient without a matching saved relationship','জন প্রাপকের সংরক্ষিত সম্পর্ক মেলেনি'):tr('recipients without a matching saved relationship','জন প্রাপকের সংরক্ষিত সম্পর্ক মেলেনি')}</dt>
                   <dd className="tabular-nums">{money(filtered.unclassified.recipientKnownMinor)}</dd>
                 </div>}
                 {filtered.unclassified.recipientMissingMinor>0n&&<div>
-                  <dt>{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(filtered.unclassified.missingRecipientPaymentCount)} {tr('payments without a recorded recipient','টি পেমেন্টে প্রাপকের তথ্য নেই')}</dt>
+                  <dt>{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(filtered.unclassified.missingRecipientPaymentCount)} {filtered.unclassified.missingRecipientPaymentCount===1?tr('payment without a recorded recipient','টি পেমেন্টে প্রাপকের তথ্য নেই'):tr('payments without a recorded recipient','টি পেমেন্টে প্রাপকের তথ্য নেই')}</dt>
                   <dd className="tabular-nums">{money(filtered.unclassified.recipientMissingMinor)}</dd>
                 </div>}
               </dl>
@@ -350,7 +350,7 @@ export const BentoPaymentAnalytics:React.FC<{
               return <button key={person.tin} type="button" className="taxpay-bento-analytics__top-item"
                 data-rank={index+1} data-recipient-saved={person.saved?'true':'false'}
                 onClick={target}
-                aria-label={personName+': '+money(person.amountMinor)+', '+person.paymentCount+' '+tr('payments','টি পেমেন্ট')}
+                aria-label={personName+': '+money(person.amountMinor)+', '+person.paymentCount+' '+(person.paymentCount===1?tr('payment','টি পেমেন্ট'):tr('payments','টি পেমেন্ট'))}
                 title={tr('Open beneficiary payments','উপকারভোগীর পেমেন্ট দেখুন')}>
                 <span className="taxpay-bento-analytics__top-heading">
                   <span className="taxpay-bento-analytics__top-name">{index+1}. {personName}</span>
@@ -358,7 +358,7 @@ export const BentoPaymentAnalytics:React.FC<{
                 </span>
                 <span className="taxpay-bento-analytics__top-meta">{TAG_LABELS[person.tag][language]}
                   {' · '}{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(person.paymentCount)}
-                  {' '}{tr('payments','টি পেমেন্ট')}
+                  {' '}{person.paymentCount===1?tr('payment','টি পেমেন্ট'):tr('payments','টি পেমেন্ট')}
                 </span>
                 <span className="taxpay-bento-analytics__bar-track" aria-hidden="true">
                   <span style={{width:dashboardChartPercentage(person.amountMinor,topMax)+'%'}}/>
@@ -414,7 +414,7 @@ export const BentoPaymentAnalytics:React.FC<{
                 <strong className="tabular-nums">{money(person.amountMinor)}</strong>
               </span>
               <span className="taxpay-bento-analytics__top-meta">
-                {TAG_LABELS[person.tag][language]} · {new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(person.paymentCount)} {tr('payments','টি পেমেন্ট')}
+                {TAG_LABELS[person.tag][language]} · {new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(person.paymentCount)} {person.paymentCount===1?tr('payment','টি পেমেন্ট'):tr('payments','টি পেমেন্ট')}
               </span>
               <span className="taxpay-bento-analytics__bar-track" aria-hidden="true">
                 <span style={{width:dashboardChartPercentage(person.amountMinor,rankedMax)+'%'}}/>
@@ -453,7 +453,7 @@ export const BentoPaymentAnalytics:React.FC<{
               aria-pressed={service===item.key}
               title={label+': '+money(item.amountMinor)}
               onClick={()=>{setService(current=>current===item.key?'all':item.key);setTag(null);}}
-              aria-label={label+': '+money(item.amountMinor)+', '+item.paymentCount+' '+tr('payments','টি পেমেন্ট')}>
+              aria-label={label+': '+money(item.amountMinor)+', '+item.paymentCount+' '+(item.paymentCount===1?tr('payment','টি পেমেন্ট'):tr('payments','টি পেমেন্ট'))}>
               <span className="taxpay-bento-analytics__bar-top">
                 <span>{label}</span><strong className="tabular-nums">{money(item.amountMinor)}</strong>
               </span>
@@ -492,8 +492,8 @@ export const BentoPaymentAnalytics:React.FC<{
             <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-muted)" strokeWidth="19"
               pathLength="100" strokeDasharray={rolePercent(unknownRecipientMinor)+' 100'}
               strokeDashoffset={-(rolePercent(selfMinor)+rolePercent(forOthersMinor))} transform="rotate(-90 80 80)"/>
-            <text x="80" y="77" fontSize="13" textAnchor="middle" fill="currentColor" fontWeight="600">{tr('Paid by me','আমার পেমেন্ট')}</text>
-            <text x="80" y="94" fontSize="12" textAnchor="middle" fill="currentColor">{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(all.paymentCount)}</text>
+            <text x="80" y="76" fontSize="13.5" textAnchor="middle" fill="currentColor" fontWeight="600">{tr('Paid by me','আমার পেমেন্ট')}</text>
+            <text x="80" y="95" fontSize="13.5" textAnchor="middle" fill="currentColor" fontWeight="500">{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(all.paymentCount)}</text>
           </svg>
           <dl className="taxpay-bento-analytics__role-legend">
             {([

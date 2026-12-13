@@ -169,7 +169,7 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
       heroEyebrow={
         <>
           <FileCheck2 size={17} aria-hidden="true" />
-          {tr('PAYMENT ACTIVITY', 'পেমেন্ট কার্যক্রম')} · {year}
+          {tr('Payment activity', 'পেমেন্ট কার্যক্রম')} · {year}
         </>
       }
       heroHeading={tr('Payments at a glance', 'এক নজরে আপনার পেমেন্ট')}

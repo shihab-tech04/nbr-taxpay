@@ -311,3 +311,46 @@ test('REV40 B02: receivedPaymentNoticePresentation uses shared 12-hour formatUiD
   assert.doesNotMatch(receiptCss, /font-size\s*:\s*1[0-3]px/);
 });
 
+test('REV41 B03: logged-in V4 workspace uses sentence-case hero eyebrows, crisp hero donut geometry, and proper singular/plural counts', () => {
+  const shared = fs.readFileSync('src/components/screens/DashboardSharedComposition.tsx', 'utf8');
+  assert.match(shared, /viewBox="0 0 140 140"/);
+  assert.match(shared, /fontSize="10\.5"/);
+  const analytics = fs.readFileSync('src/components/screens/BentoPaymentAnalytics.tsx', 'utf8');
+  assert.match(analytics, /paymentCount===1\?tr\('payment','টি পেমেন্ট'\):tr\('payments','টি পেমেন্ট'\)/);
+  for (const file of [
+    'src/components/screens/user1-demo/User1OverviewSection.tsx',
+    'src/components/screens/PreviewDashboardBento.tsx',
+    'src/components/screens/taxpayer-dashboard/AuthenticatedTaxpayerOverview.tsx',
+  ]) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(content, /'PAYMENT ACTIVITY'|'RECEIVED ALLOCATION'/, `${file} must use sentence-case hero eyebrow copy`);
+  }
+});
+
+test('REV41 B04: all four dashboards converge on data-dashboard-view V4 header, hero feature card, and shared TaxPayTransactionGrid summary', () => {
+  const dashboard = fs.readFileSync('src/components/screens/TaxpayerDashboard.tsx', 'utf8');
+  assert.match(dashboard, /data-dashboard-view="true"/);
+  assert.match(dashboard, /taxpayer-dashboard-header--overview/);
+  assert.match(dashboard, /taxpay-overview-feature/);
+  assert.match(dashboard, /taxpay-unified-year/);
+  assert.match(dashboard, /<TaxPayTransactionGrid language=\{language\} rows=\{records\.slice\(0,10\)\}/);
+  const demoAnalytics = fs.readFileSync('src/components/screens/taxpayer-dashboard/DashboardDemoAnalyticsSection.tsx', 'utf8');
+  assert.match(demoAnalytics, /bg-taxpay-primary/);
+  assert.doesNotMatch(demoAnalytics, /taxpayer-dashboard__category-bar/);
+});
+
+test('REV41 B05: unified table stylesheets eliminate min-width:max-content and oversized fixed min-widths and protect status badges from mid-word breaks', () => {
+  const tableCss = fs.readFileSync('src/styles/taxpay-unified-table.css', 'utf8');
+  assert.doesNotMatch(tableCss, /min-width:\s*max-content/);
+  assert.doesNotMatch(tableCss, /\.taxpay-unified-table\.taxpay-universal-transaction-table\s*\{[^}]*min-width:\s*720px/);
+  assert.match(tableCss, /\.taxpay-status-badge\s*\{[\s\S]*?overflow-wrap:\s*normal;[\s\S]*?word-break:\s*normal;/);
+  const refCss = fs.readFileSync('src/styles/taxpay-taxpayer-reference.css', 'utf8');
+  assert.doesNotMatch(refCss, /min-width:\s*1480px/);
+  const dataTable = fs.readFileSync('src/components/ui/TaxPayDataTable.tsx', 'utf8');
+  assert.doesNotMatch(dataTable, /min-w-\[840px\]/);
+  const authPos = fs.readFileSync('src/components/screens/AuthenticatedDashboardPosition.tsx', 'utf8');
+  assert.doesNotMatch(authPos, /min-w-\[660px\]/);
+  assert.ok(!fs.existsSync('bun.lock'), 'bun.lock must remain absent');
+});
+
+

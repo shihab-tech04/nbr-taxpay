@@ -1067,6 +1067,11 @@
   outline:3px solid var(--reference-focus); outline-offset:2px;
 }
 @media(max-width:900px) {
+  .taxpay-taxpayer-reference .taxpayer-activity-sections button {
+    padding:8px 12px;
+  }
+}
+@media(max-width:640px) {
   .taxpay-taxpayer-reference .taxpayer-activity-sections {
     flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin;
   }
@@ -1152,7 +1157,7 @@
   overscroll-behavior-inline:contain;
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"]:not(.taxpay-universal-transaction-table) {
-  min-width:1480px;
+  min-width:100%;
 }
 .taxpay-taxpayer-reference .taxpayer-workspace [data-testid="event-tax-ledger"] [data-testid="event-ledger-table"] {
   font-size:16px;
