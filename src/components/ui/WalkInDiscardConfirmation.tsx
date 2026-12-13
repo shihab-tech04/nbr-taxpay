@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { Trash2 } from 'lucide-react';
 import type { Language } from '../../types/tax';
+import { UiButton } from './Controls';
 
 /**
  * The one destructive-exit confirmation for an unfinished signed-out Walk-in
@@ -69,17 +70,17 @@ export function WalkInDiscardConfirmation({
         </div>
         <div className="mt-6 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2"
           data-testid="walkin-payment-exit-cta-row">
-          <button ref={keepButton} type="button"
-            className="min-h-11 w-full rounded-lg bg-taxpay-primary px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-taxpay-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary"
+          <UiButton ref={keepButton} variant="primary"
+            className="w-full px-3 text-sm"
             onClick={onKeepEditing}>
             {t('Keep editing', 'সম্পাদনা চালিয়ে যান')}
-          </button>
-          <button type="button"
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-taxpay-error/40 bg-white px-3 py-2.5 text-sm font-semibold text-taxpay-error transition-colors hover:bg-taxpay-error/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary"
+          </UiButton>
+          <UiButton variant="outline"
+            className="w-full border-taxpay-error/40 px-3 text-sm text-taxpay-error hover:bg-taxpay-error/5"
             onClick={onDiscard}>
             <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
             {t('Discard tax payment', 'কর পরিশোধ বাদ দিন')}
-          </button>
+          </UiButton>
         </div>
       </section>
     </div>

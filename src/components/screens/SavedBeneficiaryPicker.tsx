@@ -2,7 +2,9 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskDisplayName } from '../../utils/nameMask';
 import {useEffect, useRef, useState} from 'react';
 import {ChevronDown, ChevronRight} from 'lucide-react';
-import {UiButton,UiInput} from '../ui/Controls';
+import { UiButton } from '../ui/Controls';
+import { UiInput } from '../ui/Controls';
+import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
 import {TaxpayerTinLookup,TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';
 import {demoTaxpayerCardClassificationLabel} from '../../services/demoIncomeTaxType';
 import {SAMPLE_TIN_SUGGESTIONS} from '../../data/sampleTinSuggestions';
@@ -228,21 +230,27 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
         </UiButton>}
       </div>
     </div>}
-    {!loading&&!checkingIdentity&&!error&&selectedFallback&&<div className="rounded-lg border border-taxpay-border bg-white p-3" data-testid="one-time-tin-selection">
-        <p className="font-semibold text-taxpay-text">{tr('One-time taxpayer','একবারের জন্য নির্বাচিত করদাতা')}</p>
-        <p className="mt-1 text-sm font-medium text-taxpay-text">
-          {maskDisplayName(selectedFallback.name)}
-          {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language) && (
-            <span className="font-normal text-taxpay-muted"> · {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language)}</span>
-          )}
-        </p>
-        <p className="text-sm text-taxpay-muted">{maskTinForDisplay(selectedFallback.tin)}</p>
-        <p className="mt-1 text-sm text-taxpay-muted">{tr('Not saved to your beneficiary lists. This does not grant access to private records.','আপনার উপকারভোগীর তালিকায় সংরক্ষিত নয়। এতে ব্যক্তিগত রেকর্ড দেখার অনুমতি মেলে না।')}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
+    {!loading&&!checkingIdentity&&!error&&selectedFallback&&<TaxpayerIdentityCard
+        testId="one-time-tin-selection"
+        className="rounded-lg border border-taxpay-border bg-white p-3"
+        nameClassName="mt-1 block text-sm font-medium text-taxpay-text"
+        identifierClassName="block text-sm text-taxpay-muted"
+        name={<>
+          <span className="block font-semibold text-taxpay-text">{tr('One-time taxpayer','একবারের জন্য নির্বাচিত করদাতা')}</span>
+          <span>
+            {maskDisplayName(selectedFallback.name)}
+            {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language) && (
+              <span className="font-normal text-taxpay-muted"> · {demoTaxpayerCardClassificationLabel(selectedFallback.tin, language)}</span>
+            )}
+          </span>
+        </>}
+        identifier={maskTinForDisplay(selectedFallback.tin)}
+        meta={<p className="mt-1 text-sm text-taxpay-muted">{tr('Not saved to your beneficiary lists. This does not grant access to private records.','আপনার উপকারভোগীর তালিকায় সংরক্ষিত নয়। এতে ব্যক্তিগত রেকর্ড দেখার অনুমতি মেলে না।')}</p>}
+        footer={<div className="mt-2 flex flex-wrap gap-2">
           <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={changeFallback}>{tr('Change taxpayer','করদাতা পরিবর্তন')}</UiButton>
           <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={removeFallback}>{tr('Remove from this payment','এই পেমেন্ট থেকে সরান')}</UiButton>
-        </div>
-      </div>}
+        </div>}
+      />}
     {!loading&&!checkingIdentity&&!error&&allowOneTimeFallback&&pendingFallbackTin&&!fallbackOpen&&<div className="rounded-lg border border-taxpay-border bg-white p-3" data-testid="one-time-tin-reconfirmation">
       <p className="text-sm text-taxpay-text">{tr('This payment TIN is not in your saved lists. Search and confirm it before continuing.','এই পেমেন্টের টিআইএনটি সংরক্ষিত তালিকায় নেই। এগোনোর আগে খুঁজে নিশ্চিত করুন।')}</p>
       <UiButton type="button" variant="outline" className="mt-2 min-h-10 text-sm font-semibold" onClick={()=>beginFallbackSearch(pendingFallbackTin)}>

@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Language } from '../../../types/tax';
 import type { CandidateDeclarationDerived } from '../../../services/giftTaxStep1State';
+import { UiButton, UiInput } from '../../ui/Controls';
 import { SearchableSelect } from '../../ui/SearchableSelect';
 import { GiftTaxRoleExemptionControls, type GiftTaxDeclaredRole } from '../GiftTaxRoleExemptionControls';
 import { GIFT_INPUT_CLASS } from './helpers';
@@ -71,7 +72,7 @@ export const GiftTaxDoneeClassification: React.FC<GiftTaxDoneeClassificationProp
           <label htmlFor="gift-donee-other" className="gift-tax-field-label">
             {t('Specify relationship', 'সম্পর্ক লিখুন')} *
           </label>
-          <input
+          <UiInput
             id="gift-donee-other"
             className={GIFT_INPUT_CLASS}
             maxLength={80}
@@ -106,15 +107,14 @@ export const GiftTaxDoneeClassification: React.FC<GiftTaxDoneeClassificationProp
               ? t('Enter the relationship above to continue.', 'এগোতে উপরে সম্পর্ক লিখুন।')
               : t('Select a relationship above to enable Add donee.', 'গ্রহীতা যোগ করতে উপরে সম্পর্ক নির্বাচন করুন।')}
         </p>
-        <button
-          type="button"
+        <UiButton
           className="gift-tax-action gift-tax-action--primary gift-tax-add-donee"
           disabled={!doneeClassValid}
           onClick={onCommitDonee}
         >
-          {editingDonee ? t('Save changes', 'পরিবর্তন সংরক্ষণ') : t('Add donee', 'গ্রহীতা যোগ করুন')}
+          {editingDonee ? t('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : t('Add donee', 'গ্রহীতা যোগ করুন')}
           <ArrowRight size={16} aria-hidden="true" />
-        </button>
+        </UiButton>
       </div>
     </div>
   );

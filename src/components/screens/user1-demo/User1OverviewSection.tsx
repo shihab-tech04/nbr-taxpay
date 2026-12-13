@@ -300,9 +300,9 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
                     ) : recordedCorrections.phase === 'error' ? (
                       <div role="alert" className="space-y-2 text-sm">
                         <p>{tr('Correction request history unavailable.', 'আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p>
-                        <button type="button" className="taxpay-unified-text-link" onClick={recordedCorrections.retry}>
+                        <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={recordedCorrections.retry}>
                           {tr('Retry', 'আবার চেষ্টা করুন')}
-                        </button>
+                        </UiButton>
                       </div>
                     ) : recordedCorrections.rows.length ? (
                       <ul data-testid="dashboard-recorded-corrections" className="w-full space-y-2">
@@ -323,10 +323,10 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
                         detail={tr('Open your requests to review their current status.', 'আবেদনগুলোর বর্তমান অবস্থা দেখতে আবেদন বিভাগে যান।')}
                       />
                     )}
-                    <button type="button" className="taxpay-unified-text-link" onClick={() => onNavigate('corrections')}>
+                    <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={() => onNavigate('corrections')}>
                       {tr('View requests', 'আবেদন দেখুন')}
                       <ArrowRight size={15} aria-hidden="true" />
-                    </button>
+                    </UiButton>
                   </>
                 ) : (
                   <>
@@ -385,9 +385,9 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
           titleId="taxpayer-recent-activity-title"
           title={tr('My tax journey', 'আমার কর যাত্রা')}
           headerAction={
-            <button type="button" className="taxpay-unified-text-link" onClick={() => onNavigate('history')}>
+            <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={() => onNavigate('history')}>
               {tr('View all activity', 'সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true" />
-            </button>
+            </UiButton>
           }
           subtitle={
             <p className="mt-1 text-sm text-taxpay-muted">
@@ -414,18 +414,19 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
                     <strong className="tabular-nums">{formatStoryAmount(item.amount, bn)}</strong>
                     {overviewSource === 'recorded' && <div>{renderStatusBadge(item.state)}</div>}
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
+                      <UiButton
                         type="button"
-                        className="taxpay-unified-text-link"
+                        variant="quiet"
+                        className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
                         onClick={() => onSelectRecord(item)}
                         aria-label={tr('Details for ', 'বিস্তারিত: ') + item.title}
                       >
                         {tr('Details', 'বিস্তারিত')}
-                      </button>
+                      </UiButton>
                       {item.sql?.reuse && (
-                        <button type="button" className="taxpay-unified-text-link" onClick={() => onPayAgain(item)}>
+                        <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={() => onPayAgain(item)}>
                           {tr('Pay again', 'আবার পরিশোধ')}
-                        </button>
+                        </UiButton>
                       )}
                     </div>
                   </li>

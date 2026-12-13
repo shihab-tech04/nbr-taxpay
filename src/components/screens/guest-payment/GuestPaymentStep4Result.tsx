@@ -9,6 +9,7 @@ import type { PaymentReuse } from '../../../services/paymentReuse';
 import { activePreviewSession } from '../../../services/previewAccountSession';
 import type { ChallanReceipt, PaymentCategory } from '../../../types/tax';
 import { ReceiptView } from '../../common/ReceiptView';
+import { UiButton } from '../../ui/Controls';
 import { PaymentJourneyFooter } from '../../ui/PaymentJourneyFooter';
 import {
   PaymentConfirmationHeading,
@@ -148,12 +149,12 @@ export const GuestPaymentStep4Result: React.FC<GuestPaymentStep4ResultProps> = (
                     : 'Log in to access payment history, saved challans, available receipts and previous records. This walk-in receipt is not automatically linked to an account.'}</p>
                 </div>
                 <div className="walkin-postpayment-login__actions">
-                  <button type="button" className="walkin-postpayment-login__signin" onClick={onWalkInSignIn}>
+                  <UiButton className="walkin-postpayment-login__signin" onClick={onWalkInSignIn}>
                     {language === 'bn' ? 'লগইন' : 'Log in'} <ArrowRight size={16} aria-hidden="true" />
-                  </button>
-                  <button type="button" className="walkin-postpayment-login__skip" onClick={() => onSetSkipPostPaymentLogin(true)}>
+                  </UiButton>
+                  <UiButton variant="outline" className="walkin-postpayment-login__skip" onClick={() => onSetSkipPostPaymentLogin(true)}>
                     {language === 'bn' ? 'লগইন ছাড়াই চালিয়ে যান' : 'Continue without login'}
-                  </button>
+                  </UiButton>
                 </div>
               </aside>
             ) : undefined
@@ -236,16 +237,16 @@ export const GuestPaymentStep4Result: React.FC<GuestPaymentStep4ResultProps> = (
                     <p className="break-all text-sm">{language === 'bn' ? 'রেফারেন্স' : 'Reference'}: {item.receipt.challanNo}</p>
                     <p className="text-sm">{itemReceipt ? (language === 'bn' ? 'রেকর্ড সংরক্ষিত' : 'Record saved') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}</p>
                     {itemReceipt && (
-                      <button
-                        type="button"
-                        className="payment-lifecycle__secondary mt-2 inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary"
+                      <UiButton
+                        variant="outline"
+                        className="payment-lifecycle__secondary mt-2 text-sm"
                         aria-label={language === 'bn'
                           ? `${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameBn || head?.nameEn}, ${item.receipt.assessmentYear}-এর রসিদ দেখুন`
                           : `View payment certificate for ${maskTinForDisplay(item.receipt.taxpayerTin)}, ${head?.nameEn}, ${item.receipt.assessmentYear}`}
                         onClick={() => { onSetCreatedReceipt(itemReceipt); onSetShowReceiptDetails(true); }}
                       >
                         {language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate'}
-                      </button>
+                      </UiButton>
                     )}
                   </li>
                 );
@@ -288,34 +289,34 @@ export const GuestPaymentStep4Result: React.FC<GuestPaymentStep4ResultProps> = (
         <div className="payment-lifecycle__actions no-print">
           {bankPending && (
             <>
-              <button type="button" className="payment-lifecycle__secondary" onClick={() => window.print()}>
+              <UiButton variant="outline" className="payment-lifecycle__secondary" onClick={() => window.print()}>
                 <FileText size={16} />{language === 'bn' ? 'স্লিপ প্রিন্ট করুন' : 'Print payment slip'}
-              </button>
+              </UiButton>
               {!embedded && (
-                <button type="button" className="payment-lifecycle__primary" onClick={onSimulateBankSettlement}>
+                <UiButton className="payment-lifecycle__primary" onClick={onSimulateBankSettlement}>
                   {language === 'bn' ? 'ব্যাংক পরিশোধের ধাপে যান' : 'Continue bank payment'}
-                </button>
+                </UiButton>
               )}
             </>
           )}
           {declined && !embedded && (
-            <button type="button" className="payment-lifecycle__primary" onClick={onRetryPayment} disabled={isProcessing}>
+            <UiButton className="payment-lifecycle__primary" onClick={onRetryPayment} disabled={isProcessing}>
               {retryButtonText}
-            </button>
+            </UiButton>
           )}
           {completed && officeMirrorPending && (
-            <button type="button" className="payment-lifecycle__secondary" disabled={isProcessing || !canRetryOfficeSync} onClick={onRetryOfficeSync}>
+            <UiButton variant="outline" className="payment-lifecycle__secondary" disabled={isProcessing || !canRetryOfficeSync} onClick={onRetryOfficeSync}>
               {language === 'bn' ? 'অফিস সমন্বয় আবার চেষ্টা' : 'Retry Office synchronization'}
-            </button>
+            </UiButton>
           )}
           {completed && !embedded && (batchAttempt ? (
-            <button type="button" className="payment-lifecycle__primary" onClick={onStartAnotherBatch} disabled={officeMirrorPending}>
+            <UiButton className="payment-lifecycle__primary" onClick={onStartAnotherBatch} disabled={officeMirrorPending}>
               {anotherPaymentLabel}
-            </button>
+            </UiButton>
           ) : (
-            <button type="button" className="payment-lifecycle__primary" onClick={() => onSetShowReceiptDetails(true)}>
+            <UiButton className="payment-lifecycle__primary" onClick={() => onSetShowReceiptDetails(true)}>
               {language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate'} <ArrowRight size={17} />
-            </button>
+            </UiButton>
           ))}
         </div>
         {unifiedFlow && embedded && completed && !signedInAccount && createdReceipt && (
@@ -323,9 +324,9 @@ export const GuestPaymentStep4Result: React.FC<GuestPaymentStep4ResultProps> = (
             {confirmedReceipts.length > 1 && (
               <div className="walkin-result-challan__batch" aria-label={language === 'bn' ? 'এই পেমেন্টের চালানসমূহ' : 'Challans from this payment'}>
                 {confirmedReceipts.map((receipt, index) => (
-                  <button type="button" key={receipt.id} onClick={() => { onSetSelectedWalkInReceipt(receipt); onSetShowReceiptDetails(true); }}>
+                  <UiButton variant="outline" key={receipt.id} onClick={() => { onSetSelectedWalkInReceipt(receipt); onSetShowReceiptDetails(true); }}>
                     {language === 'bn' ? 'চালান ' : 'Challan '}{index + 1}: {receipt.challanNo}
-                  </button>
+                  </UiButton>
                 ))}
               </div>
             )}
@@ -341,23 +342,23 @@ export const GuestPaymentStep4Result: React.FC<GuestPaymentStep4ResultProps> = (
           next={
             <>
               {completed && !(unifiedFlow && !signedInAccount) && (batchAttempt ? (
-                <button type="button" className="tax-service-choice__continue" onClick={onStartAnotherBatch} disabled={officeMirrorPending}>
+                <UiButton className="tax-service-choice__continue" onClick={onStartAnotherBatch} disabled={officeMirrorPending}>
                   {anotherPaymentLabel} <ArrowRight size={17} />
-                </button>
+                </UiButton>
               ) : (
-                <button type="button" className="tax-service-choice__continue" onClick={() => onSetShowReceiptDetails(true)}>
+                <UiButton className="tax-service-choice__continue" onClick={() => onSetShowReceiptDetails(true)}>
                   {language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment certificate'} <ArrowRight size={17} />
-                </button>
+                </UiButton>
               ))}
               {bankPending && (
-                <button type="button" className="tax-service-choice__continue" onClick={onSimulateBankSettlement}>
+                <UiButton className="tax-service-choice__continue" onClick={onSimulateBankSettlement}>
                   {language === 'bn' ? 'ব্যাংক পরিশোধের ধাপে যান' : 'Continue bank payment'} <ArrowRight size={17} />
-                </button>
+                </UiButton>
               )}
               {declined && (
-                <button type="button" className="tax-service-choice__continue" onClick={onRetryPayment} disabled={isProcessing}>
+                <UiButton className="tax-service-choice__continue" onClick={onRetryPayment} disabled={isProcessing}>
                   {retryButtonText} <ArrowRight size={17} />
-                </button>
+                </UiButton>
               )}
             </>
           }

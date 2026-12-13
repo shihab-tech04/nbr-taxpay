@@ -1,4 +1,5 @@
 import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
+import {UiButton} from '../ui/Controls';
 import type {GiftRelationshipEligibility} from '../../services/giftTaxRelationshipEligibility';
 import {GIFT_RELATIONSHIP_LAW_URL} from '../../services/giftTaxRelationshipEligibility';
 
@@ -31,8 +32,8 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
       <legend className="gift-tax-field-label">{t('Who are you acting as?','আপনি কোন ভূমিকায় আছেন?')} *</legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2" data-testid="gift-tax-declared-role">
         {(['donor','facilitator'] as const).map(value=><label key={value}
-          className={'flex min-w-0 items-start gap-2 rounded-lg border p-3 cursor-pointer '+(role===value?'border-[var(--citizen-primary,#2c5ead)] bg-[var(--citizen-primary-light,#eaf2ff)]':'border-[var(--citizen-border,#dce5f0)] bg-[var(--citizen-surface,#fff)]')}>
-          <input className="mt-1 shrink-0 accent-[var(--citizen-primary,#2c5ead)]" type="radio" name="gift-tax-declared-role" value={value}
+          className={'flex min-w-0 items-start gap-2 rounded-lg border p-3 cursor-pointer '+(role===value?'border-taxpay-primary bg-taxpay-light':'border-taxpay-border bg-taxpay-surface')}>
+          <input className="mt-1 shrink-0 accent-[var(--citizen-primary)]" type="radio" name="gift-tax-declared-role" value={value}
             checked={role===value} onChange={()=>onRoleChange(value)} aria-label={giftTaxDeclaredRoleLabel(value,language)} aria-describedby={'gift-role-'+value+'-hint'}/>
           <span className="min-w-0"><strong className="block text-sm">{giftTaxDeclaredRoleLabel(value,language)}</strong>
             <span className="block text-sm" id={'gift-role-'+value+'-hint'}>{value==='donor'?t('I am giving this gift.','আমি এই দান করছি।'):t('I am assisting the donor.','আমি দাতাকে সহায়তা করছি।')}</span>
@@ -45,7 +46,7 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
       <legend className="gift-tax-field-label">{t('Tax exemption','কর অব্যাহতি')}</legend>
       <div className="flex items-start gap-1 mt-2">
         <label className="flex items-start gap-2 text-sm cursor-pointer min-w-0">
-          <input type="checkbox" className="mt-0.5 shrink-0 accent-[var(--citizen-primary,#2c5ead)]" data-testid="gift-tax-claim-exemption"
+          <input type="checkbox" className="mt-0.5 shrink-0 accent-[var(--citizen-primary)]" data-testid="gift-tax-claim-exemption"
             checked={claimRequested} onChange={e=>onClaimChange(e.target.checked)}
             aria-controls={claimRequested?'gift-tax-exemption-conditions':undefined}/>
           <span className="min-w-0">{t('Claim exemption','অব্যাহতি দাবি করুন')}{mode==='exemption'&&canConfirm&&<small className="block text-sm text-taxpay-muted mt-0.5">{eligibility==='full_sibling_required'?t('I declare the donee is the donor’s full sibling (sample only).','ঘোষণা করছি গ্রহীতা দাতার আপন ভাই বা বোন (শুধু নমুনা)।'):t('I declare the selected donor–donee relationship is true (sample only).','ঘোষণা করছি নির্বাচিত দাতা–গ্রহীতার সম্পর্ক সত্য (শুধু নমুনা)।')}</small>}</span>
@@ -72,9 +73,9 @@ export function GiftTaxRoleExemptionControls({language,role,onRoleChange,claimRe
       {mode==='both'&&<div id="gift-tax-exemption-conditions" hidden={!claimRequested} className="text-sm">
         {claimRequested&&<>
           <p className="mt-2" role="status" data-testid="gift-tax-claim-status">{confirmed?t('Qualifying relationship confirmed — sample estimate 0%.','যোগ্য সম্পর্ক নিশ্চিত — নমুনা আনুমানিক কর ০%।'):eligibility==='full_sibling_required'?t('Confirm that the donee is a full brother or sister.','গ্রহীতা আপন ভাই বা বোন বলে নিশ্চিত করুন।'):canConfirm?t('Confirmation is required before the sample exemption is applied.','নমুনা অব্যাহতি প্রযোজ্য করার আগে নিশ্চিতকরণ প্রয়োজন।'):t('The selected relationship does not establish this exemption. The standard estimate remains applicable.','নির্বাচিত সম্পর্ক এই অব্যাহতি প্রতিষ্ঠা করে না। সাধারণ আনুমানিক হিসাব প্রযোজ্য থাকবে।')}</p>
-          {canConfirm&&<button type="button" className="gift-tax-action gift-tax-action--secondary mt-2" data-testid="gift-relationship-confirm-entry" onClick={onConfirm}>
+          {canConfirm&&<UiButton variant="outline" className="gift-tax-action gift-tax-action--secondary mt-2" data-testid="gift-relationship-confirm-entry" onClick={onConfirm}>
             {confirmed?t('Cancel sample confirmation','নমুনা নিশ্চিতকরণ বাতিল করুন'):eligibility==='full_sibling_required'?t('Confirm full sibling for sample','নমুনার জন্য আপন ভাইবোন নিশ্চিত করুন'):t('Confirm relationship for sample','নমুনার জন্য সম্পর্ক নিশ্চিত করুন')}
-          </button>}
+          </UiButton>}
           <p className="gift-tax-lookup-notice mt-2">{t('Sample only — not an official exemption determination.','শুধু নমুনা — সরকারি অব্যাহতির সিদ্ধান্ত নয়।')} <a href={GIFT_RELATIONSHIP_LAW_URL} target="_blank" rel="noopener noreferrer">{t('Read law','আইন দেখুন')}</a></p>
         </>}
       </div>}

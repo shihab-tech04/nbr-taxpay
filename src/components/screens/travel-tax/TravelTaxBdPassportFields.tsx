@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus, X } from 'lucide-react';
 import { SAMPLE_BD_PASSPORTS, type TravelPassenger } from '../../../data/travelTax2026';
+import { UiButton, UiInput } from '../../ui/Controls';
 import { TaxpayerIdentityDetailCard } from '../../ui/TaxpayerIdentityCard';
 import { scrollPassengerActionIntoView, translateTravel, type PassengerIdentityIssue } from './helpers';
 
@@ -58,7 +59,7 @@ export const TravelTaxBdPassportFields: React.FC<TravelTaxBdPassportFieldsProps>
         <div className="travel-flow__field travel-flow__passport-input">
           <label htmlFor={'travel-passport-' + item.id}>{tr('Passport number', 'পাসপোর্ট নম্বর')} *</label>
           <div className="travel-flow__passport-entry">
-            <input
+            <UiInput
               id={'travel-passport-' + item.id}
               role="combobox"
               aria-autocomplete="list"
@@ -115,8 +116,8 @@ export const TravelTaxBdPassportFields: React.FC<TravelTaxBdPassportFieldsProps>
               placeholder={tr('Select or enter a sample passport', 'একটি নমুনা পাসপোর্ট নির্বাচন বা লিখুন')}
             />
             {item.passport && (
-              <button
-                type="button"
+              <UiButton
+                variant="quiet"
                 className="travel-flow__passport-clear"
                 aria-label={tr('Clear passport', 'পাসপোর্ট মুছুন')}
                 title={tr('Clear passport', 'পাসপোর্ট মুছুন')}
@@ -133,7 +134,7 @@ export const TravelTaxBdPassportFields: React.FC<TravelTaxBdPassportFieldsProps>
                 }}
               >
                 <X size={17} aria-hidden="true" />
-              </button>
+              </UiButton>
             )}
           </div>
           {passportAlreadyAdded && (
@@ -143,9 +144,9 @@ export const TravelTaxBdPassportFields: React.FC<TravelTaxBdPassportFieldsProps>
           )}
         </div>
         <div className="travel-flow__field travel-flow__passport-action">
-          <button
+          <UiButton
             id={'travel-lookup-' + item.id}
-            type="button"
+            variant="primary"
             disabled={normalizedPassport.length < 6}
             onClick={() => {
               onSetPassportSuggestionsFor(null);
@@ -176,7 +177,7 @@ export const TravelTaxBdPassportFields: React.FC<TravelTaxBdPassportFieldsProps>
             }}
           >
             {tr('Check Passport', 'পাসপোর্ট যাচাই করুন')}
-          </button>
+          </UiButton>
         </div>
         {passportSuggestionsFor === item.id && (
           <div
@@ -256,14 +257,14 @@ export const TravelTaxBdPassportFields: React.FC<TravelTaxBdPassportFieldsProps>
               {medicalAssessmentNotice}
               {canShowAddPassenger && pendingConfirmationId === item.id && (
                 <div className="travel-flow__confirm-row">
-                  <button
-                    type="button"
+                  <UiButton
+                    variant="outline"
                     className="travel-flow__add-member travel-flow__confirm-passenger"
                     onClick={() => onConfirmCheckedPassenger(item)}
                   >
                     <Plus size={17} aria-hidden="true" />
                     {tr('Add passenger', 'যাত্রী যোগ করুন')}
-                  </button>
+                  </UiButton>
                 </div>
               )}
             </>

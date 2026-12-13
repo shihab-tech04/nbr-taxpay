@@ -8,6 +8,7 @@ import type { ChallanReceipt, Language } from '../../types/tax';
 import { formatCurrency } from '../../services/numberFormat';
 import { formatUiDateTime } from '../../utils/timeFormat';
 import { buildPaymentCertificateModel, canViewPaymentCertificate, formatCertificateLineReferences, isValidLocalSampleCertificateModel, type PaymentCertificateModel } from '../../services/paymentCertificateModel';
+import { UiButton } from '../ui/Controls';
 import '../../styles/payment-certificate-document.css';
 
 interface Props {
@@ -130,10 +131,10 @@ export const PaymentCertificateDocument: React.FC<Props> = ({ receipt, language,
           <span className="text-slate-700 block">{labels.certificateRef}</span>
           <div className="flex items-center gap-1.5 mt-0.5">
             <strong className="receipt-view__reference-number font-mono-plex break-all">{model.certificateReference}</strong>
-            <button type="button" className="receipt-view__copy no-print" aria-label={labels.copy}
+            <UiButton type="button" variant="quiet" className="receipt-view__copy no-print !min-h-0 !p-1" aria-label={labels.copy}
               title={labels.copy} onClick={() => navigator.clipboard?.writeText(model.certificateReference)}>
               <Copy className="w-3.5 h-3.5" aria-hidden="true"/>
-            </button>
+            </UiButton>
           </div>
         </div>
         <div>

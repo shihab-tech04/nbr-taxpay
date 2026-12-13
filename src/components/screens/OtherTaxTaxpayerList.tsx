@@ -128,10 +128,10 @@ export function OtherTaxTaxpayerList({
     <article className={`taxpay-taxpayer-row${simpleSelf ? ' taxpay-taxpayer-row--single' : ''}`} data-testid="other-tax-primary-taxpayer" aria-label={simpleSelf ? (bn ? 'করদাতার তথ্য' : 'Taxpayer information') : undefined}>
       {!simpleSelf && <div className="taxpay-taxpayer-row__header">
         <h3>{bn ? 'করদাতা ১' : 'Taxpayer 1'}</h3>
-        {progressive && primaryConfirmed && <button type="button" className="taxpay-taxpayer-row__edit"
+        {progressive && primaryConfirmed && <UiButton variant="outline" className="taxpay-taxpayer-row__edit"
           onClick={() => { onConfirmTaxpayer('primary', ''); onPrimaryName(''); setSearchedTins(current => ({...current, primary: ''})); onClearError(); }}>
           <Pencil size={15} aria-hidden="true"/>{bn ? 'সম্পাদনা' : 'Edit'}
-        </button>}
+        </UiButton>}
       </div>}
       {progressive && primaryConfirmed ? identityCard('primary', primaryTin, primaryName, true) : <div className="taxpay-taxpayer-row__fields taxpay-taxpayer-row__fields--shared">
         <TaxpayerTinLookup language={language} tinId="guest-tin" nameId="other-tax-primary-name"
@@ -172,17 +172,17 @@ export function OtherTaxTaxpayerList({
       return <article key={person.id} className="taxpay-taxpayer-row" data-testid="other-tax-taxpayer" data-taxpayer-id={person.id}>
         <div className="taxpay-taxpayer-row__header">
           <h3>{bn ? 'করদাতা' : 'Taxpayer'} {index + 2}</h3>
-          {personConfirmed && <button type="button" className="taxpay-taxpayer-row__edit"
+          {personConfirmed && <UiButton variant="outline" className="taxpay-taxpayer-row__edit"
             onClick={() => { onConfirmTaxpayer(person.id, ''); edit(person.id, {name: ''});
               setSearchedTins(current => ({...current, [person.id]: ''})); }}>
             <Pencil size={15} aria-hidden="true"/>{bn ? 'সম্পাদনা' : 'Edit'}
-          </button>}
-          <button type="button" className="taxpay-taxpayer-row__remove"
+          </UiButton>}
+          <UiButton variant="quiet" className="taxpay-taxpayer-row__remove"
             aria-label={(bn ? 'করদাতা ' : 'Remove taxpayer ') + (index + 2) + (bn ? ' মুছুন' : '')}
             title={(bn ? 'করদাতা ' : 'Remove taxpayer ') + (index + 2) + (bn ? ' মুছুন' : '')}
             onClick={() => assigned && !confirming ? setPendingRemoval(person.id) : remove(person.id)}>
             <Trash2 size={17} aria-hidden="true" />
-          </button>
+          </UiButton>
         </div>
         {personConfirmed ? identityCard(person.id, person.tin, person.name, true) : <div className="taxpay-taxpayer-row__fields taxpay-taxpayer-row__fields--shared">
           <TaxpayerTinLookup language={language} tinId={'other-tax-tin-' + person.id} nameId={'other-tax-name-' + person.id}
@@ -220,7 +220,7 @@ export function OtherTaxTaxpayerList({
         </div>}
       </article>;
     })}
-    {allowAdditional && (!requireConfirmation || (primaryConfirmed && additional.every(person => confirmed(person.id, person.tin)))) && <button type="button" className="taxpay-taxpayer-list__add"
+    {allowAdditional && (!requireConfirmation || (primaryConfirmed && additional.every(person => confirmed(person.id, person.tin)))) && <UiButton variant="outline" className="taxpay-taxpayer-list__add"
       onClick={() => {
         const id = crypto.randomUUID();
         onAdditional([...additional, { id, tin: '', name: '' }]);
@@ -230,6 +230,6 @@ export function OtherTaxTaxpayerList({
       }}>
       <Plus size={18} aria-hidden="true" />
       {bn ? 'আরেকজন করদাতা যোগ করুন' : 'Add another taxpayer'}
-    </button>}
+    </UiButton>}
   </div>;
 }

@@ -32,7 +32,6 @@ import { initialActivityYear, compareActivityNewestFirst, selectActivitySource, 
 import { type TaxAccountEvent } from './EventBasedTaxLedger';
 import { normalizeDrilldownYear } from '../../utils/dashboardHistoryDrilldown';
 import {
-  STORY_ACTION_CLASS,
   STORY_EVENTS,
   STORY_KIND_LABELS,
   STORY_PANEL_CLASS,

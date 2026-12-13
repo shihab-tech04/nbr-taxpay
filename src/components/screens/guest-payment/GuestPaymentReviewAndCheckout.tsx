@@ -6,6 +6,7 @@ import { parseGuestAmount } from '../../../services/guestAmount';
 import { formatCurrency } from '../../../services/numberFormat';
 import type { PaymentAccountProfile } from '../../../services/paymentAccountProfile';
 import type { ChallanReceipt, PaymentCategory } from '../../../types/tax';
+import { UiButton } from '../../ui/Controls';
 import { PaymentMethodSelector, type PaymentMethodGroup } from '../../ui/PaymentMethodSelector';
 import { TaxPayUnifiedTable } from '../../ui/TaxPayDataTable';
 import { PaymentChannelScreen, PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal } from '../../ui/UnifiedPaymentStages';
@@ -134,12 +135,11 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
         language={language}
         actions={!embedded && (
           <div className="payment-review__standalone-actions">
-            <button type="button" className="payment-review__back" onClick={onBackToUnifiedPreview}>
+            <UiButton variant="outline" className="payment-review__back" onClick={onBackToUnifiedPreview}>
               <ArrowLeft size={17} />
               {language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় ফিরুন' : 'Back to final preview'}
-            </button>
-            <button
-              type="button"
+            </UiButton>
+            <UiButton
               className="payment-review__pay"
               onClick={onExecutePayment}
               disabled={
@@ -156,7 +156,7 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
                 ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')
                 : (language === 'bn' ? 'পরিশোধ নিশ্চিত করুন' : 'Confirm payment')}
               <ArrowRight size={17} />
-            </button>
+            </UiButton>
           </div>
         )}
       >
@@ -198,14 +198,14 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
           language={language}
           actions={unifiedFlow ? (
             <div className="unified-v3-review__actions">
-              <button type="button" aria-label={language === 'bn' ? 'করদাতা সম্পাদনা' : 'Edit taxpayers'} onClick={onEditStep1}>
+              <UiButton variant="outline" aria-label={language === 'bn' ? 'করদাতা সম্পাদনা' : 'Edit taxpayers'} onClick={onEditStep1}>
                 <Pencil size={14} aria-hidden="true" />
                 {language === 'bn' ? 'করদাতা' : 'Taxpayers'}
-              </button>
-              <button type="button" aria-label={language === 'bn' ? 'খাত ও পরিমাণ সম্পাদনা' : 'Edit heads & amounts'} onClick={onEditStep2}>
+              </UiButton>
+              <UiButton variant="outline" aria-label={language === 'bn' ? 'খাত ও পরিমাণ সম্পাদনা' : 'Edit heads & amounts'} onClick={onEditStep2}>
                 <Pencil size={14} aria-hidden="true" />
                 {language === 'bn' ? 'খাত ও পরিমাণ' : 'Heads & amounts'}
-              </button>
+              </UiButton>
             </div>
           ) : undefined}
         >
@@ -358,11 +358,10 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
       )}
       {!embedded && (
         <div className="payment-review__standalone-actions">
-          <button type="button" className="payment-review__back" onClick={onEditStep2}>
+          <UiButton variant="outline" className="payment-review__back" onClick={onEditStep2}>
             <ArrowLeft size={17} />{backLabel}
-          </button>
-          <button
-            type="button"
+          </UiButton>
+          <UiButton
             className="payment-review__pay"
             onClick={unifiedFlow ? onOpenUnifiedCheckout : onExecutePayment}
             disabled={
@@ -381,7 +380,7 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
                 ? (language === 'bn' ? 'পেমেন্ট করুন' : 'Make payment')
                 : (language === 'bn' ? `${formatCurrency(totalAmount, language)} পরিশোধ করুন` : `Pay ${formatCurrency(totalAmount, language)}`)}
             <ArrowRight size={17} />
-          </button>
+          </UiButton>
         </div>
       )}
     </div>

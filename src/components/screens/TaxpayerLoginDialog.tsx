@@ -2,7 +2,7 @@ import '../../styles/taxpay-service-choice.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react';
 import { TaxPayModal } from '../ui/TaxPayModal';
-import { UiButton } from '../ui/Controls';
+import { UiButton, UiInput } from '../ui/Controls';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerBrandName } from '../../config/brand';
@@ -49,9 +49,9 @@ export function TaxpayerLoginFooter({ formId, disabled, language, paymentEntryLa
         ?(language==='bn'?'কর পরিশোধ করতে লগইন করুন':'Login')
         :(language==='bn'?'লগইন':'Login');
   return <div className="tax-service-choice__actions taxpayer-login-actions">
-    <button data-testid="taxpayer-login-submit" className="tax-service-choice__continue" type="submit" form={formId} disabled={disabled}>
+    <UiButton data-testid="taxpayer-login-submit" className="tax-service-choice__continue" type="submit" form={formId} disabled={disabled}>
       {label} <ArrowRight size={18} aria-hidden="true" />
-    </button>
+    </UiButton>
   </div>;
 }
 
@@ -207,7 +207,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
           <label htmlFor="taxpayer-login-user-id">{bn ? 'ইউজার আইডি' : 'User ID'}</label>
           <div className="taxpayer-login-input-wrap">
             <UserRound size={18} aria-hidden="true" />
-            <input ref={inputRef} id="taxpayer-login-user-id" type="text" autoComplete="off"
+            <UiInput ref={inputRef} id="taxpayer-login-user-id" type="text" autoComplete="off"
               aria-autocomplete={showPreviewAccountDirectory ? 'list' : undefined}
               aria-haspopup={showPreviewAccountDirectory ? 'listbox' : undefined}
               aria-expanded={showPreviewAccountDirectory ? suggestionsOpen : undefined}
@@ -253,16 +253,16 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
           <label htmlFor="taxpayer-login-password">{bn ? 'পাসওয়ার্ড' : 'Password'}</label>
           <div className="taxpayer-login-input-wrap taxpayer-login-password-wrap">
             <LockKeyhole size={18} aria-hidden="true" />
-            <input id="taxpayer-login-password" type={showPassword ? 'text' : 'password'} autoComplete="off"
+            <UiInput id="taxpayer-login-password" type={showPassword ? 'text' : 'password'} autoComplete="off"
               placeholder={bn ? 'আপনার পাসওয়ার্ড লিখুন' : 'Enter your password'}
               aria-invalid={Boolean(error)} aria-describedby={error?'taxpayer-login-error':undefined}
               value={password} onChange={event => { setPassword(event.target.value); setError(null); }} />
-            <button type="button" className="taxpayer-login-password-toggle"
+            <UiButton variant="quiet" className="taxpayer-login-password-toggle !min-h-0 !p-1"
               onClick={() => setShowPassword(visible => !visible)}
               aria-label={showPassword ? (bn ? 'পাসওয়ার্ড আড়াল করুন' : 'Hide password') : (bn ? 'পাসওয়ার্ড দেখুন' : 'Show password')}
               aria-pressed={showPassword}>
               {showPassword ? <EyeOff size={18} aria-hidden="true"/> : <Eye size={18} aria-hidden="true"/>}
-            </button>
+            </UiButton>
           </div>
         </div>
         <div className="taxpayer-login-recovery-row">
@@ -284,7 +284,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
             <label htmlFor="taxpayer-login-demo-otp">{bn?'ডেমো একবারের কোড':'Demo one-time code'}</label>
             <div className="taxpayer-login-input-wrap">
               <LockKeyhole size={18} aria-hidden="true" />
-              <input ref={otpRef} id="taxpayer-login-demo-otp" data-testid="demo-otp-input" type="text"
+              <UiInput ref={otpRef} id="taxpayer-login-demo-otp" data-testid="demo-otp-input" type="text"
                 inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}"
                 aria-invalid={error==='invalid_otp'} aria-describedby={error==='invalid_otp'||error==='unavailable'?'taxpayer-login-error':undefined} value={otpCode}
                 onChange={event=>{setOtpCode(event.target.value.replace(/\D/g,'').slice(0,6));setError(null);}} />

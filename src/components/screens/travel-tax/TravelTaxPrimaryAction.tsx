@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Building2, FileText } from 'lucide-react';
 import type { ChallanReceipt } from '../../../types/tax';
+import { UiButton } from '../../ui/Controls';
 import { translateTravel } from './helpers';
 
 interface TravelTaxPrimaryActionProps {
@@ -46,31 +47,30 @@ export const TravelTaxPrimaryAction: React.FC<TravelTaxPrimaryActionProps> = ({
 
   if (zeroTaxReviewFinished) {
     return (
-      <button type="button" className="travel-flow__primary" onClick={onReset}>
+      <UiButton className="travel-flow__primary" onClick={onReset}>
         {tr('Start another travel review', 'আরেকটি ভ্রমণ পর্যালোচনা শুরু করুন')}<ArrowRight size={17} aria-hidden="true" />
-      </button>
+      </UiButton>
     );
   }
   if (createdReceipt && bankSlipPending) {
     return (
-      <button type="button" className="travel-flow__primary" onClick={onSettleBankSlip} disabled={processing}>
+      <UiButton className="travel-flow__primary" onClick={onSettleBankSlip} disabled={processing}>
         <Building2 size={17} aria-hidden="true" />
         {tr('Confirm sample bank settlement', 'নমুনা ব্যাংক নিষ্পত্তি নিশ্চিত করুন')}
-      </button>
+      </UiButton>
     );
   }
   if (createdReceipt && receiptReviewOpen) {
     return (
-      <button type="button" className="travel-flow__primary" onClick={onOpenCertificate}>
+      <UiButton className="travel-flow__primary" onClick={onOpenCertificate}>
         {tr('View payment certificate', 'পেমেন্ট সনদ দেখুন')}<ArrowRight size={17} aria-hidden="true" />
-      </button>
+      </UiButton>
     );
   }
   if (createdReceipt) return null;
   if (step === 2 && !checkoutOpen) {
     return (
-      <button
-        type="button"
+      <UiButton
         className="travel-flow__primary"
         disabled={!allCalculated}
         data-testid={allCalculated && totalAmount === 0 ? 'travel-zero-tax-finish' : undefined}
@@ -79,13 +79,12 @@ export const TravelTaxPrimaryAction: React.FC<TravelTaxPrimaryActionProps> = ({
         {allCalculated && totalAmount === 0
           ? tr('Finish no-tax review', 'করবিহীন পর্যালোচনা শেষ করুন')
           : tr('Make payment', 'পেমেন্ট করুন')}<ArrowRight size={17} aria-hidden="true" />
-      </button>
+      </UiButton>
     );
   }
   if (step === 2) {
     return (
-      <button
-        type="button"
+      <UiButton
         className="travel-flow__primary"
         disabled={!canSubmit}
         onClick={() => {
@@ -95,12 +94,11 @@ export const TravelTaxPrimaryAction: React.FC<TravelTaxPrimaryActionProps> = ({
       >
         <FileText size={17} aria-hidden="true" />
         {processing ? tr('Processing…', 'প্রক্রিয়াধীন…') : tr('Confirm sample payment', 'নমুনা পেমেন্ট নিশ্চিত করুন')}
-      </button>
+      </UiButton>
     );
   }
   return (
-    <button
-      type="button"
+    <UiButton
       className="travel-flow__primary"
       aria-label={step === 0 ? tr('Continue to travel details', 'ভ্রমণের তথ্য দিতে এগিয়ে যান') : tr('Continue to review', 'পেমেন্ট পর্যালোচনায় যান')}
       disabled={step === 0 && !canContinueToTravel}
@@ -111,6 +109,6 @@ export const TravelTaxPrimaryAction: React.FC<TravelTaxPrimaryActionProps> = ({
       </span>
       <span className="travel-flow__action-short" aria-hidden="true">{tr('Continue', 'এগিয়ে যান')}</span>
       <ArrowRight size={17} aria-hidden="true" />
-    </button>
+    </UiButton>
   );
 };

@@ -3,6 +3,7 @@ import { MessageCircle, X, Send, BookOpen } from 'lucide-react';
 import type { GuideEntry } from '../../data/publicGuideContent';
 import {useTaxState} from '../../services/taxState';
 import { taxpayerBrandName } from '../../config/brand';
+import { UiButton, UiInput } from '../ui/Controls';
 
 type Message = {from:'user'|'assistant';value:string};
 type HelpProps={externalOpenRequest?:number;externalTrigger?:React.RefObject<HTMLElement|null>;hideLauncher?:boolean};
@@ -107,7 +108,7 @@ export function PublicHelpChat({externalOpenRequest=0,externalTrigger,hideLaunch
   {open&&<div className="public-help-backdrop" aria-hidden="true" onClick={closePanel}/>} 
   {open&&<section ref={panelRef} tabIndex={-1} id="public-help-panel" className="public-help-panel" role="dialog" aria-modal={mobile} aria-labelledby="public-help-title">
    <header><div><h2 id="public-help-title">{taxpayerBrandName(language)} {bn?'সহায়তা':'help'}</h2><p>{bn?'নির্দেশনাভিত্তিক উত্তর':'Guide-based answers'}</p></div>
-     <button onClick={closePanel} type="button" aria-label={bn?'চ্যাট বন্ধ করুন':'Close chat'}><X size={18}/></button></header>
+     <UiButton variant="quiet" onClick={closePanel} aria-label={bn?'চ্যাট বন্ধ করুন':'Close chat'}><X size={18}/></UiButton></header>
    <div className="public-help-messages" role="log" aria-live="polite">
     <p className="public-help-opening">{bn?'কী জানতে চান? নিচের কোনো বিষয় বেছে নিন।':'How can we help? Choose a topic or type a question.'}</p>
     {messages.map((m,i)=><p className={'public-help-message public-help-message--'+m.from} key={i}>{m.value}</p>)}
@@ -118,17 +119,17 @@ export function PublicHelpChat({externalOpenRequest=0,externalTrigger,hideLaunch
     {!GUIDE_CONTENT.length && <p role="status">{guideLoadError
       ? (bn?'বিষয়গুলো লোড করা যায়নি। ব্যবহার নির্দেশিকা খুলুন।':'Topics unavailable. Open the user guide.')
       : (bn?'সহায়তার বিষয় লোড হচ্ছে…':'Loading help topics…')}</p>}
-    {GUIDE_CONTENT.slice(0,3).map(g=><button type="button" key={g.id} onClick={()=>{setSelectedTopic(g.id);setInput('');}}>{bn?g.bn:g.en}</button>)}
+    {GUIDE_CONTENT.slice(0,3).map(g=><UiButton variant="outline" key={g.id} onClick={()=>{setSelectedTopic(g.id);setInput('');}}>{bn?g.bn:g.en}</UiButton>)}
    </div>
    <form onSubmit={e=>{e.preventDefault();respond(input);}}><label className="sr-only" htmlFor="taxpay-help-message">{bn?'আপনার প্রশ্ন':'Your question'}</label>
-    <input id="taxpay-help-message" value={input} onChange={e=>setInput(e.target.value)} placeholder={bn?'প্রশ্ন লিখুন':'Ask a question'} maxLength={250}/>
-    <button type="submit" disabled={!input.trim()||(!GUIDE_CONTENT.length&&!guideLoadError)} aria-label={bn?'পাঠান':'Send'}><Send size={17}/></button>
+    <UiInput id="taxpay-help-message" value={input} onChange={e=>setInput(e.target.value)} placeholder={bn?'প্রশ্ন লিখুন':'Ask a question'} maxLength={250}/>
+    <UiButton type="submit" disabled={!input.trim()||(!GUIDE_CONTENT.length&&!guideLoadError)} aria-label={bn?'পাঠান':'Send'}><Send size={17}/></UiButton>
    </form>
    <a className="public-help-more" href={import.meta.env.BASE_URL+'?action=user_guide&lang='+language+
      (selectedTopic ? '&category='+encodeURIComponent(selectedTopic) : '')}><BookOpen size={15}/>{bn?'ব্যবহার নির্দেশিকা':'Open user guide'}</a>
    <p className="public-help-limit">{bn?'স্বয়ংক্রিয় আইন বা কর হিসাব নয়।':'Not tax advice or a calculation service.'}</p>
   </section>}
-  {!hideLauncher&&<button ref={launchRef} className="public-help-launch" type="button" aria-label={open?(bn?'সহায়তা বন্ধ করুন':'Close help'):(bn?'চ্যাট সহায়তা':'Chat support')}
-    aria-controls="public-help-panel" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?<><X className="public-help-launch__close" size={23}/><MessageCircle className="public-help-launch__chat" size={23}/></>:<MessageCircle size={23}/>}<span>{bn?'সহায়তা':'Help'}</span></button>}
+  {!hideLauncher&&<UiButton ref={launchRef} className="public-help-launch" aria-label={open?(bn?'সহায়তা বন্ধ করুন':'Close help'):(bn?'চ্যাট সহায়তা':'Chat support')}
+    aria-controls="public-help-panel" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?<><X className="public-help-launch__close" size={23}/><MessageCircle className="public-help-launch__chat" size={23}/></>:<MessageCircle size={23}/>}<span>{bn?'সহায়তা':'Help'}</span></UiButton>}
  </aside>;
 }

@@ -2,6 +2,7 @@ import {usePaymentModalActive} from '../../services/paymentModalActivity';
 import {disconnectedRecipientMode} from '../../services/disconnectedRecipientNotices';
 import {useEffect,useState} from 'react';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {UiButton} from '../ui/Controls';
 import {AuthenticatedReceivedPaymentPopup} from './AuthenticatedReceivedPaymentPopup';
 import {DEMO_USERS} from '../../data/demoUsers';
 import {useTaxState} from '../../services/taxState';
@@ -89,8 +90,8 @@ export function AuthorizationRequestPopup(){
     return <TaxPayModal title={bn?'সহজকরে স্বাগতম':'Welcome to Sohojkor'}
       onClose={continueAfterWelcome} closeIconLabel={bn?'বন্ধ করুন':'Close modal'}
       className="taxpayer-authorization-modal"
-      footer={<button type="button" className="tax-service-choice__continue taxpayer-welcome__action"
-        onClick={continueAfterWelcome}>{bn?'বিজ্ঞপ্তি দেখুন':'Continue to notifications'}</button>}>
+      footer={<UiButton className="tax-service-choice__continue taxpayer-welcome__action"
+        onClick={continueAfterWelcome}>{bn?'বিজ্ঞপ্তি দেখুন':'Continue to notifications'}</UiButton>}>
       <p className="mt-4 text-sm leading-6 text-taxpay-text" role="status" data-testid="first-login-welcome">
         {bn?'আপনার অ্যাকাউন্টে নতুন বিজ্ঞপ্তি আছে। সেগুলো দেখুন।':'You have unread account notifications. Review your notifications.'}
       </p>
@@ -108,10 +109,10 @@ export function AuthorizationRequestPopup(){
     return <div role="status" aria-live="polite" data-testid="received-payment-feed-error"
       className="fixed top-20 right-4 left-4 z-40 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-text shadow-md">
       <span>{feed.retrievalError}</span>
-      <button type="button" onClick={feed.retry}
+      <UiButton variant="outline" onClick={feed.retry}
         className="receipt-view__action receipt-view__action--secondary min-h-11 rounded-lg border border-taxpay-border bg-white px-3 py-1.5 text-sm font-semibold text-taxpay-primary">
         {bn?'আবার চেষ্টা করুন':'Retry'}
-      </button>
+      </UiButton>
     </div>;
   }
   if(!visibleIncoming)return null;
@@ -140,15 +141,15 @@ export function AuthorizationRequestPopup(){
     closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
     className="taxpayer-authorization-modal"
     footer={displayedCode ? (
-      <button type="button" className="tax-service-choice__continue" onClick={viewAuthorization}>
+      <UiButton className="tax-service-choice__continue" onClick={viewAuthorization}>
         {bn ? 'অনুমোদন দেখুন' : 'View authorization'}
-      </button>
+      </UiButton>
     ) : (
       <div className="tax-service-choice__actions">
-        <button type="button" disabled={busy} className="taxpay-modal__footer-close"
-          onClick={() => void act('decline')}>{bn ? 'প্রত্যাখ্যান' : 'Decline'}</button>
-        <button type="button" disabled={busy} className="tax-service-choice__continue"
-          onClick={() => void act('accept')}>{bn ? 'গ্রহণ করুন' : 'Accept'}</button>
+        <UiButton variant="outline" disabled={busy} className="taxpay-modal__footer-close"
+          onClick={() => void act('decline')}>{bn ? 'প্রত্যাখ্যান' : 'Decline'}</UiButton>
+        <UiButton disabled={busy} className="tax-service-choice__continue"
+          onClick={() => void act('accept')}>{bn ? 'গ্রহণ করুন' : 'Accept'}</UiButton>
       </div>
     )}
   >

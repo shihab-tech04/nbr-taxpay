@@ -28,9 +28,7 @@ import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { illustrativeDashboardYears } from '../../data/dashboardIllustrativeExample';
 import { formatUiDateTime } from '../../utils/timeFormat';
-import { DemoServiceRecordsPanel } from './DemoServiceRecordsPanel';
 import { AccountActivitySummary, type AccountActivityOverviewSnapshot } from './AccountActivitySummary';
-import { PreviewBeneficiarySpending } from './PreviewBeneficiarySpending';
 import { AuthenticatedDashboardPosition } from './AuthenticatedDashboardPosition';
 import { CorrectionInquiries } from './CorrectionInquiries';
 import { DashboardPaymentDrafts } from './DashboardPaymentDrafts';
@@ -308,12 +306,6 @@ export const TaxpayerDashboard: React.FC<{
             <div className="taxpay-bento-drafts">
               <DashboardPaymentDrafts language={language} onResume={onResumePaymentDraft} />
             </div>
-          )}
-          {previewAccount && demoUser && !user && (
-            <>
-              <PreviewBeneficiarySpending profileId={previewAccount.id} language={language} />
-              <DemoServiceRecordsPanel userId={demoUser.id} language={language} />
-            </>
           )}
           <DashboardDemoAnalyticsSection
             language={language}

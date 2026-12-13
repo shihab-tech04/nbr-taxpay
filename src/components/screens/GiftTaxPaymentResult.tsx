@@ -6,6 +6,7 @@ import {maskTinForDisplay} from '../../services/tinDisplay';
 import type {GiftTaxPaymentInput, GiftTaxPaymentOutcome} from '../../services/giftTaxPaymentGateway';
 import {validatedGiftTaxSettlement} from '../../services/giftTaxPaymentGateway';
 import {BENEFICIARY_RELATIONS, beneficiaryFinalTagLabel, type BeneficiaryRelation} from '../../services/beneficiaryTags';
+import {UiButton} from '../ui/Controls';
 
 interface Props {
   language: 'en' | 'bn';
@@ -153,29 +154,29 @@ export function GiftTaxPaymentResult({
         </div>
         {(failed||pending||noTax||outcome.kind==='UNAVAILABLE')&&
           <div className="payment-lifecycle__actions no-print">
-            {simulatedPending&&<button type="button" className="payment-lifecycle__primary"
+            {simulatedPending&&<UiButton className="payment-lifecycle__primary"
               onClick={onContinueBank} disabled={busy}>
               {t('Continue sample bank payment','নমুনা ব্যাংক পেমেন্ট এগিয়ে নিন')}<ArrowRight size={16}/>
-            </button>}
-            {failed&&'retryable' in outcome&&outcome.retryable&&<button type="button"
+            </UiButton>}
+            {failed&&'retryable' in outcome&&outcome.retryable&&<UiButton
               className="payment-lifecycle__primary" onClick={onRetry}>
               {t('Try another payment method','অন্য পেমেন্ট পদ্ধতিতে চেষ্টা করুন')}<ArrowRight size={16}/>
-            </button>}
-            {(outcome.kind==='PENDING'||syncPending)&&onRefresh&&<button type="button"
+            </UiButton>}
+            {(outcome.kind==='PENDING'||syncPending)&&onRefresh&&<UiButton variant="outline"
               className="payment-lifecycle__secondary" onClick={onRefresh} disabled={busy}>
               {t('Check status','অবস্থা দেখুন')}
-            </button>}
-            {!syncPending&&!missingSignedReceipt&&<button type="button" className="payment-lifecycle__secondary" onClick={onBack}>
+            </UiButton>}
+            {!syncPending&&!missingSignedReceipt&&<UiButton variant="outline" className="payment-lifecycle__secondary" onClick={onBack}>
               {t('Back to final preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
-            </button>}
+            </UiButton>}
           </div>}
       </section>
       {sampleDocumentKind&&<div className="walkin-result-challan no-print" data-testid="gift-tax-sample-certificate-action">
-        <button type="button" className="payment-lifecycle__secondary" onClick={()=>setShowSampleDocument(true)}>
+        <UiButton variant="outline" className="payment-lifecycle__secondary" onClick={()=>setShowSampleDocument(true)}>
           <FileText size={17} aria-hidden="true"/>
           {t('View sample certificate','নমুনা সনদ দেখুন')}
           <ArrowRight size={17} aria-hidden="true"/>
-        </button>
+        </UiButton>
       </div>}
       {simulatedSuccess&&!signedIn&&!skipAccount&&<aside className="walkin-result-benefits no-print"
         data-testid="walkin-result-benefits" aria-labelledby="gift-walkin-benefits-title">
@@ -188,21 +189,21 @@ export function GiftTaxPaymentResult({
           <li>{t('Track payment history','পেমেন্টের ইতিহাস অনুসরণ করুন')}</li>
         </ul>
         <div className="walkin-result-benefits__actions">
-          <button type="button" className="walkin-postpayment-login__signin" onClick={onLogin}>
+          <UiButton className="walkin-postpayment-login__signin" onClick={onLogin}>
             {t('Login','লগইন')}<ArrowRight size={16} aria-hidden="true"/>
-          </button>
-          <button type="button" className="walkin-postpayment-login__skip"
+          </UiButton>
+          <UiButton variant="outline" className="walkin-postpayment-login__skip"
             onClick={()=>setSkipAccount(true)}>
             {t('Continue without login','লগইন ছাড়াই চালিয়ে যান')}
-          </button>
+          </UiButton>
         </div>
         <p>{receipt?.paymentTransactionId?t('This simulated payment is saved for your current guest session and is not automatically linked to an account.','এই নমুনা পেমেন্ট বর্তমান অতিথি সেশনে সংরক্ষিত; কোনো অ্যাকাউন্টের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।'):t('This is a browser-local Gift Tax simulation and is not automatically linked to an account.',
           'এটি ব্রাউজারে সংরক্ষিত দানকরের নমুনা; কোনো অ্যাকাউন্টের সঙ্গে স্বয়ংক্রিয়ভাবে যুক্ত নয়।')}</p>
       </aside>}
       {simulatedSuccess&&<div className="gift-tax-result-edit no-print">
-        <button type="button" className="payment-lifecycle__secondary" onClick={onBack}>
+        <UiButton variant="outline" className="payment-lifecycle__secondary" onClick={onBack}>
           {t('Back to final preview','চূড়ান্ত পর্যালোচনায় ফিরুন')}
-        </button>
+        </UiButton>
       </div>}
     </div>
   </div>;

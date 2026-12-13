@@ -1,6 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { TravelPassenger } from '../../../data/travelTax2026';
+import { UiButton, UiInput } from '../../ui/Controls';
 import { translateTravel, type PassengerIdentityIssue } from './helpers';
 
 interface TravelTaxForeignPassengerFieldsProps {
@@ -30,7 +31,7 @@ export const TravelTaxForeignPassengerFields: React.FC<TravelTaxForeignPassenger
       <div className="travel-flow__field">
         <label htmlFor={'travel-passport-' + item.id}>{tr('Passport number', 'পাসপোর্ট নম্বর')} *</label>
         <div className="travel-flow__passport-entry">
-          <input
+          <UiInput
             id={'travel-passport-' + item.id}
             value={item.passport}
             maxLength={20}
@@ -44,8 +45,8 @@ export const TravelTaxForeignPassengerFields: React.FC<TravelTaxForeignPassenger
             placeholder={tr('Enter passport number', 'পাসপোর্ট নম্বর লিখুন')}
           />
           {item.passport && (
-            <button
-              type="button"
+            <UiButton
+              variant="quiet"
               className="travel-flow__passport-clear"
               aria-label={tr('Clear passport', 'পাসপোর্ট মুছুন')}
               title={tr('Clear passport', 'পাসপোর্ট মুছুন')}
@@ -56,14 +57,14 @@ export const TravelTaxForeignPassengerFields: React.FC<TravelTaxForeignPassenger
               }}
             >
               <X size={17} aria-hidden="true" />
-            </button>
+            </UiButton>
           )}
         </div>
       </div>
 
       <div className="travel-flow__field">
         <label htmlFor={'travel-name-' + item.id}>{tr('Passenger name as on passport', 'পাসপোর্ট অনুযায়ী নাম')} *</label>
-        <input
+        <UiInput
           id={'travel-name-' + item.id}
           maxLength={100}
           value={item.name}
@@ -75,7 +76,7 @@ export const TravelTaxForeignPassengerFields: React.FC<TravelTaxForeignPassenger
       </div>
       <div className="travel-flow__field">
         <label htmlFor={'travel-birth-date-' + item.id}>{tr('Date of birth', 'জন্মতারিখ')} *</label>
-        <input
+        <UiInput
           id={'travel-birth-date-' + item.id}
           type="date"
           value={item.birthDate}
@@ -87,7 +88,7 @@ export const TravelTaxForeignPassengerFields: React.FC<TravelTaxForeignPassenger
       </div>
       <div className="travel-flow__field">
         <label htmlFor={'travel-country-' + item.id}>{tr('Country of nationality', 'জাতীয়তার দেশ')} *</label>
-        <input
+        <UiInput
           id={'travel-country-' + item.id}
           maxLength={80}
           value={item.country}

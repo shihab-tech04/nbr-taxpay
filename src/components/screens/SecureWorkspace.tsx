@@ -464,7 +464,7 @@ export const SecureWorkspace: React.FC = () => {
                 className="mt-2" rows={2}/>
             </label>
             <div className="flex flex-wrap gap-3">
-              <UiButton type="submit" disabled={busy}>{busy ? copy.savingDraft : editingDraftId ? copy.updateDraft : copy.saveDraft}</UiButton>
+              <UiButton type="submit" disabled={busy} className="bg-taxpay-primary border border-taxpay-primary focus-visible:outline-taxpay-primary">{busy ? copy.savingDraft : editingDraftId ? copy.updateDraft : copy.saveDraft}</UiButton>
               {editingDraftId && <UiButton variant="outline" disabled={busy} onClick={cancelDraftEditing}>{copy.cancelEditing}</UiButton>}
             </div>
           </form>

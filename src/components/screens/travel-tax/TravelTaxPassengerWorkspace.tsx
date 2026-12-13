@@ -5,6 +5,7 @@ import {
   type TravelPassenger,
   type TravellerNationality,
 } from '../../../data/travelTax2026';
+import { UiButton, UiInput } from '../../ui/Controls';
 import { SelectedIdentityRail } from '../../ui/SelectedIdentityRail';
 import { TaxpayerIdentityCard } from '../../ui/TaxpayerIdentityCard';
 import { TravelTaxBdPassportFields } from './TravelTaxBdPassportFields';
@@ -200,13 +201,13 @@ export const TravelTaxPassengerWorkspace: React.FC<TravelTaxPassengerWorkspacePr
       <section className="travel-passenger-workspace__editor">
         <h2>{tr('Add passenger', 'যাত্রী যোগ করুন')}</h2>
         {pendingPassenger && passengers.length > 1 && !editBackup && (
-          <button
+          <UiButton
+            variant="outline"
             className="travel-flow__edit travel-passenger-workspace__cancel-editor"
-            type="button"
             onClick={() => onRemoveTravelPassenger(pendingPassenger)}
           >
             {tr('Cancel adding', 'যোগ করা বাতিল করুন')}
-          </button>
+          </UiButton>
         )}
         <p className="travel-passenger-workspace__help">
           {tr('Enter a passport number and search.', 'পাসপোর্ট নম্বর লিখে অনুসন্ধান করুন।')}
@@ -223,20 +224,20 @@ export const TravelTaxPassengerWorkspace: React.FC<TravelTaxPassengerWorkspacePr
                 </p>
               )}
               {editBackup?.passenger.id === item.id && (
-                <button className="travel-flow__edit" type="button" onClick={onCancelPassengerEdit}>
+                <UiButton variant="outline" className="travel-flow__edit" onClick={onCancelPassengerEdit}>
                   {tr('Cancel edit', 'সম্পাদনা বাতিল')}
-                </button>
+                </UiButton>
               )}
               {item.nationality === 'FOREIGN' && canShowAddPassenger && pendingConfirmationId === item.id && (
                 <div className="travel-flow__confirm-row">
-                  <button
-                    type="button"
+                  <UiButton
+                    variant="outline"
                     className="travel-flow__add-member travel-flow__confirm-passenger"
                     onClick={() => onConfirmCheckedPassenger(item)}
                   >
                     <Plus size={17} aria-hidden="true" />
                     {tr('Add passenger', 'যাত্রী যোগ করুন')}
-                  </button>
+                  </UiButton>
                 </div>
               )}
             </div>
@@ -262,7 +263,7 @@ export const TravelTaxPassengerWorkspace: React.FC<TravelTaxPassengerWorkspacePr
             <div className="travel-flow__passport-row">
               <div className="travel-flow__field">
                 <label htmlFor="travel-new-passport">{tr('Passport number', 'পাসপোর্ট নম্বর')} *</label>
-                <input
+                <UiInput
                   id="travel-new-passport"
                   value=""
                   placeholder={tr('Enter passport number', 'পাসপোর্ট নম্বর লিখুন')}
@@ -270,10 +271,10 @@ export const TravelTaxPassengerWorkspace: React.FC<TravelTaxPassengerWorkspacePr
                   onChange={event => onBeginNewPassenger('BD', event.target.value)}
                 />
               </div>
-              <button type="button" disabled className="travel-passenger-workspace__search">
+              <UiButton variant="primary" disabled className="travel-passenger-workspace__search">
                 <Search size={17} />
                 {tr('Search', 'অনুসন্ধান')}
-              </button>
+              </UiButton>
             </div>
             <div className="travel-passenger-workspace__empty-search">
               <Search size={23} />
@@ -313,14 +314,14 @@ export const TravelTaxPassengerWorkspace: React.FC<TravelTaxPassengerWorkspacePr
               onEditName={() => onBeginPassengerEdit(item)}
               editNameAriaLabel={tr('Edit ', 'সম্পাদনা ') + item.name}
               actions={
-                <button
+                <UiButton
+                  variant="quiet"
                   className="travel-passenger-workspace__remove"
-                  type="button"
                   aria-label={tr('Remove ', 'সরান ') + item.name}
                   onClick={() => onRemoveTravelPassenger(item)}
                 >
                   <Trash2 size={17} />
-                </button>
+                </UiButton>
               }
             />
           ))}

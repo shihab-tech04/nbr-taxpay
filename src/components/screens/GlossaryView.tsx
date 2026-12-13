@@ -3,7 +3,7 @@ import { ArrowLeft, Search, X } from 'lucide-react';
 import { GLOSSARY_TERMS } from '../../data/glossaryData';
 import { useTaxState } from '../../services/taxState';
 import { PublicPageHeader, PublicPageShell } from '../layout/PublicShellShared';
-import { UiButton, UiSelect } from '../ui/Controls';
+import { UiButton, UiInput, UiSelect } from '../ui/Controls';
 import { TaxPayActiveFilterChips } from '../ui/TaxPayDataTable';
 import '../../styles/public-guide-p3.css';
 
@@ -101,7 +101,7 @@ export const GlossaryView: React.FC = () => {
             <label htmlFor="public-glossary-search" className="block text-sm font-semibold text-taxpay-text">{copy.search}</label>
             <div className="flex min-h-11 items-center gap-2 rounded-xl border border-taxpay-border bg-white px-3.5 transition focus-within:ring-2 focus-within:ring-taxpay-primary">
               <Search className="size-[18px] shrink-0 text-taxpay-muted" aria-hidden="true" />
-              <input
+              <UiInput
                 ref={searchRef}
                 id="public-glossary-search"
                 type="search"
@@ -109,7 +109,7 @@ export const GlossaryView: React.FC = () => {
                 onChange={event => setSearch(event.target.value)}
                 placeholder={copy.searchPlaceholder}
                 autoComplete="off"
-                className="min-w-0 flex-1 bg-transparent text-base text-taxpay-text outline-none placeholder:text-taxpay-muted"
+                className="!min-h-0 !border-0 !bg-transparent !p-0 min-w-0 flex-1 text-base text-taxpay-text outline-none focus-visible:!outline-none placeholder:text-taxpay-muted"
               />
               {search && (
                 <UiButton

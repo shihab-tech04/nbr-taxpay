@@ -8,6 +8,7 @@ import type {GiftTaxPaymentInput} from '../../services/giftTaxPaymentGateway';
 import {giftTaxAssessmentYear} from '../../services/giftTaxDate';
 import {maskTinForDisplay} from '../../services/tinDisplay';
 import {downloadDisplayedGiftTaxSample} from '../../services/receiptDocumentExport';
+import {UiButton} from '../ui/Controls';
 
 interface Props {
   language:'en'|'bn';
@@ -94,9 +95,9 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   ];
   return <div className="receipt-view receipt-view--page" data-testid="gift-tax-sample-certificate">
     <div className="receipt-view__actions no-print">
-      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={downloadSample} disabled={downloading} aria-busy={downloading}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</button>
-      <button type="button" className="receipt-view__action receipt-view__action--secondary" onClick={printSample}>
-        <Printer size={18} aria-hidden="true"/>{t('Print sample','নমুনা প্রিন্ট')}</button>
+      <UiButton type="button" variant="outline" className="receipt-view__action receipt-view__action--secondary" onClick={downloadSample} disabled={downloading} aria-busy={downloading}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</UiButton>
+      <UiButton type="button" variant="outline" className="receipt-view__action receipt-view__action--secondary" onClick={printSample}>
+        <Printer size={18} aria-hidden="true"/>{t('Print sample','নমুনা প্রিন্ট')}</UiButton>
     </div>
     {error&&<p role="alert">{t('Unable to download or print the sample. Try again.','নমুনা ডাউনলোড বা প্রিন্ট করা যায়নি। আবার চেষ্টা করুন।')}</p>}
     <div ref={paperRef} className="receipt-view__paper print-card" lang={language}>
@@ -124,8 +125,8 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
         </CertificateDocumentFooter>
       </article>
     </div>
-    <button type="button" className="payment-lifecycle__secondary no-print" onClick={onBack}>
+    <UiButton type="button" variant="outline" className="payment-lifecycle__secondary no-print" onClick={onBack}>
       {t('Back to payment result','পেমেন্টের ফলে ফিরুন')}
-    </button>
+    </UiButton>
   </div>;
 }

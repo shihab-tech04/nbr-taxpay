@@ -10,6 +10,7 @@ import {
   SharedTaxpayerOverview,
 } from '../DashboardSharedComposition';
 import type { PaymentFormDraft } from '../../../services/accountPaymentFormDrafts';
+import { UiButton } from '../../ui/Controls';
 import { formatUiDateOnly } from '../../../utils/timeFormat';
 import type { Language } from '../../../types/tax';
 import { buildAuthenticatedOverviewModel } from './authenticatedOverviewProjection';
@@ -100,8 +101,9 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
       heroChartLegendAriaLabel={tr('Payment service amounts', 'পেমেন্টের ধরন অনুযায়ী পরিমাণ')}
       heroLargestShareLabel={tr('Largest share', 'সর্বোচ্চ অংশ')}
       heroAction={
-        <button
+        <UiButton
           type="button"
+          variant="outline"
           className="taxpay-overview-feature__action"
           onClick={() => (heroTotalMinor > 0n ? onNavigate('history') : onOpenAllTaxPayments())}
         >
@@ -109,19 +111,20 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
             ? tr('View payment history', 'পেমেন্ট ইতিহাস দেখুন')
             : tr('Make your first payment', 'প্রথম পেমেন্ট করুন')}
           <ArrowRight size={16} aria-hidden="true" />
-        </button>
+        </UiButton>
       }
       heroRetryAction={
         snapshot.phase === 'error' ? (
-          <button
+          <UiButton
             type="button"
+            variant="outline"
             data-testid="dashboard-retry-button"
             className="taxpay-overview-feature__action"
             onClick={snapshot.refresh}
           >
             <RefreshCcw size={16} aria-hidden="true" />
             {tr('Retry', 'আবার চেষ্টা করুন')}
-          </button>
+          </UiButton>
         ) : undefined
       }
       metricsAriaLabel={tr('Payment and request summary', 'পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
@@ -228,22 +231,24 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
                       )}
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button
+                  <UiButton
                     type="button"
-                    className="taxpay-unified-text-link"
+                    variant="quiet"
+                    className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
                     onClick={onFocusCorrectionRequests}
                   >
                     {tr('Jump to correction register', 'সংশোধনের তালিকায় যান')}{' '}
                     <ArrowRight size={15} aria-hidden="true" />
-                  </button>
-                  <button
+                  </UiButton>
+                  <UiButton
                     type="button"
-                    className="taxpay-unified-text-link"
+                    variant="quiet"
+                    className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
                     onClick={() => onNavigate('corrections')}
                   >
                     {tr('Open corrections page', 'সংশোধন পাতা খুলুন')}{' '}
                     <ArrowRight size={15} aria-hidden="true" />
-                  </button>
+                  </UiButton>
                 </div>
               </div>
             </section>
@@ -299,14 +304,15 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
           title={tr('My tax journey', 'আমার কর যাত্রা')}
           headerAction={
             journeyItems.length > 0 ? (
-              <button
+              <UiButton
                 type="button"
-                className="taxpay-unified-text-link"
+                variant="quiet"
+                className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
                 onClick={() => onNavigate('history')}
               >
                 {tr('View all activity', 'সব কার্যক্রম দেখুন')}{' '}
                 <ArrowRight size={15} aria-hidden="true" />
-              </button>
+              </UiButton>
             ) : undefined
           }
         >
@@ -337,13 +343,14 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
                       <strong className="tabular-nums">
                         {formatDashboardChartMoney(minor, language)}
                       </strong>
-                      <button
+                      <UiButton
                         type="button"
-                        className="taxpay-unified-text-link"
+                        variant="quiet"
+                        className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
                         onClick={() => onNavigate('history')}
                       >
                         {tr('Open payment history', 'পেমেন্টের ইতিহাস দেখুন')}
-                      </button>
+                      </UiButton>
                     </li>
                   );
                 })}

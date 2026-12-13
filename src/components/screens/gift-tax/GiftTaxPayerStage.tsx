@@ -2,6 +2,7 @@ import React from 'react';
 import { demoTaxpayerCardClassificationLabel } from '../../../services/demoIncomeTaxType';
 import type { GiftTaxFacilitatorAccountDetails, GiftTaxPayerLabels } from '../../../services/giftTaxPayerPresentation';
 import type { Language } from '../../../types/tax';
+import { UiButton, UiInput } from '../../ui/Controls';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../../ui/TaxpayerTinLookup';
 import { PaymentPayerDetails } from '../../ui/UnifiedPaymentStages';
 import { GIFT_SECONDARY_CLASS, type Person } from './helpers';
@@ -85,17 +86,17 @@ export const GiftTaxPayerStage: React.FC<GiftTaxPayerStageProps> = ({
           {donorRoleIdentityMismatch && (
             <div className="gift-tax-lookup-notice rounded-xl border border-taxpay-warning/40 bg-taxpay-warning/10 p-3.5 text-sm text-taxpay-text space-y-2.5" role="alert" data-testid="gift-tax-donor-role-mismatch">
               <p>{t('The selected donor does not match your linked profile. Choose Facilitator to continue for this donor, or return to Step 1 and change the donor.', 'নির্বাচিত দাতা আপনার সংযুক্ত প্রোফাইলের সঙ্গে মেলে না। এই দাতার হয়ে এগোতে সহায়তাকারী নির্বাচন করুন, অথবা ধাপ ১-এ ফিরে দাতা পরিবর্তন করুন।')}</p>
-              <button type="button" className={GIFT_SECONDARY_CLASS} onClick={onChangeDonorStep1}>
+              <UiButton variant="outline" className={GIFT_SECONDARY_CLASS} onClick={onChangeDonorStep1}>
                 {t('Change donor in Step 1', 'ধাপ ১-এ দাতা পরিবর্তন করুন')}
-              </button>
+              </UiButton>
             </div>
           )}
           {facilitatorUnavailableBlocked && (
             <div className="gift-tax-lookup-notice rounded-xl border border-taxpay-warning/40 bg-taxpay-warning/10 p-3.5 text-sm text-taxpay-text space-y-2.5" role="alert" data-testid="gift-facilitator-binding-notice">
               <p>{t('Authoritative linked account details are unavailable for this logged-in account, so manual facilitator entry is disabled. Update your linked account registration profile, select yourself as donor in Step 1, or log out for a walk-in payment.', 'এই লগইন অ্যাকাউন্টের যাচাইকৃত নিবন্ধন তথ্য পাওয়া যায়নি, তাই নিজ হাতে অন্য সহায়তাকারীর তথ্য বসানো যাবে না। সংযুক্ত প্রোফাইলের নিবন্ধন তথ্য হালনাগাদ করুন, ধাপ ১-এ নিজের টিআইএন দাতা হিসেবে নির্বাচন করুন, অথবা ওয়াক-ইন পেমেন্টের জন্য লগআউট করুন।')}</p>
-              <button type="button" className={GIFT_SECONDARY_CLASS} onClick={onChangeDonorStep1}>
+              <UiButton variant="outline" className={GIFT_SECONDARY_CLASS} onClick={onChangeDonorStep1}>
                 {t('Change donor in Step 1', 'ধাপ ১-এ দাতা পরিবর্তন করুন')}
-              </button>
+              </UiButton>
             </div>
           )}
           <PaymentPayerDetails language={language} facilitator={facilitating} title={contactHeading} headingId="gift-approved-payer-title" hideHint accountDetails={facilitatorAccountDetails ?? undefined}>
@@ -108,7 +109,7 @@ export const GiftTaxPayerStage: React.FC<GiftTaxPayerStageProps> = ({
                 <div className="payment-identity__receipt-row">
                   <div>
                     <label htmlFor="gift-review-payer-name">{contactNameLabel} *</label>
-                    <input
+                    <UiInput
                       id="gift-review-payer-name"
                       className="gift-tax-field-control"
                       autoComplete="name"
@@ -132,7 +133,7 @@ export const GiftTaxPayerStage: React.FC<GiftTaxPayerStageProps> = ({
                   </div>
                   <div>
                     <label htmlFor="gift-review-phone">{contactPhoneLabel} *</label>
-                    <input
+                    <UiInput
                       id="gift-review-phone"
                       className="gift-tax-field-control"
                       type="tel"
@@ -153,7 +154,7 @@ export const GiftTaxPayerStage: React.FC<GiftTaxPayerStageProps> = ({
                   </div>
                   <div>
                     <label htmlFor="gift-review-email">{contactEmailLabel}</label>
-                    <input
+                    <UiInput
                       id="gift-review-email"
                       type="email"
                       className="gift-tax-field-control"

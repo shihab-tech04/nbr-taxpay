@@ -6,6 +6,7 @@ import {
   type PaymentFormDraft,
 } from '../../services/accountPaymentFormDrafts';
 import { formatUiDateTime } from '../../utils/timeFormat';
+import { UiButton } from '../ui/Controls';
 
 type DraftEntryMode = 'choice' | 'list' | 'new';
 
@@ -125,12 +126,12 @@ export function PaymentDraftEntryGate({
           {tr('Saved drafts could not be loaded. Retry, or start a new payment.', 'সংরক্ষিত খসড়া লোড করা যায়নি। আবার চেষ্টা করুন অথবা নতুন পেমেন্ট শুরু করুন।')}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="tax-service-choice__cancel min-h-11 rounded-lg px-4" onClick={() => setRefresh(n => n + 1)}>
+          <UiButton variant="outline" className="tax-service-choice__cancel min-h-11 rounded-lg px-4" onClick={() => setRefresh(n => n + 1)}>
             {tr('Retry', 'আবার চেষ্টা করুন')}
-          </button>
-          <button type="button" className="tax-service-choice__continue min-h-11 rounded-lg px-4" onClick={() => onModeChange('new')}>
+          </UiButton>
+          <UiButton className="tax-service-choice__continue min-h-11 rounded-lg px-4" onClick={() => onModeChange('new')}>
             {tr('Start new Tax payment', 'নতুন কর পরিশোধ শুরু করুন')}
-          </button>
+          </UiButton>
         </div>
       </>
     ) : mode === 'choice' ? (

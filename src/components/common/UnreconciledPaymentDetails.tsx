@@ -6,6 +6,7 @@ import { MASTER_PAYMENT_HEADS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { groupReceiptAllocations } from '../../services/receiptAllocationGroups';
 import { classifySourceHeadReference, formatSourceHeadSection } from '../../data/v11SourceHeads';
 import { formatUiDateTime } from '../../utils/timeFormat';
+import { UiButton } from '../ui/Controls';
 import type { ChallanReceipt, Language } from '../../types/tax';
 type GiftDetails = {doneeName:string;doneeTin:string;relationship:string;giftAmount:number;giftDate:string;description:string;remarks:string};
 interface Props {receipt:ChallanReceipt;language:Language;giftSimulationDetails?:GiftDetails;simulationServiceName?:string}
@@ -140,15 +141,16 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
               <span className="receipt-view__reference-number font-mono-plex">
                 {receipt.challanNo}
               </span>
-              <button
+              <UiButton
+                variant="quiet"
                 onClick={() => handleCopy(receipt.challanNo)}
                 type="button"
                 aria-label={labels.copy}
                 title={labels.copy}
-                className="receipt-view__copy no-print"
+                className="receipt-view__copy no-print !min-h-0 !p-1"
               >
                 <Copy className="w-3.5 h-3.5" />
-              </button>
+              </UiButton>
             </div>
           </div>
 
@@ -247,7 +249,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
             {travelPreview && <p className="receipt-view__summary-subtitle" role="status">{bn ? 'এটি সরকারি A-Challan বা ট্রেজারি নিষ্পত্তি নয়। ট্রেজারি স্ক্রল ইস্যু হয়নি।' : 'Not a government A-Challan or Treasury settlement. No Treasury scroll issued.'}</p>}
             {/* WITHHOLDING SPECIFIC SEPARATION */}
             {receipt.isWithholding && (
-              <div className="mt-3 p-2 rounded bg-amber-50 border border-amber-200 text-[11px] space-y-1">
+              <div className="mt-3 p-2 rounded bg-amber-50 border border-amber-200 text-sm space-y-1">
                 <span className="font-bold text-amber-900 block flex items-center gap-1">
                   <Info className="w-3.5 h-3.5 text-amber-700" />
                   {labels.withholdingTitle}
@@ -301,12 +303,12 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
               {receipt.items.map((item, idx) => (
                 <article key={idx} className="p-3 space-y-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-700">{labels.headCode}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">{labels.headCode}</p>
                     <p className="break-all font-mono-plex text-xs font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode, 'economic-code')}</p>
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold leading-snug text-slate-900">{itemName(item)}</h4>
-                    {item.note && <p className="mt-1 break-words text-[11px] leading-snug text-slate-600">{item.note}</p>}
+                    {item.note && <p className="mt-1 break-words text-xs leading-snug text-slate-600">{item.note}</p>}
                   </div>
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-xs">
                     <div><dt className="text-slate-700">{labels.tax}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.taxAmount, language)}</dd></div>
@@ -346,7 +348,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                       <div className="font-medium">
                         {itemName(item)}
                       </div>
-                      {item.note && <div className="text-[11px] text-slate-700 italic">{item.note}</div>}
+                      {item.note && <div className="text-xs text-slate-700 italic">{item.note}</div>}
                     </td>
                     <td className="px-3 py-2 text-right font-mono-plex">{formatCurrency(item.taxAmount, language)}</td>
                     <td className="px-3 py-2 text-right font-mono-plex">{formatCurrency(item.penaltyAmount, language)}</td>

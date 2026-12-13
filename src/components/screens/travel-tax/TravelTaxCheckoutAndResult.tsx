@@ -5,6 +5,7 @@ import type { PaymentReuse } from '../../../services/paymentReuse';
 import type { PendingTravelPayment } from '../../../services/travelPendingPayment';
 import type { ChallanReceipt } from '../../../types/tax';
 import { ReceiptView } from '../../common/ReceiptView';
+import { UiButton } from '../../ui/Controls';
 import { PaymentJourneyFooter } from '../../ui/PaymentJourneyFooter';
 import { PaymentMethodSelector, type PaymentMethodGroup } from '../../ui/PaymentMethodSelector';
 import { TravelCurrency } from '../../ui/TravelCurrency';
@@ -37,9 +38,9 @@ export const TravelTaxRecoveringPayment: React.FC<TravelTaxRecoveringPaymentProp
 }) => {
   const tr = (en: string, bangla: string) => translateTravel(language, en, bangla);
   const retryAction = (
-    <button type="button" className="travel-flow__primary" disabled={processing} onClick={onRecover}>
+    <UiButton className="travel-flow__primary" disabled={processing} onClick={onRecover}>
       {processing ? tr('Processing…', 'প্রক্রিয়াধীন…') : tr('Retry payment confirmation', 'পেমেন্ট নিশ্চিতকরণ আবার চেষ্টা করুন')}
-    </button>
+    </UiButton>
   );
   return (
     <section className="travel-flow__panel" lang={language}>
@@ -144,10 +145,10 @@ export const TravelTaxZeroTaxResult: React.FC<TravelTaxZeroTaxResultProps> = ({
         <div><dt>{tr('Travel date', 'ভ্রমণের তারিখ')}</dt><dd>{travelDate}</dd></div>
         <div><dt>{tr('Calculated total', 'মোট হিসাব')}</dt><dd><TravelCurrency amount={0} language={language} /></dd></div>
       </dl>
-      <button type="button" className="travel-flow__edit-travel" onClick={onReviewAgain}>
+      <UiButton variant="outline" className="travel-flow__edit-travel" onClick={onReviewAgain}>
         <Pencil size={15} aria-hidden="true" />
         {tr('Review details again', 'তথ্য আবার পর্যালোচনা করুন')}
-      </button>
+      </UiButton>
     </section>
   );
 };
@@ -267,13 +268,12 @@ export const TravelTaxEmbeddedResult: React.FC<TravelTaxEmbeddedResultProps> = (
           <PaymentJourneyFooter
             className="payment-flow-embedded__footer-actions"
             next={
-              <button
-                type="button"
+              <UiButton
                 className="tax-service-choice__continue"
                 onClick={() => onResultDocumentChange('certificate')}
               >
                 {tr('Payment certificate', 'পেমেন্ট সনদ')} <ArrowRight size={17} />
-              </button>
+              </UiButton>
             }
           />,
           modalFooterTarget,
@@ -283,14 +283,14 @@ export const TravelTaxEmbeddedResult: React.FC<TravelTaxEmbeddedResultProps> = (
   }
   return (
     <div className="payment-receipt-details payment-flow-embedded payment-flow-embedded--receipt" lang={language}>
-      <button
+      <UiButton
+        variant="quiet"
         data-testid="travel-receipt-back"
-        type="button"
         className="sr-only"
         onClick={() => onResultDocumentChange('result')}
       >
         {tr('Return to payment result', 'পেমেন্টের ফলাফলে ফিরুন')}
-      </button>
+      </UiButton>
       <ReceiptView
         receipt={createdReceipt}
         embedded

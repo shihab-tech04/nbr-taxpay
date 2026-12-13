@@ -20,25 +20,25 @@ export function GiftTaxSlabBreakdown({breakdown,language,formatAmount}:Props){
   const t=(en:string,bd:string)=>bn?bd:en;
   const money=(minor:number|undefined)=>minor===undefined?'—':'৳ '+formatAmount(minor/100);
   const rate=(value:number)=>new Intl.NumberFormat(bn?'bn-BD':'en-IN').format(value)+'%';
-  return <details className="mt-3 min-w-0 rounded-lg border border-[var(--citizen-border,#dce5f0)] bg-[var(--citizen-surface,#fff)]" data-testid="gift-tax-slab-breakdown">
-    <summary className="cursor-pointer p-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--citizen-primary,#2c5ead)]">
+  return <details className="mt-3 min-w-0 rounded-lg border border-taxpay-border bg-taxpay-surface" data-testid="gift-tax-slab-breakdown">
+    <summary className="cursor-pointer p-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary">
       {t('Tax slab breakdown','কর স্ল্যাবের বিস্তারিত')}
     </summary>
-    <div className="min-w-0 border-t border-[var(--citizen-border,#dce5f0)] px-3 pb-3 pt-2 text-sm">
+    <div className="min-w-0 border-t border-taxpay-border px-3 pb-3 pt-2 text-sm">
       <p className="gift-tax-lookup-notice" data-testid="gift-tax-annual-assumption">
-        {t('Sample estimate assumes no prior non-exempt gifts in this donor’s financial year. The ৳20,000 annual allowance and other exemptions are not officially verified.','নমুনা হিসাবে এই দাতার আর্থিক বছরে পূর্ববর্তী কোনো করযোগ্য দান নেই ধরা হয়েছে। বার্ষিক ৳২০,০০০ অব্যাহতি ও অন্যান্য অব্যাহতি সরকারি তথ্য দিয়ে যাচাই করা হয়নি।')}
+        {t('Sample estimate assumes no prior non-exempt gifts in this donor’s assessment year. The ৳20,000 annual allowance and other exemptions are not officially verified.','নমুনা হিসাবে এই দাতার করবর্ষে পূর্ববর্তী কোনো করযোগ্য দান নেই ধরা হয়েছে। বার্ষিক ৳২০,০০০ অব্যাহতি ও অন্যান্য অব্যাহতি সরকারি তথ্য দিয়ে যাচাই করা হয়নি।')}
       </p>
       {!breakdown&&<p className="mt-2" role="status">{t('Enter a valid gift amount to see the calculation.','হিসাব দেখতে সঠিক দানের পরিমাণ লিখুন।')}</p>}
       {breakdown?.relationshipExempt&&<p className="mt-2 font-medium" data-testid="gift-tax-slab-exempt-rate">
         {rate(0)} — {t('Confirmed qualifying relationship (sample only)','নিশ্চিত যোগ্য সম্পর্ক (শুধু নমুনা)')}
       </p>}
-      <div className="mt-2 border-t border-[var(--citizen-border,#dce5f0)] pt-2">
+      <div className="mt-2 border-t border-taxpay-border pt-2">
         <p className="font-semibold">{t('Progressive rates','ক্রমবর্ধমান করহার')}</p>
         <p className="gift-tax-lookup-notice">{t('Gift Tax Act, 1990 — Schedule (section 3).','দানকর আইন, ১৯৯০ — তফসিল (ধারা ৩)।')}</p>
         <dl className="mt-2">
           {([5,10,15,20] as const).map((value,index)=>{
             const slab=breakdown?.slabs[index];
-            return <div key={value} className="border-b border-[var(--citizen-border,#dce5f0)] py-2 last:border-0" data-testid={'gift-slab-rate-'+value}>
+            return <div key={value} className="border-b border-taxpay-border py-2 last:border-0" data-testid={'gift-slab-rate-'+value}>
               <dt className="flex flex-wrap justify-between gap-1 font-medium"><span>{slabLabels[index][bn?1:0]}</span><span>{rate(value)}</span></dt>
               <dd className="m-0 mt-1 flex flex-wrap justify-between gap-x-2 gap-y-1"><span>{t('Taxable','করযোগ্য')}</span><span className="tabular-nums break-all text-right" data-testid={'gift-slab-base-'+value}>{money(slab?.taxableMinor)}</span></dd>
               <dd className="m-0 flex flex-wrap justify-between gap-x-2 gap-y-1"><span>{t('Tax','কর')}</span><span className="tabular-nums break-all text-right" data-testid={'gift-slab-tax-'+value}>{money(slab?.taxMinor)}</span></dd>

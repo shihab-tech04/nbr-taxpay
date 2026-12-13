@@ -3,6 +3,7 @@ import { ReceiptText } from 'lucide-react';
 import { amountInTakaWords } from '../../../services/amountInWords';
 import type { GiftTaxBreakdown } from '../../../services/giftTaxEstimate';
 import type { Language } from '../../../types/tax';
+import { UiInput } from '../../ui/Controls';
 import { GiftTaxSlabBreakdown } from '../GiftTaxSlabBreakdown';
 import { GIFT_INPUT_CLASS, localToday } from './helpers';
 
@@ -37,7 +38,7 @@ export const GiftTaxStep2Form: React.FC<GiftTaxStep2FormProps> = ({
           <label htmlFor="gift-tax-date" className="gift-tax-field-label">
             {t('Date of gift', 'দানের তারিখ')} *
           </label>
-          <input
+          <UiInput
             id="gift-tax-date"
             className={GIFT_INPUT_CLASS}
             type="date"
@@ -58,7 +59,7 @@ export const GiftTaxStep2Form: React.FC<GiftTaxStep2FormProps> = ({
           <label htmlFor="gift-tax-amount" className="gift-tax-field-label">
             {t('Gift amount (৳)', 'দানের পরিমাণ (৳)')} *
           </label>
-          <input
+          <UiInput
             id="gift-tax-amount"
             className={GIFT_INPUT_CLASS}
             inputMode="decimal"

@@ -10,6 +10,7 @@ import {activePreviewSession} from '../../services/previewAccountSession';
 import { findOwnedReceiptByReference, isVerifiedSqlOwnerReceipt, type VerifiedSqlReceiptOwner } from '../../services/confirmedPaymentCertificate';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { reuseRecordedPayment } from '../../services/paymentReuse';
+import { UiButton, UiInput } from '../ui/Controls';
 
 type ReceiptLookupProps = { embedded?: boolean; activityTabs?: boolean; hidePageHeading?: boolean; accountContext?: boolean };
 
@@ -158,7 +159,7 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
               {t('Enter a payment reference to check its details.', 'বিস্তারিত জানতে পেমেন্ট রেফারেন্স লিখুন।')}
             </p>
             <div className="receipt-lookup__search-row">
-              <input
+              <UiInput
                 id="receipt-lookup-reference"
                 type="text"
                 inputMode="text"
@@ -173,19 +174,19 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
                 }}
                 className="receipt-lookup__input font-mono-plex"
               />
-              <button
+              <UiButton
                 type="submit"
                 disabled={!query.trim() || lookupPending}
                 className="receipt-lookup__submit"
               >
                 <Search size={18} aria-hidden="true" />
                 <span>{t('Search records', 'রেকর্ড খুঁজুন')}</span>
-              </button>
+              </UiButton>
             </div>
           </div>
           <div className="receipt-lookup__field">
             <label htmlFor="receipt-lookup-mobile">{t('Receipt mobile number', 'রসিদের মোবাইল নম্বর')}</label>
-            <input id="receipt-lookup-mobile" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={11}
+            <UiInput id="receipt-lookup-mobile" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={11}
               placeholder="01XXXXXXXXX" value={receiptMobile}
               onChange={event => { setReceiptMobile(event.target.value.replace(/\D/g, '').slice(0, 11)); resetLookup(); }}
               className="receipt-lookup__input font-mono-plex" />
@@ -196,9 +197,9 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
               <p className="receipt-lookup__examples-label">{t('Try a reference', 'রেফারেন্স ব্যবহার করুন')}</p>
               <div className="receipt-lookup__example-list">
                 {sampleReceipts.map(receipt => (
-                  <button
+                  <UiButton
                     key={receipt.id}
-                    type="button"
+                    variant="outline"
                     className="receipt-lookup__sample font-mono-plex"
                     aria-label={t('Use reference', 'রেফারেন্স ব্যবহার করুন') + ': ' + receipt.challanNo}
                     onClick={() => {
@@ -210,7 +211,7 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
                     }}
                   >
                     {receipt.challanNo}
-                  </button>
+                  </UiButton>
                 ))}
               </div>
             </div>
@@ -236,9 +237,9 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
                 'Only saved payments from this browser session were checked. This does not confirm whether an official payment record exists.',
                 'শুধু এই ব্রাউজার সেশনে সংরক্ষিত পেমেন্ট খোঁজা হয়েছে। সরকারি পেমেন্ট রেকর্ড আছে কি না, এই ফল তা নিশ্চিত করে না।'
               )}</p>
-              <button type="button" className="receipt-lookup__issue-link" onClick={() => navigate(accountContext ? 'corrections' : 'incident')}>
+              <UiButton variant="outline" className="receipt-lookup__issue-link" onClick={() => navigate(accountContext ? 'corrections' : 'incident')}>
                 {t('Report a payment issue', 'পেমেন্টের সমস্যা জানান')}
-              </button>
+              </UiButton>
             </div>
           </div>
         )}

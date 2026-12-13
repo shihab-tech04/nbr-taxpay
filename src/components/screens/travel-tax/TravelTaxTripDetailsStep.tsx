@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pencil } from 'lucide-react';
 import { LAND_PORT_NAMES, dhakaTravelDate, type TravelMode } from '../../../data/travelTax2026';
+import { UiButton, UiInput, UiSelect } from '../../ui/Controls';
 import { PaymentFormSection } from '../../ui/PaymentFormLayout';
 import { translateTravel } from './helpers';
 
@@ -79,7 +80,7 @@ export const TravelTaxTripDetailsStep: React.FC<TravelTaxTripDetailsStepProps> =
           {mode === 'LAND' ? (
             <div key="land" className="travel-flow__field travel-flow__mode-field">
               <label htmlFor="travel-port">{tr('Departure land port', 'স্থলবন্দর')} *</label>
-              <select
+              <UiSelect
                 id="travel-port"
                 value={port}
                 onChange={e => onPortChange(e.target.value)}
@@ -88,7 +89,7 @@ export const TravelTaxTripDetailsStep: React.FC<TravelTaxTripDetailsStepProps> =
                 {LAND_PORT_NAMES.map(name => (
                   <option key={name} value={name}>{name}</option>
                 ))}
-              </select>
+              </UiSelect>
               <p className="travel-flow__field-hint">
                 {tr(
                   'Historical reference ports; current operation must be confirmed.',
@@ -99,7 +100,7 @@ export const TravelTaxTripDetailsStep: React.FC<TravelTaxTripDetailsStepProps> =
           ) : (
             <div key="water" className="travel-flow__field travel-flow__mode-field">
               <label htmlFor="travel-water-port">{tr('Departure water port', 'নৌবন্দর')} *</label>
-              <input
+              <UiInput
                 id="travel-water-port"
                 value={waterPort}
                 onChange={e => onWaterPortChange(e.target.value)}
@@ -118,7 +119,7 @@ export const TravelTaxTripDetailsStep: React.FC<TravelTaxTripDetailsStepProps> =
           )}
           <div className="travel-flow__field">
             <label htmlFor="travel-destination">{tr('Destination', 'গন্তব্য')} *</label>
-            <input
+            <UiInput
               id="travel-destination"
               list="travel-destinations"
               value={destination}
@@ -134,7 +135,7 @@ export const TravelTaxTripDetailsStep: React.FC<TravelTaxTripDetailsStepProps> =
           </div>
           <div className="travel-flow__field travel-flow__field--full">
             <label htmlFor="travel-departure-date">{tr('Travel date', 'ভ্রমণের তারিখ')} *</label>
-            <input
+            <UiInput
               id="travel-departure-date"
               type="date"
               min={dhakaTravelDate()}
@@ -143,10 +144,10 @@ export const TravelTaxTripDetailsStep: React.FC<TravelTaxTripDetailsStepProps> =
             />
           </div>
         </div>
-        <button type="button" className="travel-flow__edit-travel" onClick={onEditPassengers}>
+        <UiButton variant="outline" className="travel-flow__edit-travel" onClick={onEditPassengers}>
           <Pencil size={15} aria-hidden="true" />
           {tr('Edit passengers', 'যাত্রী সম্পাদনা')} ({passengerCount})
-        </button>
+        </UiButton>
       </PaymentFormSection>
     </section>
   );

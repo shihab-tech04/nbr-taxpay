@@ -3,6 +3,7 @@ import {ArrowRight} from 'lucide-react';
 import type {Language} from '../../../types/tax';
 import type {GiftTaxDeclaredRole} from '../GiftTaxRoleExemptionControls';
 import {giftTaxPayerLabels} from '../../../services/giftTaxPayerPresentation';
+import {UiButton} from '../../ui/Controls';
 import type {PaymentChannel, PaymentMethod} from '../../ui/PaymentMethodSelector';
 
 interface GiftTaxModalFooterProps {
@@ -56,18 +57,17 @@ export const GiftTaxModalFooter: React.FC<GiftTaxModalFooterProps> = ({
   return (
     <div className="payment-flow-embedded__footer-actions">
       {step === 1 ? (
-        <button type="button" className="tax-service-choice__continue" disabled={!bothAdded} onClick={onContinueToDetails}>
+        <UiButton className="tax-service-choice__continue" disabled={!bothAdded} onClick={onContinueToDetails}>
           {t('Continue to gift & tax information', 'দান ও করের তথ্যে এগিয়ে যান')}
           <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        </UiButton>
       ) : step === 2 ? (
-        <button type="button" className="tax-service-choice__continue" onClick={onContinueToPreview}>
+        <UiButton className="tax-service-choice__continue" onClick={onContinueToPreview}>
           {journeyNextAfterGift === 'payer' ? payerLabels.continueLabel : t('Continue to final preview', 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}
           <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        </UiButton>
       ) : step === 5 ? (
-        <button
-          type="button"
+        <UiButton
           className="tax-service-choice__continue"
           disabled={facilitatorUnavailableBlocked || donorRoleIdentityMismatch}
           onClick={() => {
@@ -76,10 +76,9 @@ export const GiftTaxModalFooter: React.FC<GiftTaxModalFooterProps> = ({
         >
           {t('Continue to final preview', 'চূড়ান্ত পর্যালোচনায় এগিয়ে যান')}
           <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        </UiButton>
       ) : step === 3 ? (
-        <button
-          type="button"
+        <UiButton
           className="tax-service-choice__continue"
           onClick={() => {
             if (!checkoutOpen) {
@@ -99,7 +98,7 @@ export const GiftTaxModalFooter: React.FC<GiftTaxModalFooterProps> = ({
               ? t('Confirm sample payment', 'নমুনা পেমেন্ট নিশ্চিত করুন')
               : t('Make payment', 'পেমেন্ট করুন')}
           <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        </UiButton>
       ) : null}
     </div>
   );

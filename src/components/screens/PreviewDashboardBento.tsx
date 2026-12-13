@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowRight, RefreshCcw, WalletCards} from 'lucide-react';
+import {ArrowRight, FileCheck2, RefreshCcw} from 'lucide-react';
 import {ASSESSMENT_YEARS} from '../../data/mockData';
 import {getDemoStoryPaymentHistory,simulationCategoryLabels} from '../../services/simulatedPaymentsApi';
 import {createPaymentHistoryRefresh} from '../../services/paymentHistoryRefresh';
@@ -30,6 +30,7 @@ import {recordedActivityCategoryLabel} from '../../services/activityRecordedCate
 import type {ChallanReceipt, PaymentCategory} from '../../types/tax';
 import type {DemoUserId} from '../../data/demoUsers';
 import type {PaymentFormDraft} from '../../services/accountPaymentFormDrafts';
+import {formatUiDateOnly} from '../../utils/timeFormat';
 import '../../styles/taxpay-dashboard-bento.css';
 
 type LoadState = {
@@ -324,11 +325,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       setSelectedJourney(curr=>curr&&curr.row.id===row.id?{...curr,checkingSnapshot:false}:curr);
     });
   };
-  const formatDate=(value:string)=>{
-    const time=Date.parse(value);
-    return Number.isFinite(time)?new Intl.DateTimeFormat(bn?'bn-BD':'en-GB',
-      {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(time):'—';
-  };
+  const formatDate=(value:string)=>formatUiDateOnly(value,language,{timeZone:'UTC'});
   const greeting=taxpayerGreeting(language,new Date().getHours(),name,true);
   const noPayments=valid&&journeyRows.length===0;
   const readMessage=visible.phase==='error'
@@ -361,7 +358,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       }}
       summaryPanelClassName={panel}
       heroAriaLabel={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
-      heroEyebrow={<><WalletCards size={17} aria-hidden="true"/>{overviewMode==='recipient'?tr('RECEIVED ALLOCATION','প্রাপ্ত বরাদ্দ'):tr('TOTAL RECORDED','মোট নথিভুক্ত')} · {year}</>}
+      heroEyebrow={<><FileCheck2 size={17} aria-hidden="true"/>{overviewMode==='recipient'?tr('RECEIVED ALLOCATION','প্রাপ্ত বরাদ্দ'):tr('PAYMENT ACTIVITY','পেমেন্ট কার্যক্রম')} · {year}</>}
       heroHeading={tr('Payments at a glance','এক নজরে আপনার পেমেন্ট')}
       sourceIndicator={overviewMode==='recipient'
         ?tr('Allocation paid on your behalf — not a confirmed tax credit','আপনার পক্ষে পরিশোধিত বরাদ্দ — নিশ্চিত কর ক্রেডিট নয়')
@@ -438,13 +435,13 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
             <div className="taxpay-unified-followups__empty">
               <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.','সব করবর্ষের সংশোধনের আবেদন।')}</p>
               {correctionRegister.phase==='loading'?<p role="status" className="text-sm text-taxpay-muted">{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</p>
-                :correctionRegister.phase==='error'?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction request history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><button type="button" className="taxpay-unified-text-link" onClick={correctionRegister.retry}>{tr('Retry','আবার চেষ্টা করুন')}</button></div>
+                :correctionRegister.phase==='error'?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction request history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={correctionRegister.retry}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>
                 :correctionRegister.rows.length?<ul data-testid="dashboard-recorded-corrections" className="w-full space-y-2">{correctionRegister.rows.slice(0,3).map(request=><li key={request.id} className="rounded-lg border border-taxpay-border p-3 min-w-0"><p className="break-all text-sm font-semibold">{request.originalReference}</p><p className="text-sm">{previewCorrectionStatus(request,language)} · {request.currentAY} → {request.proposedAY}</p><p className="break-words text-sm">{request.reason}</p></li>)}</ul>
                 :<DashboardEmptyState icon="request" title={tr('No correction requests yet','এখনো কোনো সংশোধনের আবেদন নেই')}
                   detail={tr('Open your requests to review their current status.','আবেদনগুলোর বর্তমান অবস্থা দেখতে আবেদন বিভাগে যান।')}/>}
-              <button type="button" className="taxpay-unified-text-link" onClick={()=>onNavigate('corrections')}>
+              <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={()=>onNavigate('corrections')}>
                 {tr('View requests','আবেদন দেখুন')} <ArrowRight size={15} aria-hidden="true"/>
-              </button>
+              </UiButton>
             </div>
           </section>
         </>,
@@ -476,17 +473,17 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         wrapperClassName="taxpay-bento-recent"
         titleId="taxpayer-recent-activity-title"
         title={tr('My tax journey','আমার কর যাত্রা')}
-        headerAction={journeyRows.length>0?<button type="button" className="taxpay-unified-text-link" onClick={()=>onNavigate('history')}>
+        headerAction={journeyRows.length>0?<UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={()=>onNavigate('history')}>
           {tr('View all activity','সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true"/>
-        </button>:undefined}>
+        </UiButton>:undefined}>
         {journeyRows.length?<ol className="taxpay-unified-timeline">
           {journeyRows.slice(0,5).map(row=><li key={row.id} data-journey-role={row.role}>
             <div><strong>{row.role==='recipient'?tr('Paid on your behalf','আপনার পক্ষে পরিশোধিত'):tr('Recorded payment','নথিভুক্ত পেমেন্ট')}</strong>
               <p>{formatDate(row.date)}</p></div>
             <strong className="tabular-nums">{money(row.amountMinor,language)}</strong>
-            <button type="button" className="taxpay-unified-text-link" onClick={()=>openJourneyDetail(row)}>
+            <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={()=>openJourneyDetail(row)}>
               {tr('Details','বিস্তারিত')}
-            </button>
+            </UiButton>
           </li>)}
         </ol>:<DashboardEmptyState icon="journey"
           title={valid?tr('Your tax journey is empty','আপনার কর যাত্রা ফাঁকা')

@@ -497,10 +497,10 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                           />
                         );
                       })}
-                      <text x="60" y="59" fill="#fff" textAnchor="middle" fontSize="19" fontWeight="700">
+                      <text x="60" y="59" fill="var(--citizen-surface)" textAnchor="middle" fontSize="19" fontWeight="700">
                         {largestPercent}%
                       </text>
-                      <text x="60" y="73" fill="#e4efff" textAnchor="middle" fontSize="8">
+                      <text x="60" y="73" fill="var(--citizen-primary-light)" textAnchor="middle" fontSize="8">
                         {heroLargestShareLabel}
                       </text>
                     </svg>

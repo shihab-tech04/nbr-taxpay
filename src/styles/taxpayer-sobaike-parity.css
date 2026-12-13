@@ -516,7 +516,7 @@
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav {
     position: fixed;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.9fr) minmax(0, 0.95fr) minmax(0, 1.41fr) minmax(0, 0.82fr);
     align-items: stretch;
     gap: 4px;
     inset: auto 0 0;

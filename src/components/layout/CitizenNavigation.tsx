@@ -320,11 +320,11 @@ export function CitizenNavigation() {
         <header
           role="banner"
           data-testid="unified-top-nav"
-          className="citizen-header citizen-header--unified home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl"
+          className="citizen-header citizen-header--unified home2-v2-type sticky top-0 z-30 border-b border-taxpay-border bg-white/95 text-taxpay-dark backdrop-blur-xl"
         >
           <div className="mx-auto flex min-h-[60px] w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-2 sm:px-6">
             {unifiedBrandButton}
-            <p className="text-right text-sm font-medium text-[#4d5b72]">
+            <p className="text-right text-sm font-medium text-taxpay-muted">
               {bn ? 'পেমেন্টের ধাপ · নিচের নির্দেশনা অনুসরণ করুন' : 'Payment steps · follow the instructions below'}
             </p>
           </div>

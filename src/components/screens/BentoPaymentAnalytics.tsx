@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import '../../styles/taxpay-dashboard-interactive.css';
 import {ArrowRight,RefreshCcw} from 'lucide-react';
-import {UiSelect} from '../ui/Controls';
+import {UiButton,UiSelect} from '../ui/Controls';
 import {
   DASHBOARD_TAG_KEYS,
   projectDashboardChartRecords,chooseDashboardChartSource,formatDashboardChartMoney,dashboardChartPercentage,
@@ -219,9 +219,9 @@ export const BentoPaymentAnalytics:React.FC<{
     {viewState==='error'&&<div role="alert" className="taxpay-bento-analytics__warning flex flex-wrap items-center justify-between gap-2">
       <span>{tr('Recorded payments could not be loaded. No sample figures are shown.',
         'সংরক্ষিত পেমেন্ট লোড হয়নি। কোনো নমুনা পরিমাণ দেখানো হচ্ছে না।')}</span>
-      {onRetry&&<button type="button" className="taxpay-bento-analytics__clear" data-testid="dashboard-analytics-retry" onClick={onRetry}>
+      {onRetry&&<UiButton type="button" variant="outline" className="taxpay-bento-analytics__clear !min-h-9 !px-3 !py-1.5 text-sm" data-testid="dashboard-analytics-retry" onClick={onRetry}>
         <RefreshCcw size={15} aria-hidden="true"/>{tr('Retry','আবার চেষ্টা করুন')}
-      </button>}
+      </UiButton>}
     </div>}
     <div className="taxpay-bento-analytics__cards">
       <section className="taxpay-bento-analytics__card" data-testid="dashboard-beneficiary-breakdown"
@@ -264,11 +264,11 @@ export const BentoPaymentAnalytics:React.FC<{
             {tr('Top 5','শীর্ষ ৫')}
           </button>
         </div>
-        {(service!=='all'||tag!==null)&&<button type="button" className="taxpay-bento-analytics__clear"
+        {(service!=='all'||tag!==null)&&<UiButton type="button" variant="outline" className="taxpay-bento-analytics__clear !min-h-9 !px-3 !py-1.5 text-sm"
           onClick={()=>{setService('all');setTag(null);}}
           data-testid="dashboard-reset-filters">
           {tr('Reset chart filters','চার্ট ফিল্টার মুছুন')}
-        </button>}
+        </UiButton>}
         {hasFilteredData&&beneficiaryView==='top'&&<label className="taxpay-bento-analytics__relation-filter">
           <span>{tr('Relationship','সম্পর্ক')}</span>
           <UiSelect aria-label={tr('Filter top beneficiaries by relationship','সম্পর্ক অনুযায়ী শীর্ষ উপকারভোগী ফিল্টার')}
@@ -318,9 +318,9 @@ export const BentoPaymentAnalytics:React.FC<{
                 </div>}
               </dl>
               {filtered.unclassified.recipientKnownMinor>0n&&onManageBeneficiaries&&
-                <button type="button" className="taxpay-bento-analytics__link" onClick={onManageBeneficiaries}>
+                <UiButton type="button" variant="quiet" className="taxpay-bento-analytics__link !min-h-0 !p-0 text-sm" onClick={onManageBeneficiaries}>
                   {tr('Manage beneficiary tags','উপকারভোগীর ট্যাগ পরিচালনা')}
-                </button>}
+                </UiButton>}
             </div>}
         </>:null}
         {hasFilteredData&&beneficiaryView==='tags'&&
@@ -373,16 +373,16 @@ export const BentoPaymentAnalytics:React.FC<{
             {tr('Excluded from ranking: payments without a recorded recipient','তালিকার বাইরে: প্রাপকবিহীন পেমেন্ট')}
             {' · '}{money(filtered.unclassified.recipientMissingMinor)}
           </p>}
-          {onManageBeneficiaries&&<button type="button" className="taxpay-bento-analytics__link"
+          {onManageBeneficiaries&&<UiButton type="button" variant="quiet" className="taxpay-bento-analytics__link !min-h-0 !p-0 text-sm"
             onClick={onManageBeneficiaries}>{tr('View all saved beneficiaries','সংরক্ষিত সব উপকারভোগী দেখুন')}
             <ArrowRight size={16} aria-hidden="true"/>
-          </button>}
+          </UiButton>}
         </>}
-        {hasFilteredData&&<button type="button" className="taxpay-bento-analytics__link"
+        {hasFilteredData&&<UiButton type="button" variant="quiet" className="taxpay-bento-analytics__link !min-h-0 !p-0 text-sm"
           onClick={()=>onOpenHistory(tag??undefined,service)}>
           {tr('View payment records','পেমেন্টের রেকর্ড দেখুন')}
           <ArrowRight size={16} aria-hidden="true"/>
-        </button>}
+        </UiButton>}
         {!hasFilteredData&&<p role={isUnavailable&&viewState==='error'?'alert':'status'} className="taxpay-bento-analytics__empty">
           {viewState==='error'
             ?tr('Beneficiary allocations are unavailable until payment records load.','পেমেন্ট রেকর্ড লোড না হওয়া পর্যন্ত উপকারভোগীর বরাদ্দ পাওয়া যাচ্ছে না।')
@@ -428,9 +428,9 @@ export const BentoPaymentAnalytics:React.FC<{
           {tr('Unranked payments without a recorded recipient','নথিভুক্ত প্রাপক না থাকায় তালিকার বাইরে')}
           {' · '}{money(filtered.unclassified.recipientMissingMinor)}
         </p>}
-        {onManageBeneficiaries&&<button type="button" className="taxpay-bento-analytics__link"
+        {onManageBeneficiaries&&<UiButton type="button" variant="quiet" className="taxpay-bento-analytics__link !min-h-0 !p-0 text-sm"
           onClick={onManageBeneficiaries}>{tr('View all beneficiaries','সব উপকারভোগী দেখুন')}
-          <ArrowRight size={16} aria-hidden="true"/></button>}
+          <ArrowRight size={16} aria-hidden="true"/></UiButton>}
       </section>
       <div className="taxpay-payment-extra" data-testid="dashboard-payment-extra">
         <div className="taxpay-payment-extra__cards">
@@ -462,10 +462,10 @@ export const BentoPaymentAnalytics:React.FC<{
               </span>
             </button>;
           })}
-          {service!=='all'&&<button type="button" className="taxpay-bento-analytics__clear"
+          {service!=='all'&&<UiButton type="button" variant="outline" className="taxpay-bento-analytics__clear !min-h-9 !px-3 !py-1.5 text-sm"
             onClick={()=>{setService('all');setTag(null);}}>
             {tr('Show all payment services','সব পেমেন্টের ধরন দেখুন')}
-          </button>}
+          </UiButton>}
         </div>:<p role={svcNotice.role} className="taxpay-bento-analytics__empty">{svcNotice.text}</p>}
         {!isUnavailable&&source==='recorded'&&all.omittedRecords>0&&
           <p className="taxpay-bento-analytics__footnote" role="status">
@@ -483,13 +483,13 @@ export const BentoPaymentAnalytics:React.FC<{
         {hasData?<div className="taxpay-bento-analytics__role-layout">
           <svg viewBox="0 0 160 160" role="img" className="taxpay-bento-analytics__role-donut"
             aria-label={tr('My tax','নিজের কর')+': '+money(selfMinor)+', '+tr('Paid for others','অন্যদের জন্য পরিশোধ')+': '+money(forOthersMinor)+', '+tr('Recipient not recorded','প্রাপক নথিভুক্ত নয়')+': '+money(unknownRecipientMinor)}>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="#e8eef4" strokeWidth="19"/>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="#085587" strokeWidth="19"
+            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-border)" strokeWidth="19"/>
+            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-primary-hover)" strokeWidth="19"
               pathLength="100" strokeDasharray={rolePercent(selfMinor)+' 100'} transform="rotate(-90 80 80)"/>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="#568fb7" strokeWidth="19"
+            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-primary)" strokeWidth="19"
               pathLength="100" strokeDasharray={rolePercent(forOthersMinor)+' 100'}
               strokeDashoffset={-rolePercent(selfMinor)} transform="rotate(-90 80 80)"/>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="#a9bacb" strokeWidth="19"
+            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-muted)" strokeWidth="19"
               pathLength="100" strokeDasharray={rolePercent(unknownRecipientMinor)+' 100'}
               strokeDashoffset={-(rolePercent(selfMinor)+rolePercent(forOthersMinor))} transform="rotate(-90 80 80)"/>
             <text x="80" y="77" fontSize="13" textAnchor="middle" fill="currentColor" fontWeight="600">{tr('Paid by me','আমার পেমেন্ট')}</text>
@@ -497,9 +497,9 @@ export const BentoPaymentAnalytics:React.FC<{
           </svg>
           <dl className="taxpay-bento-analytics__role-legend">
             {([
-              {en:'For myself',bn:'নিজের জন্য',minor:selfMinor,color:'#085587'},
-              {en:'For other taxpayers',bn:'অন্য করদাতাদের জন্য',minor:forOthersMinor,color:'#568fb7'},
-              {en:'Recipient not recorded',bn:'প্রাপক নথিভুক্ত নয়',minor:unknownRecipientMinor,color:'#a9bacb'}
+              {en:'For myself',bn:'নিজের জন্য',minor:selfMinor,color:'var(--citizen-primary-hover)'},
+              {en:'For other taxpayers',bn:'অন্য করদাতাদের জন্য',minor:forOthersMinor,color:'var(--citizen-primary)'},
+              {en:'Recipient not recorded',bn:'প্রাপক নথিভুক্ত নয়',minor:unknownRecipientMinor,color:'var(--citizen-muted)'}
             ] as const).map(row=><div key={row.en}>
               <dt><span style={{background:row.color}} aria-hidden="true"/>{tr(row.en,row.bn)}</dt>
               <dd className="tabular-nums">{money(row.minor)}</dd>
@@ -512,9 +512,9 @@ export const BentoPaymentAnalytics:React.FC<{
           {tr('Payments received from other people are separate from my spending. View Activity for received payments.',
             'অন্যদের কাছ থেকে প্রাপ্ত পেমেন্ট আমার ব্যয় থেকে পৃথক। প্রাপ্ত পেমেন্ট কার্যক্রমে দেখুন।')}
         </p>
-        <button type="button" className="taxpay-bento-analytics__link" onClick={()=>onOpenHistory(undefined,'all')}>
+        <UiButton type="button" variant="quiet" className="taxpay-bento-analytics__link !min-h-0 !p-0 text-sm" onClick={()=>onOpenHistory(undefined,'all')}>
           {tr('View payment history','পেমেন্টের ইতিহাস দেখুন')}<ArrowRight size={16} aria-hidden="true"/>
-        </button>
+        </UiButton>
       </section>
 
         </div>

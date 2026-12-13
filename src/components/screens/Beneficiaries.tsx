@@ -803,8 +803,8 @@ export function Beneficiaries() {
         </p>
       )}
 
-      {preferenceError&&<p role="alert" className="rounded-lg border border-taxpay-error/30 bg-taxpay-error/10 px-4 py-3 text-sm font-medium text-taxpay-error">{preferenceError[bn?'bn':'en']}</p>}
-      {notice&&<p role="status" aria-live="polite" className="rounded-lg border border-taxpay-success/30 bg-taxpay-success/10 px-4 py-3 text-sm font-medium text-taxpay-success">{notice[bn?'bn':'en']}</p>}
+      {preferenceError&&<p role="alert" className="rounded-lg border border-red-200 bg-taxpay-error/10 px-4 py-3 text-sm font-medium text-taxpay-error">{preferenceError[bn?'bn':'en']}</p>}
+      {notice&&<p role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-taxpay-success/10 px-4 py-3 text-sm font-medium text-taxpay-success">{notice[bn?'bn':'en']}</p>}
 
       <section className="taxpay-office-register-frame beneficiary-register-frame rounded-xl border border-taxpay-border bg-taxpay-surface p-4 shadow-sm sm:p-6" aria-labelledby="beneficiary-list-heading">
         <TaxPayOfficeRegisterToolbar

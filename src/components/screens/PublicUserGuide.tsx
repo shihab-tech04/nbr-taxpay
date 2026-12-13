@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Monitor, Smartphone, Search, ChevronDown, ExternalLink, X, ArrowRight, PhoneCall } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { PublicPageHeader, PublicPageShell } from '../layout/PublicShellShared';
+import { UiButton, UiInput } from '../ui/Controls';
 import '../../styles/public-guide-p3.css';
 
 import { GUIDE_CONTENT, GUIDE_CONTENT_LAST_UPDATED, type Category, type Pair } from '../../data/publicGuideContent';
@@ -62,9 +63,9 @@ export const PublicUserGuide:React.FC=()=>{
   return [{id:'payment',label:['Open payment services','পরিশোধ সেবাসমূহ খুলুন'] as Pair,run:()=>openPaymentServiceChoice()}];
  };
  const actionLinks=(category:Category)=><div className="public-guide-actions" role="group" aria-label={bn?'সম্পর্কিত সেবা':'Related services'}>
-  {actionsFor(category).map(action=><button key={action.id} type="button" className="public-guide-action" onClick={action.run}>
+  {actionsFor(category).map(action=><UiButton key={action.id} variant="outline" className="public-guide-action" onClick={action.run}>
    {t(action.label)}<ArrowRight size={16} aria-hidden="true"/>
-  </button>)}
+  </UiButton>)}
  </div>;
  const officialSource=<aside className="public-guide-source" aria-label={bn?'সরকারি তথ্য ও সহায়তা':'Official information and support'}>
    <div className="public-guide-source-copy">
@@ -103,8 +104,8 @@ export const PublicUserGuide:React.FC=()=>{
         <div className="public-guide-search" onClick={()=>searchRef.current?.focus()}>
           <Search size={18} aria-hidden="true"/>
           <label className="sr-only" htmlFor="public-guide-search-input">{bn?'নির্দেশিকা খুঁজুন':'Search the guide'}</label>
-          <input id="public-guide-search-input" ref={searchRef} value={search} onChange={event=>setSearch(event.target.value)} placeholder={bn?'কী জানতে চান?':'What do you need help with?'} type="text" role="searchbox" inputMode="search" aria-controls={query?'guide-search-results':undefined}/>
-          {search&&<button className="public-guide-clear" type="button" aria-label={bn?'অনুসন্ধান মুছুন':'Clear search'} onClick={()=>{setSearch('');searchRef.current?.focus();}}><X size={18} aria-hidden="true"/></button>}
+          <UiInput id="public-guide-search-input" ref={searchRef} value={search} onChange={event=>setSearch(event.target.value)} placeholder={bn?'কী জানতে চান?':'What do you need help with?'} type="text" role="searchbox" inputMode="search" aria-controls={query?'guide-search-results':undefined} className="!min-h-0 !border-0 !bg-transparent !p-0 focus-visible:!outline-none"/>
+          {search&&<UiButton variant="quiet" className="public-guide-clear" aria-label={bn?'অনুসন্ধান মুছুন':'Clear search'} onClick={()=>{setSearch('');searchRef.current?.focus();}}><X size={18} aria-hidden="true"/></UiButton>}
         </div>
       </div>
     </section>
@@ -129,9 +130,9 @@ export const PublicUserGuide:React.FC=()=>{
     </section>):<div className="public-guide-no-results" role="status">
       <h3>{bn?'কোনো ফল পাওয়া যায়নি':'No results found'}</h3>
       <p>{bn?'অন্য শব্দ দিয়ে খুঁজুন বা অনুসন্ধান মুছে বিষয়গুলো দেখুন।':'Try a different term, or clear the search to browse by topic.'}</p>
-      <button className="public-guide-action" type="button" onClick={()=>{setSearch('');searchRef.current?.focus();}}>
+      <UiButton variant="outline" className="public-guide-action" onClick={()=>{setSearch('');searchRef.current?.focus();}}>
         {bn?'অনুসন্ধান মুছুন':'Clear search'}
-      </button>
+      </UiButton>
     </div>}
     {officialSource}
   </section>:<div className="public-guide-layout">

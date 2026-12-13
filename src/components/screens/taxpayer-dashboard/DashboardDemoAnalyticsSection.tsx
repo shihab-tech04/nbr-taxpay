@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, CalendarDays, Receipt, ShieldCheck, WalletCards } from 'lucide-react';
 import { DashboardEmptyState } from '../DashboardSharedComposition';
+import { UiButton } from '../../ui/Controls';
 import type { ChallanReceipt, Language } from '../../../types/tax';
 
 export type DashboardCategory = 'all' | 'income' | 'source' | 'travel';
@@ -151,14 +152,15 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
         ))}
       </section>
       <div className="flex justify-end">
-        <button
-          className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-taxpay-dark underline underline-offset-2"
+        <UiButton
+          variant="quiet"
+          className="!min-h-10 !px-2 text-sm font-semibold text-taxpay-dark underline underline-offset-2"
           type="button"
           onClick={() => onNavigate('ledger')}
         >
           {tr('Tax ledger', 'কর লেজার')}
           <ArrowRight size={14} aria-hidden="true" />
-        </button>
+        </UiButton>
       </div>
       {serviceShortcut}
       <div className="grid gap-4 lg:grid-cols-[minmax(285px,1fr)_minmax(0,2.1fr)]">
@@ -268,13 +270,13 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
                     key={r.id}
                     className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"
                   >
-                    <p className="text-[10px] text-taxpay-muted">{fmt(r.totalAmount)}</p>
+                    <p className="text-sm text-taxpay-muted">{fmt(r.totalAmount)}</p>
                     <div
                       data-payment-service={r.paymentCategory}
                       className="taxpayer-dashboard__category-bar w-full max-w-12 rounded-t-md"
                       style={{ height: Math.max(4, (r.totalAmount / max) * 185) }}
                     />
-                    <p className="text-[10px] text-taxpay-muted">{i + 1}</p>
+                    <p className="text-sm text-taxpay-muted">{i + 1}</p>
                   </div>
                 );
               })}
@@ -296,14 +298,15 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
             {tr('Recognized TDS / AIT', 'স্বীকৃত টিডিএস / এআইটি')}:{' '}
             {tr('Not available', 'পাওয়া যাচ্ছে না')}
           </p>
-          <button
-            className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-taxpay-primary"
+          <UiButton
+            variant="quiet"
+            className="mt-3 !px-0 text-sm font-semibold text-taxpay-primary"
             type="button"
             onClick={() => onNavigate('ledger')}
           >
             {tr('Check tax ledger', 'কর লেজার দেখুন')}
             <ArrowRight size={16} />
-          </button>
+          </UiButton>
         </section>
         <section className={CARD_CLASS}>
           <h2 className="text-base font-semibold">
@@ -312,14 +315,15 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
           <p className="mt-3 text-sm font-medium text-taxpay-text">
             {tr('Government challan', 'সরকারি চালান')}: {tr('Not available', 'পাওয়া যাচ্ছে না')}
           </p>
-          <button
-            className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-taxpay-primary"
+          <UiButton
+            variant="quiet"
+            className="mt-3 !px-0 text-sm font-semibold text-taxpay-primary"
             type="button"
             onClick={() => onNavigate('certificates')}
           >
             {tr('View documents', 'নথি দেখুন')}
             <ArrowRight size={16} />
-          </button>
+          </UiButton>
         </section>
         <section className={CARD_CLASS}>
           <h2 className="text-base font-semibold">
@@ -343,14 +347,15 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
               </div>
             </div>
           ))}
-          <button
-            className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-taxpay-primary"
+          <UiButton
+            variant="quiet"
+            className="mt-3 !px-0 text-sm font-semibold text-taxpay-primary"
             type="button"
             onClick={() => onNavigate('journey')}
           >
             {tr('Full payment journey', 'সম্পূর্ণ পেমেন্ট যাত্রা')}
             <ArrowRight size={16} />
-          </button>
+          </UiButton>
         </section>
       </div>
     </>

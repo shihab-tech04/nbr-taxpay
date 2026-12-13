@@ -5,6 +5,7 @@ import type { GiftTaxBreakdown } from '../../../services/giftTaxEstimate';
 import type { GiftTaxPayerLabels } from '../../../services/giftTaxPayerPresentation';
 import { maskTinForDisplay } from '../../../services/tinDisplay';
 import type { Language } from '../../../types/tax';
+import { UiButton } from '../../ui/Controls';
 import { TaxPayUnifiedTable } from '../../ui/TaxPayDataTable';
 import { PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal } from '../../ui/UnifiedPaymentStages';
 import { selectedNameMask, type Person } from './helpers';
@@ -100,14 +101,14 @@ export const GiftTaxReviewStep: React.FC<GiftTaxReviewStepProps> = ({
             testId="unified-v3-gift-payment-details"
             actions={
               <div className="unified-v3-review__actions">
-                <button type="button" onClick={onEditStep1}>
+                <UiButton variant="outline" onClick={onEditStep1}>
                   <Pencil size={14} aria-hidden="true" />
                   {t('Donor / Donee', 'দাতা / গ্রহীতা')}
-                </button>
-                <button type="button" aria-label={t('Edit gift information', 'দানের তথ্য সম্পাদনা')} onClick={onEditStep2}>
+                </UiButton>
+                <UiButton variant="outline" aria-label={t('Edit gift information', 'দানের তথ্য সম্পাদনা')} onClick={onEditStep2}>
                   <Pencil size={14} aria-hidden="true" />
                   {t('Gift & amount', 'দান ও পরিমাণ')}
-                </button>
+                </UiButton>
               </div>
             }
           >
@@ -250,10 +251,10 @@ export const GiftTaxReviewStep: React.FC<GiftTaxReviewStepProps> = ({
               headingId="gift-approved-payer-title"
               actions={
                 <div className="unified-v3-review__actions">
-                  <button type="button" onClick={onEditPayer}>
+                  <UiButton variant="outline" onClick={onEditPayer}>
                     <Pencil size={14} aria-hidden="true" />
                     {t('Edit', 'সম্পাদনা করুন')}
-                  </button>
+                  </UiButton>
                 </div>
               }
               summaryFields={[
@@ -278,9 +279,9 @@ export const GiftTaxReviewStep: React.FC<GiftTaxReviewStepProps> = ({
                   'নমুনা পর্যালোচনা। কোনো টাকা কাটা হয়নি এবং সরকারি চালান বা দাতার কর ক্রেডিট তৈরি হয়নি।',
                 )}
               </p>
-              <button type="button" className="gift-tax-close-preview" onClick={onRequestClose}>
+              <UiButton variant="outline" className="gift-tax-close-preview" onClick={onRequestClose}>
                 {t('Close preview', 'পর্যালোচনা বন্ধ করুন')}
-              </button>
+              </UiButton>
             </>
           )}
         </div>

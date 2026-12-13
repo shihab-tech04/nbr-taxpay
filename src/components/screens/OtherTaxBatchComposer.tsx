@@ -11,6 +11,7 @@ import { type FrequentTaxHead } from '../../services/paymentFrequentCategories';
 import { FrequentPaymentHeadShortcuts } from './FrequentPaymentHeadShortcuts';
 import { paymentDraftOwnerScope } from '../../services/accountPaymentFormDrafts';
 import { activePreviewSession } from '../../services/previewAccountSession';
+import { UiButton, UiInput } from '../ui/Controls';
 import '../../styles/taxpay-category-directory.css';
 import {
   disconnectedDemoModeEnabled,
@@ -324,10 +325,10 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
               <div className="other-tax-head-tools__row">
                 <div className="other-tax-head-tools__search">
                   <Search size={17} aria-hidden="true" className="text-taxpay-primary shrink-0" />
-                  <input id="other-tax-head-filter" type="search" value={query}
+                  <UiInput id="other-tax-head-filter" type="search" value={query}
                     onChange={event => setQuery(event.target.value)}
                     placeholder={tx('Search name or code — e.g. 68A, motor car', 'নাম বা কোড দিয়ে খুঁজুন — যেমন 68A')}
-                    className="w-full min-w-0 text-sm bg-transparent outline-none" />
+                    className="!min-h-0 !border-0 !bg-transparent !p-0 w-full min-w-0 !text-sm outline-none focus-visible:!outline-none" />
                 </div>
                 <details ref={selectionMenuRef} className="other-tax-selection-menu" data-testid="other-tax-selection-menu"
                   onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); selectionMenuRef.current?.removeAttribute('open'); } }}>
@@ -337,20 +338,20 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                     <ChevronDown size={16} aria-hidden="true" className="other-tax-selection-menu__chevron" />
                   </summary>
                   <div className="other-tax-selection-menu__panel" role="group" aria-label={tx('Payment head selection actions', 'পরিশোধের খাত নির্বাচনের ব্যবস্থা')}>
-                    <button type="button" onClick={() => { selectAll(); selectionMenuRef.current?.removeAttribute('open'); }}
+                    <UiButton variant="quiet" onClick={() => { selectAll(); selectionMenuRef.current?.removeAttribute('open'); }}
                       disabled={!visibleEligible.some(head => !activeLines.some(line => line.headId === head.id))}>
                       {search ? tx('Select all matching', 'মিল থাকা সব নির্বাচন করুন') : tx('Select all', 'সব নির্বাচন করুন')}
-                    </button>
-                    {(!originalFacilitation || unifiedV3) && <button type="button" onClick={() => { unselectAll(); selectionMenuRef.current?.removeAttribute('open'); }}
+                    </UiButton>
+                    {(!originalFacilitation || unifiedV3) && <UiButton variant="quiet" onClick={() => { unselectAll(); selectionMenuRef.current?.removeAttribute('open'); }}
                       disabled={!activeLines.length}>
                       {tx('Clear selection', 'নির্বাচন বাতিল করুন')}
-                    </button>}
+                    </UiButton>}
                   </div>
                 </details>
-                {originalFacilitation && !unifiedV3 && <button type="button" className="other-tax-clear-selection"
+                {originalFacilitation && !unifiedV3 && <UiButton variant="outline" className="other-tax-clear-selection"
                   disabled={!activeLines.length} onClick={unselectAll}>
                   {tx('Clear selected', 'নির্বাচন মুছুন')}
-                </button>}
+                </UiButton>}
               </div>
             </div>
             {allowMixedReturn && !search && showFrequentCategories && categoryHistory.ownerKey === ownerKey &&
@@ -375,10 +376,10 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
                       {tx('Payment history is temporarily unavailable, so frequently used heads cannot be displayed.',
                         'পেমেন্টের ইতিহাস সাময়িকভাবে পাওয়া যাচ্ছে না, তাই বেশি ব্যবহৃত খাত দেখানো যাচ্ছে না।')}
                     </p>
-                    <button type="button" className="other-tax-frequent-retry" data-testid="frequent-category-retry"
+                    <UiButton variant="outline" className="other-tax-frequent-retry" data-testid="frequent-category-retry"
                       onClick={() => setHistoryReloadCount(count => count + 1)}>
                       {tx('Retry', 'আবার চেষ্টা করুন')}
-                    </button>
+                    </UiButton>
                   </div>
                 </section>
               )}
@@ -399,10 +400,10 @@ export function OtherTaxBatchComposer({ language, taxpayers, lines, suggestionTa
             {error && <div className="other-tax-error-summary" role="alert" data-testid="other-tax-validation-summary">
               <strong>{tx('Check highlighted payment entries', 'চিহ্নিত পরিশোধের তথ্য পরীক্ষা করুন')}</strong>
               <p>{error}</p>
-              {firstInvalid && <button type="button" onClick={() => {
+              {firstInvalid && <UiButton variant="outline" onClick={() => {
                 setActiveTaxpayer(firstInvalid.taxpayerId);
                 setQuery('');
-              }}>{tx('Show first incomplete payment', 'প্রথম অসম্পূর্ণ পরিশোধ দেখুন')}</button>}
+              }}>{tx('Show first incomplete payment', 'প্রথম অসম্পূর্ণ পরিশোধ দেখুন')}</UiButton>}
             </div>}
             {allowMixedReturn && <h3 className="other-tax-category-heading">{tx('Choose a tax category', 'করের শ্রেণি নির্বাচন করুন')}</h3>}
             <div className="other-tax-catalogue-shell" data-testid={allowMixedReturn ? 'fixed-tax-categories' : undefined}>
