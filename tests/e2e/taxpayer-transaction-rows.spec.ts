@@ -24,8 +24,12 @@ test('history uses one content panel and aligned, legible payment rows',async({p
     return {y:box.y,bottom:box.bottom,background:style.backgroundColor,borderBottom:style.borderBottomWidth};
   })));
   expect(visuals[0].bottom).toBeLessThanOrEqual(visuals[1].y+2);
-  expect(visuals[0].background).not.toBe(visuals[1].background);
+  // Both latest floating controls are white; separate borders preserve the visual grouping.
+  expect(visuals[0].background).toBe('rgb(255, 255, 255)');
+  expect(visuals[1].background).toBe('rgb(255, 255, 255)');
   expect(visuals[0].borderBottom).toBe('1px');
+  expect(visuals[1].borderBottom).toBe('1px');
+  await expect(filters).toHaveCSS('border-top-width','1px');
   await expect(rows).toHaveCount(10);
   await expect(panel.getByTestId('taxpayer-transaction-table').locator('thead th')).toHaveText(['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
   // A six-column DOM assertion alone cannot catch a table that renders only
