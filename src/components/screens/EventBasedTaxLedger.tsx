@@ -1,7 +1,8 @@
 import {ledgerDisplayParties,maskTransactionTin} from '../../services/transactionTableSummary';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
-import {TaxPayTablePanel,TaxPayTableControls,TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayTablePagination} from '../ui/TaxPayDataTable';
+import {TaxPayTablePanel,TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayTablePagination} from '../ui/TaxPayDataTable';
+import {TaxpayerPageControlsRow,TaxpayerTabBar} from '../layout/TaxpayerPageStructure';
 import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, Clock3, FileText} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
@@ -180,12 +181,13 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
   </div>;
 }
 
-export function EventBasedTaxLedger({events,language,year,onYearChange,financialBalanceVerified=false,showRecordedScenarioBalance=false,onOpenPayment,showExternalSources=false,financialPresentation=false,simulationPresentation=false}:{
+export function EventBasedTaxLedger({events,language,year,onYearChange,financialBalanceVerified=false,showRecordedScenarioBalance=false,onOpenPayment,showExternalSources=false,financialPresentation=false,simulationPresentation=false,headerActions}:{
   events:readonly TaxAccountEvent[];language:Language;year?:string;
   onYearChange?:(year:string)=>void;financialBalanceVerified?:boolean;showRecordedScenarioBalance?:boolean;onOpenPayment?:(paymentId:string)=>void;
   showExternalSources?:boolean;
   financialPresentation?:boolean;
   simulationPresentation?:boolean;
+  headerActions?:React.ReactNode;
 }){
   const t=(en:string,bn:string)=>pair(en,bn,language);
   const [selectedYear,setSelectedYear]=useState('all');
@@ -236,6 +238,21 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     : null;
   const availableFilters=financialPresentation?financialFilters.map(([key,en,bn])=>({key,label:t(en,bn)})):filters.map(([key,en])=>({key,label:language==='bn'?({all:'সব',liabilities:'দায়',credits:'ক্রেডিট',payments:'পেমেন্টের ধাপ',corrections:'সংশোধন',refunds:'ফেরত'} as Record<string,string>)[key]:en}));
   return <section className="space-y-4" data-testid="event-tax-ledger">
+    <TaxpayerPageControlsRow
+      tabs={
+        <TaxpayerTabBar
+          className="taxpay-table-tabs"
+          ariaLabel={t('Event categories','ঘটনার শ্রেণি')}
+          items={availableFilters.map(({key,label})=>({
+            id:key,
+            label,
+            active:type===key,
+            onSelect:()=>setType(key),
+          }))}
+        />
+      }
+      actions={headerActions}
+    />
     {simulationPresentation&&<p role="note" data-testid="simulation-ledger-notice" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — fictional User1 scenario postings and balances. Not official NBR liabilities, credits, challans or account transactions.','শুধু সিমুলেশন — কাল্পনিক User1-এর পোস্টিং ও ব্যালেন্স। সরকারি এনবিআর দায়, ক্রেডিট, চালান বা অ্যাকাউন্ট লেনদেন নয়।')}</p>}
     <div className="taxpay-ledger-summary-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-taxpay-border bg-white px-5 py-4">
       <div><p className="text-sm font-medium text-taxpay-text">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
@@ -254,14 +271,6 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       searchPlaceholder={t('Event or reference','ঘটনা বা রেফারেন্স')}
       filterLabel={t('Filter','ফিল্টার')} filtersOpen={ledgerFiltersExpanded}
       onToggleFilters={()=>setLedgerFiltersExpanded(open=>!open)}/>
-    <TaxPayTableControls className="taxpay-table-toolbar taxpay-table-filters">
-      <nav className="taxpay-table-tabs flex max-w-full gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible" aria-label={t('Event categories','ঘটনার শ্রেণি')}>
-        {availableFilters.map(({key,label})=><UiButton type="button" key={key} variant={type===key?'primary':'outline'} aria-pressed={type===key} onClick={()=>setType(key)}
-          className={'shrink-0 px-3 text-sm font-medium '+(type===key?'border border-taxpay-primary':'text-taxpay-text')}>
-          {label}
-        </UiButton>)}
-      </nav>
-    </TaxPayTableControls>
     <TaxPayOfficeRegisterFilters open={ledgerFiltersExpanded}>
       <label className="flex items-center gap-2 text-sm text-taxpay-muted">
         {t('Assessment year','করবর্ষ')}

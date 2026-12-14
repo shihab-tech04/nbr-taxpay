@@ -48,16 +48,16 @@ async function assertUnifiedTableComputedContract(table: Locator, label: string)
   });
 
   expect(styles.borderCollapse, `${label}: border-collapse`).toBe('separate');
-  expect(styles.borderSpacing, `${label}: 2px vertical row gap`).toBe('0px 2px');
+  expect(styles.borderSpacing, `${label}: 8px vertical row gap`).toBe('0px 8px');
   expect(styles.thFontSize, `${label}: thead th 14px`).toBe('14px');
   expect(styles.thFontWeight, `${label}: thead th weight 400`).toBe('400');
-  expect(styles.thBg, `${label}: thead th grey #F3F5F8`).toBe('rgb(243, 245, 248)');
-  expect(styles.thPadding, `${label}: thead th 4px padding`).toBe('4px');
+  expect(styles.thBg, `${label}: thead th floating white #FFFFFF`).toBe('rgb(255, 255, 255)');
+  expect(styles.thPadding, `${label}: thead th 12px 16px padding`).toBe('12px 16px');
   expect(styles.thBorderLeft, `${label}: no left vertical border on th`).toBe('0px');
   expect(styles.thBorderRight, `${label}: no right vertical border on th`).toBe('0px');
   expect(styles.tdFontSize, `${label}: tbody td 16px`).toBe('16px');
   expect(styles.tdFontWeight, `${label}: tbody td weight 400`).toBe('400');
-  expect(styles.tdPadding, `${label}: tbody td 4px padding`).toBe('4px');
+  expect(styles.tdPadding, `${label}: tbody td 14px 16px padding`).toBe('14px 16px');
   expect(styles.tdBorderLeft, `${label}: no left vertical border on td`).toBe('0px');
   expect(styles.tdBorderRight, `${label}: no right vertical border on td`).toBe('0px');
   expect(styles.trBg, `${label}: tbody tr white row`).toBe('rgb(255, 255, 255)');

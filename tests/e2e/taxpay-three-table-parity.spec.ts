@@ -146,11 +146,11 @@ for(const language of ['en','bn'] as const){
         expect(scroll.overflowX,view+' uses its own horizontal scroll').toBe('auto');
         expect(style.fontSize,view+' P1-C header font size').toBe('14px');
         expect(style.fontWeight,view+' P1-C header font weight').toBe('400');
-        expect(style.headPad,view+' P1-C header 4px padding').toEqual(['4px','4px','4px','4px']);
-        expect(style.headRadius,view+' P1-C header 4px corner radius').toBe('4px');
-        expect(style.cellPad,view+' P1-C body cell 4px padding').toEqual(['4px','4px','4px','4px']);
-        expect(style.cellRadius,view+' P1-C body cell 4px corner radius').toBe('4px');
-        expect(style.borderSpacing,view+' P1-C 2px vertical row spacing').toBe('0px 2px');
+        expect(style.headPad,view+' unified header 12px 16px padding').toEqual(['12px','16px','12px','16px']);
+        expect(style.headRadius,view+' unified header 12px corner radius').toBe('12px');
+        expect(style.cellPad,view+' unified body cell 14px 16px padding').toEqual(['14px','16px','14px','16px']);
+        expect(style.cellRadius,view+' unified body cell 12px corner radius').toBe('12px');
+        expect(style.borderSpacing,view+' unified 8px vertical row spacing').toBe('0px 8px');
       }
       const textSize=await row.evaluate(element=>{
         const cell=element.matches('tr')?element.querySelector('td'):element;
@@ -228,7 +228,7 @@ for(const language of ['en','bn'] as const){
         return {bg:cs.backgroundColor,size:cs.fontSize,weight:cs.fontWeight};
       }));
       for(const hs of allHeadStyles){
-        expect(hs.bg).toBe('rgb(243, 245, 248)');
+        expect(hs.bg).toBe('rgb(255, 255, 255)');
         expect(hs.size).toBe('14px');
         expect(hs.weight).toBe('400');
       }

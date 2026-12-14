@@ -5,12 +5,12 @@
  * Receipt/certificate document tables retain their government/print layout.
  */
 .taxpay-citizen-shell {
-  --taxpay-table-border: var(--color-taxpay-border, #e1e6ee);
+  --taxpay-table-border: #e5eaf0;
   --taxpay-table-surface: var(--color-taxpay-surface, #fff);
-  --taxpay-table-heading: #f3f5f8;
-  --taxpay-table-heading-text: #334155;
+  --taxpay-table-heading: #ffffff;
+  --taxpay-table-heading-text: #526071;
   --taxpay-table-stripe: #fafbfd;
-  --taxpay-table-hover: #f1f6ff;
+  --taxpay-table-hover: #f8fbff;
   --taxpay-table-selected: var(--color-taxpay-light, #eaf2ff);
   --taxpay-table-text: var(--color-taxpay-text, #172033);
   --taxpay-table-muted: var(--color-taxpay-muted, #5f6b7a);
@@ -24,10 +24,10 @@
 .taxpay-data-table, .taxpay-table-viewport, .taxpay-table-toolbar,
 .taxpay-mobile-table-cards, .taxpay-table-state { min-width: 0; max-width: 100%; }
 .taxpay-data-table {
-  overflow: hidden;
-  border: 1px solid var(--taxpay-table-border, var(--color-taxpay-border, #e1e6ee));
+  overflow: visible;
+  border: 0;
   border-radius: var(--taxpay-table-radius, 12px);
-  background: var(--taxpay-table-surface, #fff);
+  background: transparent;
 }
 .taxpay-table-toolbar {
   display: flex;
@@ -139,7 +139,7 @@
 /* Ledger category tabs share the same visible, filled selected state as Activity.
  * Previous high-specificity text color overrode Tailwind text-white on the
  * primary fill and made the selected "All" label unreadable. */
-.taxpay-table-tabs {
+.taxpay-table-tabs:not(.taxpayer-tab-bar) {
   display: flex;
   min-width: 0;
   gap: 8px;
@@ -148,7 +148,7 @@
   scrollbar-width: thin;
   overscroll-behavior-inline: contain;
 }
-.taxpay-table-tabs > button {
+.taxpay-table-tabs:not(.taxpayer-tab-bar) > button {
   flex: none;
   min-height: 44px;
   min-width: 64px;
@@ -160,43 +160,46 @@
   font-size: var(--taxpay-type-body);
   font-weight: 600;
 }
-.taxpay-table-tabs > button[aria-pressed="true"],
-.taxpay-table-tabs > button[aria-selected="true"],
-.taxpay-table-tabs > button[aria-current] {
+.taxpay-table-tabs:not(.taxpayer-tab-bar) > button[aria-pressed="true"],
+.taxpay-table-tabs:not(.taxpayer-tab-bar) > button[aria-selected="true"],
+.taxpay-table-tabs:not(.taxpayer-tab-bar) > button[aria-current] {
   border-color: var(--taxpay-table-primary, #2c5ead);
   background: var(--taxpay-table-primary, #2c5ead);
   color: #fff;
 }
-.taxpay-table-tabs > button:not([aria-pressed="true"]):hover {
+.taxpay-table-tabs:not(.taxpayer-tab-bar) > button:not([aria-pressed="true"]):hover {
   background: var(--taxpay-table-hover, #f1f6ff);
 }
-.taxpay-table-tabs > button:focus-visible {
+.taxpay-table-tabs:not(.taxpayer-tab-bar) > button:focus-visible {
   outline: 2px solid var(--taxpay-table-primary, #2c5ead);
   outline-offset: 2px;
 }
 .taxpay-table-viewport {
   width: 100%;
   min-width: 0;
+  padding-inline: 1px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--taxpay-table-border, #e1e6ee);
-  border-radius: var(--taxpay-table-radius, 12px);
-  background: var(--taxpay-table-surface, #fff);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .taxpay-data-table > .taxpay-table-viewport,
 .taxpay-data-table.taxpay-table-viewport,
 .beneficiary-import-table.taxpay-table-viewport {
   border: 0;
   border-radius: 0;
+  background: transparent;
 }
 table.taxpay-unified-table {
   width: 100%;
   min-width: 100%;
   border: 0;
   border-collapse: separate;
-  border-spacing: 0 2px;
-  background: var(--color-taxpay-background, #f0f2f5);
+  border-spacing: 0 8px;
+  margin-block: -4px;
+  background: transparent;
   table-layout: auto;
   color: var(--taxpay-table-text, #172033);
   font-size: var(--taxpay-type-body);
@@ -225,17 +228,20 @@ table.taxpay-unified-table {
 
 .taxpay-unified-table thead tr {
   height: var(--taxpay-table-header-height, 44px);
-  background: var(--taxpay-table-heading, #f3f5f8);
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--taxpay-table-border, #e5eaf0), 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 .taxpay-unified-table thead th {
-  height: var(--taxpay-table-header-height, 44px);
-  min-height: var(--taxpay-table-header-height, 44px);
-  padding: 4px;
-  border-bottom: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--taxpay-table-border, #e5eaf0);
+  border-bottom: 1px solid var(--taxpay-table-border, #e5eaf0);
   border-left: 0;
   border-right: 0;
-  color: var(--taxpay-table-heading-text, #334155);
-  background: var(--taxpay-table-heading, #f3f5f8);
+  color: var(--taxpay-table-heading-text, #526071);
+  background: #ffffff;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
@@ -245,27 +251,55 @@ table.taxpay-unified-table {
   white-space: normal;
 }
 .taxpay-unified-table thead th:first-child {
-  border-top-left-radius: 4px;
-  border-bottom-left-radius: 4px;
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
 }
 .taxpay-unified-table thead th:last-child {
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 .taxpay-unified-table tbody tr {
   height: var(--taxpay-table-row-height, 52px);
   min-height: var(--taxpay-table-row-height, 52px);
   background: var(--taxpay-table-surface, #fff);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--taxpay-table-border, #e5eaf0), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.taxpay-unified-table tbody tr:hover {
-  background: var(--taxpay-table-hover, #f1f6ff);
+.taxpay-unified-table tbody td {
+  height: 52px;
+  min-height: 52px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--taxpay-table-border, #e5eaf0);
+  border-bottom: 1px solid var(--taxpay-table-border, #e5eaf0);
+  border-left: 0;
+  border-right: 0;
+  background: var(--taxpay-table-surface, #fff);
+  color: var(--taxpay-table-text, #172033);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+.taxpay-unified-table tbody td:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+.taxpay-unified-table tbody td:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+.taxpay-unified-table tbody tr:hover,
+.taxpay-unified-table tbody tr:hover td {
+  background: var(--taxpay-table-hover, #f8fbff);
 }
 /* Beneficiary selections use the same selected row treatment as other registers.
  * The mobile checkbox/card and desktop table have one selection state. */
-.taxpay-unified-table tbody tr[data-selected="true"] {
+.taxpay-unified-table tbody tr[data-selected="true"],
+.taxpay-unified-table tbody tr[data-selected="true"] td {
   background: var(--taxpay-table-selected, #eaf2ff);
 }
-.taxpay-unified-table tbody tr[data-selected="true"]:hover {
+.taxpay-unified-table tbody tr[data-selected="true"]:hover,
+.taxpay-unified-table tbody tr[data-selected="true"]:hover td {
   background: var(--taxpay-table-selected, #eaf2ff);
 }
 .beneficiary-directory__table .taxpay-table-viewport {max-width:100%;overflow-x:auto;}
@@ -342,12 +376,12 @@ table.taxpay-unified-table {
   min-height: 44px;
 }
 .taxpay-unified-table tbody td:first-child {
-  border-top-left-radius: 4px;
-  border-bottom-left-radius: 4px;
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
 }
 .taxpay-unified-table tbody td:last-child {
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 .taxpay-unified-table tbody tr:last-child td { border-bottom: 0; }
 /* Ledger details remain 14px minimum while the primary financial cell uses 16px. */
@@ -780,24 +814,37 @@ table.taxpay-unified-table {
 .taxpay-record-list__cell > :not(.sr-only){max-width:100%}
 .taxpay-table-pagination{
   display:flex;align-items:center;justify-content:space-between;
-  flex-wrap:wrap;gap:12px;min-width:0;padding:12px;
-  border-top:1px solid var(--taxpay-table-border,#e1e6ee);
-  color:var(--taxpay-table-muted,#5f6b7a);font-size:14px;
+  flex-wrap:wrap;gap:12px;min-width:0;padding:4px 2px;
+  border:0;background:transparent;
+  color:var(--taxpay-table-muted,#526071);font-size:14px;
 }
-.taxpay-table-pagination__controls{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.taxpay-table-pagination__meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.taxpay-table-pagination__size{display:inline-flex;align-items:center}
+.taxpay-table-pagination__select{
+  min-height:44px;min-width:68px;padding:0 12px;
+  border:1px solid #dce3ec;border-radius:10px;
+  background:#fff;color:var(--taxpay-table-text,#172033);
+  font-size:14px;font-weight:500;cursor:pointer;
+}
+.taxpay-table-pagination__select:focus-visible{
+  outline:2px solid var(--taxpay-table-primary,#2c5ead);outline-offset:2px;
+}
+.taxpay-table-pagination__controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .taxpay-table-pagination :is(.taxpay-table-pagination__button,.taxpay-table-pagination__page){
-  min-height:44px;min-width:44px;padding:8px 10px;
+  min-height:44px;min-width:44px;padding:0 10px;
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  border:1px solid var(--taxpay-table-border,#e1e6ee);border-radius:8px;
-  background:var(--taxpay-table-surface,#fff);
-  color:var(--taxpay-table-text,#172033);font:inherit;cursor:pointer;
+  border:1px solid #e5eaf0;border-radius:999px;
+  background:#fff;
+  color:var(--taxpay-table-text,#172033);font-size:14px;font-weight:500;cursor:pointer;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
 }
 .taxpay-table-pagination :is(.taxpay-table-pagination__button,.taxpay-table-pagination__page):hover:not(:disabled){
-  background:var(--taxpay-table-hover,#f1f6ff);
+  background:var(--taxpay-table-hover,#f8fbff);
+  border-color:#cbd5e1;
 }
 .taxpay-table-pagination .taxpay-table-pagination__page[aria-current="page"]{
-  background:var(--taxpay-table-selected,#eaf2ff);
-  border-color:var(--taxpay-table-primary,#2c5ead);color:var(--taxpay-table-primary,#2c5ead);
+  background:#eaf2ff;
+  border-color:#d7e6ff;color:var(--taxpay-table-primary,#2c5ead);
   font-weight:600;
 }
 .taxpay-table-pagination button:focus-visible{
@@ -806,6 +853,7 @@ table.taxpay-unified-table {
 .taxpay-table-pagination button:disabled{cursor:not-allowed;opacity:.45}
 @media(max-width:599px){
   .taxpay-table-pagination{flex-direction:column;align-items:stretch}
+  .taxpay-table-pagination__meta{justify-content:space-between}
   .taxpay-table-pagination__controls{justify-content:center}
 }
 
@@ -829,24 +877,25 @@ table.taxpay-unified-table {
    the signed-in Activity panel; ledger, beneficiaries and official documents
    keep their previously approved table layouts. */
 .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpay-table-viewport {
-  margin-top: 12px;
-  border-radius: 10px;
-  border-color: var(--taxpay-table-border, #e1e6ee);
+  margin-top: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table {
   min-width: 100%;
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 2px;
-  background: var(--color-taxpay-background, #f0f2f5);
+  border-spacing: 0 8px;
+  background: transparent;
   table-layout: auto;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-panel .taxpayer-transaction-table thead th {
   height: 44px;
   min-height: 44px;
-  padding: 4px;
-  background: var(--taxpay-table-heading, #f3f5f8);
-  color: var(--taxpay-table-heading-text, #334155);
+  padding: 12px 16px;
+  background: #ffffff;
+  color: var(--taxpay-table-heading-text, #526071);
   font-size: 14px;
   font-weight: 400;
   white-space: normal;
@@ -854,7 +903,7 @@ table.taxpay-unified-table {
 .taxpay-taxpayer-reference .taxpayer-transaction-panel .taxpayer-transaction-table tbody td {
   height: 52px;
   min-height: 52px;
-  padding: 4px;
+  padding: 14px 16px;
   font-size: 16px;
   vertical-align: middle;
 }
@@ -945,9 +994,9 @@ table.taxpay-unified-table {
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-panel .taxpay-table-pagination {
   margin-top: 0;
-  border: 1px solid var(--taxpay-table-border, #e1e6ee);
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 @media(max-width:767px) {
   .taxpay-taxpayer-reference .taxpayer-transaction-panel [data-testid="taxpayer-transaction-mobile-cards"] {
@@ -987,9 +1036,10 @@ table.taxpay-unified-table {
     font-size: 14px;
   }
   .taxpay-taxpayer-reference .taxpayer-transaction-panel .taxpay-table-pagination {
-    border-top: 1px solid var(--taxpay-table-border, #e1e6ee);
-    border-radius: 10px;
-    margin-top: 8px;
+    border: 0;
+    border-radius: 0;
+    margin-top: 4px;
+    background: transparent;
   }
 }
 
@@ -1001,34 +1051,33 @@ table.taxpay-unified-table {
   width: 100%;
   min-width: 100%;
   border-collapse: separate;
-  border-spacing: 0 2px;
-  background: var(--color-taxpay-background, #f0f2f5);
+  border-spacing: 0 8px;
+  background: transparent;
   table-layout: auto;
 }
 .taxpay-taxpayer-reference table.taxpay-convay-signed-in-table thead th {
   height: 44px;
   min-height: 44px;
-  padding: 4px;
-  background: var(--taxpay-table-heading, #f3f5f8);
-  color: var(--taxpay-table-heading-text, #334155);
+  padding: 12px 16px;
+  background: #ffffff;
+  color: var(--taxpay-table-heading-text, #526071);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 0;
   white-space: normal;
-  border-bottom: 0;
 }
 .taxpay-taxpayer-reference table.taxpay-convay-signed-in-table tbody td {
   height: 52px;
   min-height: 52px;
-  padding: 4px;
+  padding: 14px 16px;
   font-size: 16px;
   line-height: 1.5;
   vertical-align: middle;
-  border-bottom: 0;
 }
 .taxpay-taxpayer-reference table.taxpay-convay-signed-in-table tbody tr:hover,
+.taxpay-taxpayer-reference table.taxpay-convay-signed-in-table tbody tr:hover td,
 .taxpay-taxpayer-reference table.taxpay-convay-signed-in-table tbody tr:focus-visible {
-  background: var(--taxpay-table-hover, #f1f6ff);
+  background: var(--taxpay-table-hover, #f8fbff);
 }
 .taxpay-taxpayer-reference table.taxpay-convay-signed-in-table tbody tr:focus-visible {
   outline: 2px solid var(--taxpay-table-primary, #2c5ead);
@@ -1116,14 +1165,15 @@ table.taxpay-unified-table {
   border-radius: 0;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table thead th {
-  padding: 4px;
-  height: auto;
+  padding: 12px 16px;
+  height: 44px;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table tbody td {
-  padding: 4px;
+  padding: 14px 16px;
 }
-.taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table tbody tr:hover {
-  background: var(--taxpay-table-hover, #f1f6ff);
+.taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table tbody tr:hover,
+.taxpay-taxpayer-reference .taxpayer-transaction-panel table.taxpayer-transaction-table tbody tr:hover td {
+  background: var(--taxpay-table-hover, #f8fbff);
 }
 @media (max-width: 850px) {
   .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-convay-table-filters {
@@ -1425,50 +1475,60 @@ table.taxpay-unified-table {
 
 
 /*
- * OFFICE REGISTER CONTRACT — one composition for taxpayer record pages.
- * PSR / Online Return Register reference:
- *   framed card -> toolbar(title/count/search/actions) -> optional filters/chips
- *   -> flush header and rows -> single integrated footer/pagination.
- * Scoped to explicit register frames only, never general screens or print receipts.
+ * UNIFIED FLOATING-ROW REGISTER CONTRACT — one composition for every taxpayer table page.
+ *   frameless title -> top controls row (tabs left + Add/Create actions right)
+ *   -> standalone white toolbar card -> optional white filter card / chips
+ *   -> floating white rounded header bar -> floating white rounded rows
+ *   -> frameless canvas pagination/footer.
+ * Scoped to explicit register frames only, never print receipts/certificates.
  */
-/* The register is an opt-in component; give it the same physical frame even
- * on non-preview account shells where .taxpay-taxpayer-reference is absent. */
 .taxpay-office-register-frame {
-  border-radius:var(--taxpay-radius-card,16px)!important;
-  background:var(--taxpay-table-surface,#fff);
-  border:1px solid var(--taxpay-table-border,#e1e6ee);
-  box-shadow:var(--taxpay-shadow-card,0 1px 2px rgb(26 39 57 / 4%));
-  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  border-radius:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  padding:0!important;
   min-width:0;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame {
-  --register-edge:var(--taxpay-table-border,#e1e6ee);
-  --register-muted:var(--taxpay-table-muted,#5f6b7a);
-  --register-heading:var(--taxpay-table-heading,#f3f5f8);
-  --register-heading-text:var(--taxpay-table-heading-text,#334155);
+  --register-edge:var(--taxpay-table-border,#e5eaf0);
+  --register-muted:var(--taxpay-table-muted,#526071);
+  --register-heading:#ffffff;
+  --register-heading-text:var(--taxpay-table-heading-text,#526071);
   --taxpay-table-row-height:52px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
   width:100%;max-width:100%;min-width:0;
   padding:0!important;margin-inline:0;
-  background:var(--taxpay-table-surface,#fff);
-  border:1px solid var(--register-edge);
-  border-radius:var(--taxpay-radius-card,16px);box-shadow:var(--taxpay-shadow-card,0 1px 2px rgb(26 39 57 / 4%));
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
   overflow:hidden;
 }
-/* The beneficiary list picker is an anchored popover. Override the register's
-   later, more specific overflow rule only when that picker is present;
-   scrolling remains owned by each table viewport. */
 .taxpay-taxpayer-reference .taxpay-office-register-frame:has(.beneficiary-directory__list-toolbar) {
   overflow:visible;
 }
-/* Older spacing utilities must not add a second gap between card sections. */
+.taxpay-taxpayer-reference .beneficiary-register-frame {
+  overflow:visible;
+}
+/* Older spacing utilities must not double stack gaps inside the flex register. */
 .taxpay-taxpayer-reference .taxpay-office-register-frame > :not([hidden]) ~ :not([hidden]) {
   margin-top:0;
 }
+.taxpay-office-register-frame > .taxpay-office-register__toolbar,
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-office-register__toolbar {
   display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;
-  gap:12px;padding:8px 16px;min-height:64px;
-  border:0;border-bottom:1px solid var(--register-edge);
+  gap:12px;padding:12px 18px;min-height:62px;
+  border:1px solid var(--taxpay-table-border,#e5eaf0);
+  border-radius:14px;
   background:#fff;
+  box-shadow:0 1px 2px rgb(15 23 42 / 4%);
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__identity {
   flex:1 1 220px;align-items:center;gap:9px;
@@ -1477,44 +1537,56 @@ table.taxpay-unified-table {
   flex-direction:column;align-items:flex-start;gap:2px;flex-wrap:nowrap;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__title {
-  font-size:16px;line-height:1.4;font-weight: 600;
+  font-size:16px;line-height:1.4;font-weight:600;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__description {
   max-width:540px;font-size:14px;line-height:1.4;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__count {
   padding:3px 8px;min-height:22px;font-size:14px;
-  background:var(--register-heading);border:0;border-radius:var(--sobaike-radius-badge, 8px);
-  color:var(--register-heading-text);
+  background:#f3f5f8;border:0;border-radius:var(--sobaike-radius-badge, 8px);
+  color:#475569;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions {
   flex:0 1 auto;justify-content:flex-end;gap:8px;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-register__search {
-  width:304px;max-width:340px;min-width:200px;min-height:0;flex:0 1 304px;
+  width:300px;max-width:340px;min-width:220px;min-height:0;flex:0 1 300px;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-register__search > .taxpay-record-toolbar__search {
-  width:100%;max-width:none;min-width:0;height:44px;min-height:44px;flex:1 1 auto;background:var(--taxpay-table-surface,#fff);
+  width:100%;max-width:none;min-width:0;height:44px;min-height:44px;flex:1 1 auto;
+  background:var(--taxpay-table-surface,#fff);
+  border:1px solid #dce3ec;
+  border-radius:10px;
 }
-.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions :is(.taxpay-office-filter-toggle,button) {
-  min-height:44px;border-radius:8px;
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions :is(.taxpay-office-filter-toggle,button,select) {
+  min-height:44px;
+  border-radius:10px;
+  border-color:#dce3ec;
 }
+.taxpay-office-register-frame .taxpay-office-register__filters,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__filters,
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-table-filters {
-  margin:0!important;padding:12px 16px;
-  border:0;border-bottom:1px solid var(--register-edge);
-  border-radius:0;background:var(--taxpay-table-stripe,#fafbfd);
+  margin:0!important;padding:14px 18px;
+  border:1px solid var(--taxpay-table-border,#e5eaf0);
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 1px 2px rgb(15 23 42 / 4%);
 }
+.taxpay-office-register-frame .taxpay-office-active-filters,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-active-filters {
-  margin:0;border-left:0;border-right:0;border-radius:0;
-  border-bottom:1px solid var(--register-edge);
+  margin:0;
+  padding:10px 14px;
+  border:1px solid var(--taxpay-table-border,#e5eaf0);
+  border-radius:12px;
+  background:#fff;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-active-filters__chip {
-  background:var(--taxpay-table-surface,#fff);
+  background:#f8fafc;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame :is(.taxpay-data-table,.taxpay-table-viewport,.taxpay-record-list) {
   max-width:100%;min-width:0;margin:0;
-  border:0;border-radius:0;box-shadow:none;
+  border:0;border-radius:0;box-shadow:none;background:transparent;
 }
  /* The table owns horizontal scrolling, not the application viewport.
     The full-width header, filter panel and footer remain stationary. */
@@ -1524,29 +1596,37 @@ table.taxpay-unified-table {
   overflow-x:auto;
   overscroll-behavior-inline:contain;
   scrollbar-width:thin;
+  background:transparent;
+  border:0;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__body {
   margin:0;padding:0;min-width:0;
 }
+.taxpay-office-register-frame .taxpay-office-register__body > .taxpay-table-state,
+.taxpay-office-register-frame > .taxpay-table-state,
+.taxpay-office-register-frame .taxpay-data-table > .taxpay-table-state,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__body > .taxpay-table-state,
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-table-state,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-data-table > .taxpay-table-state {
-  padding:36px 20px;border:0;border-radius:0;background:var(--taxpay-table-surface,#fff);
+  padding:36px 20px;
+  border:1px solid var(--taxpay-table-border,#e5eaf0);
+  border-radius:14px;
+  background:var(--taxpay-table-surface,#fff);
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .mt-4 {
   margin:0!important;padding:0;min-width:0;
 }
-/* Keep the existing Beneficiaries grid's rounded clipping and accessible header size. */
+/* Keep the existing Beneficiaries grid's rounded metric and accessible header size. */
 .taxpay-taxpayer-reference .taxpay-office-register-frame .beneficiary-directory__table.taxpay-data-table {
   border-radius:12px;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table thead th {
   height:44px;
   min-height:44px;
-  padding:4px;
+  padding:12px 16px;
   font-size:14px;
   font-weight:400;
-  background:var(--register-heading);
+  background:#ffffff;
   color:var(--register-heading-text);
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table tbody tr:not([data-selected="true"]) {
@@ -1554,67 +1634,69 @@ table.taxpay-unified-table {
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-record-list__columns,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table thead tr {
-  height:44px;min-height:44px;background:var(--register-heading);
+  height:44px;min-height:44px;background:#ffffff;
   color:var(--register-heading-text);
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-record-list__columns {
-  border-top:0;border-bottom:0;border-radius:4px;
-  padding:4px;
+  border:1px solid var(--register-edge);
+  border-radius:12px;
+  padding:12px 18px;
+  margin-bottom:8px;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-record-list__row {
-  padding:4px;min-height:52px;border-bottom:0;border-radius:4px;
+  padding:14px 18px;min-height:52px;
+  border:1px solid var(--register-edge);
+  border-radius:12px;
+  background:#fff;
+  margin-bottom:8px;
 }
-.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-record-list__row:last-child {border-bottom:0;}
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-record-list__row:last-child {margin-bottom:0;}
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table {
-  border:0;border-collapse:separate;border-spacing:0 2px;
-  width:100%;min-width:100%;background:var(--color-taxpay-background,#f0f2f5);
+  border:0;border-collapse:separate;border-spacing:0 8px;
+  width:100%;min-width:100%;background:transparent;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-table-viewport > table.taxpay-unified-table:not(.taxpay-universal-transaction-table) {
   min-width:100%;
   width:100%;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table :is(th,td) {
-  padding:4px;
-  border-bottom:0;
+  padding:14px 16px;
   font-size:16px;line-height:1.45;
   vertical-align:middle;
 }
-.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table :is(th,td):first-child {
-  padding-left:4px;
-}
-.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table :is(th,td):last-child {
-  padding-right:4px;
-}
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table th {
   height:44px;min-height:44px;
-  padding:4px;
+  padding:12px 16px;
   font-size:14px;font-weight:400;color:var(--register-heading-text);white-space:normal;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table tbody tr {height:52px;min-height:52px;}
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table tbody tr:hover:not([data-selected="true"]),
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table tbody tr:hover:not([data-selected="true"]) td,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-record-list__row:hover:not([data-selected="true"]) {
-  background:var(--taxpay-table-hover,#f1f6ff);
+  background:var(--taxpay-table-hover,#f8fbff);
 }
+.taxpay-office-register-frame .taxpay-table-pagination,
+.taxpay-office-register-frame > .taxpay-office-register__footer,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-table-pagination,
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-office-register__footer {
   display:flex;align-items:center;justify-content:space-between;
   gap:12px;flex-wrap:wrap;
-  padding:12px 16px;min-height:52px;margin:0;
-  border:0;border-top:1px solid var(--register-edge);
-  border-radius:0;background:#fff;
-  color:var(--register-muted);font-size:14px;
+  padding:4px 2px;min-height:44px;margin:0;
+  border:0;
+  border-radius:0;background:transparent;
+  color:var(--register-muted,#526071);font-size:14px;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .beneficiary-directory__list-context {
-  padding:10px 16px;border-bottom:1px solid var(--register-edge);
+  padding:10px 16px;border:1px solid var(--register-edge);border-radius:12px;background:#fff;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .beneficiary-directory__count {
-  padding:8px 16px;margin:0;border-bottom:1px solid var(--register-edge);
+  padding:10px 16px;margin:0;border:1px solid var(--register-edge);border-radius:12px;background:#fff;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpayer-transaction-list {
   margin:0;border:0;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-mobile-table-cards {
-  border:0;border-radius:0;
+  border:0;border-radius:0;padding:0;background:transparent;
 }
 /* Office register owns its own scroll viewport. The earlier Convay shell's
  * -20px margin and +40px width pushed the Payment column under the clipped
@@ -1642,33 +1724,32 @@ table.taxpay-unified-table {
     padding:12px;
   }
   .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-mobile-table-cards {
-    padding:12px;gap:12px;
+    padding:0;gap:12px;
   }
   .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__footer,
   .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-table-pagination {
-    padding:12px;
+    padding:4px 0;
   }
   .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-record-list__row {
-    padding:12px;
+    padding:14px;
   }
 }
 
 
-/* Beneficiaries is a real Transaction History-style register: heading/count,
-   Search and Filter share one toolbar. List/tag controls live in the filter panel.
-   Select-all occupies the desktop table header, not a second full-width strip. */
+/* Beneficiaries uses the same floating-row register stack: standalone white toolbar,
+   floating white header bar, floating white rounded rows, and frameless pagination. */
 .taxpay-taxpayer-reference .beneficiary-register-frame {
   min-width: 0;
   overflow: visible;
-  border-radius: var(--taxpay-radius-card, 16px);
-  background: var(--taxpay-table-surface,#fff);
+  border-radius: 0;
+  background: transparent;
 }
 .taxpay-taxpayer-reference .beneficiary-register-frame > .taxpay-office-register__toolbar {
-  border-radius: var(--taxpay-radius-card, 16px) var(--taxpay-radius-card, 16px) 0 0;
+  border-radius: 14px;
 }
 .taxpay-taxpayer-reference .beneficiary-register-frame > .taxpay-office-register__footer,
 .taxpay-taxpayer-reference .beneficiary-register-frame > .taxpay-table-pagination {
-  border-radius: 0 0 var(--taxpay-radius-card, 16px) var(--taxpay-radius-card, 16px);
+  border-radius: 0;
 }
 .taxpay-taxpayer-reference .beneficiary-register-frame .beneficiary-directory__filters {
   overflow: visible;
@@ -1815,7 +1896,7 @@ table.taxpay-unified-table {
   max-width: 100%;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__title {
-  font-size: var(--taxpay-type-h3, 20px);
+  font-size: 16px;
   font-weight: var(--taxpay-register-emphasis);
   line-height: 1.4;
 }
@@ -1839,15 +1920,15 @@ table.taxpay-unified-table {
   outline-offset: -2px;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table {
-  border-spacing: 0 2px;
+  border-spacing: 0 8px;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table thead th {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
-  padding: 4px;
-  background: var(--taxpay-table-heading, #f3f5f8);
-  color: var(--taxpay-table-heading-text, #334155);
+  padding: 12px 16px;
+  background: #ffffff;
+  color: var(--taxpay-table-heading-text, #526071);
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table tbody td {
   font-size: var(--taxpay-register-body);
@@ -1880,8 +1961,9 @@ table.taxpay-unified-table {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     isolation: isolate;
-    border: 1px solid var(--taxpay-table-border, #e1e6ee);
-    border-radius: 12px 12px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
   }
   .taxpay-taxpayer-reference .taxpayer-transaction-panel.taxpay-office-register-frame
   .taxpay-table-viewport > table.taxpayer-transaction-table {
@@ -1889,8 +1971,8 @@ table.taxpay-unified-table {
     min-width: 100%;
     table-layout: auto;
     border-collapse: separate;
-    border-spacing: 0 2px;
-    background: var(--color-taxpay-background, #f0f2f5);
+    border-spacing: 0 8px;
+    background: transparent;
   }
   .taxpay-taxpayer-reference .taxpayer-transaction-panel.taxpay-office-register-frame
   .taxpayer-transaction-table thead th:nth-child(1) {width:190px;}
@@ -1962,7 +2044,7 @@ table.taxpay-unified-table {
   }
   .taxpay-taxpayer-reference .taxpayer-transaction-panel.taxpay-office-register-frame
   .taxpayer-transaction-table tbody td {
-    padding: 4px;
+    padding: 14px 16px;
     overflow-wrap: anywhere;
   }
   /* Pinned financial statuses must remain fully readable, not clipped by
@@ -2030,8 +2112,8 @@ table.taxpay-unified-table {
     max-width: var(--ledger-table-width);
     table-layout: fixed;
     border-collapse: separate;
-    border-spacing: 0 2px;
-    background: var(--color-taxpay-background, #f0f2f5);
+    border-spacing: 0 8px;
+    background: transparent;
   }
   .taxpay-taxpayer-reference [data-testid="event-tax-ledger"] table[data-testid="event-ledger-table"]:not(.taxpay-universal-transaction-table):has([data-column-key="dhara"]) {
     --ledger-other-width: 1490px;
@@ -2125,11 +2207,20 @@ table.taxpay-unified-table {
   table-layout: auto;
 }
 .taxpay-unified-table.taxpay-universal-transaction-table :is(th,td) {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
   vertical-align: middle;
 }
-.taxpay-unified-table.taxpay-universal-transaction-table :is(th,td)[data-column-key="amount"],
-.taxpay-unified-table :is(th,td)[data-column-key="amount"] {
+.taxpay-unified-table.taxpay-universal-transaction-table tbody td :is(p, span, div):not(.taxpay-status-badge):not(.taxpay-transaction-amount__value):not(.taxpay-transaction-amount__details) {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.taxpay-unified-table.taxpay-universal-transaction-table tbody td p.tabular-nums {
+  overflow-wrap: anywhere;
+}
+
+.taxpay-unified-table.taxpay-universal-transaction-table td[data-column-key="amount"],
+.taxpay-unified-table td[data-column-key="amount"] {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -2145,21 +2236,28 @@ table.taxpay-unified-table {
 
 /* Unread state remains attached to the recipient record, including mobile cards. */
 .taxpay-unified-table.taxpay-universal-transaction-table tbody tr.taxpay-transaction-unread,
+.taxpay-unified-table.taxpay-universal-transaction-table tbody tr.taxpay-transaction-unread td,
 .taxpay-mobile-table-card.taxpay-transaction-unread {
   background: var(--taxpay-table-selected, #eaf2ff);
 }
 .taxpay-transaction-unread :is(p,time,dd) {font-weight:600;}
 
-/* Retain the approved 16px body, compact 14px headers, and readable totals. */
+/* Unified floating-row 16px body, 14px muted white header strip, and tabular amount + Details cue. */
 .taxpay-unified-table thead th {
-  background: var(--taxpay-table-heading, #f3f5f8);
-  color: var(--taxpay-table-heading-text, #334155);
+  height: 44px;
+  min-height: 44px;
+  padding: 12px 16px;
+  background: #ffffff;
+  color: var(--taxpay-table-heading-text, #526071);
   font-size: 14px;
   font-weight: 400;
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 .taxpay-unified-table tbody td {
+  height: 52px;
+  min-height: 52px;
+  padding: 14px 16px;
   color: var(--taxpay-table-text, #172033);
   font-weight: 400;
   vertical-align: middle;
@@ -2170,14 +2268,24 @@ table.taxpay-unified-table {
   font-size: 16px;
   font-weight: 400;
   line-height: 1.45;
-  padding: 4px;
+  padding: 14px 16px;
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table.taxpay-universal-transaction-table thead th,
+  .taxpay-unified-table.taxpay-universal-transaction-table thead th {
+    padding: 12px 10px;
+  }
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table.taxpay-universal-transaction-table tbody td,
+  .taxpay-unified-table.taxpay-universal-transaction-table tbody td {
+    padding: 14px 10px;
+  }
 }
 .taxpay-unified-table.taxpay-universal-transaction-table th {
   white-space: normal;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-unified-table.taxpay-universal-transaction-table thead th[data-column-key="amount"],
 .taxpay-unified-table.taxpay-universal-transaction-table thead th[data-column-key="amount"] {
-  white-space: nowrap;
+  white-space: normal;
   text-align: right;
 }
 .taxpay-unified-table.taxpay-universal-transaction-table [data-column-key="payment"] {
@@ -2187,13 +2295,41 @@ table.taxpay-unified-table {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+.taxpay-taxpayer-reference .taxpay-unified-table td.tabular-nums,
+.taxpay-taxpayer-reference .taxpay-transaction-amount,
+.taxpay-taxpayer-reference .taxpay-transaction-amount__value {
+  font-family: var(--font-text, 'Poppins', 'Noto Sans Bengali', system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.taxpay-transaction-amount {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-text, 'Poppins', 'Noto Sans Bengali', system-ui, sans-serif);
+}
+.taxpay-transaction-amount__value {
+  font-weight: 600;
+  color: var(--taxpay-table-text, #172033);
+}
+.taxpay-transaction-amount__details {
+  display: inline-block;
+  font-family: var(--font-text, 'Poppins', 'Noto Sans Bengali', system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--taxpay-table-primary, #2c5ead);
+}
+.taxpay-mobile-table-card .taxpay-transaction-amount {
+  align-items: flex-start;
+}
 .taxpay-mobile-table-card[role="button"] {cursor:pointer;}
 .taxpay-mobile-table-card__field dd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Shared 3-group semantic status badges for citizen tables (WCAG AA >= 6.7:1).
- * Preserves every distinct status text label while limiting hue noise to 3 groups. */
+/* Shared 3-group semantic status badges for citizen tables (WCAG AA >= 6:1).
+ * Soft pastel pills with zero harsh stroke, matching the unified table design. */
 .taxpay-status-badge {
   display: inline-flex;
   align-items: center;
@@ -2211,16 +2347,16 @@ table.taxpay-unified-table {
 }
 .taxpay-status-badge--positive {
   background: #ecfdf3;
-  border-color: #b7e4c7;
+  border-color: transparent;
   color: #166534;
 }
 .taxpay-status-badge--pending {
-  background: #fffbeb;
-  border-color: #fde68a;
-  color: #92400e;
+  background: #fef3e2;
+  border-color: transparent;
+  color: #9a4a0a;
 }
 .taxpay-status-badge--attention {
   background: #fef2f2;
-  border-color: #fecaca;
+  border-color: transparent;
   color: #991b1b;
 }

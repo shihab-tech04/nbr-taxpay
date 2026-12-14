@@ -10,7 +10,6 @@ import {
   TaxPayDataGrid,
   TaxPayOfficeRegisterFilters,
   TaxPayOfficeRegisterToolbar,
-  TaxPayTablePanel,
 } from '../ui/TaxPayDataTable';
 
 const PER_PAGE = 20;
@@ -163,7 +162,7 @@ export const HeadCatalogue: React.FC = () => {
       </PublicPageHeader>
 
       <div className="taxpay-taxpayer-reference">
-      <TaxPayTablePanel className="taxpay-office-register-frame overflow-hidden rounded-[20px] border border-taxpay-border bg-white">
+      <section className="taxpay-office-register-frame">
         <TaxPayOfficeRegisterToolbar
           language={language}
           title={t.registerTitle}
@@ -280,7 +279,7 @@ export const HeadCatalogue: React.FC = () => {
             },
           ]}
         />
-      </TaxPayTablePanel>
+      </section>
       </div>
     </PublicPageShell>
   );

@@ -259,9 +259,9 @@ export const NotificationsView:React.FC=()=>{
   const visibleAuthorizations=authorizationNotices.filter(r=>(authorizationFilter==="all"||r.status===authorizationFilter)&&
     (r.payerId+" "+r.taxpayerId+" "+r.status).toLocaleLowerCase().includes(authorizationSearch.trim().toLocaleLowerCase()));
   const visiblePayments=previewPaymentEvents.filter(p=>(p.transactionId+" "+p.payer+" "+p.state+" "+p.createdAt.slice(0,10)).toLocaleLowerCase().includes(paymentSearch.trim().toLocaleLowerCase()));
-  if(previewAccount&&!authenticatedUser)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
+  if(previewAccount&&!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')} description={label('Review requests and recorded payment updates.','অনুমোদনের অনুরোধ ও সংরক্ষিত পেমেন্টের হালনাগাদ দেখুন।')}/>
-    <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" aria-labelledby="authorization-notice-title">
+    <section className="taxpayer-records-panel taxpay-office-register-frame" aria-labelledby="authorization-notice-title">
       <TaxPayOfficeRegisterToolbar language={language} id="authorization-notice-title"
         title={label('Authorization updates','অনুমোদনের হালনাগাদ')}
         description={label('Permission requests and their current recorded status.','অনুমতির আবেদন এবং সেগুলোর বর্তমান নথিভুক্ত অবস্থা।')}
@@ -304,7 +304,7 @@ export const NotificationsView:React.FC=()=>{
       <TaxPayOfficeRegisterFooter shown={visibleAuthorizations.length} total={authorizationNotices.length}
         labels={{showing:label('Showing','দেখানো হচ্ছে'),of:label('of','মোট'),records:label('requests','অনুরোধ')}}/>
     </section>
-    <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" aria-label={label('Payment updates','পেমেন্ট হালনাগাদ')}>
+    <section className="taxpayer-records-panel taxpay-office-register-frame" aria-label={label('Payment updates','পেমেন্ট হালনাগাদ')}>
       <TaxPayOfficeRegisterToolbar language={language}
         title={label('Payment updates','পেমেন্ট হালনাগাদ')}
         description={label('Recorded amounts only. No funds transferred or tax credit issued.','শুধু সংরক্ষিত পরিমাণ। কোনো অর্থ স্থানান্তর বা কর ক্রেডিট হয়নি।')}
@@ -350,10 +350,10 @@ export const NotificationsView:React.FC=()=>{
       actions={<UiButton variant="primary" className="!px-5" onClick={()=>navigate('taxpayer_login')}>{label('Log in','লগইন')}</UiButton>}
     />
   </TaxpayerPageShell>;
-  if(!authenticatedUser)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
+  if(!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}
       description={label('Review recorded payment updates from this session.','এই সেশনের সংরক্ষিত পেমেন্ট হালনাগাদ দেখুন।')}/>
-    <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" aria-live="polite">
+    <section className="taxpayer-records-panel taxpay-office-register-frame" aria-live="polite">
       <TaxPayOfficeRegisterToolbar language={language}
         title={label('Payment updates','পেমেন্ট হালনাগাদ')}
         count={guestNotices.length} total={guestNotices.length} countLabel={label('Records','রেকর্ড')}/>
@@ -379,10 +379,10 @@ export const NotificationsView:React.FC=()=>{
     return <AccountCenter page="notifications"/>;
   }
   if(!id)return <AccountCenter page="notifications"/>;
-  return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
+  return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}
       description={label('Review recorded payment updates and status notices for your account.','আপনার অ্যাকাউন্টের সংরক্ষিত পেমেন্ট হালনাগাদ ও অবস্থার বিজ্ঞপ্তি দেখুন।')}/>
-    <section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white" aria-live="polite">
+    <section className="taxpayer-records-panel taxpay-office-register-frame" aria-live="polite">
       <TaxPayOfficeRegisterToolbar language={language}
         title={label('Account payment notifications','অ্যাকাউন্টের পেমেন্ট বিজ্ঞপ্তি')}
         count={loading||noticeOwner!==id||error?0:privateNotices.length}

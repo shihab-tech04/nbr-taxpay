@@ -46,14 +46,70 @@ export function TaxpayerPageHeading({ title, description, actions, id, className
   </header>;
 }
 
-export function TaxpayerActivityTabs() {
+/** Shared horizontal top-controls row: compact inline pill tabs on the left, page-level Add/Create actions on the right. */
+export function TaxpayerPageControlsRow({
+  tabs,
+  actions,
+  className = '',
+}: {
+  tabs?: React.ReactNode;
+  actions?: React.ReactNode;
+  className?: string;
+}) {
+  if (!tabs && !actions) return null;
+  return <div className={['taxpayer-page-controls-row', className].filter(Boolean).join(' ')}>
+    {tabs ? <div className="taxpayer-page-controls-row__tabs">{tabs}</div> : <div aria-hidden="true" />}
+    {actions && <div className="taxpayer-page-controls-row__actions">{actions}</div>}
+  </div>;
+}
+
+export type TaxpayerTabItem = {
+  id: string;
+  label: string;
+  active: boolean;
+  onSelect: () => void;
+  icon?: React.ReactNode;
+};
+
+/** Compact inline white rounded pill tab bar matching the unified register design. */
+export function TaxpayerTabBar({
+  items,
+  ariaLabel,
+  className = '',
+  mode = 'pressed',
+}: {
+  items: readonly TaxpayerTabItem[];
+  ariaLabel: string;
+  className?: string;
+  mode?: 'page' | 'pressed';
+}) {
+  return <nav className={['taxpayer-activity-sections', 'taxpayer-tab-bar', className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
+    {items.map((item) => (
+      <button
+        key={item.id}
+        type="button"
+        onClick={item.onSelect}
+        aria-current={mode === 'page' && item.active ? 'page' : undefined}
+        aria-pressed={mode === 'pressed' ? item.active : undefined}
+        data-active={item.active ? 'true' : 'false'}
+      >
+        {item.icon}
+        <span>{item.label}</span>
+      </button>
+    ))}
+  </nav>;
+}
+
+export function TaxpayerActivityTabs({ actions }: { actions?: React.ReactNode } = {}) {
   const { currentRoute, routeParams, language, navigate } = useTaxState();
   const received = routeParams.activityView === 'received';
-  return <nav className="taxpayer-activity-sections" aria-label={language === 'bn' ? 'লেনদেনের বিভাগ' : 'Activity sections'}>
+  const nav = <nav className="taxpayer-activity-sections" aria-label={language === 'bn' ? 'লেনদেনের বিভাগ' : 'Activity sections'}>
     {activitySections.map(section => <button key={section.en} type="button"
       onClick={() => navigate(section.route, 'view' in section && section.view === 'received' ? {activityView:'received'} : {})}
       aria-current={currentRoute === section.route && (!('view' in section) || (section.view === 'received') === received) ? 'page' : undefined}>
       {language === 'bn' ? section.bn : section.en}
     </button>)}
   </nav>;
+  if (!actions) return nav;
+  return <TaxpayerPageControlsRow tabs={nav} actions={actions} />;
 }

@@ -46,10 +46,10 @@ async function assertFullUnifiedTableContract(
       };
     }).filter((x) =>
       x.fontSize !== '14px' || x.fontWeight !== '400' ||
-      x.bg !== 'rgb(243, 245, 248)' || x.padding !== '4px' ||
+      x.bg !== 'rgb(255, 255, 255)' || x.padding !== '12px 16px' ||
       x.bLeft !== '0px' || x.bRight !== '0px' ||
-      (x.rTL !== null && x.rTL !== '4px') || (x.rBL !== null && x.rBL !== '4px') ||
-      (x.rTR !== null && x.rTR !== '4px') || (x.rBR !== null && x.rBR !== '4px'),
+      (x.rTL !== null && x.rTL !== '12px') || (x.rBL !== null && x.rBL !== '12px') ||
+      (x.rTR !== null && x.rTR !== '12px') || (x.rBR !== null && x.rBR !== '12px'),
     );
 
     const badTds = tds.map((td, idx) => {
@@ -69,10 +69,10 @@ async function assertFullUnifiedTableContract(
         rBR: isLast ? s.borderBottomRightRadius : null,
       };
     }).filter((x) =>
-      x.fontSize !== '16px' || x.fontWeight !== '400' || x.padding !== '4px' ||
+      x.fontSize !== '16px' || x.fontWeight !== '400' || x.padding !== '14px 16px' ||
       x.bLeft !== '0px' || x.bRight !== '0px' ||
-      (x.rTL !== null && x.rTL !== '4px') || (x.rBL !== null && x.rBL !== '4px') ||
-      (x.rTR !== null && x.rTR !== '4px') || (x.rBR !== null && x.rBR !== '4px'),
+      (x.rTL !== null && x.rTL !== '12px') || (x.rBL !== null && x.rBL !== '12px') ||
+      (x.rTR !== null && x.rTR !== '12px') || (x.rBR !== null && x.rBR !== '12px'),
     );
 
     const badTrBgs = trs.map((tr) => getComputedStyle(tr).backgroundColor)
@@ -111,7 +111,7 @@ async function assertFullUnifiedTableContract(
   });
 
   expect(audit.borderCollapse, `${label}: border-collapse`).toBe('separate');
-  expect(audit.borderSpacing, `${label}: border-spacing`).toBe('0px 2px');
+  expect(audit.borderSpacing, `${label}: border-spacing`).toBe('0px 8px');
   expect(audit.thCount, `${label}: has headers`).toBeGreaterThan(0);
   expect(audit.badThs, `${label}: all thead th match contract`).toEqual([]);
   if (audit.tdCount > 0) {
@@ -141,7 +141,7 @@ async function assertModalBoundariesEscapeFocus(
   triggerOpener: () => Promise<void>,
   options: { paymentStage?: boolean; walkInExit?: boolean; widths?: readonly number[] } = {},
 ) {
-  const widths = options.widths ?? [320, 649, 650, 651];
+  const widths = options.widths ?? [320, 899, 900, 901];
   await page.setViewportSize({ width: 1280, height: 800 });
   await triggerOpener();
   const dialog = page.locator('.taxpay-modal[role="dialog"]').last();
@@ -188,18 +188,12 @@ async function assertModalBoundariesEscapeFocus(
     if (m.backH !== null) {
       expect(m.backH, `${consumerName} @ ${w}x${h}: back >= 44px`).toBeGreaterThanOrEqual(44);
     }
-    if (w <= 650) {
+    if (w <= 900) {
       expect(Math.abs(h - m.bottom), `${consumerName} @ ${w}: flush to bottom`).toBeLessThanOrEqual(2);
-      if (options.paymentStage || m.isPaymentStage) {
-        // Payment-stage steppers retain 100dvh full-screen mobile chrome (0px radius)
-        expect(m.tl, `${consumerName} @ ${w}: payment-stage 0px TL`).toBe('0px');
-        expect(m.bl, `${consumerName} @ ${w}: payment-stage 0px BL`).toBe('0px');
-      } else {
-        expect(m.tl, `${consumerName} @ ${w}: sheet 18px TL`).toBe('18px');
-        expect(m.tr, `${consumerName} @ ${w}: sheet 18px TR`).toBe('18px');
-        expect(m.bl, `${consumerName} @ ${w}: sheet 0px BL`).toBe('0px');
-        expect(m.br, `${consumerName} @ ${w}: sheet 0px BR`).toBe('0px');
-      }
+      expect(m.tl, `${consumerName} @ ${w}: sheet 18px TL`).toBe('18px');
+      expect(m.tr, `${consumerName} @ ${w}: sheet 18px TR`).toBe('18px');
+      expect(m.bl, `${consumerName} @ ${w}: sheet 0px BL`).toBe('0px');
+      expect(m.br, `${consumerName} @ ${w}: sheet 0px BR`).toBe('0px');
     } else {
       expect(m.tl, `${consumerName} @ ${w}: desktop 24px TL`).toBe('24px');
       expect(m.bl, `${consumerName} @ ${w}: desktop 24px BL`).toBe('24px');
@@ -209,7 +203,11 @@ async function assertModalBoundariesEscapeFocus(
 
   // Short-height 375x600 check
   await page.setViewportSize({ width: 375, height: 600 });
-  await page.waitForTimeout(60);
+  await page.evaluate(async () => {
+    const anims = document.getAnimations ? document.getAnimations() : [];
+    await Promise.allSettled(anims.map((a) => a.finished));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
   const shortRect = await dialog.evaluate((el) => {
     const r = el.getBoundingClientRect();
     return { top: Math.round(r.top), bottom: Math.round(r.bottom) };

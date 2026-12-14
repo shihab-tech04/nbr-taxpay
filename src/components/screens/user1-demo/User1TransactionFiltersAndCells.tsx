@@ -203,7 +203,8 @@ export const User1YearSelect: React.FC<{
   year: string;
   availableYears: string[];
   onChangeYear: (nextYear: string) => void;
-}> = ({ language, route, historyYear, correctionYear, year, availableYears, onChangeYear }) => {
+  compact?: boolean;
+}> = ({ language, route, historyYear, correctionYear, year, availableYears, onChangeYear, compact = false }) => {
   const tr = (en: string, bn: string) => (language === 'bn' ? bn : en);
   const options =
     route === 'history'
@@ -211,21 +212,25 @@ export const User1YearSelect: React.FC<{
       : route === 'corrections'
         ? ['all', ...new Set([...availableYears, ...STORY_TAX_YEARS.map((x) => x.year)])]
         : availableYears;
+  const selectControl = (
+    <UiSelect
+      aria-label={tr('Assessment year', 'করবর্ষ')}
+      className={compact ? 'taxpay-toolbar-year-select !w-auto min-h-11 rounded-[10px] border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-text' : '!w-auto text-sm text-taxpay-text'}
+      value={route === 'history' ? historyYear : route === 'corrections' ? correctionYear : year}
+      onChange={(e) => onChangeYear(e.target.value)}
+    >
+      {options.map((value) => (
+        <option key={value} value={value}>
+          {value === 'all' ? tr('All years', 'সব করবর্ষ') : value === '—' ? tr('Unknown assessment year', 'অজ্ঞাত করবর্ষ') : value}
+        </option>
+      ))}
+    </UiSelect>
+  );
+  if (compact) return selectControl;
   return (
     <label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
       {tr('Assessment year', 'করবর্ষ')}
-      <UiSelect
-        aria-label={tr('Assessment year', 'করবর্ষ')}
-        className="!w-auto text-sm text-taxpay-text"
-        value={route === 'history' ? historyYear : route === 'corrections' ? correctionYear : year}
-        onChange={(e) => onChangeYear(e.target.value)}
-      >
-        {options.map((value) => (
-          <option key={value} value={value}>
-            {value === 'all' ? tr('All years', 'সব করবর্ষ') : value === '—' ? tr('Unknown assessment year', 'অজ্ঞাত করবর্ষ') : value}
-          </option>
-        ))}
-      </UiSelect>
+      {selectControl}
     </label>
   );
 };

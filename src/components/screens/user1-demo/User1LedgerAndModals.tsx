@@ -4,6 +4,7 @@ import type { Language } from '../../../types/tax';
 import { ReceiptView } from '../../common/ReceiptView';
 import { TaxPayModal } from '../../ui/TaxPayModal';
 import { EventBasedTaxLedger, PaymentLifecycleDetails, type TaxAccountEvent } from '../EventBasedTaxLedger';
+import { TaxpayerTabBar } from '../../layout/TaxpayerPageStructure';
 import { UiButton } from '../../ui/Controls';
 import {
   STORY_KIND_LABELS,
@@ -86,20 +87,23 @@ export const User1LedgerSection: React.FC<User1LedgerSectionProps> = ({
         </div>
       )}
       {scenarioSession && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Ledger data source', 'লেজারের তথ্যের উৎস')}>
-          <UiButton type="button" variant={!simulationLedgerOpen ? 'primary' : 'outline'} className="text-sm" aria-pressed={!simulationLedgerOpen} onClick={onSelectRecordedLedger}>
-            {tr('Recorded account ledger', 'অ্যাকাউন্টের নথিভুক্ত লেজার')}
-          </UiButton>
-          <UiButton
-            type="button"
-            variant={simulationLedgerOpen ? 'primary' : 'outline'}
-            className="text-sm"
-            aria-pressed={simulationLedgerOpen}
-            onClick={() => onSelectSimulationLedger(scenarioSession)}
-          >
-            {tr('Simulation only', 'শুধু সিমুলেশন')}
-          </UiButton>
-        </div>
+        <TaxpayerTabBar
+          ariaLabel={tr('Ledger data source', 'লেজারের তথ্যের উৎস')}
+          items={[
+            {
+              id: 'recorded',
+              label: tr('Recorded account ledger', 'অ্যাকাউন্টের নথিভুক্ত লেজার'),
+              active: !simulationLedgerOpen,
+              onSelect: onSelectRecordedLedger,
+            },
+            {
+              id: 'simulation',
+              label: tr('Simulation only', 'শুধু সিমুলেশন'),
+              active: simulationLedgerOpen,
+              onSelect: () => onSelectSimulationLedger(scenarioSession),
+            },
+          ]}
+        />
       )}
       {simulationLedgerOpen ? (
         <EventBasedTaxLedger

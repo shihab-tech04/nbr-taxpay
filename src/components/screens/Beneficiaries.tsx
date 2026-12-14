@@ -3,7 +3,7 @@ import '../../styles/taxpay-unified-table.css';
 import '../../styles/taxpay-payment-form.css';
 import { TaxPayDataGrid, TaxPayTablePanel, TaxPayTableState, TaxPayOfficeRegisterToolbar, TaxPayOfficeRegisterFilters, TaxPayOfficeRegisterFooter } from '../ui/TaxPayDataTable';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
+import { TaxpayerPageControlsRow, TaxpayerPageHeading, TaxpayerPageShell, TaxpayerTabBar } from '../layout/TaxpayerPageStructure';
 import { createBeneficiaryAutoRefreshGate } from '../../services/beneficiaryAutoRefresh';
 import { rememberedBeneficiaryListId, saveAccountViewPreference } from '../../services/accountViewPreferences';
 import { recordAccountActivity } from '../../services/accountActivity';
@@ -284,7 +284,7 @@ export function Beneficiaries() {
   const chosen = valid.filter((row) => row.selected);
   const allFilteredSelected = filteredPeople.length > 0 && filteredPeople.every((person) => selectedIds.includes(person.id));
 
-  function switchList(id: string) {
+  function switchList(id: string, restoreFocus = true) {
     setReviewTins([]);
     setActiveList(id);
     setSelectedIds([]);
@@ -293,7 +293,7 @@ export function Beneficiaries() {
     setRelationshipFilter('all');
     setListMenuOpen(false);
     rememberList(id);
-    listTriggerRef.current?.focus();
+    if (restoreFocus) listTriggerRef.current?.focus();
   }
   function openListEditor(list: BeneficiaryList) {
     listEditOwnerRef.current = { ...currentOwnerContextRef.current };
@@ -773,6 +773,27 @@ export function Beneficiaries() {
         id="beneficiaries-title"
         title={tr('Beneficiaries', 'উপকারভোগী')}
         description={tr('Organize saved taxpayers and continue to payment when you are ready.', 'সংরক্ষিত করদাতাদের সাজান এবং প্রস্তুত হলে পেমেন্টে এগিয়ে যান।')}
+      />
+      <TaxpayerPageControlsRow
+        tabs={
+          <TaxpayerTabBar
+            ariaLabel={tr('Beneficiary lists', 'উপকারভোগীর তালিকা')}
+            items={[
+              {
+                id: 'all',
+                label: tr('All beneficiaries', 'সব উপকারভোগী'),
+                active: activeList === 'all',
+                onSelect: () => switchList('all', false),
+              },
+              ...lists.map((list) => ({
+                id: list.id,
+                label: list.name,
+                active: activeList === list.id,
+                onSelect: () => switchList(list.id, false),
+              })),
+            ]}
+          />
+        }
         actions={
           <div className="grid w-full grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:w-auto sm:flex sm:flex-wrap sm:justify-end">
             <UiButton
@@ -807,7 +828,7 @@ export function Beneficiaries() {
       {preferenceError&&<p role="alert" className="rounded-lg border border-red-200 bg-taxpay-error/10 px-4 py-3 text-sm font-medium text-taxpay-error">{preferenceError[bn?'bn':'en']}</p>}
       {notice&&<p role="status" aria-live="polite" className="rounded-lg border border-emerald-200 bg-taxpay-success/10 px-4 py-3 text-sm font-medium text-taxpay-success">{notice[bn?'bn':'en']}</p>}
 
-      <section className="taxpay-office-register-frame beneficiary-register-frame rounded-xl border border-taxpay-border bg-taxpay-surface p-4 shadow-sm sm:p-6" aria-labelledby="beneficiary-list-heading">
+      <section className="taxpay-office-register-frame beneficiary-register-frame" aria-labelledby="beneficiary-list-heading">
         <TaxPayOfficeRegisterToolbar
           id="beneficiary-list-heading"
           language={language}
