@@ -31,7 +31,12 @@ test('preview correction request history keeps existing form and records but use
  assert.match(src,/<TaxPayTransactionGrid/);
  assert.match(src,/<TaxPayOfficeRegisterToolbar/);
  assert.match(src,/onViewRow=\{c=>setViewedCase/);
- assert.match(src,/<TaxPayModal/);
+ const details=readFileSync('src/components/ui/CorrectionRequestDetailsModal.tsx','utf8');
+ assert.match(src,/<CorrectionRequestDetailsModal/);
+ assert.match(details,/<TaxPayModal\b/);
+ assert.match(src,/onClose=\{\(\) => setViewedCase\(null\)\}/);
+ assert.match(src,/status=\{viewedStatus\}/);
+ assert.match(src,/buildCorrectionFieldDiffs\(/);
  assert.match(src,/testId="preview-correction-table"/);
  assert.match(src,/mobileTestId="preview-correction-cards"/);
  assert.match(src,/searchValue=\{caseSearch\}/);
@@ -47,7 +52,9 @@ test('preview correction request history keeps existing form and records but use
  assert.match(src,/viewed\.approverRemarks/);
  assert.match(src,/viewed\.currentCircle/);
  assert.match(src,/viewed\.proposedCircle/);
- assert.match(src,/c\.workflowStage/);
+ assert.match(src,/workflowStage:\s*'MAKER_SUBMITTED'/);
+ assert.match(src,/status: \(c\) => <PaymentStatusBadge status=\{caseLifecycleStatus\(c\)\}/);
+ assert.match(src,/statusFilter === 'all' \|\| caseLifecycleStatus\(item\) === statusFilter/);
  assert.doesNotMatch(src,/\{visibleCorrections\.map\(/);
 });
 
