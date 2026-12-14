@@ -36,7 +36,10 @@ for (const sample of [
     await expect(rail).toHaveCount(0);
     await expect(gift.getByTestId('gift-tax-selected-count')).toHaveCount(0);
     await expect(gift.getByTestId('gift-tax-identity-rail')).toHaveCount(0);
-    await expect(gift.locator('.unified-taxpayer-workspace__empty')).toHaveCount(1);
+    await expect(gift.locator('.unified-taxpayer-workspace__empty')).toHaveCount(0);
+    await expect(gift.getByTestId('gift-donor-section').getByText(bn ? 'টিআইএন লিখে অনুসন্ধান করুন।' : 'Enter a TIN and search.')).toBeVisible();
+    await expect(gift.getByTestId('gift-donor-section').getByRole('button',{name:bn ? /খুঁজুন:/ : /Search Donor/i})).toBeDisabled();
+    await expect(gift.getByTestId('gift-donor-result')).toHaveCount(0);
     await expect(gift.getByTestId('gift-donee-section')).toHaveCount(0);
     await expect(gift.getByTestId('language-switcher')).toHaveCount(0);
     const bounds = await gift.evaluate(element => {

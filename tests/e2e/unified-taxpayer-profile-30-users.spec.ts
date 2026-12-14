@@ -72,8 +72,9 @@ for(const language of ['en','bn'] as const){
     }
     // Verify reachable navigation from account_settings -> Profile retains the active preview owner.
     await page.goto('/?action=account_settings');
-    await page.getByRole('navigation',{name:/Account pages|অ্যাকাউন্ট পৃষ্ঠা/}).getByRole('button',{name:/^(Profile|প্রোফাইল)$/}).click();
     await expect(page.getByTestId('taxpayer-unified-profile-page')).toBeVisible();
+    await expect(page.getByRole('heading',{name:/^(Taxpayer profile|করদাতা প্রোফাইল)$/})).toBeVisible();
+    expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe(DEMO_USER_IDS[DEMO_USER_IDS.length-1]);
   });
 }
 

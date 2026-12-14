@@ -65,12 +65,20 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   if(language==='bn') {
-    // Home2 exposes the visible language control in its responsive header.
-    // Its accessible name is the destination language in both desktop and mobile.
-    const languageSwitch=page.getByRole('button',{name:'Switch to Bangla'});
-    await expect(languageSwitch).toBeVisible();
-    await languageSwitch.click();
-    await expect(page.getByRole('button',{name:'Switch to English',exact:true})).toBeVisible();
+    // The approved signed-in workspace keeps language in the desktop rail
+    // or mobile account menu, not the public landing header.
+    await page.goto('/?action=taxpayer_home');
+    if((page.viewportSize()?.width??1280)>=901){
+      await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:/Language/}).click();
+    }else{
+      await page.getByRole('button',{name:'Open menu',exact:true}).click();
+      await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা',exact:true}).click();
+      await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
+    }
+    await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
+    await expect.poll(()=>sessionLanguage).toBe('bn');
+    await page.goto('/?action=landing');
+    await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
   }
   if(unified){
     await page.goto('/?action=taxpayer_home');
