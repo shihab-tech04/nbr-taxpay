@@ -574,13 +574,13 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    left: calc(12px + env(safe-area-inset-left));
-    right: calc(12px + env(safe-area-inset-right));
+    left: calc(10px + env(safe-area-inset-left));
+    right: calc(10px + env(safe-area-inset-right));
     bottom: calc(14px + env(safe-area-inset-bottom));
     width: auto;
-    max-width: 520px;
+    max-width: 600px;
     margin-inline: auto;
-    min-height: 58px;
+    min-height: 60px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -594,8 +594,8 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 1px;
-    height: 58px;
+    gap: 2px;
+    height: 60px;
     padding: 4px;
     border: 1px solid #DFE7F2;
     border-radius: 20px;
@@ -605,52 +605,44 @@
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__divider {
     width: 1px;
-    height: 22px;
+    height: 24px;
     flex: 0 0 1px;
     background: #E4EBF5;
     margin-inline: 1px;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab {
     position: relative;
-    flex: 1 1 0;
-    min-width: 40px;
+    flex: 1 1 auto;
+    min-width: 0;
     width: auto;
-    height: 48px;
-    min-height: 48px;
+    height: 50px;
+    min-height: 50px;
     display: inline-flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0;
-    padding: 0 4px;
+    gap: 2px;
+    padding: 4px 6px;
     border: 1px solid transparent;
     border-radius: 15px;
     background: transparent;
     color: #475569;
     font-size: 14px;
-    line-height: 18px;
-    font-weight: 600;
+    line-height: 16px;
+    font-weight: 500;
     text-align: center;
     transition: background-color 160ms ease, color 160ms ease;
-  }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__pill:has(.taxpayer-mobile-dock__tab--active) .taxpayer-mobile-dock__tab:not(.taxpayer-mobile-dock__tab--active) {
-    flex: 0 0 40px;
-    min-width: 40px;
-    padding: 0;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab svg {
     flex-shrink: 0;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__tab .taxpayer-mobile-dock__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
+    display: block;
+    max-width: 100%;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    text-overflow: ellipsis;
     white-space: nowrap;
-    border: 0;
+    font-weight: 500;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab:hover {
     background: #F4F7FC;
@@ -658,50 +650,34 @@
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab--active,
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab[aria-current="page"] {
-    flex: 1 1 auto;
-    min-width: 0;
-    gap: 5px;
-    padding: 0 10px;
     background: var(--color-taxpay-light, #EAF2FF);
     border-color: transparent;
     color: var(--color-taxpay-primary, #2C5EAD);
-    font-weight: 600;
+    font-weight: 500;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab--active svg,
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab[aria-current="page"] svg {
     color: var(--color-taxpay-primary, #2C5EAD);
   }
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__tab--active .taxpayer-mobile-dock__label,
-  .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__tab[aria-current="page"] .taxpayer-mobile-dock__label {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: hidden;
-    clip: auto;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: none;
-  }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__pay {
     flex: 0 0 auto;
     width: auto;
-    height: 58px;
-    min-height: 58px;
-    min-width: 102px;
+    height: 60px;
+    min-height: 60px;
+    min-width: 96px;
     display: inline-flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    padding: 0 13px;
+    padding: 0 12px;
     border: 1px solid var(--color-taxpay-primary-hover, #24549D);
     border-radius: 20px;
     background: var(--color-taxpay-primary, #2C5EAD);
     color: #FFFFFF;
     font-size: 14px;
     line-height: 18px;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
     box-shadow: 0 8px 22px rgba(30, 68, 132, 0.28), 0 2px 6px rgba(30, 68, 132, 0.14);
     transition: background-color 160ms ease, transform 140ms ease;
@@ -716,6 +692,33 @@
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__pay:active {
     transform: scale(0.97);
+  }
+  @media (min-width: 540px) {
+    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav.taxpayer-mobile-dock {
+      left: calc(16px + env(safe-area-inset-left));
+      right: calc(16px + env(safe-area-inset-right));
+      gap: 10px;
+    }
+    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__pill {
+      height: 58px;
+      padding: 5px;
+      gap: 4px;
+    }
+    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab {
+      height: 46px;
+      min-height: 46px;
+      flex-direction: row;
+      gap: 6px;
+      padding: 0 12px;
+      line-height: 18px;
+    }
+    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__pay {
+      height: 58px;
+      min-height: 58px;
+      min-width: 110px;
+      gap: 6px;
+      padding: 0 16px;
+    }
   }
 
   /* Signed-in mobile scroll-down 4-corner bordered icon buttons (<= 900px only). */
@@ -834,37 +837,34 @@
 
   @media (max-width: 374px) {
     .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav.taxpayer-mobile-dock {
-      left: calc(8px + env(safe-area-inset-left));
-      right: calc(8px + env(safe-area-inset-right));
-      gap: 6px;
+      left: calc(6px + env(safe-area-inset-left));
+      right: calc(6px + env(safe-area-inset-right));
+      gap: 5px;
     }
     .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__pill {
-      height: 54px;
-      padding: 4px;
+      height: 58px;
+      padding: 3px;
+      gap: 0;
       border-radius: 18px;
     }
+    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__divider {
+      margin-inline: 0;
+    }
     .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab {
-      min-width: 38px;
-      height: 44px;
-      min-height: 44px;
-      padding: 0 4px;
-    }
-    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__pill:has(.taxpayer-mobile-dock__tab--active) .taxpayer-mobile-dock__tab:not(.taxpayer-mobile-dock__tab--active) {
-      flex: 0 0 36px;
-      min-width: 36px;
-      padding: 0;
-    }
-    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab--active,
-    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab[aria-current="page"] {
-      gap: 5px;
-      padding: 0 8px;
+      height: 50px;
+      min-height: 50px;
+      gap: 2px;
+      padding: 4px 2px;
+      border: 0;
     }
     .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__pay {
-      height: 54px;
-      min-height: 54px;
-      min-width: 92px;
-      gap: 4px;
-      padding: 0 10px;
+      height: 58px;
+      min-height: 58px;
+      min-width: 64px;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 7px;
+      line-height: 16px;
       border-radius: 18px;
     }
   }
