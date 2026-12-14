@@ -451,7 +451,7 @@ export const User1DemoExperience: React.FC<{
       testId="convay-table-toolbar"
       title={tr('Transaction history', 'লেনদেনের ইতিহাস')}
       count={filtered.length}
-      total={activityRecords.length}
+      total={historyScoped.length}
       countLabel={tr('records', 'রেকর্ড')}
       searchValue={query}
       onSearchChange={setQuery}

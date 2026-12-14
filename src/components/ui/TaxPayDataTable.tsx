@@ -108,7 +108,8 @@ export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en
   return <div className="taxpay-office-active-filters" aria-label={bn?'সক্রিয় টেবিল ফিল্টার':'Active table filters'}>
     <div className="taxpay-office-active-filters__chips">{filters.map(filter=>
       <button type="button" key={filter.key} className="taxpay-office-active-filters__chip"
-        aria-label={(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label} onClick={filter.onRemove}>
+        aria-label={filter.key==='search'?(bn?'অনুসন্ধান মুছুন':'Clear search'):(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label}
+        onClick={filter.onRemove}>
         <span>{filter.label}</span><X size={13} aria-hidden="true"/>
       </button>
     )}</div>

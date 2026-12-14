@@ -1816,7 +1816,7 @@ table.taxpay-unified-table {
   }
   .taxpay-office-register__search,
   .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-register__search {
-    flex:1 1 160px;width:auto;min-width:0;max-width:none;
+    flex:1 1 200px;width:auto;min-width:min(200px,100%);max-width:none;
   }
   .taxpay-office-register-frame .taxpay-office-register__filters,
   .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__filters,

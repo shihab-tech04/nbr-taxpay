@@ -24,7 +24,7 @@ test('taxpayer dashboard uses compact labels, no backend essays and no invented 
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
   await expect(page.getByText('Live assessments, Treasury settlements, eTDS records')).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'TDS & advance tax'})).toBeVisible();
-  await page.locator('[data-mobile-dock-more="true"]').click();
+  await page.getByRole('button',{name:'Open menu',exact:true}).click();
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
   await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
   await expect(page.getByRole('heading',{name:'সংক্ষিপ্ত বিবরণ'})).toBeVisible();
