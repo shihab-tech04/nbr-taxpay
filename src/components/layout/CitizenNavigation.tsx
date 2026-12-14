@@ -10,12 +10,20 @@ import { Home2HeaderBar, PublicBrandLockup } from './PublicShellShared';
 import { copy as home2Copy } from '../screens/home2/i18n';
 import {
   DESKTOP_NOTIFICATION_ROUTES,
-  MOBILE_TAXPAYER_DOCK_SLOTS,
+  MOBILE_TAXPAYER_PILL_TABS,
   isDrawerRouteActive,
   isMobileDockSlotActive,
 } from './taxpayerNavContract';
+import {
+  createInitialMobileNavScrollState,
+  resolveCompactHomeAction,
+  stepMobileNavScrollState,
+} from './mobileNavScrollState';
 
 const GiftTaxServiceModal = React.lazy(() => import('../screens/GiftTaxEntryModal').then(module => ({default: module.GiftTaxEntryModal})));
+
+const MOBILE_NAV_ICON_SIZE = 20;
+const MOBILE_NAV_ICON_STROKE = 2;
 
 type CitizenAction = { route: string; en: string; bn: string; category?: string };
 const guestLinks: CitizenAction[] = [
@@ -99,9 +107,7 @@ export function CitizenNavigation() {
   const home = isTaxpayer ? 'taxpayer_home' : 'home-2';
   const links = isTaxpayer ? taxpayerLinks : guestLinks;
   const [scrollCompact, setCompact] = useState(false);
-  // Signed-in taxpayers keep the approved mobile header, bottom dock and Pay
-  // action throughout scroll and account switching. Compact UI is guest-only.
-  const compact = scrollCompact && !isTaxpayer;
+  const compact = scrollCompact;
   const [menuOpen, setMenuOpen] = useState(false);
   const [payPopoverOpen, setPayPopoverOpen] = useState(false);
   const [giftTaxOpen, setGiftTaxOpen] = useState(false);
@@ -109,11 +115,24 @@ export function CitizenNavigation() {
   const payPopoverRef = useRef<HTMLDivElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
   const bottomNavRef = useRef<HTMLElement>(null);
+  const scrollStateRef = useRef(createInitialMobileNavScrollState(0));
+  const menuOpenRef = useRef(false);
+  const payPopoverOpenRef = useRef(false);
   const [inputFocused, setInputFocused] = useState(false);
   const inputFocusedRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const bn = language === 'bn';
+  const unreadCount = correctionNotices.unreadCount ?? 0;
   const label = (item: CitizenAction) => bn ? item.bn : item.en;
+
+  useEffect(() => {
+    menuOpenRef.current = menuOpen;
+  }, [menuOpen]);
+
+  useEffect(() => {
+    payPopoverOpenRef.current = payPopoverOpen;
+  }, [payPopoverOpen]);
+
   // Keep taxpayer Pay mounted behind the modal; preserve the approved guest
   // navigation rule, which hides its floating Pay action while the modal is open.
   // Guest floating Pay is hidden by actual focused-input CSS, not an async
@@ -125,8 +144,20 @@ export function CitizenNavigation() {
   const go = (route: string, params: Record<string, string> = {}) => {
     setMenuOpen(false);
     setPayPopoverOpen(false);
+    scrollStateRef.current = createInitialMobileNavScrollState(0);
     setCompact(false);
     navigate(route, params);
+  };
+  const handleCompactHome = () => {
+    setPayPopoverOpen(false);
+    scrollStateRef.current = createInitialMobileNavScrollState(0);
+    setCompact(false);
+    if (resolveCompactHomeAction(currentRoute) === 'scroll-top') {
+      const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+    } else {
+      navigate('taxpayer_home');
+    }
   };
   const openAccountIncomeTax = () => {
     if ((applicationUser || previewAccount) && currentRoute !== 'home-2') openAllTaxPayments();
@@ -169,8 +200,7 @@ export function CitizenNavigation() {
     go('home-2');
   };
   useEffect(() => {
-    // An identity change can occur without a route/userRole change.
-    // Never retain the guest compact state after signing in.
+    scrollStateRef.current = createInitialMobileNavScrollState(typeof window !== 'undefined' ? window.scrollY : 0);
     setCompact(false);
     setMenuOpen(false);
     setPayPopoverOpen(false);
@@ -179,32 +209,35 @@ export function CitizenNavigation() {
 
   useEffect(() => {
     if (inTransaction) return;
-    let last = window.scrollY;
-    let accumulated = 0;
+    scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
     const onScroll = () => {
-      // Scrolling may collapse guest navigation, but must never replace the
-      // approved signed-in bottom dock with a corner-only navigation.
-      if (isTaxpayer || inputFocusedRef.current) {
-        accumulated = 0; setCompact(false); return;
+      const next = stepMobileNavScrollState(scrollStateRef.current, {
+        scrollY: window.scrollY,
+        isDesktop: window.matchMedia('(min-width: 901px)').matches,
+        disabled: inputFocusedRef.current || menuOpenRef.current,
+        holdState: payPopoverOpenRef.current,
+      });
+      const prevCompact = scrollStateRef.current.compact;
+      scrollStateRef.current = next;
+      if (next.compact !== prevCompact) {
+        setCompact(next.compact);
       }
-      if (window.matchMedia('(min-width: 901px)').matches) { setCompact(false); return; }
-      const next = window.scrollY;
-      const delta = next - last;
-      last = next;
-      if (next < 72) { accumulated = 0; setCompact(false); return; }
-      if (Math.abs(delta) < 2) return;
-      if ((delta > 0 && accumulated < 0) || (delta < 0 && accumulated > 0)) accumulated = 0;
-      accumulated += delta;
-      if (next > 145 && accumulated > 28) { setCompact(true); accumulated = 0; }
-      if (accumulated < -24) { setCompact(false); accumulated = 0; }
     };
-    const onResize = () => { if (window.innerWidth > 900) setCompact(false); };
+    const onResize = () => {
+      if (window.innerWidth > 900) {
+        scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
+        setCompact(false);
+      }
+    };
     const isInput = (element: EventTarget | null) => element instanceof HTMLElement &&
       Boolean(element.closest('input, textarea, select, [contenteditable="true"]'));
     const onFocusIn = (event: FocusEvent) => {
       const focused = isInput(event.target);
       inputFocusedRef.current = focused;
-      if (focused) { accumulated = 0; setCompact(false); }
+      if (focused) {
+        scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
+        setCompact(false);
+      }
       setInputFocused(focused);
     };
     const onFocusOut = () => window.requestAnimationFrame(() => {
@@ -222,7 +255,7 @@ export function CitizenNavigation() {
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
     };
-  }, [inTransaction,isTaxpayer]);
+  }, [inTransaction, isTaxpayer]);
 
   const overlayOpen = menuOpen;
   useEffect(() => {
@@ -249,8 +282,9 @@ export function CitizenNavigation() {
 
   useEffect(() => {
     const nav = bottomNavRef.current;
-    const shell = nav?.closest<HTMLElement>('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)') ?? null;
-    if (!nav || !shell || !isTaxpayer || inTransaction) {
+    const shell = (nav?.closest<HTMLElement>('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)')
+      ?? document.querySelector<HTMLElement>('.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)'));
+    if (!shell || !isTaxpayer || inTransaction) {
       shell?.style.removeProperty('--taxpay-mobile-dock-clearance');
       return;
     }
@@ -259,21 +293,25 @@ export function CitizenNavigation() {
         shell.style.removeProperty('--taxpay-mobile-dock-clearance');
         return;
       }
+      if (!nav) {
+        // Maintain steady bottom clearance while in scroll-down compact mode to prevent scroll jump.
+        shell.style.setProperty('--taxpay-mobile-dock-clearance', '96px');
+        return;
+      }
       const height = Math.ceil(nav.getBoundingClientRect().height);
       if (height > 0) {
-        shell.style.setProperty('--taxpay-mobile-dock-clearance', `${height + 24}px`);
+        shell.style.setProperty('--taxpay-mobile-dock-clearance', `${height + 34}px`);
       } else {
-        shell.style.removeProperty('--taxpay-mobile-dock-clearance');
+        shell.style.setProperty('--taxpay-mobile-dock-clearance', '96px');
       }
     };
     updateClearance();
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updateClearance) : null;
-    observer?.observe(nav);
+    const observer = typeof ResizeObserver === 'function' && nav ? new ResizeObserver(updateClearance) : null;
+    if (nav) observer?.observe(nav);
     window.addEventListener('resize', updateClearance);
     return () => {
       observer?.disconnect();
       window.removeEventListener('resize', updateClearance);
-      shell.style.removeProperty('--taxpay-mobile-dock-clearance');
     };
   }, [isTaxpayer, inTransaction, currentRoute, language, overlayOpen, isPaymentServiceChoiceOpen, compact]);
 
@@ -313,6 +351,20 @@ export function CitizenNavigation() {
       <PublicBrandLockup variant="home2-mobile" />
     </button>
   );
+  const mobileMenuLeadingAction = isTaxpayer ? (
+    <button
+      type="button"
+      onClick={() => setMenuOpen(true)}
+      aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}
+      aria-haspopup="dialog"
+      aria-expanded={menuOpen}
+      aria-current={isMobileDockSlotActive('more', currentRoute) ? 'page' : undefined}
+      data-mobile-dock-more="true"
+      className={`taxpayer-mobile-nav__header-btn${isMobileDockSlotActive('more', currentRoute) ? ' taxpayer-mobile-nav__header-btn--active' : ''}`}
+    >
+      <Menu size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true" />
+    </button>
+  ) : undefined;
   return (
     <>
       <a className="public-home-skip-link" href="#main-content">{bn ? 'মূল কনটেন্টে যান' : 'Skip to main content'}</a>
@@ -333,9 +385,12 @@ export function CitizenNavigation() {
         <Home2HeaderBar
           variant="mobile"
           brand={unifiedBrandButton}
+          leadingAction={mobileMenuLeadingAction}
+          showProfileAction={!isTaxpayer}
+          notificationBadgeStyle={isTaxpayer ? 'corner' : 'inline'}
           c={home2Copy[language]}
           signedIn={isTaxpayer}
-          unreadNotificationCount={correctionNotices.unreadCount ?? 0}
+          unreadNotificationCount={unreadCount}
           notificationsActive={DESKTOP_NOTIFICATION_ROUTES.has(currentRoute)}
           profileActive={currentRoute === 'account_profile'}
           onLogin={() => go('taxpayer_login')}
@@ -345,60 +400,51 @@ export function CitizenNavigation() {
           className={compact ? 'citizen-header citizen-header--unified citizen-header--hidden' : 'citizen-header citizen-header--unified'}
         />
       )}
-      {!inTransaction && (!compact || !isTaxpayer) && !overlayOpen && !isPaymentServiceChoiceOpen && (
-        <nav ref={bottomNavRef} className="citizen-bottom-nav" aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}>
+      {!inTransaction && !compact && !overlayOpen && !isPaymentServiceChoiceOpen && (
+        <nav
+          ref={bottomNavRef}
+          className={isTaxpayer ? 'citizen-bottom-nav taxpayer-mobile-dock' : 'citizen-bottom-nav'}
+          aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}
+        >
           {isTaxpayer ? (
-            MOBILE_TAXPAYER_DOCK_SLOTS.map(slot => {
-              if (slot.kind === 'pay') {
-                return (
-                  <button
-                    key={slot.id}
-                    ref={payButtonRef}
-                    type="button"
-                    onClick={openPay}
-                    aria-label={bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type'}
-                    aria-haspopup="menu"
-                    aria-expanded={payPopoverOpen}
-                    aria-controls="citizen-pay-popover"
-                    className="citizen-bottom-nav__item citizen-bottom-nav__item--pay"
-                    data-mobile-dock-pay="true"
-                  >
-                    <Plus size={22} aria-hidden="true" />
-                    <span>{bn ? slot.bn : slot.en}</span>
-                  </button>
-                );
-              }
-              if (slot.kind === 'more') {
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    onClick={() => setMenuOpen(true)}
-                    aria-haspopup="dialog"
-                    aria-expanded={menuOpen}
-                    aria-current={isMobileDockSlotActive(slot.id, currentRoute) ? 'page' : undefined}
-                    className="citizen-bottom-nav__item"
-                    data-mobile-dock-more="true"
-                  >
-                    <Menu size={22} aria-hidden="true" />
-                    <span>{bn ? slot.bn : slot.en}</span>
-                  </button>
-                );
-              }
-              const Icon = slot.id === 'overview' ? Home : slot.id === 'activity' ? Activity : UsersRound;
-              return (
-                <button
-                  key={slot.id}
-                  type="button"
-                  onClick={() => slot.route && go(slot.route)}
-                  aria-current={isMobileDockSlotActive(slot.id, currentRoute) ? 'page' : undefined}
-                  className="citizen-bottom-nav__item"
-                >
-                  <Icon size={22} aria-hidden="true" />
-                  <span>{bn ? slot.bn : slot.en}</span>
-                </button>
-              );
-            })
+            <>
+              <div className="taxpayer-mobile-dock__pill">
+                {MOBILE_TAXPAYER_PILL_TABS.map((tab, index) => {
+                  const active = isMobileDockSlotActive(tab.id, currentRoute);
+                  const Icon = tab.id === 'overview' ? Home : tab.id === 'beneficiaries' ? UsersRound : Activity;
+                  const tabLabel = bn ? tab.bn : tab.en;
+                  return (
+                    <React.Fragment key={tab.id}>
+                      {index > 0 && <span aria-hidden="true" className="taxpayer-mobile-dock__divider" />}
+                      <button
+                        type="button"
+                        onClick={() => go(tab.route)}
+                        aria-current={active ? 'page' : undefined}
+                        aria-label={tabLabel}
+                        className={`citizen-bottom-nav__item taxpayer-mobile-dock__tab${active ? ' taxpayer-mobile-dock__tab--active' : ''}`}
+                      >
+                        <Icon size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true" />
+                        <span className="taxpayer-mobile-dock__label">{tabLabel}</span>
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+              <button
+                ref={payButtonRef}
+                type="button"
+                onClick={openPay}
+                aria-label={bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type'}
+                aria-haspopup="menu"
+                aria-expanded={payPopoverOpen}
+                aria-controls="citizen-pay-popover"
+                className="citizen-bottom-nav__item citizen-bottom-nav__item--pay taxpayer-mobile-dock__pay"
+                data-mobile-dock-pay="true"
+              >
+                <Plus size={MOBILE_NAV_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
+                <span>{bn ? 'কর পরিশোধ' : 'Pay tax'}</span>
+              </button>
+            </>
           ) : (
             <>
               {links.map(item => {
@@ -419,10 +465,70 @@ export function CitizenNavigation() {
         </nav>
       )}
       {!inTransaction && compact && !overlayOpen && !isPaymentServiceChoiceOpen && (
-        <div className="citizen-corners" aria-label={bn ? 'সংক্ষিপ্ত নেভিগেশন' : 'Compact navigation'}>
-          <button className="citizen-corner citizen-corner--top-left" onClick={() => setMenuOpen(true)}
-            aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}><Menu aria-hidden="true"/></button>
-        </div>
+        isTaxpayer ? (
+          <nav
+            className="citizen-corners taxpayer-mobile-corners"
+            aria-label={bn ? 'সংক্ষিপ্ত নেভিগেশন' : 'Compact navigation'}
+            data-testid="mobile-compact-nav"
+          >
+            <button
+              type="button"
+              className="citizen-corner citizen-corner--top-left taxpayer-mobile-corner"
+              onClick={() => setMenuOpen(true)}
+              aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              data-mobile-dock-more="true"
+            >
+              <Menu size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="citizen-corner citizen-corner--top-right taxpayer-mobile-corner"
+              onClick={() => go(notificationRoute)}
+              aria-label={bn ? 'বিজ্ঞপ্তি' : 'Notifications'}
+              aria-current={DESKTOP_NOTIFICATION_ROUTES.has(currentRoute) ? 'page' : undefined}
+              data-testid="unified-nav-notifications"
+            >
+              <span className="taxpayer-mobile-corner__icon-wrap">
+                <Bell size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true" />
+                {unreadCount > 0 && (
+                  <span
+                    className="taxpayer-mobile-corner__dot"
+                    aria-label={bn ? 'অপঠিত বিজ্ঞপ্তি' : 'Unread notifications'}
+                  />
+                )}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="citizen-corner citizen-corner--bottom-left taxpayer-mobile-corner taxpayer-mobile-corner--home"
+              onClick={handleCompactHome}
+              aria-label={bn ? 'হোম' : 'Home'}
+              aria-current={isMobileDockSlotActive('overview', currentRoute) ? 'page' : undefined}
+            >
+              <Home size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true" />
+            </button>
+            <button
+              ref={payButtonRef}
+              type="button"
+              className="citizen-corner citizen-corner--bottom-right taxpayer-mobile-corner taxpayer-mobile-corner--pay"
+              onClick={openPay}
+              aria-label={bn ? 'কর পরিশোধের ধরন নির্বাচন' : 'Pay — select payment type'}
+              aria-haspopup="menu"
+              aria-expanded={payPopoverOpen}
+              aria-controls="citizen-pay-popover"
+              data-mobile-dock-pay="true"
+            >
+              <Plus size={MOBILE_NAV_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
+            </button>
+          </nav>
+        ) : (
+          <div className="citizen-corners" aria-label={bn ? 'সংক্ষিপ্ত নেভিগেশন' : 'Compact navigation'}>
+            <button className="citizen-corner citizen-corner--top-left" onClick={() => setMenuOpen(true)}
+              aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}><Menu size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true"/></button>
+          </div>
+        )
       )}
       {showPay && !overlayOpen && !isTaxpayer && (
         <button ref={payButtonRef} type="button" className={`${compact ? "citizen-pay citizen-pay--compact" : "citizen-pay citizen-pay--expanded"} citizen-pay--guest-floating`} onClick={openPay}
@@ -432,7 +538,7 @@ export function CitizenNavigation() {
       )}
       {showPay && !overlayOpen && isTaxpayer && payPopoverOpen && (
         <div id="citizen-pay-popover" ref={payPopoverRef} role="menu"
-          className="citizen-pay-popover" aria-label={bn ? 'পরিশোধের ধরন' : 'Payment options'}
+          className={`citizen-pay-popover${compact ? ' citizen-pay-popover--compact' : ''}`} aria-label={bn ? 'পরিশোধের ধরন' : 'Payment options'}
           onKeyDown={event => {
             if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
             const options=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];

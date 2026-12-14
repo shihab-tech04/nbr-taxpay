@@ -45,6 +45,19 @@ export const MOBILE_TAXPAYER_DOCK_SLOTS: readonly MobileDockSlot[] = [
   { id: 'more', en: 'More', bn: 'আরও', kind: 'more' },
 ] as const;
 
+export interface MobileTaxpayerPillTab {
+  id: 'overview' | 'beneficiaries' | 'activity';
+  route: string;
+  en: string;
+  bn: string;
+}
+
+export const MOBILE_TAXPAYER_PILL_TABS: readonly MobileTaxpayerPillTab[] = [
+  { id: 'overview', route: 'taxpayer_home', en: 'Home', bn: 'হোম' },
+  { id: 'beneficiaries', route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী' },
+  { id: 'activity', route: 'history', en: 'Activity', bn: 'লেনদেন' },
+] as const;
+
 export const DESKTOP_ACTIVITY_ROUTES = new Set<string>([
   'history',
   'journey',

@@ -1,42 +1,30 @@
 import React from 'react';
 import type { Language } from '../../types/tax';
+import { tableStatusBadgeClass } from '../../services/tableStatusGroup';
 import {
-  canonicalPaymentStatusBadgeClass,
   canonicalPaymentStatusLabel,
-  canonicalPaymentStatusTone,
   type CanonicalPaymentStatus,
 } from '../../services/paymentStatusLifecycle';
 
 export interface PaymentStatusBadgeProps {
-  status: CanonicalPaymentStatus;
+  status: CanonicalPaymentStatus | string;
   language: Language;
-  className?: string;
   testId?: string;
+  className?: string;
 }
 
-/**
- * Single canonical payment status badge.
- * Uses strictly three WCAG AA color tones (green / amber / red) and renders
- * exactly one current status label with zero secondary status text.
- */
-export const PaymentStatusBadge: React.FC<PaymentStatusBadgeProps> = ({
+export function PaymentStatusBadge({
   status,
   language,
-  className,
-  testId = 'payment-status-badge',
-}) => {
-  const label = canonicalPaymentStatusLabel(status, language);
-  const tone = canonicalPaymentStatusTone(status);
-  const badgeClass = canonicalPaymentStatusBadgeClass(status);
-
+  testId,
+  className = '',
+}: PaymentStatusBadgeProps) {
   return (
     <span
-      className={className ? `${badgeClass} ${className}` : badgeClass}
       data-testid={testId}
-      data-status={status}
-      data-tone={tone}
+      className={`${tableStatusBadgeClass(status)} ${className}`.trim()}
     >
-      {label}
+      {canonicalPaymentStatusLabel(status, language)}
     </span>
   );
-};
+}

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Language } from '../../types/tax';
+import { formatUiDateTime } from '../../utils/timeFormat';
 import type {
   CanonicalPaymentStatus,
   CorrectionFieldDiff,
@@ -7,311 +8,145 @@ import type {
 } from '../../services/paymentStatusLifecycle';
 import { TaxPayModal } from './TaxPayModal';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
-import {
-  formatLifecycleDateTime,
-  StatusHistoryTimeline,
-} from './StatusHistoryTimeline';
+import { StatusHistoryTimeline } from './StatusHistoryTimeline';
 
 export interface CorrectionRequestDetailsModalProps {
   open: boolean;
   onClose: () => void;
   language: Language;
-  isReport: boolean;
-  submittedAt: string | null | undefined;
+  isReport?: boolean;
+  submittedAt?: string | null;
   status: CanonicalPaymentStatus;
   paymentHeadLabel?: string | null;
   amountLabel?: string | null;
-  paymentReference?: string | null;
-  caseReference?: string | null;
-  diffs: readonly CorrectionFieldDiff[];
-  reason: string;
+  paymentReference?: string;
+  caseReference?: string;
+  diffs?: readonly CorrectionFieldDiff[];
+  reason?: string | null;
   decisionAt?: string | null;
   reviewRemarks?: string | null;
-  isDecided: boolean;
+  isDecided?: boolean;
   historyEntries?: readonly PaymentStatusHistoryEntry[];
   extraContent?: React.ReactNode;
-  footer?: React.ReactNode;
-  testId?: string;
 }
 
-/**
- * Unified, responsive detail modal for Issues & Corrections (both correction
- * requests and recipient payment reports).
- * Matches the approved layout: Submitted on + Status strip, clean Requested
- * changes diff table, Reason box, Office decision card, and preserved
- * reference + status history details.
- */
-export const CorrectionRequestDetailsModal: React.FC<
-  CorrectionRequestDetailsModalProps
-> = ({
+export function CorrectionRequestDetailsModal({
   open,
   onClose,
   language,
-  isReport,
+  isReport = false,
   submittedAt,
   status,
   paymentHeadLabel,
   amountLabel,
   paymentReference,
   caseReference,
-  diffs,
+  diffs = [],
   reason,
   decisionAt,
   reviewRemarks,
-  isDecided,
+  isDecided = false,
   historyEntries = [],
   extraContent,
-  footer,
-  testId = 'correction-request-details-modal',
-}) => {
-  const bn = language === 'bn';
-  const title = isReport
-    ? bn
-      ? 'পেমেন্ট রিপোর্টের বিবরণ'
-      : 'Payment report details'
-    : bn
-      ? 'সংশোধন আবেদনের বিবরণ'
-      : 'Correction request details';
-
-  const reasonTitle = isReport
-    ? bn
-      ? 'রিপোর্টের কারণ'
-      : 'Reason for reporting'
-    : bn
-      ? 'সংশোধনের কারণ'
-      : 'Reason for correction';
-
+}: CorrectionRequestDetailsModalProps) {
   if (!open) return null;
+  const bn = language === 'bn';
+  const tr = (en: string, bangla: string) => (bn ? bangla : en);
 
   return (
     <TaxPayModal
+      title={
+        isReport
+          ? tr('Payment report details', 'পেমেন্ট রিপোর্টের বিবরণ')
+          : tr('Correction request details', 'সংশোধনের আবেদনের বিবরণ')
+      }
       onClose={onClose}
-      title={title}
-      closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
-      hideFooter={!footer}
-      footer={footer}
-      className="correction-request-details-modal"
+      closeIconLabel={tr('Close modal', 'বন্ধ করুন')}
+      hideFooter
     >
-      <div className="space-y-5 text-[#172033]" data-testid={testId}>
-        {/* Top summary card: Submitted on + unified Status badge */}
-        <div
-          className="flex flex-col gap-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-          data-testid="correction-details-summary"
-        >
-          <div className="min-w-0">
-            <p className="text-[12px] font-medium text-[#64748b]">
-              {bn ? 'জমা দেওয়ার সময়' : 'Submitted on'}
-            </p>
-            <p className="mt-0.5 text-[15px] font-medium text-[#172033] tabular-nums">
-              {formatLifecycleDateTime(submittedAt, language)}
-            </p>
-          </div>
-          <div className="flex flex-col items-start gap-1 sm:items-end">
-            <p className="text-[12px] font-medium text-[#64748b]">
-              {bn ? 'অবস্থা' : 'Status'}
-            </p>
-            <PaymentStatusBadge
-              status={status}
-              language={language}
-              testId="correction-details-status-badge"
-            />
-          </div>
-        </div>
-
-        {/* Requested changes (only for corrections with actual changed fields) */}
-        {!isReport && diffs.length > 0 ? (
-          <section
-            className="space-y-2.5"
-            aria-label={bn ? 'অনুরোধকৃত পরিবর্তন' : 'Requested changes'}
-            data-testid="correction-requested-changes"
-          >
-            <h3 className="text-[14px] font-semibold text-[#172033]">
-              {bn ? 'অনুরোধকৃত পরিবর্তন' : 'Requested changes'}
-            </h3>
-            <div className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white">
-              {/* Desktop / tablet clean 3-column table */}
-              <div className="hidden sm:block">
-                <table className="w-full border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-[#e2e8f0] bg-[#f8fafc]">
-                      <th className="px-4 py-2.5 text-[13px] font-medium text-[#64748b]">
-                        {bn ? 'তথ্য' : 'Field'}
-                      </th>
-                      <th className="px-4 py-2.5 text-[13px] font-medium text-[#64748b]">
-                        {bn ? 'আগের মান' : 'Original value'}
-                      </th>
-                      <th className="px-4 py-2.5 text-[13px] font-medium text-[#64748b]">
-                        {bn ? 'অনুরোধকৃত মান' : 'Requested value'}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#eef2f6]">
-                    {diffs.map((diff) => (
-                      <tr key={diff.key}>
-                        <td className="px-4 py-3 text-[14px] font-semibold text-[#172033]">
-                          {diff.fieldLabel}
-                        </td>
-                        <td className="px-4 py-3 text-[14px] text-[#64748b]">
-                          {diff.originalValue}
-                        </td>
-                        <td className="px-4 py-3 text-[14px] font-semibold text-[#172033]">
-                          {diff.requestedValue}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile responsive card stack */}
-              <div className="divide-y divide-[#eef2f6] sm:hidden">
-                {diffs.map((diff) => (
-                  <div key={diff.key} className="space-y-2 px-4 py-3">
-                    <p className="text-[14px] font-semibold text-[#172033]">
-                      {diff.fieldLabel}
-                    </p>
-                    <div className="grid grid-cols-2 gap-3 text-[13px]">
-                      <div>
-                        <p className="text-[#64748b]">
-                          {bn ? 'আগের মান' : 'Original value'}
-                        </p>
-                        <p className="mt-0.5 text-[#475569]">
-                          {diff.originalValue}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[#64748b]">
-                          {bn ? 'অনুরোধকৃত মান' : 'Requested value'}
-                        </p>
-                        <p className="mt-0.5 font-semibold text-[#172033]">
-                          {diff.requestedValue}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {/* Reason box */}
-        <section className="space-y-2" aria-label={reasonTitle}>
-          <h3 className="text-[14px] font-semibold text-[#172033]">
-            {reasonTitle}
-          </h3>
-          <div className="rounded-xl border border-[#e2e8f0] bg-white px-4 py-3 text-[14px] leading-relaxed text-[#334155] break-words">
-            {reason.trim() || (bn ? 'কোনো কারণ উল্লেখ করা হয়নি।' : 'No reason recorded.')}
-          </div>
-        </section>
-
-        {/* Office decision */}
-        <section
-          className="space-y-2"
-          aria-label={bn ? 'অফিসের সিদ্ধান্ত' : 'Office decision'}
-          data-testid="correction-office-decision"
-        >
-          <h3 className="text-[14px] font-semibold text-[#172033]">
-            {bn ? 'অফিসের সিদ্ধান্ত' : 'Office decision'}
-          </h3>
-          <div className="rounded-xl border border-[#e2e8f0] bg-white px-4 py-3.5">
-            {isDecided ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <p className="text-[12px] font-medium text-[#64748b]">
-                    {bn ? 'সিদ্ধান্তের তারিখ ও সময়' : 'Decision date & time'}
-                  </p>
-                  <p className="mt-1 text-[14px] font-medium text-[#172033] tabular-nums">
-                    {formatLifecycleDateTime(decisionAt, language)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[12px] font-medium text-[#64748b]">
-                    {bn ? 'পর্যালোচনার মন্তব্য' : 'Review remarks'}
-                  </p>
-                  <p className="mt-1 text-[14px] leading-relaxed text-[#334155] break-words">
-                    {reviewRemarks?.trim() ||
-                      (bn
-                        ? 'অফিস পর্যালোচনা সম্পন্ন হয়েছে।'
-                        : 'Office review decision recorded.')}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p className="text-[14px] text-[#475569]">
-                {bn
-                  ? 'এই আবেদনটি বর্তমানে অফিস পর্যালোচনার অপেক্ষায় রয়েছে।'
-                  : 'This request is currently awaiting Office review.'}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-taxpay-border bg-[#f8fafc]/80 px-4 py-3">
+          <div className="space-y-0.5 text-sm">
+            {caseReference && (
+              <p className="font-semibold text-taxpay-text">
+                {tr('Case reference', 'কেস রেফারেন্স')}: <span className="font-mono">{caseReference}</span>
+              </p>
+            )}
+            {submittedAt && (
+              <p className="text-taxpay-muted">
+                {tr('Submitted', 'জমা দেওয়া হয়েছে')}: {formatUiDateTime(submittedAt, language, { timeZone: 'Asia/Dhaka' })}
               </p>
             )}
           </div>
-        </section>
+          <PaymentStatusBadge status={status} language={language} />
+        </div>
 
-        {/* Optional approved projection or extra panels */}
-        {extraContent}
+        <dl className="grid grid-cols-1 gap-3 rounded-xl border border-taxpay-border bg-white p-4 text-sm sm:grid-cols-2">
+          {paymentReference && (
+            <div>
+              <dt className="text-taxpay-muted">{tr('Payment reference', 'পেমেন্ট রেফারেন্স')}</dt>
+              <dd className="mt-0.5 font-mono font-medium text-taxpay-text break-all">{paymentReference}</dd>
+            </div>
+          )}
+          {paymentHeadLabel && (
+            <div>
+              <dt className="text-taxpay-muted">{tr('Payment head', 'পেমেন্ট খাত')}</dt>
+              <dd className="mt-0.5 font-medium text-taxpay-text">{paymentHeadLabel}</dd>
+            </div>
+          )}
+          {amountLabel && (
+            <div>
+              <dt className="text-taxpay-muted">{tr('Amount', 'পরিমাণ')}</dt>
+              <dd className="mt-0.5 font-semibold tabular-nums text-taxpay-text">{amountLabel}</dd>
+            </div>
+          )}
+        </dl>
 
-        {/* Preserved payment & reference details (removed from table rows, preserved here) */}
-        {(paymentHeadLabel || amountLabel || paymentReference || caseReference) ? (
-          <section
-            className="space-y-2"
-            aria-label={bn ? 'পেমেন্ট ও রেফারেন্স তথ্য' : 'Payment & reference details'}
-            data-testid="correction-reference-details"
-          >
-            <h3 className="text-[14px] font-semibold text-[#172033]">
-              {bn ? 'পেমেন্ট ও রেফারেন্স তথ্য' : 'Payment & reference details'}
+        {diffs.length > 0 && (
+          <section className="space-y-2 rounded-xl border border-taxpay-border bg-white p-4">
+            <h3 className="text-[14px] font-semibold text-taxpay-text">
+              {tr('Requested changes', 'প্রস্তাবিত পরিবর্তন')}
             </h3>
-            <dl className="grid grid-cols-1 gap-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/60 px-4 py-3.5 text-[13px] sm:grid-cols-2">
-              {paymentHeadLabel ? (
-                <div>
-                  <dt className="text-[#64748b]">
-                    {bn ? 'পেমেন্ট খাত' : 'Payment head'}
-                  </dt>
-                  <dd className="mt-0.5 font-medium text-[#172033]">
-                    {paymentHeadLabel}
-                  </dd>
-                </div>
-              ) : null}
-              {amountLabel ? (
-                <div>
-                  <dt className="text-[#64748b]">
-                    {bn ? 'পরিমাণ' : 'Amount'}
-                  </dt>
-                  <dd className="mt-0.5 font-semibold text-[#172033] tabular-nums">
-                    {amountLabel}
-                  </dd>
-                </div>
-              ) : null}
-              {paymentReference ? (
-                <div className="sm:col-span-2">
-                  <dt className="text-[#64748b]">
-                    {bn ? 'পেমেন্ট রেফারেন্স' : 'Payment reference'}
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-[12px] text-[#334155] break-all">
-                    {paymentReference}
-                  </dd>
-                </div>
-              ) : null}
-              {caseReference ? (
-                <div className="sm:col-span-2">
-                  <dt className="text-[#64748b]">
-                    {bn ? 'আবেদন রেফারেন্স' : 'Request reference'}
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-[12px] text-[#334155] break-all">
-                    {caseReference}
-                  </dd>
-                </div>
-              ) : null}
-            </dl>
+            <ul className="space-y-2 text-sm">
+              {diffs.map((diff) => (
+                <li key={diff.key} className="rounded-lg border border-taxpay-border bg-[#f8fafc] px-3 py-2">
+                  <p className="font-medium text-taxpay-text">{diff.fieldLabel}</p>
+                  <p className="mt-0.5 text-taxpay-muted">
+                    <span>{diff.originalValue}</span>
+                    <span className="mx-1.5" aria-hidden="true">→</span>
+                    <strong className="font-semibold text-taxpay-text">{diff.requestedValue}</strong>
+                  </p>
+                </li>
+              ))}
+            </ul>
           </section>
-        ) : null}
+        )}
 
-        {/* Preserved historical status timeline */}
-        <StatusHistoryTimeline
-          entries={historyEntries}
-          language={language}
-          testId="correction-status-history"
-        />
+        {reason && (
+          <section className="space-y-1 rounded-xl border border-taxpay-border bg-white p-4 text-sm">
+            <p className="font-semibold text-taxpay-text">{tr('Reason', 'কারণ')}</p>
+            <p className="whitespace-pre-wrap text-taxpay-muted break-words">{reason}</p>
+          </section>
+        )}
+
+        {(isDecided || reviewRemarks || decisionAt) && (
+          <section className="space-y-1.5 rounded-xl border border-taxpay-border bg-[#f8fafc]/70 p-4 text-sm">
+            <p className="font-semibold text-taxpay-text">{tr('Review decision', 'পর্যালোচনার সিদ্ধান্ত')}</p>
+            {decisionAt && (
+              <p className="text-taxpay-muted">
+                {tr('Updated', 'হালনাগাদ')}: {formatUiDateTime(decisionAt, language, { timeZone: 'Asia/Dhaka' })}
+              </p>
+            )}
+            {reviewRemarks && <p className="text-taxpay-text break-words">{reviewRemarks}</p>}
+          </section>
+        )}
+
+        {historyEntries.length > 0 && (
+          <StatusHistoryTimeline entries={historyEntries} language={language} />
+        )}
+
+        {extraContent}
       </div>
     </TaxPayModal>
   );
-};
+}

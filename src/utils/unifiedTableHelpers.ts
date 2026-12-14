@@ -1,90 +1,89 @@
-/**
- * Pure, framework-agnostic utilities for Sohojkor's unified table structure:
- * - Assessment year filter option normalization & sorting
- * - Active filter counting (for icon-only Filter button indicator)
- * - Formula-injection-safe RFC 4180 CSV generation (UTF-8 BOM for Bengali Excel parity)
- * - Safe pagination slicing & range calculation
- */
-
-export const ASSESSMENT_YEAR_PATTERN = /^20\d{2}-(?:20)?\d{2}$/;
-
-/** Normalize a shorthand year like "2026-27" or dash variants to canonical "2026-2027" when possible. */
-export function normalizeAssessmentYearValue(raw: string | null | undefined): string {
-  const cleaned = String(raw ?? '')
-    .trim()
-    .replace(/[\u2013\u2014]/g, '-');
-  if (!cleaned) return '';
-  const shortMatch = cleaned.match(/^(20\d{2})-(\d{2})$/);
+export function normalizeAssessmentYearValue(value: string | null | undefined): string {
+  const raw = String(value ?? '').trim();
+  if (!raw || raw === '—' || raw === '-') return '';
+  const shortMatch = /^(\d{4})-(\d{2})$/.exec(raw);
   if (shortMatch) {
-    const startYear = Number(shortMatch[1]);
-    const endTwo = Number(shortMatch[2]);
-    const century = Math.floor(startYear / 100) * 100;
-    return `${startYear}-${century + endTwo}`;
+    return `${shortMatch[1]}-${shortMatch[1].slice(0, 2)}${shortMatch[2]}`;
   }
-  return cleaned;
+  return raw;
 }
 
-/** Collect unique, descending-sorted assessment year options from row values and fallback list. */
 export function collectAssessmentYearOptions(
-  rowYears: readonly (string | null | undefined)[],
+  values: readonly (string | null | undefined)[],
   fallbackYears: readonly string[] = [],
-  includeNonStandard = false,
+  includeFallbackAlways = false,
 ): string[] {
-  const seen = new Set<string>();
-  for (const candidate of [...fallbackYears, ...rowYears]) {
-    const trimmed = String(candidate ?? '').trim();
-    if (!trimmed || trimmed === 'all' || trimmed === '—' || trimmed === '-') continue;
-    if (!includeNonStandard && !ASSESSMENT_YEAR_PATTERN.test(trimmed)) continue;
-    seen.add(trimmed);
+  const set = new Set<string>();
+  const source = includeFallbackAlways || values.length === 0 ? [...values, ...fallbackYears] : [...values, ...fallbackYears];
+  for (const raw of source) {
+    const normalized = normalizeAssessmentYearValue(raw);
+    if (/^\d{4}-\d{4}$/.test(normalized)) {
+      set.add(normalized);
+    }
   }
-  return [...seen].sort((a, b) => b.localeCompare(a));
+  return [...set].sort((a, b) => b.localeCompare(a));
 }
 
-/** Count active filter parameters (excluding empty/default values such as 'all', '', false, null, undefined). */
 export function countActiveTableFilters(
-  values: ReadonlyArray<string | boolean | null | undefined>,
-  defaultTokens: readonly string[] = ['all', 'ALL', ''],
+  values: readonly (string | number | boolean | null | undefined)[],
 ): number {
-  const defaults = new Set(defaultTokens);
   let count = 0;
   for (const value of values) {
     if (value === null || value === undefined || value === false) continue;
-    if (value === true) {
-      count += 1;
-      continue;
-    }
-    const trimmed = value.trim();
-    if (!trimmed || defaults.has(trimmed)) continue;
+    const text = String(value).trim();
+    if (!text || text.toLowerCase() === 'all') continue;
     count += 1;
   }
   return count;
 }
 
-/** Escape a single CSV cell per RFC 4180 while neutralizing spreadsheet formula prefixes (=, +, -, @, tab, CR). */
-export function escapeSafeCsvCell(value: string | number | null | undefined): string {
-  const raw = value === null || value === undefined ? '' : String(value);
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replaceAll('"', '""')}"`;
+export interface PaginatedRowsResult<T> {
+  rows: T[];
+  page: number;
+  totalPages: number;
+  start: number;
+  end: number;
 }
 
-/** Build a UTF-8 BOM CSV string from column headers and tabular string/number rows. */
-export function buildTableCsvContent(
-  headers: readonly string[],
-  rows: readonly (readonly (string | number | null | undefined)[])[],
-): string {
-  const headerLine = headers.map((cell) => escapeSafeCsvCell(cell)).join(',');
-  const bodyLines = rows.map((row) => row.map((cell) => escapeSafeCsvCell(cell)).join(','));
-  return `\uFEFF${[headerLine, ...bodyLines].join('\r\n')}`;
+export function paginateRows<T>(
+  allRows: readonly T[],
+  page: number,
+  perPage: number,
+): PaginatedRowsResult<T> {
+  const safePerPage = Math.max(1, Math.floor(perPage) || 10);
+  const totalPages = Math.max(1, Math.ceil(allRows.length / safePerPage));
+  const safePage = Math.max(1, Math.min(Math.floor(page) || 1, totalPages));
+  const startIndex = (safePage - 1) * safePerPage;
+  const rows = allRows.slice(startIndex, startIndex + safePerPage);
+  return {
+    rows,
+    page: safePage,
+    totalPages,
+    start: allRows.length === 0 ? 0 : startIndex + 1,
+    end: Math.min(allRows.length, startIndex + rows.length),
+  };
 }
 
-/** Trigger a browser download for a generated CSV string. */
+function escapeCsvCell(value: string | number | null | undefined): string {
+  const text = String(value ?? '');
+  if (/[",\r\n]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
 export function downloadTableCsv(
   filename: string,
   headers: readonly string[],
   rows: readonly (readonly (string | number | null | undefined)[])[],
 ): void {
-  const content = buildTableCsvContent(headers, rows);
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const lines = [
+    headers.map(escapeCsvCell).join(','),
+    ...rows.map((row) => row.map(escapeCsvCell).join(',')),
+  ];
+  const csv = `\uFEFF${lines.join('\r\n')}`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -93,41 +92,4 @@ export function downloadTableCsv(
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
-}
-
-export interface PaginatedRowsResult<Row> {
-  page: number;
-  perPage: number;
-  total: number;
-  totalPages: number;
-  from: number;
-  to: number;
-  rows: Row[];
-}
-
-/** Clamp page bounds and slice a row collection safely. */
-export function paginateRows<Row>(
-  rows: readonly Row[],
-  requestedPage: number,
-  requestedPerPage: number,
-): PaginatedRowsResult<Row> {
-  const perPage = Number.isFinite(requestedPerPage) && requestedPerPage > 0 ? Math.trunc(requestedPerPage) : 10;
-  const total = rows.length;
-  const totalPages = Math.max(1, Math.ceil(total / perPage));
-  const safePage = Number.isFinite(requestedPage)
-    ? Math.max(1, Math.min(totalPages, Math.trunc(requestedPage)))
-    : 1;
-  const startIndex = (safePage - 1) * perPage;
-  const sliced = rows.slice(startIndex, startIndex + perPage);
-  const from = total === 0 ? 0 : startIndex + 1;
-  const to = Math.min(startIndex + sliced.length, total);
-  return {
-    page: safePage,
-    perPage,
-    total,
-    totalPages,
-    from,
-    to,
-    rows: sliced,
-  };
 }

@@ -67,6 +67,9 @@ export interface Home2HeaderBarProps {
   signedIn: boolean;
   onLogin: () => void;
   showDashboardAction?: boolean;
+  showProfileAction?: boolean;
+  leadingAction?: React.ReactNode;
+  notificationBadgeStyle?: 'inline' | 'corner';
   onNotifications?: () => void;
   onProfile?: () => void;
   unreadNotificationCount?: number;
@@ -79,9 +82,9 @@ export interface Home2HeaderBarProps {
 /**
  * Single unified top navigation bar shared across Home, public supporting pages,
  * and logged-in taxpayer mobile/tablet views:
- * - Left: 2 official logos (Government/NBR + Sohojkor)
+ * - Left: 2 official logos (Government/NBR + Sohojkor), or leading bordered menu action + centered logos on signed-in mobile
  * - Right (Home2): Dashboard + Notification + Profile when signed in, or Log in when signed out
- * - Right (workspace): Notification icon + Profile icon
+ * - Right (workspace mobile): Bordered Notification icon with corner count badge
  */
 export function Home2HeaderBar({
   variant,
@@ -90,6 +93,9 @@ export function Home2HeaderBar({
   signedIn,
   onLogin,
   showDashboardAction = false,
+  showProfileAction = true,
+  leadingAction,
+  notificationBadgeStyle = 'inline',
   onNotifications,
   onProfile,
   unreadNotificationCount = 0,
@@ -107,9 +113,10 @@ export function Home2HeaderBar({
     'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border text-[#0f1d34] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C5EAD]';
   const iconBtnIdle = 'border-[#dfe5ee] bg-white hover:bg-[#f4f6fa]';
   const iconBtnActive = 'border-[#2C5EAD]/30 bg-[#eaf2ff] text-[#1e4484]';
+  const cornerBadgeMode = notificationBadgeStyle === 'corner' && variant === 'mobile';
 
   const rightActions = signedIn ? (
-    <div className="ml-auto flex shrink-0 items-center gap-2">
+    <div className={`${leadingAction ? '' : 'ml-auto '}flex shrink-0 items-center gap-2`}>
       {showDashboardAction && (
         <button
           type="button"
@@ -131,29 +138,44 @@ export function Home2HeaderBar({
         title={notificationsLabel}
         aria-current={notificationsActive ? 'page' : undefined}
         data-testid="unified-nav-notifications"
-        className={`${iconBtnBase} ${notificationsActive ? iconBtnActive : iconBtnIdle} ${unreadNotificationCount > 0 ? 'w-auto gap-1 px-2.5' : 'w-11'}`}
+        className={
+          cornerBadgeMode
+            ? `taxpayer-mobile-nav__header-btn taxpayer-mobile-nav__notif-btn relative ${notificationsActive ? 'taxpayer-mobile-nav__header-btn--active' : ''}`.trim()
+            : `${iconBtnBase} ${notificationsActive ? iconBtnActive : iconBtnIdle} ${unreadNotificationCount > 0 ? 'w-auto gap-1 px-2.5' : 'w-11'}`
+        }
       >
-        <Bell className="size-5 shrink-0" aria-hidden="true" />
+        <Bell
+          size={20}
+          strokeWidth={2}
+          className="size-5 shrink-0"
+          aria-hidden="true"
+        />
         {unreadNotificationCount > 0 && (
           <span
-            className="text-sm font-semibold leading-none"
+            className={
+              cornerBadgeMode
+                ? 'taxpayer-mobile-nav__badge pointer-events-none absolute top-0.5 right-0.5 inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#2C5EAD] px-1 text-[14px] font-bold leading-none text-white'
+                : 'text-sm font-semibold leading-none'
+            }
             aria-label={bn ? 'অপঠিত বিজ্ঞপ্তি' : 'Unread notifications'}
           >
-            {unreadNotificationCount}
+            {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
           </span>
         )}
       </button>
-      <button
-        type="button"
-        onClick={onProfile ?? onLogin}
-        aria-label={profileLabel}
-        title={profileLabel}
-        aria-current={profileActive ? 'page' : undefined}
-        data-testid="unified-nav-profile"
-        className={`${iconBtnBase} w-11 ${profileActive ? iconBtnActive : iconBtnIdle}`}
-      >
-        <UserRound className="size-5 shrink-0" aria-hidden="true" />
-      </button>
+      {showProfileAction && (
+        <button
+          type="button"
+          onClick={onProfile ?? onLogin}
+          aria-label={profileLabel}
+          title={profileLabel}
+          aria-current={profileActive ? 'page' : undefined}
+          data-testid="unified-nav-profile"
+          className={`${iconBtnBase} w-11 ${profileActive ? iconBtnActive : iconBtnIdle}`}
+        >
+          <UserRound className="size-5 shrink-0" aria-hidden="true" />
+        </button>
+      )}
     </div>
   ) : (
     <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -181,10 +203,18 @@ export function Home2HeaderBar({
         data-testid="unified-top-nav"
         className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl ${className}`.trim()}
       >
-        <div className="mx-auto flex min-h-[60px] w-full max-w-[920px] items-center justify-between gap-2 px-3 py-2 sm:px-6 max-[350px]:gap-[5px] max-[350px]:px-2">
-          {brand}
-          {rightActions}
-        </div>
+        {leadingAction ? (
+          <div className="taxpayer-mobile-header__inner mx-auto grid min-h-[64px] w-full max-w-[920px] grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 px-3 py-2 sm:px-5 max-[350px]:px-2">
+            <div className="flex items-center justify-start">{leadingAction}</div>
+            <div className="flex min-w-0 items-center justify-center">{brand}</div>
+            <div className="flex items-center justify-end">{rightActions}</div>
+          </div>
+        ) : (
+          <div className="mx-auto flex min-h-[60px] w-full max-w-[920px] items-center justify-between gap-2 px-3 py-2 sm:px-6 max-[350px]:gap-[5px] max-[350px]:px-2">
+            {brand}
+            {rightActions}
+          </div>
+        )}
       </header>
     );
   }
