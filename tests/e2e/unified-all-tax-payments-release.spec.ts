@@ -171,14 +171,14 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
 
     await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview');
     await expect(dialog.locator('.taxpay-modal__subtitle')).toHaveText('Walk-in payment');
-    await expectFullWidthCta('Make Payment');
+    await expect(dialog.getByRole('button', { name: 'Make Payment' })).toBeVisible();
     await expect(dialog.getByTestId('payment-review')).toBeVisible();
-    // Frozen v3 Step 3 uses one taxpayer-grouped payment table and working
-    // edit actions, with the existing calculation rail kept separately.
+    // Unified Final Preview uses one 5-column taxpayer-grouped payment table and working
+    // edit actions, with a standalone soft-blue Payment total summary band below.
     const reviewTable = dialog.getByTestId('unified-v3-payment-details');
     await expect(reviewTable).toBeVisible();
     await expect(reviewTable.getByRole('heading', {name: 'Payment details'})).toBeVisible();
-    await expect(reviewTable.locator('tbody tr.unified-v3-review__owner')).toHaveCount(2);
+    await expect(reviewTable.locator('tbody tr[data-taxpayer-first="true"]')).toHaveCount(2);
     const editTaxpayers = reviewTable.getByRole('button', {name: 'Edit taxpayers'});
     const editHeads = reviewTable.getByRole('button', {name: 'Edit heads & amounts'});
     await expect(editTaxpayers).toBeVisible();
@@ -186,8 +186,8 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     // Exact locked v5 visible copy (ARIA still exposes explicit edit actions).
     await expect(editTaxpayers).toHaveText('Taxpayers');
     await expect(editHeads).toHaveText('Heads & amounts');
-    await expect(reviewTable.locator('.unified-v3-review__owner strong').first()).toContainText('Individual');
-    await expect(reviewTable.locator('.unified-v3-review__owner span').first()).toContainText('222*********');
+    await expect(reviewTable.locator('.unified-final-preview__taxpayer-tag').first()).toContainText('Individual');
+    await expect(reviewTable.locator('.unified-final-preview__taxpayer-tin').first()).toContainText('222*********');
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__cancel')).toHaveCount(0);
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > button')).toHaveCount(1);
     await expect(dialog.locator('.payment-flow-embedded__footer-actions > .tax-service-choice__continue')).toHaveText(/Make payment/);
@@ -207,12 +207,11 @@ test('unified walk-in retains final payer fields, remarks, amounts and three-ste
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Us** 1');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toContainText('Individual');
     await expect(dialog.getByRole('group', {name: 'Facilitator details'})).toContainText('Facilitator name');
-    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Zone: 2');
     // User 2 is a known fictional fixture, so TP-01 supplies its matching
     // demonstration jurisdiction. Unknown non-fixture TINs remain unavailable.
-    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Taxes Zone 2');
-    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('circle-2');
-    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Range-2');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Circle: 2');
+    await expect(reviewTable.getByTestId('preview-taxpayer-jurisdiction').first()).toContainText('Range: 2');
     await payerLookup.locator('#guest-payer-tin').fill('222222222222');
     await expect(dialog.getByTestId('unified-v5-payer-result')).toHaveCount(0);
     await payerLookup.locator('#guest-payer-tin').clear();

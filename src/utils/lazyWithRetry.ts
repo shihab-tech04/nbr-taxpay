@@ -22,10 +22,11 @@ export async function retryDynamicImport<T>(
     retries?: number;
     delaysMs?: readonly number[];
     sleep?: (ms: number) => Promise<void>;
+    fallback?: T;
   } = {},
 ): Promise<T> {
-  const retries = options.retries ?? 2;
-  const delaysMs = options.delaysMs ?? [200, 500];
+  const retries = options.retries ?? 3;
+  const delaysMs = options.delaysMs ?? [250, 600, 1200];
   const sleep = options.sleep ?? (ms => new Promise<void>(resolve => {
     window.setTimeout(resolve, ms);
   }));
@@ -35,7 +36,14 @@ export async function retryDynamicImport<T>(
     try {
       return await loader();
     } catch (error) {
-      if (attempt >= retries || !isTransientDynamicImportError(error)) {
+      const transient = isTransientDynamicImportError(error);
+      if (!transient) {
+        throw error;
+      }
+      if (attempt >= retries) {
+        if (options.fallback !== undefined) {
+          return options.fallback;
+        }
         throw error;
       }
       const delay = delaysMs[Math.min(attempt, delaysMs.length - 1)] ?? 250;
@@ -47,8 +55,19 @@ export async function retryDynamicImport<T>(
 
 export function lazyWithRetry<T extends React.ComponentType<any>>(
   loader: () => Promise<{ default: T }>,
+  options?: {
+    retries?: number;
+    delaysMs?: readonly number[];
+    fallback?: T;
+  },
 ): React.LazyExoticComponent<T> {
-  return React.lazy(() => retryDynamicImport(loader));
+  return React.lazy(() =>
+    retryDynamicImport(loader, {
+      retries: options?.retries,
+      delaysMs: options?.delaysMs,
+      fallback: options?.fallback ? { default: options.fallback } : undefined,
+    }),
+  );
 }
 
 export function isPreviewOfflineMode(env: {

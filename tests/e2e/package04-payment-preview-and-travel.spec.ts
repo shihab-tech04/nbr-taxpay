@@ -328,7 +328,7 @@ test('Gift Tax Final Preview (dynamic 3/4 stages, masked parties, attribution) a
   await legacyBatch.getByTestId('other-tax-line').locator('input[id^="other-tax-amount-"]').first().fill('25000');
   await legacyDialog.getByRole('button', { name: 'Continue to payment channel' }).click();
   await expect(legacyDialog.getByTestId('payment-review')).toBeVisible();
-  await expect(legacyDialog.locator('.unified-v3-review__owner')).not.toContainText(/^\s*·/);
+  await expect(legacyDialog.locator('.unified-final-preview__taxpayer-name').first()).not.toContainText(/^\s*·/);
 
   await assertModalScrollGeometry(page, legacyDialog, { allowHorizontalTables: true });
   await page.setViewportSize({ width: 320, height: 568 });
@@ -357,7 +357,7 @@ test('Gift Tax Final Preview (dynamic 3/4 stages, masked parties, attribution) a
   await unifiedDialog.getByTestId('other-tax-line').locator('input[id^="other-tax-amount-"]').first().fill('15000');
   await unifiedDialog.getByRole('button', { name: 'Continue to Final Preview' }).click();
   await expect(unifiedDialog.getByTestId('payment-review')).toBeVisible();
-  await expect(unifiedDialog.locator('.unified-v3-review__owner')).not.toContainText(/^\s*·/);
+  await expect(unifiedDialog.locator('.unified-final-preview__taxpayer-name').first()).not.toContainText(/^\s*·/);
 
   await assertModalScrollGeometry(page, unifiedDialog, { allowHorizontalTables: true });
   for (const vp of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {

@@ -8,8 +8,14 @@ import type { PaymentAccountProfile } from '../../../services/paymentAccountProf
 import type { ChallanReceipt, PaymentCategory } from '../../../types/tax';
 import { UiButton } from '../../ui/Controls';
 import { PaymentMethodSelector, type PaymentMethodGroup } from '../../ui/PaymentMethodSelector';
-import { TaxPayUnifiedTable } from '../../ui/TaxPayDataTable';
-import { PaymentChannelScreen, PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal } from '../../ui/UnifiedPaymentStages';
+import {
+  PaymentChannelScreen,
+  PaymentPayerDetails,
+  PaymentReviewDetails,
+  PaymentReviewTotal,
+  UnifiedFinalPreview,
+  UnifiedFinalPreviewAllocationTable,
+} from '../../ui/UnifiedPaymentStages';
 import { otherTaxAllocationHead, OTHER_TAX_YEARS, type OtherTaxAllocation, type OtherTaxTaxpayer } from '../OtherTaxBatchComposer';
 import { MAX_STORY_AMOUNT_MINOR, type GuestErrorField } from './constants';
 import { formatPreviewHeadLabel, resolvePreviewJurisdiction } from './helpers';
@@ -103,9 +109,6 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
   errorMessage,
   paymentRemarks,
   remarksLabel,
-  zoneLabel,
-  circleLabel,
-  rangeLabel,
   backLabel,
   paymentChannel,
   methodGroup,
@@ -191,95 +194,86 @@ export const GuestPaymentReviewAndCheckout: React.FC<GuestPaymentReviewAndChecko
     );
   }
 
+  const previewTaxpayers = batchTaxpayers
+    .filter(person => Boolean(person.tin))
+    .map(person => {
+      const jurisdiction = resolvePreviewJurisdiction(person.tin, signedInProfile, language);
+      const lines = otherBatch
+        ? otherTaxLines
+            .filter(line => line.taxpayerId === person.id)
+            .map(line => ({
+              id: line.id,
+              headLabel: formatPreviewHeadLabel(otherTaxAllocationHead(line.headId), language),
+              assessmentYear: line.assessmentYear,
+              amount: parseGuestAmount(line.amount) ?? 0,
+            }))
+        : selectedHeads.map(head => ({
+            id: String(head.id),
+            headLabel: formatPreviewHeadLabel(head, language),
+            assessmentYear,
+            amount: headAmount(head.id),
+          }));
+      return {
+        id: person.id,
+        name: person.name || otherTaxpayerName,
+        tin: person.tin,
+        classification: taxpayerCardClassificationLabel(demoIncomeTaxTypeForTin(person.tin), language),
+        jurisdiction,
+        lines,
+      };
+    });
+
   return (
     <div className={unifiedFlow ? 'payment-review payment-review--unified-v5' : 'payment-review'} data-testid="payment-review">
       <div className="payment-review__main">
-        <PaymentReviewDetails
-          language={language}
-          actions={unifiedFlow ? (
-            <div className="unified-v3-review__actions">
-              <UiButton variant="outline" aria-label={language === 'bn' ? 'করদাতা সম্পাদনা' : 'Edit taxpayers'} onClick={onEditStep1}>
-                <Pencil size={14} aria-hidden="true" />
-                {language === 'bn' ? 'করদাতা' : 'Taxpayers'}
-              </UiButton>
-              <UiButton variant="outline" aria-label={language === 'bn' ? 'খাত ও পরিমাণ সম্পাদনা' : 'Edit heads & amounts'} onClick={onEditStep2}>
-                <Pencil size={14} aria-hidden="true" />
-                {language === 'bn' ? 'খাত ও পরিমাণ' : 'Heads & amounts'}
-              </UiButton>
-            </div>
-          ) : undefined}
-        >
-          <div className="unified-v3-review__table-wrap">
-            <TaxPayUnifiedTable className="unified-v3-review__table">
-              <thead>
-                <tr>
-                  <th>{language === 'bn' ? 'করদাতা / খাত' : 'Taxpayer / Payment head'}</th>
-                  <th>{language === 'bn' ? 'করবর্ষ' : 'Assessment year'}</th>
-                  <th>{language === 'bn' ? 'পরিমাণ' : 'Amount'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {batchTaxpayers.filter(person => Boolean(person.tin)).map(person => {
-                  const jurisdiction = resolvePreviewJurisdiction(person.tin, signedInProfile, language);
-                  return (
-                    <React.Fragment key={person.id}>
-                      <tr className="unified-v3-review__owner">
-                        <td colSpan={3}>
-                          <strong>
-                            {[
-                              person.name || otherTaxpayerName,
-                              taxpayerCardClassificationLabel(demoIncomeTaxTypeForTin(person.tin), language) ?? (language === 'bn' ? 'যাচাই হয়নি' : 'Unverified'),
-                            ].filter(Boolean).join(' · ')}
-                          </strong>
-                          <span>{person.tin.slice(0, 3) + '*'.repeat(Math.max(0, person.tin.length - 3))}</span>
-                          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm break-words" data-testid="preview-taxpayer-jurisdiction">
-                            <div><dt className="font-medium">{zoneLabel}</dt><dd>{jurisdiction.zone}</dd></div>
-                            <div><dt className="font-medium">{circleLabel}</dt><dd>{jurisdiction.circle}</dd></div>
-                            <div><dt className="font-medium">{rangeLabel}</dt><dd>{jurisdiction.range}</dd></div>
-                          </dl>
-                        </td>
-                      </tr>
-                      {otherBatch
-                        ? otherTaxLines.filter(line => line.taxpayerId === person.id).map(line => (
-                            <tr key={line.id}>
-                              <td>{formatPreviewHeadLabel(otherTaxAllocationHead(line.headId), language)}</td>
-                              <td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{line.assessmentYear}</td>
-                              <td>{formatCurrency(parseGuestAmount(line.amount) ?? 0, language)}</td>
-                            </tr>
-                          ))
-                        : selectedHeads.map(head => (
-                            <tr key={head.id}>
-                              <td>{formatPreviewHeadLabel(head, language)}</td>
-                              <td data-year-prefix={language === 'bn' ? 'করবর্ষ ' : 'AY '}>{assessmentYear}</td>
-                              <td>{formatCurrency(headAmount(head.id), language)}</td>
-                            </tr>
-                          ))}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </TaxPayUnifiedTable>
-          </div>
-          {unifiedFlow && <PaymentReviewTotal language={language} amount={totalAmount} formatted={formatCurrency(totalAmount, language)} />}
-        </PaymentReviewDetails>
-
-        {unifiedFlow && (
-          <PaymentPayerDetails
+        <UnifiedFinalPreview>
+          <PaymentReviewDetails
             language={language}
-            facilitator={lockedAccountPreview || forSelf === false}
-            accountDetails={lockedAccountPreview ? {
-              name: signedInPayerName,
-              tin: signedInProfile?.tin ?? '',
-              mobile: signedInProfile?.receiptMobile ?? '',
-              email: accountEmail,
-              paymentEmail: restoredPaymentEmail && restoredPaymentEmail !== accountEmail ? restoredPaymentEmail : undefined,
-            } : undefined}
-            extra={!lockedAccountPreview && ownAccountTax && !isWithholdingMode && receiptEmailControl}
+            actions={unifiedFlow ? (
+              <div className="unified-v3-review__actions">
+                <UiButton variant="outline" aria-label={language === 'bn' ? 'করদাতা সম্পাদনা' : 'Edit taxpayers'} onClick={onEditStep1}>
+                  <Pencil size={14} aria-hidden="true" />
+                  {language === 'bn' ? 'করদাতা' : 'Taxpayers'}
+                </UiButton>
+                <UiButton variant="outline" aria-label={language === 'bn' ? 'খাত ও পরিমাণ সম্পাদনা' : 'Edit heads & amounts'} onClick={onEditStep2}>
+                  <Pencil size={14} aria-hidden="true" />
+                  {language === 'bn' ? 'খাত ও পরিমাণ' : 'Heads & amounts'}
+                </UiButton>
+              </div>
+            ) : undefined}
           >
-            {payerReceiptFields}
-          </PaymentPayerDetails>
-        )}
-        {lockedAccountPreview && emailFieldError}
+            <UnifiedFinalPreviewAllocationTable
+              language={language}
+              taxpayers={previewTaxpayers}
+            />
+          </PaymentReviewDetails>
+
+          {unifiedFlow && (
+            <PaymentReviewTotal
+              language={language}
+              amount={totalAmount}
+              formatted={formatCurrency(totalAmount, language)}
+            />
+          )}
+
+          {unifiedFlow && (
+            <PaymentPayerDetails
+              language={language}
+              facilitator={lockedAccountPreview || forSelf === false}
+              accountDetails={lockedAccountPreview ? {
+                name: signedInPayerName,
+                tin: signedInProfile?.tin ?? '',
+                mobile: signedInProfile?.receiptMobile ?? '',
+                email: accountEmail,
+                paymentEmail: restoredPaymentEmail && restoredPaymentEmail !== accountEmail ? restoredPaymentEmail : undefined,
+              } : undefined}
+              extra={!lockedAccountPreview && ownAccountTax && !isWithholdingMode && receiptEmailControl}
+            >
+              {payerReceiptFields}
+            </PaymentPayerDetails>
+          )}
+          {lockedAccountPreview && emailFieldError}
+        </UnifiedFinalPreview>
 
         {!unifiedFlow && (
           <section className="payment-review__panel" aria-labelledby="guest-payment-channel-title">

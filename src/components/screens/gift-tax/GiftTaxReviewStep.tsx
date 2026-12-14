@@ -7,7 +7,7 @@ import { maskTinForDisplay } from '../../../services/tinDisplay';
 import type { Language } from '../../../types/tax';
 import { UiButton } from '../../ui/Controls';
 import { TaxPayUnifiedTable } from '../../ui/TaxPayDataTable';
-import { PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal } from '../../ui/UnifiedPaymentStages';
+import { PaymentPayerDetails, PaymentReviewDetails, PaymentReviewTotal, UnifiedFinalPreview } from '../../ui/UnifiedPaymentStages';
 import { selectedNameMask, type Person } from './helpers';
 
 export interface GiftTaxReviewStepProps {
@@ -95,6 +95,7 @@ export const GiftTaxReviewStep: React.FC<GiftTaxReviewStepProps> = ({
     <div className="payment-flow-embedded--unified gift-tax-approved-flow gift-tax-preview" data-testid="gift-tax-review">
       <section className="payment-review payment-review--unified-v5" aria-labelledby="gift-tax-review-heading">
         <div className="payment-review__main">
+          <UnifiedFinalPreview>
           <PaymentReviewDetails
             language={language}
             headingId="gift-tax-review-heading"
@@ -233,16 +234,17 @@ export const GiftTaxReviewStep: React.FC<GiftTaxReviewStepProps> = ({
                 'নির্বাচিত দাতা ও গ্রহীতার ডেমো প্রোফাইল বা মিলে যাওয়া সংযুক্ত প্রোফাইলে থাকা কর অঞ্চল ও সার্কেল দেখানো হয়। দানের তারিখ থেকে করবর্ষ নির্ধারণ করা হয়েছে; এই হিসাব সরকারি কর নির্ধারণ নয়।',
               )}
             </p>
-            <PaymentReviewTotal
-              language={language}
-              label={t('Estimated Gift Tax total', 'আনুমানিক দানকরের মোট')}
-              amount={estimatedTax ?? 0}
-              formatted={'৳ ' + formatNumber(estimatedTax ?? 0)}
-              testId="gift-preview-total"
-              outputTestId="gift-preview-payable"
-              wordsTestId="gift-preview-total-in-words"
-            />
           </PaymentReviewDetails>
+          <PaymentReviewTotal
+            language={language}
+            label={t('Estimated Gift Tax total', 'আনুমানিক দানকরের মোট')}
+            amount={estimatedTax ?? 0}
+            formatted={'৳ ' + formatNumber(estimatedTax ?? 0)}
+            testId="gift-preview-total"
+            outputTestId="gift-preview-payable"
+            wordsTestId="gift-preview-total-in-words"
+          />
+          </UnifiedFinalPreview>
           {showPaymentRemarks && (
             <PaymentPayerDetails
               language={language}

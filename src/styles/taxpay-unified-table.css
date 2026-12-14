@@ -160,6 +160,11 @@
   font-size: var(--taxpay-type-body);
   font-weight: 600;
 }
+/* The shared ledger tab style retains the approved minimum touch geometry. */
+.taxpay-table-tabs.taxpayer-tab-bar > button {
+  min-width: 64px;
+  min-height: 44px;
+}
 .taxpay-table-tabs:not(.taxpayer-tab-bar) > button[aria-pressed="true"],
 .taxpay-table-tabs:not(.taxpayer-tab-bar) > button[aria-selected="true"],
 .taxpay-table-tabs:not(.taxpayer-tab-bar) > button[aria-current] {

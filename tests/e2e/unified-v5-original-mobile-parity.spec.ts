@@ -151,17 +151,16 @@ test('unified v5 Final Preview stacks rows and retains only the payment CTA',asy
   await next.click();
 
   await expect(dialog.locator('.taxpay-modal__title')).toHaveText('Final preview');
-  const table=dialog.locator('.unified-v3-review__table');
-  const row=table.locator('tbody tr:not(.unified-v3-review__owner)').first();
+  const table=dialog.locator('.unified-final-preview__table');
+  const row=table.locator('tbody tr[data-taxpayer-first="true"]').first();
   await expect(table.locator('thead')).toBeHidden();
   await expect(table).toHaveCSS('display','block');
   await expect(row).toHaveCSS('display','grid');
-  await expect(row.locator('td').nth(1)).toHaveAttribute('data-year-prefix','AY ');
-  await expect(row.locator('td').nth(1)).toHaveText('2026-27');
-  await expect(row.locator('td').last()).toContainText('3,500');
-  const owner=table.locator('tbody tr.unified-v3-review__owner').first();
-  await expect(owner.locator('strong')).toContainText('User 2');
-  await expect(owner.locator('span')).toBeVisible();
+  await expect(row.locator('td[data-col="year"]')).toHaveAttribute('data-year-prefix','AY ');
+  await expect(row.locator('td[data-col="year"]')).toHaveText('2026-27');
+  await expect(row.locator('td[data-col="amount"]')).toContainText('3,500');
+  await expect(row.locator('.unified-final-preview__taxpayer-name')).toContainText('User 2');
+  await expect(row.locator('.unified-final-preview__taxpayer-tin')).toBeVisible();
   await expect(dialog.getByRole('heading',{name:'Facilitator Details'})).toBeVisible();
   await expect(dialog.locator('label[for="guest-payer-name"]')).toHaveText('Facilitator name *');
   await expect(dialog.locator('#guest-notice-ref')).toHaveCount(0);

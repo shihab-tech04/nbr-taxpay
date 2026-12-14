@@ -105,16 +105,16 @@ test('v5 Return checkbox composes with other taxpayer/head and written final tot
   await expect(modal.locator('.taxpay-modal__title')).toHaveText('Final preview');
   const review=modal.getByTestId('unified-v3-payment-details');
   await expect(review).toBeVisible();
-  await expect(review.locator('tbody tr.unified-v3-review__owner')).toHaveCount(2);
+  await expect(review.locator('tbody tr[data-taxpayer-first="true"]')).toHaveCount(2);
   const jurisdictionRows=review.getByTestId('preview-taxpayer-jurisdiction');
   await expect(jurisdictionRows).toHaveCount(2);
-  await expect(jurisdictionRows.nth(0)).toContainText('Taxes Zone 2');
-  await expect(jurisdictionRows.nth(0)).toContainText('circle-2');
-  await expect(jurisdictionRows.nth(0)).toContainText('Range-2');
-  await expect(jurisdictionRows.nth(1)).toContainText('Taxes Zone 3');
-  await expect(jurisdictionRows.nth(1)).toContainText('circle-3');
-  await expect(jurisdictionRows.nth(1)).toContainText('Range-3');
-  const yearCells=review.locator('tbody tr:not(.unified-v3-review__owner) td[data-year-prefix]');
+  await expect(jurisdictionRows.nth(0)).toContainText('Circle: 2');
+  await expect(jurisdictionRows.nth(0)).toContainText('Range: 2');
+  await expect(jurisdictionRows.nth(0)).toContainText('Zone: 2');
+  await expect(jurisdictionRows.nth(1)).toContainText('Circle: 3');
+  await expect(jurisdictionRows.nth(1)).toContainText('Range: 3');
+  await expect(jurisdictionRows.nth(1)).toContainText('Zone: 3');
+  const yearCells=review.locator('tbody tr td[data-year-prefix]');
   const yearLabels=await yearCells.evaluateAll(nodes=>nodes.map(node=>(node.getAttribute('data-year-prefix')||'')+node.textContent?.trim()));
   expect(yearLabels).toContain('AY 2026-27');
   expect(yearLabels).toContain('AY 2025-26');
@@ -123,9 +123,8 @@ test('v5 Return checkbox composes with other taxpayer/head and written final tot
   const total=modal.getByTestId('unified-v5-payment-total');
   await expect(total).toContainText('5,500');
   await expect(total).toContainText('Five Thousand Five Hundred Taka only');
-  // Final preview uses one outer card, one table-header rule, and one total rule.
+  // Unified Final preview uses one outer card, framed 5-column table, and standalone soft-blue total card.
   await expect(review).toHaveCSS('padding-top','0px');
-  await expect(review.locator('tbody tr:not(.unified-v3-review__owner) td').first()).toHaveCSS('border-bottom-width','0px');
   await expect(total).toHaveCSS('border-top-width','1px');
   await expect(modal.locator('.payment-review--unified-v5 .payment-review__aside')).toBeHidden();
   await expect(modal.getByTestId('unified-v5-total-in-words')).toBeVisible();
