@@ -20,8 +20,12 @@ const must=<T extends Element>(root:ParentNode,query:string):T=>{
 export async function withCertificatePages<T>(paper:HTMLElement, consume:(pages:HTMLElement[])=>Promise<T>):Promise<T>{
   await document.fonts.ready;
   const source=must<HTMLElement>(paper,selector);
-  const sourceRows=Array.from(must<HTMLTableSectionElement>(source,'table tbody').rows);
-  if(!sourceRows.length)throw Error('Payment certificate has no allocations');
+  const stackSelector='.payment-certificate-document__group-stack';
+  const groupSelector='.payment-certificate-document__group-card';
+  const grandSelector='.payment-certificate-document__grand-total';
+  const groups=Array.from(must<HTMLElement>(source,stackSelector).querySelectorAll<HTMLElement>(groupSelector));
+  const rowCount=groups.reduce((n,group)=>n+must<HTMLTableSectionElement>(group,'tbody').rows.length,0);
+  if(!rowCount)throw Error('Payment certificate has no allocations');
   const host=document.createElement('div');
   host.className='taxpay-citizen-shell universal-certificate-capture';
   host.lang=paper.lang||'en';
@@ -37,34 +41,80 @@ export async function withCertificatePages<T>(paper:HTMLElement, consume:(pages:
       clone.querySelectorAll('.no-print,.payment-certificate-document__mobile-lines').forEach(node=>node.remove());
       const content=must<HTMLElement>(clone,selector);
       if(!first){
-        content.querySelector('.receipt-view__parties')?.remove();
-        content.querySelector('.payment-certificate-document__total')?.remove();
+        content.querySelector('.payment-certificate-document__paid-by-card')?.closest('section')?.remove();
+        content.querySelector('[data-testid="receipt-payment-remarks"]')?.remove();
       }
-      const body=must<HTMLTableSectionElement>(content,'table tbody');
-      body.replaceChildren();
+      const stack=must<HTMLElement>(content,stackSelector);
+      stack.replaceChildren();
       const number=document.createElement('p');
       number.className='payment-certificate-document__page-number';
       number.textContent=host.lang==='bn'?'পৃষ্ঠা ০০ / ০০':'Page 00 / 00';
       content.append(number);
       host.append(clone);
-      // Keep the current loaded branding. Do not export missing image boxes.
+      // The same header, certificate identity, verification and disclosures are
+      // repeated. Reserve room for the real grand total until the page closes.
       await Promise.all(Array.from(clone.querySelectorAll('img')).map(img=>img.decode()));
       pages.push(clone);
-      return {clone,body};
+      return {clone,stack};
     };
     let current=await page(true);
-    for(const row of sourceRows){
-      const copy=row.cloneNode(true) as HTMLTableRowElement;
-      current.body.append(copy);
-      if(current.clone.getBoundingClientRect().height>HEIGHT){
-        copy.remove();
-        if(!current.body.rows.length)throw Error('Certificate metadata and allocation exceed A4 height: '+Math.ceil(current.clone.getBoundingClientRect().height)+'px before row');
-        current.clone.querySelector('table tfoot')?.remove();
-        current=await page(false);
-        current.body.append(copy);
-        if(current.clone.getBoundingClientRect().height>HEIGHT)throw Error('Certificate allocation exceeds A4 height: '+Math.ceil(current.clone.getBoundingClientRect().height)+'px');
+    const nextPage=async()=>{
+      must<HTMLElement>(current.clone,grandSelector).remove();
+      current=await page(false);
+    };
+    for(const original of groups){
+      const sourceRows=Array.from(must<HTMLTableSectionElement>(original,'tbody').rows);
+      if(!sourceRows.length)throw Error('Certificate group has no allocations');
+      const identityCells=Array.from(sourceRows[0].cells).filter(cell=>cell.rowSpan>1||
+        cell.classList.contains('payment-certificate-document__cell-taxpayer')||
+        cell.classList.contains('payment-certificate-document__cell-jurisdiction'));
+      const subtotal=must<HTMLElement>(original,'.payment-certificate-document__group-subtotal');
+      const fragment=()=>{
+        const group=original.cloneNode(true) as HTMLElement;
+        const body=must<HTMLTableSectionElement>(group,'tbody');
+        body.replaceChildren();
+        must<HTMLElement>(group,'.payment-certificate-document__group-subtotal').remove();
+        current.stack.append(group);
+        return {group,body};
+      };
+      let part=fragment();
+      const resizeIdentity=()=>{
+        const count=part.body.rows.length;
+        const first=part.body.rows[0];
+        if(first)Array.from(first.cells).filter(c=>c.classList.contains('payment-certificate-document__cell-taxpayer')||
+          c.classList.contains('payment-certificate-document__cell-jurisdiction')).forEach(c=>c.rowSpan=count);
+      };
+      const append=(index:number)=>{
+        const copy=sourceRows[index].cloneNode(true) as HTMLTableRowElement;
+        if(!part.body.rows.length&&index!==0){
+          // A taxpayer's rowspan cannot span physical pages. Repeat its identity
+          // and jurisdiction on the first line of every continuation fragment.
+          for(const cell of [...identityCells].reverse())copy.prepend(cell.cloneNode(true));
+        }
+        part.body.append(copy);
+        resizeIdentity();
+        const final=index===sourceRows.length-1;
+        const sub=final?subtotal.cloneNode(true) as HTMLElement:null;
+        if(sub)part.group.append(sub);
+        return {copy,sub};
+      };
+      for(let index=0;index<sourceRows.length;index++){
+        let added=append(index);
+        if(current.clone.getBoundingClientRect().height>HEIGHT){
+          added.copy.remove();added.sub?.remove();resizeIdentity();
+          if(!part.body.rows.length)part.group.remove();
+          if(!current.stack.querySelector('tbody tr'))throw Error('Certificate metadata and allocation exceed A4 height');
+          await nextPage();
+          part=fragment();
+          added=append(index);
+          if(current.clone.getBoundingClientRect().height>HEIGHT)throw Error('Certificate allocation exceeds A4 height');
+        }
       }
     }
+    // Every actual allocation is captured once; financial totals are never
+    // calculated from, or multiplied by, continuation-page presentation.
+    if(pages.reduce((n,p)=>n+p.querySelectorAll('tbody tr').length,0)!==rowCount)
+      throw Error('Certificate pagination lost an allocation');
     const fmt=new Intl.NumberFormat(host.lang==='bn'?'bn-BD':'en-GB',{useGrouping:false});
     pages.forEach((element,index)=>{
       must<HTMLElement>(element,'.payment-certificate-document__page-number').textContent=

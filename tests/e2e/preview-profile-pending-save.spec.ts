@@ -42,7 +42,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 
-  await page.goto('/?action=account_settings');
+  await page.goto('/?action=account_profile');
   await expect(page.getByRole('heading',{name:'Taxpayer profile'})).toBeVisible();
   const firstRail=page.locator('.taxpayer-reference-rail-bottom');
   const firstDesktop=(page.viewportSize()?.width??1280)>=901;
@@ -57,7 +57,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await firstLogout.click();
   await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
   await expect(firstMenu.getByRole('alert')).toContainText(/আবার লগআউট করুন|আবার লগআউট করার চেষ্টা করুন/);
-  await expect(page).toHaveURL(/action=account_(settings|profile)/);
+  await expect(page).toHaveURL(/action=account_profile/);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
 
   rejectSettingWrites=false;

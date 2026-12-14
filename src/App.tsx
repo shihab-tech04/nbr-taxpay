@@ -15,7 +15,7 @@ import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/priva
 import { validCertificateTransactionId } from './services/transactionId';
 import {readReceivedPaymentCaseIntent} from './services/receivedPaymentCaseIntent';
 import { lazyWithRetry } from './utils/lazyWithRetry';
-import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { ErrorBoundary, SilentErrorBoundary } from './components/common/ErrorBoundary';
 
 // Keep modal-only and preview-only code out of the initial public JavaScript.
 // These components retain their existing modal UI, permissions and routes.
@@ -38,6 +38,11 @@ const PaymentHistory = lazyWithRetry(() => import('./components/screens/PaymentH
 const TaxLedger = lazyWithRetry(() => import('./components/screens/TaxLedger').then(module => ({ default: module.TaxLedger })));
 const TaxJourney = lazyWithRetry(() => import('./components/screens/TaxJourney').then(module => ({ default: module.TaxJourney })));
 const CertificatesView = lazyWithRetry(() => import('./components/screens/CertificatesView').then(module => ({ default: module.CertificatesView })));
+const EmptyBackgroundPopup = () => null;
+const ReceivedPaymentNoticePopup = lazyWithRetry(
+  () => import('./components/screens/ReceivedPaymentNoticePopup').then(m => ({default: m.ReceivedPaymentNoticePopup})),
+  { fallback: EmptyBackgroundPopup },
+);
 const PreviewReceivedPaymentReport=lazyWithRetry(()=>import('./components/screens/PreviewReceivedPaymentReport').then(m=>({default:m.PreviewReceivedPaymentReport})));
 const CorrectionRequests = lazyWithRetry(() => import('./components/screens/CorrectionRequests').then(module => ({ default: module.CorrectionRequests })));
 const CorrectionInquiries = lazyWithRetry(() => import('./components/screens/CorrectionInquiries').then(module => ({ default: module.CorrectionInquiries })));
@@ -279,6 +284,10 @@ const MainRouter: React.FC = () => {
       {isPaymentServiceChoiceOpen && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেমেন্ট সেবা লোড হচ্ছে…' : 'Loading payment service…'}</p>}>
         <PaymentServiceChoiceDialog initialService={paymentServiceInitialSelection} initialDraft={dashboardPaymentDraft} initialReuse={paymentReuse} unifiedEntryRequested={unifiedPaymentEntryRequested} />
       </React.Suspense>}
+      {(previewAccount || (verifiedApplicationUser && import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED === 'true')) &&
+        <SilentErrorBoundary key={previewAccount?.id ?? verifiedApplicationUser?.id ?? 'received-popup'}>
+          <React.Suspense fallback={null}><ReceivedPaymentNoticePopup /></React.Suspense>
+        </SilentErrorBoundary>}
       {loginOverlay && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog onClose={() => navigate('home-2')} /></React.Suspense>}
       {signedOutPrivateLogin && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'লগইন লোড হচ্ছে…' : 'Loading login…'}</p>}><TaxpayerLoginDialog
         onSuccess={() => navigate(signInReturnRoute)}
