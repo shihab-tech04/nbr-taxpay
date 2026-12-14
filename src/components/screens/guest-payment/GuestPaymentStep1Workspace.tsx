@@ -39,6 +39,7 @@ export interface GuestPaymentStep1WorkspaceProps {
   beneficiaryRefreshKey: number;
   beneficiaryChecking: boolean;
   availableSavedTins: string[] | null;
+  savedBeneficiaryPeople: Array<{ tin: string; display_name?: string | null; listName?: string | null }> | null;
   additionalTaxpayers: OtherTaxTaxpayer[];
   batchTaxpayers: OtherTaxTaxpayer[];
   selectedAccountRecipients: OtherTaxTaxpayer[];
@@ -72,6 +73,7 @@ export interface GuestPaymentStep1WorkspaceProps {
   clearReferenceSelection: () => void;
   onManageBeneficiaries?: () => void;
   onSetAvailableSavedTins: (tins: string[] | null) => void;
+  onSetSavedBeneficiaryPeople: (people: Array<{ tin: string; display_name?: string | null; listName?: string | null }> | null) => void;
   onAddAccountRecipient: (tin: string, name: string) => void;
   onReplaceAccountRecipients: (requested: OtherTaxTaxpayer[]) => void;
   onCanAddAccountRecipient: (tin: string) => boolean;
@@ -125,6 +127,7 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
     beneficiaryRefreshKey,
     beneficiaryChecking,
     availableSavedTins,
+    savedBeneficiaryPeople,
     additionalTaxpayers,
     batchTaxpayers,
     selectedAccountRecipients,
@@ -158,6 +161,7 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
     clearReferenceSelection,
     onManageBeneficiaries,
     onSetAvailableSavedTins,
+    onSetSavedBeneficiaryPeople,
     onAddAccountRecipient,
     onReplaceAccountRecipients,
     onCanAddAccountRecipient,
@@ -212,7 +216,9 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
           },
           canAdd: onCanAddAccountRecipient,
           onAdd: onAddAccountRecipient,
-          classification: demoIncomeTaxTypeForTin,
+          classification: (tinValue: string) =>
+            demoIncomeTaxTypeForTin(tinValue) ?? (availableSavedTins?.includes(tinValue) ? 'NON_COMPANY' : null),
+          savedBeneficiaryPeople: savedBeneficiaryPeople ?? [],
           savedBeneficiaries: (
             <SavedBeneficiaryPicker
               key={beneficiaryRefreshKey}
@@ -220,6 +226,7 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
               allowMultiple
               selectedTins={selectedAccountRecipients.filter(p => p.tin !== signedInProfile?.tin).map(p => p.tin)}
               onAvailableTins={onSetAvailableSavedTins}
+              onAvailablePeople={onSetSavedBeneficiaryPeople}
               onManage={onManageBeneficiaries}
               onChoose={people => {
                 if (!signedInProfile || !availableSavedTins) return;
@@ -597,6 +604,7 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
                   tinPlaceholder={allowSyntheticDemoTin ? (language === 'bn' ? '১২ বা ১৩ সংখ্যার টিআইএন' : '12- or 13-digit TIN') : language === 'bn' ? '১২ সংখ্যার টিআইএন লিখুন' : 'Enter the 12-digit TIN'}
                   readonlyTin={ownAccountTax}
                   canSearch={/^\d{12,13}$/.test(taxpayerTin)}
+                  resultShown={tinLookupState === 'found' || tinLookupState === 'missing'}
                   invalidTin={isFieldInvalid('tin')}
                   tinDescribedBy={errorDescription('tin')}
                   onTinChange={onPrimaryTinInput}

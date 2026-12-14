@@ -192,6 +192,11 @@ export const GiftTaxPayerStage: React.FC<GiftTaxPayerStageProps> = ({
                     requiredTin={false}
                     readonlyTin={readOnlyPayerTin}
                     canSearch={!readOnlyPayerTin && /^\d{12,13}$/.test(payerTin)}
+                    resultShown={Boolean(
+                      !readOnlyPayerTin &&
+                        ((payerLookup && payerLookup.tin === payerTin) ||
+                          (payerLookupSearchedTin && payerLookupSearchedTin === payerTin)),
+                    )}
                     tinLabel={contactTinLabel + ' ' + t('(optional)', '(ঐচ্ছিক)')}
                     searchLabel={payerLabels.searchLabel}
                     tinPlaceholder={t('12- or 13-digit TIN', '১২ বা ১৩ সংখ্যার টিআইএন')}

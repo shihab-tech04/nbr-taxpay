@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, CheckCheck, CircleUserRound, LogOut, RefreshCcw, Settings2, ShieldAlert } from 'lucide-react';
+import { Bell, CheckCheck, CircleUserRound, LogOut, RefreshCcw, ShieldAlert } from 'lucide-react';
 import { supabase, backendConfigured } from '../../services/supabaseClient';
 import {claimPendingOfficeCorrections} from '../../services/officeCorrectionClaim';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
@@ -95,7 +95,7 @@ const I18N = {
     readSaved: 'Notification viewing status saved to your account.', saveFailed: 'Could not save. Please retry.',
     logout: 'Log out', logoutFailed: 'Log out failed. Your account may still be logged in.',
     loggedOut: 'Logged out of this browser session.', accountAccess: 'Account login', exitDemo: 'Exit workspace',
-    english: 'English', bangla: 'বাংলা', off: 'In-app notifications are turned off in this account. You can enable them under Profile settings.',
+    english: 'English', bangla: 'বাংলা', off: 'In-app notifications are currently turned off for this account.',
     consent: 'Changes apply to this account only.'
   },
   bn: {
@@ -122,7 +122,7 @@ const I18N = {
     readSaved: 'অ্যাকাউন্টে বিজ্ঞপ্তি দেখার অবস্থা সংরক্ষিত হয়েছে।', saveFailed: 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।',
     logout: 'লগআউট', logoutFailed: 'লগআউট ব্যর্থ। অ্যাকাউন্ট এখনো খোলা থাকতে পারে।',
     loggedOut: 'এই ব্রাউজার থেকে লগআউট হয়েছে।', accountAccess: 'অ্যাকাউন্টে প্রবেশ', exitDemo: 'ওয়ার্কস্পেস থেকে বের হন',
-    english: 'English', bangla: 'বাংলা', off: 'এই অ্যাকাউন্টে ইন-অ্যাপ বিজ্ঞপ্তি বন্ধ। প্রোফাইল সেটিংস থেকে চালু করতে পারবেন।',
+    english: 'English', bangla: 'বাংলা', off: 'এই অ্যাকাউন্টে ইন-অ্যাপ বিজ্ঞপ্তি আপাতত বন্ধ রয়েছে।',
     consent: 'পরিবর্তন শুধু এই অ্যাকাউন্টের জন্য।'
   }
 } as const;
@@ -348,12 +348,11 @@ export function AccountCenter({ page }: { page: AccountPage }) {
       <TaxpayerPageHeading id="taxpay-account-title" className="taxpayer-account-heading"
         title={title} description={t.intro} />
       <nav className="taxpayer-account-tabs" aria-label={language === 'bn' ? 'অ্যাকাউন্ট পৃষ্ঠা' : 'Account pages'}>
-        {(['profile','notifications','settings'] as const).map(route => (
+        {(['profile','notifications'] as const).map(route => (
           <button type="button" key={route} aria-current={page === route ? 'page' : undefined}
             onClick={() => navigate('account_' + route)}>
-            {route === 'profile' ? <CircleUserRound size={17} aria-hidden /> :
-              route === 'notifications' ? <Bell size={17} aria-hidden /> : <Settings2 size={17} aria-hidden />}
-            {route === 'profile' ? t.profile : route === 'notifications' ? t.notifications : t.settings}
+            {route === 'profile' ? <CircleUserRound size={17} aria-hidden /> : <Bell size={17} aria-hidden />}
+            {route === 'profile' ? t.profile : t.notifications}
           </button>
         ))}
       </nav>

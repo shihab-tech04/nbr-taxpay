@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { SAMPLE_TIN_SUGGESTIONS } from '../../data/sampleTinSuggestions';
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskLookupDisplayName } from '../../utils/nameMask';
+import { resolveTinSearchActionState } from '../../utils/tinLookupState';
 import { TaxpayerIdentityDetailCard } from './TaxpayerIdentityCard';
 
 /**
@@ -61,13 +62,15 @@ export interface TaxpayerTinLookupProps {
   directDigitEdit?: boolean;
   /** Only the approved All Tax Payments Step 1 hides the optional clear control. All other flows keep it. */
   showClearButton?: boolean;
+  /** When true (State 3: searched result is shown), the Search button slot switches to Clear. */
+  resultShown?: boolean;
 }
 
 export function TaxpayerTinLookup({
   language, tinId, nameId, tin, name, onTinChange, onSearch, onClear, canSearch,
   heading, tinLabel, nameLabel, searchLabel, tinPlaceholder, namePlaceholder, maxTinLength = 12, maxNameLength = 160,
   readonlyTin = false, editableName = false, onNameChange, disabled = false, requiredTin = true,
-  autofocusTin = false, invalidTin = false, tinDescribedBy, error, status, helper, className = '', card = false, suggestedTins = SAMPLE_TIN_SUGGESTIONS, hideNameField = false, omitNameField = false, submitOnEnter = false, inputTestId, segmentsTestId, segmented = true, directDigitEdit = false, showClearButton = true,
+  autofocusTin = false, invalidTin = false, tinDescribedBy, error, status, helper, className = '', card = false, suggestedTins = SAMPLE_TIN_SUGGESTIONS, hideNameField = false, omitNameField = false, submitOnEnter = false, inputTestId, segmentsTestId, segmented = true, directDigitEdit = false, showClearButton = true, resultShown = false,
 }: TaxpayerTinLookupProps) {
   const bn = language === 'bn';
   const tinRef = useRef<HTMLInputElement>(null);
@@ -139,10 +142,13 @@ export function TaxpayerTinLookup({
     };
   }, [showSuggestions, tin, validSuggestions.length]);
   const locked = disabled || readonlyTin;
-  const searchReady = canSearch && !locked;
+  const actionState = resolveTinSearchActionState({ canSearch, locked, resultShown });
+  const searchReady = actionState === 'search';
+  const showInlineClear = actionState === 'clear';
   const change = (next: string) => onTinChange(next.replace(/\D/g, '').slice(0, maxTinLength));
   return <div ref={rootRef} className={['taxpayer-tin-lookup', card ? 'taxpayer-tin-lookup--card' : '', className].filter(Boolean).join(' ')}
     data-testid="shared-taxpayer-tin-lookup"
+    data-tin-search-state={actionState}
     onBlur={event => {
       const next = event.relatedTarget as Node | null;
       if (!event.currentTarget.contains(next) && !suggestionsRef.current?.contains(next)) setShowSuggestions(false);
@@ -151,7 +157,7 @@ export function TaxpayerTinLookup({
     <div className="taxpayer-tin-lookup__field">
       <div className="taxpayer-tin-lookup__field-heading">
         <label htmlFor={tinId}>{tinLabel ?? (bn ? 'করদাতার টিআইএন' : 'Taxpayer TIN')}{requiredTin ? ' *' : ''}</label>
-        {showClearButton && Boolean(tin) && !locked && <button type="button" className="taxpayer-tin-lookup__clear"
+        {showClearButton && Boolean(tin) && !locked && !showInlineClear && <button type="button" className="taxpayer-tin-lookup__clear"
           aria-label={bn ? 'টিআইএন অনুসন্ধান মুছুন' : 'Clear TIN search'}
           title={bn ? 'টিআইএন মুছুন' : 'Clear TIN'}
           onClick={() => { onClear(); focusTinWithoutOpeningSuggestions(); }}>
@@ -251,10 +257,19 @@ export function TaxpayerTinLookup({
             }} />
           
         </div>
-        <button type="button" className={['tin-lookup__search', 'taxpayer-tin-lookup__search', searchReady ? 'is-ready' : ''].filter(Boolean).join(' ')}
-          disabled={!searchReady} aria-label={searchLabel} onClick={() => { setShowSuggestions(false); onSearch(); }}>
-          <Search size={17} aria-hidden="true" />{bn ? 'খুঁজুন' : 'Search'}
-        </button>
+        {showInlineClear ? (
+          <button type="button"
+            className="tin-lookup__search taxpayer-tin-lookup__search taxpayer-tin-lookup__search--clear is-ready"
+            aria-label={bn ? 'টিআইএন অনুসন্ধান মুছুন' : 'Clear TIN search'}
+            onClick={() => { setShowSuggestions(false); onClear(); focusTinWithoutOpeningSuggestions(); }}>
+            <X size={17} aria-hidden="true" />{bn ? 'মুছুন' : 'Clear'}
+          </button>
+        ) : (
+          <button type="button" className={['tin-lookup__search', 'taxpayer-tin-lookup__search', searchReady ? 'is-ready' : ''].filter(Boolean).join(' ')}
+            disabled={!searchReady} aria-label={searchLabel} onClick={() => { setShowSuggestions(false); onSearch(); }}>
+            <Search size={17} aria-hidden="true" />{bn ? 'খুঁজুন' : 'Search'}
+          </button>
+        )}
         {Boolean(validSuggestions.length) && showSuggestions && tin && !locked && suggestionLayout && createPortal(<div
           ref={suggestionsRef} className="taxpayer-tin-lookup__suggestions" id={tinId + '-suggestions'} role="listbox"
           data-placement="below"

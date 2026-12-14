@@ -25,6 +25,7 @@ interface SavedBeneficiaryPickerProps {
   onChoose:(people:SelectedBeneficiary[])=>void;
   onManage?:()=>void;
   onAvailableTins:(tins:string[] | null)=>void;
+  onAvailablePeople?:(people:Array<{tin:string;display_name?:string|null;listName?:string|null}> | null)=>void;
   allowOneTimeFallback?:boolean;
   fallbackSelection?:SelectedBeneficiary|null;
   onFallbackSelect?:(person:SelectedBeneficiary)=>void;
@@ -32,7 +33,7 @@ interface SavedBeneficiaryPickerProps {
 }
 
 /** Saved contacts remain first; an explicit one-time sample lookup is available only when enabled by the payment flow. */
-export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onChoose,onAvailableTins,onManage,allowOneTimeFallback=false,fallbackSelection=null,onFallbackSelect,onFallbackClear}:SavedBeneficiaryPickerProps){
+export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onChoose,onAvailableTins,onAvailablePeople,onManage,allowOneTimeFallback=false,fallbackSelection=null,onFallbackSelect,onFallbackClear}:SavedBeneficiaryPickerProps){
   const {user,loading:checkingIdentity}=useAccountIdentity();
   const {navigate,previewAccount,setPaymentServiceChoiceOpen}=useTaxState();
   const bn=language==='bn';
@@ -70,6 +71,7 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
       if(renderOwnerScope!==ownerScope){setLists([]);setPeople([]);setExpanded([]);}
       setLoading(true);setError('');
       onAvailableTins(null);
+      onAvailablePeople?.(null);
     }
     setRefreshError(false);
     if(checkingIdentity)return()=>{cancelled=true;};
@@ -89,6 +91,12 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
           : retained.length?retained:containingSelection.length?containingSelection:result.lists[0]?[result.lists[0].id]:[];
       });
       onAvailableTins(Array.from(new Set(result.people.map(person=>person.tin))));
+      const listNameById=new Map(result.lists.map(list=>[list.id,list.name]));
+      onAvailablePeople?.(result.people.map(person=>({
+        tin:person.tin,
+        display_name:person.display_name,
+        listName:listNameById.get(person.list_id)??null,
+      })));
     }).catch(e=>{
       if(cancelled||ownerScopeRef.current!==ownerScope)return;
       if(!ownerChanged){
@@ -109,11 +117,12 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
           : tr('Could not load your beneficiary lists. Please try again.',
             'আপনার উপকারভোগীর তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।'));
       onAvailableTins(null);
+      onAvailablePeople?.(null);
     }).finally(()=>{if(!cancelled&&ownerScopeRef.current===ownerScope)setLoading(false);});
     return()=>{cancelled=true;};
     // Revalidate only on account or refresh triggers, not every checkbox click.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[ownerScope,refresh,onAvailableTins]);
+  },[ownerScope,refresh,onAvailableTins,onAvailablePeople]);
 
   // SQL-backed signed-in profiles and stable fictional preview profiles share
   // their saved lists across browsers/devices. Keep the picker current without
@@ -264,7 +273,9 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
         hideNameField
         onTinChange={value=>{setFallbackTin(value);setSearchedFallbackTin('');setFallbackResult(null);}}
         onSearch={runFallbackSearch} onClear={()=>{setFallbackTin('');setSearchedFallbackTin('');setFallbackResult(null);}}
-        canSearch={/^\d{12}$/.test(fallbackTin)} searchLabel={tr('Search TIN','টিআইএন খুঁজুন')}
+        canSearch={/^\d{12}$/.test(fallbackTin)}
+        resultShown={Boolean(searchedFallbackTin && searchedFallbackTin === fallbackTin)}
+        searchLabel={tr('Search TIN','টিআইএন খুঁজুন')}
         suggestedTins={SAMPLE_TIN_SUGGESTIONS} nameLabel={tr('Matching taxpayer name','মিলে যাওয়া করদাতার নাম')}
         tinPlaceholder={tr('Enter a 12-digit TIN','১২ সংখ্যার টিআইএন লিখুন')}
         status={searchedFallbackTin===fallbackTin&&searchedFallbackTin?

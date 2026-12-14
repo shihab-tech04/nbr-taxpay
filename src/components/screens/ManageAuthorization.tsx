@@ -221,7 +221,9 @@ export function ManageAuthorization() {
           hideNameField
           tinLabel={tr('Taxpayer account reference','করদাতার অ্যাকাউন্ট রেফারেন্স')}
           tinPlaceholder={tr('Enter 13-digit account reference','১৩ সংখ্যার অ্যাকাউন্ট রেফারেন্স লিখুন')}
-          maxTinLength={13} canSearch={/^\d{13}$/.test(tin)} disabled={busy} autofocusTin
+          maxTinLength={13} canSearch={/^\d{13}$/.test(tin)}
+          resultShown={Boolean(searchedAuthTin && searchedAuthTin === tin)}
+          disabled={busy} autofocusTin
           onTinChange={value=>{setTin(value);setSearchedAuthTin(null);setFeedback(null);}}
           onClear={()=>{setTin('');setSearchedAuthTin(null);setFeedback(null);}}
           onSearch={()=>setSearchedAuthTin(tin)}

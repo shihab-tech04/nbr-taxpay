@@ -58,7 +58,7 @@
     border-radius:var(--taxpay-modal-radius-sheet) !important;
     overflow:clip !important;
     box-shadow:0 -8px 28px rgb(15 23 42 / 14%);
-    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.4, 0, 0.2, 1)) backwards;
   }
   .taxpay-citizen-shell .taxpay-modal.taxpayer-transaction-detail {
     max-height:min(85dvh, var(--taxpay-modal-max-height-sheet)) !important;
@@ -115,7 +115,7 @@
     max-height:var(--taxpay-modal-max-height-sheet);
     border-radius:var(--taxpay-modal-radius-sheet) !important;
     border-bottom:0;
-    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.4, 0, 0.2, 1)) both;
   }
 
   /* Service auth prompt overlay matches the same mobile bottom-sheet standard. */
@@ -134,7 +134,7 @@
     border-radius:var(--taxpay-modal-radius-sheet) !important;
     border-bottom:0 !important;
     padding:1.15rem 1rem calc(1.15rem + env(safe-area-inset-bottom));
-    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.4, 0, 0.2, 1)) both;
   }
 
   /* Help chat uses the exact same bottom-sheet standard on every mobile/tablet route
@@ -167,7 +167,7 @@
     background:var(--color-taxpay-surface);
     overflow:hidden;
     box-shadow:0 -8px 28px rgb(15 23 42 / 14%);
-    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation:taxpay-sheet-enter var(--taxpay-motion-normal, 220ms) var(--taxpay-motion-ease, cubic-bezier(0.4, 0, 0.2, 1)) both;
   }
   .taxpay-citizen-shell .public-help-panel header {
     flex:0 0 auto;

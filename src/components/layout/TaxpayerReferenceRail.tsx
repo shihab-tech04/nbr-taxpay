@@ -1,6 +1,6 @@
 import {useCorrectionNotices} from '../../services/previewCorrections';
 import React from 'react';
-import { Activity, Bell, BookOpen, ChevronDown, CirclePlus, CircleUserRound, FileCheck2, Gift, Home, LogOut, Plane, Settings2, UsersRound } from 'lucide-react';
+import { Activity, Bell, BookOpen, ChevronDown, CirclePlus, CircleUserRound, FileCheck2, Gift, Home, LogOut, Plane, UsersRound } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
@@ -26,7 +26,6 @@ const primaryIconByRoute: Record<string, React.ComponentType<{size?: number; 'ar
 
 const accountIconByRoute: Record<string, React.ComponentType<{size?: number; 'aria-hidden'?: boolean}>> = {
   account_profile: CircleUserRound,
-  account_settings: Settings2,
 };
 
 /** Taxpayer-only desktop layout. Demo navigation is not a verified-taxpayer entitlement. */

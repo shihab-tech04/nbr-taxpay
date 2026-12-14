@@ -34,7 +34,6 @@ export const DESKTOP_PRIMARY_LINKS: readonly TaxpayerNavItem[] = [
 
 export const DESKTOP_ACCOUNT_LINKS: readonly TaxpayerNavItem[] = [
   { id: 'profile', route: 'account_profile', en: 'Profile', bn: 'প্রোফাইল' },
-  { id: 'settings', route: 'account_settings', en: 'Profile settings', bn: 'প্রোফাইল সেটিংস' },
 ] as const;
 
 export const MOBILE_TAXPAYER_DOCK_SLOTS: readonly MobileDockSlot[] = [
@@ -91,7 +90,6 @@ export const MOBILE_DOCK_BENEFICIARIES_ROUTES = new Set<string>([
 export const MOBILE_DOCK_MORE_ROUTES = new Set<string>([
   'ledger',
   'account_profile',
-  'account_settings',
   'account_notifications',
   'notifications',
   'payment_notifications',

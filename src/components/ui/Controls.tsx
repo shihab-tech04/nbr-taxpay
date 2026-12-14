@@ -3,7 +3,7 @@ import React from 'react';
 /** Shared TaxPay controls. Mobile-first, accessible, semantic palette; no hardcoded CSS colors. */
 const controlClass =
   'min-h-11 w-full rounded-lg border border-taxpay-border bg-taxpay-surface px-3 py-2.5 text-base text-taxpay-text ' +
-  'placeholder:text-taxpay-muted transition-colors hover:border-taxpay-primary/50 ' +
+  'placeholder:text-taxpay-muted transition-all duration-200 ease-in-out hover:border-taxpay-primary/50 ' +
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' +
   'read-only:bg-taxpay-surface-subtle read-only:text-taxpay-muted read-only:cursor-default ' +
   'aria-[invalid=true]:border-taxpay-error aria-[invalid=true]:focus-visible:outline-taxpay-error ' +
@@ -25,7 +25,7 @@ export const UiButton = React.forwardRef<HTMLButtonElement, UiButtonProps>(
     <button ref={ref} type={type}
       data-button-style={variant === 'primary' ? 'primary' : 'secondary'}
       data-button-tone={variant === 'danger' ? 'destructive' : undefined}
-      className={'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold leading-5 transition-colors ' +
+      className={'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold leading-5 transition-all duration-200 ease-in-out ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' +
         'aria-[busy=true]:cursor-wait aria-[busy=true]:opacity-75 ' +
         'disabled:cursor-not-allowed disabled:opacity-50 ' + buttonVariants[variant] + ' ' + className}

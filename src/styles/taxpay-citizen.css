@@ -2513,12 +2513,12 @@
    immediately accessible controls. Payment stage scrollers retain their height. */
 .taxpay-citizen-shell {
   --taxpay-motion-fast: 160ms;
-  --taxpay-motion-normal: 280ms;
-  --taxpay-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --taxpay-motion-normal: 220ms;
+  --taxpay-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 @keyframes taxpay-overlay-enter { from { opacity:0; } to { opacity:1; } }
 @keyframes taxpay-dialog-enter {
-  from { opacity:0; transform:translateY(10px) scale(.99); }
+  from { opacity:0; transform:translateY(10px) scale(.985); }
   to { opacity:1; transform:none; }
 }
 @keyframes taxpay-content-enter {
@@ -2526,7 +2526,7 @@
   to { opacity:1; transform:translateY(0); }
 }
 .taxpay-citizen-shell .taxpay-modal__overlay {
-  animation: taxpay-overlay-enter var(--taxpay-motion-normal) ease-out both;
+  animation: taxpay-overlay-enter var(--taxpay-motion-normal) var(--taxpay-motion-ease) both;
 }
 .taxpay-citizen-shell .taxpay-modal {
   animation: taxpay-dialog-enter var(--taxpay-motion-normal) var(--taxpay-motion-ease) backwards;

@@ -188,9 +188,8 @@ const MainRouter: React.FC = () => {
       case 'account_notifications':
         return <AccountCenter page="notifications" />;
       case 'account_profile':
-        return previewAccount && !verifiedApplicationUser ? <UnifiedTaxpayerProfilePage /> : <AccountCenter page="profile" />;
       case 'account_settings':
-        return <AccountCenter page="settings" />;
+        return previewAccount && !verifiedApplicationUser ? <UnifiedTaxpayerProfilePage /> : <AccountCenter page="profile" />;
       case 'manage_authorization':
         return <ManageAuthorization />;
       case 'beneficiaries':

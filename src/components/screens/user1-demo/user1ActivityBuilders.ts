@@ -374,13 +374,11 @@ export function getUser1PageHeaderCopy(
             ? tr('Corrections & exceptions', 'সংশোধন ও ব্যতিক্রম')
             : route === 'journey'
               ? tr('My tax journey', 'আমার কর কার্যক্রম')
-              : route === 'account_profile'
+              : route === 'account_profile' || route === 'account_settings'
                 ? tr('Taxpayer profile', 'করদাতা প্রোফাইল')
                 : route === 'account_notifications'
                   ? tr('Notifications', 'বিজ্ঞপ্তি')
-                  : route === 'account_settings'
-                    ? tr('Profile settings', 'প্রোফাইল সেটিংস')
-                    : tr('Overview', 'সংক্ষিপ্ত বিবরণ');
+                  : tr('Overview', 'সংক্ষিপ্ত বিবরণ');
   const description = overviewRoute
     ? tr('Payments, recipients and follow-ups for your assessment year.', 'আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।')
     : route === 'history'
@@ -393,12 +391,10 @@ export function getUser1PageHeaderCopy(
             ? tr('Submit and track correction requests and unresolved payment exceptions.', 'সংশোধনের আবেদন ও অমীমাংসিত পেমেন্ট ব্যতিক্রম দেখুন এবং অনুসরণ করুন।')
             : route === 'journey'
               ? tr('Follow your chronological payment activity across calendar years.', 'বছর অনুযায়ী আপনার পেমেন্টের ধারাবাহিক কার্যক্রম দেখুন।')
-              : route === 'account_profile'
+              : route === 'account_profile' || route === 'account_settings'
                 ? tr('Review your taxpayer identity, registration details and tax circle.', 'আপনার করদাতা পরিচয়, নিবন্ধনের তথ্য ও কর সার্কেল দেখুন।')
                 : route === 'account_notifications'
                   ? tr('Review authorization updates, correction notices and payment alerts.', 'অনুমোদনের হালনাগাদ, সংশোধনের বিজ্ঞপ্তি ও পেমেন্টের তথ্য দেখুন।')
-                  : route === 'account_settings'
-                    ? tr('Manage your language and workspace display preferences.', 'আপনার ভাষা ও ওয়ার্কস্পেস প্রদর্শনের পছন্দ পরিচালনা করুন।')
-                    : undefined;
+                  : undefined;
   return { title, description };
 }

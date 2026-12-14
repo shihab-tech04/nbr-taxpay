@@ -52,7 +52,7 @@ import {
   type StoryRecordItem,
   type StoryState,
 } from './user1-demo/storyFixture';
-import { User1JourneySection, User1NotificationsSection, User1SettingsSection } from './user1-demo/User1JourneyAndPrefs';
+import { User1JourneySection, User1NotificationsSection } from './user1-demo/User1JourneyAndPrefs';
 import { User1DocumentsSection, User1ExceptionsSection } from './user1-demo/User1DocumentsAndExceptions';
 import { User1OverviewSection } from './user1-demo/User1OverviewSection';
 import { User1LedgerSection, User1TransactionDetailModal } from './user1-demo/User1LedgerAndModals';
@@ -79,7 +79,7 @@ export const User1DemoExperience: React.FC<{
   activityTabs?: boolean;
   onResumePaymentDraft?: (draft: PaymentFormDraft) => void;
 }> = ({ route, activityTabs = false, onResumePaymentDraft }) => {
-  const { navigate, language, setLanguage, routeParams, openAllTaxPayments, previewAccount, startPaymentReuse } = useTaxState();
+  const { navigate, language, routeParams, openAllTaxPayments, previewAccount, startPaymentReuse } = useTaxState();
   const bn = language === 'bn';
   const localHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
   const localQaScenario = localHost && new URLSearchParams(window.location.search).get('qaScenario') === '1';
@@ -761,7 +761,7 @@ export const User1DemoExperience: React.FC<{
         onNavigate={(r) => navigate(r)}
         compareNewestFirst={compareActivityNewestFirst}
       />
-    ) : route === 'account_profile' ? (
+    ) : route === 'account_profile' || route === 'account_settings' ? (
       <User1TaxpayerProfile language={language} />
     ) : route === 'account_notifications' ? (
       <User1NotificationsSection
@@ -771,8 +771,6 @@ export const User1DemoExperience: React.FC<{
         renderStatusBadge={renderStatusBadge}
         onSelect={setSelected}
       />
-    ) : route === 'account_settings' ? (
-      <User1SettingsSection language={language} onSetLanguage={setLanguage} onNavigateProfile={() => navigate('account_profile')} />
     ) : (
       <User1OverviewSection
         language={language}

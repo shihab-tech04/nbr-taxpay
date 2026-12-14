@@ -38,16 +38,14 @@ test('desktop rail contract has 6 primary destinations and strictly isolates cer
   }
 });
 
-test('desktop account links separate Profile and Profile settings independently', () => {
+test('desktop account links include Profile without Profile settings', () => {
   assert.deepEqual(
     DESKTOP_ACCOUNT_LINKS.map((item) => item.route),
-    ['account_profile', 'account_settings'],
+    ['account_profile'],
   );
 
   assert.equal(isDesktopAccountRouteActive('account_profile', 'account_profile'), true);
-  assert.equal(isDesktopAccountRouteActive('account_settings', 'account_profile'), false);
-  assert.equal(isDesktopAccountRouteActive('account_settings', 'account_settings'), true);
-  assert.equal(isDesktopAccountRouteActive('account_profile', 'account_settings'), false);
+  assert.equal(isDesktopAccountRouteActive('account_profile', 'taxpayer_home'), false);
 });
 
 test('mobile signed-in bottom dock defines 5 cells with mutually exclusive active states', () => {
@@ -67,7 +65,6 @@ test('mobile signed-in bottom dock defines 5 cells with mutually exclusive activ
     'beneficiaries',
     'ledger',
     'account_profile',
-    'account_settings',
     'account_notifications',
     'notifications',
     'payment_notifications',
@@ -89,7 +86,7 @@ test('mobile signed-in bottom dock defines 5 cells with mutually exclusive activ
   }
 
   assert.equal(isMobileDockSlotActive('more', 'ledger'), true);
-  assert.equal(isMobileDockSlotActive('more', 'account_settings'), true);
+  assert.equal(isMobileDockSlotActive('more', 'account_profile'), true);
   assert.equal(isMobileDockSlotActive('more', 'services'), true);
   assert.equal(isMobileDockSlotActive('overview', 'ledger'), false);
   assert.equal(isMobileDockSlotActive('activity', 'ledger'), false);

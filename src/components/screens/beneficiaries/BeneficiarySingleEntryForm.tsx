@@ -50,6 +50,7 @@ export const BeneficiarySingleEntryForm: React.FC<BeneficiarySingleEntryFormProp
         tin={tin}
         name={exactMatch ? (bn ? exactMatch.nameBn : exactMatch.nameEn) : name}
         canSearch={/^\d{12}$/.test(tin)}
+        resultShown={Boolean(searchedBeneficiaryTin && searchedBeneficiaryTin === tin)}
         suggestedTins={SAMPLE_TIN_SUGGESTIONS.filter((candidate) => !existingTins.has(candidate))}
         hideNameField={Boolean(reviewedBeneficiaryMatch)}
         editableName={!exactMatch}

@@ -1,13 +1,14 @@
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskDisplayName } from '../../utils/nameMask';
 import React, { useState } from 'react';
-import { Search, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { UiButton } from '../ui/Controls';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
 import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { demoIncomeTaxTypeForTin, taxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
+import { resolveUnifiedTaxpayerSearch, type SavedBeneficiarySearchEntry } from '../../utils/tinLookupState';
 import type { OtherTaxAllocation, OtherTaxTaxpayer } from './OtherTaxBatchComposer';
 import '../../styles/taxpay-unified-v3.css';
 
@@ -27,7 +28,16 @@ interface Props {
   onAddAdditional: (person: OtherTaxTaxpayer) => void;
   onRemove: (id: string) => void;
   error?: string;
-  account?: { own:{tin:string;name:string}|null; selected:OtherTaxTaxpayer[]; onToggleOwn:()=>void; savedBeneficiaries:React.ReactNode; canAdd:(tin:string)=>boolean; onAdd:(tin:string,name:string)=>void; classification:(tin:string)=>'COMPANY'|'NON_COMPANY'|null; };
+  account?: {
+    own: { tin: string; name: string } | null;
+    selected: OtherTaxTaxpayer[];
+    onToggleOwn: () => void;
+    savedBeneficiaries: React.ReactNode;
+    savedBeneficiaryPeople?: readonly SavedBeneficiarySearchEntry[];
+    canAdd: (tin: string) => boolean;
+    onAdd: (tin: string, name: string) => void;
+    classification: (tin: string) => 'COMPANY' | 'NON_COMPANY' | null;
+  };
 }
 
 const mask = maskTinForDisplay;
@@ -40,8 +50,16 @@ export function UnifiedTaxpayerWorkspace({
   const [draftTin, setDraftTin] = useState('');
   const [searchedTin, setSearchedTin] = useState<string | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
-  const searched = searchedTin === draftTin ? lookupSampleTaxpayer(draftTin) : null;
-  const classification = searched ? demoIncomeTaxTypeForTin(searched.tin) : null;
+  const searched = searchedTin === draftTin
+    ? resolveUnifiedTaxpayerSearch({
+        tin: draftTin,
+        ownProfile: account?.own ?? null,
+        savedBeneficiaries: account?.savedBeneficiaryPeople ?? [],
+        lookupDatabaseTaxpayer: lookupSampleTaxpayer,
+        resolveClassification: account ? account.classification : demoIncomeTaxTypeForTin,
+      })
+    : null;
+  const classification = searched?.classification ?? null;
   const selected: OtherTaxTaxpayer[] = account?.selected ?? [
     ...(primaryTin && confirmedTins.primary === primaryTin
       ? [{id:'primary', tin:primaryTin, name:primaryName}] : []),
@@ -49,11 +67,21 @@ export function UnifiedTaxpayerWorkspace({
   ];
   const duplicate = selected.some(p => p.tin === draftTin) && !(account?.canAdd(draftTin));
   const validTin = /^\d{12}$/.test(draftTin);
-  const supportedProfile = Boolean(searched && classification && /^\d{12}$/.test(draftTin));
+  const supportedProfile = Boolean(searched && classification && validTin);
   const canAdd = supportedProfile && !duplicate && (!account || account.canAdd(draftTin));
   const ownClassificationLabel = account?.own
     ? taxpayerCardClassificationLabel(account.classification(account.own.tin), language)
     : undefined;
+  const searchedClassificationLabel = (() => {
+    const base = taxpayerCardClassificationLabel(classification, language);
+    if (!account || !searched) return base;
+    const sourceLabel = searched.source === 'beneficiary'
+      ? (searched.listName ? tx(`Saved beneficiary · ${searched.listName}`, `সংরক্ষিত উপকারভোগী · ${searched.listName}`) : tx('Saved beneficiary', 'সংরক্ষিত উপকারভোগী'))
+      : searched.source === 'self'
+        ? tx('My taxpayer profile', 'আমার করদাতার প্রোফাইল')
+        : tx('Not in beneficiaries', 'উপকারভোগীতে নেই');
+    return base ? `${base} · ${sourceLabel}` : sourceLabel;
+  })();
   const add = () => {
     if (!searched || !canAdd) return;
     const name = bn ? searched.nameBn : searched.nameEn;
@@ -78,35 +106,38 @@ export function UnifiedTaxpayerWorkspace({
         </label> : <p role="status">{tx('Linked taxpayer profile is unavailable.', 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি।')}</p>}
       </section>}
       <h2 className="unified-taxpayer-workspace__heading">{account ? tx('Add other taxpayers', 'অন্যান্য করদাতা যোগ করুন') : tx('Add taxpayer', 'করদাতা যোগ করুন')}</h2>
-      <p className="unified-taxpayer-workspace__subheading">{tx('Enter a TIN and search.', 'টিআইএন লিখে অনুসন্ধান করুন।')}</p>
+      <p className="unified-taxpayer-workspace__subheading">
+        {account
+          ? tx('Search a TIN from your beneficiaries or the taxpayer database.', 'আপনার উপকারভোগী বা করদাতা ডাটাবেজ থেকে টিআইএন অনুসন্ধান করুন।')
+          : tx('Enter a TIN and search.', 'টিআইএন লিখে অনুসন্ধান করুন।')}
+      </p>
       <TaxpayerTinLookup
         language={language} tinId="guest-tin" nameId="unified-taxpayer-name"
         tin={draftTin} name={searched ? (bn ? searched.nameBn : searched.nameEn) : ''}
         onTinChange={value => {setDraftTin(value);setSearchedTin(null);}}
         onClear={() => {setDraftTin('');setSearchedTin(null);}}
         onSearch={() => setSearchedTin(draftTin)} canSearch={validTin}
+        resultShown={Boolean(searchedTin && searchedTin === draftTin)}
         maxTinLength={12} suggestedTins={[]} omitNameField submitOnEnter showClearButton={false} directDigitEdit
         searchLabel={tx('Search taxpayer TIN','করদাতার টিআইএন অনুসন্ধান')}
         inputTestId="unified-tin-input" segmentsTestId="unified-v5-tin-blocks"
         className="unified-taxpayer-workspace__shared-lookup"
       />
-      <div className="unified-taxpayer-workspace__result" aria-live="polite">
-        {!searchedTin && <div className="unified-taxpayer-workspace__empty">
-          <Search size={24} aria-hidden="true"/>
-          <span>{selected.length ? tx('Search another TIN to add a taxpayer.', 'আরেকজন করদাতা যোগ করতে টিআইএন অনুসন্ধান করুন।') : tx('Search a TIN to view taxpayer information.', 'করদাতার তথ্য দেখতে টিআইএন অনুসন্ধান করুন।')}</span>
-        </div>}
-        {searchedTin && !searched && <p role="alert" className="unified-taxpayer-workspace__error">{tx('TIN information not found.', 'টিআইএন তথ্য পাওয়া যায়নি।')}</p>}
-        {searched && <TaxpayerTinSearchResultCard
-          key={searched.tin} language={language} tin={searched.tin}
-          name={bn ? searched.nameBn : searched.nameEn}
-          classification={taxpayerCardClassificationLabel(classification, language)}
-          duplicateMessage={duplicate ? tx('Taxpayer already added.', 'করদাতা ইতিমধ্যে যোগ করা হয়েছে।') : undefined}
-          classificationError={!classification
-            ? tx('Income tax type is not confirmed for this sample profile.', 'এই নমুনা প্রোফাইলে আয়করের ধরন নিশ্চিত নয়।')
-            : undefined}
-          onAdd={add} canAdd={canAdd} testId="unified-taxpayer-search-result"
-        />}
-      </div>
+      {searchedTin && (
+        <div className="unified-taxpayer-workspace__result" aria-live="polite">
+          {!searched && <p role="alert" className="unified-taxpayer-workspace__error">{tx('TIN information not found.', 'টিআইএন তথ্য পাওয়া যায়নি।')}</p>}
+          {searched && <TaxpayerTinSearchResultCard
+            key={searched.tin} language={language} tin={searched.tin}
+            name={bn ? searched.nameBn : searched.nameEn}
+            classification={searchedClassificationLabel}
+            duplicateMessage={duplicate ? tx('Taxpayer already added.', 'করদাতা ইতিমধ্যে যোগ করা হয়েছে।') : undefined}
+            classificationError={!classification
+              ? tx('Income tax type is not confirmed for this sample profile.', 'এই নমুনা প্রোফাইলে আয়করের ধরন নিশ্চিত নয়।')
+              : undefined}
+            onAdd={add} canAdd={canAdd} testId="unified-taxpayer-search-result"
+          />}
+        </div>
+      )}
       {account && <section className="unified-account-beneficiaries">
         <h2 className="unified-taxpayer-workspace__heading">{tx('Saved beneficiaries', 'সংরক্ষিত উপকারভোগী')}</h2>
         {account.savedBeneficiaries}
