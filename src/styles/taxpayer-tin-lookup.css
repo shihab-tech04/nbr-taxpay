@@ -56,6 +56,10 @@ color:var(--color-taxpay-muted,#5f6b7a);cursor:pointer}
   border:1px solid #d0d9e3;border-radius:7px;background:#fff;
   color:#17345a;font-size:clamp(12px,1.2vw,15px);font-weight:600;
   font-variant-numeric:tabular-nums;
+  transition:border-color var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out),
+    background-color var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out),
+    box-shadow var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out),
+    color var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out);
 }
 .taxpayer-tin-lookup__tin-entry--segmented > span.is-filled,
 .taxpayer-tin-lookup__tin-entry--segmented:focus-within > span {border-color:#bfcbd8}
@@ -81,12 +85,19 @@ color:var(--color-taxpay-muted,#5f6b7a);cursor:pointer}
 .taxpayer-tin-lookup__search:disabled {
   min-height:46px;border:1px solid #e1e5eb;background:#f5f6f8;
   color:#758294;opacity:1;
+  transition:background-color var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out),
+    border-color var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out),
+    color var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out),
+    transform var(--taxpay-duration-fast,160ms) var(--taxpay-ease,ease-in-out);
 }
 .taxpayer-tin-lookup__search.is-ready:not(:disabled) {
   background:#fff;color:#264761;border-color:#b8c8d7;
 }
 .taxpayer-tin-lookup__search.is-ready:hover:not(:disabled) {
   background:#f3f7fa;color:#264761;border-color:#8ca4b9;
+}
+.taxpayer-tin-lookup__search--clear.is-ready:hover:not(:disabled) {
+  background:#fef2f2 !important;color:#b42318 !important;border-color:#e5b4b0 !important;
 }
 .taxpayer-tin-lookup__search:focus-visible {outline:2px solid var(--color-taxpay-primary,#2c5ead)}
 @media(max-width:480px) {

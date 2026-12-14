@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bell, Globe2, LayoutDashboard, LogOut, Settings2, UserRound } from 'lucide-react';
+import { ArrowRight, Bell, Globe2, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { signOutApplicationAccount, useAccountIdentity } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
@@ -92,7 +92,6 @@ export function PublicHomeHeader() {
             {profileOpen && <nav id="public-home-profile-menu" className="public-home-profile-menu" aria-label={bn?'প্রোফাইল মেনু':'Profile menu'}>
               <button type="button" onClick={()=>go('taxpayer_home')}><LayoutDashboard size={18} aria-hidden="true"/>{bn?'ড্যাশবোর্ড':'Dashboard'}</button>
               <button type="button" onClick={()=>go('account_profile')}><UserRound size={18} aria-hidden="true"/>{bn?'প্রোফাইল':'Profile'}</button>
-              <button type="button" onClick={()=>go('account_settings')}><Settings2 size={18} aria-hidden="true"/>{bn?'সেটিংস':'Settings'}</button>
               <div className="public-home-profile-menu__divider" aria-hidden="true"/>
               <button type="button" disabled={signingOut} onClick={signOut}><LogOut size={18} aria-hidden="true"/>{bn?'লগআউট':'Log out'}</button>
               {signOutError && <p role="alert">{signOutError}</p>}

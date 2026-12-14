@@ -9,7 +9,6 @@ import {
   Home,
   LogOut,
   Route,
-  Settings2,
   UserRound,
   UsersRound,
   X,
@@ -41,7 +40,6 @@ const SERVICE_LINKS: readonly DrawerItem[] = [
 const ACCOUNT_LINKS: readonly DrawerItem[] = [
   { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী', icon: UsersRound },
   { route: 'account_profile', en: 'Profile', bn: 'প্রোফাইল', icon: UserRound },
-  { route: 'account_settings', en: 'Profile settings', bn: 'প্রোফাইল সেটিংস', icon: Settings2 },
 ];
 
 export interface PublicSignedInMenuDrawerProps {

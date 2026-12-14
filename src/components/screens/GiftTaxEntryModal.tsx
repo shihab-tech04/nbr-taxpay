@@ -4,7 +4,6 @@ import {isPaymentRemarksValid} from '../../services/challanRemarks';
 import {deriveGiftTaxJourney} from '../../services/giftTaxJourney';
 import {deriveGiftTaxPayerPresentation, giftTaxPayerLabels, syncGiftTaxPayerDraft} from '../../services/giftTaxPayerPresentation';
 import {demoTaxpayerFixtureForTin} from '../../data/demoTaxpayerCatalogue';
-import {Search} from 'lucide-react';
 import {useTaxState} from '../../services/taxState';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {WalkInDiscardConfirmation} from '../ui/WalkInDiscardConfirmation';
@@ -612,6 +611,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               onClear={() => updateTin(party, '')}
               onSearch={() => searchTin(party)}
               canSearch={/^\d{12}$/.test(tinInput[party])}
+              resultShown={Boolean((match && match.tin === tinInput[party]) || lookupError[party])}
               omitNameField
               directDigitEdit
               submitOnEnter
@@ -622,13 +622,8 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               inputTestId={'gift-' + party + '-tin-input'}
               className="unified-taxpayer-workspace__shared-lookup"
             />
+            {(lookupError[party] || match) && (
             <div className="unified-taxpayer-workspace__result" aria-live="polite">
-              {!match && !lookupError[party] && (
-                <div className="unified-taxpayer-workspace__empty">
-                  <Search size={24} aria-hidden="true" />
-                  <span>{t('Search a TIN to view taxpayer information.', 'করদাতার তথ্য দেখতে টিআইএন অনুসন্ধান করুন।')}</span>
-                </div>
-              )}
               {lookupError[party] && <p className="unified-taxpayer-workspace__error" role="alert">{lookupError[party]}</p>}
               {match && (
                 <>
@@ -672,6 +667,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
                 </>
               )}
             </div>
+            )}
           </>
         )}
       </section>

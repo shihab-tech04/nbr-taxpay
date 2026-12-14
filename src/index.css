@@ -40,6 +40,15 @@
   --taxpay-shadow-card: 0 1px rgb(0 0 0 / 5%);
   --taxpay-shadow-raised: 0 2px 6px rgb(0 0 0 / 6%);
   --taxpay-shadow-modal: 0 6px 20px rgb(0 0 0 / 12%);
+
+  /* Unified system-wide ease-in-out motion tokens. */
+  --taxpay-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --taxpay-duration-fast: 160ms;
+  --taxpay-duration-base: 220ms;
+  --taxpay-duration-slow: 280ms;
+  --taxpay-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --taxpay-motion-fast: 160ms;
+  --taxpay-motion-normal: 220ms;
 }
 
 /* Citizen typography contract: both Public and Taxpayer; officer selectors excluded. */
@@ -166,3 +175,79 @@
 
 .taxpay-citizen-shell .font-serif-fraunces {font-family:var(--font-text);}
 .taxpay-citizen-shell .font-bengali {font-family:'Noto Sans Bengali','Poppins',sans-serif;}
+
+/* System-wide ease-in-out motion layer: buttons, inputs, nav items, cards, menus & modals. */
+@keyframes taxpay-popover-enter {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes taxpay-card-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.taxpay-citizen-shell :is(button, a, input, select, textarea, summary, [role="tab"], [role="menuitem"]) {
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: var(--taxpay-duration-fast, 160ms);
+  transition-timing-function: var(--taxpay-ease, ease-in-out);
+}
+.taxpay-citizen-shell :is(
+  .taxpayer-reference-links button,
+  .taxpayer-reference-rail-bottom button,
+  .taxpayer-reference-main-action,
+  .taxpayer-reference-pay-option,
+  .taxpayer-account-tabs button,
+  .taxpayer-activity-tabs button,
+  .citizen-dialog__link,
+  .taxpayer-mobile-nav__header-btn,
+  .taxpay-mobile-pill__tab,
+  .taxpay-mobile-pay-btn,
+  .taxpay-mobile-top-btn,
+  .public-home-header button,
+  .public-home-header a,
+  .public-home-footer a,
+  .taxpay-bento-stat-card,
+  .taxpay-data-table tbody tr,
+  .taxpay-office-table tbody tr,
+  .taxpay-office-filter-toggle,
+  .taxpay-office-register__actions button
+) {
+  transition:
+    background-color var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out),
+    border-color var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out),
+    color var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out),
+    box-shadow var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out),
+    opacity var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out),
+    transform var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out);
+}
+.taxpay-citizen-shell :is(
+  .citizen-overlay,
+  .public-service-overlay,
+  .tax-service-auth-overlay
+) {
+  animation: taxpay-overlay-enter var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out) both;
+}
+.taxpay-citizen-shell :is(
+  .taxpayer-reference-pay-menu,
+  .public-home-profile-menu,
+  .taxpayer-tin-lookup__suggestions
+) {
+  animation: taxpay-popover-enter var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out) both;
+}
+.taxpay-citizen-shell :is(
+  .taxpayer-tin-lookup__result-card,
+  .unified-taxpayer-workspace__person,
+  .taxpay-office-register-filters
+) {
+  animation: taxpay-card-reveal var(--taxpay-duration-base, 220ms) var(--taxpay-ease, ease-in-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .taxpay-citizen-shell *,
+  .taxpay-citizen-shell *::before,
+  .taxpay-citizen-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

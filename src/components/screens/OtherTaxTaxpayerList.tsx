@@ -143,6 +143,7 @@ export function OtherTaxTaxpayerList({
           maxTinLength={lockedPrimary || allowSyntheticDemoTin ? 13 : 12}
           tinPlaceholder={allowSyntheticDemoTin ? (bn ? '১২ বা ১৩ সংখ্যার টিআইএন' : '12- or 13-digit TIN') : (bn ? '১২ সংখ্যার টিআইএন' : '12-digit TIN')}
           readonlyTin={lockedPrimary || primaryAssigned} canSearch={canSearch(primaryTin)}
+          resultShown={Boolean(primaryTin && searchedTins.primary === primaryTin)}
           invalidTin={Boolean(tinError && invalidId === 'primary')}
           tinDescribedBy={[tinError && invalidId === 'primary' ? 'guest-payment-error-tin' : '', primaryAssigned && !lockedPrimary ? 'other-tax-primary-tin-help' : ''].filter(Boolean).join(' ')}
           onTinChange={value => { if (!lockedPrimary && !primaryAssigned) { onConfirmTaxpayer('primary', ''); onPrimaryTin(value); onPrimaryName(''); setSearchedTins(current => ({...current, primary: ''})); onClearError(); } }}
@@ -194,6 +195,7 @@ export function OtherTaxTaxpayerList({
             maxTinLength={allowSyntheticDemoTin ? 13 : 12}
             tinPlaceholder={allowSyntheticDemoTin ? (bn ? '১২ বা ১৩ সংখ্যার টিআইএন' : '12- or 13-digit TIN') : (bn ? '১২ সংখ্যার টিআইএন' : '12-digit TIN')}
             readonlyTin={assigned > 0} canSearch={canSearch(person.tin)}
+            resultShown={Boolean(person.tin && searchedTins[person.id] === person.tin)}
             invalidTin={Boolean(tinError && invalidId === person.id)}
             tinDescribedBy={[tinError && invalidId === person.id ? 'guest-payment-error-tin' : '', assigned > 0 ? 'other-tax-tin-help-' + person.id : ''].filter(Boolean).join(' ')}
             onTinChange={value => { if (!assigned) { onConfirmTaxpayer(person.id, ''); edit(person.id,{tin:value,name:''}); setSearchedTins(current=>({...current,[person.id]:''})); } }}

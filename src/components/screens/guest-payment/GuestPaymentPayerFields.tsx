@@ -177,6 +177,10 @@ export const GuestPaymentPayerFields: React.FC<GuestPaymentPayerFieldsProps> = (
             maxTinLength={unifiedFlow ? 13 : 12}
             tinPlaceholder={unifiedFlow ? (language === 'bn' ? '১২ বা ১৩ সংখ্যার টিআইএন' : '12- or 13-digit TIN') : undefined}
             canSearch={(unifiedFlow ? /^\d{12,13}$/ : /^\d{12}$/).test(walkInPayerTin)}
+            resultShown={Boolean(
+              (walkInPayerLookup && walkInPayerLookup.tin === walkInPayerTin) ||
+                (walkInPayerSearchedTin && walkInPayerSearchedTin === walkInPayerTin),
+            )}
             invalidTin={isFieldInvalid('payerTin')}
             tinDescribedBy={errorDescription('payerTin')}
             onTinChange={onWalkInPayerTinChange}

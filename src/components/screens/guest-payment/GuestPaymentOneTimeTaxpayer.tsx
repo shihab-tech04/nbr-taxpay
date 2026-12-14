@@ -84,6 +84,7 @@ export const GuestPaymentOneTimeTaxpayer: React.FC<GuestPaymentOneTimeTaxpayerPr
             onSearch={onSearch}
             onClear={onClear}
             canSearch={/^\d{12}$/.test(oneTimeTinDraft)}
+            resultShown={Boolean((oneTimeSearchMatch && oneTimeSearchMatch.tin === oneTimeTinDraft) || oneTimeLookupError)}
             maxTinLength={12}
             heading={language === 'bn' ? 'করদাতার টিআইএন অনুসন্ধান' : 'Search taxpayer TIN'}
             searchLabel={language === 'bn' ? 'করদাতার টিআইএন খুঁজুন' : 'Search one-time taxpayer'}

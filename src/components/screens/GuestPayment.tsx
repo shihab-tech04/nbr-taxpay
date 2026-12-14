@@ -177,6 +177,8 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
   const signedInBeneficiarySelection = signedInAccount && forSelf === false;
   const oneTimeSearchMatch = oneTimeSearchedTin === oneTimeTinDraft ? lookupSampleTaxpayer(oneTimeTinDraft) : null;
   const [availableSavedTins, setAvailableSavedTins] = useState<string[] | null>(null);
+  const [savedBeneficiaryPeople, setSavedBeneficiaryPeople] = useState<Array<{ tin: string; display_name?: string | null; listName?: string | null }> | null>(null);
+  const [confirmedDatabaseRecipients, setConfirmedDatabaseRecipients] = useState<Record<string, { tin: string; nameEn: string; nameBn: string }>>({});
   const [oneTimeRecipient, setOneTimeRecipient] = useState<{ ownerId: string; tin: string; nameEn: string; nameBn: string } | null>(null);
   const paymentOwnerId = authenticatedUser?.id ?? previewAccount?.id ?? null;
   const activeOneTimeRecipient = paymentOwnerId && oneTimeRecipient?.ownerId === paymentOwnerId ? oneTimeRecipient : null;
@@ -246,7 +248,10 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
       : payerName;
   const [selectedHeadIds, setSelectedHeadIds] = useState<number[]>([]);
   const otherBatch = !isWithholdingMode && forSelf !== null && category === 'OTHER_TAX_PAYMENT';
-  useEffect(() => { setOneTimeRecipient(null); }, [paymentOwnerId, unifiedAccountSelection ? null : forSelf, unifiedAccountSelection ? null : category]);
+  useEffect(() => {
+    setOneTimeRecipient(null);
+    setConfirmedDatabaseRecipients({});
+  }, [paymentOwnerId, unifiedAccountSelection ? null : forSelf, unifiedAccountSelection ? null : category]);
   const simpleOwnOtherTax = otherBatch && forSelf === true && !signedInAccount;
   const selfLiabilityHasAdditionalRecipients = forSelf === true &&
     (additionalTaxpayers.length > 0 || oneTimeTaxpayer !== null ||
@@ -264,10 +269,18 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
   const currentOneTimeRecipient = unifiedAccountSelection && activeOneTimeRecipient
     ? batchTaxpayers.find(p => p.tin === activeOneTimeRecipient.tin) ?? null
     : oneTimeTaxpayer ?? primaryOneTimeRecipient;
-  const savedRecipientSelectionValid = Boolean(availableSavedTins) &&
-    savedBatchTaxpayers.every(person => Boolean(person.tin) &&
-      (availableSavedTins!.includes(person.tin) || (unifiedAccountSelection && (person.tin === signedInProfile?.tin || person.tin === currentOneTimeRecipient?.tin)) ||
-        (person.id === 'primary' && primaryOneTimeRecipient?.tin === person.tin)));
+  const isConfirmedAccountDatabaseTin = (tinValue: string) =>
+    Boolean(confirmedDatabaseRecipients[tinValue] || currentOneTimeRecipient?.tin === tinValue);
+  const savedRecipientSelectionValid = unifiedAccountSelection
+    ? savedBatchTaxpayers.every(person => Boolean(person.tin) &&
+        (person.tin === signedInProfile?.tin ||
+          Boolean(availableSavedTins?.includes(person.tin)) ||
+          isConfirmedAccountDatabaseTin(person.tin) ||
+          Boolean(lookupSampleTaxpayer(person.tin))))
+    : Boolean(availableSavedTins) &&
+      savedBatchTaxpayers.every(person => Boolean(person.tin) &&
+        (availableSavedTins!.includes(person.tin) ||
+          (person.id === 'primary' && primaryOneTimeRecipient?.tin === person.tin)));
   const batchAmount = otherTaxAllocationTotal(otherTaxLines);
   const missingBatchTaxpayer = batchTaxpayers.find(person => !otherTaxLines.some(line => line.taxpayerId === person.id));
   const uniqueBatchAllocations = new Set(otherTaxLines.map(line =>
@@ -282,7 +295,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
     if (unifiedAccountSelection && !signedInProfile) return false;
     if (beneficiaryChecking || forSelf === null || selfLiabilityHasAdditionalRecipients || (ownAccountTax && !ownProfile)) return false;
     if (signedInBeneficiarySelection && !savedRecipientSelectionValid) return false;
-    if (ownAccountTax && additionalTaxpayers.length && (!availableSavedTins ||
+    if (ownAccountTax && additionalTaxpayers.length && !unifiedAccountSelection && (!availableSavedTins ||
       !additionalTaxpayers.every(person => availableSavedTins.includes(person.tin)))) return false;
     const tinValid = ownAccountTax
       ? /^\d{12,13}$/.test(taxpayerTin)
@@ -773,7 +786,18 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
     setAdditionalTaxpayers(next.slice(1));
     setOneTimeTaxpayer(null);
     if (activeOneTimeRecipient && !next.some(p => p.tin === activeOneTimeRecipient.tin)) setOneTimeRecipient(null);
-    if (unifiedFlow && category === 'TAX_WITH_RETURN') {
+    if (unifiedFlow && next.length > 1 && category === 'TAX_WITH_RETURN') {
+      setCategory('OTHER_TAX_PAYMENT');
+      if (unifiedOtherTaxParkedLines.length) {
+        setOtherTaxLines(unifiedOtherTaxParkedLines);
+        setUnifiedOtherTaxParkedLines([]);
+      }
+      setUnifiedReturnSelectionNotice(
+        language === 'bn'
+          ? 'একাধিক করদাতার জন্য অন্যান্য কর নির্বাচন করা হয়েছে। রিটার্নসহ কর কেবল একজনের জন্য।'
+          : 'Other tax is selected for multiple taxpayers. Tax with Return is available for one taxpayer only.',
+      );
+    } else if (unifiedFlow && category === 'TAX_WITH_RETURN') {
       const nextPrimaryTin = self ? ownTin : next[0]?.tin ?? '';
       setIncomeTaxType(resolveUnifiedIncomeTaxType(nextPrimaryTin, entityTypeForTin));
     }
@@ -781,19 +805,40 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
     clearValidationError();
   };
   const canAddAccountRecipient = (value: string) => {
-    if (!signedInProfile || !paymentOwnerId || !availableSavedTins || value === signedInProfile.tin) return false;
-    const exists = selectedAccountRecipients.some(p => p.tin === value);
-    if (availableSavedTins.includes(value)) return !exists;
-    if (activeOneTimeRecipient && activeOneTimeRecipient.tin !== value) return false;
-    if (exists && activeOneTimeRecipient?.tin === value) return false;
-    return !selectedAccountRecipients.some(p => p.tin !== value && p.tin !== signedInProfile.tin && !availableSavedTins.includes(p.tin));
+    if (!signedInProfile || !/^\d{12,13}$/.test(value)) return false;
+    return !selectedAccountRecipients.some(p => p.tin === value);
   };
   const addAccountRecipient = (value: string, name: string) => {
     if (!canAddAccountRecipient(value)) return;
-    const match = lookupSampleTaxpayer(value);
-    if (!match || match.tin !== value || !demoIncomeTaxTypeForTin(value)) return;
-    if (!availableSavedTins!.includes(value)) setOneTimeRecipient({ ownerId: paymentOwnerId!, tin: value, nameEn: match.nameEn, nameBn: match.nameBn });
-    replaceAccountRecipients([...selectedAccountRecipients.filter(p => p.tin !== value), { id: selectedAccountRecipients.find(p => p.tin === value)?.id ?? crypto.randomUUID(), tin: value, name }]);
+    if (value === signedInProfile?.tin) {
+      replaceAccountRecipients([
+        { id: crypto.randomUUID(), tin: signedInProfile.tin, name: signedInPayerName },
+        ...selectedAccountRecipients.filter(p => p.tin !== value),
+      ]);
+      return;
+    }
+    const savedMatch = savedBeneficiaryPeople?.find(p => p.tin === value) ?? null;
+    const isSaved = Boolean(availableSavedTins?.includes(value) || savedMatch);
+    const dbMatch = lookupSampleTaxpayer(value);
+    const resolvedType = entityTypeForTin(value);
+    if (!resolvedType || (!isSaved && (!dbMatch || dbMatch.tin !== value))) return;
+    const resolvedName =
+      name.trim() ||
+      savedMatch?.display_name?.trim() ||
+      (dbMatch ? (language === 'bn' ? dbMatch.nameBn : dbMatch.nameEn) : value);
+    if (!isSaved && dbMatch) {
+      setConfirmedDatabaseRecipients(current => ({
+        ...current,
+        [value]: { tin: dbMatch.tin, nameEn: dbMatch.nameEn, nameBn: dbMatch.nameBn },
+      }));
+      if (paymentOwnerId) {
+        setOneTimeRecipient({ ownerId: paymentOwnerId, tin: dbMatch.tin, nameEn: dbMatch.nameEn, nameBn: dbMatch.nameBn });
+      }
+    }
+    replaceAccountRecipients([
+      ...selectedAccountRecipients.filter(p => p.tin !== value),
+      { id: selectedAccountRecipients.find(p => p.tin === value)?.id ?? crypto.randomUUID(), tin: value, name: resolvedName },
+    ]);
   };
 
   const validateIdentity = () => {
@@ -856,6 +901,17 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
       signedInProfileTin: signedInProfile?.tin,
     });
 
+  const verifyAccountRecipients = async (tins: string[]): Promise<boolean> => {
+    if (unifiedAccountSelection) {
+      const savedOnlyTins = tins.filter(
+        t => t !== signedInProfile?.tin && !isConfirmedAccountDatabaseTin(t) && Boolean(availableSavedTins?.includes(t)),
+      );
+      if (!savedOnlyTins.length) return true;
+      return areCurrentSavedBeneficiaries(savedOnlyTins, currentOneTimeRecipient);
+    }
+    return areCurrentSavedBeneficiaries(tins, currentOneTimeRecipient);
+  };
+
   const handleStep1Next = async () => {
     if (signedInBeneficiarySelection && !savedRecipientSelectionValid) {
       setValidationError(language === 'bn'
@@ -868,7 +924,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
       setBeneficiaryChecking(true);
       try {
         const tins = (otherBatch ? batchTaxpayers : batchTaxpayers.slice(0, 1)).map(person => person.tin);
-        if (!(await areCurrentSavedBeneficiaries(tins, currentOneTimeRecipient))) {
+        if (!(await verifyAccountRecipients(tins))) {
           setBeneficiaryRefreshKey(key => key + 1);
           setValidationError(language === 'bn'
             ? 'নির্বাচিত উপকারভোগী আপনার সংরক্ষিত তালিকায় নেই। তালিকাটি আবার লোড করে নির্বাচন করুন।'
@@ -959,7 +1015,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
                 ? (item as Record<string, unknown>).taxpayerTin : null) : []
           : [pending.payload.details.taxpayerTin];
         if (!tins.length || tins.some(t => typeof t !== 'string' || !/^\d{12,13}$/.test(t)) ||
-          !(await areCurrentSavedBeneficiaries(tins as string[], currentOneTimeRecipient)))
+          !(await verifyAccountRecipients(tins as string[])))
           throw new Error('Selected beneficiary no longer belongs to the signed-in account.');
       }
       const confirmed = await persistSimulatedPayment(pending.payload);
@@ -1028,7 +1084,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
       if (!retryingOfficeQueue && signedInAccount && batch.items[0].payload.details.payerMode === 'OTHER') {
         const tins = batch.items.map(item => item.payload.details.taxpayerTin);
         if (tins.some(t => typeof t !== 'string') ||
-          !(await areCurrentSavedBeneficiaries(tins as string[], currentOneTimeRecipient)))
+          !(await verifyAccountRecipients(tins as string[])))
           throw new Error('A selected beneficiary no longer belongs to the signed-in account.');
       }
       const completedBatch = await syncOtherTaxBatch(batch, persistSimulatedPayment, progress => {
@@ -1492,6 +1548,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
             beneficiaryRefreshKey={beneficiaryRefreshKey}
             beneficiaryChecking={beneficiaryChecking}
             availableSavedTins={availableSavedTins}
+            savedBeneficiaryPeople={savedBeneficiaryPeople}
             additionalTaxpayers={additionalTaxpayers}
             batchTaxpayers={batchTaxpayers}
             selectedAccountRecipients={selectedAccountRecipients}
@@ -1525,6 +1582,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
             clearReferenceSelection={clearReferenceSelection}
             onManageBeneficiaries={onManageBeneficiaries}
             onSetAvailableSavedTins={setAvailableSavedTins}
+            onSetSavedBeneficiaryPeople={setSavedBeneficiaryPeople}
             onAddAccountRecipient={addAccountRecipient}
             onReplaceAccountRecipients={replaceAccountRecipients}
             onCanAddAccountRecipient={canAddAccountRecipient}
