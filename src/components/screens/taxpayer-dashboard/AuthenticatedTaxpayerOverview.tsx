@@ -69,8 +69,8 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
         <>
           <FileCheck2 size={17} aria-hidden="true" />
           {overviewMode === 'recipient'
-            ? tr('RECEIVED ALLOCATION', 'প্রাপ্ত বরাদ্দ')
-            : tr('PAYMENT ACTIVITY', 'পেমেন্ট কার্যক্রম')}{' '}
+            ? tr('Received allocation', 'প্রাপ্ত বরাদ্দ')
+            : tr('Payment activity', 'পেমেন্ট কার্যক্রম')}{' '}
           · {snapshot.selectedYearLong}
         </>
       }

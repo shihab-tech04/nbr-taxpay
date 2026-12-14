@@ -21,6 +21,7 @@ import { LegacyPaymentRecovery } from './PaymentHistory';
 import { CorrectionRequests } from './CorrectionRequests';
 import { activePreviewSession } from '../../services/previewAccountSession';
 import { DEMO_USERS } from '../../data/demoUsers';
+import { ASSESSMENT_YEARS } from '../../data/mockData';
 import { formatUiDateTime } from '../../utils/timeFormat';
 import { User1TaxpayerProfile } from './User1TaxpayerProfile';
 import { activityPaymentBeneficiaries } from '../../services/activityPaymentBeneficiaries';
@@ -110,6 +111,12 @@ export const User1DemoExperience: React.FC<{
   const [correctionYear, setCorrectionYear] = useState<string>(readCorrectionYear);
   useEffect(() => {
     if (route === 'corrections') setCorrectionYear(typeof routeParams?.correctionRequestId === 'string' ? 'all' : readCorrectionYear());
+    if (route === 'taxpayer_home' || route === 'dashboard') {
+      const explicitYear = new URLSearchParams(window.location.search).get('scenarioYear');
+      if (typeof explicitYear === 'string' && /^20\d{2}-20\d{2}$/.test(explicitYear)) {
+        setYear(explicitYear);
+      }
+    }
   }, [route, routeParams?.correctionRequestId]);
 
   const [overviewSourceChoice, setOverviewSourceChoice] = useState<{ year: string; source: DashboardChartSource } | null>(null);
@@ -260,6 +267,7 @@ export const User1DemoExperience: React.FC<{
       [
         ...new Set([
           '2026-2027',
+          ...ASSESSMENT_YEARS,
           ...( /^20\d{2}-20\d{2}$/.test(year) ? [year] : []),
           ...activityRecords
             .flatMap((row) => (row.years?.length ? row.years : [row.year]))

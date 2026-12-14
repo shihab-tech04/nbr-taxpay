@@ -366,7 +366,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       }}
       summaryPanelClassName={panel}
       heroAriaLabel={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
-      heroEyebrow={<><FileCheck2 size={17} aria-hidden="true"/>{overviewMode==='recipient'?tr('RECEIVED ALLOCATION','প্রাপ্ত বরাদ্দ'):tr('PAYMENT ACTIVITY','পেমেন্ট কার্যক্রম')} · {year}</>}
+      heroEyebrow={<><FileCheck2 size={17} aria-hidden="true"/>{overviewMode==='recipient'?tr('Received allocation','প্রাপ্ত বরাদ্দ'):tr('Payment activity','পেমেন্ট কার্যক্রম')} · {year}</>}
       heroHeading={tr('Payments at a glance','এক নজরে আপনার পেমেন্ট')}
       sourceIndicator={overviewMode==='recipient'
         ?tr('Allocation paid on your behalf — not a confirmed tax credit','আপনার পক্ষে পরিশোধিত বরাদ্দ — নিশ্চিত কর ক্রেডিট নয়')

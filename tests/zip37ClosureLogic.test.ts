@@ -277,3 +277,105 @@ test('REV39 R04/DASH-01: User1DemoExperience preserves explicit scenarioYear and
   const tableSource = fs.readFileSync('src/components/ui/TaxPayDataTable.tsx', 'utf8');
   assert.match(tableSource, /className="taxpay-office-register__title text-taxpay-text"/);
 });
+
+test('REV40 B01: User1DemoExperience always exposes standard ASSESSMENT_YEARS in availableYears alongside recorded activity years', () => {
+  const source = fs.readFileSync('src/components/screens/User1DemoExperience.tsx', 'utf8');
+  assert.match(source, /import\s+\{\s*ASSESSMENT_YEARS\s*\}\s+from\s+'\.\.\/\.\.\/data\/mockData';/);
+  assert.match(
+    source,
+    /const availableYears = useMemo\(\s*\(\) =>[\s\S]*?'2026-2027'[\s\S]*?\.\.\.ASSESSMENT_YEARS[\s\S]*?activityRecords/,
+    'Connected user1 sessions must include standard ASSESSMENT_YEARS (including 2025-2026) in availableYears',
+  );
+  const selectSource = fs.readFileSync('src/components/screens/user1-demo/User1TransactionFiltersAndCells.tsx', 'utf8');
+  assert.match(selectSource, /:\s*availableYears;/);
+});
+
+test('REV40 B02: receivedPaymentNoticePresentation uses shared 12-hour formatUiDateTime and public/Home2/receipt views enforce >= 14px typography', () => {
+  const noticeSource = fs.readFileSync('src/services/receivedPaymentNoticePresentation.ts', 'utf8');
+  assert.match(noticeSource, /import\s+\{formatUiDateTime\}\s+from\s+'\.\.\/utils\/timeFormat';/);
+  assert.match(noticeSource, /dateTime:formatUiDateTime\(notice\.createdAt,language,\{timeZone:'Asia\/Dhaka'\}\)/);
+  assert.doesNotMatch(noticeSource, /\.toLocaleString\(/);
+
+  const sub14Files = [
+    'src/components/layout/PublicShellShared.tsx',
+    'src/components/screens/home2/views/DesktopView.tsx',
+    'src/components/screens/home2/views/MobileView.tsx',
+    'src/components/screens/home2/shared.tsx',
+    'src/components/common/UnreconciledPaymentDetails.tsx',
+  ];
+  for (const file of sub14Files) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(content, /\btext-xs\b|\btext-\[1[0-3]px\]/, `${file} must not contain sub-14px text classes`);
+  }
+  const receiptCss = fs.readFileSync('src/styles/receipt-allocation-table.css', 'utf8');
+  assert.doesNotMatch(receiptCss, /font-size\s*:\s*1[0-3]px/);
+});
+
+test('REV41 B03: logged-in V4 workspace uses sentence-case hero eyebrows, crisp hero donut geometry, and proper singular/plural counts', () => {
+  const shared = fs.readFileSync('src/components/screens/DashboardSharedComposition.tsx', 'utf8');
+  assert.match(shared, /viewBox="0 0 140 140"/);
+  assert.match(shared, /fontSize="14"/);
+  assert.doesNotMatch(shared, /fontSize="10\.5"/);
+  const analytics = fs.readFileSync('src/components/screens/BentoPaymentAnalytics.tsx', 'utf8');
+  assert.match(analytics, /paymentCount===1\?tr\('payment','টি পেমেন্ট'\):tr\('payments','টি পেমেন্ট'\)/);
+  assert.doesNotMatch(analytics, /fontSize="13\.5"/);
+  for (const file of [
+    'src/components/screens/user1-demo/User1OverviewSection.tsx',
+    'src/components/screens/PreviewDashboardBento.tsx',
+    'src/components/screens/taxpayer-dashboard/AuthenticatedTaxpayerOverview.tsx',
+  ]) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(content, /'PAYMENT ACTIVITY'|'RECEIVED ALLOCATION'/, `${file} must use sentence-case hero eyebrow copy`);
+  }
+});
+
+test('REV41 B04: all four dashboards converge on data-dashboard-view V4 header, hero feature card, and shared TaxPayTransactionGrid summary', () => {
+  const dashboard = fs.readFileSync('src/components/screens/TaxpayerDashboard.tsx', 'utf8');
+  assert.match(dashboard, /data-dashboard-view="true"/);
+  assert.match(dashboard, /taxpayer-dashboard-header--overview/);
+  assert.match(dashboard, /taxpay-overview-feature/);
+  assert.match(dashboard, /taxpay-unified-year/);
+  assert.match(dashboard, /<TaxPayTransactionGrid language=\{language\} rows=\{records\.slice\(0,10\)\}/);
+  const demoAnalytics = fs.readFileSync('src/components/screens/taxpayer-dashboard/DashboardDemoAnalyticsSection.tsx', 'utf8');
+  assert.match(demoAnalytics, /bg-taxpay-primary/);
+  assert.doesNotMatch(demoAnalytics, /taxpayer-dashboard__category-bar/);
+});
+
+test('REV41 B05: unified table stylesheets eliminate min-width:max-content and oversized fixed min-widths and protect status badges from mid-word breaks', () => {
+  const tableCss = fs.readFileSync('src/styles/taxpay-unified-table.css', 'utf8');
+  assert.doesNotMatch(tableCss, /min-width:\s*max-content/);
+  assert.doesNotMatch(tableCss, /min-width:\s*1340px/);
+  assert.doesNotMatch(tableCss, /min-width:\s*980px/);
+  assert.doesNotMatch(tableCss, /\.taxpay-unified-table\.taxpay-universal-transaction-table\s*\{[^}]*min-width:\s*720px/);
+  assert.match(tableCss, /\.taxpay-status-badge\s*\{[\s\S]*?overflow-wrap:\s*normal;[\s\S]*?word-break:\s*normal;/);
+  const refCss = fs.readFileSync('src/styles/taxpay-taxpayer-reference.css', 'utf8');
+  assert.doesNotMatch(refCss, /min-width:\s*1480px/);
+  const dataTable = fs.readFileSync('src/components/ui/TaxPayDataTable.tsx', 'utf8');
+  assert.doesNotMatch(dataTable, /min-w-\[840px\]/);
+  const authPos = fs.readFileSync('src/components/screens/AuthenticatedDashboardPosition.tsx', 'utf8');
+  assert.doesNotMatch(authPos, /min-w-\[660px\]/);
+  assert.ok(!fs.existsSync('bun.lock'), 'bun.lock must remain absent');
+});
+
+test('REV43 T08/T09: mobile public footer clears bottom Help navigation and SQL notification test uses exact heading locator', () => {
+  const citizenCss = fs.readFileSync('src/styles/taxpay-citizen.css', 'utf8');
+  assert.match(citizenCss, /footer\[data-home2-view="chrome"\]\s*\{padding-bottom:calc\(120px \+ env\(safe-area-inset-bottom\)\);?\}/);
+  const publicShell = fs.readFileSync('src/components/layout/PublicShellShared.tsx', 'utf8');
+  assert.match(publicShell, /pb-\[calc\(120px\+env\(safe-area-inset-bottom\)\)\]/);
+  const localSpec = fs.readFileSync('tests/e2e/sim-private-real-local.spec.ts', 'utf8');
+  assert.match(localSpec, /getByRole\('heading',\{name:'Payment notifications',exact:true\}\)/);
+});
+
+test('REV44 B05/B11: unified table geometry locks 44px header, 52px row, 16px mobile card padding/radius, and clean public assets', () => {
+  const tableCss = fs.readFileSync('src/styles/taxpay-unified-table.css', 'utf8');
+  assert.match(tableCss, /--taxpay-table-header-height:\s*44px;/);
+  assert.match(tableCss, /--taxpay-table-row-height:\s*52px;/);
+  assert.match(tableCss, /\.taxpay-unified-table thead th\s*\{[\s\S]*?height:\s*44px;[\s\S]*?min-height:\s*44px;/);
+  assert.match(tableCss, /\.taxpay-unified-table tbody td\s*\{[\s\S]*?height:\s*52px;[\s\S]*?min-height:\s*52px;/);
+  assert.match(tableCss, /\.taxpay-mobile-table-cards\s*\{[\s\S]*?gap:\s*12px;/);
+  assert.match(tableCss, /\.taxpay-mobile-table-card\s*\{[\s\S]*?padding:\s*16px;[\s\S]*?border-radius:\s*16px;/);
+  assert.match(tableCss, /\.taxpay-mobile-table-card__fields\s*\{[\s\S]*?gap:\s*8px;/);
+  assert.equal(fs.existsSync('public/assets/aistudio'), false, 'public/assets/aistudio prompt artifacts must not exist');
+  assert.equal(fs.existsSync('bun.lock'), false, 'bun.lock must not exist');
+});
+

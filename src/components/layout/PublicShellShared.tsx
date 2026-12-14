@@ -117,7 +117,7 @@ export function Home2HeaderBar({
           data-testid="home2-dashboard-link"
           className={
             variant === 'mobile'
-              ? 'home2-press flex min-h-10 items-center gap-1 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc] max-[360px]:min-h-9 max-[360px]:px-2 max-[360px]:text-[13px]'
+              ? 'home2-press flex min-h-10 items-center gap-1 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc] max-[360px]:min-h-9 max-[360px]:px-2'
               : 'home2-press flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-4 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]'
           }
         >
@@ -162,7 +162,7 @@ export function Home2HeaderBar({
         onClick={onLogin}
         className={
           variant === 'mobile'
-            ? 'home2-press flex min-h-10 items-center gap-1 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc] max-[360px]:min-h-9 max-[360px]:px-2 max-[360px]:text-[13px]'
+            ? 'home2-press flex min-h-10 items-center gap-1 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc] max-[360px]:min-h-9 max-[360px]:px-2'
             : 'home2-press flex min-h-11 items-center gap-1.5 rounded-lg bg-white pr-3.5 pl-4 text-[14px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]'
         }
       >
@@ -298,14 +298,14 @@ function PublicBottomNavItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={
-        'flex flex-col items-center gap-1 rounded-lg text-center text-[11px] font-semibold transition ' +
+        'flex min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1 text-center text-[14px] leading-[1.2] font-semibold transition ' +
         (wide
-          ? 'min-w-0 max-w-[96px] px-1.5 py-1 max-[359px]:max-w-[80px] max-[359px]:px-1 max-[359px]:py-0.5 max-[359px]:gap-0.5 max-[359px]:leading-[12px] '
-          : 'min-w-14 px-1.5 py-1 ') +
+          ? 'flex-[1.35] '
+          : 'flex-1 ') +
         (active ? 'text-[#1c3d70]' : 'text-[#5d697e]')
       }
     >
-      <span className={'grid h-7 w-11 place-items-center rounded-full ' + (active ? 'bg-[#e6edf8]' : '')}>
+      <span className={'grid h-7 w-10 place-items-center rounded-full ' + (active ? 'bg-[#e6edf8]' : '')}>
         <Icon className="size-[19px]" strokeWidth={active ? 2.2 : 1.8} />
       </span>
       {label}
@@ -333,9 +333,9 @@ export function PublicMobileBottomNav({
       aria-label={c.nav.home}
       data-home2-view="chrome"
       data-testid="public-unified-bottom-nav"
-      className="home2-v2-type fixed inset-x-0 bottom-0 z-30 border-t border-[#dfe5ee] bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"
+      className="home2-v2-type fixed inset-x-0 bottom-0 z-30 border-t border-[#dfe5ee] bg-white/95 px-1.5 pt-0.5 pb-[max(6px,env(safe-area-inset-bottom))] backdrop-blur-xl"
     >
-      <div className="mx-auto flex min-h-[58px] w-full max-w-[640px] items-center justify-around">
+      <div className="mx-auto flex min-h-[58px] w-full max-w-[640px] items-start justify-around gap-0.5">
         <PublicBottomNavItem icon={House} label={c.nav.home} active={activeKey === 'home'} onClick={open('home')} />
         <PublicBottomNavItem icon={Wallet} label={c.payTax} onClick={open('pay')} wide />
         <PublicBottomNavItem icon={CircleHelp} label={c.nav.guideShort} active={activeKey === 'guide'} onClick={open('guide')} />
@@ -343,9 +343,9 @@ export function PublicMobileBottomNav({
         <Home2HelpMenu
           c={c}
           onAction={onAction}
-          triggerClass="flex min-w-14 flex-col items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-[#5d697e]"
+          triggerClass="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-0.5 py-1 text-center text-[14px] leading-[1.2] font-semibold text-[#5d697e]"
         >
-          <span className="grid h-7 w-11 place-items-center rounded-full">
+          <span className="grid h-7 w-10 place-items-center rounded-full">
             <MessageCircle className="size-[19px]" strokeWidth={1.8} aria-hidden />
           </span>
           {c.nav.help}
@@ -378,7 +378,7 @@ export function PublicMobileFooter({
       className={
         embedded
           ? 'home2-v2-type w-full space-y-3 pt-1 pb-2'
-          : 'home2-v2-type mx-auto w-full max-w-[920px] space-y-3 px-4 pt-3 pb-28 sm:px-6'
+          : 'home2-v2-type mx-auto w-full max-w-[920px] space-y-3 px-4 pt-3 pb-[calc(120px+env(safe-area-inset-bottom))] sm:px-6'
       }
     >
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
@@ -518,7 +518,7 @@ export function PublicPageHeader({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 flex-1 space-y-1.5">
           {eyebrow && (
-            <p className="text-[12px] font-semibold tracking-[0.04em] text-[#1c3d70] uppercase">
+            <p className="text-[14px] font-semibold tracking-[0.04em] text-[#1c3d70] uppercase">
               {eyebrow}
             </p>
           )}

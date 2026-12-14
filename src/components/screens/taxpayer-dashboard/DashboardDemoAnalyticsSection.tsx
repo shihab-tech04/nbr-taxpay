@@ -6,7 +6,8 @@ import type { ChallanReceipt, Language } from '../../../types/tax';
 
 export type DashboardCategory = 'all' | 'income' | 'source' | 'travel';
 
-const CARD_CLASS = 'min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5';
+const CARD_CLASS =
+  'min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5 shadow-[0_1px_0_rgba(0,0,0,0.05)]';
 const fmt = (v: number) => new Intl.NumberFormat('en-BD').format(v);
 
 export const DASHBOARD_FILTER_LABELS: { key: DashboardCategory; en: string; bn: string }[] = [
@@ -144,7 +145,7 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
                 )}
               </span>
             </div>
-            <p className="mt-4 break-words text-xl font-semibold text-taxpay-text sm:text-2xl">
+            <p className="mt-4 break-words text-xl font-semibold tabular-nums text-taxpay-text sm:text-2xl">
               {m.value}
             </p>
             <span className="sr-only">{tr(m.note, m.noteBn)}</span>
@@ -181,7 +182,7 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
                   background: `conic-gradient(var(--service-return-primary) 0% ${(100 * demoTotals[0]) / (sum || 1)}%, var(--service-withholding-primary) ${(100 * demoTotals[0]) / (sum || 1)}% ${(100 * (demoTotals[0] + demoTotals[1])) / (sum || 1)}%, var(--service-other-primary) ${(100 * (demoTotals[0] + demoTotals[1])) / (sum || 1)}% 100%)`,
                 }}
               >
-                <div className="absolute inset-[54px] flex items-center justify-center rounded-full bg-white text-center text-sm font-semibold text-taxpay-text">
+                <div className="absolute inset-[52px] flex items-center justify-center rounded-full bg-white px-2 text-center text-sm font-semibold text-taxpay-text">
                   {tr('Activity breakdown', 'লেনদেনের বিভাজন')}
                 </div>
               </div>
@@ -203,7 +204,7 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
                       />
                       {label}
                     </p>
-                    <p className="font-semibold">৳ {fmt(demoTotals[i])}</p>
+                    <p className="font-semibold tabular-nums">৳ {fmt(demoTotals[i])}</p>
                   </div>
                 ),
               )}
@@ -225,7 +226,7 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
                 {tr('Recorded payments by selected category', 'নির্বাচিত খাতে নথিভুক্ত পেমেন্ট')}
               </p>
             </div>
-            <CalendarDays size={20} className="text-taxpay-primary" />
+            <CalendarDays size={20} className="text-taxpay-primary" aria-hidden="true" />
           </div>
           <div
             className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4"
@@ -270,13 +271,12 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
                     key={r.id}
                     className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"
                   >
-                    <p className="text-sm text-taxpay-muted">{fmt(r.totalAmount)}</p>
+                    <p className="text-sm tabular-nums text-taxpay-muted">৳ {fmt(r.totalAmount)}</p>
                     <div
-                      data-payment-service={r.paymentCategory}
-                      className="taxpayer-dashboard__category-bar w-full max-w-12 rounded-t-md"
-                      style={{ height: Math.max(4, (r.totalAmount / max) * 185) }}
+                      className="w-full max-w-12 rounded-t-md bg-taxpay-primary"
+                      style={{ height: Math.max(8, (r.totalAmount / max) * 185) }}
                     />
-                    <p className="text-sm text-taxpay-muted">{i + 1}</p>
+                    <p className="text-sm tabular-nums text-taxpay-muted">{i + 1}</p>
                   </div>
                 );
               })}
@@ -292,69 +292,94 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
         </section>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className={CARD_CLASS}>
-          <h2 className="text-base font-semibold">{tr('TDS & advance tax', 'টিডিএস ও অগ্রিম কর')}</h2>
-          <p className="mt-3 text-sm font-medium text-taxpay-text">
-            {tr('Recognized TDS / AIT', 'স্বীকৃত টিডিএস / এআইটি')}:{' '}
-            {tr('Not available', 'পাওয়া যাচ্ছে না')}
-          </p>
+        <section className={`${CARD_CLASS} flex flex-col justify-between`}>
+          <div>
+            <h2 className="text-base font-semibold text-taxpay-text">
+              {tr('TDS & advance tax', 'টিডিএস ও অগ্রিম কর')}
+            </h2>
+            <p className="mt-3 text-sm font-medium text-taxpay-text">
+              {tr('Recognized TDS / AIT', 'স্বীকৃত টিডিএস / এআইটি')}:{' '}
+              <span className="font-normal text-taxpay-muted">
+                {tr('Not available', 'পাওয়া যাচ্ছে না')}
+              </span>
+            </p>
+            <p className="mt-2 text-sm text-taxpay-muted">
+              {tr(
+                'Posted withholding and advance tax credits appear after account verification.',
+                'অ্যাকাউন্ট যাচাইয়ের পর উৎসে কর ও অগ্রিম করের ক্রেডিট এখানে দেখানো হয়।',
+              )}
+            </p>
+          </div>
           <UiButton
             variant="quiet"
-            className="mt-3 !px-0 text-sm font-semibold text-taxpay-primary"
+            className="mt-4 self-start !px-0 text-sm font-semibold text-taxpay-primary"
             type="button"
             onClick={() => onNavigate('ledger')}
           >
             {tr('Check tax ledger', 'কর লেজার দেখুন')}
-            <ArrowRight size={16} />
+            <ArrowRight size={16} aria-hidden="true" />
           </UiButton>
         </section>
-        <section className={CARD_CLASS}>
-          <h2 className="text-base font-semibold">
-            {tr('Challan & reconciliation', 'চালান ও সমন্বয়')}
-          </h2>
-          <p className="mt-3 text-sm font-medium text-taxpay-text">
-            {tr('Government challan', 'সরকারি চালান')}: {tr('Not available', 'পাওয়া যাচ্ছে না')}
-          </p>
+        <section className={`${CARD_CLASS} flex flex-col justify-between`}>
+          <div>
+            <h2 className="text-base font-semibold text-taxpay-text">
+              {tr('Challan & reconciliation', 'চালান ও সমন্বয়')}
+            </h2>
+            <p className="mt-3 text-sm font-medium text-taxpay-text">
+              {tr('Government challan', 'সরকারি চালান')}:{' '}
+              <span className="font-normal text-taxpay-muted">
+                {tr('Not available', 'পাওয়া যাচ্ছে না')}
+              </span>
+            </p>
+            <p className="mt-2 text-sm text-taxpay-muted">
+              {tr(
+                'Treasury scroll confirmation and receipts are stored under receipts & certificates.',
+                'ট্রেজারি নিশ্চিতকরণ ও রসিদসমূহ রসিদ ও সনদপত্র বিভাগে সংরক্ষিত থাকে।',
+              )}
+            </p>
+          </div>
           <UiButton
             variant="quiet"
-            className="mt-3 !px-0 text-sm font-semibold text-taxpay-primary"
+            className="mt-4 self-start !px-0 text-sm font-semibold text-taxpay-primary"
             type="button"
             onClick={() => onNavigate('certificates')}
           >
             {tr('View documents', 'নথি দেখুন')}
-            <ArrowRight size={16} />
+            <ArrowRight size={16} aria-hidden="true" />
           </UiButton>
         </section>
-        <section className={CARD_CLASS}>
-          <h2 className="text-base font-semibold">
-            {tr('Payment lifecycle', 'পেমেন্টের জীবনচক্র')}
-          </h2>
-          {[
-            ['Payment initiated', 'পেমেন্ট শুরু হয়েছে'],
-            ['Gateway processing', 'গেটওয়ে প্রক্রিয়াকরণ'],
-            ['Treasury confirmed', 'ট্রেজারি নিশ্চিতকরণ'],
-            ['Ledger reconciled', 'লেজার সমন্বয়'],
-          ].map(([enStep, bnStep], i) => (
-            <div key={enStep} className="flex items-start gap-3 border-b border-taxpay-border py-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-taxpay-light text-sm font-semibold text-taxpay-primary">
-                {String(i + 1).padStart(2, '0')}
+        <section className={`${CARD_CLASS} flex flex-col justify-between`}>
+          <div>
+            <h2 className="text-base font-semibold text-taxpay-text">
+              {tr('Payment lifecycle', 'পেমেন্টের জীবনচক্র')}
+            </h2>
+            {[
+              ['Payment initiated', 'পেমেন্ট শুরু হয়েছে'],
+              ['Gateway processing', 'গেটওয়ে প্রক্রিয়াকরণ'],
+              ['Treasury confirmed', 'ট্রেজারি নিশ্চিতকরণ'],
+              ['Ledger reconciled', 'লেজার সমন্বয়'],
+            ].map(([enStep, bnStep], i) => (
+              <div key={enStep} className="flex items-start gap-3 border-b border-taxpay-border py-3 last:border-b-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-taxpay-light text-sm font-semibold tabular-nums text-taxpay-primary">
+                  {String(i + 1).padStart(2, '0')}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-taxpay-text">{tr(enStep, bnStep)}</p>
+                  <p className="text-sm text-taxpay-muted">
+                    {tr('Status not established', 'অবস্থা নিশ্চিত নয়')}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-taxpay-text">{tr(enStep, bnStep)}</p>
-                <p className="text-sm text-taxpay-muted">
-                  {tr('Status not established', 'অবস্থা নিশ্চিত নয়')}
-                </p>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
           <UiButton
             variant="quiet"
-            className="mt-3 !px-0 text-sm font-semibold text-taxpay-primary"
+            className="mt-3 self-start !px-0 text-sm font-semibold text-taxpay-primary"
             type="button"
             onClick={() => onNavigate('journey')}
           >
             {tr('Full payment journey', 'সম্পূর্ণ পেমেন্ট যাত্রা')}
-            <ArrowRight size={16} />
+            <ArrowRight size={16} aria-hidden="true" />
           </UiButton>
         </section>
       </div>

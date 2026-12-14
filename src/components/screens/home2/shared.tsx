@@ -165,7 +165,7 @@ export function HistoryRecordInfo({ history, compact = false }: { history: Copy[
   const icons = [Wallet, FileText, ReceiptText]
   return <div data-testid="home2-history-record-info" className={`relative min-w-0 ${compact ? 'mt-3' : 'mt-3'}`}>
     <div className="mb-1.5 flex items-center gap-2 text-[#574c3e]">
-      <span className="text-[12px] leading-snug font-semibold tracking-[0.04em] uppercase">{history.includes}</span>
+      <span className="text-[14px] leading-snug font-semibold tracking-[0.04em] uppercase">{history.includes}</span>
       <span className="min-w-0 flex-1 border-t border-[#cfc6b9]" aria-hidden />
     </div>
     <div className="divide-y divide-[#e3ddd4] overflow-hidden rounded-xl bg-white/80">

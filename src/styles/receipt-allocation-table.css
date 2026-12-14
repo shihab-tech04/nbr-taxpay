@@ -18,7 +18,7 @@
 .receipt-view .receipt-view__allocation-table td.receipt-view__allocation-amount,
 .receipt-view .receipt-view__allocation-table thead th:last-child,
 .receipt-view .receipt-view__allocation-table tfoot td {text-align:right;font-variant-numeric:tabular-nums;}
-.receipt-view .receipt-view__allocation-code {display:block;margin-top:4px;color:var(--citizen-muted);font-size:12px;}
+.receipt-view .receipt-view__allocation-code {display:block;margin-top:4px;color:var(--citizen-muted);font-size:14px;}
 @media print {
  .receipt-view .receipt-view__allocation-scroll {overflow:visible!important;}
  .receipt-view .receipt-view__allocation-table {min-width:0;table-layout:fixed;}

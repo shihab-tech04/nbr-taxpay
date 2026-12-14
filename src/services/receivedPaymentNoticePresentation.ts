@@ -2,6 +2,7 @@ import {recordedActivityCategoryLabel} from './activityRecordedCategory';
 import {formatCurrency} from './numberFormat';
 import {V11_PAYMENT_OPTIONS} from '../data/v11PaymentOptions';
 import {formatSourceHeadSection} from '../data/v11SourceHeads';
+import {formatUiDateTime} from '../utils/timeFormat';
 
 /** The server resolves recipients from the existing fictional-profile capability. */
 export type ReceivedPaymentNotice = {
@@ -41,7 +42,7 @@ export function receivedPaymentNoticePresentation(notice:Omit<ReceivedPaymentNot
     year:notice.assessmentYear,
     amount:formatCurrency(notice.amountMinor/100,language),
     reference:notice.receiptReference??notice.paymentId,
-    dateTime:new Date(notice.createdAt).toLocaleString(bn?'bn-BD':'en-GB',{timeZone:'Asia/Dhaka'}),
+    dateTime:formatUiDateTime(notice.createdAt,language,{timeZone:'Asia/Dhaka'}),
     status:completed?(bn?'সম্পন্ন (সিমুলেটেড)':'Completed (simulated)'):initiated?(bn?'শুরু হয়েছে (সিমুলেটেড)':'Initiated (simulated)'):(bn?'নথিভুক্ত — নিষ্পত্তি নিশ্চিত নয়':'Recorded — settlement not confirmed'),
   };
 }

@@ -491,17 +491,17 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                 {showChart ? (
                   <div className="taxpay-overview-feature__chart">
                     <svg
-                      viewBox="0 0 120 120"
+                      viewBox="0 0 140 140"
                       className="taxpay-overview-feature__donut"
                       role="img"
                       aria-label={heroChartAriaLabel}
                     >
                       <circle
-                        cx="60"
-                        cy="60"
-                        r="43"
+                        cx="70"
+                        cy="70"
+                        r="62"
                         pathLength="100"
-                        strokeWidth="18"
+                        strokeWidth="12"
                         fill="none"
                         stroke="rgba(255,255,255,.23)"
                       />
@@ -516,23 +516,23 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                         return (
                           <circle
                             key={item.key}
-                            cx="60"
-                            cy="60"
-                            r="43"
+                            cx="70"
+                            cy="70"
+                            r="62"
                             pathLength="100"
                             className={`taxpay-overview-feature__slice taxpay-overview-feature__slice--${index}`}
-                            strokeWidth="18"
+                            strokeWidth="12"
                             fill="none"
                             strokeDasharray={`${share} ${100 - share}`}
                             strokeDashoffset={-previous}
-                            transform="rotate(-90 60 60)"
+                            transform="rotate(-90 70 70)"
                           />
                         );
                       })}
-                      <text x="60" y="59" fill="var(--citizen-surface)" textAnchor="middle" fontSize="19" fontWeight="700">
+                      <text x="70" y="66" fill="var(--citizen-surface)" textAnchor="middle" fontSize="18" fontWeight="700">
                         {largestPercent}%
                       </text>
-                      <text x="60" y="73" fill="var(--citizen-primary-light)" textAnchor="middle" fontSize="8">
+                      <text x="70" y="85" fill="rgba(255,255,255,0.92)" textAnchor="middle" fontSize="14" fontWeight="500">
                         {heroLargestShareLabel}
                       </text>
                     </svg>

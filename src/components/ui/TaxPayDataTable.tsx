@@ -327,7 +327,7 @@ export function TaxPayDataGrid<Row>({
   const retryText=bn?'আবার চেষ্টা করুন':'Retry';
   if(variant==='ledger'||variant==='tabular') {
     const desktopTable = <TaxPayUnifiedTable aria-label={ariaLabel} data-testid={testId}
-      className={merge(variant==='ledger'?'taxpay-unified-table hidden min-w-[840px] w-full text-left md:table':'taxpay-unified-table hidden min-w-full w-full text-left md:table',className)}>
+      className={merge('taxpay-unified-table hidden min-w-full w-full text-left md:table',className)}>
       <thead><tr>{columns.map(column=><th scope="col" key={column.key} data-column-key={column.key} className={merge('px-2.5 py-1',column.headerClassName)}>{column.headerContent??column.header}</th>)}</tr></thead>
       <tbody>{rows.map(row=><tr key={getRowKey(row)} className={getRowClassName?.(row)??'hover:bg-taxpay-light'}
         data-selected={isSelected?.(row)?'true':'false'}
@@ -351,7 +351,7 @@ export function TaxPayDataGrid<Row>({
        error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>{retryText}</button>}</TaxPayTableState>:
        rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:<>
       {variant==='tabular'?<TaxPayTableViewport className="hidden md:block" role="region" aria-label={ariaLabel} tabIndex={0}>{desktopTable}</TaxPayTableViewport>:desktopTable}
-    <ul className="taxpay-mobile-table-cards grid gap-2 p-3 md:hidden" data-testid={mobileTestId} aria-label={ariaLabel} role={!renderMobileCard&&onViewRow?'group':undefined}>
+    <ul className="taxpay-mobile-table-cards grid gap-3 p-3 md:hidden" data-testid={mobileTestId} aria-label={ariaLabel} role={!renderMobileCard&&onViewRow?'group':undefined}>
       {rows.map(row=><li className={merge('taxpay-mobile-table-card',!renderMobileCard?getRowClassName?.(row):undefined)} key={getRowKey(row)}
         role={!renderMobileCard&&onViewRow?'button':undefined}
         tabIndex={!renderMobileCard&&onViewRow?0:undefined}

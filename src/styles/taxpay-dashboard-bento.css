@@ -1146,8 +1146,8 @@
 }
 @media(max-width:1350px){
   .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature__main{grid-template-columns:minmax(0,1fr)}
-  .taxpay-overview-feature__chart{grid-template-columns:130px minmax(0,1fr)}
-  .taxpay-overview-feature__donut{width:130px;height:130px}
+  .taxpay-overview-feature__chart{grid-template-columns:140px minmax(0,1fr)}
+  .taxpay-overview-feature__donut{width:140px;height:140px}
 }
 @media(max-width:1199px){
   .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-bento-tasks{
@@ -1168,7 +1168,7 @@
     padding:16px;
   }
   .taxpay-overview-feature__chart{grid-template-columns:minmax(0,1fr)}
-  .taxpay-overview-feature__donut{width:130px;height:130px}
+  .taxpay-overview-feature__donut{width:140px;height:140px}
   .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-bento-recent>section{padding:17px}
 }
 
@@ -1306,14 +1306,14 @@
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature__chart {
   display:grid;
-  grid-template-columns:116px minmax(0,1fr);
-  gap:12px;
+  grid-template-columns:140px minmax(0,1fr);
+  gap:14px;
   align-items:center;
   min-width:0;
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature__donut {
-  width:116px;
-  height:116px;
+  width:140px;
+  height:140px;
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature__services {
   gap:7px;
@@ -1550,4 +1550,17 @@
 @media(max-width:479px) {
   .taxpay-unified-empty { min-height: 185px; }
 }
-
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] .taxpay-bento-summary {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature {
+  min-height: 0;
+}
+.taxpay-bento-grid.taxpay-bento-grid--single-feature[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature__main {
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -6,8 +6,8 @@ const notice:ReceivedPaymentNotice={eventId:'event',paymentId:'00000000-0000-000
 test('confirmed simulated success exposes recipient allocation and localized service, payer and time',()=>{
  const en=receivedPaymentNoticePresentation(notice,'en');
  assert.equal(en.title,'A payment has been made on your behalf.');
- assert.equal(en.category,'Gift Tax');assert.equal(en.payer,'Example payer');assert.equal(en.year,'2026-27');assert.equal(en.amount,'৳ 1,250.5');assert.equal(en.reference,'REF-1');assert.match(en.dateTime,/26\/11\/2026, 05:30:00/);assert.equal(en.status,'Completed (simulated)');
- const bn=receivedPaymentNoticePresentation(notice,'bn');assert.equal(bn.category,'দানকর');assert.equal(bn.amount,'৳ ১,২৫০.৫');assert.equal(bn.status,'সম্পন্ন (সিমুলেটেড)');
+ assert.equal(en.category,'Gift Tax');assert.equal(en.payer,'Example payer');assert.equal(en.year,'2026-27');assert.equal(en.amount,'৳ 1,250.5');assert.equal(en.reference,'REF-1');assert.match(en.dateTime,/26 Nov 2026,\s*0?5:30 AM/);assert.equal(en.status,'Completed (simulated)');
+ const bn=receivedPaymentNoticePresentation(notice,'bn');assert.equal(bn.category,'দানকর');assert.equal(bn.amount,'৳ ১,২৫০.৫');assert.match(bn.dateTime,/২৬ নভে, ২০২৬.*৫:৩০/);assert.equal(bn.status,'সম্পন্ন (সিমুলেটেড)');
 });
 test('legacy notices do not invent payer, service or completion; payment ID remains stable fallback',()=>{
  const en=receivedPaymentNoticePresentation({...notice,payerName:undefined,paymentStatus:undefined,serviceCode:null,receiptReference:null},'en',true);
