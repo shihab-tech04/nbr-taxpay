@@ -52,7 +52,10 @@ test('event-based tax ledger filters recorded entries, changes year and opens so
 test('historical payment record exposes the complete lifecycle template without invented settlement',async({page})=>{
   await page.goto(history);
   await page.getByRole('searchbox',{name:'Search transaction reference'}).fill('DEMO-ETDS-SAL-01');
-  await rows(page.locator('.taxpayer-transaction-panel')).filter({hasText:'DEMO-ETDS-SAL-01'}).first().click();
+  const matches=rows(page.locator('.taxpayer-transaction-panel'));
+  await expect(matches).toHaveCount(1);
+  await matches.first().click();
+  await expect(page.getByRole('dialog')).toContainText('DEMO-ETDS-SAL-01');
   const details=page.getByTestId('payment-lifecycle-details');
   await expect(details).toBeVisible();
   for(const heading of ['Payment identity','Payer & taxpayer','Payment lifecycle','Activity history',
@@ -71,7 +74,12 @@ test('event ledger keeps the mobile viewport free from page-level horizontal ove
   await expect(page.getByTestId('event-tax-ledger')).toBeVisible();
   await expect(page.getByTestId('event-ledger-table')).toBeHidden();
   await expect(page.getByTestId('event-tax-ledger').locator('.taxpay-mobile-table-card').first()).toBeVisible();
-  await expect(rows(page.getByTestId('event-tax-ledger')).filter({hasText:'Salary withholding'}).first()).toBeVisible();
+  const events=page.getByTestId('event-tax-ledger');
+  await events.getByRole('button',{name:'Filter',exact:true}).click();
+  await events.getByRole('combobox',{name:'Filter ledger by year'}).selectOption('2025-2026');
+  await events.getByRole('searchbox',{name:'Search ledger events'}).fill('DEMO-ETDS-SAL-01');
+  await expect(rows(events)).toHaveCount(1);
+  await expect(rows(events).first()).toBeVisible();
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(2);
 });
@@ -127,12 +135,15 @@ test('activity filters share one desktop row and details use the shared wide mod
   await page.goto(history);
   await page.getByRole('button',{name:'Filter',exact:true}).click();
   const controls=page.locator('.taxpayer-transaction-panel .taxpayer-transaction-filters > label');
-  await expect(controls).toHaveCount(5);
+  await expect(controls).toHaveCount(6);
   await expect(page.getByRole('combobox',{name:'Filter transactions by beneficiary',exact:true})).toBeVisible();
   const positions=await controls.evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().top)));
   expect(new Set(positions).size).toBe(1);
   await page.getByRole('searchbox',{name:'Search transaction reference'}).fill('DEMO-ETDS-SAL-01');
-  await rows(page.locator('.taxpayer-transaction-panel')).filter({hasText:'DEMO-ETDS-SAL-01'}).first().click();
+  const matches=rows(page.locator('.taxpayer-transaction-panel'));
+  await expect(matches).toHaveCount(1);
+  await matches.first().click();
+  await expect(page.getByRole('dialog')).toContainText('DEMO-ETDS-SAL-01');
   const dialog=page.getByRole('dialog');
   await expect(dialog.getByTestId('payment-lifecycle-details')).toBeVisible();
   const dimensions=await dialog.boundingBox();
@@ -146,7 +157,10 @@ test('small-screen transaction details stay within a scrollable bottom sheet',as
   await page.setViewportSize({width:320,height:760});
   await page.goto(history);
   await page.getByRole('searchbox',{name:'Search transaction reference'}).fill('DEMO-ETDS-SAL-01');
-  await rows(page.locator('.taxpayer-transaction-panel')).filter({hasText:'DEMO-ETDS-SAL-01'}).first().click();
+  const matches=rows(page.locator('.taxpayer-transaction-panel'));
+  await expect(matches).toHaveCount(1);
+  await matches.first().click();
+  await expect(page.getByRole('dialog')).toContainText('DEMO-ETDS-SAL-01');
   const dialog=page.getByRole('dialog');
   await expect(dialog.getByTestId('payment-lifecycle-details')).toBeVisible();
   const box=await dialog.boundingBox();
@@ -230,7 +244,10 @@ test('read-only payment detail notes preserve line breaks without changing the s
       const search=page.getByRole('searchbox');
       await search.fill('DEMO-ETDS-SAL-01');
       const label=language==='bn'?'বিস্তারিত: Salary withholding':'Details for Salary withholding';
-      await rows(page.locator('.taxpayer-transaction-panel')).filter({hasText:'DEMO-ETDS-SAL-01'}).first().click();
+      const matches=rows(page.locator('.taxpayer-transaction-panel'));
+  await expect(matches).toHaveCount(1);
+  await matches.first().click();
+  await expect(page.getByRole('dialog')).toContainText('DEMO-ETDS-SAL-01');
       const note=page.getByTestId('payment-lifecycle-details').locator('p.whitespace-pre-wrap').first();
       await expect(note).toBeVisible();
       await expect(note).toHaveCSS('white-space','pre-wrap');

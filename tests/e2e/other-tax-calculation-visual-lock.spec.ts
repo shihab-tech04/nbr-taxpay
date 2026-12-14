@@ -35,12 +35,9 @@ test('locked legacy Other Tax uses original functionality and refined two-column
   const group=batch.locator('[data-head-group="Advance Tax"]');
   await group.locator('summary').click();
   await expect(group).toHaveAttribute('open','');
-  const expanded=await group.evaluate(el=>({
-    border:window.getComputedStyle(el).boxShadow,
-    background:window.getComputedStyle(el.querySelector('summary')!).backgroundColor,
-  }));
-  expect(expanded.border).not.toBe('none');
-  expect(expanded.background).toBe('rgb(243, 246, 248)');
+  // Wait for the existing CSS transition; keep the exact locked palette.
+  await expect(group).not.toHaveCSS('box-shadow','none');
+  await expect(group.locator('summary')).toHaveCSS('background-color','rgb(243, 246, 248)');
   await batch.getByRole('checkbox',{name:/Select 64 —/}).check();
   await batch.getByTestId('other-tax-line').first().locator('input[id^="other-tax-amount"]').fill('23');
   await expect(summary.locator('.payment-form-summary__total')).toContainText('23');

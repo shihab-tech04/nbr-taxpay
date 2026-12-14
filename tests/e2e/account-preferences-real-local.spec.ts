@@ -114,7 +114,9 @@ test('real account restores its own language and selected beneficiary list in a 
   await expect(page.getByText(a.email,{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Hide Account email',exact:true}).click();
   await expect(page.getByText(a.email,{exact:true})).toHaveCount(0);
-  await accountPages.getByRole('button',{name:'Profile settings'}).click();
+  // Settings now live in the profile. Keep the real Auth preference write and owner-isolation checks.
+  await expect(accountPages.getByRole('button',{name:'Profile settings',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Preferences',exact:true})).toBeVisible();
   await expect(page.locator('#taxpay-profile-language')).toBeVisible();
   await page.locator('#taxpay-profile-display-name').fill('Account A profile');
   await page.getByRole('checkbox',{name:'Show my in-app draft notifications'}).uncheck();
@@ -134,7 +136,6 @@ test('real account restores its own language and selected beneficiary list in a 
     return await activity.json() as {event_type:string;route:string|null}[];
   },{timeout:10000}).toEqual(expect.arrayContaining([
     expect.objectContaining({event_type:'PAGE_OPENED',route:'account_profile'}),
-    expect.objectContaining({event_type:'PAGE_OPENED',route:'account_settings'}),
     expect.objectContaining({event_type:'BENEFICIARY_LIST_SELECTED',route:'beneficiaries'}),
     expect.objectContaining({event_type:'LANGUAGE_CHANGED',route:'bn'}),
     expect.objectContaining({event_type:'PROFILE_SAVED',route:'account_settings'})
