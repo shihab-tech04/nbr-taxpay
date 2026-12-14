@@ -16,6 +16,35 @@ export function planReadyUpdate({ pr, main, candidate, remoteHead, isAncestor })
   return { action: 'push', ref: `refs/heads/${pr.head.ref}`, candidate };
 }
 
+const requiredWorkflows = [
+  'TaxPay - build and GitHub Pages',
+  'TaxPay Phase 02 - disposable Auth, RLS and draft persistence',
+  'Verified pre-release source recovery',
+];
+
+// Protect useful exact-head acceptance against replacement by another push.
+// This is a client-side guard, not a repository-wide lock or release approval.
+export function assertQuietHead({ pr, response }) {
+  const runs = response?.workflow_runs;
+  if (!Array.isArray(runs) || response.total_count !== runs.length) {
+    throw Error('Incomplete workflow snapshot; do not replace the current PR head');
+  }
+  const exact = runs.filter(r => r.head_sha === pr.head.sha &&
+    r.head_branch === pr.head.ref && r.event === 'pull_request');
+  const active = exact.filter(r => r.status !== 'completed');
+  if (active.length) {
+    throw Error('Current PR acceptance is active; batch changes off the PR ref: ' +
+      active.map(r => `${r.name} (${r.id}: ${r.status})`).join('; '));
+  }
+  for (const name of requiredWorkflows) {
+    // A missing workflow or draft-only skip is not evidence that acceptance has settled.
+    const latest = exact.filter(r => r.name === name).sort((a, b) => b.id - a.id)[0];
+    if (!latest || latest.status !== 'completed' || !latest.conclusion || latest.conclusion === 'skipped') {
+      throw Error('Current PR acceptance not yet settled: ' + name);
+    }
+  }
+}
+
 export function updateReadyPr({ number, apply = false, run }) {
   if (!/^\d+$/.test(String(number)) || Number(number) < 1) throw Error('Use an existing PR number');
   const git = (...args) => run('git', args).trim();
@@ -29,7 +58,12 @@ export function updateReadyPr({ number, apply = false, run }) {
     const main = git('ls-remote', '--exit-code', 'origin', 'refs/heads/main').split(/\s+/)[0];
     const remoteHead = git('ls-remote', '--exit-code', 'origin', `refs/heads/${pr.head.ref}`).split(/\s+/)[0];
     const isAncestor = (a, b) => { try { git('merge-base', '--is-ancestor', a, b); return true; } catch { return false; } };
-    return { pr, main, remoteHead, plan: planReadyUpdate({pr, main, remoteHead, candidate, isAncestor}) };
+    const plan = planReadyUpdate({pr, main, remoteHead, candidate, isAncestor});
+    if (plan.action === 'push') {
+      const response = JSON.parse(run('gh', ['api', `repos/${repo}/actions/runs?event=pull_request&head_sha=${remoteHead}&per_page=100`]));
+      assertQuietHead({pr, response});
+    }
+    return { pr, main, remoteHead, plan };
   };
   const first = snapshot();
   if (!apply || first.plan.action === 'noop') return first.plan;
