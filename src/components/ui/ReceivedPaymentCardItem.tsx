@@ -39,6 +39,8 @@ export function ReceivedPaymentCardItem({
 
   return (
     <article
+      data-testid="received-payment-card"
+      data-payment-id={paymentId}
       data-received-payment-id={paymentId}
       className="space-y-3 rounded-2xl border border-taxpay-border bg-white p-4"
     >

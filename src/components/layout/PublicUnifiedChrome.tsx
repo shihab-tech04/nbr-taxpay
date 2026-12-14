@@ -111,7 +111,7 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
     <div
       data-testid="public-unified-shell"
       data-viewport={desktop ? 'desktop' : 'mobile'}
-      className="home2-import-root flex min-h-screen w-full flex-col bg-[#f4f6fa] pb-24 min-[960px]:pb-0"
+      className="home2-import-root flex min-h-screen w-full flex-col bg-[#f4f6fa]"
       lang={language}
     >
       <a

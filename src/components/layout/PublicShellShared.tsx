@@ -701,7 +701,7 @@ export function PublicPageShell({
     <Tag
       data-public-page-shell="true"
       className={[
-        'home2-v2-type mx-auto w-full space-y-5',
+        'home2-v2-type mx-auto flex w-full flex-col gap-4 sm:gap-5',
         narrow ? 'max-w-[820px]' : 'max-w-[1240px]',
         className,
       ]
@@ -740,7 +740,7 @@ export function PublicPageHeader({
   return (
     <header
       data-public-page-header="true"
-      className={['rounded-[20px] bg-white p-5 ring-1 ring-[#dfe5ee] sm:p-6', className].filter(Boolean).join(' ')}
+      className={['rounded-[20px] bg-white p-4 ring-1 ring-[#dfe5ee] sm:p-5', className].filter(Boolean).join(' ')}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 flex-1 space-y-1.5">

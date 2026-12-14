@@ -42,9 +42,10 @@
   --citizen-border: var(--color-taxpay-border, #e1e6ee);
   --citizen-text: var(--color-taxpay-text, #172033);
   --citizen-muted: var(--color-taxpay-muted, #5f6b7a);
-  width: min(100% - 2rem, 64rem);
+  width: 100%;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 1rem 0 6rem;
+  padding: 0;
   color: var(--citizen-text);
   font-family: Poppins, system-ui, sans-serif;
 }

@@ -131,8 +131,13 @@ for(const language of ['en','bn'] as const){
   }
 
   await page.reload();
-  await expect(page.getByTestId('preview-correction-register')).toContainText(bn?'স্থানীয়ভাবে সংরক্ষিত':'Saved locally');
-  await expect(page.getByTestId('preview-correction-register')).toContainText(reference);
+  const register=page.getByTestId('preview-correction-register');
+  await register.getByRole('searchbox').fill(reference);
+  const savedRow=register.locator('tbody tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+  await expect(savedRow).toHaveCount(1);
+  await expect(savedRow).toContainText(bn?'সংশোধনের আবেদন':'Correction requested');
+  await savedRow.click();
+  await expect(page.getByRole('dialog')).toContainText(reference);
   expect(apiRequests).toEqual([]);
  });
 }

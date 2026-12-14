@@ -176,12 +176,12 @@ for(const language of ['en','bn'] as const){
   await page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received payments',exact:true}).click();
   await expect(page).toHaveURL(/action=history.*activityView=received/);
   const activity=page.getByTestId('recipient-activity-payments');
-  const activityRows=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
-    .filter({hasText:reference});
+  await activity.getByRole('searchbox').fill(reference);
+  const activityRows=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible');
   await expect(activityRows).toHaveCount(1);
   await expect(activityRows).toBeVisible();
   await activityRows.click();
-  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toContainText(reference);
   await expect.poll(async()=>{
     const state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
     return state?.isRead===true&&typeof state?.acknowledgedAt==='string';
@@ -191,7 +191,10 @@ for(const language of ['en','bn'] as const){
   expect(storedNotice.dismissedAt).toBeTruthy();
   expect(storedNotice.acknowledgedAt).not.toBe(storedNotice.dismissedAt);
   await page.reload();
-  await expect(page.getByTestId('recipient-activity-payments')).toContainText(reference);
+  await page.getByTestId('recipient-activity-payments').getByRole('searchbox').fill(reference);
+  await expect(activityRows).toHaveCount(1);
+  await activityRows.click();
+  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toContainText(reference);
   const reloadedNotice=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
   expect(reloadedNotice).toMatchObject({eventId:paymentId+':'+allocationId,isRead:true,isDismissed:true});
   expect(reloadedNotice.acknowledgedAt).toBe(storedNotice.acknowledgedAt);

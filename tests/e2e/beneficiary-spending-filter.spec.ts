@@ -43,14 +43,28 @@ test('profile-scoped tags reconcile dashboard family/friends/clients and filter 
   // The example-only tag assertions are an isolated local QA scenario.
   await page.goto('/?action=history&qaScenario=1&scenarioYear=2025-2026');
   await page.getByRole('button',{name:'Filter',exact:true}).click();
+  const assertReference=async(reference:string)=>{
+    const panel=page.locator('.taxpayer-transaction-panel');
+    const search=panel.getByRole('searchbox');
+    await search.fill(reference);
+    const row=panel.locator('tbody tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+    await expect(row).toHaveCount(1);
+    await expect(row).toBeVisible();
+    await row.click();
+    const detail=page.getByTestId('payment-lifecycle-details');
+    await expect(detail).toContainText(reference);
+    await page.keyboard.press('Escape');
+    await expect(detail).toHaveCount(0);
+    await search.fill('');
+  };
   const filter=page.getByRole('combobox',{name:'Filter transactions by beneficiary tag'});
   await expect(filter).toBeVisible();
   await filter.selectOption('friends');
   await expect(page.locator('.taxpay-office-register__count')).toContainText('1 / 14');
-  await expect(page.getByText('DEMO-TRAVEL-01').filter({visible:true}).first()).toBeVisible();
+  await assertReference('DEMO-TRAVEL-01');
   await filter.selectOption('clients');
   await expect(page.locator('.taxpay-office-register__count')).toContainText('1 / 14');
-  await expect(page.getByText('DEMO-PAY-02').filter({visible:true}).first()).toBeVisible();
+  await assertReference('DEMO-PAY-02');
   await filter.selectOption('all');
   await expect(page.locator('.taxpay-office-register__count')).toContainText('14');
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
