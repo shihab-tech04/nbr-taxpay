@@ -38,7 +38,13 @@ test('authenticated corrections use the real route and searchable register witho
   assert.match(corrections,/testId="authenticated-correction-inquiry-table"/);
   assert.match(corrections,/<TaxPayTransactionGrid/);
   assert.match(corrections,/onViewRow=\{r=>setViewedInquiry/);
-  assert.match(corrections,/<TaxPayModal/);
+  const details=read('src/components/ui/CorrectionRequestDetailsModal.tsx');
+  assert.match(corrections,/<CorrectionRequestDetailsModal/);
+  assert.match(details,/<TaxPayModal\b/);
+  assert.match(corrections,/onClose=\{\(\)=>setViewedInquiry\(null\)\}/);
+  assert.match(corrections,/status=\{rowStatus\}/);
+  assert.match(corrections,/diffs=\{diffs\}/);
+  assert.match(corrections,/rowEvents=reviewHistory\.filter\(event=>event\.inquiry_id===r\.inquiry_id\)/);
   assert.match(corrections,/<TaxPayOfficeRegisterToolbar/);
   assert.match(corrections,/searchValue=\{historySearch\}/);
   assert.match(corrections,/onSearchChange=\{[^\n]*setHistorySearch/);
@@ -51,7 +57,9 @@ test('authenticated corrections use the real route and searchable register witho
   assert.match(corrections,/onClick=\{retryLoad\}/);
   assert.match(corrections,/<summary/);
   assert.match(corrections,/r\.requested_outcome/);
-  assert.match(corrections,/r\.office_review_revision/);
+  assert.match(corrections,/office_review_revision:row\.office_review_revision\?\?null/);
+  assert.match(corrections,/office_review_state,office_review_revision,office_review_updated_at/);
+  assert.match(corrections,/labels\.historyRevision\}: \{event\.revision\}/);
   assert.match(corrections,/r\.office_review_updated_at/);
 });
 
