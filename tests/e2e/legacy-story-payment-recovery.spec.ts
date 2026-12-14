@@ -285,16 +285,22 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(page.getByTestId('user1-pay-again-entry')).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'Pay Again'})).toHaveCount(0);
   const register=page.getByTestId('user1-synthetic-workspace');
-  const paid=register.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:payment});
+  const panel=register.locator('.taxpayer-transaction-panel');
+  await panel.getByRole('searchbox').fill(payment);
+  const paid=panel.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible');
+  await expect(paid).toHaveCount(1,{timeout:15000});
   await expect(paid).toBeVisible({timeout:15000});
   await expect(paid.getByTestId('recorded-pay-again')).toHaveCount(0);
   await expect(paid.locator('td[data-column-key="actions"] button')).toHaveCount(0);
-  const illustrative=register.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'DEMO-PAY-PEND-01'});
-  await expect(illustrative).toHaveCount(0);
+  await panel.getByRole('searchbox').fill('DEMO-PAY-PEND-01');
+  await expect(paid).toHaveCount(0);
+  await panel.getByRole('searchbox').fill(payment);
+  await expect(paid).toHaveCount(1);
   // Each eligible payment exposes repeat exclusively in its Details modal.
   await paid.click();
   const detail=page.getByRole('dialog',{name:'Other Tax Payment'});
   await expect(detail).toBeVisible();
+  await expect(detail).toContainText(payment);
   const receiptFooter=detail.locator('.taxpay-modal__footer .receipt-view__action-group');
   await expect(receiptFooter.getByRole('button')).toHaveCount(4);
   await expect(receiptFooter.getByRole('button',{name:'Download'})).toBeVisible();

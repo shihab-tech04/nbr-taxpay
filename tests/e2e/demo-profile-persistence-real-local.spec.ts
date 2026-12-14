@@ -16,11 +16,35 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
   if(api.protocol!=='http:'||!['localhost','127.0.0.1','[::1]'].includes(api.hostname))
     throw new Error('Refusing a hosted demo-profile persistence test.');
   const viewport=info.project.name.startsWith('mobile')?{width:375,height:812}:{width:1280,height:800};
-  const activityRow=(page:Page,reference:string)=>{
-    const rows=viewport.width===375
+  const activityRow=async(page:Page,reference:string)=>{
+    const register=page.getByTestId('signed-in-payment-activity');
+    await register.getByRole('searchbox').fill(reference);
+    return viewport.width===375
       ?page.getByTestId('signed-in-payment-activity-cards').locator(':scope > li')
       :page.getByTestId('signed-in-payment-activity-table').locator('tbody > tr');
-    return rows.filter({hasText:reference});
+  };
+  const assertOwnedPayment=async(page:Page,reference:string,amount:string)=>{
+    const row=await activityRow(page,reference);
+    await expect(row).toHaveCount(1);
+    await expect(row.getByText(amount,{exact:true})).toBeVisible();
+    await row.click();
+    const details=page.getByTestId('payment-lifecycle-details');
+    await expect(details).toContainText(reference);
+    await page.keyboard.press('Escape');
+    await expect(details).toHaveCount(0);
+  };
+  const assertOwnedCorrection=async(page:Page,caseId:string,reference:string,reason:string)=>{
+    const register=page.getByTestId('preview-correction-register');
+    await register.getByRole('searchbox').fill(caseId);
+    const row=register.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+    await expect(row).toHaveCount(1);
+    await row.click();
+    const detail=page.getByRole('dialog',{name:/^(Correction request details|সংশোধনের অনুরোধের বিস্তারিত)$/});
+    await expect(detail).toContainText(caseId);
+    await expect(detail).toContainText(reference);
+    await expect(detail).toContainText(reason);
+    await page.keyboard.press('Escape');
+    await expect(detail).toHaveCount(0);
   };
   // Keep the same fictional account pair for both viewport projects. The CI
   // command runs projects sequentially so the persisted selected-list setting
@@ -191,8 +215,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     expect(profileReads[3].status,JSON.stringify(profileReads[3].body)).toBe(200);
     expect(profileReads[3].body.data.id).toBe(payment.body.requestId);
     await first.goto('/?action=history');
-    await expect(first.getByTestId('signed-in-payment-activity')).toContainText(paymentReference);
-    await expect(activityRow(first,paymentReference).getByText('৳123.45',{exact:true})).toBeVisible();
+    await assertOwnedPayment(first,paymentReference,'৳123.45');
 
     // Exercise the actual correction button, API and SQL-backed register
     // against the disposable saved payment, including no-op rejection.
@@ -213,9 +236,9 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     expect(correctionResponse.status()).toBe(200);
     const correctionId=(await correctionResponse.json()).data.id as string;
     await expect(first.getByText('Request recorded:',{exact:false})).toContainText(correctionId);
-    await expect(first.getByTestId('preview-correction-register')).toContainText(correctionId);
+    await assertOwnedCorrection(first,correctionId,correctionReference,correctionReason);
     await first.reload();
-    await expect(first.getByTestId('preview-correction-register')).toContainText(correctionId);
+    await assertOwnedCorrection(first,correctionId,correctionReference,correctionReason);
 
     await setLanguage(first,'bn');
     expect(firstProfile?.selectedListId).toBeTruthy();
@@ -240,12 +263,11 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     await expect(selectedListButton(second)).toContainText(listName);
     await expect(second.getByTestId('beneficiary-records')).toContainText(personName);
     await second.goto('/?action=history');
-    await expect(second.getByTestId('signed-in-payment-activity')).toContainText(paymentReference);
-    await expect(activityRow(second,paymentReference).getByText('৳১২৩.৪৫',{exact:true})).toBeVisible();
+    await assertOwnedPayment(second,paymentReference,'৳১২৩.৪৫');
     await second.reload();
-    await expect(second.getByTestId('signed-in-payment-activity')).toContainText(paymentReference);
+    await assertOwnedPayment(second,paymentReference,'৳১২৩.৪৫');
     await second.goto('/?action=corrections');
-    await expect(second.getByTestId('preview-correction-register')).toContainText(correctionId);
+    await assertOwnedCorrection(second,correctionId,correctionReference,correctionReason);
     await expect(second.getByRole('button',{name:'সংশোধনের আবেদন জমা দিন'})).toBeVisible();
     await second.goto('/?action=taxpayer_home');
     const correctionMetric=second.locator('.taxpay-summary-metric--requests');
@@ -284,9 +306,11 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     await expect(otherBeneficiaries).not.toContainText(tin);
     await expect(otherBeneficiaries).not.toContainText(listName);
     await other.goto('/?action=history');
-    await expect(other.getByTestId('signed-in-payment-activity')).not.toContainText(paymentReference);
+    await expect(await activityRow(other,paymentReference)).toHaveCount(0);
     await other.goto('/?action=corrections');
-    await expect(other.getByTestId('preview-correction-register')).not.toContainText(correctionId);
+    const foreignCorrectionRegister=other.getByTestId('preview-correction-register');
+    await foreignCorrectionRegister.getByRole('searchbox').fill(correctionId);
+    await expect(foreignCorrectionRegister.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible')).toHaveCount(0);
     await expect(other.getByText('No correction requests saved yet.')).toBeVisible();
 
     // The actual read-only SQL RPC also confirms the new owner-scoped rows and
@@ -546,15 +570,24 @@ test('User1 historical Activity exposes all three correction entries and persist
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=history&scenarioYear=2023-2024');
-    await expect(page.getByTestId('user1-synthetic-workspace')).not.toContainText('DEMO-PAY-23-01');
+    const recordedPanel=page.locator('.taxpayer-transaction-panel');
+    await recordedPanel.getByRole('searchbox').fill('DEMO-PAY-23-01');
+    await expect(recordedPanel.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible')).toHaveCount(0);
     await page.goto('/?action=history&scenarioYear=2023-2024&qaScenario=1');
     const workspace=page.getByTestId('user1-synthetic-workspace');
     await expect(workspace).toBeVisible();
+    await workspace.getByRole('button',{name:/^(Filter|ফিল্টার)$/}).click();
     await expect(workspace.getByRole('combobox',{name:/Assessment year|করবর্ষ/})).toHaveValue('2023-2024');
-    const row=(reference:string)=>page.getByTestId('user1-synthetic-workspace').locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:reference});
+    const row=async(reference:string)=>{
+      const panel=workspace.locator('.taxpayer-transaction-panel');
+      await panel.getByRole('searchbox').fill(reference);
+      const result=panel.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+      await expect(result).toHaveCount(1);
+      return result;
+    };
     const form=()=>page.getByRole('dialog',{name:/^(Request payment correction|পরিশোধ সংশোধনের আবেদন)$/});
     for(const reference of ['DEMO-PAY-23-01','DEMO-AIT-23-01','DEMO-ETDS-23-01']){
-      await row(reference).click();
+      await (await row(reference)).click();
       const action=page.getByTestId('historical-detail-apply-correction');
       await expect(action).toBeVisible();
       await action.click();
@@ -567,7 +600,7 @@ test('User1 historical Activity exposes all three correction entries and persist
       await dialog.getByRole('button',{name:/Close correction form|সংশোধনের ফরম বন্ধ করুন/}).click();
       await expect(dialog).toHaveCount(0);
     }
-    await row('DEMO-PAY-23-01').click();
+    await (await row('DEMO-PAY-23-01')).click();
     await page.getByTestId('historical-detail-apply-correction').click();
     const dialog=form();
     await expect(dialog).toBeVisible();
@@ -588,11 +621,13 @@ test('User1 historical Activity exposes all three correction entries and persist
     await expect(page).toHaveURL(/action=corrections/);
     const register=page.getByTestId('preview-correction-register');
     const verifyPersistedReason=async()=>{
-      const saved=register.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:envelope.data.id});
+      await register.getByRole('searchbox').fill(envelope.data.id);
+      const saved=register.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
       await expect(saved).toHaveCount(1);
       await saved.click();
       const detail=page.getByRole('dialog',{name:/^(Correction request details|সংশোধনের অনুরোধের বিস্তারিত)$/});
       await expect(detail).toContainText(reason);
+      await expect(detail).toContainText(envelope.data.id);
       await expect(detail).toContainText('DEMO-PAY-23-01');
       await page.keyboard.press('Escape');
       await expect(detail).toHaveCount(0);
@@ -600,7 +635,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await verifyPersistedReason();
     await page.reload();
     await verifyPersistedReason();
-    await expect(register).toContainText('DEMO-PAY-23-01');
+    // The persisted reference is asserted in the exact matching correction details above.
     // The real persisted historical request must appear on a different-year
     // dashboard and lead back to the all-year SQL register, not sample cards.
     await page.goto('/?action=taxpayer_home&scenarioYear=2026-2027');
@@ -608,6 +643,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await overview.locator('.taxpay-summary-metric--requests').click();
     await expect(overview.getByTestId('dashboard-recorded-corrections')).toContainText(reason);
     await overview.getByRole('button',{name:/^View requests$/}).click();
+    await register.getByRole('button',{name:/^(Filter|ফিল্টার)$/}).click();
     await expect(page.getByRole('combobox',{name:/Assessment year|করবর্ষ/})).toHaveValue('all');
     await verifyPersistedReason();
     await page.reload();
