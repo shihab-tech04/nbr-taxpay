@@ -378,7 +378,7 @@ export function PublicMobileFooter({
       className={
         embedded
           ? 'home2-v2-type w-full space-y-3 pt-1 pb-2'
-          : 'home2-v2-type mx-auto w-full max-w-[920px] space-y-3 px-4 pt-3 pb-28 sm:px-6'
+          : 'home2-v2-type mx-auto w-full max-w-[920px] space-y-3 px-4 pt-3 pb-[calc(120px+env(safe-area-inset-bottom))] sm:px-6'
       }
     >
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">

@@ -483,17 +483,17 @@ export const BentoPaymentAnalytics:React.FC<{
         {hasData?<div className="taxpay-bento-analytics__role-layout">
           <svg viewBox="0 0 160 160" role="img" className="taxpay-bento-analytics__role-donut"
             aria-label={tr('My tax','নিজের কর')+': '+money(selfMinor)+', '+tr('Paid for others','অন্যদের জন্য পরিশোধ')+': '+money(forOthersMinor)+', '+tr('Recipient not recorded','প্রাপক নথিভুক্ত নয়')+': '+money(unknownRecipientMinor)}>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-border)" strokeWidth="19"/>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-primary-hover)" strokeWidth="19"
+            <circle cx="80" cy="80" r="65" fill="none" stroke="var(--citizen-border)" strokeWidth="16"/>
+            <circle cx="80" cy="80" r="65" fill="none" stroke="var(--citizen-primary-hover)" strokeWidth="16"
               pathLength="100" strokeDasharray={rolePercent(selfMinor)+' 100'} transform="rotate(-90 80 80)"/>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-primary)" strokeWidth="19"
+            <circle cx="80" cy="80" r="65" fill="none" stroke="var(--citizen-primary)" strokeWidth="16"
               pathLength="100" strokeDasharray={rolePercent(forOthersMinor)+' 100'}
               strokeDashoffset={-rolePercent(selfMinor)} transform="rotate(-90 80 80)"/>
-            <circle cx="80" cy="80" r="55" fill="none" stroke="var(--citizen-muted)" strokeWidth="19"
+            <circle cx="80" cy="80" r="65" fill="none" stroke="var(--citizen-muted)" strokeWidth="16"
               pathLength="100" strokeDasharray={rolePercent(unknownRecipientMinor)+' 100'}
               strokeDashoffset={-(rolePercent(selfMinor)+rolePercent(forOthersMinor))} transform="rotate(-90 80 80)"/>
-            <text x="80" y="76" fontSize="13.5" textAnchor="middle" fill="currentColor" fontWeight="600">{tr('Paid by me','আমার পেমেন্ট')}</text>
-            <text x="80" y="95" fontSize="13.5" textAnchor="middle" fill="currentColor" fontWeight="500">{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(all.paymentCount)}</text>
+            <text x="80" y="75" fontSize="14" textAnchor="middle" fill="currentColor" fontWeight="600">{tr('Paid by me','আমার পেমেন্ট')}</text>
+            <text x="80" y="96" fontSize="16" textAnchor="middle" fill="currentColor" fontWeight="700">{new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(all.paymentCount)}</text>
           </svg>
           <dl className="taxpay-bento-analytics__role-legend">
             {([

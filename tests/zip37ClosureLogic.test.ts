@@ -314,9 +314,11 @@ test('REV40 B02: receivedPaymentNoticePresentation uses shared 12-hour formatUiD
 test('REV41 B03: logged-in V4 workspace uses sentence-case hero eyebrows, crisp hero donut geometry, and proper singular/plural counts', () => {
   const shared = fs.readFileSync('src/components/screens/DashboardSharedComposition.tsx', 'utf8');
   assert.match(shared, /viewBox="0 0 140 140"/);
-  assert.match(shared, /fontSize="10\.5"/);
+  assert.match(shared, /fontSize="14"/);
+  assert.doesNotMatch(shared, /fontSize="10\.5"/);
   const analytics = fs.readFileSync('src/components/screens/BentoPaymentAnalytics.tsx', 'utf8');
   assert.match(analytics, /paymentCount===1\?tr\('payment','টি পেমেন্ট'\):tr\('payments','টি পেমেন্ট'\)/);
+  assert.doesNotMatch(analytics, /fontSize="13\.5"/);
   for (const file of [
     'src/components/screens/user1-demo/User1OverviewSection.tsx',
     'src/components/screens/PreviewDashboardBento.tsx',
@@ -342,6 +344,8 @@ test('REV41 B04: all four dashboards converge on data-dashboard-view V4 header, 
 test('REV41 B05: unified table stylesheets eliminate min-width:max-content and oversized fixed min-widths and protect status badges from mid-word breaks', () => {
   const tableCss = fs.readFileSync('src/styles/taxpay-unified-table.css', 'utf8');
   assert.doesNotMatch(tableCss, /min-width:\s*max-content/);
+  assert.doesNotMatch(tableCss, /min-width:\s*1340px/);
+  assert.doesNotMatch(tableCss, /min-width:\s*980px/);
   assert.doesNotMatch(tableCss, /\.taxpay-unified-table\.taxpay-universal-transaction-table\s*\{[^}]*min-width:\s*720px/);
   assert.match(tableCss, /\.taxpay-status-badge\s*\{[\s\S]*?overflow-wrap:\s*normal;[\s\S]*?word-break:\s*normal;/);
   const refCss = fs.readFileSync('src/styles/taxpay-taxpayer-reference.css', 'utf8');
@@ -353,4 +357,11 @@ test('REV41 B05: unified table stylesheets eliminate min-width:max-content and o
   assert.ok(!fs.existsSync('bun.lock'), 'bun.lock must remain absent');
 });
 
-
+test('REV43 T08/T09: mobile public footer clears bottom Help navigation and SQL notification test uses exact heading locator', () => {
+  const citizenCss = fs.readFileSync('src/styles/taxpay-citizen.css', 'utf8');
+  assert.match(citizenCss, /footer\[data-home2-view="chrome"\]\s*\{padding-bottom:calc\(120px \+ env\(safe-area-inset-bottom\)\);?\}/);
+  const publicShell = fs.readFileSync('src/components/layout/PublicShellShared.tsx', 'utf8');
+  assert.match(publicShell, /pb-\[calc\(120px\+env\(safe-area-inset-bottom\)\)\]/);
+  const localSpec = fs.readFileSync('tests/e2e/sim-private-real-local.spec.ts', 'utf8');
+  assert.match(localSpec, /getByRole\('heading',\{name:'Payment notifications',exact:true\}\)/);
+});

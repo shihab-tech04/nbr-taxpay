@@ -499,9 +499,9 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                       <circle
                         cx="70"
                         cy="70"
-                        r="56"
+                        r="62"
                         pathLength="100"
-                        strokeWidth="14"
+                        strokeWidth="12"
                         fill="none"
                         stroke="rgba(255,255,255,.23)"
                       />
@@ -518,10 +518,10 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                             key={item.key}
                             cx="70"
                             cy="70"
-                            r="56"
+                            r="62"
                             pathLength="100"
                             className={`taxpay-overview-feature__slice taxpay-overview-feature__slice--${index}`}
-                            strokeWidth="14"
+                            strokeWidth="12"
                             fill="none"
                             strokeDasharray={`${share} ${100 - share}`}
                             strokeDashoffset={-previous}
@@ -529,10 +529,10 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                           />
                         );
                       })}
-                      <text x="70" y="68" fill="var(--citizen-surface)" textAnchor="middle" fontSize="17" fontWeight="700">
+                      <text x="70" y="66" fill="var(--citizen-surface)" textAnchor="middle" fontSize="18" fontWeight="700">
                         {largestPercent}%
                       </text>
-                      <text x="70" y="85" fill="rgba(255,255,255,0.9)" textAnchor="middle" fontSize="10.5" fontWeight="500">
+                      <text x="70" y="85" fill="rgba(255,255,255,0.92)" textAnchor="middle" fontSize="14" fontWeight="500">
                         {heroLargestShareLabel}
                       </text>
                     </svg>

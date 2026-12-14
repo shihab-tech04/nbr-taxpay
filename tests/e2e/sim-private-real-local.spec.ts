@@ -211,7 +211,7 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  await expect(two.page.getByTestId('beneficiaries-page')).toBeVisible({timeout:15000});
  await expect(two.page.getByText('User 7',{exact:true})).toHaveCount(0);
  await two.page.goto('/?action=notifications');
- await expect(two.page.getByRole('heading',{name:'Payment notifications'})).toBeVisible({timeout:15000});
+ await expect(two.page.getByRole('heading',{name:'Payment notifications',exact:true})).toBeVisible({timeout:15000});
  await two.page.getByRole('button',{name:'View payment details'}).click();
  const noticeDetails=two.page.getByTestId('payment-lifecycle-details');
  await expect(noticeDetails).toContainText(tx!.transactionId);
@@ -263,7 +263,7 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
   '&refresh_token='+encodeURIComponent(payer.session.refresh_token)+
   '&token_type=bearer&expires_in=3600&expires_at='+
   (payer.session.expires_at||Math.floor(Date.now()/1000)+3600));
- await expect(race.page.getByRole('heading',{name:'Payment notifications'})).toBeVisible({timeout:15000});
+ await expect(race.page.getByRole('heading',{name:'Payment notifications',exact:true})).toBeVisible({timeout:15000});
  await expect(race.page.getByText('৳173.75').filter({visible:true}).first()).toBeVisible({timeout:15000});
  await expect(race.page.getByText('৳23.50')).toHaveCount(0);
  // A same-page request may be cancelled by the full navigation needed to

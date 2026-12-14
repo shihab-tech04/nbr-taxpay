@@ -422,6 +422,7 @@
     bottom:calc(16px + env(safe-area-inset-bottom));
   }
   .taxpay-citizen-shell footer {padding-bottom:calc(85px + env(safe-area-inset-bottom));}
+  .taxpay-citizen-shell footer[data-home2-view="chrome"] {padding-bottom:calc(120px + env(safe-area-inset-bottom));}
   /* Keep the existing public help chat reachable without covering the shared Pay dock. */
   .taxpay-citizen-shell:has(.taxpay-public-mobile-navigation) .public-help-widget {
     bottom:calc(96px + env(safe-area-inset-bottom));
