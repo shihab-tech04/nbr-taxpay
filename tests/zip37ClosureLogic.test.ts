@@ -365,3 +365,17 @@ test('REV43 T08/T09: mobile public footer clears bottom Help navigation and SQL 
   const localSpec = fs.readFileSync('tests/e2e/sim-private-real-local.spec.ts', 'utf8');
   assert.match(localSpec, /getByRole\('heading',\{name:'Payment notifications',exact:true\}\)/);
 });
+
+test('REV44 B05/B11: unified table geometry locks 44px header, 52px row, 16px mobile card padding/radius, and clean public assets', () => {
+  const tableCss = fs.readFileSync('src/styles/taxpay-unified-table.css', 'utf8');
+  assert.match(tableCss, /--taxpay-table-header-height:\s*44px;/);
+  assert.match(tableCss, /--taxpay-table-row-height:\s*52px;/);
+  assert.match(tableCss, /\.taxpay-unified-table thead th\s*\{[\s\S]*?height:\s*44px;[\s\S]*?min-height:\s*44px;/);
+  assert.match(tableCss, /\.taxpay-unified-table tbody td\s*\{[\s\S]*?height:\s*52px;[\s\S]*?min-height:\s*52px;/);
+  assert.match(tableCss, /\.taxpay-mobile-table-cards\s*\{[\s\S]*?gap:\s*12px;/);
+  assert.match(tableCss, /\.taxpay-mobile-table-card\s*\{[\s\S]*?padding:\s*16px;[\s\S]*?border-radius:\s*16px;/);
+  assert.match(tableCss, /\.taxpay-mobile-table-card__fields\s*\{[\s\S]*?gap:\s*8px;/);
+  assert.equal(fs.existsSync('public/assets/aistudio'), false, 'public/assets/aistudio prompt artifacts must not exist');
+  assert.equal(fs.existsSync('bun.lock'), false, 'bun.lock must not exist');
+});
+

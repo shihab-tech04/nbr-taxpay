@@ -75,6 +75,10 @@
     color:var(--color-taxpay-text);
     border-bottom-color:var(--color-taxpay-border);
   }
+  .taxpay-taxpayer-reference .citizen-header__inner,
+  .taxpay-taxpayer-reference .citizen-header.citizen-header--unified > div {
+    min-height:68px;
+  }
   .taxpay-taxpayer-reference .citizen-header .citizen-brand,
   .taxpay-taxpayer-reference .citizen-mobile-menu-trigger,
   .taxpay-taxpayer-reference .citizen-header__notification { color:var(--color-taxpay-dark); }
@@ -882,17 +886,17 @@
 .taxpay-taxpayer-reference .taxpayer-transaction-list__columns,
 .taxpay-taxpayer-reference .taxpayer-transaction-row {
   display:grid; grid-template-columns:minmax(0,1fr) minmax(108px,.23fr) minmax(164px,.32fr) auto;
-  align-items:center; gap:16px; padding:4px;
+  align-items:center; gap:4px; padding:4px;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-list__columns {
-  padding:4px; color:var(--color-taxpay-muted); font-size:14px; font-weight:400;
+  min-height:44px; padding:4px; color:var(--color-taxpay-muted); font-size:14px; font-weight:400;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-list__columns > :nth-child(2) {text-align:right;}
 .taxpay-taxpayer-reference .taxpayer-transaction-list > ul {
   overflow:hidden; border:1px solid var(--color-taxpay-border); border-radius:12px;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-row {
-  min-height:0; padding:4px; background:var(--color-taxpay-surface);
+  min-height:52px; padding:4px; background:var(--color-taxpay-surface);
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-row + .taxpayer-transaction-row {
   border-top:0;

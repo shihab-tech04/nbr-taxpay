@@ -37,11 +37,11 @@ export function TaxPayTransactionGrid<Row>({language,rows,getRowKey,onViewRow,ce
     ariaLabel={ariaLabel} testId={testId} mobileTestId={mobileTestId} pagination={pagination} toolbar={toolbar} emptyLabel={emptyLabel}
     onViewRow={onViewRow} getRowClassName={getRowClassName} className="taxpay-universal-transaction-table"
     columns={[
-      {key:'payment',header:tr('Payment head','পেমেন্ট খাত'),renderCell:cells.head,cellClassName:'min-w-[120px]'},
-      {key:'date',header:tr('Date & time / AY','তারিখ ও সময় / করবর্ষ'),renderCell:cells.date,cellClassName:'min-w-[100px]'},
-      {key:'paid-by',header:tr('Facilitated by','সহায়তাকারী'),renderCell:cells.by,cellClassName:'min-w-[88px]'},
-      {key:'paid-for',header:tr('Facilitated for','যার জন্য পরিশোধ'),renderCell:cells.for,cellClassName:'min-w-[88px]'},
-      {key:'status',header:tr('Status','অবস্থা'),renderCell:cells.status,cellClassName:'min-w-[116px]'},
-      {key:'amount',header:tr('Amount (৳)','পরিমাণ (৳)'),renderCell:cells.amount,headerClassName:'text-right',cellClassName:'min-w-[96px] text-right tabular-nums'}
+      {key:'payment',header:tr('Payment head','পেমেন্ট খাত'),renderCell:cells.head,cellClassName:'min-w-0'},
+      {key:'date',header:tr('Date & time / AY','তারিখ ও সময় / করবর্ষ'),renderCell:cells.date,cellClassName:'min-w-0'},
+      {key:'paid-by',header:tr('Facilitated by','সহায়তাকারী'),renderCell:cells.by,cellClassName:'min-w-0'},
+      {key:'paid-for',header:tr('Facilitated for','যার জন্য পরিশোধ'),renderCell:cells.for,cellClassName:'min-w-0'},
+      {key:'status',header:tr('Status','অবস্থা'),renderCell:cells.status,cellClassName:'min-w-0'},
+      {key:'amount',header:tr('Amount (৳)','পরিমাণ (৳)'),renderCell:cells.amount,headerClassName:'text-right',cellClassName:'min-w-0 text-right tabular-nums'}
     ]}/>;
 }
