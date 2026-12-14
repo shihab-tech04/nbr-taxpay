@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
-import {TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
+import {TaxpayerPageControlsRow, TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {DemoServiceRecordsPanel} from './DemoServiceRecordsPanel';
 import {
   getBoundSimulationUser,getDemoStoryPaymentHistory,getPrivateSimulationHistory,
@@ -175,25 +175,37 @@ export const TaxLedger:React.FC=()=>{
     const tx=state.rows.find(r=>r.transactionId===id);
     if(tx)setSelected(paymentRecord(tx,language));
   };
+  const exportButton = (
+    <UiButton
+      type="button"
+      variant="outline"
+      onClick={exportLedger}
+      disabled={(state.state !== 'ready' && external.state !== 'ready') || !events.length}
+      className="text-sm text-taxpay-dark"
+    >
+      {t('Export ledger data', 'লেজারের তথ্য রপ্তানি')}
+    </UiButton>
+  );
   return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language}>
-    <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Track confirmed financial postings and recorded payment activity.','নিশ্চিত আর্থিক পোস্টিং ও নথিভুক্ত পেমেন্টের কার্যক্রম দেখুন।')}
-      actions={<UiButton type="button" variant="outline" onClick={exportLedger}
-        disabled={(state.state!=='ready'&&external.state!=='ready')||!events.length}
-        className="text-sm text-taxpay-dark">
-        {t('Export ledger data','লেজারের তথ্য রপ্তানি')}
-      </UiButton>}/>
-    {identityPending||(state.state==='loading'&&external.state!=='ready')?<section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
-      <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
-      <TaxPayTableState>{t('Loading recorded events…','নথিভুক্ত ঘটনা লোড হচ্ছে…')}</TaxPayTableState>
-      <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
-    </section>:
-    state.state==='error'&&external.state!=='ready'?<section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
-      <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
-      <TaxPayTableState tone="error"
-        description={t('Unable to verify this account’s event history.','অ্যাকাউন্টের ঘটনার ইতিহাস যাচাই করা যাচ্ছে না।')}
-        action={<UiButton variant="outline" className="text-sm text-taxpay-dark" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</UiButton>}/>
-      <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
-    </section>:
+    <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Track confirmed financial postings and recorded payment activity.','নিশ্চিত আর্থিক পোস্টিং ও নথিভুক্ত পেমেন্টের কার্যক্রম দেখুন।')}/>
+    {identityPending||(state.state==='loading'&&external.state!=='ready')?<>
+      <TaxpayerPageControlsRow actions={exportButton}/>
+      <section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
+        <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
+        <TaxPayTableState>{t('Loading recorded events…','নথিভুক্ত ঘটনা লোড হচ্ছে…')}</TaxPayTableState>
+        <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
+      </section>
+    </>:
+    state.state==='error'&&external.state!=='ready'?<>
+      <TaxpayerPageControlsRow actions={exportButton}/>
+      <section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
+        <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')}/>
+        <TaxPayTableState tone="error"
+          description={t('Unable to verify this account’s event history.','অ্যাকাউন্টের ঘটনার ইতিহাস যাচাই করা যাচ্ছে না।')}
+          action={<UiButton variant="outline" className="text-sm text-taxpay-dark" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</UiButton>}/>
+        <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
+      </section>
+    </>:
     <>
       {state.state==='error'&&<section role="alert" className="space-y-3 rounded-xl border border-taxpay-border bg-white p-5">
         <p className="text-sm text-taxpay-muted">{t('Sohojkor event history could not be verified. Available external records remain separate.','সহজকরের ঘটনার ইতিহাস যাচাই করা যায়নি। উপলব্ধ বহিরাগত রেকর্ড আলাদাভাবে দেখানো হচ্ছে।')}</p>
@@ -208,7 +220,7 @@ export const TaxLedger:React.FC=()=>{
         {external.state==='error'&&<UiButton type="button" variant="outline" onClick={()=>setRevision(i=>i+1)}
           className="px-3 text-sm text-taxpay-dark">{t('Retry','আবার চেষ্টা করুন')}</UiButton>}
       </div>}
-      <EventBasedTaxLedger key={ownerKey} events={events} language={language} onOpenPayment={openPayment} showExternalSources financialPresentation/>
+      <EventBasedTaxLedger key={ownerKey} events={events} language={language} onOpenPayment={openPayment} showExternalSources financialPresentation headerActions={exportButton}/>
       <p className="text-sm text-taxpay-muted">{t('Sohojkor and imported external records are kept by their original source. An official liability, settlement or tax credit requires independently verified postings.',
         'সহজকর ও বহিরাগত রেকর্ড মূল উৎস অনুযায়ী পৃথক রাখা হয়। সরকারি দায়, নিষ্পত্তি বা কর ক্রেডিটের জন্য স্বতন্ত্রভাবে যাচাইকৃত পোস্টিং প্রয়োজন।')}</p>
     </>}

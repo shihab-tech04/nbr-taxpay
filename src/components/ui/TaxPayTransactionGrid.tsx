@@ -6,8 +6,8 @@ import {maskTransactionName,maskTransactionTin,transactionMoreLabel} from '../..
 export type TransactionParty={name:string;tin?:string|null;secondary?:string};
 export function TransactionSummaryCell({values,secondary,reference,language}:{values:readonly string[];secondary?:string;reference?:string;language:'en'|'bn'}){
   const {visible,hiddenCount}=compactRecordItems(values);
-  return <div className="min-w-0 space-y-1 break-words">
-    {visible.length>0&&<p className="font-normal text-taxpay-text" data-testid="transaction-primary">{visible[0]}</p>}
+  return <div className="min-w-0 space-y-0.5 break-words">
+    {visible.length>0&&<p className="font-semibold text-taxpay-text" data-testid="transaction-primary">{visible[0]}</p>}
     {secondary&&secondary!==visible[0]&&<p className="text-sm text-taxpay-muted">{secondary}</p>}
     {hiddenCount>0&&<p className="text-sm font-medium text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
     {reference&&<p className="text-sm text-taxpay-muted break-all" data-testid="transaction-reference">{reference}</p>}
@@ -18,7 +18,7 @@ export function TransactionPartyCell({parties,language,emptyLabel}:{parties:read
   const first=visible[0];
   if(!first)return <p className="text-sm text-taxpay-muted">{emptyLabel??(language==='bn'?'তথ্য নেই':'Not recorded')}</p>;
   const identifier=maskTransactionTin(first.tin);
-  return <div className="min-w-0 space-y-1 break-words">
+  return <div className="min-w-0 space-y-0.5 break-words">
     <p className="font-normal text-taxpay-text" data-testid="transaction-party-primary">{maskTransactionName(first.name)}</p>
     {identifier&&<p className="text-sm tabular-nums text-taxpay-muted">{identifier}</p>}
     {first.secondary&&first.secondary!==identifier&&<p className="text-sm text-taxpay-muted">{first.secondary}</p>}
@@ -42,6 +42,9 @@ export function TaxPayTransactionGrid<Row>({language,rows,getRowKey,onViewRow,ce
       {key:'paid-by',header:tr('Facilitated by','সহায়তাকারী'),renderCell:cells.by,cellClassName:'min-w-0'},
       {key:'paid-for',header:tr('Facilitated for','যার জন্য পরিশোধ'),renderCell:cells.for,cellClassName:'min-w-0'},
       {key:'status',header:tr('Status','অবস্থা'),renderCell:cells.status,cellClassName:'min-w-0'},
-      {key:'amount',header:tr('Amount (৳)','পরিমাণ (৳)'),renderCell:cells.amount,headerClassName:'text-right',cellClassName:'min-w-0 text-right tabular-nums'}
+      {key:'amount',header:tr('Amount (৳)','পরিমাণ (৳)'),renderCell:(row)=><div className="taxpay-transaction-amount">
+        <div className="taxpay-transaction-amount__value">{cells.amount(row)}</div>
+        <span className="taxpay-transaction-amount__details" aria-hidden="true">{tr('Details','বিস্তারিত')}</span>
+      </div>,headerClassName:'text-right',cellClassName:'min-w-0 text-right tabular-nums'}
     ]}/>;
 }

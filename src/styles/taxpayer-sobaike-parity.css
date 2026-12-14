@@ -188,6 +188,16 @@
   background: var(--color-taxpay-surface);
   box-shadow: var(--taxpay-shadow-card);
 }
+/* Unified register/table pages use a frameless page title directly on the #F0F2F5 canvas. */
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) :is([data-taxpay-register-page="true"], .taxpayer-page-shell:has(.taxpay-office-register-frame), .taxpayer-page-shell:has(table.taxpay-unified-table)) > .taxpayer-page-heading,
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-heading.taxpayer-page-heading--frameless {
+  padding: 2px 0 0;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-heading h1 {
   font-size: 30px;
   line-height: 40px;
@@ -236,8 +246,8 @@
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-dashboard-chart,
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-dashboard-attention,
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-services-shortcut,
-.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-transaction-panel,
-.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace [data-testid="demo-sql-service-panel"] {
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace .taxpayer-transaction-panel:not(.taxpay-office-register-frame),
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-workspace [data-testid="demo-sql-service-panel"]:not(.taxpay-office-register-frame) {
   border-color: var(--color-taxpay-border);
   border-radius: var(--taxpay-radius-card);
   background: var(--color-taxpay-surface);

@@ -4,7 +4,7 @@ import { Clock3, Plus, RefreshCw, ShieldCheck, ShieldX, Trash2, UsersRound } fro
 import { DEMO_USERS, type DemoUserId } from '../../data/demoUsers';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
-import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
+import { TaxpayerPageControlsRow, TaxpayerPageHeading, TaxpayerPageShell, TaxpayerTabBar } from '../layout/TaxpayerPageStructure';
 import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
 import { UiButton, UiInput } from '../ui/Controls';
 import { demoTaxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
@@ -156,18 +156,47 @@ export function ManageAuthorization() {
   const matchedAuthUser = userIdForHostedTin(tin);
   const matchingAuthName = searchedAuthTin === tin && matchedAuthUser ? (bn ? DEMO_USERS[matchedAuthUser].nameBn : DEMO_USERS[matchedAuthUser].nameEn) : '';
 
-  return <TaxpayerPageShell as="section" className="taxpayer-account-center taxpay-authorization" lang={language} aria-labelledby="manage-auth-title" data-testid="manage-authorization">
-    <TaxpayerPageHeading id="manage-auth-title" className="taxpayer-account-heading"
+  return <TaxpayerPageShell as="section" className="taxpayer-account-center taxpay-authorization" lang={language} aria-labelledby="manage-auth-title" data-testid="manage-authorization" data-taxpay-register-page="true">
+    <TaxpayerPageHeading id="manage-auth-title" className="taxpayer-account-heading taxpayer-page-heading--frameless"
       title={tr('Manage authorization', 'অনুমোদন পরিচালনা')}
       description={tr('Choose who may facilitate income-tax payments for whom.', 'কে কার হয়ে আয়কর পরিশোধে সহায়তা করতে পারবেন, তা পরিচালনা করুন।')} />
-    <nav className="taxpayer-account-tabs" aria-label={tr('Authorization direction', 'অনুমোদনের ধরন')}>
-      <button type="button" aria-current={tab === 'outgoing' ? 'page' : undefined} onClick={() => { setTab('outgoing'); setFeedback(null); setAdding(false); }}>
-        <UsersRound size={17} aria-hidden="true"/>{tr('I can pay for', 'আমি যাঁদের জন্য দিতে পারি')}
-      </button>
-      <button type="button" aria-current={tab === 'incoming' ? 'page' : undefined} onClick={() => { setTab('incoming'); setFeedback(null); setRemoveId(null); setDeleteId(null); }}>
-        <ShieldCheck size={17} aria-hidden="true"/>{tr('Can pay for me', 'আমার হয়ে যাঁরা দিতে পারেন')}
-      </button>
-    </nav>
+    <TaxpayerPageControlsRow
+      tabs={
+        <TaxpayerTabBar
+          mode="page"
+          ariaLabel={tr('Authorization direction', 'অনুমোদনের ধরন')}
+          items={[
+            {
+              id: 'outgoing',
+              icon: <UsersRound size={17} aria-hidden="true"/>,
+              label: tr('I can pay for', 'আমি যাঁদের জন্য দিতে পারি'),
+              active: tab === 'outgoing',
+              onSelect: () => { setTab('outgoing'); setFeedback(null); setAdding(false); },
+            },
+            {
+              id: 'incoming',
+              icon: <ShieldCheck size={17} aria-hidden="true"/>,
+              label: tr('Can pay for me', 'আমার হয়ে যাঁরা দিতে পারেন'),
+              active: tab === 'incoming',
+              onSelect: () => { setTab('incoming'); setFeedback(null); setRemoveId(null); setDeleteId(null); },
+            },
+          ]}
+        />
+      }
+      actions={
+        actor ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy||loading}
+              onClick={()=>void refresh(actor).catch(error=>setFeedback({error:true,message:error instanceof Error?error.message:'Authorization service unavailable'}))}>
+              <RefreshCw size={15} aria-hidden="true"/>{tr('Refresh','হালনাগাদ')}
+            </UiButton>
+            {tab === 'outgoing' && !adding && <UiButton ref={addButtonRef} variant="primary" className="taxpay-auth-primary" onClick={() => { setAdding(true); setFeedback(null); }}>
+              <Plus size={17} aria-hidden="true"/>{tr('Add taxpayer', 'করদাতা যোগ করুন')}
+            </UiButton>}
+          </div>
+        ) : undefined
+      }
+    />
 
     {!actor ? <section className="taxpayer-account-panel taxpay-auth-empty">
       <ShieldX size={28} aria-hidden="true" />
@@ -183,15 +212,6 @@ export function ManageAuthorization() {
           <p>{tab === 'outgoing'
             ? tr('Ask a taxpayer for consent or review existing permissions.', 'নতুন সম্মতি চান অথবা বিদ্যমান অনুমোদন দেখুন।')
             : tr('Review incoming requests and remove access whenever necessary.', 'অনুরোধ দেখুন এবং প্রয়োজনে অনুমোদন বাতিল করুন।')}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <UiButton variant="outline" className="taxpay-auth-outline" disabled={busy||loading}
-            onClick={()=>void refresh(actor).catch(error=>setFeedback({error:true,message:error instanceof Error?error.message:'Authorization service unavailable'}))}>
-            <RefreshCw size={15} aria-hidden="true"/>{tr('Refresh','হালনাগাদ')}
-          </UiButton>
-          {tab === 'outgoing' && !adding && <UiButton ref={addButtonRef} variant="primary" className="taxpay-auth-primary" onClick={() => { setAdding(true); setFeedback(null); }}>
-            <Plus size={17} aria-hidden="true"/>{tr('Add taxpayer', 'করদাতা যোগ করুন')}
-          </UiButton>}
         </div>
       </div>
 

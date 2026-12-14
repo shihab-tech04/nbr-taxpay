@@ -134,7 +134,7 @@ for(const language of ['en','bn'] as const){
       // Keep the 44px requirement on real action controls and preserve mobile touch checks.
       expect(theme.headerFont).toBe('14px');
       expect(theme.headerWeight).toBe('400');
-      expect(theme.headerPadding).toEqual(['4px','4px','4px','4px']);
+      expect(theme.headerPadding).toEqual(['12px','16px','12px','16px']);
       expect(theme.headerMinHeight).toBeGreaterThanOrEqual(theme.headerLineHeight+7);
       const selectAll=directory.locator('thead').getByRole('checkbox',{name:t('Select all visible beneficiaries','দেখানো সব উপকারভোগী নির্বাচন')});
       await expect(selectAll).toBeVisible();

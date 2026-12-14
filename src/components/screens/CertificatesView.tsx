@@ -2,7 +2,7 @@ import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from 
 import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, FileText, Printer } from 'lucide-react';
-import { TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
+import { TaxpayerActivityTabs, TaxpayerPageControlsRow, TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { TaxPayModal } from '../ui/TaxPayModal';
 import { useTaxState } from '../../services/taxState';
 import { formatCurrency } from '../../services/numberFormat';
@@ -142,19 +142,21 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   const selectedOption = previewOptions.find(option => option.id === selectedPreview)!;
   const selectedTitle = bn ? selectedOption.bn : selectedOption.en;
 
+  const summaryButton = (
+    <UiButton type="button" variant="primary" onClick={() => setSummaryOpen(true)} className="no-print text-sm">
+      <FileText size={17} aria-hidden="true" />
+      {label('View summary', 'সারসংক্ষেপ দেখুন')}
+    </UiButton>
+  );
+
   return (
     <TaxpayerPageShell data-taxpay-register-page="true" className={bn ? 'mx-auto w-full max-w-7xl space-y-4 pb-12 font-bengali' : 'mx-auto w-full max-w-7xl space-y-4 pb-12'}>
-      <TaxpayerPageHeading id="certificate-preview-title"
-        title={label('Tax credit certificates','কর ক্রেডিট সনদপত্র')}
-        description={label('View issued tax credit certificates and your separately recorded payment documents.','ইস্যুকৃত কর ক্রেডিট সনদপত্র ও পৃথকভাবে সংরক্ষিত পেমেন্ট নথি দেখুন।')}
-        actions={
-          <UiButton type="button" variant="primary" onClick={() => setSummaryOpen(true)}
-            className="no-print text-sm">
-            <FileText size={17} aria-hidden="true" />
-            {label('View summary', 'সারসংক্ষেপ দেখুন')}
-          </UiButton>
-        } />
-      {activityTabs && <TaxpayerActivityTabs />}
+      <TaxpayerPageHeading
+        id="certificate-preview-title"
+        title={label('Tax credit certificates', 'কর ক্রেডিট সনদপত্র')}
+        description={label('View issued tax credit certificates and your separately recorded payment documents.', 'ইস্যুকৃত কর ক্রেডিট সনদপত্র ও পৃথকভাবে সংরক্ষিত পেমেন্ট নথি দেখুন।')}
+      />
+      {activityTabs ? <TaxpayerActivityTabs actions={summaryButton} /> : <TaxpayerPageControlsRow actions={summaryButton} />}
       <section data-testid="issued-tax-credit-certificates" className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-labelledby="issued-tax-credit-title">
         <h2 id="issued-tax-credit-title" className="text-base font-semibold text-taxpay-text">{label('Issued tax credit certificates','ইস্যুকৃত কর ক্রেডিট সনদপত্র')}</h2>
         <p className="mt-2 text-sm text-taxpay-muted" role="status">{label('No issuer-verified tax credit certificates are available for this account. Government-issued certificates can be viewed and downloaded only after the issuing service is connected and ownership is verified. Payment summaries below are not tax credit certificates.',

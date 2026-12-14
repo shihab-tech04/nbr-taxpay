@@ -432,10 +432,22 @@ export const User1DemoExperience: React.FC<{
       filtersOpen={transactionFiltersExpanded}
       onToggleFilters={() => setTransactionFiltersExpanded((open) => !open)}
       actions={
-        <UiButton type="button" variant="outline" onClick={csv} className="taxpayer-convay-table-toolbar__export text-sm inline-flex items-center gap-1.5">
-          <Download size={16} />
-          {tr('Export CSV', 'CSV রপ্তানি')}
-        </UiButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <User1YearSelect
+            compact
+            language={language}
+            route={route}
+            historyYear={historyYear}
+            correctionYear={correctionYear}
+            year={year}
+            availableYears={availableYears}
+            onChangeYear={changeYear}
+          />
+          <UiButton type="button" variant="outline" onClick={csv} className="taxpayer-convay-table-toolbar__export text-sm inline-flex items-center gap-1.5">
+            <Download size={16} />
+            {tr('Export CSV', 'CSV রপ্তানি')}
+          </UiButton>
+        </div>
       }
     />
     <User1TransactionFilterFields
@@ -567,14 +579,29 @@ export const User1DemoExperience: React.FC<{
   </section>;
 
   const overviewRoute = route === 'taxpayer_home' || route === 'dashboard';
+  const receivedView = route === 'history' && routeParams.activityView === 'received';
   const { title: pageTitle, description: pageDescription } = getUser1PageHeaderCopy(route, overviewRoute, tr);
+  const yearSelectInToolbar = route === 'history' && !receivedView;
+  const yearSelectInActivityRow = activityTabs && !yearSelectInToolbar && ['history', 'certificates', 'corrections'].includes(route);
+  const compactYearSelect = (
+    <User1YearSelect
+      compact
+      language={language}
+      route={route}
+      historyYear={historyYear}
+      correctionYear={correctionYear}
+      year={year}
+      availableYears={availableYears}
+      onChangeYear={changeYear}
+    />
+  );
   const header = (
     <TaxpayerPageHeading
       title={overviewRoute ? tr('Your tax overview', 'আপনার করের সারসংক্ষেপ') : pageTitle}
       description={pageDescription}
       className={`taxpayer-dashboard-header${overviewRoute ? ' taxpayer-dashboard-header--overview' : ''}`}
       actions={
-        !['account_profile', 'account_settings', 'ledger', 'journey'].includes(route) ? (
+        !['account_profile', 'account_settings', 'ledger', 'journey'].includes(route) && !yearSelectInToolbar && !yearSelectInActivityRow ? (
           <User1YearSelect
             language={language}
             route={route}
@@ -637,7 +664,6 @@ export const User1DemoExperience: React.FC<{
     />
   );
 
-  const receivedView = route === 'history' && routeParams.activityView === 'received';
   const content =
     route === 'ledger' ? (
       <User1LedgerSection
@@ -767,7 +793,7 @@ export const User1DemoExperience: React.FC<{
         </section>
       )}
       {header}
-      {activityTabs && <TaxpayerActivityTabs />}
+      {activityTabs && <TaxpayerActivityTabs actions={yearSelectInActivityRow ? compactYearSelect : undefined} />}
       {content}
       {route === 'history' && !receivedView && activePreviewSession()?.profileId === 'user1' && <LegacyPaymentRecovery language={language} />}
       {selected && (

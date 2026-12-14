@@ -37,19 +37,19 @@ async function assertFullTableContract(table: Locator, label: string) {
       const s = getComputedStyle(th);
       const first = th.matches(':first-child');
       const last = th.matches(':last-child');
-      return s.fontSize !== '14px' || s.fontWeight !== '400' || s.backgroundColor !== 'rgb(243, 245, 248)' ||
-        s.padding !== '4px' || s.borderLeftWidth !== '0px' || s.borderRightWidth !== '0px' ||
-        (first && (s.borderTopLeftRadius !== '4px' || s.borderBottomLeftRadius !== '4px')) ||
-        (last && (s.borderTopRightRadius !== '4px' || s.borderBottomRightRadius !== '4px'));
+      return s.fontSize !== '14px' || s.fontWeight !== '400' || s.backgroundColor !== 'rgb(255, 255, 255)' ||
+        s.padding !== '12px 16px' || s.borderLeftWidth !== '0px' || s.borderRightWidth !== '0px' ||
+        (first && (s.borderTopLeftRadius !== '12px' || s.borderBottomLeftRadius !== '12px')) ||
+        (last && (s.borderTopRightRadius !== '12px' || s.borderBottomRightRadius !== '12px'));
     }).length;
     const badTd = tds.filter((td) => {
       const s = getComputedStyle(td);
       const first = td.matches(':first-child');
       const last = td.matches(':last-child');
-      return s.fontSize !== '16px' || s.fontWeight !== '400' || s.padding !== '4px' ||
+      return s.fontSize !== '16px' || s.fontWeight !== '400' || s.padding !== '14px 16px' ||
         s.borderLeftWidth !== '0px' || s.borderRightWidth !== '0px' ||
-        (first && (s.borderTopLeftRadius !== '4px' || s.borderBottomLeftRadius !== '4px')) ||
-        (last && (s.borderTopRightRadius !== '4px' || s.borderBottomRightRadius !== '4px'));
+        (first && (s.borderTopLeftRadius !== '12px' || s.borderBottomLeftRadius !== '12px')) ||
+        (last && (s.borderTopRightRadius !== '12px' || s.borderBottomRightRadius !== '12px'));
     }).length;
     const badTr = trs.filter((tr) => getComputedStyle(tr).backgroundColor !== 'rgb(255, 255, 255)').length;
     const amountCells = [...tbl.querySelectorAll('tbody td[data-column-key="amount"], tbody td.text-right')];
@@ -69,7 +69,7 @@ async function assertFullTableContract(table: Locator, label: string) {
     };
   });
   expect(res.borderCollapse, `${label}: border-collapse`).toBe('separate');
-  expect(res.borderSpacing, `${label}: border-spacing`).toBe('0px 2px');
+  expect(res.borderSpacing, `${label}: border-spacing`).toBe('0px 8px');
   expect(res.thCount, `${label}: has header cells`).toBeGreaterThan(0);
   expect(res.badTh, `${label}: invalid th cells`).toBe(0);
   if (res.tdCount > 0) {

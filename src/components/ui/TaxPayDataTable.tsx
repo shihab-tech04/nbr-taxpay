@@ -183,18 +183,21 @@ export function TaxPayTablePagination({page,perPage,total,onPageChange,labels,al
   const first=Math.max(1,Math.min(current-2,pages-4));
   const last=Math.min(pages,first+4);
   return <nav className="taxpay-table-pagination" aria-label={navLabel}>
-    <span className="taxpay-table-pagination__info" role="status" aria-live="polite">
-      {text.showing} {from}–{to} {text.of} {total} {text.records}
-    </span>
-    <div className="taxpay-table-pagination__controls flex-wrap">
-      {pageSizes?.length&&onPerPageChange?<label className="inline-flex items-center gap-2 text-sm text-taxpay-muted">{resolvedRowsPerPage}
-        <select value={perPage} onChange={event=>{const size=Number(event.target.value);if(pageSizes.includes(size))onPerPageChange(size);}} className="min-h-11 rounded-lg border border-taxpay-border bg-white px-2 text-taxpay-text">
+    <div className="taxpay-table-pagination__meta">
+      <span className="taxpay-table-pagination__info" role="status" aria-live="polite">
+        {text.showing} {from}–{to} {text.of} {total} {text.records}
+      </span>
+      {pageSizes?.length&&onPerPageChange?<label className="taxpay-table-pagination__size">
+        <span className="sr-only">{resolvedRowsPerPage}</span>
+        <select aria-label={resolvedRowsPerPage} value={perPage} onChange={event=>{const size=Number(event.target.value);if(pageSizes.includes(size))onPerPageChange(size);}} className="taxpay-table-pagination__select">
           {pageSizes.map(size=><option key={size} value={size}>{size}</option>)}
         </select>
       </label>:null}
+    </div>
+    <div className="taxpay-table-pagination__controls flex-wrap">
       <button type="button" disabled={current===1} onClick={()=>onPageChange(current-1)}
         aria-label={text.previous} className="taxpay-table-pagination__button">
-        <ChevronLeft size={16} aria-hidden="true"/>{text.previous}
+        <ChevronLeft size={16} aria-hidden="true"/><span className="sr-only">{text.previous}</span>
       </button>
       {Array.from({length:last-first+1},(_,index)=>first+index).map(value=>
         <button key={value} type="button" onClick={()=>onPageChange(value)}
@@ -203,7 +206,7 @@ export function TaxPayTablePagination({page,perPage,total,onPageChange,labels,al
       )}
       <button type="button" disabled={current===pages} onClick={()=>onPageChange(current+1)}
         aria-label={text.next} className="taxpay-table-pagination__button">
-        {text.next}<ChevronRight size={16} aria-hidden="true"/>
+        <span className="sr-only">{text.next}</span><ChevronRight size={16} aria-hidden="true"/>
       </button>
     </div>
   </nav>;

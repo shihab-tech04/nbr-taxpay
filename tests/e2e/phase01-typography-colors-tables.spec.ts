@@ -106,13 +106,13 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
     expect(m01.headingWeight).toBeLessThanOrEqual(700);
     expect(m01.thSize).toBe(14);
     expect(m01.thWeight).toBe(400);
-    expect(m01.thPad).toEqual(['4px', '4px', '4px', '4px']);
-    expect(m01.thRadius).toBe('4px');
+    expect(m01.thPad).toEqual(['12px', '16px', '12px', '16px']);
+    expect(m01.thRadius).toBe('12px');
     expect(m01.tdSize).toBe(16);
     expect(m01.tdWeight).toBe(400);
-    expect(m01.tdPad).toEqual(['4px', '4px', '4px', '4px']);
-    expect(m01.tdRadius).toBe('4px');
-    expect(m01.borderSpacing).toBe('0px 2px');
+    expect(m01.tdPad).toEqual(['14px', '16px', '14px', '16px']);
+    expect(m01.tdRadius).toBe('12px');
+    expect(m01.borderSpacing).toBe('0px 8px');
     expect(m01.badgeSize).toBeGreaterThanOrEqual(14);
     expect(m01.metaSize).toBeGreaterThanOrEqual(14);
     expect(m01.amountAlign).toBe('right');
@@ -120,7 +120,7 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
     expect(m01.primaryToken).toBe('#2c5ead');
 
     // M02 + M03 contrast checks: table header text vs header bg, body text vs white, muted text vs white
-    expect(m01.thBg).toBe('rgb(243, 245, 248)');
+    expect(m01.thBg).toBe('rgb(255, 255, 255)');
     expect(contrastRatio(m01.thColor, m01.thBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(m01.tdColor, 'rgb(255, 255, 255)')).toBeGreaterThanOrEqual(7.0);
 
@@ -198,11 +198,11 @@ test('M01 + M02 + M03: Phase 01 typography, palette/nav contrast, and unified 3-
         const allCells = [...document.querySelectorAll<HTMLElement>('[data-testid="event-ledger-table"] tbody td')];
         const firstCells = [...document.querySelectorAll<HTMLElement>('[data-testid="event-ledger-table"] tbody td:first-child')];
         const lastCells = [...document.querySelectorAll<HTMLElement>('[data-testid="event-ledger-table"] tbody td:last-child')];
-        const badHeader = allHeaders.find((h) => getComputedStyle(h).backgroundColor !== 'rgb(243, 245, 248)' || parseFloat(getComputedStyle(h).fontSize) !== 14);
+        const badHeader = allHeaders.find((h) => getComputedStyle(h).backgroundColor !== 'rgb(255, 255, 255)' || parseFloat(getComputedStyle(h).fontSize) !== 14);
         const badCellFont = allCells.find((c) => parseFloat(getComputedStyle(c).fontSize) < 16);
         const badCellRadius =
-          firstCells.find((c) => getComputedStyle(c).borderTopLeftRadius !== '4px') ??
-          lastCells.find((c) => getComputedStyle(c).borderTopRightRadius !== '4px');
+          firstCells.find((c) => getComputedStyle(c).borderTopLeftRadius !== '12px') ??
+          lastCells.find((c) => getComputedStyle(c).borderTopRightRadius !== '12px');
         const badCell = badCellFont ?? badCellRadius;
         const btns = [...document.querySelectorAll<HTMLElement>('[data-testid="event-tax-ledger"] button:not([disabled])')]
           .filter((b) => b.offsetParent !== null);

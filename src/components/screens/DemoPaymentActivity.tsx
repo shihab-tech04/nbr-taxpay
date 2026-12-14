@@ -16,7 +16,7 @@ import {beneficiaryNameForDisplay} from '../../services/beneficiaryNames';
 import {maskTransactionName,maskTransactionTin,transactionBeneficiaryFallback,recordedTransactionYears,transactionYearLabel} from '../../services/transactionTableSummary';
 import {PAYMENT_TAG_GROUPS,paymentTagGroupLabels,paymentTagGroupForTin,type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {activeAuthorizationFor,getHostedAuthorizations} from '../../services/hostedDemoAuthorizations';
-import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
+import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell, TaxpayerTabBar} from '../layout/TaxpayerPageStructure';
 import {TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {
@@ -449,12 +449,15 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       onResetAfterSuccess={() => { setPaymentStage(0); setSubmitMessage(''); }}
     />
 
-    <nav className="flex flex-wrap gap-2" aria-label={txt('History perspective','ইতিহাসের ধরন')}>
-      {(['beneficiary','payer'] as const).map(mode=><UiButton key={mode} type="button" variant="outline" aria-pressed={view===mode} onClick={()=>{setHistoryViewChosen(true);setView(mode);}}
-        className={view===mode?'border-taxpay-primary bg-taxpay-light text-taxpay-dark':'text-taxpay-dark'}>
-        {mode==='beneficiary'?txt('Payments allocated to me','আমার হিসাবে বরাদ্দ'):txt('Payments I initiated','আমার শুরু করা পেমেন্ট')}
-      </UiButton>)}
-    </nav>
+    <TaxpayerTabBar
+      ariaLabel={txt('History perspective','ইতিহাসের ধরন')}
+      items={(['beneficiary','payer'] as const).map(mode=>({
+        id:mode,
+        label:mode==='beneficiary'?txt('Payments allocated to me','আমার হিসাবে বরাদ্দ'):txt('Payments I initiated','আমার শুরু করা পেমেন্ট'),
+        active:view===mode,
+        onSelect:()=>{setHistoryViewChosen(true);setView(mode);},
+      }))}
+    />
     <section className="space-y-3 taxpay-office-register-frame" data-testid="signed-in-payment-activity" aria-label={txt('Transaction history','লেনদেনের ইতিহাস')}>
       <TaxPayOfficeRegisterToolbar title={txt('Transaction history','লেনদেনের ইতিহাস')}
         count={visibleRows.length} total={rows.length} countLabel={txt('records','রেকর্ড')}
