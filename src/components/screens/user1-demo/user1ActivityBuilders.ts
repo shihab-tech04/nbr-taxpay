@@ -374,27 +374,10 @@ export function getUser1PageHeaderCopy(
             ? tr('Corrections & exceptions', 'সংশোধন ও ব্যতিক্রম')
             : route === 'journey'
               ? tr('My tax journey', 'আমার কর কার্যক্রম')
-              : route === 'account_profile' || route === 'account_settings'
+              : route === 'account_profile'
                 ? tr('Taxpayer profile', 'করদাতা প্রোফাইল')
                 : route === 'account_notifications'
                   ? tr('Notifications', 'বিজ্ঞপ্তি')
                   : tr('Overview', 'সংক্ষিপ্ত বিবরণ');
-  const description = overviewRoute
-    ? tr('Payments, recipients and follow-ups for your assessment year.', 'আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।')
-    : route === 'history'
-      ? tr('Review completed payments, received allocations and payment activity by assessment year.', 'করবর্ষ অনুযায়ী সম্পন্ন পেমেন্ট, প্রাপ্ত বরাদ্দ ও লেনদেনের কার্যক্রম দেখুন।')
-      : route === 'ledger'
-        ? tr('Track confirmed financial postings and recorded payment activity.', 'নিশ্চিত আর্থিক পোস্টিং ও নথিভুক্ত পেমেন্টের কার্যক্রম দেখুন।')
-        : route === 'certificates'
-          ? tr('View issued tax credit certificates and your recorded payment documents.', 'ইস্যুকৃত কর ক্রেডিট সনদপত্র ও সংরক্ষিত পেমেন্ট নথি দেখুন।')
-          : route === 'corrections'
-            ? tr('Submit and track correction requests and unresolved payment exceptions.', 'সংশোধনের আবেদন ও অমীমাংসিত পেমেন্ট ব্যতিক্রম দেখুন এবং অনুসরণ করুন।')
-            : route === 'journey'
-              ? tr('Follow your chronological payment activity across calendar years.', 'বছর অনুযায়ী আপনার পেমেন্টের ধারাবাহিক কার্যক্রম দেখুন।')
-              : route === 'account_profile' || route === 'account_settings'
-                ? tr('Review your taxpayer identity, registration details and tax circle.', 'আপনার করদাতা পরিচয়, নিবন্ধনের তথ্য ও কর সার্কেল দেখুন।')
-                : route === 'account_notifications'
-                  ? tr('Review authorization updates, correction notices and payment alerts.', 'অনুমোদনের হালনাগাদ, সংশোধনের বিজ্ঞপ্তি ও পেমেন্টের তথ্য দেখুন।')
-                  : undefined;
-  return { title, description };
+  return { title, description: undefined };
 }

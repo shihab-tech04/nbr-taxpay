@@ -27,8 +27,6 @@
 | payment_notifications | src/components/screens/NotificationsView.tsx |
 | account_notifications | src/components/screens/AccountCenter.tsx |
 | account_profile | src/components/screens/AccountCenter.tsx |
-| account_settings | src/components/screens/AccountCenter.tsx |
-| manage_authorization | src/components/screens/ManageAuthorization.tsx |
 | beneficiaries | src/components/screens/Beneficiaries.tsx |
 | services | src/components/screens/PaymentServicesPage.tsx |
 | taxpayer_login | src/components/screens/TaxpayerLoginDialog.tsx |

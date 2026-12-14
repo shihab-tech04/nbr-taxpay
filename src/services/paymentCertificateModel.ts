@@ -4,10 +4,14 @@ import { classifySourceHeadReference } from '../data/v11SourceHeads';
 import { parseGuestMinorUnits } from './guestAmount';
 import { validCertificateTransactionId } from './transactionId';
 import { INITIAL_RECEIPTS } from '../data/mockData';
+import { demoTaxpayerFixtureForTin } from '../data/demoTaxpayerCatalogue';
 
 export interface PaymentCertificateLine {
   recipientName: string;
   recipientTin?: string;
+  taxCircle?: string;
+  taxRange?: string;
+  taxZone?: string;
   /** Stable source allocation identity for reconciliation; never rendered as certificate content. */
   allocationId?: string;
   descriptionEn: string;
@@ -21,6 +25,54 @@ export interface PaymentCertificateLine {
   nationality?: string;
   country?: string;
   age?: number;
+}
+
+export interface PaymentCertificateTaxpayerGroup {
+  key: string;
+  recipientName: string;
+  recipientTin?: string;
+  taxCircle?: string;
+  taxRange?: string;
+  taxZone?: string;
+  lines: PaymentCertificateLine[];
+  subtotalMinor: number;
+}
+
+export function groupCertificateLinesByTaxpayer(
+  lines: readonly PaymentCertificateLine[],
+): PaymentCertificateTaxpayerGroup[] {
+  const groups: PaymentCertificateTaxpayerGroup[] = [];
+  const byKey = new Map<string, PaymentCertificateTaxpayerGroup>();
+
+  for (const line of lines) {
+    const tin = line.recipientTin?.trim() || '';
+    const passport = line.passportMasked?.trim() || '';
+    const name = line.recipientName.trim();
+    const key = tin ? `tin:${tin}` : passport ? `passport:${passport}:${name}` : `name:${name}`;
+    let group = byKey.get(key);
+    if (!group) {
+      group = {
+        key,
+        recipientName: name,
+        recipientTin: tin || undefined,
+        taxCircle: line.taxCircle,
+        taxRange: line.taxRange,
+        taxZone: line.taxZone,
+        lines: [],
+        subtotalMinor: 0,
+      };
+      byKey.set(key, group);
+      groups.push(group);
+    } else {
+      if (!group.taxCircle && line.taxCircle) group.taxCircle = line.taxCircle;
+      if (!group.taxRange && line.taxRange) group.taxRange = line.taxRange;
+      if (!group.taxZone && line.taxZone) group.taxZone = line.taxZone;
+    }
+    group.lines.push(line);
+    group.subtotalMinor += line.amountMinor;
+  }
+
+  return groups;
 }
 
 export interface PaymentCertificateModel {
@@ -126,8 +178,13 @@ function publicSampleModel(receipt:ChallanReceipt):PaymentCertificateModel|null 
     const masterHead=matchingHeads.length===1?matchingHeads[0]:undefined;
     const sectionRef=masterHead?.sectionOrdinance1984?.trim();
     const isAccounting=classifySourceHeadReference(item.economicCode,'economic-code').kind==='accounting-code';
+    const recipientTin = receipt.isWithholding ? receipt.deducteeTin : receipt.payerTin;
+    const fixtureJurisdiction = recipientTin ? demoTaxpayerFixtureForTin(recipientTin)?.jurisdiction : undefined;
     lines.push({recipientName:receipt.isWithholding?(receipt.deducteeName||'Synthetic demo payee'):receipt.payerName,
-      recipientTin:receipt.isWithholding?receipt.deducteeTin:receipt.payerTin,
+      recipientTin,
+      taxCircle: receipt.taxCircle?.trim() || fixtureJurisdiction?.taxCircle,
+      taxRange: receipt.taxRange?.trim() || fixtureJurisdiction?.taxRange,
+      taxZone: receipt.taxZone?.trim() || fixtureJurisdiction?.taxZone,
       descriptionEn:item.headNameEn,descriptionBn:masterHead?.nameBn||item.headNameEn,
       economicCode:item.economicCode,
       ...(isAccounting&&sectionRef&&sectionRef!=='—'&&sectionRef!==item.economicCode.trim()?{sectionReference:sectionRef}:{}),
@@ -252,11 +309,19 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
       const masterHead = matchingHeads.length === 1 ? matchingHeads[0] : undefined;
       const sectionRef = masterHead?.sectionOrdinance1984?.trim();
       const isAccounting = classifySourceHeadReference(ec, 'economic-code').kind === 'accounting-code';
+      const fixtureJurisdiction = demoTaxpayerFixtureForTin(recipientTin)?.jurisdiction;
+      const singleTaxpayerMatches = receipt.taxpayerTin?.trim() === recipientTin;
+      const taxCircle = allocation.taxCircle?.trim() || (singleTaxpayerMatches ? receipt.taxCircle?.trim() : undefined) || fixtureJurisdiction?.taxCircle;
+      const taxRange = allocation.taxRange?.trim() || (singleTaxpayerMatches ? receipt.taxRange?.trim() : undefined) || fixtureJurisdiction?.taxRange;
+      const taxZone = allocation.taxZone?.trim() || (singleTaxpayerMatches ? receipt.taxZone?.trim() : undefined) || fixtureJurisdiction?.taxZone;
       return {
         ...(typeof allocation.allocationId === 'string' && allocation.allocationId.trim()
           ? { allocationId: allocation.allocationId } : {}),
         recipientName: allocation.taxpayerName.trim() || 'TIN ' + recipientTin,
         recipientTin,
+        ...(taxCircle ? { taxCircle } : {}),
+        ...(taxRange ? { taxRange } : {}),
+        ...(taxZone ? { taxZone } : {}),
         descriptionEn,
         descriptionBn,
         economicCode: ec,
@@ -279,9 +344,16 @@ export function buildPaymentCertificateModel(receipt: ChallanReceipt): PaymentCe
       const ec = item.economicCode.trim() || undefined;
       const sectionRef = masterHead?.sectionOrdinance1984?.trim();
       const isAccounting = classifySourceHeadReference(ec, 'economic-code').kind === 'accounting-code';
+      const fixtureJurisdiction = demoTaxpayerFixtureForTin(recipientTin)?.jurisdiction;
+      const taxCircle = receipt.taxCircle?.trim() || fixtureJurisdiction?.taxCircle;
+      const taxRange = receipt.taxRange?.trim() || fixtureJurisdiction?.taxRange;
+      const taxZone = receipt.taxZone?.trim() || fixtureJurisdiction?.taxZone;
       return {
         recipientName: receipt.taxpayerName?.trim() || (!receipt.isRepresentativePayment ? payerName : 'TIN ' + recipientTin),
         recipientTin,
+        ...(taxCircle ? { taxCircle } : {}),
+        ...(taxRange ? { taxRange } : {}),
+        ...(taxZone ? { taxZone } : {}),
         descriptionEn: item.headNameEn.trim(),
         descriptionBn: masterHead?.nameBn || item.headNameEn.trim(),
         economicCode: ec,

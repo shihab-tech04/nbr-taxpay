@@ -362,7 +362,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
       testId={financialPresentation&&type!=='payments'?'financial-ledger-table':'event-ledger-table'} ariaLabel={financialPresentation&&type!=='payments'?t('Financial tax ledger','আর্থিক কর লেজার'):t('Tax event ledger','কর ঘটনার লেজার')}
       onViewRow={setSelected} cells={{
         head:e=><TransactionSummaryCell language={language} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara,'source-section'):'',e.title&&e.title!==e.component?e.title:''].filter(Boolean).join(' · ')||undefined}/>,
-        date:e=><div className="space-y-1"><p className="text-sm text-taxpay-muted">{e.assessmentYear||unavailable(language)}</p><LedgerDateTime value={e.occurredAt} language={language}/></div>,
+        date:e=><div className="space-y-0.5"><p className="font-semibold text-taxpay-text">{e.assessmentYear||unavailable(language)}</p><div className="text-sm text-taxpay-muted"><LedgerDateTime value={e.occurredAt} language={language}/></div></div>,
         by:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).by}/>,
         for:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).for}/>,
         status:e=>isCanonicalStatus(e.status)

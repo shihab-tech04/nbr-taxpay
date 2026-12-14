@@ -298,12 +298,11 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
               aria-labelledby="dashboard-correction-requests-title"
             >
               <div className="taxpay-unified-followups__empty">
-                <h2 id="dashboard-correction-requests-title" className="text-base font-semibold text-taxpay-text">
+                <h3 id="dashboard-correction-requests-title" className="text-base font-semibold text-taxpay-text">
                   {tr('Correction requests', 'সংশোধনের আবেদন')}
-                </h2>
+                </h3>
                 {authorizedPreviewScenario && !localQaScenario ? (
                   <>
-                    <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.', 'সব করবর্ষের সংশোধনের আবেদন।')}</p>
                     {recordedCorrections.phase === 'loading' ? (
                       <p role="status" className="text-sm text-taxpay-muted">
                         {tr('Loading correction requests…', 'আবেদন লোড হচ্ছে…')}
@@ -341,11 +340,6 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-taxpay-muted">
-                      {overviewSource === 'example'
-                        ? tr('Example requests and their displayed status.', 'উদাহরণভিত্তিক আবেদন ও প্রদর্শিত অবস্থা।')
-                        : tr('Correction request status is not available for this session.', 'এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।')}
-                    </p>
                     {correctionRequests.length ? (
                       <ul data-testid="dashboard-correction-request-list" className="w-full space-y-2">
                         {correctionRequests.map((request) => (

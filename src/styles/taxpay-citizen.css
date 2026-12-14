@@ -2488,7 +2488,6 @@
 .taxpay-reference-dialog__close {width:44px;height:44px;display:grid;place-items:center;grid-column:3;border:1px solid var(--citizen-border);border-radius:10px;background:var(--citizen-surface);color:var(--citizen-text);}
 .taxpay-reference-dialog__body {padding:1.35rem;overflow:auto;min-height:0;}
 .taxpay-reference-dialog__body :is(button,input):focus-visible,.taxpay-reference-dialog__close:focus-visible {outline:3px solid var(--citizen-primary);outline-offset:2px;}
-.taxpay-authorization-popup .taxpay-reference-dialog__body > div > .flex {border-top:1px solid var(--citizen-border);padding-top:1.25rem;}
 /* Diagnostic parity register retains its detailed table while using the same restrained header. */
 .taxpay-parity-dialog__header {background:var(--citizen-surface)!important;color:var(--citizen-text)!important;position:relative;min-height:76px;}
 .taxpay-parity-dialog__header > div {flex:1;justify-content:center;text-align:center;}

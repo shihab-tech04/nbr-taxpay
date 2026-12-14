@@ -250,7 +250,7 @@ test('Beneficiaries is a safe return destination after verified account sign-in'
   writeRouteContext('secure_workspace', {returnTo: 'account_profile'}, query);
   assert.equal(query.get('returnTo'), 'account_profile');
   assert.deepEqual(routeContextFromUrl('secure_workspace', query), {returnTo: 'account_profile'});
-  assert.equal(safePrivateAuthReturnRoute('manage_authorization'), 'manage_authorization');
+  assert.equal(safePrivateAuthReturnRoute('manage_authorization'), null);
   for (const blocked of [null, undefined, '', 'payment_details', 'office_login', 'https://evil.example', '../../escape'])
     assert.equal(safePrivateAuthReturnRoute(blocked), null);
   writeRouteContext('home-2', {}, query);

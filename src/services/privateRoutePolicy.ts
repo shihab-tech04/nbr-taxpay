@@ -3,7 +3,7 @@ import type { UserRole } from '../types/tax';
 const accountRoutes = new Set([
   'taxpayer_home', 'dashboard', 'history', 'ledger', 'journey',
   'certificates', 'corrections', 'notifications', 'account_notifications',
-  'account_profile', 'account_settings', 'manage_authorization', 'beneficiaries', 'services'
+  'account_profile', 'beneficiaries', 'services'
 ]);
 const reviewOnlySampleRoles = new Set<UserRole>([
   'TAXPAYER_INDIVIDUAL', 'TAXPAYER_CORPORATE', 'WITHHOLDING_AGENT'
@@ -12,7 +12,7 @@ const reviewOnlySampleRoles = new Set<UserRole>([
 // signed-out empty state. Retain that tested state for visual regression runs.
 // In a published build every one of these URLs needs a real account session.
 const developmentGuestAccountRoutes = new Set([
-  'notifications', 'account_notifications', 'account_profile', 'account_settings'
+  'notifications', 'account_notifications', 'account_profile'
 ]);
 
 export function isPrivateTaxpayerRoute(route: string, officerRoute: boolean): boolean {

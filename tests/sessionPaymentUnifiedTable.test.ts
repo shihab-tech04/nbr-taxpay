@@ -31,7 +31,7 @@ test('preview correction request history keeps existing form and records but use
  assert.match(src,/<TaxPayTransactionGrid/);
  assert.match(src,/<TaxPayOfficeRegisterToolbar/);
  assert.match(src,/onViewRow=\{c=>setViewedCase/);
- assert.match(src,/<TaxPayModal/);
+ assert.match(src,/<CorrectionRequestDetailsModal/);
  assert.match(src,/testId="preview-correction-table"/);
  assert.match(src,/mobileTestId="preview-correction-cards"/);
  assert.match(src,/searchValue=\{caseSearch\}/);
@@ -47,7 +47,7 @@ test('preview correction request history keeps existing form and records but use
  assert.match(src,/viewed\.approverRemarks/);
  assert.match(src,/viewed\.currentCircle/);
  assert.match(src,/viewed\.proposedCircle/);
- assert.match(src,/c\.workflowStage/);
+ assert.match(src,/caseLifecycleStatus\(c\)/);
  assert.doesNotMatch(src,/\{visibleCorrections\.map\(/);
 });
 

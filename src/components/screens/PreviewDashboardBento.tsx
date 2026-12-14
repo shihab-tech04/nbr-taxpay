@@ -441,7 +441,6 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
           </div>
           <section id="dashboard-correction-requests" tabIndex={-1} hidden={tab!=='requests'} className={panel+' taxpay-bento-corrections'} aria-labelledby="dashboard-correction-requests-title">
             <div className="taxpay-unified-followups__empty">
-              <p className="text-sm text-taxpay-muted">{tr('Correction requests from all assessment years.','সব করবর্ষের সংশোধনের আবেদন।')}</p>
               {correctionRegister.phase==='loading'?<p role="status" className="text-sm text-taxpay-muted">{tr('Loading correction requests…','আবেদন লোড হচ্ছে…')}</p>
                 :correctionRegister.phase==='error'?<div role="alert" className="space-y-2 text-sm"><p>{tr('Correction request history unavailable.','আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p><UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={correctionRegister.retry}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>
                 :correctionRegister.rows.length?<ul data-testid="dashboard-recorded-corrections" className="w-full space-y-2">{correctionRegister.rows.slice(0,3).map(request=><li key={request.id} className="rounded-lg border border-taxpay-border p-3 min-w-0"><p className="break-all text-sm font-semibold">{request.originalReference}</p><p className="text-sm">{previewCorrectionStatus(request,language)} · {request.currentAY} → {request.proposedAY}</p><p className="break-words text-sm">{request.reason}</p></li>)}</ul>

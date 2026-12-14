@@ -146,7 +146,6 @@ export function TaxPayOfficeRegisterToolbar({
           {count}{total!==undefined&&total!==count?' / '+total:''} {countLabel}
         </span>
       </div>
-      {description&&<p className="taxpay-office-register__description">{description}</p>}
     </div>
     <div className="taxpay-office-register__actions">
       {onSearchChange&&<label className="taxpay-office-register__search" title={searchLabel??defaultSearch}>

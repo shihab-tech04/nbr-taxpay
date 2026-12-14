@@ -20,7 +20,7 @@ import {UiButton,UiInput,UiSelect} from '../ui/Controls';
 import {formatUiDateOnly} from '../../utils/timeFormat';
 import {countActiveTableFilters,downloadTableCsv} from '../../utils/unifiedTableHelpers';
 
-export type AccountPage = 'profile' | 'settings' | 'notifications';
+export type AccountPage = 'profile' | 'notifications';
 type DraftNotice = { id: string; owner_uid: string; created_at: string; category: string; assessment_year: string };
 type ReviewNotice = {
   id: string;
@@ -72,7 +72,7 @@ async function readReviewNotices(client: NonNullable<typeof supabase>, uid: stri
 
 const I18N = {
   en: {
-    profile: 'Profile', settings: 'Profile settings', notifications: 'Notifications',
+    profile: 'Profile', notifications: 'Notifications',
     intro: 'Application account · e-TIN not linked',
     guest: 'Log in to view your account.',
     demo: 'Profile', demoNotice: 'Account details',
@@ -99,7 +99,7 @@ const I18N = {
     consent: 'Changes apply to this account only.'
   },
   bn: {
-    profile: 'প্রোফাইল', settings: 'প্রোফাইল সেটিংস', notifications: 'বিজ্ঞপ্তি',
+    profile: 'প্রোফাইল', notifications: 'বিজ্ঞপ্তি',
     intro: 'অ্যাপ অ্যাকাউন্ট · ই-টিআইএন সংযুক্ত নয়',
     guest: 'অ্যাকাউন্ট দেখতে লগইন করুন।',
     demo: 'প্রোফাইল', demoNotice: 'অ্যাকাউন্টের বিবরণ',
@@ -165,7 +165,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
     ?registrationSnapshot.record:null;
   const registrationStatus=registrationOwnerKey&&registrationSnapshot?.ownerKey===registrationOwnerKey
     ?registrationSnapshot.status:null;
-  const title = page === 'profile' ? t.profile : page === 'settings' ? t.settings : t.notifications;
+  const title = page === 'profile' ? t.profile : t.notifications;
   const allowed = user?.user_metadata?.taxpay_in_app_notifications !== false;
   const readAt = typeof user?.user_metadata?.taxpay_notifications_read_at === 'string'
     ? Date.parse(user.user_metadata.taxpay_notifications_read_at) : NaN;
@@ -256,7 +256,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
           updated.user.user_metadata?.taxpay_in_app_notifications !== showNotifications ||
           updated.user.user_metadata?.taxpay_language !== preferredLanguage)
         throw new Error('Account settings were not confirmed.');
-      void recordAccountActivity(requestUid,'PROFILE_SAVED','account_settings').catch(()=>undefined);
+      void recordAccountActivity(requestUid,'PROFILE_SAVED','account_profile').catch(()=>undefined);
       if (!isCurrentUid(requestUid)) return;
       setLanguage(preferredLanguage);
       setFeedback({error:false,content:I18N[preferredLanguage].settingsSaved});
@@ -346,7 +346,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
   return (
     <TaxpayerPageShell as="section" className="taxpayer-account-center" lang={language} aria-labelledby="taxpay-account-title">
       <TaxpayerPageHeading id="taxpay-account-title" className="taxpayer-account-heading"
-        title={title} description={t.intro} />
+        title={title} />
       <nav className="taxpayer-account-tabs" aria-label={language === 'bn' ? 'অ্যাকাউন্ট পৃষ্ঠা' : 'Account pages'}>
         {(['profile','notifications'] as const).map(route => (
           <button type="button" key={route} aria-current={page === route ? 'page' : undefined}
@@ -384,15 +384,6 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                 {previewAccount && <TaxpayerTinInformation language={language} record={registrationRecord} />}
               </>
             )}
-            {sampleOnly && page === 'settings' && (
-              <div className="taxpayer-account-fields">
-                <label htmlFor="taxpay-demo-language">{t.language}</label>
-                <UiSelect id="taxpay-demo-language" value={language} onChange={e => setLanguage(e.target.value as 'en'|'bn')}>
-                  <option value="en">{t.english}</option><option value="bn">{t.bangla}</option>
-                </UiSelect>
-                <p>{t.consent}</p>
-              </div>
-            )}
             {page === 'notifications' && <p role="status">{t.noDemoNotices}</p>}
             <div className="taxpayer-account-actions">
               {!previewAccount && <UiButton variant="primary" onClick={() => navigate('taxpayer_login')}>{t.accountAccess}</UiButton>}
@@ -414,7 +405,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
             {page === 'profile' && registrationStatus==='loading' && <p role="status" className="taxpayer-account-panel">{language==='bn'?'করদাতার নিবন্ধন তথ্য যাচাই হচ্ছে…':'Checking taxpayer registration information…'}</p>}
             {page === 'profile' && registrationStatus==='error' && <div className="taxpayer-account-panel"><p role="alert">{language==='bn'?'নিবন্ধন তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।':'Registration information could not be loaded. Retry.'}</p><UiButton variant="outline" onClick={()=>setRegistrationRetry(value=>value+1)}>{t.retry}</UiButton></div>}
             {page === 'profile' && <TaxpayerTinInformation key={user.id} language={language} record={registrationRecord} accountDetails={accountDetails} />}
-            {(page === 'profile' || page === 'settings') && (
+            {page === 'profile' && (
               <form className="taxpayer-account-panel taxpayer-account-fields" onSubmit={savePreferences}>
                 <h2>{t.preferences}</h2>
                 <label htmlFor="taxpay-profile-display-name">{t.name}</label>
@@ -441,7 +432,6 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                 <TaxPayOfficeRegisterToolbar
                   language={language}
                   title={t.notificationsTitle}
-                  description={t.noticesInfo}
                   count={allowed && loadState === 'ready' && noticeSnapshot?.ownerUid === user.id ? filteredReviewNotices.length+filteredDraftNotices.length : 0}
                   total={allowed && loadState === 'ready' && noticeSnapshot?.ownerUid === user.id ? reviewNotices.length+notices.length : 0}
                   countLabel={language==='bn'?'রেকর্ড':'Records'}

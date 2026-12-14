@@ -63,13 +63,13 @@ export const CorrectionHeadCell: React.FC<{
 );
 
 export const CorrectionDateCell: React.FC<{ correction: VisibleCorrection; language: Language }> = ({ correction, language }) => (
-  <div className="space-y-1">
-    <time dateTime={correction.requestDate}>
+  <div className="space-y-0.5">
+    {correction.currentAssessmentYear ? (
+      <p className="font-semibold text-taxpay-text">{formatReadableAssessmentYear(correction.currentAssessmentYear)}</p>
+    ) : null}
+    <time dateTime={correction.requestDate} className="block text-sm text-taxpay-muted">
       {formatUiDateTime(correction.requestDate, language, { timeZone: 'Asia/Dhaka', fallback: language === 'bn' ? 'তথ্য নেই' : 'Not recorded' })}
     </time>
-    {correction.currentAssessmentYear ? (
-      <p className="text-sm text-taxpay-muted">{formatReadableAssessmentYear(correction.currentAssessmentYear)}</p>
-    ) : null}
   </div>
 );
 

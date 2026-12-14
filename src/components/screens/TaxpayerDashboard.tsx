@@ -134,15 +134,9 @@ export const TaxpayerDashboard: React.FC<{
       aria-labelledby="taxpayer-dashboard-services-title"
     >
       <div>
-        <h2 id="taxpayer-dashboard-services-title" className="text-lg font-semibold text-taxpay-text">
+        <h3 id="taxpayer-dashboard-services-title" className="text-lg font-semibold text-taxpay-text">
           {tr('Tax payment services', 'কর পরিশোধ সেবা')}
-        </h2>
-        <p className="mt-1 text-sm text-taxpay-muted">
-          {tr(
-            'Choose Tax with Return or Other Tax, then select an applicable payment type.',
-            'প্রথমে রিটার্নসহ কর অথবা অন্যান্য কর বেছে নিন। এরপর প্রযোজ্য কর পরিশোধের ধরন নির্বাচন করুন।',
-          )}
-        </p>
+        </h3>
       </div>
       <UiButton type="button" variant="outline" className="text-sm" onClick={() => navigate('services')}>
         {tr('View payment services', 'পরিশোধ সেবাসমূহ দেখুন')}
@@ -289,7 +283,7 @@ export const TaxpayerDashboard: React.FC<{
                   <FileCheck2 size={17} aria-hidden="true" />
                   {tr('Payment activity', 'পেমেন্ট কার্যক্রম')} · {year}
                 </p>
-                <h2>{tr('Payments at a glance', 'এক নজরে আপনার পেমেন্ট')}</h2>
+                <h3>{tr('Payments at a glance', 'এক নজরে আপনার পেমেন্ট')}</h3>
                 <p className="taxpay-overview-feature__source" data-testid="dashboard-source-indicator">
                   {tr(
                     'Sample workspace preview — not official payments or tax credits',
@@ -331,13 +325,7 @@ export const TaxpayerDashboard: React.FC<{
               className="taxpay-bento-hero"
               aria-label={tr('Payment shortcuts', 'পেমেন্টের শর্টকাট')}
             >
-              <h2>{tr('What would you like to do?', 'আপনি কী করতে চান?')}</h2>
-              <p>
-                {tr(
-                  'Use the existing payment journey or start separate travel tax.',
-                  'বিদ্যমান পেমেন্ট যাত্রা অথবা পৃথক ভ্রমণ কর শুরু করুন।',
-                )}
-              </p>
+              <h3>{tr('What would you like to do?', 'আপনি কী করতে চান?')}</h3>
               <div className="taxpay-bento-hero__actions">
                 <UiButton
                   type="button"
@@ -477,8 +465,7 @@ export const TaxpayerDashboard: React.FC<{
                     />
                   ),
                   date: (r) => (
-                    <div className="space-y-1">
-                      <time dateTime={r.createdAt}>{formatUiDateTime(r.createdAt, language)}</time>
+                    <div className="space-y-0.5">
                       <TransactionSummaryCell
                         language={language}
                         values={[
@@ -491,6 +478,9 @@ export const TaxpayerDashboard: React.FC<{
                           ),
                         ]}
                       />
+                      <time dateTime={r.createdAt} className="block text-sm text-taxpay-muted">
+                        {formatUiDateTime(r.createdAt, language)}
+                      </time>
                     </div>
                   ),
                   by: (r) => (

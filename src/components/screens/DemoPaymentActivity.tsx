@@ -22,7 +22,6 @@ import {beneficiaryFinalTagLabel} from '../../services/beneficiaryTags';
 import {beneficiaryNameForDisplay} from '../../services/beneficiaryNames';
 import {maskTransactionName,maskTransactionTin,transactionBeneficiaryFallback,recordedTransactionYears,transactionYearLabel} from '../../services/transactionTableSummary';
 import {PAYMENT_TAG_GROUPS,paymentTagGroupLabels,paymentTagGroupForTin,type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
-import {activeAuthorizationFor,getHostedAuthorizations} from '../../services/hostedDemoAuthorizations';
 import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell, TaxpayerTabBar} from '../layout/TaxpayerPageStructure';
 import {TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayAssessmentYearFilter} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
@@ -96,7 +95,6 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const [nonce,setNonce]=useState(()=>crypto.randomUUID());
   const [saving,setSaving]=useState(false);
   const [submitMessage,setSubmitMessage]=useState('');
-  const [permittedBeneficiaries,setPermittedBeneficiaries]=useState<SimulationUser[]>([]);
   const [paymentStage,setPaymentStage]=useState<0|1|2|3>(0);
   const [parentCategory,setParentCategory]=useState<SimulationCategory>('TAX_WITH_RETURN');
   const [completedReference,setCompletedReference]=useState('');
@@ -177,10 +175,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     const previewUserId=id;
     setRows([]);setLoading(true);setLoadError('');
     const queue=createPaymentHistoryRefresh(
-      ()=>Promise.all([getDemoStoryPaymentHistory(previewUserId,view),getHostedAuthorizations(previewUserId)]),
-      ([next,authorizationRecords])=>{
-        setRows(next);setPermittedBeneficiaries(
-          authorizationRecords.filter(r=>r.payerId===id&&r.status==='ACTIVE').map(r=>r.taxpayerId));
+      ()=>getDemoStoryPaymentHistory(previewUserId,view),
+      next=>{
+        setRows(next);
         setLoadError('');setLoading(false);
         if(view==='payer'&&!historyViewChosen&&!next.length)setView('beneficiary');
       },
@@ -248,8 +245,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const payAgain=(record:SimulationTransaction)=>{
     if(!id)return;
     try{
-      const users=previewMode?[id,...permittedBeneficiaries]:simulationUsers;
-      const copy=copyPreviousPayment(record,id,view,users,simulationCategories);
+      const copy=copyPreviousPayment(record,id,view,simulationUsers,simulationCategories);
       setLines(copy.lines as EditableLine[]);
       setParentCategory(copy.lines[0].category as SimulationCategory);
       setPayAgainSource(record.id);
@@ -285,16 +281,10 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       if(previewMode){
         if(!isDefinedDemoUser(id))throw Error('A local preview profile is required before submitting a preview payment.');
         const previewUserId=id;
-        // Every third-party allocation carries the confirmed consent ID. TaxPay
-        // SQL checks it again inside the payment INSERT trigger before Office mirroring.
-        const authorizationRecords=await getHostedAuthorizations(previewUserId);
         const auditedLines=checked.map(line=>{
           if(!isDefinedDemoUser(line.beneficiary))
             throw Error('This recipient has no local preview identity. Select a verified beneficiary.');
-          if(line.beneficiary===previewUserId)return line;
-          const consent=activeAuthorizationFor(authorizationRecords,previewUserId,line.beneficiary);
-          if(!consent)throw Error(`Authorization for ${line.beneficiary} is not active. Go to Manage Authorization first.`);
-          return {...line,authorizationId:consent.id};
+          return line;
         });
         const singleRecipient=auditedLines.length===1?auditedLines[0].beneficiary:null;
         if(singleRecipient&&!isDefinedDemoUser(singleRecipient))
@@ -447,8 +437,6 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     <PaymentActivityWizard
       language={language}
       id={id}
-      previewMode={previewMode}
-      permittedBeneficiaries={permittedBeneficiaries}
       paymentStage={paymentStage}
       parentCategory={parentCategory}
       lines={lines}
@@ -583,7 +571,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
           cells={{
            head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]}/>,
-           date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{formatUiDateTime(tx.createdAt,language,{fallback:txt('Not recorded','তথ্য নেই')})}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,
+           date:tx=><div className="space-y-0.5"><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/><time dateTime={tx.createdAt} className="block text-sm text-taxpay-muted">{formatUiDateTime(tx.createdAt,language,{fallback:txt('Not recorded','তথ্য নেই')})}</time></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>({name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)}))}/>,
            status:tx=><PaymentStatusBadge status={resolveTxStatus(tx)} language={language}/>,

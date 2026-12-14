@@ -107,6 +107,7 @@ test('filterUser1HistoryRows prevents cross-allocation false positives across mu
       { name: 'Person B', tin: beneficiaryB, tag: null, heads: ['Other Tax'], assessmentYears: ['2025-2026'] },
     ],
     payerName: () => 'User 1',
+    resolveStatus: () => 'RECORDED' as const,
   };
 
   // Person B's allocation belongs only to 2025-2026, not 2026-2027.

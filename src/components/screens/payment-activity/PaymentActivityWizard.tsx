@@ -22,8 +22,6 @@ export type EditableActivityLine = {
 interface PaymentActivityWizardProps {
   language: Language;
   id: SimulationUser;
-  previewMode: boolean;
-  permittedBeneficiaries: SimulationUser[];
   paymentStage: 0 | 1 | 2 | 3;
   parentCategory: SimulationCategory;
   lines: EditableActivityLine[];
@@ -44,8 +42,6 @@ interface PaymentActivityWizardProps {
 export function PaymentActivityWizard({
   language,
   id,
-  previewMode,
-  permittedBeneficiaries,
   paymentStage,
   parentCategory,
   lines,
@@ -207,9 +203,7 @@ export function PaymentActivityWizard({
                             value={line.beneficiary}
                             onChange={e => onModifyLine(index, 'beneficiary', e.target.value)}
                           >
-                            {simulationUsers
-                              .filter(u => !previewMode || u === id || permittedBeneficiaries.includes(u))
-                              .map(u => (
+                            {simulationUsers.map(u => (
                                 <option key={u} value={u}>
                                   {u}
                                   {u === id ? txt(' (self)', ' (নিজের)') : isDefinedDemoUser(u) ? ` · TIN ${DEMO_USERS[u].tin}` : ''}
@@ -217,14 +211,6 @@ export function PaymentActivityWizard({
                               ))}
                           </UiSelect>
                         </label>
-                        {previewMode && (
-                          <p className="text-sm text-taxpay-muted sm:col-span-2">
-                            {txt(
-                              'Other taxpayers appear after four-digit authorization is complete.',
-                              'চার সংখ্যার কোড দিয়ে অনুমোদন সম্পন্ন হলে অন্য করদাতা তালিকায় আসবেন।'
-                            )}
-                          </p>
-                        )}
                         <label className="block text-sm font-semibold text-taxpay-text">
                           {txt('Payment category', 'পেমেন্টের খাত')}
                           <UiSelect

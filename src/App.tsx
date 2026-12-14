@@ -15,7 +15,7 @@ import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/priva
 import { validCertificateTransactionId } from './services/transactionId';
 import {readReceivedPaymentCaseIntent} from './services/receivedPaymentCaseIntent';
 import { lazyWithRetry } from './utils/lazyWithRetry';
-import { ErrorBoundary, SilentErrorBoundary } from './components/common/ErrorBoundary';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Keep modal-only and preview-only code out of the initial public JavaScript.
 // These components retain their existing modal UI, permissions and routes.
@@ -26,11 +26,6 @@ const User1DemoExperience = lazyWithRetry(() => import('./components/screens/Use
 const TaxpayerLoginDialog = lazyWithRetry(() => import('./components/screens/TaxpayerLoginDialog').then(m => ({default: m.TaxpayerLoginDialog})));
 const PublicServiceModal = lazyWithRetry(() => import('./components/screens/PublicServiceModal').then(m => ({default: m.PublicServiceModal})));
 const PaymentDetailView = lazyWithRetry(() => import('./components/screens/PaymentDetailView').then(m => ({default: m.PaymentDetailView})));
-const EmptyBackgroundPopup = () => null;
-const AuthorizationRequestPopup = lazyWithRetry(
-  () => import('./components/screens/AuthorizationRequestPopup').then(m => ({default: m.AuthorizationRequestPopup})),
-  { fallback: EmptyBackgroundPopup },
-);
 
 // Defer non-entry screens until visited, preserving the public shell and auth gates.
 // Do not load the large payment forms for public visitors who have not started a payment.
@@ -49,7 +44,6 @@ const CorrectionInquiries = lazyWithRetry(() => import('./components/screens/Cor
 const NotificationsView = lazyWithRetry(() => import('./components/screens/NotificationsView').then(module => ({ default: module.NotificationsView })));
 const AccountCenter = lazyWithRetry(() => import('./components/screens/AccountCenter').then(module => ({ default: module.AccountCenter })));
 const UnifiedTaxpayerProfilePage = lazyWithRetry(() => import('./components/screens/UnifiedTaxpayerProfilePage').then(module => ({ default: module.UnifiedTaxpayerProfilePage })));
-const ManageAuthorization = lazyWithRetry(() => import('./components/screens/ManageAuthorization').then(module => ({ default: module.ManageAuthorization })));
 const PaymentServicesPage = lazyWithRetry(() => import('./components/screens/PaymentServicesPage').then(module => ({ default: module.PaymentServicesPage })));
 const GlossaryView = lazyWithRetry(() => import('./components/screens/GlossaryView').then(module => ({ default: module.GlossaryView })));
 const SecureWorkspace = lazyWithRetry(() => import('./components/screens/SecureWorkspace').then(module => ({ default: module.SecureWorkspace })));
@@ -57,7 +51,7 @@ const HeadCatalogue = lazyWithRetry(() => import('./components/screens/HeadCatal
 
 const previewReadOnlyRoutes = new Set([
   'taxpayer_home', 'dashboard', 'history', 'ledger', 'journey', 'certificates', 'corrections',
-  'notifications', 'account_notifications', 'account_profile', 'account_settings', 'services', 'manage_authorization',
+  'notifications', 'account_notifications', 'account_profile', 'services',
   'payment_details'
 ]);
 
@@ -125,7 +119,6 @@ const MainRouter: React.FC = () => {
   const renderActiveScreen = () => {
     const reportIntent=previewAccount&&currentRoute==='corrections'&&!verifiedApplicationUser?readReceivedPaymentCaseIntent():null;
     if(reportIntent?.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&previewAccount)return <PreviewReceivedPaymentReport key={previewAccount.id+reportIntent.eventId} profileId={previewAccount.id} intent={reportIntent} language={language} onExit={()=>navigate('account_notifications')}/>;
-    // Demo account notifications share the SQL authorization inbox used by the popup.
     if(previewAccount&&currentRoute==='account_notifications'&&!verifiedApplicationUser){
       return <NotificationsView />;
     }
@@ -188,10 +181,7 @@ const MainRouter: React.FC = () => {
       case 'account_notifications':
         return <AccountCenter page="notifications" />;
       case 'account_profile':
-      case 'account_settings':
         return previewAccount && !verifiedApplicationUser ? <UnifiedTaxpayerProfilePage /> : <AccountCenter page="profile" />;
-      case 'manage_authorization':
-        return <ManageAuthorization />;
       case 'beneficiaries':
         return <Beneficiaries />;
       case 'services':
@@ -294,10 +284,6 @@ const MainRouter: React.FC = () => {
         onSuccess={() => navigate(signInReturnRoute)}
         onClose={() => navigate('home-2')}
       /></React.Suspense>}
-      {(previewAccount || (verifiedApplicationUser && import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED === 'true')) &&
-        <SilentErrorBoundary key={previewAccount?.id ?? verifiedApplicationUser?.id ?? 'popup'}>
-          <React.Suspense fallback={null}><AuthorizationRequestPopup /></React.Suspense>
-        </SilentErrorBoundary>}
     </div>
   );
 };

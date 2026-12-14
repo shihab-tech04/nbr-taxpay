@@ -94,7 +94,6 @@ export const MOBILE_DOCK_MORE_ROUTES = new Set<string>([
   'notifications',
   'payment_notifications',
   'services',
-  'manage_authorization',
   'secure_workspace',
 ]);
 
@@ -117,7 +116,6 @@ export function isDesktopRailRouteActive(itemRoute: string, currentRoute: string
 
 /**
  * Desktop account card active matcher.
- * Profile and Profile settings highlight independently.
  */
 export function isDesktopAccountRouteActive(itemRoute: string, currentRoute: string): boolean {
   return currentRoute === itemRoute;

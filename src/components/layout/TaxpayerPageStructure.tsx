@@ -30,7 +30,7 @@ export function TaxpayerPageShell({
 }
 
 /** Shared heading pattern for taxpayer pages and guest-accessible Beneficiaries. */
-export function TaxpayerPageHeading({ title, description, actions, id, className = '' }: {
+export function TaxpayerPageHeading({ title, actions, id, className = '' }: {
   title: string;
   description?: string;
   actions?: React.ReactNode;
@@ -40,7 +40,6 @@ export function TaxpayerPageHeading({ title, description, actions, id, className
   return <header className={'taxpayer-page-heading ' + className}>
     <div className="taxpayer-page-heading__copy">
       <h1 id={id} className="text-taxpay-text">{title}</h1>
-      {description && <p>{description}</p>}
     </div>
     {actions && <div className="taxpayer-page-heading__actions">{actions}</div>}
   </header>;

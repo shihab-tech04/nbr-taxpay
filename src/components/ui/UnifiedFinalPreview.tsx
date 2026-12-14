@@ -71,7 +71,7 @@ export const UnifiedFinalPreviewCard: React.FC<UnifiedFinalPreviewCardProps> = (
     data-unified-final-preview="true"
   >
     <div className="payment-review__section-title unified-v3-review__heading unified-final-preview__card-header">
-      <h2 id={headingId}>{title ?? (language === 'bn' ? 'পেমেন্টের বিবরণ' : 'Payment details')}</h2>
+      <h3 id={headingId}>{title ?? (language === 'bn' ? 'পেমেন্টের বিবরণ' : 'Payment details')}</h3>
       {actions}
     </div>
     <div className="unified-final-preview__card-body">

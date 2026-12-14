@@ -186,7 +186,7 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
               labels:bn?{previous:'আগের পৃষ্ঠা',next:'পরের পৃষ্ঠা',showing:'দেখানো হচ্ছে',of:'মোট',records:'রেকর্ড',page:'পৃষ্ঠা'}:undefined}}
             cells={{
               head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]}/>,
-              date:row=><div className="space-y-1"><time dateTime={row.submitted_at}>{formatDate(row.submitted_at)}</time><p className="text-sm text-taxpay-muted">{row.assessment_year}</p></div>,
+              date:row=><div className="space-y-0.5"><p className="font-semibold text-taxpay-text">{row.assessment_year}</p><time dateTime={row.submitted_at} className="block text-sm text-taxpay-muted">{formatDate(row.submitted_at)}</time></div>,
               by:()=> <TransactionPartyCell language={language} parties={[]}/>,
               for:()=> <TransactionPartyCell language={language} parties={[]}/>,
               status:row=><span className={tableStatusBadgeClass(safeReviewStatus(row.request_status))}>{statuses[safeReviewStatus(row.request_status)][language]}</span>,

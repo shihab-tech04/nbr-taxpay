@@ -7,7 +7,7 @@ export const ROUTES = [
   'travel', 'verify', 'incident', 'taxpayer_home', 'dashboard',
   'history', 'payment_details', 'ledger', 'journey', 'certificates',
   'corrections', 'notifications', 'payment_notifications', 'account_notifications', 'account_profile',
-  'account_settings', 'manage_authorization', 'beneficiaries', 'services', 'taxpayer_login', 'glossary', 'guidance'
+  'beneficiaries', 'services', 'taxpayer_login', 'glossary', 'guidance'
 ] as const;
 
 const registered = new Set<string>(ROUTES);
@@ -143,7 +143,7 @@ const receiptReturnRoutes = new Set(['history', 'dashboard', 'taxpayer_home']);
 const privateAuthReturnRoutes = new Set([
   'taxpayer_home', 'dashboard', 'history', 'ledger', 'journey', 'certificates',
   'corrections', 'notifications', 'account_notifications', 'account_profile',
-  'account_settings', 'manage_authorization', 'beneficiaries', 'services'
+  'beneficiaries', 'services'
 ]);
 export const safePrivateAuthReturnRoute = (route: unknown): string | null =>
   typeof route === 'string' && privateAuthReturnRoutes.has(route) ? route : null;

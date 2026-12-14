@@ -192,14 +192,6 @@ export const BentoPaymentAnalytics:React.FC<{
     <div className="taxpay-bento-analytics__header">
       <div>
         <h2 id="dashboard-payment-analytics-title">{tr('Payment recipients','পেমেন্টের প্রাপক')}</h2>
-        <p>{source==='example'
-          ?(previewOnlyExamples
-            ?tr('Simulated Activity preview — not real payments, Treasury settlements or tax credits.',
-              'কার্যক্রমের সিমুলেটেড প্রিভিউ — প্রকৃত পেমেন্ট, ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নয়।')
-            :tr('Local QA scenario only — not saved account payments.',
-              'শুধু স্থানীয় পরীক্ষার নমুনা — অ্যাকাউন্টে সংরক্ষিত পেমেন্ট নয়।'))
-          :tr('Account-linked allocations for the selected assessment year. Not official tax credits.',
-            'নির্বাচিত করবর্ষে অ্যাকাউন্টের বরাদ্দ তথ্য। সরকারি কর ক্রেডিট নয়।')}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {isRefreshing&&viewState!=='loading'&&<span role="status" className="text-sm font-medium text-taxpay-muted">
@@ -227,10 +219,7 @@ export const BentoPaymentAnalytics:React.FC<{
       <section className="taxpay-bento-analytics__card" data-testid="dashboard-beneficiary-breakdown"
         aria-labelledby="dashboard-beneficiary-breakdown-title">
         <div className="taxpay-bento-analytics__card-header">
-          <div>
-            <h3 id="dashboard-beneficiary-breakdown-title">{tr('Payment relationships','পেমেন্টের সম্পর্ক')}</h3>
-            <p>{service==='all'?tr('All payment services','সব ধরনের পেমেন্ট'):SERVICE_LABELS[service][language]}</p>
-          </div>
+          <h3 id="dashboard-beneficiary-breakdown-title">{tr('Payment relationships','পেমেন্টের সম্পর্ক')}</h3>
           <strong className="taxpay-bento-analytics__total tabular-nums">{hasFilteredData?money(displayedBeneficiaryTotal):'—'}</strong>
         </div>
       <div className="taxpay-recipient-snapshot" data-testid="dashboard-recipient-snapshot">
@@ -396,8 +385,7 @@ export const BentoPaymentAnalytics:React.FC<{
       <section className="taxpay-bento-analytics__card taxpay-bento-analytics__card--ranking"
         data-testid="dashboard-ranked-beneficiaries" aria-labelledby="dashboard-ranked-beneficiaries-title">
         <div className="taxpay-bento-analytics__card-header">
-          <div><h3 id="dashboard-ranked-beneficiaries-title">{tr('Top beneficiaries','শীর্ষ উপকারভোগী')}</h3>
-            <p>{tr('Highest amounts I paid for others','অন্যদের জন্য আমার সর্বোচ্চ পরিশোধ')}</p></div>
+          <h3 id="dashboard-ranked-beneficiaries-title">{tr('Top beneficiaries','শীর্ষ উপকারভোগী')}</h3>
         </div>
         {rankedPeople.length?<div className="taxpay-bento-analytics__top-list" role="group"
           aria-label={tr('Top five beneficiaries','শীর্ষ পাঁচ উপকারভোগী')}>
@@ -437,10 +425,7 @@ export const BentoPaymentAnalytics:React.FC<{
       <section className="taxpay-bento-analytics__card" data-testid="dashboard-service-breakdown"
         aria-labelledby="dashboard-service-breakdown-title">
         <div className="taxpay-bento-analytics__card-header">
-          <div>
-            <h3 id="dashboard-service-breakdown-title">{tr('By payment service','পেমেন্টের ধরন অনুযায়ী')}</h3>
-            <p>{tr('Select a service to filter beneficiary spending','উপকারভোগীর ব্যয় ফিল্টার করতে ধরন বাছুন')}</p>
-          </div>
+          <h3 id="dashboard-service-breakdown-title">{tr('By payment service','পেমেন্টের ধরন অনুযায়ী')}</h3>
           <strong className="taxpay-bento-analytics__total tabular-nums">{hasData?money(all.totalMinor):'—'}</strong>
         </div>
         {hasData?<div className="taxpay-bento-analytics__bars" role="group"
@@ -477,8 +462,7 @@ export const BentoPaymentAnalytics:React.FC<{
       <section className="taxpay-bento-analytics__card taxpay-bento-analytics__card--roles"
         data-testid="dashboard-role-breakdown" aria-labelledby="dashboard-role-breakdown-title">
         <div className="taxpay-bento-analytics__card-header">
-          <div><h3 id="dashboard-role-breakdown-title">{tr('Payment relationships','পেমেন্টের সম্পর্ক')}</h3>
-            <p>{tr('Who received the payments I initiated?','আমার শুরু করা পেমেন্ট কার নামে হয়েছে?')}</p></div>
+          <h3 id="dashboard-role-breakdown-title">{tr('Payment relationships','পেমেন্টের সম্পর্ক')}</h3>
         </div>
         {hasData?<div className="taxpay-bento-analytics__role-layout">
           <svg viewBox="0 0 160 160" role="img" className="taxpay-bento-analytics__role-donut"
@@ -508,10 +492,6 @@ export const BentoPaymentAnalytics:React.FC<{
         </div>:<p className="taxpay-bento-analytics__empty" role={payerRoleNotice.role}>
           {payerRoleNotice.text}
         </p>}
-        <p className="taxpay-bento-analytics__footnote">
-          {tr('Payments received from other people are separate from my spending. View Activity for received payments.',
-            'অন্যদের কাছ থেকে প্রাপ্ত পেমেন্ট আমার ব্যয় থেকে পৃথক। প্রাপ্ত পেমেন্ট কার্যক্রমে দেখুন।')}
-        </p>
         <UiButton type="button" variant="quiet" className="taxpay-bento-analytics__link !min-h-0 !p-0 text-sm" onClick={()=>onOpenHistory(undefined,'all')}>
           {tr('View payment history','পেমেন্টের ইতিহাস দেখুন')}<ArrowRight size={16} aria-hidden="true"/>
         </UiButton>

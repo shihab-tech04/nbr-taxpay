@@ -365,7 +365,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             getRowClassName={row=>row.isRead?'hover:bg-taxpay-light':'taxpay-transaction-unread hover:bg-taxpay-light'}
             cells={{
               head:row=><div data-testid="recipient-payment-head"><TransactionSummaryCell language={language} values={[receivedPaymentHeadLabel(row,language)]} secondary={receivedPaymentNoticePresentation(row,language).category}/></div>,
-              date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{formatUiDateTime(row.createdAt,language,{timeZone:'Asia/Dhaka'})}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
+              date:row=><div className="space-y-0.5"><p className="font-semibold text-taxpay-text">{row.assessmentYear}</p><time dateTime={row.createdAt} className="block text-sm text-taxpay-muted">{formatUiDateTime(row.createdAt,language,{timeZone:'Asia/Dhaka'})}</time></div>,
               by:row=><TransactionPartyCell language={language} parties={row.payerName?[{name:row.payerName}]:[]}/>,
               for:row=><TransactionPartyCell language={language} parties={[{name:boundProfile&&row.recipientTin===boundProfile.tin?(bn?boundProfile.nameBn:boundProfile.nameEn):receivedPaymentAccountLabel(language),tin:row.recipientTin}]}/>,
               status:row=><div data-testid="recipient-register-status-actions"><PaymentStatusBadge status={resolveRowStatus(row)} language={language} testId="recipient-register-payment-status"/></div>,

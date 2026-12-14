@@ -17,7 +17,7 @@ import {DashboardEmptyState,DashboardJourneySectionShell,DashboardSummaryMetricS
 import {UiButton,UiSelect} from '../ui/Controls';
 import {formatUiDateOnly} from '../../utils/timeFormat';
 
-type DashboardRoute = 'secure_workspace'|'corrections'|'account_notifications'|'account_profile'|'history'|'journey'|'ledger'|'certificates'|'beneficiaries'|'manage_authorization';
+type DashboardRoute = 'secure_workspace'|'corrections'|'account_notifications'|'account_profile'|'history'|'journey'|'ledger'|'certificates'|'beneficiaries';
 export type AccountActivityOverviewSnapshot = {
   phase: 'loading'|'linked'|'unlinked'|'error';
   countsPhase: 'loading'|'ready'|'error';

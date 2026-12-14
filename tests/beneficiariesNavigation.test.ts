@@ -16,10 +16,7 @@ test('Beneficiaries stays in the signed-in taxpayer shell and is absent from gue
   const router=readFileSync('src\/App.tsx','utf8');
   assert.match(router,/privateTaxpayerRoute && !privateSampleGate/);
   assert.match(router,/taxpayerReference && !transactionRoute && <TaxpayerReferenceRail \/>/);
-  const auth=readFileSync('src/components/screens/ManageAuthorization.tsx','utf8');
-  assert.ok(auth.includes('Request authorization'));
-  const beneficiary=readFileSync('src/components/screens/Beneficiaries.tsx','utf8');
-  assert.ok(ROUTES.includes('manage_authorization'));
+  assert.equal(ROUTES.includes('manage_authorization' as never), false);
   assert.ok(ROUTES.includes('beneficiaries'));
   const policy=readFileSync('src/services/privateRoutePolicy.ts','utf8');
   assert.match(policy,/['"]beneficiaries['"]/, 'Beneficiaries must require a signed-in taxpayer session');
@@ -110,13 +107,9 @@ test('Beneficiaries uses shared controls without the retired two-card page struc
   assert.doesNotMatch(taxpayer,/--reference-primary-active/);
 });
 
-test('saved-beneficiary payment action uses shared controls outside the account-only authorization shell',()=>{
+test('saved-beneficiary payment action uses shared controls without authorization CSS',()=>{
   const picker=readFileSync('src/components/screens/SavedBeneficiaryPicker.tsx','utf8');
-  const authorization=readFileSync('src/components/screens/ManageAuthorization.tsx','utf8');
-  const taxpayer=readFileSync('src/styles/taxpay-taxpayer-reference.css','utf8');
   assert.match(picker,/import\s+\{\s*UiButton\s*\}\s+from\s+'\.\.\/ui\/Controls'/);
   assert.match(picker,/<UiButton[^>]*variant="outline"/);
   assert.doesNotMatch(picker,/taxpay-auth-outline/);
-  assert.match(authorization,/className="taxpay-auth-outline"/);
-  assert.match(taxpayer,/\.taxpay-taxpayer-reference\s+\.taxpay-auth-outline/);
 });

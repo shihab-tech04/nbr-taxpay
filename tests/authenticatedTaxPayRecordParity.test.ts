@@ -38,7 +38,7 @@ test('authenticated corrections use the real route and searchable register witho
   assert.match(corrections,/testId="authenticated-correction-inquiry-table"/);
   assert.match(corrections,/<TaxPayTransactionGrid/);
   assert.match(corrections,/onViewRow=\{r=>setViewedInquiry/);
-  assert.match(corrections,/<TaxPayModal/);
+  assert.match(corrections,/<CorrectionRequestDetailsModal/);
   assert.match(corrections,/<TaxPayOfficeRegisterToolbar/);
   assert.match(corrections,/searchValue=\{historySearch\}/);
   assert.match(corrections,/onSearchChange=\{[^\n]*setHistorySearch/);
@@ -51,7 +51,7 @@ test('authenticated corrections use the real route and searchable register witho
   assert.match(corrections,/onClick=\{retryLoad\}/);
   assert.match(corrections,/<summary/);
   assert.match(corrections,/r\.requested_outcome/);
-  assert.match(corrections,/r\.office_review_revision/);
+  assert.match(corrections,/office_review_revision/);
   assert.match(corrections,/r\.office_review_updated_at/);
 });
 

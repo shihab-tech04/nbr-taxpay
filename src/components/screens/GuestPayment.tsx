@@ -46,8 +46,7 @@ import {
 import { OtherTaxTaxpayerList } from './OtherTaxTaxpayerList';
 import { paymentAmountSuggestionFor, type SuggestedAmountGroup } from '../../services/paymentAmountSuggestions';
 import { demoIncomeTaxTypeForTin, resolveUnifiedIncomeTaxType, taxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
-import { userIdForHostedTin } from '../../services/hostedDemoAuthorizations';
-import { isSupportedBeneficiaryTin } from '../../services/taxpayerTinValidation';
+import { isSupportedBeneficiaryTin, userIdForHostedTin } from '../../services/taxpayerTinValidation';
 import { normalizeRestoredWalkInPayerTin } from '../../services/walkInPayerTinDraft';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { RETURN_HEAD_ID, returnOnlyIssue, assertReturnDraftExclusive } from '../../services/taxWithReturnContract';
