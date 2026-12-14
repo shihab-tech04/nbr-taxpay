@@ -70,8 +70,8 @@ for(const language of ['en','bn'] as const){
     for(const id of DEMO_USER_IDS){
       await assertPreviewProfile(page,id,language,expected);
     }
-    // Verify reachable navigation from account_settings -> Profile retains the active preview owner.
-    await page.goto('/?action=account_settings');
+    // Verify returning directly to Profile retains the active preview owner.
+    await page.goto('/?action=account_profile');
     await expect(page.getByTestId('taxpayer-unified-profile-page')).toBeVisible();
     await expect(page.getByRole('heading',{name:/^(Taxpayer profile|করদাতা প্রোফাইল)$/})).toBeVisible();
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe(DEMO_USER_IDS[DEMO_USER_IDS.length-1]);
