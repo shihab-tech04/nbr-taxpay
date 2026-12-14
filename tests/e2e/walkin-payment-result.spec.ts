@@ -88,7 +88,7 @@ test('parallel Walk-in result offers a guest challan before optional account ben
   await expect(offer).toHaveCount(0);
   await challan.getByRole('button', {name:/^(?:Sample payment certificate|Payment certificate)$/}).click();
   await expect(dialog.locator('.receipt-view__paper')).toBeVisible();
-  await expect(dialog.locator('.receipt-view__reference-strip')).toBeVisible();
+  await expect(dialog.locator('.payment-certificate-document__references')).toBeVisible();
   await expect(dialog.locator('.receipt-view__actions')).toBeVisible();
   await dialog.getByRole('button', {name:'Back to confirmation'}).click();
   await expect(challan).toBeVisible();

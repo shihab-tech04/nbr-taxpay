@@ -138,7 +138,7 @@ test('real account restores its own language and selected beneficiary list in a 
     expect.objectContaining({event_type:'PAGE_OPENED',route:'account_profile'}),
     expect.objectContaining({event_type:'BENEFICIARY_LIST_SELECTED',route:'beneficiaries'}),
     expect.objectContaining({event_type:'LANGUAGE_CHANGED',route:'bn'}),
-    expect.objectContaining({event_type:'PROFILE_SAVED',route:'account_settings'})
+    expect.objectContaining({event_type:'PROFILE_SAVED',route:'account_profile'})
   ]));
   // Sign out immediately after selecting Bangla. The owner preference must
   // finish saving before the session is revoked: no waiting for SQL here.

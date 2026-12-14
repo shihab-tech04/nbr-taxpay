@@ -108,8 +108,8 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   const hierarchyIsCorrect = await receiptPaper.evaluate(paper => {
     const selectors = [
       '.payment-certificate-document__header',
-      '.receipt-view__reference-strip',
-      '.receipt-view__parties',
+      '.payment-certificate-document__references',
+      '.payment-certificate-document__paid-by-card',
       '.payment-certificate-document__footer',
     ];
     const elements = selectors.map(selector => paper.querySelector(selector));
@@ -144,7 +144,7 @@ test('after a saved walk-in record, Login is optional and opens the existing log
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
   const invitation = dialog.getByTestId('walkin-postpayment-login');
   await expect(invitation).toBeVisible();
-  await expect(dialog.locator('.receipt-view__reference-strip')).toBeVisible();
+  await expect(dialog.locator('.payment-certificate-document__references')).toBeVisible();
   await invitation.getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/action=taxpayer_login/);
   await expect(page.getByRole('dialog').getByLabel('User ID')).toBeVisible();
