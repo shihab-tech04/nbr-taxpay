@@ -179,10 +179,23 @@
   letter-spacing: -0.01em;
   line-height: 1.4;
 }
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--taxpay-space-section-gap, 16px);
+  padding-bottom: 0;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-shell > :not([hidden]) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-shell .taxpayer-account-tabs {
+  padding: 0;
+}
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-heading {
   min-height: 0;
-  padding: 20px 24px;
-  gap: 16px;
+  padding: var(--taxpay-space-card-pad, 20px);
+  gap: var(--taxpay-space-4, 16px);
   border-radius: var(--taxpay-radius-card);
   border-color: var(--color-taxpay-border);
   background: var(--color-taxpay-surface);
@@ -191,8 +204,8 @@
 /* Unified register/table pages use a frameless page title directly on the #F0F2F5 canvas. */
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) :is([data-taxpay-register-page="true"], .taxpayer-page-shell:has(.taxpay-office-register-frame), .taxpayer-page-shell:has(table.taxpay-unified-table)) > .taxpayer-page-heading,
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-heading.taxpayer-page-heading--frameless {
-  padding: 2px 0 0;
-  gap: 12px;
+  padding: 0;
+  gap: var(--taxpay-space-3, 12px);
   border: 0;
   border-radius: 0;
   background: transparent;

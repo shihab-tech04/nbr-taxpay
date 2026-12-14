@@ -504,7 +504,7 @@
 }
 
 /* Manage Authorization reuses the taxpayer account panel and tab system. */
-.taxpay-taxpayer-reference .taxpay-authorization .taxpayer-account-panel { min-height: 230px; }
+.taxpay-taxpayer-reference .taxpay-authorization .taxpayer-account-panel { min-height: 0; }
 .taxpay-taxpayer-reference .taxpay-auth-heading-row {
   display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
 }
