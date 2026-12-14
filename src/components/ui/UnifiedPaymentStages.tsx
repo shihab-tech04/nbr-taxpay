@@ -1,19 +1,37 @@
 import React from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
-import { amountInTakaWords } from '../../services/amountInWords';
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import { TaxPayUnifiedTable } from './TaxPayDataTable';
+import {
+  UnifiedFinalPreview,
+  UnifiedFinalPreviewAllocationTable,
+  UnifiedFinalPreviewCard,
+  UnifiedFinalPreviewTotal,
+} from './UnifiedFinalPreview';
 type Language = 'en' | 'bn';
 type Content = React.ReactNode;
+
+export {
+  UnifiedFinalPreview,
+  UnifiedFinalPreviewAllocationTable,
+  UnifiedFinalPreviewCard,
+  UnifiedFinalPreviewTotal,
+};
 
 export function PaymentReviewTotal({ language, amount, formatted, label, testId = 'unified-v5-payment-total', outputTestId, wordsTestId = 'unified-v5-total-in-words' }: {
   language: Language; amount: number; formatted: Content; label?: Content; testId?: string; outputTestId?: string; wordsTestId?: string;
 }) {
-  return <div className="unified-v5-review-total" data-testid={testId}>
-    <div className="unified-v5-review-total__row"><strong>{label ?? (language === 'bn' ? 'মোট পেমেন্ট' : 'Payment total')}</strong>
-      <output aria-live="polite" data-testid={outputTestId}>{formatted}</output></div>
-    <p data-testid={wordsTestId}>{amountInTakaWords(amount, language) ?? '—'}</p>
-  </div>;
+  return (
+    <UnifiedFinalPreviewTotal
+      language={language}
+      amount={amount}
+      formatted={formatted}
+      label={label}
+      testId={testId}
+      outputTestId={outputTestId}
+      wordsTestId={wordsTestId}
+    />
+  );
 }
 export function PaymentChannelScreen({ language, children, actions, testId = 'unified-v5-payment-channel-screen', className = '' }: {
   language: Language; children: Content; actions?: Content; testId?: string; className?: string;
@@ -67,13 +85,16 @@ export function WalkInResultBenefits({ language, onSignIn, onSkip }: { language:
 export function PaymentReviewDetails({ language, children, actions, headingId = 'unified-v3-review-title', testId = 'unified-v3-payment-details' }: {
   language: Language; children: Content; actions?: Content; headingId?: string; testId?: string;
 }) {
-  return <section className="payment-review__panel unified-v3-review" aria-labelledby={headingId} data-testid={testId}>
-    <div className="payment-review__section-title unified-v3-review__heading">
-      <h2 id={headingId}>{language === 'bn' ? 'পেমেন্টের বিবরণ' : 'Payment details'}</h2>
-      {actions}
-    </div>
-    {children}
-  </section>;
+  return (
+    <UnifiedFinalPreviewCard
+      language={language}
+      actions={actions}
+      headingId={headingId}
+      testId={testId}
+    >
+      {children}
+    </UnifiedFinalPreviewCard>
+  );
 }
 export function PaymentPayerDetails({ language, children, extra, facilitator = false, accountDetails, summaryFields, title, actions, hideHint = false, headingId = 'payment-final-payer-title', testId, className = '' }: {
   language: Language; children?: Content; extra?: Content; facilitator?: boolean;

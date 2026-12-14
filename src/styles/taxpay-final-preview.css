@@ -1,0 +1,609 @@
+/*
+ * Unified Final Preview presentation system.
+ * Single source of truth across Logged-in/Walk-in Income & Other Tax, Gift Tax,
+ * and Travel Tax Final Preview screens.
+ */
+
+.unified-final-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Outer "Payment details" white card */
+.unified-final-preview__card.payment-review__panel,
+.payment-flow-embedded .unified-final-preview__card.unified-v3-review,
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card.payment-review__panel,
+.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card.payment-review__panel {
+  padding: 0;
+  border: 1px solid var(--color-taxpay-border, #e1e6ee);
+  border-radius: 14px;
+  background: var(--color-taxpay-surface, #ffffff);
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.unified-final-preview__card-header.payment-review__section-title,
+.payment-flow-embedded .unified-final-preview__card-header.unified-v3-review__heading,
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card > .unified-final-preview__card-header.payment-review__section-title,
+.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card > .unified-final-preview__card-header.payment-review__section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 54px;
+  margin: 0;
+  padding: 14px 20px;
+  background: var(--color-taxpay-surface, #ffffff);
+  border-bottom: 1px solid #eef2f7;
+}
+
+.unified-final-preview__card-header h2,
+.payment-flow-embedded .unified-final-preview__card-header h2,
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card > .unified-final-preview__card-header h2,
+.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card > .unified-final-preview__card-header h2 {
+  margin: 0;
+  color: var(--color-taxpay-text, #172033);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.unified-final-preview__card-header .unified-v3-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.unified-final-preview__card-header .unified-v3-review__actions button,
+.taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .payment-flow-embedded--unified .unified-final-preview__card-header .unified-v3-review__actions button,
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card > .unified-final-preview__card-header .unified-v3-review__actions button,
+.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card > .unified-final-preview__card-header .unified-v3-review__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-taxpay-primary, #2c5ead);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.unified-final-preview__card-header .unified-v3-review__actions button:hover {
+  color: var(--color-taxpay-primary-hover, #24549d);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.unified-final-preview__card-header .unified-v3-review__actions button:focus-visible {
+  outline: 2px solid var(--color-taxpay-primary, #2c5ead);
+  outline-offset: 2px;
+}
+
+.unified-final-preview__card-body {
+  padding: 16px 20px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Inner subtle rounded table frame (matches proposed mockup) */
+.unified-final-preview__table-frame {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e5eaf2;
+  border-radius: 10px;
+  background: var(--color-taxpay-surface, #ffffff);
+  overflow: hidden;
+}
+
+.unified-final-preview__card-body .unified-v3-review__table-wrap {
+  padding: 0;
+  border: 1px solid #e5eaf2;
+  border-radius: 10px;
+  background: var(--color-taxpay-surface, #ffffff);
+  overflow-x: auto;
+}
+
+.unified-final-preview__empty {
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--color-taxpay-muted, #5f6b7a);
+  font-size: 14px;
+}
+
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin-block: 0;
+  width: 100%;
+}
+
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table thead tr,
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table tbody tr {
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table thead th {
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  border-top: 0;
+  border-bottom: 1px solid #e5eaf2;
+  background: #f4f7fb;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 11px 16px;
+}
+
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table tbody th,
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table tbody td {
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  border-top: 0;
+  border-bottom: 1px solid #eef2f7;
+  background: transparent;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table tbody tr:last-child th,
+.unified-final-preview__card-body .unified-v3-review__table-wrap table.taxpay-unified-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.unified-final-preview__card-body .gift-tax-parties-table tbody td[data-testid="gift-preview-donor"],
+.unified-final-preview__card-body .gift-tax-parties-table tbody td[data-testid="gift-preview-donee"] {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5-column grouped allocation table */
+.unified-final-preview__table.unified-v3-review__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 0;
+}
+
+.unified-final-preview__table.unified-v3-review__table thead th {
+  height: auto;
+  min-height: 0;
+  padding: 12px 16px;
+  background: #f4f7fb;
+  border-bottom: 1px solid #e5eaf2;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.unified-final-preview__table.unified-v3-review__table thead th.unified-final-preview__col-taxpayer {
+  width: 23%;
+}
+
+.unified-final-preview__table.unified-v3-review__table thead th.unified-final-preview__col-jurisdiction {
+  width: 16%;
+}
+
+.unified-final-preview__table.unified-v3-review__table thead th.unified-final-preview__col-head {
+  width: 31%;
+}
+
+.unified-final-preview__table.unified-v3-review__table thead th.unified-final-preview__col-year {
+  width: 17%;
+  white-space: nowrap;
+}
+
+.unified-final-preview__table.unified-v3-review__table thead th.unified-final-preview__col-amount {
+  width: 13%;
+  text-align: right;
+}
+
+.unified-final-preview__table.unified-v3-review__table tbody td {
+  height: auto;
+  min-height: 0;
+  padding: 15px 16px;
+  vertical-align: top;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-taxpay-text, #172033);
+  border-bottom: 0;
+  overflow-wrap: break-word;
+}
+
+/* Vertical column dividers separating Taxpayer / TIN and Tax jurisdiction */
+.unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-taxpayer,
+.unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-jurisdiction {
+  border-right: 1px solid #e8edf4;
+}
+
+/* Horizontal divider between different taxpayers (spans all 5 columns) */
+.unified-final-preview__table.unified-v3-review__table tbody tr.unified-final-preview__row--new-group td {
+  border-top: 1px solid #e1e6ee;
+}
+
+/* Hairline horizontal divider between multiple heads of the same taxpayer */
+.unified-final-preview__table.unified-v3-review__table tbody tr.unified-final-preview__row--continuation td {
+  border-top: 1px solid #eef2f7;
+}
+
+/* Taxpayer / TIN stacked block */
+.unified-final-preview__taxpayer-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.unified-final-preview__taxpayer-name {
+  color: var(--color-taxpay-text, #172033);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.unified-final-preview__taxpayer-tin {
+  color: var(--color-taxpay-muted, #5f6b7a);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.unified-final-preview__taxpayer-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 5px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--color-taxpay-light, #eaf2ff);
+  color: var(--color-taxpay-primary, #2c5ead);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Compact Tax jurisdiction 3-line block (Circle / Range / Zone) */
+.unified-final-preview__jurisdiction {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.unified-final-preview__jurisdiction-line {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #334155;
+  min-width: 0;
+}
+
+.unified-final-preview__jurisdiction-line dt {
+  margin: 0;
+  font-weight: 500;
+  color: #475569;
+  flex: none;
+}
+
+.unified-final-preview__jurisdiction-line dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--color-taxpay-text, #172033);
+  overflow-wrap: anywhere;
+}
+
+/* Head, Assessment year, and Amount columns */
+.unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-head {
+  color: var(--color-taxpay-text, #172033);
+  font-weight: 400;
+  padding-left: 16px;
+}
+
+.unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-year {
+  color: #334155;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-amount {
+  text-align: right;
+  font-weight: 700;
+  color: var(--color-taxpay-text, #172033);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Standalone soft-blue "Payment total" summary band */
+.unified-final-preview__total.unified-v5-review-total,
+.payment-flow-embedded--unified .unified-final-preview__total.unified-v5-review-total,
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__total.unified-v5-review-total,
+.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__total.unified-v5-review-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid #dce7f7;
+  border-radius: 12px;
+  background: #edf3fc;
+  color: var(--color-taxpay-text, #172033);
+}
+
+.unified-final-preview__total-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.unified-final-preview__total-label {
+  color: var(--color-taxpay-text, #172033);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.unified-final-preview__total-words,
+.payment-flow-embedded--unified .unified-final-preview__total.unified-v5-review-total .unified-final-preview__total-words,
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__total.unified-v5-review-total .unified-final-preview__total-words,
+.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__total.unified-v5-review-total .unified-final-preview__total-words {
+  margin: 0;
+  color: #4e6078;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.unified-final-preview__total-value {
+  flex: none;
+  color: var(--color-taxpay-text, #172033);
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Gift Tax & Travel Tax metadata notice inside unified preview card */
+.unified-final-preview__card-body [data-testid="gift-preview-metadata-notice"] {
+  border-radius: 8px;
+  border: 1px solid #e5eaf2;
+  padding: 10px 14px;
+}
+
+/* Desktop Final Preview modal footer: crisp right-aligned primary CTA matching proposed design */
+@media (min-width: 651px) {
+  .taxpay-citizen-shell .taxpay-modal:has([data-unified-final-preview="true"]) .taxpay-modal__footer .payment-flow-embedded__footer-actions:not(:has(.tax-service-choice__cancel)):not(:has(.payment-form-draft-controls__actions)) {
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .taxpay-citizen-shell .taxpay-modal:has([data-unified-final-preview="true"]) .taxpay-modal__footer .payment-flow-embedded__footer-actions:not(:has(.tax-service-choice__cancel)):not(:has(.payment-form-draft-controls__actions)) > .tax-service-choice__continue {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 196px;
+    padding: 11px 22px;
+    border-radius: 10px;
+    margin-left: auto;
+  }
+
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has([data-unified-final-preview="true"]) .taxpay-modal__footer .travel-flow__footer-actions:not(:has(.payment-journey-footer__leading)),
+  .taxpay-citizen-shell .taxpay-modal:has([data-unified-final-preview="true"]) .taxpay-modal__footer .travel-flow__footer-actions:not(:has(.payment-journey-footer__leading)) {
+    justify-content: flex-end;
+  }
+
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has([data-unified-final-preview="true"]) .taxpay-modal__footer .travel-flow__footer-actions:not(:has(.payment-journey-footer__leading)) .payment-journey-footer__next,
+  .taxpay-citizen-shell .taxpay-modal:has([data-unified-final-preview="true"]) .taxpay-modal__footer .travel-flow__footer-actions:not(:has(.payment-journey-footer__leading)) .payment-journey-footer__next {
+    flex: 0 0 auto;
+    width: auto;
+    margin-left: auto;
+    justify-content: flex-end;
+  }
+
+  .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"]:has([data-unified-final-preview="true"]) .taxpay-modal__footer .travel-flow__footer-actions:not(:has(.payment-journey-footer__leading)) .travel-flow__primary,
+  .taxpay-citizen-shell .taxpay-modal:has([data-unified-final-preview="true"]) .taxpay-modal__footer .travel-flow__footer-actions:not(:has(.payment-journey-footer__leading)) .travel-flow__primary {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 196px;
+    padding: 11px 22px;
+    border-radius: 10px;
+  }
+}
+
+/* Mobile & narrow viewports: zero-overflow stacked taxpayer cards */
+@media (max-width: 679px) {
+  .unified-final-preview__card-header.payment-review__section-title,
+  .payment-flow-embedded .unified-final-preview__card-header.unified-v3-review__heading,
+  .taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card > .unified-final-preview__card-header.payment-review__section-title,
+  .taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card > .unified-final-preview__card-header.payment-review__section-title {
+    padding: 12px 14px;
+    gap: 8px 14px;
+  }
+
+  .unified-final-preview__card-header .unified-v3-review__actions button,
+  .taxpay-citizen-shell .taxpay-modal.taxpay-v5-locked .payment-flow-embedded--unified .unified-final-preview__card-header .unified-v3-review__actions button,
+  .taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card > .unified-final-preview__card-header .unified-v3-review__actions button,
+  .taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card > .unified-final-preview__card-header .unified-v3-review__actions button {
+    min-height: 44px;
+    padding: 6px 2px;
+  }
+
+  .unified-final-preview__card-body {
+    padding: 12px 14px 14px;
+    gap: 12px;
+  }
+
+  .unified-final-preview__table-frame {
+    overflow: visible;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table,
+  .unified-final-preview__table.unified-v3-review__table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table thead {
+    display: none;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody tr.unified-final-preview__row,
+  .unified-final-preview__card .travel-flow__passenger-table.taxpay-unified-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 12px 14px;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody tr.unified-final-preview__row--new-group {
+    border-top: 1px solid #dce3ee;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody tr.unified-final-preview__row--continuation {
+    border-top: 1px solid #eef2f7;
+    padding-top: 10px;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table.taxpay-unified-table tbody tr.unified-final-preview__row td,
+  .unified-final-preview__table.unified-v3-review__table tbody tr.unified-final-preview__row td,
+  .unified-final-preview__card .travel-flow__passenger-table.taxpay-unified-table tbody tr td {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    line-height: 1.45;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-taxpayer {
+    grid-column: 1 / -1;
+    border-right: 0;
+    padding-bottom: 2px;
+  }
+
+  .unified-final-preview__taxpayer-block {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+
+  .unified-final-preview__taxpayer-name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .unified-final-preview__taxpayer-tag {
+    margin-top: 0;
+  }
+
+  .unified-final-preview__taxpayer-tin {
+    flex: 0 0 100%;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-jurisdiction {
+    grid-column: 1 / -1;
+    border-right: 0;
+    margin: 2px 0 4px;
+  }
+
+  .unified-final-preview__jurisdiction {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #f6f8fc;
+    border: 1px solid #ebf0f7;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-head {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    color: var(--color-taxpay-text, #172033);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-year {
+    grid-column: 1;
+    color: var(--color-taxpay-muted, #5f6b7a);
+    font-size: 13.5px;
+    white-space: normal;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-year::before {
+    content: attr(data-year-prefix);
+    color: #64748b;
+  }
+
+  .unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-amount {
+    grid-column: 2;
+    align-self: end;
+    text-align: right;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .unified-final-preview__total.unified-v5-review-total,
+  .payment-flow-embedded--unified .unified-final-preview__total.unified-v5-review-total,
+  .taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__total.unified-v5-review-total,
+  .taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__total.unified-v5-review-total {
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding: 14px 16px;
+    gap: 8px 12px;
+  }
+
+  .unified-final-preview__total-copy {
+    flex: 1 1 170px;
+  }
+
+  .unified-final-preview__total-value {
+    margin-left: auto;
+    font-size: 21px;
+  }
+}

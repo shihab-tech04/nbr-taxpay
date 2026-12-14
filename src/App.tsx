@@ -26,7 +26,11 @@ const User1DemoExperience = lazyWithRetry(() => import('./components/screens/Use
 const TaxpayerLoginDialog = lazyWithRetry(() => import('./components/screens/TaxpayerLoginDialog').then(m => ({default: m.TaxpayerLoginDialog})));
 const PublicServiceModal = lazyWithRetry(() => import('./components/screens/PublicServiceModal').then(m => ({default: m.PublicServiceModal})));
 const PaymentDetailView = lazyWithRetry(() => import('./components/screens/PaymentDetailView').then(m => ({default: m.PaymentDetailView})));
-const AuthorizationRequestPopup = lazyWithRetry(() => import('./components/screens/AuthorizationRequestPopup').then(m => ({default: m.AuthorizationRequestPopup})));
+const EmptyBackgroundPopup = () => null;
+const AuthorizationRequestPopup = lazyWithRetry(
+  () => import('./components/screens/AuthorizationRequestPopup').then(m => ({default: m.AuthorizationRequestPopup})),
+  { fallback: EmptyBackgroundPopup },
+);
 
 // Defer non-entry screens until visited, preserving the public shell and auth gates.
 // Do not load the large payment forms for public visitors who have not started a payment.

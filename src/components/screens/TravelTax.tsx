@@ -4,7 +4,7 @@ import { ArrowLeft, Pencil } from 'lucide-react';
 import '../../styles/taxpay-service-choice.css';
 import '../../styles/taxpay-payment-form.css';
 import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
-import { PaymentReviewTotal, PaymentReviewDetails, PaymentPayerDetails } from '../ui/UnifiedPaymentStages';
+import { PaymentReviewTotal, PaymentReviewDetails, PaymentPayerDetails, UnifiedFinalPreview } from '../ui/UnifiedPaymentStages';
 import { getStorySessionId, type StoryPaymentAcknowledgement } from '../../services/simulatedPaymentStory';
 import { type PendingTravelPayment } from '../../services/travelPendingPayment';
 import { useTaxState } from '../../services/taxState';
@@ -713,76 +713,78 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
               aria-label={tr('Final preview', 'চূড়ান্ত পর্যালোচনা')}
             >
               <div className="payment-review__main" data-testid="travel-review-screen">
-                <PaymentReviewDetails
-                  language={language}
-                  headingId="travel-unified-review-title"
-                  testId="travel-payment-details"
-                  actions={!createdReceipt && (
-                    <div className="unified-v3-review__actions">
-                      <button type="button" onClick={() => stepTo(0)}>
-                        <Pencil size={14} aria-hidden="true" />
-                        {tr('Edit passengers', 'যাত্রী সম্পাদনা')} ({passengers.length})
-                      </button>
-                      <button type="button" onClick={() => stepTo(1)}>
-                        <Pencil size={14} aria-hidden="true" />
-                        {tr('Edit travel details', 'ভ্রমণের তথ্য সম্পাদনা')}
-                      </button>
+                <UnifiedFinalPreview>
+                  <PaymentReviewDetails
+                    language={language}
+                    headingId="travel-unified-review-title"
+                    testId="travel-payment-details"
+                    actions={!createdReceipt && (
+                      <div className="unified-v3-review__actions">
+                        <button type="button" onClick={() => stepTo(0)}>
+                          <Pencil size={14} aria-hidden="true" />
+                          {tr('Edit passengers', 'যাত্রী সম্পাদনা')} ({passengers.length})
+                        </button>
+                        <button type="button" onClick={() => stepTo(1)}>
+                          <Pencil size={14} aria-hidden="true" />
+                          {tr('Edit travel details', 'ভ্রমণের তথ্য সম্পাদনা')}
+                        </button>
+                      </div>
+                    )}
+                  >
+                    <div className="unified-v3-review__table-wrap">
+                      <TaxPayUnifiedTable
+                        className="unified-v3-review__table unified-v3-review__table--kv travel-flow__review travel-flow__review--unified"
+                        aria-label={tr('Travel details', 'ভ্রমণের বিবরণ')}
+                      >
+                        <thead>
+                          <tr><th scope="col" colSpan={2}>{tr('Travel details', 'ভ্রমণের বিবরণ')}</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><th scope="row">{tr('Travel', 'ভ্রমণ')}</th><td>{mode === 'LAND' ? tr('By land', 'স্থলপথে') : tr('By water', 'নৌপথে')}</td></tr>
+                          <tr><th scope="row">{tr('Departure port', 'যাত্রা বন্দর')}</th><td>{selectedPort}</td></tr>
+                          <tr><th scope="row">{tr('Destination / date', 'গন্তব্য / তারিখ')}</th><td>{destination} / {travelDate}</td></tr>
+                          <tr><th scope="row">{tr('Tax Zone', 'কর অঞ্চল')}</th><td>{tr('Not available', 'পাওয়া যায়নি')}</td></tr>
+                          <tr><th scope="row">{tr('Tax Circle', 'কর সার্কেল')}</th><td>{tr('Not available', 'পাওয়া যায়নি')}</td></tr>
+                          <tr><th scope="row">{tr('Assessment year', 'করবর্ষ')}</th><td>{TRAVEL_TAX_YEAR}</td></tr>
+                        </tbody>
+                      </TaxPayUnifiedTable>
                     </div>
-                  )}
-                >
-                  <div className="unified-v3-review__table-wrap">
-                    <TaxPayUnifiedTable
-                      className="unified-v3-review__table unified-v3-review__table--kv travel-flow__review travel-flow__review--unified"
-                      aria-label={tr('Travel details', 'ভ্রমণের বিবরণ')}
-                    >
-                      <thead>
-                        <tr><th scope="col" colSpan={2}>{tr('Travel details', 'ভ্রমণের বিবরণ')}</th></tr>
-                      </thead>
-                      <tbody>
-                        <tr><th scope="row">{tr('Travel', 'ভ্রমণ')}</th><td>{mode === 'LAND' ? tr('By land', 'স্থলপথে') : tr('By water', 'নৌপথে')}</td></tr>
-                        <tr><th scope="row">{tr('Departure port', 'যাত্রা বন্দর')}</th><td>{selectedPort}</td></tr>
-                        <tr><th scope="row">{tr('Destination / date', 'গন্তব্য / তারিখ')}</th><td>{destination} / {travelDate}</td></tr>
-                        <tr><th scope="row">{tr('Tax Zone', 'কর অঞ্চল')}</th><td>{tr('Not available', 'পাওয়া যায়নি')}</td></tr>
-                        <tr><th scope="row">{tr('Tax Circle', 'কর সার্কেল')}</th><td>{tr('Not available', 'পাওয়া যায়নি')}</td></tr>
-                        <tr><th scope="row">{tr('Assessment year', 'করবর্ষ')}</th><td>{TRAVEL_TAX_YEAR}</td></tr>
-                      </tbody>
-                    </TaxPayUnifiedTable>
-                  </div>
-                  <div className="unified-v3-review__table-wrap travel-flow__table-wrap taxpay-table-viewport">
-                    <TaxPayUnifiedTable
-                      className="unified-v3-review__table travel-flow__passenger-table taxpay-unified-table"
-                      aria-label={tr('Passenger-wise travel tax amounts', 'যাত্রীভিত্তিক ভ্রমণ কর')}
-                    >
-                      <thead>
-                        <tr>
-                          <th scope="col">{tr('Passenger', 'যাত্রী')}</th>
-                          <th scope="col">{tr('Passport', 'পাসপোর্ট')}</th>
-                          <th scope="col">{tr('Age', 'বয়স')}</th>
-                          <th scope="col" className="text-right">{tr('Tax', 'কর')}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {passengers.map(item => {
-                          const assessment = assessTravelPassenger(item, unitRate, travelDate);
-                          const rateNote = assessment
-                            ? assessment.ageBand === 'UNDER5'
-                              ? tr('Exempt (≤5)', 'অব্যাহতিপ্রাপ্ত (≤৫)')
-                              : assessment.ageBand === 'CHILD'
-                                ? tr('Half rate (50%)', 'অর্ধেক হার (৫০%)')
-                                : tr('Full rate', 'পূর্ণ হার')
-                            : null;
-                          return (
-                            <tr key={item.id}>
-                              <td>{item.name}</td>
-                              <td>{maskPassport(item.passport)}</td>
-                              <td>{assessment ? `${assessment.age} · ${rateNote}` : '—'}</td>
-                              <td className="text-right tabular-nums"><TravelCurrency amount={assessment?.amount ?? 0} language={language} /></td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </TaxPayUnifiedTable>
-                  </div>
+                    <div className="unified-v3-review__table-wrap travel-flow__table-wrap taxpay-table-viewport">
+                      <TaxPayUnifiedTable
+                        className="unified-v3-review__table travel-flow__passenger-table taxpay-unified-table"
+                        aria-label={tr('Passenger-wise travel tax amounts', 'যাত্রীভিত্তিক ভ্রমণ কর')}
+                      >
+                        <thead>
+                          <tr>
+                            <th scope="col">{tr('Passenger', 'যাত্রী')}</th>
+                            <th scope="col">{tr('Passport', 'পাসপোর্ট')}</th>
+                            <th scope="col">{tr('Age', 'বয়স')}</th>
+                            <th scope="col" className="text-right">{tr('Tax', 'কর')}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {passengers.map(item => {
+                            const assessment = assessTravelPassenger(item, unitRate, travelDate);
+                            const rateNote = assessment
+                              ? assessment.ageBand === 'UNDER5'
+                                ? tr('Exempt (≤5)', 'অব্যাহতিপ্রাপ্ত (≤৫)')
+                                : assessment.ageBand === 'CHILD'
+                                  ? tr('Half rate (50%)', 'অর্ধেক হার (৫০%)')
+                                  : tr('Full rate', 'পূর্ণ হার')
+                              : null;
+                            return (
+                              <tr key={item.id}>
+                                <td>{item.name}</td>
+                                <td>{maskPassport(item.passport)}</td>
+                                <td>{assessment ? `${assessment.age} · ${rateNote}` : '—'}</td>
+                                <td className="text-right tabular-nums"><TravelCurrency amount={assessment?.amount ?? 0} language={language} /></td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </TaxPayUnifiedTable>
+                    </div>
+                  </PaymentReviewDetails>
                   <PaymentReviewTotal
                     language={language}
                     amount={totalAmount}
@@ -790,44 +792,44 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
                     testId="travel-preview-total"
                     wordsTestId="travel-preview-total-in-words"
                   />
-                </PaymentReviewDetails>
-                {totalAmount > 0 && (
-                  <PaymentPayerDetails
-                    language={language}
-                    className="travel-flow__unified-contact"
-                    headingId="travel-payer-title"
-                    testId="travel-preview-receipt-contact"
-                  >
-                    <div className="travel-flow__field">
-                      <label htmlFor="travel-mobile" className="block text-sm font-semibold text-taxpay-text mb-1">
-                        {tr('Mobile number for receipt', 'রসিদের জন্য মোবাইল নম্বর')} *
-                      </label>
-                      {createdReceipt ? <p className="travel-flow__contact-readonly">{phone}</p> : (
-                        <>
-                          <UiInput
-                            id="travel-mobile"
-                            type="tel"
-                            inputMode="numeric"
-                            maxLength={11}
-                            autoComplete="tel-national"
-                            value={phone}
-                            placeholder={tr('01XXXXXXXXX', '০১XXXXXXXXX')}
-                            required
-                            className="font-mono-plex text-sm"
-                            aria-invalid={phone.length > 0 && !receiptMobileComplete}
-                            aria-describedby={phone.length > 0 && !receiptMobileComplete ? 'travel-mobile-error' : undefined}
-                            onChange={event => { setPhone(event.target.value.replace(/\D/g, '').slice(0, 11)); setError(''); setAcknowledged(false); }}
-                          />
-                          {phone.length > 0 && !receiptMobileComplete && (
-                            <p id="travel-mobile-error" className="travel-flow__inline-error" role="status">
-                              {tr('Enter a valid 11-digit mobile number starting with 01.', '০১ দিয়ে শুরু হওয়া ১১ সংখ্যার বৈধ মোবাইল নম্বর দিন।')}
-                            </p>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </PaymentPayerDetails>
-                )}
+                  {totalAmount > 0 && (
+                    <PaymentPayerDetails
+                      language={language}
+                      className="travel-flow__unified-contact"
+                      headingId="travel-payer-title"
+                      testId="travel-preview-receipt-contact"
+                    >
+                      <div className="travel-flow__field">
+                        <label htmlFor="travel-mobile" className="block text-sm font-semibold text-taxpay-text mb-1">
+                          {tr('Mobile number for receipt', 'রসিদের জন্য মোবাইল নম্বর')} *
+                        </label>
+                        {createdReceipt ? <p className="travel-flow__contact-readonly">{phone}</p> : (
+                          <>
+                            <UiInput
+                              id="travel-mobile"
+                              type="tel"
+                              inputMode="numeric"
+                              maxLength={11}
+                              autoComplete="tel-national"
+                              value={phone}
+                              placeholder={tr('01XXXXXXXXX', '০১XXXXXXXXX')}
+                              required
+                              className="font-mono-plex text-sm"
+                              aria-invalid={phone.length > 0 && !receiptMobileComplete}
+                              aria-describedby={phone.length > 0 && !receiptMobileComplete ? 'travel-mobile-error' : undefined}
+                              onChange={event => { setPhone(event.target.value.replace(/\D/g, '').slice(0, 11)); setError(''); setAcknowledged(false); }}
+                            />
+                            {phone.length > 0 && !receiptMobileComplete && (
+                              <p id="travel-mobile-error" className="travel-flow__inline-error" role="status">
+                                {tr('Enter a valid 11-digit mobile number starting with 01.', '০১ দিয়ে শুরু হওয়া ১১ সংখ্যার বৈধ মোবাইল নম্বর দিন।')}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </PaymentPayerDetails>
+                  )}
+                </UnifiedFinalPreview>
               </div>
             </section>
           )}
