@@ -43,15 +43,25 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await expect(page).toHaveURL(/action=taxpayer_home/);
 
   await page.goto('/?action=account_settings');
-  await page.locator('#taxpay-demo-language').selectOption('bn');
-  await page.locator('#main-content').getByRole('button',{name:'লগআউট',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Taxpayer profile'})).toBeVisible();
+  const firstRail=page.locator('.taxpayer-reference-rail-bottom');
+  const firstDesktop=(page.viewportSize()?.width??1280)>=901;
+  if(firstDesktop){
+    await firstRail.getByRole('button',{name:/Language/}).click();
+  }else{
+    await page.getByRole('button',{name:'Open menu',exact:true}).click();
+    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা',exact:true}).click();
+  }
+  const firstMenu=firstDesktop?firstRail:page.getByRole('dialog',{name:'সেবা ও মেনু'});
+  const firstLogout=firstMenu.getByRole('button',{name:'লগআউট',exact:true});
+  await firstLogout.click();
   await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
-  await expect(page.getByText('আপনার ভাষা বা তালিকার পরিবর্তন সংরক্ষিত হয়নি। আবার লগআউট করুন।')).toBeVisible();
-  await expect(page).toHaveURL(/action=account_settings/);
+  await expect(firstMenu.getByRole('alert')).toContainText(/আবার লগআউট করুন|আবার লগআউট করার চেষ্টা করুন/);
+  await expect(page).toHaveURL(/action=account_(settings|profile)/);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
 
   rejectSettingWrites=false;
-  await page.locator('#main-content').getByRole('button',{name:'লগআউট',exact:true}).click();
+  await firstLogout.click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();

@@ -358,7 +358,7 @@ export function CitizenNavigation() {
       aria-haspopup="dialog"
       aria-expanded={menuOpen}
       aria-current={isMobileDockSlotActive('more', currentRoute) ? 'page' : undefined}
-      data-mobile-dock-more="true"
+      data-mobile-dock-more={compact ? undefined : "true"}
       className={`taxpayer-mobile-nav__header-btn${isMobileDockSlotActive('more', currentRoute) ? ' taxpayer-mobile-nav__header-btn--active' : ''}`}
     >
       <Menu size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true" />

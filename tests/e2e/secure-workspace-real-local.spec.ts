@@ -69,7 +69,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await expect(accountTab.getByText(/Demand Notice DN-|৳ 47,400/)).toHaveCount(0);
   await accountTab.getByRole('button', { name: 'Mark all as viewed' }).click();
   await expect(accountTab.getByRole('status').filter({ hasText: 'Notification viewing status saved' })).toBeVisible();
-  await accountTab.getByRole('navigation', { name: 'Account pages' }).getByRole('button', { name: 'Profile settings' }).click();
+  await accountTab.getByRole('navigation', { name: 'Account pages' }).getByRole('button', { name: 'Profile', exact: true }).click();
   await accountTab.getByLabel('Display name').fill('Synthetic test account A');
   await accountTab.getByRole('button', { name: 'Save preferences' }).click();
   await expect(accountTab.getByRole('status').filter({ hasText: 'Preferences saved' })).toBeVisible();

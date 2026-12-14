@@ -136,7 +136,9 @@ for(const language of ['en','bn'] as const){
   await reason.selectOption(reasonValue);
   await report.getByLabel(bn?'অতিরিক্ত বিবরণ (ঐচ্ছিক)':'Additional details (optional)').fill(caseReason);
   await report.getByRole('button',{name:bn?'রিপোর্ট জমা দিন':'Submit report',exact:true}).click();
-  await expect(report.getByRole('status')).toContainText(bn?'স্থানীয়ভাবে জমা হয়েছে':'Submitted locally');
+  await expect(report.getByTestId('recipient-report-current-status')).toHaveText(bn?'রিপোর্টকৃত':'Reported');
+  await expect(report.getByTestId('recipient-report-confirmation')).toContainText(bn?'শুধু এই ব্রাউজারে সংরক্ষিত; অফিসে পাঠানো হয়নি।':'Saved in this browser only; not sent to Office.');
+  await expect(report.getByText(bn?'পেমেন্টের অবস্থা':'Payment status',{exact:false})).toHaveCount(0);
   const savedStore=await page.evaluate(key=>localStorage.getItem(key),storageKey);
   if(!savedStore)throw Error('Submitted report was not stored');
   const savedMap=new Map([[storageKey,savedStore]]);
@@ -147,6 +149,7 @@ for(const language of ['en','bn'] as const){
   expect(savedCases).toHaveLength(1);
   expect(savedCases[0]).toMatchObject({transactionId:paymentId,allocationId,reference,recipient:'user2',kind:'UNSOLICITED_PAYMENT_REPORT'});
   expect(savedCases[0].note).toContain(caseReason);
+  await expect(report.getByTestId('recipient-report-confirmation')).toContainText(savedCases[0].id);
 
   // Popup dismissal and Activity acknowledgement persist as separate state.
   await page.goto('/?action=taxpayer_home&lang='+language);

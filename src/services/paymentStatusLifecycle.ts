@@ -70,6 +70,8 @@ export interface LifecycleCaseLike {
   allocation_id?: string | null;
   eventId?: string | null;
   event_id?: string | null;
+  recipientEventId?: string | null;
+  recipient_event_id?: string | null;
   caseKind?: string | null;
   case_kind?: string | null;
   reviewState?: string | null;
@@ -132,11 +134,17 @@ export function matchLinkedCasesForTransaction<T extends LifecycleCaseLike>(
   return cases.filter((item) => {
     const itemPayId = String(item.paymentId ?? item.payment_id ?? '').trim().toLowerCase();
     const itemRef = String(item.originalReference ?? item.original_reference ?? item.challanNo ?? '').trim().toLowerCase();
-    const itemEventId = String(item.eventId ?? item.event_id ?? '').trim().toLowerCase();
+    const itemEventId = String(item.eventId ?? item.event_id ?? item.recipientEventId ?? item.recipient_event_id ?? '').trim().toLowerCase();
     const itemAllocId = String(item.allocationId ?? item.allocation_id ?? '').trim().toLowerCase();
 
-    if (eventId && itemEventId && itemEventId === eventId) return true;
-    if (allocId && itemAllocId && itemAllocId === allocId) return true;
+    // Recipient allocations share parent payment IDs and references. Never
+    // transfer another allocation's case status by falling back to its parent.
+    if (eventId || allocId) {
+      if (payId && itemPayId && itemPayId !== payId) return false;
+      if (eventId && itemEventId && itemEventId !== eventId) return false;
+      if (allocId && itemAllocId && itemAllocId !== allocId) return false;
+      return Boolean((eventId && itemEventId === eventId) || (allocId && itemAllocId === allocId));
+    }
     if (payId && itemPayId && itemPayId === payId) return true;
     if (ref && itemRef && itemRef === ref) return true;
     if (payId && itemRef && itemRef === payId) return true;
