@@ -148,7 +148,7 @@
   border-bottom: 1px solid #e5eaf2;
   background: #f4f7fb;
   color: #334155;
-  font-size: 13.5px;
+  font-size: max(14px, calc(var(--taxpay-type-body, 1rem) * 0.875));
   font-weight: 600;
   padding: 11px 16px;
 }
@@ -191,7 +191,7 @@
   background: #f4f7fb;
   border-bottom: 1px solid #e5eaf2;
   color: #334155;
-  font-size: 13.5px;
+  font-size: max(14px, calc(var(--taxpay-type-body, 1rem) * 0.875));
   font-weight: 600;
   text-align: left;
   line-height: 1.4;
@@ -267,7 +267,7 @@
 
 .unified-final-preview__taxpayer-tin {
   color: var(--color-taxpay-muted, #5f6b7a);
-  font-size: 13.5px;
+  font-size: max(14px, calc(var(--taxpay-type-body, 1rem) * 0.875));
   font-weight: 500;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -301,7 +301,7 @@
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-size: 13.5px;
+  font-size: max(14px, calc(var(--taxpay-type-body, 1rem) * 0.875));
   line-height: 1.45;
   color: #334155;
   min-width: 0;
@@ -571,7 +571,7 @@
   .unified-final-preview__table.unified-v3-review__table tbody td.unified-final-preview__cell-year {
     grid-column: 1;
     color: var(--color-taxpay-muted, #5f6b7a);
-    font-size: 13.5px;
+    font-size: max(14px, calc(var(--taxpay-type-body, 1rem) * 0.875));
     white-space: normal;
   }
 
