@@ -44,6 +44,9 @@ test('transaction search has one outer focus boundary at mobile and desktop widt
     await page.goto('/?action=taxpayer_home&demoUser=user1');
     await page.getByRole('button',{name:'View all activity'}).click();
     await expect(page.getByRole('heading',{name:'Transaction history'})).toBeVisible();
+    const filter=page.locator('.taxpayer-transaction-panel').getByRole('button',{name:'Filter',exact:true});
+    if(await filter.getAttribute('aria-expanded')==='false') await filter.click();
+    await expect(filter).toHaveAttribute('aria-expanded','true');
     await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2023-2024');
     const wrapper=page.locator('.taxpay-office-register__actions .taxpay-record-toolbar__search');
     const search=wrapper.locator('input[type="search"]');

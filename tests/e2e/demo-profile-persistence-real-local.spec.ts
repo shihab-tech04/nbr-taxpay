@@ -39,7 +39,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
     const row=register.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
     await expect(row).toHaveCount(1);
     await row.click();
-    const detail=page.getByRole('dialog',{name:/^(Correction request details|সংশোধনের অনুরোধের বিস্তারিত)$/});
+    const detail=page.getByRole('dialog',{name:/^(Correction request details|সংশোধনের আবেদনের বিবরণ)$/});
     await expect(detail).toContainText(caseId);
     await expect(detail).toContainText(reference);
     await expect(detail).toContainText(reason);
@@ -625,7 +625,7 @@ test('User1 historical Activity exposes all three correction entries and persist
       const saved=register.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
       await expect(saved).toHaveCount(1);
       await saved.click();
-      const detail=page.getByRole('dialog',{name:/^(Correction request details|সংশোধনের অনুরোধের বিস্তারিত)$/});
+      const detail=page.getByRole('dialog',{name:/^(Correction request details|সংশোধনের আবেদনের বিবরণ)$/});
       await expect(detail).toContainText(reason);
       await expect(detail).toContainText(envelope.data.id);
       await expect(detail).toContainText('DEMO-PAY-23-01');
@@ -670,7 +670,7 @@ test('User1 historical Activity exposes all three correction entries and persist
     await notice.getByRole('button',{name:/^Details$|^বিস্তারিত$/}).click();
     await expect(read).toBeVisible();
     await noticeDetails.getByRole('button',{name:/View correction|সংশোধন দেখুন/}).click();
-    await expect(page.getByTestId('preview-correction-register')).toContainText(envelope.data.id);
     await expect(page.getByTestId('preview-correction-register').locator('input[type=search]')).toHaveValue(envelope.data.id);
+    await verifyPersistedReason();
   }finally{await context.close();}
 });

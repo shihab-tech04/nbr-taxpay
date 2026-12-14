@@ -86,7 +86,16 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
         await expect(page.getByRole('combobox',{name:'Filter ledger by year'})).toBeVisible();
       } else if(['account_profile','account_settings','journey'].includes(route))
         await expect(page.getByRole('combobox',{name:'Assessment year'})).toHaveCount(0);
-      else await expect(page.getByRole('combobox',{name:'Assessment year'})).toBeVisible();
+      else {
+        const year=page.getByRole('combobox',{name:'Assessment year'});
+        if(!await year.isVisible()){
+          const filter=page.getByTestId('user1-synthetic-workspace').getByRole('button',{name:'Filter',exact:true});
+          await expect(filter).toHaveAttribute('aria-expanded','false');
+          await filter.click();
+          await expect(filter).toHaveAttribute('aria-expanded','true');
+        }
+        await expect(year).toBeVisible();
+      }
       const dims=await page.evaluate(() => {
         const main = document.querySelector('#main-content') as HTMLElement;
         const style = getComputedStyle(main);
