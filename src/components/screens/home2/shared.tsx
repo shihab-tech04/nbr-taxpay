@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, FileText, ReceiptText, Search, Wallet, X } from 'lucide-react'
+import { ArrowRight, CreditCard, FileCheck2, FileText, History, Search, X } from 'lucide-react'
 import type { Copy } from './i18n'
 import { SiteLogo } from '../../layout/SiteLogo'
 import { Home2BrandLink } from './HeaderBrand'
@@ -62,8 +62,8 @@ export function Home2HelpMenu({c, onAction, triggerClass, children, desktop = fa
   return <div ref={root} className={desktop?'home2-v2-type fixed right-6 bottom-6 z-30':'relative'}>
     <button ref={trigger} type="button" data-testid="home2-help-trigger" aria-expanded={open} aria-controls={open?id:undefined} className={triggerClass} onClick={()=>setOpen(v=>!v)}>{children}</button>
     {open && <div id={id} className="absolute right-0 bottom-full mb-2 w-48 rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-[#dfe5ee]">
-      <button type="button" data-testid="home2-guide-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('guide')}>{c.help.guide}</button>
-      <button type="button" data-testid="home2-chat-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] hover:bg-[#f4f7fc]" onClick={()=>choose('help')}>{c.help.chat}</button>
+      <button type="button" data-testid="home2-guide-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] transition-colors duration-200 ease-in-out hover:bg-[#f4f7fc]" onClick={()=>choose('guide')}>{c.help.guide}</button>
+      <button type="button" data-testid="home2-chat-action" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[14px] font-semibold text-[#1c3d70] transition-colors duration-200 ease-in-out hover:bg-[#f4f7fc]" onClick={()=>choose('help')}>{c.help.chat}</button>
     </div>}
   </div>
 }
@@ -106,7 +106,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
         {c.find.title}
       </label>
       <div
-        className={`flex items-center gap-2 rounded-2xl bg-white pr-1.5 pl-4 ring-1 transition focus-within:ring-2 focus-within:ring-[#7497cd]/60 shadow-[0_1px_2px_rgba(21,32,51,0.04)] ${lg ? 'h-14' : 'h-[52px]'} ${state.status === 'error' ? 'ring-[#e5484d]/60' : 'ring-[#dfe5ee]'}`}
+        className={`flex items-center gap-2 rounded-2xl bg-white pr-1.5 pl-4 ring-1 transition duration-200 ease-in-out focus-within:ring-2 focus-within:ring-[#7497cd]/60 shadow-[0_1px_2px_rgba(21,32,51,0.04)] ${lg ? 'h-14' : 'h-[52px]'} ${state.status === 'error' ? 'ring-[#e5484d]/60' : 'ring-[#dfe5ee]'}`}
       >
         <Search className="size-[18px] shrink-0 text-[#5d697e]" aria-hidden />
         <input
@@ -124,7 +124,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
           type="search"
           maxLength={120}
           data-testid="home2-reference"
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0f1d34] outline-none placeholder:text-[#9aa1b4]"
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0f1d34] outline-none placeholder:text-[#7c879b]"
         />
         {query && (
           <button
@@ -133,7 +133,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
               setQuery('')
               reset()
             }}
-            className="grid size-7 shrink-0 place-items-center rounded-full text-[#5f6880] transition hover:bg-[#e7e9ef]/60 hover:text-[#141b2d]"
+            className="grid size-7 shrink-0 place-items-center rounded-full text-[#5f6880] transition duration-200 ease-in-out hover:bg-[#e7e9ef]/60 hover:text-[#141b2d]"
             aria-label={c.find.clear}
           >
             <X className="size-4" />
@@ -142,7 +142,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
         <button
           type="submit"
           disabled={!query.trim()}
-          className={`home2-press grid shrink-0 place-items-center rounded-xl bg-[#e6edf8] text-[#1c3d70] ring-1 ring-[#cad8ef] hover:bg-[#cad8ef] disabled:opacity-80 ${lg ? 'size-11' : 'size-10'}`}
+          className={`home2-press grid shrink-0 place-items-center rounded-xl bg-[#e4edf9] text-[#1c3d70] ring-1 ring-[#cad8ef]/70 transition duration-200 ease-in-out hover:bg-[#d3e2f7] disabled:opacity-80 ${lg ? 'size-11' : 'size-10'}`}
           aria-label={c.find.search}
         >
           <ArrowRight className="size-[18px]" />
@@ -160,22 +160,68 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
   )
 }
 
-/** Informational rows inside the existing Payment History card; the parent owns navigation. */
-export function HistoryRecordInfo({ history, compact = false }: { history: Copy['features']['history']; compact?: boolean }) {
-  const icons = [Wallet, FileText, ReceiptText]
-  return <div data-testid="home2-history-record-info" className={`relative min-w-0 ${compact ? 'mt-3' : 'mt-3'}`}>
-    <div className="mb-1.5 flex items-center gap-2 text-[#574c3e]">
-      <span className="text-[14px] leading-snug font-semibold tracking-[0.04em] uppercase">{history.includes}</span>
-      <span className="min-w-0 flex-1 border-t border-[#cfc6b9]" aria-hidden />
-    </div>
-    <div className="divide-y divide-[#e3ddd4] overflow-hidden rounded-xl bg-white/80">
-      {history.records.map((record, index) => {
-        const Icon = icons[index]
-        return <div key={index} data-testid="home2-history-record-row" className={`flex min-w-0 items-start ${compact ? 'gap-2 px-2.5 py-2' : 'gap-2.5 px-3 py-2'}`}>
-          <span className={`mt-0.5 grid shrink-0 place-items-center rounded-md bg-[#e3ddd4] text-[#776348] ${compact ? 'size-6' : 'size-7'}`} aria-hidden><Icon className="size-4" /></span>
-          <span className="min-w-0 flex-1 break-words"><span className="block text-[14px] leading-snug font-semibold text-[#0f1d34]">{record.title}</span><span className="mt-0.5 block text-[14px] leading-snug text-[#3e4b62]">{record.body}</span></span>
-        </div>
+/** Clean 3-step horizontal visual stepper with dotted connectors inside All tax payments. */
+export function PaymentStepsTrack({ all, compact = false }: { all: Copy['features']['all']; compact?: boolean }) {
+  const stepIcons = [FileText, CreditCard, FileCheck2]
+  return (
+    <ol className={`relative grid grid-cols-3 ${compact ? 'mt-5 gap-2' : 'mt-8 gap-3 pb-1'}`}>
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-[16.666%] left-[16.666%] border-t-2 border-dotted border-[#6f86ad]/75 ${compact ? 'top-[24px]' : 'top-[27px]'}`}
+      />
+      {all.steps.map((step, i) => {
+        const Icon = stepIcons[i] ?? FileText
+        const num = all.stepNumbers[i] ?? `0${i + 1}`
+        return (
+          <li key={step} className="relative z-10 flex min-w-0 flex-col items-center text-center">
+            <span
+              aria-hidden="true"
+              className={`grid shrink-0 place-items-center rounded-[14px] bg-white text-[#162d53] shadow-[0_6px_16px_-10px_rgba(15,29,52,0.22)] ring-1 ring-black/[0.04] transition-transform duration-200 ease-in-out group-hover:-translate-y-0.5 ${compact ? 'size-12' : 'size-[54px]'}`}
+            >
+              <Icon className="size-5 stroke-[1.75]" />
+            </span>
+            <span className="mt-2.5 block text-[14px] leading-tight font-medium tracking-[0.04em] uppercase text-[#435675]">
+              {all.stepPrefix} {num}
+            </span>
+            <span className="mt-0.5 block text-[14px] leading-snug font-bold text-[#0f1d34] sm:text-[15px]">
+              {step}
+            </span>
+          </li>
+        )
       })}
-    </div>
-  </div>
+    </ol>
+  )
 }
+
+/** Informational rows inside the Payment History card; clean unboxed rows with white square icon tiles. */
+export function HistoryRecordInfo({ history, compact = false }: { history: Copy['features']['history']; compact?: boolean }) {
+  const icons = [History, FileText]
+  return (
+    <div data-testid="home2-history-record-info" className={`relative min-w-0 ${compact ? 'mt-4' : 'mt-5'}`}>
+      <div className="divide-y divide-[#d8cfc0]">
+        {history.records.map((record, index) => {
+          const Icon = icons[index] ?? FileText
+          return (
+            <div
+              key={record.title}
+              data-testid="home2-history-record-row"
+              className={`flex min-w-0 items-center ${index === 0 ? 'pb-3.5' : 'pt-3.5'} ${compact ? 'gap-3' : 'gap-3'}`}
+            >
+              <span
+                className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/95 text-[#162d53] shadow-[0_2px_8px_-4px_rgba(15,29,52,0.14)] ring-1 ring-black/[0.04]"
+                aria-hidden="true"
+              >
+                <Icon className="size-[18px] stroke-[1.8]" />
+              </span>
+              <span className="min-w-0 flex-1 break-words">
+                <span className="block text-[14px] leading-snug font-bold text-[#0f1d34]">{record.title}</span>
+                <span className="mt-0.5 block text-[14px] leading-snug text-[#4e473e]">{record.body}</span>
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
