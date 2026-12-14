@@ -5,6 +5,7 @@ import {
   MOBILE_NAV_TOP_RESET_Y,
   createInitialMobileNavScrollState,
   resolveCompactHomeAction,
+  resolvePublicCompactHomeAction,
   stepMobileNavScrollState,
 } from '../src/components/layout/mobileNavScrollState.ts';
 import {
@@ -96,4 +97,9 @@ test('mobile pill tabs match approved Home -> Beneficiaries -> Activity order an
   assert.equal(resolveCompactHomeAction('dashboard'), 'scroll-top');
   assert.equal(resolveCompactHomeAction('beneficiaries'), 'navigate-home');
   assert.equal(resolveCompactHomeAction('history'), 'navigate-home');
+
+  assert.equal(resolvePublicCompactHomeAction('home'), 'scroll-top');
+  assert.equal(resolvePublicCompactHomeAction('guide'), 'navigate-home');
+  assert.equal(resolvePublicCompactHomeAction('report'), 'navigate-home');
+  assert.equal(resolvePublicCompactHomeAction(null), 'navigate-home');
 });

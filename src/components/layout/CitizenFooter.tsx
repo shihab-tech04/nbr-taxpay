@@ -55,21 +55,13 @@ export function CitizenFooter(){
       </div>
     </div>
   </footer>;
-  const links=[
-    {route:home,en:'Home',bn:'মূল পাতা'},
-    {route:'verify',en:'Payment status & receipt lookup',bn:'পেমেন্টের অবস্থা ও রসিদ'},
-    {route:'user_guide',en:'Help',bn:'সহায়তা'},
-    {route:'incident',en:'Report a security concern',bn:'নিরাপত্তা সমস্যা জানান'},
-  ];
   return <footer className="citizen-footer no-print" aria-label={bn?'সহজকর সহায়তা ও তথ্য':'Sohojkor support and information'}>
     <div className="citizen-footer__inner">
       <div className="citizen-footer__intro">
         <div><a href={homeHref} onClick={goHome} className="block min-w-0"><SiteLogo className="citizen-footer__wordmark" alt="সহজকর — আমার করেই গড়ব স্বদেশ"/></a><p>{bn?'কর পরিশোধ ওয়ার্কস্পেস':'Tax payment workspace'}</p></div>
       </div>
       <nav className="citizen-footer__links" aria-label={bn?'সহায়তা লিংক':'Support links'}>
-        {links.filter(item=>!signedIn || item.route!=='user_guide').map(item=><button key={item.route} type="button" onClick={()=>navigate(item.route)}>
-          {bn?item.bn:item.en}
-        </button>)}
+        {publicFooterLinks()}
       </nav>
     </div>
   </footer>;

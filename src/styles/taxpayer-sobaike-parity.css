@@ -1099,8 +1099,20 @@
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--brand {
   padding: 20px 16px;
 }
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--pay {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block .taxpayer-reference-main-action {
+  width: 100%;
+  min-height: 52px;
   margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--taxpay-radius-card, 16px);
+  box-shadow: 0 2px 8px rgba(30, 68, 132, 0.16);
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail__block--footer.taxpayer-reference-rail-bottom {
   border-top: 1px solid var(--color-taxpay-border, #E4E6EB);

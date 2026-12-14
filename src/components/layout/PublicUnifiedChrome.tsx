@@ -10,9 +10,13 @@ import {
   Home2DesktopFooterBar,
   Home2HeaderBar,
   PublicMobileBottomNav,
+  PublicMobileCompactNav,
   PublicMobileFooter,
+  PublicMobileMenuButton,
+  usePublicMobileNavCompact,
   type PublicBottomNavKey,
 } from './PublicShellShared';
+import { PublicSignedInMenuDrawer } from './PublicSignedInMenuDrawer';
 import { PublicHelpChat } from './PublicHelpChat';
 import '../screens/home2.css';
 
@@ -28,8 +32,8 @@ function activeBottomNavKey(route: string): PublicBottomNavKey {
 /**
  * Unified public shell chrome shared across all public supporting pages
  * (User guide, Report a problem, Payment terms, Payment-head reference).
- * Uses the exact same header, desktop/mobile footers, 5-slot mobile bottom
- * nav, and help chat trigger as the Home2 landing page.
+ * Uses the exact same header, desktop/mobile footers, floating mobile bottom
+ * nav, scroll-down corner buttons, and help chat trigger as the Home2 landing page.
  */
 export function PublicUnifiedChrome({ children }: { children: React.ReactNode }) {
   const { currentRoute, language, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
@@ -38,8 +42,12 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
   const signedIn = Boolean(user || previewAccount);
   const desktop = useMediaQuery('(min-width: 960px)');
   const [helpRequest, setHelpRequest] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
   const helpTrigger = useRef<HTMLElement | null>(null);
+  const { compact, resetCompact } = usePublicMobileNavCompact({ disabled: desktop || menuOpen });
   const c = copy[language];
+  const bn = language === 'bn';
+  const activeKey = activeBottomNavKey(currentRoute);
 
   const onAction = (action: Home2Action) => {
     switch (action) {
@@ -116,17 +124,28 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
           main.focus();
         }}
       >
-        {language === 'bn' ? 'মূল কনটেন্টে যান' : 'Skip to main content'}
+        {bn ? 'মূল কনটেন্টে যান' : 'Skip to main content'}
       </a>
       <Home2HeaderBar
         variant={desktop ? 'desktop' : 'mobile'}
         brand={desktop ? <HeaderBrand /> : <MobileHeaderBrand />}
         c={c}
         signedIn={signedIn}
+        leadingAction={
+          !desktop && signedIn ? (
+            <PublicMobileMenuButton bn={bn} expanded={menuOpen} onClick={() => setMenuOpen(true)} />
+          ) : undefined
+        }
+        symmetricCenter={!desktop && signedIn}
+        showDashboardAction={signedIn}
+        showNotificationsAction={desktop}
+        showProfileAction={desktop}
         unreadNotificationCount={correctionNotices.unreadCount ?? 0}
         onLogin={() => onAction('login')}
         onNotifications={() => onAction('notifications')}
         onProfile={() => onAction('profile')}
+        inert={!desktop && compact}
+        className={!desktop && compact ? 'public-mobile-header--hidden' : ''}
       />
       {children}
       {desktop ? (
@@ -144,7 +163,23 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
       ) : (
         <>
           <PublicMobileFooter c={c} onAction={onAction} />
-          <PublicMobileBottomNav c={c} activeKey={activeBottomNavKey(currentRoute)} onAction={onAction} />
+          {!compact && !menuOpen && (
+            <PublicMobileBottomNav c={c} activeKey={activeKey} onAction={onAction} />
+          )}
+          {compact && !menuOpen && (
+            <PublicMobileCompactNav
+              c={c}
+              signedIn={signedIn}
+              activeKey={activeKey}
+              menuOpen={menuOpen}
+              onOpenMenu={signedIn ? () => setMenuOpen(true) : undefined}
+              onAction={onAction}
+              onResetCompact={resetCompact}
+            />
+          )}
+          {signedIn && (
+            <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+          )}
         </>
       )}
       <PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher />

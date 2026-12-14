@@ -83,3 +83,11 @@ export function resolveCompactHomeAction(currentRoute: string): CompactHomeActio
     ? 'scroll-top'
     : 'navigate-home';
 }
+
+/**
+ * Determines what the bottom-left Home corner button should do when tapped
+ * in the public/Home2 mobile scroll-down state.
+ */
+export function resolvePublicCompactHomeAction(activeKey: 'home' | 'guide' | 'report' | null): CompactHomeAction {
+  return activeKey === 'home' ? 'scroll-top' : 'navigate-home';
+}

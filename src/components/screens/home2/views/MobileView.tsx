@@ -1,9 +1,18 @@
+import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronRight, MessageCircle } from 'lucide-react'
 import { Slider2 } from '../Slider2'
 import { MobileHeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
 import { HistoryRecordInfo, SearchPanel, Tile, useMediaQuery, type ViewProps, type Home2Action } from '../shared'
-import { Home2HeaderBar, PublicMobileBottomNav, PublicMobileFooter } from '../../../layout/PublicShellShared'
+import {
+  Home2HeaderBar,
+  PublicMobileBottomNav,
+  PublicMobileCompactNav,
+  PublicMobileFooter,
+  PublicMobileMenuButton,
+  usePublicMobileNavCompact,
+} from '../../../layout/PublicShellShared'
+import { PublicSignedInMenuDrawer } from '../../../layout/PublicSignedInMenuDrawer'
 
 const surface = 'rounded-[20px] ring-1 ring-black/[0.05]'
 
@@ -12,6 +21,9 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
   const bn = c.langSwitch === 'English'
   const open = (action: Home2Action) => () => onAction(action)
   const tablet = useMediaQuery('(min-width: 640px)')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { compact, resetCompact } = usePublicMobileNavCompact({ disabled: menuOpen })
+
   return (
     <div className="min-h-screen w-full bg-[#f4f6fa] pb-24">
       <Home2HeaderBar
@@ -19,11 +31,21 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         brand={<MobileHeaderBrand />}
         c={c}
         signedIn={signedIn}
-        showDashboardAction
+        leadingAction={
+          signedIn ? (
+            <PublicMobileMenuButton bn={bn} expanded={menuOpen} onClick={() => setMenuOpen(true)} />
+          ) : undefined
+        }
+        symmetricCenter={signedIn}
+        showDashboardAction={signedIn}
+        showNotificationsAction={false}
+        showProfileAction={false}
         unreadNotificationCount={unreadNotificationCount}
         onLogin={open('login')}
         onNotifications={open('notifications')}
         onProfile={open('profile')}
+        inert={compact}
+        className={compact ? 'public-mobile-header--hidden' : ''}
       />
       <section aria-label={c.section.title} className="mx-auto w-full max-w-[920px] space-y-3 px-4 pt-3 sm:px-6 sm:pt-4">
         {/* Slider 2: existing CMS, Home 2 presentation */}
@@ -228,7 +250,23 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         </div>
       </section>
 
-      <PublicMobileBottomNav c={c} activeKey="home" onAction={onAction} />
+      {!compact && !menuOpen && (
+        <PublicMobileBottomNav c={c} activeKey="home" onAction={onAction} />
+      )}
+      {compact && !menuOpen && (
+        <PublicMobileCompactNav
+          c={c}
+          signedIn={signedIn}
+          activeKey="home"
+          menuOpen={menuOpen}
+          onOpenMenu={signedIn ? () => setMenuOpen(true) : undefined}
+          onAction={onAction}
+          onResetCompact={resetCompact}
+        />
+      )}
+      {signedIn && (
+        <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      )}
     </div>
   )
 }

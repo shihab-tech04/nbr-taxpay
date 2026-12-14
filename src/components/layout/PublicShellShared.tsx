@@ -1,17 +1,39 @@
-import React from 'react';
-import { ArrowRight, ArrowUpRight, Bell, CalendarCheck, ChevronRight, CircleHelp, FilePen, House, MessageCircle, ShieldAlert, ShieldCheck, UserRound, Wallet, type LucideIcon } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  ChevronRight,
+  CircleHelp,
+  House,
+  LayoutDashboard,
+  LogIn,
+  Menu,
+  Plus,
+  ShieldAlert,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import nbrArtwork from '../../assets/nbr-original-ws01.png';
 import { PublicBrandLockup, type PublicBrandLockupProps } from './PublicBrandLockup';
 import type { Copy } from '../screens/home2/i18n';
-import { Home2HelpMenu, Logo, type Home2Action } from '../screens/home2/shared';
+import { Logo, type Home2Action } from '../screens/home2/shared';
+import {
+  createInitialMobileNavScrollState,
+  resolvePublicCompactHomeAction,
+  stepMobileNavScrollState,
+} from './mobileNavScrollState';
 
 export { PublicBrandLockup, type PublicBrandLockupProps };
 
-export type PublicFooterLinkAction = 'status' | 'receipts' | 'security' | 'report' | 'nbr';
+const PUBLIC_MOBILE_ICON_SIZE = 20;
+const PUBLIC_MOBILE_ICON_STROKE = 2;
+
+export type PublicFooterLinkAction = 'guide' | 'report' | 'nbr';
 
 export interface PublicFooterLinkItem {
   action: PublicFooterLinkAction;
-  route?: 'verify' | 'user_guide' | 'incident';
+  route?: 'user_guide' | 'incident';
   guideCategory?: 'records' | 'security';
   labelEn: string;
   labelBn: string;
@@ -25,25 +47,10 @@ export interface PublicFooterLinkItem {
  */
 export const PUBLIC_FOOTER_LINKS: readonly PublicFooterLinkItem[] = [
   {
-    action: 'status',
-    route: 'verify',
-    labelEn: 'Payment status & details',
-    labelBn: 'পেমেন্টের অবস্থা ও তথ্য',
-  },
-  {
-    action: 'receipts',
+    action: 'guide',
     route: 'user_guide',
-    guideCategory: 'records',
-    labelEn: 'Payment records & corrections',
-    labelBn: 'পেমেন্ট রেকর্ড ও সংশোধন',
-  },
-  {
-    action: 'security',
-    route: 'user_guide',
-    guideCategory: 'security',
-    labelEn: 'Security & support',
-    labelBn: 'নিরাপত্তা ও সহায়তা',
-    hideWhenSignedInOnSupporting: true,
+    labelEn: 'User guide',
+    labelBn: 'ব্যবহার নির্দেশিকা',
   },
   {
     action: 'report',
@@ -67,7 +74,9 @@ export interface Home2HeaderBarProps {
   signedIn: boolean;
   onLogin: () => void;
   showDashboardAction?: boolean;
+  showNotificationsAction?: boolean;
   showProfileAction?: boolean;
+  symmetricCenter?: boolean;
   leadingAction?: React.ReactNode;
   notificationBadgeStyle?: 'inline' | 'corner';
   onNotifications?: () => void;
@@ -83,7 +92,8 @@ export interface Home2HeaderBarProps {
  * Single unified top navigation bar shared across Home, public supporting pages,
  * and logged-in taxpayer mobile/tablet views:
  * - Left: 2 official logos (Government/NBR + Sohojkor), or leading bordered menu action + centered logos on signed-in mobile
- * - Right (Home2): Dashboard + Notification + Profile when signed in, or Log in when signed out
+ * - Right (Home2 desktop): Dashboard + Notification + Profile when signed in, or Log in when signed out
+ * - Right (Home2 mobile): Log in when signed out, or Dashboard when signed in
  * - Right (workspace mobile): Bordered Notification icon with corner count badge
  */
 export function Home2HeaderBar({
@@ -93,7 +103,9 @@ export function Home2HeaderBar({
   signedIn,
   onLogin,
   showDashboardAction = false,
+  showNotificationsAction = true,
   showProfileAction = true,
+  symmetricCenter = false,
   leadingAction,
   notificationBadgeStyle = 'inline',
   onNotifications,
@@ -124,45 +136,47 @@ export function Home2HeaderBar({
           data-testid="home2-dashboard-link"
           className={
             variant === 'mobile'
-              ? 'home2-press flex min-h-10 items-center gap-1 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc] max-[360px]:min-h-9 max-[360px]:px-2'
+              ? 'home2-press public-mobile-header__cta inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[13px] border border-[#DCE4F0] bg-white px-3 text-[14px] font-medium whitespace-nowrap text-[#1c3d70] shadow-[0_1px_3px_rgba(15,29,52,0.05)] transition hover:border-[#CBD7E8] hover:bg-[#f4f7fc] max-[360px]:min-h-[40px] max-[360px]:px-2.5'
               : 'home2-press flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-4 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]'
           }
         >
           {dashboardLabel}
         </button>
       )}
-      <button
-        type="button"
-        onClick={onNotifications ?? onLogin}
-        aria-label={notificationsLabel}
-        title={notificationsLabel}
-        aria-current={notificationsActive ? 'page' : undefined}
-        data-testid="unified-nav-notifications"
-        className={
-          cornerBadgeMode
-            ? `taxpayer-mobile-nav__header-btn taxpayer-mobile-nav__notif-btn relative ${notificationsActive ? 'taxpayer-mobile-nav__header-btn--active' : ''}`.trim()
-            : `${iconBtnBase} ${notificationsActive ? iconBtnActive : iconBtnIdle} ${unreadNotificationCount > 0 ? 'w-auto gap-1 px-2.5' : 'w-11'}`
-        }
-      >
-        <Bell
-          size={20}
-          strokeWidth={2}
-          className="size-5 shrink-0"
-          aria-hidden="true"
-        />
-        {unreadNotificationCount > 0 && (
-          <span
-            className={
-              cornerBadgeMode
-                ? 'taxpayer-mobile-nav__badge pointer-events-none absolute top-0.5 right-0.5 inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#2C5EAD] px-1 text-[14px] font-bold leading-none text-white'
-                : 'text-sm font-semibold leading-none'
-            }
-            aria-label={bn ? 'অপঠিত বিজ্ঞপ্তি' : 'Unread notifications'}
-          >
-            {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
-          </span>
-        )}
-      </button>
+      {showNotificationsAction && (
+        <button
+          type="button"
+          onClick={onNotifications ?? onLogin}
+          aria-label={notificationsLabel}
+          title={notificationsLabel}
+          aria-current={notificationsActive ? 'page' : undefined}
+          data-testid="unified-nav-notifications"
+          className={
+            cornerBadgeMode
+              ? `taxpayer-mobile-nav__header-btn taxpayer-mobile-nav__notif-btn relative ${notificationsActive ? 'taxpayer-mobile-nav__header-btn--active' : ''}`.trim()
+              : `${iconBtnBase} ${notificationsActive ? iconBtnActive : iconBtnIdle} ${unreadNotificationCount > 0 ? 'w-auto gap-1 px-2.5' : 'w-11'}`
+          }
+        >
+          <Bell
+            size={PUBLIC_MOBILE_ICON_SIZE}
+            strokeWidth={PUBLIC_MOBILE_ICON_STROKE}
+            className="size-5 shrink-0"
+            aria-hidden="true"
+          />
+          {unreadNotificationCount > 0 && (
+            <span
+              className={
+                cornerBadgeMode
+                  ? 'taxpayer-mobile-nav__badge pointer-events-none absolute top-0.5 right-0.5 inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#2C5EAD] px-1 text-[14px] font-bold leading-none text-white'
+                  : 'text-sm font-semibold leading-none'
+              }
+              aria-label={bn ? 'অপঠিত বিজ্ঞপ্তি' : 'Unread notifications'}
+            >
+              {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+            </span>
+          )}
+        </button>
+      )}
       {showProfileAction && (
         <button
           type="button"
@@ -182,9 +196,10 @@ export function Home2HeaderBar({
       <button
         type="button"
         onClick={onLogin}
+        data-testid="home2-login-link"
         className={
           variant === 'mobile'
-            ? 'home2-press flex min-h-10 items-center gap-1 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc] max-[360px]:min-h-9 max-[360px]:px-2'
+            ? 'home2-press public-mobile-header__cta inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[13px] border border-[#DCE4F0] bg-white px-3.5 text-[14px] font-medium whitespace-nowrap text-[#1c3d70] shadow-[0_1px_3px_rgba(15,29,52,0.05)] transition hover:border-[#CBD7E8] hover:bg-[#f4f7fc] max-[360px]:min-h-[40px] max-[360px]:px-2.5'
             : 'home2-press flex min-h-11 items-center gap-1.5 rounded-lg bg-white pr-3.5 pl-4 text-[14px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]'
         }
       >
@@ -195,22 +210,26 @@ export function Home2HeaderBar({
   );
 
   if (variant === 'mobile') {
+    const leadingGridClass = symmetricCenter
+      ? 'taxpayer-mobile-header__inner mx-auto grid min-h-[64px] w-full max-w-[920px] grid-cols-[minmax(44px,1fr)_auto_minmax(44px,1fr)] items-center gap-2 px-3 py-2 sm:px-5 max-[380px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[350px]:px-2'
+      : 'taxpayer-mobile-header__inner mx-auto grid min-h-[64px] w-full max-w-[920px] grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 px-3 py-2 sm:px-5 max-[350px]:px-2';
+
     return (
       <header
         role="banner"
         inert={inert}
         data-home2-view="chrome"
         data-testid="unified-top-nav"
-        className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl ${className}`.trim()}
+        className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl transition-transform duration-200 ${className}`.trim()}
       >
         {leadingAction ? (
-          <div className="taxpayer-mobile-header__inner mx-auto grid min-h-[64px] w-full max-w-[920px] grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 px-3 py-2 sm:px-5 max-[350px]:px-2">
+          <div className={leadingGridClass}>
             <div className="flex items-center justify-start">{leadingAction}</div>
             <div className="flex min-w-0 items-center justify-center">{brand}</div>
             <div className="flex items-center justify-end">{rightActions}</div>
           </div>
         ) : (
-          <div className="mx-auto flex min-h-[60px] w-full max-w-[920px] items-center justify-between gap-2 px-3 py-2 sm:px-6 max-[350px]:gap-[5px] max-[350px]:px-2">
+          <div className="mx-auto flex min-h-[64px] w-full max-w-[920px] items-center justify-between gap-2 px-3 py-2 sm:px-6 max-[350px]:gap-[5px] max-[350px]:px-2">
             {brand}
             {rightActions}
           </div>
@@ -242,9 +261,7 @@ export interface Home2DesktopFooterBarProps {
 }
 
 const FOOTER_LINK_ICONS: Record<PublicFooterLinkAction, LucideIcon> = {
-  status: CalendarCheck,
-  receipts: FilePen,
-  security: ShieldCheck,
+  guide: CircleHelp,
   report: ShieldAlert,
   nbr: ArrowUpRight,
 };
@@ -309,44 +326,116 @@ export function Home2DesktopFooterBar({ logo, c, onAction }: Home2DesktopFooterB
 
 export type PublicBottomNavKey = 'home' | 'guide' | 'report' | null;
 
-function PublicBottomNavItem({
-  icon: Icon,
-  label,
-  active,
+/**
+ * Scroll-compaction hook for Home2 and public supporting mobile views (< 960px).
+ * Matches the logged-in mobile navigation scroll behavior and automatically
+ * pauses compaction while text inputs or navigation drawers are active.
+ */
+export function usePublicMobileNavCompact({ disabled = false }: { disabled?: boolean } = {}) {
+  const [compact, setCompact] = useState(false);
+  const scrollStateRef = useRef(createInitialMobileNavScrollState(0));
+  const disabledRef = useRef(disabled);
+  const inputFocusedRef = useRef(false);
+
+  useEffect(() => {
+    disabledRef.current = disabled;
+    if (disabled) {
+      scrollStateRef.current = createInitialMobileNavScrollState(typeof window !== 'undefined' ? window.scrollY : 0);
+      setCompact(false);
+    }
+  }, [disabled]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
+    const isInput = (target: EventTarget | null) =>
+      target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
+
+    const onScroll = () => {
+      const next = stepMobileNavScrollState(scrollStateRef.current, {
+        scrollY: window.scrollY,
+        isDesktop: window.matchMedia('(min-width: 960px)').matches,
+        disabled: disabledRef.current || inputFocusedRef.current,
+      });
+      const prevCompact = scrollStateRef.current.compact;
+      scrollStateRef.current = next;
+      if (next.compact !== prevCompact) {
+        setCompact(next.compact);
+      }
+    };
+
+    const onResize = () => {
+      if (window.innerWidth >= 960) {
+        scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
+        setCompact(false);
+      }
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      const focused = isInput(event.target);
+      inputFocusedRef.current = focused;
+      if (focused) {
+        scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
+        setCompact(false);
+      }
+    };
+
+    const onFocusOut = () => {
+      window.requestAnimationFrame(() => {
+        inputFocusedRef.current = isInput(document.activeElement);
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+    };
+  }, []);
+
+  const resetCompact = () => {
+    scrollStateRef.current = createInitialMobileNavScrollState(0);
+    setCompact(false);
+  };
+
+  return { compact, resetCompact };
+}
+
+/**
+ * Bordered top-left mobile menu trigger shown on logged-in Home/public mobile headers.
+ */
+export function PublicMobileMenuButton({
+  bn,
+  expanded,
   onClick,
-  wide = false,
 }: {
-  icon: LucideIcon;
-  label: string;
-  active?: boolean;
+  bn: boolean;
+  expanded: boolean;
   onClick: () => void;
-  wide?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-current={active ? 'page' : undefined}
-      className={
-        'flex min-w-0 flex-col items-center gap-1 rounded-lg px-0.5 py-1 text-center text-[14px] leading-[1.2] font-semibold transition ' +
-        (wide
-          ? 'flex-[1.35] '
-          : 'flex-1 ') +
-        (active ? 'text-[#1c3d70]' : 'text-[#5d697e]')
-      }
+      aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}
+      aria-haspopup="dialog"
+      aria-expanded={expanded}
+      data-mobile-dock-more="true"
+      className="public-mobile-header__icon-btn"
     >
-      <span className={'grid h-7 w-10 place-items-center rounded-full ' + (active ? 'bg-[#e6edf8]' : '')}>
-        <Icon className="size-[19px]" strokeWidth={active ? 2.2 : 1.8} />
-      </span>
-      {label}
+      <Menu size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
     </button>
   );
 }
 
 /**
- * Single 5-slot mobile/tablet bottom navigation bar shared by Home2 and every
- * public supporting route (User guide, Report a problem, Payment terms,
- * Head catalogue). Eliminates split public mobile docks.
+ * Floating pill + separate Pay tax CTA mobile bottom navigation shared by
+ * logged-out and logged-in Home2 mobile views and public supporting routes.
  */
 export function PublicMobileBottomNav({
   c,
@@ -357,30 +446,140 @@ export function PublicMobileBottomNav({
   activeKey: PublicBottomNavKey;
   onAction: (action: Home2Action) => void;
 }) {
-  const open = (action: Home2Action) => () => onAction(action);
+  const bn = c.langSwitch === 'English';
+  const payLabel = bn ? 'কর পরিশোধ' : 'Pay tax';
+  const tabs: readonly { key: Exclude<PublicBottomNavKey, null>; icon: LucideIcon; label: string; action: Home2Action }[] = [
+    { key: 'home', icon: House, label: c.nav.home, action: 'home' },
+    { key: 'guide', icon: CircleHelp, label: c.nav.guideShort, action: 'guide' },
+    { key: 'report', icon: ShieldAlert, label: c.nav.report, action: 'report' },
+  ];
+
   return (
     <nav
-      aria-label={c.nav.home}
+      aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}
       data-home2-view="chrome"
       data-testid="public-unified-bottom-nav"
-      className="home2-v2-type fixed inset-x-0 bottom-0 z-30 border-t border-[#dfe5ee] bg-white/95 px-1.5 pt-0.5 pb-[max(6px,env(safe-area-inset-bottom))] backdrop-blur-xl"
+      className="home2-v2-type public-mobile-dock"
     >
-      <div className="mx-auto flex min-h-[58px] w-full max-w-[640px] items-start justify-around gap-0.5">
-        <PublicBottomNavItem icon={House} label={c.nav.home} active={activeKey === 'home'} onClick={open('home')} />
-        <PublicBottomNavItem icon={Wallet} label={c.payTax} onClick={open('pay')} wide />
-        <PublicBottomNavItem icon={CircleHelp} label={c.nav.guideShort} active={activeKey === 'guide'} onClick={open('guide')} />
-        <PublicBottomNavItem icon={ShieldAlert} label={c.nav.report} active={activeKey === 'report'} onClick={open('report')} />
-        <Home2HelpMenu
-          c={c}
-          onAction={onAction}
-          triggerClass="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-0.5 py-1 text-center text-[14px] leading-[1.2] font-semibold text-[#5d697e]"
-        >
-          <span className="grid h-7 w-10 place-items-center rounded-full">
-            <MessageCircle className="size-[19px]" strokeWidth={1.8} aria-hidden />
-          </span>
-          {c.nav.help}
-        </Home2HelpMenu>
+      <div className="public-mobile-dock__pill">
+        {tabs.map((tab, index) => {
+          const active = activeKey === tab.key;
+          const Icon = tab.icon;
+          return (
+            <React.Fragment key={tab.key}>
+              {index > 0 && <span aria-hidden="true" className="public-mobile-dock__divider" />}
+              <button
+                type="button"
+                onClick={() => onAction(tab.action)}
+                aria-current={active ? 'page' : undefined}
+                className={`public-mobile-dock__tab${active ? ' public-mobile-dock__tab--active' : ''}`}
+              >
+                <Icon size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+                <span className="public-mobile-dock__label">{tab.label}</span>
+              </button>
+            </React.Fragment>
+          );
+        })}
       </div>
+      <button
+        type="button"
+        onClick={() => onAction('pay')}
+        aria-label={bn ? 'কর পরিশোধ করুন' : 'Pay tax'}
+        className="public-mobile-dock__pay"
+        data-mobile-dock-pay="true"
+      >
+        <Plus size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
+        <span>{payLabel}</span>
+      </button>
+    </nav>
+  );
+}
+
+/**
+ * Scroll-down floating corner bordered icon navigation for Home2 and public mobile views:
+ * - Logged out: Top-right Login, Bottom-left Home, Bottom-right '+' (no top-left icon)
+ * - Logged in: Top-left Menu, Top-right Dashboard, Bottom-left Home, Bottom-right '+'
+ */
+export function PublicMobileCompactNav({
+  c,
+  signedIn,
+  activeKey,
+  menuOpen = false,
+  onOpenMenu,
+  onAction,
+  onResetCompact,
+}: {
+  c: Copy;
+  signedIn: boolean;
+  activeKey: PublicBottomNavKey;
+  menuOpen?: boolean;
+  onOpenMenu?: () => void;
+  onAction: (action: Home2Action) => void;
+  onResetCompact?: () => void;
+}) {
+  const bn = c.langSwitch === 'English';
+
+  const handleHome = () => {
+    onResetCompact?.();
+    if (resolvePublicCompactHomeAction(activeKey) === 'scroll-top') {
+      const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+    } else {
+      onAction('home');
+    }
+  };
+
+  return (
+    <nav
+      aria-label={bn ? 'সংক্ষিপ্ত নেভিগেশন' : 'Compact navigation'}
+      data-home2-view="chrome"
+      data-testid="public-mobile-compact-nav"
+      className="home2-v2-type public-mobile-corners"
+    >
+      {signedIn && onOpenMenu && (
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label={bn ? 'মেনু খুলুন' : 'Open menu'}
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          data-mobile-dock-more="true"
+          className="public-mobile-corner public-mobile-corner--top-left"
+        >
+          <Menu size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => onAction('login')}
+        aria-label={signedIn ? (bn ? 'ড্যাশবোর্ড' : 'Dashboard') : c.login}
+        data-testid={signedIn ? 'home2-dashboard-link' : 'home2-compact-login'}
+        className="public-mobile-corner public-mobile-corner--top-right public-mobile-corner--accent"
+      >
+        {signedIn ? (
+          <LayoutDashboard size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+        ) : (
+          <LogIn size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={handleHome}
+        aria-label={c.nav.home}
+        aria-current={activeKey === 'home' ? 'page' : undefined}
+        className="public-mobile-corner public-mobile-corner--bottom-left public-mobile-corner--accent"
+      >
+        <House size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={() => onAction('pay')}
+        aria-label={bn ? 'কর পরিশোধ করুন' : 'Pay tax'}
+        data-mobile-dock-pay="true"
+        className="public-mobile-corner public-mobile-corner--bottom-right public-mobile-corner--pay"
+      >
+        <Plus size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
+      </button>
     </nav>
   );
 }
@@ -400,7 +599,7 @@ export function PublicMobileFooter({
   embedded?: boolean;
 }) {
   const bn = c.langSwitch === 'English';
-  const links = PUBLIC_FOOTER_LINKS.filter((item) => item.action !== 'report');
+  const links = PUBLIC_FOOTER_LINKS;
   return (
     <footer
       role="contentinfo"
@@ -414,15 +613,13 @@ export function PublicMobileFooter({
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
         <nav
           aria-label="Footer"
-          className="grid grid-cols-1 divide-y divide-[#edf1f7] sm:grid-cols-2 sm:divide-y-0"
+          className="grid grid-cols-1 divide-y divide-[#edf1f7] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
         >
-          {links.map((item, i) => {
+          {links.map((item) => {
             const Icon = FOOTER_LINK_ICONS[item.action];
             const label = bn ? item.labelBn : item.labelEn;
             const linkClass =
-              'group flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[#f7f9fc] active:bg-[#eff4fb] ' +
-              (i >= 2 ? 'sm:border-t sm:border-[#edf1f7] ' : '') +
-              (i % 2 === 1 ? 'sm:border-l sm:border-[#edf1f7]' : '');
+              'group flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[#f7f9fc] active:bg-[#eff4fb]';
             const inner = (
               <>
                 <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#f4f7fc] text-[#1c3d70] transition group-hover:bg-[#e6edf8]">
