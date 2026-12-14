@@ -151,8 +151,10 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   // Mobile profile menu must execute actual local Auth sign-out, not a demo role switch.
   await pageB.goto('/?action=account_profile');
   await expect(pageB.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
-  // Approved unified mobile chrome retired the header Open menu button in favor of the bottom-dock More trigger.
-  await pageB.getByRole('navigation', { name: 'Mobile primary navigation' }).getByRole('button', { name: 'More', exact: true }).click();
+  // The approved mobile chrome exposes the menu at the top-left in both normal and compact layouts.
+  const menuTrigger = pageB.getByRole('button', { name: 'Open menu', exact: true });
+  await expect(menuTrigger).toBeVisible();
+  await menuTrigger.click();
   await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Log out' }).click();
   await expect(pageB.getByTestId('home2-root')).toBeVisible();
   await pageB.goto('/?action=account_profile');
