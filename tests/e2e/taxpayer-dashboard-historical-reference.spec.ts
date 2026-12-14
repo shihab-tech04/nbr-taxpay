@@ -226,7 +226,8 @@ test('authorized User1 with empty SQL reads never displays hardcoded payments or
   const ledger=workspace.getByTestId('event-tax-ledger');
   await expect(ledger.getByTestId('financial-ledger-table').locator('tbody tr')).toHaveCount(0);
   await expect(ledger.getByTestId('simulation-ledger-notice')).toHaveCount(0);
-  const sources=workspace.getByRole('group',{name:'Ledger data source'});
+  const sources=workspace.getByRole('navigation',{name:'Ledger data source'});
+  await expect(sources).toBeVisible();
   await sources.getByRole('button',{name:'Simulation only',exact:true}).click();
   await expect(ledger.getByTestId('simulation-ledger-notice')).toContainText('Not official NBR liabilities');
   const financial=ledger.getByTestId('financial-ledger-table');

@@ -212,8 +212,12 @@ test('local sample taxpayer Beneficiaries supports independent lists, manual ent
   await dialog.getByRole('button',{name:'Create list',exact:true}).click();
   await expect(page.getByText(/Guest Family.*is empty/)).toBeVisible();
   await expect(page.getByRole('button',{name:'Create list',exact:true})).toHaveCount(1);
-  // The Beneficiaries header exposes only these two actions on desktop and mobile.
-  await expect(page.locator('[data-testid="beneficiaries-page"] > header button')).toHaveCount(2);
+  // The shared page controls expose exactly these two page-level actions on desktop and mobile.
+  const pageActions=page.getByTestId('beneficiaries-page').locator('.taxpayer-page-controls-row__actions');
+  await expect(pageActions).toBeVisible();
+  await expect(pageActions.getByRole('button')).toHaveCount(2);
+  await expect(pageActions.getByRole('button',{name:'Create list',exact:true})).toBeVisible();
+  await expect(pageActions.getByRole('button',{name:'Add beneficiary',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Add beneficiary',exact:true})).toHaveCount(1);
   await expect(page.getByRole('button',{name:'Import Excel',exact:true})).toHaveCount(0);
 

@@ -179,7 +179,7 @@ export const UnifiedFinalPreviewAllocationTable: React.FC<UnifiedFinalPreviewAll
                         >
                           {group.jurisdictionLines.map(item => (
                             <div key={item.key} className="unified-final-preview__jurisdiction-line">
-                              <dt>{item.label}:</dt>
+                              <dt>{item.label}:{' '}</dt>
                               <dd>{item.value}</dd>
                             </div>
                           ))}

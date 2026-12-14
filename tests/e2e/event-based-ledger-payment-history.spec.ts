@@ -18,8 +18,11 @@ test('event-based tax ledger filters recorded entries, changes year and opens so
     background:getComputedStyle(element).backgroundColor,
     width:element.getBoundingClientRect().width
   }));
-  expect(colors.text).toBe('rgb(255, 255, 255)');
-  expect(colors.background).not.toBe(colors.text);
+  // The shared tab bar uses the brand-blue text and pale-blue selected fill.
+  expect(colors.text).toBe('rgb(44, 94, 173)');
+  expect(colors.background).toBe('rgb(234, 242, 255)');
+  await expect(events.getByRole('button',{name:'Credits',exact:true})).toHaveAttribute('aria-pressed','false');
+  await expect(events.getByRole('button',{name:'Credits',exact:true})).not.toHaveCSS('background-color',colors.background);
   expect(colors.width).toBeGreaterThanOrEqual(64);
   await expect(events.locator('.taxpay-table-viewport')).toHaveCount(1);
   await expect(events.getByTestId('event-ledger-table')).toHaveClass(/taxpay-unified-table/);

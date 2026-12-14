@@ -75,7 +75,7 @@ test('in-app notice fails closed if stored payment amount cannot be verified',as
   if(disconnected){
     // The browser-only repository cannot contain a corrupt SQL row. With no
     // local source transaction, it must show no session payment notification.
-    await expect(page.getByRole('heading',{name:'Payment notifications'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Payment notifications',exact:true})).toBeVisible();
     await expect(page.getByText('No notifications yet.')).toBeVisible();
     await expect(page.getByText(/Amount:/)).toHaveCount(0);
   }else{

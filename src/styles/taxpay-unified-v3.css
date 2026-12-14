@@ -953,7 +953,8 @@
   outline:2px solid #2c5ead;outline-offset:2px;
 }
 .taxpay-citizen-shell .gift-tax-approved-flow .unified-v3-review__table-wrap {
-  overflow-x:auto;max-width:100%;
+  /* Fixed-layout gift tables wrap their cells; only the modal body scrolls. */
+  overflow:visible;max-width:100%;min-width:0;
 }
 .taxpay-citizen-shell .gift-tax-approved-table {
   width:100%;table-layout:fixed;
