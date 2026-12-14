@@ -1,11 +1,12 @@
 import '../../styles/taxpay-unified-table.css';
-import {type ComponentPropsWithoutRef,type ReactNode} from 'react';
+import {type ComponentPropsWithoutRef,type ReactNode,useState} from 'react';
 import {compactRecordItems} from './compactRecordItems';
-import {ChevronLeft,ChevronRight,Filter,Search,X} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Download,Filter,Search,X} from 'lucide-react';
+import {UiSelect} from './Controls';
 
 /** Shared Korbritto table primitives.
- * The Board Meeting reference guides presentation only; the caller retains
- * its existing data source, filters, sorting, actions, permissions and columns.
+ * One unified table + search + icon-only filter + icon-only download + page
+ * structure for every taxpayer and public record register.
  * Never wrap receipt/certificate print tables in these components.
  */
 type DivProps=ComponentPropsWithoutRef<'div'>;
@@ -31,15 +32,73 @@ export function TaxPayTableControls({className,...rest}:DivProps) {
   return <div {...rest} className={merge('taxpay-table-controls',className)}/>;
 }
 
-/** Office Management-style disclosure; callers retain filter and query ownership. */
-export function TaxPayTableFilterToggle({expanded,onToggle,label}:{
-  expanded:boolean;onToggle:()=>void;label:string;
+/** Icon-only Filter disclosure button; callers retain filter and query ownership. */
+export function TaxPayTableFilterToggle({expanded,onToggle,label,activeCount=0,testId}:{
+  expanded:boolean;onToggle:()=>void;label:string;activeCount?:number;testId?:string;
 }) {
-  return <button type="button" className="taxpay-office-filter-toggle" onClick={onToggle}
-    aria-expanded={expanded} aria-label={label}>
-    <Filter size={16} aria-hidden="true"/>{label}
+  const hasActive=activeCount>0;
+  const accessibleLabel=hasActive?`${label} (${activeCount})`:label;
+  return <button type="button" className="taxpay-office-filter-toggle taxpay-office-icon-btn" onClick={onToggle}
+    aria-expanded={expanded} aria-label={accessibleLabel} title={accessibleLabel}
+    data-testid={testId??'taxpay-table-filter-btn'}
+    data-has-active-filters={hasActive?'true':undefined}>
+    <Filter size={18} aria-hidden="true"/>
+    <span className="sr-only">{accessibleLabel}</span>
+    {hasActive&&<span className="taxpay-office-icon-btn__dot" aria-hidden="true"/>}
   </button>;
 }
+
+/** Icon-only Download button for CSV / table export. */
+export function TaxPayTableDownloadButton({onClick,label,disabled=false,testId}:{
+  onClick:()=>void;label:string;disabled?:boolean;testId?:string;
+}) {
+  return <button type="button" className="taxpay-office-download-btn taxpay-office-icon-btn" onClick={onClick}
+    disabled={disabled} aria-label={label} title={label}
+    data-testid={testId??'taxpay-table-download-btn'}>
+    <Download size={18} aria-hidden="true"/>
+    <span className="sr-only">{label}</span>
+  </button>;
+}
+
+/** Reusable Assessment Year filter field rendered inside TaxPayOfficeRegisterFilters. */
+export function TaxPayAssessmentYearFilter({
+  value,
+  options,
+  onChange,
+  language='en',
+  includeAll=true,
+  allValue='all',
+  id,
+  label,
+  ariaLabel,
+}:{
+  value:string;
+  options:readonly string[];
+  onChange:(year:string)=>void;
+  language?:'en'|'bn';
+  includeAll?:boolean;
+  allValue?:string;
+  id?:string;
+  label?:string;
+  ariaLabel?:string;
+}) {
+  const bn=language==='bn';
+  const fieldLabel=label??(bn?'করবর্ষ':'Assessment year');
+  const selectAriaLabel=ariaLabel??fieldLabel;
+  const allLabel=bn?'সব করবর্ষ':'All years';
+  const unknownLabel=bn?'অজ্ঞাত করবর্ষ':'Unknown assessment year';
+  const normalizedOptions=options.filter(item=>item!==allValue);
+  return <label className="taxpayer-transaction-filter" htmlFor={id}>
+    <span>{fieldLabel}</span>
+    <UiSelect id={id} className="text-sm" aria-label={selectAriaLabel} value={value} onChange={event=>onChange(event.target.value)}>
+      {includeAll&&<option value={allValue}>{allLabel}</option>}
+      {normalizedOptions.map(item=><option key={item} value={item}>
+        {item==='—'?unknownLabel:item}
+      </option>)}
+    </UiSelect>
+  </label>;
+}
+
 export type TaxPayActiveFilter = {key:string;label:string;onRemove:()=>void};
 export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en'}:{
   filters:readonly TaxPayActiveFilter[];clearLabel:string;onClear:()=>void;language?:'en'|'bn';
@@ -57,24 +116,28 @@ export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en
   </div>;
 }
 
-/** One Office-Management-style register header used by every taxpayer record page.
- * Search is always available; only the advanced controls are collapsible.
- * Domain screens retain their own queries, filters, exports and actions.
+/** One unified register header used by every taxpayer record page:
+ *  Title (+ quiet record count) on the left; Searchbox + icon-only Filter + icon-only Download on the right.
+ *  Assessment year and all other filters live inside the collapsible TaxPayOfficeRegisterFilters panel.
  */
 export function TaxPayOfficeRegisterToolbar({
   title,description,count,total,countLabel,searchValue,searchLabel,searchPlaceholder,
-  onSearchChange,filtersOpen,onToggleFilters,filterLabel,actions,id,testId,language='en'
+  onSearchChange,filtersOpen,onToggleFilters,filterLabel,activeFilterCount,
+  onDownload,downloadLabel,downloadDisabled,downloadTestId,
+  actions,id,testId,language='en'
 }:{
   title:string;description?:string;count:number;total?:number;countLabel:string;
   searchValue?:string;searchLabel?:string;searchPlaceholder?:string;
   onSearchChange?:(value:string)=>void;
-  filtersOpen?:boolean;onToggleFilters?:()=>void;filterLabel?:string;
+  filtersOpen?:boolean;onToggleFilters?:()=>void;filterLabel?:string;activeFilterCount?:number;
+  onDownload?:()=>void;downloadLabel?:string;downloadDisabled?:boolean;downloadTestId?:string;
   actions?:ReactNode;id?:string;testId?:string;language?:'en'|'bn';
 }){
   const bn=language==='bn';
   const defaultSearch=bn?'খুঁজুন':'Search';
   const defaultPlaceholder=bn?'খুঁজুন…':'Search…';
   const defaultFilter=bn?'ফিল্টার':'Filter';
+  const defaultDownload=bn?'CSV ডাউনলোড':'Download CSV';
   return <header className="taxpay-office-register__toolbar" data-testid={testId??"taxpay-office-register-toolbar"}>
     <div className="taxpay-office-register__identity">
       <div className="taxpay-office-register__title-row">
@@ -95,8 +158,12 @@ export function TaxPayOfficeRegisterToolbar({
             placeholder={searchPlaceholder??defaultPlaceholder}/>
         </span>
       </label>}
-      {onToggleFilters&&<TaxPayTableFilterToggle expanded={Boolean(filtersOpen)}
-        onToggle={onToggleFilters} label={filterLabel??defaultFilter}/>}
+      {(onToggleFilters||onDownload)&&<div className="taxpay-office-register__icon-actions">
+        {onToggleFilters&&<TaxPayTableFilterToggle expanded={Boolean(filtersOpen)}
+          onToggle={onToggleFilters} label={filterLabel??defaultFilter} activeCount={activeFilterCount}/>}
+        {onDownload&&<TaxPayTableDownloadButton onClick={onDownload}
+          label={downloadLabel??defaultDownload} disabled={Boolean(downloadDisabled)} testId={downloadTestId}/>}
+      </div>}
       {actions}
     </div>
   </header>;
@@ -116,11 +183,138 @@ export function TaxPayOfficeRegisterFooter({shown,total,labels}:{
   </footer>;
 }
 
+/** One complete unified table + search + collapsible filter + active chips + body + pagination container. */
+export interface TaxPayUnifiedTableSectionProps {
+  id?: string;
+  testId?: string;
+  toolbarTestId?: string;
+  filtersTestId?: string;
+  className?: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  language?: 'en' | 'bn';
+  title: string;
+  description?: string;
+  count: number;
+  total?: number;
+  countLabel: string;
+  searchValue?: string;
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  onSearchChange?: (value: string) => void;
+  filtersOpen?: boolean;
+  onToggleFilters?: () => void;
+  filterLabel?: string;
+  activeFilterCount?: number;
+  filters?: ReactNode;
+  filtersClassName?: string;
+  activeFilters?: readonly TaxPayActiveFilter[];
+  clearFiltersLabel?: string;
+  onClearFilters?: () => void;
+  onDownload?: () => void;
+  downloadLabel?: string;
+  downloadDisabled?: boolean;
+  downloadTestId?: string;
+  toolbarActions?: ReactNode;
+  beforeBody?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+}
+
+export function TaxPayUnifiedTableSection({
+  id,
+  testId,
+  toolbarTestId,
+  filtersTestId,
+  className,
+  ariaLabel,
+  ariaLabelledBy,
+  language='en',
+  title,
+  description,
+  count,
+  total,
+  countLabel,
+  searchValue,
+  searchLabel,
+  searchPlaceholder,
+  onSearchChange,
+  filtersOpen,
+  onToggleFilters,
+  filterLabel,
+  activeFilterCount,
+  filters,
+  filtersClassName,
+  activeFilters,
+  clearFiltersLabel,
+  onClearFilters,
+  onDownload,
+  downloadLabel,
+  downloadDisabled,
+  downloadTestId,
+  toolbarActions,
+  beforeBody,
+  children,
+  footer,
+}: TaxPayUnifiedTableSectionProps) {
+  const [internalFiltersOpen, setInternalFiltersOpen] = useState(false);
+  const isFiltersControlled = filtersOpen !== undefined && onToggleFilters !== undefined;
+  const resolvedFiltersOpen = isFiltersControlled ? filtersOpen : internalFiltersOpen;
+  const handleToggleFilters = filters
+    ? (isFiltersControlled ? onToggleFilters : () => setInternalFiltersOpen(open => !open))
+    : onToggleFilters;
+
+  return <section
+    className={merge('taxpayer-records-panel taxpay-office-register-frame', className)}
+    data-testid={testId}
+    aria-label={ariaLabelledBy ? undefined : (ariaLabel ?? title)}
+    aria-labelledby={ariaLabelledBy ?? id}
+  >
+    <TaxPayOfficeRegisterToolbar
+      id={id}
+      testId={toolbarTestId}
+      language={language}
+      title={title}
+      description={description}
+      count={count}
+      total={total}
+      countLabel={countLabel}
+      searchValue={searchValue}
+      searchLabel={searchLabel}
+      searchPlaceholder={searchPlaceholder}
+      onSearchChange={onSearchChange}
+      filtersOpen={resolvedFiltersOpen}
+      onToggleFilters={handleToggleFilters}
+      filterLabel={filterLabel}
+      activeFilterCount={activeFilterCount}
+      onDownload={onDownload}
+      downloadLabel={downloadLabel}
+      downloadDisabled={downloadDisabled}
+      downloadTestId={downloadTestId}
+      actions={toolbarActions}
+    />
+    {filters && <TaxPayOfficeRegisterFilters
+      open={Boolean(resolvedFiltersOpen)}
+      className={merge('taxpay-record-page-filters', filtersClassName)}
+      testId={filtersTestId}
+    >{filters}</TaxPayOfficeRegisterFilters>}
+    {activeFilters && activeFilters.length > 0 && onClearFilters && <TaxPayActiveFilterChips
+      language={language}
+      filters={activeFilters}
+      clearLabel={clearFiltersLabel ?? (language === 'bn' ? 'সব ফিল্টার মুছুন' : 'Clear all')}
+      onClear={onClearFilters}
+    />}
+    {beforeBody}
+    {children}
+    {footer}
+  </section>;
+}
+
 /** Count presentation is centralized; caller owns filtering and totals. */
 export function TaxPayTableCounter({shown,total,label}:{shown:number;total?:number;label:string}) {
   return <p className="taxpay-table-count" role="status" aria-live="polite">{label}: {shown}{total!==undefined&&<span className="taxpay-table-count__total">/ {total}</span>}</p>;
 }
-/** Board Meeting-style table toolbar: one owner for count, search and screen-specific filters. */
+/** Unified record toolbar used by TaxPayDataGrid callers (such as DemoServiceRecordsPanel). */
 export type TaxPayRecordToolbarProps = {
   title: string;
   count: number;
@@ -131,24 +325,41 @@ export type TaxPayRecordToolbarProps = {
   searchPlaceholder: string;
   onSearchChange: (value:string)=>void;
   filters?: ReactNode;
+  activeFilterCount?: number;
+  onDownload?: ()=>void;
+  downloadLabel?: string;
+  downloadDisabled?: boolean;
   actions?: ReactNode;
+  language?: 'en' | 'bn';
 };
-export function TaxPayRecordToolbar({title,count,total,countLabel,search,searchLabel,searchPlaceholder,onSearchChange,filters,actions}:TaxPayRecordToolbarProps) {
-  return <TaxPayTableToolbar className="taxpay-record-toolbar">
-    <div className="taxpay-record-toolbar__heading">
-      <h3>{title}</h3>
-      <TaxPayTableCounter label={countLabel} shown={count} total={total}/>
-    </div>
-    <div className="taxpay-record-toolbar__controls">
-      <label className="taxpay-record-toolbar__search">
-        <Search size={17} aria-hidden="true"/>
-        <input type="search" aria-label={searchLabel} placeholder={searchPlaceholder} value={search}
-          onChange={event=>onSearchChange(event.target.value)}/>
-      </label>
+export function TaxPayRecordToolbar({
+  title,count,total,countLabel,search,searchLabel,searchPlaceholder,onSearchChange,
+  filters,activeFilterCount,onDownload,downloadLabel,downloadDisabled,actions,language='en'
+}:TaxPayRecordToolbarProps) {
+  const [filtersOpen,setFiltersOpen]=useState(false);
+  return <div className="taxpay-office-register-frame">
+    <TaxPayOfficeRegisterToolbar
+      language={language}
+      title={title}
+      count={count}
+      total={total}
+      countLabel={countLabel}
+      searchValue={search}
+      searchLabel={searchLabel}
+      searchPlaceholder={searchPlaceholder}
+      onSearchChange={onSearchChange}
+      filtersOpen={filtersOpen}
+      onToggleFilters={filters?()=>setFiltersOpen(open=>!open):undefined}
+      activeFilterCount={activeFilterCount}
+      onDownload={onDownload}
+      downloadLabel={downloadLabel}
+      downloadDisabled={downloadDisabled}
+      actions={actions}
+    />
+    {filters&&<TaxPayOfficeRegisterFilters open={filtersOpen} className="taxpay-record-page-filters">
       {filters}
-      {actions}
-    </div>
-  </TaxPayTableToolbar>;
+    </TaxPayOfficeRegisterFilters>}
+  </div>;
 }
 
 
@@ -349,7 +560,7 @@ export function TaxPayDataGrid<Row>({
       </tr>)}</tbody>
     </TaxPayUnifiedTable>;
     return <>
-      {toolbar&&<TaxPayRecordToolbar {...toolbar}/>}
+      {toolbar&&<TaxPayRecordToolbar language={language} {...toolbar}/>}
       {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: {loadingText}</TaxPayTableState>:
        error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>{retryText}</button>}</TaxPayTableState>:
        rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:<>
@@ -382,7 +593,7 @@ export function TaxPayDataGrid<Row>({
   </>;
   }
   return <>
-    {toolbar&&<TaxPayRecordToolbar {...toolbar}/>}
+    {toolbar&&<TaxPayRecordToolbar language={language} {...toolbar}/>}
     {loading?<TaxPayTableState>{toolbar?.title??ariaLabel}: {loadingText}</TaxPayTableState>:
      error?<TaxPayTableState><p role="alert">{error}</p>{onRetry&&<button type="button" className="taxpay-record-toolbar__retry" onClick={onRetry}>{retryText}</button>}</TaxPayTableState>:
      rows.length===0&&emptyLabel?<TaxPayTableState>{emptyLabel}</TaxPayTableState>:

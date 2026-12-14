@@ -1,5 +1,5 @@
 import { ReceivedPaymentNoticeRegister } from './ReceivedPaymentNoticeRegister';
-import { usePreviewCorrectionRegister, previewCorrectionStatus } from '../../services/previewCorrections';
+import { usePreviewCorrectionRegister } from '../../services/previewCorrections';
 import {
   TaxPayActiveFilterChips,
   TaxPayOfficeRegisterToolbar,
@@ -9,9 +9,17 @@ import {
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TaxPayTransactionGrid, TransactionSummaryCell, TransactionPartyCell, type TransactionParty } from '../ui/TaxPayTransactionGrid';
 import { tableStatusBadgeClass } from '../../services/tableStatusGroup';
+import { PaymentStatusBadge } from '../ui/PaymentStatusBadge';
+import {
+  buildPaymentStatusHistory,
+  canonicalPaymentStatusLabel,
+  matchLinkedCasesForTransaction,
+  resolvePaymentLifecycleStatus,
+  type CanonicalPaymentStatus,
+} from '../../services/paymentStatusLifecycle';
 import { maskTransactionPassport } from '../../services/transactionTableSummary';
 import '../../styles/taxpay-dashboard-bento.css';
-import { Download } from 'lucide-react';
+import { countActiveTableFilters } from '../../utils/unifiedTableHelpers';
 import { UiButton } from '../ui/Controls';
 import { useTaxState } from '../../services/taxState';
 import { TaxPayModal } from '../ui/TaxPayModal';
@@ -87,7 +95,7 @@ export const User1DemoExperience: React.FC<{
     : [];
   const recordedCorrections = usePreviewCorrectionRegister(
     authorizedPreviewScenario ? 'user1' : null,
-    authorizedPreviewScenario && !localQaScenario && ['taxpayer_home', 'dashboard', 'history'].includes(route),
+    authorizedPreviewScenario && !localQaScenario && ['taxpayer_home', 'dashboard', 'history', 'ledger', 'certificates'].includes(route),
   );
   const greeting = taxpayerGreeting(language, new Date().getHours(), bn ? DEMO_USERS.user1.nameBn : DEMO_USERS.user1.nameEn, true);
   const tr = (en: string, bengali: string) => (bn ? bengali : en);
@@ -126,6 +134,7 @@ export const User1DemoExperience: React.FC<{
     showIllustrativeRecords || /^20\d{2}-20\d{2}$/.test(new URLSearchParams(window.location.search).get('scenarioYear') ?? '') ? year : 'all',
   );
   const [documentSearch, setDocumentSearch] = useState('');
+  const [documentYear, setDocumentYear] = useState<string>('all');
   const [caseFiltersExpanded, setCaseFiltersExpanded] = useState(false);
   const [caseSearch, setCaseSearch] = useState('');
   const [caseStatus, setCaseStatus] = useState<StoryState | 'all'>('all');
@@ -133,7 +142,7 @@ export const User1DemoExperience: React.FC<{
   const [draftHelpVisible, setDraftHelpVisible] = useState(false);
   const [followupTab, setFollowupTab] = useState<'drafts' | 'requests'>('requests');
   const [kind, setKind] = useState<StoryKind | 'all'>('all');
-  const [status, setStatus] = useState<StoryState | 'all'>('all');
+  const [status, setStatus] = useState<CanonicalPaymentStatus | 'all'>('all');
   const [monthFilter, setMonthFilter] = useState('all');
   const [reviewFilter, setReviewFilter] = useState<StoryState[] | null>(null);
   const [dashboardHistorySource, setDashboardHistorySource] = useState<DashboardChartSource | 'all'>('all');
@@ -309,6 +318,26 @@ export const User1DemoExperience: React.FC<{
   const availableTransactionBeneficiaries = [...new Map(historyScoped.flatMap((item) => transactionBeneficiaries(item)).map((person) => [person.tin, person])).values()].sort((a, b) =>
     a.name.localeCompare(b.name),
   );
+  const linkedCases = (item: StoryRecordItem) => {
+    if (recordedCorrections.phase !== 'ready') return [];
+    const paymentIds = new Set(
+      (item.sql?.receipts ?? []).flatMap((receipt) => [receipt.paymentTransactionId, receipt.id]).filter(Boolean),
+    );
+    return recordedCorrections.rows.filter((request) => {
+      if (item.sql) {
+        if (request.paymentId && paymentIds.has(request.paymentId)) return true;
+        return matchLinkedCasesForTransaction([request], { paymentId: item.ref, reference: item.ref }).length > 0;
+      }
+      return !request.paymentId && request.originalReference === item.ref;
+    });
+  };
+  const resolveTransactionStatus = (item: StoryRecordItem): CanonicalPaymentStatus => {
+    const cases = linkedCases(item);
+    if (cases.length > 0) return resolvePaymentLifecycleStatus(cases);
+    if (item.state === 'REQUESTED') return 'REQUESTED_FOR_CORRECTION';
+    if (item.state === 'DISPUTED') return 'REPORTED';
+    return 'RECORDED';
+  };
   const filtered = filterUser1HistoryRows({
     historyScoped,
     historyYear,
@@ -324,6 +353,8 @@ export const User1DemoExperience: React.FC<{
     monthFilter,
     reviewFilter,
     query,
+    language,
+    resolveStatus: resolveTransactionStatus,
     transactionBeneficiaries,
     payerName,
   });
@@ -365,31 +396,15 @@ export const User1DemoExperience: React.FC<{
     if (passengers.length) return passengers.map((passenger) => ({ name: passenger.name, secondary: maskTransactionPassport(passenger.passportMasked, language) }));
     return transactionBeneficiaries(item).map((person) => ({ name: person.name, tin: person.tin }));
   };
-  const linkedCorrections = (item: StoryRecordItem) => {
-    if (recordedCorrections.phase !== 'ready') return [];
-    const ids = new Set((item.sql?.receipts ?? []).flatMap((receipt) => [receipt.paymentTransactionId, receipt.id]).filter(Boolean));
-    return recordedCorrections.rows.filter(
-      (request) => request.caseKind !== 'UNSOLICITED_PAYMENT_REPORT' && (item.sql ? Boolean(request.paymentId) && ids.has(request.paymentId!) : !request.paymentId && request.originalReference === item.ref),
-    );
-  };
-  const transactionStatus = (item: StoryRecordItem) => {
-    const requests = linkedCorrections(item);
-    const open = requests.find((request) => !['APPROVED', 'REJECTED', 'APPROVER_CLOSED'].includes(request.reviewState ?? ''));
-    return (
-      <div className="space-y-1">
-        {open ? <span className={tableStatusBadgeClass('PENDING')}>{tr('Requested for correction', 'সংশোধনের অনুরোধ করা হয়েছে')}</span> : renderStatusBadge(item.state)}
-        {open && <p className="text-sm text-taxpay-muted">{previewCorrectionStatus(open, language)} · {tr(...STORY_STATE_LABELS[item.state])}</p>}
-        {!open && requests.length > 0 && <p className="text-sm text-taxpay-muted">{previewCorrectionStatus(requests[0], language)}</p>}
-      </div>
-    );
-  };
+  const transactionStatus = (item: StoryRecordItem) => (
+    <PaymentStatusBadge status={resolveTransactionStatus(item)} language={language} />
+  );
   const transactionCells = {
     head: (item: StoryRecordItem) => (
       <TransactionSummaryCell
         language={language}
         values={transactionHeads(item).length ? transactionHeads(item) : [item.title]}
         secondary={item.typeLabel ?? tr(...STORY_KIND_LABELS[item.kind])}
-        reference={item.ref}
       />
     ),
     date: (item: StoryRecordItem) => (
@@ -414,15 +429,29 @@ export const User1DemoExperience: React.FC<{
     ),
   };
 
-  const csv = () => exportUser1HistoryCsv({ filtered, historyYear, transactionBeneficiaries, payerName, tr });
+  const csv = () => exportUser1HistoryCsv({ filtered, historyYear, transactionBeneficiaries, payerName, resolveStatus: resolveTransactionStatus, tr });
+
+  const activeTransactionFilterCount = countActiveTableFilters([
+    historyYear,
+    kind,
+    monthFilter,
+    status,
+    beneficiaryFilter,
+    paymentTagFilter,
+    dashboardHistorySource,
+    dashboardHistoryService,
+    dashboardHistoryCompletedOnly,
+    Boolean(reviewFilter),
+  ]);
 
   const transactionList=<section className={STORY_PANEL_CLASS+' taxpayer-transaction-panel taxpay-office-register-frame'} aria-labelledby="taxpayer-transaction-heading">
     <TaxPayOfficeRegisterToolbar
+      language={language}
       id="taxpayer-transaction-heading"
       testId="convay-table-toolbar"
       title={tr('Transaction history', 'লেনদেনের ইতিহাস')}
       count={filtered.length}
-      total={historyScoped.length}
+      total={activityRecords.length}
       countLabel={tr('records', 'রেকর্ড')}
       searchValue={query}
       onSearchChange={setQuery}
@@ -431,28 +460,18 @@ export const User1DemoExperience: React.FC<{
       filterLabel={tr('Filter', 'ফিল্টার')}
       filtersOpen={transactionFiltersExpanded}
       onToggleFilters={() => setTransactionFiltersExpanded((open) => !open)}
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <User1YearSelect
-            compact
-            language={language}
-            route={route}
-            historyYear={historyYear}
-            correctionYear={correctionYear}
-            year={year}
-            availableYears={availableYears}
-            onChangeYear={changeYear}
-          />
-          <UiButton type="button" variant="outline" onClick={csv} className="taxpayer-convay-table-toolbar__export text-sm inline-flex items-center gap-1.5">
-            <Download size={16} />
-            {tr('Export CSV', 'CSV রপ্তানি')}
-          </UiButton>
-        </div>
-      }
+      activeFilterCount={activeTransactionFilterCount}
+      onDownload={csv}
+      downloadLabel={tr('Download CSV', 'CSV ডাউনলোড')}
+      downloadDisabled={filtered.length === 0}
+      downloadTestId="taxpayer-transaction-download-btn"
     />
     <User1TransactionFilterFields
       language={language}
       open={transactionFiltersExpanded}
+      assessmentYear={historyYear}
+      availableYears={availableYears}
+      onAssessmentYearChange={changeYear}
       kind={kind}
       onKindChange={setKind}
       monthFilter={monthFilter}
@@ -475,6 +494,7 @@ export const User1DemoExperience: React.FC<{
       clearLabel={tr('Clear all', 'সব ফিল্টার মুছুন')}
       onClear={() => {
         setQuery('');
+        changeYear('all');
         setKind('all');
         setStatus('all');
         chooseHistoryMonth('all');
@@ -487,9 +507,10 @@ export const User1DemoExperience: React.FC<{
       }}
       filters={[
         ...(query.trim() ? [{ key: 'search', label: tr('Search: ', 'অনুসন্ধান: ') + query.trim(), onRemove: () => setQuery('') }] : []),
+        ...(historyYear !== 'all' ? [{ key: 'year', label: tr('Assessment year: ', 'করবর্ষ: ') + historyYear, onRemove: () => changeYear('all') }] : []),
         ...(kind !== 'all' ? [{ key: 'kind', label: tr(...STORY_KIND_LABELS[kind]), onRemove: () => setKind('all') }] : []),
         ...(monthFilter !== 'all' ? [{ key: 'month', label: monthFilter, onRemove: () => chooseHistoryMonth('all') }] : []),
-        ...(status !== 'all' ? [{ key: 'status', label: tr(...STORY_STATE_LABELS[status]), onRemove: () => setStatus('all') }] : []),
+        ...(status !== 'all' ? [{ key: 'status', label: canonicalPaymentStatusLabel(status, language), onRemove: () => setStatus('all') }] : []),
         ...(paymentTagFilter !== 'all' ? [{ key: 'tag', label: paymentTagLabel(paymentTagFilter), onRemove: () => setPaymentTagFilter('all') }] : []),
         ...(dashboardHistorySource !== 'all'
           ? [{ key: 'source', label: dashboardHistorySource === 'recorded' ? tr('Saved payments', 'সংরক্ষিত পেমেন্ট') : tr('Examples', 'উদাহরণ'), onRemove: () => setDashboardHistorySource('all') }]
@@ -581,27 +602,13 @@ export const User1DemoExperience: React.FC<{
   const overviewRoute = route === 'taxpayer_home' || route === 'dashboard';
   const receivedView = route === 'history' && routeParams.activityView === 'received';
   const { title: pageTitle, description: pageDescription } = getUser1PageHeaderCopy(route, overviewRoute, tr);
-  const yearSelectInToolbar = route === 'history' && !receivedView;
-  const yearSelectInActivityRow = activityTabs && !yearSelectInToolbar && ['history', 'certificates', 'corrections'].includes(route);
-  const compactYearSelect = (
-    <User1YearSelect
-      compact
-      language={language}
-      route={route}
-      historyYear={historyYear}
-      correctionYear={correctionYear}
-      year={year}
-      availableYears={availableYears}
-      onChangeYear={changeYear}
-    />
-  );
   const header = (
     <TaxpayerPageHeading
       title={overviewRoute ? tr('Your tax overview', 'আপনার করের সারসংক্ষেপ') : pageTitle}
       description={pageDescription}
       className={`taxpayer-dashboard-header${overviewRoute ? ' taxpayer-dashboard-header--overview' : ''}`}
       actions={
-        !['account_profile', 'account_settings', 'ledger', 'journey'].includes(route) && !yearSelectInToolbar && !yearSelectInActivityRow ? (
+        overviewRoute ? (
           <User1YearSelect
             language={language}
             route={route}
@@ -617,7 +624,9 @@ export const User1DemoExperience: React.FC<{
   );
 
   const scenarioLedgerEvents: TaxAccountEvent[] = buildScenarioLedgerEvents(tr);
-  const ledgerEvents: TaxAccountEvent[] = showIllustrativeRecords ? scenarioLedgerEvents : buildSqlLedgerEvents(sqlRows, bn, language, tr);
+  const ledgerEvents: TaxAccountEvent[] = showIllustrativeRecords
+    ? scenarioLedgerEvents
+    : buildSqlLedgerEvents(sqlRows, bn, language, tr, resolveTransactionStatus);
   const visibleLedgerTotals = resolveVisibleLedgerTotals(ledgerYear, totals);
   const scenarioSession = authorizedPreviewScenario && !showIllustrativeRecords && !sqlLoading && !sqlLoadError ? activePreviewSession()?.paymentSessionId : null;
   const simulationLedgerOpen = Boolean(scenarioSession && simulationLedgerSession === scenarioSession);
@@ -633,16 +642,19 @@ export const User1DemoExperience: React.FC<{
       }))
     : [];
 
-  const allDocumentRecords = scoped.filter((x) => x.state === 'POSTED' && (Boolean(x.sql?.receipts.length) || x.challan || x.kind === 'tds'));
+  const allDocumentRecords = activityRecords.filter((x) => x.state === 'POSTED' && (Boolean(x.sql?.receipts.length) || x.challan || x.kind === 'tds'));
   const documentNeedle = documentSearch.trim().toLocaleLowerCase();
-  const documentRecords = allDocumentRecords.filter((x) =>
-    `${x.title} ${x.ref} ${x.challan || ''} ${tr(...STORY_KIND_LABELS[x.kind])}`.toLocaleLowerCase().includes(documentNeedle),
+  const documentRecords = allDocumentRecords.filter(
+    (x) =>
+      (documentYear === 'all' || (x.years ? x.years.includes(documentYear) : x.year === documentYear)) &&
+      `${x.title} ${x.ref} ${x.challan || ''} ${tr(...STORY_KIND_LABELS[x.kind])}`.toLocaleLowerCase().includes(documentNeedle),
   );
 
-  const allCorrectionRecords = scoped.filter((x) => ['PENDING', 'FAILED', 'REVERSED', 'DISPUTED', 'REQUESTED'].includes(x.state));
+  const allCorrectionRecords = activityRecords.filter((x) => ['PENDING', 'FAILED', 'REVERSED', 'DISPUTED', 'REQUESTED'].includes(x.state));
   const caseNeedle = caseSearch.trim().toLocaleLowerCase();
   const correctionRecords = allCorrectionRecords.filter(
     (x) =>
+      (correctionYear === 'all' || (x.years ? x.years.includes(correctionYear) : x.year === correctionYear)) &&
       (caseStatus === 'all' || x.state === caseStatus) &&
       `${x.title} ${x.ref} ${x.detail} ${tr(...STORY_STATE_LABELS[x.state])}`.toLocaleLowerCase().includes(caseNeedle),
   );
@@ -655,6 +667,9 @@ export const User1DemoExperience: React.FC<{
       correctionRecords={correctionRecords}
       caseSearch={caseSearch}
       onCaseSearchChange={setCaseSearch}
+      caseYear={correctionYear}
+      availableYears={availableYears}
+      onCaseYearChange={changeYear}
       caseStatus={caseStatus}
       onCaseStatusChange={setCaseStatus}
       caseFiltersExpanded={caseFiltersExpanded}
@@ -693,7 +708,14 @@ export const User1DemoExperience: React.FC<{
       />
     ) : route === 'history' ? (
       receivedView ? (
-        <ReceivedPaymentNoticeRegister profileId={previewAccount?.id} language={language} context="activity" assessmentYear={historyYear} />
+        <ReceivedPaymentNoticeRegister
+          profileId={previewAccount?.id}
+          language={language}
+          context="activity"
+          assessmentYear={historyYear}
+          onAssessmentYearChange={changeYear}
+          availableYears={availableYears}
+        />
       ) : (
         transactionList
       )
@@ -702,6 +724,9 @@ export const User1DemoExperience: React.FC<{
         language={language}
         documentSearch={documentSearch}
         onDocumentSearchChange={setDocumentSearch}
+        documentYear={documentYear}
+        availableYears={availableYears}
+        onDocumentYearChange={setDocumentYear}
         documentRecords={documentRecords}
         totalCount={allDocumentRecords.length}
         sqlLoading={sqlLoading}
@@ -716,6 +741,8 @@ export const User1DemoExperience: React.FC<{
         {localQaScenario && routeParams?.applyForCorrection !== true && exceptionsNode}
         <CorrectionRequests historyOnly={routeParams?.applyForCorrection !== true}
           assessmentYear={correctionYear}
+          onAssessmentYearChange={changeYear}
+          availableYears={availableYears}
           historicalRecords={historicalCorrectionRecords}
           recordedReceipts={sqlRows.flatMap((row) => row.sql?.receipts ?? [])}
           preferredReference={typeof routeParams.originalReference === 'string' ? routeParams.originalReference : ''}
@@ -782,7 +809,7 @@ export const User1DemoExperience: React.FC<{
     <TaxpayerPageShell
       data-testid="user1-synthetic-workspace"
       data-payment-source-state={sqlLoadError ? 'error' : sqlLoading ? 'loading' : 'ready'}
-      data-taxpay-register-page={['history', 'ledger', 'certificates', 'corrections'].includes(route) ? 'true' : undefined}
+      data-taxpay-register-page={['history', 'ledger', 'certificates', 'corrections', 'journey', 'account_notifications'].includes(route) ? 'true' : undefined}
       data-dashboard-view={overviewRoute ? 'true' : undefined}
       className={`taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12 ${bn ? 'font-bengali' : ''}`}
     >
@@ -793,13 +820,22 @@ export const User1DemoExperience: React.FC<{
         </section>
       )}
       {header}
-      {activityTabs && <TaxpayerActivityTabs actions={yearSelectInActivityRow ? compactYearSelect : undefined} />}
+      {activityTabs && <TaxpayerActivityTabs />}
       {content}
       {route === 'history' && !receivedView && activePreviewSession()?.profileId === 'user1' && <LegacyPaymentRecovery language={language} />}
       {selected && (
         <User1TransactionDetailModal
           language={language}
           selected={selected}
+          currentStatus={resolveTransactionStatus(selected)}
+          statusHistory={buildPaymentStatusHistory(
+            {
+              paymentRecordedAt: selected.occurredAt ?? `${selected.date}T00:00:00Z`,
+              paymentReference: selected.ref,
+              cases: linkedCases(selected),
+            },
+            language,
+          )}
           onClose={() => setSelected(null)}
           canApplyCorrection={canApplyCorrection}
           onApplyForCorrection={applyForCorrection}

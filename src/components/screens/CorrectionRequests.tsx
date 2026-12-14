@@ -1,18 +1,38 @@
 import { TaxPayTransactionGrid } from '../ui/TaxPayTransactionGrid';
-import { tableStatusBadgeClass } from '../../services/tableStatusGroup';
-import React, { useContext, useEffect, useId, useRef, useState } from 'react';
+import { PaymentStatusBadge } from '../ui/PaymentStatusBadge';
+import { CorrectionRequestDetailsModal } from '../ui/CorrectionRequestDetailsModal';
+import React, { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { TaxPayModal, TaxPayModalFooterTarget } from '../ui/TaxPayModal';
-import { UiButton } from '../ui/Controls';
+import { TaxPayModalFooterTarget } from '../ui/TaxPayModal';
+import { UiButton, UiSelect } from '../ui/Controls';
 import { Send } from 'lucide-react';
 import { TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
-import { TaxPayActiveFilterChips, TaxPayOfficeRegisterFooter, TaxPayOfficeRegisterToolbar, TaxPayTableState } from '../ui/TaxPayDataTable';
+import {
+  TaxPayActiveFilterChips,
+  TaxPayAssessmentYearFilter,
+  TaxPayOfficeRegisterFilters,
+  TaxPayOfficeRegisterToolbar,
+  TaxPayTablePagination,
+  TaxPayTableState,
+} from '../ui/TaxPayDataTable';
+import { ASSESSMENT_YEARS } from '../../data/mockData';
+import { collectAssessmentYearOptions, countActiveTableFilters, downloadTableCsv, paginateRows } from '../../utils/unifiedTableHelpers';
 import { filterOwnedLocalCorrections, resolveCorrectionSourceAttribution } from '../../utils/correctionAttribution';
 import type { ChallanReceipt, CorrectionRequest } from '../../types/tax';
-import { listPreviewCorrections, submitPreviewCorrection, previewCorrectionStatus, type PreviewCorrectionRecord } from '../../services/previewCorrections';
+import { listPreviewCorrections, submitPreviewCorrection, type PreviewCorrectionRecord } from '../../services/previewCorrections';
+import {
+  buildCorrectionFieldDiffs,
+  buildPaymentStatusHistory,
+  canonicalPaymentStatusLabel,
+  canonicalPaymentStatusOptions,
+  isPendingCanonicalStatus,
+  isReportCaseKind,
+  resolveCaseLifecycleStatus,
+  type CanonicalPaymentStatus,
+} from '../../services/paymentStatusLifecycle';
 import { activePreviewSession } from '../../services/previewAccountSession';
 import { getDetailedStorySessionPayments } from '../../services/story1AccountPaymentHistory';
 import { makeConfirmedReceipt } from '../../services/confirmedPaymentCertificate';
@@ -37,6 +57,8 @@ import {
   CorrectionHeadCell,
   CorrectionPartyByCell,
   CorrectionPartyForCell,
+  resolveCorrectionAmountLabel,
+  resolveCorrectionHeadLabel,
 } from './correction-requests/CorrectionRegisterCells';
 
 export const CorrectionRequests: React.FC<{
@@ -48,6 +70,8 @@ export const CorrectionRequests: React.FC<{
   embedded?: boolean;
   historyOnly?: boolean;
   assessmentYear?: string;
+  onAssessmentYearChange?: (year: string) => void;
+  availableYears?: readonly string[];
   onViewRequests?: () => void;
   onCancel?: () => void;
 }> = ({
@@ -59,6 +83,8 @@ export const CorrectionRequests: React.FC<{
   embedded = false,
   historyOnly = false,
   assessmentYear = 'all',
+  onAssessmentYearChange,
+  availableYears,
   onViewRequests,
   onCancel,
 }) => {
@@ -93,10 +119,11 @@ export const CorrectionRequests: React.FC<{
     rows: [],
   });
   const [receiptRetry, setReceiptRetry] = useState(0);
+  const hasCallerReceipts = recordedReceipts.length > 0;
   useEffect(() => {
     let active = true;
-    setReceiptState({ key: ownerKey, phase: serverMode ? 'loading' : 'ready', rows: [] });
-    if (!serverMode || historyOnly) {
+    setReceiptState({ key: ownerKey, phase: serverMode && !(historyOnly && hasCallerReceipts) ? 'loading' : 'ready', rows: [] });
+    if (!serverMode || (historyOnly && hasCallerReceipts)) {
       setReceiptState({ key: ownerKey, phase: 'ready', rows: [] });
       return () => {
         active = false;
@@ -120,15 +147,16 @@ export const CorrectionRequests: React.FC<{
     return () => {
       active = false;
     };
-  }, [ownerKey, serverMode, receiptRetry, historyOnly]);
+  }, [ownerKey, serverMode, receiptRetry, historyOnly, hasCallerReceipts]);
 
   const receiptPhase = receiptState.key === ownerKey ? receiptState.phase : 'loading';
   const regularReceipts = serverMode
-    ? receiptState.key === ownerKey
-      ? receiptState.rows
-      : []
+    ? [
+        ...recordedReceipts,
+        ...(receiptState.key === ownerKey ? receiptState.rows : []),
+      ]
     : previewAccount
-      ? []
+      ? [...recordedReceipts]
       : [
           ...taxpayerPreviewReceipts(receipts, taxpayerProfile.tin, userRole, demoUser, Boolean(authenticatedUser)),
           ...recordedReceipts,
@@ -182,17 +210,21 @@ export const CorrectionRequests: React.FC<{
     };
     load();
     window.addEventListener('taxpay:preview-corrections-changed', load);
+    window.addEventListener('taxpay:correction-notices-changed', load);
+    window.addEventListener('taxpay:received-notices-changed', load);
     window.addEventListener('focus', load);
     const refreshVisible = () => {
       if (document.visibilityState === 'visible') load();
     };
     document.addEventListener('visibilitychange', refreshVisible);
-    const timer = window.setInterval(refreshVisible, 60000);
+    const timer = window.setInterval(refreshVisible, 15000);
     return () => {
       active = false;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refreshVisible);
       window.removeEventListener('taxpay:preview-corrections-changed', load);
+      window.removeEventListener('taxpay:correction-notices-changed', load);
+      window.removeEventListener('taxpay:received-notices-changed', load);
       window.removeEventListener('focus', load);
     };
   }, [ownerKey, serverMode, historyRetry, embedded, Boolean(previewAccount), disconnectedMode, demoUser?.id]);
@@ -241,13 +273,15 @@ export const CorrectionRequests: React.FC<{
   const visibleCorrections:VisibleCorrection[]=serverMode
     ?(historyOwner===ownerKey?serverRecords:[]).map(row=>({
       id: row.id,
-      ticketNo: 'SIM-CORR-' + row.id,
+      paymentId: row.paymentId,
+      caseKind: row.caseKind ?? 'CORRECTION_REVIEW',
+      ticketNo: (row.caseKind === 'UNSOLICITED_PAYMENT_REPORT' ? 'SIM-RPT-' : 'SIM-CORR-') + row.id,
       challanNo: row.originalReference,
       taxpayerTin: taxpayerProfile.tin,
       taxpayerName: taxpayerProfile.nameEn,
       requestedBy: taxpayerProfile.nameEn,
       requestDate: row.createdAt,
-      lastUpdated: row.createdAt,
+      lastUpdated: row.reviewUpdatedAt ?? row.createdAt,
       currentAssessmentYear: row.currentAY,
       proposedAssessmentYear: row.proposedAY,
       currentCircle: row.currentCircle,
@@ -259,30 +293,32 @@ export const CorrectionRequests: React.FC<{
       simulationRecorded: true,
       officeSyncState: row.officeSyncState,
       reviewState: row.reviewState,
+      reviewUpdatedAt: row.reviewUpdatedAt ?? null,
       approverRemarks: row.reviewReason ?? undefined,
       initiatedBy: row.initiatedBy,
       requestedOutcome: row.requestedOutcome,
       evidenceNote: row.evidenceNote,
       appliedCorrection: row.appliedCorrection ?? null,
+      localOnly: row.localOnly,
       ...(row.allocationIndex !== null ? { targetAllocationIndex: row.allocationIndex } : {}),
       ...(row.allocationId ? { targetAllocationId: row.allocationId } : {}),
     }))
     :localCorrections;
 
   const localRecipientCorrections: VisibleCorrection[] = (recordOwner === demoUser?.id ? localCaseRecords : [])
-    .filter((row) => row.caseKind === 'CORRECTION_REVIEW')
+    .filter((row) => row.caseKind === 'CORRECTION_REVIEW' || row.caseKind === 'UNSOLICITED_PAYMENT_REPORT')
     .map((row) => mapLocalRecipientCorrectionRow(row, taxpayerProfile.tin, taxpayerProfile.nameEn));
   const displayedCorrections: VisibleCorrection[] = disconnectedMode
     ? [...visibleCorrections, ...localRecipientCorrections]
     : visibleCorrections;
 
   const viewed = viewedCase?.owner === recordOwner ? displayedCorrections.find((c) => c.id === viewedCase.id) : undefined;
-  const caseReceipt = (c: CorrectionRequest) => {
+  const caseReceipt = (c: VisibleCorrection) => {
     const local =
       disconnectedMode && demoUser?.id
         ? localCaseRecords.find(
             (row) =>
-              row.caseKind === 'CORRECTION_REVIEW' &&
+              (row.caseKind === 'CORRECTION_REVIEW' || row.caseKind === 'UNSOLICITED_PAYMENT_REPORT') &&
               row.originalReference === c.challanNo &&
               row.allocationId === c.targetAllocationId,
           )
@@ -294,14 +330,20 @@ export const CorrectionRequests: React.FC<{
         return undefined;
       }
     }
-    return visibleReceipts.find((r) => r.challanNo === c.challanNo || r.paymentTransactionId === c.challanNo);
+    return visibleReceipts.find(
+      (r) =>
+        (c.paymentId && r.paymentTransactionId === c.paymentId) ||
+        r.challanNo === c.challanNo ||
+        r.paymentTransactionId === c.challanNo,
+    );
   };
-  const caseStatusLabel = (c: (typeof visibleCorrections)[number]) =>
-    c.simulationRecorded
-      ? previewCorrectionStatus(c, language)
-      : c.makerRemarks?.startsWith('Local sample request only')
-        ? tr('Saved locally', 'স্থানীয়ভাবে সংরক্ষিত')
-        : c.workflowStage.replaceAll('_', ' ');
+  const caseLifecycleStatus = (c: VisibleCorrection) =>
+    resolveCaseLifecycleStatus({
+      caseKind: c.caseKind,
+      officeSyncState: c.officeSyncState,
+      reviewState: c.reviewState,
+      localOnly: c.localOnly,
+    });
 
   const routeReference = localCorrectionRequested
     ? recipientCaseIntent!.originalReference.slice(0, 80)
@@ -367,8 +409,28 @@ export const CorrectionRequests: React.FC<{
   const [reason, setReason] = useState('');
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
   const [caseSearch, setCaseSearch] = useState(typeof routeParams?.correctionRequestId === 'string' ? routeParams.correctionRequestId : '');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [internalYear, setInternalYear] = useState<string>(assessmentYear);
+  const [statusFilter, setStatusFilter] = useState<CanonicalPaymentStatus | 'all'>('all');
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
+
+  const activeYear = onAssessmentYearChange ? assessmentYear : internalYear;
+  const handleYearChange = (nextYear: string) => {
+    if (onAssessmentYearChange) onAssessmentYearChange(nextYear);
+    else setInternalYear(nextYear);
+    setPage(1);
+  };
+  const yearOptions = useMemo(
+    () =>
+      collectAssessmentYearOptions(
+        displayedCorrections.flatMap((item) => [item.currentAssessmentYear, item.proposedAssessmentYear]),
+        availableYears ?? ASSESSMENT_YEARS,
+      ),
+    [displayedCorrections, availableYears],
+  );
 
   useEffect(() => {
     const lockedIdx = contextualAllocationIndex >= 0 ? String(contextualAllocationIndex) : '';
@@ -398,9 +460,9 @@ export const CorrectionRequests: React.FC<{
     language,
   });
 
-  const { yearCases, filteredCases } = filterDisplayedCorrectionCases({
+  const { yearCases, filteredCases: searchFilteredCases } = filterDisplayedCorrectionCases({
     displayedCorrections,
-    assessmentYear,
+    assessmentYear: activeYear,
     caseSearch,
     language,
   });
@@ -602,6 +664,37 @@ export const CorrectionRequests: React.FC<{
       {submitButton}
     </div>
   );
+  const filteredCases = searchFilteredCases.filter(
+    (item) => statusFilter === 'all' || caseLifecycleStatus(item) === statusFilter,
+  );
+  const pagedCases = paginateRows(filteredCases, page, perPage);
+  const activeFilterCount = countActiveTableFilters([activeYear, statusFilter]);
+  const paymentStatuses = canonicalPaymentStatusOptions(language);
+  const exportCorrectionsCsv = () => {
+    if (!filteredCases.length) return;
+    downloadTableCsv(
+      `Sohojkor_issues_corrections_${activeYear}.csv`,
+      [
+        tr('Ticket', 'টিকিট'),
+        tr('Date', 'তারিখ'),
+        tr('Payment reference', 'পেমেন্ট রেফারেন্স'),
+        tr('Current AY', 'বর্তমান করবর্ষ'),
+        tr('Proposed AY', 'প্রস্তাবিত করবর্ষ'),
+        tr('Status', 'অবস্থা'),
+        tr('Reason', 'কারণ'),
+      ],
+      filteredCases.map((item) => [
+        item.ticketNo,
+        item.requestDate,
+        item.challanNo,
+        item.currentAssessmentYear,
+        item.proposedAssessmentYear,
+        canonicalPaymentStatusLabel(caseLifecycleStatus(item), language),
+        item.reason,
+      ]),
+    );
+  };
+  const registerReady = !serverMode || (!historyLoading && !historyError && historyOwner === ownerKey);
 
   return (
     <TaxpayerPageShell className={embedded || historyOnly ? 'w-full min-w-0 space-y-4' : 'max-w-4xl mx-auto space-y-6 pb-12'}>
@@ -692,30 +785,67 @@ export const CorrectionRequests: React.FC<{
       {embedded&&footerTarget&&formAvailable&&!historyOnly&&createPortal(saveAction,footerTarget)}
 
       {!embedded&&<section className="taxpayer-records-panel taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"
-        data-testid="preview-correction-register" aria-label={tr('Saved correction requests', 'সংরক্ষিত সংশোধনের অনুরোধ')}>
+        data-testid="preview-correction-register" aria-label={tr('Issues & corrections', 'সমস্যা ও সংশোধন')}>
         <TaxPayOfficeRegisterToolbar
           language={language}
-          title={serverMode ? tr('Correction requests', 'সংশোধনের আবেদন') : tr('Saved correction requests', 'সংরক্ষিত সংশোধনের অনুরোধ')}
+          title={tr('Issues & corrections', 'সমস্যা ও সংশোধন')}
+          description={tr('Select a record to view details', 'বিস্তারিত দেখতে একটি রেকর্ড নির্বাচন করুন')}
           count={filteredCases.length}
-          total={!serverMode || (!historyLoading && !historyError && historyOwner === ownerKey) ? yearCases.length : undefined}
+          total={registerReady ? displayedCorrections.length : undefined}
           countLabel={tr('Requests', 'অনুরোধ')}
           searchValue={caseSearch}
-          searchLabel={tr('Search correction requests', 'সংশোধনের অনুরোধ খুঁজুন')}
+          searchLabel={tr('Search issues and corrections', 'সমস্যা ও সংশোধন খুঁজুন')}
           searchPlaceholder={tr('Search reference, reason or status', 'রেফারেন্স, কারণ বা অবস্থা খুঁজুন')}
-          onSearchChange={setCaseSearch}
-          actions={
-            serverMode ? (
-              <UiButton variant="outline" type="button" disabled={historyLoading} onClick={() => setHistoryRetry((n) => n + 1)}>
-                {tr('Refresh', 'রিফ্রেশ')}
-              </UiButton>
-            ) : undefined
-          }
+          onSearchChange={(val) => { setCaseSearch(val); setPage(1); }}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen((open) => !open)}
+          filterLabel={tr('Filter', 'ফিল্টার')}
+          activeFilterCount={activeFilterCount}
+          onDownload={exportCorrectionsCsv}
+          downloadLabel={tr('Download CSV', 'CSV ডাউনলোড')}
+          downloadDisabled={!registerReady || filteredCases.length === 0}
         />
+        <TaxPayOfficeRegisterFilters open={filtersOpen} className="taxpayer-transaction-filters taxpay-record-page-filters">
+          <TaxPayAssessmentYearFilter
+            language={language}
+            value={activeYear}
+            options={yearOptions}
+            onChange={handleYearChange}
+          />
+          <label className="taxpayer-transaction-filter">
+            <span>{tr('Status', 'অবস্থা')}</span>
+            <UiSelect
+              className="text-sm"
+              value={statusFilter}
+              aria-label={tr('Filter by status', 'অবস্থা অনুযায়ী ফিল্টার')}
+              onChange={(event) => {
+                setStatusFilter(event.target.value as CanonicalPaymentStatus | 'all');
+                setPage(1);
+              }}
+            >
+              <option value="all">{tr('All statuses', 'সব অবস্থা')}</option>
+              {paymentStatuses.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </UiSelect>
+          </label>
+        </TaxPayOfficeRegisterFilters>
         <TaxPayActiveFilterChips
           language={language}
-          clearLabel={tr('Clear search', 'অনুসন্ধান মুছুন')}
-          onClear={() => setCaseSearch('')}
-          filters={caseSearch.trim() ? [{ key: 'search', label: tr('Search: ', 'অনুসন্ধান: ') + caseSearch.trim(), onRemove: () => setCaseSearch('') }] : []}
+          clearLabel={tr('Clear all', 'সব ফিল্টার মুছুন')}
+          onClear={() => {
+            setCaseSearch('');
+            handleYearChange('all');
+            setStatusFilter('all');
+            setPage(1);
+          }}
+          filters={[
+            ...(caseSearch.trim() ? [{ key: 'search', label: tr('Search: ', 'অনুসন্ধান: ') + caseSearch.trim(), onRemove: () => { setCaseSearch(''); setPage(1); } }] : []),
+            ...(activeYear !== 'all' ? [{ key: 'year', label: tr('Assessment year: ', 'করবর্ষ: ') + activeYear, onRemove: () => handleYearChange('all') }] : []),
+            ...(statusFilter !== 'all' ? [{ key: 'status', label: canonicalPaymentStatusLabel(statusFilter, language), onRemove: () => { setStatusFilter('all'); setPage(1); } }] : []),
+          ]}
         />
         {(historyLoading||localHistoryLoading||serverMode&&historyOwner!==recordOwner) ? (
           <TaxPayTableState>{tr('Loading correction requests…', 'আবেদন লোড হচ্ছে…')}</TaxPayTableState>
@@ -734,55 +864,120 @@ export const CorrectionRequests: React.FC<{
         ) : (
           <TaxPayTransactionGrid
             language={language}
-            rows={filteredCases}
+            rows={pagedCases.rows}
             getRowKey={(c) => c.id}
-            ariaLabel={tr('Correction request history', 'সংশোধনের অনুরোধের ইতিহাস')}
+            ariaLabel={tr('Issues & corrections', 'সমস্যা ও সংশোধন')}
             testId="preview-correction-table"
             mobileTestId="preview-correction-cards"
             onViewRow={c=>setViewedCase({owner:recordOwner,id:c.id})}
             cells={{
-              head: (c) => <CorrectionHeadCell correction={c} language={language} />,
+              head: (c) => <CorrectionHeadCell correction={c} receipt={caseReceipt(c)} language={language} />,
               date: (c) => <CorrectionDateCell correction={c} language={language} />,
               by: (c) => <CorrectionPartyByCell receipt={caseReceipt(c)} language={language} />,
               for: (c) => <CorrectionPartyForCell correction={c} receipt={caseReceipt(c)} language={language} />,
-              status: (c) => <span className={tableStatusBadgeClass(c.reviewState ?? c.workflowStage)}>{caseStatusLabel(c)}</span>,
+              status: (c) => <PaymentStatusBadge status={caseLifecycleStatus(c)} language={language} />,
               amount: (c) => <CorrectionAmountCell correction={c} receipt={caseReceipt(c)} language={language} />,
             }}
           />
         )}
-        <TaxPayOfficeRegisterFooter
-          shown={!serverMode || (!historyLoading && !historyError && historyOwner === ownerKey) ? filteredCases.length : 0}
-          total={!serverMode || (!historyLoading && !historyError && historyOwner === ownerKey) ? yearCases.length : 0}
-          labels={{ showing: tr('Showing', 'দেখানো হচ্ছে'), of: tr('of', 'মোট'), records: tr('requests', 'অনুরোধ') }}
+        <TaxPayTablePagination
+          language={language}
+          page={registerReady ? pagedCases.page : 1}
+          perPage={perPage}
+          total={registerReady ? filteredCases.length : 0}
+          onPageChange={setPage}
+          alwaysShow
+          pageSizes={[10, 20, 50]}
+          onPerPageChange={(size) => { setPerPage(size); setPage(1); }}
+          labels={
+            language === 'bn'
+              ? { previous: 'আগের', next: 'পরের', showing: 'দেখানো হচ্ছে', of: 'মোট', records: 'অনুরোধ', page: 'পৃষ্ঠা' }
+              : { previous: 'Previous', next: 'Next', showing: 'Showing', of: 'of', records: 'requests', page: 'Page' }
+          }
         />
-        {viewed && (
-          <TaxPayModal title={tr('Correction request details', 'সংশোধনের অনুরোধের বিস্তারিত')} onClose={() => setViewedCase(null)} closeIconLabel={tr('Close modal', 'বন্ধ করুন')} hideFooter>
-            <dl className="grid gap-3 sm:grid-cols-2">
-              {[
-                [tr('Case / challan', 'বিষয় / চালান'), viewed.ticketNo + ' · ' + viewed.challanNo],
-                [tr('Recorded status', 'নথিভুক্ত অবস্থা'), caseStatusLabel(viewed)],
-                [tr('Assessment year', 'করবর্ষ'), viewed.currentAssessmentYear + ' → ' + viewed.proposedAssessmentYear],
-                [tr('Circle', 'সার্কেল'), viewed.currentCircle + ' → ' + viewed.proposedCircle],
-                [tr('Payment head', 'কর খাত'), (viewed.currentHeadCode || '—') + ' → ' + (viewed.proposedHeadCode || '—')],
-                [tr('Reason', 'কারণ'), viewed.reason],
-                [tr('Requested outcome', 'প্রত্যাশিত ফলাফল'), viewed.requestedOutcome],
-                [tr('Evidence note', 'প্রমাণের বিবরণ'), viewed.evidenceNote],
-                [tr('Review note', 'পর্যালোচনার মন্তব্য'), viewed.approverRemarks],
-              ]
-                .filter(([, value]) => Boolean(value))
-                .map(([label, value]) => (
-                  <div key={label} className="min-w-0 break-words">
-                    <dt className="text-sm text-taxpay-muted">{label}</dt>
-                    <dd className="mt-1 text-sm">{value}</dd>
-                  </div>
-                ))}
-            </dl>
-            {viewed.appliedCorrection && (
-              <ApprovedCorrectionProjectionCard language={language} appliedCorrection={viewed.appliedCorrection} />
-            )}
-            {viewed.initiatedBy === 'OFFICE' && <p className="mt-3 font-semibold">{tr('Initiated by Office', 'অফিস থেকে শুরু হয়েছে')}</p>}
-          </TaxPayModal>
-        )}
+        {viewed && (() => {
+          const viewedReceipt = caseReceipt(viewed);
+          const viewedStatus = caseLifecycleStatus(viewed);
+          const isReport = isReportCaseKind(viewed.caseKind);
+          return (
+            <CorrectionRequestDetailsModal
+              open={true}
+              onClose={() => setViewedCase(null)}
+              language={language}
+              isReport={isReport}
+              submittedAt={viewed.requestDate}
+              status={viewedStatus}
+              paymentHeadLabel={resolveCorrectionHeadLabel(viewed, language, viewedReceipt)}
+              amountLabel={resolveCorrectionAmountLabel(viewed, viewedReceipt, language)}
+              paymentReference={viewed.challanNo}
+              caseReference={viewed.ticketNo}
+              diffs={
+                isReport
+                  ? []
+                  : buildCorrectionFieldDiffs(
+                      {
+                        currentAY: viewed.currentAssessmentYear,
+                        proposedAY: viewed.proposedAssessmentYear,
+                        currentCircle: viewed.currentCircle,
+                        proposedCircle: viewed.proposedCircle,
+                        currentHeadCode: viewed.currentHeadCode,
+                        proposedHeadCode: viewed.proposedHeadCode,
+                      },
+                      language,
+                    )
+              }
+              reason={viewed.reason}
+              decisionAt={viewed.reviewUpdatedAt ?? (isPendingCanonicalStatus(viewedStatus) ? null : viewed.lastUpdated)}
+              reviewRemarks={viewed.approverRemarks ?? null}
+              isDecided={!isPendingCanonicalStatus(viewedStatus)}
+              historyEntries={buildPaymentStatusHistory(
+                {
+                  paymentRecordedAt: viewedReceipt?.completedAt ?? viewedReceipt?.createdAt ?? null,
+                  paymentReference: viewed.challanNo,
+                  cases: [
+                    {
+                      id: viewed.id,
+                      caseKind: viewed.caseKind,
+                      officeSyncState: viewed.officeSyncState,
+                      reviewState: viewed.reviewState,
+                      createdAt: viewed.requestDate,
+                      reviewUpdatedAt: viewed.reviewUpdatedAt ?? null,
+                      reviewReason: viewed.approverRemarks ?? null,
+                      localOnly: viewed.localOnly,
+                    },
+                  ],
+                },
+                language,
+              )}
+              extraContent={
+                <>
+                  {viewed.appliedCorrection && (
+                    <ApprovedCorrectionProjectionCard language={language} appliedCorrection={viewed.appliedCorrection} />
+                  )}
+                  {(viewed.requestedOutcome || viewed.evidenceNote || viewed.initiatedBy === 'OFFICE') && (
+                    <section className="space-y-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/60 px-4 py-3 text-sm">
+                      {viewed.initiatedBy === 'OFFICE' && (
+                        <p className="font-semibold text-[#172033]">{tr('Initiated by Office', 'অফিস থেকে শুরু হয়েছে')}</p>
+                      )}
+                      {viewed.requestedOutcome && (
+                        <p className="text-[#334155] break-words">
+                          <span className="font-medium text-[#64748b]">{tr('Requested outcome', 'প্রত্যাশিত ফলাফল')}: </span>
+                          {viewed.requestedOutcome}
+                        </p>
+                      )}
+                      {viewed.evidenceNote && (
+                        <p className="text-[#334155] break-words">
+                          <span className="font-medium text-[#64748b]">{tr('Evidence note', 'প্রমাণের বিবরণ')}: </span>
+                          {viewed.evidenceNote}
+                        </p>
+                      )}
+                    </section>
+                  )}
+                </>
+              }
+            />
+          );
+        })()}
       </section>}
     </TaxpayerPageShell>
   );

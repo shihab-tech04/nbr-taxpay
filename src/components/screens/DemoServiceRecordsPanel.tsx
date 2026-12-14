@@ -1,9 +1,11 @@
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayAssessmentYearFilter} from '../ui/TaxPayDataTable';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import React from 'react';
 import { ServiceCategoryTag } from '../ui/ServiceCategoryTag';
 import { UiButton, UiSelect } from '../ui/Controls';
+import { collectAssessmentYearOptions, countActiveTableFilters, downloadTableCsv, normalizeAssessmentYearValue } from '../../utils/unifiedTableHelpers';
 import { useTaxState } from '../../services/taxState';
 import { buildDemoNextActions, nextActionDescription, nextActionDestination } from '../../services/demoNextActions';
 import type { DemoUserId } from '../../data/demoUsers';
@@ -76,16 +78,23 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
   const nextActions = buildDemoNextActions(records);
   const [selectedRecordId, setSelectedRecordId] = React.useState<string | null>(null);
   const [recordSearch, setRecordSearch] = React.useState('');
+  const [recordYear, setRecordYear] = React.useState('all');
   const [recordStatus, setRecordStatus] = React.useState<DemoServiceRecordState | 'all'>('all');
   const [recordOrder, setRecordOrder] = React.useState<'newest' | 'oldest'>('newest');
   React.useEffect(() => {
     setSelectedRecordId(null);
     setRecordSearch('');
+    setRecordYear('all');
     setRecordStatus('all');
     setRecordOrder('newest');
   }, [userId]);
+  const availableRecordYears = React.useMemo(
+    () => collectAssessmentYearOptions(records.map(record => record.assessmentYear)),
+    [records],
+  );
   const filteredRecords = React.useMemo(() => records
     .filter(record => {
+      if(recordYear !== 'all' && normalizeAssessmentYearValue(record.assessmentYear) !== normalizeAssessmentYearValue(recordYear))return false;
       if(recordStatus !== 'all' && record.state !== recordStatus)return false;
       const term = recordSearch.trim().toLocaleLowerCase();
       return !term || [
@@ -96,7 +105,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
     .slice()
     .sort((a,b) => (recordOrder === 'newest' ? -1 : 1) *
       (a.recordedAt.localeCompare(b.recordedAt) || a.recordId.localeCompare(b.recordId))),
-    [records,recordSearch,recordStatus,recordOrder]);
+    [records,recordSearch,recordYear,recordStatus,recordOrder]);
   const selectedRecord = records.find(record =>
     record.userId === userId && record.recordId === selectedRecordId) ?? null;
   const sumMinor = (rows: readonly DemoSqlServiceRecord[]) =>
@@ -267,21 +276,41 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                     search:recordSearch,onSearchChange:setRecordSearch,
                     searchLabel:tr('Search service records','সেবার রেকর্ড খুঁজুন'),
                     searchPlaceholder:tr('Search service, reference or year','সেবা, রেফারেন্স বা করবর্ষ খুঁজুন'),
+                    activeFilterCount:countActiveTableFilters([recordYear,recordStatus,recordOrder==='oldest'?'oldest':'']),
+                    onDownload:()=>downloadTableCsv(
+                      'Sohojkor_service_records.csv',
+                      [tr('Record ID','রেকর্ড আইডি'),tr('Service','সেবা'),tr('Assessment year','করবর্ষ'),tr('Date','তারিখ'),tr('Status','অবস্থা'),tr('Amount (৳)','পরিমাণ (৳)')],
+                      filteredRecords.map(record=>[record.recordId,label(serviceLabels[record.serviceCode]),record.assessmentYear??'',renderDate(record.recordedAt),label(stateLabels[record.state]),amount(record.amountMinor,locale)]),
+                    ),
+                    downloadLabel:tr('Download service records CSV','সেবার রেকর্ড CSV ডাউনলোড'),
+                    downloadDisabled:filteredRecords.length===0,
                     filters:<>
-                      <UiSelect aria-label={tr('Filter record status','রেকর্ডের অবস্থা ফিল্টার করুন')} className="!w-auto text-sm" value={recordStatus}
-                        onChange={event=>setRecordStatus(event.target.value as DemoServiceRecordState|'all')}>
-                        <option value="all">{tr('All statuses','সব অবস্থা')}</option>
-                        {(Object.keys(stateLabels) as DemoServiceRecordState[]).map(state=>
-                          <option key={state} value={state}>{label(stateLabels[state])}</option>)}
-                      </UiSelect>
-                      <UiSelect aria-label={tr('Sort service records','সেবার রেকর্ড সাজান')} className="!w-auto text-sm" value={recordOrder}
-                        onChange={event=>setRecordOrder(event.target.value as 'newest'|'oldest')}>
-                        <option value="newest">{tr('Newest first','নতুন আগে')}</option>
-                        <option value="oldest">{tr('Oldest first','পুরোনো আগে')}</option>
-                      </UiSelect>
+                      <TaxPayAssessmentYearFilter
+                        language={language}
+                        value={recordYear}
+                        options={availableRecordYears}
+                        onChange={setRecordYear}
+                      />
+                      <label className="taxpayer-transaction-filter">
+                        <span>{tr('Status','অবস্থা')}</span>
+                        <UiSelect aria-label={tr('Filter record status','রেকর্ডের অবস্থা ফিল্টার করুন')} className="text-sm" value={recordStatus}
+                          onChange={event=>setRecordStatus(event.target.value as DemoServiceRecordState|'all')}>
+                          <option value="all">{tr('All statuses','সব অবস্থা')}</option>
+                          {(Object.keys(stateLabels) as DemoServiceRecordState[]).map(state=>
+                            <option key={state} value={state}>{label(stateLabels[state])}</option>)}
+                        </UiSelect>
+                      </label>
+                      <label className="taxpayer-transaction-filter">
+                        <span>{tr('Sort order','ক্রম')}</span>
+                        <UiSelect aria-label={tr('Sort service records','সেবার রেকর্ড সাজান')} className="text-sm" value={recordOrder}
+                          onChange={event=>setRecordOrder(event.target.value as 'newest'|'oldest')}>
+                          <option value="newest">{tr('Newest first','নতুন আগে')}</option>
+                          <option value="oldest">{tr('Oldest first','পুরোনো আগে')}</option>
+                        </UiSelect>
+                      </label>
                     </>,
-                    actions:(recordSearch||recordStatus!=='all'||recordOrder!=='newest')?
-                      <UiButton type="button" variant="outline" className="text-sm" onClick={()=>{setRecordSearch('');setRecordStatus('all');setRecordOrder('newest');}}>
+                    actions:(recordSearch||recordYear!=='all'||recordStatus!=='all'||recordOrder!=='newest')?
+                      <UiButton type="button" variant="outline" className="text-sm" onClick={()=>{setRecordSearch('');setRecordYear('all');setRecordStatus('all');setRecordOrder('newest');}}>
                         {tr('Clear filters','ফিল্টার মুছুন')}
                       </UiButton>:undefined,
                   }}

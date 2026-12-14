@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, Download, FileCheck2 } from 'lucide-react';
+import { ArrowRight, FileCheck2 } from 'lucide-react';
 import '../../styles/taxpay-dashboard-bento.css';
 import {
   TaxPayTransactionGrid,
@@ -9,10 +9,13 @@ import {
 } from '../ui/TaxPayTransactionGrid';
 import {
   TaxPayActiveFilterChips,
+  TaxPayAssessmentYearFilter,
+  TaxPayOfficeRegisterFilters,
   TaxPayOfficeRegisterFooter,
   TaxPayOfficeRegisterToolbar,
   TaxPayTableState,
 } from '../ui/TaxPayDataTable';
+import { countActiveTableFilters } from '../../utils/unifiedTableHelpers';
 import { type ServiceCategoryCode } from '../ui/ServiceCategoryTag';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
 import { UiButton, UiSelect } from '../ui/Controls';
@@ -88,6 +91,7 @@ export const TaxpayerDashboard: React.FC<{
   const [followupTab, setFollowupTab] = useState<'drafts' | 'requests'>('drafts');
   const [category, setCategory] = useState<DashboardCategory>('all');
   const [query, setQuery] = useState('');
+  const [tableFiltersOpen, setTableFiltersOpen] = useState(false);
 
   const exampleRecords = useMemo(
     () =>
@@ -226,33 +230,21 @@ export const TaxpayerDashboard: React.FC<{
                 )
           }
           actions={
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="taxpay-unified-year">
-                {tr('Assessment year', 'করবর্ষ')}
-                <UiSelect
-                  aria-label={tr('Assessment year', 'করবর্ষ')}
-                  value={year}
-                  onChange={(e) => setYear(e.target.value)}
-                  className="!w-auto text-sm"
-                >
-                  {accountYears.map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </UiSelect>
-              </label>
-              <UiButton
-                type="button"
-                variant="outline"
-                className="text-sm"
-                disabled={!records.length}
-                onClick={() => exportDashboardRecordsCsv(records, language)}
+            <label className="taxpay-unified-year">
+              {tr('Assessment year', 'করবর্ষ')}
+              <UiSelect
+                aria-label={tr('Assessment year', 'করবর্ষ')}
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                className="!w-auto text-sm"
               >
-                <Download size={15} aria-hidden="true" />
-                {tr('Export CSV', 'CSV রপ্তানি')}
-              </UiButton>
-            </div>
+                {accountYears.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </UiSelect>
+            </label>
           }
         />
       )}
@@ -389,6 +381,13 @@ export const TaxpayerDashboard: React.FC<{
               searchLabel={tr('Search transactions', 'লেনদেন খুঁজুন')}
               searchPlaceholder={tr('Search reference or type', 'রেফারেন্স বা খাত খুঁজুন')}
               onSearchChange={setQuery}
+              filtersOpen={tableFiltersOpen}
+              onToggleFilters={() => setTableFiltersOpen((open) => !open)}
+              filterLabel={tr('Filter', 'ফিল্টার')}
+              activeFilterCount={countActiveTableFilters([category, year !== defaultYear ? year : ''])}
+              onDownload={() => exportDashboardRecordsCsv(records, language)}
+              downloadLabel={tr('Download transactions CSV', 'লেনদেনের CSV ডাউনলোড')}
+              downloadDisabled={!records.length}
               actions={
                 <UiButton
                   type="button"
@@ -401,12 +400,39 @@ export const TaxpayerDashboard: React.FC<{
                 </UiButton>
               }
             />
+            <TaxPayOfficeRegisterFilters open={tableFiltersOpen}>
+              <TaxPayAssessmentYearFilter
+                language={language}
+                value={year}
+                options={accountYears}
+                includeAll={false}
+                onChange={setYear}
+              />
+              <label className="taxpayer-transaction-filter">
+                <span>{tr('Category', 'খাত')}</span>
+                <UiSelect
+                  aria-label={tr('Filter by category', 'খাত অনুযায়ী ফিল্টার')}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as DashboardCategory)}
+                >
+                  <option value="all">{tr('All categories', 'সব খাত')}</option>
+                  <option value="income">{tr('Income tax', 'আয়কর')}</option>
+                  <option value="tds">{tr('Source tax', 'উৎসে কর')}</option>
+                  <option value="ait">{tr('Advance tax', 'অগ্রিম কর')}</option>
+                  <option value="travel">{tr('Travel tax', 'ভ্রমণ কর')}</option>
+                  <option value="other">{tr('Other tax', 'অন্যান্য কর')}</option>
+                </UiSelect>
+              </label>
+            </TaxPayOfficeRegisterFilters>
             <TaxPayActiveFilterChips
               language={language}
-              clearLabel={tr('Clear search', 'অনুসন্ধান মুছুন')}
-              onClear={() => setQuery('')}
-              filters={
-                query.trim()
+              clearLabel={tr('Clear filters', 'ফিল্টার মুছুন')}
+              onClear={() => {
+                setQuery('');
+                setCategory('all');
+              }}
+              filters={[
+                ...(query.trim()
                   ? [
                       {
                         key: 'search',
@@ -414,8 +440,17 @@ export const TaxpayerDashboard: React.FC<{
                         onRemove: () => setQuery(''),
                       },
                     ]
-                  : []
-              }
+                  : []),
+                ...(category !== 'all'
+                  ? [
+                      {
+                        key: 'category',
+                        label: category,
+                        onRemove: () => setCategory('all'),
+                      },
+                    ]
+                  : []),
+              ]}
             />
             {records.length ? (
               <TaxPayTransactionGrid language={language} rows={records.slice(0,10)}

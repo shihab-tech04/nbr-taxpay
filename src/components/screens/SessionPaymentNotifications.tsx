@@ -7,6 +7,7 @@ import { reconcileStoryPaymentNotices, type VerifiedStoryPaymentNotice } from '.
 import { formatSimulatedAmount } from '../../services/simulatedPaymentsApi';
 import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {downloadTableCsv} from '../../utils/unifiedTableHelpers';
 
 /** The browser-session payment inbox is separate from authenticated tax identity.
  * It reads the existing SQL notification and matching SQL payment every time;
@@ -63,6 +64,13 @@ export const SessionPaymentNotifications: React.FC<{ language: 'en' | 'bn' }> = 
       searchLabel={label('Find a payment update','পেমেন্টের হালনাগাদ খুঁজুন')}
       searchPlaceholder={label('Search payment reference or date','পেমেন্ট রেফারেন্স বা তারিখ')}
       onSearchChange={notices.length > 0 ? setSearch : undefined}
+      onDownload={()=>downloadTableCsv(
+        'Sohojkor_session_payment_notifications.csv',
+        [label('Reference','রেফারেন্স'),label('Service','সেবা'),label('Date','তারিখ'),label('Amount (৳)','পরিমাণ (৳)')],
+        filtered.map(n=>[n.paymentId,recordedActivityCategoryLabel(n.service,language),formatUiDateTime(n.createdAt,language),formatSimulatedAmount(n.amountMinor,language)]),
+      )}
+      downloadLabel={label('Download session payment notifications CSV','সেশন পেমেন্ট বিজ্ঞপ্তি CSV ডাউনলোড')}
+      downloadDisabled={Boolean(error)||filtered.length===0}
     />
     <TaxPayActiveFilterChips
       language={language}

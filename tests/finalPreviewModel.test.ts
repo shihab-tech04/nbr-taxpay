@@ -139,4 +139,28 @@ describe('finalPreviewModel', () => {
     assert.equal(bnGroup.name, 'করদাতা');
     assert.equal(bnGroup.classification, 'যাচাই হয়নি');
   });
+
+  it('wraps details, total, and payer cards inside UnifiedFinalPreview across Income/Other, Gift, and Travel Tax flows', async () => {
+    const { readFileSync } = await import('node:fs');
+    const flows = [
+      'src/components/screens/guest-payment/GuestPaymentReviewAndCheckout.tsx',
+      'src/components/screens/gift-tax/GiftTaxReviewStep.tsx',
+      'src/components/screens/TravelTax.tsx',
+    ];
+    for (const file of flows) {
+      const src = readFileSync(file, 'utf8');
+      const start = src.indexOf('<UnifiedFinalPreview');
+      const end = src.indexOf('</UnifiedFinalPreview>');
+      assert.ok(start >= 0 && end > start, `${file} must wrap final preview content in <UnifiedFinalPreview>`);
+      const block = src.slice(start, end);
+      assert.match(block, /<PaymentReviewDetails/, `${file} must render PaymentReviewDetails inside UnifiedFinalPreview`);
+      assert.match(block, /<PaymentReviewTotal/, `${file} must render PaymentReviewTotal inside UnifiedFinalPreview`);
+      assert.match(block, /<PaymentPayerDetails/, `${file} must render PaymentPayerDetails inside UnifiedFinalPreview`);
+    }
+
+    const css = readFileSync('src/styles/taxpay-final-preview.css', 'utf8');
+    const sizes = [...css.matchAll(/font-size:\s*([0-9.]+)px/g)].map(match => Number(match[1]));
+    assert.ok(sizes.length > 0, 'taxpay-final-preview.css should define font sizes');
+    assert.ok(sizes.every(size => size >= 14), `Expected all final preview font sizes >= 14px, found: ${sizes.filter(s => s < 14).join(', ')}`);
+  });
 });

@@ -9,6 +9,12 @@ import {
 import { transactionYearLabel } from '../../../services/transactionTableSummary';
 import type { Language } from '../../../types/tax';
 import { TaxPayModal } from '../../ui/TaxPayModal';
+import { PaymentStatusBadge } from '../../ui/PaymentStatusBadge';
+import { StatusHistoryTimeline } from '../../ui/StatusHistoryTimeline';
+import type {
+  CanonicalPaymentStatus,
+  PaymentStatusHistoryEntry,
+} from '../../../services/paymentStatusLifecycle';
 import { PaymentLifecycleDetails } from '../EventBasedTaxLedger';
 
 interface PaymentActivityDetailModalProps {
@@ -16,6 +22,8 @@ interface PaymentActivityDetailModalProps {
   selectedPayment: SimulationTransaction;
   userId: SimulationUser;
   view: 'beneficiary' | 'payer';
+  currentStatus?: CanonicalPaymentStatus;
+  statusHistory?: readonly PaymentStatusHistoryEntry[];
   allocationDisplayName: (beneficiary: SimulationUser) => string;
   allocationLabel: (beneficiary: SimulationUser) => React.ReactNode;
   lifecycleParts: (tx: SimulationTransaction) => {
@@ -32,6 +40,8 @@ export function PaymentActivityDetailModal({
   selectedPayment,
   userId,
   view,
+  currentStatus = 'RECORDED',
+  statusHistory = [],
   allocationDisplayName,
   allocationLabel,
   lifecycleParts,
@@ -43,6 +53,12 @@ export function PaymentActivityDetailModal({
 
   return (
     <TaxPayModal title={txt('Payment details', 'পেমেন্টের বিবরণ')} onClose={onClose} hideFooter className="taxpayer-transaction-detail">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-2.5">
+        <span className="text-[13px] font-medium text-[#64748b]">
+          {txt('Current payment status', 'বর্তমান পেমেন্টের অবস্থা')}
+        </span>
+        <PaymentStatusBadge status={currentStatus} language={language} testId="activity-detail-status-badge" />
+      </div>
       <PaymentLifecycleDetails
         language={language}
         record={{
@@ -61,13 +77,18 @@ export function PaymentActivityDetailModal({
           ].join(', '),
           amountMinor: selectedPayment.totalMinor,
           createdAt: selectedPayment.createdAt,
-          status: selectedPayment.state,
+          status: currentStatus,
           financialReceiptStatus: txt('Not verified', 'যাচাই হয়নি'),
           taxCreditStatus: txt('Not verified', 'যাচাই হয়নি'),
           source: 'TaxPay SQL',
           ...lifecycleParts(selectedPayment),
         }}
       />
+      {statusHistory.length > 0 && (
+        <div className="mt-4">
+          <StatusHistoryTimeline entries={statusHistory} language={language} testId="activity-detail-status-history" />
+        </div>
+      )}
       <section className="mt-4 rounded-lg border border-taxpay-border p-3" aria-label={txt('Allocation identities', 'বরাদ্দের পরিচয়')}>
         <ul className="divide-y divide-taxpay-border">
           {selectedPayment.allocations.map(a => (

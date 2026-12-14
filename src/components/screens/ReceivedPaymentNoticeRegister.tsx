@@ -1,19 +1,29 @@
-import {matchesReceivedPaymentRegisterStatus,receivedPaymentRegisterStatusOptions,type ReceivedPaymentRegisterStatusFilter} from '../../services/receivedPaymentRegisterStatus';
 import {disconnectedRecipientMode,readDisconnectedRecipientNotices,setDisconnectedRecipientNoticeState,listDisconnectedRecipientCases} from '../../services/disconnectedRecipientNotices';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
-import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
+import {PaymentStatusBadge} from '../ui/PaymentStatusBadge';
+import {StatusHistoryTimeline} from '../ui/StatusHistoryTimeline';
+import {DEMO_USERS,type DemoUserId} from '../../data/demoUsers';
+import {
+  buildPaymentStatusHistory,
+  canReportReceivedPayment,
+  canonicalPaymentStatusOptions,
+  matchLinkedCasesForTransaction,
+  resolvePaymentLifecycleStatus,
+  type CanonicalPaymentStatus,
+} from '../../services/paymentStatusLifecycle';
 import {usePaymentAccountProfile} from '../../services/paymentAccountProfile';
-import {useContext,useEffect,useRef,useState} from 'react';
+import {useContext,useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {Download} from 'lucide-react';
+import {ASSESSMENT_YEARS} from '../../data/mockData';
+import {collectAssessmentYearOptions,countActiveTableFilters} from '../../utils/unifiedTableHelpers';
 import {buildReceivedPaymentRegisterCsv} from '../../services/accountBeneficiaryHistoryCsv';
-import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayActiveFilterChips,TaxPayTablePagination} from '../ui/TaxPayDataTable';
+import {TaxPayAssessmentYearFilter,TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayActiveFilterChips,TaxPayTablePagination} from '../ui/TaxPayDataTable';
 import {receivedPaymentNoticePresentation,receivedPaymentHeadLabel,receivedPaymentAccountLabel} from '../../services/receivedPaymentNoticePresentation';
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {projectRecipientPaymentActivity,formatRecipientCompletedMinor} from '../../services/recipientPaymentActivity';
 import {TaxPayModal,TaxPayModalFooterTarget} from '../ui/TaxPayModal';
 import {ReceivedPaymentNoticeDetails} from './ReceivedPaymentNoticeDetails';
-import {usePreviewCorrectionRegister,previewCorrectionStatus} from '../../services/previewCorrections';
+import {usePreviewCorrectionRegister} from '../../services/previewCorrections';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {queueReceivedPaymentCaseIntent,shouldOpenReceivedPaymentCaseDirectly} from '../../services/receivedPaymentCaseIntent';
@@ -69,8 +79,9 @@ function readRegister(mode:'auth'|'preview',ownerId:string):Promise<StoredReceiv
  * appears here. Never include payer's private head/lines or a payment-success claim.
  * Read receipts stay accessible after the first-login popup is acknowledged.
  */
-export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,context='notifications',assessmentYear}:{
+export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,context='notifications',assessmentYear,onAssessmentYearChange,availableYears}:{
   profileId?:string;authOwnerUid?:string;language:'en'|'bn';context?:'notifications'|'activity'|'dashboard';assessmentYear?:string;
+  onAssessmentYearChange?:(year:string)=>void;availableYears?:readonly string[];
 }){
   const {navigate,previewAccount}=useTaxState();
   const {user:authenticatedUser}=useAccountIdentity();
@@ -98,7 +109,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   const [search,setSearch]=useState('');
   const [detail,setDetail]=useState<{owner:string;eventId:string}|null>(null);
   const [readFilter,setReadFilter]=useState<'all'|'read'|'unread'>('all');
-  const [statusFilter,setStatusFilter]=useState<ReceivedPaymentRegisterStatusFilter>('all');
+  const [statusFilter,setStatusFilter]=useState<'all'|CanonicalPaymentStatus>('all');
   const [dateFrom,setDateFrom]=useState('');
   const [dateTo,setDateTo]=useState('');
   const [filtersOpen,setFiltersOpen]=useState(false);
@@ -150,8 +161,24 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     };
   },[ownerId,owner,mode,revision,enabled,local]);
 
+  const demoProfile=mode==='preview'&&profileId&&Object.prototype.hasOwnProperty.call(DEMO_USERS,profileId)
+    ?DEMO_USERS[profileId as DemoUserId]:null;
+  const canReportNotice=(notice:StoredReceivedPaymentNotice)=>canReportReceivedPayment({
+    actorId:mode==='preview'?profileId:authOwnerUid,
+    actorTin:boundProfile?.tin??demoProfile?.tin??null,
+    actorName:boundProfile?.nameEn??demoProfile?.nameEn??(typeof authenticatedUser?.user_metadata?.full_name==='string'?authenticatedUser.user_metadata.full_name:authenticatedUser?.email)??null,
+    payerName:notice.payerName,
+    recipientTin:notice.recipientTin,
+    isRecipientNotice:true,
+  }).eligible;
+
   const openCase=(notice:StoredReceivedPaymentNotice,caseKind:CorrectionCaseKind)=>{
     if(state.owner!==owner||!enabled)return;
+    if(caseKind==='UNSOLICITED_PAYMENT_REPORT'&&!canReportNotice(notice)){
+      setAckError(tr('You cannot report a payment that you initiated yourself.',
+        'আপনার নিজের করা পেমেন্ট এই রিপোর্টিং প্রক্রিয়ার মাধ্যমে রিপোর্ট করা যাবে না।'));
+      return;
+    }
     try{
       queueReceivedPaymentCaseIntent(notice,caseKind);
       if(shouldOpenReceivedPaymentCaseDirectly(caseKind,Boolean(authenticatedUser),local))navigate('corrections');
@@ -197,28 +224,41 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   </section>:null;
   const current=state.owner===owner?state:{owner,status:'loading' as const,rows:[]};
   const notifications=context==='notifications';
-  const projection=notifications?null:projectRecipientPaymentActivity(current.rows,assessmentYear);
-  const rows=projection?.rows??current.rows;
-  const reportFor=(row:StoredReceivedPaymentNotice)=>(local||reports.phase==='ready')?(local?localCases:reports.rows).find(r=>r.caseKind==='UNSOLICITED_PAYMENT_REPORT'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId):undefined;
-  const correctionFor=(row:StoredReceivedPaymentNotice)=>(local||reports.phase==='ready')?(local?localCases:reports.rows).find(r=>r.caseKind==='CORRECTION_REVIEW'&&r.recipientEventId===row.eventId&&r.paymentId===row.paymentId&&r.allocationId===row.allocationId&&!['APPROVED','REJECTED','APPROVER_CLOSED'].includes(r.reviewState??'')):undefined;
-  // Completion describes the stored record, not an official Treasury settlement.
-  const displayStatus=(row:StoredReceivedPaymentNotice)=>row.paymentStatus==='SIMULATED_SUCCESS'?tr('Completed','সম্পন্ন'):row.paymentStatus==='SIMULATED_INITIATED'?tr('Initiated','শুরু হয়েছে'):receivedPaymentNoticePresentation(row,language).status;
-  const reportStatus=(row:StoredReceivedPaymentNotice)=>{
-    const report=reportFor(row);
-    return report?<p className="text-sm text-taxpay-muted" data-testid="recipient-report-status">{tr('Report status','রিপোর্টের অবস্থা')}: {local?tr('Submitted locally','স্থানীয়ভাবে জমা হয়েছে'):previewCorrectionStatus(report,language)} · {report.id}</p>:null;
+  const [internalYear,setInternalYear]=useState<string>(assessmentYear??'all');
+  const activeYear=onAssessmentYearChange?(assessmentYear??'all'):internalYear;
+  const handleYearChange=(nextYear:string)=>{
+    if(onAssessmentYearChange)onAssessmentYearChange(nextYear);
+    else setInternalYear(nextYear);
+    setPage(1);
   };
+  const yearOptions=useMemo(()=>collectAssessmentYearOptions(
+    current.rows.map(row=>row.assessmentYear),
+    availableYears??ASSESSMENT_YEARS
+  ),[current.rows,availableYears]);
+  const projection=notifications?null:projectRecipientPaymentActivity(current.rows,activeYear);
+  const rows=projection?.rows??(activeYear==='all'?current.rows:current.rows.filter(row=>row.assessmentYear===activeYear));
+  const allCases=(local||reports.phase==='ready')?(local?localCases:reports.rows):[];
+  const casesForRow=(row:StoredReceivedPaymentNotice)=>matchLinkedCasesForTransaction(allCases,{
+    paymentId:row.paymentId,
+    reference:row.receiptReference,
+    eventId:row.eventId,
+    allocationId:row.allocationId,
+  });
+  const resolveRowStatus=(row:StoredReceivedPaymentNotice):CanonicalPaymentStatus=>resolvePaymentLifecycleStatus(casesForRow(row));
   const selected=detail?.owner===owner?rows.find(row=>row.eventId===detail.eventId):undefined;
   const heading=context==='notifications'?tr('Received payment notices','প্রাপ্ত পেমেন্টের বিজ্ঞপ্তি'):tr('Payments made on your behalf','আপনার পক্ষ থেকে করা পেমেন্ট');
   const filtered=filterStoredReceivedPaymentNotices(rows,{
     query:search,readStatus:notifications?readFilter:'all',dateFrom,dateTo,displayLanguage:language,includePaymentHead:!notifications
-  }).filter(row=>notifications||matchesReceivedPaymentRegisterStatus(row,statusFilter));
+  }).filter(row=>notifications||statusFilter==='all'||resolveRowStatus(row)===statusFilter);
   const invalidDates=Boolean(dateFrom&&dateTo&&dateFrom>dateTo);
   const currentPage=Math.max(1,Math.min(page,Math.ceil(filtered.length/perPage)));
   const pageRows=filtered.slice((currentPage-1)*perPage,currentPage*perPage);
-  const clearFilters=()=>{setSearch('');setReadFilter('all');setStatusFilter('all');setDateFrom('');setDateTo('');setPage(1);};
-  const paymentStatuses=receivedPaymentRegisterStatusOptions(language);
+  const clearFilters=()=>{setSearch('');handleYearChange('all');setReadFilter('all');setStatusFilter('all');setDateFrom('');setDateTo('');setPage(1);};
+  const paymentStatuses=canonicalPaymentStatusOptions(language);
+  const activeFilterCount=countActiveTableFilters([activeYear,notifications?readFilter:statusFilter,dateFrom,dateTo]);
   const activeFilters=[
     ...(search.trim()?[{key:'search',label:search.trim(),onRemove:()=>{setSearch('');setPage(1);}}]:[]),
+    ...(activeYear!=='all'?[{key:'year',label:tr('Assessment year: ','করবর্ষ: ')+activeYear,onRemove:()=>handleYearChange('all')}]:[]),
     ...(notifications&&readFilter!=='all'?[{key:'read',label:readFilter==='read'?tr('Read','পঠিত'):tr('Unread','অপঠিত'),onRemove:()=>{setReadFilter('all');setPage(1);}}]:[]),
     ...(!notifications&&statusFilter!=='all'?[{key:'payment-status',label:paymentStatuses.find(option=>option.value===statusFilter)?.label??statusFilter,onRemove:()=>{setStatusFilter('all');setPage(1);}}]:[]),
     ...(dateFrom?[{key:'from',label:tr('From','শুরু')+': '+dateFrom,onRemove:()=>{setDateFrom('');setPage(1);}}]:[]),
@@ -226,7 +266,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
   ];
   const exportHistory=()=>{
     setExportError('');
-    if(context!=='activity'||state.owner!==owner||current.status!=='ready'||!filtered.length)return;
+    if(state.owner!==owner||current.status!=='ready'||!filtered.length)return;
     try{
       const csv=buildReceivedPaymentRegisterCsv(filtered,language);
       const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -243,7 +283,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       onToggle:()=>void acknowledge(selected,!selected.isRead),
     }:undefined,
     disabled:busy!==null,
-    onReport:()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');},
+    ...(canReportNotice(selected)?{onReport:()=>{setDetail(null);openCase(selected,'UNSOLICITED_PAYMENT_REPORT');}}:{}),
     onCorrection:()=>{setDetail(null);openCase(selected,'CORRECTION_REVIEW');},
   }:null;
   const loadSelectedCertificate=Boolean(selected&&selected.paymentStatus!=='SIMULATED_INITIATED'&&mode&&ownerId);
@@ -254,15 +294,16 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       description={notifications?tr('Saved recipient allocations, including notices already read. These are payment records, not Treasury settlement or tax credit.',
         'ইতিমধ্যে পঠিত বিজ্ঞপ্তিসহ সংরক্ষিত প্রাপকের বরাদ্দ। এগুলো পেমেন্টের রেকর্ড, ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নয়।'):tr('Payment records for amounts paid on your behalf. A recorded payment does not confirm Treasury settlement or tax credit.',
         'আপনার পক্ষ থেকে পরিশোধ করা অর্থের পেমেন্ট রেকর্ড। পেমেন্ট রেকর্ড থাকলেই ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নিশ্চিত হয় না।')}
-      count={filtered.length} total={rows.length} countLabel={context==='notifications'?tr('Notices','বিজ্ঞপ্তি'):tr('Allocations','বরাদ্দ')}
+      count={filtered.length} total={current.rows.length} countLabel={context==='notifications'?tr('Notices','বিজ্ঞপ্তি'):tr('Allocations','বরাদ্দ')}
       searchValue={search} onSearchChange={value=>{setSearch(value);setPage(1);}}
       searchLabel={notifications?tr('Find a received notice','প্রাপ্ত বিজ্ঞপ্তি খুঁজুন'):tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}
       searchPlaceholder={notifications?tr('Reference, payer, tax type or year','রেফারেন্স, পেমেন্টকারী, করের ধরন বা করবর্ষ'):tr('Reference, facilitator, tax type or year','রেফারেন্স, সহায়তাকারী, করের ধরন বা করবর্ষ')}
       filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(value=>!value)} filterLabel={tr('Filter','ফিল্টার')}
-      actions={context==='activity'?<UiButton type="button" variant="outline" data-testid="received-payment-export" disabled={current.status!=='ready'||!filtered.length} onClick={exportHistory}
-        aria-label={tr('Export filtered received payments as CSV','ফিল্টার করা প্রাপ্ত পেমেন্ট CSV হিসেবে নিন')}
-        className="px-3 text-sm">
-        <Download size={16} aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}</UiButton>:undefined}/>
+      activeFilterCount={activeFilterCount}
+      onDownload={exportHistory}
+      downloadLabel={tr('Export filtered received payments as CSV','ফিল্টার করা প্রাপ্ত পেমেন্ট CSV হিসেবে নিন')}
+      downloadDisabled={current.status!=='ready'||!filtered.length}
+      downloadTestId="received-payment-export"/>
     {exportError&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{exportError}</p>}
     {projection&&projection.inconsistentAllocationCount>0&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{tr('Some allocation records conflict. Completed totals exclude them.','কিছু বরাদ্দের রেকর্ডে অমিল রয়েছে। সম্পন্ন মোট পরিমাণে সেগুলো বাদ দেওয়া হয়েছে।')}</p>}
     {projection&&current.status==='ready'&&<div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="recipient-completed-summary">
@@ -271,6 +312,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
     </div>}
     <TaxPayOfficeRegisterFilters open={filtersOpen} className="taxpayer-transaction-filters taxpay-record-page-filters"
       testId="received-payment-filters" ariaLabel={tr('Received payment filters','প্রাপ্ত পেমেন্টের ফিল্টার')}>
+      <TaxPayAssessmentYearFilter language={language} value={activeYear} options={yearOptions} onChange={handleYearChange}/>
       {notifications?<label className="taxpayer-transaction-filter">
         <span>{tr('Read status','পঠিত অবস্থা')}</span>
         <UiSelect value={readFilter} onChange={e=>{setReadFilter(e.target.value as 'all'|'read'|'unread');setPage(1);}}
@@ -281,7 +323,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
         </UiSelect>
       </label>: <label className="taxpayer-transaction-filter">
         <span>{tr('Payment status','পেমেন্টের অবস্থা')}</span>
-        <UiSelect value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as ReceivedPaymentRegisterStatusFilter);setPage(1);}}
+        <UiSelect value={statusFilter} onChange={e=>{setStatusFilter(e.target.value as 'all'|CanonicalPaymentStatus);setPage(1);}}
           className="py-2 text-sm">
           <option value="all">{tr('All statuses','সব অবস্থা')}</option>
           {paymentStatuses.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
@@ -322,11 +364,11 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             onViewRow={row=>{setDetail({owner,eventId:row.eventId});if(!row.isRead)void acknowledge(row);}}
             getRowClassName={row=>row.isRead?'hover:bg-taxpay-light':'taxpay-transaction-unread hover:bg-taxpay-light'}
             cells={{
-              head:row=><div data-testid="recipient-payment-head"><TransactionSummaryCell language={language} values={[receivedPaymentHeadLabel(row,language)]} secondary={receivedPaymentNoticePresentation(row,language).category} reference={row.receiptReference??row.paymentId}/></div>,
+              head:row=><div data-testid="recipient-payment-head"><TransactionSummaryCell language={language} values={[receivedPaymentHeadLabel(row,language)]} secondary={receivedPaymentNoticePresentation(row,language).category}/></div>,
               date:row=><div className="space-y-1"><time dateTime={row.createdAt}>{formatUiDateTime(row.createdAt,language,{timeZone:'Asia/Dhaka'})}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
               by:row=><TransactionPartyCell language={language} parties={row.payerName?[{name:row.payerName}]:[]}/>,
               for:row=><TransactionPartyCell language={language} parties={[{name:boundProfile&&row.recipientTin===boundProfile.tin?(bn?boundProfile.nameBn:boundProfile.nameEn):receivedPaymentAccountLabel(language),tin:row.recipientTin}]}/>,
-              status:row=><div className="space-y-1" data-testid="recipient-register-status-actions"><span className={tableStatusBadgeClass(correctionFor(row)?'PENDING':row.paymentStatus)} data-testid="recipient-register-payment-status">{correctionFor(row)?tr('Requested for correction','সংশোধনের অনুরোধ করা হয়েছে'):displayStatus(row)}</span>{correctionFor(row)&&<p className="text-sm text-taxpay-muted">{displayStatus(row)}</p>}{reportStatus(row)}</div>,
+              status:row=><div data-testid="recipient-register-status-actions"><PaymentStatusBadge status={resolveRowStatus(row)} language={language} testId="recipient-register-payment-status"/></div>,
               amount:row=><p className="font-semibold tabular-nums whitespace-nowrap">{receivedPaymentNoticePresentation(row,language).amount}</p>
             }}/>}
 
@@ -338,7 +380,22 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       closeIconLabel={tr('Close modal','বন্ধ করুন')}
       footer={loadSelectedCertificate?<span className="sr-only"/>:<ReceivedRegisterActionRow actions={registerActions} language={language}/>}>
       {loadSelectedCertificate&&mode&&ownerId?<RecipientRegisterCertificate key={owner+':'+selected.eventId} row={selected} mode={mode} ownerId={ownerId} local={local} language={language} registerActions={registerActions}/>:<ReceivedPaymentNoticeDetails notice={selected} language={language}/>}
-      <p className="mt-3 text-sm">{tr('Payment head','পেমেন্ট খাত')}: {receivedPaymentHeadLabel(selected,language)}</p>{reportStatus(selected)}{ackError&&<p role="alert" className="text-sm text-taxpay-error">{ackError}</p>}
+      <div className="mt-4 space-y-3 border-t border-taxpay-border pt-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-taxpay-muted">{tr('Payment head','পেমেন্ট খাত')}: <strong className="font-medium text-taxpay-text">{receivedPaymentHeadLabel(selected,language)}</strong></p>
+          <PaymentStatusBadge status={resolveRowStatus(selected)} language={language}/>
+        </div>
+        {(selected.receiptReference||selected.paymentId)&&<p className="text-xs text-taxpay-muted break-all">{tr('Payment reference','পেমেন্ট রেফারেন্স')}: <span className="font-mono text-taxpay-text">{selected.receiptReference??selected.paymentId}</span></p>}
+        <StatusHistoryTimeline
+          entries={buildPaymentStatusHistory({
+            paymentRecordedAt:selected.createdAt,
+            paymentReference:selected.receiptReference??selected.paymentId,
+            cases:casesForRow(selected),
+          },language)}
+          language={language}
+        />
+      </div>
+      {ackError&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{ackError}</p>}
     </TaxPayModal>}
   </section>;
 }

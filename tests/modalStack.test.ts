@@ -299,15 +299,19 @@ describe('sub-overlay detection & focus trap resolution', () => {
 });
 
 describe('Group 26 & 28 modal, card, and notification certificate footer contracts', () => {
-  it('keeps ReceivedPaymentCardsModal top-close-only on card list with Dhaka timestamp, item count, and right-aligned Report/View certificate buttons', () => {
+  it('keeps ReceivedPaymentCardsModal top-close-only on card list with Dhaka timestamp, reusable card item, reporting guard, and right-aligned Report/View certificate buttons', () => {
     const modalSource = readFileSync('src/components/screens/ReceivedPaymentCardsModal.tsx', 'utf8');
+    const cardItemSource = readFileSync('src/components/ui/ReceivedPaymentCardItem.tsx', 'utf8');
     assert.match(modalSource, /hideFooter=\{caseTarget\?false:!active\|\|\(!receipt&&!unavailable\)\}/);
     assert.match(modalSource, /timeZone:\s*'Asia\/Dhaka'/);
-    assert.match(modalSource, /data-testid="received-payment-card-item-count"/);
-    assert.match(modalSource, /received-payment-card__actions[^\n]*justify-end/);
-    assert.match(modalSource, /receipt-view__action--secondary[^>]*onClick=\{\(\)=>chooseCase\(card,'report'\)\}/);
-    assert.match(modalSource, /receipt-view__action--primary[^\n]*void open\(card\)/);
+    assert.match(modalSource, /ReceivedPaymentCardItem/);
+    assert.match(modalSource, /canReportReceivedPayment/);
+    assert.match(modalSource, /chooseCase\(card,'report'\)/);
+    assert.match(modalSource, /void open\(card\)/);
     assert.match(modalSource, /triggers\.current\.get\(triggerId\.current\)\?\.focus\(\{preventScroll:true\}\)/);
+    assert.match(cardItemSource, /received-payment-card__actions[^\n]*justify-end/);
+    assert.match(cardItemSource, /receipt-view__action--secondary/);
+    assert.match(cardItemSource, /receipt-view__action--primary/);
   });
 
   it('keeps notification certificate footer unified right-aligned (Report + Download secondary left of Apply primary) and register detail modal single-owner', () => {

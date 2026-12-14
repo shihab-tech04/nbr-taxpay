@@ -3,13 +3,18 @@ import { DEMO_USERS } from '../../../data/demoUsers';
 import type { Language } from '../../../types/tax';
 import { ReceiptView } from '../../common/ReceiptView';
 import { TaxPayModal } from '../../ui/TaxPayModal';
+import { PaymentStatusBadge } from '../../ui/PaymentStatusBadge';
+import { StatusHistoryTimeline } from '../../ui/StatusHistoryTimeline';
+import type {
+  CanonicalPaymentStatus,
+  PaymentStatusHistoryEntry,
+} from '../../../services/paymentStatusLifecycle';
 import { EventBasedTaxLedger, PaymentLifecycleDetails, type TaxAccountEvent } from '../EventBasedTaxLedger';
 import { TaxpayerTabBar } from '../../layout/TaxpayerPageStructure';
 import { UiButton } from '../../ui/Controls';
 import {
   STORY_KIND_LABELS,
   STORY_PANEL_CLASS,
-  STORY_STATE_LABELS,
   formatStoryAmount,
   type StoryRecordItem,
 } from './storyFixture';
@@ -134,6 +139,8 @@ export const User1LedgerSection: React.FC<User1LedgerSectionProps> = ({
 export interface User1TransactionDetailModalProps {
   language: Language;
   selected: StoryRecordItem;
+  currentStatus?: CanonicalPaymentStatus;
+  statusHistory?: readonly PaymentStatusHistoryEntry[];
   onClose: () => void;
   canApplyCorrection: (item: StoryRecordItem) => boolean;
   onApplyForCorrection: (item: StoryRecordItem) => void;
@@ -145,6 +152,8 @@ export interface User1TransactionDetailModalProps {
 export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalProps> = ({
   language,
   selected,
+  currentStatus = 'RECORDED',
+  statusHistory = [],
   onClose,
   canApplyCorrection,
   onApplyForCorrection,
@@ -179,6 +188,12 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
     >
       {selected.sql ? (
         <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-2.5">
+            <span className="text-[13px] font-medium text-[#64748b]">
+              {tr('Current payment status', 'বর্তমান পেমেন্টের অবস্থা')}
+            </span>
+            <PaymentStatusBadge status={currentStatus} language={language} testId="transaction-detail-status-badge" />
+          </div>
           {selected.sql.receipts.length ? (
             selected.sql.receipts.map((receipt, index) => (
               <ReceiptView
@@ -198,42 +213,50 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
               {tr('Original allocations unavailable; payment cannot be repeated.', 'আগের বরাদ্দের তথ্য নেই; পেমেন্ট পুনরায় করা যাবে না।')}
             </p>
           )}
+          {statusHistory.length > 0 && (
+            <StatusHistoryTimeline entries={statusHistory} language={language} testId="transaction-detail-status-history" />
+          )}
           {beneficiaryCount > 0 && (
             <section aria-label={tr('Facilitated for', 'যার জন্য পরিশোধ')}>{renderBeneficiaries(selected)}</section>
           )}
         </section>
       ) : (
-        <PaymentLifecycleDetails
-          language={language}
-          record={{
-            reference: selected.ref,
-            taxEventId: selected.id,
-            challanNo: selected.challan,
-            payerName: selected.kind === 'income' ? DEMO_USERS.user1.nameEn : undefined,
-            payerTin: selected.kind === 'income' ? DEMO_USERS.user1.tin : undefined,
-            taxpayerName: DEMO_USERS.user1.nameEn,
-            taxpayerTin: DEMO_USERS.user1.tin,
-            assessmentYear: selected.year,
-            paymentType: tr(...STORY_KIND_LABELS[selected.kind]),
-            taxCircle: DEMO_USERS.user1.taxCircle,
-            channel: selected.channel,
-            amountMinor: selected.amount * 100,
-            createdAt: `${selected.date}T00:00:00Z`,
-            status: tr(...STORY_STATE_LABELS[selected.state]),
-            financialReceiptStatus: tr('Not verified', 'যাচাই হয়নি'),
-            taxCreditStatus: tr('Not verified', 'যাচাই হয়নি'),
-            source: selected.channel,
-            events: [
-              {
-                id: selected.id,
-                title: selected.title,
-                occurredAt: `${selected.date}T00:00:00Z`,
-                source: selected.channel,
-                note: selected.detail,
-              },
-            ],
-          }}
-        />
+        <div className="space-y-4">
+          <PaymentLifecycleDetails
+            language={language}
+            record={{
+              reference: selected.ref,
+              taxEventId: selected.id,
+              challanNo: selected.challan,
+              payerName: selected.kind === 'income' ? DEMO_USERS.user1.nameEn : undefined,
+              payerTin: selected.kind === 'income' ? DEMO_USERS.user1.tin : undefined,
+              taxpayerName: DEMO_USERS.user1.nameEn,
+              taxpayerTin: DEMO_USERS.user1.tin,
+              assessmentYear: selected.year,
+              paymentType: tr(...STORY_KIND_LABELS[selected.kind]),
+              taxCircle: DEMO_USERS.user1.taxCircle,
+              channel: selected.channel,
+              amountMinor: selected.amount * 100,
+              createdAt: `${selected.date}T00:00:00Z`,
+              status: currentStatus,
+              financialReceiptStatus: tr('Not verified', 'যাচাই হয়নি'),
+              taxCreditStatus: tr('Not verified', 'যাচাই হয়নি'),
+              source: selected.channel,
+              events: [
+                {
+                  id: selected.id,
+                  title: selected.title,
+                  occurredAt: `${selected.date}T00:00:00Z`,
+                  source: selected.channel,
+                  note: selected.detail,
+                },
+              ],
+            }}
+          />
+          {statusHistory.length > 0 && (
+            <StatusHistoryTimeline entries={statusHistory} language={language} testId="transaction-detail-status-history" />
+          )}
+        </div>
       )}
       {!selected.sql && beneficiaryCount > 0 && (
         <section aria-label={tr('Facilitated for', 'যার জন্য পরিশোধ')}>{renderBeneficiaries(selected)}</section>

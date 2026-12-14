@@ -11,6 +11,7 @@ import {
   TaxPayOfficeRegisterFilters,
   TaxPayOfficeRegisterToolbar,
 } from '../ui/TaxPayDataTable';
+import { countActiveTableFilters, downloadTableCsv } from '../../utils/unifiedTableHelpers';
 
 const PER_PAGE = 20;
 const labels = {
@@ -176,6 +177,23 @@ export const HeadCatalogue: React.FC = () => {
           filtersOpen={filtersOpen}
           onToggleFilters={() => setFiltersOpen(open => !open)}
           filterLabel={t.filter}
+          activeFilterCount={countActiveTableFilters([group])}
+          onDownload={() =>
+            downloadTableCsv(
+              'Sohojkor_source_payment_heads.csv',
+              ['ID', t.group, t.colHead, 'Bangla', t.colCode, t.colStatus],
+              visible.map(head => [
+                head.id,
+                bn ? head.grpBn : head.grpEn,
+                head.en,
+                head.bn || '',
+                `${getVerifiedHeadReferences(head).originalSourceReference} / ${head.code}`,
+                isV11HeadReviewBlocked(head) ? t.review : t.notCleared,
+              ]),
+            )
+          }
+          downloadLabel={bn ? 'কর খাতের তালিকা CSV ডাউনলোড' : 'Download source heads CSV'}
+          downloadDisabled={visible.length === 0}
         />
         <TaxPayOfficeRegisterFilters open={filtersOpen}>
           <label className="taxpayer-transaction-filter" htmlFor="v11-head-group">

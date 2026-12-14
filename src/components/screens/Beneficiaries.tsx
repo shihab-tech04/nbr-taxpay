@@ -2,6 +2,7 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 import '../../styles/taxpay-unified-table.css';
 import '../../styles/taxpay-payment-form.css';
 import { TaxPayDataGrid, TaxPayTablePanel, TaxPayTableState, TaxPayOfficeRegisterToolbar, TaxPayOfficeRegisterFilters, TaxPayOfficeRegisterFooter } from '../ui/TaxPayDataTable';
+import { countActiveTableFilters, downloadTableCsv } from '../../utils/unifiedTableHelpers';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TaxpayerPageControlsRow, TaxpayerPageHeading, TaxpayerPageShell, TaxpayerTabBar } from '../layout/TaxpayerPageStructure';
 import { createBeneficiaryAutoRefreshGate } from '../../services/beneficiaryAutoRefresh';
@@ -846,6 +847,21 @@ export function Beneficiaries() {
             setFiltersExpanded((openFlag) => !openFlag);
             setListMenuOpen(false);
           }}
+          activeFilterCount={countActiveTableFilters([activeList, tagFilter, relationshipFilter, reviewTins.length ? 'review' : ''])}
+          onDownload={() =>
+            downloadTableCsv(
+              'Sohojkor_beneficiaries.csv',
+              [tr('Name', 'নাম'), tr('TIN', 'টিআইএন'), tr('List', 'তালিকা'), tr('Tag / relationship', 'ট্যাগ / সম্পর্ক')],
+              filteredPeople.map((person) => [
+                displayName(person),
+                person.tin,
+                lists.find((list) => list.id === person.list_id)?.name ?? '',
+                beneficiaryTagLabel(person.tag, person.relationship, language, person.other_label),
+              ]),
+            )
+          }
+          downloadLabel={tr('Download beneficiaries CSV', 'উপকারভোগীর তালিকা CSV ডাউনলোড')}
+          downloadDisabled={checkingIdentity || loading || Boolean(error) || filteredPeople.length === 0}
         />
         {checkingIdentity && <TaxPayTableState>{tr('Opening your beneficiary workspace…', 'উপকারভোগীর কর্মক্ষেত্র খোলা হচ্ছে…')}</TaxPayTableState>}
         {!checkingIdentity && loading && <TaxPayTableState>{tr('Loading saved lists…', 'সংরক্ষিত তালিকা লোড হচ্ছে…')}</TaxPayTableState>}

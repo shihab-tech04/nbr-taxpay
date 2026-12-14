@@ -98,7 +98,9 @@ export function AuthorizationRequestPopup(){
     </TaxPayModal>;
   }
   if(!visibleIncoming&&visibleReceived){
+    const demoActor=DEMO_USERS[actor];
     return <ReceivedPaymentCardsModal key={'preview:'+actor} language={language} cards={feed.cards} certificateAudience="preview"
+      currentActor={{id:actor,tin:demoActor?.tin??null,name:demoActor?.nameEn??null}}
       busy={feed.busy} externalError={receivedError||feed.error||(feed.stale?feed.retrievalError:'')}
       onRetryExternal={feed.stale?feed.retry:undefined}
       onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>(disconnectedRecipientMode()||card.serviceCodes.every(service=>service==='GIFT_TAX'))?Promise.resolve(buildReceivedPaymentSampleCertificate(actor,card)):loadPreviewRecipientCertificate(actor,card)}

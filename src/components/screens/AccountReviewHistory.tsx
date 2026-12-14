@@ -6,9 +6,11 @@ import {supabase} from '../../services/supabaseClient';
 import {useTaxState} from '../../services/taxState';
 import {TaxpayerActivityTabs,TaxpayerPageHeading,TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
 import {formattedReviewAmount,safeReviewStatus} from '../../services/accountReviewHistory';
+import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {AccountBeneficiaryHistory} from './AccountBeneficiaryHistory';
-import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
+import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips,TaxPayAssessmentYearFilter} from '../ui/TaxPayDataTable';
 import {formatUiDateOnly} from '../../utils/timeFormat';
+import {countActiveTableFilters,downloadTableCsv} from '../../utils/unifiedTableHelpers';
 import {UiButton, UiSelect} from '../ui/Controls';
 import {
   assessmentYearsMatch,
@@ -102,6 +104,14 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
   const clearFilters=()=>{setSearch('');setSelectedYear('all');setSelectedService('all');setPage(1);};
   const formatDate=(raw:string)=>formatUiDateOnly(raw,language);
 
+  const exportReviewCsv=()=>{
+    downloadTableCsv(
+      'Sohojkor_submitted_requests.csv',
+      [tr('Reference','রেফারেন্স'),tr('Payment head','পেমেন্ট খাত'),tr('Assessment year','করবর্ষ'),tr('Submitted','জমা'),tr('Review status','পর্যালোচনার অবস্থা'),tr('Requested amount','অনুরোধের পরিমাণ')],
+      visible.map(row=>[row.id,recordedActivityCategoryLabel(row.category,language),row.assessment_year,formatDate(row.submitted_at),statuses[safeReviewStatus(row.request_status)][language],formattedReviewAmount(row.amount_minor,language)]),
+    );
+  };
+
   return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={tr('My submitted requests','আমার জমা দেওয়া অনুরোধ')}
       description={tr('Account-owned, non-financial payment review activity. No TIN binding required.',
@@ -117,7 +127,11 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
         searchLabel={tr('Search requests','অনুরোধ খুঁজুন')}
         searchPlaceholder={tr('Reference, service or status','রেফারেন্স, সেবা বা অবস্থা')}
         filtersOpen={filtersOpen} onToggleFilters={state.status==='ready'&&state.rows.length>0?()=>setFiltersOpen(open=>!open):undefined}
-        filterLabel={tr('Filter','ফিল্টার')}/>
+        filterLabel={tr('Filter','ফিল্টার')}
+        activeFilterCount={countActiveTableFilters([selectedYear,selectedService])}
+        onDownload={exportReviewCsv}
+        downloadLabel={tr('Download submitted requests CSV','জমা দেওয়া অনুরোধের CSV ডাউনলোড')}
+        downloadDisabled={state.status!=='ready'||visible.length===0}/>
       {state.status==='loading'&&<TaxPayTableState>
         {tr('Loading my requests…','আমার অনুরোধ লোড হচ্ছে…')}
       </TaxPayTableState>}
@@ -130,14 +144,13 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
       </TaxPayTableState>}
       {state.status==='ready'&&state.rows.length>0&&<>
         <TaxPayOfficeRegisterFilters open={filtersOpen}>
-          <label className="taxpayer-transaction-filter">
-            <span>{tr('Assessment year','করবর্ষ')}</span>
-            <UiSelect value={selectedYear} onChange={event=>{setSelectedYear(event.target.value);setPage(1);}}
-              aria-label={tr('Filter requests by year','করবর্ষ অনুযায়ী অনুরোধ ফিল্টার করুন')}>
-              <option value="all">{tr('All years','সব করবর্ষ')}</option>
-              {years.map(year=><option key={year} value={year}>{year}</option>)}
-            </UiSelect>
-          </label>
+          <TaxPayAssessmentYearFilter
+            language={language}
+            value={selectedYear}
+            options={years}
+            ariaLabel={tr('Filter requests by year','করবর্ষ অনুযায়ী অনুরোধ ফিল্টার করুন')}
+            onChange={value=>{setSelectedYear(value);setPage(1);}}
+          />
           <label className="taxpayer-transaction-filter">
             <span>{tr('Payment service','পেমেন্ট সেবা')}</span>
             <UiSelect value={selectedService} onChange={event=>{setSelectedService(event.target.value as DrilldownServiceFilter);setPage(1);}}
@@ -172,11 +185,11 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             pagination={{page:currentPage,perPage,total:visible.length,onPageChange:setPage,alwaysShow:true,
               labels:bn?{previous:'আগের পৃষ্ঠা',next:'পরের পৃষ্ঠা',showing:'দেখানো হচ্ছে',of:'মোট',records:'রেকর্ড',page:'পৃষ্ঠা'}:undefined}}
             cells={{
-              head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]} reference={row.id}/>,
+              head:row=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(row.category,language)]}/>,
               date:row=><div className="space-y-1"><time dateTime={row.submitted_at}>{formatDate(row.submitted_at)}</time><p className="text-sm text-taxpay-muted">{row.assessment_year}</p></div>,
               by:()=> <TransactionPartyCell language={language} parties={[]}/>,
               for:()=> <TransactionPartyCell language={language} parties={[]}/>,
-              status:row=><div className="space-y-1"><p className="font-semibold">{statuses[safeReviewStatus(row.request_status)][language]}</p><p className="text-sm text-taxpay-muted">{tr('Financial status: Not verified','আর্থিক অবস্থা: যাচাই হয়নি')}</p></div>,
+              status:row=><span className={tableStatusBadgeClass(safeReviewStatus(row.request_status))}>{statuses[safeReviewStatus(row.request_status)][language]}</span>,
               amount:row=><div><p className="font-semibold tabular-nums">{formattedReviewAmount(row.amount_minor,language)}</p><p className="text-sm text-taxpay-muted">{tr('Requested — not paid','অনুরোধ — পরিশোধ নয়')}</p></div>
             }}/>}
         {viewed&&<TaxPayModal title={tr('Payment request details','পেমেন্ট অনুরোধের বিস্তারিত')} onClose={()=>setViewedRequest(null)} hideFooter>

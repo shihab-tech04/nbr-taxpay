@@ -3,6 +3,11 @@ import { V11_PAYMENT_OPTIONS } from '../../../data/v11PaymentOptions';
 import { formatCurrency } from '../../../services/numberFormat';
 import { maskTinForDisplay } from '../../../services/tinDisplay';
 import { previewCorrectionStatus, type AppliedPreviewCorrection, type PreviewCorrectionRecord } from '../../../services/previewCorrections';
+import {
+  canonicalPaymentStatusLabel,
+  formatReadablePaymentHead,
+  resolveCaseLifecycleStatus,
+} from '../../../services/paymentStatusLifecycle';
 import type { ChallanReceipt, CorrectionRequest, Language } from '../../../types/tax';
 
 export type HistoricalCorrectionReference = {
@@ -20,13 +25,17 @@ export type FieldErrorMap = {
 };
 
 export type VisibleCorrection = CorrectionRequest & {
+  paymentId?: string | null;
+  caseKind?: PreviewCorrectionRecord['caseKind'];
   simulationRecorded?: boolean;
   officeSyncState?: PreviewCorrectionRecord['officeSyncState'];
   reviewState?: PreviewCorrectionRecord['reviewState'];
+  reviewUpdatedAt?: string | null;
   initiatedBy?: PreviewCorrectionRecord['initiatedBy'];
   requestedOutcome?: string | null;
   evidenceNote?: string | null;
   appliedCorrection?: AppliedPreviewCorrection | null;
+  localOnly?: boolean;
 };
 
 export const activeProposedHeads = MASTER_PAYMENT_HEADS.filter((head) => head.status !== 'BLOCKED');
@@ -77,13 +86,15 @@ export const mapLocalRecipientCorrectionRow = (
   taxpayerName: string,
 ): VisibleCorrection => ({
   id: row.id,
-  ticketNo: 'SIM-CORR-' + row.id,
+  paymentId: row.paymentId,
+  caseKind: row.caseKind ?? 'CORRECTION_REVIEW',
+  ticketNo: (row.caseKind === 'UNSOLICITED_PAYMENT_REPORT' ? 'SIM-RPT-' : 'SIM-CORR-') + row.id,
   challanNo: row.originalReference,
   taxpayerTin,
   taxpayerName,
   requestedBy: taxpayerName,
   requestDate: row.createdAt,
-  lastUpdated: row.createdAt,
+  lastUpdated: row.reviewUpdatedAt ?? row.createdAt,
   currentAssessmentYear: row.currentAY,
   proposedAssessmentYear: row.proposedAY,
   currentCircle: row.currentCircle,
@@ -92,6 +103,11 @@ export const mapLocalRecipientCorrectionRow = (
   proposedHeadCode: row.proposedHeadCode,
   reason: row.reason,
   workflowStage: 'MAKER_SUBMITTED' as const,
+  officeSyncState: row.officeSyncState,
+  reviewState: row.reviewState,
+  reviewUpdatedAt: row.reviewUpdatedAt ?? null,
+  approverRemarks: row.reviewReason ?? undefined,
+  localOnly: row.localOnly ?? true,
   makerRemarks: 'Local sample request only. No official petition or Revenue Officer workflow initiated.',
   ...(row.allocationId ? { targetAllocationId: row.allocationId } : {}),
 });
@@ -141,6 +157,14 @@ export const filterDisplayedCorrectionCases = (params: {
       [
         c.ticketNo,
         c.challanNo,
+        c.paymentId ?? '',
+        formatReadablePaymentHead(c.currentHeadCode, params.language),
+        canonicalPaymentStatusLabel(resolveCaseLifecycleStatus({
+          caseKind: c.caseKind,
+          officeSyncState: c.officeSyncState,
+          reviewState: c.reviewState,
+          localOnly: c.localOnly,
+        }), params.language),
         c.simulationRecorded ? previewCorrectionStatus(c, params.language) : c.workflowStage,
         c.reason,
         c.currentAssessmentYear,

@@ -27,7 +27,7 @@ export interface ReceivedRegisterActionsConfig {
     onToggle: () => void;
   };
   disabled?: boolean;
-  onReport: () => void;
+  onReport?: () => void;
   onCorrection: () => void;
 }
 
@@ -59,17 +59,19 @@ export const ReceivedRegisterActionRow: React.FC<{
           <span className="receipt-view__action-label">{actions.readToggle.label}</span>
         </button>
       )}
-      <button
-        type="button"
-        disabled={actions.disabled}
-        aria-label={reportLabel}
-        title={reportLabel}
-        className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
-        onClick={actions.onReport}
-      >
-        <Flag size={18} aria-hidden="true" />
-        <span className="receipt-view__action-label">{reportLabel}</span>
-      </button>
+      {actions.onReport && (
+        <button
+          type="button"
+          disabled={actions.disabled}
+          aria-label={reportLabel}
+          title={reportLabel}
+          className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
+          onClick={actions.onReport}
+        >
+          <Flag size={18} aria-hidden="true" />
+          <span className="receipt-view__action-label">{reportLabel}</span>
+        </button>
+      )}
       {canViewCertificate && onDownload && (
         <button
           type="button"
@@ -134,7 +136,7 @@ interface ReceiptViewProps {
   /** Authenticated Activity detail chrome only. Printed receipt and payment contracts are unchanged. */
   accountRecordView?: boolean;
   /** Explicit recipient-notification context. Callers must supply an independently authorized recipient receipt. */
-  receivedNotificationActions?: {onReport:()=>void;onCorrection:()=>void};
+  receivedNotificationActions?: {onReport?:()=>void;onCorrection:()=>void};
   /** Unified register detail footer owner so register and certificate actions never compete. */
   receivedRegisterActions?: ReceivedRegisterActionsConfig;
   /** Local recipient sample built only from the active demo profile's scoped notice allocations. */
@@ -191,9 +193,9 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
   // The existing shared modal owns the action footer. The receipt supplies its controls.
   const receiptActions = receivedNotificationActions ? (
     <div className="receipt-view__actions receipt-view__actions--unified receipt-view__actions--notification no-print">
-      <button type="button" aria-label={bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'} title={bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile" onClick={receivedNotificationActions.onReport}>
+      {receivedNotificationActions.onReport && <button type="button" aria-label={bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'} title={bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile" onClick={receivedNotificationActions.onReport}>
         <Flag size={18} aria-hidden="true"/><span className="receipt-view__action-label">{bn?'পেমেন্ট রিপোর্ট করুন':'Report payment'}</span>
-      </button>
+      </button>}
       {canViewCertificate&&<button type="button" aria-label={labels.export} title={labels.export} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile" disabled={downloading} onClick={downloadCertificate}>
         <Download size={18} aria-hidden="true"/><span className="receipt-view__action-label">{labels.export}</span>
       </button>}

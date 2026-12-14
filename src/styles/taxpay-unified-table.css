@@ -1151,11 +1151,11 @@ table.taxpay-unified-table {
 }
 .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-convay-table-filters {
   display: grid;
-  grid-template-columns: minmax(210px, 1.55fr) repeat(4,minmax(125px,1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  gap: 12px;
-  margin: 0 -20px;
-  padding: 16px 20px;
+  gap: 12px 16px;
+  margin: 0;
+  padding: 14px 18px;
   background: var(--taxpay-table-heading, #f7f9fc);
   border-bottom: 1px solid var(--taxpay-table-border, #e1e6ee);
 }
@@ -1529,54 +1529,141 @@ table.taxpay-unified-table {
 .taxpay-office-register-frame > .taxpay-office-register__toolbar,
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-office-register__toolbar {
   display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;
-  gap:12px;padding:12px 18px;min-height:62px;
+  gap:12px 16px;padding:12px 18px;min-height:68px;
   border:1px solid var(--taxpay-table-border,#e5eaf0);
   border-radius:14px;
   background:#fff;
   box-shadow:0 1px 2px rgb(15 23 42 / 4%);
 }
+.taxpay-office-register__identity,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__identity {
-  flex:1 1 220px;align-items:center;gap:9px;
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;
 }
+.taxpay-office-register__identity:has(.taxpay-office-register__title-row),
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__identity:has(.taxpay-office-register__title-row) {
   flex-direction:column;align-items:flex-start;gap:2px;flex-wrap:nowrap;
 }
+.taxpay-office-register__title-row,
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__title-row {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0;max-width:100%;
+}
+.taxpay-office-register__title,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__title {
-  font-size:16px;line-height:1.4;font-weight:600;
+  margin:0;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-0.01em;
 }
+.taxpay-office-register__description,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__description {
-  max-width:540px;font-size:14px;line-height:1.4;
+  margin:0;max-width:540px;font-size:14px;line-height:1.4;color:var(--taxpay-table-muted,#526071);
 }
+.taxpay-office-register__count,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__count {
-  padding:3px 8px;min-height:22px;font-size:14px;
-  background:#f3f5f8;border:0;border-radius:var(--sobaike-radius-badge, 8px);
-  color:#475569;
+  padding:0;min-height:0;font-size:14px;font-weight:500;line-height:1.4;
+  background:transparent;border:0;border-radius:0;
+  color:var(--taxpay-table-muted,#526071);white-space:nowrap;
+  font-variant-numeric:tabular-nums;
 }
+.taxpay-office-register__actions,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions {
-  flex:0 1 auto;justify-content:flex-end;gap:8px;
+  display:flex;align-items:center;flex-wrap:nowrap;flex:0 1 auto;justify-content:flex-end;gap:8px;min-width:0;
 }
+.taxpay-office-register__icon-actions,
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__icon-actions {
+  display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;
+}
+.taxpay-office-register__search,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-register__search {
-  width:300px;max-width:340px;min-width:220px;min-height:0;flex:0 1 300px;
+  width:300px;max-width:360px;min-width:200px;min-height:0;flex:1 1 280px;
 }
+.taxpay-office-register__search > .taxpay-record-toolbar__search,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-register__search > .taxpay-record-toolbar__search {
   width:100%;max-width:none;min-width:0;height:44px;min-height:44px;flex:1 1 auto;
   background:var(--taxpay-table-surface,#fff);
   border:1px solid #dce3ec;
   border-radius:10px;
 }
+.taxpay-office-register__actions :is(.taxpay-office-filter-toggle,button,select),
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions :is(.taxpay-office-filter-toggle,button,select) {
   min-height:44px;
   border-radius:10px;
   border-color:#dce3ec;
 }
+.taxpay-office-icon-btn,
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-icon-btn {
+  position:relative;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  padding:0;margin:0;flex:0 0 44px;
+  border:1px solid #dce3ec;
+  border-radius:10px;
+  background:#ffffff;
+  color:#334155;
+  cursor:pointer;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+.taxpay-office-icon-btn:hover:not(:disabled),
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-icon-btn:hover:not(:disabled) {
+  background:#f8fbff;
+  border-color:#b7c9e2;
+  color:var(--taxpay-table-primary,#2c5ead);
+}
+.taxpay-office-icon-btn:focus-visible,
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-icon-btn:focus-visible {
+  outline:2px solid var(--taxpay-table-primary,#2c5ead);
+  outline-offset:2px;
+}
+.taxpay-office-icon-btn[aria-expanded="true"],
+.taxpay-office-icon-btn[data-has-active-filters="true"],
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-icon-btn[aria-expanded="true"],
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-icon-btn[data-has-active-filters="true"] {
+  background:#eef4ff;
+  border-color:#93b4ec;
+  color:var(--taxpay-table-primary,#2c5ead);
+}
+.taxpay-office-icon-btn:disabled,
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-icon-btn:disabled {
+  opacity:0.45;
+  cursor:not-allowed;
+}
+.taxpay-office-icon-btn__dot {
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:var(--taxpay-table-primary,#2c5ead);
+  box-shadow:0 0 0 2px #ffffff;
+  pointer-events:none;
+}
+@media (min-width:960px) {
+  .taxpay-office-register-frame > .taxpay-office-register__toolbar,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-office-register__toolbar {
+    flex-wrap:nowrap;
+  }
+  .taxpay-office-register__title-row,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__title-row {
+    flex-wrap:nowrap;
+  }
+  .taxpay-office-register__title,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__title {
+    white-space:nowrap;
+  }
+}
 .taxpay-office-register-frame .taxpay-office-register__filters,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__filters,
 .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-table-filters {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  align-items:end;
+  gap:12px 16px;
   margin:0!important;padding:14px 18px;
   border:1px solid var(--taxpay-table-border,#e5eaf0);
   border-radius:14px;
   background:#fff;
   box-shadow:0 1px 2px rgb(15 23 42 / 4%);
+}
+.taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__filters.taxpayer-convay-table-filters {
+  grid-template-columns:repeat(3,minmax(0,1fr));
 }
 .taxpay-office-register-frame .taxpay-office-active-filters,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-active-filters {
@@ -1715,17 +1802,26 @@ table.taxpay-unified-table {
   overflow-x:auto;
 }
 @media (max-width:767px) {
+  .taxpay-office-register-frame > .taxpay-office-register__toolbar,
   .taxpay-taxpayer-reference .taxpay-office-register-frame > .taxpay-office-register__toolbar {
-    padding:12px;align-items:stretch;
+    padding:12px 14px;align-items:stretch;gap:10px;
   }
-  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__identity,
-  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions {
+  .taxpay-office-register__identity,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__identity {
     flex:1 1 100%;width:100%;justify-content:flex-start;
   }
-  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-register__search {
-    flex:1 1 100%;width:100%;min-width:0;max-width:none;
+  .taxpay-office-register__actions,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions {
+    flex:1 1 100%;width:100%;justify-content:flex-start;flex-wrap:wrap;gap:8px;
   }
-  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__filters {
+  .taxpay-office-register__search,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__actions .taxpay-office-register__search {
+    flex:1 1 160px;width:auto;min-width:0;max-width:none;
+  }
+  .taxpay-office-register-frame .taxpay-office-register__filters,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__filters,
+  .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__filters.taxpayer-convay-table-filters {
+    grid-template-columns:minmax(0,1fr);
     padding:12px;
   }
   .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-mobile-table-cards {

@@ -9,13 +9,14 @@ import {formatCurrency,formatNumber} from '../../services/numberFormat';
 import {paymentDateInRange} from '../../services/paymentDateFilter';
 import {UiButton, UiInput, UiSelect} from '../ui/Controls';
 import {TaxpayerPageHeading,TaxpayerPageShell} from '../layout/TaxpayerPageStructure';
-import {TaxPayActiveFilterChips,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar} from '../ui/TaxPayDataTable';
+import {TaxPayActiveFilterChips,TaxPayAssessmentYearFilter,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar} from '../ui/TaxPayDataTable';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {ReceiptView} from '../common/ReceiptView';
 import {useTaxState} from '../../services/taxState';
 import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import {formatUiDateOnly} from '../../utils/timeFormat';
+import {countActiveTableFilters,downloadTableCsv} from '../../utils/unifiedTableHelpers';
 
 type Props={
   person:Beneficiary;ownerUid:string|null;previewId:SimulationUser|null;
@@ -167,15 +168,22 @@ export const BeneficiaryProfile:React.FC<Props>=({person,ownerUid,previewId,lang
           filtersOpen={filtersOpen}
           onToggleFilters={()=>setFiltersOpen(value=>!value)}
           filterLabel={tr('Filter','ফিল্টার')}
+          activeFilterCount={countActiveTableFilters([year,head,status,dateFrom,dateTo])}
+          onDownload={()=>downloadTableCsv(
+            'Sohojkor_beneficiary_timeline.csv',
+            [tr('Reference','রেফারেন্স'),tr('Tax head','করের খাত'),tr('Assessment year','করবর্ষ'),tr('Date','তারিখ'),tr('Status','অবস্থা'),tr('Amount (৳)','পরিমাণ (৳)')],
+            filtered.map(row=>[row.reference,row.paymentHead,row.assessmentYear,date(row.createdAt),paymentStatus(row.status,bn),formatCurrency(row.amountMinor/100,language)]),
+          )}
+          downloadLabel={tr('Download beneficiary timeline CSV','উপকারভোগীর সময়রেখা CSV ডাউনলোড')}
+          downloadDisabled={filtered.length===0}
         />
         <TaxPayOfficeRegisterFilters open={filtersOpen} className="taxpay-record-page-filters">
-          <label className="taxpayer-transaction-filter">
-            <span>{tr('Assessment year','করবর্ষ')}</span>
-            <UiSelect value={year} onChange={e=>setYear(e.target.value)}>
-              <option value="all">{tr('All years','সব করবর্ষ')}</option>
-              {years.map(item=><option key={item} value={item}>{item}</option>)}
-            </UiSelect>
-          </label>
+          <TaxPayAssessmentYearFilter
+            language={language}
+            value={year}
+            options={years}
+            onChange={setYear}
+          />
           <label className="taxpayer-transaction-filter">
             <span>{tr('Tax head','করের খাত')}</span>
             <UiSelect value={head} onChange={e=>setHead(e.target.value)}>

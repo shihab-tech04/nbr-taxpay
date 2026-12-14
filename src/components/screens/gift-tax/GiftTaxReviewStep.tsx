@@ -244,7 +244,6 @@ export const GiftTaxReviewStep: React.FC<GiftTaxReviewStepProps> = ({
             outputTestId="gift-preview-payable"
             wordsTestId="gift-preview-total-in-words"
           />
-          </UnifiedFinalPreview>
           {showPaymentRemarks && (
             <PaymentPayerDetails
               language={language}
@@ -268,6 +267,7 @@ export const GiftTaxReviewStep: React.FC<GiftTaxReviewStepProps> = ({
               ]}
             />
           )}
+          </UnifiedFinalPreview>
           {formError && (
             <p className="unified-taxpayer-workspace__error" role="alert">
               {formError}

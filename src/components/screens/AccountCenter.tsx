@@ -13,11 +13,12 @@ import {loadTaxpayerRegistrationProfile} from '../../services/taxpayerRegistrati
 import {loadAuthenticatedRegistrationProfile} from '../../services/authenticatedRegistrationProfile';
 import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import { SessionPaymentNotifications } from './SessionPaymentNotifications';
-import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {MaskedProfileValue,sensitiveProfileKind} from '../ui/MaskedProfileValue';
 import {UiButton,UiInput,UiSelect} from '../ui/Controls';
 import {formatUiDateOnly} from '../../utils/timeFormat';
+import {countActiveTableFilters,downloadTableCsv} from '../../utils/unifiedTableHelpers';
 
 export type AccountPage = 'profile' | 'settings' | 'notifications';
 type DraftNotice = { id: string; owner_uid: string; created_at: string; category: string; assessment_year: string };
@@ -150,6 +151,8 @@ export function AccountCenter({ page }: { page: AccountPage }) {
   const [loadState, setLoadState] = useState<'idle'|'loading'|'error'|'ready'>('idle');
   const [revision, setRevision] = useState(0);
   const [notificationSearch,setNotificationSearch]=useState('');
+  const [notificationFiltersOpen,setNotificationFiltersOpen]=useState(false);
+  const [notificationCategory,setNotificationCategory]=useState<'all'|'reviews'|'drafts'>('all');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; content: string } | null>(null);
   const [previewSigningOut,setPreviewSigningOut]=useState(false);
@@ -316,10 +319,10 @@ export function AccountCenter({ page }: { page: AccountPage }) {
     return formatUiDateOnly(value, language);
   };
   const normalizedNotificationSearch=notificationSearch.trim().toLocaleLowerCase(language==='bn'?'bn-BD':'en-GB');
-  const filteredReviewNotices=reviewNotices.filter(item=>
+  const filteredReviewNotices=notificationCategory==='drafts'?[]:reviewNotices.filter(item=>
     !normalizedNotificationSearch || [item.request_id ?? '',item.correction_reference ?? '',item.message_code,
       date(item.created_at)].some(text=>text.toLocaleLowerCase().includes(normalizedNotificationSearch)));
-  const filteredDraftNotices=notices.filter(item=>
+  const filteredDraftNotices=notificationCategory==='reviews'?[]:notices.filter(item=>
     !normalizedNotificationSearch || [item.category,item.assessment_year,item.id,
       date(item.created_at)].some(text=>text.toLocaleLowerCase().includes(normalizedNotificationSearch)));
   const sampleOnly = !user && sample;
@@ -447,18 +450,46 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                   onSearchChange={setNotificationSearch}
                   searchLabel={language==='bn'?'বিজ্ঞপ্তি খুঁজুন':'Search account notifications'}
                   searchPlaceholder={language==='bn'?'রেফারেন্স, খাত বা অবস্থা':'Search reference, category or status'}
+                  filtersOpen={notificationFiltersOpen}
+                  onToggleFilters={()=>setNotificationFiltersOpen(open=>!open)}
+                  filterLabel={language==='bn'?'ফিল্টার':'Filter'}
+                  activeFilterCount={countActiveTableFilters([notificationCategory])}
+                  onDownload={()=>downloadTableCsv(
+                    'Sohojkor_account_notifications.csv',
+                    [language==='bn'?'ধরন':'Type',language==='bn'?'রেফারেন্স':'Reference',language==='bn'?'তারিখ':'Date',language==='bn'?'অবস্থা':'Status'],
+                    [
+                      ...filteredReviewNotices.map(item=>[t.reviewTitle,item.correction_reference??item.request_id??'—',date(item.created_at),item.is_read?t.viewed:t.new]),
+                      ...filteredDraftNotices.map(item=>[t.draft,item.category+' · '+item.assessment_year,date(item.created_at),!Number.isFinite(readAt)||Date.parse(item.created_at)>readAt?t.new:t.viewed]),
+                    ],
+                  )}
+                  downloadLabel={language==='bn'?'অ্যাকাউন্টের বিজ্ঞপ্তি CSV ডাউনলোড':'Download account notifications CSV'}
+                  downloadDisabled={!allowed || loadState !== 'ready' || (filteredReviewNotices.length+filteredDraftNotices.length)===0}
                   actions={allowed && loadState === 'ready' && (notices.length || reviewNotices.length) ? <UiButton variant="outline" className="taxpayer-account-secondary" disabled={busy}
                     onClick={markViewed}><CheckCheck size={17} aria-hidden />{t.markRead}</UiButton> : undefined}
                 />
+                <TaxPayOfficeRegisterFilters open={notificationFiltersOpen}>
+                  <label className="taxpayer-transaction-filter">
+                    <span>{language==='bn'?'বিজ্ঞপ্তির ধরন':'Notification type'}</span>
+                    <UiSelect value={notificationCategory} onChange={e=>setNotificationCategory(e.target.value as 'all'|'reviews'|'drafts')}
+                      aria-label={language==='bn'?'বিজ্ঞপ্তির ধরন অনুযায়ী ফিল্টার':'Filter by notification type'}>
+                      <option value="all">{language==='bn'?'সব বিজ্ঞপ্তি':'All notifications'}</option>
+                      <option value="reviews">{t.reviewTitle}</option>
+                      <option value="drafts">{language==='bn'?'সংরক্ষিত খসড়া':'Saved drafts'}</option>
+                    </UiSelect>
+                  </label>
+                </TaxPayOfficeRegisterFilters>
                 {!allowed ? <TaxPayTableState>{t.off}</TaxPayTableState>
                   : loadState === 'loading' || (loadState === 'ready' && noticeSnapshot?.ownerUid !== user.id) ? <TaxPayTableState>{t.load}</TaxPayTableState>
                   : loadState === 'error' ? <TaxPayTableState tone="error" title={t.loadError}
                       action={<UiButton variant="outline" className="!text-sm" onClick={()=>setRevision(n=>n+1)}>{t.retry} <RefreshCcw size={16} aria-hidden /></UiButton>}/>
                   : loadState === 'ready' && (notices.length || reviewNotices.length) ? <div data-testid="authenticated-notification-registers">
                     <TaxPayActiveFilterChips language={language}
-                      clearLabel={language==='bn'?'অনুসন্ধান মুছুন':'Clear search'}
-                      onClear={()=>setNotificationSearch('')}
-                      filters={notificationSearch.trim()?[{key:'search',label:(language==='bn'?'অনুসন্ধান: ':'Search: ')+notificationSearch.trim(),onRemove:()=>setNotificationSearch('')}]:[]}/>
+                      clearLabel={language==='bn'?'ফিল্টার মুছুন':'Clear filters'}
+                      onClear={()=>{setNotificationSearch('');setNotificationCategory('all');}}
+                      filters={[
+                        ...(notificationSearch.trim()?[{key:'search',label:(language==='bn'?'অনুসন্ধান: ':'Search: ')+notificationSearch.trim(),onRemove:()=>setNotificationSearch('')}]:[]),
+                        ...(notificationCategory!=='all'?[{key:'category',label:notificationCategory==='reviews'?t.reviewTitle:(language==='bn'?'সংরক্ষিত খসড়া':'Saved drafts'),onRemove:()=>setNotificationCategory('all')}]:[]),
+                      ]}/>
                     {reviewNotices.length>0&&<section className="space-y-3" aria-label={t.reviewTitle}>
                       <h3 className="px-4 pt-4 text-base font-semibold text-taxpay-text">{t.reviewTitle}</h3>
                       {filteredReviewNotices.length===0?

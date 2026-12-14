@@ -205,11 +205,13 @@ export function usePreviewCorrectionRegister(profileId:string|null,enabled=true)
     };
     load();
     window.addEventListener('taxpay:preview-corrections-changed',load);
+    window.addEventListener('taxpay:correction-notices-changed',load);
+    window.addEventListener('taxpay:received-notices-changed',load);
     window.addEventListener('focus',load);
     const refreshVisible=()=>{if(document.visibilityState==='visible')load();};
     document.addEventListener('visibilitychange',refreshVisible);
-    const timer=window.setInterval(refreshVisible,60000);
-    return()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',refreshVisible);window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('focus',load);};
+    const timer=window.setInterval(refreshVisible,15000);
+    return()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',refreshVisible);window.removeEventListener('taxpay:preview-corrections-changed',load);window.removeEventListener('taxpay:correction-notices-changed',load);window.removeEventListener('taxpay:received-notices-changed',load);window.removeEventListener('focus',load);};
   },[key,revision]);
   const visible=state.key===key?state:{key,phase:'loading' as const,rows:[]};
   return {phase:visible.phase,rows:visible.rows,count:key&&visible.phase==='ready'?visible.rows.length:null,
@@ -265,11 +267,13 @@ export function useCorrectionNotices(profileId:string|null,full=false){
    }catch{if(active&&attempt===sequence)setResult({key,phase:'error',items:[],unreadCount:null});}
   };
   void load();
-  const timer=window.setInterval(load,60000);
+  const refreshVisible=()=>{if(document.visibilityState==='visible')void load();};
+  const timer=window.setInterval(refreshVisible,15000);
+  document.addEventListener('visibilitychange',refreshVisible);
   window.addEventListener('focus',load);
   window.addEventListener('taxpay:correction-notices-changed',load);
   window.addEventListener('taxpay:preview-corrections-changed',load);
-  return()=>{active=false;window.clearInterval(timer);window.removeEventListener('focus',load);window.removeEventListener('taxpay:correction-notices-changed',load);window.removeEventListener('taxpay:preview-corrections-changed',load);};
+  return()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',refreshVisible);window.removeEventListener('focus',load);window.removeEventListener('taxpay:correction-notices-changed',load);window.removeEventListener('taxpay:preview-corrections-changed',load);};
  },[key,full,revision]);
  return {...(key&&result.key===key?result:{key,phase:'loading' as const,items:[],unreadCount:null}),retry:()=>setRevision(n=>n+1)};
 }

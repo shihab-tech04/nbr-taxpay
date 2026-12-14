@@ -6,7 +6,14 @@ import {useAccountIdentity} from '../../services/accountIdentity';
 import {createPaymentHistoryRefresh} from '../../services/paymentHistoryRefresh';
 import {getStorySessionId,persistSimulatedPayment} from '../../services/simulatedPaymentStory';
 import {parsePaymentPrefill} from '../../services/paymentPrefill';
-import {paymentStatusLabel,paymentReviewStatusLabel} from '../../services/paymentStatusDisplay';
+import {usePreviewCorrectionRegister} from '../../services/previewCorrections';
+import {
+  buildPaymentStatusHistory,
+  matchLinkedCasesForTransaction,
+  resolvePaymentLifecycleStatus,
+  type CanonicalPaymentStatus,
+} from '../../services/paymentStatusLifecycle';
+import {PaymentStatusBadge} from '../ui/PaymentStatusBadge';
 import {copyPreviousPayment,CURRENT_PAY_AGAIN_YEAR,PAY_AGAIN_YEAR_OPTIONS} from '../../services/payAgain';
 import {DEMO_USERS,type DemoUserId} from '../../data/demoUsers';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
@@ -17,8 +24,9 @@ import {maskTransactionName,maskTransactionTin,transactionBeneficiaryFallback,re
 import {PAYMENT_TAG_GROUPS,paymentTagGroupLabels,paymentTagGroupForTin,type PaymentTagGroup} from '../../services/beneficiaryPaymentTags';
 import {activeAuthorizationFor,getHostedAuthorizations} from '../../services/hostedDemoAuthorizations';
 import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell, TaxpayerTabBar} from '../layout/TaxpayerPageStructure';
-import {TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayAssessmentYearFilter} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {countActiveTableFilters,downloadTableCsv} from '../../utils/unifiedTableHelpers';
 import {
   normalizeDrilldownService,
   normalizeDrilldownTag,
@@ -54,6 +62,15 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   const privateMode=Boolean(authenticatedUser);
   const previewMode=Boolean(previewAccount&&!authenticatedUser);
   const id=(privateMode?boundId:previewAccount?.id) as SimulationUser|undefined;
+  const previewCases=usePreviewCorrectionRegister(previewMode?(previewAccount?.id??null):null,previewMode);
+  const linkedCasesForTx=(tx:SimulationTransaction)=>previewCases.phase==='ready'
+    ?matchLinkedCasesForTransaction(previewCases.rows,{paymentId:tx.transactionId,reference:tx.id})
+    :[];
+  const resolveTxStatus=(tx:SimulationTransaction):CanonicalPaymentStatus=>{
+    const cases=linkedCasesForTx(tx);
+    if(cases.length>0)return resolvePaymentLifecycleStatus(cases);
+    return 'RECORDED';
+  };
   const bn=language==='bn';
   const txt=(en:string,bengali:string)=>bn?bengali:en;
   // Start with the user's initiated payments so Pay Again is visible without
@@ -459,20 +476,37 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       }))}
     />
     <section className="space-y-3 taxpay-office-register-frame" data-testid="signed-in-payment-activity" aria-label={txt('Transaction history','লেনদেনের ইতিহাস')}>
-      <TaxPayOfficeRegisterToolbar title={txt('Transaction history','লেনদেনের ইতিহাস')}
+      <TaxPayOfficeRegisterToolbar language={language} title={txt('Transaction history','লেনদেনের ইতিহাস')}
         count={visibleRows.length} total={rows.length} countLabel={txt('records','রেকর্ড')}
         searchValue={recordQuery} onSearchChange={setRecordQuery}
         searchLabel={txt('Search transactions','লেনদেন খুঁজুন')}
         searchPlaceholder={txt('Reference or name','রেফারেন্স বা নাম')}
         filtersOpen={recordFiltersExpanded} onToggleFilters={()=>setRecordFiltersExpanded(open=>!open)}
-        filterLabel={txt('Filter','ফিল্টার')}/>
+        filterLabel={txt('Filter','ফিল্টার')}
+        activeFilterCount={countActiveTableFilters([recordYear,recordMonth,recordService,recordBeneficiary,recordTag,recordRecipientTin])}
+        onDownload={()=>downloadTableCsv(
+          'Sohojkor_transaction_history.csv',
+          [txt('Reference','রেফারেন্স'),txt('Payment head','পেমেন্ট খাত'),txt('Assessment year','করবর্ষ'),txt('Date','তারিখ'),txt('Paid by','পরিশোধকারী'),txt('Paid for','উপকারভোগী'),txt('Amount (৳)','পরিমাণ (৳)')],
+          visibleRows.map(tx=>[
+            tx.id,
+            [...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))].join('; '),
+            [...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))].join('; '),
+            formatUiDateTime(tx.createdAt,language,{fallback:txt('Not recorded','তথ্য নেই')}),
+            tx.payer,
+            [...new Set(tx.allocations.map(a=>allocationDisplayName(a.beneficiary)))].join('; '),
+            formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0),language),
+          ]),
+        )}
+        downloadLabel={txt('Download transactions CSV','লেনদেনের CSV ডাউনলোড')}
+        downloadDisabled={loading||Boolean(loadError)||visibleRows.length===0}/>
       <TaxPayOfficeRegisterFilters open={recordFiltersExpanded} className="taxpay-record-page-filters">
-        <label className="taxpayer-transaction-filter"><span>{txt('Assessment year','করবর্ষ')}</span>
-          <UiSelect value={recordYear} onChange={event=>setRecordYear(event.target.value)}
-            aria-label={txt('Filter transactions by year','করবর্ষ অনুযায়ী লেনদেন ফিল্টার')}>
-            <option value="all">{txt('All years','সব করবর্ষ')}</option>
-            {availableRecordYears.map(y=><option key={y} value={y}>{y}</option>)}
-          </UiSelect></label>
+        <TaxPayAssessmentYearFilter
+          language={language}
+          value={recordYear}
+          options={availableRecordYears}
+          ariaLabel={txt('Filter transactions by year','করবর্ষ অনুযায়ী লেনদেন ফিল্টার')}
+          onChange={setRecordYear}
+        />
         <label className="taxpayer-transaction-filter"><span>{txt('Month','মাস')}</span>
           <UiSelect value={recordMonth} onChange={event=>setRecordMonth(event.target.value)}
             aria-label={txt('Filter transactions by month','মাস অনুযায়ী লেনদেন ফিল্টার')}>
@@ -548,11 +582,11 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
          ariaLabel={txt('Transactions','লেনদেন')} testId="signed-in-payment-activity-table"
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
           cells={{
-           head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]} reference={tx.id}/>,
+           head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]}/>,
            date:tx=><div className="space-y-1"><time dateTime={tx.createdAt}>{formatUiDateTime(tx.createdAt,language,{fallback:txt('Not recorded','তথ্য নেই')})}</time><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>({name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)}))}/>,
-           status:tx=><div className="space-y-1"><p className="font-semibold">{paymentStatusLabel(tx.state,language,true)}</p><p className="text-sm text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')}{paymentReviewStatusLabel(tx.reviewStatus,language)}</p></div>,
+           status:tx=><PaymentStatusBadge status={resolveTxStatus(tx)} language={language}/>,
            amount:tx=><p className="whitespace-nowrap font-semibold tabular-nums">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0),language)}</p>
          }}/>}
 
@@ -568,6 +602,12 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         allocationDisplayName={allocationDisplayName}
         allocationLabel={allocationLabel}
         lifecycleParts={lifecycleParts}
+        currentStatus={resolveTxStatus(selectedPayment)}
+        statusHistory={buildPaymentStatusHistory({
+          paymentRecordedAt: selectedPayment.createdAt,
+          paymentReference: selectedPayment.id,
+          cases: linkedCasesForTx(selectedPayment),
+        }, language)}
         onClose={() => setSelectedPayment(null)}
         onPayAgain={payAgain}
         onRequestCorrection={reference => {

@@ -7,7 +7,15 @@ import {useTaxState} from '../../services/taxState';
 import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {classifySourceHeadReference} from '../../data/v11SourceHeads';
 import {formatUiDateOnly} from '../../utils/timeFormat';
-import {UiButton, UiSelect} from '../ui/Controls';
+import {UiButton} from '../ui/Controls';
+import {
+  TaxPayActiveFilterChips,
+  TaxPayAssessmentYearFilter,
+  TaxPayOfficeRegisterFilters,
+  TaxPayOfficeRegisterToolbar,
+  TaxPayTableState,
+} from '../ui/TaxPayDataTable';
+import {countActiveTableFilters, downloadTableCsv} from '../../utils/unifiedTableHelpers';
 
 type LoadState = {uid:string|null;phase:'loading'|'ready'|'error';events:AccountSqlJourneyEvent[]};
 
@@ -23,7 +31,9 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   const [revision,setRevision]=useState(0);
   const [snapshot,setSnapshot]=useState<LoadState>({uid:null,phase:'loading',events:[]});
+  const [search,setSearch]=useState('');
   const [assessmentYear,setAssessmentYear]=useState('all');
+  const [filtersOpen,setFiltersOpen]=useState(false);
   const [selected,setSelected]=useState<AccountSqlJourneyEvent|null>(null);
   useEffect(()=>{
     let active=true;
@@ -50,7 +60,14 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
   const state=snapshot.uid===ownerUid?snapshot:{uid:ownerUid,phase:'loading' as const,events:[]};
   const years=useMemo(()=>[...new Set(state.events.map(entry=>entry.assessmentYear))].sort((a,b)=>b.localeCompare(a)),[state.events]);
   const year=assessmentYear==='all'||years.includes(assessmentYear)?assessmentYear:'all';
-  const displayed=useMemo(()=>state.events.filter(entry=>year==='all'||entry.assessmentYear===year),[state.events,year]);
+  const displayed=useMemo(()=>{
+    const needle=search.trim().toLowerCase();
+    return state.events.filter(entry=>{
+      if(year!=='all'&&entry.assessmentYear!==year)return false;
+      if(!needle)return true;
+      return `${entry.beneficiaryName} ${entry.paymentHead} ${entry.assessmentYear} ${entry.paymentId} ${entry.taxpayerTin||''}`.toLowerCase().includes(needle);
+    });
+  },[state.events,year,search]);
   const grouped=useMemo(()=>{
     const map=new Map<string,AccountSqlJourneyEvent[]>();
     for(const entry of displayed) {
@@ -70,46 +87,82 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
   },[selected,ownerUid,state.events]);
   const money=(minor:number)=>'৳ '+new Intl.NumberFormat(bn?'bn-BD':'en-BD',
     {minimumFractionDigits:2,maximumFractionDigits:2}).format(minor/100);
-  return <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6"
+  const exportJourneyCsv=()=>{
+    const headers=[
+      tr('Date','তারিখ'),
+      tr('Beneficiary','উপকারভোগী'),
+      tr('TIN','টিআইএন'),
+      tr('Payment head','কর খাত'),
+      tr('Assessment year','করবর্ষ'),
+      tr('Reference','রেফারেন্স'),
+      tr('Amount (BDT)','পরিমাণ (টাকা)'),
+    ];
+    const rows=displayed.map(entry=>[
+      formatDate(entry.occurredAt),
+      entry.beneficiaryName,
+      entry.taxpayerTin||'',
+      entry.paymentHead,
+      entry.assessmentYear,
+      entry.paymentId,
+      (entry.amountMinor/100).toFixed(2),
+    ]);
+    downloadTableCsv('recorded-payment-journey.csv',headers,rows);
+  };
+  return <section className="taxpay-office-register-frame"
     data-testid="account-sql-tax-journey" aria-labelledby="account-sql-tax-journey-heading">
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h2 id="account-sql-tax-journey-heading" className="text-lg font-semibold text-taxpay-text">
-          {tr('Recorded payment journey','নথিভুক্ত পেমেন্টের ঘটনাক্রম')}
-        </h2>
-        <p className="mt-1 text-sm text-taxpay-muted">
-          {tr('Your saved payments, with individual beneficiaries and payment heads.',
-            'সংরক্ষিত পেমেন্ট, প্রতিটি উপকারভোগী ও করের খাতসহ।')}
-        </p>
-      </div>
-      {state.phase==='ready'&&years.length>0&&<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-text">
-        {tr('Assessment year','করবর্ষ')}
-        <UiSelect aria-label={tr('Payment journey assessment year','পেমেন্টের করবর্ষ')}
-          value={year} onChange={event=>setAssessmentYear(event.target.value)}
-          className="!w-auto min-w-32 py-2 text-sm">
-          <option value="all">{tr('All years','সব করবর্ষ')}</option>
-          {years.map(value=><option key={value} value={value}>{value}</option>)}
-        </UiSelect>
-      </label>}
-    </header>
-    <p className="mt-3 text-sm text-taxpay-muted" role="note">
+    <TaxPayOfficeRegisterToolbar
+      id="account-sql-tax-journey-heading"
+      language={language}
+      title={tr('Recorded payment journey','নথিভুক্ত পেমেন্টের ঘটনাক্রম')}
+      description={tr('Your saved payments, with individual beneficiaries and payment heads.','সংরক্ষিত পেমেন্ট, প্রতিটি উপকারভোগী ও করের খাতসহ।')}
+      count={state.phase==='ready'?displayed.length:0}
+      total={state.phase==='ready'?state.events.length:0}
+      countLabel={tr('records','রেকর্ড')}
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchLabel={tr('Search recorded payment journey','নথিভুক্ত পেমেন্টের ঘটনাক্রম খুঁজুন')}
+      searchPlaceholder={tr('Search beneficiary, head, reference…','উপকারভোগী, খাত বা রেফারেন্স খুঁজুন…')}
+      filtersOpen={filtersOpen}
+      onToggleFilters={()=>setFiltersOpen(open=>!open)}
+      filterLabel={tr('Filter','ফিল্টার')}
+      activeFilterCount={countActiveTableFilters([year])}
+      onDownload={exportJourneyCsv}
+      downloadLabel={tr('Download payment journey CSV','পেমেন্ট ঘটনাক্রম CSV ডাউনলোড')}
+      downloadDisabled={state.phase!=='ready'||displayed.length===0}
+    />
+    <TaxPayOfficeRegisterFilters open={filtersOpen}>
+      <TaxPayAssessmentYearFilter
+        language={language}
+        value={year}
+        options={years}
+        onChange={setAssessmentYear}
+        ariaLabel={tr('Payment journey assessment year','পেমেন্টের করবর্ষ')}
+      />
+    </TaxPayOfficeRegisterFilters>
+    <TaxPayActiveFilterChips
+      language={language}
+      clearLabel={tr('Clear all','সব মুছুন')}
+      onClear={()=>{setSearch('');setAssessmentYear('all');}}
+      filters={[
+        ...(search.trim()?[{key:'search',label:tr('Search: ','অনুসন্ধান: ')+search.trim(),onRemove:()=>setSearch('')}]:[]),
+        ...(year!=='all'?[{key:'year',label:tr('Assessment year: ','করবর্ষ: ')+year,onRemove:()=>setAssessmentYear('all')}]:[]),
+      ]}
+    />
+    <div className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6">
+    <p className="text-sm text-taxpay-muted" role="note">
       {tr('These recorded transactions also appear in Office by taxpayer TIN. A recorded payment does not establish Treasury settlement or recognized tax credit.',
         'নথিভুক্ত লেনদেনগুলো করদাতার টিআইএন অনুযায়ী অফিসেও দেখা যায়। নথিভুক্ত পেমেন্ট মানেই ট্রেজারি নিষ্পত্তি বা স্বীকৃত কর ক্রেডিট নয়।')}
     </p>
-    {state.phase==='loading'&&<p role="status" className="mt-5 text-sm text-taxpay-muted">
+    {state.phase==='loading'&&<TaxPayTableState>
       {tr('Loading recorded payments…','নথিভুক্ত পেমেন্ট লোড হচ্ছে…')}
-    </p>}
-    {state.phase==='error'&&<div role="alert" className="mt-5 space-y-2">
-      <p className="text-sm text-taxpay-error">
-        {tr('Saved payment records could not be verified.','সংরক্ষিত পেমেন্টের তথ্য যাচাই করা যায়নি।')}
-      </p>
-      <UiButton type="button" variant="outline" className="px-3 text-sm"
-        onClick={()=>setRevision(n=>n+1)}>{tr('Try again','আবার চেষ্টা করুন')}</UiButton>
-    </div>}
-    {state.phase==='ready'&&displayed.length===0&&<p role="status"
-      className="mt-5 rounded-lg border border-dashed border-taxpay-border bg-taxpay-surface-subtle p-5 text-sm text-taxpay-muted">
+    </TaxPayTableState>}
+    {state.phase==='error'&&<TaxPayTableState tone="error"
+      title={tr('Saved payment records could not be verified.','সংরক্ষিত পেমেন্টের তথ্য যাচাই করা যায়নি।')}
+      action={<UiButton type="button" variant="outline" className="px-3 text-sm"
+        onClick={()=>setRevision(n=>n+1)}>{tr('Try again','আবার চেষ্টা করুন')}</UiButton>}/>}
+    {state.phase==='ready'&&displayed.length===0&&<TaxPayTableState>
       {tr('No recorded payments for this selection.','এই নির্বাচনে কোনো নথিভুক্ত পেমেন্ট নেই।')}
-    </p>}
+    </TaxPayTableState>}
     {state.phase==='ready'&&grouped.length>0&&<div className="mt-5 space-y-6">
       {grouped.map(([calendarYear,entries])=><section key={calendarYear} aria-label={calendarYear}>
         <h3 className="mb-3 text-base font-semibold text-taxpay-text">{calendarYear}</h3>
@@ -155,6 +208,7 @@ export function AccountSqlPaymentJourney({ownerUid,language}:{
         </ol>
       </section>)}
     </div>}
+    </div>
     {selected&&<TaxPayModal title={tr('Payment certificate','পেমেন্ট সনদ')} service="status"
       className="receipt-modal" onClose={()=>setSelected(null)} footer={<></>}>
       <ReceiptView receipt={selected.receipt} embedded transactionActions

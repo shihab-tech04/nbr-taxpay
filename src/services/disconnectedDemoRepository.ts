@@ -252,6 +252,7 @@ export function createDisconnectedDemoRepository(storage:StoragePort,currentActo
       let details:Record<string,unknown>|undefined;
       try{details=normalizedDetails(input.details);}catch{throw Error('Invalid demo case');}
       if(!tx||!allocation||!['CORRECTION_REVIEW','UNSOLICITED_PAYMENT_REPORT'].includes(input.kind)||!token(input.reasonCode)||
+         (input.kind==='UNSOLICITED_PAYMENT_REPORT'&&tx.payer.kind==='account'&&tx.payer.id===recipient)||
          !token(requestKey)||recipientEventId!==noticeId(tx,allocation)||typeof input.note!=='string'||Array.from(input.note).length>1000||
          containsLikelyPersonalIdentifier(input.note)||containsLikelyPersonalIdentifier(details))
         throw Error('Invalid demo case');

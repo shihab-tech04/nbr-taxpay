@@ -8,7 +8,8 @@ import {reconcileDemoSimulationActivity,type DemoSimulationActivity} from '../..
 import {reconcileStoryPaymentNotices,type VerifiedStoryPaymentNotice} from '../../services/storyNotificationReconciliation';
 import {reconcilePrivateSimulationNotices,type VerifiedPrivateSimulationNotice} from '../../services/privateSimulationNotices';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
-import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {countActiveTableFilters,downloadTableCsv} from '../../utils/unifiedTableHelpers';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
@@ -66,7 +67,10 @@ export const NotificationsView:React.FC=()=>{
     ?previewPaymentResult.error:'';
   const [authorizationSearch,setAuthorizationSearch]=useState('');
   const [authorizationFilter,setAuthorizationFilter]=useState('all');
+  const [authFiltersOpen,setAuthFiltersOpen]=useState(false);
   const [paymentSearch,setPaymentSearch]=useState('');
+  const [paymentPerspectiveFilter,setPaymentPerspectiveFilter]=useState<'all'|'payer'|'beneficiary'>('all');
+  const [paymentFiltersOpen,setPaymentFiltersOpen]=useState(false);
   const bn=language==='bn';
   const label=(en:string,bangla:string)=>bn?bangla:en;
   const noticeTitle=(code:string)=>({
@@ -258,7 +262,8 @@ export const NotificationsView:React.FC=()=>{
   if(authLoading)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')} description={label('Review requests and recorded payment updates.','অনুমোদনের অনুরোধ ও সংরক্ষিত পেমেন্টের হালনাগাদ দেখুন।')}/><section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
   const visibleAuthorizations=authorizationNotices.filter(r=>(authorizationFilter==="all"||r.status===authorizationFilter)&&
     (r.payerId+" "+r.taxpayerId+" "+r.status).toLocaleLowerCase().includes(authorizationSearch.trim().toLocaleLowerCase()));
-  const visiblePayments=previewPaymentEvents.filter(p=>(p.transactionId+" "+p.payer+" "+p.state+" "+p.createdAt.slice(0,10)).toLocaleLowerCase().includes(paymentSearch.trim().toLocaleLowerCase()));
+  const visiblePayments=previewPaymentEvents.filter(p=>(paymentPerspectiveFilter==='all'||p.perspective===paymentPerspectiveFilter)&&
+    (p.transactionId+" "+p.payer+" "+p.state+" "+p.createdAt.slice(0,10)).toLocaleLowerCase().includes(paymentSearch.trim().toLocaleLowerCase()));
   if(previewAccount&&!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')} description={label('Review requests and recorded payment updates.','অনুমোদনের অনুরোধ ও সংরক্ষিত পেমেন্টের হালনাগাদ দেখুন।')}/>
     <section className="taxpayer-records-panel taxpay-office-register-frame" aria-labelledby="authorization-notice-title">
@@ -269,12 +274,28 @@ export const NotificationsView:React.FC=()=>{
         searchValue={authorizationSearch} onSearchChange={setAuthorizationSearch}
         searchLabel={label('Search authorizations','অনুমোদন খুঁজুন')}
         searchPlaceholder={label('Search payer or taxpayer','পরিশোধকারী বা করদাতা খুঁজুন')}
-        actions={<UiSelect aria-label={label('Status','অবস্থা')} className="!w-auto !py-2 !text-sm"
-          value={authorizationFilter} onChange={e=>setAuthorizationFilter(e.target.value)}>
-          <option value="all">{label('All statuses','সব অবস্থা')}</option>
-          {['ACTIVE','PENDING','CODE_ISSUED','APPROVED','REJECTED','EXPIRED','REVOKED'].map(state=>
-            <option key={state} value={state}>{authorizationStatus(state)}</option>)}
-        </UiSelect>}/>
+        filtersOpen={authFiltersOpen}
+        onToggleFilters={()=>setAuthFiltersOpen(open=>!open)}
+        filterLabel={label('Filter','ফিল্টার')}
+        activeFilterCount={countActiveTableFilters([authorizationFilter])}
+        onDownload={()=>downloadTableCsv(
+          'Sohojkor_authorization_updates.csv',
+          [label('Payer','পরিশোধকারী'),label('Taxpayer','করদাতা'),label('Status','অবস্থা'),label('Requested','অনুরোধের সময়')],
+          visibleAuthorizations.map(r=>[r.payerId,r.taxpayerId,authorizationStatus(r.status),formatUiDateTime(r.requestedAt,language)]),
+        )}
+        downloadLabel={label('Download authorization updates CSV','অনুমোদনের হালনাগাদ CSV ডাউনলোড')}
+        downloadDisabled={!visibleAuthorizations.length}/>
+      <TaxPayOfficeRegisterFilters open={authFiltersOpen}>
+        <label className="taxpayer-transaction-filter">
+          <span>{label('Status','অবস্থা')}</span>
+          <UiSelect aria-label={label('Status','অবস্থা')} className="py-2 text-sm"
+            value={authorizationFilter} onChange={e=>setAuthorizationFilter(e.target.value)}>
+            <option value="all">{label('All statuses','সব অবস্থা')}</option>
+            {['ACTIVE','PENDING','CODE_ISSUED','APPROVED','REJECTED','EXPIRED','REVOKED'].map(state=>
+              <option key={state} value={state}>{authorizationStatus(state)}</option>)}
+          </UiSelect>
+        </label>
+      </TaxPayOfficeRegisterFilters>
       <TaxPayActiveFilterChips language={language} clearLabel={label('Clear filters','ফিল্টার মুছুন')}
         onClear={()=>{setAuthorizationSearch('');setAuthorizationFilter('all');}}
         filters={[
@@ -311,10 +332,41 @@ export const NotificationsView:React.FC=()=>{
         count={visiblePayments.length} total={previewPaymentEvents.length} countLabel={label('Records','রেকর্ড')}
         searchValue={paymentSearch} onSearchChange={setPaymentSearch}
         searchLabel={label('Search payment updates','পেমেন্টের হালনাগাদ খুঁজুন')}
-        searchPlaceholder={label('Search payer or reference','পরিশোধকারী বা রেফারেন্স খুঁজুন')}/>
-      <TaxPayActiveFilterChips language={language} clearLabel={label('Clear search','অনুসন্ধান মুছুন')}
-        onClear={()=>setPaymentSearch('')}
-        filters={paymentSearch.trim()?[{key:'search',label:label('Search: ','অনুসন্ধান: ')+paymentSearch.trim(),onRemove:()=>setPaymentSearch('')}]:[]}/>
+        searchPlaceholder={label('Search payer or reference','পরিশোধকারী বা রেফারেন্স খুঁজুন')}
+        filtersOpen={paymentFiltersOpen}
+        onToggleFilters={()=>setPaymentFiltersOpen(open=>!open)}
+        filterLabel={label('Filter','ফিল্টার')}
+        activeFilterCount={countActiveTableFilters([paymentPerspectiveFilter])}
+        onDownload={()=>downloadTableCsv(
+          'Sohojkor_payment_updates.csv',
+          [label('Payment','পেমেন্ট'),label('Reference','রেফারেন্স'),label('Amount (৳)','পরিমাণ (৳)'),label('Status','অবস্থা'),label('Date','তারিখ')],
+          visiblePayments.map(p=>[
+            p.perspective==='beneficiary'?label('Allocated to you by '+p.payer,p.payer+' আপনার জন্য বরাদ্দ করেছেন'):label('Your recorded payment','আপনার সংরক্ষিত পেমেন্ট'),
+            p.transactionId,
+            formatSimulatedAmount(p.amountMinor,language),
+            p.state==='SIMULATED'?label('Recorded','সংরক্ষিত'):String(p.state),
+            formatUiDateOnly(p.createdAt,language),
+          ]),
+        )}
+        downloadLabel={label('Download payment updates CSV','পেমেন্ট হালনাগাদ CSV ডাউনলোড')}
+        downloadDisabled={!visiblePayments.length}/>
+      <TaxPayOfficeRegisterFilters open={paymentFiltersOpen}>
+        <label className="taxpayer-transaction-filter">
+          <span>{label('Record type','রেকর্ডের ধরন')}</span>
+          <UiSelect value={paymentPerspectiveFilter} onChange={e=>setPaymentPerspectiveFilter(e.target.value as 'all'|'payer'|'beneficiary')}
+            aria-label={label('Filter payment updates by type','ধরন অনুযায়ী পেমেন্ট হালনাগাদ ফিল্টার')}>
+            <option value="all">{label('All updates','সব হালনাগাদ')}</option>
+            <option value="payer">{label('Your recorded payments','আপনার সংরক্ষিত পেমেন্ট')}</option>
+            <option value="beneficiary">{label('Allocated to you','আপনার জন্য বরাদ্দ')}</option>
+          </UiSelect>
+        </label>
+      </TaxPayOfficeRegisterFilters>
+      <TaxPayActiveFilterChips language={language} clearLabel={label('Clear filters','ফিল্টার মুছুন')}
+        onClear={()=>{setPaymentSearch('');setPaymentPerspectiveFilter('all');}}
+        filters={[
+          ...(paymentSearch.trim()?[{key:'search',label:label('Search: ','অনুসন্ধান: ')+paymentSearch.trim(),onRemove:()=>setPaymentSearch('')}]:[]),
+          ...(paymentPerspectiveFilter!=='all'?[{key:'perspective',label:paymentPerspectiveFilter==='payer'?label('Your recorded payments','আপনার সংরক্ষিত পেমেন্ট'):label('Allocated to you','আপনার জন্য বরাদ্দ'),onRemove:()=>setPaymentPerspectiveFilter('all')}]:[])
+        ]}/>
       {previewPaymentError?<TaxPayTableState tone="error" description={previewPaymentError}/>:
        !visiblePayments.length?<TaxPayTableState>{previewPaymentEvents.length?label('No payment updates match this search.','এই অনুসন্ধানে কোনো পেমেন্ট হালনাগাদ পাওয়া যায়নি।'):label('No payment activity yet.','এখনো কোনো পেমেন্ট কার্যক্রম নেই।')}</TaxPayTableState>:
        <TaxPayDataGrid language={language} variant="tabular" rows={visiblePayments}
@@ -387,7 +439,14 @@ export const NotificationsView:React.FC=()=>{
         title={label('Account payment notifications','অ্যাকাউন্টের পেমেন্ট বিজ্ঞপ্তি')}
         count={loading||noticeOwner!==id||error?0:privateNotices.length}
         total={loading||noticeOwner!==id||error?0:privateNotices.length}
-        countLabel={label('Records','রেকর্ড')}/>
+        countLabel={label('Records','রেকর্ড')}
+        onDownload={()=>downloadTableCsv(
+          'Sohojkor_account_notifications.csv',
+          [label('Update','হালনাগাদ'),label('Reference','রেফারেন্স'),label('Date','তারিখ'),label('Status','অবস্থা')],
+          privateNotices.map(n=>[noticeTitle(n.messageCode),n.transactionId,formatUiDateTime(n.createdAt,language),n.isRead?label('Read','পঠিত'):label('Unread','অপঠিত')]),
+        )}
+        downloadLabel={label('Download notifications CSV','বিজ্ঞপ্তির CSV ডাউনলোড')}
+        downloadDisabled={loading||noticeOwner!==id||Boolean(error)||privateNotices.length===0}/>
       {loading||noticeOwner!==id?<TaxPayTableState>{label('Loading…','লোড হচ্ছে…')}</TaxPayTableState>:error?<TaxPayTableState tone="error" description={error}/>:
         !privateNotices.length?<TaxPayTableState>{label('No notifications yet.','এখনো কোনো বিজ্ঞপ্তি নেই।')}</TaxPayTableState>:
         <TaxPayDataGrid variant="tabular" rows={privateNotices} getRowKey={n=>String(n.id)}

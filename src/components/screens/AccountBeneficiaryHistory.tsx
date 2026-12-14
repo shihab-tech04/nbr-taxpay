@@ -1,9 +1,10 @@
 import {beneficiaryFinalTagLabel} from '../../services/beneficiaryTags';
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
-import {paymentStatusLabel} from '../../services/paymentStatusDisplay';
-import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips} from '../ui/TaxPayDataTable';
+import {PaymentStatusBadge} from '../ui/PaymentStatusBadge';
+import {TaxPayTableState,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayActiveFilterChips,TaxPayAssessmentYearFilter} from '../ui/TaxPayDataTable';
 import { useEffect, useMemo, useState } from 'react';
-import { Download, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
+import { countActiveTableFilters } from '../../utils/unifiedTableHelpers';
 import { getAccountStoryPayments, beneficiaryPaymentEntries, type BeneficiaryPaymentEntry } from '../../services/story1AccountPaymentHistory';
 import { formatCurrency } from '../../services/numberFormat';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
@@ -259,12 +260,11 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
       searchPlaceholder={tr('Search beneficiary, TIN or reference','নাম, টিআইএন বা রেফারেন্স খুঁজুন')}
       filtersOpen={filtersOpen} onToggleFilters={()=>setFiltersOpen(open=>!open)}
       filterLabel={tr('Filter','ফিল্টার')}
-      actions={<UiButton type="button" variant="outline" data-testid="account-beneficiary-history-export"
-        aria-label={tr('Export filtered payment history as CSV','ফিল্টার করা পেমেন্টের ইতিহাস CSV হিসেবে নিন')}
-        disabled={loading||Boolean(error)||filtered.length===0} onClick={exportHistory}
-        className="px-3 text-sm">
-        <Download size={16} aria-hidden="true"/>{tr('Export CSV','CSV রপ্তানি')}
-      </UiButton>}/>
+      activeFilterCount={countActiveTableFilters([tagFilter,beneficiaryFilter,yearFilter,serviceFilter,headFilter,dateFrom,dateTo])}
+      onDownload={exportHistory}
+      downloadLabel={tr('Export filtered payment history as CSV','ফিল্টার করা পেমেন্টের ইতিহাস CSV হিসেবে নিন')}
+      downloadDisabled={loading||Boolean(error)||filtered.length===0}
+      downloadTestId="account-beneficiary-history-export"/>
     <TaxPayOfficeRegisterFilters open={filtersOpen}>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Beneficiary tag','উপকারভোগীর ট্যাগ')}</span>
@@ -295,15 +295,13 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
           {recipientTins.map(tin=><option key={tin} value={tin}>{savedPerson(tin)?.display_name||tin} · {tin}</option>)}
         </UiSelect>
       </label>
-      <label className="taxpayer-transaction-filter">
-        <span>{tr('Assessment year','করবর্ষ')}</span>
-        <UiSelect aria-label={tr('Filter beneficiary payments by year','করবর্ষ অনুযায়ী পেমেন্ট ফিল্টার')}
-          value={yearFilter} onChange={e=>setYearFilter(e.target.value)}
-          className="py-2 text-sm">
-          <option value="all">{tr('All years','সব করবর্ষ')}</option>
-          {years.map(year=><option key={year} value={year}>{year}</option>)}
-        </UiSelect>
-      </label>
+      <TaxPayAssessmentYearFilter
+        language={language}
+        value={yearFilter}
+        options={years}
+        ariaLabel={tr('Filter beneficiary payments by year','করবর্ষ অনুযায়ী পেমেন্ট ফিল্টার')}
+        onChange={setYearFilter}
+      />
       <label className="taxpayer-transaction-filter">
         <span>{tr('Tax head','করের খাত')}</span>
         <UiSelect aria-label={tr('Filter beneficiary payments by head','করের খাত অনুযায়ী পেমেন্ট ফিল্টার')}
@@ -366,11 +364,11 @@ function AccountBeneficiaryHistoryForOwner({ ownerUid, language }: AccountBenefi
         ariaLabel={tr('Individual beneficiary payment records','প্রতিটি উপকারভোগীর পেমেন্ট রেকর্ড')}
         mobileTestId="beneficiary-payment-mobile-cards" onViewRow={setSelected}
         cells={{
-          head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode?formatSourceHeadSection(row.economicCode,'economic-code'):undefined} reference={displayAccountBeneficiaryPaymentReference(row)}/>,
+          head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode?formatSourceHeadSection(row.economicCode,'economic-code'):undefined}/>,
           date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{formatUiDateTime(row.receipt.createdAt,language)}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
           by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
           for:row=><TransactionPartyCell language={language} parties={[personParty(row)]}/>,
-          status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,
+          status:()=><PaymentStatusBadge status="RECORDED" language={language}/>,
           amount:row=><p className="font-semibold whitespace-nowrap">{formatCurrency(row.amountMinor/100,language)}</p>
         }}/>
     </div>

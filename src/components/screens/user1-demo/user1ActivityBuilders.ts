@@ -7,6 +7,10 @@ import { DEMO_USERS } from '../../../data/demoUsers';
 import { compareActivityNewestFirst } from '../../../services/activityYearScope';
 import { paymentTagGroupForTin, type PaymentTagGroup } from '../../../services/beneficiaryPaymentTags';
 import { taxTypeFromExplicitServiceLabel } from '../../../services/ledgerRecordedTaxType';
+import {
+  canonicalPaymentStatusLabel,
+  type CanonicalPaymentStatus,
+} from '../../../services/paymentStatusLifecycle';
 import type { TaxAccountEvent } from '../EventBasedTaxLedger';
 import { matchesDashboardChartDrilldown, type DashboardChartService, type DashboardChartSource } from '../dashboardBentoAnalytics';
 import {
@@ -123,10 +127,12 @@ export function filterUser1HistoryRows(params: {
   tagLoadState: 'loading' | 'ready' | 'error';
   savedTagPeople: Beneficiary[];
   kind: StoryKind | 'all';
-  status: StoryState | 'all';
+  status: CanonicalPaymentStatus | 'all';
   monthFilter: string;
   reviewFilter: StoryState[] | null;
   query: string;
+  language: Language;
+  resolveStatus: (item: StoryRecordItem) => CanonicalPaymentStatus;
   transactionBeneficiaries: (item: StoryRecordItem) => Array<{ name: string; tin: string; tag?: string | null; heads: string[]; assessmentYears: string[] }>;
   payerName: (item: StoryRecordItem) => string;
 }): StoryRecordItem[] {
@@ -134,6 +140,7 @@ export function filterUser1HistoryRows(params: {
   return params.historyScoped
     .filter((x) => {
       const people = params.transactionBeneficiaries(x);
+      const resolvedStatus = params.resolveStatus(x);
       const hasSqlAllocations = Boolean(x.sql?.receipts?.some((receipt) => (receipt.allocationItems?.length ?? 0) > 0));
       const needsAllocationMatch =
         params.dashboardHistoryService !== 'all' ||
@@ -163,6 +170,8 @@ export function filterUser1HistoryRows(params: {
         x.challan || '',
         x.detail,
         x.typeLabel || '',
+        canonicalPaymentStatusLabel(resolvedStatus, params.language),
+        canonicalPaymentStatusLabel(resolvedStatus, 'en'),
         params.payerName(x),
         ...people.flatMap((p) => [p.name, p.tin, p.tag || '', ...p.heads, ...p.assessmentYears]),
       ];
@@ -171,7 +180,7 @@ export function filterUser1HistoryRows(params: {
         allocationMatch &&
         (!params.dashboardHistoryCompletedOnly || (x.state === 'POSTED' && (Boolean(x.sql) || ['income', 'ait', 'travel'].includes(x.kind)))) &&
         (params.kind === 'all' || params.kind === x.kind) &&
-        (params.status === 'all' || params.status === x.state) &&
+        (params.status === 'all' || params.status === resolvedStatus) &&
         (params.monthFilter === 'all' || x.date.startsWith(params.monthFilter)) &&
         (!params.reviewFilter || params.reviewFilter.includes(x.state)) &&
         (params.beneficiaryFilter === 'all' || people.some((person) => person.tin === params.beneficiaryFilter)) &&
@@ -187,6 +196,7 @@ export function exportUser1HistoryCsv(params: {
   historyYear: string;
   transactionBeneficiaries: (item: StoryRecordItem) => Array<{ name: string; tin: string; tag?: string | null; heads: string[] }>;
   payerName: (item: StoryRecordItem) => string;
+  resolveStatus?: (item: StoryRecordItem) => CanonicalPaymentStatus;
   tr: (en: string, bn: string) => string;
 }) {
   const clean = (v: string | number) => {
@@ -204,7 +214,7 @@ export function exportUser1HistoryCsv(params: {
         x.year,
         x.kind,
         x.amount,
-        x.state,
+        params.resolveStatus ? canonicalPaymentStatusLabel(params.resolveStatus(x), 'en') : x.state,
         x.date,
         x.challan || '',
         params.payerName(x),
@@ -287,9 +297,16 @@ export function buildScenarioLedgerEvents(tr: (en: string, bn: string) => string
   });
 }
 
-export function buildSqlLedgerEvents(sqlRows: StoryRecordItem[], bn: boolean, language: Language, tr: (en: string, bn: string) => string): TaxAccountEvent[] {
+export function buildSqlLedgerEvents(
+  sqlRows: StoryRecordItem[],
+  bn: boolean,
+  language: Language,
+  tr: (en: string, bn: string) => string,
+  resolveStatus?: (row: StoryRecordItem) => CanonicalPaymentStatus,
+): TaxAccountEvent[] {
   return sqlRows.flatMap((row) => {
     const rowReceipts = row.sql?.receipts ?? [];
+    const resolvedStatus: CanonicalPaymentStatus = resolveStatus ? resolveStatus(row) : 'RECORDED';
     const lines = rowReceipts.flatMap((receipt) =>
       (receipt.allocationItems ?? []).map((line, index) => ({
         id: `${receipt.paymentTransactionId}:${index}`,
@@ -318,7 +335,7 @@ export function buildSqlLedgerEvents(sqlRows: StoryRecordItem[], bn: boolean, la
       source: tr('Recorded payment', 'নথিভুক্ত পেমেন্ট'),
       paymentId: row.ref,
       reference: row.ref,
-      status: tr('Recorded', 'রেকর্ড হয়েছে'),
+      status: resolvedStatus,
       reason: row.detail,
     }));
   });

@@ -15,8 +15,9 @@ import {reuseRecordedPayment} from '../../services/paymentReuse';
 import {activePreviewSession} from '../../services/previewAccountSession';
 import { formatSourceHeadSection } from '../../data/v11SourceHeads';
 import type { ChallanReceipt } from '../../types/tax';
-import {TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TaxPayActiveFilterChips,TaxPayAssessmentYearFilter,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFooter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {formatUiDateTime} from '../../utils/timeFormat';
+import {collectAssessmentYearOptions,countActiveTableFilters,downloadTableCsv,normalizeAssessmentYearValue} from '../../utils/unifiedTableHelpers';
 import {UiButton} from '../ui/Controls';
 
 type CertificatePreview = 'ANNUAL_PAYMENT' | 'WITHHOLDING_PROOF' | 'TRAVEL_CLEARANCE';
@@ -37,6 +38,8 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   const [sqlError, setSqlError] = useState(false);
   const [sqlLoading,setSqlLoading]=useState(true);
   const [recordSearch,setRecordSearch]=useState('');
+  const [filtersOpen,setFiltersOpen]=useState(false);
+  const [yearFilter,setYearFilter]=useState('all');
   const [receiptReturnToSummary,setReceiptReturnToSummary]=useState(false);
   const ownerUid=authenticatedUser?.id ??
     (previewAccount&&activePreviewSession()?.profileId===previewAccount.id?previewAccount.id:null);
@@ -103,10 +106,32 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   const scopedPayments = sqlPayments.filter(row => selectedPreview === 'ANNUAL_PAYMENT' ||
     (selectedPreview === 'WITHHOLDING_PROOF' && row.receipt.paymentCategory === 'SOURCE_TAX_DEPOSIT') ||
     (selectedPreview === 'TRAVEL_CLEARANCE' && row.receipt.paymentCategory === 'TRAVEL_TAX'));
+  const availableYears = useMemo(
+    () => collectAssessmentYearOptions(scopedPayments.map(row => row.assessmentYear)),
+    [scopedPayments],
+  );
   const recordNeedle=recordSearch.trim().toLocaleLowerCase();
-  const matchingPayments=scopedPayments.filter(row=>!recordNeedle || [
-    row.beneficiaryName,row.taxpayerTin,row.paymentHead,row.assessmentYear,row.paymentId,row.economicCode
-  ].some(value=>String(value??'').toLocaleLowerCase().includes(recordNeedle)));
+  const matchingPayments=scopedPayments.filter(row=>{
+    if (yearFilter !== 'all' && normalizeAssessmentYearValue(row.assessmentYear) !== normalizeAssessmentYearValue(yearFilter)) return false;
+    return !recordNeedle || [
+      row.beneficiaryName,row.taxpayerTin,row.paymentHead,row.assessmentYear,row.paymentId,row.economicCode
+    ].some(value=>String(value??'').toLocaleLowerCase().includes(recordNeedle));
+  });
+  const exportRecordsCsv = () => {
+    downloadTableCsv(
+      'Sohojkor_payment_records.csv',
+      [label('Payment head','পেমেন্ট খাত'),label('Assessment year','করবর্ষ'),label('Date','তারিখ'),label('Beneficiary','উপকারভোগী'),label('TIN','টিআইএন'),label('Status','অবস্থা'),label('Amount (৳)','পরিমাণ (৳)')],
+      matchingPayments.map(row => [
+        row.paymentHead,
+        row.assessmentYear,
+        formatUiDateTime(row.receipt.createdAt, language),
+        row.beneficiaryName,
+        row.taxpayerTin,
+        paymentStatusLabel(row.receipt.treasuryStatus, language, row.receipt.isSimulatedDemo),
+        formatCurrency(row.amountMinor / 100, language),
+      ]),
+    );
+  };
   // Use integer minor units so the total equals the sum of beneficiary lines.
   const recordedMinor = scopedPayments.reduce((total,row) => total + row.amountMinor,0);
   const recordedTotal = recordedMinor / 100;
@@ -189,6 +214,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
       <section className="taxpay-office-register-frame account-certificate-record-register"
         aria-label={label('Recorded payments','সংরক্ষিত পেমেন্ট')} data-testid="account-certificate-record-register">
         <TaxPayOfficeRegisterToolbar
+          language={language}
           title={label('Payment records','পেমেন্ট রেকর্ড')}
           description={label('Saved payment records are not government-issued certificates or verified tax credits.',
             'সংরক্ষিত পেমেন্ট রেকর্ড সরকারি সনদ বা যাচাইকৃত কর ক্রেডিট নয়।')}
@@ -197,9 +223,30 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
           searchValue={recordSearch} onSearchChange={setRecordSearch}
           searchLabel={label('Find a payment record','পেমেন্ট রেকর্ড খুঁজুন')}
           searchPlaceholder={label('Reference or TIN','রেফারেন্স বা টিআইএন')}
-          actions={recordSearch?<UiButton type="button" variant="outline"
-            className="px-3 text-sm"
-            onClick={()=>setRecordSearch('')}>{label('Clear search','অনুসন্ধান মুছুন')}</UiButton>:undefined}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen(open => !open)}
+          filterLabel={label('Filter','ফিল্টার')}
+          activeFilterCount={countActiveTableFilters([yearFilter])}
+          onDownload={exportRecordsCsv}
+          downloadLabel={label('Download payment records CSV','পেমেন্ট রেকর্ড CSV ডাউনলোড')}
+          downloadDisabled={sqlLoading || sqlError || matchingPayments.length === 0}
+        />
+        <TaxPayOfficeRegisterFilters open={filtersOpen}>
+          <TaxPayAssessmentYearFilter
+            language={language}
+            value={yearFilter}
+            options={availableYears}
+            onChange={setYearFilter}
+          />
+        </TaxPayOfficeRegisterFilters>
+        <TaxPayActiveFilterChips
+          language={language}
+          clearLabel={label('Clear filters','ফিল্টার মুছুন')}
+          onClear={() => { setRecordSearch(''); setYearFilter('all'); }}
+          filters={[
+            ...(recordSearch.trim() ? [{ key: 'search', label: label('Search: ','অনুসন্ধান: ') + recordSearch.trim(), onRemove: () => setRecordSearch('') }] : []),
+            ...(yearFilter !== 'all' ? [{ key: 'year', label: label('Assessment year: ','করবর্ষ: ') + yearFilter, onRemove: () => setYearFilter('all') }] : []),
+          ]}
         />
 
         {sqlLoading?<TaxPayTableState>{label('Loading payment records…','পেমেন্ট রেকর্ড লোড হচ্ছে…')}</TaxPayTableState>:

@@ -1,9 +1,9 @@
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
 import {receiptParties} from '../../services/transactionReceiptParties';
 import {ReceivedPaymentNoticeRegister} from './ReceivedPaymentNoticeRegister';
-import {TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter} from '../ui/TaxPayDataTable';
+import {TaxPayTableState,TaxPayActiveFilterChips,TaxPayOfficeRegisterToolbar,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayAssessmentYearFilter} from '../ui/TaxPayDataTable';
 import React, { useState } from 'react';
-import { Download } from 'lucide-react';
+import {countActiveTableFilters} from '../../utils/unifiedTableHelpers';
 import { DemoPaymentActivity } from './DemoPaymentActivity';
 import {RecoveredStoryHistory} from './RecoveredStoryHistory';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -21,6 +21,7 @@ import {TaxpayerActivityTabs, TaxpayerPageHeading, TaxpayerPageShell} from '../l
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {PaymentLifecycleDetails,type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {PaymentStatusBadge} from '../ui/PaymentStatusBadge';
 import {UiButton, UiSelect} from '../ui/Controls';
 
 export function LegacyPaymentRecovery({language}:{language:Language}) {
@@ -143,38 +144,36 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
         description={label('Activity overview','লেনদেনের সারসংক্ষেপ')} />
       {activityTabs && <TaxpayerActivityTabs />}
       <section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white px-4 sm:px-5" aria-label={label('Payment register','পেমেন্ট নিবন্ধন')}>
-        <TaxPayOfficeRegisterToolbar title={label('Payment records','পেমেন্টের তথ্য')}
+        <TaxPayOfficeRegisterToolbar language={language} title={label('Payment records','পেমেন্টের তথ্য')}
           count={filtered.length} total={receipts.length} countLabel={label('records','রেকর্ড')}
           searchValue={query} onSearchChange={setQuery}
           searchLabel={label('Search payments','পেমেন্ট খুঁজুন')}
           searchPlaceholder={label('Reference or payer','রেফারেন্স বা পরিশোধকারী')}
           filterLabel={label('Filter','ফিল্টার')} filtersOpen={tableFiltersExpanded}
           onToggleFilters={()=>setTableFiltersExpanded(open=>!open)}
-          actions={<UiButton type="button" variant="outline" onClick={exportDemo} disabled={!filtered.length}
-            className="px-3 text-sm text-taxpay-dark">
-            <Download aria-hidden="true" size={16}/>{label('Export records','রেকর্ড নিন')}
-          </UiButton>}/>
+          activeFilterCount={countActiveTableFilters([year, category])}
+          onDownload={exportDemo}
+          downloadLabel={label('Download payment records as CSV','পেমেন্ট রেকর্ড CSV ডাউনলোড')}
+          downloadDisabled={!filtered.length}/>
         <TaxPayOfficeRegisterFilters open={tableFiltersExpanded} ariaLabel={label('Search and filters','খোঁজ ও ফিল্টার')}>
           {/* Keep previous accessibility contract for the expanded panel without a second visible count. */}
           <p className="sr-only" aria-live="polite">{label('Records','রেকর্ড')}: {filtered.length}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor="activity-year" className="mb-1 block text-sm font-semibold text-taxpay-text">{label('Assessment year','করবর্ষ')}</label>
-            <UiSelect id="activity-year" value={year} onChange={e=>setYear(e.target.value)}
-              className="py-2 text-sm">
-              <option value="ALL">{label('All years','সব করবর্ষ')}</option>
-              {ASSESSMENT_YEARS.map(y=><option key={y} value={y}>{y}</option>)}
-            </UiSelect>
-          </div>
-          <div>
-            <label htmlFor="activity-category" className="mb-1 block text-sm font-semibold text-taxpay-text">{label('Payment type','পেমেন্টের ধরন')}</label>
+          <TaxPayAssessmentYearFilter
+            id="activity-year"
+            language={language}
+            value={year}
+            allValue="ALL"
+            options={ASSESSMENT_YEARS}
+            onChange={setYear}
+          />
+          <label htmlFor="activity-category" className="taxpayer-transaction-filter">
+            <span>{label('Payment type','পেমেন্টের ধরন')}</span>
             <UiSelect id="activity-category" value={category} onChange={e=>setCategory(e.target.value)}
               className="py-2 text-sm">
               <option value="ALL">{label('All types','সব ধরন')}</option>
               {Object.entries(CATEGORY_LABELS).map(([key,value])=><option key={key} value={key}>{bn?value.bn:value.en}</option>)}
             </UiSelect>
-          </div>
-        </div>
+          </label>
         </TaxPayOfficeRegisterFilters>
         <TaxPayActiveFilterChips language={language} clearLabel={label('Clear all','সব ফিল্টার মুছুন')}
         onClear={()=>{setQuery('');setYear('ALL');setCategory('ALL');}}
@@ -193,11 +192,11 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
           <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={r=>r.id}
             ariaLabel={label('Payment records','পেমেন্টের তথ্য')} onViewRow={r=>selectReceipt(r.id)}
             cells={{
-              head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)} reference={r.challanNo}/>,
+              head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)}/>,
               date:r=><div className="space-y-1"><time dateTime={r.createdAt}>{formatUiDateTime(r.createdAt,language,{fallback:label('Not recorded','তথ্য নেই')})}</time><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/></div>,
               by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
               for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
-              status:r=><p>{treasuryLabel(r)}</p>,
+              status:()=><PaymentStatusBadge status="RECORDED" language={language}/>,
               amount:r=><p className="whitespace-nowrap font-semibold">{formatCurrency(r.totalAmount,language)}</p>
             }}/>
 

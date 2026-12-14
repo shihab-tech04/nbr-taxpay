@@ -53,6 +53,7 @@ export function AuthenticatedReceivedPaymentPopup({deferPresentation=false}:{def
   catch{setCaseError(bn?'অনুরোধ প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।':'Could not prepare the request. Please retry.');}
  };
  return <ReceivedPaymentCardsModal key={'auth:'+uid} language={language} cards={feed.cards} certificateAudience="auth"
+   currentActor={{id:uid,name:(typeof user?.user_metadata?.full_name==='string'?user.user_metadata.full_name:user?.email)??null}}
    busy={feed.busy} externalError={caseError||feed.error||(feed.stale?feed.retrievalError:'')}
    onRetryExternal={feed.stale?feed.retry:undefined}
    onDismiss={shown=>void feed.dismiss(shown)} loadRecipientCertificate={card=>loadAuthenticatedRecipientCertificate(uid,card,card.rows.length===1?card.rows[0].eventId:undefined)}

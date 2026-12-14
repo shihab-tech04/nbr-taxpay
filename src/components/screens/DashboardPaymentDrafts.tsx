@@ -1,10 +1,18 @@
 import {TaxPayTransactionGrid,TransactionPartyCell,TransactionSummaryCell} from '../ui/TaxPayTransactionGrid';
+import {
+  TaxPayActiveFilterChips,
+  TaxPayAssessmentYearFilter,
+  TaxPayOfficeRegisterFilters,
+  TaxPayOfficeRegisterToolbar,
+  TaxPayTablePagination,
+  TaxPayTableState,
+} from '../ui/TaxPayDataTable';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {draftSummary} from '../../services/transactionDraftSummary';
 import {formatCurrency} from '../../services/numberFormat';
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, FileText, RefreshCw } from 'lucide-react';
-import { UiButton } from '../ui/Controls';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, RefreshCw } from 'lucide-react';
+import { UiButton, UiSelect } from '../ui/Controls';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
@@ -14,6 +22,12 @@ import {
 } from '../../services/accountPaymentFormDrafts';
 import { assertResumablePaymentDraft } from './PaymentDraftEntryGate';
 import { formatUiDateTime } from '../../utils/timeFormat';
+import {
+  collectAssessmentYearOptions,
+  countActiveTableFilters,
+  downloadTableCsv,
+  paginateRows,
+} from '../../utils/unifiedTableHelpers';
 
 type Catalog = {
   ownerKey: string;
@@ -58,6 +72,12 @@ export const DashboardPaymentDrafts: React.FC<{
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viewedDraft,setViewedDraft]=useState<{owner:string;generation:number;id:string}|null>(null);
+  const [search, setSearch] = useState('');
+  const [yearFilter, setYearFilter] = useState('all');
+  const [serviceFilter, setServiceFilter] = useState('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
   const bn = language === 'bn';
   const tr = (en: string, bangla: string) => bn ? bangla : en;
 
@@ -92,17 +112,54 @@ export const DashboardPaymentDrafts: React.FC<{
 
   const catalogOwnerChanged = catalog.ownerKey !== ownerKey || catalog.generation !== requestGeneration;
   const catalogOwnerMatches = !catalogOwnerChanged;
+  const availableYears = useMemo(
+    () => collectAssessmentYearOptions(
+      catalogOwnerMatches ? catalog.rows.flatMap((row) => draftSummary(row, language).years) : [],
+    ),
+    [catalog.rows, catalogOwnerMatches, language],
+  );
+  const availableServices = useMemo(
+    () => [...new Set(catalogOwnerMatches ? catalog.rows.map((row) => row.service) : [])],
+    [catalog.rows, catalogOwnerMatches],
+  );
+  const filteredRows = useMemo(() => {
+    if (!catalogOwnerMatches) return [];
+    const needle = search.trim().toLowerCase();
+    return catalog.rows.filter((draft) => {
+      const summary = draftSummary(draft, language);
+      if (yearFilter !== 'all' && !summary.years.includes(yearFilter)) return false;
+      if (serviceFilter !== 'all' && draft.service !== serviceFilter) return false;
+      if (!needle) return true;
+      const haystack = [
+        draft.id,
+        CATEGORY_LABELS[draft.service]?.[language] ?? draft.service,
+        ...summary.heads,
+        ...summary.years,
+        ...summary.payer.map((p) => `${p.name} ${p.tin ?? ''}`),
+        ...summary.recipients.map((p) => `${p.name} ${p.tin ?? ''}`),
+      ].join(' ').toLowerCase();
+      return haystack.includes(needle);
+    });
+  }, [catalog.rows, catalogOwnerMatches, language, search, serviceFilter, yearFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, yearFilter, serviceFilter, perPage, ownerKey]);
+
   const statusPanel = (message: string, busy = false) => <section id="dashboard-payment-drafts" tabIndex={-1}
     data-testid="dashboard-payment-drafts" aria-labelledby="dashboard-payment-drafts-title"
     aria-busy={busy ? 'true' : undefined}
-    className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
-    <div className="flex items-center gap-2">
-      <FileText size={20} className="text-taxpay-primary" aria-hidden="true" />
-      <h2 id="dashboard-payment-drafts-title" className="text-lg font-semibold text-taxpay-text">
-        {tr('Saved payment drafts', 'সংরক্ষিত পেমেন্ট খসড়া')}
-      </h2>
-    </div>
-    <p className="mt-3 text-sm text-taxpay-muted" role="status" aria-live="polite">{message}</p>
+    className="taxpay-office-register-frame">
+    <TaxPayOfficeRegisterToolbar
+      id="dashboard-payment-drafts-title"
+      language={language}
+      title={tr('Saved payment drafts', 'সংরক্ষিত পেমেন্ট খসড়া')}
+      count={0}
+      total={0}
+      countLabel={tr('records', 'রেকর্ড')}
+      downloadDisabled
+    />
+    <TaxPayTableState>{message}</TaxPayTableState>
   </section>;
 
   // Keep the selected Follow-ups panel useful while identity loads or changes.
@@ -162,47 +219,121 @@ export const DashboardPaymentDrafts: React.FC<{
   const loading = !catalogOwnerMatches || catalog.status === 'loading';
   const viewed=catalogOwnerMatches&&viewedDraft?.owner===ownerKey&&viewedDraft.generation===requestGeneration?catalog.rows.find(row=>row.id===viewedDraft.id):undefined;
   const draftDate=(value:string)=>formatUiDateTime(value,language,{fallback:tr('Not recorded','তথ্য নেই')});
+  const activeFilterCount = countActiveTableFilters([yearFilter, serviceFilter]);
+  const paged = paginateRows(filteredRows, page, perPage);
+  const exportDraftsCsv = () => {
+    const headers = [
+      tr('Draft ID', 'খসড়া আইডি'),
+      tr('Service', 'সেবা'),
+      tr('Payment heads', 'পেমেন্ট খাত'),
+      tr('Assessment year', 'করবর্ষ'),
+      tr('Last saved', 'সর্বশেষ সংরক্ষণ'),
+      tr('Estimated amount', 'আনুমানিক পরিমাণ'),
+    ];
+    const rows = filteredRows.map((draft) => {
+      const summary = draftSummary(draft, language);
+      return [
+        draft.id,
+        CATEGORY_LABELS[draft.service]?.[language] ?? draft.service,
+        summary.heads.join('; '),
+        summary.years.join('; '),
+        draftDate(draft.updated_at),
+        summary.amountMinor === null ? '' : (Number(summary.amountMinor) / 100).toFixed(2),
+      ];
+    });
+    downloadTableCsv('saved-payment-drafts.csv', headers, rows);
+  };
 
   return <section id="dashboard-payment-drafts" tabIndex={-1} data-testid="dashboard-payment-drafts" aria-labelledby="dashboard-payment-drafts-title"
-    className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2">
-        <FileText size={20} className="text-taxpay-primary" aria-hidden="true" />
-        <h2 id="dashboard-payment-drafts-title" className="text-lg font-semibold text-taxpay-text">
-          {tr('Saved payment drafts', 'সংরক্ষিত পেমেন্ট খসড়া')}
-        </h2>
-        {!loading && catalog.status === 'ready' &&
-          <span className="text-sm text-taxpay-muted">({catalog.rows.length})</span>}
-      </div>
-      {!loading && <UiButton type="button" variant="quiet" onClick={retry} disabled={Boolean(busyId)}
+    className="taxpay-office-register-frame">
+    <TaxPayOfficeRegisterToolbar
+      id="dashboard-payment-drafts-title"
+      language={language}
+      title={tr('Saved payment drafts', 'সংরক্ষিত পেমেন্ট খসড়া')}
+      description={tr('Saved drafts from all assessment years.', 'সব করবর্ষের সংরক্ষিত খসড়া।')}
+      count={!loading && catalog.status === 'ready' ? filteredRows.length : 0}
+      total={!loading && catalog.status === 'ready' ? catalog.rows.length : 0}
+      countLabel={tr('records', 'রেকর্ড')}
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchLabel={tr('Search saved payment drafts', 'সংরক্ষিত পেমেন্ট খসড়া খুঁজুন')}
+      searchPlaceholder={tr('Search head, taxpayer, year…', 'খাত, করদাতা, করবর্ষ খুঁজুন…')}
+      filtersOpen={filtersOpen}
+      onToggleFilters={() => setFiltersOpen((open) => !open)}
+      filterLabel={tr('Filter', 'ফিল্টার')}
+      activeFilterCount={activeFilterCount}
+      onDownload={exportDraftsCsv}
+      downloadLabel={tr('Download saved drafts CSV', 'সংরক্ষিত খসড়া CSV ডাউনলোড')}
+      downloadDisabled={loading || catalog.status !== 'ready' || filteredRows.length === 0}
+      actions={!loading ? <UiButton type="button" variant="quiet" onClick={retry} disabled={Boolean(busyId)}
         className="px-3 py-2 text-sm font-medium">
         <RefreshCw size={16} aria-hidden="true" />{tr('Refresh', 'নতুন করে লোড')}
-      </UiButton>}
-    </div>
-    <p className="mt-1 text-sm text-taxpay-muted">{tr('Saved drafts from all assessment years.','সব করবর্ষের সংরক্ষিত খসড়া।')}</p>
-    {loading ? <p role="status" className="mt-3 text-sm text-taxpay-muted">
-      {tr('Loading saved drafts…', 'সংরক্ষিত খসড়া লোড হচ্ছে…')}
-    </p> : catalog.status === 'error' ? <p role="alert" className="mt-3 text-sm text-taxpay-error">
-      {tr('Drafts could not be loaded. Try again.', 'খসড়াগুলো লোড করা যায়নি। আবার চেষ্টা করুন।')}
-    </p> : catalog.rows.length === 0 ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-taxpay-surface-subtle p-4" data-testid="dashboard-drafts-empty">
-      <p className="text-sm text-taxpay-muted">{tr('No saved payment drafts yet. Start a payment and select Save Draft to continue later.','এখনো কোনো পেমেন্ট খসড়া নেই। পেমেন্ট শুরু করে খসড়া সংরক্ষণ করলে পরে আবার চালু করতে পারবেন।')}</p>
-      {onStartPayment && <UiButton type="button" variant="outline" onClick={onStartPayment}
-        className="text-sm">
-        {tr('Start a payment','পেমেন্ট শুরু করুন')} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true"/>
-      </UiButton>}
-    </div> : <div className="mt-4">
-      <TaxPayTransactionGrid language={language} rows={catalog.rows} getRowKey={draft=>draft.id}
-        ariaLabel={tr('Saved payment drafts','সংরক্ষিত পেমেন্ট খসড়া')} testId="dashboard-draft-table" mobileTestId="dashboard-draft-cards"
-        onViewRow={draft=>{if(!busyId&&sameOwner()){setPendingDelete(null);setViewedDraft({owner:ownerKey,generation:requestGeneration,id:draft.id});}}}
-        cells={{
-          head:draft=><div data-draft-id={draft.id}><TransactionSummaryCell language={language} values={draftSummary(draft,language).heads}/></div>,
-          date:draft=><div className="space-y-1"><time dateTime={draft.updated_at}>{draftDate(draft.updated_at)}</time><TransactionSummaryCell language={language} values={draftSummary(draft,language).years}/></div>,
-          by:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).payer}/>,
-          for:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).recipients}/>,
-          status:()=> <p className="font-medium text-taxpay-muted">{tr('Draft','খসড়া')}</p>,
-          amount:draft=><div><p className="font-semibold tabular-nums">{draftSummary(draft,language).amountMinor===null?'—':formatCurrency(Number(draftSummary(draft,language).amountMinor)/100,language)}</p><p className="text-sm text-taxpay-muted">{tr('Not paid','পরিশোধ নয়')}</p></div>
-        }}/>
-    </div>}
+      </UiButton> : undefined}
+    />
+    <TaxPayOfficeRegisterFilters open={filtersOpen}>
+      <TaxPayAssessmentYearFilter
+        language={language}
+        value={yearFilter}
+        options={availableYears}
+        onChange={setYearFilter}
+      />
+      <label className="taxpayer-transaction-filter">
+        <span>{tr('Service', 'সেবা')}</span>
+        <UiSelect
+          aria-label={tr('Filter drafts by service', 'সেবা অনুযায়ী খসড়া ফিল্টার')}
+          value={serviceFilter}
+          onChange={(e) => setServiceFilter(e.target.value)}
+        >
+          <option value="all">{tr('All services', 'সব সেবা')}</option>
+          {availableServices.map((service) => (
+            <option key={service} value={service}>
+              {CATEGORY_LABELS[service]?.[language] ?? service}
+            </option>
+          ))}
+        </UiSelect>
+      </label>
+    </TaxPayOfficeRegisterFilters>
+    <TaxPayActiveFilterChips
+      language={language}
+      clearLabel={tr('Clear all', 'সব মুছুন')}
+      onClear={() => { setSearch(''); setYearFilter('all'); setServiceFilter('all'); }}
+      filters={[
+        ...(search.trim() ? [{ key: 'search', label: tr('Search: ', 'অনুসন্ধান: ') + search.trim(), onRemove: () => setSearch('') }] : []),
+        ...(yearFilter !== 'all' ? [{ key: 'year', label: tr('Assessment year: ', 'করবর্ষ: ') + yearFilter, onRemove: () => setYearFilter('all') }] : []),
+        ...(serviceFilter !== 'all' ? [{ key: 'service', label: tr('Service: ', 'সেবা: ') + (CATEGORY_LABELS[serviceFilter]?.[language] ?? serviceFilter), onRemove: () => setServiceFilter('all') }] : []),
+      ]}
+    />
+    {loading ? <TaxPayTableState>{tr('Loading saved drafts…', 'সংরক্ষিত খসড়া লোড হচ্ছে…')}</TaxPayTableState>
+      : catalog.status === 'error' ? <TaxPayTableState tone="error" title={tr('Drafts could not be loaded. Try again.', 'খসড়াগুলো লোড করা যায়নি। আবার চেষ্টা করুন।')} />
+      : catalog.rows.length === 0 ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-white p-4" data-testid="dashboard-drafts-empty">
+        <p className="text-sm text-taxpay-muted">{tr('No saved payment drafts yet. Start a payment and select Save Draft to continue later.','এখনো কোনো পেমেন্ট খসড়া নেই। পেমেন্ট শুরু করে খসড়া সংরক্ষণ করলে পরে আবার চালু করতে পারবেন।')}</p>
+        {onStartPayment && <UiButton type="button" variant="outline" onClick={onStartPayment}
+          className="text-sm">
+          {tr('Start a payment','পেমেন্ট শুরু করুন')} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true"/>
+        </UiButton>}
+      </div>
+      : filteredRows.length === 0 ? <TaxPayTableState>{tr('No saved drafts match these filters.', 'এই ফিল্টারে কোনো সংরক্ষিত খসড়া পাওয়া যায়নি।')}</TaxPayTableState>
+      : <>
+        <TaxPayTransactionGrid language={language} rows={paged.rows} getRowKey={draft=>draft.id}
+          ariaLabel={tr('Saved payment drafts','সংরক্ষিত পেমেন্ট খসড়া')} testId="dashboard-draft-table" mobileTestId="dashboard-draft-cards"
+          onViewRow={draft=>{if(!busyId&&sameOwner()){setPendingDelete(null);setViewedDraft({owner:ownerKey,generation:requestGeneration,id:draft.id});}}}
+          cells={{
+            head:draft=><div data-draft-id={draft.id}><TransactionSummaryCell language={language} values={draftSummary(draft,language).heads}/></div>,
+            date:draft=><div className="space-y-1"><time dateTime={draft.updated_at}>{draftDate(draft.updated_at)}</time><TransactionSummaryCell language={language} values={draftSummary(draft,language).years}/></div>,
+            by:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).payer}/>,
+            for:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).recipients}/>,
+            status:()=> <p className="font-medium text-taxpay-muted">{tr('Draft','খসড়া')}</p>,
+            amount:draft=><div><p className="font-semibold tabular-nums">{draftSummary(draft,language).amountMinor===null?'—':formatCurrency(Number(draftSummary(draft,language).amountMinor)/100,language)}</p><p className="text-sm text-taxpay-muted">{tr('Not paid','পরিশোধ নয়')}</p></div>
+          }}/>
+        <TaxPayTablePagination
+          language={language}
+          page={paged.page}
+          perPage={perPage}
+          total={filteredRows.length}
+          onPageChange={setPage}
+          onPerPageChange={setPerPage}
+        />
+      </>}
     {viewed&&<TaxPayModal title={tr('Saved payment draft','সংরক্ষিত পেমেন্ট খসড়া')}
       onClose={()=>{if(!busyId){setViewedDraft(null);setPendingDelete(null);}}}
       footer={<div className="flex flex-wrap justify-end gap-2">

@@ -1,9 +1,14 @@
 import React from 'react';
 import type { Language } from '../../../types/tax';
-import { TaxPayCompactCellList, TaxPayOfficeRegisterFilters } from '../../ui/TaxPayDataTable';
+import { TaxPayAssessmentYearFilter, TaxPayCompactCellList, TaxPayOfficeRegisterFilters } from '../../ui/TaxPayDataTable';
 import { UiSelect } from '../../ui/Controls';
 import { PAYMENT_TAG_GROUPS, type PaymentTagGroup } from '../../../services/beneficiaryPaymentTags';
-import { STORY_KIND_LABELS, STORY_STATE_LABELS, STORY_TAX_YEARS, type StoryKind, type StoryState } from './storyFixture';
+import {
+  CANONICAL_PAYMENT_STATUS_ORDER,
+  canonicalPaymentStatusLabel,
+  type CanonicalPaymentStatus,
+} from '../../../services/paymentStatusLifecycle';
+import { STORY_KIND_LABELS, STORY_TAX_YEARS, type StoryKind } from './storyFixture';
 
 export interface ActivityBeneficiaryPerson {
   name: string;
@@ -90,13 +95,16 @@ export const User1TransactionBeneficiaryCell: React.FC<{
 export const User1TransactionFilterFields: React.FC<{
   language: Language;
   open: boolean;
+  assessmentYear: string;
+  availableYears: readonly string[];
+  onAssessmentYearChange: (value: string) => void;
   kind: StoryKind | 'all';
   onKindChange: (value: StoryKind | 'all') => void;
   monthFilter: string;
   availableHistoryMonths: string[];
   onMonthChange: (value: string) => void;
-  status: StoryState | 'all';
-  onStatusChange: (value: StoryState | 'all') => void;
+  status: CanonicalPaymentStatus | 'all';
+  onStatusChange: (value: CanonicalPaymentStatus | 'all') => void;
   beneficiaryFilter: string;
   availableTransactionBeneficiaries: Array<{ tin: string; name: string }>;
   onBeneficiaryChange: (value: string) => void;
@@ -106,6 +114,9 @@ export const User1TransactionFilterFields: React.FC<{
 }> = ({
   language,
   open,
+  assessmentYear,
+  availableYears,
+  onAssessmentYearChange,
   kind,
   onKindChange,
   monthFilter,
@@ -125,6 +136,12 @@ export const User1TransactionFilterFields: React.FC<{
 
   return (
     <TaxPayOfficeRegisterFilters open={open} className="taxpayer-transaction-filters taxpayer-convay-table-filters" testId="convay-table-filters">
+      <TaxPayAssessmentYearFilter
+        language={language}
+        value={assessmentYear}
+        options={availableYears}
+        onChange={onAssessmentYearChange}
+      />
       <label className="taxpayer-transaction-filter">
         <span>{tr('Payment type', 'পেমেন্টের ধরন')}</span>
         <UiSelect className="text-sm" aria-label={tr('Transaction category', 'লেনদেনের ধরন')} value={kind} onChange={(e) => onKindChange(e.target.value as StoryKind | 'all')}>
@@ -154,11 +171,11 @@ export const User1TransactionFilterFields: React.FC<{
       </label>
       <label className="taxpayer-transaction-filter">
         <span>{tr('Status', 'অবস্থা')}</span>
-        <UiSelect className="text-sm" aria-label={tr('Transaction status', 'লেনদেনের অবস্থা')} value={status} onChange={(e) => onStatusChange(e.target.value as StoryState | 'all')}>
+        <UiSelect className="text-sm" aria-label={tr('Transaction status', 'লেনদেনের অবস্থা')} value={status} onChange={(e) => onStatusChange(e.target.value as CanonicalPaymentStatus | 'all')}>
           <option value="all">{tr('All statuses', 'সব অবস্থা')}</option>
-          {(Object.keys(STORY_STATE_LABELS) as StoryState[]).map((s) => (
+          {CANONICAL_PAYMENT_STATUS_ORDER.map((s) => (
             <option key={s} value={s}>
-              {tr(...STORY_STATE_LABELS[s])}
+              {canonicalPaymentStatusLabel(s, language)}
             </option>
           ))}
         </UiSelect>
