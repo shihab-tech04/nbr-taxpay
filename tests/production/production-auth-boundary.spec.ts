@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const site = '/nbr-taxpay/';
-const privateRoutes = ['taxpayer_home', 'dashboard', 'history', 'ledger', 'account_profile', 'account_notifications', 'account_settings', 'beneficiaries', 'services'];
+const privateRoutes = ['taxpayer_home', 'dashboard', 'history', 'ledger', 'account_profile', 'account_notifications', 'beneficiaries', 'services'];
 
 test('the public TaxPay login restores the approved User ID/password modal', async ({ page }) => {
   await page.goto(site + '?action=taxpayer_login');
@@ -33,6 +33,14 @@ test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',a
     await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
     await expect(page.getByTestId('beneficiaries-page')).toHaveCount(0);
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
+  }
+  for(const route of ['account_settings','manage_authorization']){
+    await page.goto(site+'?action='+route+'&demoUser=user1');
+    await expect(page).toHaveURL(url=>url.searchParams.get('action')==='home-2');
+    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page.getByTestId('beneficiaries-page')).toHaveCount(0);
+    await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
+    await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toHaveCount(0);
   }
   await page.evaluate(()=>history.replaceState({taxpayRoute:'taxpayer_home',taxpaySampleRole:'TAXPAYER_INDIVIDUAL'},'','?action=taxpayer_home'));
   await page.reload();

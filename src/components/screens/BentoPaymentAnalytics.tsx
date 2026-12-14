@@ -192,6 +192,11 @@ export const BentoPaymentAnalytics:React.FC<{
     <div className="taxpay-bento-analytics__header">
       <div>
         <h2 id="dashboard-payment-analytics-title">{tr('Payment recipients','পেমেন্টের প্রাপক')}</h2>
+        <p>{source==='example'
+          ?(previewOnlyExamples
+            ?tr('Simulated Activity preview — not real payments, Treasury settlements or tax credits.','কার্যক্রমের সিমুলেটেড প্রিভিউ — প্রকৃত পেমেন্ট, ট্রেজারি নিষ্পত্তি বা কর ক্রেডিট নয়।')
+            :tr('Local QA scenario only — not saved account payments.','শুধু স্থানীয় পরীক্ষার নমুনা — অ্যাকাউন্টে সংরক্ষিত পেমেন্ট নয়।'))
+          :tr('Account-linked allocations for the selected assessment year. Not official tax credits.','নির্বাচিত করবর্ষে অ্যাকাউন্টের বরাদ্দ তথ্য। সরকারি কর ক্রেডিট নয়।')}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {isRefreshing&&viewState!=='loading'&&<span role="status" className="text-sm font-medium text-taxpay-muted">

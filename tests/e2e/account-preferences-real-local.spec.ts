@@ -97,7 +97,7 @@ test('real account restores its own language and selected beneficiary list in a 
   });
   expect(savedPerson.status).toBe(201);
 
-  await page.goto('/?action=account_settings');
+  await page.goto('/?action=account_profile');
   const accountPages=page.getByRole('navigation',{name:'Account pages'});
   await accountPages.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(accountPages.getByRole('button',{name:'Profile',exact:true})).toHaveAttribute('aria-current','page');
