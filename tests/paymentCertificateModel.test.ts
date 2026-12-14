@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ChallanReceipt } from '../src/types/tax';
 import { INITIAL_RECEIPTS } from '../src/data/mockData';
-import { buildPaymentCertificateModel, canViewPaymentCertificate, formatCertificateLineReferences } from '../src/services/paymentCertificateModel';
+import { buildPaymentCertificateModel, canViewPaymentCertificate, formatCertificateLineReferences, groupCertificateLinesByTaxpayer } from '../src/services/paymentCertificateModel';
 
 const parentId = '3f3a5de8-1f5b-45a4-8a76-87c53e72c001';
 const baseReceipt: ChallanReceipt = {
@@ -531,4 +531,53 @@ test('Travel Tax certificate exposes 2026-27 assessment year on parent-linked an
     else process.env.VITE_SUPABASE_DISABLED = previous;
   }
 });
+
+test('groupCertificateLinesByTaxpayer groups multi-allocation lines by taxpayer, computes exact subtotals, and preserves jurisdiction and order', () => {
+  const groups = groupCertificateLinesByTaxpayer([
+    {
+      recipientName: 'Md. Arif Rahman',
+      recipientTin: '1111111111111',
+      taxCircle: 'Circle 01',
+      taxRange: 'Range 01',
+      taxZone: 'Zone 01',
+      descriptionEn: 'Sec. 68A — Advance tax',
+      descriptionBn: 'ধারা ৬৮ক — অগ্রিম কর',
+      assessmentYear: '2026-27',
+      amountMinor: 80000,
+    },
+    {
+      recipientName: 'User 8',
+      recipientTin: '8888888888888',
+      taxCircle: 'Circle 08',
+      taxRange: 'Range 08',
+      taxZone: 'Zone 08',
+      descriptionEn: 'Sec. 68B — Motor car tax',
+      descriptionBn: 'ধারা ৬৮খ — মোটরগাড়ি কর',
+      assessmentYear: '2026-27',
+      amountMinor: 50000,
+    },
+    {
+      recipientName: 'Md. Arif Rahman',
+      recipientTin: '1111111111111',
+      descriptionEn: 'Sec. 68A — Advance tax',
+      descriptionBn: 'ধারা ৬৮ক — অগ্রিম কর',
+      assessmentYear: '2027-28',
+      amountMinor: 90000,
+    },
+  ]);
+
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].recipientName, 'Md. Arif Rahman');
+  assert.equal(groups[0].recipientTin, '1111111111111');
+  assert.equal(groups[0].taxCircle, 'Circle 01');
+  assert.equal(groups[0].taxRange, 'Range 01');
+  assert.equal(groups[0].taxZone, 'Zone 01');
+  assert.equal(groups[0].lines.length, 2);
+  assert.equal(groups[0].subtotalMinor, 170000);
+
+  assert.equal(groups[1].recipientName, 'User 8');
+  assert.equal(groups[1].lines.length, 1);
+  assert.equal(groups[1].subtotalMinor, 50000);
+});
+
 

@@ -260,7 +260,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
            onViewRow={row=>openDocument(row.receipt)}
            cells={{
              head:row=><TransactionSummaryCell language={language} values={[row.paymentHead]} secondary={row.economicCode ? formatSourceHeadSection(row.economicCode, 'economic-code') : undefined} reference={row.paymentId}/>,
-             date:row=><div className="space-y-1"><time dateTime={row.receipt.createdAt}>{formatUiDateTime(row.receipt.createdAt,language)}</time><p className="text-sm text-taxpay-muted">{row.assessmentYear}</p></div>,
+             date:row=><div className="space-y-0.5"><p className="font-semibold text-taxpay-text">{row.assessmentYear}</p><time dateTime={row.receipt.createdAt} className="block text-sm text-taxpay-muted">{formatUiDateTime(row.receipt.createdAt,language)}</time></div>,
              by:row=><TransactionPartyCell language={language} parties={row.receipt.payerName?[{name:row.receipt.payerName,tin:row.receipt.payerTin}]:[]}/>,
              for:row=><TransactionPartyCell language={language} parties={[{name:row.beneficiaryName,tin:row.taxpayerTin}]}/>,
              status:row=><p>{paymentStatusLabel(row.receipt.treasuryStatus,language,row.receipt.isSimulatedDemo)}</p>,

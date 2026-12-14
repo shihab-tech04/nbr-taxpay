@@ -69,7 +69,6 @@ test('mobile signed-in bottom dock defines 5 cells with mutually exclusive activ
     'notifications',
     'payment_notifications',
     'services',
-    'manage_authorization',
     'secure_workspace',
   ];
 

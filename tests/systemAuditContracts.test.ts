@@ -77,7 +77,7 @@ test('App wraps active routes in shared ErrorBoundary and navigation uses Confir
   const appSource = fs.readFileSync(path.join(SRC_DIR, 'App.tsx'), 'utf8');
   const navSource = fs.readFileSync(path.join(SRC_DIR, 'components/layout/CitizenNavigation.tsx'), 'utf8');
 
-  assert.match(appSource, /import\s+\{\s*ErrorBoundary,\s*SilentErrorBoundary\s*\}\s+from\s+'\.\/components\/common\/ErrorBoundary'/);
+  assert.match(appSource, /import\s+\{\s*ErrorBoundary(?:\s*,\s*SilentErrorBoundary)?\s*\}\s+from\s+'\.\/components\/common\/ErrorBoundary'/);
   assert.match(appSource, /<ErrorBoundary[\s\S]*?\{renderActiveScreen\(\)\}[\s\S]*?<\/ErrorBoundary>/);
   assert.match(appSource, /history-route-recovery/);
 

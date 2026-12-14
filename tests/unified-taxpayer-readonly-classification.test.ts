@@ -31,7 +31,6 @@ test('all taxpayer card consumers share the single classification label helper w
     '../src/components/screens/OtherTaxTaxpayerList.tsx',
     '../src/components/screens/SavedBeneficiaryPicker.tsx',
     '../src/components/screens/Beneficiaries.tsx',
-    '../src/components/screens/ManageAuthorization.tsx',
   ];
   for (const rel of consumers) {
     const src = readFileSync(new URL(rel, import.meta.url), 'utf8');

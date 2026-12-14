@@ -43,10 +43,10 @@
   border-bottom: 1px solid #eef2f7;
 }
 
-.unified-final-preview__card-header h2,
-.payment-flow-embedded .unified-final-preview__card-header h2,
-.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card > .unified-final-preview__card-header h2,
-.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card > .unified-final-preview__card-header h2 {
+.unified-final-preview__card-header :is(h2, h3),
+.payment-flow-embedded .unified-final-preview__card-header :is(h2, h3),
+.taxpay-citizen-shell .gift-tax-approved-flow .unified-final-preview__card > .unified-final-preview__card-header :is(h2, h3),
+.taxpay-citizen-shell .travel-flow__unified-preview .unified-final-preview__card > .unified-final-preview__card-header :is(h2, h3) {
   margin: 0;
   color: var(--color-taxpay-text, #172033);
   font-size: 16px;
@@ -80,6 +80,7 @@
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
+  transition: color 180ms ease-in-out, opacity 180ms ease-in-out;
 }
 
 .unified-final-preview__card-header .unified-v3-review__actions button:hover {

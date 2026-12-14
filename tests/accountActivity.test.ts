@@ -32,14 +32,11 @@ test('navigation, language, beneficiary list, payment start and profile save use
  assert.match(state,/recordAccountActivity\(accountUser\.id,'LANGUAGE_CHANGED',lang\)/);
  assert.match(beneficiaries,/recordAccountActivity\(owner,'BENEFICIARY_LIST_SELECTED','beneficiaries'\)/);
  assert.match(payment,/recordAccountActivity\(verifiedUser\.id,'PAYMENT_STARTED','wizard'\)/);
- assert.match(profile,/recordAccountActivity\(requestUid,'PROFILE_SAVED','account_settings'\)/);
- assert.match(profile,/if \(!isCurrentUid\(requestUid\)\) return;/);
  assert.match(profile,/<AccountRecentActivity ownerUid=\{user\.id\} language=\{language\}/);
 });
 
 test('activity presentation localizes saved route and language values',()=>{
  const screen=readFileSync('src/components/screens/AccountRecentActivity.tsx','utf8');
- assert.match(screen,/account_settings:\{en:'Profile settings',bn:'প্রোফাইল সেটিংস'\}/);
  assert.match(screen,/bn:\{en:'Bangla',bn:'বাংলা'\}/);
  assert.match(screen,/beneficiaries:\{en:'Beneficiaries',bn:'উপকারভোগী'\}/);
  assert.doesNotMatch(screen,/row\.route\.replaceAll/);

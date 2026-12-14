@@ -406,7 +406,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
     await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
 
-    // Preserve the sidebar and saved draft cards. The approved five-slot
+    // Preserve the sidebar and saved draft cards. The approved four-slot
     // mobile dock replaces the retired floating Pay button and is suppressed
     // during a payment modal; it must recover after closing the modal.
     const mobilePay = page.locator('[data-mobile-dock-pay="true"]');
@@ -416,7 +416,12 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
       await page.evaluate(() => window.scrollTo(0,0));
       await expect(mobilePay).toBeVisible();
       await expect(mobilePay).toBeEnabled();
-      await expect(page.getByRole('navigation',{name:'Mobile primary navigation'}).locator('.citizen-bottom-nav__item')).toHaveCount(5);
+      const dock = page.getByRole('navigation',{name:'Mobile primary navigation'});
+      await expect(dock.locator('.citizen-bottom-nav__item')).toHaveCount(4);
+      await expect(dock.getByRole('button',{name:'Home',exact:true})).toBeVisible();
+      await expect(dock.getByRole('button',{name:'Beneficiaries',exact:true})).toBeVisible();
+      await expect(dock.getByRole('button',{name:'Activity',exact:true})).toBeVisible();
+      await expect(mobilePay).toBeVisible();
     };
     if (page.viewportSize()!.width > 900) {
       await desktopPay.click();

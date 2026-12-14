@@ -1,32 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeAuthorizedTaxpayers, accountPaymentSuggestions } from '../src/services/signedInPaymentContext';
-import type { HostedAuthorization } from '../src/services/hostedDemoAuthorizations';
+import { accountPaymentSuggestions } from '../src/services/signedInPaymentContext';
 import type { DemoSqlServiceRecord } from '../src/services/demoSqlProfiles';
 
-const now = 1_800_000_000_000;
-function authorization(id:string,payerId:'user1'|'user2', taxpayerId:'user2'|'user3', status:HostedAuthorization['status'], activeUntil:number|null):HostedAuthorization {
-  return {id,payerId,taxpayerId,status,requestedAt:now-10000,codeExpiresAt:now+10000,
-    consentCode:null,confirmedAt:now-1000,activeUntil,attempts:0,revokedAt:null};
-}
 function record(recordId:string,serviceCode:DemoSqlServiceRecord['serviceCode'],state:DemoSqlServiceRecord['state'],recordedAt='2026-10-28T09:00:00Z'):DemoSqlServiceRecord {
   return {recordId,userId:'user1',serviceCode,assessmentYear:'2026-27',amountMinor:10000,
     state,participantRole:'PAYER',relatedUserId:null,recordedAt,simulationOnly:true};
 }
 
-test('only payer-owned active unexpired authorizations appear and a duplicate beneficiary is counted once',()=>{
-  const rows=[
-    authorization('a','user1','user2','ACTIVE',null),
-    authorization('duplicate','user1','user2','ACTIVE',now+20000),
-    authorization('expired','user1','user3','ACTIVE',now-100),
-    authorization('revoked','user1','user3','REVOKED',now+20000),
-    authorization('another-payer','user2','user3','ACTIVE',now+20000)
-  ];
-  const actual=activeAuthorizedTaxpayers(rows,'user1',now);
-  assert.deepEqual(actual.map(x=>x.tin),['2222222222222']);
-  assert.equal(actual[0].authorizationId,'a');
-  assert.equal(activeAuthorizedTaxpayers(rows,'user2',now).length,1);
-});
 test('only relevant historical service categories are suggested, with no fabricated amount',()=>{
   const rows=[
     record('a','TAX_WITH_RETURN','SIMULATED'),

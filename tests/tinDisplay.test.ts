@@ -17,7 +17,6 @@ test('no passive full TIN interpolation at the reviewed non-Profile entry points
     ['src/components/screens/Beneficiaries.tsx','>{editPerson.tin}<'],
     ['src/components/screens/SavedBeneficiaryPicker.tsx','>{selectedFallback.tin}<'],
     ['src/components/screens/SavedBeneficiaryPicker.tsx','>{person.tin}<'],
-    ['src/components/screens/ManageAuthorization.tsx','>{person.tin}<'],
     ['src/components/screens/GuestPayment.tsx','>{item.receipt.taxpayerTin}'],
   ];
   for(const [file,raw] of checks) {

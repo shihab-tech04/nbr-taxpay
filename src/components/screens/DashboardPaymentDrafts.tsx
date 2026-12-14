@@ -319,7 +319,7 @@ export const DashboardPaymentDrafts: React.FC<{
           onViewRow={draft=>{if(!busyId&&sameOwner()){setPendingDelete(null);setViewedDraft({owner:ownerKey,generation:requestGeneration,id:draft.id});}}}
           cells={{
             head:draft=><div data-draft-id={draft.id}><TransactionSummaryCell language={language} values={draftSummary(draft,language).heads}/></div>,
-            date:draft=><div className="space-y-1"><time dateTime={draft.updated_at}>{draftDate(draft.updated_at)}</time><TransactionSummaryCell language={language} values={draftSummary(draft,language).years}/></div>,
+            date:draft=><div className="space-y-0.5"><TransactionSummaryCell language={language} values={draftSummary(draft,language).years}/><time dateTime={draft.updated_at} className="block text-sm text-taxpay-muted">{draftDate(draft.updated_at)}</time></div>,
             by:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).payer}/>,
             for:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).recipients}/>,
             status:()=> <p className="font-medium text-taxpay-muted">{tr('Draft','খসড়া')}</p>,

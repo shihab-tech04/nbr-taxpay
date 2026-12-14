@@ -14,7 +14,6 @@ import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import {getBoundSimulationUser,getPrivateSimulationHistory,getPrivateSimulationNotices,setPrivateSimulationNoticeRead,type SimulationNotice,type SimulationUser} from '../../services/simulatedPaymentsApi';
-import {getHostedAuthorizations,type HostedAuthorization} from '../../services/hostedDemoAuthorizations';
 import {isCurrentNoticeOwner,type NoticeOwnerIdentity} from '../../services/notificationAccountGuard';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {UiButton,UiSelect} from '../ui/Controls';
@@ -51,23 +50,13 @@ export const NotificationsView:React.FC=()=>{
   // Bind each preview response to the precise account that requested it.
   // Do not render the previous account's notices or amounts while the next
   // account is loading; effects run after render and cannot clear them in time.
-  const [authorizationResult,setAuthorizationResult]=useState<{
-    owner:string;notices:HostedAuthorization[];error:string;
-  }|null>(null);
   const [previewPaymentResult,setPreviewPaymentResult]=useState<{
     owner:string;events:DemoSimulationActivity[];error:string;
   }|null>(null);
-  const authorizationNotices=previewAccount && authorizationResult?.owner===previewAccount.id
-    ?authorizationResult.notices:[];
-  const authorizationError=previewAccount && authorizationResult?.owner===previewAccount.id
-    ?authorizationResult.error:'';
   const previewPaymentEvents=previewAccount && previewPaymentResult?.owner===previewAccount.id
     ?previewPaymentResult.events:[];
   const previewPaymentError=previewAccount && previewPaymentResult?.owner===previewAccount.id
     ?previewPaymentResult.error:'';
-  const [authorizationSearch,setAuthorizationSearch]=useState('');
-  const [authorizationFilter,setAuthorizationFilter]=useState('all');
-  const [authFiltersOpen,setAuthFiltersOpen]=useState(false);
   const [paymentSearch,setPaymentSearch]=useState('');
   const [paymentPerspectiveFilter,setPaymentPerspectiveFilter]=useState<'all'|'payer'|'beneficiary'>('all');
   const [paymentFiltersOpen,setPaymentFiltersOpen]=useState(false);
@@ -78,38 +67,6 @@ export const NotificationsView:React.FC=()=>{
     SIM_OFFICER_REVIEWER_VERIFIED:label('Officer Reviewer verified','রিভিউয়ার যাচাই করেছেন'),
     SIM_OFFICER_APPROVER_CLOSED:label('Officer Approver closed the review','অনুমোদনকারী পর্যালোচনা শেষ করেছেন')
   } as Record<string,string>)[code]??label('Payment record added','পেমেন্ট রেকর্ড যোগ হয়েছে');
-  const authorizationStatus=(state:string)=>{
-    const names:Record<string,[string,string]>={
-      ACTIVE:['Active','সক্রিয়'],EXPIRED:['Expired','মেয়াদ শেষ'],
-      CODE_ISSUED:['Code issued','কোড দেওয়া হয়েছে'],PENDING:['Pending','অপেক্ষমাণ'],
-      REVOKED:['Revoked','বাতিল করা হয়েছে'],REJECTED:['Rejected','প্রত্যাখ্যাত'],
-      APPROVED:['Approved','অনুমোদিত']
-    };
-    const copy=names[state];
-    return copy?label(...copy):state.replaceAll('_',' ').toLowerCase();
-  };
-  useEffect(()=>{
-    if(!previewAccount){setAuthorizationResult(null);return;}
-    let active=true;
-    const owner=previewAccount.id;
-    const refresh=async()=>{
-      try{const records=await getHostedAuthorizations(owner);
-        if(active)setAuthorizationResult({owner,notices:records,error:''});}
-      catch(e){if(active)setAuthorizationResult(current=>({
-        owner,notices:current?.owner===owner?current.notices:[],
-        error:e instanceof Error?e.message:'Could not load authorization notices',
-      }));}
-    };
-    void refresh();const timer=window.setInterval(()=>void refresh(),5000);
-    const onRefresh=()=>{void refresh();};
-    window.addEventListener('taxpay:story-payments-recovered',onRefresh);
-    window.addEventListener('taxpay:received-notices-changed',onRefresh);
-    return()=>{
-      active=false;window.clearInterval(timer);
-      window.removeEventListener('taxpay:story-payments-recovered',onRefresh);
-      window.removeEventListener('taxpay:received-notices-changed',onRefresh);
-    };
-  },[previewAccount?.id]);
   useEffect(()=>{
     if(!previewAccount){setPreviewPaymentResult(null);return;}
     let active=true;
@@ -259,76 +216,14 @@ export const NotificationsView:React.FC=()=>{
       if(isCurrentNoticeOwner(requestOwner,currentNoticeIdentity.current))setBusyNotice(null);
     }
   };
-  if(authLoading)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')} description={label('Review requests and recorded payment updates.','অনুমোদনের অনুরোধ ও সংরক্ষিত পেমেন্টের হালনাগাদ দেখুন।')}/><section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
-  const visibleAuthorizations=authorizationNotices.filter(r=>(authorizationFilter==="all"||r.status===authorizationFilter)&&
-    (r.payerId+" "+r.taxpayerId+" "+r.status).toLocaleLowerCase().includes(authorizationSearch.trim().toLocaleLowerCase()));
+  if(authLoading)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')}/><section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
   const visiblePayments=previewPaymentEvents.filter(p=>(paymentPerspectiveFilter==='all'||p.perspective===paymentPerspectiveFilter)&&
     (p.transactionId+" "+p.payer+" "+p.state+" "+p.createdAt.slice(0,10)).toLocaleLowerCase().includes(paymentSearch.trim().toLocaleLowerCase()));
   if(previewAccount&&!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
-    <TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')} description={label('Review requests and recorded payment updates.','অনুমোদনের অনুরোধ ও সংরক্ষিত পেমেন্টের হালনাগাদ দেখুন।')}/>
-    <section className="taxpayer-records-panel taxpay-office-register-frame" aria-labelledby="authorization-notice-title">
-      <TaxPayOfficeRegisterToolbar language={language} id="authorization-notice-title"
-        title={label('Authorization updates','অনুমোদনের হালনাগাদ')}
-        description={label('Permission requests and their current recorded status.','অনুমতির আবেদন এবং সেগুলোর বর্তমান নথিভুক্ত অবস্থা।')}
-        count={visibleAuthorizations.length} total={authorizationNotices.length} countLabel={label('Requests','অনুরোধ')}
-        searchValue={authorizationSearch} onSearchChange={setAuthorizationSearch}
-        searchLabel={label('Search authorizations','অনুমোদন খুঁজুন')}
-        searchPlaceholder={label('Search payer or taxpayer','পরিশোধকারী বা করদাতা খুঁজুন')}
-        filtersOpen={authFiltersOpen}
-        onToggleFilters={()=>setAuthFiltersOpen(open=>!open)}
-        filterLabel={label('Filter','ফিল্টার')}
-        activeFilterCount={countActiveTableFilters([authorizationFilter])}
-        onDownload={()=>downloadTableCsv(
-          'Sohojkor_authorization_updates.csv',
-          [label('Payer','পরিশোধকারী'),label('Taxpayer','করদাতা'),label('Status','অবস্থা'),label('Requested','অনুরোধের সময়')],
-          visibleAuthorizations.map(r=>[r.payerId,r.taxpayerId,authorizationStatus(r.status),formatUiDateTime(r.requestedAt,language)]),
-        )}
-        downloadLabel={label('Download authorization updates CSV','অনুমোদনের হালনাগাদ CSV ডাউনলোড')}
-        downloadDisabled={!visibleAuthorizations.length}/>
-      <TaxPayOfficeRegisterFilters open={authFiltersOpen}>
-        <label className="taxpayer-transaction-filter">
-          <span>{label('Status','অবস্থা')}</span>
-          <UiSelect aria-label={label('Status','অবস্থা')} className="py-2 text-sm"
-            value={authorizationFilter} onChange={e=>setAuthorizationFilter(e.target.value)}>
-            <option value="all">{label('All statuses','সব অবস্থা')}</option>
-            {['ACTIVE','PENDING','CODE_ISSUED','APPROVED','REJECTED','EXPIRED','REVOKED'].map(state=>
-              <option key={state} value={state}>{authorizationStatus(state)}</option>)}
-          </UiSelect>
-        </label>
-      </TaxPayOfficeRegisterFilters>
-      <TaxPayActiveFilterChips language={language} clearLabel={label('Clear filters','ফিল্টার মুছুন')}
-        onClear={()=>{setAuthorizationSearch('');setAuthorizationFilter('all');}}
-        filters={[
-          ...(authorizationSearch.trim()?[{key:'search',label:label('Search: ','অনুসন্ধান: ')+authorizationSearch.trim(),onRemove:()=>setAuthorizationSearch('')}]:[]),
-          ...(authorizationFilter!=='all'?[{key:'status',label:authorizationStatus(authorizationFilter),onRemove:()=>setAuthorizationFilter('all')}]:[])
-        ]}/>
-      {authorizationError?<TaxPayTableState tone="error" description={authorizationError}/>:
-      !visibleAuthorizations.length?<TaxPayTableState>{authorizationNotices.length?label('No authorization requests match your filters.','ফিল্টারে কোনো অনুমোদনের অনুরোধ মেলেনি।'):label('No authorization notifications yet.','এখনো কোনো অনুমোদনের বিজ্ঞপ্তি নেই।')}</TaxPayTableState>:
-      <TaxPayDataGrid language={language} variant="tabular" rows={visibleAuthorizations} getRowKey={r=>String(r.id)}
-        ariaLabel={label('Authorization requests','অনুমোদনের অনুরোধ')}
-        columns={[
-          {key:'request',header:label('Authorization','অনুমোদন'),renderCell:r=><div>
-            <p className="text-base font-semibold text-taxpay-text">{r.taxpayerId===previewAccount.id
-              ?r.status==='CODE_ISSUED'&&(r.codeResends??0)>0
-                ?label('New authorization code requested by '+r.payerId,r.payerId+' নতুন অনুমোদন কোড চেয়েছেন')
-                :label(r.payerId+' requested permission to pay for you',r.payerId+' আপনার হয়ে পরিশোধের অনুমতি চেয়েছেন')
-              :label('Authorization for '+r.taxpayerId,r.taxpayerId+'-এর অনুমোদন')}</p>
-            {r.taxpayerId===previewAccount.id&&r.status==='CODE_ISSUED'&&r.consentCode&&
-              <p className="mt-1 text-sm text-taxpay-text">{label('Latest four-digit code','সর্বশেষ চার সংখ্যার কোড')}: <strong className="font-mono tracking-widest">{r.consentCode}</strong>
-                {' · '}{label('Valid for 15 minutes from issue','পাঠানোর পর ১৫ মিনিট কার্যকর')}</p>}
-          </div>},
-          {key:'status',header:label('Status','অবস্থা'),renderCell:r=><p className={tableStatusBadgeClass(r.status)}>{authorizationStatus(r.status)}</p>},
-          {key:'requested',header:label('Requested','অনুরোধের সময়'),renderCell:r=><time dateTime={new Date(r.requestedAt).toISOString()} className="text-sm text-taxpay-muted">{formatUiDateTime(r.requestedAt,language)}</time>},
-          {key:'actions',header:label('Actions','কার্যক্রম'),renderCell:()=><UiButton variant="outline" className="!px-3 !py-2 !text-sm"
-            onClick={()=>navigate('manage_authorization')}>{label('Review authorization','অনুমোদন দেখুন')}</UiButton>}
-        ]}/>}
-      <TaxPayOfficeRegisterFooter shown={visibleAuthorizations.length} total={authorizationNotices.length}
-        labels={{showing:label('Showing','দেখানো হচ্ছে'),of:label('of','মোট'),records:label('requests','অনুরোধ')}}/>
-    </section>
+    <TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')}/>
     <section className="taxpayer-records-panel taxpay-office-register-frame" aria-label={label('Payment updates','পেমেন্ট হালনাগাদ')}>
       <TaxPayOfficeRegisterToolbar language={language}
         title={label('Payment updates','পেমেন্ট হালনাগাদ')}
-        description={label('Recorded amounts only. No funds transferred or tax credit issued.','শুধু সংরক্ষিত পরিমাণ। কোনো অর্থ স্থানান্তর বা কর ক্রেডিট হয়নি।')}
         count={visiblePayments.length} total={previewPaymentEvents.length} countLabel={label('Records','রেকর্ড')}
         searchValue={paymentSearch} onSearchChange={setPaymentSearch}
         searchLabel={label('Search payment updates','পেমেন্টের হালনাগাদ খুঁজুন')}
@@ -376,7 +271,7 @@ export const NotificationsView:React.FC=()=>{
            {key:'payment',header:label('Payment','পেমেন্ট'),renderCell:p=><p className="text-base font-semibold text-taxpay-text">{p.perspective==='beneficiary'
              ?label('Allocated to you by '+p.payer,p.payer+' আপনার জন্য বরাদ্দ করেছেন')
              :label('Your recorded payment','আপনার সংরক্ষিত পেমেন্ট')}</p>},
-           {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:p=><p className="break-all text-sm text-taxpay-muted">{p.transactionId}</p>},
+           {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:p=><p className="truncate max-w-[260px] text-sm text-taxpay-muted" title={p.transactionId}>{p.transactionId}</p>},
            {key:'amount',header:label('Amount (৳)','পরিমাণ (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:p=><p className="text-base font-semibold tabular-nums text-taxpay-text">{formatSimulatedAmount(p.amountMinor,language)}</p>},
            {key:'status',header:label('Status','অবস্থা'),renderCell:p=><div className="space-y-1 text-sm text-taxpay-muted">
              <span className={tableStatusBadgeClass(p.state)}>{p.state==='SIMULATED'
@@ -398,13 +293,11 @@ export const NotificationsView:React.FC=()=>{
   if(!authenticatedUser&&!hasGuestPayment)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading
       title={label('Log in to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে লগইন করুন')}
-      description={label('Log in with your assigned account to view notifications.','বিজ্ঞপ্তি দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}
       actions={<UiButton variant="primary" className="!px-5" onClick={()=>navigate('taxpayer_login')}>{label('Log in','লগইন')}</UiButton>}
     />
   </TaxpayerPageShell>;
   if(!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
-    <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}
-      description={label('Review recorded payment updates from this session.','এই সেশনের সংরক্ষিত পেমেন্ট হালনাগাদ দেখুন।')}/>
+    <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}/>
     <section className="taxpayer-records-panel taxpay-office-register-frame" aria-live="polite">
       <TaxPayOfficeRegisterToolbar language={language}
         title={label('Payment updates','পেমেন্ট হালনাগাদ')}
@@ -416,7 +309,7 @@ export const NotificationsView:React.FC=()=>{
           columns={[
             {key:'update',header:label('Update','হালনাগাদ'),renderCell:()=><h2 className="text-base font-semibold text-taxpay-text">{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</h2>},
             {key:'amount',header:label('Amount (৳)','পরিমাণ (৳)'),headerClassName:'text-right',cellClassName:'text-right tabular-nums',renderCell:n=><p className="font-semibold tabular-nums text-taxpay-text">{label('Amount','পরিমাণ')}: {formatSimulatedAmount(n.amountMinor,language)}</p>},
-            {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:n=><p className="break-all text-sm text-taxpay-muted">{n.paymentId}</p>},
+            {key:'reference',header:label('Reference','রেফারেন্স'),renderCell:n=><p className="truncate max-w-[260px] text-sm text-taxpay-muted" title={n.paymentId}>{n.paymentId}</p>},
             {key:'date',header:label('Recorded','সংরক্ষণের সময়'),renderCell:n=><time className="text-sm text-taxpay-muted" dateTime={n.createdAt}>{formatUiDateTime(n.createdAt,language)}</time>}
           ]}/>}
       <TaxPayOfficeRegisterFooter shown={guestNotices.length} total={guestNotices.length}
@@ -427,13 +320,12 @@ export const NotificationsView:React.FC=()=>{
   // without a fictional simulator profile. The AccountCenter has its own
   // authenticated owner-only SQL query, so never block that private inbox.
   if(privateMode&&!id){
-    if(!bindingReady)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Protected notifications','সুরক্ষিত বিজ্ঞপ্তি')} description={label('Checking account access for your notifications.','আপনার বিজ্ঞপ্তির জন্য অ্যাকাউন্ট যাচাই করা হচ্ছে।')}/><section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
+    if(!bindingReady)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Protected notifications','সুরক্ষিত বিজ্ঞপ্তি')}/><section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
     return <AccountCenter page="notifications"/>;
   }
   if(!id)return <AccountCenter page="notifications"/>;
   return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
-    <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}
-      description={label('Review recorded payment updates and status notices for your account.','আপনার অ্যাকাউন্টের সংরক্ষিত পেমেন্ট হালনাগাদ ও অবস্থার বিজ্ঞপ্তি দেখুন।')}/>
+    <TaxpayerPageHeading title={label('Payment notifications','পেমেন্ট বিজ্ঞপ্তি')}/>
     <section className="taxpayer-records-panel taxpay-office-register-frame" aria-live="polite">
       <TaxPayOfficeRegisterToolbar language={language}
         title={label('Account payment notifications','অ্যাকাউন্টের পেমেন্ট বিজ্ঞপ্তি')}

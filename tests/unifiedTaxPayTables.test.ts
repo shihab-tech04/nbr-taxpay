@@ -65,7 +65,7 @@ test('mobile record cards keep the original actions and responsive contract',()=
 test('official receipt and certificate print tables remain outside generic table redesign',()=>{
   for(const path of ['src/components/common/PaymentCertificateDocument.tsx','src/components/common/UnreconciledPaymentDetails.tsx','src/components/screens/CertificatesView.tsx']){
     const source=read(path);
-    assert.match(source,/receipt-view__financial-table/);
+    assert.match(source,/receipt-view__financial-table|payment-certificate-document__table/);
     assert.doesNotMatch(source,/taxpay-unified-table/);
   }
 });

@@ -407,14 +407,19 @@ export const User1DemoExperience: React.FC<{
         secondary={item.typeLabel ?? tr(...STORY_KIND_LABELS[item.kind])}
       />
     ),
-    date: (item: StoryRecordItem) => (
-      <div className="space-y-1">
-        <time dateTime={item.occurredAt ?? item.date} className="block font-normal">
-          {item.occurredAt && Number.isFinite(Date.parse(item.occurredAt)) ? formatUiDateTime(item.occurredAt, language) : formatStoryDate(item.date, bn)}
-        </time>
-        <TransactionSummaryCell language={language} values={item.kind === 'travel' ? [] : (item.years ?? [item.year]).filter((value) => value !== '—')} />
-      </div>
-    ),
+    date: (item: StoryRecordItem) => {
+      const years = item.kind === 'travel' ? [] : (item.years ?? [item.year]).filter((value) => value && value !== '—');
+      return (
+        <div className="space-y-0.5">
+          {years.length > 0 && (
+            <TransactionSummaryCell language={language} values={years} />
+          )}
+          <time dateTime={item.occurredAt ?? item.date} className="block text-sm text-taxpay-muted">
+            {item.occurredAt && Number.isFinite(Date.parse(item.occurredAt)) ? formatUiDateTime(item.occurredAt, language) : formatStoryDate(item.date, bn)}
+          </time>
+        </div>
+      );
+    },
     by: (item: StoryRecordItem) => <TransactionPartyCell language={language} parties={transactionPayer(item) ? [transactionPayer(item)!] : []} />,
     for: (item: StoryRecordItem) => (
       <div data-testid="transaction-beneficiaries">
@@ -761,7 +766,7 @@ export const User1DemoExperience: React.FC<{
         onNavigate={(r) => navigate(r)}
         compareNewestFirst={compareActivityNewestFirst}
       />
-    ) : route === 'account_profile' || route === 'account_settings' ? (
+    ) : route === 'account_profile' ? (
       <User1TaxpayerProfile language={language} />
     ) : route === 'account_notifications' ? (
       <User1NotificationsSection

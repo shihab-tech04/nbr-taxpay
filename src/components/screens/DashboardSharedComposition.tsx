@@ -164,7 +164,7 @@ export const DashboardFollowupsShell: React.FC<DashboardFollowupsShellProps> = (
 
   const heading = (
     <div className={variant === 'unified' ? 'taxpay-unified-followups__heading' : 'taxpay-bento-tasks__heading'}>
-      <h2>{title}</h2>
+      <h3>{title}</h3>
       {onSelectTab && draftsLabel && requestsLabel ? (
         <div className="taxpay-bento-tasks__tabs" role="group" aria-label={tabGroupAriaLabel}>
           <button
@@ -241,12 +241,10 @@ export const DashboardJourneySectionShell: React.FC<DashboardJourneySectionShell
   panelClassName,
   titleId,
   title,
-  headingTag = 'h2',
+  headingTag = 'h3',
   titleClassName,
   headerClassName = 'taxpay-unified-journey-header',
-  headerSubtitle,
   headerAction,
-  subtitle,
   wrapperClassName = 'taxpay-bento-recent',
   sectionTestId,
   ariaBusy,
@@ -262,21 +260,11 @@ export const DashboardJourneySectionShell: React.FC<DashboardJourneySectionShell
       data-shared-dashboard-journey={wrapperClassName ? undefined : 'true'}
     >
       <div className={headerClassName}>
-        {headerSubtitle ? (
-          <div>
-            <Heading id={titleId} className={titleClassName}>
-              {title}
-            </Heading>
-            {headerSubtitle}
-          </div>
-        ) : (
-          <Heading id={titleId} className={titleClassName}>
-            {title}
-          </Heading>
-        )}
+        <Heading id={titleId} className={titleClassName}>
+          {title}
+        </Heading>
         {headerAction}
       </div>
-      {subtitle}
       {children}
     </section>
   );
@@ -473,8 +461,8 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
           >
             <div className="taxpay-overview-feature">
               <p className="taxpay-overview-feature__eyebrow">{heroEyebrow}</p>
-              <h2>{heroHeading}</h2>
-              {heroHiddenSubheading ? <h3 className="sr-only">{heroHiddenSubheading}</h3> : null}
+              <h3>{heroHeading}</h3>
+              {heroHiddenSubheading ? <span className="sr-only">{heroHiddenSubheading}</span> : null}
               {sourceIndicator ? (
                 <p className="taxpay-overview-feature__source" data-testid="dashboard-source-indicator">
                   {sourceIndicator}

@@ -316,7 +316,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                   }}
                   cells={{
                     head:record=><TransactionSummaryCell language={language} values={[label(serviceLabels[record.serviceCode])]} secondary={record.recordId}/>,
-                    date:record=><div><time dateTime={record.recordedAt}>{renderDate(record.recordedAt)}</time><p className="text-sm text-taxpay-muted">{record.assessmentYear??tr('Not applicable','প্রযোজ্য নয়')}</p></div>,
+                    date:record=><div className="space-y-0.5"><p className="font-semibold text-taxpay-text">{record.assessmentYear??tr('Not applicable','প্রযোজ্য নয়')}</p><time dateTime={record.recordedAt} className="block text-sm text-taxpay-muted">{renderDate(record.recordedAt)}</time></div>,
                     by:record=><TransactionPartyCell language={language} parties={record.participantRole==='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
                     for:record=><TransactionPartyCell language={language} parties={record.participantRole!=='PAYER'&&profile?[{name:label({en:profile.nameEn??record.userId,bn:profile.nameBn??record.userId})}]:[]}/>,
                     status:record=>renderState(record),
