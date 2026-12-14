@@ -10,6 +10,7 @@ export interface ReceivedPaymentCardItemProps {
   facilitatedByLabel: string;
   assessmentYearLabel: string;
   dateTimeLabel: string;
+  dateTime: string;
   language: Language;
   canReport?: boolean;
   busy?: boolean;
@@ -26,6 +27,7 @@ export function ReceivedPaymentCardItem({
   facilitatedByLabel,
   assessmentYearLabel,
   dateTimeLabel,
+  dateTime,
   language,
   canReport = false,
   busy = false,
@@ -59,7 +61,7 @@ export function ReceivedPaymentCardItem({
         </div>
         <div>
           <dt className="text-taxpay-muted">{tr('Date & time', 'তারিখ ও সময়')}</dt>
-          <dd className="font-medium text-taxpay-text">{dateTimeLabel}</dd>
+          <dd className="font-medium text-taxpay-text"><time dateTime={dateTime}>{dateTimeLabel}</time></dd>
         </div>
       </dl>
       <div className="received-payment-card__actions flex flex-wrap items-center justify-end gap-2 pt-1">
@@ -70,6 +72,7 @@ export function ReceivedPaymentCardItem({
             variant="outline"
             disabled={busy}
             onClick={onReport}
+            aria-label={tr('Report payment', 'পেমেন্ট রিপোর্ট করুন')}
             className="receipt-view__action receipt-view__action--secondary"
           >
             <Flag size={16} aria-hidden="true" />

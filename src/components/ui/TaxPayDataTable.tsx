@@ -99,7 +99,7 @@ export function TaxPayAssessmentYearFilter({
   </label>;
 }
 
-export type TaxPayActiveFilter = {key:string;label:string;onRemove:()=>void};
+export type TaxPayActiveFilter = {key:string;label:string;onRemove:()=>void;accessibleLabel?:string};
 export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en'}:{
   filters:readonly TaxPayActiveFilter[];clearLabel:string;onClear:()=>void;language?:'en'|'bn';
 }) {
@@ -108,7 +108,7 @@ export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en
   return <div className="taxpay-office-active-filters" aria-label={bn?'সক্রিয় টেবিল ফিল্টার':'Active table filters'}>
     <div className="taxpay-office-active-filters__chips">{filters.map(filter=>
       <button type="button" key={filter.key} className="taxpay-office-active-filters__chip"
-        aria-label={filter.key==='search'?(bn?'অনুসন্ধান মুছুন':'Clear search'):(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label}
+        aria-label={filter.accessibleLabel??(filter.key==='search'?(bn?'অনুসন্ধান মুছুন':'Clear search'):(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label)}
         onClick={filter.onRemove}>
         <span>{filter.label}</span><X size={13} aria-hidden="true"/>
       </button>

@@ -74,7 +74,7 @@ export const GlossaryView: React.FC = () => {
   });
 
   const activeChips = [
-    ...(query ? [{ key: 'search', label: (bn ? 'অনুসন্ধান: ' : 'Search: ') + search.trim(), onRemove: () => setSearch('') }] : []),
+    ...(query ? [{ key: 'search', label: (bn ? 'অনুসন্ধান: ' : 'Search: ') + search.trim(), accessibleLabel: bn ? 'অনুসন্ধান ফিল্টার সরান' : 'Remove search filter', onRemove: () => setSearch('') }] : []),
     ...(catFilter !== 'ALL' ? [{ key: 'category', label: copy.categories[catFilter], onRemove: () => setCatFilter('ALL') }] : []),
   ];
 

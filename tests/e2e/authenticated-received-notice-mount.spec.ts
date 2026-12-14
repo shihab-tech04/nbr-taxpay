@@ -93,12 +93,13 @@ for (const language of ['en', 'bn'] as const) {
     const popup=page.getByTestId('received-payment-card-list');
     const dialog=page.getByRole('dialog').filter({has:popup});
     await expect(popup.getByTestId('received-payment-card')).toHaveCount(2);
-    await expect(dialog.getByRole('heading',{level:2})).toHaveText(confirmed?(bangla?'আপনার পক্ষ থেকে ২টি পেমেন্ট করা হয়েছে।':'2 payments have been made on your behalf.'):(bangla?'প্রাপ্ত পেমেন্ট রেকর্ড ২টি':'2 received payment records'));
+    await expect(dialog.getByRole('heading',{level:2})).toHaveText(bangla?'প্রাপ্ত পেমেন্ট':'Received payments');
+    await expect(popup.getByTestId('received-payment-card-summary')).toHaveText(confirmed?(bangla?'আপনার পক্ষ থেকে ২টি পেমেন্ট করা হয়েছে।':'2 payments have been made on your behalf.'):(bangla?'প্রাপ্ত পেমেন্ট রেকর্ড ২টি।':'2 received payment records.'));
     await expect(dialog.getByTestId('received-notice-close')).toHaveCount(0);
     for(const fixture of [...receivedFixtures].reverse()){
       const card=popup.getByTestId('received-payment-card').filter({has:page.locator('time[datetime="'+fixture.createdAt+'"]')});
       await expect(card).toBeVisible();
-      await expect(card).toContainText('2026-27');
+      await expect(card).toContainText('2026-2027');
       if(confirmed)await expect(card).toContainText('Recorded payer');
       const view=card.getByRole('button',{name:bangla?'সনদ দেখুন':'View certificate',exact:true});
       await expect(card.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
@@ -143,14 +144,13 @@ for (const language of ['en', 'bn'] as const) {
     await page.reload();
     await expect(receivedTab).toHaveAttribute('aria-current','page');
     await expect(receivedActivity).toBeVisible();
-    await expect(receivedActivity).toContainText(receivedFixtures[0].receiptReference);
+    const expectedFixture=receivedFixtures[0];
+    await receivedActivity.getByRole('searchbox').fill(expectedFixture.receiptReference);
     const summary=receivedActivity.getByTestId('recipient-completed-summary');
     await expect(summary).toContainText(confirmed?(bangla?'৫৬১':'561'):(bangla?'০':'0'));
-    const receivedRow=receivedActivity.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
+    const receivedRow=receivedActivity.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true});
+    await expect(receivedRow).toHaveCount(1);
     await expect(receivedRow).toBeVisible();
-    const selectedText=await receivedRow.innerText();
-    const expectedFixture=receivedFixtures.find(row=>selectedText.includes(row.receiptReference));
-    expect(expectedFixture).toBeDefined();
     await receivedRow.focus();
     await receivedRow.press('Enter');
     const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});

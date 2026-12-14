@@ -90,7 +90,7 @@ for(const language of ['en','bn'] as const){
   await expect(list).toBeVisible();
   const card=page.locator(`[data-testid="received-payment-card"][data-payment-id="${paymentId}"]`);
   await expect(list.getByTestId('received-payment-card')).toHaveCount(1);
-  await expect(card).toContainText('2026-27');
+  await expect(card).toContainText('2026-2027');
   await expect(card).toContainText(formatRecipientCompletedMinor(12345n,language));
   // Transaction names remain as recorded while labels and numerals follow the selected language.
   await expect(card).toContainText(getDemoUser('user1')!.nameEn);
